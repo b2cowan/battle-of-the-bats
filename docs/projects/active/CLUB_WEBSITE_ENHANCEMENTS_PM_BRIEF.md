@@ -89,7 +89,7 @@ one: the game stays marked until both reopen, and its coach isn't emailed again.
 the owner's walks. Success looks like: a parent reads one plain line for a rained-out park, never three that say the same thing, and the admin is never
 told the site changed when it did not.
 
-**Photos (Stage 3, drawn 2026-11-27; its 25 asks ruled the same day, all as recommended, so the banner shows on phones too).** Built in two passes: first everything private (new privacy
+**Photos (Stage 3, drawn 2026-11-27; its 25 asks ruled the same day, all as recommended, so the banner shows on phones too; the new privacy wording approved the same day, and every account holder is emailed at least 30 days before it takes effect, an email the product does not have yet and Stage 3 now builds first).** Built in two passes: first everything private (new privacy
 wording, a family's yes or no at sign-up and on the rep tryout form, a rep coach sending photos from a phone, the club's
 Photos inbox and pick, take-down), then the first public places (a rep team's photo and the club banner, which the
 drawing recommends showing on phones too). Families answer once per child per season; a blank answer means no; they

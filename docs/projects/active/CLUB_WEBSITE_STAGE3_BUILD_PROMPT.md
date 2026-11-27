@@ -1,0 +1,348 @@
+# Club Website Enhancements — Stage 3 build prompt (club photos)
+
+> Written 2026-11-27, after the Stage 3 drawing and its rulings (owner: "Stage 3 asks: all as recommended", then "write
+> the Stage 3 build prompt"). **Six sessions, in order**, each pasted into a fresh chat (`/clear` first):
+> - **3A** (Opus): *"Read and follow docs/projects/active/CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md — Session 3A"*
+> - **3A2** (added 2026-11-27, runs beside 3B), **3B**, **3C**, **3D**, **3E**, **3F** the same way.
+>
+> Plan: `CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` (§6 Stage 3 and the standing rules under the ladder; §7's Stage 0 rulings, E9
+> with P1–P5, "Stage 3's three tensions" T1–T3 and "Stage 3 (photos) — 25 asks"; §9's photo findings; §10's Stage 3
+> words; the four Stage 3 Progress entries of 2026-11-27: Part 1's census, the source of every code citation below, the
+> location fix, the drawing with its five reviews, and the rulings). Status lives on the board (project `club-website`).
+> **The drawing is the spec:** `CLUB_WEBSITE_STAGE3_DRAWINGS.html`, https://claude.ai/artifact/5Ru27Gr32MnaQ5vde4BGuH.
+> Tabs 2–10 are what each person sees; tab 11 is the engineering half. `/legal`'s two reads are
+> `docs/agents/legal/CLUB_WEBSITE_STAGE3_PHOTO_DRAWING_REVIEW.md` (§1–§7 before the drawing, §8 on the finished drawing).
+> `/strategy`'s ruling is `BUSINESS_DECISIONS.md` 2026-11-27 ("The club's photo shelf rides the public site's plans…").
+> Where this prompt and the plan differ, the plan wins; where the plan and the CODE differ, the code wins — say so out
+> loud before building on it.
+
+## ⛔ Start conditions (every session)
+
+1. The 25 rulings are in plan §7, ticked ("Stage 3 (photos) — 25 asks, RULED 2026-11-27"). If not, stop and tell the
+   owner.
+2. **Other sessions share this working copy and the dev branch** (at writing: Board Ready Stage 5's club events, the
+   schedules work, public tournament sponsors). Commit your lines through a private index
+   (`reference_partial_commit_shared_tree.md` in auto-memory), never `git add -A`. The plan and the board line are shared
+   files: commit only your hunks.
+3. **Milton Bats' three answers** (`CLUB_WEBSITE_STAGE0_PROMPT.md`'s feedback slot). Re-read it. If they are in and one
+   bears on a ruled ask (most likely who sends, W2, or who picks, Q5), tell the owner before building that piece. Do not
+   re-rule it.
+4. **The guardian tier.** If `GUARDIAN_TIER_ENABLED` is on in production when you start, the rep door changes (R3's
+   recorded change gives way to the family's own account). Stop and tell the owner; do not build R3 around it silently.
+5. **Club events (Board Ready Stage 5).** Camps and clinics ask this stage's question in the same words (E9). If camp
+   sign-ups exist when you reach Session 3C, the camp card is built there (tab 2's camp frame). If not, record that the
+   camp card rides with whichever of the two lands second, and do not invent a camp form.
+
+## What the owner ruled (plan §7, 2026-11-27; build exactly this)
+
+**A9 = B; every other ask = A.** In the drawing's wording:
+
+- **The site's face (Pass 2).** **A9 B** the banner shows on phones too, as a 130px band under the club bar (the same
+  photo and crop as a computer) · **F1** a rep team's photo sits under the team's name on a phone and tops the side
+  column on a computer · **F2** only a photo filed under no team (nobody recognizable) may be the banner · **F3** one
+  team photo per team per season; choosing another replaces it (the old one goes back to Kept).
+- **The family's question.** **W5** families who signed up before the question existed answer on Your sign-up; we send
+  nothing · **H1** the house league card goes on the form in Pass 1.
+- **The rep door.** **R1** a tryout answer counts for that season only if the player is accepted onto that team; anyone
+  else gets an answer only when an owner or admin records a written one ("Copy the question" gives the fixed words;
+  "Recorded by {name} on {date}"); owners and admins also record a family's written change, and a No takes photos off at
+  once · **R2** the Answers view lists rep teams only in Stage 3 · **R3** a rep family changes its answer by writing to
+  the club, which records it (no change link is sent: BD 2026-10-29 stands).
+- **Sending and choosing.** **W1** the club says who is in a photo at the pick: the whole team, call-ups included,
+  counts until someone unticks a player who isn't in it, and every untick keeps who and when · **W2** every staff member
+  sends by default; "Send photos to the club" is a standard row on the staff sheet the head coach can turn off · **W3**
+  four labels: A team photo, A win, A tournament trip, A club event · **W4** waiting photos show by the sidebar count
+  and oldest first; nothing is emailed.
+- **Take-down.** **D1** the club takes down (keeps in Photos) or deletes; a team's coaches take a photo off but can't
+  put it back (it lands in the club's Photos as "needs your decision"); a parent emails the club or changes their own
+  answer · **D2** the parent's line under every team photo with the club's email; a club that shows no families' email
+  shows no photos.
+- **Storage (`/strategy`).** **S1** the shelf rides `module_public_site` (League Plus, Club, Club · Association), no new
+  key · **S2** the team photo place also needs `module_rep_teams` · **S3** 2,000 photos per club on every plan · **S4**
+  full refuses new photos with a plain line and never removes one that shows; a lapsed plan keeps the 12-month clock.
+- **Legal.** **Q1** new Privacy, Data Terms and Terms versions, with the Privacy §13 email, before any photo shows; the
+  photo features stay behind a switch until then · **Q2** private storage, served only after a check on every request
+  · **Q3** a photo held by a No clears after 90 days · **Q4** adults are background only unless they chose to show
+  themselves · **Q5** owners, admins and the News and Photos holder see which player holds a photo back; coaches never
+  do · **Q6** a parent who writes to us is forwarded to the club, and our staff take the photo off if the club hasn't
+  acted in 10 days.
+
+Earlier rulings this stage must hold (do not re-open): T1 (two passes, nothing new in public in Pass 1), T2 (no Photos
+page, no album; a post is the unit and posts are Stage 4's), T3 (News and Photos drawn here), C6, C8 softened, A8, A13,
+A14 (asked every season), A15, A16, C9, E9 and P1–P5, A12's middle path (Stage 4 draws it). The location-data fix is
+committed (`9e751cbcb`); build on its one re-save (`lib/org-image-resave.ts`), do not fork it.
+
+### Findings from the reviews that are now build rules (not asks)
+
+- **A coach never learns why a photo is held.** One chip, "Held", line "Not on the site right now. The club is holding
+  this photo." for every reason (`/ux`: on a two-player photo, any cause names the family). No coach route returns an
+  answer, a blocking player's name or the reason.
+- **The tryout answer never reaches the evaluators' scorecards or a coach's screen**, and the tryout card says so
+  (`/legal` MUST-FIX 1).
+- **The News and Photos holder sees answers by name but does not record them** (`/legal` S2): only owners and admins
+  record.
+- **"Nobody in these photos can be recognized: no player, no other child, no adult."** is the no-team tick, and the
+  banner's "Upload a photo" files the picture on the shelf under no team with that tick (`/legal` MUST-FIX 5). The
+  banner no longer uploads straight to the public bucket.
+- **The clock:** 12 months after a photo was sent or last shown, whichever is later; a photo on a page never clears;
+  a photo held by a No clears 90 days after that No unless it is chosen again (it never comes back by itself).
+
+## Read first (delegate broad reading to a helper; open the lines a conclusion turns on yourself)
+
+- The drawing, all 12 tabs, and `/db`'s read as recorded in the drawing's tab 11 and the plan's Progress
+  ("Stage 3 Part 2 drawn").
+- The legal registry `lib/legal-documents.ts` (header: how a version is drafted, frozen and registered; why a version is
+  named for the promote day), `lib/legal-draft-preview.ts`, and the four 2026-11-28 files (the sponsorship versions,
+  frozen in the working tree, publishing with the sponsorship release).
+- Part 1's census lines: the banner route, the private document route that signs links (`roster/[playerId]/documents/
+  [docId]/route.ts:53`, the pattern NOT to copy for photos), `lib/club-form-family.ts` (document ticks, the sign-up
+  write), `components/league/SignupFormFields.tsx` (`QuestionField` yes_no), `YourSignup.tsx` / `YourSignupForm.tsx`,
+  `components/rep-teams/TryoutRegisterForm.tsx`, `lib/coach-capabilities.ts` and `CoachStaffSheet.tsx`, `lib/roles.ts`
+  and `ManageMemberDialog.tsx`, `lib/admin-kit-nav.ts` (Public site's places), `components/public/ClubSiteHome.tsx` and
+  its CSS (the banner strip), `app/[orgSlug]/teams/[teamSlug]/page.tsx`, `lib/club-share.ts` (the "never a player" share
+  guard), `LookPanel.tsx`.
+- The form-files sweep (`app/api/platform-admin/club-form-files-sweep/route.ts`) and the `club_form_storage_removals`
+  queue: the pattern for the clear-out and for file removal on delete.
+
+## Session 3A — the policy wording (drafts for the owner; nothing anyone sees)
+
+Q1 makes this the long pole: answers only come in at sign-up, and the question cannot go live until the new wording is
+served. Start it first; the build sessions can run while the owner reads it.
+
+1. Run `/legal` to draft the new versions from the review's §4 (draft wording) and §8 (the finished drawing's
+   conditions): Privacy (the exception at the "never shown on public pages" and "roster" sentences; a **Photos**
+   paragraph: coaches send, location and device details are taken out, nothing public until the club chooses, the answer
+   record with its sentence, version, time and who recorded it, the 12-month and 90-day clocks, no backup copy), Data
+   Terms (:38 and §12, the same exception), Terms ("Public pages" gains "and photos" and the club's responsibilities:
+   who is in a photo, the right to publish it, taking down its own social media posts). Start each draft from the
+   **2026-11-28** text (the newest), in `docs/agents/legal/drafts/`, with `draftPath` set so the dev preview reads it.
+2. **The Privacy §13 email** ("a new use … emailed to account holders before it takes effect"). Find whether a policy
+   change email exists. If it does, write this one's words with `/legal` and `/marketing`. If it does not, stop and
+   route its build to `/plan` as a Stage 3 item; it must send before the version is current.
+3. Publish the three drafts side by side with today's text as one Artifact for the owner, changed sentences marked. **The
+   owner approves the words; nothing is frozen without that approval.** If the owner wants the sponsorship release and
+   this one to ship together, that is his call (Q1 A keeps them separate).
+   **DONE 2026-11-27:** drafts in `docs/agents/legal/drafts/` (`PRIVACY_POLICY.md` PH1–PH7, `DATA_TERMS_FOR_ORGANIZATIONS.md`
+   DH1–DH4, `TERMS_OF_SERVICE.md` TH1), side by side at https://claude.ai/artifact/EGiWGkKbCc5NScnBrzhjG3; owner: "words
+   approved, Terms minor". **Not frozen, on purpose** (a change from this step as first written): freezing moves `current`,
+   and the next promote would serve the photo text before the §13 email. The freeze moves to Session 3A2.
+4. `/accounting` has nothing here. Record the versions and the email in the plan's Progress and in
+   `docs/agents/legal/PUBLISHED_CLUB_RELEASE_DOCUMENTS_NOTES.md` (or its successor).
+
+## Session 3A2 — the policy notice (added by `/plan` 2026-11-27; runs beside 3B, needs nothing from it)
+
+Privacy §13: "If a change means we will use your information in a new way … we will tell account holders by email
+**before** it takes effect." 3A found no such email anywhere in the product; no version has ever sent one. This session
+builds it, then freezes the three approved versions. It is the long pole: the version can take effect only 30 days after
+the send, and the family's question waits for that.
+
+1. **A version with a future effective date (the registry's deferred `upcoming`, `lib/legal-documents.ts` header
+   :30-32).** **RULED A by the owner 2026-11-27** ("3A2 is A"); build A, B is recorded for the reasoning only. **A** `current` is computed: the newest registered version whose
+   date is today or earlier (Toronto day). A version frozen with a later date is served at its own address
+   (`/legal/privacy/<date>` and the others) with "Takes effect {date}" under the title, and the page in force carries one
+   line, "A new version takes effect on {date}. Read it.", so it takes effect on the date the email names without a
+   release landing that day. **B** a second promote on the effective day moves `current` by hand (no code change to the
+   acceptance contract, but a slipped promote makes the email's date untrue). Under A: `oldestAccepted` is untouched (all
+   three are minor), a door records the version in force on the day of the tick, and the frozen-file and never-rename
+   rules hold (the date is fixed the day production first serves it). The Data Terms in force stay "the newest at or
+   before the Terms in force". The tests that pin `current` to the newest file change with it; `/legal` reads the page
+   lines.
+2. **The notice email.** One email per account holder naming all three documents: the date they take effect (at least
+   30 days after the send), the one new use in a sentence, a link to each new version's own address, no offer, plan or
+   price line, our contact. Words by `/legal` then `/marketing` in one pass, from the Privacy draft's "Before this can be
+   published" item 2; `/legal` also says how CASL treats it (identification, and whether it carries an unsubscribe).
+   **Who:** every account with a confirmed email, not platform staff, not fixture or demo users, and none whose only org
+   is a preview club (Track P's mark). Families without an account are not account holders: their consent is the photo
+   question itself.
+3. **The send.** A platform-admin action, "Send the notice", that the owner presses (it emails every account holder;
+   never automatic). **Migration-first:** a record of one row per account per notice (the documents, the version, the
+   user, when sent; unique on account and notice) so a second press sends only to accounts not yet sent, and a send that
+   stops part way resumes. Batches within the email provider's limits; each email with an idempotency key (the Payments
+   Terms notice job, `lib/online-payment-owner-notices.ts` `sendTermsNotices`, is the pattern). A count before the press
+   ("This sends to N account holders"), a count after. `DATA_DICTIONARY.md`, `refresh:snapshots`, `check:dictionary` in
+   the same unit; dev apply on the owner's word; the production step in `MANUAL_PROD_STEPS.json`.
+4. **Freeze the three versions** once the effective date is set (the first promote day after the send plus 30 days, or
+   later): `lib/legal-documents/{privacy,terms,data-terms}/<date>.md`, the customer text exactly as approved, each sha256
+   registered, `draftPath` back to null, the drafts deleted. A word that changes after the 2026-11-27 approval needs the
+   owner again.
+5. **Guard tests:** the email names every document whose version is upcoming; nothing sends without the press; a second
+   press sends nobody twice; an upcoming version is readable at its address and is not `current` until its date.
+6. Records: `PUBLISHED_CLUB_RELEASE_DOCUMENTS_NOTES.md` (the versions, the send's date and count), the plan's Progress.
+
+Widening, NOT this session's scope: the Data Terms §6 promise ("Before a new company starts handling Customer Data, we
+email your organization's owners at least 30 days ahead") has no code either, and Terms §18's 30-day email for a
+significant change is the same machine. Build 3A2's send so a second audience (owners only) is a small later change; do
+not build that audience now.
+
+## Session 3B — the database, private storage and the one rule (nothing anyone sees)
+
+1. **The migration**, numbered after the highest in `supabase/migrations/` at commit time (556 when written). From
+   `/db`'s read:
+   - **`photo_answers`**, append-only: the club, exactly one subject (a house league sign-up, a tryout application, or
+     a rep roster place, each its own nullable reference with a check that one is set, the continuity-link table's
+     pattern), the answer (yes or no), the words' version and the exact sentence shown, who recorded it (family or club,
+     and the user for a club record), the guardian's name and the date for a written one, the guardian email, when.
+     The current answer is the subject's latest row; a change or withdrawal is a new row. **Never keyed to the child's
+     family record** (`org_children_join` deletes the absorbed child and its cascades). **Not `family_consents`** (its
+     scope and basis checks, yes-only rows, no version, no recorder). The effective answer for a roster place is its
+     latest club-recorded row, else its source tryout's answer (P3), read at query time, never copied.
+   - **`photos`**: the club, team and season together or neither (a check), an optional rep game and an optional
+     tournament registration (both set to null if deleted) with a name-free event label and date kept on the photo,
+     the sender and their staff membership (set null), the sender's tick (time and words' version), the private storage
+     path (ours, never the phone's name), the state, the label, who chose it and when, `clear_after`. Season comes from
+     the game's season when a game is given, else the team's working year at send, frozen at insert.
+   - **`photo_subjects`**: the photo and the roster place, written at the pick; **set null on delete, and a null
+     subject keeps holding the photo back until the club clears it** (a removed player can never release a photo).
+     Every untick of a held-back player keeps who and when.
+   - **`photo_placements`**: the photo, the place (team page or banner), who chose it and when, taken down (who, when),
+     taken off by a coach (who, when). One team photo per team and season, one banner per club (partial unique
+     indexes). The club's banner pointer, if one is kept, is set null on delete and the home falls back to no banner.
+   - **`photo_storage_removals`**: a queue filled by a delete trigger, the form-files pattern, so a cascade never
+     orphans a file.
+   - The "News and Photos" capability key on members (owner and admin on by default; `lib/roles.ts` and the
+     role-defaults guard).
+   - RLS on with no policies and no grants to anon or authenticated (the house posture); every new table gets its
+     service-role grant.
+   In the same unit: `DATA_DICTIONARY.md` entries, `npm run refresh:snapshots`, `check:dictionary`. **Applying to dev
+   needs the owner's word in this session**; add the production step where the release reads it
+   (`supabase/migrations/MANUAL_PROD_STEPS.json`). `/db` reads the migration before it is applied.
+2. **Private storage.** A new private bucket, the shape of migration 513's. Path `{org_id}/{photo_id}.jpg`.
+3. **The one rule**, in two halves that every caller uses and nothing else: a service-role SQL function for the data
+   (placed, not taken down, not taken off by a coach, every counted subject's effective answer is yes, a blank counts
+   as no) and one server helper for the rest (the club shows a families' email, `module_public_site` and, for a team
+   photo, `module_rep_teams`, the photo switch is on, the org is not a test or preview club). Computed at read time;
+   never a stored "showable" flag.
+4. **The photo route.** Streams the bytes after the rule passes; **no signed links** (a link made before a No still
+   opens after it). Sends `Cache-Control: no-store` and `X-Robots-Tag: noindex`; uploads with a zero cache time. One
+   "not found" for missing and not allowed. Check how the host's CDN treats `no-store` on dev or staging and say what you
+   found. The page that embeds a photo reads the same rule.
+5. **The photo switch.** Off by default; on only where the new versions from 3A are current. Every photo surface,
+   including the family's question, reads it.
+6. **Guard tests, the database half:** the route and every page call only the rule; a photo that may not show returns
+   not found; a removed roster place keeps holding; a new season starts with no answers; a withdrawal hides at once; no
+   coach route imports the answers module; the answers' words have one home with a version.
+
+## Session 3C — the family's question (Pass 1, behind the switch)
+
+**Gate before code:** tab 2 (house league card, computer and phone), tab 3 (the tryout card) and tab 4 (Your sign-up)
+are the spec. The camp card only if camp sign-ups exist (start condition 5).
+
+1. **The words** live in one module with their version (P5), exactly as plan §10 "Stage 3 (drawing)". The card's
+   fixed words sit once at its top; one question per child below them (a deliberate change from `QuestionField`'s
+   per-question help, named on tab 2).
+2. **House league sign-up:** a "Photos · optional" card after "Documents and agreement" (the club-email box stays
+   inside that card), one `QuestionField`-style Yes/No per child, neither picked, "Clear my answer" under a picked one,
+   "A blank answer counts as No." The answer is written by the route, fail-closed blank, with its own write path: the
+   sign-up's own answers lock when teams are made and this one must not (`/db` trap 4).
+3. **Your sign-up:** a Photos block per child that stays changeable after the lock ("You can change these any time this
+   season."), "No answer yet, so it counts as No" with Answer for an older sign-up (W5), the change window, and the
+   saved line in §10's words. A No hides at once.
+4. **The tryout form:** its own "Photos · optional" card after "Before you submit, please confirm", the question
+   "Photos that include this player, if they make the {team} for {year}", "Your answer has no effect on whether this
+   player makes the team. The coaches and evaluators never see it.", the change line naming the club's email. Guard
+   test: the answer never reaches a scorecard, the evaluators' screens or a coach.
+5. **Help (`/docs`):** remove the house league help's "a photo release" suggestion and its search words
+   (`lib/help-content/house-league.tsx` ~:335, :266-267, :1389); a family line for Your sign-up.
+
+## Session 3D — the coach's send
+
+**Gate before code:** tab 5 is the spec (the glance row, the team's Photos page, the game row, the tournament button on
+a computer and a phone, the send window, sending and part failure, the chips table). Rep staff only; no house league
+door (the note on tab 5).
+
+1. **The shared re-save gains HEIC**: extend `lib/org-image-resave.ts` (do not fork it) to read an iPhone photo, apply
+   the turn, fit one large web size, write no metadata, keep no original. Prove it on a real HEIC file. A file it still
+   can't read gives tab 10's words; a video is refused ("Videos can't be sent here.").
+2. **"Send photos to the club"** on the staff sheet: a standard grant, on in every kind's preset, a switch that saves as
+   tapped (`CoachStaffSheet`); the server checks it on every send.
+3. **The doors:** the "Photos" row in "Your team at a glance" (figure: how many are on the site), the team's Photos page
+   (lime "Send photos to the club", the sent list with chips), the "Photos" row in a game's "On this event" list, and
+   "Send photos" in a tournament record's header. The game and tournament doors open straight into the phone's photos
+   with the event filled in.
+4. **The send window** (KitDialog form: full screen on a phone): thumbnails with a 44px remove, "+ Add more photos", up
+   to 20, "From" picked for you, the required tick in C8's words, "Sending publishes nothing. {Club} chooses what
+   shows.", "Send N photos"; "Sending 3 of 4…"; a part failure keeps what arrived and "Try again" sends the rest; full
+   storage keeps the photos picked and tells the club (S4).
+5. **Chips (RepChip):** Awaiting the club · Kept · On the site · Held · Taken off · Passed on · Removed, with §10's lines.
+6. **Taking a photo off:** from the photo's own screen, a question window, "Take it off"; it lands at the top of the
+   club's To look at as "needs your decision". A coach never puts it back or deletes it.
+
+## Session 3E — the club's side
+
+**Gate before code:** tabs 3, 6, 7, 9 and 10 are the spec. **Draw first, before code, and show the owner:** the Answers
+table and Record a written answer at 390, and the platform-admin door for Q6 (none is drawn).
+
+1. **Photos, a second tab on the Public site page** (the rail has no sub-rows; `familiesTabs` is the pattern), with one
+   view switch: To look at · Answers · On the site. The Public site row's count includes photos waiting. A News and
+   Photos holder without the site editor sees the page with the Photos tab only.
+2. **To look at:** groups oldest first, a band per team with a count, a door row per game or tournament (thumbnails,
+   sender and age, the team's exception only), the coach's take-offs first, the full-storage line. No lime in the list.
+3. **Look at these** (800 wide; full screen on a phone): who is in it (W1, with the untick record), the held line naming
+   who and why, "Record {name}'s written answer" for owners and admins, where it shows (in Pass 1 "Keep it for later"
+   only; Pass 2 adds the team photo), the label, "Pass on this one", "Choose this photo", "Pass on all N from this game".
+4. **Answers** (a table: Player · Answer · How it came · Date, bands No answer / No / Yes, rows open the player),
+   "Copy the question", **Record a written answer** and **Record a change** (owners and admins only; the tick in §10's
+   words; a No takes photos off at once), the new-season line.
+5. **On the site:** door rows, the photo's own window ("Choose it again", the held reason, "Delete this photo" at the
+   bottom with its own confirm, `btn-danger`), the take-down question window, the withdrawn-answer callout naming the
+   player and the social-media reminder (kept on the photo until it is deleted).
+6. **Upload photos** (the club's own): filed under a team and event, or under no team with the required tick.
+7. **News and Photos** in the member window, folded under Public site with its one-line sentence (`ManageMemberDialog`).
+   Help: a rep coach given it sees every team's answers.
+8. **Q6:** the platform-admin door to find a club's photo and take it off, with the 10-day rule written down.
+
+## Session 3F — Pass 2: the public places, then the close
+
+**Gate before code:** tab 8 is the spec (the team page on a phone and on the capture's computer geometry, the banner
+band on a phone, the banner field and its chooser).
+
+1. **A rep team's photo:** under the name on a phone, top of the side column on a computer (F1), one per team and season
+   (F3), the take-down line under it with the club's email (D2; the email opens with the team's name in its subject).
+   Alt text "Team photo", never a name. Absent, not greyed, when it may not show.
+2. **The banner on phones (A9 B):** a 130px band under the club bar, a plain centre crop (no face detection), and the
+   Look panel's words in §10 ("on computers and phones"). The banner chooser lists only photos under no team (F2);
+   "Upload a photo" files to the shelf under no team. The banner's existing public address is retired for photos from
+   the shelf: the banner is served through the photo route.
+3. **Guard tests, the leak half:** no photo in a share card, link preview, `og:image`, email, PDF, calendar feed,
+   sitemap or manifest (widen `lib/club-share.ts`'s "never a player" guard to name the team photo and the banner); no
+   name in alt text, file name or label; no photo or caption reaches any AI service.
+4. **The clear-out:** the sweep route (12 months; 90 days after a No) and its removal queue are built; **the schedule is
+   its own migration and is created only on the owner's word in that session** (shared automation, AGENCY_RULES). Until
+   it runs, nothing clears; say so in the release notes.
+5. **The close:** `/simplify`, `/review`, `/legal` (the built words against the frozen versions), `/docs` (the four new
+   articles: photos on your club's site, sending photos to your club, recording a family's written answer, taking a
+   photo down; the site editor's banner entry), `/marketing` (one pass over the shipped words), `/design` against the
+   drawing. Then the walks (Owner QA Ledger; one purpose per walk: the family's question, the coach's send, the club's
+   pick and take-down, the public places), with exact logins. Demos follow the product through `/demos`: drawn or
+   licensed pictures of fields and crowds from behind, never a real club's photos, never a child.
+
+## Hard limits (every session)
+
+- No AI-written words; no photo or caption sent to an AI service (the Data Terms); no face detection anywhere.
+- No child named in any public place, alt text, file name, label or caption. Names appear only on the club's private
+  screens, and never on a coach's.
+- No player photo in posters, share images, previews, downloads, emails or push. Nothing is emailed about photos to
+  anyone (W4, W5, legal CASL note); statuses live on the screen of the person they are for.
+- Every picture re-saved through the one helper without location data; no original kept beyond one large web size; no
+  video stored.
+- Photos are never in a public bucket and never served by a signed link.
+- Times only "8:00 a.m." through `formatTime()`; dates through the project's date helpers.
+- No motion; no follow, alert or share control in a browser.
+- Words come from §10; anything new goes to `/marketing` in one pass before the walk.
+- No commit without the owner's word; no push.
+
+## Release order (for `/release`; no dates)
+
+1. The notice (3A2) on production with the three versions frozen as upcoming; the owner presses "Send the notice"; the
+   versions take effect by themselves on their date, at least 30 days later (3A2 ruled A, 2026-11-27).
+2. The migration on production (3B), then the clear-out schedule only with the owner's yes (3F).
+3. The code, with the photo switch off.
+4. The location fix's one-time pass (`scripts/resave-org-images.mjs --prod --write`), with the owner's yes.
+5. The switch on, **only when both hold**: the new versions are current (step 1), and the clear-out schedule exists
+   (step 2; 3A's finding: the 90-day promise can fall due 90 days after the first No, and nothing clears until it runs).
+
+## Done means
+
+Pass 1 and Pass 2 built to the drawing, every ruling above held, the guard tests in place, the help and words
+settled, the walks passed, and nothing public until the new policy versions are served. Records: the plan's Progress
+and §6, §10 if words changed, the PM brief if scope moved, the board line (phase and next), the Owner QA Ledger.

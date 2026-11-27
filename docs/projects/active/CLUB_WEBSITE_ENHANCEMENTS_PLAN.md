@@ -336,7 +336,17 @@ prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where
   *(The three tensions ruled 2026-11-27 as recommended: two passes, drawn to A15, the permission drawn here (§7). Drawn
   2026-11-27: [CLUB_WEBSITE_STAGE3_DRAWINGS.html](CLUB_WEBSITE_STAGE3_DRAWINGS.html),
   https://claude.ai/artifact/5Ru27Gr32MnaQ5vde4BGuH; `/marketing`, `/legal`, `/ux`, `/db` and `/design` run and applied;
-  25 asks **ruled 2026-11-27, all as recommended** (A9 = B: the banner on phones too; §7). Next: the build prompt.)*
+  25 asks **ruled 2026-11-27, all as recommended** (A9 = B: the banner on phones too; §7). Build prompt written
+  2026-11-27: [CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md](CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md), six sessions: 3A the policy
+  wording (drafts for the owner), 3B the database, private storage and the one rule, 3C the family's question, 3D the
+  coach's send, 3E the club's side, 3F the public places and the close.)*
+  *(3A done 2026-11-27: the three versions' words owner-approved, the Terms change minor; held unfrozen until the notice
+  email exists. **Added by `/plan` 2026-11-27: Session 3A2, the policy notice** (Privacy §13 owes account holders an
+  email before a new use takes effect, and the product has none): a version can be frozen with a future effective date,
+  read at its own address and take effect on that date by itself; one email to every account holder, sent by the owner's
+  press in platform admin, at least 30 days before. Runs beside 3B. **The photo switch also waits for the clear-out
+  schedule** (3F), or the 90-day promise can fall due with nothing running. Both are in the build prompt's release
+  order.)*
 - [ ] **Stage 4 — News (idea 4).** Third tenant: the automatic posts and the admin's own. *(Club events, E1–E3: the
   home's "Coming up" rows, the News page opening with "Coming up", the News tab shown for a coming event alone; no
   Events tab.)*
@@ -1881,10 +1891,48 @@ the demos follow the product and are curated with `/demos`, never as a build ste
 - 2026-11-27 — **The location-data fix committed** (`9e751cbcb`, owner: "yes commit the location fix"), on its own,
   after its three test files passed again (45 tests). Its one-time pass over stored pictures runs on production at the
   promote, with the owner's yes.
+- 2026-11-27 — **Stage 3 build prompt written** (owner: "write the Stage 3 build prompt"):
+  [CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md](CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md). Six sessions; 3A (the policy wording) goes
+  first because answers only come in at sign-up and the question cannot go live until the new wording is served. The
+  reviews' findings are written in as build rules (the coach's one cause-free "Held", the tryout answer kept from
+  evaluators, the holder sees but does not record, the no-team tick, the clock). Three things the build must draw before
+  code (none was drawn): the Answers table and Record a written answer on a phone, and the platform-admin door for Q6.
+  Owner's-word points named: the new policy versions, applying the migration to dev, the clear-out schedule, the
+  location fix's production pass, any commit.
 - 2026-11-27 — **The owner ruled Stage 3's 25 asks, all as recommended** ("Stage 3 asks: all as recommended"): A9 = B,
   the rest A (§7). The page's Asks tab now says so. Next: the build prompt. S1–S4 (the shelf on the public site's plans,
   team photos Club-only, 2,000 photos a club, full refuses new photos) are plan and gate facts for `/strategy` to log
   and to reconcile with `PLAN_PRICING_FACTS.md` before any gate is written.
+- 2026-11-27 — **Stage 3 Session 3A: the three policy drafts written; waiting for the owner's approval of the words.
+  Nothing frozen, nothing built, nothing committed.** Start conditions read: the 25 rulings are ticked; Milton's answers
+  are not in; `GUARDIAN_TIER_ENABLED` is unset on production (the Amplify `master` branch; `true` only on the `dev`
+  branch, staging), so R3 stands. `/legal` drafted Privacy (PH1–PH7), Data Terms (DH1–DH4) and Terms (TH1) from the
+  2026-11-28 texts in `docs/agents/legal/drafts/` (`PRIVACY_POLICY.md`, `DATA_TERMS_FOR_ORGANIZATIONS.md`,
+  `TERMS_OF_SERVICE.md`); `draftPath` set for Terms and Privacy so the dev preview reads them (the Terms draft carries
+  §20's product words from `b891e6bbb` so the two §20 tests have their source; the legal tests pass, 269/274 with 5
+  skipped by design). Side by side for the owner: https://claude.ai/artifact/EGiWGkKbCc5NScnBrzhjG3. **Findings:**
+  (1) **No policy-change email exists** (no version has ever sent one; each was judged minor). Photos are a new use under
+  Privacy §13, so the email is owed before the versions are current: **its build is a Stage 3 item for `/plan`**
+  (closest pattern: the Payments Terms notice job; the registry's deferred `upcoming` field so the new text is readable
+  before it is current). (2) **The clear-out must be scheduled before the photo switch goes on**, or PH5's 90-day
+  promise can fall due with nothing running (the prompt puts the schedule in 3F on the owner's word). (3) A rep coach
+  given News and Photos sees every team's answers (3E item 7), so "coaches never see" was reworded to "coaching a team
+  never shows a coach an answer". (4) PH6 ("it no longer opens, even for someone who saved its web address") depends on
+  3B's finding on the host's cache and `no-store`. (5) The Terms change is recommended minor under §18 (owner call).
+  Owner calls open: approve the words; TH1 minor or significant; the clear-out before the switch.
+- 2026-11-27 — **The owner approved the three versions' words and ruled the Terms change minor** ("words approved, Terms
+  minor, run /plan for the email"). **Not frozen, on purpose:** freezing moves `current`, and the next promote (the
+  sponsorship release is ahead) would serve the photo text before the §13 email; the drafts are marked approved and
+  the freeze moves to 3A2. **`/plan` added Session 3A2, the policy notice** (build prompt): a version frozen with a
+  future effective date, read at its own address and in force on that date by itself (ask A, recommended; B a second
+  promote); one email to every account holder on the owner's press in platform admin, a record per account so nobody
+  gets it twice, at least 30 days before; then the freeze. It runs beside 3B. The release order now holds the photo
+  switch until the versions are current **and** the clear-out schedule exists. Widening recorded, not scoped: the Data
+  Terms §6 new-company email to owners has no code either; 3A2's send is built so that audience is a small later
+  change. Nothing built.
+- 2026-11-27 — **The owner ruled 3A2's ask A** ("commit, and 3A2 is A"): the new versions take effect by themselves on
+  the date the notice email names (`current` computed from the registered dates), not on a promote that day. 3A's
+  drafts, the records and 3A2 committed on the same word.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
