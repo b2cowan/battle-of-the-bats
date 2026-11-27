@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-04T21:39:10.623Z",
+  "generated": "2026-11-27T20:19:32.826Z",
   "entries": {
     "coach-roster-add-player|768|tap-floor|button·Add parent / guardian contact": {
       "reason": "FOUND, NOT FIXED (Club Tier Stage 14 S3 measured Add Player for the first time, 2026-11-04). The shared CoachFormDisclosure toggle is 37px at touch widths on every form that uses it; the fix belongs to that shared control (one change, every form), not to this session. Raised with the owner in the S3 hand-off.",
@@ -10374,6 +10374,254 @@
     },
     "admin-rep-team-start-season-players|768|tap-floor|input·<input>": {
       "reason": "ACCEPTED, not deferred (Club Tier Stage 14a, the same decision as admin-rep-team-start-season). The TARGET is the label row, not this box: each choice, carry and player in the Start next season window is a <label> with a 44px min-height at touch widths, and a tap anywhere in it toggles the box. A 44px native checkbox is the wrong fix.",
+      "detail": "16px tall (floor 44)"
+    },
+    "coach-help-drawer|361|tap-floor|a·Families say if they’re coming": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link inside a help sentence that also reads as plain text; the same on the live site.",
+      "detail": "17px tall (floor 44)"
+    },
+    "coach-help-drawer|768|tap-floor|a·Families say if they’re coming": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link inside a help sentence that also reads as plain text; the same on the live site.",
+      "detail": "17px tall (floor 44)"
+    },
+    "admin-org-billing|361|tap-floor|a·Terms of Service": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link inside a paragraph on a billing page; the same code is on the live site.",
+      "detail": "15px tall (floor 44)"
+    },
+    "admin-accounting-allocation-new|361|tap-floor|input·Bill UAT Free Team": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-families-duplicates|361|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "18px tall (floor 44)"
+    },
+    "admin-families-duplicates-children|361|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "18px tall (floor 44)"
+    },
+    "admin-family-child-split|361|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-public-site-look|361|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "18px tall (floor 44)"
+    },
+    "admin-public-site-look-ask|361|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "18px tall (floor 44)"
+    },
+    "admin-hl-season|361|control-offscreen|button·Parts walk league 2027Jan 4 – Feb 26, 20": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-season|361|control-offscreen|button·2026 Fall House LeagueOct 28, 2026 – Jan": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-ledger|361|control-offscreen|button·Parts walk league 2027Jan 4 – Feb 26, 20": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-ledger|361|control-offscreen|button·2026 Fall House LeagueOct 28, 2026 – Jan": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-notifications|361|control-offscreen|button·Parts walk league 2027Jan 4 – Feb 26, 20": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-notifications|361|control-offscreen|button·2026 Fall House LeagueOct 28, 2026 – Jan": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-registrations|361|tap-floor|input·Select Aiden Patel": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "22px tall (floor 44)"
+    },
+    "admin-hl-registrations|361|tap-floor|input·Select Wyatt Dubois": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "22px tall (floor 44)"
+    },
+    "admin-hl-registrations|361|control-offscreen|button·Parts walk league 2027Jan 4 – Feb 26, 20": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-registrations|361|control-offscreen|button·2026 Fall House LeagueOct 28, 2026 – Jan": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-schedule|361|control-offscreen|button·Parts walk league 2027Jan 4 – Feb 26, 20": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-schedule|361|control-offscreen|button·2026 Fall House LeagueOct 28, 2026 – Jan": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-schedule-add-game|361|control-offscreen|button·Parts walk league 2027Jan 4 – Feb 26, 20": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-schedule-add-game|361|control-offscreen|button·2026 Fall House LeagueOct 28, 2026 – Jan": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-standings|361|control-offscreen|button·Parts walk league 2027Jan 4 – Feb 26, 20": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-standings|361|control-offscreen|button·2026 Fall House LeagueOct 28, 2026 – Jan": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-teams|361|tap-floor|a·Review on Registrations": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link under a sentence; the same code is on the live site.",
+      "detail": "15px tall (floor 44)"
+    },
+    "admin-hl-teams|361|control-offscreen|button·Parts walk league 2027Jan 4 – Feb 26, 20": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-teams|361|control-offscreen|button·2026 Fall House LeagueOct 28, 2026 – Jan": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-org-billing|768|tap-floor|a·Terms of Service": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link inside a paragraph on a billing page; the same code is on the live site.",
+      "detail": "15px tall (floor 44)"
+    },
+    "admin-calendar-empty-week|768|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: a checkbox inside a closed filter menu; its label is 44px.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-schedule|768|tap-floor|button·See why": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link at the end of a sentence. New in this release.",
+      "detail": "19px tall (floor 44)"
+    },
+    "admin-schedule-dates-off|768|tap-floor|button·See why": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link at the end of a sentence. New in this release.",
+      "detail": "19px tall (floor 44)"
+    },
+    "admin-schedule-send|768|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: a checkbox inside a closed filter menu; its label is 44px.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-schedule-send|768|tap-floor|button·See why": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link at the end of a sentence. New in this release.",
+      "detail": "19px tall (floor 44)"
+    },
+    "admin-accounting-allocation-new|768|tap-floor|input·Bill UAT Free Team": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-families-duplicates|768|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "18px tall (floor 44)"
+    },
+    "admin-families-duplicates-children|768|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "18px tall (floor 44)"
+    },
+    "admin-family-child-split|768|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-public-site-look|768|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "18px tall (floor 44)"
+    },
+    "admin-public-site-look-ask|768|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "18px tall (floor 44)"
+    },
+    "admin-hl-registrations|768|tap-floor|input·Select all": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "22px tall (floor 44)"
+    },
+    "admin-hl-registrations|768|tap-floor|input·Select Aiden Patel": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "22px tall (floor 44)"
+    },
+    "admin-hl-registrations|768|tap-floor|input·Select Wyatt Dubois": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "22px tall (floor 44)"
+    },
+    "admin-hl-schedule|768|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: a checkbox inside a closed filter menu; its label is 44px.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-hl-teams|768|tap-floor|a·Review on Registrations": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link under a sentence; the same code is on the live site.",
+      "detail": "15px tall (floor 44)"
+    },
+    "admin-t-settings-subscription|361|tap-floor|a·Contact us": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link inside a paragraph on a billing page; the same code is on the live site.",
+      "detail": "15px tall (floor 44)"
+    },
+    "admin-t-settings-subscription|361|tap-floor|a·Terms of Service": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link inside a paragraph on a billing page; the same code is on the live site.",
+      "detail": "33px tall (floor 44)"
+    },
+    "admin-t-settings-subscription-panel|361|tap-floor|a·Contact us": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link inside a paragraph on a billing page; the same code is on the live site.",
+      "detail": "15px tall (floor 44)"
+    },
+    "admin-t-settings-subscription-panel|361|tap-floor|a·Terms of Service": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link inside a paragraph on a billing page; the same code is on the live site.",
+      "detail": "33px tall (floor 44)"
+    },
+    "admin-t-settings-subscription|768|tap-floor|a·Contact us": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link inside a paragraph on a billing page; the same code is on the live site.",
+      "detail": "15px tall (floor 44)"
+    },
+    "admin-t-settings-subscription|768|tap-floor|a·Terms of Service": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link inside a paragraph on a billing page; the same code is on the live site.",
+      "detail": "33px tall (floor 44)"
+    },
+    "admin-t-settings-subscription-panel|768|tap-floor|a·Contact us": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link inside a paragraph on a billing page; the same code is on the live site.",
+      "detail": "15px tall (floor 44)"
+    },
+    "admin-t-settings-subscription-panel|768|tap-floor|a·Terms of Service": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link inside a paragraph on a billing page; the same code is on the live site.",
+      "detail": "33px tall (floor 44)"
+    },
+    "admin-hl-registrations-registrar|361|tap-floor|input·Select Aiden Patel": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "22px tall (floor 44)"
+    },
+    "admin-hl-registrations-registrar|361|tap-floor|input·Select Wyatt Dubois": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "22px tall (floor 44)"
+    },
+    "admin-hl-registrations-registrar|361|control-offscreen|button·Parts walk league 2027Jan 4 – Feb 26, 20": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-registrations-registrar|361|control-offscreen|button·2026 Fall House LeagueOct 28, 2026 – Jan": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows.",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-registrations-registrar|768|tap-floor|input·Select all": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "22px tall (floor 44)"
+    },
+    "admin-hl-registrations-registrar|768|tap-floor|input·Select Aiden Patel": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "22px tall (floor 44)"
+    },
+    "admin-hl-registrations-registrar|768|tap-floor|input·Select Wyatt Dubois": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "22px tall (floor 44)"
+    },
+    "platform-orgs|361|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
+      "detail": "16px tall (floor 44)"
+    },
+    "platform-orgs|768|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
       "detail": "16px tall (floor 44)"
     }
   }
