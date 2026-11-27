@@ -89,6 +89,16 @@ one: the game stays marked until both reopen, and its coach isn't emailed again.
 the owner's walks. Success looks like: a parent reads one plain line for a rained-out park, never three that say the same thing, and the admin is never
 told the site changed when it did not.
 
+**Photos (Stage 3, drawn 2026-11-27; its 25 asks ruled the same day, all as recommended, so the banner shows on phones too).** Built in two passes: first everything private (new privacy
+wording, a family's yes or no at sign-up and on the rep tryout form, a rep coach sending photos from a phone, the club's
+Photos inbox and pick, take-down), then the first public places (a rep team's photo and the club banner, which the
+drawing recommends showing on phones too). Families answer once per child per season; a blank answer means no; they
+can change it later, and a No takes the photo off the site at once. A coach never learns why a photo is held back, so
+no family's answer leaks. A club volunteer can be given a "News and Photos" setting to choose photos without the rest
+of the site editor. House league coaches send with News (Stage 4), because their teams have no public page yet. Success
+looks like: a rep coach sends from the field in a few taps, the club picks in a minute, and no child shows on the site
+unless their family said yes.
+
 **Added from Milton Bats' meeting (2026-11-24, proposed, not drawn or ruled): the club's own feed.** The club wants to
 promote wins and tournament trips on its site and already posts to Instagram. Proposed: a coach sends photos from a
 phone after a game or a trip; they reach the club already sorted by team, event and date because the schedule knows

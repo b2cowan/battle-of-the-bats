@@ -10,6 +10,36 @@
 > **Other sessions share this working copy and the dev branch.** Re-read the plan and the board line before writing
 > them, and commit only your own lines (`reference_partial_commit_shared_tree.md` in auto-memory), never `git add -A`.
 
+## ⟶ Part 1, the two hearings and the three tensions are DONE (2026-11-27). Start at Part 2.
+
+- **Do not redo Part 1.** Its findings are the plan's Progress entry "2026-11-27 — Stage 3 Part 1 done" (items 1–9, with
+  file and line). Captures: `docs/projects/active/club-website-stage3/today/` (390 and 1280, Kestrel Bay on dev; scripts
+  `.probe/club-website-stage3/`, sign-in in `lib.mjs`). Two screens could not be captured: **Kestrel Bay has no banner on
+  dev** (draw the banner frames from Stage 0's `milton-staging/` capture or by hand, and say which) and **no rep tryout
+  is open on dev** (the open tryout form is drawn from its code, `components/rep-teams/TryoutRegisterForm.tsx`, and
+  marked as drawn from code). Do not upload a banner or open a tryout on dev to get a capture.
+- **`/legal` and `/strategy` are heard; do not re-run them before drawing.** `/legal`:
+  `docs/agents/legal/CLUB_WEBSITE_STAGE3_PHOTO_DRAWING_REVIEW.md` (the blocking sentences by version and line, draft
+  replacement wording, what the drawing must show, its owner questions Q1–Q6). `/strategy`: the Progress entry (the shelf
+  rides the public site's plans, no new key; a team page photo is Club-only; 2,000 photos per club on every plan; asks
+  S1–S4). Put Q1–Q6 and S1–S4 on the asks tab with their recommendations. `/legal` still reads the FINISHED drawing (Part 3).
+- **The three tensions are RULED as recommended (plan §7, "Stage 3's three tensions"); draw to them, do not re-ask:**
+  - **T1:** two build passes. Pass 1 shows nothing new in public (the new policy wording, the shelf, the family's
+    question, the rep door, the coach's send, the club's pick, take-down). Pass 2 is the first public places (a rep team
+    page's team photo and the banner). **The rep door = the photo question on the rep tryout form, plus a written yes the
+    club records itself (marked "recorded by the club"), until the guardian tier is on.** Draw what a returning rep player
+    who never tried out shows (no answer on file) and how the club records a yes.
+  - **T2:** drawn to A15 (a post is the unit, no Photos page, no album). The event grouping lives in "Photos to look at".
+  - **T3:** draw the "News and Photos" permission here, as one club-site permission beside a coach's existing grants
+    (where an owner or admin gives it, what the holder sees), a shape Team structure can absorb.
+- **Found in Part 1 that bears on the drawing:** a house league coach has no Coaches Portal team home and house league
+  has no public team page, so **the coach's send is rep staff only in Stage 3** (say so on the drawing; house league sends
+  wait for News). An iPhone's HEIC photo cannot be read today, so the "file that cannot be read" state is a real one, and
+  the build must convert HEIC. Photos must sit in private storage behind a check made on every request (`/legal` Q2).
+- **The location-data fix is BUILT** (Progress, "the location-data fix"; one re-save for every public picture, Remove
+  banner deletes the file). Draw on it as shipped; it is not this session's to change. The asks tab owes no ask for it.
+- Milton's three answers: still not in at 2026-11-27 (re-read the slot anyway).
+
 ## What this session is for
 
 A club's site today has no photo of a person anywhere. Stage 3 gives it a face without breaking a promise to families:
@@ -130,9 +160,10 @@ times only "8:00 a.m." through `formatTime()`; no motion; no follow, alert or sh
    finished drawing.
 2. **Publish ONE page** (a Claude Artifact, an HTML page, the house layout; never the canvas): the walk, the census,
    the drawings and the asks with a paste-back line. Every highlighted thing is clickable to its ask.
-3. **The asks,** a recommendation on each, option A first. Expected at least: one build pass or two; the three tensions
-   above; A9 confirmed; the rep door; who may take a photo down and how a parent asks; the storage allowance and gate
-   (with `/strategy`'s answer); the policy wording (with `/legal`'s answer). Do not ask what to do first; recommend an
+3. **The asks,** a recommendation on each, option A first. Expected at least: A9 confirmed (the banner on a phone, both
+   ways); the rep door's details as drawn (T1 ruled its shape); who may take a photo down and how a parent asks; the
+   storage allowance and gate (`/strategy`'s S1–S4); the policy wording and `/legal`'s Q1–Q6. The passes and the three
+   tensions are already ruled (2026-11-27): show them as ruled, not as asks. Do not ask what to do first; recommend an
    order.
 4. **The build's shape,** written for the build prompt: the privacy wording and the migration first (with
    `DATA_DICTIONARY.md` and `npm run refresh:snapshots` in the same unit), the passes, the guard tests (no photo

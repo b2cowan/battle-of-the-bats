@@ -333,6 +333,10 @@ prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where
   `/legal` and `/strategy` heard first, the walk and the census, then the drawing finishing Stage 0's tab 11 and idea
   7's frames, with three tensions to settle: what shows publicly before News, "albums per event" against A15, and the
   "News and Photos" permission ahead of Team structure.)*
+  *(The three tensions ruled 2026-11-27 as recommended: two passes, drawn to A15, the permission drawn here (§7). Drawn
+  2026-11-27: [CLUB_WEBSITE_STAGE3_DRAWINGS.html](CLUB_WEBSITE_STAGE3_DRAWINGS.html),
+  https://claude.ai/artifact/5Ru27Gr32MnaQ5vde4BGuH; `/marketing`, `/legal`, `/ux`, `/db` and `/design` run and applied;
+  25 asks **ruled 2026-11-27, all as recommended** (A9 = B: the banner on phones too; §7). Next: the build prompt.)*
 - [ ] **Stage 4 — News (idea 4).** Third tenant: the automatic posts and the admin's own. *(Club events, E1–E3: the
   home's "Coming up" rows, the News page opening with "Coming up", the News tab shown for a coming event alone; no
   Events tab.)*
@@ -748,6 +752,54 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   shows "Games can't be shown right now…" with a link and Try again, all or nothing; a failed check says nothing.
   Milton's three answers were still not in when he ruled (the asks tab said so). E10 (a champs day band on the season's schedule) is
   drawn on tab 5 at its recommended A and is ruled on the events drawing, not here (ruled A there, 2026-11-25).
+- [x] **Stage 3's three tensions and the location fix — RULED 2026-11-27, as recommended** (owner: "as recommended, and yes
+  build the location fix first"), on the Part 1 walk's findings (Progress 2026-11-27):
+  - **T1 what shows publicly:** Stage 3 builds in **two passes**. Pass 1 shows nothing new in public: the new Privacy
+    Policy and Data Terms wording, the shelf, the family's question, the rep door, the coach's send, the club's pick and
+    take-down. Pass 2: the first public places, a rep team page's team photo and the banner. **The rep door:** the photo
+    question is asked on the rep tryout form, plus a written yes the club records itself (P4's "recorded by the club"),
+    until the guardian tier is switched on.
+  - **T2 albums per event:** drawn to A15 (a post is the unit, no Photos page). What idea 7 loses is a gallery a visitor
+    browses; the event grouping lives on in the club's "Photos to look at" and in a News post holding several photos from
+    one event (Stage 4).
+  - **T3 the "News and Photos" permission:** drawn in this stage, as one club-site permission beside the coach's existing
+    grants, a shape Team structure absorbs (its model is a level limit, a different axis). The board's "finishes after
+    Team structure" stands.
+  - **The location-data fix (§9) is built first, on its own.** Built 2026-11-27 (Progress); commit at the owner's word.
+- [x] **Stage 3 (photos) — 25 asks, RULED 2026-11-27: all as recommended** (owner: "Stage 3 asks: all as
+  recommended"): **A9 = B** (the banner shows on phones too, as a 130px band; this replaces A9 = A of 2026-11-24), the
+  other 24 = A, in the wording below. Drawn 2026-11-27. Page:
+  [CLUB_WEBSITE_STAGE3_DRAWINGS.html](CLUB_WEBSITE_STAGE3_DRAWINGS.html),
+  https://claude.ai/artifact/5Ru27Gr32MnaQ5vde4BGuH (tab 12, paste-back). Recommended A on each
+  except **A9 = B**. Milton's three answers were not in when drawn. In the page's wording, recommendation first:
+  - *The site's face:* **A9** the banner on a phone: B a 130px band on phones too (recommended now; A keeps phones
+    leaving it out, ruled 2026-11-24 "before I confirm") · **F1** the team photo under the team's name on a phone, top
+    of the side column on a computer · **F2** only a photo filed under no team (nobody recognizable) may be the banner ·
+    **F3** one team photo per team per season.
+  - *The family's question:* **W5** families who signed up before the question answer on Your sign-up; we send nothing
+    · **H1** the house league card goes on the form in Pass 1 (B: hold it until News).
+  - *The rep door:* **R1** the tryout answer counts if the player is accepted onto that team; owners and admins record a
+    written answer or a written change ("Copy the question", "Recorded by {name} on {date}"); the News and Photos holder
+    sees but does not record (legal S2) · **R2** the Answers view lists rep teams only in Stage 3 · **R3** a rep family
+    changes its answer by writing to the club, which records it (B, a change link in the tryout confirmation email,
+    would reopen BD 2026-10-29's "no new sent links").
+  - *Sending and choosing:* **W1** the club says who is in a photo at the pick: the whole team, call-ups included,
+    counts until someone unticks a player who isn't in it (every untick keeps who and when) · **W2** every staff member
+    sends by default, a "Send photos to the club" row on the staff sheet the head coach can turn off · **W3** four
+    labels (A team photo, A win, A tournament trip, A club event; Stage 0's "a thank-you to a sponsor" dropped, P2) ·
+    **W4** waiting photos show by the sidebar count and oldest first; nothing emailed.
+  - *Take-down:* **D1** the club deletes or keeps; the team's coaches take off but can't put back (it lands in the club's
+    Photos as "needs your decision"); a parent emails the club or changes their own answer · **D2** the parent's line
+    under every team photo with the club's email; a club that shows no families' email shows no photos.
+  - *Storage (/strategy; not Stage 2's S1–S6):* **S1** the shelf rides the public site's plans, no new key · **S2** team
+    page photos on Club and Club · Association only · **S3** 2,000 photos per club on every plan · **S4** full refuses new
+    photos with a plain line and never removes one that shows; a lapsed plan keeps the 12-month clock.
+  - *Legal:* **Q1** new Privacy, Data Terms and Terms versions with the Privacy §13 email before any photo shows; photo
+    features behind a switch until then · **Q2** private storage, served after a check on every request · **Q3** a photo
+    held by a No clears after 90 days · **Q4** adults are background only unless they chose to show themselves · **Q5**
+    owners, admins and News and Photos see which player holds a photo back (legal accepted the widening from "admin
+    only" on the finished drawing) · **Q6** a parent who writes to us: forwarded, and our staff take the photo off if the
+    club hasn't acted in 10 days.
 
 ## Progress
 
@@ -1698,6 +1750,138 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   diamond then the other, and two parks from the house league schedule. The call on two separate presses (§7, Session
   2D) and §9's no-places call were both ruled later the same day, as recommended; neither is built. Stage 2 is not
   ticked: that waits on the owner's word.
+- 2026-11-27 — **Stage 3 Part 1 done (the walk and the census). Nothing drawn, built or committed; Part 2 next.**
+  Prompt: [CLUB_WEBSITE_STAGE3_DRAWING_PROMPT.md](CLUB_WEBSITE_STAGE3_DRAWING_PROMPT.md). Helpers' claims spot-checked
+  on the lines marked "verified".
+  1. *Captures* (390 and 1280, DPR 1, Kestrel Bay on dev): `docs/projects/active/club-website-stage3/today/` (20 files;
+     scripts `.probe/club-website-stage3/`, read-only): club home, the U13 Ospreys public page, the house league season,
+     the site editor's Look panel, the house league sign-up form (whole), the tryouts list and a closed tryout form, a
+     coach's team home, a live game and a finished game's sheet. **Kestrel Bay has no banner on dev**, so the banner on a
+     phone cannot be captured there; Part 2 draws it from Stage 0's Milton staging capture or by hand. **No rep tryout is
+     open on dev**, so the open tryout form was not captured. Earlier counterparts: Stage 2 `club-home`, `rep-public`,
+     `hl-public-season`; the Look panel, the sign-up form and the coach screens are new.
+  2. *Every picture upload today.* Banner: owner or admin, public bucket `org-assets`, stored exactly as sent, public
+     address, 4 MB, JPG/PNG/WebP by declared type (`app/api/admin/org-hero-banner/route.ts:64-74`, verified; limits
+     `lib/org-image-limits.ts:7-10`, verified). **Remove only clears the column; the file stays public**
+     (`route.ts:95-98`, verified). Club logo, tournament logo and the platform's preview-club logo: stored as sent in the
+     public `org-logos` bucket (`org-logo/route.ts:46-53`, `tournament-logo/route.ts:52-56`,
+     `lib/prospect-clubs-server.ts:82-91`). Sponsor logo (both doors): re-saved as a PNG, data dropped
+     (`lib/sponsor-logo-image.ts:21-35`). Team crest: a 256 px data cell, re-encoded twice, served to team members only.
+     Rules-screen files: public `resources` bucket, as sent. Every private family/permit/player file: private buckets,
+     signed links (`.../roster/[playerId]/documents/[docId]/route.ts:53`), the pattern a hidden photo can use. Replacing
+     a picture under another file type leaves the old file public. Dev: 1 club with a banner, 5 with a logo, 24
+     tournament logos, 3 sponsor logos, 20 crests; 17 stored objects across the two public buckets.
+  3. *Consent today.* House league: required document ticks (versioned, undo within 2 minutes only,
+     `lib/club-form-family.ts:333-343`) plus an optional club-email box (exact words kept, no version). Rep tryout form:
+     three boxes stored as yes/no with no words (`components/rep-teams/TryoutRegisterForm.tsx:300-367`). Guardian tier's
+     "Before you join": versioned words (`lib/family-guardian-consent.ts:21,26`). **No photo question anywhere** (the
+     sign-up capture shows the waiver and the email box only). **No consent can be withdrawn:** `family_consents.withdrawn_at`
+     is read in three places and written nowhere (verified by grep); leaving a team ends the link and stamps nothing.
+     Dev: 16 consent rows, 0 withdrawn.
+  4. *The rep door.* **None.** The guardian tier is off unless `GUARDIAN_TIER_ENABLED` is the literal 'true'
+     (`lib/family-guardian.ts:40`, verified); it is set on local dev only and has never been set on production. The one
+     rep family form is the public tryout sign-up, which asks no photo question, and a returning player who never tries
+     out (or one a coach typed in) has no answer anywhere. With no door, no rep photo ever shows.
+  5. *Who may change the site; what a coach can hand the club.* Owner or admin only (`lib/public-site-rules.ts:17`,
+     verified; `CLUB_LOOK_ROLES` in `lib/public-site-builder.ts:36`). A coach hands the club practices (hand-back, money
+     back) and payment requests, never content. A send could start at the team home
+     (`app/[orgSlug]/coaches/teams/[teamId]/page.tsx`), the game screen (`game/[eventId]`), the finished game's sheet and
+     a tournament (`tournaments/[registrationId]`). Team staff and their per-assistant grants live on
+     `rep_team_staff_memberships` (`lib/coach-capabilities.ts:~30-50,241`); a "photos" grant would be one more key.
+     House league coaches are a different record (`league_team_coaches`, some with no account) with no Coaches Portal
+     team home, and house league has no public team page (C2), so **a house league coach's photo has nowhere to show in
+     Stage 3**. **Team structure** (board `team-structure`, Planning): not drawn, not ruled; its proposed model is a level
+     limit (AD-2), a different axis from a "News and Photos" permission, which is a club-site capability.
+  6. *Pictures in practice.* sharp 0.35.3 (libvips 8.18.3) **cannot read an iPhone's HEIC** (its HEIF input is AVIF
+     only); nothing converts it. Picture inputs accept JPG/PNG/WebP only (`LookPanel.tsx:40`), and Safari should hand over
+     a converted JPEG, which keeps its location data (not tested). No body-size setting; the proxy buffers 10 MB.
+     Production builds with webpack for sharp. `prepareSponsorLogo` is the reuse point, but it is wired to a PNG logo
+     box; a shared re-save (turn, resize, strip, choose format) is the build's helper.
+  7. *Where a photo could leak.* The banner shows on the club home only (`components/public/ClubSiteHome.tsx:218`) and
+     the tournament-only org home; it is in no share card, email or PDF. Share cards use the logo and are guard-tested
+     "never a player" (`lib/club-share.ts`); a team page's card is a text card. The logo reaches emails, PDFs and share
+     cards. Manifest, sitemap and calendar feeds carry no club picture. A team photo would leak only if wired into
+     metadata, so the build's guard test names it.
+  8. *What a build needs (for `/db`).* No media table exists. Needed: a photo record (club, team, season, optional game
+     or tournament event from `rep_team_events`/`rep_team_tournament_registrations`, date, sender's staff membership,
+     private storage path, state, who picked it and when, the 12-month clock); who is in it (photo to
+     `rep_roster_players`); where it shows (team page, banner); the photo answers per sign-up with the words' version and
+     who recorded them; a withdrawal written for the first time. Storage private, served through a route that checks the
+     rule on every request.
+  9. *§9's four findings.* (a) No withdrawal: **true** for the consent record (a document tick has a 2-minute undo;
+     nothing else). (b) No take-down: **true**. (c) Location data in the banner and logos: **true**, all three plus the
+     preview-club logo; existing files would need a one-off re-save. (d) The help text: **true**,
+     `lib/help-content/house-league.tsx:335` ("a waiver, a code of conduct and a photo release. Every document is
+     required."), keywords at :266-267 and :1389. **Recommended: build the location-data fix first, on its own; it needs the
+     owner's word.**
+  **Heard before drawing.** `/legal` (`docs/agents/legal/CLUB_WEBSITE_STAGE3_PHOTO_DRAWING_REVIEW.md`, written this
+  session): no re-verify trigger has fired; the 2026-11-27 approval (the `2026-11-28` files, registered but uncommitted)
+  changes **nothing** for photos. Blocking sentences in that version: Privacy `privacy/2026-11-28.md:244` and Data Terms
+  §12 :141 ("never shown on public pages"), Privacy :180 and Data Terms :38 (no "roster" on a public page; a team photo
+  arguably is one), verified for the Privacy lines. Draft replacement wording and six owner questions are in the review
+  file (Q1 the new versions ship before any photo shows, photo features behind a switch until then; Q2 private storage
+  behind a rule-checking route; Q3 how long a photo is kept after a No; Q4 adults as subjects; Q5 who sees which player
+  blocks a photo; Q6 a parent who writes to us). `/strategy` on C9 (a recommendation, not logged): the shelf rides
+  `module_public_site` (League Plus, Club, Club · Association; `lib/plan-config.ts:97,121,146`, verified), no new key;
+  a team page photo is Club-only because only rep teams have a public page (`module_rep_teams` :124,149); 2,000 photos
+  per club on every plan, counted in photos; full refuses new sends with a plain line and never removes anything in use;
+  a lapsed plan keeps the 12-month rule. Asks S1–S4 for the drawing. Milton's three answers: still not in.
+- 2026-11-27 — **The owner ruled T1–T3 as recommended and said build the location fix first (§7). The location-data
+  fix is built; nothing committed.** One re-save every public picture now goes through, `lib/org-image-resave.ts` (the
+  bytes decide the type, the phone's turn is applied, the picture is fitted to a box, no metadata is written): the club
+  banner (2560 × 1600 box), the club logo and the tournament logo (2048 square), a preview club's logo, and a rules-screen
+  JPG/PNG/WebP (2560 square; **a widening the owner was told about before the build**: those are public phone photos
+  too); the sponsor logo now calls the same re-save. Each stores under the picture's real format and removes the same
+  name in the other two formats; **Remove banner now deletes the file** (it only cleared the column before); the banner
+  address gains the logos' `?v=` stamp. The logos' stored shape is read from the re-saved picture. A refusal shows the
+  sponsor logo's words. One-time pass for pictures stored before: `scripts/resave-org-images.mjs` (dry run on dev by
+  default; `--write`; `--prod --write` **only at the promote with the owner's yes**): re-saves in place, same name and
+  type, only what still carries metadata, and removes banner and logo files nothing points at. Checked: the new
+  `tests/unit/org-image-resave.test.ts` and the affected suites (401 tests) pass, `tsc` and eslint clean; on dev the pass
+  re-saved a planted GPS photo (upright, fitted, no metadata) and removed a planted unused banner, then found nothing on a
+  second run; dev had nothing real to clean (5 pictures, none with metadata). Through the running app as Kestrel Bay's
+  president: a GPS-tagged sideways banner was stored clean and upright, a TIFF called a PNG was refused, and Remove left
+  no file (`.probe/club-website-stage3/banner-route-check.mjs`; Kestrel ends with no banner, as it began). The logo upload
+  was not exercised in the app (it would replace Kestrel's stock logo); its route is pinned by the guard test.
+  **Not changed, said plainly:** the storage service caches a public picture, so a just-removed or just-replaced picture
+  can still open from that cache for a short while; HEIC is still unreadable (Stage 3's build).
+- 2026-11-27 — **Stage 3 Part 2 drawn and Part 3's reviews run; published; 25 asks waiting. Nothing built or
+  committed.** Page: [CLUB_WEBSITE_STAGE3_DRAWINGS.html](CLUB_WEBSITE_STAGE3_DRAWINGS.html),
+  https://claude.ai/artifact/5Ru27Gr32MnaQ5vde4BGuH (12 tabs: start here, the family's question, the rep door, changing
+  the answer, the coach's send, Photos to look at, who may pick, the site's face, take-down, every case, the build's
+  shape, asks with a paste-back). Today's captures sit beside the drawings; the banner on a phone is drawn by hand (no
+  banner on Kestrel dev, none on Milton's staging capture either); the open tryout form is drawn from its code.
+  Changes from Stage 0's tab 11, each following a ruling: the coach no longer picks who is in a photo (the club does at
+  the pick, W1); the question is optional (P1); no News post (Stage 4's); the sender's tick reads C8's softened words; a
+  coach never learns why a photo is held (one cause-free "Held · The club is holding this photo").
+  Shape as drawn: the family's question is its own card after Documents and agreement (one question per child, the fixed
+  words once at the card's top); the tryout form gets its own optional card saying the answer has no effect on selection;
+  rep families change by writing to the club, which records it (R3); Photos is a second tab on the Public site page (not
+  a new sidebar row), with one view switch To look at · Answers · On the site; Answers is a table; "News and Photos" is a
+  setting folded under Public site in the member window (sees answers by name, does not record them); a coach's send
+  comes from the glance row, a game's "On this event" list and a tournament's header; "Send photos to the club" is a
+  standard staff-sheet switch; delete lives at the bottom of a photo's own window, never on a row.
+  **Reviews, all applied before publishing:** `/marketing` (one words pass: the fixed words gained "One Yes covers
+  both" and "downloads", "Not used" became "Pass on", the video line no longer points coaches at the club's own page);
+  `/legal` (MUST-FIX all applied: the tryout card, "on the website a name is never shown", the saved line stops
+  promising the club's behaviour, Record a change, "nobody can be recognized: no player, no other child, no adult"; its
+  verdict recorded as §8 of `docs/agents/legal/CLUB_WEBSITE_STAGE3_PHOTO_DRAWING_REVIEW.md`; it accepted Q5's widening
+  to the News and Photos holder on two conditions, both drawn; no recommended letter changed); `/ux` (the coach chips
+  leaked a family's No by inference on a two-player photo, fixed; rep families had no way to change, now R3; sending,
+  part-failure and the phone tournament door drawn; a coach's take-off reaches the club as "needs your decision"; the
+  held photo's own actions); `/db` (answers get their own append-only record keyed to the sign-up, tryout or roster
+  place, never `org_children` and not `family_consents`; photos stream through one checking route with no signed links;
+  a removed roster player keeps holding photos back; a new season starts with no answers; the clear-out job copies the
+  form-files sweep and needs the owner's word; deletion requests and exports learn the answers); `/design` (the rail
+  draws Photos as a Public site tab, one lime per screen, delete off rows, Answers as a table, RepChip words, the shipped
+  staff-sheet switches and member-window fold, KitDialog widths, the team page on the capture's geometry).
+  **Left for the build prompt, not drawn:** the photo answer must not reach the evaluators' scorecards (guard test
+  named); the platform-admin door for Q6's staff take-down; the CDN's handling of "do not store" to be checked at build;
+  a rep coach given News and Photos sees every team's answers (help article). Milton's three answers: still not in.
+- 2026-11-27 — **The owner ruled Stage 3's 25 asks, all as recommended** ("Stage 3 asks: all as recommended"): A9 = B,
+  the rest A (§7). The page's Asks tab now says so. Next: the build prompt. S1–S4 (the shelf on the public site's plans,
+  team photos Club-only, 2,000 photos a club, full refuses new photos) are plan and gate facts for `/strategy` to log
+  and to reconcile with `PLAN_PRICING_FACTS.md` before any gate is written.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
@@ -1741,6 +1925,8 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   phone can carry its hidden location and device data onto a public address. The club logo and tournament logo are
   stored the same way ◦. The sponsor logo already re-saves and drops it (`lib/sponsor-logo-image.ts:31-35`). A small
   privacy fix that does not wait on this project; the owner's word to build. F8 makes re-saving the rule for every picture.
+  **Built 2026-11-27 on the owner's word** (Progress, "the location-data fix"); ticked when it is committed and the
+  production pass has run.
 - [x] `/legal` read idea 11 before it was drawn (2026-11-24): topic file
   `docs/agents/legal/MINORS_IMAGES_AND_CLUB_FEED.md`. What it set for the drawing: the photo question is its own
   yes or no, neither chosen for the family, never a condition of signing up (OPC finding #2025-005); the all-yes rule
@@ -1944,6 +2130,25 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   "It comes down by itself at midnight Sunday."); the computer table keeps the Rainout's "Time and place" column (the
   tournament and events rows the drawing dropped it for sit outside the table); a multi-day closure lists its games with
   their day in one group per program (the drawing groups by day).
+- [x] **Stage 3 (drawing, 2026-11-27), settled by `/marketing` in one pass, then `/legal`'s MUST-FIX wording.** The
+  fixed, versioned question words (P5): "{Club} may show photos that include your child, such as team, game and event
+  photos, on its website and on its own social media pages. One Yes covers both, and anyone can see them. On the website
+  a name is never shown with a photo, and photos are never used on posters, sponsor places, share images or downloads.
+  {Club} looks after its own social media posts. Once a photo is public, copies other people save can't be taken back."
+  Question "Photos that include {child}, for the {season}" (camp: "at {camp}"; tryout: "Photos that include this player,
+  if they make the {team} for {year}" plus "Your answer has no effect on whether this player makes the team. The coaches
+  and evaluators never see it."); choices "Yes, {Club} may show them" / "No, please don't"; "A blank answer counts as
+  No."; card heading "Photos · optional". Your sign-up: "No answer yet, so it counts as No", saved line "Saved. {Club}'s
+  website stops showing photos that include {child} right away, and the club has been told. Posts {Club} already made on
+  its own social media pages are the club's to take down. To ask for one, email {email}." Sender's tick: "I took these
+  or may send them. The players in them are from this team; anyone else is in the background, not the subject."
+  Sender chips (RepChip): Awaiting the club · Kept · On the site · Held ("Not on the site right now. The club is holding
+  this photo.") · Taken off · Passed on · Removed. Club: "Pass on all N", "Pass on this one", "Choose this photo",
+  "Keep it for later", labels A team photo / A win / A tournament trip / A club event, "Nobody in these photos can be
+  recognized: no player, no other child, no adult.", "Record a written answer", "Record a change", "Recorded by {name}",
+  "Copy the question", take-down "Want a photo taken down? Email {Club} at {email}". States: "{Club}'s photo storage is
+  full (2,000 photos)…", "{file} can't be read, so it won't be sent…", "Videos can't be sent here.", "Clears {date}
+  unless it's on the site". Run `npm run check:spelling` after the build; re-run `/marketing` on the shipped words.
 
 ## 11. Architectural decisions
 

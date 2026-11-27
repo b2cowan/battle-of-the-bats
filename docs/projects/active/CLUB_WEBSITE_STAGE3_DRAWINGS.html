@@ -1,0 +1,985 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Club photos, Stage 3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;650;700&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: sticky numbered tabs, one decision per tab; true-size product frames on a neutral desk, today's capture beside the drawing. */
+:root{
+  --pg:#eef0f2; --pg-card:#fff; --pg-ink:#1a1e24; --pg-soft:#566070; --pg-line:#d6dbe2; --pg-acc:#2f5bd3; --desk:#d9dde3; --pg-rec:#e7edfb; --pg-warn:#9a3412;
+  /* product frames keep the product's own light colours in both page themes */
+  --card:#fff; --paper:#F8F4ED; --ink:#241E15; --sec:#4A4235; --ter:#615A54; --olive:#57651E; --olive-soft:#E6EBCF;
+  --line:rgba(70,55,30,.12); --line2:rgba(70,55,30,.20); --warn:#835006; --bad:#9B2C1F; --lime:#D9F99D; --onlime:#0f1123;
+  --cg:#F6F5F2; --cc:#fff; --ct:#1F1B16; --cd:#6F675B; --cl:#E4E0D8; --club:#1F5E6B; --gold:#C9A227; --onclub:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;color-scheme:dark}}
+:root[data-theme="dark"]{--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--pg);color:var(--pg-ink);font:14px/1.55 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pg);z-index:10}
+.wrap{max-width:2040px;margin:0 auto;padding-block:0 48px}
+header{padding-block:18px 8px}
+h1{font-size:20px;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--pg-soft);max-width:80ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--pg);z-index:9;padding-block:8px;border-bottom:1px solid var(--pg-line)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:600 13px Inter,sans-serif;padding:7px 11px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--pg-acc);border-color:var(--pg-acc);color:var(--pg-card)}
+.viewrow{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:8px;font-size:12px;color:var(--pg-soft)}
+.track{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--pg-line);border-radius:18px;background:var(--pg-card)}
+.track button{border:0;background:none;color:var(--pg-soft);font:600 12px Inter,sans-serif;padding:5px 11px;border-radius:999px;cursor:pointer}
+.track button[aria-pressed="true"]{background:var(--pg-rec);color:var(--pg-ink)}
+section{padding-top:16px}
+h2{font-size:17px;margin:0 0 6px;text-wrap:balance}
+h3.sub{font-size:14px;margin:22px 0 8px;text-wrap:balance}
+.say{max-width:80ch;margin:0 0 12px}
+.say.soft{color:var(--pg-soft)}
+.pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:18px}
+.spec{min-width:0;max-width:100%}
+.cap{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--pg-soft);margin:0 0 6px}
+.cap .tag{font:700 10px 'IBM Plex Mono',monospace;border-radius:4px;padding:1px 5px;margin-left:6px;border:1px solid currentColor;cursor:pointer;background:none;color:inherit;text-transform:uppercase;letter-spacing:.05em}
+.cap .tag.new{color:#1f7a3a}.cap .tag.chg{color:#9a5b00}.cap .tag.same{color:var(--pg-soft)}.cap .tag.code{color:#6b3fb5}
+.desk{background:var(--desk);border-radius:10px;padding:12px;overflow-x:auto;max-width:100%}
+.shot{display:block;max-width:none;border-radius:6px}
+.shotbox{max-height:820px;overflow:auto;border-radius:6px;background:#fff}
+.note{max-width:80ch;background:var(--pg-card);border:1px solid var(--pg-line);border-left:3px solid var(--pg-acc);border-radius:0 8px 8px 0;padding:10px 14px;margin:0 0 14px}
+.note.warn{border-left-color:var(--pg-warn)}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+table.facts{border-collapse:collapse;max-width:1100px;width:100%;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:8px;overflow:hidden;font-size:13px}
+table.facts th,table.facts td{text-align:left;vertical-align:top;padding:7px 10px;border-top:1px solid var(--pg-line)}
+table.facts th{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--pg-soft);border-top:0}
+.tblwrap{overflow-x:auto;max-width:100%;margin-bottom:14px}
+code{font:500 12px 'IBM Plex Mono',monospace}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--pg-acc);outline-offset:1px}
+
+/* ── product: phones ── */
+.phone{width:402px;height:844px;border-radius:24px;border:6px solid #20242b;overflow:hidden;background:var(--cg);display:flex;flex-direction:column;position:relative}
+.phone.short{height:auto;max-height:844px}
+.phone .scr{flex:1;overflow-y:auto}
+
+/* ── product: the public club site (Kestrel Bay, teal and gold, Classic type) ── */
+.pub{width:1280px;background:var(--cg);color:var(--ct);font:15px/1.45 Inter,sans-serif}
+.phone .pub{width:100%}
+.ph-head{background:var(--club);color:var(--onclub);border-bottom:3px solid var(--gold);display:flex;align-items:center;gap:28px;padding:14px 32px}
+.ph-head .lg{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;flex:0 0 auto}
+.ph-head .lg i{width:14px;height:14px;border:2px solid #fff;transform:rotate(45deg);display:block}
+.ph-head b{display:block;font:700 22px/1.1 'Barlow Condensed',sans-serif}
+.ph-head small{display:block;font-size:11.5px;font-weight:600;opacity:.95}
+.ph-head nav{display:flex;gap:22px;font-weight:600}
+.ph-head nav span.on{border-bottom:2px solid var(--onclub);padding-bottom:4px}
+.ph-head .si{margin-left:auto;font-weight:650}
+.phone .ph-head{padding:12px 16px;gap:10px}
+.phone .ph-head nav{display:none}
+.phone .ph-head b{font-size:19px}
+.ptabs{display:none}
+.phone .ptabs{display:flex;gap:18px;background:var(--cc);border-bottom:1px solid var(--cl);padding:0 16px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden}
+.phone .ptabs span{padding:12px 0 10px}
+.phone .ptabs span.on{border-bottom:3px solid var(--club)}
+.pbody{max-width:1120px;margin:0 auto;padding:20px 32px 28px}
+.phone .pbody{padding:16px}
+.pcard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.ph2{font:700 16px Inter,sans-serif;margin:18px 0 10px}
+.tname{display:flex;align-items:center;gap:10px;font:700 26px/1.15 'Barlow Condensed',sans-serif;margin:6px 0 2px}
+.tname i{width:10px;height:10px;border-radius:50%;background:var(--club)}
+.tsub{color:var(--cd);font-size:14px;margin:0 0 6px}
+.prow{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:12px 16px;border-top:1px solid var(--cl);font-size:14px}
+.prow:first-child{border-top:0}
+.prow small{display:block;color:var(--cd);font-size:12.5px}
+.foot{background:var(--club);color:#fff;padding:20px 32px 16px;border-top:3px solid var(--gold);font-size:13px}
+.phone .foot{padding:18px 16px}
+.foot b{font:700 19px 'Barlow Condensed',sans-serif;display:block}
+.foot .mail{font-weight:650;text-decoration:underline;font-size:15px}
+.foot hr{border:0;border-top:1px solid rgba(255,255,255,.35);margin:14px 0 10px}
+.tphoto{position:relative;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.tphoto .cred{font-size:12.5px;color:var(--cd);margin:4px 0 0}
+.ask-link{color:var(--club);text-decoration:underline;font-weight:600}
+
+/* photos are drawn, never real: a scene of a diamond and people as shapes */
+.pic{display:block;width:100%;height:auto;background:#8fb2c9}
+
+/* ── product: the club admin (light, paper ground) ── */
+.adm{display:grid;grid-template-columns:240px 1fr;width:1280px;background:var(--paper);color:var(--sec);font:14px/1.5 Inter,sans-serif;min-height:640px}
+.side{background:var(--card);border-right:1px solid var(--line);padding:14px 0;font-size:14.5px}
+.side .brand{display:flex;gap:8px;align-items:center;padding:0 18px 12px;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink);font-size:13.5px;line-height:1.2}
+.side .brand i{width:26px;height:26px;border-radius:50%;background:var(--club);flex:0 0 auto}
+.side .grp{font:700 11.5px 'Barlow Condensed',sans-serif;letter-spacing:.09em;color:var(--ter);padding:16px 20px 6px;text-transform:uppercase}
+.side .it{display:flex;justify-content:space-between;align-items:center;padding:7px 20px;color:var(--sec)}
+.side .it.on{background:var(--olive-soft);color:var(--olive);font-weight:650}
+.side .ct{font:650 11px Inter,sans-serif;background:var(--olive-soft);color:var(--olive);border-radius:999px;padding:1px 8px}
+.main{min-width:0}
+.top{display:flex;align-items:center;gap:10px;padding:12px 32px;border-bottom:1px solid var(--line);background:var(--card);font:700 17px Inter,sans-serif;color:var(--ink)}
+.ab{padding:20px 32px 28px;max-width:1000px}
+.lede{color:var(--ter);margin:0 0 14px;max-width:70ch}
+.btn{font:650 14px/1.25 Inter,sans-serif;padding:.45rem .9rem;border-radius:6px;min-height:36px;border:1px solid var(--line2);background:var(--card);color:var(--sec);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.lime{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.btn.quiet{border-color:transparent;background:none;color:var(--olive);padding-inline:.4rem}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.phone .btn{min-height:44px}
+.box{border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:14px;overflow:hidden}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.bh b{font:700 16px Inter,sans-serif;color:var(--ink)}
+.bh small{display:block;color:var(--ter);font-size:13px;font-weight:400}
+.band{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--paper);padding:7px 14px;border-top:1px solid var(--line);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec)}
+.band span:last-child{font:500 12.5px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--ter)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px}
+.th{width:96px;position:relative}
+.th svg{display:block;width:96px;height:72px;border-radius:5px}
+.th small{display:block;font-size:11.5px;color:var(--ter);line-height:1.3;margin-top:2px}
+.th .sel{position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:3px;background:rgba(255,255,255,.9);border:1.5px solid rgba(36,30,21,.55)}
+.th .sel.on{background:var(--lime);border-color:var(--onlime)}
+.state{display:flex;gap:8px;align-items:flex-start;padding:8px 14px;border-top:1px solid var(--line);font-size:13.5px}
+.state b{color:var(--ink);font-weight:650}
+.pill{display:inline-block;font:650 11.5px Inter,sans-serif;border-radius:999px;padding:1px 9px;border:1px solid var(--line2);color:var(--sec);background:var(--card);white-space:nowrap}
+.pill.ok{color:#2f6b1f;border-color:rgba(47,107,31,.35);background:rgba(47,107,31,.07)}
+.pill.hold{color:var(--warn);border-color:rgba(131,80,6,.35);background:rgba(131,80,6,.07)}
+.pill.off{color:var(--ter)}
+.callout{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;background:var(--card);padding:10px 14px;margin:0 0 12px;color:var(--ink)}
+.callout.ok{border-left-color:var(--olive)}
+.callout small{display:block;color:var(--ter)}
+
+/* ── product: the coaches portal (warm, grid paper) ── */
+.cp{background:var(--paper);background-image:linear-gradient(rgba(70,55,30,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(70,55,30,.05) 1px,transparent 1px);background-size:24px 24px;color:var(--sec);font:14px/1.45 Inter,sans-serif;min-height:100%}
+.cph{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
+.cph b{font:700 17px Inter,sans-serif;color:var(--ink);display:block}
+.cph small{font:500 11.5px 'IBM Plex Mono',monospace;color:var(--ter)}
+.cpb{padding:14px 16px}
+.kcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.klabel{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ter);margin:16px 0 6px}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line);color:var(--ink)}
+.krow:first-child{border-top:0}
+.krow small{display:block;color:var(--ter);font-size:12.5px}
+.chev{color:var(--ter);font-weight:700}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--paper);font:600 11px Inter,sans-serif;text-align:center;padding:8px 0 14px;color:var(--sec)}
+.tabbar span.on{color:var(--olive)}
+
+/* sheets and windows */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);max-height:92%;display:flex;flex-direction:column}
+.scrim{position:absolute;inset:0;background:rgba(20,16,10,.38)}
+.sh-h{padding:10px 16px 6px;text-align:center}
+.sh-h i{display:block;width:36px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 10px}
+.sh-h b{font:700 17px Inter,sans-serif;color:var(--ink)}
+.sh-b{padding:6px 16px 10px;overflow-y:auto}
+.sh-f{display:flex;gap:8px;padding:10px 16px 18px;border-top:1px solid var(--line)}
+.sh-f .btn{flex:1;justify-content:center}
+.win{width:560px;max-width:100%;background:var(--card);color:var(--sec);border:1px solid #CDD1BC;border-radius:12px;font:14px/1.5 Inter,sans-serif}
+.wh{padding:1.1rem 24px .4rem;font:700 17px/1.25 Inter,sans-serif;color:var(--ink)}
+.wb{padding:.5rem 24px 1rem}
+.wb p{margin:0 0 .65rem}
+.wf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding:.85rem 24px;border-top:1px solid var(--line)}
+.fl{font:650 13.5px Inter,sans-serif;color:var(--ink);margin:12px 0 6px;display:block}
+.hint{font-size:12.5px;color:var(--ter);margin:4px 0 0}
+.ticks{border:1px solid var(--line);border-radius:8px;margin:0 0 .75rem;background:var(--card)}
+.ticks label{display:flex;gap:.65rem;align-items:flex-start;min-height:44px;padding:.6rem .75rem;border-top:1px solid var(--line);cursor:pointer;color:var(--ink)}
+.ticks label:first-child{border-top:0}
+.ticks small{display:block;color:var(--ter);font-size:12.5px}
+input[type=checkbox]{appearance:none;width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;position:relative;cursor:pointer;border:1.5px solid rgba(36,30,21,.5);border-radius:3px;background:rgba(36,30,21,.05)}
+input[type=checkbox]:checked{background:var(--lime);border-color:var(--onlime)}
+input[type=checkbox]:checked::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--onlime);border-width:0 2px 2px 0;transform:rotate(45deg)}
+input[type=radio]{appearance:none;width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;border:1.5px solid rgba(36,30,21,.5);border-radius:50%;background:#fff;cursor:pointer;position:relative}
+input[type=radio]:checked{border-color:var(--olive)}
+input[type=radio]:checked::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--olive)}
+.sel-in{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line2);border-radius:6px;padding:8px 10px;background:#fff;color:var(--ink);min-height:40px}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chipset span{border:1px solid var(--line2);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--sec);background:#fff}
+.chipset span.on{background:var(--olive-soft);border-color:var(--olive);color:var(--olive);font-weight:650}
+
+/* ── public forms (house league sign-up, tryout form) ── */
+.fcard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+.fhead{font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--cd);margin:0 0 10px}
+.fq{font-weight:650;color:var(--ct);margin:0 0 4px}
+.fhelp{font-size:13.5px;color:var(--cd);margin:0 0 10px}
+.radios{display:flex;flex-direction:column;gap:2px;margin:0 0 6px}
+.radios label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 2px;cursor:pointer;color:var(--ct)}
+.radios input[type=radio]:checked{border-color:var(--club)}
+.radios input[type=radio]:checked::after{background:var(--club)}
+.vers{font-size:12px;color:var(--cd)}
+.ghost{opacity:.45}
+.fsub{display:block;width:100%;text-align:center;background:var(--club);color:#fff;font:650 16px Inter,sans-serif;border-radius:8px;padding:12px;margin-top:4px}
+
+
+/* shipped-control stand-ins added after /design: RepChip, page tabs, a product view switch, door rows, switches */
+.chip{display:inline-block;font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;border:1px solid var(--line2);color:var(--sec);background:var(--card);white-space:nowrap}
+.chip.ok{color:#2f6b1f;border-color:rgba(47,107,31,.35);background:rgba(47,107,31,.07)}
+.chip.hold{color:var(--warn);border-color:rgba(131,80,6,.35);background:rgba(131,80,6,.07)}
+.ptabsA{display:flex;gap:24px;border-bottom:1px solid var(--line);background:var(--card);padding:0 32px;font-weight:600}
+.ptabsA span{padding:10px 0 9px}.ptabsA span.on{color:var(--olive);border-bottom:2px solid var(--olive)}
+.vtrack{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line2);border-radius:18px;background:#fff;margin-bottom:14px}
+.vtrack span{font:600 13px Inter,sans-serif;padding:5px 12px;border-radius:999px;color:var(--sec)}
+.vtrack span.on{background:var(--olive-soft);color:var(--olive)}
+.door{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);color:var(--ink)}
+.door .dt{flex:1;min-width:0}.door .dt small{display:block;color:var(--ter);font-size:12.5px}
+.door .chev{margin-left:4px}
+.minis{display:flex;gap:4px}.minis svg{width:48px;height:30px;border-radius:3px;display:block}
+.sw{width:34px;height:20px;border-radius:10px;background:var(--olive);position:relative;flex:0 0 auto}.sw::after{content:'';position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.sw.off{background:rgba(36,30,21,.25)}.sw.off::after{left:3px;right:auto}
+.ic{display:inline-grid;place-items:center;width:22px;color:var(--olive);font-weight:700;flex:0 0 auto}
+.btn.dangerfill{background:#9B2C1F;border-color:#9B2C1F;color:#fff}
+.atable{width:100%;border-collapse:collapse;font-size:14px}
+.atable th{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);text-align:left;padding:8px 14px;border-bottom:1px solid var(--line)}
+.atable td{padding:9px 14px;border-top:1px solid var(--line);color:var(--ink);vertical-align:top}
+.atable td small{display:block;color:var(--ter);font-size:12.5px}
+.atable tr.bandrow td{background:var(--paper);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);padding:6px 14px}
+.thx{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:start end;padding:4px}.thx i{width:22px;height:22px;border-radius:50%;background:rgba(20,16,10,.7);color:#fff;font:700 13px/22px Inter,sans-serif;text-align:center;font-style:normal}
+
+/* markers and the decision page */
+.mk{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;border:0;background:#2f5bd3;color:#fff;font:700 11px Inter,sans-serif;cursor:pointer;margin-left:6px;vertical-align:middle;padding:0 5px;text-transform:none;letter-spacing:0}
+body.differs .same{opacity:.22}
+dialog{border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);border-radius:12px;max-width:min(520px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h3{margin:0 0 6px;font-size:15px}
+dialog p{margin:0 0 8px}
+dialog button{font:600 13px Inter,sans-serif;padding:6px 14px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg);color:var(--pg-ink);cursor:pointer}
+.ask{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;margin-bottom:10px;max-width:900px;scroll-margin-top:120px}
+.ask h3{margin:0 0 4px;font-size:14px}
+.ask .why{margin:0 0 8px;color:var(--pg-soft);font-size:13px}
+.ask ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.ask li{padding:5px 8px;border-radius:6px}
+.ask li.rec{background:var(--pg-rec)}
+.ask.flash{outline:3px solid var(--pg-acc)}
+.ruled{max-width:900px;border:1px dashed var(--pg-line);border-radius:10px;padding:10px 14px;margin-bottom:14px;color:var(--pg-soft)}
+.ruled b{color:var(--pg-ink)}
+.paste{max-width:900px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:10px 14px;margin:10px 0 18px}
+.paste code{flex:1 1 300px;min-width:0;overflow-wrap:anywhere;font-size:12.5px}
+ol.steps{max-width:80ch;padding-left:20px;margin:0 0 14px}
+ol.steps li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<!-- Drawn stand-ins for photos. No real photo of anyone is used on this page. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="fig"><circle cx="0" cy="-30" r="7" fill="#e9c9a8"/><rect x="-9" y="-22" width="18" height="24" rx="6" fill="#1F5E6B"/><rect x="-8" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/><rect x="1" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/><path d="M-9 -32 q9 -9 18 0 v-2 h-18z" fill="#C9A227"/></g>
+    <g id="figb"><circle cx="0" cy="-30" r="7" fill="#c99b74"/><rect x="-9" y="-22" width="18" height="24" rx="6" fill="#7a2d2d"/><rect x="-8" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/><rect x="1" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/></g>
+    <g id="adult"><circle cx="0" cy="-40" r="8" fill="#d8b08c"/><rect x="-11" y="-31" width="22" height="31" rx="7" fill="#3c4650"/><rect x="-9" y="0" width="8" height="22" rx="3" fill="#53606b"/><rect x="1" y="0" width="8" height="22" rx="3" fill="#53606b"/></g>
+    <symbol id="p-team" viewBox="0 0 320 200"><rect width="320" height="200" fill="#9cc3dc"/><rect y="118" width="320" height="82" fill="#5f9a48"/><path d="M60 200 L160 132 L260 200z" fill="#c79a63"/><rect x="0" y="108" width="320" height="12" fill="#3d6b33"/>
+      <use href="#fig" x="70" y="150"/><use href="#fig" x="98" y="146"/><use href="#fig" x="126" y="150"/><use href="#fig" x="154" y="146"/><use href="#fig" x="182" y="150"/><use href="#fig" x="210" y="146"/><use href="#fig" x="238" y="150"/>
+      <use href="#fig" x="84" y="178"/><use href="#fig" x="112" y="182"/><use href="#fig" x="140" y="178"/><use href="#fig" x="168" y="182"/><use href="#fig" x="196" y="178"/><use href="#fig" x="224" y="182"/>
+      <rect x="146" y="150" width="28" height="10" rx="3" fill="#C9A227"/></symbol>
+    <symbol id="p-win" viewBox="0 0 320 200"><rect width="320" height="200" fill="#a9cbe0"/><rect y="124" width="320" height="76" fill="#5f9a48"/><rect x="0" y="114" width="320" height="12" fill="#3d6b33"/>
+      <use href="#fig" x="110" y="168"/><use href="#fig" x="140" y="160"/><use href="#fig" x="170" y="166"/><use href="#fig" x="200" y="160"/><use href="#fig" x="230" y="168"/>
+      <path d="M160 112 h20 l-3 16 h-14z" fill="#C9A227"/><rect x="166" y="128" width="8" height="10" fill="#C9A227"/><use href="#adult" x="270" y="176"/></symbol>
+    <symbol id="p-action" viewBox="0 0 320 200"><rect width="320" height="200" fill="#b7d2e3"/><rect y="104" width="320" height="96" fill="#c79a63"/><rect x="0" y="96" width="320" height="10" fill="#3d6b33"/>
+      <use href="#fig" x="150" y="162"/><rect x="158" y="118" width="40" height="5" rx="2" fill="#7a5a2f" transform="rotate(-28 158 118)"/><use href="#figb" x="250" y="150" opacity=".9"/><use href="#figb" x="40" y="128" opacity=".7"/><circle cx="215" cy="92" r="4" fill="#fff"/></symbol>
+    <symbol id="p-bench" viewBox="0 0 320 200"><rect width="320" height="200" fill="#c4d6e2"/><rect y="120" width="320" height="80" fill="#6f8f5a"/><rect x="20" y="118" width="280" height="14" rx="3" fill="#8a6a3f"/>
+      <use href="#fig" x="60" y="140"/><use href="#fig" x="95" y="140"/><use href="#fig" x="130" y="140"/><use href="#fig" x="165" y="140"/><use href="#figb" x="250" y="160" opacity=".85"/></symbol>
+    <symbol id="p-field" viewBox="0 0 320 200"><rect width="320" height="200" fill="#9fc6de"/><circle cx="262" cy="42" r="16" fill="#f4e3a1"/><rect y="104" width="320" height="96" fill="#5f9a48"/><path d="M40 200 L160 120 L280 200z" fill="#c79a63"/><path d="M160 136 l12 10 -12 10 -12 -10z" fill="#fff"/><rect x="0" y="96" width="320" height="10" fill="#3d6b33"/><rect x="250" y="60" width="4" height="40" fill="#555"/><rect x="236" y="56" width="32" height="8" fill="#ddd"/></symbol>
+    <symbol id="p-crowd" viewBox="0 0 320 200"><rect width="320" height="200" fill="#a6c8dc"/><rect y="110" width="320" height="90" fill="#5f9a48"/><rect x="0" y="100" width="320" height="10" fill="#3d6b33"/>
+      <g opacity=".95"><circle cx="40" cy="176" r="12" fill="#5a4636"/><circle cx="80" cy="182" r="13" fill="#2f2a26"/><circle cx="122" cy="178" r="12" fill="#6b5442"/><circle cx="168" cy="184" r="13" fill="#3c312a"/><circle cx="214" cy="178" r="12" fill="#58463a"/><circle cx="258" cy="184" r="13" fill="#2b2622"/><circle cx="296" cy="178" r="12" fill="#6d5644"/></g>
+      <use href="#fig" x="150" y="130" opacity=".55" transform="scale(.8) translate(40 40)"/></symbol>
+    <symbol id="p-broken" viewBox="0 0 320 200"><rect width="320" height="200" fill="#e8e4dc"/><path d="M130 70 h60 v60 h-60z" fill="none" stroke="#a39a8a" stroke-width="4"/><path d="M130 130 l20 -24 14 14 10 -10 16 20" fill="none" stroke="#a39a8a" stroke-width="4"/><path d="M120 60 l80 80" stroke="#9B2C1F" stroke-width="5"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+<header>
+  <h1>Club photos: the shelf, the family's question and the site's face (Stage 3)</h1>
+  <p>Drawn 2026-11-27 for Kestrel Bay (dev), teal and gold. Nothing here is built. Every photo is a drawn stand-in, and every name is made up. Blue numbers open a note; a note that belongs to a question for you opens that question on the Asks tab. "Today" frames are real captures from dev; "Proposed" frames are drawings at true size (phone 390 wide, computer 1280 wide). To judge text and tap size, open this page on your phone.</p>
+</header>
+
+<div class="bar">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="viewrow" id="viewrow">
+    <span id="difrow">View <span class="track" id="dif"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></span></span>
+  </div>
+</div>
+
+<!-- ─────────────── 1 · START HERE ─────────────── -->
+<section data-tab="start" data-label="1 · Start here">
+  <h2>What this page decides</h2>
+  <p class="say">A club's site today has no photo of a person anywhere. Stage 3 gives it a face without breaking the promise the product makes to families. Six things, in the order a photo travels: <b>a family says yes or no</b> when they sign up (tabs 2–4), <b>a rep coach sends photos from a phone</b> (tab 5), <b>the club looks and picks</b> (tabs 6–7), <b>a picked photo shows</b> on a rep team's page or as the banner (tab 8), and <b>anyone can ask for it to come down</b> (tab 9). Tab 10 has every awkward case, tab 11 the build's shape, tab 12 your questions.</p>
+
+  <div class="ruled"><b>Already ruled, drawn to, not asked again.</b> T1 two build passes: Pass 1 shows nothing new in public (the policy wording, the shelf, the family's question, the rep door, the coach's send, the club's pick, take-down); Pass 2 is the first public places (a rep team's photo and the banner). The rep door = the question on the tryout form, plus a written yes the club records itself, until the guardian tier is on. · T2 a post is the unit, no Photos page, no album; the event grouping lives in "Photos to look at". · T3 "News and Photos" drawn here, beside a coach's existing permissions. · C6 coaches and team staff send for their own team; the club picks; nothing is public until it does. · C8 (softened) "the players in it are from this team; anyone else is in the background, not the subject". · A8, A13, A14, A15, A16, C9 and E9 with P1–P5: optional, neither picked, blank = No; one Yes names the website and the club's own social pages; asked every season; changeable later; fixed, versioned words; no video stored; unused photos cleared after 12 months. · The location-data fix is built (every public picture is re-saved without location data, and Remove banner deletes the file).</div>
+
+  <h3 class="sub">Five things this drawing changes from Stage 0's tab 11 <button type="button" class="mk" data-n="s0">i</button></h3>
+  <ol class="steps">
+    <li><b>The coach no longer picks who is in a photo.</b> Stage 0 had a "Choose players" step in the send window. Families now answer at sign-up (P1–P5), so the send stays ten seconds and the club says who is in a photo when it picks (ask <a href="#" data-ask="W1">W1</a>).</li>
+    <li><b>The family's question is optional</b> with neither answer picked (P1). Stage 0 drew it required.</li>
+    <li><b>No News post in this stage.</b> A post is Stage 4's. Here a picked photo goes to a rep team's page or the banner, or waits on the shelf for News.</li>
+    <li><b>The sender's tick reads C8's softened words</b>, not "Only our team is in these photos".</li>
+    <li><b>A coach never learns why a photo is held back.</b> Stage 0 drew "Posted. The photo shows once 1 more family says yes." On a two-player photo that tells the coach which family said no.</li>
+  </ol>
+
+  <h3 class="sub">What Part 1 found, in short (detail in the plan's Progress, 2026-11-27)</h3>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Question</th><th>Today, from the code</th><th>What it means here</th></tr>
+    <tr><td>Picture uploads</td><td>Banner, logos and rules-screen files sit in public storage with a public address. Since the location fix they are re-saved clean. The team crest and every family document are private.</td><td>A child's photo cannot use the public pattern: a hidden photo must not open from its address. Photos go in private storage behind a check made on every request (legal Q2).</td></tr>
+    <tr><td>Consent</td><td>Document ticks (versioned), the club-email box, three tryout boxes. No photo question anywhere. No answer can be withdrawn; nothing writes a withdrawal.</td><td>The answer record, its version and a withdrawal are all new.</td></tr>
+    <tr><td>The rep door</td><td>None. The guardian tier is off on production. A returning rep player who never tries out, or one a coach typed in, has no answer anywhere.</td><td>Tab 3: the question on the tryout form, and the club's recorded written yes.</td></tr>
+    <tr><td>Who may change the site</td><td>Owner or admin only. A coach hands the club practices and payment requests, never content.</td><td>Tab 7: one "News and Photos" permission.</td></tr>
+    <tr><td>House league coaches</td><td>No Coaches Portal team home; no public team page.</td><td><b>The coach's send is rep staff only in Stage 3.</b> House league sends wait for News (Stage 4).</td></tr>
+    <tr><td>iPhone photos</td><td>An iPhone's HEIC photo cannot be read today.</td><td>The build converts HEIC. "A file that can't be read" is still a real state (tab 10).</td></tr>
+    <tr><td>Leaks</td><td>The banner reaches only the club home. Share cards use the logo and are tested "never a player"; a team page's card is text.</td><td>The build's guard test names the team photo: never in a share card, link preview, email, PDF or calendar.</td></tr>
+    <tr><td>Milton Bats' three answers</td><td>Still not in (the Stage 0 prompt's slot reads "not in yet", re-read 2026-11-27).</td><td>Drawn anyway, as the prompt says.</td></tr>
+  </table></div>
+
+  <h3 class="sub">Who sees what, at a glance</h3>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Person</th><th>Can do</th><th>Never sees</th></tr>
+    <tr><td>A family</td><td>Answer yes or no for each child at sign-up; change it later on Your sign-up; ask the club to take a photo down.</td><td>Any shelf, any photo not yet public.</td></tr>
+    <tr><td>A rep team's coach or staff</td><td>Send photos of their own team from the Coaches Portal; see what became of each; take one of their team's photos off the site.</td><td>Any family's answer, or why a photo is held back.</td></tr>
+    <tr><td>Club owner or admin</td><td>Everything in Photos, including recording a family's written answer or change; choose the banner in the site editor; give "News and Photos".</td><td></td></tr>
+    <tr><td>Holder of "News and Photos"</td><td>Photos to look at, pick, place on a team page, take down, upload the club's own; see the answers by name.</td><td>Recording an answer, family contact details, money, the rest of the site editor.</td></tr>
+  </table></div>
+</section>
+
+<!-- ─────────────── 2 · THE FAMILY'S QUESTION ─────────────── -->
+<section data-tab="ask" data-label="2 · The family's question" hidden>
+  <h2>House league sign-up: one optional question per child</h2>
+  <p class="say">The question gets its own card after <i>Documents and agreement</i>, so a required tick and an optional answer never sit side by side. It is the form kit's shipped Yes/No question: neither answer picked, "Clear my answer" under a question once it has a pick. One change from the kit: the fixed words sit once at the top of the card instead of under each child's question, so a family with three children reads them once. One question per child, because the child is who the answer is about. The words are fixed and versioned (P5); a club can't edit them. Everything above the new card is unchanged. A house league photo has no public place until News (Stage 4), but the club's own social media pages are covered from the first answer, and answers only come in at sign-up, so the card goes on the form in Pass 1 (ask <a href="#" data-ask="H1">H1</a>).</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · 390 · whole form <button type="button" class="tag same" data-n="cap">capture</button></p><div class="desk"><div class="shotbox" style="width:390px;max-height:844px"><img class="shot" src="club-website-stage3/today/05-hl-register.phone.png" width="390" alt="Today's house league sign-up form on a phone: child, parent, documents and the club-email box, then Sign up."></div></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · from Documents down <button type="button" class="tag new" data-n="q1">new card</button></p><div class="desk"><div class="phone"><div class="scr"><div class="pub"><div class="pbody">
+      <p class="fhelp same" style="margin:0 0 10px">… Child 1, Child 2 and Parent or guardian unchanged …</p>
+      <div class="fcard same"><p class="fhead">Documents and agreement</p><p class="fq">Waiver</p><p class="fhelp">I acknowledge that softball involves a risk of injury and I consent to my child taking part in Kestrel Bay Softball Association programs.</p><label class="radios" style="flex-direction:row;gap:10px;min-height:44px;align-items:center"><input type="checkbox" checked> I have read and agree to the waiver.</label><label class="radios" style="flex-direction:row;gap:10px;align-items:flex-start;margin-top:10px"><input type="checkbox"> <span>Kestrel Bay Softball Association may email me about future seasons and club news. You can unsubscribe at any time.<br><small style="color:var(--cd)">Emails about this sign-up are sent either way.</small></span></label></div>
+      <div class="fcard"><p class="fhead">Photos <span style="text-transform:none;letter-spacing:0;font-weight:600">· optional</span><button type="button" class="mk" data-n="q1">1</button></p>
+        <p class="fhelp">Kestrel Bay may show photos that include your child, such as team, game and event photos, on its website and on its own social media pages. One Yes covers both, and anyone can see them. On the website a name is never shown with a photo, and photos are never used on posters, sponsor places, share images or downloads. Kestrel Bay looks after its own social media posts. Once a photo is public, copies other people save can't be taken back.<button type="button" class="mk" data-n="q2">2</button></p>
+        <p class="fq">Photos that include Ava, for the 2027 House League</p>
+        <div class="radios"><label><input type="radio" name="hla" id="hla-y"> Yes, Kestrel Bay may show them</label><label><input type="radio" name="hla" id="hla-n"> No, please don't</label></div>
+        <p class="fq" style="margin-top:10px">Photos that include Leo, for the 2027 House League</p>
+        <div class="radios"><label><input type="radio" name="hll" id="hll-y" checked> Yes, Kestrel Bay may show them</label><label><input type="radio" name="hll" id="hll-n"> No, please don't</label></div>
+        <p class="fhelp" style="margin:0 0 4px"><span class="ask-link">Clear my answer</span></p>
+        <p class="fhelp" style="margin:8px 0 0">A blank answer counts as No. You can change either answer later from Your sign-up.<button type="button" class="mk" data-n="q3">3</button></p>
+      </div>
+
+      <span class="fsub same">Sign up</span>
+    </div></div></div></div></div></div>
+  </div>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · computer · the same card in the 640 form column <button type="button" class="tag new" data-n="q1">new</button></p><div class="desk"><div class="pub" style="width:1280px"><div class="pbody" style="max-width:704px;margin:0 0 0 80px">
+      <div class="fcard"><p class="fhead">Photos <span style="text-transform:none;letter-spacing:0;font-weight:600">· optional</span></p>
+        <p class="fhelp">Kestrel Bay may show photos that include your child, such as team, game and event photos, on its website and on its own social media pages. One Yes covers both, and anyone can see them. On the website a name is never shown with a photo, and photos are never used on posters, sponsor places, share images or downloads. Kestrel Bay looks after its own social media posts. Once a photo is public, copies other people save can't be taken back.</p>
+        <p class="fq">Photos that include Ava, for the 2027 House League</p>
+        <div class="radios"><label><input type="radio" name="hla2"> Yes, Kestrel Bay may show them</label><label><input type="radio" name="hla2"> No, please don't</label></div>
+        <p class="fhelp" style="margin:8px 0 0">A blank answer counts as No. You can change it later from Your sign-up.</p>
+      </div></div></div></div></div>
+    <div class="spec" style="max-width:520px"><p class="cap">Camps and clinics · drawn from the plan <button type="button" class="tag code" data-n="camp">not built</button></p><div class="desk"><div class="pub" style="width:480px"><div class="pbody" style="padding:16px">
+      <div class="fcard same"><p class="fhead">Before you sign up</p><label class="radios" style="flex-direction:row;gap:10px"><input type="checkbox"> I am this child's parent or legal guardian, or have their authority.</label></div>
+      <div class="fcard"><p class="fhead">Photos <span style="text-transform:none;letter-spacing:0;font-weight:600">· optional</span><button type="button" class="mk" data-n="camp">4</button></p>
+        <p class="fhelp">Kestrel Bay may show photos from this camp on its website and its own social media pages. … (the same words)</p>
+        <p class="fq">Photos that include Ava, at Spring Pitching Camp</p>
+        <div class="radios"><label><input type="radio" name="cmp"> Yes, Kestrel Bay may show them</label><label><input type="radio" name="cmp"> No, please don't</label></div>
+      </div></div></div></div></div>
+  </div>
+</section>
+
+<!-- ─────────────── 3 · THE REP DOOR ─────────────── -->
+<section data-tab="rep" data-label="3 · The rep door" hidden>
+  <h2>Rep families: the tryout form, and a written yes the club records</h2>
+  <p class="say">Rep teams are the ones with wins and trips, and today a rep family has nowhere to answer. Until the guardian tier is on, two doors (T1): <b>the tryout form asks the same question</b>, and it counts if the player makes the team that season (P3: accepted sign-ups only); and <b>the club can record a written yes</b> for a returning player who never tried out, or one a coach typed in. Anyone with no answer on file holds back every photo they are in. <b>A rep family has no Your sign-up page,</b> so it changes its answer by writing to the club, which records the change and the photos come off at that press (ask <a href="#" data-ask="R3">R3</a>).</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · 390 · the closed tryout page <button type="button" class="tag same" data-n="cap">capture</button></p><div class="desk"><div class="shotbox" style="width:390px;max-height:844px"><img class="shot" src="club-website-stage3/today/06b-tryout-team-signup.phone.png" width="390" alt="Today's tryout page for a team that is not taking sign-ups."></div></div><p class="say soft" style="max-width:390px;margin-top:6px">No tryout is open on dev, so the open form could not be captured. The drawing beside it is drawn from the form's code.</p></div>
+    <div class="spec"><p class="cap">Proposed · 390 · the open tryout form, its last section <button type="button" class="tag code" data-n="tryc">from code</button></p><div class="desk"><div class="phone"><div class="scr"><div class="pub"><div class="pbody">
+      <p class="fhelp same">… Player information and Parent or guardian information unchanged …</p>
+      <div class="fcard"><p class="fhead">Before you submit, please confirm</p>
+        <label class="radios same" style="flex-direction:row;gap:10px"><input type="checkbox" checked> <span>I agree to Kestrel Bay Softball Association collecting and using this player's information to run tryouts, manage the team, and keep coaching and development records.</span></label>
+        <label class="radios same" style="flex-direction:row;gap:10px"><input type="checkbox" checked> <span>I'm this player's parent or legal guardian, and they're eligible to try out.</span></label>
+        <p class="fhelp same">We'll email you a confirmation that this application was received. Any news about a spot comes from Kestrel Bay Softball Association directly.</p>
+        <label class="radios same" style="flex-direction:row;gap:10px"><input type="checkbox"> <span><b>Optional:</b> send me Kestrel Bay Softball Association news and future-season announcements by email.</span></label>
+      </div>
+      <div class="fcard"><p class="fhead">Photos <span style="text-transform:none;letter-spacing:0;font-weight:600">· optional</span><button type="button" class="mk" data-n="r1">1</button></p>
+          <p class="fq">Photos that include this player, if they make the U13 Ospreys for 2027</p>
+          <p class="fhelp">Your answer has no effect on whether this player makes the team. The coaches and evaluators never see it.</p>
+          <p class="fhelp">Kestrel Bay may show photos that include your child … (the same fixed words)</p>
+          <div class="radios"><label><input type="radio" name="try"> Yes, Kestrel Bay may show them</label><label><input type="radio" name="try"> No, please don't</label></div>
+          <p class="fhelp" style="margin:0">A blank answer counts as No. To change it later, email Kestrel Bay at info@kestrel-bay.example.test and the club records the change.<button type="button" class="mk" data-n="r2">2</button></p>
+      </div>
+      <span class="fsub same">Submit tryout application</span>
+    </div></div></div></div></div></div>
+  </div>
+
+  <h3 class="sub">The club's side: who has answered, and recording a written yes</h3>
+  <p class="say">The Answers view inside Photos (tab 6), a table because the answer is the column you read, for owners, admins and the holder of News and Photos. Names show here because the club already holds the answers (legal Q5); a coach never sees this. Rep teams only in Stage 3, because only their photos can show.</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · computer · Public site › Photos › Answers <button type="button" class="tag new" data-n="r3">new</button></p><div class="desk"><div class="adm" style="min-height:0">
+      <div class="side"><div class="brand"><i></i>Kestrel Bay Softball Association</div><div class="it">Overview</div><div class="it">Calendar</div><div class="grp">Programs</div><div class="it">Rep teams</div><div class="it">House league</div><div class="grp">Club</div><div class="it">Families</div><div class="it">Communications</div><div class="it on">Public site <span class="ct">10</span></div><div class="it">Organization</div></div>
+      <div class="main"><div class="top">Public site</div><div class="ptabsA"><span>Site editor</span><span class="on">Photos</span></div><div class="ab">
+        <div class="vtrack"><span>To look at · 10</span><span class="on">Answers</span><span>On the site</span></div>
+        <div class="box"><div class="bh"><div><b>U13 Ospreys, 2027 season</b><small>13 players</small></div><span class="btn">Copy the question</span></div>
+        <table class="atable"><tr><th>Player</th><th>Answer</th><th>How it came</th><th>Date</th><th></th></tr>
+          <tr class="bandrow"><td colspan="5">No answer on file · 2</td></tr>
+          <tr><td><b style="font-weight:650">Leo Tran</b></td><td><span class="chip hold">No answer</span></td><td>Returning player, no tryout</td><td></td><td class="chev">›</td></tr>
+          <tr><td><b style="font-weight:650">Sam Okafor</b></td><td><span class="chip hold">No answer</span></td><td>Added by the coach</td><td></td><td class="chev">›</td></tr>
+          <tr class="bandrow"><td colspan="5">No · 1</td></tr>
+          <tr><td><b style="font-weight:650">Mia Laurent</b></td><td><span class="chip">No</span></td><td>Tryout form</td><td>Nov 2</td><td class="chev">›</td></tr>
+          <tr class="bandrow"><td colspan="5">Yes · 10</td></tr>
+          <tr><td><b style="font-weight:650">Ava Chen</b></td><td><span class="chip ok">Yes</span></td><td>Tryout form</td><td>Oct 28</td><td class="chev">›</td></tr>
+          <tr><td><b style="font-weight:650">Noah Pierce</b></td><td><span class="chip ok">Yes</span></td><td>Recorded by Pat Lee<button type="button" class="mk" data-n="r4">4</button></td><td>Nov 27</td><td class="chev">›</td></tr>
+          <tr><td colspan="5" style="color:var(--ter)">8 more</td></tr>
+        </table></div>
+        <p class="hint">A row opens that player: Record a written answer when there is none, Record a change when there is one.<button type="button" class="mk" data-n="r6">6</button></p>
+      </div></div></div></div></div>
+  </div>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · Record a written answer (520 wide) <button type="button" class="tag new" data-n="r5">new</button></p><div class="desk"><div class="win" style="width:520px">
+      <div class="wh">Record a written answer<br><small style="font:400 13px Inter,sans-serif;color:var(--ter)">Leo Tran, U13 Ospreys</small><br><small style="font:400 13px Inter,sans-serif;color:var(--ter)">2027 season</small></div>
+      <div class="wb">
+        <p>Use this only for an answer a parent or guardian gave you in writing, to the question in its own words. <span class="ask-link" style="color:var(--olive)">Copy the question</span> to send it to them.<button type="button" class="mk" data-n="r5">5</button></p>
+        <span class="fl">Their answer</span>
+        <div class="radios" style="color:var(--ink)"><label><input type="radio" name="wa" checked> Yes, the club may show photos that include Leo</label><label><input type="radio" name="wa"> No</label></div>
+        <span class="fl">Who gave it</span><div class="sel-in">Dana Tran</div><p class="hint">The parent or guardian's name, as it is on the paper or email.</p>
+        <span class="fl">The date they gave it</span><div class="sel-in">Nov 26, 2026 <span>▾</span></div>
+        <div class="ticks" style="margin-top:12px"><label><input type="checkbox" checked><span>I have this answer in writing from Leo's parent or legal guardian, and the club keeps it.<small>It shows as "Recorded by" your name and today's date. A No takes Leo's photos off the site at once.</small></span></label></div>
+        <p class="hint">Owners and admins record answers. Record a change works the same way for a family that writes to change theirs.</p>
+      </div>
+      <div class="wf"><span class="btn">Cancel</span><span class="btn lime">Record answer</span></div></div></div></div>
+  </div>
+</section>
+
+<!-- ─────────────── 4 · CHANGING THE ANSWER ─────────────── -->
+<section data-tab="change" data-label="4 · Changing the answer" hidden>
+  <h2>Your sign-up: the answer stays changeable after the teams are made</h2>
+  <p class="say">P4: a family can change the photo answer for as long as Your sign-up works, even after the other answers lock. A No hides every photo that counts the child <b>at once</b>, because photos are served through a check on every request, not from a public address (legal Q2). A family who signed up before the question existed sees it unanswered here; nothing is emailed to them by us (legal: nothing nags a family).</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · 390 · Your sign-up, after the teams are made <button type="button" class="tag chg" data-n="c1">changed</button></p><div class="desk"><div class="phone"><div class="scr"><div class="pub"><div class="pbody">
+      <p class="tname" style="font-size:24px">Your sign-up</p><p class="tsub">2027 House League · reference KB-2041</p>
+      <div class="pcard same" style="font-size:14px">The teams are made. To change an answer, contact Kestrel Bay: info@kestrel-bay.example.test</div>
+      <div class="pcard"><p class="fhead">Photos</p>
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:4px 0 10px;border-bottom:1px solid var(--cl)"><div><b>Ava</b><br><span style="font-size:13.5px;color:var(--cd)">Yes · you answered Nov 27</span></div><span class="ask-link" style="padding:10px 0">Change</span></div>
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 0 4px"><div><b>Leo</b><br><span style="font-size:13.5px;color:var(--cd)">No answer yet, so it counts as No</span></div><span class="ask-link" style="padding:10px 0">Answer</span></div>
+        <p class="fhelp" style="margin:10px 0 0">You can change these any time this season.<button type="button" class="mk" data-n="c1">1</button></p></div>
+      <div class="pcard same"><p class="fhead">Your answers</p><p class="fhelp" style="margin:0">Folded rows, locked, as today.</p></div>
+    </div></div></div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · changing Ava's answer to No <button type="button" class="tag new" data-n="c2">new</button></p><div class="desk"><div class="phone"><div class="scr"><div class="pub"><div class="pbody">
+      <p class="tname" style="font-size:24px">Your sign-up</p><p class="tsub">2027 House League · reference KB-2041</p>
+      <div class="pcard"><p class="fhead">Photos</p>
+        <p class="fq">Photos that include Ava, for the 2027 House League</p>
+        <p class="fhelp">Kestrel Bay may show photos that include your child … (the same fixed words)</p>
+        <div class="radios"><label><input type="radio" name="chg"> Yes, Kestrel Bay may show them</label><label><input type="radio" name="chg" checked> No, please don't</label></div>
+        <div style="display:flex;gap:8px;margin-top:6px"><span class="fsub" style="width:auto;padding:10px 18px;margin:0">Save</span><span class="ask-link" style="padding:12px 4px">Cancel</span></div>
+      </div>
+      <div class="pcard" style="border-left:3px solid var(--club)"><b>Saved.</b> Kestrel Bay's website stops showing photos that include Ava right away, and the club has been told. Posts Kestrel Bay already made on its own social media pages are the club's to take down. To ask for one, email info@kestrel-bay.example.test.<button type="button" class="mk" data-n="c3">3</button></div>
+    </div></div></div></div></div></div>
+  </div>
+  <div class="note"><p><b>What the club sees when an answer changes to No</b> (drawn on tab 9): the photos that counted the child leave every page at once; Photos shows them as "Off the site: an answer changed", with the player's name for owners, admins and the holder of News and Photos; and a line reminding the club to take down its own social media posts. The sender sees only "Not on the site right now".</p></div>
+</section>
+
+<!-- ─────────────── 5 · THE COACH'S SEND ─────────────── -->
+<section data-tab="send" data-label="5 · The coach's send" hidden>
+  <h2>A rep coach sends photos from a phone in about ten seconds</h2>
+  <p class="say">Three doors, each filing the photos for the coach: <b>the team home</b> (a Photos row in "Your team at a glance"), <b>a game</b> (a row in its "On this event" list) and <b>a tournament</b> (a button in its header). The game and tournament doors open straight into the phone's photos with the game already filled in, so the send is: tap, pick, tick, send. The photos arrive at the club already filed by team, game or tournament, and date; nobody types a label. <b>Rep staff only in Stage 3:</b> a house league coach has no team home in the Coaches Portal and house league has no public team page, so house league sends wait for News (Stage 4).<button type="button" class="mk" data-n="hl">i</button></p>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · 390 · team home <button type="button" class="tag same" data-n="cap">capture</button></p><div class="desk"><div class="shotbox" style="width:390px;max-height:844px"><img class="shot" src="club-website-stage3/today/07-coach-team-home.phone.png" width="390" alt="Today's coach team home on a phone: game day card and Your team at a glance rows."></div></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · team home <button type="button" class="tag new" data-n="s1">one new row</button></p><div class="desk"><div class="phone"><div class="scr cp" style="display:flex;flex-direction:column">
+      <div class="cph" style="display:flex;justify-content:space-between;align-items:center"><span><b>Overview</b><small>Kestrel Bay U13 Ospreys</small> <span class="chip ok" style="font-size:9.5px">Game day</span></span><span style="font-weight:700;color:var(--ink)">?</span></div>
+      <div class="cpb" style="flex:1">
+        <div class="kcard same"><span class="klabel" style="margin:0">● Game day</span><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><b style="font-size:20px;color:var(--ink)">vs Whitecliff</b><span class="btn lime">Build lineup →</span></div><small style="color:var(--ter)">1:20 p.m. · Whitecliff Community Park · Diamond 3</small></div>
+        <p class="klabel">Your team at a glance</p>
+        <div class="kcard" style="padding:0">
+          <div class="krow same"><span>Roster</span><span><b>13</b> <span class="chev">›</span></span></div>
+          <div class="krow same"><span>Record</span><span><b>1-0</b> <span class="chev">›</span></span></div>
+          <div class="krow same"><span>Attendance</span><span style="color:var(--ter)">Not enough yet <span class="chev">›</span></span></div>
+          <div class="krow same"><span>This week</span><span><b>3 games</b> <span class="chev">›</span></span></div>
+          <div class="krow same"><span>Money</span><span style="color:var(--ter)">Not set up <span class="chev">›</span></span></div>
+          <div class="krow same"><span>Tournaments</span><span style="color:var(--ter)">None yet <span class="chev">›</span></span></div>
+          <div class="krow"><span>Photos<button type="button" class="mk" data-n="s1">1</button></span><span><b>2 on the site</b> <span class="chev">›</span></span></div>
+        </div>
+      </div>
+      <div class="tabbar"><span class="on">Overview</span><span>Schedule</span><span>Practices</span><span>Roster</span><span>More</span></div>
+    </div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · the team's Photos page <button type="button" class="tag new" data-n="s4">new</button></p><div class="desk"><div class="phone"><div class="scr cp">
+      <div class="cph"><b>← Photos</b><small>Kestrel Bay U13 Ospreys</small></div>
+      <div class="cpb">
+        <span class="btn lime" style="width:100%;justify-content:center;min-height:44px">Send photos to the club</span>
+        <p class="hint" style="margin:6px 0 0">Sending publishes nothing. Kestrel Bay chooses what shows on its site.</p>
+        <p class="klabel">Sent to the club</p>
+        <div class="kcard" style="padding:0">
+          <div class="krow"><div><b style="font-weight:650">Whitecliff game, Wed, Nov 25</b><small>4 photos sent today</small></div><span class="chip hold">Awaiting the club</span></div>
+          <div class="krow"><div><b style="font-weight:650">Fall Classic, Nov 14–15</b><small>6 photos. Open it to see each one.</small></div><span class="chip ok">On the site</span></div>
+          <div class="krow"><div><b style="font-weight:650">Team photo, Oct 30</b><small>Not on the site right now. The club is holding this photo.<button type="button" class="mk" data-n="s5">5</button></small></div><span class="chip hold">Held</span></div>
+          <div class="krow"><div><b style="font-weight:650">Marlow Heights game, Oct 21</b><small>3 photos, passed on Oct 24</small></div><span class="chip">Passed on</span></div>
+        </div>
+        <p class="hint">Photos that aren't on the site are cleared 12 months after they were sent or last shown.</p>
+      </div></div></div></div></div>
+  </div>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · 390 · a finished game <button type="button" class="tag same" data-n="cap">capture</button></p><div class="desk"><div class="shotbox" style="width:390px;max-height:844px"><img class="shot" src="club-website-stage3/today/08b-coach-finished-game-detail.phone.png" width="390" alt="Today's finished game sheet: score, awards, and Attendance, Lineup and Scouting rows."></div></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · the same game, one more row <button type="button" class="tag new" data-n="s2">new row</button></p><div class="desk"><div class="phone"><div class="scr" style="background:#fff;font:14px/1.45 Inter,sans-serif;color:var(--sec)">
+      <div style="display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><span style="font-weight:700">← <span class="chip ok">Game</span></span><span>✎</span></div><div style="padding:16px"><b style="font:700 22px Inter,sans-serif;color:var(--ink)">vs Whitecliff</b><p style="margin:6px 0">Wed, Nov 25, 2026 · 6:30 p.m. – 8:00 p.m.</p><p style="margin:0 0 10px;color:var(--olive);font-weight:650">Harbourview Park · Diamond 2</p><p style="margin:0;font:700 20px Inter,sans-serif;color:var(--ink)">5 – 3 <span style="font-size:13px;color:var(--olive)">WIN</span></p><p class="klabel">Awards given</p><p style="margin:0;font-size:13px">No awards given for this game yet.</p></div>
+      <div style="margin:0 16px;border:1px solid var(--line);border-radius:8px">
+        <div class="krow same"><span class="ic">◎</span><div style="flex:1">Attendance<small>13 not marked</small></div><span class="chev">›</span></div>
+        <div class="krow same"><span class="ic">≡</span><div style="flex:1">Lineup<small>No lineup yet</small></div><span class="chev">›</span></div>
+        <div class="krow same"><span class="ic">◉</span><div style="flex:1">Scouting<small>Whitecliff, 1-0 vs them</small></div><span class="chev">›</span></div>
+        <div class="krow"><span class="ic">▣</span><div style="flex:1">Photos<button type="button" class="mk" data-n="s2">2</button><small>Send photos from this game to the club</small></div><span class="chev">›</span></div>
+      </div>
+    </div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · the send window <button type="button" class="tag new" data-n="s3">new</button></p><div class="desk"><div class="phone"><div class="scr" style="background:#fff;display:flex;flex-direction:column;font:14px/1.45 Inter,sans-serif;color:var(--sec)">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--line)"><span style="font-weight:700">←</span><p class="klabel" style="margin:8px 0 2px">Send to the club</p><b style="font:700 19px Inter,sans-serif;color:var(--ink)">Photos from the Whitecliff game</b><br><small style="color:var(--ter)">U13 Ospreys, Wed, Nov 25</small></div>
+      <div style="padding:12px 16px;flex:1;overflow:auto">
+        <div class="thumbs" style="padding:0 0 8px">
+          <div class="th"><svg viewBox="0 0 320 200"><use href="#p-win"/></svg><span class="thx" aria-label="Remove"><i>✕</i></span></div>
+          <div class="th"><svg viewBox="0 0 320 200"><use href="#p-action"/></svg><span class="thx" aria-label="Remove"><i>✕</i></span></div>
+          <div class="th"><svg viewBox="0 0 320 200"><use href="#p-bench"/></svg><span class="thx" aria-label="Remove"><i>✕</i></span></div>
+          <div class="th"><svg viewBox="0 0 320 200"><use href="#p-team"/></svg><span class="thx" aria-label="Remove"><i>✕</i></span></div>
+        </div>
+        <span class="btn" style="width:100%;justify-content:center">+ Add more photos</span>
+        <p class="hint">Up to 20 at a time. Location and camera details are taken out when they arrive.</p>
+        <span class="fl">From</span><div class="sel-in">vs Whitecliff · Wed, Nov 25 <span>▾</span></div><p class="hint">Picked for you. Change it to another game, a tournament, or "No game".</p>
+        <div class="ticks" style="margin-top:12px"><label><input type="checkbox" id="snd-tick"><span>I took these or may send them. The players in them are from this team; anyone else is in the background, not the subject.<button type="button" class="mk" data-n="s6">6</button></span></label></div>
+      </div>
+      <div style="padding:10px 16px 16px;border-top:1px solid var(--line)"><p class="hint" style="margin:0 0 8px">Sending publishes nothing. Kestrel Bay chooses what shows.</p><div style="display:flex;gap:8px"><span class="btn" style="flex:1;justify-content:center">Cancel</span><span class="btn lime" style="flex:1;justify-content:center">Send 4 photos</span></div></div>
+    </div></div></div></div>
+  </div>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · computer · a tournament's header <button type="button" class="tag new" data-n="s7">new button</button></p><div class="desk"><div class="cp" style="width:1040px;padding:18px 28px">
+      <div style="display:flex;align-items:center;gap:12px"><span style="color:var(--olive);font-weight:650">← Tournaments</span></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:8px"><b style="font:700 22px Inter,sans-serif;color:var(--ink);flex:1">Kestrel Bay Fall Classic</b><span class="btn">Send photos<button type="button" class="mk" data-n="s7">7</button></span></div>
+      <p style="margin:4px 0 0"><span class="chip ok">Finished</span> <span class="chip">Nov 14–15</span> <span class="chip">Fan view</span></p>
+      <p class="hint" style="margin-top:12px">Schedule, Your games, From the organizer and Head coach for this event follow, unchanged.</p>
+    </div></div></div>
+    <div class="spec"><p class="cap">Proposed · after Send · the toast</p><div class="desk"><div style="background:#1f1b16;color:#fff;border-radius:8px;padding:12px 16px;width:380px;font:14px Inter,sans-serif">4 photos sent to Kestrel Bay. Nothing is public yet.</div></div></div>
+  </div>
+
+  <h3 class="sub">Sending, on a weak signal at the field</h3>
+  <div class="pair" style="align-items:stretch">
+    <div class="spec" style="width:400px"><p class="cap">While it sends</p><div class="desk"><div class="kcard" style="margin:0"><b style="color:var(--ink)">Sending 3 of 4…</b><div style="height:6px;border-radius:3px;background:var(--line);margin:8px 0"><div style="width:75%;height:6px;border-radius:3px;background:var(--olive)"></div></div><p class="hint" style="margin:0">Keep this screen open until it finishes.</p></div></div></div>
+    <div class="spec" style="width:400px"><p class="cap">If the signal drops</p><div class="desk"><div class="callout" style="margin:0">2 of 4 photos sent. The other 2 didn't send.<div style="margin-top:8px"><span class="btn lime">Try again</span></div><small>Try again sends only the 2 that didn't. The 2 that arrived are already with the club.</small></div></div></div>
+    <div class="spec" style="width:400px"><p class="cap">The tournament door on a phone</p><div class="desk"><div class="cp" style="width:376px;border-radius:8px;overflow:hidden"><div class="cph"><b>← Kestrel Bay Fall Classic</b><small>Nov 14–15 · Finished</small></div><div class="cpb"><span class="btn" style="width:100%;justify-content:center">Send photos from this tournament</span><p class="hint">Opens straight into your phone's photos, filed under this tournament.</p></div></div></div></div>
+  </div>
+  <h3 class="sub">What a sender sees afterwards, word for word<button type="button" class="mk" data-n="s8">8</button></h3>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Chip</th><th>Line under it</th><th>When</th></tr>
+    <tr><td><span class="chip hold">Awaiting the club</span></td><td>"4 photos sent today"</td><td>Nobody at the club has looked yet. The same words as a money request waiting on the club.</td></tr>
+    <tr><td><span class="chip">Kept</span></td><td>"Kept by the club, not on the site yet. Clears Nov 27, 2027."</td><td>The club kept it, and it shows nowhere yet. In Pass 1 every kept photo reads this, because no public place exists until Pass 2. Later it is a photo kept for News.</td></tr>
+    <tr><td><span class="chip ok">On the site</span></td><td>"On the team page" or "The club's banner"</td><td>It shows now.</td></tr>
+    <tr><td><span class="chip hold">Held</span></td><td>"Not on the site right now. The club is holding this photo."</td><td>For every reason a chosen photo isn't showing: an answer is missing, a family said no, or an answer changed. The coach never learns which, so a two-player photo can't give a family away.</td></tr>
+    <tr><td><span class="chip hold">Taken off</span></td><td>"Taken off by Jordan Reyes. Waiting for the club to decide."</td><td>A coach on the team took it off the site.</td></tr>
+    <tr><td><span class="chip">Passed on</span></td><td>"Passed on Oct 24"</td><td>The club didn't use it. No reason is asked for.</td></tr>
+    <tr><td><span class="chip">Removed</span></td><td>"Removed by the club on Nov 30"</td><td>The club deleted it, or the 12-month clock cleared it.</td></tr>
+  </table></div>
+</section>
+
+<!-- ─────────────── 6 · PHOTOS TO LOOK AT ─────────────── -->
+<section data-tab="club" data-label="6 · Photos to look at" hidden>
+  <h2>The club's side: one inbox, grouped by team and then by game or tournament</h2>
+  <p class="say">A second tab on the <b>Public site</b> page, beside Site editor (the way Families has Families and Duplicates); the sidebar keeps one Public site row, and its count includes photos waiting. Inside Photos, one view switch: To look at, Answers, On the site. Groups are oldest first, so nothing sent weeks ago sinks. The rule is said once at the top; a team says only its exception. There is no gallery and no album for visitors (T2); the grouping lives here.</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · computer · Public site › Photos <button type="button" class="tag new" data-n="k1">new tab</button></p><div class="desk"><div class="adm">
+      <div class="side"><div class="brand"><i></i>Kestrel Bay Softball Association</div><div class="it">Overview</div><div class="it">Calendar</div><div class="it">Permits</div><div class="it">Schedules</div><div class="grp">Programs</div><div class="it">Rep teams</div><div class="it">House league <span class="ct">12</span></div><div class="grp">Club</div><div class="it">Accounting</div><div class="it">Families</div><div class="it">Communications</div><div class="it">Sponsorships</div><div class="it on">Public site <span class="ct">10</span><button type="button" class="mk" data-n="k1">1</button></div><div class="it">Organization</div></div>
+      <div class="main"><div class="top" style="justify-content:space-between"><span>Public site</span><span class="btn">Upload photos<button type="button" class="mk" data-n="k6">6</button></span></div>
+        <div class="ptabsA"><span>Site editor</span><span class="on">Photos</span></div>
+        <div class="ab">
+        <div class="vtrack"><span class="on">To look at · 10</span><span>Answers</span><span>On the site</span></div>
+        <p class="lede">Your rep coaches send photos from their phones. Nothing shows on your site until you choose it, and a photo shows only while everyone in it has said yes. 412 of 2,000 photos kept.<button type="button" class="mk" data-n="k7">7</button></p>
+        <div class="callout">Coaches tried to send 6 photos while your photo storage was full. Clear some under On the site so they can send again.<button type="button" class="mk" data-n="k8">8</button></div>
+        <div class="box">
+          <div class="band"><span>Taken off the site by a coach</span><span>1</span></div>
+          <div class="door"><svg viewBox="0 0 320 200" style="width:72px;height:45px;border-radius:4px;flex:0 0 auto"><use href="#p-team"/></svg><div class="dt"><b style="font-weight:650">U13 Ospreys team photo</b><small>Taken off by Jordan Reyes on Nov 26. Needs your decision.</small></div><span class="chev">›</span></div>
+          <div class="band"><span>U15 Herons</span><span>3</span></div>
+          <div class="door"><div class="minis"><svg viewBox="0 0 320 200"><use href="#p-win"/></svg><svg viewBox="0 0 320 200"><use href="#p-action"/></svg><svg viewBox="0 0 320 200"><use href="#p-bench"/></svg></div><div class="dt"><b style="font-weight:650">Fall Classic</b><small>Sent by Riley Shaw 12 days ago</small><small style="color:var(--warn)">1 player has no answer on file<button type="button" class="mk" data-n="k2">2</button></small></div><span class="chev">›</span></div>
+          <div class="band"><span>U13 Ospreys</span><span>6</span></div>
+          <div class="door"><div class="minis"><svg viewBox="0 0 320 200"><use href="#p-win"/></svg><svg viewBox="0 0 320 200"><use href="#p-action"/></svg><svg viewBox="0 0 320 200"><use href="#p-bench"/></svg></div><div class="dt"><b style="font-weight:650">Whitecliff game, Nov 25</b><small>Sent by Jordan Reyes today</small><small style="color:var(--warn)">2 players have no answer on file</small></div><span class="chev">›</span></div>
+          <div class="door"><div class="minis"><svg viewBox="0 0 320 200"><use href="#p-bench"/></svg><svg viewBox="0 0 320 200"><use href="#p-crowd"/></svg></div><div class="dt"><b style="font-weight:650">No game, Nov 26</b><small>Sent by Jordan Reyes today</small></div><span class="chev">›</span></div>
+        </div>
+      </div></div></div></div></div>
+  </div>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · computer · Look at these (one photo at a time, 800 wide) <button type="button" class="tag new" data-n="k3">new</button></p><div class="desk"><div class="win" style="width:800px">
+      <div class="wh">U13 Ospreys, Whitecliff game<br><small style="font:400 13px Inter,sans-serif;color:var(--ter)">Photo 4 of 4, sent by Jordan Reyes today</small></div>
+      <div class="wb" style="display:grid;grid-template-columns:380px 1fr;gap:22px">
+        <div><svg viewBox="0 0 320 200" style="width:380px;border-radius:8px;display:block"><use href="#p-team"/></svg><p class="hint">1600 × 1000 pixels. Clears Nov 27, 2027 unless it's on the site.</p><p class="hint"><span class="ask-link" style="color:var(--olive)">Pass on all 4 from this game</span></p></div>
+        <div>
+          <span class="fl" style="margin-top:0">Who is in it<button type="button" class="mk" data-n="k4">4</button></span>
+          <p class="hint" style="margin:0 0 6px">Everyone on the team counts until you untick a player who isn't in this photo.</p>
+          <div class="ticks" style="max-height:170px;overflow:auto"><label><input type="checkbox" checked><span>Ava Chen</span></label><label><input type="checkbox" checked><span>Leo Tran<small style="color:var(--warn)">No answer on file</small></span></label><label><input type="checkbox" checked><span>Mia Laurent<small style="color:var(--warn)">Said no</small></span></label><label><input type="checkbox" checked><span>Noah Pierce</span></label></div>
+          <div class="callout" style="font-size:13.5px">Can't show yet: Leo Tran has no answer on file and Mia Laurent said no. Untick them only if they aren't in this photo. Your name and the time are kept with each untick.<small>Owners and admins: <span class="ask-link" style="color:var(--olive)">Record Leo's written answer</span></small></div>
+          <span class="fl">Where it shows<button type="button" class="mk" data-n="k5">5</button></span>
+          <div class="radios" style="color:var(--ink)"><label><input type="radio" name="wh"> The U13 Ospreys' team photo<br><small style="color:var(--ter)">Replaces the team photo there now, which goes back to Kept</small></label><label><input type="radio" name="wh" checked> Keep it for later</label></div>
+          <span class="fl">Label · optional</span>
+          <div class="chipset"><span class="on">A team photo</span><span>A win</span><span>A tournament trip</span><span>A club event</span></div>
+        </div>
+      </div>
+      <div class="wf" style="justify-content:space-between"><span class="btn">Pass on this one</span><span style="display:flex;gap:8px"><span class="btn">Back</span><span class="btn lime">Choose this photo</span></span></div></div></div></div>
+  </div>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · 390 · the inbox on a phone <button type="button" class="tag new" data-n="k1">new</button></p><div class="desk"><div class="phone"><div class="scr" style="background:var(--paper)">
+      <div class="top" style="padding:12px 16px">Public site</div>
+      <div class="ptabsA" style="padding:0 16px"><span>Site editor</span><span class="on">Photos</span></div>
+      <div style="padding:12px 16px">
+        <div class="vtrack"><span class="on">To look at</span><span>Answers</span><span>On the site</span></div>
+        <div class="box">
+          <div class="band"><span>U15 Herons</span><span>3</span></div>
+          <div class="door" style="min-height:56px"><div class="dt"><b style="font-weight:650">Fall Classic</b><small>Sent 12 days ago</small><small style="color:var(--warn)">1 player has no answer on file</small></div><span class="chev">›</span></div>
+          <div class="band"><span>U13 Ospreys</span><span>6</span></div>
+          <div class="door" style="min-height:56px"><div class="dt"><b style="font-weight:650">Whitecliff game, Nov 25</b><small>Sent today</small></div><span class="chev">›</span></div>
+          <div class="door" style="min-height:56px"><div class="dt"><b style="font-weight:650">No game, Nov 26</b><small>Sent today</small></div><span class="chev">›</span></div>
+        </div>
+      </div></div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · Look at these on a phone <button type="button" class="tag new" data-n="k3">new</button></p><div class="desk"><div class="phone"><div class="scr" style="background:#fff;display:flex;flex-direction:column;font:14px/1.45 Inter,sans-serif;color:var(--sec)">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--line)"><span style="font-weight:700">←</span> <b style="color:var(--ink)">U13 Ospreys, Whitecliff game</b><br><small style="color:var(--ter)">Photo 4 of 4</small></div>
+      <div style="padding:12px 16px;flex:1;overflow:auto"><svg viewBox="0 0 320 200" style="width:100%;border-radius:8px;display:block"><use href="#p-team"/></svg>
+        <span class="fl">Who is in it</span><div class="ticks"><label><input type="checkbox" checked><span>Ava Chen</span></label><label><input type="checkbox" checked><span>Leo Tran<small style="color:var(--warn)">No answer on file</small></span></label><label><input type="checkbox" checked><span>Mia Laurent<small style="color:var(--warn)">Said no</small></span></label><label><span style="color:var(--ter)">10 more, all yes</span></label></div>
+        <span class="fl">Where it shows</span><div class="radios" style="color:var(--ink)"><label><input type="radio" name="whp"> The U13 Ospreys' team photo</label><label><input type="radio" name="whp" checked> Keep it for later</label></div>
+        <span class="fl">Label · optional</span><div class="chipset"><span class="on">A team photo</span><span>A win</span><span>A tournament trip</span><span>A club event</span></div></div>
+      <div style="padding:10px 16px 16px;border-top:1px solid var(--line);display:flex;gap:8px"><span class="btn" style="flex:1;justify-content:center">Pass on this one</span><span class="btn lime" style="flex:1;justify-content:center">Choose</span></div>
+    </div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · Upload photos (the club's own, 520 wide) <button type="button" class="tag new" data-n="k6">new</button></p><div class="desk"><div class="win" style="width:520px">
+      <div class="wh">Upload photos</div>
+      <div class="wb">
+        <span class="btn">Choose photos</span><p class="hint">JPG, PNG, WebP or an iPhone photo, up to 20 at a time. Location and camera details are taken out.</p>
+        <span class="fl">File them under</span><div class="sel-in">No team <span>▾</span></div><p class="hint">Or pick a rep team and a game or tournament, and they follow that team's answers.</p>
+        <div class="ticks" style="margin-top:12px"><label><input type="checkbox"><span>Nobody in these photos can be recognized: no player, no other child, no adult.<small>A field, the clubhouse, a crowd from behind. Required for photos under no team.</small></span></label></div>
+      </div>
+      <div class="wf"><span class="btn">Cancel</span><span class="btn lime" style="opacity:.5">Upload 2 photos</span></div></div></div></div>
+  </div>
+</section>
+
+<!-- ─────────────── 7 · NEWS AND PHOTOS ─────────────── -->
+<section data-tab="perm" data-label="7 · Who may pick" hidden>
+  <h2>"News and Photos": one club-site permission</h2>
+  <p class="say">Today only the owner or an admin may change the site, and a club's photo volunteer is usually neither. One new setting folded under <b>Public site</b> in the member window's <i>What they can open</i> table, given by an owner or admin like any other. Owners and admins have it already. The holder sees the answers but doesn't record them: only owners and admins record a family's written answer, so the person who chooses a photo can't also unlock it. It is about the club's site, not a team, so it sits on a different axis from Team structure's level limits and slots in beside them later (T3). A coach's own <b>sending</b> is a separate, smaller thing on the team's staff sheet.</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · the member window (640 wide), Public site with its fold <button type="button" class="tag new" data-n="p1">one new setting</button></p><div class="desk"><div class="win" style="width:640px">
+      <div class="wh">Taylor Brooks<br><small style="font:400 13px Inter,sans-serif;color:var(--ter)">Volunteer, social media</small></div>
+      <div class="wb"><span class="fl" style="margin-top:0">What Taylor can open</span><p class="hint">Each program starts the way every volunteer has it.</p>
+        <table class="atable" style="margin-top:8px;border:1px solid var(--line);border-radius:8px">
+          <tr><th>Program</th><th>For Taylor</th></tr>
+          <tr class="same"><td>Tournaments</td><td><span class="sel-in" style="min-height:32px;padding:4px 10px;display:inline-flex;gap:10px">On ▾</span></td></tr>
+          <tr><td>Public site<small>Taylor opens the Public site page with only its Photos tab.</small>
+            <div style="margin-top:8px;padding:8px 0 0 14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px"><span><b style="font-weight:650">News and Photos</b><button type="button" class="mk" data-n="p1">1</button><small>Choose and take down your site's photos, and see each player's photo answer by name. No family contact details.</small><small style="color:var(--olive)">Changed for Taylor</small></span><span class="sel-in" style="min-height:32px;padding:4px 10px;align-self:flex-start">On ▾</span></div></td><td><span class="sel-in" style="min-height:32px;padding:4px 10px;display:inline-flex;gap:10px">Off ▾</span></td></tr>
+          <tr class="same"><td>Sponsorships</td><td><span class="sel-in" style="min-height:32px;padding:4px 10px;display:inline-flex;gap:10px">Off ▾</span></td></tr>
+        </table></div>
+      <div class="wf"><span class="btn">Cancel</span><span class="btn lime">Save</span></div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · what Taylor's sidebar and page show <button type="button" class="tag new" data-n="p2">new</button></p><div class="desk"><div class="side" style="width:240px;border:1px solid var(--line);border-radius:8px">
+      <div class="brand"><i></i>Kestrel Bay Softball Association</div><div class="it">Overview</div><div class="it">Calendar</div><div class="grp">Club</div><div class="it on">Public site <span class="ct">10</span></div></div><p class="say soft" style="max-width:240px;margin-top:6px">The Public site page opens on Photos with no Site editor tab: the banner, colours and home page stay with owners and admins.<button type="button" class="mk" data-n="p2">2</button></p></div></div>
+  </div>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · the coach's staff sheet, one more standard row <button type="button" class="tag new" data-n="p3">new row</button></p><div class="desk"><div class="win" style="width:460px">
+      <div class="wh" style="display:flex;justify-content:space-between"><span>Sam Diaz, assistant coach</span><small style="font:600 12.5px Inter,sans-serif;color:var(--olive)">✓ Saved</small></div>
+      <div class="wb"><p class="klabel" style="margin-top:0">Standard access</p>
+        <div class="box">
+          <div class="state same"><div style="flex:1"><b>Attendance</b></div><span class="sw"></span></div>
+          <div class="state same"><div style="flex:1"><b>Lineups</b></div><span class="sw"></span></div>
+          <div class="state"><div style="flex:1"><b>Send photos to the club</b><button type="button" class="mk" data-n="p3">3</button><br><small style="color:var(--ter)">Send the team's photos to Kestrel Bay. The club chooses what shows.</small></div><span class="sw"></span></div>
+        </div><p class="hint">Each switch saves as you tap it, as on the shipped sheet.</p></div></div></div></div>
+  </div>
+</section>
+
+<!-- ─────────────── 8 · THE SITE'S FACE ─────────────── -->
+<section data-tab="face" data-label="8 · The site's face" hidden>
+  <h2>Pass 2: a rep team's photo, and the banner on a phone both ways</h2>
+  <p class="say">The first two public places a chosen photo shows. A team photo shows only while everyone counted in it has said yes; if any answer is missing or No, the place is simply empty, as it is today (no grey box, no "photo hidden"). Nothing here reaches a share card, link preview, email, PDF or calendar: the team page's preview card stays the text card it is today.</p>
+
+  <h3 class="sub">A rep team's page</h3>
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · 390 <button type="button" class="tag same" data-n="cap">capture</button></p><div class="desk"><div class="shotbox" style="width:390px;max-height:844px"><img class="shot" src="club-website-stage3/today/02-rep-team.phone.png" width="390" alt="Today's U13 Ospreys public page on a phone: name, tryouts card, schedule."></div></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 <button type="button" class="tag new" data-n="f1">team photo</button></p><div class="desk"><div class="phone"><div class="scr"><div class="pub">
+      <div class="ph-head"><span class="lg"><i></i></span><div><b>Kestrel Bay Softball Association</b><small>House league softball for Kestrel Bay, a…</small></div><span class="si">Sign in</span></div>
+      <div class="ptabs"><span>Home</span><span class="on">Teams</span><span>House league</span><span>Tournaments</span></div>
+      <div class="pbody">
+        <p class="tname"><i></i>Kestrel Bay U13 Ospreys</p><p class="tsub">U13 · 2027 season</p>
+        <div class="tphoto"><svg class="pic" viewBox="0 0 320 200" role="img" aria-label="Team photo"><use href="#p-team"/></svg></div>
+        <p class="tphoto-line" style="font-size:13px;color:var(--cd);margin:0 0 14px">Want a photo taken down? Email Kestrel Bay at <b style="color:var(--ct)">info@kestrel-bay.example.test</b><button type="button" class="mk" data-n="t1">t</button></p>
+        <p class="ph2 same">Tryouts</p><div class="pcard same" style="font-size:14.5px">Kestrel Bay U13 Ospreys isn't taking tryout sign-ups right now. Questions? Email the club at <b>info@kestrel-bay.example.test</b></div>
+        <p class="ph2 same">Schedule</p><div class="pcard same" style="padding:0"><div class="prow"><span>Fri, Nov 27<br>1:20 p.m.</span><span><b>at Whitecliff</b><small>Whitecliff Community Park · Diamond 3</small></span><span></span></div></div>
+      </div></div></div></div></div></div>
+    <div class="spec"><p class="cap">Today · computer <button type="button" class="tag same" data-n="cap">capture</button></p><div class="desk"><div class="shotbox" style="width:1280px;max-height:905px"><img class="shot" src="club-website-stage3/today/02-rep-team.computer.png" width="1280" alt="Today's U13 Ospreys public page on a computer."></div></div></div>
+  </div>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · computer · the photo tops the side column <button type="button" class="tag new" data-n="f1">team photo</button></p><div class="desk"><div class="pub">
+      <div class="ph-head"><span class="lg"><i></i></span><div><b>Kestrel Bay Softball Association</b><small>House league softball for Kestrel Bay, ages 6 to 15</small></div><nav><span>Home</span><span class="on">Teams</span><span>House league</span><span>Tournaments</span></nav><span class="si">Sign in</span></div>
+      <div class="pbody" style="max-width:1024px;margin:0 0 0 32px">
+        <p class="tname"><i></i>Kestrel Bay U13 Ospreys</p><p class="tsub">U13 · 2027 season</p>
+        <div style="display:grid;grid-template-columns:540px 392px;gap:32px;margin-top:20px">
+          <div class="same"><p class="ph2" style="margin-top:0">Schedule</p><div class="pcard" style="padding:0"><div class="prow"><span>Fri, Nov 27<br>1:20 p.m.</span><span><b>at Whitecliff</b><small>Whitecliff Community Park · Diamond 3</small></span><span style="color:#2C6A2A;font-weight:650">Live now</span></div><div class="prow"><span>Fri, Nov 27<br>3:50 p.m.</span><span><b>vs Marlow Heights</b><small>Lions Park · Diamond 1</small></span><span></span></div><div class="prow"><span>Sat, Nov 28<br>10:00 a.m.</span><span><b>vs Port Ellery</b><small>Lions Park · Diamond 2</small></span><span></span></div></div></div>
+          <div><div class="tphoto" style="margin-top:0"><svg class="pic" viewBox="0 0 320 200" role="img" aria-label="Team photo"><use href="#p-team"/></svg></div><p style="font-size:13px;color:var(--cd);margin:0 0 18px">Want a photo taken down? Email Kestrel Bay at <b style="color:var(--ct)">info@kestrel-bay.example.test</b></p>
+            <p class="ph2 same" style="margin-top:0">Tryouts</p><div class="pcard same" style="font-size:14px">Kestrel Bay U13 Ospreys isn't taking tryout sign-ups right now.</div>
+            <p class="ph2 same">Coaches</p><div class="pcard same" style="font-size:14px">Jordan Reyes, head coach</div></div>
+        </div></div>
+      <div class="foot"><b>Kestrel Bay Softball Association</b>Questions? Email the club<br><span class="mail">info@kestrel-bay.example.test</span><hr>Built on FieldLogicHQ</div>
+    </div></div></div>
+  </div>
+
+  <h3 class="sub">The banner on a phone, both ways (A9 is yours to confirm)<button type="button" class="mk" data-n="b0">A9</button></h3>
+  <p class="say">Kestrel Bay has no banner on dev and neither did Milton's staging capture, so both phones are drawn by hand from the home page's code. On a computer nothing changes: the strip under the bar, about 3 to 1. The question is only the phone.</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">A · phones leave it out (today's rule) <button type="button" class="tag same" data-n="b1">today</button></p><div class="desk"><div class="phone"><div class="scr"><div class="pub">
+      <div class="ph-head"><span class="lg"><i></i></span><div><b>Kestrel Bay Softball Association</b><small>House league softball for Kestrel Bay, a…</small></div><span class="si">Sign in</span></div>
+      <div class="ptabs"><span class="on">Home</span><span>Teams</span><span>House league</span><span>Tournaments</span></div>
+      <div class="pbody">
+        <div class="pcard" style="border-left:3px solid #8A5300;border-radius:0 8px 8px 0"><b>Diamond 1 at Lions Park is closed today.</b><br><small style="color:var(--cd)">Posted 10:22 a.m. by the club · ends tonight</small></div>
+        <p class="ph2">Open now</p><div class="pcard" style="padding:0;border-left:3px solid var(--club)"><div class="prow" style="grid-template-columns:1fr auto"><span><b>2027 House League</b><small>Sign up by Jan 1</small></span><span class="chev">›</span></div><div class="prow" style="grid-template-columns:1fr auto"><span><b>2027 tryouts</b><small>2 teams</small></span><span class="chev">›</span></div></div>
+        <p class="ph2">Today</p><div class="pcard" style="padding:0"><div class="prow"><span>1:20 p.m.</span><span><b>U13 Ospreys</b><small>at Whitecliff</small></span><span style="color:#2C6A2A;font-weight:650">Live</span></div><div class="prow"><span>2:50 p.m.</span><span><b>Foxes vs Ospreys</b><small>House league · U11</small></span><span></span></div></div>
+      </div></div></div></div></div></div>
+    <div class="spec"><p class="cap">B · a short band on phones too <button type="button" class="tag new" data-n="b2">new</button></p><div class="desk"><div class="phone"><div class="scr"><div class="pub">
+      <div class="ph-head"><span class="lg"><i></i></span><div><b>Kestrel Bay Softball Association</b><small>House league softball for Kestrel Bay, a…</small></div><span class="si">Sign in</span></div>
+      <div class="ptabs"><span class="on">Home</span><span>Teams</span><span>House league</span><span>Tournaments</span></div>
+      <svg viewBox="0 30 320 107" style="display:block;width:100%;height:130px" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Banner photo"><use href="#p-field"/></svg>
+      <div class="pbody">
+        <div class="pcard" style="border-left:3px solid #8A5300;border-radius:0 8px 8px 0"><b>Diamond 1 at Lions Park is closed today.</b><br><small style="color:var(--cd)">Posted 10:22 a.m. by the club · ends tonight</small></div>
+        <p class="ph2">Open now<button type="button" class="mk" data-n="b2">2</button></p><div class="pcard" style="padding:0;border-left:3px solid var(--club)"><div class="prow" style="grid-template-columns:1fr auto"><span><b>2027 House League</b><small>Sign up by Jan 1</small></span><span class="chev">›</span></div><div class="prow" style="grid-template-columns:1fr auto"><span><b>2027 tryouts</b><small>2 teams</small></span><span class="chev">›</span></div></div>
+        <p class="ph2">Today</p><div class="pcard" style="padding:0"><div class="prow"><span>1:20 p.m.</span><span><b>U13 Ospreys</b><small>at Whitecliff</small></span><span style="color:#2C6A2A;font-weight:650">Live</span></div></div>
+      </div></div></div></div></div></div>
+  </div>
+
+  <h3 class="sub">The site editor's banner field</h3>
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · computer · the Look panel <button type="button" class="tag same" data-n="cap">capture</button></p><div class="desk"><div class="shotbox" style="width:1280px;max-height:700px"><img class="shot" src="club-website-stage3/today/04-site-editor-look.computer.png" width="1280" alt="Today's site editor, Look panel, with Banner photo and Upload a photo." style="margin-top:-880px"></div></div><p class="say soft" style="margin-top:6px">Today it reads: "Shows across the top of your home page on a computer. Phones leave it out. A wide photo works best, about 16 by 5. JPG, PNG or WebP, up to 4 MB."</p></div>
+  </div>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · the Banner photo field, an excerpt of the Look panel <button type="button" class="tag chg" data-n="l1">changed</button></p><div class="desk"><div class="win" style="width:440px;border-radius:8px">
+      <div class="wb" style="padding-top:16px"><span class="fl" style="margin-top:0">Banner photo</span>
+        <svg viewBox="0 30 320 107" style="display:block;width:100%;height:130px;border-radius:6px" preserveAspectRatio="xMidYMid slice"><use href="#p-field"/></svg>
+        <div style="display:flex;gap:8px;margin-top:8px"><span class="btn">Choose from Photos</span><span class="btn">Upload a photo</span><span class="btn quiet">Remove</span></div>
+        <p class="hint">Shows across the top of your home page on computers and phones. Use a photo where nobody can be recognized: a field, the clubhouse, a crowd from behind. A photo you upload here goes into Photos, filed under no team.<button type="button" class="mk" data-n="l1">1</button></p></div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · Choose a banner photo <button type="button" class="tag new" data-n="l2">new</button></p><div class="desk"><div class="win" style="width:620px">
+      <div class="wh">Choose a banner photo</div>
+      <div class="wb"><p>Only photos filed under no team can be the banner.<button type="button" class="mk" data-n="l2">2</button></p>
+        <div class="thumbs" style="padding:0"><div class="th"><svg viewBox="0 0 320 200" style="outline:3px solid var(--olive)"><use href="#p-field"/></svg><small>Lions Park · Nov 3</small></div><div class="th"><svg viewBox="0 0 320 200"><use href="#p-crowd"/></svg><small>Fall Classic crowd</small></div></div>
+        <span class="fl">How it will look</span>
+        <div style="display:flex;gap:14px;align-items:flex-end"><div><svg viewBox="0 25 320 100" style="display:block;width:300px;height:94px;border-radius:4px" preserveAspectRatio="xMidYMid slice"><use href="#p-field"/></svg><small style="color:var(--ter)">Computer</small></div><div><svg viewBox="0 30 320 107" style="display:block;width:117px;height:39px;border-radius:4px" preserveAspectRatio="xMidYMid slice"><use href="#p-field"/></svg><small style="color:var(--ter)">Phone</small></div></div>
+      </div>
+      <div class="wf"><span class="btn">Cancel</span><span class="btn lime">Use this photo</span></div></div></div></div>
+  </div>
+</section>
+
+<!-- ─────────────── 9 · TAKE-DOWN ─────────────── -->
+<section data-tab="down" data-label="9 · Take-down" hidden>
+  <h2>Taking a photo down: the parent's line, the club's press, a coach's hide, and a No</h2>
+  <p class="say">Every way a photo comes off the site works at once, because the photo is only ever served after a check: the club takes it down; a coach on that team takes it off; a house league family changes its answer on Your sign-up, or the club records a rep family's written change; or the 12-month clock clears an unused one (tab 10). A parent's way in is the line under every team photo. <b>A club that shows no email for families' questions shows no photos</b>: without it, that line has nowhere to send a parent.</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · computer · Public site › Photos › On the site <button type="button" class="tag new" data-n="d1">new</button></p><div class="desk"><div class="adm" style="width:1040px;min-height:0">
+      <div class="side"><div class="brand"><i></i>Kestrel Bay Softball Association</div><div class="it">Overview</div><div class="grp">Club</div><div class="it">Families</div><div class="it on">Public site <span class="ct">10</span></div><div class="it">Organization</div></div>
+      <div class="main"><div class="top">Public site</div><div class="ptabsA"><span>Site editor</span><span class="on">Photos</span></div><div class="ab">
+        <div class="vtrack"><span>To look at · 10</span><span>Answers</span><span class="on">On the site</span></div>
+        <div class="callout"><b>Ava Chen's answer changed to No on Nov 27.</b> 2 photos with Ava in them came off your site at once. If you posted photos that include Ava on your own social media pages, take those down too.<button type="button" class="mk" data-n="d2">2</button></div>
+        <div class="box">
+          <div class="band"><span>U13 Ospreys</span><span>2</span></div>
+          <div class="door"><svg viewBox="0 0 320 200" style="width:72px;height:45px;border-radius:4px;flex:0 0 auto"><use href="#p-team"/></svg><div class="dt"><b style="font-weight:650">Team photo</b><small>On the team page since Nov 3</small></div><span class="chip ok">On the site</span><span class="chev">›</span></div>
+          <div class="door"><svg viewBox="0 0 320 200" style="width:72px;height:45px;border-radius:4px;flex:0 0 auto"><use href="#p-win"/></svg><div class="dt"><b style="font-weight:650">Fall Classic</b><small>Ava Chen's answer changed. Clears Feb 25, 2027.</small></div><span class="chip hold">Held</span><span class="chev">›</span></div>
+          <div class="band"><span>No team</span><span>1</span></div>
+          <div class="door"><svg viewBox="0 0 320 200" style="width:72px;height:45px;border-radius:4px;flex:0 0 auto"><use href="#p-field"/></svg><div class="dt"><b style="font-weight:650">Lions Park</b><small>Your banner since Nov 3</small></div><span class="chip ok">On the site</span><span class="chev">›</span></div>
+        </div>
+        <p class="hint">A row opens the photo.</p>
+      </div></div></div></div></div>
+  </div>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · the photo's own window (520) <button type="button" class="tag new" data-n="d3">new</button></p><div class="desk"><div class="win" style="width:520px">
+      <div class="wh">Fall Classic photo<br><small style="font:400 13px Inter,sans-serif;color:var(--ter)">U13 Ospreys, sent by Jordan Reyes on Nov 16</small></div>
+      <div class="wb"><svg viewBox="0 0 320 200" style="width:100%;border-radius:8px;display:block"><use href="#p-win"/></svg>
+        <div class="callout" style="margin-top:10px">Off the site since Nov 27: Ava Chen's answer changed. It comes back only if you choose it again. If you posted it on your own social media pages, take it down there too.<small>Clears Feb 25, 2027.</small></div>
+        <span class="btn">Choose it again</span>
+        <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px"><span class="btn danger">Delete this photo</span><p class="hint">Gone for good, from your site and from Photos. Asks once more before it deletes.</p></div></div>
+      <div class="wf"><span class="btn">Close</span></div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · Take down (a question window, 416) <button type="button" class="tag new" data-n="d3">new</button></p><div class="desk"><div class="win" style="width:416px">
+      <div class="wh">Take this photo down?</div>
+      <div class="wb"><p>It comes off the U13 Ospreys' page at once and stays in Photos, where you can choose it again. It clears 12 months later if it isn't used.</p></div>
+      <div class="wf"><span class="btn">Cancel</span><span class="btn lime">Take it down</span></div></div><p class="say soft" style="max-width:416px;margin-top:6px">From the window of a photo that is on the site. For the banner it reads "Take the banner down? Your home page goes back to no banner."</p></div></div>
+  </div>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · 390 · a coach takes a team photo off <button type="button" class="tag new" data-n="d4">new</button></p><div class="desk"><div class="phone"><div class="scr cp" style="position:relative">
+      <div class="cph"><b>← Team photo, Oct 30</b><small>Kestrel Bay U13 Ospreys</small></div>
+      <div class="cpb"><svg viewBox="0 0 320 200" style="width:100%;border-radius:8px;display:block"><use href="#p-team"/></svg><p style="margin:10px 0 4px"><span class="chip ok">On the site</span></p><p class="hint">On the U13 Ospreys' page since Nov 3.</p><span class="btn" style="width:100%;justify-content:center;margin-top:10px">Take it off the site</span></div>
+      <div class="scrim"></div>
+      <div class="win" style="position:absolute;left:24px;right:24px;top:240px;width:auto"><div class="wh">Take this photo off the site?</div><div class="wb"><p>It comes off the team page now. Kestrel Bay decides what happens next; only the club can put it back.</p></div><div class="wf"><span class="btn">Cancel</span><span class="btn dangerfill">Take it off</span></div></div>
+    </div></div></div></div>
+    <div class="spec" style="max-width:520px"><p class="cap">Who can do what</p>
+      <div class="tblwrap"><table class="facts"><tr><th>Who</th><th>Can</th></tr>
+        <tr><td>Owner, admin, News and Photos</td><td>Take down (delete, or keep in Photos); put back; choose again.</td></tr>
+        <tr><td>Any coach or staff of that team</td><td>Take off the site, for their own team's photos only. It goes to the top of the club's Photos as "Taken off by Jordan Reyes · needs your decision". They can't put it back or delete it.<button type="button" class="mk" data-n="d4">4</button></td></tr>
+        <tr><td>A parent</td><td>Email the club from the line under the photo; the email opens with the team's name in its subject. A house league family can also change its answer on Your sign-up. A rep family writes to the club, which records the change (ask R3).</td></tr>
+        <tr><td>FieldLogicHQ staff</td><td>A parent who writes to us instead: we forward it to the club, and if the club hasn't acted in 10 days, we take the photo off under the Terms (legal Q6).</td></tr>
+      </table></div></div>
+  </div>
+</section>
+
+<!-- ─────────────── 10 · STATES ─────────────── -->
+<section data-tab="states" data-label="10 · Every case" hidden>
+  <h2>Every awkward case, in the words each person reads</h2>
+  <p class="say">Nothing here sends anyone an email. A status lives on the screen of the person it is for.</p>
+  <div class="pair" style="align-items:stretch">
+    <div class="spec" style="width:400px"><p class="cap">No photos yet · the club</p><div class="desk"><div class="box" style="margin:0"><div class="bh"><b>Photos</b></div><div class="state" style="display:block"><b>No photos yet.</b><br>Your rep coaches can send photos from their team in the Coaches Portal, or you can upload your own. Nothing shows on your site until you choose it.<div style="margin-top:8px"><span class="btn">Upload photos</span></div></div></div></div></div>
+    <div class="spec" style="width:400px"><p class="cap">No photos yet · the coach</p><div class="desk"><div class="kcard" style="margin:0"><span class="btn lime" style="width:100%;justify-content:center">Send photos to the club</span><p class="hint">Nothing sent yet. Photos you send go to Kestrel Bay, which chooses what shows on its site.</p></div></div></div>
+    <div class="spec" style="width:400px"><p class="cap">No team photo chosen, or it can't show · the public page</p><div class="desk"><div class="pub" style="width:376px"><div class="pbody" style="padding:14px"><p class="tname" style="font-size:22px"><i></i>Kestrel Bay U13 Ospreys</p><p class="tsub">U13 · 2027 season</p><p class="ph2" style="margin-top:10px">Tryouts</p><p class="fhelp">Exactly as today. No empty box, no "photo hidden".<button type="button" class="mk" data-n="x1">1</button></p></div></div></div></div>
+  </div>
+  <div class="pair" style="align-items:stretch">
+    <div class="spec" style="width:400px"><p class="cap">A missing answer · the group line</p><div class="desk"><div class="box" style="margin:0"><div class="bh"><div><b>U13 Ospreys</b><small>Can show once everyone in a photo has said yes · 2 players have no answer on file</small></div></div><div class="state"><span>Owners, admins and News and Photos see the names under Answers. The coach who sent it sees only "Not on the site right now · The club is holding this photo".</span></div></div></div></div>
+    <div class="spec" style="width:400px"><p class="cap">A No after a photo is up</p><div class="desk"><div class="callout" style="margin:0"><b>Ava Chen's answer changed to No on Nov 27.</b> 2 photos with Ava in them came off your site at once. If you posted photos that include Ava on your own social media pages, take those down too.<small>Photos held back for this reason clear 90 days later. If the answer changes back first, they come back only when you choose them again.</small></div></div></div>
+    <div class="spec" style="width:400px"><p class="cap">A photo filed under no team</p><div class="desk"><div class="box" style="margin:0"><div class="state" style="display:block">It needs the tick <b>"Nobody in these photos can be recognized: no player, no other child, no adult."</b> It can be the banner, and later a News photo. It can never be a team's photo. A coach can't send one: a coach's photos are always their team's.<button type="button" class="mk" data-n="x2">2</button></div></div></div></div>
+  </div>
+  <div class="pair" style="align-items:stretch">
+    <div class="spec" style="width:400px"><p class="cap">A sender who isn't heard back</p><div class="desk"><div class="kcard" style="margin:0;padding:0"><div class="krow"><div><b style="font-weight:650">Fall Classic, Nov 14–15</b><small>3 photos sent 3 weeks ago</small></div><span class="chip hold">Awaiting the club</span></div></div><p class="hint" style="margin-top:8px">The club sees the group first in its inbox, oldest first, and the count on its sidebar. No email to anyone (ask W4).</p></div></div>
+    <div class="spec" style="width:400px"><p class="cap">The 12-month clear-out</p><div class="desk"><div class="box" style="margin:0"><div class="state" style="display:block"><b>Clears Nov 27, 2027 unless it's on the site</b><br><small style="color:var(--ter)">Under every photo that isn't showing: 12 months after it was sent or last shown, whichever is later. A photo on a page never clears. Cleared photos are deleted for good. We keep no backup copy.</small></div></div><p class="hint" style="margin-top:8px">"Unused" means "not showing on any page" (legal 5.9). Nobody is emailed about it.</p></div></div>
+    <div class="spec" style="width:400px"><p class="cap">Storage full (2,000 photos)</p><div class="desk"><div class="callout" style="margin:0 0 8px">Kestrel Bay's photo storage is full (2,000 photos). Ask the club to clear some, then send these again. Your photos stay picked.<small>The coach's send window, in place of the Send button. The club sees "Coaches tried to send 6 photos while your photo storage was full".</small></div><div class="callout" style="margin:0">2,000 of 2,000 photos kept. New photos can't come in until some are removed. Photos showing on your site are never removed.<small>Photos you passed on can be deleted from On the site.</small></div></div></div>
+  </div>
+  <div class="pair" style="align-items:stretch">
+    <div class="spec" style="width:400px"><p class="cap">A file that can't be read</p><div class="desk"><div class="kcard" style="margin:0"><div class="thumbs" style="padding:0"><div class="th"><svg viewBox="0 0 320 200"><use href="#p-broken"/></svg><small>IMG_2231</small></div></div><div class="callout" style="margin:8px 0 0">IMG_2231 can't be read, so it won't be sent. Send it as a JPG, PNG, WebP or iPhone photo.<small>A video gets: "Videos can't be sent here."</small></div></div></div></div>
+    <div class="spec" style="width:400px"><p class="cap">A club with no email for families</p><div class="desk"><div class="callout" style="margin:0">Photos can't show on your site yet. Add an email for families' questions in the site editor's About us, so a parent can ask for a photo to come down.<small>At the top of Photos and in "Where it shows". Choosing still works; the places stay empty.</small></div></div></div>
+    <div class="spec" style="width:400px"><p class="cap">A new season</p><div class="desk"><div class="callout ok" style="margin:0">2028 season: no photo answers yet. Answers come in with this season's tryouts and the ones you record. Until then, photos filed under this season can't show.<small>At the top of Answers for the new season. Last season's photos keep last season's answers.</small></div></div></div>
+    <div class="spec" style="width:400px"><p class="cap">A lapsed plan</p><div class="desk"><div class="box" style="margin:0"><div class="state" style="display:block">Photos stop showing with the rest of the public site. Nothing new comes in. The 12-month clock carries on, so nothing is kept forever.</div></div></div></div>
+  </div>
+</section>
+
+<!-- ─────────────── 11 · THE BUILD'S SHAPE ─────────────── -->
+<section data-tab="build" data-label="11 · The build's shape" hidden>
+  <h2>The build's shape, for the build prompt</h2>
+  <p class="say"><b>The long pole is the family's answers, not the code.</b> Answers only come in at sign-up, and Kestrel Bay's 2027 house league sign-up is already open. Every week the question isn't on the form is a week of sign-ups whose answer is blank, which counts as No. So the new policy wording goes first, and the question goes out as soon as the wording is served. Recommended order (dependency and rework, no dates):</p>
+  <ol class="steps">
+    <li><b>The policy wording.</b> New Privacy Policy, Data Terms and Terms versions with legal's sentences (the three "never shown on public pages" and "no roster" lines get the photo exception; the Photos paragraph; the Terms' "and photos" and the club's responsibility). The Privacy §13 email goes to account holders before it takes effect. They cannot ride the frozen sponsorship versions (Q1).</li>
+    <li><b>The database step, first in the build.</b> A photo record (club, team, season, optional game or tournament, date, sender, private storage path, state, who chose it and when, the clear-by date); who is counted in it; where it shows (team page or banner); the photo answer per sign-up, tryout or club record, with the words' version, who recorded it and how; a withdrawal written for the first time. Private storage, served only through a route that checks the rule on every request. With the data dictionary and refreshed snapshots in the same unit. <code>/db</code> reads it before it is written.</li>
+    <li><b>Pass 1, the family's question:</b> house league sign-up, Your sign-up (answer and change), the tryout form. Behind a switch until step 1 is served.</li>
+    <li><b>Pass 1, the rest:</b> the shelf, the coach's send (rep staff, the new staff row), Photos to look at, Answers with Record a written answer, the pick, take-down and the coach's hide, News and Photos, the one shared re-save with HEIC conversion. The nightly clear-out is a new production job: built only on your word in that session. Our own staff's take-down (Q6 A) needs a platform-admin door to find a club's photo and take it off; it is in this pass or Q6 A promises something that doesn't exist.</li>
+    <li><b>Pass 2, the public places:</b> a rep team's photo, the banner chooser and the phone banner (per A9).</li>
+  </ol>
+  <h3 class="sub">What the database read (/db) settled for the build</h3>
+  <ul style="max-width:80ch">
+    <li>The photo answers get their own record, kept as a history: a change is a new answer, never an overwrite. The existing consent record can't hold a No, a version or who recorded it.</li>
+    <li>An answer belongs to the sign-up, the tryout or the player's place on the team, never to the child's family record, so merging two family records can't lose one. A tryout answer counts only through the place on the team it led to (P3).</li>
+    <li>Photos stream through one checking route. No shareable link is ever made, because a link made before a No would still open after it.</li>
+    <li>A player removed from a team keeps holding back the photos they were counted in until the club clears it, so removing a player can never release a photo.</li>
+    <li>A new season starts with no answers (asked every season, A14), so a new season's photos are held until its answers come in. Last season's photos keep last season's answers.</li>
+    <li>A family's deletion request and "what you hold about me" learn the photo answers and which photos a child was counted in.</li>
+  </ul>
+  <h3 class="sub">Guard tests (the build fails if any is broken)</h3>
+  <ul style="max-width:80ch">
+    <li>No photo reaches a public page except through the one rule (chosen, placed, everyone counted has said yes, the club shows an email, the switch is on).</li>
+    <li>No photo file is in public storage; a photo that may not show returns "not found" at its address.</li>
+    <li>No photo in a share card, link preview, email, PDF, calendar feed, sitemap or the app manifest (the existing "never a player" share test widens to name the team photo and the banner).</li>
+    <li>No player name in a photo's alt text, file name or label; the stored file name is ours, never the phone's.</li>
+    <li>No photo or caption is sent to any AI service.</li>
+    <li>The question's words live in one place with a version; changing them without a new version fails.</li>
+    <li>A coach's screens never receive an answer or a blocking player's name.</li>
+    <li>A withdrawal, a club-recorded No and a coach's take-off each hide at once: the photo route sends "do not store" and "do not index" on every reply.</li>
+    <li>A tryout's photo answer never reaches the evaluators' scorecards or a coach's screen.</li>
+    <li>Every untick of a held-back player, every recorded answer and every take-down keeps who and when.</li>
+    <li>The banner's phone crop is a plain centre crop. No face detection anywhere.</li>
+  </ul>
+  <h3 class="sub">Help articles (<code>/docs</code>) and demos</h3>
+  <ul style="max-width:80ch">
+    <li>Remove the house league help's "a photo release" suggestion (it tells clubs to make a required photo document, which P1 rules out) and its search words.</li>
+    <li>New: "Photos on your club's site" (club), "Sending photos to your club" (coach), "Recording a family's written answer", "Taking a photo down"; the site editor's banner entry; a family line on Your sign-up.</li>
+    <li>Demos follow the product and are curated with <code>/demos</code>: drawn or licensed pictures of fields and crowds from behind only, never a real club's photos (Data Terms) and never a child.</li>
+  </ul>
+  <div class="note warn"><p><b>Said plainly:</b> the storage service caches public pictures (Part 1). Photos must not use that cache at all, or "comes off at once" is untrue. And a photo shared on a club's own social pages is out of our reach: the words tell families so before they say yes.</p></div>
+</section>
+
+<!-- ─────────────── 12 · ASKS ─────────────── -->
+<section data-tab="asks" data-label="12 · Asks" hidden>
+  <h2>Your calls</h2>
+  <div class="note"><p><b>Ruled 2026-11-27: all 25 as recommended</b> ("Stage 3 asks: all as recommended"). A9 is B, so the banner shows on phones too; every other ask is A. The shaded choices below are the ruled ones.</p></div>
+  <p class="say">The shaded choice is the recommendation, and it starts selected. Tap another choice to change your answer; the paste-back line follows. The two passes and the three tensions are already ruled (tab 1) and are not asked again. Milton Bats' three answers are still not in; nothing here waits on them.</p>
+  <div class="paste"><code id="paste"></code><button type="button" class="btn" id="copy" style="font-size:13px">Copy</button></div>
+  <div id="asklist"></div>
+</section>
+</div>
+
+<dialog id="dlg"><h3 id="dt"></h3><p id="dp"></p><form method="dialog" style="display:flex;gap:8px"><button type="button" id="dgo" hidden>Go to the question</button><button>Close</button></form></dialog>
+
+<script>
+const ASKS=[
+ {g:'The site’s face (Pass 2)'},
+ {id:'A9',t:'The banner on a phone',why:'Ruled A on 2026-11-24 "before I confirm"; tab 8 draws both. Recommending B now: the point of this stage is a face, most visitors are on phones, and at 130px tall Open now still sits on the first screen, which was the reason phones left it out.',o:['A · Phones leave it out, as today.','B · A 130px band on phones too, the same photo and crop as a computer.'],r:1},
+ {id:'F1',t:'Where a rep team’s photo sits',why:'The page exists for its schedule; the photo should not push the team’s name off the first screen.',o:['A · Under the team’s name on a phone; the top of the side column on a computer.','B · Last on the page, after About the team.'],r:0},
+ {id:'F2',t:'What may be the banner',why:'The home page is the club’s most-opened page. A banner that can vanish when one family changes its answer leaves the home blank-topped without warning.',o:['A · Only a photo filed under no team: nobody in it recognizable as a player.','B · Any chosen photo; it comes off when an answer changes and the strip goes back to none.'],r:0},
+ {id:'F3',t:'How many photos a team page shows',why:'',o:['A · One team photo per team per season; choosing another replaces it.','B · Up to three, side by side.'],r:0},
+ {g:'The family’s question'},
+ {id:'W5',t:'Families who signed up before the question existed',why:'Kestrel Bay’s 2027 sign-up is already open. Legal: nothing nags a family.',o:['A · They can answer on Your sign-up; we send nothing; the club may tell them through its own email.','B · We send each of them one email asking.'],r:0},
+ {id:'H1',t:'When the house league card goes on the form',why:'Legal asked. No house league photo has a public place in our product until News (Stage 4), but the club’s own social media pages are covered from the first answer, and answers only come in at sign-up.',o:['A · In Pass 1, with the new policy wording, so this season’s families answer as they sign up.','B · Hold it until News, so no family is asked about a place that doesn’t exist yet.'],r:0},
+ {id:'R1',t:'The rep door, as drawn on tab 3',why:'T1 ruled its shape. This settles its details. Legal: the person who chooses a photo shouldn’t also be able to unlock it.',o:['A · The tryout answer counts for that season if the player is accepted onto that team. Anyone else gets an answer only when an owner or admin records a written one, with "Copy the question" so the family answers the fixed words. It reads "Recorded by {name} on {date}". Owners and admins also record a family’s written change, and a No takes photos off at once.','B · As A, and the holder of News and Photos may record answers too.','C · As A, and a team’s head coach may record answers too.'],r:0},
+ {id:'R3',t:'How a rep family changes its answer',why:'A rep family has no Your sign-up page, and rep teams are the only ones whose photos show in Stage 3. A change link in the tryout confirmation email would be a new link sent to families, which the 2026-10-29 ruling (narrowed 10-31) rules out; choosing B reopens that ruling.',o:['A · The family emails the club, which records the change; the photos come off the moment the club presses. The guardian tier replaces this when it is on.','B · A "Change your photo answer" link in the tryout confirmation email, so the family changes it themselves at once.'],r:0},
+ {id:'R2',t:'Which teams the Answers view lists in Stage 3',why:'House league answers are collected from the start, but no house league photo can show until News.',o:['A · Rep teams only; house league joins with News.','B · Rep teams and house league divisions.'],r:0},
+ {g:'Sending and choosing'},
+ {id:'W1',t:'Who says who is in a photo',why:'Stage 0 had the coach choose players at the send. That made the send slower and, before P1–P5, was how families were asked. Answers now come from sign-up. Legal: acceptable because it fails closed, provided every untick of a held-back player keeps who and when (drawn).',o:['A · The club, when it chooses: the whole team, call-ups included, counts until someone unticks a player who isn’t in it.','B · The coach ticks players at the send; the club checks them.','C · The whole team always counts. One missing answer holds every photo of that team.'],r:0},
+ {id:'W2',t:'Which staff may send',why:'C6 says coaches and team staff send. A row on the staff sheet lets a head coach keep a helper from sending.',o:['A · Everyone on the staff by default, with a "Send photos to the club" row the head coach can turn off.','B · Everyone on the staff, always, no row.'],r:0},
+ {id:'W3',t:'The label list',why:'Stage 0 listed "a thank-you to a sponsor". P2 rules a photo out of sponsor places, and a label naming a sponsor invites exactly that.',o:['A · Four: A team photo, A win, A tournament trip, A club event.','B · Five, adding A thank-you to a sponsor, for photos under no team only.'],r:0},
+ {id:'W4',t:'Photos nobody has looked at',why:'A coach who never hears back stops sending.',o:['A · The sidebar count and oldest group first; nothing is emailed.','B · As A, plus a weekly email to the club’s admins while photos wait.'],r:0},
+ {g:'Taking a photo down'},
+ {id:'D1',t:'Who may take a photo down',why:'Legal 5.4.',o:['A · As drawn on tab 9: the club deletes or keeps it; the team’s coaches take it off but can’t put it back; a parent emails the club or changes their own answer.','B · Only the club; coaches ask it.'],r:0},
+ {id:'D2',t:'The line for a parent',why:'Without a public email, the line has nowhere to send a parent.',o:['A · Under every team photo, with the club’s email; a club that shows no email for families shows no photos.','B · Only on the club’s About page.'],r:0},
+ {g:'Storage and plans (/strategy)'},
+ {id:'S1',t:'Which plans carry the shelf',why:'Not Stage 2’s S1–S6. The shelf rides the public site, like the banner.',o:['A · Every plan with the public site (League Plus, Club, Club · Association); no new key.','B · A separate add-on.'],r:0},
+ {id:'S2',t:'Team page photos',why:'Only rep teams have a public page, and rep teams are on Club plans. League Plus gets the banner now and News photos in Stage 4.',o:['A · Club and Club · Association only, because they carry rep teams.','B · A different gate.'],r:0},
+ {id:'S3',t:'How many photos a club keeps',why:'Counted in photos, which a club understands; storage size is ours to watch.',o:['A · 2,000 per club on every plan.','B · By plan: 1,000 on League Plus, 3,000 on Club.'],r:0},
+ {id:'S4',t:'When the shelf is full, or the plan lapses',why:'',o:['A · New photos are refused with a plain line; nothing showing is ever removed. A lapsed plan keeps the 12-month clock.','B · The oldest unused photos are removed by themselves to make room.'],r:0},
+ {g:'Legal (/legal Q1–Q6)'},
+ {id:'Q1',t:'New policy versions before the first public player photo',why:'The current versions say children’s information "is never shown on public pages". The sponsorship versions are frozen and need their own timing.',o:['A · New Privacy, Data Terms and Terms versions, with the Privacy §13 email, before any photo shows; the photo features stay behind a switch until then.','B · Bundle the photo wording into the sponsorship release.'],r:0},
+ {id:'Q2',t:'Photos in private storage, served after a check',why:'The only way "comes off at once" is true.',o:['A · Yes.','B · A public address, plus a policy sentence that it can still be opened.'],r:0},
+ {id:'Q3',t:'How long a photo held by a No is kept',why:'',o:['A · 90 days, then removed, unless the answer changes back.','B · The same 12 months as any unused photo.'],r:0},
+ {id:'Q4',t:'Adults in a photo',why:'An adult has no answer in our record. The sender’s tick already says anyone else is in the background.',o:['A · Background only, unless the person chose to show themselves (as coaches do on team pages).','B · The sender’s tick only.'],r:0},
+ {id:'Q5',t:'Who sees which player holds a photo back',why:'Legal recommended "admin only". The drawing widens it to the holder of News and Photos, because choosing who is in a photo needs it; legal read the finished drawing and accepts it, provided the permission row says so and the holder sees no family contact details (both drawn). Coaches never see it.',o:['A · Owners, admins and News and Photos.','B · Everyone who can send.'],r:0},
+ {id:'Q6',t:'A parent who writes to us, not the club',why:'',o:['A · We forward it to the club; if the club hasn’t acted in 10 days, our staff take the photo off under the Terms.','B · Forward only.'],r:0}
+];
+const NOTES={
+ s0:['What changed since Stage 0','Stage 0’s tab 11 was drawn before P1–P5 and before C8 was softened. The four changes listed here follow those rulings; none reverses one.'],
+ cap:['A real capture','Taken on dev at true size on 2026-11-27 (Kestrel Bay). It is today’s product, not a drawing.'],
+ q1:['Its own card, optional','The form kit’s shipped Yes/No question (the same control a club’s own yes/no questions use), neither answer picked. Its own card so an optional answer never sits inside "Documents and agreement", where every tick is required. One question per child.'],
+ q2:['Where a photo can go, said before the yes','P2 names the website and the club’s own social pages and rules out posters, sponsor places and share images. Legal 5.2 adds the last sentence: copies other people save can’t be taken back. Fixed, versioned words (P5); /marketing reads them once before hand-off.'],
+ q3:['Blank counts as No','P1. Said on the form so nobody thinks skipping it means yes.','W5'],
+ camp:['Camps ask in the same words','Camp and clinic sign-ups are not built (Board Ready Stage 7). E9: they ask this question in place of Board Ready’s own. A camp answer is separate from a team answer (P3) and is read only for that camp.'],
+ tryc:['Drawn from the code','No rep tryout is open on dev, so this is drawn from the tryout form’s code: its three sections, its boxes and its button, word for word. Only the photo block is new.'],
+ r1:['Counts only if the player makes the team','P3: an answer is read only for an accepted sign-up, and only for that team’s season.','R1'],
+ r2:['Changing it later','A tryout family has no Your sign-up page, so the form names the club’s email and the club records the change. With the guardian tier on, this moves into the family’s own account.','R3'],
+ r3:['Answers, rep teams only','Owners, admins and News and Photos only. Names show because the club already holds the answers; a coach never sees this view.','R2'],
+ r4:['Recorded by the club','P4 and T1: who recorded it and when, shown wherever the answer is listed. The club keeps the paper.','R1'],
+ r5:['The fixed words, even on paper','P5 fixes the words. "Copy the question" gives the club the exact words and version to send the family, so a written yes answers the same question.','R1'],
+ c1:['Still changeable after the lock','P4. Every other answer locks when the teams are made; this one stays open while Your sign-up works.'],
+ c2:['The same words, again','The family re-reads the fixed words before changing their answer.'],
+ c3:['At once','True only because photos are served after a check on every request (Q2), never from a public address.','Q2'],
+ hl:['Why rep staff only','A house league coach has no team home in the Coaches Portal (some have no account) and house league has no public team page (C2). Their sends arrive with News, Stage 4, where a house league photo has somewhere to go.'],
+ s1:['A row in "Your team at a glance"','The figure is what is on the site now. It opens the team’s Photos page.'],
+ s2:['From a game','One more row under Attendance, Lineup and Scouting. The send window opens with this game already filled in.'],
+ s3:['The send window','The portal’s shipped form window: full screen on a phone, a 520px window at a desk, Cancel then the main button. Photos are picked from the phone’s library or camera.'],
+ s4:['The team’s Photos page','What became of everything this team sent. The chips use the portal’s own "Awaiting the club" words from money requests. A held photo reads the same whatever the reason.'],
+ s5:['Held, and never why','The sender learns only that the club is holding the photo. Not "someone hasn’t said yes", not "an answer changed": on a photo of two players, either would tell the coach which family said no (the /ux review). Legal 5.5.','Q5'],
+ s8:['One cause-free hold','Every reason a chosen photo isn’t showing reads the same to the sender. The club sees the reason and the name.','Q5'],
+ k8:['A full shelf, seen by the club','When a coach is refused because storage is full, the club is told here, so the coach doesn’t have to chase it.','S4'],
+ r6:['Record a change','Every row can take a family’s written change. It is the only way a rep family changes its answer until the guardian tier is on. A No takes the photos off at once.','R3'],
+ s6:['C8’s words, required','"The players in them are from this team; anyone else is in the background, not the subject." Required to send. Legal 5.3 adds "I took these, or have the right to send them".','Q4'],
+ s7:['From a tournament','A button in the tournament record’s header, which has none today. Every photo is filed under that tournament.'],
+ k1:['Photos, under Public site','A second page beside Site editor. The count is photos waiting to be looked at.'],
+ k2:['Said before opening','Each team says up front whether its photos can show and how many players have no answer on file, so the club knows before it starts.','W1'],
+ k3:['One photo at a time','Who is in it, where it shows, an optional label. "Not used" tells the sender without a reason.'],
+ k4:['Who is in it','The whole team counts until someone unticks a player who isn’t in this photo. Holds and missing answers are marked by name here only.','W1'],
+ k5:['Where it shows','In Pass 1 there is no public place yet, so "Keep it for later" is the only choice. Pass 2 adds the team photo. Stage 4 adds News.','F3'],
+ k6:['The club’s own photos','The same shelf. Filed under a team they follow that team’s answers; under no team they need the "nobody recognizable" tick.'],
+ k7:['The allowance','2,000 photos per club (S3). The count shows here only.','S3'],
+ p1:['News and Photos','A new row in the member window. On for owners and admins already; an owner or admin turns it on for anyone else. Stage 4 adds writing News posts to the same row.','Q5'],
+ p2:['No site editor','The holder gets Photos only. The banner, colours and home page stay with owners and admins.'],
+ p3:['Sending, on the coach’s staff sheet','A standard row, on for every kind of staff member; the head coach can turn it off for one person.','W2'],
+ f1:['The team photo','Only while everyone counted has said yes, the club shows an email for families, and the switch is on. Never in the page’s preview card.','F1'],
+ t1:['The parent’s line','Under every team photo. The address can be copied.','D2'],
+ b0:['A9','Ruled A in Stage 0 with your note: show both before confirming.','A9'],
+ b1:['Phones leave it out','Today’s rule. The phone goes from the club’s bar straight to the notice and Open now.','A9'],
+ b2:['A short band','130px tall at 390 wide, about 3 to 1, the same crop as a computer. Open now drops by 130px and stays on the first screen.','A9'],
+ l1:['The banner help','Written for B on A9. With A it keeps "Phones leave it out".','F2'],
+ l2:['Banner photos','Only photos under no team, so a family’s answer can never blank the home page.','F2'],
+ d1:['On the site','Every photo showing, and every photo held, with the date it clears.'],
+ d2:['When an answer changes','The club is told on this screen, never by email. It names the player because the club already holds the answer.','Q5'],
+ d3:['Take it down','Comes off at once either way. Neither choice is picked to start, and the button names the one you pick, so nothing is deleted by default.','D1'],
+ d4:['A coach’s hide','Protective and one-way: a coach can take their team’s photo off, never put it back or delete it.','D1'],
+ x1:['Nothing to show','A team page with no photo looks exactly as it does today.'],
+ x2:['Under no team','Legal 5.7.','F2']
+};
+const tabs=document.getElementById('tabs');
+const secs=[...document.querySelectorAll('section[data-tab]')];
+function show(k){secs.forEach(s=>s.hidden=s.dataset.tab!==k);[...tabs.children].forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));try{localStorage.setItem('s3tab',k)}catch(e){}if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);}
+secs.forEach(s=>{const b=document.createElement('button');b.type='button';b.role='tab';b.dataset.k=s.dataset.tab;b.textContent=s.dataset.label;b.onclick=()=>show(s.dataset.tab);tabs.appendChild(b)});
+let start=(location.hash||'').slice(1);if(!secs.some(s=>s.dataset.tab===start)){try{start=localStorage.getItem('s3tab')||'start'}catch(e){start='start'}}
+if(!secs.some(s=>s.dataset.tab===start))start='start';show(start);
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(secs.some(s=>s.dataset.tab===k))show(k)});
+document.getElementById('dif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));document.body.classList.toggle('differs',b.dataset.v==='diff')});
+/* asks */
+const pick={};const list=document.getElementById('asklist');
+ASKS.forEach(a=>{if(a.g){const h=document.createElement('h3');h.className='sub';h.textContent=a.g;list.appendChild(h);return}
+ pick[a.id]=a.r;const d=document.createElement('div');d.className='ask';d.id='ask-'+a.id;
+ d.innerHTML=`<h3>${a.id} · ${a.t}</h3>${a.why?`<p class="why">${a.why}</p>`:''}<ul>${a.o.map((o,i)=>`<li role="radio" tabindex="0" aria-checked="${i===a.r}" data-i="${i}" class="${i===a.r?'rec':''}" style="cursor:pointer">${o}</li>`).join('')}</ul>`;
+ d.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;choose(a.id,+li.dataset.i,d)});
+ d.addEventListener('keydown',e=>{const li=e.target.closest('li');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose(a.id,+li.dataset.i,d)}});
+ list.appendChild(d)});
+function choose(id,i,d){pick[id]=i;[...d.querySelectorAll('li')].forEach(li=>{const on=+li.dataset.i===i;li.classList.toggle('rec',on);li.setAttribute('aria-checked',on)});paste()}
+function paste(){document.getElementById('paste').textContent='Stage 3 asks: '+ASKS.filter(a=>a.id).map(a=>a.id+' '+'ABC'[pick[a.id]]).join(' · ')}
+paste();
+document.getElementById('copy').onclick=()=>{const t=document.getElementById('paste').textContent;navigator.clipboard?.writeText(t).then(()=>{document.getElementById('copy').textContent='Copied'},()=>selectPaste())||selectPaste()};
+function selectPaste(){const r=document.createRange();r.selectNodeContents(document.getElementById('paste'));const s=getSelection();s.removeAllRanges();s.addRange(r)}
+/* notes */
+const dlg=document.getElementById('dlg'),go=document.getElementById('dgo');let goTo=null;
+function openAsk(id){show('asks');const el=document.getElementById('ask-'+id);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a){e.preventDefault();openAsk(a.dataset.ask);return}
+ const m=e.target.closest('[data-n]');if(!m)return;e.preventDefault();e.stopPropagation();const n=NOTES[m.dataset.n];if(!n)return;
+ document.getElementById('dt').textContent=n[0];document.getElementById('dp').textContent=n[1];goTo=n[2]||null;go.hidden=!goTo;go.textContent=goTo?'Go to '+goTo:'';dlg.showModal()},true);
+go.onclick=()=>{dlg.close();if(goTo)openAsk(goTo)};
+</script>

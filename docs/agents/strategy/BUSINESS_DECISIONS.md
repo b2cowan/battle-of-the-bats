@@ -8,6 +8,49 @@
 
 ---
 
+### 2026-11-27 — The club's photo shelf rides the public site's plans with no new key; a team page photo is Club-only; 2,000 photos per club on every plan; a full shelf refuses new photos and never removes one that shows (Decided; Club website Stage 3, asks S1–S4)
+**Status:** **Decided** (owner, 2026-11-27, "Stage 3 asks: all as recommended": S1–S4, each option A, within the 25 Stage 3
+rulings). Closes the open item routed here on 2026-11-24 (C9 = A, "a per-club storage allowance for the photo shelf, and its
+plan gate").
+**Decision:**
+1. **S1 · The photo shelf rides the public site's plans:** League Plus, Club and Club · Association (`module_public_site`).
+   **No new feature key, no price, band or SKU.** The family's photo question, the club's Photos tab, the pick, take-down and
+   the "News and Photos" member setting all sit inside it.
+2. **S2 · A rep team page's team photo is on Club and Club · Association only**, because only rep teams have a public page and
+   rep teams are on the Club bands (`module_rep_teams`). League Plus gets the banner from the shelf now and News photos with
+   Stage 4. **Not an upgrade lever:** it follows what an organization runs (the standing rule), and no copy sells it as a
+   League Plus → Club reason.
+3. **S3 · 2,000 photos per club, on every plan that carries the shelf**, counted in photos (what a club understands), not in
+   storage size (ours to watch). One number, no per-plan ladder.
+4. **S4 · When the shelf is full, new photos are refused with a plain line** (the coach's send and the club's upload), the club
+   is told on its Photos tab, and **nothing showing on the site is ever removed to make room**. A lapsed plan keeps the
+   12-month clear-out: photos stop showing with the rest of the public site, nothing new comes in, and unused photos still
+   clear, so nothing is kept forever.
+**Rationale:** the shelf is the club site's own storage, like the banner it now feeds, so it rides the gate the site already
+has; a separate add-on would price a privacy-heavy feature before any club has used it. A single count keeps the promise easy
+to state and the cost bounded (photos are re-saved at one web size, no originals, no video; the 12-month clear-out keeps the
+shelf turning over). Refusing rather than auto-deleting keeps a club's chosen photos safe and keeps the clear-out the only
+thing that removes an unused one. Pre-revenue: 2,000 is a hypothesis to revisit with real usage, not a measured figure.
+Source: `CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` §7 "Stage 3 (photos) — 25 asks, RULED 2026-11-27" and Progress 2026-11-27
+(Part 1's `/strategy` read); drawings `CLUB_WEBSITE_STAGE3_DRAWINGS.html` tab 12.
+**Affects:** gates (built with the Stage 3 build, not now: the shelf checks the public site's entitlement, the team photo
+place also checks rep teams, the 2,000 count is a server check); `PLAN_PRICING_FACTS.md` (an inclusion line and a change-log
+item, added the same day); help articles (the allowance and the full-shelf behaviour). `lib/plan-config.ts` does **not**
+change: both modules already sit on the right plans (verified 2026-11-27).
+**Handoff:**
+```
+HANDOFF → /billing
+- Nothing now. In the Stage 3 build: no new key; the shelf, the pick and the banner chooser check module_public_site; the
+  team photo place also checks module_rep_teams; the 2,000 allowance is enforced on the server at send and upload.
+  Reconcile against PLAN_PRICING_FACTS.md before the gate is written.
+HANDOFF → /marketing
+- Nothing to sell now (nothing ships; claim only what ships). When Stage 3 ships: photos are part of the club site on League
+  Plus and both Club plans; never present the team photo as a reason to move from League Plus to Club.
+HANDOFF → /plan
+- The Stage 3 build prompt carries S1–S4 as written here.
+```
+**Supersedes:** nothing. **Closes:** the "Open item routed here, NOT decided (same rulings, C9 = A)" note under 2026-11-24.
+
 ### 2026-11-25 — "Close a place" is on League Plus, Club and Club · Association through the Venue library's places gate, replaces the house league Rainout everywhere, and is no upgrade lever (Decided; Club website Stage 2, ask K14)
 **Status:** **Decided** (owner, 2026-11-25, "Agree with all recommendations": K14, option A, within the K1–K17 rulings, all A).
 **Decision:**
@@ -191,6 +234,8 @@ HANDOFF → `/demos`
 gate. The owner ruled the shape (no video is stored, only a link; a photo nobody used is removed 12 months after it was sent)
 and sent the allowance and the gate to `/strategy`. To be decided before the Club Website Stage 3 (photo shelf) build prompt,
 against `PLAN_PRICING_FACTS.md`; the club site rides the public-site module today (League Plus and Club).
+**⟶ Decided 2026-11-27** (S1–S4, see the entry of that date at the top: the public site's plans, no new key; team photo
+Club-only; 2,000 photos per club; full refuses, never removes what shows).
 **Supersedes:** nothing. (First logged as superseding part of 2026-11-17; withdrawn the same day, because Club was already on
 sale, so "the demo after the launch" was satisfied, not reversed.) **Relates to:** 2026-11-17 Canada first; 2026-11-18 "no club
 demo for launch" (the shared club sandbox it meant is a separate curation project, still unscheduled).
