@@ -156,6 +156,7 @@ export type PlatformArea =
   | 'email_templates'
   | 'help'
   | 'export_registry'
+  | 'policy_notice'
   | 'dev_tools';
 
 /** Who may open the page, and the powers its page uses (none = a page with nothing to change: never the eye). */
@@ -209,6 +210,9 @@ export const PLATFORM_AREAS: Record<PlatformArea, AreaAccess> = {
   pitch_deck_studio: { viewRoles: ['super_admin', 'product', 'growth'], powers: ['growth'] },
 
   platform_users:  { viewRoles: ['super_admin'], powers: ['staff'] },
+  // Records › Policy notice (Club Website Stage 3 Session 3A2, Privacy §13): the one email to every account holder about a new
+  // policy version. It emails everyone, so Super admin only, behind run_jobs and a fresh sign-in; never automatic.
+  policy_notice:   { viewRoles: ['super_admin'], powers: ['run_jobs'] },
   // Errors — triage stays product's (engineering signal); support reads them.
   // Status (Stage 5, owner Q3): verdicts and counts about the platform, nothing about any customer — every role reads it.
   status:          { viewRoles: ALL_ROLES, powers: [] },

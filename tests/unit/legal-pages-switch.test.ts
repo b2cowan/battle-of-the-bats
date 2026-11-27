@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { LEGAL_PAGES_PUBLISHED, legalPagesMode, legalPagesOn } from '../../lib/legal-pages-switch.ts';
-import { LEGAL_DOCUMENTS, currentVersion, oldestAcceptedVersion, DRAFT_VERSION } from '../../lib/legal-documents.ts';
+import { LEGAL_DOCUMENTS, currentVersion, inForceAt, oldestAcceptedVersion, DRAFT_VERSION } from '../../lib/legal-documents.ts';
 
 /**
  * THE LEGAL PAGES' SWITCH (GST/HST Stage 6 step 6.2, ruling Q2). Two locks: the publication constant (flipped at 6.7, alone,
@@ -27,10 +27,11 @@ describe('published: the constant decides, in every environment', { skip: !LEGAL
     }
   });
 
-  it('a door records the dated current version, never "draft"', () => {
+  it('a door records the dated version in force, never "draft"', () => {
     for (const doc of ['terms', 'privacy'] as const) {
       for (const env of ENVS) {
-        assert.equal(currentVersion(doc, env), LEGAL_DOCUMENTS[doc].current);
+        assert.equal(currentVersion(doc, env, '2026-11-25'), inForceAt(doc, '2026-11-25'));
+        assert.equal(currentVersion(doc, env, '2026-11-25'), '2026-11-24');
         assert.equal(oldestAcceptedVersion(doc, env), LEGAL_DOCUMENTS[doc].oldestAccepted);
         assert.notEqual(currentVersion(doc, env), DRAFT_VERSION);
       }

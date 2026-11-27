@@ -86,6 +86,9 @@ export const EMAIL_KINDS = {
   // ── account: a prospect we met (Club Website Track P, Session P4, T13): the one email with a preview's link. Logged, so
   // the send is on our own record beside the consent record (CASL s. 13); orgId null (a preview never sends, T1).
   preview_link:                         { klass: 'account', label: 'A preview’s link, after a meeting' },
+  // ── account: our policies change (Club Website Stage 3 Session 3A2, Privacy §13): "Send the notice" in platform admin, once
+  // per account per notice. Logged, so each account's notice is on our own record; orgId null (FieldLogicHQ's own mail).
+  policy_notice:                        { klass: 'account', label: 'Policy change notice' },
   // ── registration: a tournament's email to a registered team ───────────────
   tournament_registration_confirmation: { klass: 'registration', label: 'Tournament registration received' },
   tournament_registration_waitlist:     { klass: 'registration', label: 'Tournament waitlist' },

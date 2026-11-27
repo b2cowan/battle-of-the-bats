@@ -16,26 +16,42 @@
  * list of companies join, Terms and Privacy follow), 2026-11-24 (the Payments Terms publish; the Terms, Privacy Policy and Data
  * Terms carry the sentences that name them — `docs/agents/legal/PUBLISHED_CLUB_RELEASE_DOCUMENTS_NOTES.md`), 2026-11-28 (the
  * sponsorship version: a business paying a sponsorship by card, in the Payments Terms, the Privacy Policy, the Terms and the Data
- * Terms; same notes file). Each later version was a minor change: `current` moved, `oldestAccepted` stayed 2026-11-22, nobody
+ * Terms; same notes file), 2027-01-11 (PROVISIONAL, UPCOMING: the club photos version of the Terms, the Privacy Policy and the Data
+ * Terms, frozen 2026-11-27 in Club Website Stage 3 Session 3A2; the release that carries it sets its real date). Each later version
+ * was a minor change: the version in force moved, `oldestAccepted` stayed 2026-11-22, nobody
  * accepts the Terms or the Privacy Policy again (a connected club is asked to agree to a new Payments Terms version).
  *
  * ── How 6.3 (acceptance at every door) uses the two values — build it there, NOT here ──────────────────────────────────────
- *   · `currentVersion(doc)` is what a door records when someone accepts: the dated `current` when published, `'draft'` in the
- *     preview, `null` when the pages are off (record nothing, show no tick box line).
+ *   · `currentVersion(doc)` is what a door records when someone accepts: the dated version in force on the day (`inForceAt`)
+ *     when published, `'draft'` in the preview, `null` when the pages are off (record nothing, show no tick box line).
  *   · A recorded version counts as accepted when it is a date `>= oldestAcceptedVersion(doc)`. The string `'draft'` NEVER
  *     satisfies a dated `oldestAccepted`, so nothing accepted on a dev preview ever counts as accepted on production.
- *   · `current` moves on every change; `oldestAccepted` moves only for a significant one (Terms §18), which brings the
+ *   · the version in force moves on every change; `oldestAccepted` moves only for a significant one (Terms §18), which brings the
  *     accept-again screen back.
  *
- * ── Deferred, written as a comment only ────────────────────────────────────────────────────────────────────────────────────
- *   · A significant change needs 30 days' notice (Terms §18), so the new version must be readable BEFORE it is current: an
- *     `upcoming` field, added at the first significant change — not now.
+ * ── A version with a later date: UPCOMING (Club Website Stage 3 Session 3A2, owner ruling "3A2 is A", 2026-11-27) ──────────
+ *   · The version in force is COMPUTED, never stored: the newest registered version whose date is today or earlier on the Toronto
+ *     day (`inForceAt`). A version registered with a later date is UPCOMING: served at its own address with "Takes effect {date}",
+ *     named by one line on the page in force, and it takes over BY ITSELF on its date — no release has to land that day, so the
+ *     date the policy notice email names (`lib/policy-notice.ts`) is the date it really takes effect.
+ *   · ⚠ An upcoming version takes effect whether or not the notice was sent. The send refuses once fewer than 30 days remain
+ *     (`POLICY_NOTICE_MIN_DAYS`); a missed send is fixed by moving the upcoming version LATER (owner ruling 2026-11-27) — see
+ *     the rename rule below.
+ *   · `oldestAccepted` is untouched by this: it moves only for a significant change.
  *   · The Data Terms, the list of companies and the Payments Terms are NOT keys here — see `LegalPageKey` below.
+ *
+ * ⚠ RENAMING an UPCOMING version (owner ruling 2026-11-27, Session 3A2): until its date arrives, an upcoming version may be moved to
+ *   a LATER date (same text, same sha256; never earlier, never onto a date production already served). Moving it makes it a new
+ *   notice (the notice is keyed by the date), so every account holder is emailed the new date. Once its date has arrived, the
+ *   ordinary rule holds: never rename it again.
+ * ⚠ Never register a version on a date whose notice was already sent: that notice named only the documents it named, so the
+ *   added one would take effect untold. Give it a later date (its own notice).
  *
  * No `server-only` import so the unit tests can load it; it reads no file itself.
  */
 
 import { legalPagesMode } from './legal-pages-switch.ts'; // .ts: scripts import this module under plain Node
+import { tournamentToday } from './timezone.ts';
 
 export type LegalDocKey = 'terms' | 'privacy';
 export const LEGAL_DOC_KEYS: readonly LegalDocKey[] = ['terms', 'privacy'];
@@ -55,48 +71,49 @@ export interface LegalDocument {
    *  (since 6.7, 2026-11-17: the approved text is the frozen version file and the draft was deleted). A later change writes a new
    *  draft in `docs/agents/legal/drafts/` and sets this again. */
   draftPath: string | null;
-  /** Every published version. */
+  /** Every published version, including any upcoming one (a date after today). The version in force is computed from these
+   *  (`inForceAt`), never stored. */
   published: PublishedVersion[];
-  /** The version in force. */
-  current: string | null;
   /** The oldest version still treated as accepted. */
   oldestAccepted: string | null;
 }
 
 export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
   terms: {
-    draftPath: 'docs/agents/legal/drafts/TERMS_OF_SERVICE.md',
+    draftPath: null,
     published: [
       { version: '2026-11-22', sha256: 'b5f8e3d6428cc4709908b4bb199c95ea4ee47df993300589dfc29a5cca877eba' },
       { version: '2026-11-23', sha256: 'e322a101cf5b1b33618858dc68a25e556c8c268e3a3bcd29159a447a4bf46cfe' },
       { version: '2026-11-24', sha256: '179758c92fd25cb48c98fda35b42d4ba029b25f283294bb5d4f7899a58fcb8a6' },
       { version: '2026-11-28', sha256: '05f4bc5c30f310d96a36c428be4fc287c139defcf3a148aadf005b14cf709843' },
+      // UPCOMING — the club photos version (Session 3A2). PROVISIONAL date: the release that first takes it to production sets the
+      // real one (that promote day + 35 days) before production serves it; then the notice email names it.
+      { version: '2027-01-11', sha256: '9fcb8ce9a0152212ee37cc22fadaee1732982255ea3bf55e7407f3ae39e260db' },
     ],
-    current: '2026-11-28',
     oldestAccepted: '2026-11-22',
   },
   privacy: {
-    draftPath: 'docs/agents/legal/drafts/PRIVACY_POLICY.md',
+    draftPath: null,
     published: [
       { version: '2026-11-22', sha256: 'abdaa491af8b11109ac2471e9db9106c5ab361d50c125948b42519bd86800552' },
       { version: '2026-11-23', sha256: '013c2bca8c15ce6f3fb7507449412ee75c41e46e4dbf40e068e74c8abf6b4423' },
       { version: '2026-11-24', sha256: '4799eb1df81bf71c26aad6416161c39b4ef106de800a118da6f045df1457f3d5' },
       { version: '2026-11-28', sha256: '6953b37f794439f3e97f54a030fb83326ef5fa006132c2b7ac63d0669f77b379' },
+      { version: '2027-01-11', sha256: '0cc8c06550ed543ba33c0d3538cf1d6d038c9c9854b3e4fa9e71000ecdca0d34' }, // UPCOMING, provisional (above)
     ],
-    current: '2026-11-28',
     oldestAccepted: '2026-11-22',
   },
 };
 
 /*
  * ── The pages the sign-in doors never record (Board Ready 0a-5, built 2026-11-19; the Payments Terms 2026-11-24) ────────────────
- *   Kept OUT of `LegalDocKey` on purpose: that key is the doors' acceptance contract (each entry carries `current` and
+ *   Kept OUT of `LegalDocKey` on purpose: that key is the doors' acceptance contract (each entry carries its versions and
  *   `oldestAccepted`, and the registry test requires both once the pages are published). None of these is ticked at a sign-in
  *   door, and the acceptance record keeps exactly two versions (`tests/unit/legal-data-terms-and-list.test.ts` asserts it).
  *
  *   · DATA TERMS for organizations (`docs/agents/legal/DATA_TERMS_ACCEPTANCE_NOTE.md`): PART OF the Terms, so a version exists
  *     only at a Terms version date, and that Terms file must name and link it (T1). One frozen file per carrying Terms version,
- *     `lib/legal-documents/data-terms/<terms-date>.md`; the page in force is the newest one at or before the Terms `current`
+ *     `lib/legal-documents/data-terms/<terms-date>.md`; the page in force is the newest one at or before the Terms in force
  *     (a Terms version that leaves the Data Terms alone writes no new file).
  *   · THE LIST of the companies that handle your information: a LIVING page that changes without a Terms version. Each change is
  *     a new frozen copy, `lib/legal-documents/subprocessors/<date>.md`, that adds exactly one row, dated that day ("November 19,
@@ -120,6 +137,7 @@ export const DATA_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-23', sha256: '23d88e4ae12c751b9513dffb7d31f01953ca3923998afb9f1d096af24e4af358' },
   { version: '2026-11-24', sha256: '6f3ca5d077558a46ee3cf257370bc4c0ec6e4f10794f7aa709af794e92b35c2d' },
   { version: '2026-11-28', sha256: 'b19c83f15ee4cfafe14250164a6be8c994cca3569920a3f81747e0611b42387d' },
+  { version: '2027-01-11', sha256: '4d5edbffb75098fc5cebc7d15e974c6c7e348af9ad8b64751569dd1c0fdccc80' }, // UPCOMING, provisional (the Terms')
 ];
 export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-24', sha256: '3fe278cb35e129f806c10a3cfca96fcde3bc87e35612e4cf9f1701cd3d20d951' },
@@ -146,11 +164,25 @@ export const publishedFilePath = (doc: LegalPageKey, version: string): string =>
 
 type Env = Record<string, string | undefined>;
 
-/** The version a door records: the dated `current` when published, `'draft'` in the preview, null when the pages are off. */
-export function currentVersion(doc: LegalDocKey, env: Env = process.env): string | null {
+/** Today on the Toronto day, `YYYY-MM-DD` — the day every "in force" question is asked on unless a caller passes one. */
+export const legalToday = (): string => tournamentToday();
+
+/**
+ * A door document's version in force on `today`: the newest registered version dated today or earlier. null when none is (no
+ * text yet). Upcoming versions (a later date) are never in force before their date.
+ */
+export function inForceAt(doc: LegalDocKey, today: string = legalToday()): string | null {
+  return publishedVersions(doc).find(v => v <= today) ?? null;
+}
+
+/**
+ * The version a door records: the dated version in force on `today` when published, `'draft'` in the preview, null when the pages
+ * are off. A door records the version in force on the day of the tick.
+ */
+export function currentVersion(doc: LegalDocKey, env: Env = process.env, today: string = legalToday()): string | null {
   const mode = legalPagesMode(env);
   if (mode === 'preview') return DRAFT_VERSION;
-  if (mode === 'published') return LEGAL_DOCUMENTS[doc].current;
+  if (mode === 'published') return inForceAt(doc, today);
   return null;
 }
 
@@ -170,16 +202,35 @@ export const publishedVersions = (doc: LegalPageKey): string[] =>
   versionsOf(doc).map(p => p.version).sort().reverse();
 
 /**
- * The version a page shows at its plain address, or null when it has no text yet. A door document: its `current`. The Data Terms:
- * the newest version at or before the Terms' `current`. The list and the Payments Terms: the newest copy.
+ * The version a page shows at its plain address on `today`, or null when it has no text yet. A door document: the version in force
+ * (`inForceAt`). The Data Terms: the newest version at or before the Terms in force. The list and the Payments Terms: the newest
+ * copy (they carry no upcoming version — the Payments Terms ask each club to agree to a new version instead).
  */
-export function pageVersionInForce(page: LegalPageKey): string | null {
-  if (isDoorDocument(page)) return LEGAL_DOCUMENTS[page].current;
+export function pageVersionInForce(page: LegalPageKey, today?: string): string | null {
+  if (isDoorDocument(page)) return inForceAt(page, today);
   const newestFirst = publishedVersions(page);
-  if (page === 'subprocessors' || page === 'payments') return newestFirst[0] ?? null;
-  const termsCurrent = LEGAL_DOCUMENTS.terms.current;
-  return termsCurrent === null ? null : newestFirst.find(v => v <= termsCurrent) ?? null;
+  if (page === 'subprocessors' || page === 'payments') return newestFirst[0] ?? null; // dateless: no "today" asked
+  const termsInForce = inForceAt('terms', today);
+  return termsInForce === null ? null : newestFirst.find(v => v <= termsInForce) ?? null;
 }
+
+/**
+ * Every registered version of a page dated after `today`, oldest first — each is served at its own address with "Takes effect
+ * {date}" (the version in force is always dated today or earlier). Only the two door documents and the Data Terms (which follow
+ * the Terms' dates) carry one; the list and the Payments Terms never do.
+ */
+export function upcomingVersions(page: LegalPageKey, today: string = legalToday()): string[] {
+  if (page === 'subprocessors' || page === 'payments') return [];
+  return publishedVersions(page).filter(v => v > today).reverse();
+}
+
+/** A registered version's sha256, or null (the policy notice keys its words by the texts it announces). */
+export const publishedSha = (page: LegalPageKey, version: string): string | null =>
+  versionsOf(page).find(p => p.version === version)?.sha256 ?? null;
+
+/** The NEXT version to take effect (the one the page in force names), or null. */
+export const nextUpcomingVersion = (page: LegalPageKey, today: string = legalToday()): string | null =>
+  upcomingVersions(page, today)[0] ?? null;
 
 /**
  * Does this page answer at its address (and may a link to it render)? The door documents follow the switch alone (the dev preview

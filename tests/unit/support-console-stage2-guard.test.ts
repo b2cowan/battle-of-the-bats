@@ -334,7 +334,8 @@ describe('9 · the menu by job', () => {
       'Health: Status, Errors, Feedback, Sent emails, Online payments, Stripe',
       'Growth: Leads, Campaigns, Pitch decks, Business numbers',
       'Product: Plans & pricing, Approval queue, Bulk changes, Email templates, Export registry',
-      'Records: Staff, Audit log',
+      // Club Website Stage 3 Session 3A2 (2026-11-27) added the policy notice, Super admin only.
+      'Records: Staff, Audit log, Policy notice',
       'System: Dev tools',
     ]);
   });

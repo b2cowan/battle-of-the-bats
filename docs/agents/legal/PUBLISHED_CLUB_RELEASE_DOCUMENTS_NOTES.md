@@ -475,3 +475,127 @@ release without theirs; see the carry-forward list in `LEGAL_INDEX.md`.)
 - **§4.** A sponsor's logo is someone else's property that the club publishes. The sponsor page asks the business to
   confirm it may use the logo and allows the club to show it; §5 already bars uploading what the club has no right to
   share. A lawyer could say whether the club's licence from its sponsor should also be named in these Terms.
+
+---
+
+# The club photos version (PROVISIONAL 2027-01-11, UPCOMING; frozen 2026-11-27 in Club Website Stage 3 Session 3A2)
+
+**What it is.** New versions of the Privacy Policy (PH1–PH7), the Terms of Service (TH1) and the Data Terms (DH1–DH4),
+owner-approved 2026-11-27 ("words approved, Terms minor"), frozen word for word as the draft filter's output in
+`lib/legal-documents/<kind>/2027-01-11.md` (diffed against 2026-11-28: only the approved changes). The list of companies and
+the Payments Terms are unchanged. A minor change for acceptance: `oldestAccepted` stays 2026-11-22, nobody accepts again.
+The drafts were deleted; their change logs and inline notes: `git show b049adba7:docs/agents/legal/drafts/<file>`.
+
+**How it takes effect (owner rulings 2026-11-27, Session 3A2).** The version in force is now COMPUTED from the date (the newest
+registered version dated today or earlier, Toronto day). A version with a later date is UPCOMING: readable at its own address
+(`/legal/privacy/2027-01-11` and the others) with "Takes effect {date}" under the title, named by one line on the page in force
+("A new version takes effect on {date}. Read it."), and in force BY ITSELF from its date with no release. The policy notice
+email ("Send the notice" in platform admin) names that date and links each version.
+- **The date is PROVISIONAL** (owner: "set at the release"). The release that first takes this to production renames the three
+  files and registry entries to that promote day + 35 days (same text, same sha256), before production serves them. The send
+  refuses once fewer than 30 days remain.
+- **A missed send** (owner: "deadline + move later"): until its date arrives, an upcoming version may move LATER (never earlier,
+  never onto a served date); a moved date is a new notice, so everyone is emailed the new date.
+
+**The send.** Not sent yet. Record its date and count here when the owner presses it.
+
+## Carried from the drafts' "Before this can be published" (word for word; items already done are marked)
+
+### Privacy Policy
+
+1. **The owner approves the words** (PH1–PH7). Nothing is frozen before that.
+2. **The §13 notice email goes first.** Photos are a new use of children's information, so §13 ("we will tell account
+   holders by email **before** it takes effect") applies; this is not a minor change. **No such email exists in the product**
+   (checked 2026-11-27: no Privacy or Terms change notice has ever been sent; every earlier version was judged minor). Its
+   build is routed to `/plan` as a Club Website Stage 3 item. What it must carry (words by `/legal` and `/marketing` once it
+   is built): that the Privacy Policy, the Terms and the Data Terms are changing on a stated date; the one new use in a
+   sentence (clubs that turn it on may show team photos on their website, only with a parent's yes, never with a name); the
+   link to the new version (readable before it is current: the registry's deferred `upcoming` field, `lib/legal-documents.ts`
+   header); no offer, plan or price line. Sent to every account holder, a reasonable time before the effective date (no
+   law fixes the days; recommend 30, matching Terms §18 and Data Terms §6).
+3. **Every promise in PH2–PH7 is true in the build before the photo switch can go on**: the re-save without location,
+   device details or file name (3D: HEIC too); private storage served only after a check on every request, no signed link,
+   and **the host's cache does not keep a copy** (3B must report what it found for `no-store`; if a cached copy can open
+   after a no, PH6's "it no longer opens" is untrue); the answer record as described (3B); coaches and evaluators never
+   reach an answer (3B/3C guard tests); the share, preview, email, PDF, calendar and AI guards (3F); the staff take-down
+   door (3E, Q6); the answers deleted with their sign-up, tryout sign-up or team place (3B: the delete rule must do this, or
+   PH5's last sentence changes).
+4. **The clear-out must run before the switch goes on.** PH5 promises 12 months and 90 days. The build prompt makes the
+   schedule its own migration on the owner's word (3F) and says "until it runs, nothing clears". The 90-day promise can
+   fall due 90 days after the first family's no, so **the switch must not go on until the clear-out is scheduled** (or PH5
+   says otherwise). Owner call; recommended: the schedule is a release step before step 5 (the switch on).
+5. **Version and acceptance.** A new version of this policy only; `current` moves, `oldestAccepted` stays 2026-11-22. A
+   Privacy change never brings the sign-in screen back; consent to a new use is asked at that use (here: the family's
+   question itself), never by making people re-accept the policy.
+6. **Publishing steps:** freeze the customer text (the filter's output) as `lib/legal-documents/privacy/<date>.md`, the date
+   being the promote day and later than 2026-11-28, with the Terms and Data Terms of the same date; register its sha256;
+   move `current`; set `draftPath` back to null; delete this draft.
+
+> NOTE — PH2 says "a team's coaches and staff" and "the club's website" rather than "rep teams" and "a team's page or the
+> banner", so the paragraph stays true when house-league photos and news posts (Stage 4) arrive. It describes no place that
+> does not exist: "for example" names only the two places Stage 3 builds. Camps (E9) are not named; when camp photos are
+> built, the yes "for that team and season" needs "or camp" in a new version.
+
+> NOTE — Q5 widened who sees answers to the News and Photos holder. PH2 says that group sees "which players' families have
+> said yes or no", not their contact details (`/legal` §8 verdict on Q5). The written answer keeps the guardian's email:
+> 3E must show it to owners and admins only, or PH2 needs a sentence.
+
+
+### Terms of Service
+
+1. **The owner approves the words** (TH1).
+2. **Minor under §18 — RULED by the owner 2026-11-27 ("Terms minor").** TH1 names responsibilities that §4 and §5
+   already put on an organization (consent from a parent or guardian, the accuracy of what it publishes, not uploading what
+   it has no right to share), applied to a feature the organization chooses to turn on; it reduces no right and raises no
+   price. The 10-day take-down rests on §11's existing power ("to protect children"). If called significant: 30 days'
+   email to the owners, `oldestAccepted` moves, everyone accepts again.
+3. **Same promote as the Privacy Policy and Data Terms of the same date**; the §13 email in the Privacy draft goes first and
+   names this change too.
+4. **Publishing steps:** freeze the customer text as `lib/legal-documents/terms/<date>.md` (later than 2026-11-28), register
+   its sha256, move `current`, keep `oldestAccepted` 2026-11-22 (if minor); set `draftPath` back to null; delete this draft.
+
+
+### Data Terms
+
+1. **The owner approves the words** (DH1–DH4).
+2. **Same promote as the Terms and the Privacy Policy of the same date** (a Data Terms version exists only at a Terms version
+   date, and that Terms file names and links it). Freeze as `lib/legal-documents/data-terms/<date>.md`, register it in
+   `DATA_TERMS_VERSIONS`; delete this draft.
+3. **Minor under Terms §18**: DH1–DH4 add duties to us and none to an organization. The §13 email the Privacy draft owes
+   names this change too. No change to the list of companies (photos are stored with Supabase, already listed for file
+   storage).
+4. The build promises in the Privacy draft's item 3 hold here too (DH1's "comes off your website as soon as an answer
+   changes to no" needs the no-cache finding from 3B).
+
+
+**Done in Session 3A2:** Privacy items 1, 2 (the notice is built; it sends on the owner's press) and 6 (frozen, upcoming, the
+date provisional); Terms items 1 and 4; Data Terms items 1 and 2. **Still owed before the photo switch goes on:** Privacy items 3
+and 4 (and Data Terms item 4), and, from the notice email's words (`/legal` 2026-11-27): the email says "The photo features stay
+off until after {date}", so **the switch must not go on before the day after the version's date** — Session 3B/3C's switch
+needs a guard test for it.
+
+## For a lawyer's eye (the three drafts)
+
+### Privacy Policy
+
+- PH2 "the club says who is in each photo": whether a club's mistake about who is in a photo (a player it fails to name)
+  leaves us exposed, given that we built the rule; and what we owe a parent who writes to us (the 10-day rule).
+- PH2 the club-recorded written answer: whether a yes typed by club staff from a paper or email is meaningful consent for
+  a child's image when we keep the record but not the writing itself.
+- PH2 the tryout answer given in a selection setting, counted only if the player is accepted.
+- §13: whether a notice email before the effective date is enough for a new use of children's information, or whether
+  each family's own yes (asked at the use) is the consent that matters and the email is notice only. Recommended reading:
+  the email is notice to account holders; the families' yes is the consent.
+- PH6 "no longer opens, even for someone who saved its web address": an absolute promise about a cache we do not run.
+
+### Terms of Service
+
+- TH1 makes the organization responsible for "saying correctly who is in" a photo, while our rule acts on that list: how
+  this sits with §15 (the organization covers our costs for information published without consent) if a list is wrong.
+- TH1 "having the right to publish it (including from the person who took it)": a volunteer coach owns the copyright in
+  their photos; whether the sender's tick gives the club a licence it can rely on.
+
+### Data Terms
+
+- DH1 is a commitment to the club that rests on the club's own say-so about who is in a photo; whether a club can hold us
+  to it when its own list was wrong.

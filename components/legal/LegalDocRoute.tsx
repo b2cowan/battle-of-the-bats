@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { loadLegalPageOnce } from '@/lib/legal-page-data';
 import { legalPagePath } from '@/lib/legal-paths';
 import {
-  LEGAL_EFFECTIVE_BLANK_FACT, LEGAL_EFFECTIVE_PREFIX, legalEffectiveLine, legalListChangedLine, legalToBeFilled,
+  LEGAL_EFFECTIVE_BLANK_FACT, LEGAL_EFFECTIVE_PREFIX, legalEffectiveLine, legalListChangedLine, legalTakesEffectLine, legalToBeFilled,
 } from '@/lib/legal-words';
 import { legalPageLive, type LegalPageKey } from '@/lib/legal-documents';
 import LegalPage from './LegalPage';
@@ -15,10 +15,15 @@ import { ToBeFilledMark } from './LegalDocumentBody';
 export default function LegalDocRoute({ doc, version }: { doc: LegalPageKey; version?: string }) {
   const data = loadLegalPageOnce(doc, version);
   if (!data) notFound();
-  const dateLine = data.effectiveText !== null
-    ? (doc === 'subprocessors' ? legalListChangedLine : legalEffectiveLine)(data.effectiveText)
-    : <>{LEGAL_EFFECTIVE_PREFIX} <ToBeFilledMark>{legalToBeFilled(LEGAL_EFFECTIVE_BLANK_FACT)}</ToBeFilledMark></>;
-  return <LegalPage doc={doc} markdown={data.markdown} dateLine={dateLine} earlier={data.earlier} draft={data.draft} />;
+  const dateLine = data.takesEffectText !== null ? legalTakesEffectLine(data.takesEffectText)
+    : data.effectiveText !== null
+      ? (doc === 'subprocessors' ? legalListChangedLine : legalEffectiveLine)(data.effectiveText)
+      : <>{LEGAL_EFFECTIVE_PREFIX} <ToBeFilledMark>{legalToBeFilled(LEGAL_EFFECTIVE_BLANK_FACT)}</ToBeFilledMark></>;
+  return (
+    <LegalPage
+      doc={doc} markdown={data.markdown} dateLine={dateLine} earlier={data.earlier} upcoming={data.upcoming} draft={data.draft}
+    />
+  );
 }
 
 /**

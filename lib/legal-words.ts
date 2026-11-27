@@ -45,6 +45,14 @@ export const legalEarlierVersionLine = (fromText: string, toText: string): strin
   `This is an earlier version, in effect from ${fromText} to ${toText}.`;
 export const LEGAL_READ_CURRENT = 'Read the current version.';
 
+/**
+ * An UPCOMING version (Club Website Stage 3 Session 3A2, owner 2026-11-27; `/legal` no objection 2026-11-27): under its title on
+ * its own address in place of (4a), and one line on the page in force whose last words are the link to it.
+ */
+export const legalTakesEffectLine = (dateText: string): string => `Takes effect ${dateText}`;
+export const legalUpcomingLine = (dateText: string): string => `A new version takes effect on ${dateText}.`;
+export const LEGAL_READ_UPCOMING = 'Read it.';
+
 /** (4c) The draft banner — the dev preview only, above the title, one line. */
 export const LEGAL_DRAFT_BANNER_TITLE = 'Draft — not published.';
 export const LEGAL_DRAFT_BANNER_BODY = 'The text can change before it goes live.';

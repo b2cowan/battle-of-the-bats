@@ -169,6 +169,12 @@ the send, and the family's question waits for that.
    press sends nobody twice; an upcoming version is readable at its address and is not `current` until its date.
 6. Records: `PUBLISHED_CLUB_RELEASE_DOCUMENTS_NOTES.md` (the versions, the send's date and count), the plan's Progress.
 
+**BUILT and COMMITTED 2026-11-27 (the email's words owner-approved):** items 1–6 as written, with two owner rulings asked before the build: a missed send
+moves the upcoming version LATER (a new notice), and the date is PROVISIONAL (`2027-01-11`) until the release that carries
+it sets that promote day + 35 days. Plan Progress has the record. **For 3B/3C:** the email promises "the photo features stay
+off until after {date}", so the photo switch needs a guard test that it cannot go on before the day after the versions'
+date (add it to Release order step 5).
+
 Widening, NOT this session's scope: the Data Terms §6 promise ("Before a new company starts handling Customer Data, we
 email your organization's owners at least 30 days ahead") has no code either, and Terms §18's 30-day email for a
 significant change is the same machine. Build 3A2's send so a second audience (owners only) is a small later change; do
@@ -333,12 +339,15 @@ band on a phone, the banner field and its chooser).
 
 ## Release order (for `/release`; no dates)
 
-1. The notice (3A2) on production with the three versions frozen as upcoming; the owner presses "Send the notice"; the
-   versions take effect by themselves on their date, at least 30 days later (3A2 ruled A, 2026-11-27).
+1. The notice (3A2) on production with the three versions frozen as upcoming: **before that promote, rename the three
+   `2027-01-11` files and registry entries to the promote day + 35 days** (same text, same sha256; owner 2026-11-27), and
+   apply mig 558 to production first; then the owner presses "Send the notice" (Records › Policy notice) before its "Send
+   by" day; the versions take effect by themselves on their date (3A2 ruled A, 2026-11-27).
 2. The migration on production (3B), then the clear-out schedule only with the owner's yes (3F).
 3. The code, with the photo switch off.
 4. The location fix's one-time pass (`scripts/resave-org-images.mjs --prod --write`), with the owner's yes.
-5. The switch on, **only when both hold**: the new versions are current (step 1), and the clear-out schedule exists
+5. The switch on, **only when both hold**: the new versions are current (step 1) — and, by the notice's own words, not
+   before the day after their date — and the clear-out schedule exists
    (step 2; 3A's finding: the 90-day promise can fall due 90 days after the first No, and nothing clears until it runs).
 
 ## Done means

@@ -939,6 +939,34 @@ Publish and a club team's rep Send invitation refuse until the club has both thi
 <!-- dict:col:org_custom_domains.updated_at -->
 **`created_by_user_id`** (uuid, nullable, no FK) / **`created_at`** / **`updated_at`** (timestamptz, NOT NULL, default now()) — who connected it and when; `updated_at` is written by the store on every change.
 
+## `policy_notice_sends`
+<!-- dict:table:policy_notice_sends -->
+
+**Purpose (migration 558, Club Website Stage 3 Session 3A2, 2026-11-27 — [build prompt](../../projects/active/CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md)):** the policy notice email (Privacy §13: "we will tell account holders by email **before** it takes effect"), one row per account per notice. Written only by platform admin's **Records › Policy notice › Send the notice** ([lib/policy-notice.ts](../../../lib/policy-notice.ts)), on the owner's press; nothing runs it on a schedule. Which notice is due comes from the legal registry's UPCOMING versions ([lib/legal-documents.ts](../../../lib/legal-documents.ts), [lib/policy-notice-words.ts](../../../lib/policy-notice-words.ts)), never from this table.
+
+**Gotchas (read first):**
+1. **The key is the date** (`policies:YYYY-MM-DD`, CHECKed equal to `effective_on`). An upcoming version moved later (owner ruling 2026-11-27) is a NEW notice, so every account is emailed again with the new date. Rows of the old key stay as the record of what was sent.
+2. **A row is a claim before it is a send.** `claimed_at` is written first; `sent_at` only once the mail service took the email. A failed send DELETES its claim (given back); a claim left with no `sent_at` by a cut-off request is taken again after ten minutes, under the same once-only key at the mail service (`policy-notice:{key}:{user}`, 24 hours). So a second press sends nobody twice, and a press that stopped part way resumes.
+3. **No address, subject or words are stored.** The address is read from `auth.users` at send time; the words are code. The account-email log (`platform_account_emails`, kind `policy_notice`) is the per-email delivery record.
+4. Service role only: RLS on, no policies, nothing to anon/authenticated. ON DELETE CASCADE with the account.
+5. **Who is an account holder** is `policy_notice_audience(p_notice_key, p_exclude_emails, p_after, p_limit)` (SECURITY DEFINER, service role only, keyset-paged by id, max 1000): a confirmed email, not deleted, not anonymous, not banned; not platform staff (any `platform_users` row, or the bootstrap list passed as `p_exclude_emails`); not an account whose every **active** club is `is_test_organization` or `is_preview`. An account in no club is included. Each row carries this notice's `claimed_at` / `sent_at`. The server also drops reserved test addresses (`isUndeliverableAddress`) before counting.
+
+**Fields:**
+<!-- dict:col:policy_notice_sends.notice_key -->
+**`notice_key`** (text, NOT NULL, PK part; CHECK `^policies:\d{4}-\d{2}-\d{2}$` and equal to `'policies:' || effective_on`) — the notice: the date its versions take effect.
+<!-- dict:col:policy_notice_sends.effective_on -->
+**`effective_on`** (date, NOT NULL) — the day the named versions take effect (the upcoming versions' date in the registry).
+<!-- dict:col:policy_notice_sends.documents -->
+**`documents`** (text[], NOT NULL; CHECK at least one, each of `terms`, `privacy`, `data-terms`) — the documents the email named: those whose next upcoming version takes effect on `effective_on`.
+<!-- dict:col:policy_notice_sends.user_id -->
+**`user_id`** (uuid, NOT NULL, PK part; FK `auth.users(id)` ON DELETE CASCADE) — the account sent to.
+<!-- dict:col:policy_notice_sends.claimed_at -->
+**`claimed_at`** (timestamptz, NOT NULL, default `now()`) — when this account's send was claimed (refreshed when a stale claim is taken again).
+<!-- dict:col:policy_notice_sends.sent_at -->
+**`sent_at`** (timestamptz, nullable) — when the mail service took the email. NULL = claimed, not confirmed sent.
+
+---
+
 ## `legal_acceptances`
 <!-- dict:table:legal_acceptances -->
 

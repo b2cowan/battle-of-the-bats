@@ -17,7 +17,7 @@ import type { PlatformRole } from '../../lib/platform-auth';
 export type MenuIcon =
   | 'today' | 'clubs' | 'people' | 'free_time' | 'retention' | 'status' | 'errors' | 'feedback' | 'sent' | 'leads' | 'campaigns' | 'decks'
   | 'plans' | 'approval' | 'bulk' | 'templates' | 'export' | 'staff' | 'audit' | 'terminal' | 'wallet' | 'numbers' | 'payments' | 'stripe'
-  | 'renewals' | 'prospects';
+  | 'renewals' | 'prospects' | 'notice';
 
 export type MenuItem = { href: string; label: string; icon: MenuIcon; area: PlatformArea };
 export type MenuGroup = { label: string; items: MenuItem[] };
@@ -87,6 +87,8 @@ export function baseMenuGroups(devTools: boolean): MenuGroup[] {
       items: [
         { href: '/platform-admin/users', label: 'Staff', icon: 'staff', area: 'platform_users' },
         { href: '/platform-admin/audit', label: 'Audit log', icon: 'audit', area: 'audit' },
+        // The policy notice email (Club Website Stage 3 Session 3A2): Super admin only, sent on a press.
+        { href: '/platform-admin/policy-notice', label: 'Policy notice', icon: 'notice', area: 'policy_notice' },
       ],
     },
     // The seed console, which exists only where the dev-tools flag is on.

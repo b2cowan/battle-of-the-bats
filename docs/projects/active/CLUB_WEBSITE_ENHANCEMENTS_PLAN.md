@@ -1936,7 +1936,33 @@ the demos follow the product and are curated with `/demos`, never as a build ste
 - 2026-11-27 — **The owner ruled 3A2's ask A** ("commit, and 3A2 is A"): the new versions take effect by themselves on
   the date the notice email names (`current` computed from the registered dates), not on a promote that day. 3A's
   drafts, the records and 3A2 committed on the same word.
-
+- 2026-11-27 — **Stage 3 Session 3A2 built: the policy notice; committed.** Start conditions held (25 rulings ticked;
+  Milton's answers not in, none bears on 3A2; `GUARDIAN_TIER_ENABLED` unset on production). **Two owner rulings this
+  session** (asked before building, all as recommended): (1) **a missed send** — the send page shows "Send by" and refuses
+  once fewer than 30 days remain; an UPCOMING version may then move LATER (never earlier, never onto a served date), which
+  is a new notice, so everyone is emailed the new date (the registry's rename rule narrowed for not-yet-in-force versions
+  only); (2) **the date is set at the release**: the three versions are frozen under the PROVISIONAL date 2027-01-11, and
+  the release that first carries them renames them to that promote day + 35 days before production serves them.
+  Dev apply of mig 558 on the owner's "yes, apply to dev". **Built:** the version in force is computed from the Toronto day
+  (no stored `current`); an upcoming version is served at its own address with "Takes effect {date}", the page in force
+  carries "A new version takes effect on {date}. Read it.", and the dated Terms, Privacy and Data Terms pages are now
+  dynamic (they were prerendered, which would have frozen "upcoming" at build time). The three approved drafts are frozen
+  word for word as `lib/legal-documents/{privacy,terms,data-terms}/2027-01-11.md` (diffed against 2026-11-28: only PH1–PH7,
+  TH1, DH1–DH4), registered, `draftPath` null, drafts deleted (their owner-only tails carried into
+  `PUBLISHED_CLUB_RELEASE_DOCUMENTS_NOTES.md`). **Records › Policy notice** in platform admin (Super admin, `run_jobs`,
+  fresh sign-in): what the notice names, the count, Sent, Still to send, Send by; one press sends paced batches until
+  nobody is left. Mig 558: `policy_notice_sends` (one row per account per notice, keyed by the date) and
+  `policy_notice_audience()` (confirmed, live, not staff, not an account whose every active club is a test club or a
+  preview; dev: 115 accounts, 84 of them reserved test addresses the send drops). The email: `/legal` then `/marketing`,
+  one pass (CASL: a notice, not a commercial message; the identification line, no unsubscribe; replies to privacy@); a
+  new logged email kind, "Policy change notice". Guard tests: `tests/unit/policy-notice.test.ts`. **The owner approved
+  the email's words** ("words approved, run /simplify then /review then commit"). `/simplify` (the "what is new" sentence
+  keyed by the texts it announces, so the next policy change cannot carry the photo sentence; shared helpers) and `/review`
+  (a long send asks for the sign-in again instead of stopping; a refused address is not retried first on every press; the
+  audience reads to an empty page; a stale claim is taken by age, not by matching its timestamp) run and applied. **Owed:**
+  a browser look. **A new rule for 3B/3C** (`/legal`, from the email's
+  words "The photo features stay off until after {date}"): the photo switch may not go on before the day after the
+  versions' date — a guard test with the switch. The send's date and count go in the notes file when it is pressed.
 - 2026-11-27 — **Stage 3 Session 3B built: the database, private storage and the one rule; nothing anyone sees;
   applied to dev and committed 2026-11-27 at the owner's word** ("yes, apply 559 to dev and commit"). Start conditions held (25 rulings ticked; Milton's answers not in; `GUARDIAN_TIER_ENABLED`
   has no value on production per amplify.yml's record). **Mig 559** (558 went to 3A2): `photo_answers` (append-only, one

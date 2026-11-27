@@ -5,7 +5,7 @@ import { readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import {
   DATA_TERMS_VERSIONS, LEGAL_DOCUMENTS, LEGAL_DOC_KEYS, PAYMENTS_TERMS_VERSIONS, SUBPROCESSOR_LIST_VERSIONS, isPublishedVersion, isVersionDate,
-  legalPageLive, pageVersionInForce, publishedFilePath, type PublishedVersion,
+  legalPageLive, pageVersionInForce, publishedFilePath, publishedVersions, type PublishedVersion,
 } from '../../lib/legal-documents.ts';
 import { LEGAL_OTHER_TITLES, legalSections, linkSectionReferences } from '../../lib/legal-sections.ts';
 import { LEGAL_TITLES } from '../../lib/legal-words.ts';
@@ -216,7 +216,7 @@ describe('the list of the companies that handle your information', () => {
 
   it('every company on the list in force is named in the Privacy Policy in force', () => {
     const v = pageVersionInForce('subprocessors');
-    const privacy = LEGAL_DOCUMENTS.privacy.current;
+    const privacy = pageVersionInForce('privacy');
     if (v === null) return;
     assert.ok(privacy, 'the list cannot publish before the Privacy Policy');
     const list = readSource(publishedFilePath('subprocessors', v));
@@ -232,7 +232,7 @@ describe('the Payments Terms: a page of their own, agreed to in the Payouts card
   const v = pageVersionInForce('payments');
   it('the Terms in force name and link them, and the Data Terms in force keep their agreement record', () => {
     if (v === null) return;
-    const terms = readSource(publishedFilePath('terms', LEGAL_DOCUMENTS.terms.current!));
+    const terms = readSource(publishedFilePath('terms', pageVersionInForce('terms')!));
     assert.match(terms, /our \[Payments Terms\]\(\/legal\/payments\) also apply to it\./, 'Terms §1 must name and link the Payments Terms');
     assert.match(terms, /together with the Payments Terms for\s+an organization that takes payments online/, 'Terms "Whole agreement"');
     const dataTerms = readSource(publishedFilePath('data-terms', pageVersionInForce('data-terms')!));
@@ -241,7 +241,8 @@ describe('the Payments Terms: a page of their own, agreed to in the Payouts card
 
   it('the Privacy Policy in force names the agreement record before any agreement can be recorded (same day or Privacy first)', () => {
     if (v === null) return;
-    const privacy = LEGAL_DOCUMENTS.privacy.current!;
+    // Asked ON the Payments Terms date: the Privacy Policy in force that day must already name the agreement record.
+    const privacy = pageVersionInForce('privacy', v)!;
     assert.ok(privacy >= v, 'the Privacy Policy version that names the Payments Terms record must be in force from the Payments Terms date');
     const text = readSource(publishedFilePath('privacy', privacy));
     assert.match(text, /which version of our Payments Terms you agreed to for it/, 'Privacy §3 acceptance row');
@@ -302,19 +303,19 @@ describe('the guards fire', () => {
   });
 
   it('the Data Terms in force is the newest at or before the Terms in force', () => {
+    // The Terms in force is computed from the date (Session 3A2): Terms at 2027-01-01, 2027-06-01 and 2027-09-01, asked on a day.
     const savedDt = DATA_TERMS_VERSIONS.splice(0);
-    const savedCurrent = LEGAL_DOCUMENTS.terms.current;
+    const savedTerms = LEGAL_DOCUMENTS.terms.published;
     try {
       DATA_TERMS_VERSIONS.push({ version: '2027-03-01', sha256: 'x' }, { version: '2027-09-01', sha256: 'y' });
-      LEGAL_DOCUMENTS.terms.current = '2027-06-01';
-      assert.equal(pageVersionInForce('data-terms'), '2027-03-01');
-      LEGAL_DOCUMENTS.terms.current = '2027-09-01';
-      assert.equal(pageVersionInForce('data-terms'), '2027-09-01');
-      LEGAL_DOCUMENTS.terms.current = '2027-01-01';
-      assert.equal(pageVersionInForce('data-terms'), null);
+      LEGAL_DOCUMENTS.terms.published = ['2027-01-01', '2027-06-01', '2027-09-01'].map(version => ({ version, sha256: 'z' }));
+      assert.equal(pageVersionInForce('data-terms', '2027-07-15'), '2027-03-01'); // Terms 2027-06-01 in force
+      assert.equal(pageVersionInForce('data-terms', '2027-09-01'), '2027-09-01'); // Terms 2027-09-01 in force from its own day
+      assert.equal(pageVersionInForce('data-terms', '2027-02-01'), null); // Terms 2027-01-01 in force, no Data Terms by then
+      assert.equal(pageVersionInForce('data-terms', '2026-12-01'), null); // no Terms in force at all
     } finally {
       DATA_TERMS_VERSIONS.splice(0, DATA_TERMS_VERSIONS.length, ...savedDt);
-      LEGAL_DOCUMENTS.terms.current = savedCurrent;
+      LEGAL_DOCUMENTS.terms.published = savedTerms;
     }
   });
 
@@ -379,23 +380,18 @@ describe('the guards fire', () => {
 });
 
 describe('the pages render as written (Board Ready 0a-5 review)', () => {
-  const customerText = (draft: string) => {
-    const t = readSource(draft);
-    return t.slice(t.indexOf('\n---\n') + 5).split('\n').filter(l => !l.startsWith('>')).join('\n');
-  };
+  // The newest registered text (upcoming or in force): the frozen file, so there is no owner note to strip (Session 3A2 froze the
+  // photo drafts, 2026-11-27; these used to read the drafts).
+  const newestText = (page: 'terms' | 'data-terms') => readSource(publishedFilePath(page, publishedVersions(page)[0]));
 
   it('a "§N" naming the Data Terms or the Payments Terms on the Terms page is not linked to the Terms’ own section', () => {
-    const draft = 'docs/agents/legal/drafts/TERMS_OF_SERVICE.md';
-    if (!sourceExists(draft)) return;
-    const text = customerText(draft);
+    const text = newestText('terms');
     const out = linkSectionReferences(text, legalSections(text), LEGAL_OTHER_TITLES.terms);
     assert.equal(/(?:Data|Payments) Terms \(?\[§/.test(out), false);
   });
 
   it('on the Data Terms page, "Terms §4" stays plain and the Data Terms’ own "§6" links', () => {
-    const draft = 'docs/agents/legal/drafts/DATA_TERMS_FOR_ORGANIZATIONS.md';
-    if (!sourceExists(draft)) return;
-    const text = customerText(draft);
+    const text = newestText('data-terms');
     const out = linkSectionReferences(text, legalSections(text), LEGAL_OTHER_TITLES['data-terms']);
     assert.equal(/(?<!Data )Terms \(?\[§/.test(out), false, 'a reference to the Terms of Service linked to a Data Terms section');
     assert.match(out, /as in \[§6\]\(#section-6\)/);

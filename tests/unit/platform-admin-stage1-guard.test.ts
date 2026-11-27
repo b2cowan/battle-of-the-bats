@@ -117,6 +117,8 @@ describe('the support console wears the house look (Stage 1)', () => {
       '/platform-admin/business-numbers',
       '/platform-admin/plans-pricing', '/platform-admin/change-requests', '/platform-admin/bulk-operations',
       '/platform-admin/email-templates', '/platform-admin/exports', '/platform-admin/users', '/platform-admin/audit',
+      // Club Website Stage 3 Session 3A2 (owner 2026-11-27) added the policy notice to Records, Super admin only.
+      '/platform-admin/policy-notice',
     ], 'the same pages, in the menu by job — no entry added or dropped');
   });
 

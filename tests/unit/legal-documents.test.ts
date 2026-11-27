@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import {
-  LEGAL_DOCUMENTS, LEGAL_DOC_KEYS, isVersionDate, isPublishedVersion, publishedFilePath, publishedVersions, versionSpan,
+  LEGAL_DOCUMENTS, LEGAL_DOC_KEYS, inForceAt, isVersionDate, isPublishedVersion, publishedFilePath, publishedVersions, versionSpan,
 } from '../../lib/legal-documents.ts';
 import { LEGAL_PAGES_PUBLISHED } from '../../lib/legal-pages-switch.ts';
 import { filterMarkers } from './_legal-markers.ts';
@@ -43,12 +43,12 @@ describe('the registry', () => {
       for (const v of onDisk) assert.ok(isPublishedVersion(doc, v), `${doc}/${v}.md is on disk but not listed in the registry`);
     });
 
-    it(`${doc}: oldestAccepted is not newer than current, and both are listed versions`, () => {
-      assert.equal(entry.current === null, entry.oldestAccepted === null, 'current and oldestAccepted are set together');
-      if (entry.current === null || entry.oldestAccepted === null) return;
-      assert.ok(isPublishedVersion(doc, entry.current), 'current is not a published version');
+    it(`${doc}: oldestAccepted is not newer than the version in force, and is a listed version`, () => {
+      const inForce = inForceAt(doc);
+      assert.equal(inForce === null, entry.oldestAccepted === null, 'a version in force and oldestAccepted exist together');
+      if (inForce === null || entry.oldestAccepted === null) return;
       assert.ok(isPublishedVersion(doc, entry.oldestAccepted), 'oldestAccepted is not a published version');
-      assert.ok(entry.oldestAccepted <= entry.current, 'oldestAccepted is newer than current');
+      assert.ok(entry.oldestAccepted <= inForce, 'oldestAccepted is newer than the version in force');
     });
 
     it(`${doc}: a published file carries no owner note and no unfilled [bracket] fact`, () => {
@@ -60,13 +60,18 @@ describe('the registry', () => {
     });
   }
 
-  it('when the pages are published, both documents have a listed current and oldestAccepted', () => {
+  it('when the pages are published, both documents have a version in force and an oldestAccepted', () => {
     if (!LEGAL_PAGES_PUBLISHED) return;
     for (const doc of LEGAL_DOC_KEYS) {
       const e = LEGAL_DOCUMENTS[doc];
-      assert.ok(e.current && isPublishedVersion(doc, e.current), `${doc} has no published current version`);
+      assert.ok(inForceAt(doc), `${doc} has no version in force today`);
       assert.ok(e.oldestAccepted && isPublishedVersion(doc, e.oldestAccepted), `${doc} has no oldestAccepted`);
     }
+  });
+
+  it('the registry stores no "current": the version in force is computed from the date (Session 3A2)', () => {
+    for (const doc of LEGAL_DOC_KEYS) assert.equal('current' in LEGAL_DOCUMENTS[doc], false, doc);
+    assert.equal(/current:\s*'\d{4}-/.test(readSource('lib/legal-documents.ts')), false);
   });
 
   it('no /legal placeholder is left in the page words', () => {
