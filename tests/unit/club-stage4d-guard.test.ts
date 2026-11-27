@@ -26,6 +26,10 @@ const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, '').split('\n')
 // Board Ready Stage 6 Part 1: the logo route moved with the list to Sponsorships (the site editor's own was retired; its
 // in-use check read the old column, so it could have deleted a logo a sponsor in the new list still names).
 const ROUTE = 'app/api/admin/sponsorships/sponsors/logo/route.ts';
+// Public tournament pages Part 2: the upload and the throw-away are one module behind two doors (Sponsorships' and a
+// tournament's Sponsors section); each door asks its own gate and passes its organization.
+const SHARED = 'lib/sponsor-logo-route.ts';
+const TOURNAMENT_DOOR = 'app/api/admin/tournaments/[tournamentId]/sponsors/logo/route.ts';
 const EDITOR = 'app/[orgSlug]/admin/public-site/page.tsx';
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -57,14 +61,23 @@ describe('the old list column is retired (Board Ready Stage 6 Part 4b)', () => {
 });
 
 describe('the logo route is Sponsorships\', opens the file and deletes only the club\'s own', () => {
-  const route = code(ROUTE);
+  const route = code(SHARED);
   it('both verbs ask the Sponsorships gate, never the Look rule the club logo uses', () => {
-    assert.equal((route.match(/requireSponsorships\(req\)/g) ?? []).length, 2);
-    assert.doesNotMatch(route, /clubLookEditor/);
+    const door = code(ROUTE);
+    assert.equal((door.match(/requireSponsorships\(req\)/g) ?? []).length, 2);
+    assert.match(door, /uploadSponsorLogo\(req, gate\.ctx\.org\.id\)/);
+    assert.match(door, /discardSponsorLogo\(req, gate\.ctx\.org\.id\)/);
+    assert.doesNotMatch(door, /clubLookEditor/);
+  });
+  it('the tournament door asks its own gate on both verbs, then the same two', () => {
+    const door = code(TOURNAMENT_DOOR);
+    assert.equal((door.match(/requireTournamentSponsors\(req, /g) ?? []).length, 2);
+    assert.match(door, /uploadSponsorLogo\(req, gate\.ctx\.org\.id\)/);
+    assert.match(door, /discardSponsorLogo\(req, gate\.ctx\.org\.id\)/);
   });
   it('an upload is opened and re-saved, under a random name in the club\'s own folder, and never overwrites', () => {
     assert.match(route, /prepareSponsorLogo\(/);
-    assert.match(route, /sponsorLogoObjectPath\(org\.id, newSponsorLogoFileName\(\)\)/);
+    assert.match(route, /sponsorLogoObjectPath\(orgId, newSponsorLogoFileName\(\)\)/);
     assert.match(route, /upsert: false/);
     assert.match(route, /contentType: 'image\/png'/);
     assert.doesNotMatch(route, /contentType: file\.type/, 'the declared type is never what is stored');
@@ -74,15 +87,15 @@ describe('the logo route is Sponsorships\', opens the file and deletes only the 
     assert.ok(route.indexOf('file.size > ORG_LOGO_MAX_BYTES') < route.indexOf('arrayBuffer()'));
   });
   it('a delete names only this club\'s own sponsor logo and never one a saved sponsor still points at', () => {
-    assert.match(route, /parseSponsorLogoUrl\(logoUrl, org\.id\)/);
-    assert.match(route, /from\('club_sponsors'\)\.select\('logo_url'\)\.eq\('org_id', org\.id\)/, 'the one sponsor list, read with the server\'s own access');
+    assert.match(route, /parseSponsorLogoUrl\(logoUrl, orgId\)/);
+    assert.match(route, /from\('club_sponsors'\)\.select\('logo_url'\)\.eq\('org_id', orgId\)/, 'the one sponsor list, read with the server\'s own access');
     // Compared by the file named (not the string typed), and a failed read deletes nothing.
-    assert.match(route, /parseSponsorLogoUrl\(s\.logo_url, org\.id\)\?\.objectPath === parsed\.objectPath/);
+    assert.match(route, /parseSponsorLogoUrl\(s\.logo_url, orgId\)\?\.objectPath === parsed\.objectPath/);
     assert.match(route, /if \(error\) return NextResponse\.json\(\{ error: W\.saveFailed \}, \{ status: 500 \}\)/);
     assert.match(route, /status: 409/);
   });
   it('the upload refuses an oversized body early, and a sponsor save keeps only a logo this club uploaded', () => {
-    assert.match(code(ROUTE), /get\('content-length'\)\) > ORG_LOGO_MAX_BYTES/);
+    assert.match(code(SHARED), /get\('content-length'\)\) > ORG_LOGO_MAX_BYTES/);
     // The refusal itself, not the name: a check whose answer is ignored keeps nobody's logo out.
     assert.match(code('app/api/admin/sponsorships/sponsors/route.ts'),
       /if \(v\.logoUrl && !isOwnSponsorLogo\(v\.logoUrl, org\.id\)\) return refused\(/);

@@ -16,17 +16,12 @@ import { homePlacesShowing, lastDayOf, placeShowing, SPONSOR_LIST_MAX, sponsorHa
 import { useSponsorships, type PlaceTargets } from './api';
 import { placeName } from './places';
 import SponsorWindow from './SponsorWindow';
+import SponsorThumb from './SponsorThumb';
 import LoadingState from '@/components/shared/LoadingState';
 import SearchField from '@/components/shared/SearchField';
 import css from './Sponsorships.module.css';
 
 const day = (d: string) => formatStoredDate(d, { withYear: true });
-
-function Thumb({ s }: { s: ClubSponsor }) {
-  return s.logoUrl
-    ? <span className={css.thumb}><img src={s.logoUrl} alt="" /></span>
-    : <span className={`${css.thumb} ${css.thumbNone}`}>{W.sponsors.noLogo}</span>;
-}
 
 function caption(s: ClubSponsor, t: PlaceTargets, today: string, showing: boolean) {
   if (s.places.length === 0) return W.sponsors.shownNowhere;
@@ -56,7 +51,7 @@ export default function SponsorsScreen() {
   const atCap = data.sponsors.length >= SPONSOR_LIST_MAX;
   const row = (s: ClubSponsor, isShowing: boolean) => (
     <ClubRow key={s.id} as="button" aria-haspopup="dialog" onClick={() => setOpen(s.id)} chevron muted={!isShowing && s.places.length > 0}
-      mark={<Thumb s={s} />} markWide title={s.name} caption={caption(s, data.targets, today, isShowing)}
+      mark={<SponsorThumb logoUrl={s.logoUrl} />} markWide title={s.name} caption={caption(s, data.targets, today, isShowing)}
       trail={!isShowing && s.places.length > 0 ? <span className={ck.chip}>{W.sponsors.endedChip}</span>
         : sponsorHasDeal(s) ? <span className={`${ck.chip} ${css.dealChip}`}>{W.sponsors.dealChip}</span> : undefined} />
   );

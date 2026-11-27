@@ -178,6 +178,10 @@ export const SPONSORSHIPS_WORDS = {
     errTarget: 'Pick which one it shows on.',
     errTwice: 'This sponsor already shows there.',
     errHomeFull: 'Your home page shows 20 sponsors at most. Remove one, or give one a last day, first.', // /marketing 2026-11-22
+    // Public tournament pages §7a ruling 6: the home's words, for a tournament's strip (both doors refuse the same way).
+    errTournamentFull: 'This tournament shows 20 sponsors at most. Remove one, or give one a last day, first.',
+    // DRAFT (§7a ruling 7): the Sponsors tab's pick list already leaves a finished tournament out; this is the server's word.
+    errFinished: 'That tournament is finished, so no sponsor can be added to it.',
     errCap: 'Your list holds 100 sponsors. Remove one to add another.', // DRAFT
     pickTarget: (kind: SponsorPlaceKind) => (kind === 'division' ? 'Pick a division' : kind === 'team' ? 'Pick a team' : 'Pick a tournament'), // DRAFT
   },

@@ -148,12 +148,39 @@ export const sponsorsWithoutLinks = (list: readonly PublicSponsor[]): PublicSpon
 export const tournamentSponsorsShow = (planId: OrgPlan | null | undefined): boolean =>
   !!planId && canUseAdvancedTournamentBranding({ planId });
 
+/** How many sponsors show on one tournament today (a typed place or a deal's): the count its 20 is asked against. */
+export const tournamentPlacesShowing = (list: readonly Pick<ClubSponsor, 'places'>[], tournamentId: string, today: string): number =>
+  list.filter(s => s.places.some(p => p.kind === 'tournament' && p.targetId === tournamentId && placeShowing(p, today))).length;
+
+/**
+ * May the tournament's card change this business's name, logo and link (§7a ruling 3)? Only when its one place is this
+ * tournament, typed, and it has no deal — `anyDeal` is the server's "a deal holds it, a withdrawn one too" (the same rule
+ * that keeps a business from being removed). Everything else is Sponsorships'.
+ */
+export const tournamentCardOwnsDetails = (s: Pick<ClubSponsor, 'places'>, tournamentId: string, anyDeal: boolean): boolean =>
+  !anyDeal && s.places.length === 1 && s.places[0].source === 'typed' && s.places[0].kind === 'tournament' && s.places[0].targetId === tournamentId;
+
 /** How many club places show today, the Sponsors tab's "Showing N of 20 places on your home page." */
 export const homePlacesShowing = (list: readonly Pick<ClubSponsor, 'places'>[], today: string): number =>
   list.filter(s => s.places.some(p => p.kind === 'club' && placeShowing(p, today))).length;
 
+/**
+ * A PLACE'S NAME, as the Sponsors tab and its "Shows on" pick list say it (Board Ready Stage 6, Part 1; round 1 tab 8):
+ * "The club", "U9 division", "U11 Lions", "Spring Classic 2027". A place whose division, team or tournament has gone is
+ * deleted with it (mig 525's triggers), so a missing name is only ever a moment's race — said as the kind.
+ */
+export function placeName(p: Pick<SponsorPlace, 'kind' | 'targetId'>, t: PlaceTargets): string {
+  if (p.kind === 'club') return 'The club';
+  if (p.kind === 'division') {
+    const d = t.divisions.find(x => x.id === p.targetId);
+    return d ? `${d.name} division` : 'A division';
+  }
+  if (p.kind === 'team') return t.teams.find(x => x.id === p.targetId)?.name ?? 'A team';
+  return t.tournaments.find(x => x.id === p.targetId)?.name ?? 'A tournament';
+}
+
 /** The latest last day among a sponsor's places (null = one of them has none), for its caption. */
-export function lastDayOf(s: Pick<ClubSponsor, 'places'>): string | null {
+export function lastDayOf(s: { places: readonly Pick<SponsorPlace, 'endsOn'>[] }): string | null {
   if (!s.places.length || s.places.some(p => !p.endsOn)) return null;
   return s.places.map(p => p.endsOn!).sort().at(-1) ?? null;
 }

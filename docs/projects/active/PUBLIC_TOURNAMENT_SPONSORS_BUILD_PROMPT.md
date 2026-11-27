@@ -48,7 +48,7 @@ nine tabs before Part 1. Four sessions, a `/clear` between each. Every part star
    with no logo, one from a deal) for the walk; record its name in this file.
 5. `check:layout --changed` on the Overview at 390 and 1,280 (not a whole-product sweep on the dev server).
 
-**Part 1 built 2026-11-27.** The rule is `tournamentStrip` + `tournamentSponsorsShow` (the one gate, now also asked by
+**Part 1 built 2026-11-27, `/simplify` + `/review` run, committed `f27339e30` on dev 2026-11-27.** The rule is `tournamentStrip` + `tournamentSponsorsShow` (the one gate, now also asked by
 `publicSponsorsFor`) and `sponsorsWithoutLinks` (the preview) in `lib/club-sponsorships.ts`; the read is
 `tournamentSponsorsFor` in `lib/club-sponsorships-server.ts`; `TOURNAMENT_STRIP_MAX` (= the home's 20) is the constant
 Part 2's refusal uses. Tests `tests/unit/public-tournament-sponsors.test.ts`. **The walk fixture:** UAT Rep Club's
@@ -91,6 +91,30 @@ not depend on the host card); no tournament-only organization carries a sponsor 
 5. **The control's words (ruling 1):** "Manage tournament branding" → **"Manage tournament branding and sponsors"**
    everywhere it shows (Manage member, the role guide, help). Grep for the old string first (one spelling). The key is
    unchanged.
+
+**Part 2 built 2026-11-27, `/simplify` + `/review` run, committed on dev 2026-11-27 (owner: "yes commit it, both calls
+confirmed as built" — the 20-past-by-a-deal warning in the section, and a director may give an ended sponsor on a
+finished tournament a later last day).** The gate is
+`requireTournamentSponsors` (`lib/tournament-sponsors-auth.ts`: `manage_branding` + `module_tournaments`, the person's
+tournament ticks, this organization's tournament, `tournamentSponsorsShow`; never `module_sponsorships`). Routes
+`app/api/admin/tournaments/[tournamentId]/sponsors/` (GET/POST, `[sponsorId]` PATCH/DELETE, `logo` POST/DELETE — the logo
+pipeline is now one module, `lib/sponsor-logo-route.ts`, behind both doors). Reads and writes
+`lib/tournament-sponsors-server.ts`; the pure rows, captions and "N places" `lib/tournament-sponsors.ts`; words
+`lib/tournament-sponsors-words.ts` (undrawn lines DRAFT for Part 4's `/marketing`). The 20 is `tournamentFullFor` and
+ruling 7's "no new place on a finished tournament" is `arrivesOnFinishedTournament` (both in
+`lib/club-sponsorships-server.ts`), asked by **both** doors — the club's Sponsors tab used to refuse a finished
+tournament only in its pick list. UI `components/admin/tournament/sponsors/` (section + window), mounted last on the
+Public site page and keyed by tournament. The control reads "Manage tournament branding and sponsors" (Manage member;
+the help's three mentions; the role guide never named it). Dictionary meaning updated (`club_sponsors`,
+`club_sponsor_places`). Tests `tests/unit/public-tournament-sponsors-section.test.ts`. Checked live on the Part 1
+fixture with `.probe/tournament-sponsors-part2.mjs` (add, already, re-date, shared business refused, deal row refused,
+take off keeps the business, a new business renamed, another id 404); `check:layout` clean on `admin-t-branding-look`
+and `admin-t-branding-look-club`. **Calls made at build (the owner confirmed the two put to the owner, see above):** the tournament-only foot line has no
+"Sponsors ›" door until Part 3 builds that page; a deal's place past 20 warns in the section (no deal-side warning
+exists to copy, the home's included); a finished tournament's section offers no Add and its line is DRAFT; the picker
+shows a director the organization's whole list with where each shows (the drawing's ruled design) — a coach given "Run
+tournaments" holds the control too. **Left for later:** shared save/upload hooks for the two sponsor windows; the 20
+moved down into the write layer (with the home's) when Part 3 adds a third door.
 
 ## Part 3 — The tournament-only organization's Sponsors page
 

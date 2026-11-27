@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
 import { isUuid } from '@/lib/utils';
 import { refused, requireSponsorships } from '@/lib/club-sponsorships-auth';
-import { deleteSponsor, homePlacesShowingNow, logoFileExists, readSponsor, removeLogoFile, targetsBelong, updateSponsor } from '@/lib/club-sponsorships-server';
+import { arrivesOnFinishedTournament, deleteSponsor, homePlacesShowingNow, logoFileExists, readSponsor, removeLogoFile, targetsBelong, tournamentFullFor, updateSponsor } from '@/lib/club-sponsorships-server';
 import { sponsorHasAnyDeal } from '@/lib/club-sponsorship-deals-server';
 import { isOwnSponsorLogo } from '@/lib/sponsor-logo';
 import { HOME_STRIP_MAX, parseSponsorInput, placeShowing, sponsorHasDeal } from '@/lib/club-sponsorships';
@@ -40,12 +40,14 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   // A new address must still name a file. Saving one that has been deleted would break the logo and then delete the one in use.
   if (v.logoUrl && v.logoUrl !== current.logoUrl && !(await logoFileExists(org.id, v.logoUrl))) return refused(W.say.logoGone, 409, 'logo_gone');
   if (!(await targetsBelong(org.id, v.places))) return refused(W.sponsor.errTarget);
+  if (await arrivesOnFinishedTournament(org.id, current, v.places)) return refused(W.sponsor.errFinished, 409, 'finished');
   const today = tournamentToday(new Date());
   const wasHome = current.places.some(p => p.kind === 'club' && placeShowing(p, today));
   const willHome = v.places.some(p => p.kind === 'club' && placeShowing(p, today)) || current.places.some(p => p.source === 'deal' && p.kind === 'club' && placeShowing(p, today));
   if (!wasHome && willHome && (await homePlacesShowingNow(org.id, today)) >= HOME_STRIP_MAX) {
     return refused(W.sponsor.errHomeFull, 409, 'home_full');
   }
+  if (await tournamentFullFor(org.id, current, v.places, today)) return refused(W.sponsor.errTournamentFull, 409, 'tournament_full');
   const keepLogo = v.logoUrl === current.logoUrl;
   await updateSponsor(org.id, sponsorId, v, { keepLogo });
   if (!keepLogo && current.logoUrl) await removeLogoFile(org.id, current.logoUrl);

@@ -18,6 +18,7 @@ import { formatStoredDate } from '@/lib/timezone';
 import { sponsorHasDeal, type ClubSponsor } from '@/lib/club-sponsorships';
 import { send, sponsorshipsApi, type PlaceTargets, type SponsorDeal } from './api';
 import { placeFromKey, placeKey, placeName, placeOptions } from './places';
+import SponsorThumb from './SponsorThumb';
 import DateInput from '@/components/shared/DateInput';
 import SublinedChoice, { type SublinedOption } from '@/components/coaches/SublinedChoice';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
@@ -205,9 +206,7 @@ export default function SponsorWindow({ slug, sponsor, targets, deals = [], onCh
     <>
       <dl className={css.facts}>
         <dt>{W.sponsor.logo}</dt>
-        <dd>{sponsor.logoUrl
-          ? <span className={css.thumb}><img src={sponsor.logoUrl} alt={sponsor.name} /></span>
-          : <span className={`${css.thumb} ${css.thumbNone}`}>{W.sponsors.noLogo}</span>}</dd>
+        <dd><SponsorThumb logoUrl={sponsor.logoUrl} alt={sponsor.name} /></dd>
         <dt>{W.sponsor.link}</dt>
         <dd>{sponsor.link ?? '—'}</dd>
       </dl>

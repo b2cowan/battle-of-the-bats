@@ -16,6 +16,8 @@
  *                 anything still waiting is sent as you leave — the bottom Save Changes, its "Unsaved changes" and
  *                 the success pop-ups after an upload went; nothing is lost by leaving (a theme change was, silently).
  *   free plan     the door and Pages as every plan; the advanced part locked as today (the free tier review decides).
+ *   Sponsors      the last section (Public tournament pages Part 2, §7a): this tournament's part of the organization's
+ *                 one sponsor list, for the strip at the foot of its Overview; one lock line on a free event (ruling 4).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image as ImageIcon, Upload } from 'lucide-react';
@@ -39,6 +41,7 @@ import { PUBLIC_SITE_WORDS as W } from '@/lib/tournament-settings-words';
 import { lookNounOf } from '@/lib/tournament-look-words';
 import { hasOwnTournamentColours, hasClubTournamentLook } from '@/lib/tournament-look';
 import { mayOpenSiteEditor, mayWriteSite } from '@/lib/public-site-rules';
+import TournamentSponsorsSection from '@/components/admin/tournament/sponsors/TournamentSponsorsSection';
 import LookCard, { type LookBandFacts } from './LookCard';
 import { frameBodyOf, type FrameBodyDraft } from './look-draft';
 import styles from './branding.module.css';
@@ -369,6 +372,12 @@ export default function TournamentBrandingPage() {
               onChange={e => { const f = e.target.files?.[0]; if (f) void uploadLogo(f); }} />
           </CollapsibleCard>
         </>
+      )}
+
+      {/* ── Sponsors: the page's last section (Public tournament pages Part 2); on a free event, one lock line (ruling 4) ── */}
+      {currentOrg?.slug && (
+        <TournamentSponsorsSection key={tournamentId} orgSlug={currentOrg.slug} tournamentId={tournamentId} advanced={advanced}
+          lockHref={tournamentPlusPanelHref(currentOrg)} />
       )}
 
       <SavePill

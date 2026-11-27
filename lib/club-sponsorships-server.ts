@@ -11,10 +11,11 @@ import { ORG_LOGO_BUCKET } from './org-image-limits';
 import { parseSponsorLogoUrl } from './sponsor-logo';
 import { tournamentToday, ORG_TIME_ZONE } from './timezone';
 import {
-  EMPTY_SETTINGS, homeStrip, placeShowing, tournamentSponsorsShow, tournamentStrip,
+  EMPTY_SETTINGS, homeStrip, placeShowing, TOURNAMENT_STRIP_MAX, tournamentPlacesShowing, tournamentSponsorsShow, tournamentStrip,
   type ClubSponsor, type PackageInput, type SponsorInput, type SponsorPlace, type SponsorPlaceKind, type SponsorshipPackage,
   type PlaceTargets, type SponsorshipSettings, type PublicSponsor,
 } from './club-sponsorships';
+import { isFinished, type EventStatus } from './tournament-lists';
 import type { OrgPlan } from './types';
 
 // ── Sponsors and their places ──────────────────────────────────────────────────────────────────────
@@ -56,6 +57,45 @@ export async function homePlacesShowingNow(orgId: string, today: string): Promis
   return new Set(((data ?? []) as { sponsor_id: string; ends_on: string | null }[]).filter(r => placeShowing({ endsOn: r.ends_on }, today)).map(r => r.sponsor_id)).size;
 }
 
+/**
+ * The tournament limit (§7a ruling 6) for a sponsor's typed places as saved from either door: a tournament it does not show
+ * on today that it would show on, once that tournament already shows 20, is refused. `before` is the sponsor as stored
+ * (null for a new one); a deal's place never counts against the sponsor here (it warns, never blocks: Stage 6 ruling 6).
+ * `list` is the whole list when the caller already read it (counted in memory); otherwise one read of those tournaments.
+ */
+export async function tournamentFullFor(
+  orgId: string, before: Pick<ClubSponsor, 'places'> | null,
+  typed: readonly { kind: SponsorPlaceKind; targetId: string | null; endsOn: string | null }[], today: string,
+  list?: readonly Pick<ClubSponsor, 'places'>[],
+): Promise<boolean> {
+  const arriving = [...new Set(typed.filter(p => p.kind === 'tournament' && p.targetId && placeShowing(p, today)).map(p => p.targetId!))]
+    .filter(id => !before || !before.places.some(p => p.kind === 'tournament' && p.targetId === id && placeShowing(p, today)));
+  if (!arriving.length) return false;
+  if (list) return arriving.some(id => tournamentPlacesShowing(list, id, today) >= TOURNAMENT_STRIP_MAX);
+  const { data, error } = await supabaseAdmin.from('club_sponsor_places').select('sponsor_id, target_id, ends_on')
+    .eq('org_id', orgId).eq('kind', 'tournament').in('target_id', arriving);
+  if (error) throw error;
+  const showing = new Map<string, Set<string>>();
+  for (const r of (data ?? []) as { sponsor_id: string; target_id: string; ends_on: string | null }[]) {
+    if (placeShowing({ endsOn: r.ends_on }, today)) (showing.get(r.target_id) ?? showing.set(r.target_id, new Set()).get(r.target_id)!).add(r.sponsor_id);
+  }
+  return arriving.some(id => (showing.get(id)?.size ?? 0) >= TOURNAMENT_STRIP_MAX);
+}
+
+/**
+ * Ruling 7 (Public tournament pages §7a): a NEW place can't be put on a finished tournament; one the sponsor already has
+ * there stays (it shows until its last day, and the Sponsors tab sends every typed place back on each save). Asked by both
+ * doors: the Sponsors tab's pick list only hides a finished one, and the tournament's own door refuses an add outright.
+ */
+export async function arrivesOnFinishedTournament(orgId: string, before: Pick<ClubSponsor, 'places'> | null, typed: readonly { kind: SponsorPlaceKind; targetId: string | null }[]): Promise<boolean> {
+  const arriving = [...new Set(typed.filter(p => p.kind === 'tournament' && p.targetId).map(p => p.targetId!))]
+    .filter(id => !before?.places.some(p => p.kind === 'tournament' && p.targetId === id));
+  if (!arriving.length) return false;
+  const { data, error } = await supabaseAdmin.from('tournaments').select('status').eq('org_id', orgId).in('id', arriving);
+  if (error) throw error;
+  return ((data ?? []) as { status: string }[]).some(t => isFinished(t.status as EventStatus));
+}
+
 /** The places a sponsor may be shown on: this club's divisions, teams and tournaments (a target of another club is refused). */
 export async function targetsBelong(orgId: string, places: readonly { kind: SponsorPlaceKind; targetId: string | null }[]): Promise<boolean> {
   const ids = (kind: SponsorPlaceKind) => [...new Set(places.filter(p => p.kind === kind && p.targetId).map(p => p.targetId!))];
@@ -92,13 +132,16 @@ export async function createSponsor(orgId: string, userId: string, input: Sponso
 }
 
 /** The sponsor's own fields and its TYPED places (a deal's place is the deal's: never touched here). `keepLogo` writes no
- *  logo at all, so one that arrived since the caller read the sponsor is never put back to the old one. */
-export async function updateSponsor(orgId: string, id: string, input: SponsorInput, { keepLogo = false } = {}): Promise<void> {
+ *  logo at all, so one that arrived since the caller read the sponsor is never put back to the old one. `places` left out
+ *  keeps every place as it is (a tournament's card changes the business's own fields only, Public tournament pages §7a). */
+export async function updateSponsor(
+  orgId: string, id: string, input: Omit<SponsorInput, 'places'> & { places?: SponsorInput['places'] }, { keepLogo = false } = {},
+): Promise<void> {
   const { error } = await supabaseAdmin.from('club_sponsors')
     .update({ name: input.name, link: input.link, ...(keepLogo ? {} : { logo_url: input.logoUrl }), updated_at: new Date().toISOString() })
     .eq('org_id', orgId).eq('id', id);
   if (error) throw error;
-  await replaceTypedPlaces(orgId, id, input.places);
+  if (input.places) await replaceTypedPlaces(orgId, id, input.places);
 }
 
 async function replaceTypedPlaces(orgId: string, sponsorId: string, places: SponsorInput['places']): Promise<void> {
@@ -180,7 +223,30 @@ export async function readPlaceTargets(orgId: string): Promise<PlaceTargets> {
     teams: teams.map(x => ({
       id: x.id, name: x.name, divisionName: divBy.get(x.division_id)?.name ?? '', seasonId: x.season_id, seasonName: seasonBy.get(x.season_id)?.name ?? '', live: live(x.season_id),
     })),
-    tournaments: tours.map(x => ({ id: x.id, name: x.name, live: x.status !== 'completed' && x.status !== 'archived' })),
+    tournaments: tours.map(x => ({ id: x.id, name: x.name, live: !isFinished(x.status as EventStatus) })),
+  };
+}
+
+/**
+ * The names of the places a list names, and nothing else (a tournament's Sponsors section, Public tournament pages Part 2):
+ * `readPlaceTargets`' shape, read by id rather than the whole club. Only `placeName` and a tournament's `live` (its
+ * ", finished") are asked of it, so a division's or a team's season facts are left empty.
+ */
+export async function readPlaceNames(orgId: string, places: readonly Pick<SponsorPlace, 'kind' | 'targetId'>[]): Promise<PlaceTargets> {
+  const ids = (kind: SponsorPlaceKind) => [...new Set(places.filter(p => p.kind === kind && p.targetId).map(p => p.targetId!))];
+  // Chunked and paged (a big association's sponsors can name a few hundred teams: one `in` list would outgrow the URL).
+  const [divs, teams, tours] = await Promise.all([
+    fetchAllIn<{ id: string; name: string }>(ids('division'), (x, from, to) =>
+      supabaseAdmin.from('league_divisions').select('id, name').in('id', x).order('id').range(from, to)),
+    fetchAllIn<{ id: string; name: string }>(ids('team'), (x, from, to) =>
+      supabaseAdmin.from('league_teams').select('id, name').in('id', x).order('id').range(from, to)),
+    fetchAllIn<{ id: string; name: string; status: string }>(ids('tournament'), (x, from, to) =>
+      supabaseAdmin.from('tournaments').select('id, name, status').eq('org_id', orgId).in('id', x).order('id').range(from, to)),
+  ]);
+  return {
+    divisions: divs.map(x => ({ id: x.id, name: x.name, seasonId: '', seasonName: '', live: true })),
+    teams: teams.map(x => ({ id: x.id, name: x.name, divisionName: '', seasonId: '', seasonName: '', live: true })),
+    tournaments: tours.map(x => ({ id: x.id, name: x.name, live: !isFinished(x.status as EventStatus) })),
   };
 }
 

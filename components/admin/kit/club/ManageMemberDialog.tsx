@@ -60,7 +60,8 @@ const TOURNAMENT_CONTROLS: { cap: Capability; label: string }[] = [
   { cap: 'post_rules', label: 'Post and edit rules documents' },
   { cap: 'send_communications', label: 'Send email communications' },
   { cap: 'seal_tournaments', label: 'Seal (archive) tournaments' },
-  { cap: 'manage_branding', label: 'Manage tournament branding' },
+  // Public tournament pages §7a ruling 1: the same control decides a tournament's sponsors too (the key is unchanged).
+  { cap: 'manage_branding', label: 'Manage tournament branding and sponsors' },
 ];
 
 type Refusal = { text: string; seat?: boolean };
