@@ -157,7 +157,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     }
 
     if (body.action === 'regenerate') {
-      const read = await readScheduleRequest(orgId, body, { houseLeague: r.houseLeague, repTeams: r.repTeams });
+      const read = await readScheduleRequest(orgId, body, { houseLeague: r.houseLeague, repTeams: r.repTeams, leaguePlan: r.leaguePlan });
       if (!read.ok) return read.response;
       // A date off whose request never said its parks (a tab from before mig 488) keeps the ones stored: the drafts are cut,
       // and the save keeps, what the day names today — never widened to All venues.
@@ -179,7 +179,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
         if (!gone?.length) return schedulerRefusal(409, 'changed', R.changed, { version: loaded.row.version });
         return NextResponse.json({ version: null, removed: true });
       }
-      const asked = await requestOnStored(orgId, loaded, time, { houseLeague: r.houseLeague, repTeams: r.repTeams });
+      const asked = await requestOnStored(orgId, loaded, time, { houseLeague: r.houseLeague, repTeams: r.repTeams, leaguePlan: r.leaguePlan });
       if (!asked.ok) return asked.response;
       // A SENT part with nothing played on it: every practice comes off and waits for Send the changes, which credits it;
       // once that is sent the part leaves the page (its row, bill and send record stay — 11-17 ruling). With practices

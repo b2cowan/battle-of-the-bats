@@ -217,7 +217,7 @@ describe('7 · the words, as drawn', () => {
   };
   it('C2: what happened, and until when it can come back', () => {
     assert.equal(handedBackSentence(base),
-      'You handed this practice back on Oct 16, with 3 others (Feb 14 – Feb 28). Your families see it as cancelled. Until the club gives the time to another team, you can take it back.');
+      'You handed this practice back on Oct 16, with 3 others (Feb 14 – Feb 28). Until the club gives the time to another team, you can take it back.');
   });
   it('C2: the time went to another team', () => {
     assert.equal(handedBackSentence({ ...base, slot: 'taken', canTakeBack: false }),
@@ -237,7 +237,7 @@ describe('7 · the words, as drawn', () => {
   });
   it('C2: a coach without money access hears who can ask', () => {
     assert.equal(handedBackSentence({ ...base, canMoney: false }),
-      'You handed this practice back on Oct 16, with 3 others (Feb 14 – Feb 28). Your families see it as cancelled. Until the club gives the time to another team, you can take it back. 15U AA’s money people can ask the club for the $432.00 these 4 practices cost.');
+      'You handed this practice back on Oct 16, with 3 others (Feb 14 – Feb 28). Until the club gives the time to another team, you can take it back. 15U AA’s money people can ask the club for the $432.00 these 4 practices cost.');
   });
   it('C2: a late ask waits', () => {
     assert.equal(H.moneyAskedPill, 'Money asked');
@@ -246,13 +246,13 @@ describe('7 · the words, as drawn', () => {
   });
   it('C3: Take back which practices?, Ask the club for money back?, and Hand back\'s two changed lines', () => {
     assert.equal(H.takeBackQuestion, 'Take back which practices?');
-    assert.equal(H.takeBackLead, 'They come back to your schedule and are back on for your families. The club’s schedulers are told.');
+    assert.equal(H.takeBackLead, 'They come back to your schedule. The club’s schedulers are told.');
     assert.equal(H.takeBackLeft({ taken: ['2027-02-21'], removed: [], can: 2 }), 'Feb 21 went to another team, so 2 can come back.');
     assert.equal(H.takeBackKeep, 'Keep it handed back');
     assert.equal(H.lateQuestion, 'Ask the club for money back?');
     assert.equal(H.lateLead('2026-10-16', 4), 'You handed these practices back on Oct 16 without asking for money. Their time is already open; this asks only for the money.');
     assert.equal(H.lateAsksForHow({ count: 4, weekday: 7, eachCents: 10_800, teamName: '15U AA' }), '4 Sundays at $108.00 each, what the club billed 15U AA for them');
-    assert.equal(SCHEDULE_WORDS.handBackWhat, 'The club can give the time to another team. Your families see it as cancelled. Until the club gives it away, you can take it back.');
+    assert.equal(SCHEDULE_WORDS.handBackWhat, 'The club can give the time to another team. Until the club gives it away, you can take it back.');
   });
   it('C4: the club\'s Answer for a late ask, and the two bells', () => {
     assert.equal(H.answerTitleLate('15U AA', 4, 7), '15U AA asks for money back for 4 Sundays');

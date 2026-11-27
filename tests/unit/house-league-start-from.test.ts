@@ -229,7 +229,9 @@ describe('the words, verbatim (§14.1)', () => {
     assert.equal(W.markMoved(364), 'Moved 52 weeks');
     assert.equal(W.ageLineMoved(1), 'birth years moved up one year');
     assert.equal(W.noTime, 'The club hasn’t given this season any time yet.');
-    assert.equal(W.noTimeHowAdmin, 'It gives it in the club’s Schedules; games and practices can be made once it has.');
+    assert.equal(W.noTimeOwner, 'This season has no time yet. Games and practices can be made once you give house league some of the club’s time.');
+    assert.equal(W.noTimePhone, 'This season has no time yet. New schedule opens on a computer.');
+    assert.equal(W.giveTimeDoor, 'Give house league time');
     // Stage 13d (A3): a league admin can't open Schedules, so they ASK — the "Ask for time" button replaced the sentence
     // that told them to ask; a season given time but not divided says so, with a door to House league's time.
     assert.ok(!('noTimeHowLeagueAdmin' in W), 'the button replaced the sentence (13d)');

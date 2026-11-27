@@ -20,7 +20,8 @@ import { PART_WORDS, SCHEDULE_REFUSALS as R } from '@/lib/club-schedule-words';
 //
 // GET  ?orgSlug=          — the Schedules list: each schedule's name, state, dates, places, teams, slots handed out and
 //                           open, last sent; `nothingToSchedule` when the club has no rep team to hand time to (League Plus
-//                           until 11b — the screens hide the door).
+//                           until 11b — the screens hide the door); `leaguePlan` (the plan carries house league) and `repTeams`
+//                           (this member opens Rep Teams) say what the empty list explains and which sentence names the nothing.
 // GET  ?orgSlug=&new=1    — New schedule's inputs: the club's teams by group (each with its running season; teams with
 //                           none listed apart), its places, its permits' time (the Permit field), its schedules newest
 //                           first with the venues each holds (the window's opening screen, "Copy a schedule").
@@ -43,14 +44,14 @@ export const GET = withObservability(async (req: Request) => {
   const r = await resolveScheduler(req);
   if ('error' in r) return r.error;
   const orgId = r.ctx.org.id;
-  if (!r.canSchedule) return NextResponse.json({ schedules: [], nothingToSchedule: true, canMoney: r.canMoney });
+  if (!r.canSchedule) return NextResponse.json({ schedules: [], nothingToSchedule: true, canMoney: r.canMoney, leaguePlan: r.leaguePlan, repTeams: r.repTeams });
   const teams = await readClubTeams(orgId, { houseLeague: r.houseLeague, repTeams: r.repTeams });
   const nothingToSchedule = !teams.some(t => t.season);
 
   if (new URL(req.url).searchParams.get('new') !== '1') {
     // A member who can't open Rep Teams sees house league's schedules only (11b review).
     const schedules = (await scheduleList(orgId)).filter(s => r.repTeams || !s.repTeams);
-    return NextResponse.json({ schedules, nothingToSchedule, canMoney: r.canMoney });
+    return NextResponse.json({ schedules, nothingToSchedule, canMoney: r.canMoney, leaguePlan: r.leaguePlan, repTeams: r.repTeams });
   }
 
   const [places, permits, schedules, groups] = await Promise.all([
@@ -73,6 +74,7 @@ export const GET = withObservability(async (req: Request) => {
   return NextResponse.json({
     nothingToSchedule,
     canMoney: r.canMoney,
+    leaguePlan: r.leaguePlan,
     groups: groups.map(g => ({ id: g.id, name: g.name })),
     teams: teams.map(t => ({ id: t.id, name: t.name, groupId: t.groupId, groupName: t.groupName, color: t.color, season: t.season, program: t.program ?? null })),
     places: [...places.venueName].map(([venueId, venueName]) => ({
@@ -107,7 +109,7 @@ export const POST = withObservability(async (req: Request) => {
   // A part is never a copy, and never all of it to house league (that path finalizes a schedule of its own at once).
   if (partOf && (fromSchedule || body.giveToHouseLeague === true)) return schedulerRefusal(400, 'bad_draft', fromSchedule ? R.notSaved : PART_WORDS.wholeToHouseLeague);
   const [asked, from, part] = await Promise.all([
-    readScheduleRequest(orgId, body, { houseLeague: r.houseLeague, repTeams: r.repTeams }),
+    readScheduleRequest(orgId, body, { houseLeague: r.houseLeague, repTeams: r.repTeams, leaguePlan: r.leaguePlan }),
     // "Last year's schedule" — one of THIS club's (a plain link, never another club's id).
     fromSchedule ? supabaseAdmin.from('club_schedules').select('id').eq('id', fromSchedule).eq('org_id', orgId).maybeSingle() : null,
     partOf ? partParent(orgId, r, body.partOf) : null,

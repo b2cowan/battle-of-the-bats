@@ -226,6 +226,43 @@ Recommended order. Each stage is its own build session with its own go.
 **Closes** F1, F3–F6, F19, F22, G7, part of F12 and F24. **Gates:** `/marketing` for every sentence, `/legal` for the two
 family sentences, `/docs`, `/review`. **Done when** no screen in the chain ends without naming the next step.
 
+**Stage 1 drawing and its asks (owner 2026-11-27: "all as recommended").** Drawing
+https://claude.ai/artifact/5bakyga9tjkEtHHQMC4RKD, source `SCHEDULING_END_TO_END_STAGE1_DRAWING.html` (through `/design`,
+11 findings applied; `/legal` on the family sentences). Rulings, each at its option A:
+
+| # | Ruling |
+|---|---|
+| S1·1 | A permit running in a later fiscal year joins that year's list inside the shipped by-date bands; its Cost reads "In {start year}" instead of the figure; the export lists it with Cost empty and its subtitle counts it. |
+| S1·2 | Add permit's Venue field is the club event window's place picker, "＋ Add a venue" at its foot, opening the Venue library's Add venue window over the permit; the new venue comes back chosen in its block. |
+| S1·3 | "Give house league time" (and the ask card's door) with several permits or a schedule already: New schedule, House league ticked, no permit picked. One permit and no schedule: that permit. No permit: Permits. |
+| S1·4 | The season Overview's door reads "Give house league time". |
+| S1·5 | Giving a division time inside Generate games says it saves: the lime names the give, step 2 says no games are saved yet. |
+| S1·6 | The bye sentence speaks of rounds; the warning keeps weeks and says "no game", not "bye". |
+| S1·7 | Coach email: "practices" once the club sends (send, change and bill emails); "slots" in the review email. |
+| S1·8 | The permit's door, with no rep team or house league season running, becomes the sentence naming both programs. |
+| S1·9 | A permit needs at least one block of time; the last block has no remove. |
+| S1·10 | The family claim comes out of all six sentences (three named by the code read, three found by `/legal`). Turning on the family app gets a release-list line to put back a true sentence. |
+
+**Found while drawing:** six family sentences, not two; the ask card's door never ticked House league; a club with only
+house league gets no drafts (New schedule gives its time in one step); the time line names days and clocks, not hours.
+**F19 check (2026-11-27, counts only):** production holds no organization with house league (4 orgs); dev holds 19 with
+house league, none without the club's schedule. The older generator is removed.
+
+**Built 2026-11-27 (Session A), walk §582.** Everything above except **S1·2** (Add permit's "＋ Add a venue"): it reuses the
+club events window's place picker and the raised Add venue window, both another session's uncommitted work (Board Ready
+Stage 5 Part 1); it is built once that lands. `/marketing` settled every sentence (final words in the drawing's words sheet,
+with three changes after it: a rep-only Schedules card, a rep-only permit-door sentence, and the export subtitle "…and 1 that
+started in an earlier year", true of a permit that has ended). `/legal` read the family sentences; `/design` the drawing;
+`/review` (2 important, both fixed: a `league=1` visit left the list's own New schedule opening house-league-only; a stale
+test) and `/docs` (Permits, Schedules, Generate games, House league's time, the coach's club schedule). Left as found:
+- The bill and fair-shares words on the club's schedule still say "full field" (only the permit's price words take the
+  facility's noun); `/marketing` to decide whether they follow.
+- "house-league" against "house league" as an adjective is mixed across the product; an owner ruling if one spelling is
+  wanted (`/marketing`, 2026-11-27).
+- A plan without the club's schedule is refused by Generate games' route with "Generate games needs the club’s schedule,
+  which this plan doesn’t include." No plan on sale reaches it.
+- The season calendar's two empty-division hints still mention generating on such a plan (unreachable today; `/review` nit).
+
 ### Stage 2 — See the schedule by team
 **Covers.** Rulings 1, 2, 9. Reads only; nothing about how a schedule is made changes.
 - Per-team facts in one place. Today's are in `lib/league-schedule-health.ts:366-395` (games against plan, postponed, home,

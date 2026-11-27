@@ -525,8 +525,8 @@ export async function takeBackPlan(orgId: string, teamId: string, event: RepTeam
   };
 }
 
-/** TAKE IT BACK (Ask 11) — lands at once; the builders are told; never Changed since sent; families see the practices
- *  again without a message, as a hand-back sends them none. */
+/** TAKE IT BACK (Ask 11) — lands at once; the builders are told; never Changed since sent; a hand-back sends no
+ *  message, and neither does this. */
 export async function takeBack(p: {
   orgId: string; orgSlug: string; teamId: string; teamName: string; actorUserId: string; event: RepTeamEvent; scope: unknown;
 }): Promise<{ ok: true; takenBack: number } | Fail> {

@@ -19,8 +19,11 @@
  *
  * New schedule opens its window over the page (`NewScheduleWindow`); a kept draft opens on its own page. The permit
  * window's "Hand out this time in a schedule ›" lands here as `?new=1&permit=<id>`, the window open, started from it.
+ * "Give house league time" (every door that does) lands here as `?new=1&league=1` (S1·3): once the list and the permits are known
+ * `timeAskDoor` picks — no permit: Permits; otherwise New schedule opens, on the club's one permit when it has one and no
+ * schedule yet — with ONLY House league ticked.
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ChevronRight, ClipboardList, Plus } from 'lucide-react';
@@ -35,14 +38,16 @@ import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import {
   ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
-import NewScheduleWindow from '@/components/admin/kit/club/schedules/NewScheduleWindow';
+import NewScheduleWindow, { type NewInputs } from '@/components/admin/kit/club/schedules/NewScheduleWindow';
 import { ScheduleStateChip } from '@/components/admin/kit/club/schedules/ScheduleParts';
 import sch from '@/components/admin/kit/club/schedules/Schedules.module.css';
 import { SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W } from '@/lib/club-schedule-words';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 import { scheduleDates, type ScheduleListRow } from '@/lib/club-schedule-view';
+import { NEW_SCHEDULE_ON_A_COMPUTER, timeAskDoor } from '@/lib/league-time-handoff';
 
-interface ListRead { schedules: ScheduleListRow[]; nothingToSchedule: boolean; canMoney: boolean }
+/** `leaguePlan`: the plan carries house league. `repTeams`: this member opens Rep Teams (S1·5: what a schedule is, by what the club has). */
+interface ListRead { schedules: ScheduleListRow[]; nothingToSchedule: boolean; canMoney: boolean; leaguePlan?: boolean; repTeams?: boolean }
 
 const BANDS = ['in_use', 'coming_up', 'ended'] as const;
 
@@ -60,10 +65,18 @@ export default function SchedulesPage() {
   const [failed, setFailed] = useState<{ refused: boolean; text: string; notYours?: boolean } | null>(null);
   const [said, setSaid] = useState<string | null>(null);
   // The permit window's door opens New schedule started from that permit (`?new=1&permit=<id>`).
-  const startPermit = search.get('new') === '1' ? search.get('permit') : null;
-  const [newOpen, setNewOpen] = useState(() => search.get('new') === '1');
+  const startPermitParam = search.get('new') === '1' ? search.get('permit') : null;
+  // `league=1` (Give house league time): New schedule opens with House league ticked, once the door below has been picked.
+  // Both are for the window the door opened only: closing it clears them, so the list's own New schedule opens as it always has
+  // (/review 2026-11-27).
+  const [leagueStart, setLeagueStart] = useState(() => search.get('new') === '1' && search.get('league') === '1');
+  const [doorPermit, setDoorPermit] = useState<string | null>(null);
+  const startPermit = startPermitParam ?? doorPermit;
+  const [newOpen, setNewOpen] = useState(() => search.get('new') === '1' && !(search.get('league') === '1' && !search.get('permit')));
   const closeNew = () => {
     setNewOpen(false);
+    setLeagueStart(false);
+    setDoorPermit(null);
     if (search.get('new')) router.replace(pathname, { scroll: false });
   };
 
@@ -87,6 +100,23 @@ export default function SchedulesPage() {
 
   const rows = useMemo(() => read?.schedules ?? [], [read]);
   const canNew = !!read && !read.nothingToSchedule && !isPhone;
+  const doorTried = useRef(false);
+  useEffect(() => {
+    if (!read || doorTried.current || !slug || search.get('new') !== '1') return;
+    // On a phone, or with nothing to hand time to, New schedule is absent: the list stands as it is, and the address loses
+    // `new=1` so widening the window later doesn't pop it open (either door, `permit=` or `league=1`).
+    if (!canNew) { doorTried.current = true; router.replace(pathname, { scroll: false }); return; }
+    if (!leagueStart || startPermitParam) return;
+    doorTried.current = true;
+    void (async () => {
+      // org-slug-ok: `q` is built from the org context's slug above
+      const r = await moneyFetch<NewInputs>(`/api/admin/schedules?${q}&new=1`).catch(() => null);
+      const door = r?.ok ? timeAskDoor({ permitIds: r.data.permits.map(p => p.id), schedules: rows.length }) : { kind: 'new' as const, permitId: null };
+      if (door.kind === 'permits') { router.replace(`/${slug}/admin/permits`); return; }
+      if (door.kind === 'new') setDoorPermit(door.permitId);
+      setNewOpen(true);
+    })();
+  }, [leagueStart, startPermitParam, read, canNew, slug, q, rows.length, router, pathname, search]);
   const href = (id: string) => `/${slug}/admin/schedules/${id}`;
 
   const newButton = canNew ? (
@@ -106,6 +136,10 @@ export default function SchedulesPage() {
     return <div className={ck.pageWide}>{header}<EmptyCard icon={<ClipboardList size={28} aria-hidden />} title="Nothing to show">{failed.text}</EmptyCard></div>;
   }
 
+  // W18: house league on the plan names it in the nothing-to-schedule sentence. W14/W14b/W15: what a schedule is, by what the club
+  // has; its last sentence is the door on a desk, and where New schedule is, on a phone (W17).
+  const nothingWords = read?.leaguePlan ? R.nothingToScheduleLeague : R.nothingToSchedule;
+  const emptyBody = `${read?.leaguePlan ? (read.repTeams ? W.emptyBody.both : W.emptyBody.leagueOnly) : W.emptyBody.repOnly} ${isPhone ? NEW_SCHEDULE_ON_A_COMPUTER : W.startOne}`;
   const sent = (r: ScheduleListRow) => (r.lastSent ? W.sentBy(formatStoredDate(r.lastSent.at), r.lastSent.by) : null);
   const table = (
     <>
@@ -180,19 +214,19 @@ export default function SchedulesPage() {
     <div className={ck.pageWide}>
       {header}
       <CoachListToolbar actions={newButton}>
-        <p className={kit.toolbarLede}>{W.lede}</p>
+        <p className={kit.toolbarLede}>{read?.leaguePlan && !read.repTeams ? W.ledeLeagueOnly : W.lede}</p>
       </CoachListToolbar>
 
       {failed ? (
         <LoadFailed title={failed.text} onRetry={() => void load()} />
       ) : read!.nothingToSchedule && rows.length === 0 ? (
-        <EmptyCard icon={<ClipboardList size={28} aria-hidden />} title={W.emptyTitle}>{R.nothingToSchedule}</EmptyCard>
+        <EmptyCard icon={<ClipboardList size={28} aria-hidden />} title={W.emptyTitle}>{nothingWords}</EmptyCard>
       ) : rows.length === 0 ? (
         // No door of its own: New schedule is the screen's one lime, at the top.
-        <EmptyCard icon={<ClipboardList size={28} aria-hidden />} title={W.emptyTitle}>{W.emptyBody}</EmptyCard>
+        <EmptyCard icon={<ClipboardList size={28} aria-hidden />} title={W.emptyTitle}>{emptyBody}</EmptyCard>
       ) : (
         <>
-          {read!.nothingToSchedule && <p className={`${ck.hint} ${ck.noteAbove}`}>{R.nothingToSchedule}</p>}
+          {read!.nothingToSchedule && <p className={`${ck.hint} ${ck.noteAbove}`}>{nothingWords}</p>}
           {table}
         </>
       )}
@@ -202,6 +236,7 @@ export default function SchedulesPage() {
           q={q}
           orgSlug={slug}
           startPermitId={startPermit}
+          startHouseLeague={leagueStart}
           onCancel={closeNew}
           // Go with the window still open (KitDialog's rule): closing it first let its Back step's tidy-up cancel the
           // navigation, and Save as a draft left the admin on a list that didn't show the draft (owner, §300 W2,

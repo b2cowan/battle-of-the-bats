@@ -305,7 +305,7 @@ export default function ClubHubKit() {
   // Schedules, New schedule on the club's one permit, or Permits with no permit (a door only when Permits opens for them).
   const asks = brief?.timeAsks;
   if (asks?.seasons.length) {
-    const door = asks.door.kind === 'permits' && !permitsLink ? { kind: 'schedules' as const } : asks.door;
+    const door = asks.door.kind === 'permits' && !permitsLink ? { kind: 'new' as const, permitId: null } : asks.door;
     extraCards.push({
       key: 'time-asks', label: TIME_HANDOFF_WORDS.card.label, n: asks.seasons.length,
       sub: TIME_HANDOFF_WORDS.card.sub(asks.seasons, asks.door.kind === 'permits'), href: timeAskHref(base, door),

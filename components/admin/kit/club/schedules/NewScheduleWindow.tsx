@@ -109,6 +109,8 @@ const partsWithin = (parts: Readonly<Record<string, readonly number[]>> | null |
 interface InputPermit { id: string; name: string; issuer: string | null; startsOn: string; endsOn: string; blocks: TimeBlock[]; datesOff: DateOff[] }
 export interface NewInputs {
   nothingToSchedule: boolean;
+  /** The plan carries house league: the nothing-to-schedule sentence then names it (S1·5, W18). */
+  leaguePlan?: boolean;
   canMoney: boolean;
   groups: { id: string; name: string }[];
   teams: InputTeam[];
@@ -311,13 +313,15 @@ export interface SettingsOf {
   focus?: 'perDay' | 'perWeek' | 'shares' | 'fieldRules' | 'rules';
 }
 
-export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId = null, settingsOf, onCancel, onSaved }: {
+export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId = null, startHouseLeague = false, settingsOf, onCancel, onSaved }: {
   q: string;
   orgSlug: string;
   /** The club's name — whose paper an export is. */
   orgName?: string;
   /** The permit window's "Hand out this time in a schedule ›": started from that permit. */
   startPermitId?: string | null;
+  /** "Give house league time" (S1·3, `?new=1&league=1`): opens with ONLY House league ticked, a copy's teams too. */
+  startHouseLeague?: boolean;
   /** Tools › Settings… (and "Regenerate the unlocked slots…", `regenerate`): the schedule, every value as saved. */
   settingsOf?: SettingsOf;
   onCancel: () => void;
@@ -423,7 +427,8 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
       // usual holders, and giving house league a share is a choice).
       const runningNow = r.data.teams.filter(t => t.season);
       const teamsNow = runningNow.filter(t => !isProgramHolder(t.id));
-      const base: Draft = { ...EMPTY, ticked: (teamsNow.length ? teamsNow : runningNow).map(t => t.id) };
+      const leagueNow = runningNow.filter(t => isProgramHolder(t.id));
+      const base: Draft = { ...EMPTY, ticked: (startHouseLeague && leagueNow.length ? leagueNow : teamsNow.length ? teamsNow : runningNow).map(t => t.id) };
       const permit = startPermitId ? r.data.permits.find(p => p.id === startPermitId) : null;
       setDraft(permit ? { ...base, ...fromPermit(permit, r.data.places), name: permit.name } : base);
     }).catch(() => { if (live) setInputsFailed(true); });
@@ -591,6 +596,8 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
     const v = r.data;
     setDraft(d => fieldsInTime({
       ...d, ...settingsDraftOf(v.schedule.settings, running, yearOn),
+      // A copy's teams never untick House league's door (`startHouseLeague`): only House league stays ticked.
+      ...(startHouseLeague && d.ticked.length && d.ticked.every(id => isProgramHolder(id)) ? { ticked: d.ticked } : {}),
       ...(d.permitIds.length ? {} : {
         // Last year's rows come as typed time ("No permit"): this year's permits replace them (N3 A).
         ...timeFromBlocks(v.time.blocks.map(b => ({ ...b, permitId: null })), inputs.places, yearOn),
@@ -1523,7 +1530,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
         </label>
       </div>
       </>)}
-      {!inputs ? <LoadingState inline label={W.loadingInputs} /> : running.length === 0 ? <p className={ck.hint}>{R.nothingToSchedule}</p> : (
+      {!inputs ? <LoadingState inline label={W.loadingInputs} /> : running.length === 0 ? <p className={ck.hint}>{inputs.leaguePlan ? R.nothingToScheduleLeague : R.nothingToSchedule}</p> : (
         <FormTable
           ariaLabel={W.sectionWho}
           leadLabel={<>{W.colTeam}{allNone}</>}

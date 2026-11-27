@@ -104,15 +104,18 @@ stage's record to the plan. Hand off in the owner's language and ask before comm
 
 ### Progress (tick as you go)
 
-- [ ] Plan and drawings read; every lead you build on opened
-- [ ] Stage 1 drawing published, through `/design`
-- [ ] `/legal` on the family sentences
-- [ ] Asks ruled
-- [ ] Built
-- [ ] `/marketing`, `/review`, `/docs`
-- [ ] Checks run; dev server restarted if needed
-- [ ] Walk written and in the ledger
-- [ ] Board line and plan record updated
+- [x] Plan and drawings read; every lead you build on opened (2026-11-27; all three leads true)
+- [x] Stage 1 drawing published, through `/design` (2026-11-27: https://claude.ai/artifact/5bakyga9tjkEtHHQMC4RKD,
+  source `SCHEDULING_END_TO_END_STAGE1_DRAWING.html`; 11 design findings applied)
+- [x] `/legal` on the family sentences (2026-11-27: six sentences, not two; remove the claim from all six, no policy
+  conflict, no CASL angle)
+- [x] Asks ruled (2026-11-27, "all as recommended": S1·1 to S1·10 in the plan's Stage 1 section)
+- [x] Built (2026-11-27; all but S1·2, which waits on the club events picker — plan Stage 1 record)
+- [x] `/marketing`, `/review`, `/docs`
+- [x] Checks run; dev server restarted if needed (typecheck clean; verify:changed 19,604 pass, 1 fail in another
+  session's Venue library work)
+- [x] Walk written and in the ledger (§582, https://claude.ai/artifact/JGMYxmseeVhyu8mUkdLoSt)
+- [x] Board line and plan record updated
 - [ ] Owner's word to commit; committed
 
 ---

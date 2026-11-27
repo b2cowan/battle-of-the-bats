@@ -50,7 +50,7 @@ import {
 } from '@/lib/permit-form';
 import {
   HELD_FOR_OPTIONS, PERMIT_WORDS as W, WEEKDAY_OPTIONS, facilityListWords, fieldHourSentence, fieldPricesSentence, fileSizeWords,
-  heldForWords, heldUnusedWords, hoursWords, permitMoney, priceGroups, sharePercent, spanWords, takenHeading, usedOfWords, usedPercent, weekdaysShort,
+  heldForWords, heldUnusedWords, hoursWords, permitMoney, permitNoun, priceGroups, sharePercent, spanWords, takenHeading, usedOfWords, usedPercent, weekdaysShort,
   bookedThatDayWords, type PermitHeldFor, type TakenKind,
 } from '@/lib/permit-words';
 import { permitUseSheets } from '@/lib/permit-use-workbook';
@@ -322,7 +322,7 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
   const [percentRows, setPercentRows] = useState<Record<string, boolean>>({});
 
   // The places the blocks hold, for their prices (Ask 21): a block's facilities, or every facility at its venue.
-  const priced: { id: string; label: string }[] = [];
+  const priced: { id: string; label: string; kind: string }[] = [];
   for (const b of draft.blocks) {
     const v = venueOf(b.venueId);
     if (!v) continue;
@@ -330,9 +330,11 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
     for (const fid of ids) {
       if (priced.some(o => o.id === fid)) continue;
       const f = v.facilities.find(x => x.id === fid);
-      if (f) priced.push({ id: fid, label: multiVenue ? `${v.name} · ${f.name}` : f.name });
+      if (f) priced.push({ id: fid, label: multiVenue ? `${v.name} · ${f.name}` : f.name, kind: f.facilityType });
     }
   }
+  // The facility's own word (W13): the kinds of the places the blocks hold — "diamond", "court", "facility" where they mix.
+  const noun = permitNoun(priced.map(o => o.kind));
 
   const issuerValue: PayeeSelection | null = draft.issuerPayeeId || draft.issuerName
     ? { payeeId: draft.issuerPayeeId, payeePayer: draft.issuerPayeeId ? null : draft.issuerName, displayName: draft.issuerName }
@@ -417,10 +419,13 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
                 <span className={ck.label}>Until<span className={repKit.req} aria-hidden>*</span></span>
                 <TimeInput id={`${idPrefix}-b${i}-until`} step={300} className={ck.input} value={b.endTime} onChange={v => setBlock(b.key, { endTime: v })} />
               </label>
-              <button type="button" className={own.blockRemove} aria-label={`Remove block ${i + 1}`}
-                onClick={() => set({ blocks: draft.blocks.filter(x => x.key !== b.key) })}>
-                <X size={15} aria-hidden />
-              </button>
+              {/* A permit holds at least one block (S1·9): the last one has no X. */}
+              {draft.blocks.length > 1 && (
+                <button type="button" className={own.blockRemove} aria-label={`Remove block ${i + 1}`}
+                  onClick={() => set({ blocks: draft.blocks.filter(x => x.key !== b.key) })}>
+                  <X size={15} aria-hidden />
+                </button>
+              )}
             </div>
           </div>
         );
@@ -486,7 +491,7 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
           )}
           {priced.length > 0 && (
             <>
-              <h3 className={vl.sectionHead}>{W.sectionPrices}</h3>
+              <h3 className={vl.sectionHead}>{W.sectionPrices(noun)}</h3>
               {priced.map(p => {
                 const share = draft.shares[p.id];
                 const choice = share == null ? 'full' : percentRows[p.id] || Math.abs(share - 0.5) >= 0.0001 ? 'share' : 'half';
@@ -510,7 +515,7 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
                     </select>
                     {choice === 'share' ? (
                       <span className={own.pricePercent}>
-                        <input className={ck.input} aria-label={`${p.label}: the percent of a full field’s price`} inputMode="decimal"
+                        <input className={ck.input} aria-label={W.percentLabel(p.label, noun)} inputMode="decimal"
                           value={typed != null && percentShare(typed) === (share ?? 0) ? typed : share ? String(sharePercent(share)) : ''}
                           onChange={e => { const text = e.target.value; setTypedPercent(t => ({ ...t, [p.id]: text })); setShare(percentShare(text)); }} />
                         <span className={own.priceUnit} aria-hidden>%</span>
@@ -521,7 +526,7 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
                 );
               })}
               <p className={own.under}>
-                {prices ? fieldPricesSentence(priced.map(p => draft.shares[p.id] ?? 1), prices.cost, prices.fullHour) : W.pricesPending}
+                {prices ? fieldPricesSentence(priced.map(p => draft.shares[p.id] ?? 1), prices.cost, prices.fullHour, noun) : W.pricesPending(noun)}
               </p>
             </>
           )}
@@ -676,6 +681,7 @@ export function PermitWindow({
   const [read, setRead] = useState<PermitWindowRead | null>(null);
   const [failed, setFailed] = useState(false);
   const router = useRouter();
+  const isPhone = useIsPhone();
   // Who builds schedules (Club Tier 11a): the club's owner or an admin, the plan's scheduler, rep teams or house league to
   // hand time to (11b) — `kitSchedulesLink`'s own gate, so the door shows exactly where Schedules does.
   const { currentOrg, userRole, canOpen } = useOrg();
@@ -848,11 +854,12 @@ export function PermitWindow({
   const costTiles: MoneyTile[] = money ? [
     { key: 'cost', label: W.costLabel, figure: view.cost != null ? permitMoney(view.cost) : '—', caption: view.cost == null ? W.noCost : undefined },
     {
-      key: 'hour', label: view.prices?.allFull ? W.anHourHeld : W.aFullFieldHour,
+      key: 'hour', label: view.prices?.allFull ? W.anHourHeld : W.aFullFieldHour(permitNoun(view.kinds)),
       figure: view.prices?.fullHour != null ? permitMoney(view.prices.fullHour) : '—', hidden: view.cost == null,
     },
   ] : [];
-  const priceRows = money && view.prices && !view.prices.allFull ? priceGroups(view.places) : [];
+  const noun = permitNoun(view.kinds);
+  const priceRows = money && view.prices && !view.prices.allFull ? priceGroups(view.places, noun) : [];
 
   return (
     <>
@@ -949,7 +956,7 @@ export function PermitWindow({
                       ))}
                     </div>
                     {view.prices?.fullHour != null && view.cost != null && (
-                      <p className={own.under}>{fieldHourSentence(view.cost, view.prices.fullFieldHours, view.prices.fullHour)}</p>
+                      <p className={own.under}>{fieldHourSentence(view.cost, view.prices.fullFieldHours, view.prices.fullHour, noun)}</p>
                     )}
                   </>
                 )}
@@ -987,12 +994,18 @@ export function PermitWindow({
             </div>
           </>
         )}
+        {/* The door is New schedule, built on a computer only (W6) and only where something can take the time (W7): in those
+            two cases the sentence stands where the door was, never a door that fails. */}
         {!editing && canBuild && (
-          <p className={own.under}>
-            <button type="button" className={`${own.bandDoor} tap-target`} onClick={() => void leave(() => router.push(`/${orgSlug}/admin/schedules?new=1&permit=${encodeURIComponent(view.id)}`))}>
-              {W.handOut} ›
-            </button>
-          </p>
+          isPhone ? <p className={own.under}>{W.handOutPhone}</p>
+          : read?.nothingToSchedule ? <p className={own.under}>{canOpen('module_house_league') ? W.nothingToSchedule : W.nothingToScheduleRep}</p>
+          : (
+            <p className={own.under}>
+              <button type="button" className={`${own.bandDoor} tap-target`} onClick={() => void leave(() => router.push(`/${orgSlug}/admin/schedules?new=1&permit=${encodeURIComponent(view.id)}`))}>
+                {W.handOut} ›
+              </button>
+            </p>
+          )
         )}
         {/* ⚖ RESTYLED (13c): for the people who build schedules, the schedule's name is a door to it — where the same change
             waits in Needs attention; for everyone else it stays quoted text (a door they cannot open is absent). */}

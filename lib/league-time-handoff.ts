@@ -127,21 +127,34 @@ export const TIME_HANDOFF_WORDS = {
 /** WHO IS TOLD's house league line, as the preview hands it to the Send window (no money in it). */
 export interface LeagueTimeLine { leagueAdmins: string[]; givenMinutes: number; takenMinutes: number }
 
-/** Where an ask opens, for someone who gives time (drawing tab 3, note 3): New schedule on the club's one permit when the
- *  club has one permit and no schedule; Permits when it has no permit; Schedules otherwise. */
-export type TimeAskDoor = { kind: 'schedules' } | { kind: 'new'; permitId: string } | { kind: 'permits' };
+/** Where an ask opens, for someone who gives time (drawing tab 3, note 3; S1·3 2026-11-27): New schedule on the club's one permit
+ *  when the club has one permit and no schedule; Permits when it has no permit; otherwise New schedule with no permit chosen
+ *  (several permits, or a schedule already), opened with House league ticked. */
+export type TimeAskDoor = { kind: 'new'; permitId: string | null } | { kind: 'permits' };
 
 export function timeAskDoor(p: { permitIds: readonly string[]; schedules: number }): TimeAskDoor {
   if (!p.permitIds.length) return { kind: 'permits' };
   if (p.permitIds.length === 1 && p.schedules === 0) return { kind: 'new', permitId: p.permitIds[0] };
-  return { kind: 'schedules' };
+  return { kind: 'new', permitId: null };
 }
+
+/**
+ * "Give house league time" (Scheduling end to end Stage 1, ruling S1·3): every door that gives house league time opens this
+ * one address. `league=1` opens New schedule with House league ticked and the rep teams not; the Schedules page then picks
+ * the permit by `timeAskDoor`'s own rule (one permit and no schedule: that permit; no permit: Permits; otherwise none).
+ */
+export function giveHouseLeagueTimeHref(orgSlug: string): string {
+  return `/${orgSlug}/admin/schedules?new=1&league=1`;
+}
+
+/** [marketing] Where a door to New schedule would stand on a phone, where New schedule is absent by ruling (§5.9). */
+export const NEW_SCHEDULE_ON_A_COMPUTER = 'New schedule opens on a computer.';
 
 /** The door's address under `/{org}/admin` (`?new=1&permit=` opens New schedule on that permit, as a permit's own door does). */
 export function timeAskHref(base: string, door: TimeAskDoor): string {
   if (door.kind === 'permits') return `${base}/permits`;
-  if (door.kind === 'new') return `${base}/schedules?new=1&permit=${encodeURIComponent(door.permitId)}`;
-  return `${base}/schedules`;
+  // `league=1`: the New schedule that opens has House league ticked, and only it (S1·3).
+  return `${base}/schedules?new=1&league=1${door.permitId ? `&permit=${encodeURIComponent(door.permitId)}` : ''}`;
 }
 
 /** What the This morning card reads (the brief's `timeAsks`). Present only for an owner or an admin on a plan with the

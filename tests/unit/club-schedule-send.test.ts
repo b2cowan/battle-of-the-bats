@@ -105,11 +105,11 @@ describe('the words a coach reads (Ask 7 — drafts for /marketing)', () => {
       replyBy: null, link: '/uat-rep-club/coaches/teams/t/schedule',
     });
     assert.equal(e.greeting, 'Hi Dana and Sam,');
-    assert.equal(e.subject, 'Winter dome · Sundays: 15U AAA’s slots');
-    assert.equal(e.paragraphs[0], 'UAT Rep Club has given 15U AAA 25 slots at Lakeshore Dome, from Sun, Oct 4 to Sun, Mar 28, 2027:');
+    assert.equal(e.subject, 'Winter dome · Sundays: 15U AAA’s practices');
+    assert.equal(e.paragraphs[0], 'UAT Rep Club has given 15U AAA 25 practices at Lakeshore Dome, from Sun, Oct 4 to Sun, Mar 28, 2027:');
     assert.equal(e.lists[1].title, 'The bill: $2,700.00 in 3 payments, for the time your team got.');
     assert.deepEqual(e.lists[1].items, ['Oct 1 · $972.00', 'Dec 1 · $864.00', 'Feb 1 · $864.00']);
-    assert.match(e.outro ?? '', /hand it back from the practice on your schedule/);
+    assert.match(e.outro ?? '', /hand it back from your schedule, and the club can give the time to another team/);
     assert.doesNotMatch(JSON.stringify(e), /From the club\b/);
   });
   it('who can\'t be reached, in the reminders\' words, said for a schedule', () => {
@@ -160,7 +160,7 @@ describe('the words a coach reads (Ask 7 — drafts for /marketing)', () => {
     assert.deepEqual(e.paragraphs, ['UAT Rep Club has billed 14U AA for the time it got on Saturdays at Kinsmen.']);
     assert.equal(e.lists.length, 1);
     assert.match(e.lists[0].title ?? '', /\$133\.34 in 1 payment/);
-    assert.match(e.outro ?? '', /Your slots stay as they were/);
+    assert.match(e.outro ?? '', /Your practices stay as they were/);
     assert.match(e.outro ?? '', /Questions about the bill\? Reply to this email; it goes to the person at the club who sent it\./);
     assert.match(unreachableSentence('14U AA', 'no_head_coach', 4, 'bill'), /Its bill goes on its Money › Club tab; nobody is emailed about it\./);
   });

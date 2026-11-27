@@ -1,0 +1,176 @@
+<title>Scheduling Stage 1 Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+</style>
+
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · §582 · Scheduling end to end · Stage 1 · doors and words · 2026-11-27</span>
+    <h1>Every dead end from permit to schedule names its next step</h1>
+    <p class="lede">Five short walks, 25 steps. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Then copy your answers into the chat.</p>
+  </header>
+
+  <div class="bar"><span class="n" id="count">0 of 25</span><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" class="muted"></span></div>
+
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). The dev server was restarted at hand-off; if a page shows an error, restart it once.</li>
+      <li><b>Password for every login below:</b> <code>UATPassword2026!</code></li>
+      <li><b>Walk A:</b> <code>uat-owner@uat-test-org.local</code>, club <b>UAT Club Org</b> (no venues, no permits, nothing running).</li>
+      <li><b>Walk B:</b> <code>uat-families-owner@qa-families-fixture.local</code>, club <b>QA Families Fixture</b> (rep teams and the Summer 2026 house league season running; no venues, permits or schedules).</li>
+      <li><b>Walks C and D:</b> <code>uat-club-owner@uat-rep-club.local</code> and <code>uat-club-league-admin@uat-rep-club.local</code>, club <b>UAT Rep Club</b> (five permits, seven schedules; its fiscal year starts in September).</li>
+      <li><b>Walk E:</b> <code>uat-club-coach-13aaa@uat-rep-club.local</code>, the coaches portal.</li>
+      <li><b>“A phone”</b> means the browser window made narrower than 640 pixels, or the page opened on your phone.</li>
+      <li><b>Stop check:</b> after signing in as the Walk C owner, <code>http://localhost:3000/uat-rep-club/admin/permits</code> lists “Winter dome 2026–27”.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · A club with nothing set up <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">Signed in as the Walk A owner, open <code>/uat-club-org/admin/permits</code>.</span><span class="see">a card titled <b>Add a venue first</b>, saying to add the park or gym with its diamonds, fields or courts, with an outline <b>Venue library</b> button. The lime <b>Add permit</b> is still at the top.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Press <b>Venue library</b> in the card.</span><span class="see">the Venue library page.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Open <code>/uat-club-org/admin/schedules</code>.</span><span class="see">“No schedules yet” with <b>There are no rep teams or house-league seasons running to hand time to yet.</b> (it names house league, not rep teams only).</span></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · An owner who runs the house league <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Signed in as the Walk B owner, open <code>/qa-families-fixture/admin/schedules</code>.</span><span class="see">“No schedules yet”: <b>A schedule hands the club’s time to its rep teams and to house league. It starts from a permit, or from time you type in. You choose from three drafts, and nothing reaches a team until you send it. Start one with New schedule.</b></span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Make the window a phone.</span><span class="see">no New schedule button, and the card’s last sentence reads <b>New schedule opens on a computer.</b></span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Back at full width, open House league › <b>Summer 2026</b> › Overview.</span><span class="see"><b>This season has no time yet. Games and practices can be made once you give house league some of the club’s time.</b> followed by a small outline <b>Give house league time</b> button. (Before, it told you to wait for the club, with no button.)</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Press <b>Give house league time</b>.</span><span class="see">the Permits page with <b>Add a venue first</b>: the club has no permit, so that is where the time starts.</span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">Go back to the season’s Overview and make the window a phone.</span><span class="see"><b>This season has no time yet. New schedule opens on a computer.</b> and no button.</span></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · Permits and New schedule on a club with time <span class="cnt">12 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Signed in as the Walk C owner, on <code>/uat-rep-club/admin/permits</code>, open <b>Winter dome 2026–27</b>.</span><span class="see">at the foot, <b>Hand out this time in a schedule ›</b>, as before. Its prices name the venue’s own kind of place (a diamond, field, court or gym), or “facility”, not “field” for every place.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Make the window a phone, with the permit still open.</span><span class="see">the door is gone and the foot reads <b>To hand out this time, open New schedule on a computer.</b></span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Back at full width, close the permit and press <b>Add permit</b>.</span><span class="see">one block of time, with no remove (×) on it.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Fill it in and press Add permit: name <b>S1 walk permit</b>, any venue, Monday 6:00–9:00 p.m., from <b>Aug 1, 2026</b> to <b>Oct 31, 2026</b>, cost <b>$500</b> (any budget line it offers).</span><span class="see">it saves.</span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Open the Fiscal year pill.</span><span class="see"><b>2025–26</b> is offered (the permit starts in it).</span></div>
+    <div class="step" data-id="C6"><input type="checkbox" aria-label="C6 done"><span class="id">C6</span><span class="do">Pick <b>2025–26</b>.</span><span class="see">S1 walk permit with its Cost <b>$500.00</b>.</span></div>
+    <div class="step" data-id="C7"><input type="checkbox" aria-label="C7 done"><span class="id">C7</span><span class="do">Pick <b>2026–27</b>.</span><span class="see">S1 walk permit is listed too (under Ended), and its Cost reads <b>Counted in 2025–26</b>, not the figure.</span></div>
+    <div class="step" data-id="C8"><input type="checkbox" aria-label="C8 done"><span class="id">C8</span><span class="do">Still on 2026–27, press <b>Export</b> and open the file.</span><span class="see">S1 walk permit’s Cost cell is empty, and the subtitle says <b>…, and 1 that started in an earlier year</b>.</span></div>
+    <div class="step" data-id="C9"><input type="checkbox" aria-label="C9 done"><span class="id">C9</span><span class="do">Paste <code>/uat-rep-club/admin/schedules?new=1&amp;league=1</code> into the address bar (the address every “Give house league time” door now opens).</span><span class="see">New schedule opens on its first screen, <b>Copy a schedule, or start blank.</b>, because the club already has schedules.</span></div>
+    <div class="step" data-id="C10"><input type="checkbox" aria-label="C10 done"><span class="id">C10</span><span class="do">Press <b>Start blank</b>.</span><span class="see"><b>House league</b> ticked and every rep team unticked, no permit picked (the club has several), and the lime <b>Give it to house league</b>.</span></div>
+    <div class="step" data-id="C11"><input type="checkbox" aria-label="C11 done"><span class="id">C11</span><span class="do">Press Cancel, then the page’s own lime <b>New schedule</b>, then <b>Start blank</b>.</span><span class="see">the window as it always has been: the running rep teams ticked, House league not.</span></div>
+    <div class="step" data-id="C12"><input type="checkbox" aria-label="C12 done"><span class="id">C12</span><span class="do">Cancel it, go back to Permits, open S1 walk permit and delete it.</span><span class="see">the delete question reads <b>Its blocks, prices, dates off and document go with it.</b> (no “field prices”), and the permit is gone.</span></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · The league admin’s Schedule tab <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Signed in as the league admin, open House league › <b>Parts walk league 2027</b> › Schedule, division <b>U10 Parts</b>.</span><span class="see">the line above the toolbar is one sentence: <b>U10 Parts plays …</b> (and, if it has practice time, <b>and has practice time …</b>), then <b>It comes from</b> the schedule’s name in bold, and the House league’s time door. No “Games: … · Practice time: …”.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Look at the toolbar.</span><span class="see"><b>Export</b> is there and opens (U10 Parts has games).</span></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · A rep coach’s practice from the club <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Signed in as the Walk E coach, open 13U AAA’s Schedule and open a practice marked as from the club’s schedule.</span><span class="see">the practice, with <b>Only the club can move or remove this practice.</b></span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Press <b>Hand back this practice</b>.</span><span class="see"><b>The club can give the time to another team. Until the club gives it away, you can take it back.</b> No sentence about families.</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Close the question without handing it back.</span><span class="see">the practice as it was.</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Not in this walk</h2>
+    <ul>
+      <li><b>Generate games</b> (“4 game slots a week”, “Give U12 this time”, “sits out each round”, “no game two weeks running”, the page showing the division just generated) and <b>Export absent with no games</b>: every division on dev already has games, and Generate games is offered only to a division with none. The tests pin each sentence and both behaviours; you will meet them the next time you generate a division.</li>
+      <li><b>The coach emails</b> saying “practices”: dev sends no email. The tests pin the subject, the first line and the last paragraph, and that the review email keeps “slots”.</li>
+      <li><b>The permit door when nothing is running</b> (a club with a permit and no team or season running): no dev club is in that state. A test pins the sentence and the route’s check.</li>
+      <li><b>A permit saved with no time:</b> the form no longer lets you remove the last block (C3); the server refusal is pinned by a test.</li>
+      <li><b>Add permit’s Venue field with “＋ Add a venue”</b> (ruling S1·2): not built yet. It uses the club events window’s picker, which another session has not committed.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your answers"></textarea>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "s1walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["§582 Scheduling Stage 1 walk: " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length);
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

@@ -427,7 +427,7 @@ export const GENERATE_WORDS = {
   teams: (n: number) => pluralize(n, 'team'),
   // Step 1 (c1)
   gameTime: (division: string) => `${possessive(division)} game time · from house league’s time`,
-  gamesAWeek: (n: number) => `${pluralize(n, 'game')} a week`,
+  gamesAWeek: (n: number) => `${pluralize(n, 'game slot')} a week`,
   /** [build] the drawn "65 game slots in all", after the source's dates. */
   slotsInAll: (dates: string, n: number) => `${dates} · ${pluralize(n, 'game slot')} in all.`,
   changeIt: 'Change it in House league’s time',
@@ -444,7 +444,9 @@ export const GENERATE_WORDS = {
   slots: (n: number) => pluralize(n, 'slot'),
   notOffered: 'Time already given to a division isn’t offered. Need only part of it, such as one facility? ',
   divideFirst: 'Divide it in House league’s time first',
-  givenFoot: (division: string) => `Given to ${division} as its game time. The rest stays not given.`,
+  /** The lime on the give-time step (S1·8, W23) and its footer (W24). */
+  giveTime: (division: string) => `Give ${division} this time`,
+  givenFoot: (division: string) => `This time goes to ${division} as soon as you give it. The rest stays not given.`,
   giving: 'Giving…',
   // Nothing to give (k4); the club's own sentences are LEAGUE_TIME_WORDS'. ⚖ 13c C6 = A: no "in Schedules" (a door the
   // reader of this sentence cannot open).
@@ -457,14 +459,14 @@ export const GENERATE_WORDS = {
   once: 'Once',
   twice: 'Twice',
   counts: (each: number, total: number) => `${pluralize(each, 'game')} each · ${pluralize(total, 'game')}`,
-  noByes: (teams: number) => `${teams} teams: no byes.`,
-  byes: (teams: number) => `${teams} teams: one team has a bye each week, never two weeks running.`,
+  noByes: (teams: number) => `${teams} teams: every team plays each round.`,
+  byes: (teams: number) => `${teams} teams: one team sits out each round, never two rounds running.`,
   homeBalanced: (a: number, b: number) =>
     `Home and away are balanced for you: ${a === b ? pluralize(a, 'home game') : `${a} or ${pluralize(b, 'home game')}`} each.`,
   shared: (prime: string) => `${prime} are shared out evenly.`,
-  stepFoot: (n: number, slots: number, span: string) => `${pluralize(n, 'game')} in ${pluralize(slots, 'slot')}, ${span}. Nothing is saved yet.`,
+  stepFoot: (n: number, slots: number, span: string) => `${pluralize(n, 'game')} in ${pluralize(slots, 'slot')}, ${span}. No games are saved yet.`,
   /** [build] a choice that doesn't fit: no span (the check says why). */
-  stepFootBlocked: 'Nothing is saved yet.',
+  stepFootBlocked: 'No games are saved yet.',
   check: 'Check the games',
   checking: 'Checking…',
   checkFailed: 'The check didn’t finish. Your choices are kept.',
@@ -493,7 +495,7 @@ export const GENERATE_WORDS = {
   warnPermitUnread: 'We couldn’t check the club’s permit just now, so this game time may be outside it.',
   warnScheduleUnread: 'We couldn’t check the club’s schedule just now, so this game time may overlap another booking.',
   warnTwice: (team: string, day: string) => `${team} plays twice on ${day}.`,
-  warnByes: (team: string, a: string, b: string) => `${team} has a bye two weeks running, ${a} and ${b}.`,
+  warnByes: (team: string, a: string, b: string) => `${team} has no game two weeks running, the weeks of ${a} and ${b}.`,
   elsePasses: 'Everything else passes',
   warnFoot: 'You can save now and sort it out later.',
   // The check, blocking

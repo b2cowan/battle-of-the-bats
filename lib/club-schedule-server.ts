@@ -79,6 +79,9 @@ export interface SchedulerCtx {
   /** The club runs house league (its plan or a section, and a season not finished): House league is offered
    *  as a holder (Stage 11b). */
   houseLeague: boolean;
+  /** The club's plan carries house league (running or not): the nothing-to-schedule sentence names it (S1·5, W18), and the
+   *  Schedules list says what a schedule is for the club it reads to. */
+  leaguePlan: boolean;
   /** This member opens Rep Teams: the rep teams are offered, and a schedule that hands them time is theirs to change
    *  (/review 2026-10-27 — house league opening the door must not open the rep teams to a member the owner kept out). */
   repTeams: boolean;
@@ -115,12 +118,13 @@ export async function resolveScheduler(req: Request, opts: { write?: boolean } =
   if (!clubSchedulerOn(ctx.org.planId)) return { error: refusal(403, 'plan_lacks_scheduler', R.plan) };
   if (!isScheduleBuilder(ctx.role)) return { error: refusal(403, 'not_a_builder', R.who) };
   const repTeams = hasModuleEntitlement(ctx.org, 'module_rep_teams') && canOpenModule(ctx, ctx.org, 'module_rep_teams');
-  const houseLeague = hasModuleEntitlement(ctx.org, 'module_house_league') && await houseLeagueRuns(ctx.org.id);
+  const leaguePlan = hasModuleEntitlement(ctx.org, 'module_house_league');
+  const houseLeague = leaguePlan && await houseLeagueRuns(ctx.org.id);
   const canSchedule = repTeams || houseLeague;
   if (opts.write && !canSchedule) {
-    return { error: refusal(409, 'nothing_to_schedule', hasModuleEntitlement(ctx.org, 'module_house_league') ? R.nothingToScheduleLeague : R.nothingToSchedule) };
+    return { error: refusal(409, 'nothing_to_schedule', leaguePlan ? R.nothingToScheduleLeague : R.nothingToSchedule) };
   }
-  return { ctx, canMoney: canMoveClubMoney(ctx, ctx.org), canSchedule, houseLeague, repTeams };
+  return { ctx, canMoney: canMoveClubMoney(ctx, ctx.org), canSchedule, houseLeague, leaguePlan, repTeams };
 }
 
 /** A database refusal (the floor: mig 326's raises) said in words, never a 500. Null when it isn't one of ours. */
@@ -705,10 +709,10 @@ export function timeWithoutPermit(loaded: LoadedSchedule, permitId: string): (Sc
  * body's — with only the teams whose season is running ticked (as Settings… opens them), the club's teams and places
  * read as every request reads them.
  */
-export async function requestOnStored(orgId: string, loaded: LoadedSchedule, time: ScheduleTime & { blockIds: (string | null)[] }, opts: { houseLeague?: boolean; repTeams?: boolean } = {}): Promise<{ ok: true; value: ScheduleRequest } | { ok: false; response: Response }> {
+export async function requestOnStored(orgId: string, loaded: LoadedSchedule, time: ScheduleTime & { blockIds: (string | null)[] }, opts: { houseLeague?: boolean; repTeams?: boolean; leaguePlan?: boolean } = {}): Promise<{ ok: true; value: ScheduleRequest } | { ok: false; response: Response }> {
   const [teams, places] = await Promise.all([readClubTeams(orgId, opts), readClubPlaces(orgId)]);
   const running = teams.filter(x => x.season);
-  if (!running.length) return { ok: false, response: refusal(409, 'nothing_to_schedule', R.nothingToSchedule) };
+  if (!running.length) return { ok: false, response: refusal(409, 'nothing_to_schedule', opts.leaguePlan ? R.nothingToScheduleLeague : R.nothingToSchedule) };
   const live = new Set(running.map(x => x.id));
   const settings: ScheduleSettings = { ...loaded.settings, teamIds: loaded.settings.teamIds.filter(t => live.has(t)) };
   if (time.blocks.length > 40) return { ok: false, response: refusal(400, 'no_time', 'A schedule holds at most 40 rows of time.') };
@@ -1443,12 +1447,12 @@ export interface ScheduleRequest {
 
 /** A schedule's time and settings off a request, checked against the club's teams, places and groups — what Generate,
  *  Save as a draft and a regenerate all read first. */
-export async function readScheduleRequest(orgId: string, body: Record<string, unknown>, opts: { houseLeague?: boolean; repTeams?: boolean } = {}): Promise<{ ok: true; value: ScheduleRequest } | { ok: false; response: Response }> {
+export async function readScheduleRequest(orgId: string, body: Record<string, unknown>, opts: { houseLeague?: boolean; repTeams?: boolean; leaguePlan?: boolean } = {}): Promise<{ ok: true; value: ScheduleRequest } | { ok: false; response: Response }> {
   const t = readTimeBody(body);
   if (!t.ok) return { ok: false, response: refusal(400, t.code, t.error) };
   const [teams, places] = await Promise.all([readClubTeams(orgId, opts), readClubPlaces(orgId)]);
   const running = teams.filter(x => x.season);
-  if (!running.length) return { ok: false, response: refusal(409, 'nothing_to_schedule', R.nothingToSchedule) };
+  if (!running.length) return { ok: false, response: refusal(409, 'nothing_to_schedule', opts.leaguePlan ? R.nothingToScheduleLeague : R.nothingToSchedule) };
   const settings = readScheduleSettings(body.settings, {
     teamIds: new Set(running.map(x => x.id)),
     facilityIds: new Set(t.time.blocks.flatMap(b => places.byVenue.get(b.venueId) ?? [])),

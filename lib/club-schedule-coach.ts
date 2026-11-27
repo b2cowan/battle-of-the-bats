@@ -26,7 +26,7 @@ import { dayRange } from './club-hand-back-words';
  *     stands; Finalize is never held up by a team that hasn't answered.
  *   · Hand back (Ask 17): the coach's own act, landing at once — this practice, this & future, or all (the same weekly
  *     place: weekday, start, facility) — the slot reads "Open · handed back by {team}", the practice stays on the coach's
- *     schedule as Handed back (Stage 11d part C, Ask 10: cancelled, never deleted — families see it as Cancelled), and
+ *     schedule as Handed back (Stage 11d part C, Ask 10: cancelled, never deleted), and
  *     the builders are told. Taking it back and asking for its money later are lib/club-hand-back.ts's.
  *   · Each club practice's source ("From {schedule} · the club's schedule"): the schedule's name, for the coach's read.
  *

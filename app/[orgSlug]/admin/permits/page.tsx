@@ -17,12 +17,19 @@
  *                 the list reads the flag, the treasurer included.
  *   ?permit=id  — opens that permit's window (the Overview's card and the notice's own doors land here).
  *
+ * ⚖ THE YEAR (Scheduling end to end Stage 1, S1·1): the year pill lists every fiscal year a permit RUNS in, and a year lists the
+ * permits that run in it. A permit that began in an earlier year reads "Counted in 2026" where its cost would — its money
+ * stays with the year it starts in (the budget line, Pays for and the window all go by the start).
+ * ⚖ NO VENUE, NO PERMIT (W1–W3): with no venue in the library the empty year says to add one first, and a saver gets the Venue
+ * library as an outline door; nobody else gets a door.
+ *
  * ⚖ WHO (unchanged from the Venue library's Permits view): everyone who opens the Venue library reads it (a coach never: the
  * route refuses them); the owner, an admin, a league admin and anyone granted the tournament permission save.
  * ⚠ A FAILED LOAD says so, with Try again — never an empty list.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { AlertTriangle, ChevronRight, Download, FileClock, MapPin, Plus } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
@@ -141,14 +148,15 @@ export default function PermitsPage() {
         p.name, p.issuer ?? '', p.reference ?? '', whereLines(p).join('; '), p.startsOn, p.endsOn,
         hoursNumber(p.weekMinutes), hoursNumber(p.heldMinutes), hoursNumber(p.bookedMinutes),
         usedRatio(p.bookedMinutes, p.heldMinutes),
-        ...(money ? [p.cost ?? null] : []),
+        // A permit that began in an earlier year is counted there: its Cost cell is empty here (S1·1).
+        ...(money ? [p.countedIn ? null : p.cost ?? null] : []),
       ]);
       const brand = await clubWorkbookBrand(q);
       await downloadXLSX(buildFilename({ org: slug, dataset: 'permits', scope: permits.year.name }, 'xlsx'), headers, rows, 'Permits', {
         columnNumFmts: headers.map(h => (h.endsWith('(h)') ? '0.0#' : h === 'Used' ? '0%' : h === 'Cost' ? '$#,##0.00' : undefined)),
         masthead: {
           title: `${currentOrg?.name ?? ''} · Permits`,
-          subtitle: `The permits that start in ${permits.year.name} · ${permitList.length} permit${permitList.length === 1 ? '' : 's'}`,
+          subtitle: PW.exportSubtitle(permits.year.name, permitList.filter(p => p.countedIn).length, permitList.length),
           meta: `As at ${formatStoredDate(today, { longMonth: true })}`,
           logoDataUrl: brand.logoDataUrl,
         },
@@ -236,7 +244,7 @@ export default function PermitsPage() {
                       <td>{formatEventDateRange(p.startsOn, p.endsOn, true)}</td>
                       <td className={repKit.num}>{hoursWords(p.weekMinutes)}</td>
                       <td className={repKit.num}>{usedPercent(p.bookedMinutes, p.heldMinutes)}<span className={repKit.cellSub}>{usedOfWords(p.bookedMinutes, p.heldMinutes)}</span></td>
-                      {money && <td className={`${repKit.num}${p.cost == null ? ` ${repKit.dim}` : ''}`}>{p.cost == null ? '—' : permitMoney(p.cost)}</td>}
+                      {money && <td className={`${repKit.num}${p.cost == null || p.countedIn ? ` ${repKit.dim}` : ''}`}>{p.cost == null ? '—' : p.countedIn ? PW.countedIn(p.countedIn) : permitMoney(p.cost)}</td>}
                       <td className={repKit.go}><span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span></td>
                     </tr>
                   );
@@ -261,7 +269,7 @@ export default function PermitsPage() {
                         {(p.issuer || p.reference) && <span className={pm.capLine}>{[p.issuer, p.reference].filter(Boolean).join(' · ')}</span>}
                         <span className={pm.capLine}>
                           {[formatEventDateRange(p.startsOn, p.endsOn, true), `${hoursWords(p.weekMinutes)} a week`,
-                            p.startsOn <= today ? `${usedPercent(p.bookedMinutes, p.heldMinutes)} used` : '', money && p.cost != null ? permitMoney(p.cost) : '']
+                            p.startsOn <= today ? `${usedPercent(p.bookedMinutes, p.heldMinutes)} used` : '', money && p.cost != null ? (p.countedIn ? PW.countedIn(p.countedIn) : permitMoney(p.cost)) : '']
                             .filter(Boolean).join(' · ')}
                         </span>
                         {flagOf(p)}
@@ -297,10 +305,19 @@ export default function PermitsPage() {
       ) : !permits ? (
         <LoadingState label="Loading the club’s permits…" />
       ) : permitList.length === 0 ? (
-        // No door of its own: Add permit is the screen's one lime, at the top (/design 10a).
-        <EmptyCard icon={<FileClock size={28} aria-hidden />} title={PW.emptyTitle}>
-          {PW.emptyBody}
-        </EmptyCard>
+        venues && venues.length === 0 ? (
+          // No venue, no permit (W1–W3): the Venue library is the way in, as an outline door for those who can add a permit —
+          // Add permit stays the screen's one lime, and nobody else is shown a door they cannot use.
+          <EmptyCard icon={<FileClock size={28} aria-hidden />} title={PW.emptyNoVenueTitle}
+            action={permits?.canSave ? <Link href={`/${slug}/admin/org/venues`} className="btn btn-outline">{PW.venueLibraryDoor}</Link> : undefined}>
+            {PW.emptyNoVenueBody}
+          </EmptyCard>
+        ) : (
+          // No door of its own: Add permit is the screen's one lime, at the top (/design 10a).
+          <EmptyCard icon={<FileClock size={28} aria-hidden />} title={PW.emptyTitle}>
+            {venues ? PW.emptyBodyReady : PW.emptyBody}
+          </EmptyCard>
+        )
       ) : table}
 
       {top?.kind === 'permit' && (

@@ -145,7 +145,7 @@ describe('house-league admin routes tie request ids to the season (plan I01)', (
       `${HOUSE_LEAGUE}/registrations/[regId]/route.ts PATCH team`,
       `${HOUSE_LEAGUE}/practices/route.ts POST team`,
       `${HOUSE_LEAGUE}/schedule/route.ts POST division`,
-      `${HOUSE_LEAGUE}/schedule/generate/route.ts POST division`,
+      // (generate/route.ts's division is read and tied to the season in its helper, `fromClubTime`, since the older generator went, S1·F19.)
     ]) assert.ok(found.includes(key), `expected the guard to see ${key}`);
   });
 

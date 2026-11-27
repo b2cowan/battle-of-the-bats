@@ -85,6 +85,9 @@ export function permitHeldReason(d: PermitDraft, venueFacilities: VenueFacilitie
   if (!d.name.trim()) return W.nameHeld;
   if (!isCalendarDate(d.startsOn) || !isCalendarDate(d.endsOn)) return W.datesHeld;
   if (d.endsOn < d.startsOn) return W.datesOrderHeld;
+  // A permit with no block holds no time at all (Scheduling end to end Stage 1, S1·9): refused here and, through
+  // `readPermitBody`, by the route — add-permit and update-permit alike.
+  if (!d.blocks.length) return W.noBlockHeld;
   if (!d.blocks.every(blockFilled)) return W.blockHeld;
   if (d.blocks.some(b => b.endTime <= b.startTime)) return W.blockHoursHeld;
   if (overlappingBlocks({ blocks: d.blocks.map(toBlock) }, venueFacilities)) return W.blocksOverlapHeld;

@@ -61,11 +61,10 @@ const WRITERS: Record<string, { check: RegExp; atLeast: number }> = {
   // A tryout day (the owner's "Join the check", 2026-10-08) — add, and edit/move.
   'app/api/coaches/[orgSlug]/teams/[teamId]/tryout-sessions/route.ts': { check: /clashesForSavedTryoutSessions\(/g, atLeast: 1 },
   'app/api/coaches/[orgSlug]/teams/[teamId]/tryout-sessions/[sessionId]/route.ts': { check: /clashesForSavedTryoutSessions\(/g, atLeast: 1 },
-  // House league — add a game; edit or move a game; add a practice (one or a series); the season generator.
+  // House league — add a game; edit or move a game; add a practice (one or a series). (The older season generator is gone, S1·F19; Generate games writes through lib/league-generate-server.ts below.)
   'app/api/admin/house-league/seasons/[seasonId]/schedule/route.ts': { check: /clashReportForLeagueRows\(/g, atLeast: 1 },
   'app/api/admin/house-league/seasons/[seasonId]/schedule/[gameId]/route.ts': { check: /clashReportForLeagueRows\(/g, atLeast: 1 },
   'app/api/admin/house-league/seasons/[seasonId]/practices/route.ts': { check: /clashReportForLeagueRows\(/g, atLeast: 1 },
-  'app/api/admin/house-league/seasons/[seasonId]/schedule/generate/route.ts': { check: /clashReportForLeagueRows\(/g, atLeast: 1 },
   // Generate games into the club's time (9d-2a step 5): the route's club path writes through this file, which checks
   // the proposed games before the save (the window's check) and what it wrote after.
   'lib/league-generate-server.ts': { check: /clashReportForLeagueRows\(/g, atLeast: 2 },
@@ -325,8 +324,8 @@ const SHOWS_THE_PERMIT: Record<string, RegExp> = {
   // The coach's Add / Edit Event — one line or a series' summary, and each date outside marked in its list.
   'components/coaches/ScheduleEventForm.tsx': /permitSeriesLine\([\s\S]*permitLine\([\s\S]*<WhereLine tone="quiet" mark="clock"[\s\S]*permitDateMark\(/,
   // House league's practice and series windows, through the one live line (`useLeagueLine`, which 9d-2a step 4 moved beside
-  // the game window so both wear it — the line itself is checked below), and the generator's after-save summary.
-  'app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx': /useLeagueLine\([\s\S]*permitAfterSave\(/,
+  // the game window so both wear it — the line itself is checked below). (The older generator's after-save summary went with it, S1·F19.)
+  'app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx': /useLeagueLine\(/,
   // House league's game window: the same live line, under its Venue field.
   'components/admin/kit/club/league/schedule/GameWindow.tsx': /useLeagueLine\([\s\S]*<WhereField\b[\s\S]*line=\{line\}/,
   // The tryout day.

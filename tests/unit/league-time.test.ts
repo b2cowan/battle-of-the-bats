@@ -237,14 +237,15 @@ describe('A division’s piece — parts without their use, ticks that stage, on
 
 describe('The time line — where a division’s time comes from, days and clocks, no facilities', () => {
   it('says games and practice time, each as its own clause', () => {
-    const w = timeLineWords(divisionTimeLine(sources, U12))!;
-    assert.equal(`${w.facts} ${w.from}${w.schedules.join(' and ')}`,
-      'Games: Tue and Thu, 6:00–7:30 p.m. · Practice time: Mon and Wed, 6:00–9:00 p.m. From Maple Grove · summer 2027');
+    const w = timeLineWords(divisionTimeLine(sources, U12), 'U12')!;
+    assert.equal(`${w.facts} ${w.from}${w.schedules.join(' and ')}.`,
+      'U12 plays Tue and Thu, 6:00–7:30 p.m., and has practice time Mon and Wed, 6:00–9:00 p.m. It comes from Maple Grove · summer 2027.');
   });
   it('a clause only for what the division has; none at all is no line of time', () => {
-    const w = timeLineWords(divisionTimeLine(sources, U14))!;
-    assert.equal(w.facts, 'Games: Sat, 10:00–11:30 a.m.');
-    assert.equal(timeLineWords(divisionTimeLine(sources, '44444444-4444-4444-8444-444444444444')), null);
+    const w = timeLineWords(divisionTimeLine(sources, U14), 'U14')!;
+    assert.equal(w.facts, 'U14 plays Sat, 10:00–11:30 a.m.');
+    assert.equal(timeLineWords({ schedules: ['Summer diamonds 2027'], games: null, practices: 'Mon, 6:00–9:00 p.m.' }, 'U12')!.facts, 'U12 has practice time Mon, 6:00–9:00 p.m.');
+    assert.equal(timeLineWords(divisionTimeLine(sources, '44444444-4444-4444-8444-444444444444'), 'U9'), null);
     assert.equal(LEAGUE_TIME_WORDS.line.none('U9'), 'U9 has no time from the club yet.');
   });
   it('two clocks on one day read joined; a day’s facilities never repeat it', () => {

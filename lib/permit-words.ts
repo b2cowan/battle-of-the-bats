@@ -16,6 +16,8 @@
 import { formatTimeRange, joinWithAnd, pluralize, possessive } from './utils.ts';
 import { daysBetweenDateStrings, formatStoredDate } from './timezone.ts';
 import { facilityWords } from './venue-clash-words.ts';
+import { facilityWordAt } from './sports.ts';
+import type { FacilityType } from './types.ts';
 import { fmt } from './coach-money-summary.ts';
 import { WEEKDAY_HEADS } from './calendar-recipe.ts';
 import { weekdayOf, type DateOff, type HeldUnused } from './permit-time.ts';
@@ -274,23 +276,39 @@ export const heldForWords = (v: PermitHeldFor, teamName?: string | null) =>
 export const sharePercent = (share: number) => Math.round(share * 1000) / 10;
 
 /**
- * A field's price in a permit (Ask 21): Full, Half, or the percent typed — ALWAYS of a full field's hour, never of the
+ * THE FACILITY'S OWN WORD (Scheduling end to end, Stage 1, W13 — owner 2026-11-27): a permit's prices say "diamond" for a
+ * diamond permit, "court" for a court, "facility" where one permit mixes kinds (`facilityWordAt`, lib/sports.ts, the one
+ * derivation). Lowercase and singular — a sentence capitalises where it starts. `kinds` are the facility types of the
+ * permit's places; a caller that cannot know them (or whose only kind is Other, which says nothing) passes none and the
+ * word is "facility".
+ */
+export function permitNoun(kinds?: readonly string[] | null): string {
+  const known = (kinds ?? []).filter(Boolean);
+  if (!known.length || known.every(k => k === 'other')) return 'facility';
+  return facilityWordAt(known as FacilityType[], null).toLowerCase();
+}
+
+/** "diamonds", "facilities" — the noun said of `n` places. */
+export const nounPlural = (noun: string, n: number) => (n === 1 ? noun : noun === 'facility' ? 'facilities' : `${noun}s`);
+
+/**
+ * A facility's price in a permit (Ask 21): Full, Half, or the percent typed — ALWAYS of a full facility's hour, never of the
  * permit's cost. "75% of the cost" read as 75% of the $27,000.00 sat right above it (owner 2026-10-11), so a percent
  * names its base. `size` is the read row's quiet line; `short` the workbook's Cost cell (words, never dollars).
  */
-export function shareWords(share: number): { size: string; short: string } {
-  if (share >= 1) return { size: 'Full field', short: 'Full' };
-  if (Math.abs(share - 0.5) < 0.0001) return { size: 'Half field', short: 'Half' };
+export function shareWords(share: number, noun = 'facility'): { size: string; short: string } {
+  if (share >= 1) return { size: `Full ${noun}`, short: 'Full' };
+  if (Math.abs(share - 0.5) < 0.0001) return { size: `Half ${noun}`, short: 'Half' };
   const pct = sharePercent(share);
-  return { size: `${pct}% of a full field`, short: `${pct}%` };
+  return { size: `${pct}% of a full ${noun}`, short: `${pct}%` };
 }
 
 /**
- * "4 full fields and 2 half fields share the $27,000.00: a full field is $72.00 an hour, a half field $36.00." — the
- * line under a permit's field prices, in its window and in its form. A percent names itself ("1 field at 75%"): the
+ * "4 full diamonds and 2 half diamonds share the $27,000.00: a full diamond is $72.00 an hour, a half diamond $36.00." — the
+ * line under a permit's prices, in its window and in its form. A percent names itself ("1 diamond at 75%"): the
  * line used to say "1 field at a share share the …".
  */
-export function fieldPricesSentence(shares: readonly number[], cost: number, fullHour: number): string {
+export function fieldPricesSentence(shares: readonly number[], cost: number, fullHour: number, noun = 'facility'): string {
   const full = shares.filter(s => s >= 1).length;
   const half = shares.filter(s => Math.abs(s - 0.5) < 0.0001).length;
   const byPercent = new Map<number, number>();
@@ -300,12 +318,12 @@ export function fieldPricesSentence(shares: readonly number[], cost: number, ful
     byPercent.set(pct, (byPercent.get(pct) ?? 0) + 1);
   }
   const parts = [
-    full ? pluralize(full, 'full field') : '',
-    half ? pluralize(half, 'half field') : '',
-    ...[...byPercent].sort((a, b) => b[0] - a[0]).map(([pct, n]) => `${pluralize(n, 'field')} at ${pct}%`),
+    full ? pluralize(full, `full ${noun}`, `full ${nounPlural(noun, 2)}`) : '',
+    half ? pluralize(half, `half ${noun}`, `half ${nounPlural(noun, 2)}`) : '',
+    ...[...byPercent].sort((a, b) => b[0] - a[0]).map(([pct, n]) => `${pluralize(n, noun, nounPlural(noun, 2))} at ${pct}%`),
   ].filter(Boolean);
-  const tail = half ? `, a half field ${permitMoney(fullHour / 2)}` : '';
-  return `${joinWithAnd(parts)} ${shares.length === 1 ? 'pays' : 'share'} the ${permitMoney(cost)}: a full field is ${permitMoney(fullHour)} an hour${tail}.`;
+  const tail = half ? `, a half ${noun} ${permitMoney(fullHour / 2)}` : '';
+  return `${joinWithAnd(parts)} ${shares.length === 1 ? 'pays' : 'share'} the ${permitMoney(cost)}: a full ${noun} is ${permitMoney(fullHour)} an hour${tail}.`;
 }
 
 /** A place as a permit's prices read it (the window's `PermitPlaceView` fits). */
@@ -323,7 +341,7 @@ export interface PriceGroup { key: string; title: string; size: string; hour: nu
  * time already uses ("Fields 1–4", "Field 5 and Field 6", "Diamond 1, Diamond 3 and Diamond 4"), never across two venues —
  * a permit at two parks names the park on each row. In the places' own order, so a group sits where its first field does.
  */
-export function priceGroups(places: readonly PricePlace[]): PriceGroup[] {
+export function priceGroups(places: readonly PricePlace[], noun = 'facility'): PriceGroup[] {
   const oneVenue = new Set(places.map(p => p.venueId)).size <= 1;
   const groups = new Map<string, { venueName: string; names: string[]; share: number; hour: number | null }>();
   for (const p of places) {
@@ -334,18 +352,18 @@ export function priceGroups(places: readonly PricePlace[]): PriceGroup[] {
   }
   return [...groups].map(([key, g]) => {
     const list = g.names.length ? facilityListWords(g.names) : '';
-    return { key, title: !list ? g.venueName : oneVenue ? list : `${g.venueName} · ${list}`, size: shareWords(g.share).size, hour: g.hour };
+    return { key, title: !list ? g.venueName : oneVenue ? list : `${g.venueName} · ${list}`, size: shareWords(g.share, noun).size, hour: g.hour };
   });
 }
 
 /**
- * "$27,000.00 over 375 full-field hours: a full field is $72.00 an hour." — the line under a permit's price rows: how the
+ * "$27,000.00 over 375 full-diamond hours: a full diamond is $72.00 an hour." — the line under a permit's price rows: how the
  * one hour every price is a percent of was worked out (the rows already say each price, so it never repeats them).
  */
-export function fieldHourSentence(cost: number, fullFieldHours: number, fullHour: number): string {
+export function fieldHourSentence(cost: number, fullFieldHours: number, fullHour: number, noun = 'facility'): string {
   const h = Math.round(fullFieldHours * 100) / 100;
   const hours = h.toLocaleString('en-CA', { maximumFractionDigits: 2 });
-  return `${permitMoney(cost)} over ${hours} full-field ${h === 1 ? 'hour' : 'hours'}: a full field is ${permitMoney(fullHour)} an hour.`;
+  return `${permitMoney(cost)} over ${hours} full-${noun} ${h === 1 ? 'hour' : 'hours'}: a full ${noun} is ${permitMoney(fullHour)} an hour.`;
 }
 
 // ── The screens' words ─────────────────────────────────────────────────────────────────────────────
@@ -355,13 +373,34 @@ export const PERMIT_WORDS = {
   seeThePermit: 'See the permit',
   /** [marketing] Club Tier 11a part B: the door into New schedule, started from this permit (specimen 2). */
   handOut: 'Hand out this time in a schedule',
+  /** Scheduling end to end, Stage 1 (W6, W7): where the door above cannot be a door. New schedule builds on a computer only; and
+   *  with no rep team season running and no house-league season running there is nothing to hand the time to yet. */
+  handOutPhone: 'To hand out this time, open New schedule on a computer.',
+  nothingToSchedule: 'There are no rep teams or house-league seasons running to hand this time to yet.',
+  /** The same, where the plan has no house league (as the Schedules list's rep-only sentence). */
+  nothingToScheduleRep: 'There are no rep teams with a season running to hand this time to yet.',
   /** [marketing] While a schedule hands the permit's time out, Delete is absent and this says why. */
   handedOutBy: (names: readonly string[]) => `${joinWithAnd(names.map(n => `“${n}”`))} ${names.length === 1 ? 'hands' : 'hand'} this time out, so the permit stays.`,
   /** An empty year. Said to every reader (most can't add one, and the door is at the top for those who can), so it
    *  explains rather than instructs; sport-neutral ("a field permit", never "a diamond permit") — /marketing 2026-10-11. */
   emptyTitle: 'No permits for this year',
   emptyBody: 'Permits are the time the club holds at its venues — a town’s field permit, a dome’s winter contract. Each venue shows the permits that hold time there, and every booking form says when a time falls outside them.',
+  /** Stage 1 (W1–W4): a club with no venue cannot hold a permit — the empty year says so and points at the Venue library; with a
+   *  venue it ends on what a permit is for. */
+  emptyNoVenueTitle: 'Add a venue first',
+  emptyNoVenueBody: 'A permit holds time at one of the club’s venues. Add the park or gym with its diamonds, fields or courts, then come back for the permit.',
+  venueLibraryDoor: 'Venue library',
+  emptyBodyReady: 'Permits are the time the club holds at its venues — a town’s field permit, a dome’s winter contract. Each venue shows the permits that hold time there, and every booking form says when a time falls outside them. Once a permit is in, a schedule hands its time to the club’s teams.',
   loadFailed: 'We couldn’t load the club’s permits.',
+  /** Stage 1 (W8, W9): a permit that started in an earlier fiscal year still runs in this one; its money is counted where it
+   *  started (the budget line, Pays for and the window all stay by START year). */
+  countedIn: (yearName: string) => `Counted in ${yearName}`,
+  /** Stage 1 (W10): the export's subtitle — the permits that start in the year, and the ones that started before and run into it (a permit that ended this year counts too). */
+  exportSubtitle: (yearName: string, carried: number, total: number) => {
+    const tail = ` · ${total} permit${total === 1 ? '' : 's'}`;
+    if (!carried) return `The permits that start in ${yearName}${tail}`;
+    return `The permits that start in ${yearName}, and ${carried} that started in ${carried === 1 ? 'an earlier year' : 'earlier years'}${tail}`;
+  },
   /** The table's band rows: the state, said once. */
   bandNow: 'In use now',
   bandLater: 'Starts later',
@@ -377,7 +416,7 @@ export const PERMIT_WORDS = {
   sectionPermit: 'The permit',
   sectionTime: 'The time',
   sectionCost: 'Cost',
-  sectionPrices: 'What each field costs',
+  sectionPrices: (noun: string) => `What each ${noun} costs`,
   sectionUse: 'Use',
   /** The Use band's three words (specimen 2, less "Outside it" — owner 2026-10-11). */
   held: 'Held',
@@ -386,7 +425,7 @@ export const PERMIT_WORDS = {
   /** The cost band. */
   costLabel: 'Cost',
   anHourHeld: 'An hour held',
-  aFullFieldHour: 'A full field, an hour',
+  aFullFieldHour: (noun: string) => `A full ${noun}, an hour`,
   /** A field's price, read: "$46.96 an hour" — in the window's rows and beside the form's choice. */
   anHour: (amount: number) => `${permitMoney(amount)} an hour`,
   /** The form's choices for a field's price (Ask 21); "A percent" was "A share" (owner 2026-10-11 — a share of what?). */
@@ -394,7 +433,9 @@ export const PERMIT_WORDS = {
   priceHalf: 'Half cost',
   pricePercent: 'A percent',
   /** Under the form's prices until the permit has a cost and its time (then the prices line takes its place). */
-  pricesPending: 'A field at a percent costs that percent of a full field. Each field’s price an hour shows here once the permit has its cost and its time.',
+  pricesPending: (noun: string) => `A ${noun} at a percent costs that percent of a full ${noun}. Each ${possessive(noun)} price an hour shows here once the permit has its cost and its time.`,
+  /** The percent box's name for a screen reader. */
+  percentLabel: (label: string, noun: string) => `${label}: the percent of a full ${possessive(noun)} price`,
   onTheBudget: 'On the budget',
   openTheLine: 'Open the line',
   noCost: 'No cost entered',
@@ -417,7 +458,7 @@ export const PERMIT_WORDS = {
   renewed: (name: string) => `${name} is ready to check: the same time a year on. Add the reference, the document, the cost and any dates off.`,
   deleteTitle: (name: string) => `Delete ${name}?`,
   // A permit holds TIME, never bookings — the teams' bookings at its venues are theirs and stay (/marketing 2026-10-11).
-  deleteBody: 'Its blocks, field prices, dates off and document go with it. Nothing booked at its venues changes.',
+  deleteBody: 'Its blocks, prices, dates off and document go with it. Nothing booked at its venues changes.',
   deleted: (name: string) => `${name} is deleted.`,
   added: (name: string) => `${name} added.`,
   /** Add permit. */
@@ -440,6 +481,10 @@ export const PERMIT_WORDS = {
   blockHeld: 'Every block needs a venue, a day and its hours to save it.',
   blockHoursHeld: 'A block’s end comes after its start.',
   blocksOverlapHeld: 'Two blocks hold the same place at the same time.',
+  /** Stage 1 (S1·9, W11): a permit with no block holds no time. */
+  noBlockHeld: 'Add at least one block of time.',
+  /** Stage 1 (W12): the permit was deleted from under an open window. */
+  permitGone: 'That permit has been deleted. Reload the page.',
   costHeld: 'Enter the cost as an amount, like 3200.00.',
   // Instructs, as its siblings do, and says why 100 isn't one (/marketing 2026-10-11).
   shareHeld: 'Enter each percent above 0 and below 100 (100 is Full cost).',

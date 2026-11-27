@@ -13,7 +13,7 @@ import type { PermitView } from '../../lib/permit-server.ts';
 const view: PermitView = {
   id: 'p', name: 'Winter dome 2026–27', issuerName: 'Lakeshore Dome', issuerPayeeId: null, reference: 'W26-118',
   heldFor: 'club', heldForTeam: null, startsOn: '2026-10-04', endsOn: '2027-03-28', notes: null, updatedAt: '2026-10-11T12:00:00Z',
-  document: null, year: { key: '2026-09-01', name: '2026–27', locked: false },
+  document: null, year: { key: '2026-09-01', name: '2026–27', locked: false }, kinds: [],
   blocks: [{
     id: 'b', venueId: 'v', venueName: 'Lakeshore Dome', facilityIds: null, facilityNames: null, weekdays: [7],
     startTime: '08:00', endTime: '11:00', fromDate: null, untilDate: null, heldMinutes: 450 * 60, weekMinutes: 18 * 60,

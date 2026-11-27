@@ -7,7 +7,7 @@ import {
 } from '../../lib/permit-time.ts';
 import {
   PERMIT_WORDS as W, facilityListWords, fieldHourSentence, fieldPricesSentence, hoursWords, permitCalendarLine, permitLine, permitMoney,
-  permitSeriesLine, priceGroups, renewedName, shareWords, type PermitOutside, type PricePlace,
+  permitSeriesLine, permitNoun, priceGroups, renewedName, shareWords, type PermitOutside, type PricePlace,
 } from '../../lib/permit-words.ts';
 import { zonedWallClockToUtc } from '../../lib/timezone.ts';
 
@@ -230,20 +230,20 @@ describe('what a permit holds and what an hour costs (Ask 21)', () => {
     assert.equal(p.fullFieldHours, 75 * 5.75);
     assert.equal(permitMoney(p.fullHour), '$62.61');
     assert.equal(W.anHour(p.hourOf(FIELDS[0])!), '$46.96 an hour');
-    assert.equal(fieldPricesSentence([0.75, 1, 1, 1, 1, 1], 27000, p.fullHour!),
+    assert.equal(fieldPricesSentence([0.75, 1, 1, 1, 1, 1], 27000, p.fullHour!, 'field'),
       '5 full fields and 1 field at 75% share the $27,000.00: a full field is $62.61 an hour.');
   });
   it('the prices line names each kind once — never "at a share share the"', () => {
-    assert.equal(fieldPricesSentence([1, 1, 1, 1, 0.5, 0.5], 27000, 72),
+    assert.equal(fieldPricesSentence([1, 1, 1, 1, 0.5, 0.5], 27000, 72, 'field'),
       '4 full fields and 2 half fields share the $27,000.00: a full field is $72.00 an hour, a half field $36.00.');
-    assert.equal(fieldPricesSentence([1, 0.5, 0.75, 0.6, 0.75], 1000, 10),
+    assert.equal(fieldPricesSentence([1, 0.5, 0.75, 0.6, 0.75], 1000, 10, 'field'),
       '1 full field, 1 half field, 2 fields at 75% and 1 field at 60% share the $1,000.00: a full field is $10.00 an hour, a half field $5.00.');
-    assert.equal(fieldPricesSentence([1], 3200, 40), '1 full field pays the $3,200.00: a full field is $40.00 an hour.');
+    assert.equal(fieldPricesSentence([1], 3200, 40, 'field'), '1 full field pays the $3,200.00: a full field is $40.00 an hour.');
   });
   it('a field\'s price in words: its size, and the workbook\'s cell', () => {
-    assert.deepEqual(shareWords(1), { size: 'Full field', short: 'Full' });
-    assert.deepEqual(shareWords(0.5), { size: 'Half field', short: 'Half' });
-    assert.deepEqual(shareWords(0.3333), { size: '33.3% of a full field', short: '33.3%' });
+    assert.deepEqual(shareWords(1, 'field'), { size: 'Full field', short: 'Full' });
+    assert.deepEqual(shareWords(0.5, 'field'), { size: 'Half field', short: 'Half' });
+    assert.deepEqual(shareWords(0.3333, 'field'), { size: '33.3% of a full field', short: '33.3%' });
   });
   it('two blocks holding one place at one time are refused', () => {
     const twice: PermitTime = { ...fall, blocks: [fall.blocks[0], { ...fall.blocks[0], id: 'b-x', weekdays: [4], startTime: '20:00', endTime: '22:00' }] };
@@ -346,12 +346,12 @@ describe('the cost as rows: one row per price, and how the hour was worked out (
   const place = (venueId: string, venueName: string, facilityName: string | null, share: number, hour: number): PricePlace =>
     ({ venueId, venueName, facilityName, share, hour });
   it('the dome: Fields 1–4 full and Field 5 and Field 6 half read as two rows, each with its hour', () => {
-    const rows = priceGroups([1, 2, 3, 4, 5, 6].map(n => place(DOME, 'Lakeshore Dome', `Field ${n}`, n > 4 ? 0.5 : 1, n > 4 ? 36 : 72)));
+    const rows = priceGroups([1, 2, 3, 4, 5, 6].map(n => place(DOME, 'Lakeshore Dome', `Field ${n}`, n > 4 ? 0.5 : 1, n > 4 ? 36 : 72)), 'field');
     assert.deepEqual(rows.map(r => [r.title, r.size, r.hour]), [['Fields 1–4', 'Full field', 72], ['Field 5 and Field 6', 'Half field', 36]]);
   });
   it('nine fields at four prices read as four rows, in the fields\' order', () => {
     const shares = [1, 1, 1, 1, 0.5, 0.5, 0.75, 0.25, 0.25];
-    const rows = priceGroups(shares.map((s, i) => place(DOME, 'Lakeshore Dome', `Field ${i + 1}`, s, 57.6 * s)));
+    const rows = priceGroups(shares.map((s, i) => place(DOME, 'Lakeshore Dome', `Field ${i + 1}`, s, 57.6 * s)), 'field');
     assert.deepEqual(rows.map(r => [r.title, r.size]), [
       ['Fields 1–4', 'Full field'], ['Field 5 and Field 6', 'Half field'], ['Field 7', '75% of a full field'], ['Field 8 and Field 9', '25% of a full field'],
     ]);
@@ -368,10 +368,46 @@ describe('the cost as rows: one row per price, and how the hour was worked out (
     assert.deepEqual(priceGroups([place(WESTFIELD, 'Westfield School', null, 0.5, 10)]).map(r => r.title), ['Westfield School']);
   });
   it('the line under the rows says the arithmetic once, never the prices again', () => {
-    assert.equal(fieldHourSentence(27000, 375, 72), '$27,000.00 over 375 full-field hours: a full field is $72.00 an hour.');
-    assert.equal(fieldHourSentence(27000, 468.75, 57.6), '$27,000.00 over 468.75 full-field hours: a full field is $57.60 an hour.');
-    assert.equal(fieldHourSentence(27000, 374.99999999, 72), '$27,000.00 over 375 full-field hours: a full field is $72.00 an hour.');
-    assert.equal(fieldHourSentence(90000, 1250, 72), '$90,000.00 over 1,250 full-field hours: a full field is $72.00 an hour.');
+    assert.equal(fieldHourSentence(27000, 375, 72, 'field'), '$27,000.00 over 375 full-field hours: a full field is $72.00 an hour.');
+    assert.equal(fieldHourSentence(27000, 468.75, 57.6, 'field'), '$27,000.00 over 468.75 full-field hours: a full field is $57.60 an hour.');
+    assert.equal(fieldHourSentence(27000, 374.99999999, 72, 'field'), '$27,000.00 over 375 full-field hours: a full field is $72.00 an hour.');
+    assert.equal(fieldHourSentence(90000, 1250, 72, 'field'), '$90,000.00 over 1,250 full-field hours: a full field is $72.00 an hour.');
+  });
+});
+
+describe('a permit says the facility’s own word (Scheduling end to end Stage 1, W13)', () => {
+  it('the noun follows the kinds of the permit’s places: one kind its own word, a mix "facility", none "facility"', () => {
+    assert.equal(permitNoun(['diamond']), 'diamond');
+    assert.equal(permitNoun(['diamond', 'diamond']), 'diamond');
+    assert.equal(permitNoun(['court']), 'court');
+    assert.equal(permitNoun(['diamond', 'field']), 'facility');
+    assert.equal(permitNoun([]), 'facility');
+    assert.equal(permitNoun(null), 'facility');
+    assert.equal(permitNoun(['other']), 'facility', 'Other says nothing');
+  });
+  it('the sentences take the noun: the drawing’s diamond, a court, and facility with its own plural', () => {
+    assert.equal(fieldPricesSentence([1, 1, 1, 1, 0.5, 0.5], 27000, 72, 'diamond'),
+      '4 full diamonds and 2 half diamonds share the $27,000.00: a full diamond is $72.00 an hour, a half diamond $36.00.');
+    assert.equal(fieldPricesSentence([0.75, 1, 1], 1000, 10, 'diamond'), '2 full diamonds and 1 diamond at 75% share the $1,000.00: a full diamond is $10.00 an hour.');
+    assert.equal(fieldPricesSentence([1, 1, 0.5], 1000, 10, 'facility'), '2 full facilities and 1 half facility share the $1,000.00: a full facility is $10.00 an hour, a half facility $5.00.');
+    assert.equal(fieldHourSentence(27000, 375, 72, 'diamond'), '$27,000.00 over 375 full-diamond hours: a full diamond is $72.00 an hour.');
+    assert.deepEqual(shareWords(1, 'court'), { size: 'Full court', short: 'Full' });
+    assert.deepEqual(shareWords(0.5, 'court'), { size: 'Half court', short: 'Half' });
+    assert.equal(shareWords(0.75, 'diamond').size, '75% of a full diamond');
+    assert.equal(W.sectionPrices('diamond'), 'What each diamond costs');
+    assert.equal(W.aFullFieldHour('court'), 'A full court, an hour');
+    assert.equal(W.pricesPending('diamond'), 'A diamond at a percent costs that percent of a full diamond. Each diamond’s price an hour shows here once the permit has its cost and its time.');
+    assert.equal(W.percentLabel('Diamond 2', 'diamond'), 'Diamond 2: the percent of a full diamond’s price');
+    assert.equal(W.deleteBody, 'Its blocks, prices, dates off and document go with it. Nothing booked at its venues changes.');
+  });
+});
+
+describe('a permit that runs in a year it did not start in (Scheduling end to end Stage 1, S1·1)', () => {
+  it('the cell and the export say where its money is counted', () => {
+    assert.equal(W.countedIn('2026'), 'Counted in 2026');
+    assert.equal(W.exportSubtitle('2027', 0, 4), 'The permits that start in 2027 · 4 permits');
+    assert.equal(W.exportSubtitle('2027', 1, 4), 'The permits that start in 2027, and 1 that started in an earlier year · 4 permits');
+    assert.equal(W.exportSubtitle('2027', 2, 5), 'The permits that start in 2027, and 2 that started in earlier years · 5 permits');
   });
 });
 

@@ -560,14 +560,21 @@ export function divisionTimeLine(sources: readonly LeagueTimeSource[], divisionI
 }
 
 /**
- * The time line said (redrawn 2026-10-31, the fact first and its source after): "Games: Tue and Thu, 6:00–7:30 p.m. ·
- * Practice time: Mon and Wed, 6:00–9:00 p.m." then "From {A}" (the link follows). `facts` is null when the division has
- * a schedule but neither a game nor a practice time in it; the source still says where its time comes from.
+ * The time line said, one sentence naming the division (Scheduling end to end S1·8, W29): "U12 plays Tue and Thu,
+ * 6:00–7:30 p.m., and has practice time Mon and Wed, 6:00–9:00 p.m." then "It comes from {A}." (the caller draws the names,
+ * bold, and the full stop after them, then the link). Games only or practices only drops the other half. `facts` is null
+ * when the division has a schedule but neither a game nor a practice time in it; the source still says where its time
+ * comes from.
  */
-export function timeLineWords(line: DivisionTimeLine): { facts: string | null; from: string; schedules: string[] } | null {
+export function timeLineWords(line: DivisionTimeLine, division: string): { facts: string | null; from: string; schedules: string[] } | null {
   if (!line.schedules.length) return null;
-  const clauses = [line.games && `Games: ${line.games}`, line.practices && `Practice time: ${line.practices}`].filter(Boolean);
-  return { facts: clauses.length ? clauses.join(' · ') : null, from: 'From ', schedules: line.schedules };
+  // The clocks already end in "p.m." or "a.m.", which is the sentence's own full stop.
+  const end = (t: string) => (t.endsWith('.') ? t : `${t}.`);
+  const facts = line.games && line.practices ? end(`${division} plays ${line.games}, and has practice time ${line.practices}`)
+    : line.games ? end(`${division} plays ${line.games}`)
+    : line.practices ? end(`${division} has practice time ${line.practices}`)
+    : null;
+  return { facts, from: facts ? 'It comes from ' : `${possessive(division)} time comes from `, schedules: line.schedules };
 }
 
 /** Teams named in a question: up to three by name, then a count, so a long list never wraps the window. */

@@ -334,7 +334,11 @@ export const START_FROM_WORDS = {
   ageLineMoved: (years: number) => `birth years moved up ${yearsWord(years)}`,
   /** §11 `mk.noTime`'s first sentence: the product's own (`lib/league-time.ts`), said of this season. */
   noTime: 'The club hasn’t given this season any time yet.',
-  noTimeHowAdmin: 'It gives it in the club’s Schedules; games and practices can be made once it has.',
+  /** An owner or an admin, who gives the time (S1·3, W19, 2026-11-27): the sentence, then "Give house league time" at a desk. On a
+   *  phone, where New schedule is absent, the sentence is `noTimePhone` and there is no button. */
+  noTimeOwner: 'This season has no time yet. Games and practices can be made once you give house league some of the club’s time.',
+  noTimePhone: 'This season has no time yet. New schedule opens on a computer.',
+  giveTimeDoor: 'Give house league time',
   /* A league admin cannot open Schedules (Stage 13 fix-now 4, F-O3-7): since 13d they ASK — "Ask for time" stands where
      "Ask an owner or an admin to give house league time." stood (lib/league-time-handoff.ts). */
   /** Given but not yet divided (Stage 13 fix-now 4): the club has given house league time in the season, and none of it is

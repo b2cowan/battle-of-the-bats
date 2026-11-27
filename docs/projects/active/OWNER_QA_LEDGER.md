@@ -29128,3 +29128,16 @@ Committed 2026-11-26, ahead of the walk (owner: "simplify and commit"): `d3d1bcc
 
 **✅ PASSED 2026-11-27, 50 of 50** (owner paste-back, then "that walk is already done"; A 4/4, B 12/12, C 6/6, D 8/8, E 18/18, F 2/2; no notes came back). No owner calls in this walk. The same day a check of the walk against the code corrected the wording of 23 steps and found three faults, all fixed the same day (the plan’s Stage 2, "Faults found by the walk’s check"); the fixes came after the walk and were not walked.
 <!-- /§581 -->
+
+## §582 · Scheduling end to end · Stage 1 · Doors and words — **an empty Permits page with no venues says to add one first; an empty Schedules page says what a schedule starts from (three versions, by what the club has); on a phone every door to New schedule says it opens on a computer; a permit shows in every fiscal year it runs in, its cost counted once; "Give house league time" (and the season's new owner button) opens New schedule with House league ticked; Generate games says slots, rounds and that giving time saves; the Schedule tab's time line is a sentence and Export is absent with no games; no screen or email says families can see the club's practices**
+<!-- §582 -->
+**Walk published 2026-11-27.** [Interactive walk](https://claude.ai/artifact/JGMYxmseeVhyu8mUkdLoSt) (walks A–E, 25 steps; no owner calls) · [repository HTML](SCHEDULING_END_TO_END_STAGE1_WALK.html). No database change. Plan: `SCHEDULING_END_TO_END_PLAN.md` §5 Stage 1 (rulings S1·1–S1·10). Drawing: `SCHEDULING_END_TO_END_STAGE1_DRAWING.html` (asks 1–10 ruled 2026-11-27, all as recommended).
+
+**Where:** this computer, `http://localhost:3000` (dev data). Dev server restarted at hand-off. **Sign in** (all `UATPassword2026!`): `uat-owner@uat-test-org.local` (UAT Club Org), `uat-families-owner@qa-families-fixture.local` (QA Families Fixture), `uat-club-owner@uat-rep-club.local` and `uat-club-league-admin@uat-rep-club.local` (UAT Rep Club), `uat-club-coach-13aaa@uat-rep-club.local`.
+
+**Data:** existing fixtures; walk C adds and then deletes "S1 walk permit" (Aug 1 – Oct 31, 2026, $500).
+
+**Walks:** A a club with nothing set up (3) · B an owner who runs the house league (5) · C permits and New schedule on a club with time (12) · D the league admin's Schedule tab (2) · E a rep coach's practice from the club (3).
+
+**Left out:** Generate games and Export-absent (every dev division has games; the tests pin them); the coach emails (dev sends none; tests pin them); the permit door with nothing running (no dev club in that state; a test pins it); Add permit's "＋ Add a venue" (S1·2, not built: it reuses the club events picker another session has not committed).
+<!-- /§582 -->

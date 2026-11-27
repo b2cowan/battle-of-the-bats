@@ -6926,7 +6926,7 @@ const coachesHelp: HelpPageContent = {
     {
       id: 'club-schedule-practices',
       heading: 'Your club’s schedule: its practices, its proposals and its bill',
-      summary: 'When your club hands out its time (a dome’s Sundays, a town’s fields), your team’s slots arrive as practices on your Schedule, a proposal can wait on your Overview, and the bill reaches your Budget.',
+      summary: 'When your club hands out its time (a dome’s Sundays, a town’s fields), your team’s time arrives as practices on your Schedule, a proposal can wait on your Overview, and the bill reaches your Budget.',
       keywords: [
         'club schedule', 'practice schedule', 'time slots', 'dome', 'permit', 'from the club’s schedule', 'hand back', 'handed back',
         'club proposal', 'the club’s proposals', 'reply by', 'your reply was due', 'looks good', 'ask for a change', 'use the club’s figure', 'keep mine',
@@ -6935,9 +6935,9 @@ const coachesHelp: HelpPageContent = {
         'take it back', 'changed your mind', 'undo hand back', 'handed back by mistake', 'ask later', 'money asked', 'keep it handed back',
         'side a', 'side b', 'diamond 1 side a', 'half field', 'split field', 'which side',
       ],
-      searchText: 'a field the club has split the place says the side diamond 1 side a a side-only change tells families nothing club schedule practice schedule time slots dome winter sundays permit practices on your schedule from the schedule the club’s schedule only the club can move or remove this practice your practice plan arrival notes uniform resources hand back this practice this practice only this & future all practices handed back the club can give the time to another team club proposal the club’s proposals overview list your reply was due your time your bill your share payments looks good ask for a change reply by you said it looks good you asked for a change until the club finalizes nothing on your schedule money club tab budget the club billed use the club’s figure use keep mine split line keeps its shape was your head coach only notification your club ask the club for money back refund credit money back hand-back asked withdraw the ask awaiting the club credited accepted to be paid declined closed lapsed latest payment drops less a credit how much can i ask take it back take back which practices keep it handed back changed your mind undo a hand back handed back by mistake ask later ask the club for money back later money asked families see it as cancelled struck through grey pill until the club gives it away',
+      searchText: 'a field the club has split the place says the side diamond 1 side a club schedule practice schedule time slots dome winter sundays permit practices on your schedule from the schedule the club’s schedule only the club can move or remove this practice your practice plan arrival notes uniform resources hand back this practice this practice only this & future all practices handed back the club can give the time to another team club proposal the club’s proposals overview list your reply was due your time your bill your share payments looks good ask for a change reply by you said it looks good you asked for a change until the club finalizes nothing on your schedule money club tab budget the club billed use the club’s figure use keep mine split line keeps its shape was your head coach only notification your club ask the club for money back refund credit money back hand-back asked withdraw the ask awaiting the club credited accepted to be paid declined closed lapsed latest payment drops less a credit how much can i ask take it back take back which practices keep it handed back changed your mind undo a hand back handed back by mistake ask later ask the club for money back later money asked struck through grey pill until the club gives it away',
       content: (
-        <p>When your club hands its time out to its teams (a dome&rsquo;s Sundays, a town&rsquo;s fields), your team&rsquo;s slots come to you three ways: as practices on your <strong>Schedule</strong>, as a proposal on your <strong>Overview</strong> while the club asks for replies, and as a bill on <strong>Money &rsaquo; Club</strong> that your <strong>Budget</strong> can take in.</p>
+        <p>When your club hands its time out to its teams (a dome&rsquo;s Sundays, a town&rsquo;s fields), your team&rsquo;s practices come to you three ways: as practices on your <strong>Schedule</strong>, as a proposal on your <strong>Overview</strong> while the club asks for replies, and as a bill on <strong>Money &rsaquo; Club</strong> that your <strong>Budget</strong> can take in.</p>
       ),
       subtopics: [
         {
@@ -6945,9 +6945,8 @@ const coachesHelp: HelpPageContent = {
           title: 'A practice from the club’s schedule',
           content: (
             <>
-              <p>Each slot is a practice on your Schedule, marked <strong>From</strong> its schedule&rsquo;s name &middot; <strong>the club&rsquo;s schedule</strong>. Its time and place are the club&rsquo;s: only the club can move or remove it, so it has no Cancel or Delete. The rest is yours, as with any practice: your notes, the arrival time, the uniform, what to bring, attendance, and your practice plan.</p>
-              <p>Families see it on the team&rsquo;s schedule like any other practice. The club doesn&rsquo;t email them.</p>
-              <p>On a field the club has split, the place says the part: <em>Diamond 1, side A</em>. Families read it the same way. A change that only moves your team to the other side tells families nothing, the same as a move to another field at the same park.</p>
+              <p>Each practice the club gives your team shows on your Schedule, marked <strong>From</strong> its schedule&rsquo;s name &middot; <strong>the club&rsquo;s schedule</strong>. Its time and place are the club&rsquo;s: only the club can move or remove it, so it has no Cancel or Delete. The rest is yours, as with any practice: your notes, the arrival time, the uniform, what to bring, attendance, and your practice plan.</p>
+              <p>On a field the club has split, the place says the part: <em>Diamond 1, side A</em>.</p>
             </>
           ),
         },
@@ -6956,8 +6955,8 @@ const coachesHelp: HelpPageContent = {
           title: 'Handing a practice back',
           content: (
             <>
-              <p>Can&rsquo;t use a slot? Open the practice and choose <strong>Hand back this practice</strong>, then which: <strong>This practice only</strong>, <strong>This &amp; future</strong>, or <strong>All practices</strong> from that schedule. It asks first, and the window says what happens: <em>The club can give the time to another team. Your families see it as cancelled. Until the club gives it away, you can take it back.</em></p>
-              <p>Every practice you hand back stays on your schedule, its title struck through with a grey <strong>Handed back</strong> pill beside it, and nothing on it is lost. Families see it as <strong>Cancelled</strong>; nobody is emailed. The slot goes back to the club, which is told.</p>
+              <p>Can&rsquo;t use a practice? Open it and choose <strong>Hand back this practice</strong>, then which: <strong>This practice only</strong>, <strong>This &amp; future</strong>, or <strong>All practices</strong> from that schedule. It asks first, and the window says what happens: <em>The club can give the time to another team. Until the club gives it away, you can take it back.</em></p>
+              <p>Every practice you hand back stays on your schedule, its title struck through with a grey <strong>Handed back</strong> pill beside it, and nothing on it is lost. The time goes back to the club, which is told.</p>
               <p>When the club billed your team for that time, you can ask for the money back in the same step (see <a href="#club-schedule-practices-t-money-back">Asking the club for money back</a>), or later from the practice (see <a href="#club-schedule-practices-t-changed">Changed your mind?</a>).</p>
             </>
           ),
@@ -6968,7 +6967,7 @@ const coachesHelp: HelpPageContent = {
           content: (
             <>
               <p>When the club billed your team for the time you&rsquo;re handing back, Hand back offers one more line: <strong>Ask the club for $432.00 back</strong>. The figure is those practices at what the club billed your team for each, worked out for you, and it follows the choice above it. You see it only if you can use the team&rsquo;s money. Leave it off and you can still ask later, from the practice.</p>
-              <p>With it ticked, the button reads <strong>Ask the club</strong>, and nothing is handed back yet. The practices stay yours, and your families still see them, until the club answers. Each is marked <strong>Hand-back asked</strong>, and the practice says what you asked, with <strong>Withdraw the ask</strong>. The ask is also a request on <strong>Money &rsaquo; Club</strong>, reading <strong>Awaiting the club</strong>.</p>
+              <p>With it ticked, the button reads <strong>Ask the club</strong>, and nothing is handed back yet. The practices stay yours until the club answers. Each is marked <strong>Hand-back asked</strong>, and the practice says what you asked, with <strong>Withdraw the ask</strong>. The ask is also a request on <strong>Money &rsaquo; Club</strong>, reading <strong>Awaiting the club</strong>.</p>
               <HelpDefs>
                 <HelpDef term="Accepted while you still owed">The practices open for another team, and the figure comes off what your team owes the club: its latest unpaid payment drops first (an $864.00 payment becomes $432.00); an earlier payment drops only if the figure is more than that payment. The request reads <strong>Credited</strong>, with the day. Nothing more to do.</HelpDef>
                 <HelpDef term="Accepted after you paid">The club owes your team the figure. The request reads <strong>Accepted &middot; to be paid</strong> until the club records paying it.</HelpDef>
@@ -6986,7 +6985,7 @@ const coachesHelp: HelpPageContent = {
             <>
               <p>Open a practice you handed back: its end says where it stands, with up to two ways back. Each shows only while it can still happen.</p>
               <HelpDefs>
-                <HelpDef term="Take it back">Choose which: <strong>This practice only</strong>, <strong>This &amp; future</strong> or <strong>All practices</strong> of that hand-back, then <strong>Take it back</strong>. They come back to your schedule as they were, notes and attendance included, and families see them again; nobody is emailed. The club&rsquo;s schedulers are told. It works until the practice starts, the club gives the time to another team, or money is asked for it. Anyone who can change the team&rsquo;s schedule can take it back.</HelpDef>
+                <HelpDef term="Take it back">Choose which: <strong>This practice only</strong>, <strong>This &amp; future</strong> or <strong>All practices</strong> of that hand-back, then <strong>Take it back</strong>. They come back to your schedule as they were, notes and attendance included. The club&rsquo;s schedulers are told. It works until the practice starts, the club gives the time to another team, or money is asked for it. Anyone who can change the team&rsquo;s schedule can take it back.</HelpDef>
                 <HelpDef term="Already gone">Once the club gives the time away, the practice says so (<em>The club has given this time to another team, so it can&rsquo;t come back to you</em>) and stays struck on your schedule.</HelpDef>
                 <HelpDef term="Ask the club for $432.00 back">For when you left the tick off. It asks for every practice of that hand-back still handed back, at what the club billed for each; there&rsquo;s nothing to choose. The time stays given back whatever the club answers. While it waits, those practices show <strong>Money asked</strong> in amber, the practice has <strong>Withdraw the ask</strong>, and <strong>Money &rsaquo; Club</strong> lists it as a request reading <strong>Awaiting the club</strong>. Accepted, the figure comes off what your team owes, or the club owes it to you; declined, nothing changes. It never closes by date. Only someone who can use the team&rsquo;s money can ask or withdraw.</HelpDef>
               </HelpDefs>
@@ -7046,9 +7045,9 @@ const coachesHelp: HelpPageContent = {
           id: 'faq-club-schedule-take-back',
           question: 'I handed back the wrong practices. Can I undo it?',
           answer: (
-            <p>Yes. Open one of them and choose <strong>Take it back</strong>, then which: this practice only, this &amp; future, or all of that hand-back. They come back as they were, and families see them again. It works until the practice starts, the club gives the time to another team, or money is asked for it. If you only forgot to ask for the money, choose <strong>Ask the club for $432.00 back</strong> on the practice instead.</p>
+            <p>Yes. Open one of them and choose <strong>Take it back</strong>, then which: this practice only, this &amp; future, or all of that hand-back. They come back as they were. It works until the practice starts, the club gives the time to another team, or money is asked for it. If you only forgot to ask for the money, choose <strong>Ask the club for $432.00 back</strong> on the practice instead.</p>
           ),
-          answerText: 'Yes. Open one of them and choose Take it back, then which: this practice only, this & future, or all of that hand-back. They come back as they were, and families see them again. It works until the practice starts, the club gives the time to another team, or money is asked for it. If you only forgot to ask for the money, choose Ask the club for money back on the practice instead.',
+          answerText: 'Yes. Open one of them and choose Take it back, then which: this practice only, this & future, or all of that hand-back. They come back as they were. It works until the practice starts, the club gives the time to another team, or money is asked for it. If you only forgot to ask for the money, choose Ask the club for money back on the practice instead.',
           keywords: ['undo hand back', 'take it back', 'handed back by mistake', 'wrong practices', 'changed my mind', 'forgot the tick', 'ask later', 'money asked'],
           popular: true,
         },

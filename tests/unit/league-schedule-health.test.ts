@@ -199,7 +199,7 @@ describe('the window\'s other sentences', () => {
 
   it('twice in a day and byes are the generator\'s sentences', () => {
     assert.equal(leagueIssueWords({ kind: 'twice_in_a_day', teamId: 'tigers', day: '2027-06-17' }, ctx).text, 'Tigers plays twice on Thu, Jun 17.');
-    assert.equal(leagueIssueWords({ kind: 'byes_back_to_back', teamId: 'rays', weeks: ['2027-06-07', '2027-06-14'] }, ctx).text, 'Rays has a bye two weeks running, Jun 7 and Jun 14.');
+    assert.equal(leagueIssueWords({ kind: 'byes_back_to_back', teamId: 'rays', weeks: ['2027-06-07', '2027-06-14'] }, ctx).text, 'Rays has no game two weeks running, the weeks of Jun 7 and Jun 14.');
   });
 
   it('home and away past two games, a lone short team, an undated game, a typed game and practice', () => {

@@ -16,6 +16,8 @@ import {
   type LeagueTime, type LeagueTimeChange, type LeagueUse, type PiecePart, type PieceStage, type PieceStretch, type Tick,
 } from '@/lib/league-time';
 import { formatTimeRange } from '@/lib/utils';
+import { useIsPhone } from '@/lib/hooks/useIsPhone';
+import { NEW_SCHEDULE_ON_A_COMPUTER } from '@/lib/league-time-handoff';
 import s from './LeagueTime.module.css';
 import AskForTime from './AskForTime';
 
@@ -54,7 +56,8 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, c
   openOn?: LeagueUse;
   /** Runs this season (owner, admin, league admin on a live season): Give it to and the piece's ticks show. */
   canDivide: boolean;
-  /** The club's Schedules, when this member builds them (an owner or an admin on a plan with the scheduler). */
+  /** The door that gives house league time (`giveHouseLeagueTimeHref`), when this member builds schedules (an owner or an admin
+   *  on a plan with the scheduler). The value IS the door's href; on a phone, where New schedule is absent, no door is drawn. */
   schedulesHref: string | null;
   /** Stage 13d (A3): the one gate's `askForTime` — the league admin's "Ask for time" beside the no-time sentence. */
   canAsk: boolean;
@@ -69,6 +72,7 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, c
   /** The question on Save: the practices it would remove, and the changes waiting on the answer. */
   const [asking, setAsking] = useState<{ changes: LeagueTimeChange[]; teams: string[]; count: number; parts: number; all: boolean; minutes: number } | null>(null);
   const router = useRouter();
+  const isPhone = useIsPhone();
   const url = `/api/admin/house-league/seasons/${seasonId}/time?orgSlug=${encodeURIComponent(orgSlug)}`;
 
   const load = useCallback(async () => {
@@ -194,14 +198,14 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, c
     footer = empty
       ? <>
           <button type="button" className={schedulesHref ? 'btn btn-outline' : 'btn btn-lime'} onClick={onClose}>{W.close}</button>
-          {schedulesHref && <Link href={schedulesHref} className="btn btn-lime">{W.giveSome}</Link>}
+          {schedulesHref && !isPhone && <Link href={schedulesHref} className="btn btn-lime">{W.giveSome}</Link>}
         </>
       : <button type="button" className="btn btn-lime" onClick={onClose}>{W.done}</button>;
     footerStart = time && !empty ? <span>{W.foot}</span> : null;
     body = <>
       {!time && !failed && <LoadingState inline label="Loading house league’s time…" />}
       {empty && (schedulesHref
-        ? <div className={s.empty}><p className={s.emptyNote}>{W.noneGivenClub}</p><p className={ck.hint}>{W.noneGivenClubHint}</p></div>
+        ? <div className={s.empty}><p className={s.emptyNote}>{W.noneGivenClub}</p><p className={ck.hint}>{W.noneGivenClubHint}{isPhone ? ` ${NEW_SCHEDULE_ON_A_COMPUTER}` : ''}</p></div>
         : <div className={s.empty}>
             <p className={s.emptyNote}>{W.noneGivenLeagueAdmin}</p>
             {/* Stage 13d (A3): the one gate's `askForTime` (a league admin, never the registrar) — no names (C6 A). */}
@@ -254,8 +258,8 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, c
       ))}
       {allDivided && schedulesHref && (
         <div className={s.more}>
-          <p className={ck.hint}>{W.noneLeftClub}</p>
-          <RecordAction icon={<CalendarPlus size={13} aria-hidden />} onClick={() => router.push(schedulesHref)}>{W.giveMore}</RecordAction>
+          <p className={ck.hint}>{W.noneLeftClub}{isPhone ? ` ${NEW_SCHEDULE_ON_A_COMPUTER}` : ''}</p>
+          {!isPhone && <RecordAction icon={<CalendarPlus size={13} aria-hidden />} onClick={() => router.push(schedulesHref)}>{W.giveMore}</RecordAction>}
         </div>
       )}
     </>;

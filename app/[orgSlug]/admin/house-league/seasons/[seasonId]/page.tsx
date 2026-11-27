@@ -49,6 +49,8 @@ import { pluralize } from '@/lib/utils';
 import type { LeagueSeason } from '@/lib/types';
 import Link from 'next/link';
 import AskForTime from '@/components/admin/kit/club/league/time/AskForTime';
+import { giveHouseLeagueTimeHref } from '@/lib/league-time-handoff';
+import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { formatLeagueMoney, type SeasonMoney } from '@/lib/league-money';
 import { TILE_WORDS } from '@/lib/house-league-money-words';
 
@@ -85,6 +87,7 @@ export default function SeasonOverviewPage() {
   const { seasonId } = useParams<{ seasonId: string }>();
   const orgSlug = currentOrg?.slug ?? '';
   const router = useRouter();
+  const isPhone = useIsPhone();
 
   const [detail, setDetail] = useState<SeasonDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -285,10 +288,9 @@ export default function SeasonOverviewPage() {
           hidden with the second sentence). An owner or an admin gives time, so they keep their sentence and no button. */}
       {showNoTime && (
         <p className={s.timeNote}>
-          {SF.noTime}
           {!access?.askForTime
-            ? <span className={s.deskOnly}> {SF.noTimeHowAdmin}</span>
-            : <>{' '}<AskForTime
+            ? (isPhone ? SF.noTimePhone : <>{SF.noTimeOwner}{' '}<Link href={giveHouseLeagueTimeHref(orgSlug)} className="btn btn-outline btn-sm">{SF.giveTimeDoor}</Link></>)
+            : <>{SF.noTime}{' '}<AskForTime
                 /* org-slug-ok: the control adds `orgQuery` to its one call */
                 api={`/api/admin/house-league/seasons/${seasonId}`} orgQuery={`?orgSlug=${encodeURIComponent(orgSlug)}`}
                 askedAt={clubTime?.askedAt ?? null} /></>}

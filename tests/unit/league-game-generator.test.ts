@@ -193,18 +193,18 @@ describe('the window says the plan (step 5, the copy file "Stage 9d-2a" c)', () 
     const p = summaryOf(planGames({ slots: drawnTime(), teams: teams(10), through: 1 }));
     assert.equal(W.counts(p.gamesEach, p.needed), '9 games each · 45 games');
     assert.deepEqual(matchupHints(10, p), [
-      '10 teams: no byes.',
+      '10 teams: every team plays each round.',
       'Home and away are balanced for you: 4 or 5 home games each.',
       'Saturday mornings are shared out evenly.',
     ]);
-    assert.equal(W.stepFoot(p.needed, p.slotCount, spanWords(p.firstDay!, p.lastDay!)), '45 games in 65 slots, Jun 1 – Aug 3. Nothing is saved yet.');
+    assert.equal(W.stepFoot(p.needed, p.slotCount, spanWords(p.firstDay!, p.lastDay!)), '45 games in 65 slots, Jun 1 – Aug 3. No games are saved yet.');
   });
 
   it('an odd division says its bye; a blocked choice says only the byes', () => {
     const odd = summaryOf(planGames({ slots: drawnTime(), teams: teams(9), through: 1 }));
-    assert.equal(matchupHints(9, odd)[0], '9 teams: one team has a bye each week, never two weeks running.');
+    assert.equal(matchupHints(9, odd)[0], '9 teams: one team sits out each round, never two rounds running.');
     const blocked = summaryOf(planGames({ slots: drawnTime(), teams: teams(10), through: 2 }));
-    assert.deepEqual(matchupHints(10, blocked), ['10 teams: no byes.']);
+    assert.deepEqual(matchupHints(10, blocked), ['10 teams: every team plays each round.']);
     assert.equal(W.blockShort(90, 'U12', 65, 'Aug 31'), '90 games need 90 slots. U12’s game time has 65 by Aug 31.');
     assert.equal(W.blockHint('U12', true), 'Give U12 more time, or play every team once.');
   });
@@ -239,7 +239,7 @@ describe('the window says the plan (step 5, the copy file "Stage 9d-2a" c)', () 
     const team = (id: string) => ({ t01: 'Cardinals', t02: 'Rays' } as Record<string, string>)[id] ?? '';
     assert.equal(warningWords({ kind: 'twice_in_a_day', teamId: 't01', day: '2027-06-17' }, 'U12', team), 'Cardinals plays twice on Thu, Jun 17.');
     assert.equal(warningWords({ kind: 'byes_back_to_back', teamId: 't02', weeks: ['2027-06-07', '2027-06-14'] }, 'U12', team),
-      'Rays has a bye two weeks running, Jun 7 and Jun 14.');
+      'Rays has no game two weeks running, the weeks of Jun 7 and Jun 14.');
     assert.equal(warningWords({ kind: 'permit', venue: 'Maple Grove Park', line: '', permitId: null }, 'U12', team),
       'U12’s game time is outside the club’s permit for Maple Grove Park.');
     assert.equal(warningWords({ kind: 'booking', place: 'Diamond 1', other: 'a Spring Classic game, Sat, Jun 12, 10:00–11:30 a.m.' }, 'U12', team),

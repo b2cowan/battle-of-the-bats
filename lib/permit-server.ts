@@ -2,8 +2,10 @@
  * permit-server.ts (server-only — touches supabaseAdmin) — Club Tier Stage 10a.
  *
  * The permits route's reads, each in the shape its screen draws (hub K4MPu4ni53Ct7yrDcmWJd9 → Stages 10 + 11):
- *   readPermitsYear   — the Venue library's Permits view (specimen 1): the permits that START in a fiscal year (Ask 2),
- *                       each with where, its dates, its hours a week, how much of it is used, and its cost.
+ *   readPermitsYear   — the Permits view (specimen 1): the permits that RUN in a fiscal year (Scheduling end to end Stage 1,
+ *                       S1·1 — a permit that began in an earlier year and still runs is listed too; its money is still
+ *                       counted in the year it STARTS, Ask 2), each with where, its dates, its hours a week, how much of
+ *                       it is used, and its cost.
  *   readPermitWindow  — a permit's window (specimen 2): the permit, its time, its cost band, the field prices (Ask 21),
  *                       its use (Held · Booked · Unused), the budget line it names.
  *   readVenuePermits  — each venue's Permits section (specimen 1's venue window): the permits that hold time there.
@@ -48,6 +50,9 @@ export interface PermitListRow {
   bookedMinutes: number;
   /** Absent for a reader without Accounting. */
   cost?: number | null;
+  /** Set when the permit began in an EARLIER fiscal year than the one listed: that year's name (its money is counted
+   *  there — the row says "Counted in 2026" where the cost would be). Null when it starts in the listed year. */
+  countedIn: string | null;
 }
 
 export interface PermitsYearRead {
@@ -121,6 +126,9 @@ export interface PermitView {
     heldUnused: HeldUnused[];
   };
   weekMinutes: number;
+  /** The facility types of the permit's places (a block's facilities, or every facility at its venue) — the words' noun
+   *  ("diamond", "court", "facility" where it mixes kinds: `permitNoun`). */
+  kinds: string[];
   renewedFrom: { id: string; name: string } | null;
   /** The club schedules that hand this permit's time out (Club Tier Stage 11a: started from it, or billed at its prices) —
    *  while any does, Delete is refused ("only when no schedule hands it out", specimen 2) and the window offers none. */
@@ -131,7 +139,12 @@ export interface PermitView {
   prices?: { fullHour: number | null; allFull: boolean; fullFieldHours: number };
 }
 
-export interface PermitWindowRead { canSave: boolean; canMoney: boolean; permit: PermitView }
+export interface PermitWindowRead {
+  canSave: boolean; canMoney: boolean; permit: PermitView;
+  /** For a reader who builds schedules: the club has no rep team season running and no house-league season running, so
+   *  "Hand out this time in a schedule" has nothing to hand to (the Schedules list's own test). Absent otherwise. */
+  nothingToSchedule?: boolean;
+}
 
 // ── Helpers ────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -209,15 +222,22 @@ export async function readPermitsYear(orgId: string, opts: {
   year: FiscalYear; setting: FiscalSetting; today: string; canSave: boolean; canMoney: boolean;
 }): Promise<PermitsYearRead> {
   const { year, setting, today, canSave, canMoney } = opts;
-  // Every permit's start, for the year pill (the years that hold permits, this year and the next — the Budget's rule).
-  const { data: starts, error } = await supabaseAdmin.from('org_permits').select('starts_on').eq('org_id', orgId);
+  // Every permit's dates, for the year pill: EVERY year a permit runs in (S1·1), this year and the next (the Budget's rule).
+  // A permit runs three years at most (mig 322's CHECK), so the walk is a few steps; the bound keeps a bad row from spinning it.
+  const { data: spans, error } = await supabaseAdmin.from('org_permits').select('starts_on, ends_on').eq('org_id', orgId);
   if (error) throw error;
   const byYear: Record<string, number> = {};
-  for (const s of starts ?? []) {
-    const k = fiscalYearOf(s.starts_on as string, setting).key;
-    byYear[k] = (byYear[k] ?? 0) + 1;
+  for (const s of spans ?? []) {
+    const last = fiscalYearOf(s.ends_on as string, setting).key;
+    let y = fiscalYearOf(s.starts_on as string, setting);
+    for (let i = 0; i < 8; i++) {
+      byYear[y.key] = (byYear[y.key] ?? 0) + 1;
+      if (y.key >= last) break;
+      y = fiscalYearOf(addCalendarDays(y.lastDay, 1), setting);
+    }
   }
-  const t = await readPermitTimes(orgId, { startsFrom: year.firstDay, startsTo: year.lastDay });
+  // The permits that RUN in the year: they start by its last day and end on or after its first.
+  const t = await readPermitTimes(orgId, { fromDay: year.firstDay, toDay: year.lastDay });
   const [issuers, use] = await Promise.all([issuerNames(orgId, t.permits), permitUseOf(orgId, t.permits, t)]);
   return {
     year: { key: year.key, name: year.name, locked: year.locked, current: fiscalYearOf(today, setting).key === year.key },
@@ -231,6 +251,8 @@ export async function readPermitsYear(orgId: string, opts: {
         id: p.id, name: p.name, issuer: issuerOf(p, issuers), reference: p.reference, where: whereOf(p, t),
         startsOn: p.startsOn, endsOn: p.endsOn, weekMinutes: held.weekMinutes,
         heldMinutes: u?.totals.heldMinutes ?? held.heldMinutes, bookedMinutes: u?.totals.bookedMinutes ?? 0,
+        // Its money stays with the year it STARTS in; a row that began earlier says which.
+        countedIn: p.startsOn < year.firstDay ? fiscalYearOf(p.startsOn, setting).name : null,
       };
       if (canMoney) row.cost = p.cost;
       return row;
@@ -271,7 +293,9 @@ export async function readPermitWindow(orgId: string, permitId: string, opts: {
   const t = await readPermitTimes(orgId, { ids: [permitId] });
   const p = t.permits[0];
   if (!p) return null;
-  const [issuers, use, team, renewed, line, handedOutBy] = await Promise.all([
+  // The kinds of the places the blocks hold (a block's facilities, or every facility at its venue): the prices' noun.
+  const placeIds = [...new Set(p.blocks.flatMap(b => (b.facilityIds.length ? b.facilityIds : (t.venueFacilities.get(b.venueId) ?? []))))];
+  const [issuers, use, team, renewed, line, handedOutBy, kindRows] = await Promise.all([
     issuerNames(orgId, [p]),
     permitUseOf(orgId, [p], t, { withHeld: true }),
     p.heldForTeamId
@@ -286,6 +310,8 @@ export async function readPermitWindow(orgId: string, permitId: string, opts: {
         .then(r => r.data as { id: string; description: string; org_fiscal_years: { first_day: string; name: string } } | null)
       : Promise.resolve(null),
     schedulesHandingOut(orgId, p.id),
+    fetchAllIn<{ facility_type: string | null }>(placeIds, (c, a, b) => supabaseAdmin.from('org_venue_facilities')
+      .select('facility_type').eq('org_id', orgId).in('id', c).order('id').range(a, b)),
   ]);
   const fileShut = p.document && opts.fileOutsideGroups ? await opts.fileOutsideGroups(p.heldForTeamId) : false;
   const u = use.get(p.id)!;
@@ -350,6 +376,7 @@ export async function readPermitWindow(orgId: string, permitId: string, opts: {
       days: u.days, heldUnused: u.heldUnused,
     },
     weekMinutes: held.weekMinutes,
+    kinds: [...new Set(kindRows.map(k => k.facility_type).filter((k): k is string => !!k))],
     renewedFrom: renewed,
     handedOutBy,
   };

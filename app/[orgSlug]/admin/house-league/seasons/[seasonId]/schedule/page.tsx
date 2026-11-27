@@ -10,13 +10,13 @@ import { fieldNounFor } from '@/lib/sports';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
 import WhereField from '@/components/venue/WhereField';
 import { EMPTY_WHERE, clubVenueOptions, whereLibraryBody, whereOfLibraryRow, type WhereValue } from '@/lib/where-field';
-import { permitAfterSave } from '@/lib/permit-words';
 import {
   downloadXLSX, generateCSV, downloadCSVBlob, downloadICSFromInstants, houseLeagueCalendarEntries,
   buildFilename, serializeRows, serializeHeaders, type ExportColumnDef,
 } from '@/lib/export';
 import { pluralize } from '@/lib/utils';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
+import { giveHouseLeagueTimeHref } from '@/lib/league-time-handoff';
 import { monthWords } from '@/lib/calendar-recipe';
 import { EVENT_COLORS, EVENT_LABELS } from '@/lib/coach-schedule-vocab';
 import { EVENT_ICONS } from '@/components/coaches/eventTypeMark';
@@ -70,7 +70,7 @@ import { TabActions } from '@/components/admin/kit/club/PlaceFrame';
 import { LoadFailed, NoticePill, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 import { useKitButtons, useKitStyle } from '@/components/admin/AdminKitProvider';
-import { KIT_INK, KIT_LINE, KIT_SURFACE } from '@/components/admin/kit/kit-inline';
+import { KIT_SURFACE } from '@/components/admin/kit/kit-inline';
 import styles from '../../../house-league.module.css';
 import type { ClubVenueOption, LeagueDivision, LeagueTeam, LeagueGame, LeagueGameStatus, LeaguePractice, OrgVenue } from '@/lib/types';
 import LoadingState from '@/components/shared/LoadingState';
@@ -97,21 +97,6 @@ interface SeasonInfo {
   id: string; name: string; sport: string | null; status: string;
   /** Schedule health's two season rules (mig 412); games per team is each division's. */
   twiceInADayAllowed: boolean; homeAwayTolerance: number;
-}
-
-interface PreviewGame {
-  round: number;
-  homeTeamId: string;
-  awayTeamId: string;
-  scheduledAt: string;
-  location: string | null;
-}
-
-interface GenerateConfig {
-  startDate: string;
-  gamesPerWeek: number;
-  gameTime: string;
-  where: WhereValue;
 }
 
 interface PracticeForm {
@@ -234,149 +219,6 @@ const LEGACY_BUTTONS = { primary: BTN_PRIMARY, secondary: BTN_SECONDARY, danger:
 /** Create, greyed while the league refuses the slot (specimen 3): these buttons are styled inline, so `disabled` alone
  *  changes nothing anyone can see. */
 const REFUSED_LOOK: React.CSSProperties = { opacity: 0.45, cursor: 'not-allowed' };
-
-// ── Generate Modal ────────────────────────────────────────────────────────────
-
-function GenerateModal({
-  divisionName,
-  teams,
-  venues,
-  sport,
-  orgSlug,
-  saving,
-  onPreview,
-  onSave,
-  onClose,
-}: {
-  divisionName: string;
-  teams: LeagueTeam[];
-  venues: ClubVenueOption[];
-  sport: string | null | undefined;
-  orgSlug: string;
-  saving: boolean;
-  onPreview: (cfg: GenerateConfig) => Promise<PreviewGame[]>;
-  onSave: (cfg: GenerateConfig) => Promise<void>;
-  onClose: () => void;
-}) {
-  const B = useKitButtons(LEGACY_BUTTONS);
-  const kx = useKitStyle();
-  const today = tournamentToday();
-  const [config, setConfig] = useState<GenerateConfig>({
-    startDate: today, gamesPerWeek: 1, gameTime: '18:00', where: EMPTY_WHERE,
-  });
-  const [preview, setPreview] = useState<PreviewGame[] | null>(null);
-  const [previewing, setPreviewing] = useState(false);
-
-  function setCfg<K extends keyof GenerateConfig>(k: K, v: GenerateConfig[K]) {
-    setConfig(c => ({ ...c, [k]: v }));
-    setPreview(null);
-  }
-
-  async function handlePreview() {
-    setPreviewing(true);
-    try { setPreview(await onPreview(config)); } finally { setPreviewing(false); }
-  }
-
-  const teamMap = useMemo(() => new Map(teams.map(t => [t.id, t])), [teams]);
-
-  return (
-    <div className={styles.modalOverlay} onPointerDown={e => e.target === e.currentTarget && !saving && onClose()}>
-      <div className={`${styles.modal} ${styles.generateModal}`}>
-        <div className={styles.modalHeader}>
-          <h2 className={styles.modalTitle}>Generate schedule — {divisionName}</h2>
-          <button className={styles.modalCloseBtn} onClick={onClose} disabled={saving}><X size={18} /></button>
-        </div>
-
-        <p style={kx({ fontSize: '0.82rem', color: 'var(--white-45)', marginBottom: '1rem' }, KIT_INK.tertiary)}>
-          Round-robin: {teams.length} teams · {teams.length % 2 === 0 ? teams.length - 1 : teams.length} rounds · every team plays every other team once.
-        </p>
-
-        <div className={styles.formGrid}>
-          <div className={styles.field}>
-            <label className={styles.label}>First game date</label>
-            <DateInput className={styles.input} value={config.startDate} onChange={v => setCfg('startDate', v)} />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label}>Default game time</label>
-            <TimeInput className={styles.input} value={config.gameTime} onChange={v => setCfg('gameTime', v)} />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label}>Rounds per week</label>
-            <input type="number" min={1} max={7} className={styles.input} value={config.gamesPerWeek}
-              onChange={e => setCfg('gamesPerWeek', Math.max(1, Number(e.target.value)))} />
-            <p className={styles.hint}>How many game nights per week</p>
-          </div>
-          {/* The generator's default venue — the same Venue field (Ask 13). Its clashes are counted in the
-              after-save summary, with the club's other programs too; it never refuses. */}
-          <LeagueWhere
-            idPrefix="hl-gen"
-            venues={venues}
-            sport={sport}
-            value={config.where}
-            onChange={w => setCfg('where', w)}
-            orgSlug={orgSlug}
-            canManage
-          />
-        </div>
-
-        {!preview && (
-          <div style={{ textAlign: 'center', padding: '0.5rem 0 1rem' }}>
-            <button style={B.secondary} onClick={handlePreview} disabled={previewing || !config.startDate}>
-              {previewing ? 'Generating…' : 'Preview schedule'}
-            </button>
-          </div>
-        )}
-
-        {preview && (
-          <>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <h3 style={kx({ margin: 0, fontSize: '0.78rem', fontWeight: 700, color: 'var(--white-40)' }, { fontFamily: 'var(--font-sans, system-ui, sans-serif)', fontSize: 'var(--type-heading)', letterSpacing: 'normal', textTransform: 'none', color: 'var(--text-primary)' })}>
-                Preview — {preview.length} games
-              </h3>
-              <button style={{ ...B.secondary, padding: '0.2rem 0.5rem', fontSize: '0.72rem' }} onClick={() => setPreview(null)}>
-                Re-configure
-              </button>
-            </div>
-            <div style={kx({ maxHeight: 320, overflowY: 'auto', border: '1px solid var(--white-8)', borderRadius: '2px' }, { border: KIT_LINE, borderRadius: '8px' })}>
-              <table className={styles.previewTable}>
-                <thead>
-                  <tr>
-                    <th>Round</th>
-                    <th>Date</th>
-                    <th>Home</th>
-                    <th>Away</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {preview.map((g, i) => {
-                    const dt = formatDateTime(g.scheduledAt);
-                    return (
-                      <tr key={i}>
-                        <td><span className={styles.roundBadge}>R{g.round}</span></td>
-                        <td style={{ whiteSpace: 'nowrap' }}>{dt.date} · {dt.time}</td>
-                        <td>{teamMap.get(g.homeTeamId)?.name ?? g.homeTeamId}</td>
-                        <td>{teamMap.get(g.awayTeamId)?.name ?? g.awayTeamId}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-
-        <div className={styles.modalFooter}>
-          <button style={B.secondary} onClick={onClose} disabled={saving}>Cancel</button>
-          {preview && (
-            <button style={B.primary} onClick={() => onSave(config)} disabled={saving}>
-              {saving ? 'Saving…' : `Save ${preview.length} games`}
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // ── Practice Modal ────────────────────────────────────────────────────────────
 
@@ -693,8 +535,6 @@ export default function SchedulePage() {
   /** The day the last health door took the admin to: the List opens that week even if it was folded away. */
   const [revealDay, setRevealDay] = useState<string | null>(null);
 
-  /** The generator of a plan without the club's schedule (when and where asked once, 9d2a·B). */
-  const [showGenerate, setShowGenerate] = useState(false);
   /** Generate games into the club's time (step 5, c1–c4): the division and choice it opens on. A door to House league's
    *  time closes it, and it opens again on the same choice when that window closes (`backToGenerate`). */
   const [generate, setGenerate] = useState<{ divisionId: string; through: Through } | null>(null);
@@ -984,56 +824,6 @@ export default function SchedulePage() {
   const pickView = (v: CalendarView) => { jumpTo.current = null; setView(v); };
   const step = (dir: -1 | 1) => { jumpTo.current = null; setCursorPick(stepCursor(shownView, cursor, dir)); };
 
-  // ── Generate schedule ──────────────────────────────────────────────────────
-
-  async function handlePreview(cfg: GenerateConfig): Promise<PreviewGame[]> {
-    const res = await fetch(`/api/admin/house-league/seasons/${seasonId}/schedule/generate${orgQuery}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        divisionId: selectedDivId, save: false,
-        startDate: cfg.startDate, gamesPerWeek: cfg.gamesPerWeek, gameTime: cfg.gameTime,
-        ...whereLibraryBody(cfg.where),
-      }),
-    });
-    if (!res.ok) {
-      showError('Preview failed', (await res.json()).error ?? 'Unknown error');
-      return [];
-    }
-    return (await res.json()).preview ?? [];
-  }
-
-  async function handleGenerateSave(cfg: GenerateConfig) {
-    setSaving(true);
-    const res = await fetch(`/api/admin/house-league/seasons/${seasonId}/schedule/generate${orgQuery}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        divisionId: selectedDivId, save: true,
-        startDate: cfg.startDate, gamesPerWeek: cfg.gamesPerWeek, gameTime: cfg.gameTime,
-        ...whereLibraryBody(cfg.where),
-      }),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      showError('Could not save schedule', (await res.json()).error ?? 'Unknown error');
-      return;
-    }
-    const { warnings, crossProgram } = await res.json();
-    setShowGenerate(false);
-    // Club Tier Stage 10a (Ask 3): the games outside the club's permit there, said after the save — quiet, never a refusal.
-    const outside = permitAfterSave(Object.values((crossProgram?.permitLines ?? {}) as Record<string, string>), 'game');
-    if (Array.isArray(warnings) && warnings.length) {
-      setFeedback({
-        isOpen: true, title: `${warnings.length} ${noun.toLowerCase()} clash${warnings.length !== 1 ? 'es' : ''} in the generated schedule`,
-        message: `The schedule was saved, but some games share a ${noun.toLowerCase()} at the same time — spread them across times or ${noun.toLowerCase()}s. First: ${warnings[0]}${outside ? ` ${outside.sentence}` : ''}`,
-      });
-    } else if (outside) {
-      setFeedback({ isOpen: true, title: outside.title, message: `The schedule was saved. ${outside.sentence}` });
-    }
-    await reload();
-  }
-
   // ── Practice CRUD ──────────────────────────────────────────────────────────
 
   /** h2's pencil saved: this hand-booked practice, or it and the rest of its series (each keeping its date). */
@@ -1192,7 +982,7 @@ export default function SchedulePage() {
   // a window unmounted by that swap would stand and drop its Back step twice (/review 2026-10-27, ?time=1).
   const timeWindow = timeOpen && season ? (
     <HouseLeagueTimeWindow orgSlug={orgSlug} seasonId={seasonId} seasonName={season.name}
-      canDivide={canManage} canAsk={canAsk} schedulesHref={buildsSchedules ? `/${orgSlug}/admin/schedules` : null} openOn={timeOn ?? undefined}
+      canDivide={canManage} canAsk={canAsk} schedulesHref={buildsSchedules ? giveHouseLeagueTimeHref(orgSlug) : null} openOn={timeOn ?? undefined}
       onClose={() => {
         setTimeOpen(false);
         setTimeOn(null);
@@ -1234,8 +1024,9 @@ export default function SchedulePage() {
   if (!hasAccess) return <NotYours page="houseLeague" />;
 
   const divName = selectedDiv?.name ?? '';
-  // ⚖ GENERATE GAMES (step 5): a club with the club's schedule generates into the time it gave house league; a plan
-  // without the club's schedule keeps its own generator exactly as it was (9d2a·B). The route draws the same line.
+  // ⚖ GENERATE GAMES (step 5): a club with the club's schedule generates into the time it gave house league. The older
+  // generator (typed dates, no club time) is gone (Scheduling end to end S1·F19), so a plan without the club's schedule has
+  // no Generate door at all rather than one that fails; the route refuses the same way.
   const clubTime = !!currentOrg && clubSchedulerOn(currentOrg.planId);
   /** Generate's divisions (9d2·11, "has any games" until 9d-2b publishes): two teams or more and no games yet. */
   const generable = clubTime && canManage && scheduleRead === 'ok'
@@ -1244,10 +1035,9 @@ export default function SchedulePage() {
       .filter(d => d.teams.length >= 2 && !games.some(x => x.divisionId === d.id))
     : [];
   /** Absent, never disabled, when no division can be generated (b3). */
-  const canGenerate = clubTime ? generable.length > 0 : canManage && divTeams.length >= 2;
-  const canGenerateHere = clubTime ? generable.some(d => d.id === selectedDivId) : canGenerate;
+  const canGenerate = generable.length > 0;
+  const canGenerateHere = generable.some(d => d.id === selectedDivId);
   const openGenerate = () => {
-    if (!clubTime) { setShowGenerate(true); return; }
     const on = generable.find(d => d.id === selectedDivId) ?? generable[0];
     if (on) setGenerate({ divisionId: on.id, through: 1 });
   };
@@ -1278,8 +1068,8 @@ export default function SchedulePage() {
 
   // ⚖ ONE Export (C11): Excel first, then CSV and the calendar file — the division's games. Every plan that runs a house
   // league exports (the free League plan that could not is gone, owner 2026-11-19).
-  const exportMenu = (
-    <ExportMenu formats={['xlsx', 'csv', 'ics']} disabled={divGames.length === 0}
+  const exportMenu = divGames.length === 0 ? null : (
+    <ExportMenu formats={['xlsx', 'csv', 'ics']}
       holds={{ title: `${divName ? `${divName} · ` : ''}${pluralize(divGames.length, 'game')}` }}
       onExportXLSX={handleExportXLSX} onExportCSV={handleExportCSV} onExportICS={handleExportICS} />
   );
@@ -1455,21 +1245,6 @@ export default function SchedulePage() {
 
       {body}
 
-      {/* Generate modal */}
-      {showGenerate && selectedDiv && (
-        <GenerateModal
-          divisionName={selectedDiv.name}
-          teams={divTeams}
-          venues={clubVenues}
-          sport={season?.sport}
-          orgSlug={orgSlug}
-          saving={saving}
-          onPreview={handlePreview}
-          onSave={handleGenerateSave}
-          onClose={() => setShowGenerate(false)}
-        />
-      )}
-
       {/* Generate games into the club's time (step 5, c1–c4). */}
       {generate && season && (
         <GenerateGamesWindow
@@ -1481,7 +1256,7 @@ export default function SchedulePage() {
           /* org-slug-ok: the window adds `orgQuery` (below) to every call it makes */
           api={`/api/admin/house-league/seasons/${seasonId}`}
           orgQuery={orgQuery}
-          schedulesHref={buildsSchedules ? `/${orgSlug}/admin/schedules` : null}
+          schedulesHref={buildsSchedules ? giveHouseLeagueTimeHref(orgSlug) : null}
           canAsk={canAsk}
           onTimeChanged={loadLeagueTime}
           onOpenTime={(divisionId, through) => {
@@ -1492,8 +1267,10 @@ export default function SchedulePage() {
             setTimeOpen(true);
           }}
           onSeePermit={setPermitOpen}
-          onSaved={(said, permit) => {
+          onSaved={(said, permit, divisionId) => {
             setGenerate(null);
+            // S1·8: the division just generated is the one on screen, so its games are what the admin sees.
+            setSelectedDivId(divisionId);
             if (permit) setFeedback({ isOpen: true, title: said, message: `${permit.title}. ${permit.sentence}` });
             else setNotice(said);
             void reload();

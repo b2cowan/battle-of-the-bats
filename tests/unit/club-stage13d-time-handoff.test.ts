@@ -257,9 +257,11 @@ describe('This morning: "House league asks for time" (A4)', () => {
     assert.equal(W.card.sub([{ name: 'A', askedAt: asked }, { name: 'B', askedAt: '2026-11-18T15:00:00Z' }], false, NOW), '2 seasons · oldest asked 7 days ago');
     assert.deepEqual(timeAskDoor({ permitIds: [], schedules: 0 }), { kind: 'permits' });
     assert.deepEqual(timeAskDoor({ permitIds: ['p1'], schedules: 0 }), { kind: 'new', permitId: 'p1' });
-    assert.deepEqual(timeAskDoor({ permitIds: ['p1'], schedules: 2 }), { kind: 'schedules' });
-    assert.deepEqual(timeAskDoor({ permitIds: ['p1', 'p2'], schedules: 0 }), { kind: 'schedules' });
-    assert.equal(timeAskHref('/hb/admin', { kind: 'new', permitId: 'p1' }), '/hb/admin/schedules?new=1&permit=p1');
+    // S1·3 (2026-11-27): several permits, or a schedule already, is New schedule with no permit chosen — never the Schedules list.
+    assert.deepEqual(timeAskDoor({ permitIds: ['p1'], schedules: 2 }), { kind: 'new', permitId: null });
+    assert.deepEqual(timeAskDoor({ permitIds: ['p1', 'p2'], schedules: 0 }), { kind: 'new', permitId: null });
+    assert.equal(timeAskHref('/hb/admin', { kind: 'new', permitId: 'p1' }), '/hb/admin/schedules?new=1&league=1&permit=p1');
+    assert.equal(timeAskHref('/hb/admin', { kind: 'new', permitId: null }), '/hb/admin/schedules?new=1&league=1');
     assert.equal(timeAskHref('/hb/admin', { kind: 'permits' }), '/hb/admin/permits');
   });
 });

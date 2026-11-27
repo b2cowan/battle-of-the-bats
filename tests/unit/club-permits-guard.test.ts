@@ -259,7 +259,7 @@ describe('a permit window\'s Export heads it, and its cost reads as rows (owner 
     const code = win();
     const tiles = code.slice(code.indexOf('const costTiles'), code.indexOf('const priceRows'));
     assert.deepEqual([...tiles.matchAll(/key: '(\w+)'/g)].map(m => m[1]), ['cost', 'hour'], 'no half tile, no budget tile');
-    assert.match(code, /priceGroups\(view\.places\)/, 'one row per price, not per field');
+    assert.match(code, /priceGroups\(view\.places, noun\)/, 'one row per price, not per field');
     assert.match(code, /<dl className=\{`\$\{fy\.read\} \$\{own\.budgetRead\}`\}>\s*<dt>\{W\.onTheBudget\}<\/dt>/, 'On the budget reads as a read line');
   });
 });

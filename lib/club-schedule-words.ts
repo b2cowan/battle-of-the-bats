@@ -43,14 +43,15 @@ export const SCHEDULE_WORDS = {
   onlyTheClub: 'Only the club can move or remove this practice.',
   handBackDoor: 'Hand back this practice',
   handBackQuestion: 'Hand back which practices?',
-  // Stage 11d part C (C3, Ask 10): every handed-back practice stays, and families see it as Cancelled — "stop seeing it"
-  // was true only of the untouched ones the hand-back used to delete.
-  handBackWhat: 'The club can give the time to another team. Your families see it as cancelled. Until the club gives it away, you can take it back.',
+  // Stage 11d part C (C3, Ask 10): every handed-back practice stays, marked Cancelled on the team's schedule — "stop seeing it"
+  // was true only of the untouched ones the hand-back used to delete. The words say nothing of families (S1·6, 2026-11-27: a
+  // family reads the practice only if the coach shares it).
+  handBackWhat: 'The club can give the time to another team. Until the club gives it away, you can take it back.',
   handBackScopes: { one: 'This practice only', remaining: 'This & future', all: 'All practices' },
   saveStatement: (name: string) =>
     `Saving keeps ${name} as a draft. Nothing reaches a team until you send it. On its page you can read every week, export it, change these settings and adjust it by hand.`,
   finalStatement: (slots: number, teams: number) =>
-    `Sending makes ${pluralize(slots, 'slot')} real bookings: on ${pluralize(teams, 'team')}’ schedules, on the club calendar and in the clash check. Families see their team’s slots on the team’s schedule. Nothing is emailed to a family.`,
+    `Sending makes ${pluralize(slots, 'slot')} real bookings: on ${pluralize(teams, 'team')}’ schedules, on the club calendar and in the clash check. Nothing is emailed to a family.`,
   // [marketing] Owner 2026-11-13: the bill goes only to the coaches who can open Money.
   reviewStatement: (replyBy: string | null) =>
     `Each team’s coaches see their slots, and the ones who can open Money see the bill too.${replyBy ? ` Replies are due by ${formatShortWeekdayDate(replyBy)}.` : ''} Nothing is booked or billed yet. You finalize when you’re ready, whether or not every team has replied.`,
@@ -455,14 +456,14 @@ export function teamEmail(p: {
     };
   }
   return {
-    subject: `${p.scheduleName}: ${possessive(p.teamName)} slots`,
+    subject: `${p.scheduleName}: ${possessive(p.teamName)} practices`,
     greeting: firstNames(p.recipientNames),
     paragraphs: [
-      `${p.orgName} has given ${p.teamName} ${pluralize(p.slotCount, 'slot')} at ${p.venueName}, ${range}:`,
+      `${p.orgName} has given ${p.teamName} ${pluralize(p.slotCount, 'practice')} at ${p.venueName}, ${range}:`,
     ],
     lists,
     link: { label: `Open ${possessive(p.teamName)} schedule →`, path: p.link },
-    outro: `They’re on ${possessive(p.teamName)} schedule now. Your families see them there.${p.bill ? ' The bill is on your Money › Club tab.' : ''} If you won’t use a slot, hand it back from the practice on your schedule, and the club can give it to another team.`,
+    outro: `They’re on ${possessive(p.teamName)} schedule now.${p.bill ? ' The bill is on your Money › Club tab.' : ''} If you won’t use a practice, hand it back from your schedule, and the club can give the time to another team.`,
   };
 }
 
@@ -478,7 +479,7 @@ export function billEmail(p: {
     paragraphs: [`${p.orgName} has billed ${p.teamName} for the time it got on ${p.scheduleName}.`],
     lists: [billList(p.bill)],
     link: { label: `Open ${possessive(p.teamName)} Money › Club tab →`, path: p.link },
-    outro: 'The bill is on your Money › Club tab, with each payment. Your slots stay as they were. Questions about the bill? Reply to this email; it goes to the person at the club who sent it.',
+    outro: 'The bill is on your Money › Club tab, with each payment. Your practices stay as they were. Questions about the bill? Reply to this email; it goes to the person at the club who sent it.',
   };
 }
 
@@ -674,9 +675,9 @@ export function changesEmail(p: {
   const partBills = p.partBills ?? [];
   if (partBills.length) money2.push(PART_WORDS.emailBillsOutro(partBills.length));
   return {
-    subject: `${p.scheduleName}: ${possessive(p.teamName)} slots changed`,
+    subject: `${p.scheduleName}: ${possessive(p.teamName)} practices changed`,
     greeting: firstNames(p.recipientNames),
-    paragraphs: [`${p.orgName} changed ${possessive(p.teamName)} slots on ${p.scheduleName}:`],
+    paragraphs: [`${p.orgName} changed ${possessive(p.teamName)} practices on ${p.scheduleName}:`],
     lists: [...(p.groups?.length ? changeGroupLists(p.groups) : [{ title: null, items: p.lines }]), ...partBills.map(b => ({ title: PART_WORDS.emailBillTitle(b.name, billPhrase(b.cents, b.installments.length)), items: b.installments.map(paymentLine) }))],
     link: { label: `Open ${possessive(p.teamName)} schedule →`, path: p.link },
     outro: [...money2, 'Everything else stays as it was.'].join(' '),
@@ -765,7 +766,16 @@ export const SCHEDULE_SCREEN_WORDS = {
   phoneSent: (day: string, by: string | null) => (by ? `Sent ${day} by ${by}` : `Sent ${day}`),
   phoneTeams: (teams: number, handedOut: number) => `${pluralize(teams, 'team')} · ${handedOut} handed out`,
   emptyTitle: 'No schedules yet',
-  emptyBody: 'A schedule hands the club’s time to its teams: a dome’s winter nights, a town’s field permit. Start one with New schedule.',
+  // S1·5 (W14, W14b, W15; owner 2026-11-27): what a schedule IS, by what the club has. Each ends with the door's sentence, said
+  // here for a desk and as NEW_SCHEDULE_ON_A_COMPUTER (lib/league-time-handoff.ts) on a phone, where New schedule is absent.
+  emptyBody: {
+    both: 'A schedule hands the club’s time to its rep teams and to house league. It starts from a permit, or from time you type in. You choose from three drafts, and nothing reaches a team until you send it.',
+    repOnly: 'A schedule hands the club’s time to its rep teams. It starts from a permit, or from time you type in. You choose from three drafts, and nothing reaches a team until you send it.',
+    leagueOnly: 'A schedule gives house league the club’s time. It starts from a permit, or from time you type in. Once you give house league its time, its league admins divide it into games and practices.',
+  },
+  startOne: 'Start one with New schedule.',
+  /** W16: the lede when the club has house league and no rep teams section. */
+  ledeLeagueOnly: 'The club’s time, handed out to house league. Each schedule is kept, to change it or to start next year’s from it.',
   loadFailed: 'The schedules didn’t load.',
   pageFailed: 'This schedule didn’t load.',
 

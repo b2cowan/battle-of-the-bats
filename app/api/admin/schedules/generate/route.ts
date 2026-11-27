@@ -38,7 +38,7 @@ export const POST = withObservability(async (req: Request) => {
   if (body.scheduleId && !scheduleId) return schedulerRefusal(404, 'not_found', R.notFound);
   const partOf = hasPartOf(body);
   if (partOf && scheduleId) return schedulerRefusal(400, 'bad_draft', R.notSaved);
-  const scope = { houseLeague: r.houseLeague, repTeams: r.repTeams };
+  const scope = { houseLeague: r.houseLeague, repTeams: r.repTeams, leaguePlan: r.leaguePlan };
   const [asked, loaded, part] = await Promise.all([
     readScheduleRequest(orgId, body, scope),
     scheduleId ? loadSchedule(orgId, scheduleId) : null,

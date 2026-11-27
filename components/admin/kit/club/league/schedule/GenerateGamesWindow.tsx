@@ -18,6 +18,8 @@ import s from '../time/LeagueTime.module.css';
 import g from './GenerateGames.module.css';
 import { SeePermitDoor } from './useLeagueLine';
 import AskForTime from '../time/AskForTime';
+import { useIsPhone } from '@/lib/hooks/useIsPhone';
+import { NEW_SCHEDULE_ON_A_COMPUTER } from '@/lib/league-time-handoff';
 
 /**
  * GENERATE GAMES (House League Stage 9d-2a step 5; frames c1–c4, k3, k4; ruling 9d2·3 + the owner's amendment, plan
@@ -60,7 +62,7 @@ export default function GenerateGamesWindow({
   /** `/api/admin/house-league/seasons/{id}`, and the org's `?orgSlug=`. */
   api: string;
   orgQuery: string;
-  /** The club's Schedules, for an owner or an admin (k4's door); null for a league admin. */
+  /** The door that gives house league time (`giveHouseLeagueTimeHref`), for an owner or an admin (k4's door); null for a league admin. */
   schedulesHref: string | null;
   /** Stage 13d (A3): the one gate's `askForTime` — the league admin's "Ask for time" when nothing is given. */
   canAsk: boolean;
@@ -70,9 +72,11 @@ export default function GenerateGamesWindow({
   onOpenTime: (divisionId: string, through: Through) => void;
   /** The permit warning's "See the permit" (step 7, c3): the page opens it raised over this window, the check kept. */
   onSeePermit: (permitId: string) => void;
-  onSaved: (said: string, permit: { title: string; sentence: string } | null) => void;
+  /** `divisionId` is the division just generated: the page picks it, so its games are what is on screen after the save. */
+  onSaved: (said: string, permit: { title: string; sentence: string } | null, divisionId: string) => void;
   onClose: () => void;
 }) {
+  const phone = useIsPhone();
   const [divisionId, setDivisionId] = useState(first);
   const [level, setLevel] = useState<Level>('time');
   const [through, setThrough] = useState<Through>(firstThrough ?? 1);
@@ -168,7 +172,7 @@ export default function GenerateGamesWindow({
     const { ok, data } = await readReply<GenerateSaveReply>(await post({ step: 'save', through, fingerprint: check.fingerprint }));
     setBusy(false);
     if (ok && data) {
-      onSaved(W.saved(data.saved), permitAfterSave(data.permitLines, 'game'));
+      onSaved(W.saved(data.saved), permitAfterSave(data.permitLines, 'game'), division.id);
       return;
     }
     setError(data?.error ?? W.failed);
@@ -254,7 +258,7 @@ export default function GenerateGamesWindow({
         </p>
       </>;
       footerStart = <span>{W.givenFoot(name)}</span>;
-      footer = <>{cancel}<button type="button" className="btn btn-lime" disabled={busy || picked.size === 0} onClick={() => void giveAndGoOn()}>{busy ? W.giving : W.next}</button></>;
+      footer = <>{cancel}<button type="button" className="btn btn-lime" disabled={busy || picked.size === 0} onClick={() => void giveAndGoOn()}>{busy ? W.giving : W.giveTime(name)}</button></>;
     } else {
       // k4: nothing to give. An owner or an admin gives house league more; a league admin is told who can.
       const noneGiven = time.sources.length === 0;
@@ -263,7 +267,9 @@ export default function GenerateGamesWindow({
         <div className={s.empty}>
           {schedulesHref
             ? <><p className={s.emptyNote}>{noneGiven ? LEAGUE_TIME_WORDS.noneGivenClub : LEAGUE_TIME_WORDS.noneLeftClub}</p>
-                <p className={ck.hint}>{noneGiven ? LEAGUE_TIME_WORDS.noneGivenClubHint : W.noneLeftClubHint}</p></>
+                <p className={ck.hint}>{noneGiven ? LEAGUE_TIME_WORDS.noneGivenClubHint : W.noneLeftClubHint}</p>
+                {/* S1·8 (W21): New schedule is absent on a phone, so the body says where it opens. */}
+                {phone && <p className={ck.hint}>{NEW_SCHEDULE_ON_A_COMPUTER}</p>}</>
             : <p className={s.emptyNote}>{noneGiven ? LEAGUE_TIME_WORDS.noneGivenLeagueAdmin : W.noneLeftLeagueAdmin}</p>}
           {/* Stage 13d (A3): nothing given at all — the league admin asks (an owner or an admin gives; no names, C6 A). */}
           {canAsk && noneGiven && <AskForTime api={api} orgQuery={orgQuery} askedAt={time.askedAt ?? null} />}
@@ -275,7 +281,7 @@ export default function GenerateGamesWindow({
       footerStart = <span>{schedulesHref ? LEAGUE_TIME_WORDS.nothingSaved : W.nothingSaved}</span>;
       footer = schedulesHref
         ? <><button type="button" className="btn btn-outline" onClick={onClose}>{W.close}</button>
-            <Link href={schedulesHref} className="btn btn-lime">{noneGiven ? LEAGUE_TIME_WORDS.giveSome : LEAGUE_TIME_WORDS.giveMore}</Link></>
+            {!phone && <Link href={schedulesHref} className="btn btn-lime">{noneGiven ? LEAGUE_TIME_WORDS.giveSome : LEAGUE_TIME_WORDS.giveMore}</Link>}</>
         : <button type="button" className="btn btn-lime" onClick={onClose}>{W.close}</button>;
     }
   } else if (level === 'matchups') {

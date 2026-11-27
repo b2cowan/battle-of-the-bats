@@ -344,7 +344,7 @@ export const HAND_BACK_WORDS = {
 
   // Take back which practices? (C3, Ask 11)
   takeBackQuestion: 'Take back which practices?',
-  takeBackLead: 'They come back to your schedule and are back on for your families. The club’s schedulers are told.',
+  takeBackLead: 'They come back to your schedule. The club’s schedulers are told.',
   /** "Feb 21 went to another team, so 2 can come back." — said only when some of the hand-back can't. */
   takeBackLeft: (p: { taken: readonly string[]; removed: readonly string[]; can: number }) => {
     const parts = [
@@ -356,7 +356,7 @@ export const HAND_BACK_WORDS = {
   takeBackKeep: 'Keep it handed back',
   takeBackConfirm: 'Take it back',
   takingBack: 'Taking it back…',
-  takenBackNotice: (n: number) => `${n === 1 ? 'The practice is' : `${n} practices are`} back on your schedule, and your families see ${n === 1 ? 'it' : 'them'} again.`,
+  takenBackNotice: (n: number) => `${n === 1 ? 'The practice is' : `${n} practices are`} back on your schedule.`,
   takeBackFailed: 'That couldn’t be taken back just now. Please try again.',
 
   // Ask the club for money back? (C3, Ask 12)
@@ -452,8 +452,8 @@ function askedBy(p: { askedBy: string | null; askedOn: string }): string { retur
 
 /**
  * THE HANDED-BACK PRACTICE'S SENTENCE (C2 — "the status is said once, here; the row says Handed back"): when it was
- * handed back and with how many others, then the one clause that is true now — families see it as cancelled and it can
- * come back; the time went to another team (or off the schedule); the club settled the money; it declined a late ask.
+ * handed back and with how many others, then the one clause that is true now — it can come back (nothing of families:
+ * S1·6, 2026-11-27); the time went to another team (or off the schedule); the club settled the money; it declined a late ask.
  * A coach who can't use the team's money hears who can ask (Ask 13). A WAITING late ask is `lateAskedLine`, under the
  * amber pill, instead. Days are club days (YYYY-MM-DD).
  */
@@ -490,8 +490,8 @@ export function handedBackSentence(p: {
   const head = p.slot === 'taken' ? `${lead}. The club has given this time to another team, so it can’t come back to you.`
     : p.slot === 'removed' ? `${lead}. The club has taken this time off its schedule, so it can’t come back to you.`
     : p.slot === 'returned' ? `${lead}. The club is giving this time back to ${p.teamName}: it’s back on your schedule when the club sends its changes.`
-    : p.canTakeBack ? `${lead}${others.length ? ` (${dayRange(others)})` : ''}. Your families see it as cancelled. Until the club gives the time to another team, you can take it back.`
-    : `${lead}. Your families see it as cancelled.`;
+    : p.canTakeBack ? `${lead}${others.length ? ` (${dayRange(others)})` : ''}. Until the club gives the time to another team, you can take it back.`
+    : `${lead}.`;
   const tail = p.late?.state === 'declined'
     ? `The club declined your ask for ${p.late.cents == null ? 'money' : money(p.late.cents)} back${p.late.closedOn ? ` on ${shortDay(p.late.closedOn)}` : ''}${p.late.reason ? `: “${p.late.reason}”` : '.'}`
     : !p.late && !p.canMoney && p.askCents != null

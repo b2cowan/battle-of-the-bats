@@ -565,7 +565,7 @@ describe('13 · the schedule page is the path (Club Tier 13c Session C — C4, C
     assert.match(timeWin, /\{canAsk && <AskForTime api=\{`\/api\/admin\/house-league\/seasons\/\$\{seasonId\}`\}/, 'the time window asks (13d)');
     assert.match(genWin, /\{canAsk && noneGiven && <AskForTime api=\{api\} orgQuery=\{orgQuery\} askedAt=\{time\.askedAt \?\? null\} \/>\}/, 'Generate games asks (13d)');
     const seasonPage = readCode('app/[orgSlug]/admin/house-league/seasons/[seasonId]/page.tsx');
-    assert.match(seasonPage, /\{!access\?\.askForTime\s*\? <span className=\{s\.deskOnly\}> \{SF\.noTimeHowAdmin\}<\/span>\s*: <>\{' '\}<AskForTime\b/, 'the season line asks; the owner and admin keep their sentence (13d)');
+    assert.match(seasonPage, /\{!access\?\.askForTime\s*\? \(isPhone \? SF\.noTimePhone : <>\{SF\.noTimeOwner\}[\s\S]*?giveHouseLeagueTimeHref\(orgSlug\)[\s\S]*?: <>\{SF\.noTime\}\{' '\}<AskForTime\b/, 'the season line asks; the owner and admin read the S1·3 sentence and its door (13d)');
     assert.doesNotMatch(seasonPage, /<span className=\{s\.deskOnly\}>[^<]*<AskForTime/, 'the button is never hidden with the desk-only sentence on a phone');
   });
   it('the drafts’ short warning says why and goes back to the setting, only when the setting is why (hub tab 13)', () => {

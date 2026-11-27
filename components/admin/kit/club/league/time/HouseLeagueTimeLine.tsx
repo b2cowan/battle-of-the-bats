@@ -31,7 +31,7 @@ export default function HouseLeagueTimeLine({ time, divisionId, divisionName, on
   divisionName: string;
   onOpen: () => void;
 }) {
-  const words = timeLineWords(divisionTimeLine(time.sources, divisionId));
+  const words = timeLineWords(divisionTimeLine(time.sources, divisionId), divisionName);
   const door = <button type="button" className={s.lineDoor} onClick={onOpen}>{W.line.door}</button>;
   return (
     <p className={s.line}>
@@ -46,7 +46,7 @@ export default function HouseLeagueTimeLine({ time, divisionId, divisionName, on
                     <b>{name}</b>
                     {i < words.schedules.length - 2 ? ', ' : i === words.schedules.length - 2 ? ' and ' : ''}
                   </Fragment>
-                ))}
+                ))}.
               </span>{' '}
             </>
           : <>{W.line.none(divisionName)} </>}

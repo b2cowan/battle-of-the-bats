@@ -10,6 +10,8 @@ import { isUuid } from '@/lib/utils';
 import { fiscalYearOf, readFiscalYearParam } from '@/lib/club-fiscal-year';
 import { isClosedYearError, loadFiscalSetting, refuseIfClosed } from '@/lib/club-fiscal-year-server';
 import { moveRefused } from '@/lib/club-money-route';
+import { clubSchedulerOn, isScheduleBuilder } from '@/lib/club-schedule-gate';
+import { readClubTeams, resolveScheduler } from '@/lib/club-schedule-server';
 import { readClubPlaces, readPermitTimes } from '@/lib/permit-lookup';
 import { readLinePermits, readPermitWindow, readPermitsYear, schedulesHandingOut } from '@/lib/permit-server';
 import { permitChangeOutsideGroups, permitFileOutsideGroups, PERMIT_OUTSIDE_GROUPS_WORDS } from '@/lib/permit-group-scope';
@@ -55,11 +57,24 @@ function floorRefusal(e: unknown): Response | null {
   if (/\bpermit_issuer\b/.test(msg)) return refusal(409, 'permit_issuer', 'That payee isn’t one of the club’s any more. Pick the issuer again.');
   if (/\bpermit_team\b/.test(msg)) return refusal(409, 'permit_team', 'That team isn’t one of the club’s. Pick the team again.');
   if (/\bpermit_share\b/.test(msg)) return refusal(409, 'permit_share', 'A field’s price names a facility that isn’t at the permit’s venues any more. Reload and set it again.');
-  if (/\bpermit_not_found\b/.test(msg)) return refusal(404, 'permit_not_found', 'That permit isn’t in the Venue library any more. Reload the page.');
+  if (/\bpermit_not_found\b/.test(msg)) return refusal(404, 'permit_not_found', W.permitGone);
   // A figure past what the record holds (a CHECK or a numeric overflow the form missed): said, never a 500 (/review 10a).
   const code = (e as { code?: string } | null)?.code;
   if (code === '23514' || code === '22003') return refusal(400, 'permit_value', 'A figure in this permit is out of range. Check the cost and each field’s share.');
   return null;
+}
+
+/**
+ * Whether the club has nothing to hand a permit's time to — the Schedules list's own answer (`app/api/admin/schedules/route.ts`):
+ * no rep team with a season running and no house-league season running. One gate (`resolveScheduler`), one team read.
+ * Undefined when the gate refuses this reader (the door is theirs alone and the page already gates it).
+ */
+async function nothingToScheduleFor(req: Request, orgId: string): Promise<boolean | undefined> {
+  const r = await resolveScheduler(req);
+  if ('error' in r) return undefined;
+  if (!r.canSchedule) return true;
+  const teams = await readClubTeams(orgId, { houseLeague: r.houseLeague, repTeams: r.repTeams });
+  return !teams.some(t => t.season);
 }
 
 export const GET = withObservability(async (req: Request) => {
@@ -142,8 +157,14 @@ export const GET = withObservability(async (req: Request) => {
         return !scoped || await permitFileOutsideGroups(scoped, orgId, teamId);
       };
       const read = isUuid(id) ? await readPermitWindow(orgId, id, { setting, canSave, canMoney, fileOutsideGroups }) : null;
-      if (!read) return refusal(404, 'permit_not_found', 'That permit isn’t in the Venue library any more. Reload the page.');
-      return NextResponse.json(read);
+      if (!read) return refusal(404, 'permit_not_found', W.permitGone);
+      // "Hand out this time in a schedule" is a door only where something can take the time (Scheduling end to end Stage 1,
+      // W7): asked of those who build schedules alone, by the Schedules list's own test, and its failure draws the door as
+      // before — never a failed window.
+      const nothingToSchedule = clubSchedulerOn(ctx.org.planId) && isScheduleBuilder(ctx.role)
+        ? await nothingToScheduleFor(req, orgId).catch(e => { console.error('[permits] the nothing-to-schedule read failed (the door stays):', e); return undefined; })
+        : undefined;
+      return NextResponse.json(nothingToSchedule === undefined ? read : { ...read, nothingToSchedule });
     }
     const year = readFiscalYearParam(params.get('year'), setting) ?? fiscalYearOf(today, setting);
     // The rows' flag ("2 dates off · 8 bookings on them") — one answer with the notice; a failed read draws no flag, never
@@ -273,7 +294,7 @@ export const POST = withObservability(async (req: Request) => {
     }
 
     const permit = await stored(body.id);
-    if (!permit) return refusal(404, 'permit_not_found', 'That permit isn’t in the Venue library any more. Reload the page.');
+    if (!permit) return refusal(404, 'permit_not_found', W.permitGone);
 
     // -- update-permit: the whole record, autosaved ---------------------------
     if (action === 'update-permit') {
