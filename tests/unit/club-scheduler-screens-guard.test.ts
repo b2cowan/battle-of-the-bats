@@ -241,13 +241,14 @@ describe('10 · New schedule, round two: three questions, rules as sentences, sh
   it('rules read as sentences with a pencil, open in place, and ONE Add a rule door holds every kind (Ask 6)', () => {
     const rules = code.slice(code.indexOf('const rulesSection'), code.indexOf('// ── Step 2: the drafts'));
     assert.equal(rules.match(/aria-hidden \/>\{W\.addRule\}/g)?.length, 1, 'one Add a rule');
-    assert.match(code, /className=\{!r\.whole \? sch\.ruleUnfinished : r\.idle \? sch\.ruleIdle : sch\.ruleSentence\}/);
+    // A same-time rule the window refuses (Stage 3, n-2) reads as a half-filled rule does.
+    assert.match(code, /className=\{!r\.whole \|\| r\.held \? sch\.ruleUnfinished : r\.idle \? sch\.ruleIdle : sch\.ruleSentence\}/);
     assert.match(code, /data-escape-owner=\{adding \? '' : undefined\}/, 'the menu answers Escape, never the whole window');
     assert.match(code, /aria-label=\{W\.editRule\(said\)\}/);
     assert.match(code, /aria-label=\{W\.ruleDone\}/, 'the ✓ in the pencil’s spot');
     assert.doesNotMatch(code, /W\.(addWindow|addDayOff|addFieldsBy|ruleWindows|ruleDaysOff|fieldsBy)\b/, 'no empty heading or Add door per kind');
     assert.deepEqual(Object.values(SCHEDULE_SCREEN_WORDS.ruleKinds).map(k => k.title),
-      ['Start and finish times', 'A team’s day off', 'Facilities for a group', 'Sharing a facility', 'At most, a week']);
+      ['Start and finish times', 'A team’s day off', 'Facilities for a group', 'Sharing a facility', 'At most, a week', 'Teams at the same time']);
     assert.match(rules, /\{W\.always\}/, 'the three safeguards under Always');
     assert.match(code, /useAnchoredMenu\(adding, addRef, addMenuRef/, 'the menu hangs over the window');
   });

@@ -61,6 +61,16 @@ export interface SharingRule {
   atOnce: number;
 }
 
+/** Teams at the same time (Club schedules Stage 3, R1, R9, R10): these teams — named, or a group's (the same picker as
+ *  sharing's) — at the same start in the same building, each on its own place (`same`; a side is a place, round 1 Ask
+ *  7 A), or never at the same start (`never`). It tries, it never guarantees (R2), and a share stays the limit (R4).
+ *  Named by teams only: no reason is ever stored (R10). */
+export interface SameTimeRule {
+  teamIds: string[];
+  groupIds: string[];
+  when: 'same' | 'never';
+}
+
 /** Earliest and latest start by age group ("9U AA and 11U AA finish by 8:00 p.m."). Null = any time. */
 export interface StartWindow {
   teamIds: string[];
@@ -99,6 +109,10 @@ export interface ScheduleRules {
   fieldsBy: FieldsBy[];
   /** Sharing a facility (Stage 11c). A team is in one rule at most. */
   sharing: SharingRule[];
+  /** Teams at the same time (Stage 3). Absent on every shape saved before it: read as none. The reader checks the shape;
+   *  what needs the teams' names and the time — a team in a sharing rule too (Ask 11), a group that can never line up
+   *  (R6) — is `sameTimeRefusal` (`lib/club-schedule-same-time.ts`), asked by the window and the routes alike. */
+  sameTime: SameTimeRule[];
 }
 
 export interface ScheduleSettings {
@@ -130,10 +144,11 @@ export const SETTINGS_LIMITS = {
   daysOff: 200,
   fieldsBy: 20,
   sharing: 20,
+  sameTime: 20,
 } as const;
 
 export function defaultRules(): ScheduleRules {
-  return { windows: [], maxPerDay: null, maxPerWeek: null, avoidGameDays: true, avoidBookings: true, noBackToBack: false, daysOff: [], fieldsBy: [], sharing: [] };
+  return { windows: [], maxPerDay: null, maxPerWeek: null, avoidGameDays: true, avoidBookings: true, noBackToBack: false, daysOff: [], fieldsBy: [], sharing: [], sameTime: [] };
 }
 
 export function defaultSettings(): ScheduleSettings {
@@ -159,10 +174,17 @@ export interface SharingPool {
  * EACH SHARING RULE'S TEAMS among `teams` (a group's rule follows the group: a team added to Junior shares too). A team
  * two rules name stays in the first — the reader refuses that on every save, so only a hand-made shape reaches here.
  */
+/** A rule's teams among `teams` — named, or in a group it names (a group's rule follows the group) — in the order given.
+ *  The one reading of "who a rule names", for sharing and the same-time rule alike. */
+export function ruleMembers<T extends { id: string; groupId: string | null }>(rule: { teamIds: readonly string[]; groupIds: readonly string[] }, teams: readonly T[]): T[] {
+  const named = new Set(rule.teamIds), groups = new Set(rule.groupIds);
+  return teams.filter(t => named.has(t.id) || (!!t.groupId && groups.has(t.groupId)));
+}
+
 export function sharingPools(sharing: readonly SharingRule[], teams: readonly { id: string; groupId: string | null }[]): { pools: SharingPool[]; poolOf: Map<string, number> } {
   const poolOf = new Map<string, number>();
   const pools = sharing.map((rule, i) => {
-    const teamIds = teams.filter(t => !poolOf.has(t.id) && (rule.teamIds.includes(t.id) || (!!t.groupId && rule.groupIds.includes(t.groupId)))).map(t => t.id);
+    const teamIds = ruleMembers(rule, teams).filter(t => !poolOf.has(t.id)).map(t => t.id);
     for (const t of teamIds) poolOf.set(t, i);
     return { atOnce: rule.atOnce, teamIds };
   });
@@ -189,11 +211,11 @@ export function slotRoom(teamIds: readonly string[], weight: number, pools: { po
 }
 
 /**
- * A SAVED OR COPIED SHARING RULE, made to fit the teams running a season now (Settings…, Copy a schedule): a team whose
+ * A SAVED OR COPIED SHARING (OR SAME-TIME) RULE, made to fit the teams running a season now (Settings…, Copy a schedule): a team whose
  * season ended leaves it, and a rule left naming nobody goes — a stale team would have every count and Generate refused
  * (the lesson of the copied facility rule, 2026-10-12). A group stays: it follows whoever is in it now.
  */
-export function sharingInSeason(sharing: readonly SharingRule[], running: ReadonlySet<string>): SharingRule[] {
+export function sharingInSeason<R extends { teamIds: readonly string[]; groupIds: readonly string[] }>(sharing: readonly R[], running: ReadonlySet<string>): R[] {
   return sharing.map(s => ({ ...s, teamIds: s.teamIds.filter(t => running.has(t)) })).filter(s => s.teamIds.length + s.groupIds.length > 0);
 }
 
@@ -381,6 +403,22 @@ export function readScheduleSettings(raw: unknown, known: {
     }
   }
 
+  /** WHO A TEAM RULE NAMES (sharing, and teams at the same time): its teams and groups, each the club's, and its running
+   *  members — through their groups when the groups are known — with whether any of them is ticked. */
+  const readWho = (s: Record<string, unknown>, noun: 'sharing' | 'same-time'):
+    { teamIds: string[]; groupIds: string[]; members: string[]; anyTicked: boolean } | SettingsRefusal => {
+    const sTeams = ids(s?.teamIds ?? []), sGroups = ids(s?.groupIds ?? []);
+    if (!sTeams || !sGroups || !(sTeams.length + sGroups.length)) return no('bad_rule', `A ${noun} rule needs its teams.`);
+    if (known.teamIds && sTeams.some(t => !known.teamIds!.has(t))) return no('bad_rule', `A ${noun} rule names a team with no season running. Take it out of the rule.`);
+    if (known.groupIds && sGroups.some(g => !known.groupIds!.has(g))) return no('bad_rule', `A ${noun} rule names a group that isn’t the club’s.`);
+    const members = known.groupOf
+      ? ruleMembers({ teamIds: sTeams, groupIds: sGroups }, [...known.groupOf].map(([id, groupId]) => ({ id, groupId }))).map(t => t.id)
+      : sTeams;
+    // No ticked team in it (named, or in a group it names when the groups are known): it would do nothing.
+    const anyTicked = members.some(t => ticked.has(t)) || (!known.groupOf && sGroups.length > 0);
+    return { teamIds: sTeams, groupIds: sGroups, members, anyTicked };
+  };
+
   // ── Sharing a facility (Stage 11c Ask 1) ──
   {
     const list = (Array.isArray(rr.sharing) ? rr.sharing : []) as Record<string, unknown>[];
@@ -388,24 +426,34 @@ export function readScheduleSettings(raw: unknown, known: {
     // Each running team's rule, through its groups when they are known — "a team in two sharing rules" is refused.
     const ruleOf = new Map<string, number>();
     for (const [i, s] of list.entries()) {
-      const sTeams = ids(s?.teamIds ?? []), sGroups = ids(s?.groupIds ?? []);
-      if (!sTeams || !sGroups || !(sTeams.length + sGroups.length)) return no('bad_rule', 'A sharing rule needs its teams.');
+      const who = readWho(s, 'sharing');
+      if ('ok' in who) return who;
+      const { teamIds: sTeams, groupIds: sGroups, members } = who;
       const atOnce = wholeIn(s?.atOnce, L.atOnce.min, L.atOnce.max);
       if (atOnce === null) return no('bad_rule', 'A sharing rule shares a facility between 2 and 4 teams at once.');
-      if (known.teamIds && sTeams.some(t => !known.teamIds!.has(t))) return no('bad_rule', 'A sharing rule names a team with no season running. Take it out of the rule.');
-      if (known.groupIds && sGroups.some(g => !known.groupIds!.has(g))) return no('bad_rule', 'A sharing rule names a group that isn’t the club’s.');
-      const members = known.groupOf
-        ? [...known.groupOf].filter(([t, g]) => sTeams.includes(t) || (!!g && sGroups.includes(g))).map(([t]) => t)
-        : sTeams;
       for (const t of new Set(members)) {
         if (ruleOf.has(t) && ruleOf.get(t) !== i) return no('bad_rule', 'A team is in two sharing rules. Take it out of one.');
         ruleOf.set(t, i);
       }
       if (rules.sharing.some(x => x.groupIds.some(g => sGroups.includes(g)))) return no('bad_rule', 'A team is in two sharing rules. Take it out of one.');
-      // No ticked team in it (named, or in a group it names when the groups are known): it would share nothing.
-      const anyTicked = members.some(t => ticked.has(t)) || (!known.groupOf && sGroups.length > 0);
-      if (!anyTicked) return no('bad_rule', 'A sharing rule names no ticked team. Tick one of its teams, or remove the rule.');
+      if (!who.anyTicked) return no('bad_rule', 'A sharing rule names no ticked team. Tick one of its teams, or remove the rule.');
       rules.sharing.push({ teamIds: sTeams, groupIds: sGroups, atOnce });
+    }
+  }
+
+  // ── Teams at the same time (Club schedules Stage 3, R1, R9) — the shape; the teams' names and the time are
+  // `sameTimeRefusal`'s ──
+  {
+    const list = (Array.isArray(rr.sameTime) ? rr.sameTime : []) as Record<string, unknown>[];
+    if (list.length > L.sameTime) return no('bad_rule', 'Too many same-time rules.');
+    for (const s of list) {
+      const who = readWho(s, 'same-time');
+      if ('ok' in who) return who;
+      const when = s?.when;
+      if (when !== 'same' && when !== 'never') return no('bad_rule', 'A same-time rule needs its When: at the same time, or never.');
+      // A rule naming fewer than two ticked teams does nothing (the window shows it "not in use"), so it is kept, never
+      // refused — unlike a sharing rule, it moves no ceiling.
+      rules.sameTime.push({ teamIds: who.teamIds, groupIds: who.groupIds, when });
     }
   }
 
@@ -418,13 +466,13 @@ export function readScheduleSettings(raw: unknown, known: {
   };
 }
 
-/** How many optional rules are on — each start-time rule, team's day off, facility rule, sharing rule and weekly cap
- *  counts once, as does each safeguard under Always. The daily practice limit sits visibly in Who, and how much.
+/** How many optional rules are on — each start-time rule, team's day off, facility rule, sharing rule, same-time rule
+ *  and weekly cap counts once, as does each safeguard under Always. The daily practice limit sits visibly in Who, and how much.
  *  Prime time is not a rule (it sits
  *  in Who, and how much). The dome's: Field 5 · Field 6 only for Junior, 9U AA and 11U AA share a facility, 13U AAA off
  *  Sun, Dec 20, game days, bookings = 5. */
 export function rulesOn(rules: ScheduleRules): number {
-  return rules.windows.length + rules.fieldsBy.length + rules.daysOff.length + rules.sharing.length
+  return rules.windows.length + rules.fieldsBy.length + rules.daysOff.length + rules.sharing.length + rules.sameTime.length
     + (rules.maxPerWeek != null ? 1 : 0)
     + (rules.avoidGameDays ? 1 : 0) + (rules.avoidBookings ? 1 : 0) + (rules.noBackToBack ? 1 : 0);
 }

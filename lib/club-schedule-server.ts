@@ -32,6 +32,7 @@ import { partIsGone } from './club-schedule-family-send';
 import { clubDay, keptHandBacks, waitingAsksOfSchedule, type KeptHandBack } from './club-hand-back-reads';
 import { scheduleMoney, type ScheduleMoney } from './club-money-reads';
 import { HOUSE_LEAGUE, holdersOf, isProgramHolder, storedHolders, teamsOnly, type ProgramEmbed } from './club-schedule-holders';
+import { sameTimeRefusal } from './club-schedule-same-time';
 import { readScheduleSlotsIn } from './club-schedule-others-server';
 import { engineSlotOf, leagueKeptSlots, pinnedSlots, slotsWithPinned, timeKeeping, type KeepChange, type Keeping } from './club-schedule-keep';
 import { isLegalMask, maskOf, maskProp, partsOverlap, sortMasks, STORABLE_MASKS, WHOLE, type FieldSections } from './field-parts';
@@ -1460,9 +1461,18 @@ export async function readScheduleRequest(orgId: string, body: Record<string, un
   if (t.time.datesOff.some(d => d.venueIds?.some(v => !places.venueName.has(v)))) return { ok: false, response: refusal(400, 'bad_time', 'Pick the date off’s parks again.') };
   // No team rule reaches house league (Stage 11b): its league admins divide its time, and it shares a slot with nobody.
   const r = settings.value.rules;
-  if ([...r.windows.flatMap(w => w.teamIds), ...r.daysOff.map(d => d.teamId), ...r.fieldsBy.flatMap(f => f.teamIds), ...r.sharing.flatMap(s => s.teamIds)].some(isProgramHolder)) {
+  if ([...r.windows.flatMap(w => w.teamIds), ...r.daysOff.map(d => d.teamId), ...r.fieldsBy.flatMap(f => f.teamIds), ...r.sharing.flatMap(s => s.teamIds), ...r.sameTime.flatMap(s => s.teamIds)].some(isProgramHolder)) {
     return { ok: false, response: refusal(400, 'bad_rule', R.ruleNamesHouseLeague) };
   }
+  // Teams at the same time (Stage 3): a team in a sharing rule too (Ask 11 A), a team in two at-the-same-time rules, two
+  // teams together and apart, and a group that can never line up (R6) — the window's own check on the same time it cut,
+  // asked again. Only when the rules are SENT (Generate, Save, a regenerate): an edit on the stored schedule (take a
+  // permit off) never reads a body's settings, so a rule saved earlier never blocks it. R6's cut is the time's own
+  // (`checkTime`), and only when an at-the-same-time rule needs it; a time `checkTime` refuses is refused later in its own
+  // words, so R6 then waits.
+  const cut = settings.value.rules.sameTime.some(x => x.when === 'same') ? checkTime(t.time, settings.value, places, () => 1) : null;
+  const sameTime = sameTimeRefusal(settings.value, running, cut?.ok ? cut.slots : null);
+  if (sameTime) return { ok: false, response: refusal(400, 'bad_rule', sameTime) };
   return { ok: true, value: { time: t.time, teams, running, places, settings: settings.value } };
 }
 

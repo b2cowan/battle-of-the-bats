@@ -1069,7 +1069,8 @@ No migration expected (the rule is one more entry in the schedule's settings).
 - [ ] House league (round 2 Ask 6 A): the rule in `PracticeTimeWindow.tsx` under "Hand it to the teams"; the planner
       (`planPractices`, `lib/league-practice-time.ts`) places a linked team at its partner's existing start where it can;
       R6 from both divisions' time; one notice line per rule.
-- [ ] `lib/club-schedule-settings.ts`: the rule's shape, limits and validator beside `sharing`; `rulesOn`, `defaultRules`.
+- [x] `lib/club-schedule-settings.ts`: the rule's shape, limits and validator beside `sharing`; `rulesOn`, `defaultRules`.
+      **Built in Session 3A, 2026-11-27** (build notes under the build prompt).
 - [ ] `lib/club-schedule-engine.ts`: a per-week step between `needsFor` and `planWeek` that picks starts where every
       member is eligible, free and still owed a slot, with enough free fields in one place, and hands the result to the
       week as kept slots. Linked teams are left out of `lastPass`; `holdable` drops a linked placement whole or not at
@@ -1136,6 +1137,56 @@ the same time" / "never at the same time", teams only, R10), its limits and vali
 `rulesOn` and `defaultRules`; "Add a rule" in New schedule and Settings…; R6 (a group that can never line up, from what
 the form holds — game days go to the report, they can't be known there) and Ask 11 A (a team in a sharing rule and a
 same-time rule) refused on entry, in the window and on the server. Tests: the validator, the refusals.
+
+**Session 3A build notes (2026-11-27, built; commit at the owner's word).** What 3B, 3C and 3D meet:
+- **The shape:** `rules.sameTime: SameTimeRule[]` = `{teamIds, groupIds, when: 'same' | 'never'}` (groups allowed: "the
+  same picker as sharing's", s-2). Absent on every older shape and read as `[]`; no migration (the settings JSON).
+  `SETTINGS_LIMITS.sameTime` = 20 rules; no team count limit beyond R6's places. `rulesOn` counts each.
+- **Two layers of refusal.** The reader (`readScheduleSettings`) checks the SHAPE (teams, When, known teams and groups, a
+  ticked team), as sharing's (one `readWho` serves both). Everything that needs names or the time is
+  `lib/club-schedule-same-time.ts`: `sameTimeProblems(rules, ticked, slots | null)` answers every rule at once, in the
+  rules' order (the window, memoised on the rules, ticks and time); `sameTimeRefusal(settings, teams, slots | null)` is
+  its first refusal. The routes ask it once, in `readScheduleRequest` (Generate, Save, a regenerate — wherever the body
+  SENDS settings), R6 on `checkTime`'s cut of the sent time (made only when an at-the-same-time rule needs it; a time
+  `checkTime` refuses is refused later in its own words). ⚠ **Not in `cutKeeping`** (the /simplify pass put it there and
+  /review reverted it, 2026-11-27): that path also serves an edit on the STORED schedule — take a permit off, through
+  `requestOnStored` — so a rule saved earlier would have blocked it; and its cut drops the past and the family's places,
+  which the window's cut can't see, so window and server disagreed. The order per rule: Ask 11, a team in two
+  at-the-same-time rules, two teams together and apart, R6. A rule naming fewer than two ticked teams does nothing,
+  anywhere: it refuses nothing, is refused nowhere (the reader keeps a rule with no ticked team, unlike sharing's), and
+  reads "not in use" in the window (idle by its members, groups followed).
+- **R6's reasons are each true of the whole time** (the /review pass): places, then days, then times, each asked of every
+  start; then `noStartFits` (each alone leaves a start, never the same one — not drawn, worded for `/marketing`); then
+  the facilities kept for a group, by a matching on augmenting paths (a plain search went factorial on a large group).
+- **Owed, not done here: `docs/agents/db/DATA_DICTIONARY.md`'s `club_schedules.settings` entry** should list
+  `rules.sameTime: [{ teamIds, groupIds, when: 'same' | 'never' }]` (≤ 20, absent reads as none, still `v: 2`). The file
+  carried another session's uncommitted edits on 2026-11-27, so 3A left it alone; 3B adds the line (no schema change, so
+  `check:dictionary` stays green either way).
+- **One reading of the rules:** `ruleChecks` (`lib/club-schedule-engine.ts`) — days off, start and finish times, facilities
+  kept for a group — is what the drafts' `eligible` and R6 both read; `ruleMembers` (`lib/club-schedule-settings.ts`) is
+  "who a rule names" for sharing and the same-time rule alike.
+- **⚖ Calls made in the build, for the owner (not drawn):** (1) **Ask 11 refuses a sharing team in BOTH choices**, not
+  only "At the same time": a sharing pair kept apart by a Never rule contradicts itself, and loosening later costs
+  nothing while tightening later would refuse saved schedules. (2) **A team may be in only one at-the-same-time rule**
+  (A+B and B+C would be one group of three; the club puts them in one rule) — 3B's group step relies on it: **groups
+  are disjoint**. (3) **Two teams may not be both together and apart.** Never rules may overlap freely.
+- **R6 reads the drafts' own cut** (the window: `sameTimeSlots` → `cutSlots`, no prime, no prices; the routes: the cut
+  itself): one start in one building is
+  every slot of the cut at that venue and moment, and the cut never cuts overlapping parts at one start, so a side
+  counts as a place (Ask 7 A) with no bit arithmetic of R6's own. It is a funnel — days (weekly and dated days off) →
+  start and finish times → enough places → facilities kept for a group (a small matching) — and names the first
+  reason that empties it. It knows nothing of game days or bookings (n-1: the report's). It counts a place at a start
+  only on dates the block runs, so two blocks in different months never add up to one start's places.
+- **The window:** a sixth kind in Add a rule, last ("Teams at the same time"); in the list after sharing; Teams +
+  When; the hint by When; a refused rule shows its reason in amber in the hint's place (`.ruleHintWarn`), reads
+  "{title}: {short}" closed (the half-filled rule's class), and stops Generate as a half-filled rule does (error line
+  + Rules opened). The cut is memoised on the time and only made while an at-the-same-time rule is held. **The live
+  count (`previewOnly`) is asked WITHOUT `sameTime`** (`withoutSameTime`): a share is the limit (R4), so the rule moves
+  no figure, and a refused rule must not blank the counts and say itself a second time over the teams. If 3B's preview
+  ever wants a same-time figure, send the rules and drop the count's refusal display for `bad_rule` instead.
+- **For 3B:** the engine reads `settings.rules.sameTime` — members through `ruleMembers` (named, or a group's,
+  among the ticked teams); a rule with fewer than two ticked members does nothing; house league is never a member
+  (the route refuses it by the same check as every rule).
 
 **Session 3B — the engine and the report.** The per-week step between `needsFor` and `planWeek` (the checklist above:
 starts where every member is eligible, free and still owed a slot, with enough free places in one building at one start —
@@ -1321,7 +1372,14 @@ Migration only if Stage 4's record needs it.
 
 - [ ] "Teams at the same time" / "Never at the same time" — the rule's names in "Add a rule" — the club's schedule builder
 - [ ] The per-rule report sentences (placed together, could not, and each reason) — draft cards and the "why" window
-- [ ] The entry-time refusal for a group that can never line up — New schedule
+- [ ] The entry-time refusal for a group that can never line up — New schedule. Built in 3A as `SAME_TIME_WORDS`
+      (`lib/club-schedule-words.ts`): R6's three faces and its six reasons, Ask 11's drawn sentence, the When choice and
+      its two hints (s-2's "working words"), and **two refusals the drawing never drew** — "{team} is in two “at the same
+      time” rules. Put the teams in one rule, or take it out of one." and "{a} and {b} are in a rule to be at the same time
+      and a rule never to be. Take them out of one." — and R6's undrawn seventh reason, "no start has room for all of
+      them on a day they’re all free and inside their start and finish times"; and "not in use: none of its teams is
+      ticked" now also reads on a rule with ONE ticked team (true of none of the others; worth a look). The reader's shape refusals ("A same-time rule needs its When: …")
+      are in `lib/club-schedule-settings.ts`, as sharing's are.
 - [ ] The trade proposal, the answer and the club's notice — coaches and the schedule's builders
 - [ ] The per-schedule switch's label — the schedule's settings
 - [x] **Settled 2026-11-27 (the Stage 2 /marketing pass; owner: "Comma for one place").** Every word below kept as

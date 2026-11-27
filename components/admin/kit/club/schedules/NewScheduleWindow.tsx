@@ -60,12 +60,13 @@ import { formatTimeRange, joinWithAnd, pluralize, possessive } from '@/lib/utils
 import { useAnchoredMenu, useDismissable } from '@/lib/overlay-hooks';
 import { addCalendarDays, formatShortWeekdayDate, formatStoredDate, isCalendarDate, tournamentToday } from '@/lib/timezone';
 import { WEEKDAY_OPTIONS, facilityListWords, renewedName } from '@/lib/permit-words';
-import { rulesOn, type ScheduleSettings } from '@/lib/club-schedule-settings';
+import { ruleMembers, rulesOn, type ScheduleSettings } from '@/lib/club-schedule-settings';
 import {
-  EMPTY_SETTINGS, figureOf as figureIn, groupsIn, newKey, positive, ruleApplies, ruleIsWhole, settingsDraftOf, settingsOf as settingsFromDraft, teamsIn, wholeWeekly,
-  type DayOffRule, type FieldsRule, type SettingsDraft, type ShareRule, type WindowRule,
+  EMPTY_SETTINGS, figureOf as figureIn, groupsIn, newKey, positive, ruleApplies, ruleIsWhole, sameTimeSent, settingsDraftOf, settingsOf as settingsFromDraft, teamsIn, wholeWeekly,
+  type DayOffRule, type FieldsRule, type SameTimeDraft, type SettingsDraft, type ShareRule, type WindowRule,
 } from '@/lib/club-schedule-form';
-import { PART_WORDS, SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W, rowPlacesWords, sharingSentence, sharingWho } from '@/lib/club-schedule-words';
+import { PART_WORDS, SAME_TIME_WORDS, SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W, rowPlacesWords, sharingSentence, sharingWho } from '@/lib/club-schedule-words';
+import { sameTimeProblems, sameTimeSlots, type SameTimeProblem } from '@/lib/club-schedule-same-time';
 import { GAP_WORDS as GAPS, scheduleGaps, teamSubject, teamsWords } from '@/lib/club-schedule-gaps';
 import { bookedWords } from '@/lib/club-schedule-document';
 import { familyUseOf, partFromFor, partLabelFor, type PartRead } from '@/lib/club-schedule-family';
@@ -172,7 +173,9 @@ const EMPTY: Draft = {
 
 /** A dates-off merge where every row says its parks (Settings… and "Take … off"): no defaults to read. */
 const NO_PARKS: DateOffParks = { parks: [], permitParks: () => [] };
-type ListName = 'rows' | 'datesOff' | 'windows' | 'daysOff' | 'fieldsBy' | 'sharing';
+type ListName = 'rows' | 'datesOff' | 'windows' | 'daysOff' | 'fieldsBy' | 'sharing' | 'sameTime';
+/** The settings the live count asks with: every rule but Teams at the same time (see `previewBody`). */
+const withoutSameTime = (s: ScheduleSettings): ScheduleSettings => ({ ...s, rules: { ...s.rules, sameTime: [] } });
 type RowOf<K extends ListName> = Draft[K] extends readonly (infer R)[] ? R : never;
 
 /** The optional weekly cap's key when it opens in place. The daily limit is a visible basic setting. */
@@ -673,7 +676,8 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
   }, [draft.rows, draft.venueId, draft.facilityIds, draft.facilityParts, draft.startsOn, draft.endsOn, venue, permitOrder, partOf, permitById]);
   /** The places each permit holds, by venue (pick-fields, Stage 1): what a permit row's Facilities list offers, and what
    *  its card says is left off. */
-  const permitHeld = useMemo(() => permitPlaces(inputs?.permits ?? [], new Map(places.map(p => [p.venueId, p.facilities.map(f => f.id)]))), [inputs, places]);
+  const venueFacilities = useMemo(() => new Map(places.map(p => [p.venueId, p.facilities.map(f => f.id)])), [places]);
+  const permitHeld = useMemo(() => permitPlaces(inputs?.permits ?? [], venueFacilities), [inputs, venueFacilities]);
   /** The parks the time uses, and each permit's — what a date off's "Applies to" offers and defaults to (P5 A). */
   // A part's dates off are its own (tab 3, note 4): its parks are its own rows'.
   const offParks = useMemo(() => parksCtx(draft.rows), [parksCtx, draft.rows]);
@@ -682,6 +686,26 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
     startsOn: draft.startsOn, endsOn: draft.endsOn, blocks: settled.blocks,
     datesOff: mergeDatesOff(draft.datesOff.filter(o => isCalendarDate(o.day)), offParks),
   }), [draft.startsOn, draft.endsOn, draft.datesOff, settled, offParks]);
+  /** The time cut as the drafts would cut it — what R6 reads (Club schedules Stage 3: a same-time group that can never
+   *  line up, caught as the teams are picked, n-1). Only while an at-the-same-time rule is held and the dates are whole. */
+  const anySameTime = draft.sameTime.some(r => r.when === 'same');
+  const sameTimeCut = useMemo(() => {
+    const { startsOn, endsOn, blocks, datesOff } = timeBody;
+    if (!anySameTime || !blocks.length || !isCalendarDate(startsOn) || !isCalendarDate(endsOn) || endsOn < startsOn) return null;
+    const time = { startsOn, endsOn, datesOff, blocks: blocks.filter(b => b.venueId).map((b, i) => ({ ...b, id: String(i) })) };
+    return sameTimeSlots(time, { slotMinutes: draft.slotMinutes, changeoverMinutes: draft.changeoverMinutes }, venueFacilities);
+  }, [anySameTime, timeBody, draft.slotMinutes, draft.changeoverMinutes, venueFacilities]);
+  /** Each sent same-time rule's refusal, by its key — asked as the routes ask it (the rules as they would be sent), once per
+   *  change to the rules, the ticks or the time, never on a keystroke elsewhere. */
+  const sameTimeHeld = useMemo(() => {
+    const held = new Map<string, SameTimeProblem>();
+    if (!draft.sameTime.length) return held;
+    const ids = inOrder.map(t => t.id);
+    const rules = settingsFromDraft({ ...EMPTY_SETTINGS, windows: draft.windows, daysOff: draft.daysOff, fieldsBy: draft.fieldsBy, sharing: draft.sharing, sameTime: draft.sameTime }, ids).rules;
+    const problems = sameTimeProblems(rules, inOrder.filter(t => !isProgramHolder(t.id)), sameTimeCut);
+    sameTimeSent({ sameTime: draft.sameTime }, new Set(ids)).forEach((r, i) => { if (problems[i]) held.set(r.key, problems[i]); });
+    return held;
+  }, [draft.sameTime, draft.windows, draft.daysOff, draft.fieldsBy, draft.sharing, inOrder, sameTimeCut]);
   /** Find the time's reading, while it is open. The form's own time rides along, so it is never offered again. */
   // A finished row with no venue yet is left out (the route refuses a row without one): it holds no place to take.
   const findBlocks = timeBody.blocks.filter(b => b.venueId);
@@ -711,8 +735,10 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
   const [summary, setSummary] = useState<GenerateSummary | null>(null);
   const [previewError, setPreviewError] = useState('');
   // Not while the opening screen is up: a permit's page pre-fills the time before anything is chosen (/review 2026-10-13).
+  // The count leaves out Teams at the same time (Stage 3): a share is the limit (R4), so the rule never moves a figure —
+  // as the window never sends a rule that can't count (a half-filled one, an idle one).
   const previewBody = useMemo(() => (!choosing && timeReady && percentHundredths <= 10000
-    ? { ...timeBody, settings: settingsBody(true), startedFromPermitId: permitId, scheduleId: editing?.schedule.id ?? null, ...(partOf ? { partOf: partOf.schedule.id } : {}), previewOnly: true }
+    ? { ...timeBody, settings: withoutSameTime(settingsBody(true)), startedFromPermitId: permitId, scheduleId: editing?.schedule.id ?? null, ...(partOf ? { partOf: partOf.schedule.id } : {}), previewOnly: true }
     : null), [choosing, timeReady, percentHundredths, timeBody, settingsBody, permitId, editing, partOf]);
   const previewKey = previewBody ? JSON.stringify(previewBody) : '';
   const latest = useRef(0);
@@ -756,6 +782,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
     if (draft.method !== 'even' && tickedWithFigure.length !== inOrder.length) return W.needFigures;
     if (percentHundredths > 10000) return W.over100(String((percentHundredths - 10000) / 100));
     if (unfinishedRule) return W.ruleUnfinished;
+    if (heldRule) return heldRule;
     return null;
   };
 
@@ -773,7 +800,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
   async function generate(nextRound: number) {
     if (busy) return;
     const p = problem();
-    if (p) { setError(p); if (unfinishedRule) setRulesOpen(true); return; }
+    if (p) { setError(p); if (unfinishedRule || heldRule) setRulesOpen(true); return; }
     setBusy(true); setError('');
     try {
       const from = { time: timeBody, settings: settingsBody(false) };
@@ -1389,27 +1416,36 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
     daysOff: (d: DayOffRule) => (d.when === 'date' ? W.dayOffDate(teamName(d.teamId), formatShortWeekdayDate(d.date)) : W.dayOffWeekly(teamName(d.teamId), DAY_NAMES[Number(d.when)])),
     fieldsBy: (f: FieldsRule) => W.fieldsOnly(facilityNames(f.facilityIds), whoWords(f.who)),
     sharing: (r: ShareRule) => sharingSentence(shareWho(r.who), r.atOnce),
+    sameTime: (r: SameTimeDraft) => SAME_TIME_WORDS.sentence(shareWho(r.who), r.when),
   };
   const weekCapWords = draft.maxPerWeek ? W.capWeek(Number(draft.maxPerWeek)) : null;
   type RuleKind = keyof typeof W.ruleKinds;
-  /** An optional rule as its row: its name, whether it is whole, and its sentence. */
-  type RuleRow = { key: string; words: string; whole: boolean; idle?: boolean } & (
+  /** An optional rule as its row: its name, whether it is whole, and its sentence — and, `held`, a same-time rule the
+   *  window refuses (Ask 11 A, R6), which stops Generate as a half-filled rule does (n-2). */
+  type RuleRow = { key: string; words: string; whole: boolean; idle?: boolean; held?: SameTimeProblem } & (
     | { kind: 'fieldsBy'; row: FieldsRule } | { kind: 'sharing'; row: ShareRule } | { kind: 'windows'; row: WindowRule }
-    | { kind: 'daysOff'; row: DayOffRule } | { kind: 'weekCap'; row: null });
-  // The facility rules first, then sharing, the times, the days off and the optional weekly cap.
+    | { kind: 'daysOff'; row: DayOffRule } | { kind: 'sameTime'; row: SameTimeDraft } | { kind: 'weekCap'; row: null });
+  const settingsNow = settingsBody(false);
+  // The facility rules first, then sharing and teams at the same time (both about which teams go together, s-1), the
+  // times, the days off and the optional weekly cap.
   const ruleRows: RuleRow[] = [
     ...draft.fieldsBy.map(row => ({ kind: 'fieldsBy' as const, row, key: row.key, whole: ruleIsWhole.fieldsBy(row), idle: !ruleApplies.fieldsBy(row, tickedSet), words: sentence.fieldsBy(row) })),
     ...draft.sharing.map(row => ({ kind: 'sharing' as const, row, key: row.key, whole: ruleIsWhole.sharing(row), idle: !ruleApplies.sharing(row, tickedSet), words: sentence.sharing(row) })),
+    // Idle by its members, groups followed: a rule naming fewer than two ticked teams does nothing, anywhere.
+    ...draft.sameTime.map(row => ({ kind: 'sameTime' as const, row, key: row.key, whole: ruleIsWhole.sameTime(row),
+      idle: ruleMembers({ teamIds: teamsIn(row.who), groupIds: groupsIn(row.who) }, inOrder).length < 2, held: sameTimeHeld.get(row.key), words: sentence.sameTime(row) })),
     ...draft.windows.map(row => ({ kind: 'windows' as const, row, key: row.key, whole: ruleIsWhole.windows(row), idle: !ruleApplies.windows(row, tickedSet), words: ruleIsWhole.windows(row) ? sentence.windows(row) : '' })),
     ...draft.daysOff.map(row => ({ kind: 'daysOff' as const, row, key: row.key, whole: ruleIsWhole.daysOff(row), idle: !ruleApplies.daysOff(row, tickedSet), words: ruleIsWhole.daysOff(row) ? sentence.daysOff(row) : '' })),
     ...(weekCapWords || openRule === WEEK_CAP ? [{ kind: 'weekCap' as const, row: null, key: WEEK_CAP, whole: !!weekCapWords, words: weekCapWords ?? '' }] : []),
   ];
   // A rule opened and left half-filled isn't sent, and holds Generate until it is whole or removed.
   const unfinishedRule = ruleRows.some(r => !r.whole);
-  const settingsNow = settingsBody(false);
+  /** The first same-time rule the window refuses, in its short face — Generate's error line (n-2). */
+  const heldRule = ruleRows.find(r => r.held)?.held?.short ?? null;
   const onCount = rulesOn(settingsNow.rules);
   const foldedWords = [
-    ...ruleRows.filter(r => r.whole && !r.idle).map(r => r.words),
+    // A refused same-time rule isn't in force: its amber row says so, the folded line leaves it out.
+    ...ruleRows.filter(r => r.whole && !r.idle && !r.held).map(r => r.words),
     ...(draft.avoidGameDays ? [W.avoidGameDays] : []),
     ...(draft.avoidBookings ? [W.avoidBookings] : []),
     ...(draft.noBackToBack ? [W.noBackToBack] : []),
@@ -1573,6 +1609,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
     if (kind === 'daysOff') set({ daysOff: [...draft.daysOff, { key, teamId: '', when: 'date', date: '', note: '' }] });
     if (kind === 'fieldsBy') set({ fieldsBy: [...draft.fieldsBy, { key, facilityIds: [], who: [] }] });
     if (kind === 'sharing') set({ sharing: [...draft.sharing, { key, who: [], atOnce: 2 }] });
+    if (kind === 'sameTime') set({ sameTime: [...draft.sameTime, { key, who: [], when: 'same' }] });
     setOpenRule(key);
   };
   const removeRule = (r: RuleRow) => {
@@ -1655,6 +1692,30 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
         </>
       );
     }
+    if (r.kind === 'sameTime') {
+      const st = r.row;
+      return (
+        <>
+          <div className={sch.ruleFields}>
+            <PickField id={id('who')} label={W.ruleTeams} required options={whoOptions} selected={st.who} placeholder={W.chooseTeams}
+              onChange={ids => patchIn('sameTime', st.key, { who: ids })} />
+            <label className={ck.field} htmlFor={id('when')}>
+              <span className={ck.label}>{W.sameTimeWhen}</span>
+              <select id={id('when')} className={ck.select} value={st.when} onChange={e => patchIn('sameTime', st.key, { when: e.target.value as SameTimeDraft['when'] })}>
+                <option value="same">{W.sameTimeSame}</option>
+                <option value="never">{W.sameTimeNever}</option>
+              </select>
+            </label>
+          </div>
+          {/* R6 and Ask 11 A (n-1, n-3): worked out here as the teams are picked, in amber in place of the hint. */}
+          {r.held ? (
+            <p className={`${sch.ruleHint} ${sch.ruleHintWarn}`} role="status">
+              <AlertTriangle size={14} aria-hidden /><span>{r.held.open ?? r.held.short}</span>
+            </p>
+          ) : <p className={sch.ruleHint}>{st.when === 'never' ? W.sameTimeNeverHint : W.sameTimeHint}</p>}
+        </>
+      );
+    }
     return (
       <div className={sch.ruleFields}>
         <label className={ck.field} htmlFor={id('week')}>
@@ -1672,10 +1733,12 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
   const ruleRow = (r: RuleRow) => {
     const title = W.ruleKinds[r.kind].title;
     if (openRule !== r.key) {
-      const said = !r.whole ? `${title}: ${W.ruleUnfinished}` : r.idle ? `${r.words} · ${W.ruleIdle}` : r.words;
+      // A same-time rule the window refuses reads in amber, "{title}: …" — the half-filled rule's pattern (n-2).
+      // dot-join-ok: the idle rule's quiet caption, two items (its sentence and why it isn't in use), unchanged since 11c
+      const said = !r.whole ? `${title}: ${W.ruleUnfinished}` : r.held ? `${title}: ${r.held.short}` : r.idle ? `${r.words} · ${W.ruleIdle}` : r.words;
       return (
         <div key={r.key} className={sch.ruleLine}>
-          <span className={!r.whole ? sch.ruleUnfinished : r.idle ? sch.ruleIdle : sch.ruleSentence}>{said}</span>
+          <span className={!r.whole || r.held ? sch.ruleUnfinished : r.idle ? sch.ruleIdle : sch.ruleSentence}>{said}</span>
           <button type="button" className={sch.rulePencil} aria-label={W.editRule(said)} onClick={() => setOpenRule(r.key)}>
             <Pencil size={15} aria-hidden />
           </button>
@@ -2055,7 +2118,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
       const body = {
         // The time as it stands, to house league: no split, no prime time, no rules (they are absent from the form too).
         name: draft.name.trim(), ...timeBody,
-        settings: settingsFromDraft({ ...draft, method: 'even', values: {}, groupTyped: {}, primeDays: 'none', windows: [], daysOff: [], fieldsBy: [], sharing: [], maxPerWeek: '' }, [HOUSE_LEAGUE]),
+        settings: settingsFromDraft({ ...draft, method: 'even', values: {}, groupTyped: {}, primeDays: 'none', windows: [], daysOff: [], fieldsBy: [], sharing: [], sameTime: [], maxPerWeek: '' }, [HOUSE_LEAGUE]),
         startedFromPermitId: permitId, startedFromScheduleId: fromScheduleId, giveToHouseLeague: true,
       };
       // org-slug-ok: `q` is the host page's "orgSlug=…" query

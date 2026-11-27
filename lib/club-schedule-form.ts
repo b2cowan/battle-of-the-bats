@@ -19,6 +19,8 @@ export interface DayOffRule { key: string; teamId: string; when: string; date: s
 export interface FieldsRule { key: string; facilityIds: string[]; who: string[] }
 /** Sharing a facility (Stage 11c Ask 1): the same picker as a facility rule, and how many at once. */
 export interface ShareRule { key: string; who: string[]; atOnce: number }
+/** Teams at the same time (Club schedules Stage 3): the same picker as sharing's, and When (R9). */
+export interface SameTimeDraft { key: string; who: string[]; when: 'same' | 'never' }
 
 /** The settings part of the window's draft. */
 export interface SettingsDraft {
@@ -39,6 +41,7 @@ export interface SettingsDraft {
   maxPerWeek: string;
   fieldsBy: FieldsRule[];
   sharing: ShareRule[];
+  sameTime: SameTimeDraft[];
   avoidGameDays: boolean;
   avoidBookings: boolean;
   noBackToBack: boolean;
@@ -48,7 +51,7 @@ export const EMPTY_SETTINGS: SettingsDraft = {
   slotMinutes: 60, changeoverMinutes: 0, ticked: [], method: 'even', values: {}, groupTyped: {}, timeMode: 'same',
   primeShare: 'same', primeDays: 'none', primeStart: '18:00', primeEnd: '20:00',
   // Blank schedules start with one practice per team per day. Copies and saved schedules read their own setting.
-  windows: [], daysOff: [], maxPerDay: '1', maxPerWeek: '', fieldsBy: [], sharing: [], avoidGameDays: true, avoidBookings: true, noBackToBack: false,
+  windows: [], daysOff: [], maxPerDay: '1', maxPerWeek: '', fieldsBy: [], sharing: [], sameTime: [], avoidGameDays: true, avoidBookings: true, noBackToBack: false,
 };
 
 /** A figure typed: a number above zero ("15%", " 2 "), or null. */
@@ -76,6 +79,8 @@ export const ruleIsWhole = {
   daysOff: (d: DayOffRule) => !!d.teamId && (d.when === 'date' ? isCalendarDate(d.date) : true),
   fieldsBy: (f: FieldsRule) => f.facilityIds.length > 0 && f.who.length > 0,
   sharing: (s: ShareRule) => s.who.length > 0,
+  // A group names its teams; a rule of named teams needs two of them to say anything.
+  sameTime: (s: SameTimeDraft) => groupsIn(s.who).length > 0 || teamsIn(s.who).length >= 2,
 };
 
 /** Whether a whole rule does anything for the teams ticked: it names one of them, or a group (which follows its teams). A
@@ -85,7 +90,13 @@ export const ruleApplies = {
   daysOff: (d: DayOffRule, ticked: ReadonlySet<string>) => ticked.has(d.teamId),
   fieldsBy: (f: FieldsRule, ticked: ReadonlySet<string>) => groupsIn(f.who).length > 0 || teamsIn(f.who).some(t => ticked.has(t)),
   sharing: (r: ShareRule, ticked: ReadonlySet<string>) => groupsIn(r.who).length > 0 || teamsIn(r.who).some(t => ticked.has(t)),
+  sameTime: (r: SameTimeDraft, ticked: ReadonlySet<string>) => groupsIn(r.who).length > 0 || teamsIn(r.who).filter(t => ticked.has(t)).length >= 2,
 };
+
+/** The same-time rules the window sends, in order — whole, and naming two of the teams sent (or a group). The window
+ *  pairs each with its refusal by this list's order (`sameTimeProblems` answers in the rules' order). */
+export const sameTimeSent = (d: Pick<SettingsDraft, 'sameTime'>, sent: ReadonlySet<string>) =>
+  d.sameTime.filter(r => ruleIsWhole.sameTime(r) && ruleApplies.sameTime(r, sent));
 
 /**
  * THE SETTINGS THE WINDOW SENDS. `teams`: the ticked teams to send, in the form's order (`previewOnly` asks with only
@@ -116,6 +127,7 @@ export function settingsOf(d: SettingsDraft, teams: readonly string[]): Schedule
         facilityIds: f.facilityIds, groupIds: groupsIn(f.who), teamIds: teamsIn(f.who).filter(t => teams.includes(t)),
       })).filter(f => f.groupIds.length || f.teamIds.length),
       sharing,
+      sameTime: sameTimeSent(d, sent).map(r => ({ teamIds: teamsIn(r.who), groupIds: groupsIn(r.who), when: r.when })),
     },
   };
 }
@@ -142,6 +154,8 @@ export function settingsDraftOf(s: ScheduleSettings, running: ReadonlySet<string
     maxPerWeek: s.rules.maxPerWeek == null ? '' : String(s.rules.maxPerWeek),
     fieldsBy: s.rules.fieldsBy.map(f => ({ key: newKey('fld'), facilityIds: [...f.facilityIds], who: whoOf({ groupIds: f.groupIds, teamIds: f.teamIds.filter(t => running.has(t)) }) })),
     sharing: sharingInSeason(s.rules.sharing, running).map(r => ({ key: newKey('shr'), who: whoOf(r), atOnce: r.atOnce })),
+    // A named rule left with one team in season can say nothing; kept, it would read half-filled and hold Generate.
+    sameTime: sharingInSeason(s.rules.sameTime, running).filter(r => r.groupIds.length > 0 || r.teamIds.length >= 2).map(r => ({ key: newKey('smt'), who: whoOf(r), when: r.when })),
     avoidGameDays: s.rules.avoidGameDays, avoidBookings: s.rules.avoidBookings, noBackToBack: s.rules.noBackToBack,
   };
 }

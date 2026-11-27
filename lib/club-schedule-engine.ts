@@ -552,14 +552,55 @@ interface Rules {
   keptFor(team: EngineTeam, slot: Slot): boolean;
 }
 
-function buildRules(input: EngineInput): Rules {
-  const { settings, teamBookings } = input;
-  const r = settings.rules;
+/**
+ * THE RULES A CLUB ENTERS, READ ONE WAY — a team's days off, its start and finish times, and the facilities kept for some
+ * teams. The drafts' `eligible` and the same-time rule's entry check (R6, `lib/club-schedule-same-time.ts`) both ask
+ * these, so a group R6 lets through is one the drafts read the same way.
+ */
+export function ruleChecks(r: Pick<ScheduleSettings['rules'], 'daysOff' | 'windows' | 'fieldsBy'>) {
   const offDate = new Map<string, Set<string>>(), offDay = new Map<string, Set<number>>();
   for (const d of r.daysOff) {
     if (d.date) (offDate.get(d.teamId) ?? offDate.set(d.teamId, new Set()).get(d.teamId)!).add(d.date);
     if (d.weekday) (offDay.get(d.teamId) ?? offDay.set(d.teamId, new Set()).get(d.teamId)!).add(d.weekday);
   }
+  const windowsOf = new Map<string, ScheduleSettings['rules']['windows'][number][]>();
+  for (const w of r.windows) for (const t of w.teamIds) (windowsOf.get(t) ?? windowsOf.set(t, []).get(t)!).push(w);
+  const fieldsFor = new Map<string, { groups: Set<string>; teams: Set<string> }>();
+  for (const f of r.fieldsBy) {
+    for (const fac of f.facilityIds) {
+      const cur = fieldsFor.get(fac) ?? { groups: new Set<string>(), teams: new Set<string>() };
+      f.groupIds.forEach(g => cur.groups.add(g));
+      f.teamIds.forEach(t => cur.teams.add(t));
+      fieldsFor.set(fac, cur);
+    }
+  }
+  const isFor = (kept: { groups: Set<string>; teams: Set<string> }, team: Pick<EngineTeam, 'id' | 'groupId'>) =>
+    kept.teams.has(team.id) || (!!team.groupId && kept.groups.has(team.groupId));
+  return {
+    /** Off that day: a date off, or its weekday off every week. */
+    off: (teamId: string, slot: Pick<Slot, 'day' | 'weekday'>) => !!offDate.get(teamId)?.has(slot.day) || !!offDay.get(teamId)?.has(slot.weekday),
+    /** Off that weekday every week. */
+    offEvery: (teamId: string, weekday: number) => !!offDay.get(teamId)?.has(weekday),
+    /** Inside every start-time rule that names it. */
+    fits: (teamId: string, slot: Pick<Slot, 'startClock' | 'endClock'>) => (windowsOf.get(teamId) ?? []).every(w =>
+      !(w.startAfter && slot.startClock < w.startAfter) && !(w.startBy && slot.startClock > w.startBy) && !(w.finishBy && slot.endClock > w.finishBy)),
+    /** The slot's facility is kept for other teams (Facilities for a group), not this one. */
+    keptOut: (team: Pick<EngineTeam, 'id' | 'groupId'>, slot: Pick<Slot, 'facilityId'>) => {
+      const kept = slot.facilityId ? fieldsFor.get(slot.facilityId) : undefined;
+      return !!kept && !isFor(kept, team);
+    },
+    /** The slot's facility is kept for some teams, and this team is one of them. */
+    keptFor: (team: Pick<EngineTeam, 'id' | 'groupId'>, slot: Pick<Slot, 'facilityId'>) => {
+      const kept = slot.facilityId ? fieldsFor.get(slot.facilityId) : undefined;
+      return !!kept && isFor(kept, team);
+    },
+  };
+}
+
+function buildRules(input: EngineInput): Rules {
+  const { settings, teamBookings } = input;
+  const r = settings.rules;
+  const checks = ruleChecks(r);
   const gameDays = new Map<string, Set<string>>();
   if (r.avoidGameDays) {
     for (const [teamId, list] of teamBookings) {
@@ -575,37 +616,15 @@ function buildRules(input: EngineInput): Rules {
       bookedOn.set(teamId, byDay);
     }
   }
-  const windowsOf = new Map<string, ScheduleSettings['rules']['windows'][number][]>();
-  for (const w of r.windows) for (const t of w.teamIds) (windowsOf.get(t) ?? windowsOf.set(t, []).get(t)!).push(w);
-  const fieldsFor = new Map<string, { groups: Set<string>; teams: Set<string> }>();
-  for (const f of r.fieldsBy) {
-    for (const fac of f.facilityIds) {
-      const cur = fieldsFor.get(fac) ?? { groups: new Set<string>(), teams: new Set<string>() };
-      f.groupIds.forEach(g => cur.groups.add(g));
-      f.teamIds.forEach(t => cur.teams.add(t));
-      fieldsFor.set(fac, cur);
-    }
-  }
   return {
     eligible(team, slot) {
-      if (offDate.get(team.id)?.has(slot.day) || offDay.get(team.id)?.has(slot.weekday)) return false;
+      if (checks.off(team.id, slot)) return false;
       if (gameDays.get(team.id)?.has(slot.day)) return false;
       if (bookedOn.get(team.id)?.get(slot.day)?.some(b => b.startMs < slot.endMs && slot.startMs < b.endMs)) return false;
-      for (const w of windowsOf.get(team.id) ?? []) {
-        if (w.startAfter && slot.startClock < w.startAfter) return false;
-        if (w.startBy && slot.startClock > w.startBy) return false;
-        if (w.finishBy && slot.endClock > w.finishBy) return false;
-      }
-      if (slot.facilityId) {
-        const kept = fieldsFor.get(slot.facilityId);
-        if (kept && !kept.teams.has(team.id) && !(team.groupId && kept.groups.has(team.groupId))) return false;
-      }
-      return true;
+      if (!checks.fits(team.id, slot)) return false;
+      return !checks.keptOut(team, slot);
     },
-    keptFor(team, slot) {
-      const kept = slot.facilityId ? fieldsFor.get(slot.facilityId) : undefined;
-      return !!kept && (kept.teams.has(team.id) || (!!team.groupId && kept.groups.has(team.groupId)));
-    },
+    keptFor: checks.keptFor,
   };
 }
 

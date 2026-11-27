@@ -223,6 +223,40 @@ export const facilityPart = (atOnce: number) => (atOnce <= 2 ? 'half a facility'
  *  without its number, why slots are left open: "9U AA and 11U AA share a facility". */
 export const sharingSentence = (who: string, atOnce: number | null) => `${who} share a facility${atOnce ? `, ${atOnce} at once` : ''}`;
 
+// ── Teams at the same time, in words (Club schedules Stage 3 — round 1 drawing, tab 7) ─────────────────────────────
+
+/**
+ * [marketing] The same-time rule's sentences and its refusals on entry. Drawn: the rule's sentence (s-1), R6's three faces
+ * (the open rule's amber line, the closed row, the error line) and Ask 11's. NOT drawn, worded here for the Stage 3
+ * `/marketing` pass: a team in two at-the-same-time rules, and two teams both together and apart — 3B's group step needs
+ * each group whole and apart from every other.
+ */
+export const SAME_TIME_WORDS = {
+  /** "13U AA and 9U AA at the same time" · "15U AA and 15U A never at the same time" (s-1). */
+  sentence: (who: string, when: 'same' | 'never') => `${who} ${when === 'never' ? 'never at the same time' : 'at the same time'}`,
+  /** R6, the open rule's line: "13U A and 11U B can never be at the same time: 11U B is off every Sunday, and …". */
+  neverWhy: (names: string, why: string) => `${names} can never be at the same time: ${why}.`,
+  /** R6, the closed row (after the title) and the window's error line — and the server's refusal. */
+  never: (names: string) => `${names} can never be at the same time. Change the rule, or remove it.`,
+  // R6's reasons, from what the form holds (n-1). Game days can't be known here: they go to the report (3B).
+  /** `weekday` 1 = Monday … 7 = Sunday. */
+  offEvery: (team: string, weekday: number) => `${team} is off every ${weekdayOne(weekday)}, and all of this schedule’s time is on ${weekdayPlural(weekday)}`,
+  offEveryDay: (team: string) => `${team} is off on every day of this schedule’s time`,
+  neverSameDay: 'their days off leave no day they’re all free',
+  timesFitNone: (team: string) => `${possessive(team)} start and finish times fit none of this schedule’s time`,
+  timesNeverMeet: 'their start and finish times never overlap',
+  tooFewPlaces: (n: number, sides: boolean) => `this schedule’s time never has ${n} ${sides ? 'facilities or sides' : 'facilities'} at one start at one venue`,
+  /** Not drawn: places, days off and times each leave a start, but never the same one. */
+  noStartFits: 'no start has room for all of them on a day they’re all free and inside their start and finish times',
+  keptApart: 'the facilities kept for a group keep them apart',
+  /** Ask 11 A (n-3), drawn. */
+  inSharing: (team: string) => `${team} is in a sharing rule, so it can’t be in a same-time rule too. Take it out of one.`,
+  /** Not drawn. */
+  inTwo: (team: string) => `${team} is in two “at the same time” rules. Put the teams in one rule, or take it out of one.`,
+  /** Not drawn. */
+  togetherAndApart: (a: string, b: string) => `${a} and ${b} are in a rule to be at the same time and a rule never to be. Take them out of one.`,
+} as const;
+
 /** "Leaves out the 2 slots 13U AAA's tryout day holds" — what the books already hold. */
 export function heldLine(count: number, owners: readonly { name: string; kind?: string | null }[] | readonly string[]): string {
   const list = (owners as readonly (string | { name: string; kind?: string | null })[]).map(o => (typeof o === 'string' ? { name: o, kind: null } : o));
@@ -1000,6 +1034,8 @@ export const SCHEDULE_SCREEN_WORDS = {
     fieldsBy: { title: 'Facilities for a group', line: 'Facilities kept for some teams' },
     sharing: { title: 'Sharing a facility', line: 'Teams that share a facility, 2 or more at once' },
     weekCap: { title: 'At most, a week', line: 'A weekly cap on any one team’s slots' },
+    // The sixth kind, last in the menu (kinds in the order they were added; m-1) — the list puts it after sharing (s-1).
+    sameTime: { title: 'Teams at the same time', line: 'Teams at one start, or never at once' },
   },
   always: 'Always',
   editRule: (sentence: string) => `Change this rule: ${sentence}`,
@@ -1025,6 +1061,12 @@ export const SCHEDULE_SCREEN_WORDS = {
   chooseWho: 'Choose who',
   sharingAtOnce: 'At once',
   sharingHint: 'These teams are paired whenever a partner is free; every other team keeps a facility to itself. A shared slot is half a facility: half the hours toward a share, half the cost on the bill.',
+  sameTimeWhen: 'When',
+  sameTimeSame: 'At the same time',
+  sameTimeNever: 'Never at the same time',
+  /** [marketing] Working words (s-2). */
+  sameTimeHint: 'The drafts try to put these teams at the same start, in the same building, each on its own facility or side. A team never gets more than its share to match another; the drafts say where they couldn’t.',
+  sameTimeNeverHint: 'The drafts keep these teams apart: never at the same start.',
   sharingHalf: (names: string, many: boolean) => `${names} ${many ? 'are half facilities, so they’re' : 'is a half facility, so it’s'} never shared.`,
   avoidGameDays: 'Never on a team’s game day',
   avoidGameDaysSub: 'Read from each team’s whole schedule, away games included',

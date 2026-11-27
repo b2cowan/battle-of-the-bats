@@ -185,6 +185,9 @@
 /* A rule's fields share a line, wrapping on a narrow screen. */
 .ruleFields { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0 0.6rem; align-items: end; }
 .ruleHint { margin: -0.35rem 0 0.6rem; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
+/* A same-time rule the window refuses (Club schedules Stage 3, R6 / Ask 11 A): the hint's place, in amber, with its mark. */
+.ruleHintWarn { display: flex; align-items: flex-start; gap: 0.4rem; color: var(--home-amber); }
+.ruleHintWarn > svg { flex: none; margin-top: 0.15rem; }
 .ruleEnd { display: flex; }
 /* Add a rule: one door; its menu hangs over the window (fixed, placed from the door — useAnchoredMenu). */
 .addRule { margin-top: 0.25rem; }
