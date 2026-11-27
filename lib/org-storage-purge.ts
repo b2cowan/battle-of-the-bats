@@ -24,6 +24,7 @@ export const ORG_FILE_BUCKETS = [
   'rep-team-documents', //            private: players' signed medical and waiver files, document templates (made by hand, not in a migration)
   'tournament-registration-files', // private: files families attach to a registration
   'club-form-files', //               private: a club form's PDF documents and the files families attach (mig 513)
+  'club-photos', //                   private: the club's photo shelf, {org}/{photo}.jpg, served only through the one rule (mig 559)
 ] as const;
 
 /**

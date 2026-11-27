@@ -123,6 +123,13 @@ describe('undo guard — completeness is acknowledged, not assumed', () => {
       + 'NULL and IS guarded, so a player carrying a reimbursement credit cannot be removed in the '
       + 'first place. A fronted payment always carries one, so this SET NULL is a backstop for a '
       + 'state the app does not produce.',
+    // Club Website Stage 3 (mig 559): the photo shelf.
+    photo_subjects:        'roster_player_id is SET NULL (mig 559), and a NULL counted subject KEEPS HOLDING the photo back '
+      + 'until the club unticks it — a removed player can never release a photo. The row survives; guarding it would let a '
+      + 'photo block a roster change for a reason the coach must never learn.',
+    photo_answers:         'CASCADE on purpose (mig 559): a club-recorded answer belongs to that roster place, and the source '
+      + 'tryout keeps its own answer. NOT guarded because the guard refuses the undo with a reason a coach reads — and a coach '
+      + 'never learns that an answer exists (the Stage 3 build rule, /legal MUST-FIX 1). Losing a Yes only hides photos.',
     // Reached only THROUGH a guarded parent.
     rep_team_lineups:      'lineup ENTRIES are guarded; the lineup itself is not player-scoped.',
     rep_fundraisers:       'fundraiser ENTRIES are guarded; the drive itself is not player-scoped.',

@@ -16,6 +16,11 @@ export type Capability =
   | 'seal_tournaments'
   | 'manage_branding'
   | 'manage_members'
+  // ⚖ Club Website Stage 3 (owner 2026-11-27, Q5 + /legal S2): "News and Photos". The holder runs the club's photo shelf and
+  // sees which player holds a photo back, by name. ON by default for the owner and admins only; a club may grant it to anyone.
+  // It rides module_public_site (S1: no new module key) — every photo door pairs it with that entitlement. Recording a
+  // family's written answer is owners and admins only, whoever holds this (lib/club-photo-answers.ts).
+  | 'news_photos'
   | 'org_settings'
   | 'billing'
   // --- module-level gates (coarser, checked before action caps) ---
@@ -47,6 +52,7 @@ export const ROLE_DEFAULTS: Record<OrgRole, Set<Capability>> = {
     'create_tournaments', 'manage_registrations', 'manage_schedule_structure',
     'update_schedule', 'submit_scores', 'check_in_teams', 'manage_contacts', 'post_announcements',
     'post_rules', 'send_communications', 'seal_tournaments', 'manage_branding', 'manage_members',
+    'news_photos',
     'org_settings', 'billing',
     // default-on module caps
     'module_tournaments', 'module_communications', 'module_members',
@@ -55,6 +61,7 @@ export const ROLE_DEFAULTS: Record<OrgRole, Set<Capability>> = {
     'create_tournaments', 'manage_registrations', 'manage_schedule_structure',
     'update_schedule', 'submit_scores', 'check_in_teams', 'manage_contacts', 'post_announcements',
     'post_rules', 'send_communications', 'seal_tournaments', 'manage_branding', 'manage_members',
+    'news_photos',
     // default-on module caps
     'module_tournaments', 'module_communications', 'module_members',
     // ⚖ RULING D8 (owner, 2026-09-25): an admin opens EVERY program the plan carries. These four
@@ -105,6 +112,7 @@ export const ALL_CAPABILITY_KEYS: Capability[] = [
   'create_tournaments', 'manage_registrations', 'manage_schedule_structure',
   'update_schedule', 'submit_scores', 'check_in_teams', 'manage_contacts', 'post_announcements',
   'post_rules', 'send_communications', 'seal_tournaments', 'manage_branding', 'manage_members',
+  'news_photos',
   'org_settings', 'billing',
   'module_tournaments', 'module_communications', 'module_members',
   'module_public_site', 'module_accounting', 'module_house_league', 'module_rep_teams',

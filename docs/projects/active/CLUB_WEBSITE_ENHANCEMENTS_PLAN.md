@@ -1937,6 +1937,39 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   the date the notice email names (`current` computed from the registered dates), not on a promote that day. 3A's
   drafts, the records and 3A2 committed on the same word.
 
+- 2026-11-27 — **Stage 3 Session 3B built: the database, private storage and the one rule; nothing anyone sees;
+  applied to dev and committed 2026-11-27 at the owner's word** ("yes, apply 559 to dev and commit"). Start conditions held (25 rulings ticked; Milton's answers not in; `GUARDIAN_TIER_ENABLED`
+  has no value on production per amplify.yml's record). **Mig 559** (558 went to 3A2): `photo_answers` (append-only, one
+  subject of three, `seq` orders a subject's rows, roster-place rows club-recorded and written only), `photos` (team +
+  season or neither; no team ⇒ the nobody-recognizable tick; a game gives the season; frozen at send; `removed` keeps the
+  row for the coach's chip and queues the file), `photo_subjects` (SET NULL holds; one final untick), `photo_placements`
+  (one live team photo per team and season, one live banner; `taken_down_source` club | platform for Q6),
+  `photo_storage_removals` (the 518 pattern), the private bucket `club-photos`, and the data half of the rule
+  `photo_may_show` + `photo_effective_answer` (R1: a tryout answer counts only for the same team and season). The member
+  capability `news_photos` (owner + admin default). The server half and the route: `lib/club-photos.ts`
+  (`orgMayShowPhotos`, `photoToServe`, `photoShowingOn`, `savePhotoFile` — zero cache time), `/api/public/club-photos/{id}`
+  (streams; one not-found; `no-store`, `noindex`), the switch `lib/club-photos-switch.ts`, the words' one home
+  `lib/club-photo-words.ts`, the answers module `lib/club-photo-answers.ts`. **Calls made where the spec was silent (said to
+  the owner before building):** "the club shows a families' email" = the public site's contact email (no such setting
+  exists; it is the address D2's line quotes); the switch is an env var (`CLUB_PHOTOS_ENABLED`, no amplify.yml line yet —
+  the switch-on release adds it) AND, on a live key, the photo versions in force AND the day after their date (3A2's
+  /legal rule), waived on a test key so 3C–3E can be tried on dev and staging; `PHOTO_POLICY_VERSION` names 3A2's
+  provisional 2027-01-11 and a guard fails if the release renames the versions without it; the 90-day clock is worked out
+  by 3F from the answers, not stored twice; a team photo with nobody left ticked holds (`/db`'s tighter option). **`/db`
+  read it before apply** (a fresh agent): three blockers fixed — every guard trigger refused the FK SET NULL that a user's
+  deletion makes (answers, subjects, placements); missing cascade indexes added; a no-team photo may carry no staff place.
+  **CDN (asked):** staging's CloudFront passes `Cache-Control: no-store` through and does not cache it (`X-Cache: Miss`
+  on repeat requests to a no-store route). **Guards:** `tests/unit/club-photos-guard.test.ts` (switch, one not-found,
+  only the rule touches the bucket / placements / `photo_may_show`, no signed link, no coach surface reaches the answers
+  through any import, the words pinned to their versions), `role-defaults-guard` (news_photos), `roster-delete-guard`
+  (two tables explained), `org-storage-purge` (the bucket listed); the database half `tests/sql/club-photos-fixture.sql`
+  (14 rules, run on dev after apply). Typecheck clean; the 11 other unit failures are other sessions' work in progress.
+  **On dev:** mig 559 applied; the fixture 14/14; snapshots refreshed (the snapshot files are left for the next commit
+  that carries them, as they also hold 556's and 558's uncommitted tables); `check:dictionary` OK. Committed BEFORE 3A2:
+  the guard that the switch's date is a registered version is enforced from the moment 3A2's versions are registered. Not for 3B (recorded for the
+  sessions that need it): a live placement on a photo that is passed, removed or re-filed keeps its slot until the app
+  takes it down in the same write (3E); HEIC from a phone is refused by the re-save helper (3D decides).
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.

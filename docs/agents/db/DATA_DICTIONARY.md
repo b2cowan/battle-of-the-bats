@@ -7450,6 +7450,135 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_form_storage_removals.created_at -->
 **`path`** (text, PK: the stored object's path) / **`org_id`** (uuid, NOT NULL, no FK, gotcha 1) / **`created_at`** (when its row went).
 
+## `photo_answers`
+<!-- dict:table:photo_answers -->
+
+**Purpose:** **A family's Yes or No to the club-photo question**, or the club's recorded written one (Club Website Stage 3, **mig 559**; plan `docs/projects/active/CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` §7 "Stage 3 (photos) — 25 asks", R1–R3, P3, P5; build prompt `CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md` §3B). One row per answer, for exactly one subject: a house league sign-up, a tryout application or a rep roster place. Read and written only through `lib/club-photo-answers.ts`.
+
+**Gotchas (read first):**
+1. **APPEND-ONLY.** The current answer is the subject's row with the highest `seq` (not `created_at`: rows written in one transaction share `now()`). A change or a withdrawal is a NEW row; trigger `photo_answers_append_only` refuses every UPDATE. Deletes still run (the subject's or the club's deletion cascades).
+2. **Never keyed to `org_children`** (the child join deletes an absorbed child and its cascades) and **not `family_consents`** (its scope and basis checks, yes-only rows, no version, no recorder).
+3. **A roster place's EFFECTIVE answer** is `photo_effective_answer(roster place)`: its latest row (always club-recorded, CHECK `photo_answers_roster_place_is_club_recorded`), else the latest answer on its source tryout (`rep_roster_players.tryout_registration_id`) **only when that tryout was for the same team and season** (R1: a new season starts with no answers). NULL = blank, which counts as No. Read at query time, never copied.
+4. **A club record is a written answer:** `written_guardian_name` + `written_on` required when `recorded_by_kind = 'club'` (CHECK `photo_answers_club_record_is_written`). Only owners and admins record (/legal S2); the caller checks.
+5. **No coach route reads it** (`tests/unit/club-photos-guard.test.ts` follows every import from a coach surface). A coach never learns an answer, a blocking player or a reason; the tryout's answer never reaches the evaluators.
+6. **Service role only** (RLS on, no policies, anon/authenticated revoked). BEFORE INSERT trigger `photo_answers_subject_in_club` checks the subject is the row's club's.
+
+<!-- dict:col:photo_answers.id -->
+<!-- dict:col:photo_answers.seq -->
+<!-- dict:col:photo_answers.org_id -->
+<!-- dict:col:photo_answers.league_registration_id -->
+<!-- dict:col:photo_answers.tryout_registration_id -->
+<!-- dict:col:photo_answers.roster_player_id -->
+<!-- dict:col:photo_answers.answer -->
+<!-- dict:col:photo_answers.words_version -->
+<!-- dict:col:photo_answers.words_shown -->
+<!-- dict:col:photo_answers.recorded_by_kind -->
+<!-- dict:col:photo_answers.recorded_by_user_id -->
+<!-- dict:col:photo_answers.written_guardian_name -->
+<!-- dict:col:photo_answers.written_on -->
+<!-- dict:col:photo_answers.guardian_email -->
+<!-- dict:col:photo_answers.created_at -->
+**`id`** (uuid PK) / **`seq`** (bigint identity: the order of a subject's rows) / **`org_id`** (FK → `organizations` CASCADE) / **`league_registration_id`**, **`tryout_registration_id`**, **`roster_player_id`** (FKs CASCADE; exactly one set, CHECK `photo_answers_one_subject`, `num_nonnulls = 1`) / **`answer`** (`yes | no`) / **`words_version`** (the question's version, `PHOTO_QUESTION_VERSION` in `lib/club-photo-words.ts`) / **`words_shown`** (the exact sentence shown or copied, club, child and season filled in) / **`recorded_by_kind`** (`family | club`) / **`recorded_by_user_id`** (the club user for a club record; FK → `auth.users` SET NULL) / **`written_guardian_name`** + **`written_on`** (a written answer's guardian and date) / **`guardian_email`** / **`created_at`**.
+
+## `photos`
+<!-- dict:table:photos -->
+
+**Purpose:** **A picture sent to the club's photo shelf** (Club Website Stage 3, **mig 559**). Filed under a rep team and season, or under no team (the club's banner upload, which carries the "nobody can be recognized" tick). Kept as ONE large web-size JPEG without location data (`lib/org-image-resave.ts`) in the private `club-photos` bucket at `{org_id}/{photo_id}.jpg`.
+
+**Gotchas (read first):**
+1. **It shows only through the one rule:** SQL `photo_may_show(photo, place)` (kept; placed live; every counted subject's effective answer Yes; a team photo needs its subjects written) AND `lib/club-photos.ts` `orgMayShowPhotos` (the photo switch, not a test/preview club, a public contact email, `module_public_site` and for a team photo `module_rep_teams`). There is **no stored "showable" flag**; On the site, Held and Taken off are computed.
+2. **Never a public bucket, never a signed link** (Q2): the bytes stream through `/api/public/club-photos/{id}` after the rule passes, `Cache-Control: no-store`, one "not found" for missing and not allowed.
+3. **`state`** `waiting | kept | passed | removed`. `removed` keeps the row (the coach's "Removed by the club on {date}" chip) and queues the FILE in `photo_storage_removals`; a removed photo never comes back (trigger `photos_frozen_at_send`).
+4. **Team + season together or neither** (CHECK `photos_team_and_season_together`); no team ⇒ the `no_one_recognizable_*` tick (CHECK `photos_no_team_is_unrecognizable`, /legal MUST-FIX 5) and no game or trip. **Season:** a game's season when a game is given (BEFORE INSERT trigger `photos_hold_together` takes it from `rep_team_events`), else the team's working year at send (the app passes it). **Frozen after insert** except a re-file under no team (team and season both to NULL).
+5. **`storage_path`** must equal `{org_id}/{id}.jpg` (the trigger checks; never the phone's file name). No child named in any label, caption or file name.
+6. **`clear_after`** is the 12-month clock (12 months after sent or last shown, whichever is later; a photo on a page never clears). The 90-day clock after a No is worked out by the clear-out (Session 3F) from `photo_answers`, not stored twice.
+7. **Service role only.** 2,000 photos per club (S3) is the app's count of rows not `removed`.
+
+<!-- dict:col:photos.id -->
+<!-- dict:col:photos.org_id -->
+<!-- dict:col:photos.team_id -->
+<!-- dict:col:photos.program_year_id -->
+<!-- dict:col:photos.rep_team_event_id -->
+<!-- dict:col:photos.tournament_registration_id -->
+<!-- dict:col:photos.event_label -->
+<!-- dict:col:photos.event_on -->
+<!-- dict:col:photos.sent_by_user_id -->
+<!-- dict:col:photos.sent_by_staff_membership_id -->
+<!-- dict:col:photos.sender_tick_at -->
+<!-- dict:col:photos.sender_tick_version -->
+<!-- dict:col:photos.no_one_recognizable_at -->
+<!-- dict:col:photos.no_one_recognizable_by -->
+<!-- dict:col:photos.no_one_recognizable_version -->
+<!-- dict:col:photos.storage_path -->
+<!-- dict:col:photos.width -->
+<!-- dict:col:photos.height -->
+<!-- dict:col:photos.state -->
+<!-- dict:col:photos.label -->
+<!-- dict:col:photos.decided_by -->
+<!-- dict:col:photos.decided_at -->
+<!-- dict:col:photos.removed_by -->
+<!-- dict:col:photos.removed_at -->
+<!-- dict:col:photos.clear_after -->
+<!-- dict:col:photos.created_at -->
+**`id`** (uuid PK) / **`org_id`** (FK CASCADE) / **`team_id`** (FK → `rep_teams` CASCADE) + **`program_year_id`** (FK → `rep_program_years` CASCADE) / **`rep_team_event_id`** (FK → `rep_team_events` SET NULL) / **`tournament_registration_id`** (FK → `rep_team_tournament_registrations` SET NULL) / **`event_label`** (name-free, ≤120) + **`event_on`** (kept on the photo) / **`sent_by_user_id`** (FK → `auth.users` SET NULL) + **`sent_by_staff_membership_id`** (FK → `rep_team_staff_memberships` SET NULL) / **`sender_tick_at`** + **`sender_tick_version`** (the sender's tick, `lib/club-photo-words.ts`) / **`no_one_recognizable_at`**, **`_by`**, **`_version`** (the club's no-team tick) / **`storage_path`** (UNIQUE) / **`width`**, **`height`** (the stored size) / **`state`** / **`label`** (`team_photo | win | tournament_trip | club_event`, W3) / **`decided_by`** + **`decided_at`** (who kept or passed it, required unless waiting/removed) / **`removed_by`** + **`removed_at`** (set exactly when removed) / **`clear_after`** (DEFAULT now() + 12 months) / **`created_at`** (sent at).
+
+## `photo_subjects`
+<!-- dict:table:photo_subjects -->
+
+**Purpose:** **Who is in a photo** (Club Website Stage 3, **mig 559**; W1): a roster place of the photo's team and season, written at the club's pick for the whole team (call-ups included). A player counts until someone unticks them as not in it.
+
+**Gotchas (read first):**
+1. **`roster_player_id` is SET NULL on delete, and a NULL counted subject HOLDS the photo** until the club unticks it — a removed player can never release a photo.
+2. **An untick is final and keeps who and when** (trigger `photo_subjects_guard`: the only changes are the roster place going to NULL and one untick). A re-tick is a new row; one counted row per player per photo (partial unique index).
+3. A no-team photo has no subjects (the trigger refuses one). Service role only.
+
+<!-- dict:col:photo_subjects.id -->
+<!-- dict:col:photo_subjects.photo_id -->
+<!-- dict:col:photo_subjects.org_id -->
+<!-- dict:col:photo_subjects.roster_player_id -->
+<!-- dict:col:photo_subjects.added_by -->
+<!-- dict:col:photo_subjects.added_at -->
+<!-- dict:col:photo_subjects.unticked_by -->
+<!-- dict:col:photo_subjects.unticked_at -->
+**`id`** / **`photo_id`** (FK CASCADE) / **`org_id`** (copied from the photo by the trigger) / **`roster_player_id`** (FK → `rep_roster_players` SET NULL) / **`added_by`** + **`added_at`** (the pick) / **`unticked_by`** + **`unticked_at`** (the untick).
+
+## `photo_placements`
+<!-- dict:table:photo_placements -->
+
+**Purpose:** **Where a kept photo shows** (Club Website Stage 3, **mig 559**): `team_page` (the team and season copied from the photo) or `banner` (a no-team photo only, F2). The placement IS the banner pointer, so a deleted photo leaves the home with no banner.
+
+**Gotchas (read first):**
+1. **One live team photo per team and season** (F3) and **one live banner per club**: partial unique indexes over rows with neither `taken_down_at` nor `taken_off_at`. Choosing another means taking the old one down first (it goes back to Kept).
+2. **A placement is never moved or put back** (trigger `photo_placements_guard`): it is taken down once (`taken_down_source` `club` or `platform` — our staff after 10 days unanswered, Q6) or taken off by a coach once ("Taken off by {name}", which lands in the club's Photos as needs your decision). Putting it back is a new row.
+3. Only a `kept` photo is placed. `photo_may_show` also requires the placement's shape to match the photo's (a photo re-filed under no team never shows on the team page it left). Service role only.
+
+<!-- dict:col:photo_placements.id -->
+<!-- dict:col:photo_placements.photo_id -->
+<!-- dict:col:photo_placements.org_id -->
+<!-- dict:col:photo_placements.place -->
+<!-- dict:col:photo_placements.team_id -->
+<!-- dict:col:photo_placements.program_year_id -->
+<!-- dict:col:photo_placements.chosen_by -->
+<!-- dict:col:photo_placements.chosen_at -->
+<!-- dict:col:photo_placements.taken_down_by -->
+<!-- dict:col:photo_placements.taken_down_at -->
+<!-- dict:col:photo_placements.taken_down_source -->
+<!-- dict:col:photo_placements.taken_off_by -->
+<!-- dict:col:photo_placements.taken_off_at -->
+**`id`** / **`photo_id`** (FK CASCADE) / **`org_id`** (copied) / **`place`** (`team_page | banner`) / **`team_id`** + **`program_year_id`** (team page only, copied from the photo; FKs CASCADE) / **`chosen_by`** + **`chosen_at`** / **`taken_down_by`** + **`taken_down_at`** + **`taken_down_source`** (`club | platform`) / **`taken_off_by`** + **`taken_off_at`** (a team's coach).
+
+## `photo_storage_removals`
+<!-- dict:table:photo_storage_removals -->
+
+**Purpose:** `club-photos` storage paths still to delete (Club Website Stage 3, **mig 559**; the `club_form_storage_removals` pattern). Trigger `photo_row_gone` lists a photo's path when its row is deleted (a cascade from a team, a season or the club) or moves to `removed`. Drained by the clear-out (Session 3F).
+
+**Gotchas (read first):** no foreign key on `org_id`, on purpose (the line must survive the org delete that cascades the photo rows; the org delete also walks the `{orgId}/` prefix of every bucket in `lib/org-storage-purge.ts`). Service role only. A path, never a name.
+
+<!-- dict:col:photo_storage_removals.path -->
+<!-- dict:col:photo_storage_removals.org_id -->
+<!-- dict:col:photo_storage_removals.created_at -->
+**`path`** (text PK) / **`org_id`** (uuid, NOT NULL, no FK) / **`created_at`**.
+
 ## `club_form_ticks`
 <!-- dict:table:club_form_ticks -->
 

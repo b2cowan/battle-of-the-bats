@@ -1,0 +1,141 @@
+import 'server-only';
+import { supabaseAdmin } from './supabase-admin';
+import { getOrganizationBySlug } from './db';
+import { hasModuleEntitlement } from './module-entitlements';
+import { clubPublicContact } from './club-email-context';
+import { clubPhotosOn } from './club-photos-switch';
+import { resaveImage, type ResavedImage } from './org-image-resave';
+import { isPhotoId } from './club-photos-serve';
+
+/**
+ * THE ONE PHOTO RULE, the server half (Club Website Stage 3, Session 3B). A photo shows only when BOTH halves pass:
+ *
+ *  · the data half, the SQL function `photo_may_show` (mig 559): kept, placed live, not taken down, not taken off by a coach,
+ *    every counted subject's effective answer is Yes (a blank counts as No, a removed player's NULL subject holds);
+ *  · this half, `orgMayShowPhotos`: the photo switch is on (lib/club-photos-switch.ts), the club is not a test or preview
+ *    club, its public site has a contact email (D2: the parent's take-down line under every team photo quotes it — a club
+ *    that shows no families' email shows no photos), its plan carries `module_public_site` (S1) and, for a team photo,
+ *    `module_rep_teams` (S2).
+ *
+ * Computed at read time on every request; there is no stored "showable" flag. The photo route and every page that embeds a
+ * photo call `photoToServe` / `photoShowingOn` and nothing else (`tests/unit/club-photos-guard.test.ts`).
+ *
+ * ⚠ This module never reads an answer, a player's name or a reason. It says only yes or no, so a coach's screen may use it to
+ *   draw "Held" without learning why. The answers live in `lib/club-photo-answers.ts`, which no coach route imports.
+ */
+
+/** The private bucket (mig 559). Path `{org_id}/{photo_id}.jpg`. Never public, never a signed link. */
+export const CLUB_PHOTO_BUCKET = 'club-photos';
+
+/** One large web size: the only copy kept (no original, no thumbnails). Banner-wide on a large screen. */
+export const PHOTO_BOX = { maxWidth: 2560, maxHeight: 2560 } as const;
+
+/** S3: photos a club may keep, on every plan. Full refuses new photos and never removes one (S4). */
+export const PHOTOS_PER_CLUB = 2000;
+
+export type PhotoPlace = 'team_page' | 'banner';
+
+export const photoStoragePath = (orgId: string, photoId: string): string => `${orgId}/${photoId}.jpg`;
+
+/** The server half of the rule, for one club and one kind of place. */
+export async function orgMayShowPhotos(orgId: string, place: PhotoPlace): Promise<boolean> {
+  if (!clubPhotosOn()) return false;
+  const { data: row, error } = await supabaseAdmin
+    .from('organizations')
+    .select('slug, is_test_organization, is_preview')
+    .eq('id', orgId)
+    .maybeSingle();
+  if (error || !row) return false;
+  if (row.is_test_organization === true || row.is_preview === true) return false;
+  const org = await getOrganizationBySlug(row.slug as string);
+  if (!org) return false;
+  if (!hasModuleEntitlement(org, 'module_public_site')) return false;
+  if (place === 'team_page' && !hasModuleEntitlement(org, 'module_rep_teams')) return false;
+  return (await clubPublicContact(orgId)) !== null;
+}
+
+/** The data half, through the SQL function. A failed read is a no. */
+async function photoMayShowData(photoId: string, place: PhotoPlace): Promise<boolean> {
+  const { data, error } = await supabaseAdmin.rpc('photo_may_show', { p_photo_id: photoId, p_place: place });
+  if (error) {
+    console.error('[club-photos] photo_may_show failed (read as not showing):', error.message);
+    return false;
+  }
+  return data === true;
+}
+
+/**
+ * The photo route's question: may this photo be served now? The storage path when it may, else null. The place is the
+ * photo's own shape (a team photo shows on a team page, a no-team photo is the banner; the database holds that shape).
+ */
+export async function photoToServe(photoId: string): Promise<{ storagePath: string } | null> {
+  if (!isPhotoId(photoId) || !clubPhotosOn()) return null;
+  const { data: photo, error } = await supabaseAdmin
+    .from('photos')
+    .select('org_id, team_id, storage_path')
+    .eq('id', photoId)
+    .maybeSingle();
+  if (error || !photo) return null;
+  const place: PhotoPlace = photo.team_id ? 'team_page' : 'banner';
+  if (!(await orgMayShowPhotos(photo.org_id as string, place))) return null;
+  if (!(await photoMayShowData(photoId, place))) return null;
+  return { storagePath: photo.storage_path as string };
+}
+
+/**
+ * A page's question: which photo shows on this place now? The photo's id, or null (the page then shows no photo — never an
+ * empty frame). A team page passes the team and the season it is showing.
+ */
+export async function photoShowingOn(
+  orgId: string,
+  where: { place: 'banner' } | { place: 'team_page'; teamId: string; programYearId: string },
+): Promise<string | null> {
+  if (!(await orgMayShowPhotos(orgId, where.place))) return null;
+  let query = supabaseAdmin
+    .from('photo_placements')
+    .select('photo_id')
+    .eq('org_id', orgId)
+    .eq('place', where.place)
+    .is('taken_down_at', null)
+    .is('taken_off_at', null);
+  if (where.place === 'team_page') query = query.eq('team_id', where.teamId).eq('program_year_id', where.programYearId);
+  const { data, error } = await query.maybeSingle();
+  if (error || !data) return null;
+  const photoId = data.photo_id as string;
+  return (await photoMayShowData(photoId, where.place)) ? photoId : null;
+}
+
+/** The address a page embeds. The route checks the rule again on every request. */
+export const photoSrc = (photoId: string): string => `/api/public/club-photos/${photoId}`;
+
+/** The private bucket read, for the photo route only (after `photoToServe` passed). */
+export async function readPhotoBytes(storagePath: string): Promise<ArrayBuffer | null> {
+  const { data, error } = await supabaseAdmin.storage.from(CLUB_PHOTO_BUCKET).download(storagePath);
+  if (error || !data) return null;
+  return data.arrayBuffer();
+}
+
+/**
+ * Store a picture: re-saved through the one helper (no location data, no original kept, one large web-size JPEG), uploaded
+ * with a zero cache time so no layer keeps a copy. The caller writes the `photos` row with the same id; the delete trigger
+ * queues the file if the row ever goes.
+ */
+export async function savePhotoFile(
+  orgId: string,
+  photoId: string,
+  input: ArrayBuffer | Uint8Array,
+): Promise<{ ok: true; storagePath: string; width: number; height: number } | { ok: false; reason: Extract<ResavedImage, { ok: false }>['reason'] | 'upload_failed' }> {
+  const saved = await resaveImage(input, { ...PHOTO_BOX, format: 'jpeg' });
+  if (!saved.ok) return saved;
+  const storagePath = photoStoragePath(orgId, photoId);
+  const { error } = await supabaseAdmin.storage.from(CLUB_PHOTO_BUCKET).upload(storagePath, saved.bytes, {
+    contentType: 'image/jpeg',
+    cacheControl: '0',
+    upsert: false,
+  });
+  if (error) {
+    console.error('[club-photos] upload failed:', error.message);
+    return { ok: false, reason: 'upload_failed' };
+  }
+  return { ok: true, storagePath, width: saved.width, height: saved.height };
+}

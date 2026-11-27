@@ -159,3 +159,14 @@ describe('D8 — "tournament-only" is decided from the plan', () => {
     assert.match(resolver, /if \(!isOwner \|\| await hasSkippedFirstTournamentWizard\(orgId\)\)/);
   });
 });
+
+describe('Club Website Stage 3 — News and Photos (Q5, /legal S2; owner 2026-11-27)', () => {
+  it('the owner and admins hold News and Photos by default, and no other role does', () => {
+    assert.ok(ROLE_DEFAULTS.owner.has('news_photos'));
+    assert.ok(ROLE_DEFAULTS.admin.has('news_photos'));
+    for (const [role, caps] of Object.entries(ROLE_DEFAULTS) as [OrgRole, Set<Capability>][]) {
+      if (role === 'owner' || role === 'admin') continue;
+      assert.equal(caps.has('news_photos'), false, `ROLE_DEFAULTS['${role}'] holds news_photos — owner and admin only by default`);
+    }
+  });
+});
