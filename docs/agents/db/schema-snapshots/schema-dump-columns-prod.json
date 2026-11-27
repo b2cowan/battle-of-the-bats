@@ -18469,15 +18469,6 @@
   },
   {
     "table_name": "org_public_site_content",
-    "column_name": "sponsors",
-    "data_type": "jsonb",
-    "udt_name": "jsonb",
-    "is_nullable": "NO",
-    "column_default": "'[]'::jsonb",
-    "ordinal_position": 19
-  },
-  {
-    "table_name": "org_public_site_content",
     "column_name": "mailing_address",
     "data_type": "text",
     "udt_name": "text",

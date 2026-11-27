@@ -830,9 +830,6 @@ Publish and a club team's rep Send invitation refuse until the club has both thi
 <!-- dict:col:org_public_site_content.questions -->
 **`questions`** (jsonb array, NOT NULL, default `[]`, ≤10) — the About page's Questions families ask: `[{ id, question, answer }]`.
 
-<!-- dict:col:org_public_site_content.sponsors -->
-**`sponsors`** (jsonb array, NOT NULL, default `[]`, ≤20, mig 353) — **DEAD COLUMN, drop written and HELD (mig 538).** It was the club's sponsor list; every row moved to `club_sponsors` + `club_sponsor_places` (mig 525), and **since Board Ready Stage 6 Part 4b (2026-11-25) no code reads or writes it** (no mapper, no type, no patch field; `tests/unit/club-stage4d-guard.test.ts` holds that). Do not build on it. Its CHECK `org_public_site_content_sponsors_cap` goes with it. Mig 538 is applied to dev and production together, only after the release that carries the reader-free code is serving (the build deployed before it writes the column by name); remove this entry and refresh the snapshots then. Held rows 2026-11-25 (counts only): production 0; dev 2 rows with 6 entries, all moved.
-
 ---
 
 ## `org_site_notices`
