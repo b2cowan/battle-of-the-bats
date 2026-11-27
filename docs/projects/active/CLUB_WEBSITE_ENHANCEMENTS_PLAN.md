@@ -765,7 +765,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   - **T3 the "News and Photos" permission:** drawn in this stage, as one club-site permission beside the coach's existing
     grants, a shape Team structure absorbs (its model is a level limit, a different axis). The board's "finishes after
     Team structure" stands.
-  - **The location-data fix (§9) is built first, on its own.** Built 2026-11-27 (Progress); commit at the owner's word.
+  - **The location-data fix (§9) is built first, on its own.** Built 2026-11-27 (Progress); committed `9e751cbcb` 2026-11-27 (owner: "yes commit the location fix").
 - [x] **Stage 3 (photos) — 25 asks, RULED 2026-11-27: all as recommended** (owner: "Stage 3 asks: all as
   recommended"): **A9 = B** (the banner shows on phones too, as a 130px band; this replaces A9 = A of 2026-11-24), the
   other 24 = A, in the wording below. Drawn 2026-11-27. Page:
@@ -1878,6 +1878,9 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   **Left for the build prompt, not drawn:** the photo answer must not reach the evaluators' scorecards (guard test
   named); the platform-admin door for Q6's staff take-down; the CDN's handling of "do not store" to be checked at build;
   a rep coach given News and Photos sees every team's answers (help article). Milton's three answers: still not in.
+- 2026-11-27 — **The location-data fix committed** (`9e751cbcb`, owner: "yes commit the location fix"), on its own,
+  after its three test files passed again (45 tests). Its one-time pass over stored pictures runs on production at the
+  promote, with the owner's yes.
 - 2026-11-27 — **The owner ruled Stage 3's 25 asks, all as recommended** ("Stage 3 asks: all as recommended"): A9 = B,
   the rest A (§7). The page's Asks tab now says so. Next: the build prompt. S1–S4 (the shelf on the public site's plans,
   team photos Club-only, 2,000 photos a club, full refuses new photos) are plan and gate facts for `/strategy` to log
@@ -1925,8 +1928,8 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   phone can carry its hidden location and device data onto a public address. The club logo and tournament logo are
   stored the same way ◦. The sponsor logo already re-saves and drops it (`lib/sponsor-logo-image.ts:31-35`). A small
   privacy fix that does not wait on this project; the owner's word to build. F8 makes re-saving the rule for every picture.
-  **Built 2026-11-27 on the owner's word** (Progress, "the location-data fix"); ticked when it is committed and the
-  production pass has run.
+  **Built 2026-11-27 on the owner's word** (Progress, "the location-data fix"); **committed `9e751cbcb` 2026-11-27**;
+  ticked when the production pass has run (at the promote, with the owner's yes).
 - [x] `/legal` read idea 11 before it was drawn (2026-11-24): topic file
   `docs/agents/legal/MINORS_IMAGES_AND_CLUB_FEED.md`. What it set for the drawing: the photo question is its own
   yes or no, neither chosen for the family, never a condition of signing up (OPC finding #2025-005); the all-yes rule
