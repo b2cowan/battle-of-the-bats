@@ -3,6 +3,9 @@
 > **Status:** on the board (`docs/agents/strategy/OWNER_BRIEF_PROJECTS.json`, project `club-website`). Never restated here.
 > **Created:** 2026-11-24 (owner: "log this as a project called Club Website Enhancements")
 > **Branch:** dev
+> **Production:** Stages 1 and 2 and Track P on prod 2026-11-27 (`fd6d17f7e`, job 296), with their migrations; dated
+> entries below that say production waits for the release were written before it. The location fix (`9e751cbcb`) and
+> Stage 3 are not in that release.
 > **PM brief:** [CLUB_WEBSITE_ENHANCEMENTS_PM_BRIEF.md](CLUB_WEBSITE_ENHANCEMENTS_PM_BRIEF.md)
 > **Nothing is built. Stage 0's 26 asks were RULED 2026-11-24** (§7; A on 25, and A12 the middle path after `/legal`;
 > C8 softened).
@@ -323,8 +326,8 @@ prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where
   *(**Walk §573 passed 2026-11-26, 34 of 34.** 2C committed `016a939fc`. The stage stays unticked until the owner says
   so; the follow-up, Session 2D, is committed (`c3f999420`) and walked (§577, 45 of 45).)*
   *(**Closed 2026-11-27.** The closed-places summary (§7) is built, committed and walked: Session A §578, 36 of 36;
-  Session B with reopen several §579, 49 of 49. Its open follow-ups stay in §9 and close nothing. Production gets its
-  database changes with the release.)*
+  Session B with reopen several §579, 49 of 49. Its open follow-ups stay in §9 and close nothing. Production got its
+  database changes 2026-11-27 (job 296).)*
 - [ ] **Stage 3 — The site's face (idea 7; F4).** `/legal` and the consent question first. Before news, so a news post
   is built with its photo from the start. *(Club events, E9: the one photo question is this stage's; camps ask it in
   the same words. P1–P5 ruled 2026-11-25: optional, blank = No; one Yes names the website and the club's own social
@@ -366,7 +369,7 @@ prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where
   preview marker and its build check → Prospect clubs + Make one → the marking → the room → the claim → the removal.
   Build prompt: [CLUB_WEBSITE_TRACK_P_BUILD_PROMPT.md](CLUB_WEBSITE_TRACK_P_BUILD_PROMPT.md), sessions P1–P4.)*
   *(**Closed 2026-11-26** on the owner's word: all four sessions committed, P2–P4 walked (§571, §575; P2's walk
-  passed 37 of 37). Going live is the release's work, listed in Progress ("Track P closed").)*
+  passed 37 of 37). Live on production 2026-11-27 (job 296).)*
 
 **What idea 11 would do to this ladder (PROPOSED 2026-11-24; the stages above are unchanged until the owner rules):**
 it adds no stage, it widens two and moves nothing ahead of Stage 1.

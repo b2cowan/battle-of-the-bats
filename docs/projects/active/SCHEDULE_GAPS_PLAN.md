@@ -32,17 +32,17 @@ Sundays"). Traced the same day:
 
 ## 2. Stages
 
-### S1 — Generator: the last pass (BUILT 2026-11-24, uncommitted)
+### S1 — Generator: the last pass (BUILT 2026-11-24, committed `14848e619`, on prod 2026-11-27, job 296)
 `lastPass` in `planWeek` (`lib/club-schedule-engine.ts`): a seat the week's quota left open goes to a team still under its
 season share, free that week and allowed on that field, furthest behind first, one whole slot at a time. Never past a
 share or the week's cap; skipped under "A set number a week" and for prime seats while prime time has its own share.
 Test: `tests/unit/club-schedule-engine.test.ts` "a slot the week's quota left open…" (fails with the pass switched off).
 Milton 90-minute data: 8 open → 2 (4 at most, by team order).
 
-### S2 — Drafts step (BUILT 2026-11-24, uncommitted, except the notice)
+### S2 — Drafts step (BUILT 2026-11-24, committed `14848e619`, on prod 2026-11-27, job 296)
 - Card line folds past 3 short teams (`draftShortLine`, `lib/club-schedule-words.ts`). BUILT.
 - By team row "10 of 11 slots" in amber for a short team (`rowSlotsOf`). BUILT.
-- **To build:** the notice above the cards (today only the one-a-day reason, `draftsShortWhy`) learns the other reasons —
+- **Built with S1–S5 (§4):** the notice above the cards (today only the one-a-day reason, `draftsShortWhy`) learns the other reasons —
   one a week, a kept field — saying the cause only (the card says who), with its "Change the rules ›" door.
 
 ### S3 — The schedule page
@@ -77,7 +77,7 @@ check via `/demos` at the cycle; `/review` on S1–S4 before commit.
   (no team short). Pin down which is right before S4 states "11" anywhere: a target above what the weekly cap allows
   should probably read as the cap, with the reason saying so.
 
-## 4. Built 2026-11-24 (uncommitted at the time of writing; commit at the owner's word)
+## 4. Built 2026-11-24 (committed `14848e619`, on prod 2026-11-27, job 296)
 
 S1–S5 built in one session, then `/review` (high-risk tier, four lenses). What the review changed:
 - **The last pass spends only the week's own budget** (`toHand`, what the week meant to hand out, less what it holds). A

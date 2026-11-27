@@ -2,6 +2,9 @@
 
 > **Status:** on the board (`docs/agents/strategy/OWNER_BRIEF_PROJECTS.json`, project `schedule-fields-trades`). Never restated here.
 > **Created:** 2026-11-25 · **Branch:** dev · **PM brief:** [SCHEDULE_FIELDS_SAME_TIME_TRADES_PM_BRIEF.md](SCHEDULE_FIELDS_SAME_TIME_TRADES_PM_BRIEF.md)
+> **Production:** Stages 1 and 2, with migrations 541, 544, 545, 546, 552 and 553, on prod 2026-11-27 (`fd6d17f7e`, job 296);
+> notes below that say production is pending or waits for the promote were written before it. The regenerate keep
+> (`b8c632860`) and Stage 3 are not in that release.
 > **Build go given for Stage 1 only** (owner 2026-11-25, with its six rulings: "go ahead and build"). Every later stage is
 > drawn and ruled before it is built.
 
@@ -352,7 +355,7 @@ Migration first. Drawn together with Stage 3.
       slots, shares, the grid and the bill · 2C Send, the coaches portal, the calendar and the PDF · 2D other schedules
       and the permit's Used figure · 2E house league, then the stage's close (words, help, review, walk) and Stage 3's
       prompt. The checklist items below are built across them.
-  - [x] **2A built 2026-11-25** (mig 541, applied to DEV 2026-11-25; prod waits for the promote — `MANUAL_PROD_STEPS.json`).
+  - [x] **2A built 2026-11-25** (mig 541, applied to DEV 2026-11-25; applied to prod 2026-11-27 — `MANUAL_PROD_STEPS.json`).
         Re-count first: dev 0 overlapping same-place pairs among 1,516 slots and 0 slot-made rows off their slot's field
         (385 rep events, 7 practices, 64 games); prod 0 of each. `/dba` pass on the text: apply as-is, one clause taken
         (`FOR SHARE` on the legality read, so a split change racing a booking waits for it). Proof
@@ -519,7 +522,7 @@ Migration first. Drawn together with Stage 3.
         migration with `scripts/schedule-parts-house-league-check.sql`, 9 of 9 (it caught a type fault in Undo, fixed).
         **Applied to dev 2026-11-26** (the owner's go: the "2E part 1, finish" prompt), the live functions read back equal to
         the file, the proof on the applied functions 9 of 9; re-applied the same day after `/review` (below), 11 of 11, and
-        2A's `schedule-parts-floor-check.sql` 17 of 17; prod pending, ORDER after 541 and 546, before the promote.
+        2A's `schedule-parts-floor-check.sql` 17 of 17; applied to prod 2026-11-27, after 541 and 546.
         Built: Practice time keys a side as its own place (side A and side B at one clock were ONE part, and the second
         slot was silently dropped); the time row folds "Field 1 in two sides, Field 3" and counts a side at half (9 hours
         stays 9); the line "Field 1’s sides hold one team each. Teams at once is for whole facilities." only when the time

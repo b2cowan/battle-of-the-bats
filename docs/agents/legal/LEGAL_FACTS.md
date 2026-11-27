@@ -1,5 +1,5 @@
 # FieldLogicHQ — Legal Facts
-**Last updated:** 2026-11-27 (the sponsorship version 2026-11-28 frozen in the product for the next release: Payments Terms, Privacy, Terms, Data Terms); 2026-11-23 (the Payments Terms published as version 2026-11-24, in the product; online payments still off in production, 0 payout accounts and 0 agreements there); 2026-11-20 (Stage 4 Part 2: family sign-up form answers and waiting files); 2026-11-18 (Board Ready data terms follow-through: the four supplier dates, ImprovMX countersigned, notices subscribed, server logs 90 days, the AI rule written into `AGENCY_RULES.md`); 2026-11-18 (Board Ready data terms: ImprovMX, suppliers' notice terms, the 2026-11-18 census incl. the AI and Auth-mailer findings); 2026-11-17 (email only for contact, no phone or mailing address; breach procedure approved and its record's place; Terms §6 receipts line settled); 2026-11-16 (the accept step and the 6.4 emails as built, Stage 6 step 6.6); 2026-11-12 (two-step sign-in fact reworded; 2026-11-08: supplier data-processing mechanisms, Supabase encryption wording, breach procedure; GST/HST
+**Last updated:** 2026-11-27 (the sponsorship version 2026-11-28 frozen in the product, on production the same day, job 296: Payments Terms, Privacy, Terms, Data Terms); 2026-11-23 (the Payments Terms published as version 2026-11-24, in the product; online payments still off in production, 0 payout accounts and 0 agreements there); 2026-11-20 (Stage 4 Part 2: family sign-up form answers and waiting files); 2026-11-18 (Board Ready data terms follow-through: the four supplier dates, ImprovMX countersigned, notices subscribed, server logs 90 days, the AI rule written into `AGENCY_RULES.md`); 2026-11-18 (Board Ready data terms: ImprovMX, suppliers' notice terms, the 2026-11-18 census incl. the AI and Auth-mailer findings); 2026-11-17 (email only for contact, no phone or mailing address; breach procedure approved and its record's place; Terms §6 receipts line settled); 2026-11-16 (the accept step and the 6.4 emails as built, Stage 6 step 6.6); 2026-11-12 (two-step sign-in fact reworded; 2026-11-08: supplier data-processing mechanisms, Supabase encryption wording, breach procedure; GST/HST
 Stage 6 step 6.1). Seeded 2026-11-04 from a repo census — each fact carries its source; re-open the source before a draft
 rests on it.
 
@@ -28,7 +28,7 @@ registered with ServiceOntario 2026-11-06** (renewal date still to be read off t
 - **Online payments are switched ON in production since the 2026-11-24 promote** (release history). Counts read on production
   2026-11-25 (counts only): 0 payout accounts, 0 Payments Terms agreements, 0 online payments, 0 sponsors, deals, offers, offer
   stops or sponsor payments, 0 sign-up form files or answers. Sponsorships up to the invoice and recorded payments are on
-  production since 2026-11-23; a sponsor's card payment and Offer again are on dev only.
+  production since 2026-11-23; a sponsor's card payment and Offer again since 2026-11-27.
 
 ## FieldLogicHQ's two privacy roles
 1. **Its own organization** for account holders' information (owner, coaches, club admins: name, email,
@@ -97,13 +97,13 @@ registered with ServiceOntario 2026-11-06** (renewal date still to be read off t
   member; a board email only by its sender, its recipients, the owner and admins. Topic: `CLUB_COMMUNICATIONS_STAGE1.md`
   (as-built review 2026-11-22); possibly stale because of it: the published Privacy Policy §5/§9/§12 (see the draft 0.5).
 - **About sponsors and other businesses, which can be a person or a family** (census 2026-11-25; on production up to
-  invoices since 2026-11-23, cards and Offer again on dev): the club's record (names, contact email and phone, invoice
+  invoices since 2026-11-23, cards and Offer again since 2026-11-27): the club's record (names, contact email and phone, invoice
   address, website, logo), deals, form answers, files and ticks (no IP), an offer record per emailed offer (reason, date,
   sender's name) and a stop list no club seat can clear. **No time limit on any of it**: kept while the organization
   exists and deleted with it (row delete checked on dev 2026-11-25, rolled back; files go with the org file sweep). Only
   never-attached form uploads are swept; a waiting logo is not. A shown logo stays publicly reachable. Error reports keep
   the page address and the IP for 30 days. A private link's secret and unsubscribe addresses are removed before storing
-  (Part B-1, built on dev 2026-11-26; production held none, counted that day). A report also names the signed-in account
+  (Part B-1, on production 2026-11-27; production held none, counted 2026-11-26). A report also names the signed-in account
   and its email address. The grouped summary of each error keeps a short entry (type, page address, counts and dates)
   until 90 days after it is resolved, with no end date while open; its latest technical trace and context are cleared 30
   days after the error was last seen by migration 555 (2026-11-27; apply state in `MANUAL_PROD_STEPS.json`). Said in
@@ -198,17 +198,17 @@ registered with ServiceOntario 2026-11-06** (renewal date still to be read off t
   seen in test mode only (no code of ours reverses it; `lib/stripe-connect.ts:224`) — confirm on a live payment before
   switch-on.
 
-  **Sponsor card payments (Board Ready Stage 6 Part 3b, built on dev 2026-11-23; not yet on production):** a third payer
+  **Sponsor card payments (Board Ready Stage 6 Part 3b, on production 2026-11-27, job 296):** a third payer
   kind, a BUSINESS that pays a club's sponsorship deal by card from its own link (no sign-in, no FieldLogicHQ terms shown to it). Data
   held: the email typed on its sponsor form, card brand and last four, Stripe session, payment-intent and refund ids, receipt and invoice
   numbers, amounts, and the club's free-text refund reason (shown to the business, up to 300 characters) with the name of the refunding
-  member; no full card number, no IP. For a refund the club makes in its own Stripe account (built on dev 2026-11-26, migration
+  member; no full card number, no IP. For a refund the club makes in its own Stripe account (on production 2026-11-27, migration
   542) also: when Stripe made it (shown to the business), Stripe's reason code (shown to the club only), and the
   name of the member who finished it on the deal. **A sponsor's card dispute is recorded and booked** (since migrations 532 and 534, walk §564;
   re-read 2026-11-25, `lib/online-payment-landing.ts` `applyCardDispute`): a dispute row, a notice to whoever opens Sponsorships, a loss
   reversed in the club's books with no credit note and the deal back to owing, a win put back; there is no "Copy the facts" screen for a
   sponsorship. Until the 2026-11-23 build it was silent. Described by the Payments Terms and Privacy Policy version
-  2026-11-28 (frozen 2026-11-27, publishing with the release that carries the sponsor card payment; deployment state: the
+  2026-11-28 (frozen 2026-11-27, on production 2026-11-27; deployment state: the
   release-history record).
 
 ## Consent and email mechanics that exist today
@@ -216,7 +216,7 @@ registered with ServiceOntario 2026-11-06** (renewal date still to be read off t
   window after a change); every tick is kept append-only with who, when, the version and the sentence (mig 497). Since
   2026-11-23 the text is the published **Payments Terms, version 2026-11-24** (`/legal/payments`; the card links the exact
   version being ticked, and the version an owner agreed to); the placeholder is gone. The newest registered version is
-  **2026-11-28** (adds a sponsor's card payment; frozen 2026-11-27 for the next release). Any new version asks every connected club
+  **2026-11-28** (adds a sponsor's card payment; frozen 2026-11-27, on production the same day). Any new version asks every connected club
   to agree again and emails its owners (daily job), minor or not.
 - **Tryout registration:** two required consents (data collection, eligibility) and a separate optional
   marketing consent.

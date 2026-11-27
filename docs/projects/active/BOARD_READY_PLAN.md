@@ -1700,7 +1700,7 @@ in the card-network sentence); Privacy §5 (who sent an offer is kept with its r
   **`/accounting` answered ask 7 the same day: yes** — the club reduces the GST/HST it collected only with a credit note (CRA
   Memo 12.2 ¶15–23), so each refund that reaches the card on a taxed invoice carries one ("{invoice}-C{n}", the invoice's own
   page titled "Credit note", downloaded by the club and from the business's link), and the invoice still lists the refund.
-  **Part 3b code built 2026-11-23** (migration **530** applied to dev 2026-11-23 at the owner's word, "apply 530 to dev", twice, read back; snapshots refreshed; production pending in `MANUAL_PROD_STEPS.json`):
+  **Part 3b code built 2026-11-23** (migration **530** applied to dev 2026-11-23 at the owner's word, "apply 530 to dev", twice, read back; snapshots refreshed; applied to production 2026-11-27):
   the third online-payments flow `sponsorship` (its shape, one open page per deal, the guard's arm; the shared cost line and its
   locks answer a sponsorship; the landing, dispute and refund-event paths answer one before every tournament-only writer);
   card on the business's page (one button per way to pay, the fee note, the refund-policy link; an invoiced deal's link pays
@@ -1723,13 +1723,13 @@ in the card-network sentence); Privacy §5 (who sent an offer is kept with its r
   books, the dashboard refund, the `re_` reference, plus the smaller items: list and order in
   `BOARD_READY_STAGE6_P3B_AFTER_WALK_FIXES_PROMPT.md`. The `/ux` check at 390 ran 2026-11-24 (a real phone-width render of the deal screens; its fixes are committed in the commit after `ef7fe7d28`; six decisions are listed in the after-walk record). **The six decisions RULED and BUILT 2026-11-24** (owner: "all six now, as recommended"; the record is in the after-walk file): an open dispute said before a refund is typed, no money named on a blank part amount, a refunded-away deal says so on the business's page (never "in full", /marketing + /legal), amber for refund trouble, the three refund-area questions follow a phone's keyboard (owner's phone check owed), "Don't pay again" from the first second of Confirming.
   **Part 3b after-walk fixes COMMITTED 2026-11-24** (owner: "go, commit in that order, tweaks included"): the database `0ca618cc3` (migrations 531 to
-  534, applied to dev, pending on production after 530), the code, words and tests `6d866f1b9` (the Payouts tab and bank check know a sponsorship,
+  534, applied to dev; on production 2026-11-27), the code, words and tests `6d866f1b9` (the Payouts tab and bank check know a sponsorship,
   a lost dispute is booked, a bounced refund's credit note is kept and cancelled, the arrival wording and the Stripe code on refund emails
   settled, with the walk-time tweaks), and the daily job's refund-retry step on its own `7f2015740`. `/simplify`, `/review` (five lenses),
   `/marketing` and `/legal` run; `/accounting` answered the dispute books. **Walk §565 PASSED 30 of 30, 2026-11-24** (`BOARD_READY_STAGE6_P3B_AFTER_WALK_WALK.html`); owner calls ruled as recommended: no email to the business when its payment
   is taken back; the dispute reminder email later, worded for a sponsor; production order = migrations 530 to 534 and the five files first, the refund-retry step
-  of the daily job in its own commit; a refund made in Stripe's own dashboard is a plan item, separate from Part 3b. Owed: migrations 530 to 534 on production before
-  the promote, and that plan item. The commit plan: `BOARD_READY_STAGE6_P3B_COMMIT_PLAN.md`.
+  of the daily job in its own commit; a refund made in Stripe's own dashboard is a plan item, separate from Part 3b. Migrations 530 to 534 went to production 2026-11-27, and that plan item (Stage 6 fixes, Part A) shipped the
+  same day (job 296). The commit plan: `BOARD_READY_STAGE6_P3B_COMMIT_PLAN.md`.
 - **Part 4a — Offer again: drawn 2026-11-25, all 12 asks RULED 2026-11-25 as recommended (1A–12A).** Drawing:
   https://claude.ai/artifact/UDHBeMq7hwLkmtJP3MHryJ, source `BOARD_READY_STAGE6_P4A_OFFER_AGAIN_DRAWINGS.html` (the gaps
   A–K of `BOARD_READY_STAGE6_P4_BUILD_PROMPT.md` Part 4a, plus one new ask). The rulings, as ruled:
@@ -1887,7 +1887,7 @@ in the card-network sentence); Privacy §5 (who sent an offer is kept with its r
   line, demo seed and the shared method name read "E-transfer" at the start of a label and "e-transfer" in a sentence;
   method words inside a sentence are lowercase ("by cheque", as sponsorships and family notices already wrote them);
   `check:spelling` refuses the two old forms. Mig 537 (data only) applied to dev: 27 ledger entries, 3 team expenses and
-  1 payment request re-cased (bill payments covered too, none on dev), 7 club lines in closed fiscal years left as typed; production waits for the release.
+  1 payment request re-cased (bill payments covered too, none on dev), 7 club lines in closed fiscal years left as typed; applied to production 2026-11-27, after the release was serving.
   Words a person typed (void and undo reasons, a season's how-to-pay text, sent notices) are left alone.
   `/review` 2026-11-25 (four lenses): a bill’s payments now covered by mig 537 (production run AFTER the new code serves);
   a typed reference after "by" stays as typed; "(online, card)" reads lowercase too; tests added. Clean checkout: type
@@ -1900,9 +1900,8 @@ in the card-network sentence); Privacy §5 (who sent an offer is kept with its r
     check, the route, the Public site editor's unused sponsor window and its words and styles are gone, with
     `lib/club-sponsors.ts` and `lib/sponsor-logo-storage.ts` (the last-day rule is now `placeShowing` itself). The logo
     box stays: the sponsor window in Sponsorships draws it. Nothing a person sees changes.
-  - **Drop written and HELD:** mig 538, applied to neither database; `MANUAL_PROD_STEPS.json` `held`. It goes on dev and
-    production together after the release that carries this code is serving, then the dictionary entry leaves and the
-    snapshots are refreshed. Counts that day (counts only): production 0 public-site rows; dev 6 rows, 2 with an old list.
+  - **Drop written, held for the release, then applied:** mig 538 went on dev and production together 2026-11-27, after
+    the release that carries this code was serving (job 296); the dictionary entry left in `afad17c53`. Counts that day (counts only): production 0 public-site rows; dev 6 rows, 2 with an old list.
   - **Help read:** the whole `club-sponsorships` article checked against the code and corrected (refunds, voids, withdraw,
     the delivery checklist, disputes and bounced refunds, the notifications, the contact-email fallback, the books, search
     words); Budget vs. Actual now names GST/HST collected and remitted. The Public site editor article needed no change.
@@ -1955,7 +1954,7 @@ in the card-network sentence); Privacy §5 (who sent an offer is kept with its r
     was -$11.30 with no fee back. So the club's Payment processing line never moves on a dashboard refund. Caveat: refunded
     through the API as the account (an Express-dashboard account), not a click in its dashboard; the build's closing probe
     makes the real click.
-  - **Migration 542 written 2026-11-25, applied to dev 2026-11-26** (owner: "yes, write 542", then "yes, apply 542 to dev"; production apply goes with the promote; `542_a_refund_made_in_stripe.sql`): the refund
+  - **Migration 542 written 2026-11-25, applied to dev 2026-11-26** (owner: "yes, write 542", then "yes, apply 542 to dev"; applied to production 2026-11-27; `542_a_refund_made_in_stripe.sql`): the refund
     row learns `origin` (app | stripe), Stripe's moment and reason, `fee_part`/`fee_tax_part`/`fee_entry_id`,
     `after_lost_dispute`, `finished_*`, `outcome`, `credit_on`; `reason`/`created_by_name` may be NULL only on a stripe row,
     and a stripe row always carries Stripe's id (so the daily retry never re-asks it). New: `club_sponsor_card_stripe_refund`
@@ -1984,8 +1983,8 @@ in the card-network sentence); Privacy §5 (who sent an offer is kept with its r
     owner's approval); and a follow-up **"Apply to dev"** for the already-invoiced case (a deal already reading Invoiced
     owes a fully refunded payment's money too, so no credit note). Dev test data and clearing the stray test notice:
     approved.
-  - **Migration 542 revised and applied to dev 2026-11-26**; production gets it with the promote, after a recount of
-    duplicate open notices there (its unique index fails, and the migration rolls back, if any exist).
+  - **Migration 542 revised and applied to dev 2026-11-26**; applied to production 2026-11-27 (its unique index would
+    have failed, and the migration rolled back, had duplicate open notices existed there).
   - **Live test on Dev Club Org 2026-11-26**, API refunds standing in for the dashboard click.
   - **Walk §576 published 2026-11-26** (https://claude.ai/artifact/WoaUgqxo7PhCAPxnsTHQu8; walks A–F, 43 steps; 3 owner
     calls). Walk E is where the club's own Stripe dashboard is tried.
@@ -2050,7 +2049,7 @@ in the card-network sentence); Privacy §5 (who sent an offer is kept with its r
     (https://claude.ai/artifact/JK1NstHfhR75WCKSYa5yjn; walks A–C, 34 steps).
     Committed 2026-11-26 as three commits (owner: "commit now, three commits"): error reports; sponsor links and bank
     questions; paying on a club's own web address, with these records. **Walk §572 PASSED 2026-11-26, 34 of 34** (no
-    notes); Part B goes live with the release.
+    notes); Part B on production 2026-11-27 (job 296).
   - **Open for the owner from Part B** (2026-11-26): (a) the grouped summary of an error outlives the policy's 30 days —
     `/legal` recommends the daily sweep clear a group's sample after 30 days, with new §4/§8/§9 words
     (`drafts/PRIVACY_POLICY_SPONSORSHIP_ADDENDUM.md` finding 1); (b) a bank's question that the owner ANSWERED and that
@@ -2099,8 +2098,8 @@ in the card-network sentence); Privacy §5 (who sent an offer is kept with its r
   (round 2 finding F13, 2026-11-22):** no gross-up is needed. `onlineFee()` works the fee out on the amount owed, never on
   the charge, and the club receives the charge less that fee; Stripe's extra cents on the larger charge come out of
   FieldLogicHQ's application fee. On the drawing's deal the club receives $1,135.34 and keeps $1,000.00 after $135.34 HST.
-- [x] Card payment is built (Part 3b). It reaches production with the release that carries migrations 530–534, which go
-  on production first; online payments are already switched on there.
+- [x] Card payment is built (Part 3b). On production 2026-11-27 (job 296), with migrations 530–534 applied first; online
+  payments were already switched on there.
 - [x] Migration first; dictionary + snapshots.
 
 ### Stage 7 — Camps and clinics (item 6)

@@ -1,8 +1,8 @@
 # Retire the public demos — Implementation Plan
 
-> **Status:** Waiting on its release; all four phases are built (Phase 4, the records, 2026-11-26). Phase 1 committed `89814487a` (+ `2bb98904f`) 2026-11-25. Phase 2 committed `ecbc17aed` (migration) + `c5dc00592` (automation) + the script commit 2026-11-26, after `/review`;
-> its production run happens inside the one release that carries Steps 1–3 (Phase 3 "RELEASE ORDER", owner 2026-11-26).
-> Phase 3 committed `2c8ead6b7` (code) + `494b298b9` (records) 2026-11-26, after `/simplify` and `/review`; walk §574 passed 17 of 17 on 2026-11-26. ⚠ Its promote carries a binding RELEASE ORDER (Phase 3 "As built").
+> **Status:** on the board. All four phases are built (Phase 4, the records, 2026-11-26); Steps 1–3 on prod 2026-11-27 (`fd6d17f7e`, job 296), with migration 543 applied and both demo clubs deleted there that day. Phase 1 committed `89814487a` (+ `2bb98904f`) 2026-11-25. Phase 2 committed `ecbc17aed` (migration) + `c5dc00592` (automation) + the script commit 2026-11-26, after `/review`;
+> its production run belonged to the one release that carries Steps 1–3 (Phase 3 "RELEASE ORDER", owner 2026-11-26).
+> Phase 3 committed `2c8ead6b7` (code) + `494b298b9` (records) 2026-11-26, after `/simplify` and `/review`; walk §574 passed 17 of 17 on 2026-11-26. Its release order is in Phase 3 "As built".
 > **Created:** 2026-11-25
 > **Branch:** dev
 > **Ruling:** `docs/agents/strategy/BUSINESS_DECISIONS.md`, "2026-11-25 — Both public demos are RETIRED" (owner: *"Remove both,
@@ -254,7 +254,7 @@ One unit of work, which may land as several commits. Grep for `demo-org`, `demo-
 > **Done ahead of the release** (owner 2026-11-26: *"go ahead"*, after asking whether it had to wait). The reason records
 > went last ("or the reverse") had already come true: after Phases 2 and 3 the instructions on `dev` described checks and a
 > rebuild step that no longer existed. The release order stays written in Phase 3 "As built", the board line and the
-> release-history record. Production keeps its demo copies until that release.
+> release-history record. Production kept its demo copies until that release (2026-11-27).
 
 - [x] `CLAUDE.md`: the "Demo sandboxes" section deleted.
 - [x] `.claude/commands/demos.md` deleted. Demo mentions removed from `release.md` (the retired §1d-1 stub), `docs.md` (the

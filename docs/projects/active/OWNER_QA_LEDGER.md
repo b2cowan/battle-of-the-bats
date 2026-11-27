@@ -1,5 +1,14 @@
 # Owner QA Ledger — unverified LIVE behaviour, ordered by what it costs if it's wrong
 
+> # 2026-11-27 PROMOTE — §564 to §581 WALK LIVE BEHAVIOUR
+>
+> Production HEAD `fd6d17f7e`, job 296, tag `release/2026-11-27`. Where §564–§581 say "built on dev", "not committed",
+> "dev only", "not on staging yet" or that a database change is on dev only, read **on production 2026-11-27**
+> (migrations 530–555 as listed in `MANUAL_PROD_STEPS.json`, and 538). Fixtures, sign-ins and probes named there are
+> still dev ones. **Not in that release:** club events (migration 556), the club picture location fix (`9e751cbcb`),
+> the public tournament sponsors, club schedules Stage 3, the regenerate keep (`b8c632860`) and scheduling end to end
+> (§582 on), and anything committed after the release.
+
 > # ✅ 2026-10-19 — EVERY WALK WRITTEN BEFORE SEPTEMBER IS CLOSED, NOT WALKED
 >
 > The owner closed them in one ruling: *"close up any qa items that were created prior to september"*. **126 sections** that were still open, each now marked **CLOSED UNWALKED 2026-10-19**: 1.5 · 1.6b · 1.7 · 1.9b · 1.9c · 1.11 · 2.6a · 1.2 · 1.3 · 2.3 · 12 · 13 · 13b · 14 · 15 · 16 · 17 · 19 · 20 · 21 · 22 · 23 · 24 · 24 · 25 · 26 · 1.12 · 1.13 · 1.14 · 1.16 · 1.15 · 1.17 · 1.18 · 1.1 · 1.1b · 1.10 · 1.4 · 1.8 · 1.9 · 2.1 · 2.2 · 2.5 · 2.6 · 3.1 · 8 · 9 · 9b · 6 · 1.6 · 2.4 · 4 · 5.1 · 5.2 · 5.3 · 5.4 · 5.5 · §28 · §29 · §30 · §31 · §32 · §33 · §34 · §35 · §36 · §37 · §38 · §41 · §43 · §44 · §45 · §46 · §47 · §48 · §49 · §51 · §54 · §55 · §56 · §57 · §58 · §59 · §60 · §61 · §62 · §65 · §66 · §68 · §68 · §68b · §69 · §70 · §71 · §72 · §73 · §74 · §75 · §76 · §77 · §78 · §79 · §82 · §83 · §84 · §86 · §91 · §92 · §93 · §94 · §95 · §96 · §97 · §99 · §91 · §102 · §106 · §107 · §108 · §109 · §111 · §110 · §112 · §115 · §116 · §120 · §124. Also closed: the re-checks still owed inside the passed walks §1.19 (steps 9 and 9b), §11 (the second-pass checks) and §50 (Part G).

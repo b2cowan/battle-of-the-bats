@@ -302,7 +302,7 @@ the Payments Terms, the Privacy Policy, the Terms of Service and the Data Terms 
 (cut from the draft by script, not retyped). The list of companies is unchanged. Terms, Privacy and Data Terms: a minor
 change; `current` moved to 2026-11-28, `oldestAccepted` stays 2026-11-22, nobody accepts again.
 `PAYMENTS_TERMS_VERSION` is `'2026-11-28'`; `PAYMENTS_TERMS_SUMMARY` stays empty (no draft gave a "What changed" text).
-The promote that carries them is planned for 2026-11-27 or 2026-11-28. The drafts, their change logs and owner notes:
+Promoted 2026-11-27, as dated (`fd6d17f7e`, job 296): read signed out that day, all four pages show November 28, 2026 and /legal/payments/2026-11-24 still answers. The drafts, their change logs and owner notes:
 `git show 1ce596dec:docs/agents/legal/drafts/<file>`.
 
 **Changed after the literal apply (owner 2026-11-27, "fix both"; the Payments file and its sha256 only):**
@@ -310,8 +310,8 @@ The promote that carries them is planned for 2026-11-27 or 2026-11-28. The draft
   with a semicolon. No word changed.
 - Payments §11: "the payer is a business" reads "the payer is the sponsor", since §1 says a sponsor is a business or person.
 
-**Where the addendum did not give a position, or reads awkwardly** (applied literally; a file production has not served may
-still change, with its sha256):
+**Where the addendum did not give a position, or reads awkwardly** (applied literally; production has served these files since
+2026-11-27, so a change now needs a new version):
 - Payments §9: "replaces the second bullet, adds two". The published "follow the law ... If you choose to have the payer pay"
   bullet stays word for word, so two "follow the law and the card networks' rules" bullets sit together (sponsor, then
   payer).
@@ -325,6 +325,10 @@ still change, with its sha256):
   change.
 
 ## Release-day conditions (in order; production reads are counts only)
+**Record, 2026-11-27:** the version kept its date; 0 payout accounts and 0 agreements; the release's migrations applied,
+555 among them, and the error clean-up run once (13 old samples cleared, 19 groups kept); 543 applied and both demo clubs
+deleted. Not recorded here: condition 6's re-read and the Payouts card link in condition 7.
+
 1. The version date is 2026-11-28. If the promote slips past it, rename the four files and every date string to the promote
    day first (same text, same sha256). If it promotes 2026-11-27, either ship as dated (the 2026-11-24 precedent, the
    owner's choice) or rename to 2026-11-27.
@@ -350,7 +354,7 @@ still change, with its sha256):
 
 > NOTE — Owner material from here to the end; the preview and the page drop it.
 
-**0.4 was approved by the owner 2026-11-27. It goes only with the release that carries the refund made in the club's Stripe account** (migration 542, on dev): §6, §4's card-fee bullet and §11's last sentence about a Stripe refund describe that build. Released without it, they would be untrue.
+**0.4 was approved by the owner 2026-11-27. It goes only with the release that carries the refund made in the club's Stripe account** (migration 542, on production since 2026-11-27): §6, §4's card-fee bullet and §11's last sentence about a Stripe refund describe that build. Released without it, they would be untrue.
 
 **How this publishes (owner decision O-S1).** The product's Payments Terms are one frozen file per version (`lib/legal-documents/payments/<date>.md`, registered in `PAYMENTS_TERMS_VERSIONS` with its sha256; `PAYMENTS_TERMS_VERSION` in `lib/online-payment-words.ts` must equal the newest). The addendum is applied to a copy of the whole 2026-11-24 text and frozen as a new dated version; 2026-11-24 stays served at its own address (the card's "Read the terms" opens the version an owner agreed to). **Never edit the 2026-11-24 file** (the build fails).
 
@@ -400,18 +404,19 @@ ran successfully on production on 2026-11-25; 0 sign-up files and 0 answers ther
 
 **0.3's error-report words are true only once migration 555 is on production and the clean-up has run once** (the nightly
 run, or the platform admin's own run). On 2026-11-27, 13 of production's 19 error summaries held details older than 30
-days (counts only); that run removes them for good.
+days (counts only); that run removes them for good. **Done 2026-11-27:** 555 applied and the clean-up run once (13 old samples cleared, 19 groups kept).
 
 **A minor change under §13** (recorded as a judgement, not a certainty): it names records the product keeps for a club
 and adds no company and no new use of an account holder's information. No notice email; nobody accepts again
 (`oldestAccepted` stays 2026-11-22).
 
 **Not in this version, because the product doesn't do it yet:** club events and camps, club website previews, player
-photos. Each carries its own sentences with its own release.
+photos. Each carries its own sentences with its own release. (Club website previews reached production in the 2026-11-27
+release without theirs; see the carry-forward list in `LEGAL_INDEX.md`.)
 
 **Product findings, for `/plan` (the text is written true without them):**
 1. (Owner 2026-11-25: fix soon, as its own small fix.) **Private links in error reports: fixed in code (Part B-1,
-   built on dev 2026-11-26; true on production once released).** Every private-link shape (the no-sign-in pages, their
+   built on dev 2026-11-26; on production 2026-11-27).** Every private-link shape (the no-sign-in pages, their
    data routes, the calendar feeds, and a secret after `?`) and unsubscribe addresses are removed before an error report
    or feedback note is stored or logged. Dev's stored rows were cleaned; production held none (counted 2026-11-26).
    **The 30-day sentence and the grouped summary (`/legal` 2026-11-26; owner 2026-11-27 "yes to both").** Each group kept
