@@ -49,4 +49,11 @@ export const TOURNAMENT_SPONSORS_WORDS = {
   finishedName: (name: string) => `${name}, finished`,
   places: (n: number) => `${n} places`,
   and: (a: string, b: string) => `${a} and ${b}`,
+
+  // ── A tournament-only organization's Sponsors page (Part 3, the drawing's tab 7): the Sponsors tab's list and window ──
+  // The page's name is its row's (`TOURNAMENT_SPONSORS_TITLE`, lib/admin-kit-nav.ts), as Part 2's foot-line door reads it.
+  pageLine: 'Each tournament’s sponsors show at the foot of its Overview.',
+  showOnAnother: 'Show it on another tournament too',
+  errTournamentsOnly: 'Pick one of your tournaments.', // DRAFT
+  noTournaments: 'Add a tournament first, then put this sponsor on it.', // DRAFT
 } as const;

@@ -130,6 +130,61 @@ moved down into the write layer (with the home's) when Part 3 adds a third door.
 4. `/legal` check (from §7a): the privacy policy's wording on a customer's own content covers a tournament-only
    organization's sponsors. Report; do not rewrite a policy here.
 
+**Part 3 built 2026-11-27, `/simplify` + `/review` run, committed on dev 2026-11-27 (owner: "Commit").** **The guard, chosen at build and recorded here:** not a
+role list but the control ruling 1 renamed, `manage_branding` ("Manage tournament branding and sponsors") with
+`module_tournaments`, for a person **not limited to some tournaments** (no tournament ticks) — the owner and admins by
+default (`lib/roles.ts`: both hold it, staff do not), so "owner/admin" in practice; a staff member given the control for
+every tournament gets it too, and one limited to some tournaments keeps each tournament's own section (the list is shared by
+all of them). The rule is `opensTournamentSponsorList` (pure, `lib/club-sponsorships-place.ts`: a tournament-only workspace,
+Tournament side, `tournamentSponsorsShow`) and `opensTournamentSponsorListNow` (the tournament-ticks read,
+`lib/tournament-sponsor-list-server.ts` after `/simplify`), asked by the sidebar in the browser with the admin layout's one
+server fact (`opensEveryTournament` in the org context, so the row is right on the first paint), the page's layout (anyone
+else lands on `/tournaments/manage`; a club is sent to its Sponsorships › Sponsors) and every route. **One list, one set of routes:** the sponsor list's three routes
+(`/api/admin/sponsorships/sponsors` GET (new: the page's read) / POST, `[sponsorId]` PATCH / DELETE, `logo`) now ask
+`requireSponsorList` — a club passes only through `opensSponsorships` (asked first, unchanged); the tournament-only door
+holds every NEW place to a tournament (`placesFitTournamentList`; a place kept from a club plan the organization left is
+sent back and kept). Every other Sponsorships route keeps `requireSponsorships`. So Part 2's "20 into the write layer when
+Part 3 adds a third door" stays deferred: Part 3 added a second gate onto the existing door, not a third write path. **The
+page** `app/[orgSlug]/admin/tournaments/sponsors/` reuses the Sponsors tab's list (`SponsorsList`, split out of
+`SponsorsScreen`) and window with `tournamentsOnly`: "Shows on" lists only tournaments (ungrouped; a new sponsor starts on
+the first live one; none live → it is added showing nowhere, DRAFT line), "+ Show it on another tournament too", no home
+count, no deal door. **Nav:** `sponsors` in the tournament Admin group between Settings & access and Tournaments (the More
+sheet), absent unless it opens; the short sidebar between Tournaments and Settings & access; in the event's shell (an
+organization screen keeps the event's sidebar, as Settings & access, owner 2026-11-11) the foot's first row, above Settings
+& access; the strip and the phone bar name it "Sponsors"; the tab title too. **Part 2's held door** is built: the
+tournament-only foot line ends "Sponsors ›" for someone who opens the page. **Dictionary:** `club_sponsors` and
+`club_sponsor_places` meaning updated; the snapshots show no policy (service role only) and no trigger that names the club
+modules (the 100 cap is per organization), so **no migration**. **`/legal` (report only):** covered — the Privacy Policy
+(`lib/legal-documents/privacy/2026-11-28.md` line 11, the roles table: sponsors "that a club, league, tournament or coach
+puts into FieldLogicHQ"; line 75: "Clubs, leagues, tournaments and coaches use FieldLogicHQ to manage their members and
+sponsors") and the Data Terms (`data-terms/2026-11-28.md` lines 8–9: they apply to "a club, league or tournament"; line 59:
+"your sponsors' details" are Customer Data); nothing new is collected (the page has no contact or invoice field). One
+optional word for the next policy version, an owner call with no notice needed: the §5 sponsor bullet says "a person or
+family who sponsors a club" (line 93) where "a club or a tournament" would read truer. **Tests**
+`tests/unit/public-tournament-sponsors-page.test.ts` (12); four guards updated to the second gate and the foot row
+(`board-ready-stage6-sponsorships`, `sponsorships-switch-guard`, `admin-nav-phase2b`, `nav-standard-guard`). **Checked live**
+on dev with `.probe/tournament-sponsors-part3.mjs` (owner and admin open it; coach and scorekeeper sent away; a club place
+refused, a tournament place added, re-dated and removed; the club place read and deals stay 403 for this organization; a
+club's own list route still answers it). **The walk fixture:** UAT Test Org (`uat-test-org`, Tournament Plus), filled by
+`node --env-file=.env.local scripts/seed-tournament-only-sponsors.mjs` (additive, re-runnable): Northshore Pizza (a last day
+30 days out), Summit Physio (two tournaments, no last day), Copper Kettle Diner (60 days out), Maple Lane Bakery (ended
+yesterday, on the finished tournament). Owner sign-in `uat-owner@uat-test-org.local` / `UATPassword2026!`. Layout screen
+`admin-t-sponsors` (clean at 361, 768 and 1,440). **New words** (DRAFT where undrawn) in `lib/tournament-sponsors-words.ts`
+for Part 4's `/marketing` pass.
+**`/simplify` + `/review` run 2026-11-27.** After them: the tournament-ticks rule is ONE helper (`readAssignedTournamentIds`,
+`lib/api-auth.ts`, which `getAuthContextWithScope` now calls) and the page's server half its own module
+(`lib/tournament-sponsor-list-server.ts`, no auth resolution, so the billing-rail guard holds); the browser gets the raw fact
+(`opensEveryTournament`) and asks the pure rule itself, so an upgrade to Tournament Plus shows the row on the org context's
+refresh; the name "Sponsors" is spelled once (`TOURNAMENT_SPONSORS_TITLE`); a failed ticks read is a refusal on the page and
+every route (it used to read as "every tournament"); the page's read names only the divisions and teams a sponsor already
+shows on. Guards updated deliberately: the billing rail's page-layer list, the portal-tag census, the tab title's org rows,
+the help topic census (`sponsors`: its guide is Part 4's `/docs`). **Owner question (pre-existing, not changed):**
+`getAuthContextWithScope` still treats a failed ticks read as "every tournament" for every tournament route; fail-closed
+there would turn a database blip into an error page across the tournament admin. **Left as found (inherited from the club's
+window, low):** the picker offers a tournament another row already holds (the save then refuses it); a row added while a save
+is in flight can be dropped by that save's answer; a business kept from a club plan with only a withdrawn deal is offered
+Remove, which the server refuses with words that name a deal page this organization cannot open.
+
 ## Part 4 — The club list at scale, the words, the close
 
 1. **Ruling 8:** the Sponsors tab caption — one or two places by name ("The club and Spring Classic 2026"), three or

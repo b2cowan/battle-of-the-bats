@@ -499,6 +499,7 @@ const LIVE_ROW_FILES: string[] = [
   'lib/api-auth.ts',
   'lib/billing-retention.ts',
   'lib/billing-urls.ts',
+  'lib/club-sponsorships-place.ts', // Public tournament pages Part 3: the Sponsors page's rule asks orgSettingsOnTournamentSide of the request's org row
   // Plans end at renewal: reads the workspace row only for a live Coaches Portal (account_kind) and finds a portal by its
   // subscription id — a flipped club's tombstone holds no Stripe id, so its endings take the club path. The logic file only
   // carries the account kind the server read (for retention days); it reads nothing.

@@ -1809,6 +1809,8 @@ export const SCREENS = [
   // band's phone window) and a Tournament Plus one (the plain look and the type tiles).
   { id: 'admin-t-branding-look-club', area: 'public-site', session: 'repClubOwner', ready: '#section-look', path: (c) => `/${c.clubSlug}/admin/tournaments/branding?section=look` },
   { id: 'admin-t-branding-look',      area: 'tournaments', session: 'orgOwner', ready: '#section-look', path: (c) => `/${c.tournOrgSlug}/admin/tournaments/branding?section=look&tournamentId=${c.tournamentId}` },
+  // A tournament-only organization's Sponsors page (Public tournament pages Part 3): the Sponsors tab's list, tournaments only.
+  { id: 'admin-t-sponsors',           area: 'tournaments', session: 'orgOwner', ready: 'input[type="search"]', path: (c) => `/${c.tournOrgSlug}/admin/tournaments/sponsors` },
 
   // ── House league (the 2026 Fall season, registration open) ──
   { id: 'admin-house-league',          area: 'house-league', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/house-league` },

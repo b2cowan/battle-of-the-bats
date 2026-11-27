@@ -30,21 +30,28 @@ export interface SponsorshipsRead {
 
 export const sponsorshipsApi = (slug: string, path = '') => `/api/admin/sponsorships${path}?orgSlug=${encodeURIComponent(slug)}`;
 
-export function useSponsorships() {
+/** The sponsor list alone: what the Sponsors list and its window read. The club's tab gets it inside the place's whole read;
+ *  a tournament-only organization's Sponsors page (Public tournament pages Part 3) reads only this (`/sponsors`). */
+export type SponsorListRead = Pick<SponsorshipsRead, 'sponsors' | 'targets' | 'today'> & { sponsorDeals?: SponsorshipsRead['sponsorDeals'] };
+
+function useSponsorRead<T>(path: string) {
   const { currentOrg } = useOrg();
   const slug = currentOrg?.slug ?? '';
-  const [data, setData] = useState<SponsorshipsRead | null>(null);
+  const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     if (!slug) return;
-    const r = await moneyFetch<SponsorshipsRead>(sponsorshipsApi(slug));
+    const r = await moneyFetch<T>(sponsorshipsApi(slug, path));
     if (!r.ok) { setError(refusalText(r.data, W.say.failed)); return; }
     setError(null);
     setData(r.data);
-  }, [slug]);
+  }, [slug, path]);
   useEffect(() => { void reload(); }, [reload]);
   return { slug, data, error, reload };
 }
+
+export const useSponsorships = () => useSponsorRead<SponsorshipsRead>('');
+export const useSponsorList = () => useSponsorRead<SponsorListRead>('/sponsors');
 
 export type Sent<T = Record<string, unknown>> = { ok: true; data: T } | { ok: false; status: number; error: string; code: string | null };
 

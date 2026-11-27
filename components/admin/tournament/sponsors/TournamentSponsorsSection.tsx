@@ -15,7 +15,7 @@ import css from '@/components/admin/kit/club/sponsorships/Sponsorships.module.cs
 import SponsorThumb from '@/components/admin/kit/club/sponsorships/SponsorThumb';
 import PlanLockLine from '@/components/admin/tournament/PlanLockLine';
 import LoadingState from '@/components/shared/LoadingState';
-import { useSponsorshipsLink } from '@/components/admin/kit/useAdminKitNav';
+import { useSponsorshipsLink, useTournamentSponsorsLink } from '@/components/admin/kit/useAdminKitNav';
 import { moneyFetch, refusalText } from '@/lib/money-fetch';
 import { SPONSORSHIPS_WORDS as SW } from '@/lib/club-sponsorships-words';
 import { TOURNAMENT_SPONSORS_WORDS as W } from '@/lib/tournament-sponsors-words';
@@ -31,6 +31,7 @@ export default function TournamentSponsorsSection({ orgSlug, tournamentId, advan
   lockHref: string;
 }) {
   const sponsorships = useSponsorshipsLink();
+  const sponsorsPage = useTournamentSponsorsLink();
   const api = useCallback((path = '') =>
     `/api/admin/tournaments/${encodeURIComponent(tournamentId)}/sponsors${path}?orgSlug=${encodeURIComponent(orgSlug)}`, [orgSlug, tournamentId]);
   const [data, setData] = useState<TournamentSponsorsRead | null>(null);
@@ -66,10 +67,13 @@ export default function TournamentSponsorsSection({ orgSlug, tournamentId, advan
     </button>
   ) : undefined;
   const sponsorshipsHref = !tournamentOnly && sponsorships ? sponsorships.href : null;
-  // The door to where the list is kept: Sponsorships for someone who opens it; a tournament-only organization's own
-  // Sponsors page arrives with Part 3, so until then its line names the list without a door (a door to nowhere is a bug).
-  const door = sponsorshipsHref
-    ? <Link className={`${ck.link} ${css.noteDoor}`} href={`${sponsorshipsHref}/sponsors`}>{W.keptClubDoor}<ChevronRight size={14} aria-hidden /></Link>
+  // The door to where the list is kept, only for someone it opens to (a door to nowhere is a bug): Sponsorships' Sponsors tab
+  // in a club; a tournament-only organization's own Sponsors page (Part 3).
+  const doorTo = sponsorshipsHref ? { href: `${sponsorshipsHref}/sponsors`, label: W.keptClubDoor }
+    : tournamentOnly && sponsorsPage ? { href: sponsorsPage.href, label: sponsorsPage.label }
+    : null;
+  const door = doorTo
+    ? <Link className={`${ck.link} ${css.noteDoor}`} href={doorTo.href}>{doorTo.label}<ChevronRight size={14} aria-hidden /></Link>
     : null;
   const openRow = open && open !== 'new' ? rows.find(r => r.id === open) ?? null : null;
 

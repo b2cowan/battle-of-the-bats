@@ -176,7 +176,7 @@ export default function AdminKitRail() {
   const {
     base, brief, placeGroups, litPlace, tournamentOnly, isCanceled,
     // The computer's foot (Part B, T1) — named `portalDoors` here, as the phone's list is in the More sheet (its own list: navigation Phase 3 changed the phone's bar, not the sheet's rows).
-    inEvent, deskPortalDoors: portalDoors, calendarLink, permitsLink, permitsCount, schedulesLink, billingLink,
+    inEvent, deskPortalDoors: portalDoors, calendarLink, permitsLink, permitsCount, schedulesLink, billingLink, tournamentSponsorsLink,
   } = nav;
   const billingAlert = useBillingDoorAlert();
   const currentOrg = useOrg().currentOrg;
@@ -193,6 +193,7 @@ export default function AdminKitRail() {
     ? { key: 'tsettings', label: SETTINGS_ACCESS_TITLE, href: settingsTabs[0].href, also: [`${base}/tournaments/settings`], icon: Settings }
     : null;
   const settingsLit = !!settingsAccess && isKitLinkActive(pathname, settingsAccess) && !(billingLink && isKitLinkActive(pathname, billingLink));
+  const sponsorsLit = !!tournamentSponsorsLink && isKitLinkActive(pathname, tournamentSponsorsLink);
   const tournamentsList: KitLink = { key: 'manage', label: 'Tournaments', href: `${base}/tournaments/manage`, also: [`${base}/tournaments/archives`] };
   // The rail the strip's name bubble hangs beside.
   const railRef = useRef<HTMLElement>(null);
@@ -284,9 +285,13 @@ export default function AdminKitRail() {
             {tournamentOnly && !isCanceled && (
               // ⚖ A TOURNAMENT-ONLY ORGANIZATION'S OWN SIDEBAR (E3, navigation Phase 2 Part B): the one Tournaments list (D7 —
               // `/tournaments` alone opens the selected event's board), then Settings & access, the place whose tabs are
-              // Members · Payouts · PDF settings · Web address (P1). No labels: two rows are no groups.
+              // Members · Payouts · PDF settings · Web address (P1). No labels: two rows are no groups. Sponsors joins
+              // between them on Tournament Plus (Public tournament pages Part 3, ruling 2), for someone who opens it.
               <>
                 <RailRow href={tournamentsList.href} label={tournamentsList.label} active={isKitLinkActive(pathname, tournamentsList)} icon={Trophy} />
+                {tournamentSponsorsLink && (
+                  <RailRow href={tournamentSponsorsLink.href} label={tournamentSponsorsLink.label} icon={tournamentSponsorsLink.icon} active={sponsorsLit} />
+                )}
                 {settingsAccess && (
                   // Plan & billing's page sits under Settings & access's address: its foot row is the lit one there.
                   <RailRow href={settingsAccess.href} label={settingsAccess.label} icon={settingsAccess.icon}
@@ -315,6 +320,13 @@ export default function AdminKitRail() {
           {/* ⚖ A Tournament plan's Settings & access is one click from the event too (owner 2026-11-11, amending Part B's E3,
               which left it two clicks away behind the cell's All tournaments): the foot's first row, above Plan & billing.
               `settingsAccess` is null for a club (its settings are in Organization) and for someone who holds none of its tabs. */}
+          {/* Sponsors, the organization's other screen (Part 3), keeps the event's sidebar the same way, one row above it. */}
+          {inEvent && tournamentSponsorsLink && (
+            <Link href={tournamentSponsorsLink.href} className={`${styles.item} ${styles.footItem}${sponsorsLit ? ` ${styles.itemActive}` : ''}`}
+              aria-current={sponsorsLit ? 'page' : undefined}>
+              {tournamentSponsorsLink.icon && <tournamentSponsorsLink.icon size={14} aria-hidden />} <span className={strip.rowLabel}>{tournamentSponsorsLink.label}</span>
+            </Link>
+          )}
           {inEvent && settingsAccess && (
             // Lit on its own tabs (the sidebar stays the event's there, owner 2026-11-11); Plan & billing's page sits under its
             // address, so that row takes the light there.
@@ -328,7 +340,7 @@ export default function AdminKitRail() {
             {/* Fee invoice alerts, Part 2 (Ask 7): a plan payment that didn't go through (amber). */}
             {billingAlert && <WaitingCount count={billingAlert.count} label={billingAlert.label} tone={billingAlert.tone} className={strip.cornerCount} />}
           </Link>}
-          {(billingLink || (inEvent && settingsAccess)) && portalDoors.length > 0 && <div className={styles.footSep} aria-hidden />}
+          {(billingLink || (inEvent && (settingsAccess || tournamentSponsorsLink))) && portalDoors.length > 0 && <div className={styles.footSep} aria-hidden />}
           {/* A door leaves for another portal and never lights: Tournaments opens an event's Dashboard (owner 2026-11-10). */}
           {portalDoors.map(door => (
             <Link key={door.key} href={door.href} className={`${styles.item} ${styles.footItem}`}>

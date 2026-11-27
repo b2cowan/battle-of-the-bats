@@ -17,6 +17,8 @@ import { isTournamentTier } from '@/lib/billing-urls';
 import { hasPlanFeature } from '@/lib/plan-features';
 import { onlinePaymentsOn } from '@/lib/online-payments-switch';
 import { canSeePayouts } from '@/lib/online-payment-access';
+import { opensEveryTournament } from '@/lib/tournament-sponsor-list-server';
+import { hasCapability } from '@/lib/roles';
 import InstallAppPrompt from '@/components/InstallAppPrompt';
 import HelpDrawerProvider from '@/components/help/HelpDrawerProvider';
 import PlanPanelHost from '@/components/billing/PlanPanelHost';
@@ -122,7 +124,11 @@ export default async function AdminLayout({
   // offer online payments itself — the wind-down case — and never for a role that may not see payouts.
   const member = { role: authCtx.role, capabilities: authCtx.capabilities };
   const payoutsTabAsked = isTournamentTier(authCtx.org.planId) && onlinePaymentsOn() && canSeePayouts(member, authCtx.org);
-  const [hasPayouts, tournamentPayoutsTab, tournamentSeed, clubShape] = await Promise.all([
+  // Whether the person opens every tournament (no tournament ticks): a tournament-only organization's Sponsors row asks it in
+  // the browser (Public tournament pages Part 3). Read only in a tournament-only organization for someone holding the row's
+  // control (never for an owner, who needs no read); a failed read is false. The plan is not asked, so an upgrade to
+  // Tournament Plus in the plan panel shows the row on the org context's refresh.
+  const [hasPayouts, tournamentPayoutsTab, tournamentSeed, clubShape, everyTournament] = await Promise.all([
     canOpenModule(authCtx, authCtx.org, 'module_accounting')
       ? clubHasPayouts(authCtx.org.id).catch(() => false)
       : Promise.resolve(false),
@@ -133,6 +139,8 @@ export default async function AdminLayout({
     isTournamentOnlyWorkspace(authCtx.org) || authCtx.org.subscriptionStatus === 'canceled'
       ? Promise.resolve(undefined)
       : readClubShape(authCtx.org).then(r => r.shape),
+    isTournamentOnlyWorkspace(authCtx.org) && hasCapability(authCtx.role, authCtx.capabilities, 'manage_branding')
+      ? opensEveryTournament(authCtx).catch(() => false) : Promise.resolve(false),
   ]);
 
   const shell = (
@@ -143,6 +151,7 @@ export default async function AdminLayout({
       clubHasPayouts={hasPayouts}
       tournamentPayoutsTab={tournamentPayoutsTab}
       limitedToTeamGroups={!!authCtx.repGroupIds}
+      opensEveryTournament={everyTournament}
     >
       <TournamentProvider orgSlug={orgSlug} seed={tournamentSeed}>
         {/* ⚖ THE HELP PANEL WRAPS THE WHOLE CHROME (navigation Phase 6b, T6·2): the page's "?" is drawn by the strip and the phone

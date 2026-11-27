@@ -33,7 +33,20 @@ describe('Part B · the event’s sidebar on a computer is the event’s pages o
     assert.match(rail, /\{inEvent && settingsAccess && \(/, 'in the event’s shell, when the person holds a settings tab (null for a club)');
     const row = rail.indexOf('{inEvent && settingsAccess && (');
     assert.ok(row > rail.indexOf('<div className={styles.railFoot}>') && row < rail.indexOf('{billingLink && <Link'), 'it is the foot’s first row, above Plan & billing');
-    assert.match(rail, /\(billingLink \|\| \(inEvent && settingsAccess\)\) && portalDoors\.length > 0/, 'the hairline before the doors follows it');
+    assert.match(rail, /\(billingLink \|\| \(inEvent && \(settingsAccess \|\| tournamentSponsorsLink\)\)\) && portalDoors\.length > 0/, 'the hairline before the doors follows it');
+  });
+  it('⚖ Public tournament pages Part 3: a tournament-only organization’s Sponsors is an organization row — between Tournaments and Settings & access in its short sidebar, above Settings & access in the event’s foot, in the More sheet only where it opens', () => {
+    const rail = readCode('components/admin/kit/AdminKitRail.tsx');
+    const short = rail.slice(rail.indexOf('{tournamentOnly && !isCanceled && ('), rail.indexOf('<div className={styles.spacer} />'));
+    assert.ok(short.indexOf('tournamentsList.href') < short.indexOf('tournamentSponsorsLink.href')
+      && short.indexOf('tournamentSponsorsLink.href') < short.indexOf('settingsAccess.href'), 'Tournaments, Sponsors, Settings & access');
+    const foot = rail.indexOf('{inEvent && tournamentSponsorsLink && (');
+    assert.ok(foot > rail.indexOf('<div className={styles.railFoot}>') && foot < rail.indexOf('{inEvent && settingsAccess && ('), 'the foot’s first row, above Settings & access');
+    assert.ok(!keysOf(kitTournamentGroups({ status: 'active', role: 'owner', planId: 'tournament_plus' })).includes('sponsors'), 'absent unless it opens');
+    const phone = keysOf(kitTournamentGroups({ status: 'active', role: 'owner', planId: 'tournament_plus', sponsorsPage: true }));
+    assert.ok(phone.indexOf('settings') < phone.indexOf('sponsors') && phone.indexOf('sponsors') < phone.indexOf('manage'), 'the More sheet: between its two organization rows');
+    const desk = deskTournamentGroups(kitTournamentGroups({ status: 'active', role: 'owner', planId: 'tournament_plus', sponsorsPage: true }));
+    assert.ok(!desk.flatMap(g => g.items.map(i => i.key)).includes('sponsors'), 'the event’s desktop sidebar leaves it to the foot');
   });
   it('⚖ P2: a club’s phone More sheet has no Settings & access row (its settings live in the club portal); a Tournament plan keeps it', () => {
     assert.ok(!keysOf(kitTournamentGroups({ status: 'active', role: 'owner', planId: 'club' })).includes('settings'));

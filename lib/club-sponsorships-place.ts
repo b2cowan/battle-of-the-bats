@@ -14,6 +14,9 @@
  */
 import { canOpenModule, type MemberAccessInput } from './member-access';
 import { isTournamentOnlyWorkspace, type EntitlementOrg } from './module-entitlements';
+import { orgSettingsOnTournamentSide } from './billing-urls';
+import { tournamentSponsorsShow } from './club-sponsorships';
+import { hasCapability } from './roles';
 import type { OrgRole } from './types';
 
 export type SponsorshipsMember = MemberAccessInput & { limited: boolean };
@@ -29,4 +32,23 @@ export const INVOICE_DETAILS_EDITORS: readonly OrgRole[] = ['owner', 'admin', 't
 /** May this person change Invoice details? They must open the place AND hold one of the three seats. */
 export function changesInvoiceDetails(member: SponsorshipsMember, org: EntitlementOrg): boolean {
   return opensSponsorships(member, org) && INVOICE_DETAILS_EDITORS.includes(member.role);
+}
+
+/**
+ * ⚖ WHO OPENS A TOURNAMENT-ONLY ORGANIZATION'S SPONSORS PAGE (Public tournament pages Part 3, §7a ruling 2). The same list
+ * and window as a club's Sponsors tab, where "Shows on" offers only the organization's tournaments; on a Tournament plan
+ * with the branding gate (Tournament Plus: `tournamentSponsorsShow`, the one gate the strip asks); absent on the free plan.
+ * The person: the control that decides a tournament's sponsors (ruling 1, "Manage tournament branding and sponsors",
+ * `manage_branding` — on for the owner and admins, off for staff), for EVERY tournament: the list is shared by all of
+ * them, so a member limited to some tournaments (`limitedToTournaments`, their tournament ticks) keeps each tournament's own
+ * Sponsors section and never the page. That one fact is a server read (`opensEveryTournament`: the admin layout hands it to the
+ * browser, and the routes' gate reads it).
+ */
+export function opensTournamentSponsorList(
+  member: MemberAccessInput & { limitedToTournaments: boolean },
+  org: EntitlementOrg & { accountKind?: string | null },
+): boolean {
+  return !member.limitedToTournaments
+    && isTournamentOnlyWorkspace(org) && orgSettingsOnTournamentSide(org) && tournamentSponsorsShow(org.planId)
+    && canOpenModule(member, org, 'module_tournaments') && hasCapability(member.role, member.capabilities, 'manage_branding');
 }

@@ -17,12 +17,12 @@ import { canReadVenueLibrary } from '@/lib/venue-library';
 import { isTournamentTier, orgSettingsOnTournamentSide } from '@/lib/billing-urls';
 import { adminListsOrgPages } from '@/lib/premium-org-pages';
 import { useCurrentOrgCoachAccess, coachDoorFor } from '@/lib/use-current-org-coach-access';
-import { kitPrograms, kitOrgLinks, kitBillingLink, adminHelpHref, clubProgramOrder, clubTournamentsDoor, kitPortalDoors, personClubShape, personOnlyProgram, kitCalendarLink, kitSchedulesLink, kitPermitsLink, kitCommunicationsLink, kitSponsorshipsLink, kitEventsLink, kitOrgPlace, litClubPlace, clubPlaceGroups, orgTabs, showsOrgBoard, isTournamentEventShell, tournamentSettingsTabs, canOpenPdfSettings, type KitLink, type PlaceTab } from '@/lib/admin-kit-nav';
+import { kitPrograms, kitOrgLinks, kitBillingLink, adminHelpHref, clubProgramOrder, clubTournamentsDoor, kitPortalDoors, personClubShape, personOnlyProgram, kitCalendarLink, kitSchedulesLink, kitPermitsLink, kitCommunicationsLink, kitSponsorshipsLink, kitTournamentSponsorsLink, kitEventsLink, kitOrgPlace, litClubPlace, clubPlaceGroups, orgTabs, showsOrgBoard, isTournamentEventShell, tournamentSettingsTabs, canOpenPdfSettings, type KitLink, type PlaceTab } from '@/lib/admin-kit-nav';
 import { deskTournamentGroups, kitTournamentGroups } from './kit-tournament-groups';
 import type { TourGroup } from '../admin-nav-config';
 import { useClubBrief } from './club/ClubBriefProvider';
 import { opensCommunications, placeFacts } from '@/lib/club-communications-place';
-import { opensSponsorships } from '@/lib/club-sponsorships-place';
+import { opensSponsorships, opensTournamentSponsorList } from '@/lib/club-sponsorships-place';
 import { opensEvents } from '@/lib/club-events-place';
 
 /**
@@ -112,6 +112,17 @@ export function useSponsorshipsLink() {
   return kitSponsorshipsLink({ base, opens, isCanceled, tournamentTier: isTournamentTier(currentOrg?.planId) });
 }
 
+/** A tournament-only organization's Sponsors row (Public tournament pages Part 3) or null: the short sidebar, the event's foot,
+ *  the More sheet and a tournament's Sponsors section read this one answer, the rule the page's layout and its routes ask
+ *  (`opensTournamentSponsorList`), with the server's tournament-ticks fact (`opensEveryTournament`). */
+export function useTournamentSponsorsLink() {
+  const { currentOrg, userRole, userCapabilities, opensEveryTournament } = useOrg();
+  const { base, isCanceled } = useOrgLinks();
+  const opens = !!currentOrg && !!userRole
+    && opensTournamentSponsorList({ role: userRole, capabilities: userCapabilities, limitedToTournaments: !opensEveryTournament }, currentOrg);
+  return kitTournamentSponsorsLink({ base, opens, isCanceled });
+}
+
 /** Events' row (Board Ready Stage 5) or null — the rail, the More sheet and the bar read this one answer, which is the one the
  *  place's layout and its routes ask (`opensEvents`). */
 export function useEventsLink() {
@@ -166,6 +177,7 @@ export function useAdminKitNav() {
   const communicationsLink = useCommunicationsLink();
   const sponsorshipsLink = useSponsorshipsLink();
   const eventsLink = useEventsLink();
+  const tournamentSponsorsLink = useTournamentSponsorsLink();
   const billingLink = kitBillingLink({ orgSlug, planId: currentOrg?.planId, accountKind: currentOrg?.accountKind, role: userRole, capabilities: userCapabilities });
   // The person's own Coaches Portal door — the rail's foot and the More sheet's "You" both show it.
   const coachAccess = useCurrentOrgCoachAccess(currentOrg?.slug, !isCanceled);
@@ -175,6 +187,7 @@ export function useAdminKitNav() {
   // the club's Accounting book is not one (owner 2026-10-30 — a tournament admin manages payments on Teams).
   const groups = kitTournamentGroups({
     status: currentTournament?.status, role: userRole, planId: currentOrg?.planId, accountKind: currentOrg?.accountKind,
+    sponsorsPage: !!tournamentSponsorsLink,
   });
   const withHrefs = (list: TourGroup[]) =>
     list.map(g => ({ ...g, items: g.items.map(i => ({ ...i, href: i.href ?? `${base}/tournaments/${i.key}` })) }));
@@ -236,6 +249,8 @@ export function useAdminKitNav() {
      *  admin only — 0 for everyone else (the provider never asks for them). */
     permitsCount: club.outside?.count ?? 0,
     schedulesLink,
+    /** A tournament-only organization's Sponsors row (Part 3): the short sidebar, or the foot in the event's shell. */
+    tournamentSponsorsLink,
     coachDoor,
     portalDoors,
     deskPortalDoors,

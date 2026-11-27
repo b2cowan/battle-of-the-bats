@@ -5,6 +5,10 @@
  * "+ Show it somewhere else too". A new sponsor is a create window (Cancel · Add sponsor); an existing one reads first and
  * saves as you go. A place that came from a deal is the deal's: it shows its deal and can't be changed here, and Remove
  * isn't offered while a deal shows the sponsor.
+ *
+ * `tournamentsOnly` is a tournament-only organization's Sponsors page (Public tournament pages Part 3, ruling 2, the
+ * drawing's tab 7): "Shows on" offers only its tournaments (a new sponsor starts on the first of them), no club, divisions,
+ * teams or deal door. A place the sponsor already has elsewhere (from a club plan it has left) keeps its own choice.
  */
 import { useState } from 'react';
 import Link from 'next/link';
@@ -14,9 +18,11 @@ import { ClubRow, ClubRowList, SavePill } from '../RepKit';
 import ck from '../ClubKit.module.css';
 import SponsorLogoField from '@/app/[orgSlug]/admin/public-site/SponsorLogoField';
 import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
+import { TOURNAMENT_SPONSORS_WORDS as TW } from '@/lib/tournament-sponsors-words';
 import { formatStoredDate } from '@/lib/timezone';
 import { sponsorHasDeal, type ClubSponsor } from '@/lib/club-sponsorships';
 import { send, sponsorshipsApi, type PlaceTargets, type SponsorDeal } from './api';
+import { useSponsorshipsLink } from '../../useAdminKitNav';
 import { placeFromKey, placeKey, placeName, placeOptions } from './places';
 import SponsorThumb from './SponsorThumb';
 import DateInput from '@/components/shared/DateInput';
@@ -27,19 +33,28 @@ import css from './Sponsorships.module.css';
 interface TypedRow { key: number; id?: string; place: string; endsOn: string }
 const day = (d: string) => formatStoredDate(d, { withYear: true });
 
-export default function SponsorWindow({ slug, sponsor, targets, deals = [], onChanged, onClose }: {
+export default function SponsorWindow({ slug, sponsor, targets, deals = [], tournamentsOnly = false, onChanged, onClose }: {
   slug: string;
   sponsor: ClubSponsor | null;
   targets: PlaceTargets;
   /** Its deals (Part 2): the "From the deal" line names the deal's package and invoice, and its Deal door opens it. */
   deals?: SponsorDeal[];
+  /** A tournament-only organization's Sponsors page: only its tournaments to pick. */
+  tournamentsOnly?: boolean;
   onChanged: () => void;
   onClose: () => void;
 }) {
   const creating = sponsor === null;
-  const typedOf = (s: ClubSponsor | null): TypedRow[] => (s
-    ? s.places.filter(p => p.source === 'typed').map((p, i) => ({ key: i + 1, id: p.id, place: placeKey(p), endsOn: p.endsOn ?? '' }))
-    : [{ key: 1, place: 'club', endsOn: '' }]);
+  // Where a new row starts: the club, or on the tournaments-only page the first tournament not yet picked (none when there
+  // is no live tournament: the sponsor is added showing nowhere).
+  const firstPlace = (taken: readonly string[]): string | null => (tournamentsOnly
+    ? placeOptions(targets).tournaments.find(o => !taken.includes(o.key))?.key ?? null
+    : 'club');
+  const typedOf = (s: ClubSponsor | null): TypedRow[] => {
+    if (s) return s.places.filter(p => p.source === 'typed').map((p, i) => ({ key: i + 1, id: p.id, place: placeKey(p), endsOn: p.endsOn ?? '' }));
+    const first = firstPlace([]);
+    return first ? [{ key: 1, place: first, endsOn: '' }] : [];
+  };
   const [name, setName] = useState(sponsor?.name ?? '');
   const [link, setLink] = useState(sponsor?.link ?? '');
   const [logo, setLogo] = useState(sponsor?.logoUrl ?? '');
@@ -59,8 +74,10 @@ export default function SponsorWindow({ slug, sponsor, targets, deals = [], onCh
     const d = deals.find(x => x.id === dealId);
     return d ? W.sponsor.fromDeal(d.packageName, d.invoice) : W.sponsor.fromDealShort;
   };
-  const dealDoor = (dealId: string | null) => (dealId
-    ? <Link className={ck.link} href={`/${slug}/admin/sponsorships/${dealId}`}>{W.sponsor.dealDoor}</Link>
+  // The deal page is Sponsorships': a door only for someone who opens it (never on a tournament-only organization's page).
+  const sponsorships = useSponsorshipsLink();
+  const dealDoor = (dealId: string | null) => (dealId && sponsorships
+    ? <Link className={ck.link} href={`${sponsorships.href}/${dealId}`}>{W.sponsor.dealDoor}</Link>
     : undefined);
   const current = (n = name, l = link, g = logo, r = rows) => JSON.stringify({ name: n, link: l, logo: g, rows: r });
   const dirty = current() !== saved;
@@ -133,13 +150,18 @@ export default function SponsorWindow({ slug, sponsor, targets, deals = [], onCh
     if (save) void persist(name, link, logo, next);
   };
   const dropRow = (key: number) => { const next = rows.filter(r => r.key !== key); setRows(next); void persist(name, link, logo, next); };
-  const addRow = () => setRows(r => [...r, { key: Math.max(0, ...r.map(x => x.key)) + 1, place: 'club', endsOn: '' }]);
+  const nextPlace = firstPlace(rows.map(r => r.place));
+  // The line under the places: the last day's, or on the tournaments-only page with no tournament to pick, why none is offered.
+  const hint = !tournamentsOnly || rows.length ? W.sponsor.lastDayHint : !nextPlace ? TW.noTournaments : null;
+  const addRow = () => { if (nextPlace) setRows(r => [...r, { key: Math.max(0, ...r.map(x => x.key)) + 1, place: nextPlace, endsOn: '' }]); };
 
+  // The tournaments-only page offers its tournaments, and a place of another kind only where a row already has one.
+  const offered = (key: string) => !tournamentsOnly || rows.some(r => r.place === key);
   const placeChoices: SublinedOption<string>[] = [
-    { value: 'club', name: 'The club', sub: '' },
-    ...options.divisions.map(o => ({ value: o.key, name: o.name, sub: o.sub, group: 'Divisions' })),
-    ...options.teams.map(o => ({ value: o.key, name: o.name, sub: o.sub, group: 'Teams' })),
-    ...options.tournaments.map(o => ({ value: o.key, name: o.name, sub: o.sub, group: 'Tournaments' })),
+    ...(offered('club') ? [{ value: 'club', name: 'The club', sub: '' }] : []),
+    ...options.divisions.filter(o => offered(o.key)).map(o => ({ value: o.key, name: o.name, sub: o.sub, group: 'Divisions' })),
+    ...options.teams.filter(o => offered(o.key)).map(o => ({ value: o.key, name: o.name, sub: o.sub, group: 'Teams' })),
+    ...options.tournaments.map(o => ({ value: o.key, name: o.name, sub: o.sub, ...(tournamentsOnly ? {} : { group: 'Tournaments' }) })),
   ];
   const placeSelect = (r: TypedRow) => (
     <SublinedChoice id={`sp-place-${r.key}`} label={W.sponsor.showsOn} variant="toolbar"
@@ -187,10 +209,12 @@ export default function SponsorWindow({ slug, sponsor, targets, deals = [], onCh
           )}
         </div>
       ))}
-      <p className={ck.hint}>{W.sponsor.lastDayHint}</p>
-      <div>
-        <button type="button" className={css.linkButton} onClick={addRow}><Plus size={14} aria-hidden />{W.sponsor.showElsewhere}</button>
-      </div>
+      {hint && <p className={ck.hint}>{hint}</p>}
+      {nextPlace && (
+        <div>
+          <button type="button" className={css.linkButton} onClick={addRow}><Plus size={14} aria-hidden />{tournamentsOnly ? TW.showOnAnother : W.sponsor.showElsewhere}</button>
+        </div>
+      )}
       {error && <p className={css.error} role="alert">{error}</p>}
       {!creating && (
         <div className={css.rareDoor}>

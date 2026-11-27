@@ -78,12 +78,16 @@ describe('the gate every route asks', () => {
     return statSync(p).isDirectory() ? walk(p) : p.endsWith('route.ts') ? [p.replace(/\\/g, '/')] : [];
   });
   const routes = walk('app/api/admin/sponsorships');
-  it('every handler asks requireSponsorships first', () => {
+  // The sponsor list's own routes have a second door (Public tournament pages Part 3): a tournament-only organization's
+  // Sponsors page. They ask `requireSponsorList`, which asks `opensSponsorships` first; every other route keeps the place's gate.
+  const LIST_ROUTES = new Set(['app/api/admin/sponsorships/sponsors/route.ts', 'app/api/admin/sponsorships/sponsors/[sponsorId]/route.ts', 'app/api/admin/sponsorships/sponsors/logo/route.ts']);
+  it('every handler asks requireSponsorships first (the sponsor list’s own routes: requireSponsorList)', () => {
     assert.ok(routes.length >= 12, `${routes.length} routes`);
+    assert.equal(routes.filter(r => LIST_ROUTES.has(r)).length, LIST_ROUTES.size, 'the list routes are where they were');
     for (const r of routes) {
       const src = readCode(r);
       const handlers = src.match(/export const (GET|POST|PATCH|DELETE) = withObservability/g) ?? [];
-      const gates = src.match(/requireSponsorships\(req/g) ?? [];
+      const gates = src.match(LIST_ROUTES.has(r) ? /requireSponsorList\(req/g : /requireSponsorships\(req/g) ?? [];
       assert.ok(handlers.length > 0, r);
       // A shared lookup (the package document route's `packageOf`) asks once for every handler that calls it.
       assert.ok(gates.length >= 1 && (gates.length >= handlers.length || /async function packageOf/.test(src)), r);

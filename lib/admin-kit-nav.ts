@@ -1118,7 +1118,7 @@ export function clubPlaceAt(pathname: string, base: string, {
  * and Web address (Part B, P1) are the organization's. ⚖ Navigation Phase 2 Part B (E3, T1): these screens also take the
  * ORGANIZATION'S sidebar — a club's own, or a tournament-only organization's short one — never the event's.
  */
-const TOURNAMENT_ORG_SCREENS = ['manage', 'archives', 'settings/members', 'settings/subscription', 'settings/payouts', 'settings/pdf', 'settings/web-address'] as const;
+const TOURNAMENT_ORG_SCREENS = ['manage', 'archives', 'sponsors', 'settings/members', 'settings/subscription', 'settings/payouts', 'settings/pdf', 'settings/web-address'] as const;
 export function isTournamentOrgScreen(pathname: string, base: string): boolean {
   const path = pathname.replace(/\/+$/, '');
   const t = `${base}/tournaments`;
@@ -1214,7 +1214,21 @@ export function tournamentOrgScreenName(pathname: string, base: string): string 
   const t = `${base}/tournaments`;
   if (isAtOrUnder(pathname, `${t}/manage`) || isAtOrUnder(pathname, `${t}/archives`)) return 'Tournaments';
   if (isAtOrUnder(pathname, `${t}/settings/subscription`)) return PLAN_BILLING_TITLE;
+  if (isAtOrUnder(pathname, `${t}/sponsors`)) return TOURNAMENT_SPONSORS_TITLE;
   return null;
+}
+
+/** A tournament-only organization's Sponsors page (Public tournament pages Part 3, ruling 2): one name for its row and page. */
+export const TOURNAMENT_SPONSORS_TITLE = 'Sponsors';
+
+/**
+ * Its row (the short sidebar, the event's foot, a tournament's Sponsors section's door) or null. `opens` is
+ * `opensTournamentSponsorList` asked in the browser with the server's tournament-ticks fact (`useTournamentSponsorsLink`), the
+ * rule the page's layout and its routes ask.
+ */
+export function kitTournamentSponsorsLink({ base, opens, isCanceled }: { base: string; opens: boolean; isCanceled: boolean }): KitLink | null {
+  if (!opens || isCanceled) return null;
+  return { key: 'sponsors', label: TOURNAMENT_SPONSORS_TITLE, href: `${base}/tournaments/sponsors`, icon: Handshake };
 }
 
 /** The Organization tab a person without Members reads in its place: who runs the club, names and roles only (13a R1). */

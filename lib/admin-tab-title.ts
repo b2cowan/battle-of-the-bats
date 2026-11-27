@@ -6,7 +6,7 @@
  * last-chosen tournament stays chosen while a club admin works in house league, rep teams or the organization, and every
  * one of those tabs read "House league - Harbourtown Invitational 2026".
  */
-import { isTournamentEventPath, SETTINGS_ACCESS_TITLE } from './admin-kit-nav.ts';
+import { isTournamentEventPath, SETTINGS_ACCESS_TITLE, TOURNAMENT_SPONSORS_TITLE } from './admin-kit-nav.ts';
 import { PLAN_BILLING_TITLE } from './plan-billing-title.ts';
 
 const ROUTE_LABELS: Array<[RegExp, string]> = [
@@ -48,6 +48,8 @@ const ROUTE_LABELS: Array<[RegExp, string]> = [
   [/\/admin\/tournaments\/settings\/pdf(?:\/.*)?$/, 'PDF settings'],
   [/\/admin\/tournaments\/settings\/web-address(?:\/.*)?$/, 'Name & address'],
   [/\/admin\/tournaments\/settings\/subscription(?:\/.*)?$/, PLAN_BILLING_TITLE],
+  // A tournament-only organization's Sponsors page (Public tournament pages Part 3).
+  [/\/admin\/tournaments\/sponsors(?:\/.*)?$/, TOURNAMENT_SPONSORS_TITLE],
   [/\/admin\/tournaments\/settings(?:\/.*)?$/, SETTINGS_ACCESS_TITLE],
   [/\/admin\/tournaments(?:\/)?$/, 'Tournaments'],
   [/\/admin\/house-league(?:\/.*)?$/, 'House league'],

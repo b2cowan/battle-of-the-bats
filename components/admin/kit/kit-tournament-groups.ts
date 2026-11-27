@@ -28,13 +28,15 @@ export function isTournamentSummaryPhase(status: string | null | undefined): boo
   return status === 'completed' || status === 'archived';
 }
 
-export function kitTournamentGroups({ status, role, planId, accountKind }: {
+export function kitTournamentGroups({ status, role, planId, accountKind, sponsorsPage = false }: {
   status: string | null | undefined;
   role: string | null | undefined;
   /** The organization's plan: it decides which areas an event has (`eventAreas`). */
   planId: string | null | undefined;
   /** With the plan, where the organization's settings live (`orgSettingsOnTournamentSide`: never a one-team workspace's). */
   accountKind?: string | null;
+  /** A tournament-only organization's Sponsors page is this person's (`useTournamentSponsorsLink`, the page's own rule). */
+  sponsorsPage?: boolean;
 }): TourGroup[] {
   const areas = eventAreas(planId);
   const absent = new Set([
@@ -46,6 +48,8 @@ export function kitTournamentGroups({ status, role, planId, accountKind }: {
     // phone (its staff page's one door there) until Settings in both workspaces, Session 3 (ruling 1R): its people and
     // settings now live in the Coaches Portal, so the row has nothing behind it. Only the Tournament plans keep it.
     ...(orgSettingsOnTournamentSide({ planId, accountKind }) ? [] : ['settings']),
+    // A tournament-only organization's Sponsors page (Part 3): only where it opens; a club keeps its sponsors in Sponsorships.
+    ...(sponsorsPage ? [] : ['sponsors']),
   ]);
   const summary = isTournamentSummaryPhase(status) && areas.summaryPage;
   return TOUR_GROUPS
@@ -61,7 +65,7 @@ export function kitTournamentGroups({ status, role, planId, accountKind }: {
 }
 
 /** The organization's screens, which leave the event's sidebar on a computer (E3, T1): they wear the organization's own. */
-const ORG_ROW_KEYS = new Set(['settings', 'manage']);
+const ORG_ROW_KEYS = new Set(['settings', 'sponsors', 'manage']);
 
 /**
  * ⚖ THE EVENT'S SIDEBAR ON A COMPUTER (navigation Phase 2 Part B; E3, T1, T2, owner 2026-11-10): the event's pages only.

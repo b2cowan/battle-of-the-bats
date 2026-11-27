@@ -62,9 +62,9 @@ describe('the old list column is retired (Board Ready Stage 6 Part 4b)', () => {
 
 describe('the logo route is Sponsorships\', opens the file and deletes only the club\'s own', () => {
   const route = code(SHARED);
-  it('both verbs ask the Sponsorships gate, never the Look rule the club logo uses', () => {
+  it('both verbs ask the sponsor list’s gate (Sponsorships, or a tournament-only organization’s Sponsors page), never the Look rule the club logo uses', () => {
     const door = code(ROUTE);
-    assert.equal((door.match(/requireSponsorships\(req\)/g) ?? []).length, 2);
+    assert.equal((door.match(/requireSponsorList\(req\)/g) ?? []).length, 2);
     assert.match(door, /uploadSponsorLogo\(req, gate\.ctx\.org\.id\)/);
     assert.match(door, /discardSponsorLogo\(req, gate\.ctx\.org\.id\)/);
     assert.doesNotMatch(door, /clubLookEditor/);

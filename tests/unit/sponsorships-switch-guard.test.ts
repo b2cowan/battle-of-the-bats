@@ -129,7 +129,13 @@ describe('every entry point still asks the one question (source holds, in either
     assert.match(code('lib/club-sponsorships-auth.ts'), /opensSponsorships\(member, ctx\.org\)/);
     const routes = walk('app/api/admin/sponsorships').filter(f => f.endsWith('route.ts'));
     assert.ok(routes.length >= 12, `${routes.length} routes`);
-    for (const r of routes) assert.match(code(r), /requireSponsorships\(req/, r);
+    // The sponsor list's own three routes (Public tournament pages Part 3) ask `requireSponsorList`: a club still passes only
+    // through `opensSponsorships` (asked first); the second door is a tournament-only organization's, which the switch never holds.
+    const list = /app\/api\/admin\/sponsorships\/sponsors\/(route|\[sponsorId\]\/route|logo\/route)\.ts$/;
+    for (const r of routes) assert.match(code(r), list.test(r) ? /requireSponsorList\(req/ : /requireSponsorships\(req/, r);
+    const auth = code('lib/club-sponsorships-auth.ts');
+    const gate = auth.slice(auth.indexOf('export async function requireSponsorList'));
+    assert.ok(gate.indexOf('opensSponsorships(') > 0 && gate.indexOf('opensSponsorships(') < gate.indexOf('opensTournamentSponsorListNow('), 'the club’s answer first');
   });
   it('Payouts shows and accepts the sponsor fee row only where the plan carries Sponsorships', () => {
     const route = code('app/api/admin/payouts/route.ts');

@@ -4,7 +4,7 @@
 import {
   Gauge, Users, Calendar, Medal, Mail,
   Settings2, MapPin, Tag, BookOpen, Globe,
-  Settings, Trophy, UserCheck, QrCode, MessageSquare,
+  Settings, Trophy, UserCheck, QrCode, MessageSquare, Handshake,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -57,6 +57,10 @@ export const TOUR_GROUPS: TourGroup[] = [
     items: [
       // ⚰ Data tools retired (Stage 5, E10, A59): each import lives with its data — Teams' Export, the schedule's Tools.
       { key: 'settings',   icon: Settings, label: 'Settings & access' },
+      // A tournament-only organization's sponsor list (Public tournament pages Part 3, ruling 2): between its two other
+      // organization rows, on Tournament Plus for someone who opens it (`kitTournamentGroups`' `sponsorsPage`). Sponsorships'
+      // handshake (N5: one icon per idea).
+      { key: 'sponsors',   icon: Handshake, label: 'Sponsors' },
       // The one Tournaments list (D7, ruled 2026-10-06): it took Past tournaments' place here — an occasional
       // destination, so a row in Admin, not the top of the rail (D7a). The trophy, Tournaments' icon everywhere (N5).
       { key: 'manage',     icon: Trophy,   label: 'Tournaments'       },

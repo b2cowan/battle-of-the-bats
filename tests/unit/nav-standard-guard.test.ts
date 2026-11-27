@@ -211,7 +211,8 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
     // Help was the demo sandbox's sidebar row only (it had no account menu); with the sandbox retired the sidebar has none.
     assert.doesNotMatch(foot, /helpHref|isSandbox/, 'Help is the account menu’s, never a sidebar row');
     // ⚖ + Settings & access in the event's shell of a Tournament plan (owner 2026-11-11): the hairline follows whichever rows came first.
-    assert.match(foot, /\{\(billingLink \|\| \(inEvent && settingsAccess\)\) && portalDoors\.length > 0 && <div className=\{styles\.footSep\} aria-hidden \/>\}/);
+    // + a tournament-only organization's Sponsors above it (Public tournament pages Part 3).
+    assert.match(foot, /\{\(billingLink \|\| \(inEvent && \(settingsAccess \|\| tournamentSponsorsLink\)\)\) && portalDoors\.length > 0 && <div className=\{styles\.footSep\} aria-hidden \/>\}/);
     assert.match(readCode('components/admin/kit/useAdminKitNav.ts'), /const portalDoors = kitPortalDoors\(\{ base, onTournaments, tournamentOnly, isCanceled, tournamentsDoor: order\.door, canUse, coachDoor \}\);/);
     assert.match(readCode(ADMIN_SHEET), /billingLink && <Link[\s\S]*?<billingLink\.icon size=\{17\}/);
     const hook = readCode('components/admin/kit/useAdminKitNav.ts');

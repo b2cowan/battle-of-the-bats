@@ -262,6 +262,15 @@ export interface SponsorInput { name: string; link: string | null; logoUrl: stri
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * A tournament-only organization's Sponsors page (Public tournament pages Part 3, ruling 2): "Shows on" offers only its
+ * tournaments, so every place saved there is a tournament — except one the sponsor already has (a club place kept from a
+ * plan the organization has since left), which is sent back on each save and stays until it is taken off.
+ */
+export const placesFitTournamentList = (
+  before: Pick<ClubSponsor, 'places'> | null, typed: readonly Pick<TypedPlaceInput, 'kind' | 'targetId'>[],
+): boolean => typed.every(p => p.kind === 'tournament' || !!before?.places.some(b => b.kind === p.kind && b.targetId === p.targetId));
+
 /** A sponsor as typed: its name, link and logo, and its TYPED places (a deal's place is the deal's, never sent here). */
 export function parseSponsorInput(b: Record<string, unknown>): Ok<SponsorInput> {
   const name = typeof b.name === 'string' ? b.name.trim() : '';

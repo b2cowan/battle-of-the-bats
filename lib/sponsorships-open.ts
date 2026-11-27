@@ -9,7 +9,9 @@
  *
  * What it closes, all through the one plan question (`planCarriesModule` in lib/module-entitlements.ts, which every entry point
  * already asks): the sidebar, phone bar and More-sheet rows, the bar's place name, the place's pages (its layout sends the
- * visitor to the admin home), every /api/admin/sponsorships route (`requireSponsorships`), the public site editor's Sponsors
+ * visitor to the admin home), every /api/admin/sponsorships route for a club (`requireSponsorships`; the sponsor list's
+ * three routes ask `requireSponsorList`, whose club door is the same answer — its other door is a tournament-only
+ * organization's Sponsors page, Public tournament pages Part 3, which never carries Sponsorships), the public site editor's Sponsors
  * door, Payouts' "Processing fee on sponsorships" row and its route, the Members "What they can open" row and the role guide
  * row, the help hub link and the guide's Sponsorships article (lib/help-content/held.ts), and the "what stops if you cancel"
  * line (lib/billing-cancellation-policy.ts). `tests/unit/sponsorships-switch-guard.test.ts` fails the build if one stops asking.

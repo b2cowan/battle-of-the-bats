@@ -39,7 +39,7 @@ describe('the admin tab title', () => {
     assert.equal(t('settings/members/audit'), 'Audit log - Harbourtown Minor Ball - FieldLogicHQ');
   });
   it('the tab says the sidebar\'s word for every event row and every Settings & access tab — the two lists cannot drift', () => {
-    const rows = [...TOUR_GROUPS.flatMap(g => g.items), YOUR_NOTIFICATIONS_ITEM].filter(i => !['settings', 'manage'].includes(i.key));
+    const rows = [...TOUR_GROUPS.flatMap(g => g.items), YOUR_NOTIFICATIONS_ITEM].filter(i => !['settings', 'sponsors', 'manage'].includes(i.key));
     for (const row of rows) {
       assert.equal(adminTabTitle({ pathname: `/h/admin/tournaments/${row.key}`, orgName: 'O', tournamentName: 'E', membersLabel: 'Members' }), `${row.label} - E - O - FieldLogicHQ`, row.key);
     }

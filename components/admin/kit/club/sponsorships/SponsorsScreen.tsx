@@ -4,6 +4,9 @@
  * from the shipped list (a logo thumbnail, the name, a caption, the Ended chip, ended rows dimmed): each caption names
  * the places and the last day; a place a deal set wears "Deal". Two bands, Showing and Not showing. The list holds 100;
  * the home strip shows 20, and the foot says how many of them are used.
+ *
+ * `SponsorsList` is the list itself: a tournament-only organization's Sponsors page (Public tournament pages Part 3, ruling 2)
+ * renders it with `tournamentsOnly` — "Shows on" offers only its tournaments, and it has no home page to count.
  */
 import { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
@@ -13,7 +16,7 @@ import ck from '../ClubKit.module.css';
 import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
 import { formatStoredDate } from '@/lib/timezone';
 import { homePlacesShowing, lastDayOf, placeShowing, SPONSOR_LIST_MAX, sponsorHasDeal, sponsorShowing, type ClubSponsor } from '@/lib/club-sponsorships';
-import { useSponsorships, type PlaceTargets } from './api';
+import { useSponsorships, type PlaceTargets, type SponsorListRead } from './api';
 import { placeName } from './places';
 import SponsorWindow from './SponsorWindow';
 import SponsorThumb from './SponsorThumb';
@@ -36,7 +39,17 @@ function caption(s: ClubSponsor, t: PlaceTargets, today: string, showing: boolea
 }
 
 export default function SponsorsScreen() {
-  const { slug, data, error, reload } = useSponsorships();
+  return <SponsorsList {...useSponsorships()} />;
+}
+
+export function SponsorsList({ slug, data, error, reload, tournamentsOnly = false }: {
+  slug: string;
+  data: SponsorListRead | null;
+  error: string | null;
+  reload: () => Promise<void>;
+  /** A tournament-only organization's Sponsors page: its window offers only its tournaments; no home page to count. */
+  tournamentsOnly?: boolean;
+}) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<string | 'new' | null>(null);
   const today = data?.today ?? '';
@@ -85,10 +98,10 @@ export default function SponsorsScreen() {
           )}
         </ClubRowFrame>
       )}
-      <p className={css.note}>{W.sponsors.homeCount(homePlacesShowing(data.sponsors, today))}</p>
+      {!tournamentsOnly && <p className={css.note}>{W.sponsors.homeCount(homePlacesShowing(data.sponsors, today))}</p>}
       {atCap && <p className={css.note}>{W.sponsors.atCap}</p>}
-      {open === 'new' && <SponsorWindow slug={slug} sponsor={null} targets={data.targets} onChanged={() => void reload()} onClose={() => setOpen(null)} />}
-      {openSponsor && <SponsorWindow key={openSponsor.id} slug={slug} sponsor={openSponsor} targets={data.targets} deals={data.sponsorDeals?.[openSponsor.id] ?? []} onChanged={() => void reload()} onClose={() => setOpen(null)} />}
+      {open === 'new' && <SponsorWindow slug={slug} sponsor={null} targets={data.targets} tournamentsOnly={tournamentsOnly} onChanged={() => void reload()} onClose={() => setOpen(null)} />}
+      {openSponsor && <SponsorWindow key={openSponsor.id} slug={slug} sponsor={openSponsor} targets={data.targets} tournamentsOnly={tournamentsOnly} deals={data.sponsorDeals?.[openSponsor.id] ?? []} onChanged={() => void reload()} onClose={() => setOpen(null)} />}
     </>
   );
 }

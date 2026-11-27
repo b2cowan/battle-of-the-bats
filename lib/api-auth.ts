@@ -408,22 +408,26 @@ export async function getAuthContextWithScope(options: AuthContextOptions = {}):
   const role = member.role as OrgRole;
   const capabilities = (member.capabilities as Record<string, boolean> | null) ?? null;
 
-  // Owners are always unrestricted — skip the assignments query
-  if (role === 'owner') {
-    return { ...ctx, role, capabilities, assignedTournamentIds: null };
-  }
+  // ⚠ As before this helper existed, a failed read is taken as "no rows" (unrestricted) here: kept as it was, a known gap
+  // reported to the owner (Public tournament pages Part 3 review), not changed in passing for every scoped route.
+  const assignedTournamentIds = await readAssignedTournamentIds({ id: member.id as string, role }).catch(() => null);
+  return { ...ctx, role, capabilities, assignedTournamentIds };
+}
 
-  const { data: assignments } = await supabaseAdmin
+/**
+ * The tournaments a member is limited to (their tournament ticks), or null = every tournament. THE ONE RULE: an owner is
+ * never limited (no query), and a member with no assignment rows is unrestricted (absence-means-unrestricted). A failed
+ * read THROWS — never "no rows" — so a gate that asks it fails closed. Asked by `getAuthContextWithScope` and by a gate that
+ * already holds the member (a tournament-only organization's Sponsors page).
+ */
+export async function readAssignedTournamentIds(member: { id: string; role: OrgRole }): Promise<string[] | null> {
+  if (member.role === 'owner') return null;
+  const { data: assignments, error } = await supabaseAdmin
     .from('org_member_tournament_assignments')
     .select('tournament_id')
     .eq('org_member_id', member.id);
-
-  // No assignment rows = unrestricted (absence-means-unrestricted semantics)
-  const assignedTournamentIds = assignments?.length
-    ? assignments.map(a => a.tournament_id as string)
-    : null;
-
-  return { ...ctx, role, capabilities, assignedTournamentIds };
+  if (error) throw error;
+  return assignments?.length ? assignments.map(a => a.tournament_id as string) : null;
 }
 
 export function unauthorized() {

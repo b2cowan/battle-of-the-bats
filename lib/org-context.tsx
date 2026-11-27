@@ -41,6 +41,13 @@ interface OrgContextType {
    * must not name Families over their refusal. False wherever nobody read it.
    */
   limitedToTeamGroups: boolean;
+  /**
+   * The member opens EVERY tournament of the organization: no tournament ticks limit them (`opensEveryTournament`, read by the
+   * admin layout on the server; an owner always does). A tournament-only organization's Sponsors page needs it
+   * (`opensTournamentSponsorList`, Public tournament pages Part 3): its list is shared by every tournament. Read only in a
+   * tournament-only organization; false wherever nobody read it.
+   */
+  opensEveryTournament: boolean;
 }
 
 type OrgProviderProps = {
@@ -54,6 +61,8 @@ type OrgProviderProps = {
   tournamentPayoutsTab?: boolean;
   /** See `OrgContextType.limitedToTeamGroups`: decided by the server, never refetched. */
   limitedToTeamGroups?: boolean;
+  /** See `OrgContextType.opensEveryTournament`: decided by the server, never refetched. */
+  opensEveryTournament?: boolean;
 };
 
 const OrgContext = createContext<OrgContextType>({
@@ -67,6 +76,7 @@ const OrgContext = createContext<OrgContextType>({
   clubHasPayouts: false,
   tournamentPayoutsTab: false,
   limitedToTeamGroups: false,
+  opensEveryTournament: false,
 });
 
 export function OrgProvider({
@@ -77,6 +87,7 @@ export function OrgProvider({
   clubHasPayouts = false,
   tournamentPayoutsTab = false,
   limitedToTeamGroups = false,
+  opensEveryTournament = false,
 }: OrgProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [currentOrg, setCurrentOrg] = useState<Organization | null>(initialOrg);
@@ -156,7 +167,7 @@ export function OrgProvider({
     && canOpenModule({ role: userRole, capabilities: userCapabilities }, currentOrg, cap);
 
   return (
-    <OrgContext.Provider value={{ user, currentOrg, userRole, userCapabilities, loading, refresh, canOpen, clubHasPayouts, tournamentPayoutsTab, limitedToTeamGroups }}>
+    <OrgContext.Provider value={{ user, currentOrg, userRole, userCapabilities, loading, refresh, canOpen, clubHasPayouts, tournamentPayoutsTab, limitedToTeamGroups, opensEveryTournament }}>
       {children}
     </OrgContext.Provider>
   );
