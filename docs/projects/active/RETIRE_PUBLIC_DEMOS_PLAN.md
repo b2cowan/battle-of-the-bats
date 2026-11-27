@@ -269,8 +269,8 @@ One unit of work, which may land as several commits. Grep for `demo-org`, `demo-
       named the demos marked. The decision log `memory/design_decisions.md` keeps its entries as history.
 - [x] Board: `demo-decoupling` no longer says the live demo rebuilds itself. This project stays "Ready to release"; the
       owner closes it after the release.
-- [ ] **Owner step, after the release:** delete `NEXT_PUBLIC_SEE_IT_LIVE_DOORS` from the Amplify console (inert once Phase 3 is
-      live; tidy only).
+- [x] **Owner step, after the release:** `NEXT_PUBLIC_SEE_IT_LIVE_DOORS` deleted from the Amplify console’s master branch by
+      the owner 2026-11-27 (read back the same day: no setting left on that branch, the app-wide settings unchanged).
 - The spelling check's failure message no longer names the demo sandboxes: `7aee5a9dd`, its own commit, on the owner's
   word (2026-11-26).
 - **Carried, not part of this step:** the Terms and Privacy demo sentences (`/legal`, next versions).
