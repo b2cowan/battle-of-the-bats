@@ -50,6 +50,8 @@ This file is the **index** of open work: **one line per project**. **A project's
 
 - [ ] **One trusted visitor address for every rate limit** — the per-visitor limits read an address a caller can forge; move all 22 readers onto the already-built trusted reader, after measuring what the hosted site really sends (owner 2026-11-18, found by the Stage 10 review; plan [TRUSTED_CLIENT_ADDRESS_PLAN.md](docs/projects/active/TRUSTED_CLIENT_ADDRESS_PLAN.md)).
 
+- [ ] **Layout check follow-ups from the 2026-11-27 release** — make four small link targets easier to tap ("See why" on schedules, "Terms of Service" and "Contact us" on billing, "Review on Registrations", the coaches help link, which also needs to look like a link); teach the check to skip closed menus and controls wrapped in a large enough label; trace the console error on the club's public site settings page (owner 2026-11-27)
+
 ## Living documents (not tasks; they evolve in place)
 
 - 🏆 Tournaments — the single program doc · [PROGRAM_TOURNAMENTS.md](docs/projects/active/PROGRAM_TOURNAMENTS.md)
