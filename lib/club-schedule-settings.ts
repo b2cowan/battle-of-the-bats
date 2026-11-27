@@ -181,6 +181,59 @@ export function ruleMembers<T extends { id: string; groupId: string | null }>(ru
   return teams.filter(t => named.has(t.id) || (!!t.groupId && groups.has(t.groupId)));
 }
 
+/**
+ * THE RULES A CLUB ENTERS, READ ONE WAY — a team's days off, its start and finish times, and the facilities kept for some
+ * teams. The drafts' `eligible` (`lib/club-schedule-engine.ts`), the same-time rule's entry check (R6,
+ * `lib/club-schedule-same-time.ts`), the per-rule report's reasons (`lib/club-schedule-rules-kept.ts`) and the Open
+ * slots window all ask these, so each reads a rule as the drafts do. (Here, beside the shapes it reads, so every one of
+ * them can import it without a cycle — Club schedules Stage 3B.)
+ */
+export function ruleChecks(r: Pick<ScheduleRules, 'daysOff' | 'windows' | 'fieldsBy'>) {
+  const offDate = new Map<string, Map<string, TeamDayOff>>(), offDay = new Map<string, Map<number, TeamDayOff>>();
+  for (const d of r.daysOff) {
+    if (d.date) (offDate.get(d.teamId) ?? offDate.set(d.teamId, new Map()).get(d.teamId)!).set(d.date, d);
+    if (d.weekday) (offDay.get(d.teamId) ?? offDay.set(d.teamId, new Map()).get(d.teamId)!).set(d.weekday, d);
+  }
+  const windowsOf = new Map<string, StartWindow[]>();
+  for (const w of r.windows) for (const t of w.teamIds) (windowsOf.get(t) ?? windowsOf.set(t, []).get(t)!).push(w);
+  const fieldsFor = new Map<string, { groups: Set<string>; teams: Set<string> }>();
+  for (const f of r.fieldsBy) {
+    for (const fac of f.facilityIds) {
+      const cur = fieldsFor.get(fac) ?? { groups: new Set<string>(), teams: new Set<string>() };
+      f.groupIds.forEach(g => cur.groups.add(g));
+      f.teamIds.forEach(t => cur.teams.add(t));
+      fieldsFor.set(fac, cur);
+    }
+  }
+  type Team = { id: string; groupId: string | null };
+  const isFor = (kept: { groups: Set<string>; teams: Set<string> }, team: Team) =>
+    kept.teams.has(team.id) || (!!team.groupId && kept.groups.has(team.groupId));
+  /** The day off that covers the slot's day — a date off, or its weekday off every week — or null (its note is the
+   *  report's: "13U AA is off that day: school trip"). */
+  const dayOff = (teamId: string, slot: { day: string; weekday: number }) =>
+    offDate.get(teamId)?.get(slot.day) ?? offDay.get(teamId)?.get(slot.weekday) ?? null;
+  return {
+    dayOff,
+    /** Off that day: a date off, or its weekday off every week. */
+    off: (teamId: string, slot: { day: string; weekday: number }) => dayOff(teamId, slot) !== null,
+    /** Off that weekday every week. */
+    offEvery: (teamId: string, weekday: number) => !!offDay.get(teamId)?.has(weekday),
+    /** Inside every start-time rule that names it. */
+    fits: (teamId: string, slot: { startClock: string; endClock: string }) => (windowsOf.get(teamId) ?? []).every(w =>
+      !(w.startAfter && slot.startClock < w.startAfter) && !(w.startBy && slot.startClock > w.startBy) && !(w.finishBy && slot.endClock > w.finishBy)),
+    /** The slot's facility is kept for other teams (Facilities for a group), not this one. */
+    keptOut: (team: Team, slot: { facilityId: string | null }) => {
+      const kept = slot.facilityId ? fieldsFor.get(slot.facilityId) : undefined;
+      return !!kept && !isFor(kept, team);
+    },
+    /** The slot's facility is kept for some teams, and this team is one of them. */
+    keptFor: (team: Team, slot: { facilityId: string | null }) => {
+      const kept = slot.facilityId ? fieldsFor.get(slot.facilityId) : undefined;
+      return !!kept && isFor(kept, team);
+    },
+  };
+}
+
 export function sharingPools(sharing: readonly SharingRule[], teams: readonly { id: string; groupId: string | null }[]): { pools: SharingPool[]; poolOf: Map<string, number> } {
   const poolOf = new Map<string, number>();
   const pools = sharing.map((rule, i) => {

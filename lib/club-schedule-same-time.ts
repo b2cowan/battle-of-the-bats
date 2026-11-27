@@ -16,8 +16,8 @@
  * `ruleChecks`, so a group it lets through is one the drafts read the same way.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
-import { cutSlots, ruleChecks, slotSize, type ScheduleTime, type Slot } from './club-schedule-engine';
-import { ruleMembers, sharingPools, type ScheduleSettings } from './club-schedule-settings';
+import { cutSlots, matchPlaces, slotSize, type ScheduleTime, type Slot } from './club-schedule-engine';
+import { ruleChecks, ruleMembers, sharingPools, type ScheduleSettings } from './club-schedule-settings';
 import { SAME_TIME_WORDS as S } from './club-schedule-words';
 import type { VenueFacilities } from './permit-time';
 import { joinWithAnd } from './utils';
@@ -29,7 +29,6 @@ export interface SameTimeTeam { id: string; groupId: string | null; name: string
 export interface SameTimeProblem { short: string; open?: string }
 
 type Rules = Pick<ScheduleSettings['rules'], 'daysOff' | 'windows' | 'fieldsBy' | 'sharing' | 'sameTime'>;
-type Checks = ReturnType<typeof ruleChecks>;
 
 /** The time cut for the window's R6 — the drafts' own cut of the form's time (prime only flags a slot; it never moves
  *  one), so a place R6 counts is a slot the builder could fill. The routes' cut is `checkTime`'s, of the same time. */
@@ -113,23 +112,7 @@ function lineUp(slots: readonly Slot[], rules: Rules): (members: readonly SameTi
     // 4 · Each alone leaves a start, but never the same one.
     const open = starts.filter(g => g.length >= members.length && free(g) && inTimes(g));
     if (!open.length) return S.noStartFits;
-    // 5 · Facilities kept for a group: each team its own place it may use.
-    return open.some(g => placesFor(members, g, checks)) ? null : S.keptApart;
+    // 5 · Facilities kept for a group: each team its own place it may use (the drafts' own matching, `matchPlaces`).
+    return open.some(g => matchPlaces(members, g, (t, s) => !checks.keptOut(t, s))) ? null : S.keptApart;
   };
-}
-
-/** Whether each team can have its own place at this start — a matching by augmenting paths (each team tries a place,
- *  moving a team already there to another of its own), so a large group never costs more than teams × places². */
-function placesFor(members: readonly SameTimeTeam[], places: readonly Slot[], checks: Checks): boolean {
-  const choices = members.map(t => places.map((s, i) => (checks.keptOut(t, s) ? -1 : i)).filter(i => i >= 0));
-  const holder = new Array<number>(places.length).fill(-1);
-  const seat = (k: number, seen: boolean[]): boolean => {
-    for (const i of choices[k]) {
-      if (seen[i]) continue;
-      seen[i] = true;
-      if (holder[i] < 0 || seat(holder[i], seen)) { holder[i] = k; return true; }
-    }
-    return false;
-  };
-  return choices.every((_, k) => seat(k, new Array<boolean>(places.length).fill(false)));
 }

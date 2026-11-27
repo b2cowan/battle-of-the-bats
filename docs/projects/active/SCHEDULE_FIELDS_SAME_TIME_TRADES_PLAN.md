@@ -1074,17 +1074,21 @@ No migration expected (the rule is one more entry in the schedule's settings).
       R6 from both divisions' time; one notice line per rule.
 - [x] `lib/club-schedule-settings.ts`: the rule's shape, limits and validator beside `sharing`; `rulesOn`, `defaultRules`.
       **Built in Session 3A, 2026-11-27** (build notes under the build prompt).
-- [ ] `lib/club-schedule-engine.ts`: a per-week step between `needsFor` and `planWeek` that picks starts where every
+- [x] `lib/club-schedule-engine.ts`: a per-week step between `needsFor` and `planWeek` that picks starts where every
       member is eligible, free and still owed a slot, with enough free fields in one place, and hands the result to the
       week as kept slots. Linked teams are left out of `lastPass`; `holdable` drops a linked placement whole or not at
-      all; "Moved around" moves a group together; `balanceValue` may not split a group across places.
-- [ ] "Never at the same time": a forbid in the week's placement, checked by `findViolation`.
-- [ ] The report: per rule, wanted against placed, with the first reason for each miss (a member off or on a game day,
+      all; "Moved around" moves a group together; `balanceValue` may not split a group across places. **Built in Session
+      3B, 2026-11-27** (build notes under the build prompt).
+- [x] "Never at the same time": a forbid in the week's placement, checked by `findViolation`. **Built in 3B** (its own
+      check, `findApart`, after `findViolation`; it never costs a team time — Ask 10 A).
+- [x] The report: per rule, wanted against placed, with the first reason for each miss (a member off or on a game day,
       start and finish times, not enough free fields at one start, a share or weekly cap used up, a field kept for
-      another group). A new measure beside the existing ones; `lib/club-schedule-gaps.ts` gains the reason.
+      another group). A new measure beside the existing ones; `lib/club-schedule-gaps.ts` gains the reason. **Built in 3B.**
 - [ ] Hand moves (`planMove`, drag and drop) and the page's re-measure check the rule.
-- [ ] Tests in `tests/unit/club-schedule-engine.test.ts`: a group placed together every week it can be; unequal shares
+- [x] Tests in `tests/unit/club-schedule-engine.test.ts`: a group placed together every week it can be; unequal shares
       stop at the smaller share and say so; an impossible group refused on entry; a run with no such rule unchanged.
+      **Built in 3B**, with the sides case, a run with parts and no rule, "never" kept and outranked, sharing's report,
+      a game day's reason on the drafts and on the page, Ask 13's sentence and the back-to-back gap.
 
 #### Stage 3 build prompt (written 2026-11-27 by the Stage 2 close, from what Stage 2's build changed)
 
@@ -1200,6 +1204,66 @@ the first reason for each miss, sharing included) on the draft cards, the page a
 window (`lib/club-schedule-gaps.ts` gains the reason); Ask 13 A's sentence and the back-to-back gap. Tests in
 `tests/unit/club-schedule-engine.test.ts` (the checklist's four) plus: a group on side A and side B of one field placed
 together; a run with parts and no rule unchanged.
+
+**Session 3B build notes (2026-11-27, built; commit at the owner's word).** What 3C and 3D meet:
+- **The group step is `seatGroups`** (`lib/club-schedule-engine.ts`, called in `weekOf` between `needsFor` and `planWeek`).
+  Per group (each at-the-same-time rule's ticked members, `sameGroups`; disjoint by 3A's refusals, guarded anyway), the
+  week places it together `min(owed)` times — each member's owed slots this week, worked as `placersFor` works a lone
+  team's quota — so R4 holds: the bigger share's remainder is placed alone, never matched. A time is one start in one
+  building (`venueId|startMs`) with a place per member (`matchPlaces`, exported, augmenting paths; the size its share
+  counts in first, then any place it may have). The seats join the week's `kept` (so `planWeek`, `findViolation`,
+  `holdable` and `lastPass` treat them as kept slots: `holdable` never drops one) and their units come off `need` and
+  `primeNeed`. The start is chosen by the group's own memory (`groupMem`, by start in a building; Moved around penalises
+  last week's start), youngest earliest, prime where every member is owed it, `SAME_DAY_COST`, jitter. With no group
+  nothing runs and no random number is drawn: a schedule without the rule places exactly as before (tested, sides too).
+- **`lastPass` skips linked teams**; `balanceValue` refuses a swap that moves a group's seat to another building
+  (same start is already its rule). R6's matching in `lib/club-schedule-same-time.ts` now calls `matchPlaces` too.
+- **Never at the same time is `findApart`**, asked only of a placement every hard rule allows; its forbid is
+  `placer|t{start}`. ⚖ **Ask 10 A's rank, as built:** the week keeps the best hard-clean placement by units handed out,
+  and takes one that keeps the pair apart only when it hands out as much — so a "never" rule never costs a team time; when
+  it can't be kept the report says so (`why: 'drafts'`).
+- **The report is `ruleReport`** (`lib/club-schedule-gaps.ts`, pure), read by the engine's `measure`, `scheduleGaps`
+  (the page and New schedule) alike. Per rule (`RuleKept`): `wanted`, `together`, `misses` (each with its first reason),
+  `got` per member, `fewest`, `weekday` (the "on 8 of 10 Sundays" form only when the times are on one weekday, one a
+  day). **Same time:** each of the fewest's practices is a time (R4). **Sharing:** each start a team of the rule practices
+  is a time, kept when none of them practiced alone then (it is what the bill turns on; found by the dome's day-off test:
+  counting the fewest's practices called a rule kept while 11U AA practiced alone twice). **Never:** each start two of
+  its teams overlap. Reasons, in order: off (with its note), game, times, then sharing's `part`, kept, places (same time:
+  no other free place there then), busy, cap, elsewhere, share; never: hand, drafts.
+- **The card:** a sharing rule kept every time stays in the old one line (`kind: 'sharing'`, unchanged); a sharing rule
+  that wasn't, and every same-time rule, is a `kind: 'rule'` measure, a line each (`ruleLine`, amber or a check). A
+  same-time rule missing a few times costs a draft up to 6 points; sharing costs none (unchanged scores).
+- **The page:** `ScheduleView.gameDays` — the game days of a sharing or same-time rule's teams, read only while "never
+  on a game day" is on (`engineContext` with those teams; all ticked teams when a rule names a group, then kept to its
+  members). The page line gains one sentence (`pageLine`'s `ruleWho`); the window one group per rule not kept
+  (`RuleTable`: When · Why). The guard `schedule-parts-walk-faults.test.ts` now pins `teamIds: ruleTeamIds`.
+- **Ask 13 A, as built:** `holdable` records each placement it drops (real weeks only); the draft's `kind: 'dropped'`
+  measure keeps those whose slot is still open and whose team ended short, with `canTake`. ⚖ **Owner call: it is a line on
+  the draft card, not in the window's free group** — the drafts step has no why window, and a saved schedule keeps no
+  record of a drop (it would need a stored field: settings JSON or a migration). The back-to-back gap is fixed:
+  `scheduleGaps`' `playsThen` reads `noBackToBack`.
+- **After `/simplify` and `/review` (2026-11-27):** the report is its own module, `lib/club-schedule-rules-kept.ts`
+  (the engine no longer imports the window's words), and reads the rules through `ruleChecks`, now in
+  `lib/club-schedule-settings.ts` (with `dayOff`, the record and its note). The card's old joined sharing line
+  (`kind: 'sharing'`) is retired: every sharing rule is a `kind: 'rule'` line of its own, kept ones in their old words
+  (drawing d-1: "now every sharing rule has a line"). Game days are one question, `gameOn(team, day)`: the drafts' own
+  (`Rules.gameOn`), the page's from `ScheduleView.gameDays`, which `readRuleGameDays` reads (games only, three columns; a
+  failed read leaves the page whole). The window shows the rules as sections after the groups (`Gaps.rules`), not a
+  group kind. The group's memory and cost are a placer's (`habitCost`, `memOf('same:{g}')`, `lastWeek`); `busyFor` is
+  the one "free beside this week" check. **Review fixes:** `needsFor` hands a group's members the group's average week
+  (in a week that can't seat everyone they were handed alternate weeks and never met); a group takes a prime start only
+  while every member is owed prime, spent pick by pick; `balanceValue` keeps a linked team in its building (by team, not
+  by seat); `unitsOf` counts a shared seat once; a same-time rule one of whose teams has no practice says so on the card;
+  a rule is named as it is counted (its ticked members only); a sharing pool of three names the most telling partner's
+  reason; "no back-to-back days" reads as "other" in the window (the rules' door), never "already plays those days".
+  Not changed (owner-visible, low): a week's "never" forbids still come one per try; a rule's reasons don't model a
+  practices-a-day limit or no back-to-back days (said as the fact left).
+- **Owed, still: the dictionary line** for `rules.sameTime` (3A's note) — `DATA_DICTIONARY.md` carried another session's
+  uncommitted edits again on 2026-11-27.
+- **For 3C:** a hand move re-measures through `scheduleGaps` (the page already does), so the report follows a move with
+  no extra work; `dropVerdict` / `ruleBroken` still know nothing of the rule. **For 3D's `/marketing` pass:** every new
+  sentence is in `GAP_WORDS` (`ruleSpan`, `ruleHead`, `ruleExplain`, `ruleTable`, `ruleWhy`, `rulePageSentence`,
+  `ruleWhen`) and `ruleLine` / `droppedLine` (`lib/club-schedule-words.ts`); "practised" is gated, so they say "practiced".
 
 **Session 3C — hand moves.** `dropVerdict` / `ruleBroken` and `planMove` check the rule (R7, Ask 12 A: the tooltip, and
 the notice after the drop repeats it in the held, wrapping face — the notice pill's held face, a Stage 2 build note);

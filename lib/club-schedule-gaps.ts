@@ -18,11 +18,18 @@
  *
  * Client-side, it cannot see a team's game days or another booking of the team's own; the generator honours those, so a
  * "Give it to" the rules allow may still land on a game day — the coordinator's call, as a hand move is today.
+ *
+ * THE RULES KEPT (Club schedules Stage 3, R2, R4, R8 — round 1 drawing, tab 8): every sharing rule and every
+ * teams-at-the-same-time rule read against the schedule as it stands (`ruleReport`, lib/club-schedule-rules-kept.ts): how
+ * often it was kept, out of how often it could be, and the first reason for each time it wasn't. The drafts' cards, the
+ * page's one line and this window all read that one report. A rule not kept every time is one section of the window, after
+ * the reasons (`Gaps.rules`); a rule kept every time is a line on a card only.
  */
-import { formatShortWeekdayDate, formatStoredDate } from './timezone';
-import { formatTime, joinWithAnd, pluralize } from './utils';
-import { weekdayOne, weekdayPlural } from './permit-words';
-import type { ScheduleSettings } from './club-schedule-settings';
+import { addCalendarDays, formatShortWeekdayDate, formatStoredDate } from './timezone';
+import { formatTime, joinWithAnd, pluralize, possessive } from './utils';
+import { weekdayCount, weekdayOne, weekdayPlural } from './permit-words';
+import { ruleChecks, type ScheduleSettings } from './club-schedule-settings';
+import { ruleReport, type RuleKept, type RuleMiss } from './club-schedule-rules-kept';
 
 export interface GapSlot {
   key: string;
@@ -41,17 +48,24 @@ export interface GapSlot {
   handedBack?: { teamId: string | null } | null;
   /** A slot of an ADDED PART (Phase 8): only that part's teams may have it, so no "Give it to" from here. */
   partId?: string | null;
+  /** Its price share (1 a whole facility; a side or a "Half cost" field less): a part is never shared. Absent: 1. */
+  weight?: number;
 }
 export interface GapTeam { id: string; name: string; groupId: string | null; groupName?: string | null }
 /** A team's result: `got` counts slots; under a sharing rule `units` counts its part of each (a shared slot is a half). */
 export interface GapResult { teamId: string; got: number; short: number; units?: number }
 
+type GapRules = Pick<ScheduleSettings['rules'], 'maxPerDay' | 'maxPerWeek' | 'fieldsBy' | 'avoidBookings' | 'daysOff' | 'windows'>
+  & Partial<Pick<ScheduleSettings['rules'], 'noBackToBack' | 'avoidGameDays' | 'sharing' | 'sameTime'>>;
+
 export interface GapsInput {
   slots: readonly GapSlot[];
   results: readonly GapResult[];
   teams: readonly GapTeam[];
-  rules: Pick<ScheduleSettings['rules'], 'maxPerDay' | 'maxPerWeek' | 'fieldsBy' | 'avoidBookings' | 'daysOff' | 'windows'>;
+  rules: GapRules;
   split: ScheduleSettings['split'];
+  /** A game that day: a reason a rule wasn't kept (the page knows a rule's teams' game days only — `RuleReportInput`). */
+  gameOn?: (teamId: string, day: string) => boolean;
 }
 
 /** A short team: what it has of its share ("10 of 11"; "4½ of 7" for a team that shares), the gap in whole slots, and
@@ -76,6 +90,9 @@ export interface Gaps {
   groups: GapGroup[];
   /** One weekday only (a Sundays dome): the line says "Sundays", the cap reason says "these 10 Sundays". */
   weekday: number | null;
+  /** Every sharing and same-time rule, kept or not (Stage 3, `ruleReport`); the window shows those not kept every time
+   *  after the groups (drawing tab 8, y-1: the groups are the shares, the hard rules; these are the arrangement). */
+  rules: RuleKept[];
 }
 
 const overlaps = (a: GapSlot, b: GapSlot) => a.day === b.day && a.startClock < b.endClock && b.startClock < a.endClock;
@@ -113,13 +130,10 @@ export function scheduleGaps(input: GapsInput): Gaps {
   const mine = new Map<string, GapSlot[]>();
   for (const s of usable) for (const id of s.teamIds) (mine.get(id) ?? mine.set(id, []).get(id)!).push(s);
   const keptFor = (s: GapSlot) => rules.fieldsBy.filter(f => s.facilityId && f.facilityIds.includes(s.facilityId));
-  const keptOff = (t: GapTeam, s: GapSlot) => {
-    const kept = keptFor(s);
-    return kept.length > 0 && !kept.some(f => f.teamIds.includes(t.id) || (!!t.groupId && f.groupIds.includes(t.groupId)));
-  };
-  const offThen = (t: GapTeam, s: GapSlot) =>
-    rules.daysOff.some(d => d.teamId === t.id && (d.date === s.day || (d.date == null && d.weekday === s.weekday)))
-    || rules.windows.some(w => w.teamIds.includes(t.id) && ((w.startAfter && s.startClock < w.startAfter) || (w.startBy && s.startClock > w.startBy) || (w.finishBy && s.endClock > w.finishBy)));
+  // The drafts' own reading of the rules (Stage 3B: one reading, `ruleChecks`).
+  const checks = ruleChecks(rules);
+  const keptOff = (t: GapTeam, s: GapSlot) => checks.keptOut(t, s);
+  const offThen = (t: GapTeam, s: GapSlot) => checks.off(t.id, s) || !checks.fits(t.id, s);
   const playsThen = (t: GapTeam, s: GapSlot) => {
     const list = mine.get(t.id) ?? [];
     if (list.some(x => overlaps(x, s))) return 'day' as const;
@@ -127,11 +141,19 @@ export function scheduleGaps(input: GapsInput): Gaps {
     if (rules.maxPerWeek != null && list.filter(x => x.week === s.week).length >= rules.maxPerWeek) return 'week' as const;
     return null;
   };
+  // No back-to-back days (Stage 3, Ask 13 A — the window never modelled it, so it offered a seat the rule keeps the team
+  // off): the day before or after one it plays. Never a taker then; a slot only this keeps open reads as "other" (its door
+  // is the rules), never as "already plays those days" with the per-day door (/review 2026-11-27).
+  const besidePlayDay = (t: GapTeam, s: GapSlot) => {
+    if (!rules.noBackToBack) return false;
+    const prev = addCalendarDays(s.day, -1), next = addCalendarDays(s.day, 1);
+    return (mine.get(t.id) ?? []).some(x => x.day === prev || x.day === next);
+  };
 
   const open: OpenSlot[] = openSlots.map(slot => {
     if (!short.length) return { slot, why: 'spare' as const, takers: [] };
     const live = short.filter(t => !capped.has(t.teamId)).map(t => teamById.get(t.teamId)!);
-    const takers = live.filter(t => t.id !== slot.handedBack?.teamId && !keptOff(t, slot) && !offThen(t, slot) && !playsThen(t, slot)).map(t => t.id);
+    const takers = live.filter(t => t.id !== slot.handedBack?.teamId && !keptOff(t, slot) && !offThen(t, slot) && !playsThen(t, slot) && !besidePlayDay(t, slot)).map(t => t.id);
     if (takers.length) return { slot, why: 'free' as const, takers };
     if (!live.length) return { slot, why: 'cap' as const, takers: [] };
     if (live.every(t => keptOff(t, slot))) return { slot, why: 'kept' as const, takers: [] };
@@ -170,7 +192,7 @@ export function scheduleGaps(input: GapsInput): Gaps {
   if (of('spare').length) groups.push({ kind: 'spare', slots: of('spare') });
   // Short with nothing open to take, and no rule that explains it: every slot is handed out.
   if (liveShort.length && !openSlots.length) groups.push({ kind: 'full', teams: liveShort });
-  return { short, open, groups, weekday };
+  return { short, open, groups, weekday, rules: ruleReport({ slots: input.slots, teams: input.teams, rules, gameOn: input.gameOn }) };
 }
 
 // ── The words ───────────────────────────────────────────────────────────────────────────────────
@@ -217,8 +239,19 @@ export const GAP_WORDS = {
   canTake: (day: string) => `Free ${formatStoredDate(day, { withYear: false })}`,
 
   /** THE PAGE LINE: the same sentence on every set of dates; only "where" follows the screen. Null when nothing is short or
-   *  open. `onScreen`: the dates the grid shows; `scope` "on these Sundays" / "this week". */
-  pageLine(g: Gaps, onScreen: readonly string[], scope: string): string | null {
+   *  open and every rule was kept. `onScreen`: the dates the grid shows; `scope` "on these Sundays" / "this week".
+   *  Stage 3 (drawing tab 8): a rule not kept every time adds ONE short sentence to it, never a second line; `ruleWho`
+   *  names a rule's teams ("13U AA and 9U AA"). */
+  pageLine(g: Gaps, onScreen: readonly string[], scope: string, ruleWho: (r: RuleKept) => string): string | null {
+    const missed = g.rules.filter(r => r.misses.length);
+    const rulesPart = !missed.length ? '' : missed.length > 1 ? `${missed.length} rules weren’t kept every week.`
+      : GAP_WORDS.rulePageSentence(missed[0], ruleWho(missed[0]));
+    const line = GAP_WORDS.sharesLine(g, onScreen, scope);
+    return line && rulesPart ? `${line} ${rulesPart}` : line ?? (rulesPart || null);
+  },
+
+  /** The page line's first sentence: who is short and what is open (owner rulings 2026-11-24). Null when neither. */
+  sharesLine(g: Gaps, onScreen: readonly string[], scope: string): string | null {
     const shortN = g.short.length, openN = g.open.length;
     if (!shortN && !openN) return null;
     const gaps = g.short.map(t => t.gap);
@@ -297,6 +330,73 @@ export const GAP_WORDS = {
   /** A day's open slots in one row: "Sun, Mar 7 · 8:00 a.m., 9:00 a.m. and 10:00 a.m.". */
   when: (day: string, clocks: readonly string[]) => `${dayWords(day)} · ${joinWithAnd([...new Set(clocks)].sort().map(formatTime))}`,
   where: placesWords,
+
+  // ── The rules kept (Stage 3, drawing tab 8). NOT drawn, worded for the Stage 3 `/marketing` pass: the times form (time
+  // on more than one weekday), a group of three or more, "never at the same time" broken, and the reasons past the
+  // drawing's two (a day off, a game day). ──
+  /** "on 8 of 10 Sundays" · "8 of 10 times"; without `of`, "on 2 Sundays" · "2 times". */
+  ruleSpan: (r: Pick<RuleKept, 'weekday'>, n: number, of?: number) => {
+    const counted = (m: number) => (r.weekday ? weekdayCount(m, r.weekday) : pluralize(m, 'time'));
+    const span = of != null ? `${n} of ${counted(of)}` : counted(n);
+    return r.weekday ? `on ${span}` : span;
+  },
+  /** The window's callout heading for a rule not kept every time. */
+  ruleHead(r: RuleKept, who: string): string {
+    if (r.kind === 'never') return `${who} were at the same time ${GAP_WORDS.ruleSpan(r, r.together)}`;
+    if (r.kind === 'sharing') return r.together ? `${who} shared a facility ${GAP_WORDS.ruleSpan(r, r.together, r.wanted)}` : `${who} never shared a facility`;
+    return r.together ? `${who} were at the same time ${GAP_WORDS.ruleSpan(r, r.together, r.wanted)}` : `${who} were never at the same time`;
+  },
+  /** Its explanation: R4's "a team never gets extra time to match another" when their counts differ; sharing's bill. */
+  ruleExplain(r: RuleKept, nameOf: (teamId: string) => string): string {
+    const missed = r.misses.length;
+    if (r.kind === 'never') return 'A rule keeps them apart.';
+    if (r.kind === 'sharing') {
+      // "Each time" when nothing was shared — there is no "other"; "the other Sunday" for one (/review 2026-11-27).
+      const unit = r.weekday ? weekdayOne(r.weekday) : 'time';
+      const rest = !r.together ? `Each ${unit}` : missed === 1 ? `${r.weekday ? 'On the' : 'The'} other ${unit}`
+        : r.weekday ? `On the other ${weekdayCount(missed, r.weekday)}` : `The other ${pluralize(missed, 'time')}`;
+      return `${rest}, one of the teams practiced alone, and a team on its own is billed the whole slot.`;
+    }
+    const fewest = nameOf(r.fewest);
+    const most = Math.max(...r.got.map(x => x.got));
+    const apart = r.weekday ? `On ${weekdayCount(missed, r.weekday)} they were apart.` : `${pluralize(missed, 'time')} they were apart.`;
+    if (most === r.wanted) return apart;
+    const why = r.got.length === 2
+      ? `${fewest} has ${pluralize(r.wanted, 'practice')} and ${nameOf(r.got.find(x => x.teamId !== r.fewest)!.teamId)} has ${most}, so ${r.wanted} is the most they can be together`
+      : `${fewest} has the fewest practices, ${r.wanted}, so ${r.wanted} is the most they can all be together`;
+    return `${why}: a team never gets extra time to match another. ${apart}`;
+  },
+  /** The heading over a rule's table: "Sundays apart" · "Times alone" · "Sundays together". */
+  ruleTable(r: RuleKept): string {
+    const unit = r.weekday ? weekdayPlural(r.weekday) : 'Times';
+    return `${unit} ${r.kind === 'same' ? 'apart' : r.kind === 'sharing' ? 'alone' : 'together'}`;
+  },
+  /** One time a rule wasn't kept, its first reason: "9U AA is off that day: school trip". */
+  ruleWhy(m: RuleMiss, nameOf: (teamId: string) => string): string {
+    const t = m.teamId ? nameOf(m.teamId) : '';
+    switch (m.why) {
+      case 'part': return 'The slot is part of a facility, which is never shared';
+      case 'off': return `${t} is off that day${m.note ? `: ${m.note}` : ''}`;
+      case 'game': return `${t} has a game day`;
+      case 'times': return `That start is outside ${possessive(t)} start and finish times`;
+      case 'kept': return `The fields there then are kept for a group ${t} isn’t in`;
+      case 'places': return `No other place there was free for ${t} at that start`;
+      case 'busy': return `${t} practiced somewhere else then`;
+      case 'cap': return `${t} already had its practices that week`;
+      case 'elsewhere': return `${t} practiced at another time that week`;
+      case 'share': return `${t} had no practice that week`;
+      case 'hand': return 'A slot was locked or moved by hand';
+      case 'drafts': return 'No other time kept every team’s share';
+    }
+  },
+  /** The page line's sentence for the one rule not kept every time. */
+  rulePageSentence(r: RuleKept, who: string): string {
+    if (r.kind === 'never' || !r.together) return `${GAP_WORDS.ruleHead(r, who)}.`;
+    return r.kind === 'sharing' ? `${who} didn’t share a facility every week.` : `${who} weren’t at the same time every week.`;
+  },
+  /** A day in a rule's table: "Sun, Feb 14", with its time when the table has two on that day ("Sun, Feb 14, 9:00 a.m." —
+   *  one moment, said as the page's "Give it to" says one, never a dot in a cell). */
+  ruleWhen: (m: RuleMiss, twice: boolean) => (twice ? `${dayWords(m.day)}, ${formatTime(m.startClock)}` : dayWords(m.day)),
 };
 
 /** The cap sentence's subject: "A Rep team" when every team is of one group, else "A team" (one team: its name). */

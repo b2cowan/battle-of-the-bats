@@ -1829,6 +1829,9 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
     // Moved around (Stage 11c Ask 5): how evenly early and late fell, and whether facilities were taken in turn.
     if (m.kind === 'early') return m.even ? 'good' : 'amber';
     if (m.kind === 'facilities') return m.turned ? 'good' : 'amber';
+    // Stage 3 (drawing tab 8): a rule not kept every time is amber; a same-time rule kept is a check.
+    if (m.kind === 'rule') return m.report.misses.length || (m.report.kind === 'same' && !m.report.wanted) ? 'amber' : m.report.kind === 'sharing' ? 'plain' : 'good';
+    if (m.kind === 'dropped') return 'amber';
     return 'plain';
   };
   const dayGroups = useMemo(() => {

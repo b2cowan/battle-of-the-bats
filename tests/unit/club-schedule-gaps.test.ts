@@ -3,6 +3,9 @@ import { describe, it } from 'node:test';
 import { GAP_WORDS as G, scheduleGaps, teamSubject, teamsWords, type GapSlot, type GapsInput, type GapTeam } from '../../lib/club-schedule-gaps.ts';
 import { defaultRules } from '../../lib/club-schedule-settings.ts';
 
+/** These schedules have no sharing or same-time rule, so nothing names one (the page line's `ruleWho`, Stage 3). */
+const NO_RULES = () => '';
+
 /**
  * OPEN SLOTS AND SHORT TEAMS (owner rulings 2026-11-24): a team's share is the limit; time nobody is owed stays open and
  * the screen says why. Each case is one the Milton winter dome traced that day, in miniature.
@@ -84,7 +87,7 @@ describe('what /review found (2026-11-24)', () => {
   });
   it('a half reads as a half: 4½ of 7, 3 slots short', () => {
     const g = scheduleGaps(input([slot(D[0], 'f1')], [{ teamId: 's1', got: 9, short: 3, units: 4.5 }]));
-    assert.equal(`${G.pageLine(g, D, 'this week')}`, '1 team is 3 slots short of its share, and 1 slot is open, on Sun, Jan 3.');
+    assert.equal(`${G.pageLine(g, D, 'this week', NO_RULES)}`, '1 team is 3 slots short of its share, and 1 slot is open, on Sun, Jan 3.');
     assert.deepEqual([g.short[0].has, g.short[0].share], [4.5, 7]);
   });
   it('a slot a team handed back is never offered back to it', () => {
@@ -113,14 +116,14 @@ describe('the page line: the same sentence on every set of dates', () => {
     [{ teamId: 'r1', got: 3, short: 1 }, { teamId: 'r2', got: 3, short: 1 }], { maxPerDay: 1 },
   ));
   it('says how many are short, by how much, how many slots are open, and where', () => {
-    assert.equal(G.pageLine(g, D, 'on these Sundays'), '2 teams are 1 slot short of their share, and 2 slots are open, all on Sun, Jan 17.');
+    assert.equal(G.pageLine(g, D, 'on these Sundays', NO_RULES), '2 teams are 1 slot short of their share, and 2 slots are open, all on Sun, Jan 17.');
   });
   it('nothing short and nothing open: no line', () => {
-    assert.equal(G.pageLine(scheduleGaps(input([slot(D[0], 'f1', ['r1'])], [])), D, 'this week'), null);
+    assert.equal(G.pageLine(scheduleGaps(input([slot(D[0], 'f1', ['r1'])], [])), D, 'this week', NO_RULES), null);
   });
   it('open on several dates: how many of them are on screen', () => {
     const two = scheduleGaps(input([slot(D[0], 'f1'), slot(D[1], 'f1'), slot(D[2], 'f1')], []));
-    assert.equal(G.pageLine(two, [D[0]], 'on these Sundays'), '3 slots are open, on 3 Sundays, 1 of them on these Sundays.');
+    assert.equal(G.pageLine(two, [D[0]], 'on these Sundays', NO_RULES), '3 slots are open, on 3 Sundays, 1 of them on these Sundays.');
   });
   it('a day’s open slots in one row; fields said once', () => {
     assert.equal(G.when('2027-03-07', ['09:00', '08:00', '10:00', '08:00']), 'Sun, Mar 7 · 8:00 a.m., 9:00 a.m. and 10:00 a.m.');

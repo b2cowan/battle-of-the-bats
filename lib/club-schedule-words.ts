@@ -16,6 +16,8 @@ import { fmt } from './coach-money-summary';
 import { PERMIT_WORDS, hoursWords, weekdayCount, weekdayOne, weekdayPlural, weekdaysWords } from './permit-words';
 import { weekdayOf } from './permit-time';
 import type { DraftMeasure, DraftStrategy, ShareWarning, SlotPattern } from './club-schedule-engine';
+import { GAP_WORDS } from './club-schedule-gaps';
+import type { RuleKept } from './club-schedule-rules-kept';
 import type { ClosingRow, Installment, PriceMode } from './club-schedule-bill';
 import type { SendKind } from './club-schedule-send';
 import { HAND_BACK_WORDS, type CreditMove } from './club-hand-back-words';
@@ -182,8 +184,10 @@ export function measureLines(measures: readonly DraftMeasure[], nameOf: (teamId:
     if (m.kind === 'shares') {
       if (m.short.length) out.push(draftShortLine(m.short, nameOf));
       else out.push(m.sameCount != null ? `Every team gets ${pluralize(m.sameCount, 'slot')}` : 'Every team gets its share');
-    } else if (m.kind === 'sharing') {
-      out.push(m.rules.map(r => `${sharingWho(r, nameOf, groupNameOf)} share a facility: ${facilityPart(r.atOnce)} each`).join('; '));
+    } else if (m.kind === 'rule') {
+      out.push(ruleLine(m.report, sharingWho(m.report.rule, nameOf, groupNameOf), nameOf));
+    } else if (m.kind === 'dropped') {
+      out.push(droppedLine(m.drops, nameOf));
     } else if (m.kind === 'prime') {
       const range = m.min === m.max ? `${m.min}` : `${m.min}–${m.max}`;
       if (m.lowTeamId && m.max - m.min > 1) out.push(`Prime time ${range}: ${nameOf(m.lowTeamId)} gets ${m.min}`);
@@ -209,6 +213,40 @@ export function measureLines(measures: readonly DraftMeasure[], nameOf: (teamId:
   return out;
 }
 
+/**
+ * [marketing] A rule's card line, one per rule (Club schedules Stage 3 — round 1 drawing, tab 8, d-1 and d-2: "Now every
+ * sharing rule has a line"): amber when it wasn't kept every time it could be, a check when a same-time rule was, and a
+ * sharing rule kept every time in the words it always had ("9U AA and 11U AA share a facility: half a facility each").
+ * Drawn: "9U A and 9U B share a facility on 8 of 10 Sundays: half a facility each", "13U AA and 9U AA at the same time on
+ * 8 of 10 Sundays", "15U AA and 15U A never at the same time", "13U AA and 9U AA were never at the same time", "9U A and
+ * 9U B never shared a facility". Not drawn: the times form, R4's kept line when the counts differ ("…, as often as 9U AA
+ * practices"), a "never" rule broken.
+ */
+export function ruleLine(r: RuleKept, who: string, nameOf: (teamId: string) => string): string {
+  const span = (n: number, of?: number) => GAP_WORDS.ruleSpan(r, n, of);
+  if (r.kind === 'never') return r.together ? `${who} at the same time ${span(r.together)}, though a rule keeps them apart` : SAME_TIME_WORDS.sentence(who, 'never');
+  if (r.kind === 'sharing') {
+    const each = `${facilityPart(r.rule.atOnce ?? 2)} each`;
+    return !r.together ? `${who} never shared a facility` : r.misses.length ? `${who} share a facility ${span(r.together, r.wanted)}: ${each}` : `${who} share a facility: ${each}`;
+  }
+  // One of its teams has no practice at all, so it can never be with the others (not drawn; /review 2026-11-27).
+  if (!r.wanted) return `${who} were never at the same time: ${nameOf(r.fewest)} has no practices`;
+  if (!r.misses.length) {
+    const unequal = r.got.some(x => x.got > r.wanted);
+    return `${SAME_TIME_WORDS.sentence(who, 'same')}${unequal ? `, as often as ${nameOf(r.fewest)} practices` : ''}`;
+  }
+  return r.together ? `${who} at the same time ${span(r.together, r.wanted)}` : `${who} were never at the same time`;
+}
+
+/** [marketing] Ask 13 A, not drawn on a card (drawn in the why window's free group, which the drafts step doesn't have):
+ *  "On Sun, Feb 7 the drafts ran out of tries before placing 15U A. The slot is open, and 15U A can have it." */
+export function droppedLine(drops: readonly { day: string; teamIds: readonly string[]; canTake: boolean }[], nameOf: (teamId: string) => string): string {
+  const [d] = drops;
+  const who = joinWithAnd(d.teamIds.map(nameOf));
+  const more = drops.length > 1 ? ` The drafts did the same ${pluralize(drops.length - 1, 'more time')}.` : '';
+  return `On ${formatShortWeekdayDate(d.day)} the drafts ran out of tries before placing ${who}.${d.canTake ? ` The slot is open, and ${who} can have it.` : ''}${more}`;
+}
+
 // ── Sharing a facility, in words (Stage 11c — specimen 2) ─────────────────────────────────────────
 
 /** "9U AA and 11U AA" · "The Junior teams" · "The Junior teams and 15U AA" — who a sharing rule names. */
@@ -216,6 +254,12 @@ export function sharingWho(rule: { teamIds: readonly string[]; groupIds: readonl
   const parts = [...rule.groupIds.map(g => `the ${groupNameOf(g)} teams`), ...rule.teamIds.map(nameOf)];
   return capFirst(joinWithAnd(parts));
 }
+
+/** Who a sharing or same-time rule names, for the schedule page's line and its Open slots window alike (Stage 3): its
+ *  groups by the name a team of the group carries. */
+export const ruleWhoFor = (nameOf: (teamId: string) => string, teams: readonly { groupId: string | null; groupName?: string | null }[]) =>
+  (r: { rule: { teamIds: readonly string[]; groupIds: readonly string[] } }) =>
+    sharingWho(r.rule, nameOf, g => teams.find(t => t.groupId === g)?.groupName ?? 'a group');
 
 /** "half a facility" · "a third of a facility" · "a quarter of a facility" — what each team's part of a shared slot is. */
 export const facilityPart = (atOnce: number) => (atOnce <= 2 ? 'half a facility' : atOnce === 3 ? 'a third of a facility' : 'a quarter of a facility');

@@ -17,11 +17,11 @@ import { readAmount } from './club-bill-split';
 import { byFirstHeld, clock, fieldPrices, overlappingBlocks, shareOf, type DateOff, type PlaceUnit } from './permit-time';
 import { permitPlaces, rowOffItsPermit, savedPermitPlaces } from './club-schedule-permit-rows';
 import {
-  ageOf, cutSlots, draftsOn, heldSlots, slotPlaceStart, seatCounts, shareTargets, slotKeyOf, slotWeight, teamResults, teamSlotSizes, teamTwice,
+  ageOf, cutSlots, draftsOn, gameDaysOf, heldSlots, slotPlaceStart, seatCounts, shareTargets, slotKeyOf, slotWeight, teamResults, teamSlotSizes, teamTwice,
   type DraftHold, type EngineInput, type EngineTeam, type PoolBooking, type ScheduleBlock, type ScheduleTime, type Slot, type TeamBooking, type TeamResult,
   type WeightOf,
 } from './club-schedule-engine';
-import { readScheduleSettings, defaultSettings, isClock, sharingPools, slotRoom, type ScheduleSettings, type SettingsRefusal } from './club-schedule-settings';
+import { readScheduleSettings, defaultSettings, isClock, ruleMembers, sharingPools, slotRoom, type ScheduleSettings, type SettingsRefusal } from './club-schedule-settings';
 import {
   closingRow, DEFAULT_PRICE_MODE, hourOfScale, paymentPeriods, PRICE_MODES, priceTheBill, pricedMinutes, pricedMinutesByPermit, teamInstallments,
   type BillSlot, type ClosingRow, type Installment, type PaymentPeriod, type KeptRates, type PaymentPlan, type PriceMode, type PricedBill,
@@ -465,6 +465,35 @@ export async function readRequestPrices(orgId: string, permitId: string | null, 
 
 // ── The engine's inputs, from the database ───────────────────────────────────────────────────────
 
+/** The team events that are games — "never on a game day" (P11-04c), the drafts' and the per-rule report's. */
+const GAME_EVENT_TYPES: readonly string[] = ['league_game', 'tournament_game', 'scrimmage', 'external_tournament'];
+
+/** A team's own booking in the club's days: one with no stored end runs 90 minutes, and it lists every day it covers. */
+function teamBookingOf(startIso: string, endIso: string | null, isGame: boolean): TeamBooking {
+  const startMs = Date.parse(startIso);
+  const endMs = endIso && Date.parse(endIso) > startMs ? Date.parse(endIso) : startMs + 90 * 60_000;
+  const last = utcToZonedInputs(new Date(endMs - 1).toISOString()).date;
+  const days: string[] = [];
+  for (let d = utcToZonedInputs(startIso).date; d <= last && days.length < 40; d = addCalendarDays(d, 1)) days.push(d);
+  return { startMs, endMs, isGame, days };
+}
+
+/**
+ * THE GAME DAYS OF A RULE'S TEAMS (Club schedules Stage 3B — the schedule page's per-rule report: "13U AA has a game day").
+ * Games only, three columns, the engine's own window and the engine's own day-reading (`teamBookingOf`, `gameDaysOf`) —
+ * the page asks nothing else of a team's bookings.
+ */
+async function readRuleGameDays(orgId: string, teamIds: readonly string[], fromMs: number, toMs: number): Promise<Map<string, Set<string>>> {
+  const rows = await fetchAllIn<{ team_id: string; starts_at: string; ends_at: string | null }>(teamsOnly(teamIds), (c, a, b) => supabaseAdmin
+    .from('rep_team_events').select('team_id, starts_at, ends_at')
+    .eq('org_id', orgId).in('team_id', c).in('event_type', [...GAME_EVENT_TYPES]).neq('status', 'cancelled')
+    .gte('starts_at', new Date(fromMs - 7 * 86_400_000).toISOString()).lte('starts_at', new Date(toMs + 86_400_000).toISOString())
+    .order('id').range(a, b));
+  const byTeam = new Map<string, TeamBooking[]>();
+  for (const r of rows) (byTeam.get(r.team_id) ?? byTeam.set(r.team_id, []).get(r.team_id)!).push(teamBookingOf(r.starts_at, r.ends_at, true));
+  return new Map([...byTeam].map(([id, list]) => [id, gameDaysOf(list)]));
+}
+
 /**
  * Everything the engine reads besides the time and the settings: the club's places, the bookings already on the books (the
  * clash pool, never this schedule's own practices), each ticked team's own bookings in the window (its WHOLE schedule —
@@ -543,17 +572,11 @@ export async function engineContext(orgId: string, p: {
   const ownSince = new Map(scheduled.filter(s => own.has(s.id)).map(s => [slotPlaceStart(s), s.heldSince]));
   const mineSince = (s: Slot) => ownSince.get(slotPlaceStart(s)) ?? null;
   const teamBookings = new Map<string, TeamBooking[]>();
-  const add = (teamId: string, startIso: string, endIso: string | null, isGame: boolean) => {
-    const startMs = Date.parse(startIso);
-    const endMs = endIso && Date.parse(endIso) > startMs ? Date.parse(endIso) : startMs + 90 * 60_000;
-    const last = utcToZonedInputs(new Date(endMs - 1).toISOString()).date;
-    const days: string[] = [];
-    for (let d = utcToZonedInputs(startIso).date; d <= last && days.length < 40; d = addCalendarDays(d, 1)) days.push(d);
-    (teamBookings.get(teamId) ?? teamBookings.set(teamId, []).get(teamId)!).push({ startMs, endMs, isGame, days });
-  };
+  const add = (teamId: string, startIso: string, endIso: string | null, isGame: boolean) =>
+    (teamBookings.get(teamId) ?? teamBookings.set(teamId, []).get(teamId)!).push(teamBookingOf(startIso, endIso, isGame));
   for (const e of events) {
     if (ownEvent(e.club_schedule_slot_id)) continue;
-    add(e.team_id, e.starts_at, e.ends_at, ['league_game', 'tournament_game', 'scrimmage', 'external_tournament'].includes(e.event_type));
+    add(e.team_id, e.starts_at, e.ends_at, GAME_EVENT_TYPES.includes(e.event_type));
   }
   for (const t of tryouts) if (t.status !== 'cancelled') add(t.team_id, t.starts_at, t.ends_at, false);
   const asked = new Set(p.teamIds);
@@ -961,6 +984,9 @@ export interface ScheduleView {
   /** The club's team order — the order every bill shares its rounding cents in (`computeBill`, the send); a screen that
    *  works a bill out passes it, so its table and what Finalize bills agree to the cent. */
   teamOrder: string[];
+  /** Club schedules Stage 3: team id → the days it has a game, for the teams of a sharing or same-time rule only, while
+   *  "never on a game day" is on — a reason the per-rule report gives ("13U AA has a game day"). Absent otherwise. */
+  gameDays?: Record<string, string[]>;
   canMoney: boolean;
   /** The club has house league: a slot's Give it to offers House league under Programs (Stage 11b, h3). */
   houseLeague: boolean;
@@ -1046,6 +1072,17 @@ async function houseLeagueSlots(orgId: string, slotIds: readonly string[]): Prom
   return out;
 }
 
+/** Each rule member's game days (Stage 3, `ScheduleView.gameDays`): the ticked teams a sharing or same-time rule names
+ *  (a group's rule read every ticked team's games, `readRuleGameDays`; only its members' are kept). */
+function ruleGameDays(rules: readonly { teamIds: readonly string[]; groupIds: readonly string[] }[], ticked: readonly ClubTeam[], games: ReadonlyMap<string, ReadonlySet<string>>): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const id of new Set(rules.flatMap(r => ruleMembers(r, ticked).map(t => t.id)))) {
+    const days = games.get(id);
+    if (days?.size) out[id] = [...days].sort();
+  }
+  return out;
+}
+
 /** THE SCHEDULE'S PAGE: the schedule, its time, every slot (held and clashing marked), fairness, the bill. */
 export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMoney: boolean, opts: { houseLeague?: boolean; familySlotIds?: readonly string[] } = {}): Promise<ScheduleView> {
   const row = loaded.row;
@@ -1058,7 +1095,17 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
   const billed = canMoney && row.state === 'final' && !!row.allocation_id;
   // The permits behind its rows (the top line's doors): the prices read their names.
   const fromIds = schedulePermitIds(row, loaded.time.blocks);
-  const [teams, ctx, nameOf, waiting, money, plainBacks, keptRates] = await Promise.all([
+  // Stage 3: the teams a sharing or same-time rule names — their game days are a reason the per-rule report gives. Read
+  // only for them, and only while "never on a game day" is on (it is the rule that kept them apart); a schedule with no
+  // such rule reads no team's bookings here, as before — and then games only (`readRuleGameDays`). A rule naming a group
+  // follows the group, whose teams aren't known until `teams` is read alongside, so such a rule reads every ticked team's
+  // games and the view keeps its members' (below).
+  const ruleRules = loaded.settings.rules;
+  const ruleList = ruleRules.avoidGameDays ? [...ruleRules.sharing, ...ruleRules.sameTime] : [];
+  const ruleTeamIds = !ruleList.length ? []
+    : ruleList.some(r => r.groupIds.length) ? loaded.settings.teamIds
+      : loaded.settings.teamIds.filter(id => ruleList.some(r => r.teamIds.includes(id)));
+  const [teams, ctx, nameOf, waiting, money, plainBacks, keptRates, ruleGames] = await Promise.all([
     // House league is always named when a slot holds it, whether or not the club still has house league.
     readClubTeams(orgId, { houseLeague: true }),
     // The family's practices are never "a booking already on the books" here: `familyShown` names them by part (Phase 8).
@@ -1068,6 +1115,9 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
     billed ? scheduleMoney(orgId, row.id, row.allocation_id!) : Promise.resolve(null),
     billed ? keptHandBacks(orgId, row.id, new Map(live.map(s => [s.id, s.teamIds]))) : Promise.resolve([]),
     billed ? readKeptRates(orgId, row.id) : Promise.resolve([]),
+    // A reason line's read never fails the page (/review 2026-11-27): without it the report gives the other reasons.
+    ruleTeamIds.length ? readRuleGameDays(orgId, ruleTeamIds, fromMs, toMs)
+      .catch(e => { console.error('[club-schedule-server] the rule teams’ game days could not be read for the schedule page:', e); return null; }) : Promise.resolve(null),
   ]);
   // A permit only the fallback names (no row came from it, and it doesn't price the time): its name, read alone.
   const unread = fromIds.filter(id => !ctx.prices.names.has(id));
@@ -1110,6 +1160,7 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
     })),
     teams: allTeams.map(t => ({ id: t.id, name: t.name, groupId: t.groupId, groupName: t.groupName, color: t.color, season: t.season })),
     teamOrder: teams.map(t => t.id),
+    ...(ruleGames ? { gameDays: ruleGameDays(ruleList, ticked, ruleGames) } : {}),
     slots: stored.map((s, i) => {
       const e = slots[i];
       const h = held.get(s.key);

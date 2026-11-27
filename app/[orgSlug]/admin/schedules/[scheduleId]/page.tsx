@@ -48,7 +48,7 @@ import { exportScheduleFile } from '@/lib/export/club-schedule-export';
 import { planMove, type WeeksScope } from '@/lib/club-schedule-engine';
 import { sharingPools } from '@/lib/club-schedule-settings';
 import { matchesScheduleTeamFilter, scheduleOutsideWords } from '@/lib/club-schedule-overview';
-import { PART_WORDS as P, SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W, labelGroup, mergeChangeTeams, type ChangeGroup } from '@/lib/club-schedule-words';
+import { PART_WORDS as P, SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W, labelGroup, mergeChangeTeams, ruleWhoFor, type ChangeGroup } from '@/lib/club-schedule-words';
 import { addTeamResults, familyShown, memberView, partChangeLines, type PartRead } from '@/lib/club-schedule-family';
 import WhichPartWindow from '@/components/admin/kit/club/schedules/WhichPartWindow';
 import { HAND_BACK_WORDS as H } from '@/lib/club-hand-back-words';
@@ -590,9 +590,13 @@ export default function SchedulePage() {
     || !matchesScheduleTeamFilter(x.teamIds, selectedGroups, selectedTeams, id => groupOf(id) ?? NO_GROUP);
   // ⚖ OPEN SLOTS AND SHORT TEAMS (owner rulings 2026-11-24): ONE line for the season — how many teams are short, how many
   // slots are open and where — the same on every set of dates; "See why ›" and the band's Short tile open the window.
-  const gaps = scheduleGaps({ slots: v.slots, results: v.fairness.teams, teams: v.teams, rules: s.settings.rules, split: s.settings.split });
+  // Stage 3 (drawing tab 8): a sharing or same-time rule not kept every time is one more sentence in that line and one
+  // more section of the window; the view reads its teams' game days for the reasons (`gameDays`).
+  const gameDays = v.gameDays;
+  const gaps = scheduleGaps({ slots: v.slots, results: v.fairness.teams, teams: v.teams, rules: s.settings.rules, split: s.settings.split,
+    gameOn: gameDays ? (id, day) => !!gameDays[id]?.includes(day) : undefined });
   const gapScope = cols?.mode === 'dates' && oneWeekday ? `on ${W.scopeDates(oneWeekday)}` : W.scopeWeek;
-  const gapText = G.pageLine(gaps, cols?.days ?? (shownDay ? [shownDay] : []), gapScope);
+  const gapText = G.pageLine(gaps, cols?.days ?? (shownDay ? [shownDay] : []), gapScope, ruleWhoFor(nameOf, v.teams));
   const gapLine = gapText ? { text: gapText, onOpen: () => setWin({ kind: 'gaps' }) } : null;
   const byTeamTable = (
     <>

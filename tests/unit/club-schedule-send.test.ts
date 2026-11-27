@@ -166,8 +166,13 @@ describe('the words a coach reads (Ask 7 — drafts for /marketing)', () => {
   });
   it('Stage 11c: a shared slot, moved around, the open time — in the drawings’ words', () => {
     const names: Record<string, string> = { t9: '9U AA', t11: '11U AA', t14: '14U AA' };
+    // A sharing rule kept every time (Club schedules Stage 3: a line per rule, in the words it always had).
+    const kept = (rule: { teamIds: string[]; groupIds: string[]; atOnce: number }, members: string[]) => ({
+      kind: 'rule' as const,
+      report: { kind: 'sharing' as const, rule, got: members.map(teamId => ({ teamId, got: 50 })), fewest: members[0], wanted: 50, together: 50, misses: [], weekday: 7 },
+    });
     assert.deepEqual(measureLines([
-      { kind: 'sharing', rules: [{ teamIds: ['t9', 't11'], groupIds: [], atOnce: 2 }] },
+      kept({ teamIds: ['t9', 't11'], groupIds: [], atOnce: 2 }, ['t9', 't11']),
       { kind: 'early', min: 12, max: 13, of: 25, even: true, lowTeamId: null },
       { kind: 'facilities', turned: true },
       { kind: 'open', count: 50 },
@@ -177,7 +182,7 @@ describe('the words a coach reads (Ask 7 — drafts for /marketing)', () => {
       'Facilities taken in turn, within each team’s rules',
       '50 slots left open',
     ]);
-    assert.deepEqual(measureLines([{ kind: 'sharing', rules: [{ teamIds: [], groupIds: ['g'], atOnce: 3 }] }], id => id, () => 'Junior'),
+    assert.deepEqual(measureLines([kept({ teamIds: [], groupIds: ['g'], atOnce: 3 }, ['a', 'b', 'c'])], id => id, () => 'Junior'),
       ['The Junior teams share a facility: a third of a facility each']);
     assert.equal(closingRowLine({ kind: 'club_covers', permitCents: 2_700_000, differenceCents: 540_000 }, 50),
       '$5,400.00 less than the permit’s $27,000.00: the 50 open slots.');

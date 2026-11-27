@@ -41,10 +41,13 @@
 import { addCalendarDays, mondayOfDay, zonedWallClockToUtc } from './timezone';
 import { blockDates, blockUnits, clock, weekdayOf, type DateOff, type TimeBlock, type VenueFacilities } from './permit-time';
 import { shareCents } from './club-bill-split';
-import { moveLanding, sharesAny, sharingPools, type PrimeTime, type ScheduleSettings, type SharingPool } from './club-schedule-settings';
+import { moveLanding, ruleChecks, ruleMembers, sharesAny, sharingPools, type PrimeTime, type ScheduleSettings, type SharingPool } from './club-schedule-settings';
+import { ruleReport, type RuleKept } from './club-schedule-rules-kept';
 import { WHOLE, maskOf, maskProp, maskRank, maskSuffix, partFactor, partsOverlap, samePlace } from './field-parts';
 
 const MIN = 60_000;
+/** Two times overlap (half-open: one ending as the other starts does not). */
+const timesOverlap = (a: { startMs: number; endMs: number }, b: { startMs: number; endMs: number }) => a.startMs < b.endMs && b.startMs < a.endMs;
 
 // ── 1. The slots ─────────────────────────────────────────────────────────────────────────────────
 
@@ -550,63 +553,19 @@ interface Rules {
   eligible(team: EngineTeam, slot: Slot): boolean;
   /** A facility kept for some teams (Facilities by group) that this team is one of. */
   keptFor(team: EngineTeam, slot: Slot): boolean;
+  /** A game that day, while "never on a game day" is on — the drafts' rule, and the per-rule report's reason (Stage 3). */
+  gameOn(teamId: string, day: string): boolean;
 }
 
-/**
- * THE RULES A CLUB ENTERS, READ ONE WAY — a team's days off, its start and finish times, and the facilities kept for some
- * teams. The drafts' `eligible` and the same-time rule's entry check (R6, `lib/club-schedule-same-time.ts`) both ask
- * these, so a group R6 lets through is one the drafts read the same way.
- */
-export function ruleChecks(r: Pick<ScheduleSettings['rules'], 'daysOff' | 'windows' | 'fieldsBy'>) {
-  const offDate = new Map<string, Set<string>>(), offDay = new Map<string, Set<number>>();
-  for (const d of r.daysOff) {
-    if (d.date) (offDate.get(d.teamId) ?? offDate.set(d.teamId, new Set()).get(d.teamId)!).add(d.date);
-    if (d.weekday) (offDay.get(d.teamId) ?? offDay.set(d.teamId, new Set()).get(d.teamId)!).add(d.weekday);
-  }
-  const windowsOf = new Map<string, ScheduleSettings['rules']['windows'][number][]>();
-  for (const w of r.windows) for (const t of w.teamIds) (windowsOf.get(t) ?? windowsOf.set(t, []).get(t)!).push(w);
-  const fieldsFor = new Map<string, { groups: Set<string>; teams: Set<string> }>();
-  for (const f of r.fieldsBy) {
-    for (const fac of f.facilityIds) {
-      const cur = fieldsFor.get(fac) ?? { groups: new Set<string>(), teams: new Set<string>() };
-      f.groupIds.forEach(g => cur.groups.add(g));
-      f.teamIds.forEach(t => cur.teams.add(t));
-      fieldsFor.set(fac, cur);
-    }
-  }
-  const isFor = (kept: { groups: Set<string>; teams: Set<string> }, team: Pick<EngineTeam, 'id' | 'groupId'>) =>
-    kept.teams.has(team.id) || (!!team.groupId && kept.groups.has(team.groupId));
-  return {
-    /** Off that day: a date off, or its weekday off every week. */
-    off: (teamId: string, slot: Pick<Slot, 'day' | 'weekday'>) => !!offDate.get(teamId)?.has(slot.day) || !!offDay.get(teamId)?.has(slot.weekday),
-    /** Off that weekday every week. */
-    offEvery: (teamId: string, weekday: number) => !!offDay.get(teamId)?.has(weekday),
-    /** Inside every start-time rule that names it. */
-    fits: (teamId: string, slot: Pick<Slot, 'startClock' | 'endClock'>) => (windowsOf.get(teamId) ?? []).every(w =>
-      !(w.startAfter && slot.startClock < w.startAfter) && !(w.startBy && slot.startClock > w.startBy) && !(w.finishBy && slot.endClock > w.finishBy)),
-    /** The slot's facility is kept for other teams (Facilities for a group), not this one. */
-    keptOut: (team: Pick<EngineTeam, 'id' | 'groupId'>, slot: Pick<Slot, 'facilityId'>) => {
-      const kept = slot.facilityId ? fieldsFor.get(slot.facilityId) : undefined;
-      return !!kept && !isFor(kept, team);
-    },
-    /** The slot's facility is kept for some teams, and this team is one of them. */
-    keptFor: (team: Pick<EngineTeam, 'id' | 'groupId'>, slot: Pick<Slot, 'facilityId'>) => {
-      const kept = slot.facilityId ? fieldsFor.get(slot.facilityId) : undefined;
-      return !!kept && isFor(kept, team);
-    },
-  };
-}
+/** The days a team's bookings hold a game ("never on a game day"): the drafts', and the schedule page's report's. */
+export const gameDaysOf = (list: readonly TeamBooking[]): Set<string> => new Set(list.filter(b => b.isGame).flatMap(b => b.days));
 
 function buildRules(input: EngineInput): Rules {
   const { settings, teamBookings } = input;
   const r = settings.rules;
   const checks = ruleChecks(r);
   const gameDays = new Map<string, Set<string>>();
-  if (r.avoidGameDays) {
-    for (const [teamId, list] of teamBookings) {
-      gameDays.set(teamId, new Set(list.filter(b => b.isGame).flatMap(b => b.days)));
-    }
-  }
+  if (r.avoidGameDays) for (const [teamId, list] of teamBookings) gameDays.set(teamId, gameDaysOf(list));
   // A team's own bookings by club day (a slot never crosses midnight, and a booking lists every day it covers).
   const bookedOn = new Map<string, Map<string, TeamBooking[]>>();
   if (r.avoidBookings) {
@@ -625,6 +584,7 @@ function buildRules(input: EngineInput): Rules {
       return !checks.keptOut(team, slot);
     },
     keptFor: checks.keptFor,
+    gameOn: (teamId, day) => !!gameDays.get(teamId)?.has(day),
   };
 }
 
@@ -724,7 +684,12 @@ export interface TeamResult {
 
 export type DraftMeasure =
   | { kind: 'shares'; allMet: boolean; sameCount: number | null; short: { teamId: string; short: number }[] }
-  | { kind: 'sharing'; rules: { teamIds: string[]; groupIds: string[]; atOnce: number }[] }
+  /** Stage 3 (R2, R8): every sharing and same-time rule, a line each (`ruleReport`) — before Stage 3 the sharing rules a
+   *  shared slot came from were one joined line (`kind: 'sharing'`, retired). */
+  | { kind: 'rule'; report: RuleKept }
+  /** Ask 13 A: a placement a week dropped when its tries ran out, whose team ended short and whose slot is still open.
+   *  `canTake`: the team may still have that slot. */
+  | { kind: 'dropped'; drops: { day: string; slotKey: string; teamIds: string[]; canTake: boolean }[] }
   | { kind: 'prime'; min: number; max: number; rotated: boolean; lowTeamId: string | null }
   | { kind: 'nights'; same: boolean; ratio: number }
   | { kind: 'early'; min: number; max: number; of: number; even: boolean; lowTeamId: string | null }
@@ -1004,6 +969,33 @@ export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0
   /** A placer's key: its teams in the matching's order (`matchPool` sorts a group the same way) — one team's is its id. */
   const placerKey = (ids: readonly string[]) => [...ids].sort(order).join('|');
   const pooled = (id: string) => sharesAny(sharing, id);
+  // ── TEAMS AT THE SAME TIME (Stage 3: R1–R4, round 1 Asks 7 A and 10 A). Each at-the-same-time rule's teams are ONE group
+  // (a team is in one such rule, and never in a sharing rule too — both refused on entry, so `linkedTo` only guards a
+  // hand-made shape); a never-at-the-same-time rule keeps each of its teams apart from the others (`apartFrom`).
+  const sameGroups: EngineTeam[][] = [];
+  const linkedTo = new Map<string, number>();
+  const apartFrom = new Map<string, Set<string>>();
+  for (const r of settings.rules.sameTime) {
+    const members = ruleMembers(r, teams).filter(t => !t.many && (r.when === 'never' || (!pooled(t.id) && !linkedTo.has(t.id))));
+    if (members.length < 2) continue;
+    if (r.when === 'never') {
+      for (const a of members) for (const b of members) if (a.id !== b.id) (apartFrom.get(a.id) ?? apartFrom.set(a.id, new Set()).get(a.id)!).add(b.id);
+      continue;
+    }
+    for (const t of members) linkedTo.set(t.id, sameGroups.length);
+    sameGroups.push(members);
+  }
+  const linked = (id: string) => linkedTo.has(id);
+  /** A group's usual week is a placer's memory under its own id, kept by START IN ONE BUILDING (its teams each keep their
+   *  own field through their own memory). */
+  const groupId = (g: number) => `same:${g}`;
+  const groupKeys = (s: Slot) => ({ pos: `${s.weekday}|${s.startClock}|${s.venueId}`, time: `${s.weekday}|${s.startClock}` });
+  const rememberGroup = (g: number, s: Slot, weight: number) => {
+    const m = memOf(groupId(g)), k = groupKeys(s);
+    m.pos.set(k.pos, (m.pos.get(k.pos) ?? 0) + weight);
+    m.time.set(k.time, (m.time.get(k.time) ?? 0) + weight);
+    m.day.set(s.weekday, (m.day.get(s.weekday) ?? 0) + weight);
+  };
   // Each slot's keys, worked out once: the cost reads them for every placer on every attempt.
   const keysOf = new Map(slots.map(s => {
     const time = `${s.weekday}|${s.startClock}`, fac = facKey(s);
@@ -1049,6 +1041,33 @@ export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0
     return { kept, free };
   };
 
+  /** A team already plays the day before or after (this season's weeks so far, or `mine` this week): no back-to-back days. */
+  const adjacentDay = (teamId: string, day: string, mine: readonly Seat[]): boolean => {
+    const held = daysHeld.get(teamId)!;
+    const prev = addCalendarDays(day, -1), next = addCalendarDays(day, 1);
+    return held.has(prev) || held.has(next) || mine.some(m => m.slot.day === prev || m.slot.day === next);
+  };
+  /** A team that can't take the slot beside what it holds this week (`mine`): there then, at its day cap, or on the day
+   *  beside one it plays with no back-to-back days on — what `holdable` keeps to and the group step seats around. */
+  const busyFor = (teamId: string, s: Slot, mine: readonly Seat[]): boolean =>
+    mine.some(m => timesOverlap(m.slot, s)) || mine.filter(m => m.slot.day === s.day).length >= maxPerDay
+    || (settings.rules.noBackToBack && adjacentDay(teamId, s.day, mine));
+
+  /** A placer's (or a same-time group's) pull toward its usual week — what the flow's cost and the group step's start
+   *  from: the same each week keeps a place, a start and the days; moved around pays for last week's start and facility
+   *  and for whatever it has had most (Stage 11c Ask 4). `fac` null: a group, which has no facility of its own. */
+  const habitCost = (id: string, k: { pos: string; time: string; fac: string | null }, weekday: number): number => {
+    const m = memOf(id), w = Math.max(1, memoryWeeks);
+    const freq = <K>(map: Map<K, number>, key: K) => (map.get(key) ?? 0) / w;
+    const fDay = freq(m.day, weekday);
+    if (!moved) return 100 - Math.round(Math.max(40 * freq(m.pos, k.pos), 25 * freq(m.time, k.time), 12 * fDay));
+    const last = lastWeek.get(id);
+    let c = 100 - Math.round(12 * fDay);
+    if (last?.has(`t:${k.time}`)) c += 30;
+    if (k.fac !== null && last?.has(`f:${k.fac}`)) c += 20;
+    return c + Math.round(20 * freq(m.time, k.time) + (k.fac !== null ? 16 * freq(m.fac, k.fac) : 0));
+  };
+
   /** The most of this week's slots a team could hold: its own kept ones, and the free ones its rules let it have. */
   const canPlace = (t: EngineTeam, seats: readonly Seat[]) =>
     placeableCount(seats.map(x => x.slot), s => (fixed.has(s.key) ? (assignments.get(s.key) ?? []).includes(t.id) : rules.eligible(t, s)),
@@ -1076,6 +1095,14 @@ export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0
       toHand = Math.max(0, Math.min(unitsIn(seats),
         Math.round(([...ideal.values()].reduce((a, b) => a + b, 0) - [...have.values()].reduce((a, b) => a + b, 0)) * grain) / grain));
       const handed = apportionDeficits(Math.round(toHand * grain), new Map([...deficits].map(([k, v]) => [k, v * grain])), caps);
+      // A SAME-TIME GROUP IS HANDED ITS WEEK TOGETHER (Stage 3, /review 2026-11-27): the water-fill serves the team furthest
+      // behind first, so in a week that can't seat everyone two linked teams were handed alternate weeks and never met.
+      // Each member gets the group's average, rounded, within its own cap; the share still caps it below (R4), so a week
+      // handed early is a week less later.
+      for (const members of sameGroups) {
+        const avg = Math.round(members.reduce((n, t) => n + (handed.get(t.id) ?? 0), 0) / members.length);
+        for (const t of members) handed.set(t.id, Math.min(caps.get(t.id) ?? 0, avg));
+      }
       const share = new Map([...handed].map(([k, v]) => [k, v / grain]));
       // Never more than it is still owed — a half, for a team that shares (whole numbers without sharing: the same).
       for (const t of teams) need.set(t.id, Math.max(0, Math.min(share.get(t.id)!, targets.slots.get(t.id)! - have.get(t.id)!)));
@@ -1148,46 +1175,107 @@ export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0
   };
 
   /**
+   * THE WEEK'S SAME-TIME GROUPS, SEATED FIRST (Stage 3 — between `needsFor` and `planWeek`; round 1 Ask 10 A: below the hard
+   * rules, above the conveniences). A group plays together as often as the member owed the FEWEST slots this week is owed
+   * (R4: a share is the limit — nobody gets extra time to match a partner; what a bigger share is still owed it plays
+   * alone). Each time is one start in one building with a place for every member — a side is a place (Ask 7 A), so two
+   * members on side A and side B of one field are together — where every member may play (`eligible`: days off, game days,
+   * its own bookings, start and finish times, facilities kept for a group), is free (never twice at once, its day cap, no
+   * back-to-back days, never beside a team a "never" rule keeps it from), on the biggest place its share counts in where
+   * one is free. The start is chosen as a team's would be: the same each week, or moved around (the group's own memory),
+   * youngest earliest, prime time where its teams are owed it. The seats go to the week AS KEPT SLOTS: the flow places
+   * around them, `holdable` never drops one (so a group is dropped whole or not at all), and their units come off the
+   * week's need. Nothing here runs without a group, so a schedule with no such rule places exactly as before.
+   */
+  const seatGroups = (kept: Map<string, Seat[]>, free: readonly Seat[], need: Map<string, number>, primeNeed: Map<string, number>) => {
+    const none = { kept, free, picks: [] as { g: number; seats: [string, Seat][] }[] };
+    if (!sameGroups.length || !free.length) return none;
+    const taken = new Map<string, Seat[]>(teams.map(t => [t.id, [...(kept.get(t.id) ?? [])]]));
+    const used = new Set<Seat>();
+    const picks: { g: number; seats: [string, Seat][] }[] = [];
+    const byMoment = new Map<string, Seat[]>();
+    for (const x of free) {
+      const k = `${x.slot.venueId}|${x.slot.startMs}`;
+      (byMoment.get(k) ?? byMoment.set(k, []).get(k)!).push(x);
+    }
+    const moments = [...byMoment.values()];
+    const starts = [...new Set(free.map(x => x.slot.startClock))].sort();
+    const timePct = (s: Slot) => (starts.length < 2 ? 0.5 : starts.indexOf(s.startClock) / (starts.length - 1));
+
+    const isFree = (t: EngineTeam, s: Slot) => {
+      if (busyFor(t.id, s, taken.get(t.id)!)) return false;
+      for (const o of apartFrom.get(t.id) ?? []) if ((taken.get(o) ?? []).some(m => timesOverlap(m.slot, s))) return false;
+      return true;
+    };
+    sameGroups.forEach((members, g) => {
+      const owed = (t: EngineTeam) => {
+        const n = need.get(t.id) ?? 0, size = byUnits ? biggest(t, free) : 1;
+        return Math.max(0, anyParts && byUnits ? Math.floor(n / size + EPS) : Math.round(n / size));
+      };
+      const times = Math.min(...members.map(owed));
+      if (times <= 0) return;
+      const sizeOf = new Map(members.map(t => [t.id, byUnits ? biggest(t, free) : 1]));
+      // The group's usual week is its own (a placer's memory, `groupId`), by start in a building: no facility of its own.
+      const costOf = (s: Slot) => {
+        let c = habitCost(groupId(g), { ...groupKeys(s), fac: null }, s.weekday);
+        if (members.some(t => taken.get(t.id)!.some(m => m.slot.day === s.day))) c += SAME_DAY_COST;
+        // A prime start is only offered while every member is owed prime (above); then it is preferred, as the flow
+        // places prime slots first.
+        if (settings.prime && s.prime) c -= 10;
+        if (strategy === 'youngest') c += Math.round(40 * Math.abs(members.reduce((n, t) => n + agePct(t), 0) / members.length - timePct(s)));
+        if (jitter) c += Math.floor(random() * jitter);
+        return c;
+      };
+      for (let n = 0; n < times; n++) {
+        let best: { match: Map<string, Seat>; cost: number } | null = null;
+        for (const list of moments) {
+          const places = list.filter(x => !used.has(x));
+          if (places.length < members.length) continue;
+          // Prime time is a share too (/review 2026-11-27): a group takes a prime start only while every member is still
+          // owed prime time (`primeNeed`, spent pick by pick below).
+          if (settings.prime && list[0].slot.prime && !members.every(t => (primeNeed.get(t.id) ?? 0) > EPS)) continue;
+          const may =(t: EngineTeam, x: Seat) => rules.eligible(t, x.slot) && isFree(t, x.slot);
+          // Each its own place: on the size its share counts in where one is free, else any it may have (with no part in
+          // the time every place is one size, so the first match is the only one).
+          const match = matchPlaces(members, places, (t, x) => may(t, x) && slotSize(x.slot) === sizeOf.get(t.id))
+            ?? (anyParts ? matchPlaces(members, places, may) : null);
+          if (!match) continue;
+          const cost = costOf(list[0].slot);
+          if (!best || cost < best.cost) best = { match, cost };
+        }
+        if (!best) break;
+        for (const [id, seat] of best.match) {
+          used.add(seat); taken.get(id)!.push(seat);
+          need.set(id, Math.max(0, (need.get(id) ?? 0) - worth(seat.slot)));
+          if (settings.prime && seat.slot.prime) primeNeed.set(id, Math.max(0, (primeNeed.get(id) ?? 0) - worth(seat.slot)));
+        }
+        picks.push({ g, seats: [...best.match] });
+      }
+    });
+    if (!picks.length) return none;
+    return { kept: taken, free: free.filter(x => !used.has(x)), picks };
+  };
+
+  /**
    * ONE WEEK'S PLACEMENT: prime slots first (each placer's prime quota), then the rest (its quota). A small min-cost
    * flow — source → placer → placer-day → placer-start → slot → sink — so a placer is never twice at once at one start,
    * takes at most its day cap, and a SECOND slot on a day costs more than a new day. A team twice at once across two
    * starts or two placers (a sharing team in two partner groups), over its day cap, or on back-to-back days when that
    * rule is on, is found after and forbidden, and the week placed again.
    */
-  const planWeek = (seats: readonly Seat[], kept: Map<string, Seat[]>, free: readonly Seat[], placers: readonly Placer[], hv: ReadonlyMap<string, number>, cum: number, toHand: number): Map<Seat, Placer> => {
+  const planWeek = (seats: readonly Seat[], kept: Map<string, Seat[]>, free: readonly Seat[], placers: readonly Placer[], hv: ReadonlyMap<string, number>, cum: number, toHand: number,
+    drops: Drop[] | null): Map<Seat, Placer> => {
     const weekStarts = [...new Set(seats.map(x => x.slot.startClock))].sort();
     const timePct = (s: Slot) => (weekStarts.length < 2 ? 0.5 : weekStarts.indexOf(s.startClock) / (weekStarts.length - 1));
     const forbid = new Set<string>();
-    // How often a placer has had a place, a time, a day, a facility — over the weeks remembered so far.
-    const w = Math.max(1, memoryWeeks);
-    const freq = <K>(map: Map<K, number>, k: K) => (map.get(k) ?? 0) / w;
 
     const costOf = (p: Placer, s: Slot): number => {
-      let c = 100;
-      const m = memOf(p.id), k = keysOf.get(s)!;
-      const fDay = freq(m.day, s.weekday);
-      if (!moved) {
-        // The same each week: each team keeps its facility, its start and its days.
-        c -= Math.round(Math.max(40 * freq(m.pos, s.pos), 25 * freq(m.time, k.time), 12 * fDay));
-      } else {
-        // Moved around (Stage 11c Ask 4): last week's start and facility cost more, and so does whatever it has had most —
-        // early and late, facility to facility, in turn. The day keeps its pull: a team keeps its days.
-        const last = lastWeek.get(p.id);
-        c -= Math.round(12 * fDay);
-        if (last?.has(k.lastTime)) c += 30;
-        if (last?.has(k.lastFac)) c += 20;
-        c += Math.round(20 * freq(m.time, k.time) + 16 * freq(m.fac, k.fac));
-      }
+      const k = keysOf.get(s)!;
+      let c = habitCost(p.id, { pos: s.pos, time: k.time, fac: k.fac }, s.weekday);
       if (p.teams.every(t => rules.keptFor(t, s))) c -= KEPT_FACILITY_PULL;
       if (strategy === 'youngest') c += Math.round(40 * Math.abs(p.teams.reduce((n, t) => n + agePct(t), 0) / p.teams.length - timePct(s)));
       if (jitter) c += Math.floor(random() * jitter);
       return c;
-    };
-
-    const adjacentDay = (teamId: string, day: string, mine: readonly Seat[]): boolean => {
-      const held = daysHeld.get(teamId)!;
-      const prev = addCalendarDays(day, -1), next = addCalendarDays(day, 1);
-      return held.has(prev) || held.has(next) || mine.some(m => m.slot.day === prev || m.slot.day === next);
     };
 
     const place = (): Map<Seat, Placer> => {
@@ -1322,7 +1410,8 @@ export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0
      *
      * Not under "A set number a week" (a team gets its number, no more), never a prime seat while prime time has its own
      * share to keep (`settings.prime`), never a team in a sharing rule (its share is half a facility; a whole slot alone
-     * would spend it twice as fast and skip pairing). A program holder (`many`) is left to its own count.
+     * would spend it twice as fast and skip pairing), never a team in a same-time group (Stage 3: an extra slot alone would
+     * spend the share its group step meant to place together). A program holder (`many`) is left to its own count.
      */
     const lastPass = (out: Map<Seat, Placer>, taken: Map<string, Seat[]>, placed: Map<Placer, number>, run: (pool: readonly Seat[], capOf: (p: Placer) => number, among: readonly Placer[]) => void) => {
       if (settings.split.method === 'weekly') return;
@@ -1338,7 +1427,7 @@ export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0
       // Each team's room: its season share left, its week's cap; its place in line: how far behind its pace it is.
       const extra: { p: Placer; behind: number }[] = [];
       for (const t of teams) {
-        if (t.many || pooled(t.id)) continue;
+        if (t.many || pooled(t.id) || linked(t.id)) continue;
         const target = targets.slots.get(t.id) ?? 0;
         const has = (hv.get(t.id) ?? 0) + (week.get(t.id) ?? 0);
         // Slots of the biggest size still open to it (Stage 2; 1 without parts), never past what it is owed.
@@ -1385,33 +1474,60 @@ export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0
       return null;
     };
 
+    /**
+     * NEVER AT THE SAME TIME (Stage 3, R9): a placement overlapping one of a team a rule keeps it apart from (placed this
+     * week, or kept — a group's seat, a locked slot) — the first, as a forbid on the placer that broke it. Asked only of a
+     * placement every hard rule allows (`findViolation` first).
+     */
+    const findApart = (res: Map<Seat, Placer>): string | null => {
+      if (!apartFrom.size) return null;
+      const on = new Map<string, Slot[]>();
+      for (const [t, list] of kept) for (const x of list) (on.get(t) ?? on.set(t, []).get(t)!).push(x.slot);
+      for (const [seat, p] of res) for (const t of p.teams) (on.get(t.id) ?? on.set(t.id, []).get(t.id)!).push(seat.slot);
+      for (const [seat, p] of res) {
+        const s = seat.slot;
+        for (const t of p.teams) for (const o of apartFrom.get(t.id) ?? []) {
+          if ((on.get(o) ?? []).some(x => x !== s && timesOverlap(x, s))) return `${p.id}|t${s.startMs}`;
+        }
+      }
+      return null;
+    };
+    /** What a placement hands out, counted as the shares count: a "never" forbid may not cost a team time (Ask 10 A). */
+    const unitsOf = (res: Map<Seat, Placer>) => {
+      let n = 0;
+      for (const [seat, p] of res) n += byUnits ? slotSize(seat.slot) : p.teams.length;
+      return n;
+    };
+
     let result = new Map<Seat, Placer>();
     let violation: string | null = null;
+    // The best placement every hard rule allows, and whether a "never" rule holds in it. A rule ranks below the shares
+    // (round 1 Ask 10 A): a placement that keeps it apart but hands a team less is never chosen over one that doesn't.
+    let best: { res: Map<Seat, Placer>; units: number; apart: boolean } | null = null;
     for (let attempt = 0; attempt < 12; attempt++) {
       result = place();
       violation = findViolation(result);
-      if (!violation) break;
-      forbid.add(violation);
+      if (violation) { forbid.add(violation); continue; }
+      const apart = findApart(result);
+      const units = unitsOf(result);
+      if (!best || units > best.units + EPS || (units > best.units - EPS && !apart && best.apart)) best = { res: result, units, apart: !!apart };
+      if (!apart) break;
+      forbid.add(apart);
     }
-    return violation ? holdable(result, kept) : result;
+    if (best) return best.res;
+    return holdable(result, kept, drops);
   };
 
   /** The placements every team in them can hold, in order — never a team twice at once, over its day cap, or on
-   *  back-to-back days: what a week keeps when its attempts run out with a placement still broken (several tied starts). */
-  const holdable = (res: Map<Seat, Placer>, kept: Map<string, Seat[]>): Map<Seat, Placer> => {
+   *  back-to-back days: what a week keeps when its attempts run out with a placement still broken (several tied starts).
+   *  Each one it drops is named (`drops`, Ask 13 A); a same-time group's seats are kept slots, never dropped here. */
+  const holdable = (res: Map<Seat, Placer>, kept: Map<string, Seat[]>, drops: Drop[] | null): Map<Seat, Placer> => {
     const out = new Map<Seat, Placer>();
     const held = new Map<string, Seat[]>([...kept].map(([t, list]) => [t, [...list]]));
     for (const [seat, p] of res) {
       const s = seat.slot;
-      const fits = p.teams.every(t => {
-        if (t.many) return true;
-        const mine = held.get(t.id) ?? [];
-        if (mine.some(m => m.slot.startMs < s.endMs && s.startMs < m.slot.endMs)) return false;
-        if (mine.filter(m => m.slot.day === s.day).length >= maxPerDay) return false;
-        const prev = addCalendarDays(s.day, -1), next = addCalendarDays(s.day, 1);
-        return !(settings.rules.noBackToBack && (daysHeld.get(t.id)!.has(prev) || daysHeld.get(t.id)!.has(next) || mine.some(m => m.slot.day === prev || m.slot.day === next)));
-      });
-      if (!fits) continue;
+      const fits = p.teams.every(t => t.many || !busyFor(t.id, s, held.get(t.id) ?? []));
+      if (!fits) { drops?.push({ slotKey: s.key, day: s.day, teamIds: p.teams.map(t => t.id) }); continue; }
       out.set(seat, p);
       for (const t of p.teams) (held.get(t.id) ?? held.set(t.id, []).get(t.id)!).push(seat);
     }
@@ -1434,7 +1550,9 @@ export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0
           if (sa.slot.startMs !== sb.slot.startMs || sa.slot.weight <= sb.slot.weight) continue;
           // A part for a whole field (or a side for a quarter) would move a share, not just its value (Stage 2).
           if (slotSize(sa.slot) !== slotSize(sb.slot)) continue;
-          const move = (sa.slot.weight - sb.slot.weight) * (sa.slot.endMs - sa.slot.startMs) / MIN;
+          // A same-time group's seat stays in its building (Stage 3): the swap is at one start, so one venue keeps it whole.
+          if ((linked(a.id) || linked(b.id)) && sa.slot.venueId !== sb.slot.venueId) continue;
+          const move =(sa.slot.weight - sb.slot.weight) * (sa.slot.endMs - sa.slot.startMs) / MIN;
           if (Math.abs(gap - 2 * move) >= gap) continue;
           if (!rules.eligible(b, sa.slot) || !rules.eligible(a, sb.slot)) continue;
           la.splice(la.indexOf(sa), 1, sb);
@@ -1453,10 +1571,12 @@ export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0
    * these first), a partner group, and the week's kept slots as they stand. `hv`/`hvPrime`: what each team has so far
    * (nothing, for the typical week's dry run).
    */
-  const weekOf = (seats: readonly Seat[], cumSeats: number, cumPrime: number, hv = have, hvPrime = havePrime) => {
-    const { kept, free } = splitSeats(seats);
-    const { need, primeNeed, toHand } = needsFor(seats, cumSeats, cumPrime, kept, hv, hvPrime);
-    const result = planWeek(seats, kept, free, placersFor(need, primeNeed, kept, free), hv, cumSeats, toHand);
+  const weekOf = (seats: readonly Seat[], cumSeats: number, cumPrime: number, hv = have, hvPrime = havePrime, drops: Drop[] | null = null) => {
+    const split = splitSeats(seats);
+    const { need, primeNeed, toHand } = needsFor(seats, cumSeats, cumPrime, split.kept, hv, hvPrime);
+    // The same-time groups first (Stage 3): their seats are this week's kept slots from here on.
+    const { kept, free, picks } = seatGroups(split.kept, split.free, need, primeNeed);
+    const result = planWeek(seats, kept, free, placersFor(need, primeNeed, kept, free), hv, cumSeats, toHand, drops);
     const lists = new Map<string, Seat[]>(teams.map(t => [t.id, [...(kept.get(t.id) ?? [])]]));
     const out: { slot: Slot; teamIds: readonly string[]; placerId: string }[] = [];
     for (const [seat, p] of result) {
@@ -1469,7 +1589,7 @@ export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0
       const on = fixed.has(seat.slot.key) ? assignments.get(seat.slot.key) : undefined;
       if (on?.length) out.push({ slot: seat.slot, teamIds: on, placerId: placerKey(on) });
     }
-    return out;
+    return { out, picks };
   };
 
   // ── A TYPICAL WEEK FIRST (dry): the week with the most time. Its plan seeds each placer's usual week, so the first
@@ -1478,9 +1598,13 @@ export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0
     const typical = [...weeks].sort((a, b) => seatsByWeek.get(b)!.length - seatsByWeek.get(a)!.length || a.localeCompare(b))[0];
     const seats = seatsByWeek.get(typical)!;
     const zero = new Map(teams.map(t => [t.id, 0]));
-    for (const x of weekOf(seats, unitsIn(seats), unitsIn(seats.filter(y => y.slot.prime)), zero, zero)) remember(memOf(x.placerId), x.slot, 2, keysOf.get(x.slot)!);
+    const dry = weekOf(seats, unitsIn(seats), unitsIn(seats.filter(y => y.slot.prime)), zero, zero);
+    for (const x of dry.out) remember(memOf(x.placerId), x.slot, 2, keysOf.get(x.slot)!);
+    for (const p of dry.picks) rememberGroup(p.g, p.seats[0][1].slot, 2);
     memoryWeeks = 2;
   }
+  /** The placements a week dropped when its tries ran out (Ask 13 A), the real weeks only. */
+  const dropped: Drop[] = [];
 
   let cumSeats = 0, cumPrime = 0;
   for (const week of weeks) {
@@ -1490,7 +1614,14 @@ export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0
     // Commit the week: who has each slot (a kept one as it stands), what it counts toward their shares, each placer's
     // memory, and the starts and facilities it held this week (Moved around asks "not the same as last week").
     const nowHeld = new Map<string, Set<string>>();
-    for (const { slot: s, teamIds, placerId } of weekOf(seats, cumSeats, cumPrime)) {
+    const placed = weekOf(seats, cumSeats, cumPrime, have, havePrime, dropped);
+    for (const p of placed.picks) {
+      const s = p.seats[0][1].slot;
+      rememberGroup(p.g, s, 1);
+      // Its start this week, as a placer's (`habitCost` reads `t:{time}`); a group has no facility of its own.
+      (nowHeld.get(groupId(p.g)) ?? nowHeld.set(groupId(p.g), new Set()).get(groupId(p.g))!).add(keysOf.get(s)!.lastTime);
+    }
+    for (const { slot: s, teamIds, placerId } of placed.out) {
       if (!fixed.has(s.key)) assignments.set(s.key, [...teamIds]);
       for (const t of teamIds) {
         have.set(t, have.get(t)! + worth(s));
@@ -1506,27 +1637,73 @@ export function makeDraft(input: EngineInput, strategy: DraftStrategy, round = 0
     lastWeek = nowHeld;
   }
 
-  return measure(input, prep, rules, assignments, strategy, round);
+  return measure(input, prep, rules, assignments, strategy, round, dropped);
+}
+
+/** A placement `holdable` dropped: its slot, its day and its placer's teams. */
+interface Drop { slotKey: string; day: string; teamIds: string[] }
+
+/**
+ * EACH TEAM ITS OWN PLACE AT ONE START (a same-time group, Stage 3): a matching by augmenting paths — each team tries a place,
+ * moving a team already there to another of its own — or null when some team is left without. `may`: whether a team may
+ * stand on a place.
+ */
+export function matchPlaces<T extends { id: string }, P>(members: readonly T[], places: readonly P[], may: (t: T, p: P) => boolean): Map<string, P> | null {
+  const choices = members.map(t => places.map((p, i) => (may(t, p) ? i : -1)).filter(i => i >= 0));
+  if (choices.some(c => !c.length)) return null;
+  const holder = new Array<number>(places.length).fill(-1);
+  const seat = (k: number, seen: boolean[]): boolean => {
+    for (const i of choices[k]) {
+      if (seen[i]) continue;
+      seen[i] = true;
+      if (holder[i] < 0 || seat(holder[i], seen)) { holder[i] = k; return true; }
+    }
+    return false;
+  };
+  for (let k = 0; k < members.length; k++) if (!seat(k, new Array<boolean>(places.length).fill(false))) return null;
+  const out = new Map<string, P>();
+  holder.forEach((k, i) => { if (k >= 0) out.set(members[k].id, places[i]); });
+  return out;
 }
 
 // ── 6. What a draft says about itself ────────────────────────────────────────────────────────────
 
-function measure(input: EngineInput, prep: ReturnType<typeof prepare>, rules: Rules, assignments: Map<string, string[]>, strategy: DraftStrategy, round: number): Draft {
+function measure(input: EngineInput, prep: ReturnType<typeof prepare>, rules: Rules, assignments: Map<string, string[]>, strategy: DraftStrategy, round: number,
+  dropped: readonly Drop[] = []): Draft {
   const { teams, slots, settings } = input;
-  const { targets, sharing } = prep;
+  const { targets } = prep;
   const results = teamResults(slots, assignments, teams, targets);
   const shortList = results.filter(r => r.short > 0).map(r => ({ teamId: r.teamId, short: r.short }));
   const counts = [...new Set(results.map(r => r.got))];
   const measures: DraftMeasure[] = [{ kind: 'shares', allMet: !shortList.length, sameCount: counts.length === 1 ? counts[0] : null, short: shortList }];
-  // The sharing rules a shared slot came from — "9U AA and 11U AA share a facility: half a facility each".
-  const usedRules = new Set<number>();
-  for (const s of slots) {
-    const on = assignments.get(s.key) ?? [];
-    const p = on.length > 1 ? sharing.poolOf.get(on[0]) : undefined;
-    if (p !== undefined) usedRules.add(p);
-  }
-  if (usedRules.size) {
-    measures.push({ kind: 'sharing', rules: [...usedRules].sort((a, b) => a - b).map(i => ({ ...settings.rules.sharing[i] })) });
+  // THE RULES KEPT (Stage 3, R2, R8) — the one report the page and its window read too, a line per rule (a rule none of
+  // whose teams practiced says nothing — one of whose teams has none says so; "never at the same time" always says).
+  const report = settings.rules.sharing.length || settings.rules.sameTime.length ? ruleReport({
+    slots: slots.map(s => ({ ...s, teamIds: assignments.get(s.key) ?? [], heldBy: input.held.get(s.key) ?? null, locked: input.fixed.has(s.key), movedByHand: false })),
+    teams, rules: settings.rules, gameOn: rules.gameOn,
+  }) : [];
+  for (const r of report) if (r.kind === 'never' || r.got.some(x => x.got > 0)) measures.push({ kind: 'rule', report: r });
+  // Ask 13 A: a placement dropped when a week ran out of tries, its team still short and its slot still open.
+  const shortIds = new Set(shortList.map(s => s.teamId));
+  const drops = [...new Map(dropped.filter(d => !(assignments.get(d.slotKey) ?? []).length && d.teamIds.some(id => shortIds.has(id)))
+    .map(d => [d.slotKey, d])).values()];
+  if (drops.length) {
+    const slotByKey = new Map(slots.map(s => [s.key, s]));
+    const teamById = new Map(teams.map(t => [t.id, t]));
+    const byTeam = new Map<string, Slot[]>();
+    for (const s of slots) for (const t of assignments.get(s.key) ?? []) (byTeam.get(t) ?? byTeam.set(t, []).get(t)!).push(s);
+    const maxPerDay = settings.rules.maxPerDay ?? 99;
+    /** The team may still have the slot: its rules allow it, and it isn't there then, over its day cap or the day beside. */
+    const canTake = (id: string, s: Slot) => {
+      const t = teamById.get(id);
+      if (!t || !rules.eligible(t, s)) return false;
+      const mine = byTeam.get(id) ?? [];
+      if (mine.some(m => timesOverlap(m, s)) || mine.filter(m => m.day === s.day).length >= maxPerDay) return false;
+      if (settings.rules.maxPerWeek != null && mine.filter(m => m.week === s.week).length >= settings.rules.maxPerWeek) return false;
+      const prev = addCalendarDays(s.day, -1), next = addCalendarDays(s.day, 1);
+      return !(settings.rules.noBackToBack && mine.some(m => m.day === prev || m.day === next));
+    };
+    measures.push({ kind: 'dropped', drops: drops.map(d => ({ ...d, canTake: d.teamIds.length === 1 && canTake(d.teamIds[0], slotByKey.get(d.slotKey)!) })) });
   }
   let primeSpread = 0;
   if (settings.prime && results.length) {
@@ -1585,12 +1762,18 @@ function measure(input: EngineInput, prep: ReturnType<typeof prepare>, rules: Ru
   if (open > 0) measures.push({ kind: 'open', count: open });
   const sumTargets = results.reduce((n, r) => n + r.target, 0);
   const shortTotal = shortList.reduce((n, s) => n + s.short, 0);
+  // A same-time rule not kept costs a draft a little (Stage 3; below the shares, beside the conveniences). Sharing never
+  // did, and still doesn't: a schedule with no same-time rule scores exactly as before.
+  const same = report.filter(r => r.kind === 'same'), never = report.filter(r => r.kind === 'never');
+  const sameMiss = same.reduce((n, r) => n + r.misses.length, 0) / Math.max(1, same.reduce((n, r) => n + r.wanted, 0));
+  const neverMiss = Math.min(1, never.reduce((n, r) => n + r.together, 0) / Math.max(1, prep.weeks.length));
   const score = Math.max(0, Math.min(100, Math.round(100
     - 40 * (shortTotal / Math.max(1, sumTargets))
     - 2 * Math.max(0, primeSpread - 1)
     - 8 * (1 - ratio)
     - 4 * valueImbalance(results.filter(r => !r.shared))
-    - 10 * earlySpread)));
+    - 10 * earlySpread
+    - 6 * sameMiss - 6 * neverMiss)));
   return {
     strategy, round, score, assignments, teams: results, measures, warnings: capWarnings(input, targets),
     totals: { slots: slots.length, seats, handedOut, open, held: heldKeys.length },

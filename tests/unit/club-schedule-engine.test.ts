@@ -8,6 +8,10 @@ import { defaultSettings, readScheduleSettings, rulesOn, sharingInSeason, sharin
 import { billShares, pricedMinutes } from '../../lib/club-schedule-bill.ts';
 import type { TimeBlock } from '../../lib/permit-time.ts';
 import { zonedWallClockToUtc } from '../../lib/timezone.ts';
+import { GAP_WORDS as G, scheduleGaps } from '../../lib/club-schedule-gaps.ts';
+import { ruleReport } from '../../lib/club-schedule-rules-kept.ts';
+import { sameTimeRefusal } from '../../lib/club-schedule-same-time.ts';
+import { droppedLine, measureLines } from '../../lib/club-schedule-words.ts';
 
 /**
  * THE SCHEDULER'S ENGINE, BY THE DRAWINGS' OWN NUMBERS (Club Tier Stage 11a, part A — hub K4MPu4ni53Ct7yrDcmWJd9 →
@@ -493,7 +497,9 @@ describe('Stage 11c · sharing a facility: the dome with 9U AA and 11U AA two to
       }
     });
     it(`${d.strategy}: the draft says it`, () => {
-      assert.deepEqual(d.measures.find(m => m.kind === 'sharing'), { kind: 'sharing', rules: [SHARE_9_11] });
+      const shared = d.measures.find(m => m.kind === 'rule' && m.report.kind === 'sharing');
+      assert.ok(shared && shared.kind === 'rule' && !shared.report.misses.length && shared.report.together === shared.report.wanted, 'a sharing rule kept every time: its own line');
+      assert.ok(measureLines(d.measures, id => ({ t9aa: '9U AA', t11aa: '11U AA' } as Record<string, string>)[id] ?? id).includes('9U AA and 11U AA share a facility: half a facility each'));
       assert.deepEqual(d.measures.find(m => m.kind === 'open'), { kind: 'open', count: 50 });
     });
   }
@@ -709,5 +715,188 @@ describe('Stage 13 fix-now 3 · Evenly is even, whatever the per-day limit', () 
   it('sharing a facility or a program: no ceiling is said (a shared slot holds two teams)', () => {
     assert.equal(slotsTeamsCanHold({ ...input(), settings: settings({ teamIds: SEVEN.map(t => t.id), rules: { sharing: [{ teamIds: [SEVEN[0].id, SEVEN[1].id], groupIds: [], atOnce: 2 }] } }) }, 1), null);
     assert.equal(slotsTeamsCanHold({ ...input(), teams: [{ ...SEVEN[0], many: true }, ...SEVEN.slice(1)] }, 1), null);
+  });
+});
+
+// ── Club schedules Stage 3, Session 3B · Teams at the same time: the engine and the report (round 1 drawing, tabs 7–8) ──
+describe('Stage 3 · teams at the same time, placed and reported', () => {
+  const WD = 'v-wd', WF = ['wf-1', 'wf-2', 'wf-3'];
+  const WD_VF = new Map([[WD, WF]]);
+  // Fields 1–3, Sundays 9:00 a.m.–1:30 p.m. (three 90-minute starts), Jan 3 – Mar 7, 2027: 10 Sundays.
+  const wdTime = (over: Partial<TimeBlock> & { parts?: Record<string, number[]> } = {}) =>
+    ({ startsOn: '2027-01-03', endsOn: '2027-03-07', datesOff: [], blocks: [{ ...block('w1', WD, WF, [7], '09:00', '13:30'), ...over }] });
+  const T13 = team('st13', '13U AA', null), T9 = team('st9', '9U AA', null), T15 = team('st15', '15U AA', null), T15A = team('st15a', '15U A', null);
+  const FOUR = [T13, T9, T15, T15A];
+  const nameOf = (id: string) => FOUR.find(t => t.id === id)?.name ?? id;
+  function wdInput(rules: Partial<ScheduleSettings['rules']>, perWeek: Record<string, number> = {}, time = wdTime(), extra: Partial<EngineInput> = {}): EngineInput {
+    const s = settings({ slotMinutes: 90, teamIds: FOUR.map(t => t.id), split: { method: 'weekly', values: Object.fromEntries(FOUR.map(t => [t.id, perWeek[t.id] ?? 1])) }, rules });
+    const slots = cutSlots(time, { slotMinutes: 90, changeoverMinutes: 0, prime: null, venueFacilities: WD_VF });
+    return { slots, teams: FOUR, settings: s, held: new Map(), teamBookings: new Map(), fixed: new Map(), ...extra };
+  }
+  const SAME = { teamIds: [T13.id, T9.id], groupIds: [] as string[], when: 'same' as const };
+  const NEVER = { teamIds: [T15.id, T15A.id], groupIds: [] as string[], when: 'never' as const };
+  const slotsOf = (input: EngineInput, d: { assignments: Map<string, string[]> }, id: string) => input.slots.filter(s => (d.assignments.get(s.key) ?? []).includes(id));
+  const ruleOf = (d: { measures: DraftMeasure[] }, kind: 'same' | 'never' | 'sharing') =>
+    d.measures.flatMap(m => (m.kind === 'rule' && m.report.kind === kind ? [m.report] : []))[0];
+  const gapSlots = (input: EngineInput, d: { assignments: Map<string, string[]> }) =>
+    input.slots.map(s => ({ ...s, teamIds: d.assignments.get(s.key) ?? [], heldBy: null, locked: false, movedByHand: false }));
+
+  for (const d of generateDrafts(wdInput({ sameTime: [SAME] }))) {
+    it(`${d.strategy}: 13U AA and 9U AA at the same start in the same building every week, each on its own field`, () => {
+      const input = wdInput({ sameTime: [SAME] });
+      const a = slotsOf(input, d, T13.id), b = slotsOf(input, d, T9.id);
+      assert.equal(a.length, 10); assert.equal(b.length, 10);
+      for (const s of a) {
+        const partner = b.find(x => x.day === s.day);
+        assert.ok(partner, s.day);
+        assert.equal(partner!.startMs, s.startMs, s.day);
+        assert.equal(partner!.venueId, s.venueId);
+        assert.notEqual(partner!.key, s.key, 'each its own place');
+      }
+      const r = ruleOf(d, 'same')!;
+      assert.equal(r.wanted, 10); assert.equal(r.together, 10); assert.deepEqual(r.misses, []);
+      assert.ok(measureLines(d.measures, nameOf).includes('13U AA and 9U AA at the same time'));
+      assert.equal(teamTwice(input.slots, d.assignments), null);
+    });
+  }
+
+  it('unequal shares stop at the smaller one and say so (R4): 13U AA twice a week, 9U AA once — together 10 times, 9U AA never more', () => {
+    const input = wdInput({ sameTime: [SAME] }, { [T13.id]: 2 });
+    const d = makeDraft(input, 'best');
+    assert.equal(slotsOf(input, d, T13.id).length, 20);
+    assert.equal(slotsOf(input, d, T9.id).length, 10, 'a team never gets extra time to match its partner');
+    const r = ruleOf(d, 'same')!;
+    assert.equal(r.fewest, T9.id); assert.equal(r.wanted, 10); assert.equal(r.together, 10);
+    assert.ok(measureLines(d.measures, nameOf).includes('13U AA and 9U AA at the same time, as often as 9U AA practices'));
+  });
+
+  it('a partner off one Sunday: kept on 9 of 10 Sundays, the miss named with its reason, on the card, the page line and the window', () => {
+    const input = wdInput({ sameTime: [SAME], daysOff: [{ teamId: T13.id, date: '2027-02-14', weekday: null, note: 'school trip' }] }, { [T13.id]: 2 });
+    const d = makeDraft(input, 'best');
+    const r = ruleOf(d, 'same')!;
+    assert.equal(r.together, 9); assert.equal(r.wanted, 10);
+    assert.deepEqual(r.misses.map(m => [m.day, m.teamId, m.why, m.note]), [['2027-02-14', T13.id, 'off', 'school trip']]);
+    assert.ok(measureLines(d.measures, nameOf).includes('13U AA and 9U AA at the same time on 9 of 10 Sundays'));
+    const gaps = scheduleGaps({ slots: gapSlots(input, d), results: d.teams, teams: FOUR, rules: input.settings.rules, split: input.settings.split });
+    const group = gaps.rules.find(r => r.misses.length);
+    assert.ok(group && !gaps.groups.some(g => (g.kind as string) === 'rule'), 'a rule is its own section, after the reasons');
+    assert.equal(G.ruleHead(group, '13U AA and 9U AA'), '13U AA and 9U AA were at the same time on 9 of 10 Sundays');
+    assert.equal(G.ruleExplain(group, nameOf),
+      '9U AA has 10 practices and 13U AA has 18, so 10 is the most they can be together: a team never gets extra time to match another. On 1 Sunday they were apart.');
+    assert.equal(G.ruleTable(group), 'Sundays apart');
+    assert.equal(G.ruleWhy(group.misses[0], nameOf), '13U AA is off that day: school trip');
+    assert.match(G.pageLine(gaps, [], 'this week', () => '13U AA and 9U AA') ?? '', /short of its share, .* 13U AA and 9U AA weren’t at the same time every week.$/, 'one sentence more in the one line');
+  });
+
+  it('a game day is a reason too: read from the team’s own bookings, in the drafts and on the page', () => {
+    const feb14 = { startMs: instant('2027-02-14', '14:00'), endMs: instant('2027-02-14', '16:00'), isGame: true, days: ['2027-02-14'] };
+    const input = wdInput({ sameTime: [SAME], avoidGameDays: true }, { [T13.id]: 2 }, wdTime(), { teamBookings: new Map([[T13.id, [feb14]]]) });
+    const d = makeDraft(input, 'best');
+    assert.deepEqual(ruleOf(d, 'same')!.misses.map(m => m.why), ['game']);
+    const page = ruleReport({ slots: gapSlots(input, d), teams: FOUR, rules: input.settings.rules, gameOn: (id, day) => id === T13.id && day === '2027-02-14' });
+    assert.equal(G.ruleWhy(page.find(r => r.kind === 'same')!.misses[0], nameOf), '13U AA has a game day');
+  });
+
+  it('a group on side A and side B of one field is together (round 1 Ask 7 A)', () => {
+    const time = wdTime({ facilityIds: [WF[0]], parts: { [WF[0]]: [3, 12] } });
+    const input = wdInput({ sameTime: [SAME] }, { [T15.id]: 0, [T15A.id]: 0 }, time);
+    const d = makeDraft(input, 'best');
+    const a = slotsOf(input, d, T13.id), b = slotsOf(input, d, T9.id);
+    assert.equal(a.length, 10); assert.equal(b.length, 10);
+    for (const s of a) {
+      const partner = b.find(x => x.day === s.day)!;
+      assert.equal(partner.startMs, s.startMs);
+      assert.deepEqual([s.sectionMask, partner.sectionMask].sort((x, y) => x! - y!), [3, 12], 'side A and side B');
+    }
+    assert.equal(ruleOf(d, 'same')!.together, 10);
+  });
+
+  it('an impossible group is refused on entry (R6): one field never holds two teams at one start', () => {
+    const input = wdInput({ sameTime: [SAME] }, {}, wdTime({ facilityIds: [WF[0]] }));
+    assert.match(sameTimeRefusal(input.settings, FOUR, input.slots) ?? '', /^13U AA and 9U AA can never be at the same time/);
+  });
+
+  it('never at the same time: kept apart where the time allows it', () => {
+    const input = wdInput({ sameTime: [NEVER] });
+    for (const d of generateDrafts(input)) {
+      const a = slotsOf(input, d, T15.id), b = slotsOf(input, d, T15A.id);
+      assert.ok(!a.some(x => b.some(y => x.startMs < y.endMs && y.startMs < x.endMs)), d.strategy);
+      assert.deepEqual(ruleOf(d, 'never')!.misses, []);
+      assert.ok(measureLines(d.measures, nameOf).includes('15U AA and 15U A never at the same time'));
+    }
+  });
+
+  it('never at the same time ranks below the shares (Ask 10 A): one start for both, both still get every Sunday, and the draft says so', () => {
+    const input = wdInput({ sameTime: [NEVER] }, { [T13.id]: 0, [T9.id]: 0 }, wdTime({ facilityIds: WF.slice(0, 2), endTime: '10:30' }));
+    const d = makeDraft(input, 'best');
+    assert.equal(slotsOf(input, d, T15.id).length, 10);
+    assert.equal(slotsOf(input, d, T15A.id).length, 10);
+    const r = ruleOf(d, 'never')!;
+    assert.equal(r.together, 10);
+    assert.ok(r.misses.every(m => m.why === 'drafts'));
+    assert.ok(measureLines(d.measures, nameOf).includes('15U AA and 15U A at the same time on 10 Sundays, though a rule keeps them apart'));
+  });
+
+  it('a run with no such rule is unchanged — a rule naming one ticked team does nothing, whole fields or sides', () => {
+    const one = { teamIds: [T13.id, 'not-ticked'], groupIds: [] as string[], when: 'same' as const };
+    for (const time of [wdTime(), wdTime({ parts: { [WF[0]]: [3, 12] } })]) {
+      for (const strategy of ['best', 'mix', 'youngest'] as const) {
+        const plain = makeDraft(wdInput({}, { [T13.id]: 2 }, time), strategy);
+        const idle = makeDraft(wdInput({ sameTime: [one] }, { [T13.id]: 2 }, time), strategy);
+        assert.deepEqual([...idle.assignments].sort(), [...plain.assignments].sort(), strategy);
+        assert.equal(idle.score, plain.score);
+        assert.ok(!idle.measures.some(m => m.kind === 'rule'));
+      }
+    }
+  });
+
+  it('sharing is reported per rule too (R8): 9U AA off Sun, Oct 4, so 11U AA practiced alone twice', () => {
+    const off = domeInput({ rules: {
+      sharing: [SHARE_9_11], fieldsBy: [{ facilityIds: ['f-5', 'f-6'], groupIds: [JUNIOR], teamIds: [] }],
+      daysOff: [{ teamId: 't9aa', date: '2026-10-04', weekday: null, note: null }],
+    } });
+    const d = makeDraft(off, 'best');
+    assert.equal(d.measures.filter(m => m.kind === 'rule').length, 1, 'one line for the one rule');
+    const r = ruleOf(d, 'sharing')!;
+    assert.equal(r.wanted - r.together, 2);
+    assert.deepEqual(r.misses.map(m => [m.day, m.teamId, m.why]), [['2026-10-04', 't9aa', 'off'], ['2026-10-04', 't9aa', 'off']]);
+    const names: Record<string, string> = { t9aa: '9U AA', t11aa: '11U AA' };
+    assert.equal(G.ruleWhy(r.misses[0], id => names[id]), '9U AA is off that day');
+    assert.ok(measureLines(d.measures, id => names[id] ?? id).includes(`9U AA and 11U AA share a facility ${r.together} of ${r.wanted} times: half a facility each`));
+  });
+
+  it('/review: a week that can’t seat everyone still hands a group its week together — 6 teams, Evenly, 3 places a Sunday', () => {
+    const SIX = ['a', 'b', 'c', 'd', 'e', 'f'].map((x, i) => team(`six-${x}`, `${9 + i}U AA`, null));
+    const rule = { teamIds: [SIX[0].id, SIX[3].id], groupIds: [] as string[], when: 'same' as const };
+    const time = wdTime({ endTime: '10:30' });
+    const input: EngineInput = {
+      slots: cutSlots(time, { slotMinutes: 90, changeoverMinutes: 0, prime: null, venueFacilities: WD_VF }), teams: SIX, held: new Map(), teamBookings: new Map(), fixed: new Map(),
+      settings: settings({ slotMinutes: 90, teamIds: SIX.map(t => t.id), split: { method: 'even', values: {} }, rules: { sameTime: [rule] } }),
+    };
+    for (const d of generateDrafts(input)) {
+      const r = ruleOf(d, 'same')!;
+      assert.equal(r.wanted, 5, d.strategy);
+      assert.equal(r.together, 5, `${d.strategy}: together every time the fewest plays`);
+      for (const t of SIX) assert.equal(d.teams.find(x => x.teamId === t.id)!.got, 5, `${d.strategy}: ${t.name} keeps its share`);
+    }
+  });
+
+  it('/review: a same-time rule one of whose teams has no practice says so on the card', () => {
+    const r = { kind: 'same' as const, rule: { teamIds: [T13.id, T9.id], groupIds: [] }, got: [{ teamId: T13.id, got: 10 }, { teamId: T9.id, got: 0 }], fewest: T9.id, wanted: 0, together: 0, misses: [], weekday: 7 };
+    assert.ok(measureLines([{ kind: 'rule', report: r }], nameOf).includes('13U AA and 9U AA were never at the same time: 9U AA has no practices'));
+  });
+
+  it('a dropped placement reads as one sentence (Ask 13 A)', () => {
+    assert.equal(droppedLine([{ day: '2027-02-07', teamIds: [T15A.id], canTake: true }], nameOf),
+      'On Sun, Feb 7 the drafts ran out of tries before placing 15U A. The slot is open, and 15U A can have it.');
+  });
+
+  it('the window never offers a slot "no back-to-back days" keeps a team off (Ask 13 A’s gap)', () => {
+    const slot = (key: string, day: string, weekday: number, teamIds: string[]) =>
+      ({ key, day, week: '2027-01-04', weekday, startClock: '18:00', endClock: '19:00', venueId: WD, facilityId: WF[0], teamIds, heldBy: null, locked: false, movedByHand: false });
+    const base = { slots: [slot('a', '2027-01-04', 1, [T15.id]), slot('b', '2027-01-05', 2, [])], results: [{ teamId: T15.id, got: 1, short: 1 }], teams: FOUR, split: { method: 'weekly' as const, values: {} } };
+    const rules = { maxPerDay: null, maxPerWeek: null, fieldsBy: [], avoidBookings: true, daysOff: [], windows: [] };
+    assert.equal(scheduleGaps({ ...base, rules }).open[0].why, 'free');
+    assert.equal(scheduleGaps({ ...base, rules: { ...rules, noBackToBack: true } }).open[0].why, 'other', 'never "already plays those days" with the per-day door');
   });
 });

@@ -7,6 +7,10 @@
  * (Settings opens with that setting in view; nothing applies itself, ruling 4); under it, unboxed, the teams it leaves
  * short (Has · Share) and the slots it leaves open (When · Where · Who could take it). Only where a free team that is owed
  * time may take a slot does a row carry "Give it to ▾" (ruling 5).
+ *
+ * Club schedules Stage 3 (round 1 drawing, tab 8): after those, one group per sharing or same-time rule not kept every
+ * time, in the same shape — its callout ("13U AA and 9U AA were at the same time on 8 of 10 Sundays", why, Change the
+ * rules) and its table (When · Why, the first reason each). No control in a cell.
  */
 
 import { useState } from 'react';
@@ -14,6 +18,8 @@ import { ChevronRight } from 'lucide-react';
 import KitDialog from '@/components/shared/KitDialog';
 import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
 import { GAP_WORDS as G, figure, teamSubject, teamsWords, type GapGroup, type Gaps, type GapTeam, type OpenSlot, type ShortTeam } from '@/lib/club-schedule-gaps';
+import type { RuleKept } from '@/lib/club-schedule-rules-kept';
+import { ruleWhoFor } from '@/lib/club-schedule-words';
 import sch from './Schedules.module.css';
 
 /** Where a door goes: the schedule's Settings, with this setting in view. */
@@ -38,10 +44,19 @@ export default function GapsWindow({ gaps, teams, eyebrow, identity, nameOf, pla
   onGive?: (slotKey: string, teamId: string) => void;
   onClose: () => void;
 }) {
+  // A rule names its teams as its sentence does ("the Junior teams" for a group's rule), as the page line does.
+  const ruleWho = ruleWhoFor(nameOf, teams);
   return (
     <KitDialog kind="form" size="wide" eyebrow={eyebrow} title={G.windowTitle} identity={identity} onClose={onClose}>
       {gaps.groups.map((gr, i) => (
         <Group key={`${gr.kind}-${i}`} gr={gr} gaps={gaps} teams={teams} nameOf={nameOf} placeOf={placeOf} facilityName={facilityName} onDoor={onDoor} onGive={onGive} />
+      ))}
+      {/* Stage 3: after the reasons (the shares, the hard rules), each rule not kept every time (the arrangement). */}
+      {gaps.rules.filter(r => r.misses.length).map((r, i) => (
+        <section key={`rule-${i}`} className={sch.gapGroup} aria-label={G.ruleHead(r, ruleWho(r))}>
+          <Callout head={G.ruleHead(r, ruleWho(r))} explain={G.ruleExplain(r, nameOf)} doors={onDoor ? [{ door: 'rules', label: G.doorRules }] : []} onDoor={onDoor} />
+          <RuleTable rule={r} nameOf={nameOf} />
+        </section>
       ))}
     </KitDialog>
   );
@@ -58,6 +73,27 @@ function doorsOf(gr: GapGroup): { door: GapDoor; label: string }[] {
   }
 }
 
+/** A group's callout: its heading, why, and the doors to the setting that would change it. */
+function Callout({ head, explain, doors, olive = false, onDoor }: {
+  head: string; explain: string; doors: readonly { door: GapDoor; label: string }[]; olive?: boolean; onDoor?: (door: GapDoor) => void;
+}) {
+  return (
+    <div className={`${sch.callout}${olive ? ` ${sch.calloutOlive}` : ''}`}>
+      <div className={sch.calloutBody}>
+        <span className={sch.gapHead}>{head}</span>
+        <span className={sch.gapExplain}>{explain}</span>
+        {doors.length > 0 && (
+          <span className={sch.gapDoors}>
+            {doors.map(d => (
+              <button key={d.door} type="button" className={sch.door} onClick={() => onDoor!(d.door)}>{d.label}<ChevronRight size={14} aria-hidden /></button>
+            ))}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Group({ gr, gaps, teams, nameOf, placeOf, facilityName, onDoor, onGive }: {
   gr: GapGroup; gaps: Gaps; teams: readonly GapTeam[];
   nameOf: (teamId: string) => string; placeOf: (slot: OpenSlot['slot']) => string; facilityName: (facilityId: string) => string;
@@ -65,24 +101,11 @@ function Group({ gr, gaps, teams, nameOf, placeOf, facilityName, onDoor, onGive 
 }) {
   const head = G.head(gr, t => teamsWords(t, teams));
   const explain = G.explain(gr, gaps, t => teamSubject(t, teams), ids => ids.map(facilityName));
-  const doors = onDoor ? doorsOf(gr) : [];
   const shortTeams: readonly ShortTeam[] = 'teams' in gr ? gr.teams : [];
   const slots: readonly OpenSlot[] = 'slots' in gr ? gr.slots : [];
   return (
     <section className={sch.gapGroup} aria-label={head}>
-      <div className={`${sch.callout}${gr.kind === 'free' ? ` ${sch.calloutOlive}` : ''}`}>
-        <div className={sch.calloutBody}>
-          <span className={sch.gapHead}>{head}</span>
-          <span className={sch.gapExplain}>{explain}</span>
-          {doors.length > 0 && (
-            <span className={sch.gapDoors}>
-              {doors.map(d => (
-                <button key={d.door} type="button" className={sch.door} onClick={() => onDoor!(d.door)}>{d.label}<ChevronRight size={14} aria-hidden /></button>
-              ))}
-            </span>
-          )}
-        </div>
-      </div>
+      <Callout head={head} explain={explain} doors={onDoor ? doorsOf(gr) : []} olive={gr.kind === 'free'} onDoor={onDoor} />
       {gr.kind === 'free' ? (
         <>
           <OpenTable slots={slots} perSlot nameOf={nameOf} placeOf={placeOf} onGive={onGive} />
@@ -175,6 +198,36 @@ function OpenTable({ slots, perSlot = false, nameOf, placeOf, onGive }: {
       {rows.length > FOLD && (
         <button type="button" className={`${sch.door} ${sch.gapMore}`} aria-expanded={all} onClick={() => setAll(v => !v)}>
           {all ? G.showFewer : G.showAll(rows.length)}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** A rule's times it wasn't kept (Stage 3, drawing tab 8): When · Why, the first reason each — the Open slots table's
+ *  recipe, no control in a cell. */
+function RuleTable({ rule, nameOf }: { rule: RuleKept; nameOf: (teamId: string) => string }) {
+  const [all, setAll] = useState(false);
+  const perDay = new Map<string, number>();
+  for (const m of rule.misses) perDay.set(m.day, (perDay.get(m.day) ?? 0) + 1);
+  const shown = all ? rule.misses : rule.misses.slice(0, FOLD);
+  return (
+    <div>
+      <h3 className={sch.gapSec}>{G.ruleTable(rule)}</h3>
+      <table className={`${sch.fairTable} ${sch.gapTable}`}>
+        <thead><tr><th scope="col">{G.colWhen}</th><th scope="col" className={sch.gapLeft}>{G.colWhy}</th></tr></thead>
+        <tbody>
+          {shown.map(m => (
+            <tr key={`${m.day}|${m.startClock}`}>
+              <td className={sch.gapLeft}>{G.ruleWhen(m, (perDay.get(m.day) ?? 0) > 1)}</td>
+              <td className={sch.gapLeft} data-label={G.colWhy}>{G.ruleWhy(m, nameOf)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {rule.misses.length > FOLD && (
+        <button type="button" className={`${sch.door} ${sch.gapMore}`} aria-expanded={all} onClick={() => setAll(v => !v)}>
+          {all ? G.showFewer : G.showAll(rule.misses.length)}
         </button>
       )}
     </div>
