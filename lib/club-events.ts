@@ -1,0 +1,216 @@
+/**
+ * A CLUB'S OWN EVENTS — the pure rules (Board Ready Stage 5, Part 1). No imports beyond formatters, so the window, the list, the
+ * page, the routes and the unit tests all read one statement of: what an event holds, what makes it whole, when it is past,
+ * how the list groups it, and how its day and time are written.
+ *
+ * Rulings (plan BOARD_READY_PLAN.md §5 Stage 5; round 1 2026-11-24, Part 1 Session 1 2026-11-27, all A):
+ *   · round 1 ask 2 — name, kind, one day or several, a time or All day, a venue from the venue library, who it is shown to,
+ *     a few lines. Part 1 ask 6 — the kinds OFFERED are Banquet, AGM and Other; Champs day, Clinic and Camp join with their parts.
+ *   · ask 3 / 19 — "Shown to": Everyone or Club staff ("Our families" joins with the family app).
+ *   · Part 1 ask 8 — several days are First day and Last day with ONE time for every day (or All day); days that aren't back to
+ *     back are separate events.
+ *   · Part 1 ask 9 — a start time or All day is required, the end is optional, an end before the start is held, nothing runs
+ *     past midnight.
+ *   · Part 1 ask 13 — coming events by month; an event is past the DAY AFTER its last day (club zone) and is listed under its
+ *     first day's month; past months newest first.
+ */
+import { formatTimeRange } from './utils';
+import { formatEventDateRange, formatMonthYear, formatShortWeekdayDate } from './timezone';
+import { EVENTS_WORDS as W } from './club-events-words';
+
+export type ClubEventKind = 'banquet' | 'agm' | 'other' | 'champs_day' | 'clinic' | 'camp';
+/** The kinds the window offers in Part 1 (ask 6), in the window's order. */
+export const OFFERED_EVENT_KINDS = ['banquet', 'agm', 'other'] as const satisfies readonly ClubEventKind[];
+
+export type ClubEventShownTo = 'everyone' | 'staff';
+export const EVENT_SHOWN_TO = ['everyone', 'staff'] as const satisfies readonly ClubEventShownTo[];
+
+export const EVENT_NAME_MAX = 100;
+export const EVENT_ABOUT_MAX = 2000;
+
+export type ClubEvent = {
+  id: string;
+  name: string;
+  kind: ClubEventKind;
+  /** YYYY-MM-DD, club zone. */
+  startsOn: string;
+  /** YYYY-MM-DD, the last day (inclusive). Equal to `startsOn` for one day. */
+  endsOn: string;
+  allDay: boolean;
+  /** HH:MM, or null when All day. */
+  startTime: string | null;
+  /** HH:MM, or null (optional, or All day). */
+  endTime: string | null;
+  /** The venue library venue, or null if that venue has since gone (the words stay). */
+  venueId: string | null;
+  location: string;
+  locationAddress: string | null;
+  shownTo: ClubEventShownTo;
+  about: string | null;
+};
+
+/** What the window sends: every field as typed. The server proves it (`checkEventDraft`) and fills the venue's words. */
+export type ClubEventDraft = {
+  name: string;
+  kind: string;
+  startsOn: string;
+  /** Equal to `startsOn` (or empty) unless "Several days". */
+  endsOn: string;
+  severalDays: boolean;
+  allDay: boolean;
+  startTime: string;
+  endTime: string;
+  venueId: string;
+  shownTo: string;
+  about: string;
+};
+
+export type EventField = 'name' | 'kind' | 'startsOn' | 'endsOn' | 'startTime' | 'endTime' | 'venueId' | 'shownTo' | 'about';
+export type EventFieldErrors = Partial<Record<EventField, string>>;
+
+/** The proved shape, before the server adds the venue's words. */
+export type CheckedEventDraft = Omit<ClubEvent, 'id' | 'location' | 'locationAddress' | 'venueId'> & { venueId: string };
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** "18:00:00" or "18:00" → "18:00"; anything else → null. */
+export function clockOf(value: string | null | undefined): string | null {
+  const m = /^(\d{2}:\d{2})(:\d{2})?$/.exec((value ?? '').trim());
+  return m && CLOCK.test(m[1]) ? m[1] : null;
+}
+
+const isRealDay = (value: string): boolean => {
+  if (!DAY.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+};
+
+/**
+ * Prove a draft. Every field the window shows is checked here and the errors are keyed by field, so the window's line under a
+ * field and the route's refusal are the same words. `allowKind` lets a stored kind Part 1 doesn't offer keep its kind on edit.
+ */
+export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubEventKind } = {}):
+  { ok: true; value: CheckedEventDraft } | { ok: false; errors: EventFieldErrors } {
+  const errors: EventFieldErrors = {};
+  // A body from the API may carry anything: a field that isn't text reads as blank, never a thrown 500 (/review 2026-11-27).
+  const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+  const name = str(draft.name).trim().replace(/\s+/g, ' ');
+  if (!name) errors.name = W.check.name;
+  else if (name.length > EVENT_NAME_MAX) errors.name = W.check.nameLong;
+
+  const kind = draft.kind as ClubEventKind;
+  const kindOk = (OFFERED_EVENT_KINDS as readonly string[]).includes(kind) || (opts.allowKind !== undefined && kind === opts.allowKind);
+  if (!kindOk) errors.kind = W.check.kind;
+
+  const startsOn = str(draft.startsOn).trim();
+  if (!isRealDay(startsOn)) errors.startsOn = draft.severalDays ? W.check.firstDay : W.check.day;
+  const endsOn = draft.severalDays === true ? str(draft.endsOn).trim() : startsOn;
+  if (draft.severalDays === true) {
+    if (!isRealDay(endsOn)) errors.endsOn = W.check.lastDay;
+    else if (isRealDay(startsOn) && endsOn <= startsOn) errors.endsOn = W.check.lastDayAfter;
+  }
+
+  const allDay = draft.allDay === true;
+  const startTime = allDay ? null : clockOf(str(draft.startTime));
+  const endTime = allDay ? null : clockOf(str(draft.endTime));
+  if (!allDay) {
+    if (!startTime) errors.startTime = W.check.startTime;
+    if (str(draft.endTime).trim() && !endTime) errors.endTime = W.check.endTime;
+    else if (startTime && endTime && endTime <= startTime) errors.endTime = W.check.endBeforeStart;
+  }
+
+  const venueId = str(draft.venueId).trim();
+  if (!venueId) errors.venueId = W.check.venue;
+
+  const shownTo = draft.shownTo as ClubEventShownTo;
+  if (!(EVENT_SHOWN_TO as readonly string[]).includes(shownTo)) errors.shownTo = W.check.shownTo;
+
+  const about = str(draft.about).trim();
+  if (about.length > EVENT_ABOUT_MAX) errors.about = W.check.aboutLong;
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    value: { name, kind, startsOn, endsOn, allDay, startTime, endTime, venueId, shownTo, about: about || null },
+  };
+}
+
+/** The draft a stored event opens with in the window. */
+export function draftOf(e: ClubEvent): ClubEventDraft {
+  return {
+    name: e.name, kind: e.kind, startsOn: e.startsOn, endsOn: e.endsOn, severalDays: e.endsOn !== e.startsOn,
+    allDay: e.allDay, startTime: e.startTime ?? '', endTime: e.endTime ?? '', venueId: e.venueId ?? '',
+    shownTo: e.shownTo, about: e.about ?? '',
+  };
+}
+
+/** Is it past? The day after its last day, in the club's zone (`today` is the club's YYYY-MM-DD). */
+export function isPastEvent(e: Pick<ClubEvent, 'endsOn'>, today: string): boolean {
+  return e.endsOn < today;
+}
+
+export type EventMonth = { month: string; label: string; events: ClubEvent[] };
+
+const startKey = (e: ClubEvent) => `${e.startsOn} ${e.allDay ? '00:00' : (e.startTime ?? '00:00')} ${e.name}`;
+
+/**
+ * The list (ask 13): coming events by their first day's month, soonest first; past events by month, newest month first and
+ * newest first inside it. An event that has started but not ended is coming (it stays in its month).
+ */
+export function groupEvents(events: readonly ClubEvent[], today: string): { coming: EventMonth[]; past: EventMonth[]; pastCount: number } {
+  const coming = events.filter(e => !isPastEvent(e, today)).sort((a, b) => startKey(a).localeCompare(startKey(b)));
+  const past = events.filter(e => isPastEvent(e, today)).sort((a, b) => startKey(b).localeCompare(startKey(a)));
+  const byMonth = (list: ClubEvent[]): EventMonth[] => {
+    const out: EventMonth[] = [];
+    for (const e of list) {
+      const month = e.startsOn.slice(0, 7);
+      const last = out[out.length - 1];
+      if (last && last.month === month) last.events.push(e);
+      else out.push({ month, label: formatMonthYear(month), events: [e] });
+    }
+    return out;
+  };
+  return { coming: byMonth(coming), past: byMonth(past), pastCount: past.length };
+}
+
+/** "7:00–8:30 p.m." · "7:00 p.m." · "All day". */
+export function eventTime(e: Pick<ClubEvent, 'allDay' | 'startTime' | 'endTime'>): string {
+  if (e.allDay || !e.startTime) return W.allDay;
+  return formatTimeRange(e.startTime, e.endTime);
+}
+
+/** The row's lead (ask 1): "Wed, Apr 21 · 7:00–8:30 p.m." · "Jun 12–13 · 9:00 a.m.–4:00 p.m." (several days: no weekday). */
+export function eventRowWhen(e: ClubEvent): string {
+  const day = e.endsOn === e.startsOn
+    ? formatShortWeekdayDate(e.startsOn)
+    : (formatEventDateRange(e.startsOn, e.endsOn, false) ?? e.startsOn);
+  // dot-join-ok: the row's date column, a day and its time (two items, drawn and ruled, Part 1 ask 1).
+  return `${day} · ${eventTime(e)}`;
+}
+
+const yearOf = (day: string) => day.slice(0, 4);
+
+/** The page's When, first line (ask 2): "Sat, Jun 26, 2027" · "Sat, Jun 12 – Sun, Jun 13, 2027". */
+export function eventDayLine(e: Pick<ClubEvent, 'startsOn' | 'endsOn'>): string {
+  if (e.endsOn === e.startsOn) return `${formatShortWeekdayDate(e.startsOn)}, ${yearOf(e.startsOn)}`;
+  const sameYear = yearOf(e.startsOn) === yearOf(e.endsOn);
+  const first = `${formatShortWeekdayDate(e.startsOn)}${sameYear ? '' : `, ${yearOf(e.startsOn)}`}`;
+  return `${first} – ${formatShortWeekdayDate(e.endsOn)}, ${yearOf(e.endsOn)}`;
+}
+
+/** The page's When, second line: "6:00–10:00 p.m." · "9:00 a.m.–4:00 p.m. each day" · "All day". */
+export function eventTimeLine(e: ClubEvent): string {
+  const t = eventTime(e);
+  return e.endsOn !== e.startsOn && !e.allDay ? `${t} ${W.eachDay}` : t;
+}
+
+/** The bar's quiet line beside the name: "Banquet · Sat, Jun 26, 2027" · "Other · Jun 12–13, 2027". */
+export function eventHeadLine(e: ClubEvent): string {
+  const day = e.endsOn === e.startsOn
+    ? `${formatShortWeekdayDate(e.startsOn)}, ${yearOf(e.startsOn)}`
+    : (formatEventDateRange(e.startsOn, e.endsOn, true) ?? e.startsOn);
+  // dot-join-ok: the bar's quiet caption beside the name, two items (drawn and ruled, Part 1 ask 2).
+  return `${W.kinds[e.kind]} · ${day}`;
+}

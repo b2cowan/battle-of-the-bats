@@ -117,6 +117,9 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'sponsorships/packages': org(['club-sponsorships'], 'Packages', 'club-sponsorships-t-packages'),
   'sponsorships/sponsors': org(['club-sponsorships'], 'Sponsors', 'club-sponsorships-t-sponsors'),
   'sponsorships/setup': org(['club-sponsorships'], 'Setup', 'club-sponsorships-t-setup'),
+  // Events (Board Ready Stage 5, Part 1): one page and an event's own page, both covered by the one article.
+  'events/events': org(['club-events'], 'Events', 'club-events-t-add'),
+  event: org(['club-events'], 'Event', 'club-events-t-page'),
   calendar: org(['club-calendar'], 'Calendar'),
   schedules: org(['club-schedules'], 'Schedules', 'club-schedules-t-list'),
   schedule: org(['club-schedules'], 'Schedule', 'club-schedules-t-page'),

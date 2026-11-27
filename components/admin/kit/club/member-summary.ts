@@ -79,6 +79,7 @@ const LOSES: Partial<Record<Capability, (org: string) => string>> = {
   module_members: () => 'the member list',
   module_communications: () => 'the club’s sent emails, and can’t write a group email from any screen',
   module_sponsorships: org => `the ${possessive(org)} sponsors, packages and deals`,
+  module_events: org => `the ${possessive(org)} events`,
 };
 const GAINS: Partial<Record<Capability, (org: string) => string>> = {
   // Families concentrates every household's personal information (plan §5.3) — say so, every time. Since Club Tier Stage 14
@@ -96,6 +97,9 @@ const GAINS: Partial<Record<Capability, (org: string) => string>> = {
   // answer for — so the grant says the offer rule, every time. The last clause is /legal's re-check wording (owner ruled
   // 2026-11-22, walk §560 call C1): the four reasons Part 2's offer window allows, never a stricter rule than the law.
   module_sponsorships: org => `every sponsor’s contact details and the ${possessive(org)} sponsorship deals and payments, and can send offers in the ${possessive(org)} name. Give this only to someone who will send an offer only to a business that has paid the ${org} in the last two years, asked about sponsoring in the last six months, or gave or published its address for business use`,
+  // Board Ready Stage 5 Part 1: the club's own events (none holds contact details, money or email). /legal 2026-11-27: the grant
+  // also lets them add a venue to the club-wide Venue library from the event window, so it says so.
+  module_events: org => `the ${possessive(org)} events, and can add, change and delete them and add a venue to the Venue library`,
 };
 
 /**
@@ -127,6 +131,7 @@ export type RoleGuideRow =
   | 'league-tournaments'
   | 'families'
   | 'sponsorships'
+  | 'events'
   | 'members'
   | 'owner-only';
 
@@ -165,6 +170,10 @@ export function roleGuideCell(role: OrgRole | 'coach', row: RoleGuideRow): strin
     case 'sponsorships':
       // Board Ready Stage 6 (round 2 tab 3): owner, admin and treasurer "yes", the others "if you turn it on".
       return has(role, 'module_sponsorships') ? '✓' : 'if you turn it on';
+    case 'events':
+      // Board Ready Stage 5 (round 1 ask 1, Part 1 ask 11): owner, admin, league admin and registrar "yes", the others
+      // "if you turn it on".
+      return has(role, 'module_events') ? '✓' : 'if you turn it on';
     case 'members':
       if (has(role, 'manage_members')) return '✓';
       return has(role, 'module_members') ? 'view' : '—';

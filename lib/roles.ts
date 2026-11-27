@@ -45,7 +45,12 @@ export type Capability =
   // for the owner, admins and the treasurer; off for every other role; a club may turn it on for anyone (e.g. a registrar).
   // Paired with the plan's entitlement (League Plus and both Club bands) like every area. Invoice details inside it are
   // changed by the owner, admins and the treasurer ONLY (lib/club-sponsorships-place.ts), whoever else holds this.
-  | 'module_sponsorships';
+  | 'module_sponsorships'
+  // ⚖ Board Ready Stage 5, round 1 ask 1 (owner 2026-11-24) + Part 1 ask 11 (2026-11-27): the club's Events place. ON by
+  // default for the owner, admins, the league admin and the registrar; off for every other role (the treasurer included); a
+  // club may turn it on for anyone, as it can Sponsorships. Paired with the plan's entitlement (League Plus and both Club
+  // bands), and held on production by lib/events-open.ts until Part 3.
+  | 'module_events';
 
 export const ROLE_DEFAULTS: Record<OrgRole, Set<Capability>> = {
   owner: new Set<Capability>([
@@ -72,7 +77,7 @@ export const ROLE_DEFAULTS: Record<OrgRole, Set<Capability>> = {
     // ⚠ NOT `module_families` (explicit grant only, CLUB_FAMILIES_BOOK_PLAN §1.2) and NEVER
     // `billing` / `org_settings` (owner-only powers, never a default). tests/unit/role-defaults-guard.test.ts pins all three.
     'module_rep_teams', 'module_accounting', 'module_public_site', 'module_house_league',
-    'module_sponsorships',
+    'module_sponsorships', 'module_events',
   ]),
   staff: new Set<Capability>([
     'update_schedule', 'submit_scores', 'check_in_teams', 'post_announcements',
@@ -83,14 +88,18 @@ export const ROLE_DEFAULTS: Record<OrgRole, Set<Capability>> = {
   // ⚖ module_communications (Club Communications Stage 1, asks 5 and 16, owner 2026-11-16): ON by default for every seat on
   // the club's board — the league admin and registrar (their season's families and house-league coaches) and the treasurer
   // (the board). Off = no group email from any screen; receiving board email never asks it. Pinned by role-defaults-guard.
+  // module_events (Board Ready Stage 5, round 1 ask 1 and Part 1 ask 11, 2026-11-24 / 2026-11-27): the league admin and the
+  // registrar open the club's Events place by default.
   league_admin: new Set<Capability>([
     'module_house_league',
     'module_members',
     'module_communications',
+    'module_events',
   ]),
   league_registrar: new Set<Capability>([
     'module_house_league',
     'module_communications',
+    'module_events',
   ]),
   treasurer: new Set<Capability>([
     'module_accounting',
@@ -116,7 +125,7 @@ export const ALL_CAPABILITY_KEYS: Capability[] = [
   'org_settings', 'billing',
   'module_tournaments', 'module_communications', 'module_members',
   'module_public_site', 'module_accounting', 'module_house_league', 'module_rep_teams',
-  'module_families', 'module_sponsorships',
+  'module_families', 'module_sponsorships', 'module_events',
 ];
 
 /**

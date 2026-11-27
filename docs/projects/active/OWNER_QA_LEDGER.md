@@ -29141,3 +29141,16 @@ Committed 2026-11-26, ahead of the walk (owner: "simplify and commit"): `d3d1bcc
 
 **Left out:** Generate games and Export-absent (every dev division has games; the tests pin them); the coach emails (dev sends none; tests pin them); the permit door with nothing running (no dev club in that state; a test pins it); Add permit's "＋ Add a venue" (S1·2, not built: it reuses the club events picker another session has not committed).
 <!-- /§582 -->
+
+## §583 · Board Ready Stage 5 · Part 1 · The club's Events place — **Events sits in Programs after House league (a More sheet row on a phone, never a bar tab); Add an event asks before it saves, offers Banquet, AGM and Other, and lands on the event's page with "Event added."; a start time or All day is required and an end before the start is refused in the ruled words; several days are a first and a later last day with one time; the registrar adds a venue from the Where list; the pencil opens the event already editing and each change saves; past events fold into a Past events shelf; Delete asks and the list says "Event deleted."; the treasurer is refused until given Events, and a Tournament plan has no Events**
+<!-- §583 -->
+**Walk published 2026-11-27.** [Interactive walk](https://claude.ai/artifact/WM3HxTd9xb7BKz3CtLjyfq) (walks A–G, 42 steps; one owner call) · [repository HTML](BOARD_READY_STAGE5_P1_WALK.html). Migration 556 (`club_events`) applied to dev 2026-11-27; production step in `MANUAL_PROD_STEPS.json` (before the promote that carries this code). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Part 1 BUILT on dev 2026-11-27". Drawing: `BOARD_READY_STAGE5_P1_DRAWINGS.html` (asks 1–14 ruled 2026-11-27, all A). **Held on production and staging** (`lib/events-open.ts`) until Part 3.
+
+**Where:** this computer, `http://localhost:3000` (dev data). **Sign in** (all `UATPassword2026!`): `uat-club-owner@uat-rep-club.local`, `uat-club-registrar@uat-rep-club.local`, `uat-club-league-admin@uat-rep-club.local`, `uat-club-treasurer@uat-rep-club.local` (UAT Rep Club, Club plan); `uat-owner@uat-test-org.local` (UAT Test Org, Tournament plan).
+
+**Data:** UAT Rep Club's venue library (Lions Park). The walks add Year-end banquet (Jun 26, 2027), Spring weekend (Jun 12–13, 2027, deleted in walk F), AGM 2027 (Sep 21, 2027) at a new venue "Walk Legion Hall", and Fall coaches' meeting (Nov 20, 2026, past); walk G gives the treasurer Events and takes it back.
+
+**Walks:** A where Events sits (4) · B add an event (7) · C the day and time rules (6) · D the registrar adds a venue (6) · E changing saves as you go (5) · F the list over time and Delete (6) · G who opens Events, and a plan without it (8). **Call 1:** a member limited to some teams opens Events (as built) or is barred as with Sponsorships.
+
+**Left out:** field time from a permit, the calendar, the coaches' view and any public page (Parts 2 and 3); sign-ups and money (Parts 3–5); the rendered layout check (its saved sign-in had expired; the repair signs everyone out), so the walk's phone steps look at the screens.
+<!-- /§583 -->

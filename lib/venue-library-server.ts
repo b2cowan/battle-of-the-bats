@@ -25,8 +25,55 @@ import { fetchAll, fetchAllIn } from './supabase-paging';
 import { isLiveSeasonStatus } from './season-live';
 import { tournamentToday } from './timezone';
 import { formatPartLocation, formatVenueLocation } from './venue-label';
-import { legalMasks, type FieldSections } from './field-parts';
-import type { VenueHold, VenueUsage } from './venue-library';
+import { legalMasks, sectionsOf, type FieldSections } from './field-parts';
+import { bookingsEmailProblem, duplicateFacilityName, type VenueHold, type VenueUsage } from './venue-library';
+import { FACILITY_TYPES, type FacilityType } from './types';
+
+/** A typed value, trimmed, or null when blank or not a string. */
+export const libraryText = (v: unknown): string | null => (typeof v === 'string' ? v.trim() || null : null);
+/** A facility kind the library knows, or 'other'. */
+export const libraryFacilityKind = (v: unknown): FacilityType => (FACILITY_TYPES.includes(v as FacilityType) ? (v as FacilityType) : 'other');
+
+export type LibraryVenueDraft = {
+  name?: unknown; address?: unknown; notes?: unknown; bookingsEmail?: unknown;
+  facilities?: { name?: unknown; facilityType?: unknown; sections?: unknown }[] | unknown;
+};
+
+/**
+ * ADD VENUE — the ONE add (Club Tier Stage 6b's "the four things every add a venue asks": Name, Address, its facilities,
+ * Notes). The Venue library's route (behind its save rule) and the Events place's "＋ Add a venue" (Board Ready Stage 5 Part 1
+ * ask 10, behind `opensEvents`: anyone who opens Events may add a venue this way) both call it, so a venue added from either
+ * is the same record. Changing or archiving a venue stays the library's alone. A half-added venue (its facilities refused)
+ * is taken back. The caller has proved `orgId` is the signed-in person's club.
+ */
+export async function addLibraryVenue(orgId: string, data: LibraryVenueDraft | null | undefined):
+  Promise<{ ok: true; id: string; name: string; address: string | null } | { ok: false; status: number; code: string; error: string }> {
+  const name = libraryText(data?.name);
+  if (!name) return { ok: false, status: 400, code: 'name_required', error: 'Give the venue a name.' };
+  const facilities = (Array.isArray(data?.facilities) ? data.facilities as { name?: unknown; facilityType?: unknown; sections?: unknown }[] : [])
+    .map(f => ({ name: libraryText(f.name), facilityType: libraryFacilityKind(f.facilityType), sections: sectionsOf(f.sections) }))
+    .filter((f): f is { name: string; facilityType: FacilityType; sections: FieldSections } => !!f.name);
+  const twice = duplicateFacilityName(facilities.map(f => f.name));
+  if (twice) return { ok: false, status: 400, code: 'facility_name_taken', error: `Two facilities can’t both be called “${twice}”.` };
+  const bookingsEmail = libraryText(data?.bookingsEmail);
+  const emailProblem = bookingsEmailProblem(bookingsEmail);
+  if (emailProblem) return { ok: false, status: 400, code: 'bookings_email', error: emailProblem };
+  const { data: venue, error } = await supabaseAdmin.from('org_venues').insert({
+    org_id: orgId, name, address: libraryText(data?.address), notes: libraryText(data?.notes), bookings_email: bookingsEmail, is_active: true,
+  }).select('id, name, address').single();
+  if (error) throw error;
+  if (facilities.length) {
+    const { error: fErr } = await supabaseAdmin.from('org_venue_facilities').insert(facilities.map((f, i) => ({
+      org_venue_id: venue.id, org_id: orgId, name: f.name, facility_type: f.facilityType, display_order: i, sections: f.sections,
+    })));
+    if (fErr) {
+      // The venue alone would be a half-added record: take it back and say so.
+      await supabaseAdmin.from('org_venues').delete().eq('id', venue.id).eq('org_id', orgId);
+      throw fErr;
+    }
+  }
+  return { ok: true, id: venue.id as string, name: venue.name as string, address: (venue.address as string | null) ?? null };
+}
 
 /** A season or tournament that has finished no longer books "this season". */
 const FINISHED = new Set(['completed', 'archived']);
@@ -171,6 +218,7 @@ export async function readVenueUsage(
 
   // What keeps a venue or facility though nothing books it — the SAME two questions the route's refusals ask, so the
   // window never offers a Delete or a ✕ the save refuses. Asked only where no booking has already answered.
+  // ONE question for the window and the delete (`venueHold`, guarded by club-stage6b-screens-guard), the club's events included.
   const [venueHolds, heldFacilities] = await Promise.all([
     Promise.all(venueIds.filter(id => !out[id].anyBooking).map(async id => ({ id, hold: await venueHold(orgId, id) }))),
     facilityHolds(orgId, facilityIds.filter(id => !out[venueOfFacility.get(id)!].facilities[id].anyBooking)),
@@ -187,21 +235,25 @@ export async function readVenueUsage(
 /**
  * What of the club's own planning keeps this venue: a permit's block, a club schedule's block or slot, or a date off
  * that names it (mig 488: "no parks named" is All venues, so a delete that took its last park would widen the date off
- * to every park). Each of those links refuses the delete in the database.
+ * to every park). Each of those links refuses the delete in the database. And one of the club's own events, past included
+ * (Board Ready Stage 5, mig 556): its link is ON DELETE SET NULL, so it is this question, not the database, that keeps the
+ * venue (archived, never deleted) and its name on the event.
  */
 export async function venueHold(orgId: string, venueId: string): Promise<VenueHold | null> {
   const head = (table: string, column = 'id') =>
     supabaseAdmin.from(table).select(column, { count: 'exact', head: true }).eq('org_id', orgId).eq('org_venue_id', venueId);
-  const [permit, block, slot, off] = await Promise.all([
+  const [permit, block, slot, off, event] = await Promise.all([
     head('org_time_blocks').not('permit_id', 'is', null),
     head('org_time_blocks').not('schedule_id', 'is', null),
     head('club_schedule_slots'),
     head('org_time_date_off_venues', 'date_off_id'),
+    head('club_events'),
   ]);
-  for (const r of [permit, block, slot, off]) if (r.error) throw r.error;
+  for (const r of [permit, block, slot, off, event]) if (r.error) throw r.error;
   if (permit.count) return 'permit';
   if (block.count || slot.count) return 'schedule';
-  return off.count ? 'date_off' : null;
+  if (off.count) return 'date_off';
+  return event.count ? 'event' : null;
 }
 
 /** Which of these facilities a permit or a club schedule holds (its block names it, or a slot stands on it). */
@@ -320,6 +372,17 @@ export async function carryWordsForward(orgId: string, venueId: string, final: {
       }
     }
   }
+  // A club event (Board Ready Stage 5, mig 556) keeps the venue's name and address, and no facility: an event that hasn't
+  // ended yet (its last day today or later, club zone) takes the new words; a past one keeps the name it was held under.
+  const eventPatch: Record<string, unknown> = {};
+  // Trimmed to the event's own limits (mig 556), as an event's first copy is (lib/club-events-server.ts).
+  if (changed.venueName) eventPatch.location = final.name.slice(0, 200);
+  if (changed.address) eventPatch.location_address = final.address ? final.address.slice(0, 300) : null;
+  if (Object.keys(eventPatch).length) {
+    writes.push(supabaseAdmin.from('club_events').update({ ...eventPatch, ...stamp })
+      .eq('org_id', orgId).eq('org_venue_id', venueId).gte('ends_on', tournamentToday(now)).select('id'));
+  }
+
   // The rows each write touches are disjoint (a table, a venue, a facility), so the writes run together.
   let moved = 0;
   for (const r of await Promise.all(writes)) {

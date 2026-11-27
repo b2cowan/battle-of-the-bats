@@ -1,0 +1,104 @@
+/**
+ * EVENTS — EVERY WORD THE PLACE SAYS (Board Ready Stage 5, Part 1). One home, so the window, the list, the page, the routes and
+ * the help article cannot spell a thing two ways. The drawn words are the Session 1 drawing's after its `/marketing` pass
+ * (BOARD_READY_STAGE5_P1_DRAWINGS.html; plan BOARD_READY_PLAN.md §5 Stage 5, "Part 1 Session 1 drawn"); ask 19's words:
+ * "Events", "Add an event", "Shown to" (Everyone, Club staff), "Club events". "Who it's for" is the birth years, never the
+ * audience. Words for checks the drawing doesn't show are marked (not drawn) for `/marketing`.
+ * ⚠ Nothing here promises a calendar row, a public page or sign-ups that Part 1 doesn't build except the two "Shown to" hints
+ * and the empty state, which ruling 7 wrote for the day Events opens (Part 3).
+ */
+import type { ClubEventKind, ClubEventShownTo } from './club-events';
+
+export const EVENTS_WORDS = {
+  place: 'Events',
+  loading: 'Loading events…', // (not drawn)
+  loadingOne: 'Loading the event…', // (not drawn)
+  add: 'Add an event',
+  comingCount: (n: number) => `${n} coming up`,
+  kinds: {
+    banquet: 'Banquet', agm: 'AGM', other: 'Other', champs_day: 'Champs day', clinic: 'Clinic', camp: 'Camp',
+  } satisfies Record<ClubEventKind, string>,
+  /** The event page's one card, titled by the kind (ask 2). */
+  cardTitle: {
+    banquet: 'About the banquet', agm: 'About the AGM', other: 'About the event',
+    champs_day: 'About the champs day', clinic: 'About the clinic', camp: 'About the camp',
+  } satisfies Record<ClubEventKind, string>,
+  shownTo: { everyone: 'Everyone', staff: 'Club staff' } satisfies Record<ClubEventShownTo, string>,
+  shownToHint: {
+    everyone: 'On your public site and your calendar',
+    staff: 'On your calendar only, never on your public site',
+  } satisfies Record<ClubEventShownTo, string>,
+  /** The row's chip on a staff event only (ask 1). */
+  staffChip: 'Club staff',
+  allDay: 'All day',
+  eachDay: 'each day',
+  list: {
+    emptyTitle: 'No events yet',
+    emptyBody: 'Add your banquet, your AGM or a coaches’ meeting. An event for everyone shows on your public site and your calendar.',
+    noneComing: 'No upcoming events.',
+    past: 'Past events',
+    loadFailed: 'Events didn’t load. Reload the page to try again.',
+  },
+  page: {
+    edit: 'Edit',
+    when: 'When',
+    where: 'Where',
+    shownTo: 'Shown to',
+    about: 'About it',
+    delete: 'Delete this event',
+    // /marketing 2026-11-27: quoted, so any name reads as a name (the house form, club-form-words' "Delete “{label}”?").
+    deleteAsk: (name: string) => `Delete “${name}”?`,
+    deleteBody: 'It comes off your events list for good.',
+    keep: 'Keep it',
+    deleteGo: 'Delete the event',
+    /** (not drawn) An address to an event that is not this club's, or was deleted. */
+    gone: 'This event isn’t here any more.',
+    goneBack: 'Back to Events',
+  },
+  window: {
+    addTitle: 'Add an event',
+    eyebrow: 'Event',
+    name: 'Name',
+    kind: 'Kind',
+    day: 'Day',
+    firstDay: 'First day',
+    lastDay: 'Last day',
+    severalDays: 'Several days',
+    time: 'Time',
+    timeEachDay: 'Time each day',
+    to: 'to',
+    timePlaceholder: 'Choose a time',
+    where: 'Where',
+    whereHint: 'From your Venue library.',
+    wherePlaceholder: 'Choose a venue',
+    addVenue: '＋ Add a venue',
+    shownTo: 'Shown to',
+    about: 'About it',
+    aboutHint: 'Don’t write a child’s name or health details here.',
+    cancel: 'Cancel',
+    addGo: 'Add event',
+    doneEditing: 'Done editing',
+  },
+  toast: { added: 'Event added.', deleted: 'Event deleted.' },
+  check: {
+    name: 'Name the event.', // (not drawn)
+    nameLong: 'Keep the name to 100 characters.', // (not drawn)
+    kind: 'Choose a kind.', // (not drawn)
+    day: 'Choose a day.', // (not drawn)
+    firstDay: 'Choose the first day.', // (not drawn)
+    lastDay: 'Choose the last day.', // (not drawn)
+    lastDayAfter: 'The last day needs to be after the first.', // (not drawn)
+    startTime: 'Choose a start time, or tick All day.',
+    endTime: 'Choose an end time, or leave it blank.', // (not drawn)
+    endBeforeStart: 'The end needs to be after the start. For an evening past midnight, leave the end blank.',
+    venue: 'Choose a venue.', // (not drawn)
+    venueGone: 'That venue isn’t in your Venue library any more. Choose another.', // (not drawn)
+    shownTo: 'Choose who it’s shown to.', // (not drawn)
+    aboutLong: 'Keep this to 2,000 characters.', // (not drawn)
+  },
+  say: {
+    noPlace: 'Events isn’t one of your pages. The club’s owner can give you access.', // (not drawn; the "not yours" screen's words, /marketing)
+    notFound: 'This event isn’t here any more.',
+    failed: 'That didn’t save. Try again.', // (not drawn)
+  },
+} as const;

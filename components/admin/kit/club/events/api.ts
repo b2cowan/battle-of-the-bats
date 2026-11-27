@@ -1,0 +1,78 @@
+'use client';
+/**
+ * EVENTS' READS AND WRITES (Board Ready Stage 5, Part 1). One read for the list and one for an event, and every press through
+ * `send`, so a refusal is the server's sentence (with its field words when it names fields) and a failure to reach it is the
+ * one "That didn't save" line.
+ */
+import { useCallback, useEffect, useState } from 'react';
+import { useOrg } from '@/lib/org-context';
+import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
+import { EVENTS_WORDS as W } from '@/lib/club-events-words';
+import type { ClubEvent, ClubEventDraft, EventFieldErrors } from '@/lib/club-events';
+
+export type EventVenue = { id: string; name: string; address: string | null };
+
+/** A venue just added from "＋ Add a venue", put in the Where list in its name order. */
+export const withVenue = (venues: readonly EventVenue[], v: EventVenue): EventVenue[] =>
+  [...venues.filter(x => x.id !== v.id), v].sort((a, b) => a.name.localeCompare(b.name));
+
+export const eventsApi = (slug: string, path = '') => `/api/admin/events${path}?orgSlug=${encodeURIComponent(slug)}`;
+export const eventsQuery = (slug: string) => `orgSlug=${encodeURIComponent(slug)}`;
+
+/** The list's read: every event, the Where list's venues and the club's day. `error` is the one load-failure line. */
+export function useClubEvents() {
+  const { currentOrg } = useOrg();
+  const slug = currentOrg?.slug ?? '';
+  const [data, setData] = useState<{ events: ClubEvent[]; venues: EventVenue[]; today: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const reload = useCallback(async () => {
+    if (!slug) return;
+    try {
+      const r = await moneyFetch<{ events: ClubEvent[]; venues: EventVenue[]; today: string }>(eventsApi(slug));
+      if (!r.ok) { setError(W.list.loadFailed); return; }
+      setError(null);
+      setData(r.data);
+    } catch {
+      setError(W.list.loadFailed);
+    }
+  }, [slug]);
+  useEffect(() => { void reload(); }, [reload]);
+  return { slug, data, error, reload, setData };
+}
+
+/** One event's read. `missing` = not this club's, or deleted. */
+export function useClubEvent(eventId: string) {
+  const { currentOrg } = useOrg();
+  const slug = currentOrg?.slug ?? '';
+  const [data, setData] = useState<{ event: ClubEvent; venues: EventVenue[] } | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const reload = useCallback(async () => {
+    if (!slug) return;
+    try {
+      const r = await moneyFetch<{ event: ClubEvent; venues: EventVenue[] }>(eventsApi(slug, `/${eventId}`));
+      if (r.status === 404) { setMissing(true); return; }
+      if (!r.ok) { setError(W.list.loadFailed); return; }
+      setError(null);
+      setData(r.data);
+    } catch {
+      setError(W.list.loadFailed);
+    }
+  }, [slug, eventId]);
+  useEffect(() => { void reload(); }, [reload]);
+  return { slug, data, missing, error, reload, setData };
+}
+
+export type EventSent = { ok: true; event: ClubEvent | null } | { ok: false; status: number; error: string; fieldErrors: EventFieldErrors };
+
+export async function sendEvent(url: string, method: 'POST' | 'PATCH' | 'DELETE', body?: ClubEventDraft, signal?: AbortSignal): Promise<EventSent> {
+  try {
+    const init = body === undefined ? { method } : jsonInit(method, body);
+    const r = await moneyFetch<{ event?: ClubEvent; fieldErrors?: EventFieldErrors }>(url, { ...init, signal });
+    if (r.ok) return { ok: true, event: r.data.event ?? null };
+    return { ok: false, status: r.status, error: refusalText(r.data, W.say.failed), fieldErrors: r.data.fieldErrors ?? {} };
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') throw e;
+    return { ok: false, status: 0, error: W.say.failed, fieldErrors: {} };
+  }
+}

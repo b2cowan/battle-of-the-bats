@@ -529,7 +529,7 @@ describe('13i · the club sidebar lists places only', () => {
     assert.doesNotMatch(rail, /RepTeamBlock|SeasonBlock|repTeamPages|seasonPages|\.pages\.map|programOpen|useRailTeam/, 'a row opens pages under it again');
     assert.ok(!existsSync(path.join(process.cwd(), 'components/admin/kit/useRailTeam.ts')), 'the rail’s team name store is back');
     const hook = readCode('components/admin/kit/useAdminKitNav.ts');
-    assert.match(hook, /const placeGroups = tournamentOnly \|\| isCanceled \? \[\] : clubPlaceGroups<KitLink>\(\{\s*programs: navPrograms, alsoOnPlan, organization: kitOrgPlace\(\{ base, orgLinks, tournamentOnly, showsBoard: orgShowsBoard \}\), communications: communicationsLink, sponsorships: sponsorshipsLink,\s*\}\);/);
+    assert.match(hook, /const placeGroups = tournamentOnly \|\| isCanceled \? \[\] : clubPlaceGroups<KitLink>\(\{\s*programs: navPrograms, alsoOnPlan, organization: kitOrgPlace\(\{ base, orgLinks, tournamentOnly, showsBoard: orgShowsBoard \}\), communications: communicationsLink, sponsorships: sponsorshipsLink,\s*events: eventsLink,\s*\}\);/);
     assert.match(hook, /const litPlace = litClubPlace\(pathname, base, billingLink\);/);
   });
 

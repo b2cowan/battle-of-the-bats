@@ -52,6 +52,11 @@ export const MODULE_CATALOG: { key: Capability; label: string; description: stri
     label: 'Sponsorships',
     description: 'The club’s sponsorship packages, deals and sponsors, and where each sponsor shows. On by default for owners, admins and treasurers; a club can turn it on for anyone.',
   },
+  {
+    key: 'module_events',
+    label: 'Events',
+    description: 'The club’s own events: a banquet, an AGM, anything else. On by default for owners, admins, league admins and registrars; a club can turn it on for anyone.',
+  },
 ];
 
 export type PlanModuleEntitlementMatrix = Record<OrgPlan, Capability[]>;

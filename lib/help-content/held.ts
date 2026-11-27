@@ -1,6 +1,7 @@
 import type { HelpPageContent } from './index';
 import { resolveSectionId } from './index';
 import { sponsorshipsOpen } from '../sponsorships-open';
+import { eventsOpen } from '../events-open';
 
 /**
  * HELP FOR A HELD PLACE (owner 2026-11-22, lib/sponsorships-open.ts). The guide reads the same for everyone, so an article
@@ -9,7 +10,11 @@ import { sponsorshipsOpen } from '../sponsorships-open';
  * ⚠ The article's anchors (`#club-sponsorships`) stop resolving while it is held; the public-site article's one in-text
  * link to it is plain text until then.
  */
-export const heldHelpSectionIds = (): readonly string[] => (sponsorshipsOpen() ? [] : ['club-sponsorships']);
+export const heldHelpSectionIds = (): readonly string[] => [
+  ...(sponsorshipsOpen() ? [] : ['club-sponsorships']),
+  // Board Ready Stage 5 (owner 2026-11-27, ask 7A): the Events article, held with the place until Part 3 (lib/events-open.ts).
+  ...(eventsOpen() ? [] : ['club-events']),
+];
 
 export function withoutHeldHelp(content: HelpPageContent): HelpPageContent {
   const held = heldHelpSectionIds();

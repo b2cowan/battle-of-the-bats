@@ -7663,6 +7663,38 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_form_files.removed_at -->
 **`id`** / **`org_id`** / **`form_id`** (CASCADE) / **`question_id`** / **`submission_id`** (SET NULL) / **`subject_table`** + **`subject_id`** (set when attached; CHECK `league_registrations | club_sponsor_deals` since mig 526) / **`path`** (UNIQUE; bucket `club-form-files`, under `{org}/`, purged with the club: `ORG_FILE_BUCKETS`) / **`file_name`** / **`size_bytes`** / **`content_type`** (from the bytes, never the browser) / **`status`** (CHECK `pending | attached | removed`) / **`created_at`** / **`attached_at`** / **`removed_at`**. Opening one goes through a one-hour signed link with `Content-Disposition: attachment`, and each opening is recorded in the club's activity log (Part 3).
 
+## `club_events`
+<!-- dict:table:club_events -->
+
+**Purpose:** **A club's own event** — a banquet, an AGM, anything else (Board Ready Stage 5, **mig 556**; plan `docs/projects/active/BOARD_READY_PLAN.md` §5 Stage 5, round 1 asks 1–3 and Part 1's 14 asks, ruled 2026-11-24 and 2026-11-27). The club admin's **Events** place lists it by month (lib/club-events-server.ts `readClubEvents`) and opens one event's page. Part 1 has **no public reader, no calendar row and no email**: later parts add the calendar (Part 2), the public event page (Part 3) and sign-ups.
+
+**Gotchas (read first):**
+1. **`ends_on` is its own fact** (the /legal review, `docs/agents/legal/BOARD_READY_STAGE5_7_EVENTS_CAMPS_REVIEW.md`): a later part's retention clock runs from the last day. A one-day event has `ends_on = starts_on`. An event is **past the day after `ends_on`** in the club's zone, and is listed under `starts_on`'s month.
+2. **Times are club-zone wall clock** (`time`, no zone): All day carries none; otherwise a start is required and an end, when given, is after it (CHECK `club_events_time_shape`). Nothing runs past midnight (ask 9); one time covers every day of a several-day event (ask 8).
+3. **The venue is the rep booking shape:** `org_venue_id` (FK → `org_venues`, **SET NULL**) plus a copy of its words in `location` / `location_address`, so a club's deletion (which removes venue facilities before the org row) is never blocked, and the event keeps its words. The venue library's usage read counts an event as a booking (a used venue offers Archive, never Delete), and a library rename carries forward into an upcoming event's `location`.
+4. **`shown_to = 'staff'` never reaches any public page, feed, sitemap, share image or public data** (/legal). Part 1 adds no public reader at all.
+5. **`kind`** CHECK names all six ruled kinds; Part 1 offers only `banquet | agm | other` (ask 6). Each other kind joins with the part that builds it.
+6. **SERVICE ROLE ONLY** (RLS on, no policies, revoked from anon and authenticated). Nothing is written to the Audit log (ask 14).
+
+<!-- dict:col:club_events.id -->
+<!-- dict:col:club_events.org_id -->
+<!-- dict:col:club_events.name -->
+<!-- dict:col:club_events.kind -->
+<!-- dict:col:club_events.starts_on -->
+<!-- dict:col:club_events.ends_on -->
+<!-- dict:col:club_events.all_day -->
+<!-- dict:col:club_events.start_time -->
+<!-- dict:col:club_events.end_time -->
+<!-- dict:col:club_events.org_venue_id -->
+<!-- dict:col:club_events.location -->
+<!-- dict:col:club_events.location_address -->
+<!-- dict:col:club_events.shown_to -->
+<!-- dict:col:club_events.about -->
+<!-- dict:col:club_events.created_by -->
+<!-- dict:col:club_events.created_at -->
+<!-- dict:col:club_events.updated_at -->
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`name`** (text, 1–100) / **`kind`** (CHECK `banquet | agm | other | champs_day | clinic | camp`) / **`starts_on`** (date, the first day) / **`ends_on`** (date, the last day, inclusive; CHECK `>= starts_on`) / **`all_day`** (bool, default false) / **`start_time`** / **`end_time`** (time, nullable; see gotcha 2) / **`org_venue_id`** (FK → `org_venues` SET NULL) / **`location`** (text, NOT NULL, the venue's name as chosen) / **`location_address`** (text, nullable, its address as chosen) / **`shown_to`** (CHECK `everyone | staff`, default `everyone`; "Our families" and "Only people with the link" join with later parts) / **`about`** (text, nullable, 1–2000; the window's helper says no child's name or health details) / **`created_by`** (FK → auth.users, SET NULL) / **`created_at` / `updated_at`**.
+
 ## `club_sponsors`
 <!-- dict:table:club_sponsors -->
 
@@ -12038,7 +12070,7 @@ The **platform control plane** — the tables behind `/platform-admin/` that Fie
 **`plan_id`** (text, NOT NULL; part of composite PK `(plan_id, module_key)`; CHECK `tournament|team|tournament_plus|league|club|club_large`) — plan side of the grid; iterated via `PLAN_ORDER`. (`club_large` added in mig 144, Club Repackaging — seeds 7 module rows mirroring `club`.)
 
 <!-- dict:col:platform_plan_module_entitlements.module_key -->
-**`module_key`** (text, NOT NULL; part of composite PK; CHECK `module_tournaments|module_communications|module_members|module_public_site|module_house_league|module_accounting|module_rep_teams|module_families|module_sponsorships`) — module side of the grid (= `MODULE_CATALOG`). **Mig 525** widened the CHECK: it still held mig 062's seven keys, so a publish already failed on `module_families` (in the catalog since the Families book) and would have on `module_sponsorships` (Board Ready Stage 6). No rows were seeded; a missing row reads the `PLAN_CONFIG` default.
+**`module_key`** (text, NOT NULL; part of composite PK; CHECK `module_tournaments|module_communications|module_members|module_public_site|module_house_league|module_accounting|module_rep_teams|module_families|module_sponsorships|module_events`) — module side of the grid (= `MODULE_CATALOG`). **Mig 525** widened the CHECK: it still held mig 062's seven keys, so a publish already failed on `module_families` (in the catalog since the Families book) and would have on `module_sponsorships` (Board Ready Stage 6). **Mig 556** added `module_events` (Board Ready Stage 5, club events). No rows were seeded; a missing row reads the `PLAN_CONFIG` default.
 
 <!-- dict:col:platform_plan_module_entitlements.included -->
 **`included`** (bool, NOT NULL, default false) — whether the plan includes the module in the **published Feature Matrix**; display/publish only — **not enforced** at runtime.

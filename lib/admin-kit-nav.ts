@@ -29,7 +29,7 @@
  */
 import {
   Users, DollarSign, Contact, Globe, CalendarDays, CalendarClock, Trophy, Building2, IdCard, CreditCard, Settings,
-  MapPin, FileText, ScrollText, ChartGantt, FileCheck, Shield, Users2, Mail, Handshake,
+  MapPin, FileText, ScrollText, ChartGantt, FileCheck, Shield, Users2, Mail, Handshake, PartyPopper,
   type LucideIcon,
 } from 'lucide-react';
 import type { Capability } from '@/lib/roles';
@@ -429,6 +429,32 @@ export function sponsorshipsDealId(pathname: string, base: string): string | nul
   return rest && !rest.includes('/') && !['packages', 'sponsors', 'setup'].includes(rest) ? rest : null;
 }
 
+/** Events' address segment (Board Ready Stage 5). */
+export const EVENTS_SEGMENT = 'events';
+
+/**
+ * ⚖ EVENTS IS ITS OWN PLACE IN PROGRAMS (Board Ready Stage 5, round 1 ask 1, owner 2026-11-24; Part 1 ask 12, 2026-11-27): after
+ * House league when House league is in Programs, otherwise in House league's place after Rep teams; NEVER under "Also on your
+ * plan" (it needs no setup first). Not an `AdminProgramKey`: it never joins the phone bar's or tiles' fill (N10), so on a phone
+ * it is always a row in the More sheet's Programs group, and the registrar's "house league is my only program" shape (Ask 8)
+ * stays theirs. No tab row in Part 1 (one page; a record page one level down). `opens` is `opensEvents`
+ * (`lib/club-events-place.ts`), the one answer the layout and the routes ask too. Hidden, never locked.
+ */
+export function kitEventsLink({ base, opens, isCanceled, tournamentTier }: {
+  base: string; opens: boolean; isCanceled: boolean; tournamentTier: boolean;
+}): KitLink | null {
+  if (!opens || isCanceled || tournamentTier) return null;
+  return { key: EVENTS_SEGMENT, label: 'Events', href: `${base}/${EVENTS_SEGMENT}`, icon: PartyPopper };
+}
+
+/** One event's address (`/events/{eventId}`): its id, or null for the list or any other address. */
+export function eventsEventId(pathname: string, base: string): string | null {
+  const e = `${base}/${EVENTS_SEGMENT}/`;
+  if (!pathname.startsWith(e)) return null;
+  const rest = pathname.slice(e.length);
+  return rest && !rest.includes('/') ? rest : null;
+}
+
 /** Organization's icon (its sidebar row and its More sheet row share it). */
 export const ORGANIZATION_ICON: LucideIcon = Building2;
 
@@ -560,7 +586,7 @@ export type ClubPlaceGroup<T> = { key: ClubPlaceGroupKey; heading: string; place
  * under the sidebar's names, in the sidebar's order). Programs, then "Also on your plan" (what the plan carries that the club
  * does not run yet, as today), then Club with Organization last. A group with no place is not returned.
  */
-export function clubPlaceGroups<T extends { key: string }>({ programs, alsoOnPlan, organization, communications = null, sponsorships = null }: {
+export function clubPlaceGroups<T extends { key: string }>({ programs, alsoOnPlan, organization, communications = null, sponsorships = null, events = null }: {
   programs: readonly T[];
   alsoOnPlan: readonly T[];
   organization: T | null;
@@ -568,8 +594,18 @@ export function clubPlaceGroups<T extends { key: string }>({ programs, alsoOnPla
   communications?: T | null;
   /** Sponsorships' row (`kitSponsorshipsLink`): after Communications, before Public site — not a program (Stage 6, ask 12). */
   sponsorships?: T | null;
+  /** Events' row (`kitEventsLink`): in Programs, after House league, else after Rep teams — never "Also on your plan"
+   *  (Board Ready Stage 5, Part 1 ask 12). */
+  events?: T | null;
 }): ClubPlaceGroup<T>[] {
   const of = (group: 'programs' | 'club') => programs.filter(p => PLACE_GROUP[p.key as AdminProgramKey] === group);
+  const inPrograms = of('programs');
+  if (events) {
+    const hl = inPrograms.findIndex(p => p.key === 'house-league');
+    const rt = inPrograms.findIndex(p => p.key === 'rep-teams');
+    const after = hl >= 0 ? hl : rt;
+    inPrograms.splice(after + 1, 0, events);
+  }
   const club = of('club');
   if (communications) {
     const at = club.findIndex(p => p.key === 'public-site');
@@ -580,7 +616,7 @@ export function clubPlaceGroups<T extends { key: string }>({ programs, alsoOnPla
     club.splice(at < 0 ? club.length : at, 0, sponsorships);
   }
   const groups: ClubPlaceGroup<T>[] = [
-    { key: 'programs', heading: 'Programs', places: of('programs') },
+    { key: 'programs', heading: 'Programs', places: inPrograms },
     { key: 'also', heading: 'Also on your plan', places: [...alsoOnPlan] },
     { key: 'club', heading: 'Club', places: [...club, ...(organization ? [organization] : [])] },
   ];
@@ -630,12 +666,14 @@ export function kitOrgPlace({ base, orgLinks, tournamentOnly, showsBoard = false
  * Organization tab (Ask 4 = B): on its page the FOOT row is the lit one, so no place is. Overview, Calendar and Schedules
  * light on their own addresses (`isKitLinkActive`), none of which is under a place.
  */
-export function litClubPlace(pathname: string, base: string, billingLink: KitLink | null): AdminProgramKey | 'org' | typeof COMMUNICATIONS_SEGMENT | typeof SPONSORSHIPS_SEGMENT | null {
+export function litClubPlace(pathname: string, base: string, billingLink: KitLink | null): AdminProgramKey | 'org' | typeof COMMUNICATIONS_SEGMENT | typeof SPONSORSHIPS_SEGMENT | typeof EVENTS_SEGMENT | null {
   if (billingLink && isKitLinkActive(pathname, billingLink)) return null;
   const comms = `${base}/${COMMUNICATIONS_SEGMENT}`;
   if (pathname === comms || pathname.startsWith(`${comms}/`)) return COMMUNICATIONS_SEGMENT;
   const sp = `${base}/${SPONSORSHIPS_SEGMENT}`;
   if (pathname === sp || pathname.startsWith(`${sp}/`)) return SPONSORSHIPS_SEGMENT;
+  const ev = `${base}/${EVENTS_SEGMENT}`;
+  if (pathname === ev || pathname.startsWith(`${ev}/`)) return EVENTS_SEGMENT;
   return activeKitSection(pathname, base);
 }
 
@@ -863,6 +901,8 @@ export type ClubPlaceAccess = {
   opensCommunications?: boolean;
   /** Sponsorships' own gate (`kitSponsorshipsLink`, Board Ready Stage 6): the bar names it where the sidebar lists it. */
   opensSponsorships?: boolean;
+  /** Events' own gate (`kitEventsLink`, Board Ready Stage 5): the bar names it where the sidebar lists it. */
+  opensEvents?: boolean;
   /* Phase 3's named screens, each its page's own refusal rule (absent = no, so the screen keeps the club's name): */
   /** Calendar: not a Tournament-tier org, and at least one of its programs is this person's (`calendarPrograms`, the API's). */
   opensCalendar?: boolean;
@@ -890,7 +930,7 @@ const flatPlace = (key: string, title: string, tabs: readonly PlaceTab[], active
 
 export function clubPlaceAt(pathname: string, base: string, {
   canUse, seasonAccess, orgTabs, runsRepTeams, hasPayouts, opensFamilies, opensPermits = false, opensCommunications = false, opensSponsorships = false,
-  opensCalendar = false, opensSchedules = false, opensPublicSite = false, opensBilling = false, tournamentSettingsTabs = null,
+  opensEvents = false, opensCalendar = false, opensSchedules = false, opensPublicSite = false, opensBilling = false, tournamentSettingsTabs = null,
 }: ClubPlaceAccess): ClubPlaceAt | null {
   // ⚖ A TOURNAMENT-ONLY ORGANIZATION'S SETTINGS & ACCESS IS A PLACE (navigation Phase 2 Part B, E3 + P1, owner 2026-11-09 /
   // 2026-11-10): Members · Payouts · PDF settings · Web address as its tab row, as Organization is a club's. Only the person's
@@ -928,6 +968,15 @@ export function clubPlaceAt(pathname: string, base: string, {
     if (pathname === `${sp}/setup/form`) return namedScreen('sponsorship-form', 'Sponsorship form', { back: { href: `${sp}/setup`, label: 'Setup' }, facts: ['Sponsorships'] });
     const tabs = sponsorshipsTabs(base);
     return flatPlace(SPONSORSHIPS_SEGMENT, 'Sponsorships', tabs, placeTabFor(tabs, pathname));
+  }
+  // Events (Board Ready Stage 5, Part 1): one page, so no tab row (N11). One event is a record page one level down,
+  // "← Events │ name" (Part 1 ask 2); the page hands over its name and its kind · day line. Not its place = the club's name.
+  const ev = `${base}/${EVENTS_SEGMENT}`;
+  if (isAtOrUnder(pathname, ev)) {
+    if (!opensEvents) return null;
+    const eventId = eventsEventId(pathname, base);
+    if (eventId) return namedScreen(`event:${eventId}`, 'Event', { back: { href: ev, label: 'Events' } });
+    return pathname === ev ? flatPlace(EVENTS_SEGMENT, 'Events', [{ id: EVENTS_SEGMENT, label: 'Events', href: ev }], EVENTS_SEGMENT) : null;
   }
   // ── Phase 3's named screens (round 5): one address each, the page's own gate. ──
   if (pathname === `${base}/calendar`) return opensCalendar ? namedScreen('calendar', 'Calendar') : null;

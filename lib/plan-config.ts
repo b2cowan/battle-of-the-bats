@@ -101,6 +101,9 @@ export const PLAN_CONFIG: Record<OrgPlan, PlanConfig> = {
       'module_families',
       // Board Ready Stage 6 (ask 12, owner 2026-11-22): the Sponsorships place rides League Plus and both Club bands.
       'module_sponsorships',
+      // Board Ready Stage 5 (BUSINESS_DECISIONS.md 2026-11-10; round 1 ask 1, 2026-11-24): the Events place rides League Plus and
+      // both Club bands; no new price, band or key. Held on production until Part 3 (lib/events-open.ts).
+      'module_events',
     ],
     gatingStatus: 'live',
   },
@@ -125,6 +128,9 @@ export const PLAN_CONFIG: Record<OrgPlan, PlanConfig> = {
       'module_families',
       // Board Ready Stage 6 (ask 12, owner 2026-11-22): the Sponsorships place rides League Plus and both Club bands.
       'module_sponsorships',
+      // Board Ready Stage 5 (BUSINESS_DECISIONS.md 2026-11-10; round 1 ask 1, 2026-11-24): the Events place rides League Plus and
+      // both Club bands; no new price, band or key. Held on production until Part 3 (lib/events-open.ts).
+      'module_events',
     ],
     gatingStatus: 'live',
   },
@@ -150,6 +156,9 @@ export const PLAN_CONFIG: Record<OrgPlan, PlanConfig> = {
       'module_families',
       // Board Ready Stage 6 (ask 12, owner 2026-11-22): the Sponsorships place rides League Plus and both Club bands.
       'module_sponsorships',
+      // Board Ready Stage 5 (BUSINESS_DECISIONS.md 2026-11-10; round 1 ask 1, 2026-11-24): the Events place rides League Plus and
+      // both Club bands; no new price, band or key. Held on production until Part 3 (lib/events-open.ts).
+      'module_events',
     ],
     gatingStatus: 'live',
   },

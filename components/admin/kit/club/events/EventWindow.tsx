@@ -1,0 +1,259 @@
+'use client';
+/**
+ * THE EVENT WINDOW (Board Ready Stage 5, Part 1; drawing tab 3; round 1 ask 2, Part 1 asks 3, 5, 6, 8, 9, 10).
+ *   · event = null → "Add an event": a create window (KitDialog form), so it ASKS before it saves (Cancel · Add event), and
+ *     closing it with something typed asks first (`dirty`). Saving closes onto the new event's page with "Event added." (ask 5).
+ *   · event → the record window ALREADY EDITING (ask 3): the check that ends editing and the × in its head, the floating Saved
+ *     pill, no foot; each change saves as you go (`useRecordAutosave`), and a field that would leave the event unwhole is held
+ *     with its words under it and nothing is written. Every field can change, the kind included.
+ * Fields (ask 2): Name and Kind (Banquet · AGM · Other, ask 6); Day, or First day and Last day under "Several days" (ask 8),
+ * with ONE time for every day; a start time or All day, the end optional (ask 9); Where from the Venue library, whose list ends
+ * with "＋ Add a venue" (the library's own window, raised over this one, ask 10); Shown to; About it with /legal's helper.
+ */
+import { useCallback, useMemo, useState } from 'react';
+import KitDialog, { DialogCancel } from '../KitDialog';
+import { SavePill } from '../RepKit';
+import { FormError } from '../money/MoneyKit';
+import { AddVenueWindow } from '../VenueLibraryWindows';
+import ck from '../ClubKit.module.css';
+import DateInput from '@/components/shared/DateInput';
+import TimeInput from '@/components/shared/TimeInput';
+import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
+import { endFollowingStart } from '@/lib/date-field';
+import { addCalendarDays } from '@/lib/timezone';
+import {
+  EVENT_ABOUT_MAX, EVENT_NAME_MAX, EVENT_SHOWN_TO, OFFERED_EVENT_KINDS, checkEventDraft, draftOf,
+  type ClubEvent, type ClubEventDraft, type EventField, type EventFieldErrors,
+} from '@/lib/club-events';
+import { EVENTS_WORDS as W } from '@/lib/club-events-words';
+import { eventsApi, eventsQuery, sendEvent, type EventVenue } from './api';
+import VenuePicker from './VenuePicker';
+import css from './Events.module.css';
+
+const BLANK: ClubEventDraft = {
+  name: '', kind: 'banquet', startsOn: '', endsOn: '', severalDays: false, allDay: false, startTime: '', endTime: '',
+  venueId: '', shownTo: 'everyone', about: '',
+};
+
+export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded, onSaved, onClose }: {
+  slug: string;
+  event: ClubEvent | null;
+  venues: readonly EventVenue[];
+  /** A venue added from "＋ Add a venue": the host keeps it in its list. */
+  onVenueAdded: (venue: EventVenue) => void;
+  /** Create: the new event (the host opens its page). */
+  onAdded?: (event: ClubEvent) => void;
+  /** Edit: a save landed — the event as the server now holds it. */
+  onSaved?: (event: ClubEvent) => void;
+  onClose: () => void;
+}) {
+  const creating = event === null;
+  const [draft, setDraft] = useState<ClubEventDraft>(() => (event ? draftOf(event) : BLANK));
+  const [busy, setBusy] = useState(false);
+  const [tried, setTried] = useState(false);
+  const [serverErrors, setServerErrors] = useState<EventFieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [addingVenue, setAddingVenue] = useState(false);
+  const [refusedOnce, setRefusedOnce] = useState(false);
+
+  const checked = useMemo(() => checkEventDraft(draft, { allowKind: event?.kind }), [draft, event?.kind]);
+  const clientErrors: EventFieldErrors = checked.ok ? {} : checked.errors;
+  // A create window says nothing until "Add event" is pressed; the record says a held field at once (the autosave's rule).
+  const shown: EventFieldErrors = creating && !tried ? serverErrors : { ...serverErrors, ...clientErrors };
+  const blocked = !creating && !checked.ok ? Object.values(checked.errors)[0] ?? null : null;
+
+  const write = useCallback(async (signal: AbortSignal) => {
+    const r = await sendEvent(eventsApi(slug, `/${event!.id}`), 'PATCH', draft, signal);
+    if (!r.ok) { setServerErrors(r.fieldErrors); throw new Error(r.error); }
+    setServerErrors({});
+    if (r.event) onSaved?.(r.event);
+  }, [slug, event, draft, onSaved]);
+  const { saving, dirty, saveError, touch, settle, handleSave } = useRecordAutosave({
+    enabled: !creating, loading: false, sig: JSON.stringify(draft), blocked, write, failText: W.say.failed,
+  });
+
+  const change = (patch: Partial<ClubEventDraft>) => {
+    setDraft(d => ({ ...d, ...patch }));
+    setServerErrors(s => {
+      const next = { ...s };
+      for (const k of Object.keys(patch)) delete next[k as EventField];
+      return next;
+    });
+    setFormError(null);
+    if (!creating) { touch(); setRefusedOnce(false); }
+  };
+
+  /* The record: a refused save holds the window ONCE with the reason in its pill; leaving again leaves it unsaved (the
+     autosave-close rule, as the venue window). */
+  const leave = async () => {
+    if (creating || !dirty || refusedOnce) { settle(); onClose(); return; }
+    if (blocked || !(await handleSave())) { setRefusedOnce(true); return; }
+    settle();
+    onClose();
+  };
+
+  async function add() {
+    if (busy) return;
+    setTried(true);
+    if (!checked.ok) {
+      // /ux 2026-11-27: on a phone the field's line can be below the fold under the pinned button — the reason is said beside
+      // the button (the foot's reason slot) and the first field to fix takes the keyboard.
+      window.requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-kit-dialog] [aria-invalid="true"]')?.focus());
+      return;
+    }
+    setBusy(true);
+    const r = await sendEvent(eventsApi(slug), 'POST', draft);
+    // A landed save keeps `busy` on: the host navigates with this window still open (KitDialog's rule), and a second press
+    // in that gap must not make a second event (/review 2026-11-27).
+    if (!r.ok) {
+      setBusy(false);
+      setServerErrors(r.fieldErrors);
+      if (Object.keys(r.fieldErrors).length === 0) setFormError(r.error);
+      return;
+    }
+    if (r.event) onAdded?.(r.event);
+  }
+
+  // Back to the Where field once its list or the raised Add venue window is gone (the option it was opened from unmounted).
+  const refocusWhere = () => window.requestAnimationFrame(() => document.getElementById('ev-where')?.focus());
+  const err = (f: EventField) => shown[f];
+  const errLine = (f: EventField) => (err(f) ? <p className={css.fieldError} id={`ev-${f}-err`} role="alert">{err(f)}</p> : null);
+  const aria = (f: EventField) => (err(f) ? { 'aria-invalid': true as const, 'aria-describedby': `ev-${f}-err` } : {});
+  const typed = JSON.stringify(draft) !== JSON.stringify(BLANK);
+  const several = draft.severalDays;
+  const current = event?.venueId ? { id: event.venueId, name: event.location, address: event.locationAddress } : null;
+
+  const fields = (
+    <div className={css.form}>
+      <div className={css.twoCol}>
+        <div className={ck.field}>
+          <label className={ck.label} htmlFor="ev-name">{W.window.name} <span className={ck.required} aria-hidden>*</span></label>
+          <input id="ev-name" className={ck.input} maxLength={EVENT_NAME_MAX} value={draft.name} required {...aria('name')}
+            onChange={e => change({ name: e.target.value })} />
+          {errLine('name')}
+        </div>
+        <div className={ck.field}>
+          <label className={ck.label} htmlFor="ev-kind">{W.window.kind} <span className={ck.required} aria-hidden>*</span></label>
+          <select id="ev-kind" className={ck.select} value={draft.kind} {...aria('kind')} onChange={e => change({ kind: e.target.value })}>
+            {/* A stored kind Part 1 doesn't offer keeps its place in the list (ask 6: each joins with its own part). */}
+            {event && !(OFFERED_EVENT_KINDS as readonly string[]).includes(event.kind) && <option value={event.kind}>{W.kinds[event.kind]}</option>}
+            {OFFERED_EVENT_KINDS.map(k => <option key={k} value={k}>{W.kinds[k]}</option>)}
+          </select>
+          {errLine('kind')}
+        </div>
+      </div>
+
+      <div className={css.twoCol}>
+        <div className={ck.field}>
+          <label className={ck.label} htmlFor="ev-day">{several ? W.window.firstDay : W.window.day} <span className={ck.required} aria-hidden>*</span></label>
+          <DateInput id="ev-day" className={ck.input} value={draft.startsOn} {...aria('startsOn')}
+            onChange={v => change({ startsOn: v, ...(several && draft.endsOn && v && draft.endsOn <= v ? { endsOn: '' } : {}) })} />
+          {errLine('startsOn')}
+          <label className={css.tick}>
+            <input type="checkbox" checked={several} onChange={e => change({ severalDays: e.target.checked, ...(e.target.checked && !(draft.endsOn > draft.startsOn) ? { endsOn: '' } : {}) })} />
+            {W.window.severalDays}
+          </label>
+        </div>
+        {several ? (
+          <div className={ck.field}>
+            <label className={ck.label} htmlFor="ev-last">{W.window.lastDay} <span className={ck.required} aria-hidden>*</span></label>
+            <DateInput id="ev-last" className={ck.input} value={draft.endsOn} rangeStart={draft.startsOn || undefined}
+              min={draft.startsOn ? addCalendarDays(draft.startsOn, 1) : undefined} {...aria('endsOn')}
+              onChange={v => change({ endsOn: v })} />
+            {errLine('endsOn')}
+          </div>
+        ) : timeField()}
+      </div>
+      {several && <div className={css.twoCol}>{timeField()}</div>}
+
+      <div className={ck.field}>
+        <label className={ck.label} htmlFor="ev-where">{W.window.where} <span className={ck.required} aria-hidden>*</span></label>
+        <VenuePicker id="ev-where" venues={venues} value={draft.venueId} current={current} invalid={!!err('venueId')}
+          describedBy={err('venueId') ? 'ev-venueId-err' : undefined}
+          onChange={venueId => change({ venueId })} onAddVenue={() => setAddingVenue(true)} />
+        <p className={`${ck.hint} ${css.deskOnly}`}>{W.window.whereHint}</p>
+        {errLine('venueId')}
+      </div>
+
+      <fieldset className={css.choices}>
+        <legend className={css.sectionHead}>{W.window.shownTo}</legend>
+        {EVENT_SHOWN_TO.map(s => (
+          <label key={s} className={`${css.choiceRow}${draft.shownTo === s ? ` ${css.choiceRowPicked}` : ''}`}>
+            <input type="radio" name="ev-shown-to" checked={draft.shownTo === s} onChange={() => change({ shownTo: s })} />
+            <span>
+              <span className={css.choiceName}>{W.shownTo[s]}</span>
+              <span className={ck.hint}>{W.shownToHint[s]}</span>
+            </span>
+          </label>
+        ))}
+        {errLine('shownTo')}
+      </fieldset>
+
+      <div className={ck.field}>
+        <label className={ck.label} htmlFor="ev-about">{W.window.about}</label>
+        <textarea id="ev-about" className={ck.textarea} rows={3} maxLength={EVENT_ABOUT_MAX} value={draft.about}
+          aria-describedby="ev-about-hint" onChange={e => change({ about: e.target.value })} />
+        <p className={ck.hint} id="ev-about-hint">{W.window.aboutHint}</p>
+        {errLine('about')}
+      </div>
+      {formError && <p className={css.fieldError} role="alert">{formError}</p>}
+      {/* The foot's reason slot: the first thing to fix, seen at any scroll once Add event was pressed. */}
+      <FormError>{creating && tried && !checked.ok ? Object.values(checked.errors)[0] : null}</FormError>
+    </div>
+  );
+
+  function timeField() {
+    return (
+      <div className={ck.field}>
+        <span className={ck.label} id="ev-time-label">
+          {several ? W.window.timeEachDay : W.window.time} <span className={ck.required} aria-hidden>*</span>
+        </span>
+        {!draft.allDay && (
+          <div className={css.timeRow} role="group" aria-labelledby="ev-time-label">
+            <TimeInput className={ck.input} value={draft.startTime} placeholder={W.window.timePlaceholder} aria-label={W.window.time}
+              {...aria('startTime')}
+              onChange={v => change({ startTime: v, endTime: endFollowingStart(draft.startTime, v, draft.endTime) })} />
+            <span className={css.timeTo}>{W.window.to}</span>
+            <TimeInput className={ck.input} value={draft.endTime} aria-label={`${W.window.time} ${W.window.to}`} {...aria('endTime')}
+              onChange={v => change({ endTime: v })} />
+          </div>
+        )}
+        {errLine('startTime')}
+        {errLine('endTime')}
+        <label className={css.tick}>
+          <input type="checkbox" checked={draft.allDay}
+            onChange={e => change({ allDay: e.target.checked, ...(e.target.checked ? { startTime: '', endTime: '' } : {}) })} />
+          {W.allDay}
+        </label>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <KitDialog kind="form" size="medium" busy={busy}
+        title={creating ? W.window.addTitle : event!.name}
+        ariaLabel={creating ? W.window.addTitle : event!.name}
+        eyebrow={creating ? undefined : W.window.eyebrow}
+        record={!creating}
+        dirty={creating && typed}
+        onClose={() => void leave()}
+        edit={creating ? undefined : { editing: true, label: W.window.doneEditing, disabled: saving, onToggle: () => void leave() }}
+        status={creating ? undefined : <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} />}
+        footer={creating ? (
+          <>
+            <DialogCancel>{W.window.cancel}</DialogCancel>
+            <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void add()}>{W.window.addGo}</button>
+          </>
+        ) : undefined}>
+        {fields}
+      </KitDialog>
+      {addingVenue && (
+        // org-slug-ok: the window joins `q` ("orgSlug=…") onto `endpoint`.
+        <AddVenueWindow<EventVenue> q={eventsQuery(slug)} endpoint="/api/admin/events/venues" raised
+          onClose={() => { setAddingVenue(false); refocusWhere(); }}
+          onAdded={v => { onVenueAdded(v); change({ venueId: v.id }); setAddingVenue(false); refocusWhere(); }} />
+      )}
+    </>
+  );
+}

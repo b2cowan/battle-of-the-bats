@@ -164,6 +164,7 @@ const STAYS: Record<string, string> = {
   club_sponsor_places: 'where a club sponsor shows: the club, a division, a team or a tournament, never a rep team (Board Ready Stage 6 mig 525)',
   club_sponsorship_packages: 'the club’s sponsorship packages (Board Ready Stage 6 mig 525)',
   club_sponsorship_settings: 'the club’s invoice details for sponsorships (Board Ready Stage 6 mig 525)',
+  club_events: 'the club’s own events — a banquet, an AGM — the club’s, never a team’s (Board Ready Stage 5 mig 556)',
   club_sponsor_deals: 'a deal the club offered a business, its invoice and its link (Board Ready Stage 6 mig 526)',
   club_sponsor_deal_items: 'a club deal’s delivery checklist ticks (Board Ready Stage 6 mig 526)',
   club_sponsor_offers: 'the club’s CASL record of every offer it emailed, insert-only (Board Ready Stage 6 mig 526)',

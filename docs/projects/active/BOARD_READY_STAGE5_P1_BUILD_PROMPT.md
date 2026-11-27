@@ -117,6 +117,18 @@ Open on 2026-11-27 (nothing found that settles them; check again):
 
 ---
 
+**Session 1 done 2026-11-27:** drawn at https://claude.ai/artifact/BmKpU5Z3k4P3Dw1tkgKdUG
+(`BOARD_READY_STAGE5_P1_DRAWINGS.html`) and all 14 asks ruled A the same day. The rulings, as ruled, are in
+`BOARD_READY_PLAN.md` under Stage 5 ("Part 1 Session 1 drawn"). What they add to the build below:
+- A **release hold** over Parts 1 and 2 (precedent `lib/sponsorships-open.ts`), closed on production, open on dev (ruling 7).
+- **One new ClubRow option** for the phone's third line, plus a `TABLE_EXCEPTION_REGISTER.md` entry (ruling 1, F6).
+- An **Events path to add a venue** for anyone who opens Events, through the Venue library's own Add venue window opened
+  `raised` (ruling 10); changing or archiving stays on the venue library's own check.
+- The **league admin** gets the Events capability by default (ruling 11); Events goes into **Programs**, never "Also on
+  your plan", and into the More sheet (ruling 12).
+- Kinds offered: **Banquet, AGM, Other** only (ruling 6). Delete only, no Cancel (ruling 4). Nothing to the Audit log
+  (ruling 14). No year pill, no search; past events in House league's shelf (ruling 13).
+
 ## Session 2: build
 
 ### Facts read from the code (a helper's census, 2026-11-27: re-check each before relying on it)
@@ -167,3 +179,7 @@ Open on 2026-11-27 (nothing found that settles them; check again):
 Artifact walk (20–50 boxes, one action each, exact logins including a registrar and a person given Events, password
 `UATPassword2026!`; include a plan without Events). Commit at the owner's yes. Hand back the commit hashes and the walk
 number.
+
+**Session 2 done 2026-11-27:** built on dev; walk **§583** (https://claude.ai/artifact/WM3HxTd9xb7BKz3CtLjyfq). What was built,
+the one build-time call (team-limited members are not barred: walk Call 1) and what is owed to Part 3 are in
+`BOARD_READY_PLAN.md` under Stage 5, "Part 1 BUILT on dev 2026-11-27".

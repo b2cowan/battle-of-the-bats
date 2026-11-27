@@ -1,5 +1,6 @@
 import { PLAN_CONFIG } from './plan-config';
 import { sponsorshipsOpen } from './sponsorships-open';
+import { eventsOpen } from './events-open';
 import { isOrgBillingSuspended } from './org-billing-access';
 import type { Capability } from './roles';
 import type { Organization } from './types';
@@ -47,6 +48,8 @@ export function hasModuleEntitlement(org: EntitlementOrg, cap: Capability): bool
 export function planCarriesModule(org: EntitlementOrg, cap: Capability): boolean {
   // ⚖ HELD (owner 2026-11-22): no plan carries the Sponsorships place until walk §560 passes — lib/sponsorships-open.ts.
   if (cap === 'module_sponsorships' && !sponsorshipsOpen()) return false;
+  // ⚖ HELD (owner 2026-11-27, Stage 5 Part 1 ask 7A): no plan carries the Events place on production until Part 3 — lib/events-open.ts.
+  if (cap === 'module_events' && !eventsOpen()) return false;
   const plan = PLAN_CONFIG[org.planId];
   if (plan?.moduleEntitlements.includes(cap)) return true;
   return org.enabledAddons.includes(cap);

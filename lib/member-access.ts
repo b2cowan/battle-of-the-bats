@@ -89,6 +89,9 @@ export const MEMBER_PROGRAMS: readonly { module: Capability; label: string }[] =
   { module: 'module_communications', label: 'Communications' },
   { module: 'module_public_site', label: 'Public site' },
   { module: 'module_house_league', label: 'House league' },
+  // Board Ready Stage 5 (round 1 ask 1, Part 1 ask 12): after House league, as in Programs. The invite sentences
+  // (`roleOpensSentence`) don't name it while it is held (lib/events-open.ts): they are not plan-aware.
+  { module: 'module_events', label: 'Events' },
   { module: 'module_tournaments', label: 'Tournaments' },
   { module: 'module_members', label: 'Members' },
 ];

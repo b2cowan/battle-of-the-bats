@@ -1,0 +1,107 @@
+'use client';
+/**
+ * EVENTS — THE LIST (Board Ready Stage 5, Part 1; drawing tab 2; Part 1 asks 1, 5, 13). No tabs, no year pill, no search.
+ *   · Coming events by their first day's month, soonest first, the count on the toolbar ("5 coming up") and the screen's one
+ *     lime "Add an event". Each row is the booking row (ask 1): the day and time lead, the name over its venue, a "Club staff"
+ *     chip only on a staff event, the chevron. On a phone, three lines (name · day and time · venue), `leadOwnLine` (K-34).
+ *   · Past events fold into House league's shelf ("Past events"), opening to past months, newest first (ask 13). An event is
+ *     past the day after its last day.
+ *   · Nothing at all: the empty state. Only past events: "No upcoming events." above the closed shelf. A failed load: one line
+ *     above the list, and the list keeps what it last showed.
+ * Adding closes onto the new event's page with "Event added." (ask 5); a delete comes back here with "Event deleted." (ask 4).
+ */
+import { useEffect, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { ChevronRight, Plus } from 'lucide-react';
+import { ClubRow, ClubRowBand, ClubRowList, ClubSection, EmptyCard, PageLoading, RepChip } from '../RepKit';
+import PageNotice, { useNotice } from '../PageNotice';
+import { groupEvents, eventRowWhen, type ClubEvent, type EventMonth } from '@/lib/club-events';
+import { EVENTS_WORDS as W } from '@/lib/club-events-words';
+import { useClubEvents, withVenue } from './api';
+import EventWindow from './EventWindow';
+import css from './Events.module.css';
+// House league's Past seasons shelf, worn as is (ask 13: past events fold into House league's shipped shelf).
+import hl from '../HouseLeagueHome.module.css';
+
+export default function EventsScreen() {
+  const { slug, data, error, setData } = useClubEvents();
+  const router = useRouter();
+  const [adding, setAdding] = useState(false);
+  const [pastOpen, setPastOpen] = useState(false);
+  const [notice, setNotice] = useNotice();
+  // "Event deleted." arrives with the address (`?said=deleted`), said once and then dropped from it, so a reload doesn't say
+  // it again (the deal page's way: the browser's replaceState, never a router navigation that could remount the page).
+  const search = useSearchParams();
+  const said = useRef(search.get('said'));
+  useEffect(() => {
+    // Said once the list is on screen, so it never fades behind the loading state (/ux 2026-11-27).
+    if (said.current !== 'deleted' || !slug || !data) return;
+    said.current = null;
+    setNotice({ tone: 'good', text: W.toast.deleted });
+    window.history.replaceState(window.history.state, '', `/${slug}/admin/events`);
+  }, [slug, data, setNotice]);
+
+  if (!data && !error) return <PageLoading label={W.loading} />;
+  const today = data?.today ?? '';
+  const { coming, past, pastCount } = groupEvents(data?.events ?? [], today);
+  const comingCount = coming.reduce((n, m) => n + m.events.length, 0);
+  const href = (e: ClubEvent) => `/${slug}/admin/events/${e.id}`;
+  const row = (e: ClubEvent) => (
+    <ClubRow key={e.id} as="link" href={href(e)} lead={eventRowWhen(e)} leadWide leadOwnLine title={e.name} caption={e.location}
+      trail={e.shownTo === 'staff' ? <RepChip>{W.staffChip}</RepChip> : undefined} chevron />
+  );
+  const months = (list: EventMonth[], label: string) => (
+    <ClubRowList inset label={label}>
+      {list.flatMap(m => [
+        <ClubRowBand key={`band-${m.month}`} count={<span className={css.deskOnly}>{m.events.length}</span>}>{m.label}</ClubRowBand>,
+        ...m.events.map(row),
+      ])}
+    </ClubRowList>
+  );
+  const addButton = (
+    <button type="button" className={`btn btn-lime ${css.addButton}`} onClick={() => setAdding(true)}>
+      <Plus size={15} aria-hidden /> {W.add}
+    </button>
+  );
+  const nothing = !!data && data.events.length === 0;
+
+  return (
+    <div className={css.screen}>
+      {notice && <PageNotice notice={notice} />}
+      {error && <p className={css.loadFailed} role="alert">{error}</p>}
+      {nothing ? (
+        <ClubSection even>
+          <EmptyCard title={W.list.emptyTitle} action={addButton}>{W.list.emptyBody}</EmptyCard>
+        </ClubSection>
+      ) : data && (
+        <>
+          <div className={css.toolbar}>
+            {comingCount > 0 && <span className={css.count}>{W.comingCount(comingCount)}</span>}
+            <span className={css.grow} />
+            {addButton}
+          </div>
+          {coming.length > 0
+            ? <ClubSection list>{months(coming, W.place)}</ClubSection>
+            : <p className={css.noneComing}>{W.list.noneComing}</p>}
+          {pastCount > 0 && (
+            <section className={hl.shelf} aria-labelledby="ev-past-heading">
+              <button type="button" className={hl.shelfToggle} aria-expanded={pastOpen} aria-controls="ev-past-list"
+                onClick={() => setPastOpen(o => !o)}>
+                <h2 id="ev-past-heading" className={hl.shelfTitle}>{W.list.past}</h2>
+                <span className={hl.shelfCount}>{pastCount}</span>
+                <ChevronRight size={16} aria-hidden className={`${hl.shelfChevron}${pastOpen ? ` ${hl.shelfChevronOpen}` : ''}`} />
+              </button>
+              {pastOpen && <div id="ev-past-list">{months(past, W.list.past)}</div>}
+            </section>
+          )}
+        </>
+      )}
+      {adding && data && (
+        <EventWindow slug={slug} event={null} venues={data.venues}
+          onVenueAdded={v => setData(d => (d ? { ...d, venues: withVenue(d.venues, v) } : d))}
+          onAdded={e => router.push(`${href(e)}?said=added`)}
+          onClose={() => setAdding(false)} />
+      )}
+    </div>
+  );
+}

@@ -17,12 +17,13 @@ import { canReadVenueLibrary } from '@/lib/venue-library';
 import { isTournamentTier, orgSettingsOnTournamentSide } from '@/lib/billing-urls';
 import { adminListsOrgPages } from '@/lib/premium-org-pages';
 import { useCurrentOrgCoachAccess, coachDoorFor } from '@/lib/use-current-org-coach-access';
-import { kitPrograms, kitOrgLinks, kitBillingLink, adminHelpHref, clubProgramOrder, clubTournamentsDoor, kitPortalDoors, personClubShape, personOnlyProgram, kitCalendarLink, kitSchedulesLink, kitPermitsLink, kitCommunicationsLink, kitSponsorshipsLink, kitOrgPlace, litClubPlace, clubPlaceGroups, orgTabs, showsOrgBoard, isTournamentEventShell, tournamentSettingsTabs, canOpenPdfSettings, type KitLink, type PlaceTab } from '@/lib/admin-kit-nav';
+import { kitPrograms, kitOrgLinks, kitBillingLink, adminHelpHref, clubProgramOrder, clubTournamentsDoor, kitPortalDoors, personClubShape, personOnlyProgram, kitCalendarLink, kitSchedulesLink, kitPermitsLink, kitCommunicationsLink, kitSponsorshipsLink, kitEventsLink, kitOrgPlace, litClubPlace, clubPlaceGroups, orgTabs, showsOrgBoard, isTournamentEventShell, tournamentSettingsTabs, canOpenPdfSettings, type KitLink, type PlaceTab } from '@/lib/admin-kit-nav';
 import { deskTournamentGroups, kitTournamentGroups } from './kit-tournament-groups';
 import type { TourGroup } from '../admin-nav-config';
 import { useClubBrief } from './club/ClubBriefProvider';
 import { opensCommunications, placeFacts } from '@/lib/club-communications-place';
 import { opensSponsorships } from '@/lib/club-sponsorships-place';
+import { opensEvents } from '@/lib/club-events-place';
 
 /**
  * The Organization links alone — what `useAdminKitNav` builds for the rail, without the rest of it. Organization's frame and
@@ -111,6 +112,16 @@ export function useSponsorshipsLink() {
   return kitSponsorshipsLink({ base, opens, isCanceled, tournamentTier: isTournamentTier(currentOrg?.planId) });
 }
 
+/** Events' row (Board Ready Stage 5) or null — the rail, the More sheet and the bar read this one answer, which is the one the
+ *  place's layout and its routes ask (`opensEvents`). */
+export function useEventsLink() {
+  const { currentOrg, userRole, userCapabilities } = useOrg();
+  const { base, isCanceled } = useOrgLinks();
+  const opens = !!currentOrg && !!userRole
+    && opensEvents({ role: userRole, capabilities: userCapabilities }, currentOrg);
+  return kitEventsLink({ base, opens, isCanceled, tournamentTier: isTournamentTier(currentOrg?.planId) });
+}
+
 export function useAdminKitNav() {
   const pathname = usePathname();
   const { currentOrg, userRole, userCapabilities, canOpen } = useOrg();
@@ -154,6 +165,7 @@ export function useAdminKitNav() {
   const permitsLink = usePermitsLink();
   const communicationsLink = useCommunicationsLink();
   const sponsorshipsLink = useSponsorshipsLink();
+  const eventsLink = useEventsLink();
   const billingLink = kitBillingLink({ orgSlug, planId: currentOrg?.planId, accountKind: currentOrg?.accountKind, role: userRole, capabilities: userCapabilities });
   // The person's own Coaches Portal door — the rail's foot and the More sheet's "You" both show it.
   const coachAccess = useCurrentOrgCoachAccess(currentOrg?.slug, !isCanceled);
@@ -178,6 +190,7 @@ export function useAdminKitNav() {
   const orgShowsBoard = !isTournamentTier(currentOrg?.planId) && showsOrgBoard({ role: userRole, orgLinks, isTeamWorkspace });
   const placeGroups = tournamentOnly || isCanceled ? [] : clubPlaceGroups<KitLink>({
     programs: navPrograms, alsoOnPlan, organization: kitOrgPlace({ base, orgLinks, tournamentOnly, showsBoard: orgShowsBoard }), communications: communicationsLink, sponsorships: sponsorshipsLink,
+    events: eventsLink,
   });
   const litPlace = litClubPlace(pathname, base, billingLink);
   const onTournaments = pathname.startsWith(`${base}/tournaments`);

@@ -1,0 +1,1147 @@
+<title>Events Part 1 Drawings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: sticky numbered tabs (one decision each) → a View row where a tab compares → framed true-size specimens with their explanation beside them; the last tab is the owner's asks with a paste-back. */
+:root {
+  /* document chrome: a cool neutral, so the warm product frames read as specimens */
+  --doc-bg: #EDEFF1; --doc-panel: #FFFFFF; --doc-ink: #1C2127; --doc-soft: #4C5560; --doc-line: rgba(28,33,39,0.12);
+  --doc-accent: #2F5D8A; --doc-accent-soft: rgba(47,93,138,0.10); --doc-red: #A3261B; --doc-red-bg: rgba(163,38,27,0.10);
+  --tag-new: #2E6B2F; --tag-new-bg: rgba(46,107,47,0.12); --tag-re: #8A5A0B; --tag-re-bg: rgba(138,90,11,0.12); --tag-same: #4C5560; --tag-same-bg: rgba(76,85,96,0.10);
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", Inter, system-ui, sans-serif;
+  --font-data: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* the product's warm palette (globals.css warm block), fixed inside every frame */
+  --home-paper: #F8F4ED; --home-card: #FFFFFF; --home-ink: #241E15; --home-ink-soft: #4A4235; --home-dim: #615A54; --home-faint: #7A726A;
+  --home-line: rgba(70,55,30,0.12); --home-line-strong: rgba(70,55,30,0.20); --home-olive: #57651E; --home-olive-soft: rgba(87,101,30,0.10);
+  --lime: #D9F99D; --lime-ink: #241E15; --warn: #8A5A0B; --warn-bg: rgba(138,90,11,0.10); --amber: #F59E0B;
+  --danger-ink: #B91C1C; --danger-bg: rgba(239,68,68,0.08); --danger-line: rgba(239,68,68,0.35); --good: #2E6B2F; --good-bg: rgba(46,107,47,0.10); --err: #B03A22;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--doc-bg); color: var(--doc-ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--doc-panel); }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 60px; }
+header.top { display: grid; gap: 6px; margin-bottom: 14px; }
+.eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--doc-soft); font-weight: 600; }
+h1 { font-family: var(--font-head); font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
+.lead { margin: 0; color: var(--doc-soft); max-width: 84ch; }
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; display: flex; gap: 4px; padding: 5px; overflow-x: auto; }
+nav.tabs button { flex: 0 0 auto; border: 0; background: none; color: var(--doc-soft); font: inherit; font-weight: 600; padding: 8px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { background: var(--doc-accent-soft); color: var(--doc-accent); }
+nav.tabs button:focus-visible, .btnDoc:focus-visible, .mark:focus-visible, .tag:focus-visible, .fl:focus-visible, .seg button:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: 2px; }
+.viewRow { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; flex-wrap: wrap; }
+.viewRow .lbl { font-size: 12px; font-weight: 600; color: var(--doc-soft); }
+/* ONE white track, two options (the kit's ViewSwitch look) */
+.seg { display: inline-flex; background: #FFFFFF; border: 1px solid rgba(70,55,30,0.20); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: none; font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; color: #4A4235; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: rgba(87,101,30,0.14); color: #3E4815; font-weight: 600; }
+section.pane { display: grid; gap: 18px; margin-top: 14px; }
+.pane h2 { font-family: var(--font-head); font-size: 20px; margin: 0; text-wrap: balance; }
+.pane > p { margin: 0; max-width: 88ch; color: var(--doc-soft); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 18px; align-items: start; }
+.stack { display: grid; gap: 18px; min-width: 0; }
+.spec { min-width: 0; display: grid; gap: 8px; }
+.specHead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.specHead b { font-size: 13px; }
+.chrome { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-soft); }
+.scroll { overflow-x: auto; padding: 14px; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; }
+.explain { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.explain h3 { margin: 0; font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.explain p, .explain li { margin: 0; color: var(--doc-soft); }
+.explain ul, .explain ol { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.explain b { color: var(--doc-ink); }
+.tag { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; padding: 2px 6px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); vertical-align: middle; }
+.tag.new { color: var(--tag-new); background: var(--tag-new-bg); }
+.tag.re { color: var(--tag-re); background: var(--tag-re-bg); }
+.tag.same { color: var(--tag-same); background: var(--tag-same-bg); }
+.mark { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #2F5D8A; color: #fff; font-size: 11px; font-weight: 700; border: 0; cursor: pointer; vertical-align: middle; flex: 0 0 auto; font-family: var(--font-ui); }
+.fl { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 6px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); color: var(--doc-red); background: var(--doc-red-bg); vertical-align: middle; }
+.diffs .same-part { opacity: 0.22; }
+.docTbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.docTbl th { text-align: left; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--doc-soft); padding: 6px 8px; border-bottom: 1px solid var(--doc-line); }
+.docTbl td { padding: 8px; border-bottom: 1px solid var(--doc-line); vertical-align: top; color: var(--doc-ink); }
+.docTbl td.s { color: var(--doc-soft); }
+
+/* ─── product specimens (warm, fixed look) ─── */
+.frame { background: var(--home-paper); color: var(--home-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; border-radius: 8px; }
+/* true size: the content box is the product's reading (960) or table (1200) width */
+.adm { box-sizing: content-box; width: 960px; padding: 22px 28px 28px; display: grid; gap: 16px; }
+.adm.wide { width: 1200px; }
+.adm.w620 { width: 620px; } .adm.w560 { width: 560px; } .adm.w700 { width: 700px; } .adm.w520 { width: 520px; }
+.fam { box-sizing: content-box; width: 640px; padding: 28px 40px; }
+.phone { width: 390px; overflow: hidden; border: 1px solid var(--home-line-strong); border-radius: 22px; }
+.phead { display: grid; gap: 2px; padding-bottom: 12px; border-bottom: 1px solid var(--home-line); }
+.phead .back { font-size: 13px; color: var(--home-ink-soft); }
+.phead .ttl { font-family: var(--font-head); font-size: 20px; font-weight: 700; margin: 0; }
+.phead .sub { font-size: 13px; color: var(--home-dim); }
+.lockLine { font-size: 13px; color: var(--home-ink-soft); padding: 9px 13px; background: var(--home-card); border: 1px solid var(--home-line); border-left: 3px solid var(--home-dim); border-radius: 8px; }
+.card { background: var(--home-card); border: 1px solid var(--home-line); border-radius: 8px; padding: 16px 20px; display: grid; gap: 12px; }
+.cardTop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cardH { font-size: 16px; font-weight: 700; margin: 0; flex: 1; }
+.cardSum { font-size: 13px; color: var(--home-dim); }
+.lede { font-size: 14px; color: var(--home-ink-soft); margin: 0; flex: 1; }
+.lineTop { display: flex; align-items: center; gap: 12px; }
+/* band / group labels: the display face, uppercase, secondary ink (RepKit .rowBand) — mono is only for readouts */
+.capL { font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); }
+.btnOut { font: inherit; font-size: 14px; background: var(--home-card); color: var(--home-ink); border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 7px 14px; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
+.btnLime { font: inherit; font-size: 14px; font-weight: 600; background: var(--lime); color: var(--lime-ink); border: 0; border-radius: 8px; padding: 8px 14px; white-space: nowrap; }
+.btnLime.big { font-size: 16px; padding: 12px 20px; display: block; text-align: center; }
+.door { font-size: 14px; font-weight: 650; color: var(--home-olive); }
+.rlist { border: 1px solid var(--home-line); border-radius: 8px; overflow: hidden; background: var(--home-card); }
+.band { display: flex; align-items: center; gap: 8px; padding: 6px 14px; background: var(--home-paper); border-top: 1px solid var(--home-line); border-bottom: 1px solid var(--home-line); font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); }
+.band:first-child { border-top: 0; }
+.band .bc { font-family: var(--font-data); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; text-transform: none; }
+.qrow { display: grid; grid-template-columns: 30px minmax(0,1fr) 22px; gap: 8px; align-items: center; padding: 9px 14px 9px 6px; min-height: 52px; background: var(--home-card); }
+.qrow + .qrow { border-top: 1px solid var(--home-line); }
+.qrow.nogrip { grid-template-columns: minmax(0,1fr) 22px; padding-left: 14px; }
+.grip { color: var(--home-dim); font-size: 16px; text-align: center; }
+.qt { font-size: 14px; font-weight: 650; color: var(--home-ink); }
+.qc { font-size: 12px; color: var(--home-dim); margin-top: 1px; }
+.chev { color: var(--home-dim); font-size: 18px; text-align: right; }
+.chipH { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; padding: 1px 5px; border-radius: 4px; background: rgba(70,55,30,0.08); color: var(--home-dim); margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+.chip { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--home-olive-soft); color: var(--home-olive); letter-spacing: 0.03em; white-space: nowrap; }
+.chip.warn { background: var(--warn-bg); color: var(--warn); }
+.chip.good { background: var(--good-bg); color: var(--good); }
+.fixedGrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.fixedGrid ul { margin: 4px 0 0; padding-left: 16px; font-size: 14px; color: var(--home-ink); display: grid; gap: 3px; }
+.small { font-size: 12px; color: var(--home-dim); margin: 0; }
+.empty { display: grid; gap: 4px; padding: 18px; border: 1px dashed var(--home-line-strong); border-radius: 8px; text-align: center; }
+.empty b { font-size: 14px; }
+.facts { display: grid; grid-template-columns: 170px minmax(0,1fr); gap: 10px 16px; margin: 0; font-size: 14px; }
+.facts dt { color: var(--home-dim); }
+.facts dd { margin: 0; color: var(--home-ink); }
+.facts dd .s { display: block; font-size: 12px; color: var(--home-dim); }
+/* windows */
+.dimmer { background: rgba(36,30,21,0.18); padding: 28px; border-radius: 8px; }
+.win { width: 600px; background: var(--home-card); border: 1px solid rgba(87,101,30,0.30); border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 6px 28px rgba(36,30,21,0.12); }
+.win.sm { width: 460px; }
+.whead { display: flex; gap: 8px; align-items: flex-start; padding: 17px 22px 6px; }
+.wtitle { font-size: 16px; font-weight: 700; line-height: 1.25; margin: 0; }
+.wmeta { font-size: 12px; color: var(--home-dim); margin-top: 3px; }
+.ico { width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 8px; color: var(--home-ink-soft); font-size: 15px; flex: 0 0 auto; }
+.wbody { padding: 8px 22px 16px; display: grid; gap: 14px; }
+.wfoot { display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 13px 22px; border-top: 1px solid var(--home-line); }
+.wfoot .fs { margin-right: auto; font-size: 13px; color: var(--home-dim); }
+.sec { border-top: 1px solid var(--home-line); padding-top: 12px; display: grid; gap: 10px; }
+.secH { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--home-dim); margin: 0; display: flex; gap: 8px; align-items: center; }
+.notDrawn { font-size: 12px; color: var(--home-faint); font-style: italic; }
+.recAct { font-size: 14px; color: var(--home-ink-soft); display: inline-flex; gap: 6px; align-items: center; }
+/* fields */
+.fld { display: grid; gap: 5px; }
+.fld .l { font-size: 13px; font-weight: 600; color: var(--home-ink); }
+.req { color: var(--home-ink); }
+.inp { border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 8px 11px; font-size: 14px; background: #fff; color: var(--home-ink); min-height: 38px; }
+.inp.ta { min-height: 76px; }
+.inp.sel { display: flex; justify-content: space-between; align-items: center; }
+.inp.err { border-color: var(--err); }
+.inp.locked { background: #F6F3EE; color: var(--home-dim); }
+.hint { font-size: 12px; color: var(--home-dim); }
+.errL { font-size: 12px; color: var(--err); font-weight: 600; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.swRows { display: grid; }
+.sw { display: grid; grid-template-columns: minmax(0,1fr) 44px; gap: 12px; align-items: center; padding: 10px 0; }
+.sw + .sw { border-top: 1px solid var(--home-line); }
+.sw .t { font-size: 14px; color: var(--home-ink); font-weight: 600; }
+.sw .h { font-size: 12px; color: var(--home-dim); font-weight: 400; display: block; margin-top: 1px; }
+.sw.off { opacity: 0.5; }
+.tog { width: 44px; height: 26px; border-radius: 13px; background: rgba(70,55,30,0.22); position: relative; }
+.tog::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+.tog.on { background: var(--home-olive); }
+.tog.on::after { left: 21px; }
+.nudge { font-size: 13px; color: var(--home-ink); background: #fff; border: 1px solid var(--home-line); border-left: 3px solid var(--home-olive); border-radius: 8px; padding: 8px 12px; }
+.radioRow { display: grid; grid-template-columns: 20px minmax(0,1fr); gap: 8px; padding: 10px 12px; border: 1px solid var(--home-line-strong); border-radius: 8px; }
+.radioRow.on { border-color: var(--home-olive); background: var(--home-olive-soft); }
+.dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--home-line-strong); margin-top: 2px; }
+.radioRow.on .dot { border: 5px solid var(--home-olive); }
+.radioRow .t { font-size: 14px; font-weight: 600; }
+.radioRow .h { font-size: 12px; color: var(--home-dim); }
+.box { width: 18px; height: 18px; border: 1.5px solid var(--home-line-strong); border-radius: 4px; flex: 0 0 auto; background: #fff; display: inline-grid; place-items: center; font-size: 12px; color: #fff; }
+.box.on { background: var(--home-olive); border-color: var(--home-olive); }
+.box.off { opacity: 0.5; }
+.tick { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--home-ink); }
+.tick.off { color: var(--home-dim); }
+/* family page */
+.famH { font-family: var(--font-head); font-size: 26px; font-weight: 700; margin: 4px 0 2px; }
+.famSub { font-size: 14px; color: var(--home-dim); margin: 0; }
+.fsec { display: grid; gap: 12px; padding: 20px 0; border-top: 1px solid var(--home-line); }
+.fsecH { font-size: 18px; font-weight: 700; margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.fsecH .rm { font-size: 13px; font-weight: 500; color: var(--home-olive); }
+.divLine { font-size: 14px; color: var(--home-ink); background: #fff; border: 1px solid var(--home-line); border-radius: 8px; padding: 10px 12px; }
+.divLine .s { display: block; font-size: 12px; color: var(--home-dim); }
+.friends { border-left: 2px solid var(--home-line-strong); padding-left: 12px; display: grid; gap: 4px; }
+.subH { font-size: 14px; font-weight: 700; margin: 0; }
+.club { display: grid; gap: 12px; }
+.notice { font-size: 13px; color: var(--home-ink-soft); background: #fff; border: 1px solid var(--home-line); border-left: 3px solid var(--home-olive); border-radius: 8px; padding: 10px 13px; line-height: 1.5; }
+.healthL { font-size: 12px; color: var(--home-faint); }
+.choices { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+.choices span { display: inline-flex; gap: 7px; align-items: center; }
+.rad { width: 16px; height: 16px; border: 1.5px solid var(--home-line-strong); border-radius: 50%; display: inline-block; background: #fff; }
+.rad.on { border: 5px solid var(--home-olive); }
+.fileGot { display: flex; gap: 10px; align-items: center; font-size: 14px; padding: 8px 11px; border: 1px solid var(--home-line); border-radius: 8px; background: #fff; flex-wrap: wrap; }
+.fileGot.bad { border-color: rgba(176,58,34,0.35); }
+.bar { flex: 1 1 120px; height: 6px; border-radius: 3px; background: rgba(70,55,30,0.12); position: relative; overflow: hidden; }
+.bar::after { content: ""; position: absolute; inset: 0 40% 0 0; background: var(--home-olive); }
+.pdf { font-size: 10px; font-weight: 800; color: #fff; background: #A13A2A; border-radius: 3px; padding: 2px 4px; letter-spacing: 0.04em; }
+.txtDoc { font-size: 10px; font-weight: 800; color: #fff; background: #6B6255; border-radius: 3px; padding: 2px 4px; letter-spacing: 0.04em; }
+.docBlock { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--home-line); border-radius: 8px; background: #fff; }
+.docName { display: flex; gap: 8px; align-items: center; font-size: 15px; font-weight: 700; }
+.waiverBox { max-height: 96px; overflow: hidden; font-size: 13px; color: var(--home-ink-soft); border: 1px solid var(--home-line); border-radius: 6px; padding: 8px 10px; background: #FBF9F5; }
+.globalErr { font-size: 14px; color: var(--home-ink); background: #fff; border: 1px solid rgba(176,58,34,0.35); border-left: 3px solid var(--err); border-radius: 8px; padding: 10px 13px; }
+.collapsedSec { font-size: 13px; color: var(--home-dim); padding: 12px 0; border-top: 1px solid var(--home-line); }
+/* phone */
+.pbar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--home-line); background: var(--home-card); font-size: 15px; font-weight: 700; }
+.pbar .sm { display: block; font-size: 12px; font-weight: 400; color: var(--home-dim); }
+.pbody { padding: 14px 16px 20px; display: grid; gap: 12px; }
+.phone .qrow { grid-template-columns: 44px minmax(0,1fr) 22px; padding-left: 4px; min-height: 60px; }
+.phone .grip { width: 44px; height: 44px; border: 1px solid var(--home-line-strong); border-radius: 8px; display: grid; place-items: center; }
+.phone .card { padding: 14px 14px; }
+/* table */
+.toolbar { display: flex; align-items: center; gap: 8px; }
+.toolbar .sp { flex: 1; }
+.pill { font-size: 14px; border: 1px solid var(--home-line-strong); background: #fff; border-radius: 999px; padding: 6px 12px; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.pill.olive { border-color: rgba(87,101,30,0.45); color: var(--home-olive); font-weight: 600; }
+.amberN { background: #FDE9C4; color: #7A4B05; border-radius: 999px; font-size: 12px; font-weight: 700; padding: 0 7px; }
+.search { width: 16rem; border: 1px solid var(--home-line-strong); border-radius: 999px; padding: 6px 12px; font-size: 14px; color: #8F877E; background: #fff; }
+.sq { font-size: 14px; border: 1px solid var(--home-line-strong); background: #fff; border-radius: 8px; padding: 6px 12px; white-space: nowrap; }
+.sq.on { border-color: var(--home-olive); color: var(--home-olive); font-weight: 600; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; border: 1px solid var(--home-line); border-radius: 8px; overflow: hidden; }
+.tbl th { font-family: var(--font-head); text-transform: uppercase; font-size: 11px; letter-spacing: 0.06em; color: var(--home-dim); text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--home-line); font-weight: 700; }
+.tbl td { padding: 10px 12px; border-bottom: 1px solid var(--home-line); vertical-align: top; }
+.tbl td .s { display: block; font-size: 12px; color: var(--home-dim); }
+.tbl .nm { font-weight: 650; }
+.tbl th.new, .tbl td.new { background: rgba(46,107,47,0.05); }
+.menuWrap { position: relative; }
+.menu { position: absolute; right: 0; top: 42px; width: 330px; background: #fff; border: 1px solid var(--home-line-strong); border-radius: 9px; box-shadow: 0 8px 26px rgba(36,30,21,0.16); padding: 6px; z-index: 2; display: grid; gap: 1px; }
+.mi { padding: 7px 10px; border-radius: 7px; display: grid; gap: 1px; font-size: 14px; }
+.mi .h { font-size: 12px; color: var(--home-dim); }
+.mi.g { font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); padding-top: 10px; }
+.mi.ck { display: flex; gap: 8px; align-items: center; }
+.mdiv { height: 1px; background: var(--home-line); margin: 4px 6px; }
+.boardRow { display: grid; grid-template-columns: 44px minmax(0,1fr) 90px 40px 40px 44px; gap: 8px; align-items: center; padding: 8px 12px; font-size: 14px; background: #fff; border: 1px solid var(--home-line); border-radius: 8px; }
+.noteMk { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--home-olive-soft); color: var(--home-olive); font-size: 14px; }
+.pop { width: 340px; background: #fff; border: 1px solid var(--home-line-strong); border-radius: 10px; box-shadow: 0 8px 26px rgba(36,30,21,0.16); padding: 12px 14px; display: grid; gap: 8px; margin: 6px 0 0 auto; }
+.popTitle { font-size: 14px; font-weight: 700; margin: 0; }
+.popQuote { font-size: 14px; color: var(--home-ink-soft); margin: 0; }
+.popFoot { font-size: 12px; color: var(--home-dim); margin: 0; border-top: 1px solid var(--home-line); padding-top: 8px; }
+/* asks */
+.ask { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.ask h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; text-wrap: balance; }
+.ask .why { margin: 0; color: var(--doc-soft); max-width: 90ch; }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--doc-line); cursor: pointer; }
+.opt:has(input:checked) { border-color: var(--doc-accent); background: var(--doc-accent-soft); }
+.opt input { margin-top: 3px; accent-color: var(--doc-accent); }
+.opt .rec { font-size: 11px; font-weight: 700; color: var(--doc-accent); margin-left: 6px; }
+textarea { width: 100%; min-height: 54px; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--doc-line); background: var(--doc-bg); color: var(--doc-ink); }
+.btnDoc { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--doc-line); background: var(--doc-panel); color: var(--doc-ink); cursor: pointer; }
+.btnDoc.primary { background: var(--doc-accent); border-color: var(--doc-accent); color: #fff; }
+:root[data-theme="dark"] .btnDoc.primary { color: #0B1520; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btnDoc.primary { color: #0B1520; } }
+pre.out { white-space: pre-wrap; background: var(--doc-bg); border: 1px solid var(--doc-line); border-radius: 8px; padding: 12px; font-size: 13px; min-height: 80px; overflow-x: auto; }
+dialog.note { max-width: min(620px, calc(100vw - 32px)); border: 1px solid var(--doc-line); border-radius: 12px; background: var(--doc-panel); color: var(--doc-ink); padding: 18px 20px; }
+dialog.note::backdrop { background: rgba(0,0,0,0.35); }
+dialog.note h3 { margin: 0 0 8px; font-size: 15px; }
+dialog.note p { margin: 0 0 10px; color: var(--doc-soft); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* ─── Stage 6 additions ─── */
+/* the portal's joined money band (MoneySummaryBand): one frame, a hairline between figures */
+.mband { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); background: var(--home-card); border: 1px solid var(--home-line); border-radius: 8px; }
+.mband > div { padding: 11px 16px; display: grid; gap: 2px; }
+.mband > div + div { border-left: 1px solid var(--home-line); }
+.mband .ml { font-size: 12px; color: var(--home-dim); }
+.mband .mv { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--home-ink); }
+.mband .mc { font-size: 12px; color: var(--home-dim); }
+/* on a phone: figure ROWS, never tiles */
+.frows { background: var(--home-card); border: 1px solid var(--home-line); border-radius: 8px; }
+.frow { display: grid; grid-template-columns: minmax(0,1fr) auto 14px; gap: 10px; align-items: center; padding: 11px 14px; min-height: 52px; }
+.frow + .frow { border-top: 1px solid var(--home-line); }
+.frow .fl1 { font-size: 14px; font-weight: 600; } .frow .fc { display: block; font-size: 12px; color: var(--home-dim); font-weight: 400; }
+.frow .fv { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.tbl th.num { text-align: right; }
+.ptabs { display: flex; gap: 22px; border-bottom: 1px solid var(--home-line); font-size: 14px; }
+.ptabs span { padding: 8px 0 9px; color: var(--home-ink-soft); }
+.ptabs span.on { color: var(--home-ink); font-weight: 700; box-shadow: inset 0 -2px 0 var(--home-olive); }
+.stP { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(70,55,30,0.08); color: var(--home-ink-soft); white-space: nowrap; }
+.stP.paid { background: var(--good-bg); color: var(--good); }
+.stP.inv { background: var(--warn-bg); color: var(--warn); }
+.stP.off { background: var(--home-olive-soft); color: var(--home-olive); }
+.callout { font-size: 14px; color: var(--home-ink); background: #fff; border: 1px solid var(--home-line); border-left: 3px solid var(--home-olive); border-radius: 8px; padding: 12px 14px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.callout .ct { flex: 1 1 260px; display: grid; gap: 2px; }
+.callout .ct b { font-size: 15px; }
+.callout .ct span { font-size: 13px; color: var(--home-ink-soft); }
+.ck { display: grid; grid-template-columns: 22px minmax(0,1fr) auto; gap: 10px; align-items: start; padding: 10px 0; }
+.ck + .ck { border-top: 1px solid var(--home-line); }
+.ck .t { font-size: 14px; font-weight: 600; } .ck .h { display: block; font-size: 12px; color: var(--home-dim); font-weight: 400; }
+.ck .when { font-size: 12px; color: var(--home-dim); white-space: nowrap; }
+.logoT { width: 64px; height: 32px; border: 1px solid var(--home-line); border-radius: 5px; display: grid; place-items: center; font-size: 10px; font-weight: 800; letter-spacing: 0.02em; background: #fff; color: var(--home-ink); flex: 0 0 auto; text-align: center; line-height: 1.1; padding: 0 3px; }
+.logoT.none { border-style: dashed; color: var(--home-faint); font-weight: 600; }
+.lg1 { color: #1F5E8C; } .lg2 { color: #8A3B12; } .lg3 { color: #2E6B2F; } .lg4 { color: #6B2E7A; }
+.srow { display: grid; grid-template-columns: 64px minmax(0,1fr) auto 22px; gap: 12px; align-items: center; padding: 10px 14px; min-height: 56px; background: var(--home-card); }
+.srow + .srow { border-top: 1px solid var(--home-line); }
+.srow .nm { font-size: 14px; font-weight: 650; } .srow .cap { display: block; font-size: 12px; color: var(--home-dim); }
+.srow.ended { opacity: 0.55; }
+.place { display: inline-flex; gap: 5px; align-items: center; font-size: 12px; color: var(--home-ink-soft); }
+.place::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--home-olive); }
+/* the business's page */
+.pub { box-sizing: content-box; width: 640px; padding: 0 0 28px; }
+.pubBand { background: #2B3A1C; color: #F4F1E6; padding: 14px 40px; display: flex; gap: 12px; align-items: center; border-radius: 8px 8px 0 0; }
+.pubBand .crest { width: 34px; height: 34px; border-radius: 50%; background: #D9F99D; color: #2B3A1C; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.pubBand b { font-size: 16px; }
+.pubIn { padding: 22px 40px 0; display: grid; gap: 18px; }
+.phone .pubBand { padding: 12px 16px; border-radius: 0; }
+.phone .pubIn { padding: 16px 16px 0; }
+.pkg { border: 1px solid var(--home-line); border-radius: 8px; background: #fff; padding: 16px; display: grid; gap: 10px; }
+.pkg .pr { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pkg ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.sumT { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sumT td { padding: 6px 0; border-top: 1px solid var(--home-line); }
+.sumT tr:first-child td { border-top: 0; }
+.sumT tr.tot td { font-weight: 700; border-top: 1px solid var(--home-line-strong); }
+.payOpt { display: grid; grid-template-columns: 20px minmax(0,1fr); gap: 8px; padding: 12px; border: 1px solid var(--home-line-strong); border-radius: 8px; background: #fff; }
+.payOpt.on { border-color: var(--home-olive); background: var(--home-olive-soft); }
+.payOpt .t { font-size: 15px; font-weight: 650; } .payOpt .h { font-size: 13px; color: var(--home-dim); }
+.receipt { border: 1px solid var(--home-line); border-radius: 8px; background: #fff; padding: 16px; display: grid; gap: 8px; }
+.receipt .rt { font-size: 18px; font-weight: 700; margin: 0; }
+/* email */
+.mail { width: 600px; background: #fff; border: 1px solid var(--home-line); border-radius: 8px; overflow: hidden; color: #241E15; }
+.mailHd { padding: 12px 18px; border-bottom: 1px solid var(--home-line); font-size: 13px; display: grid; gap: 2px; background: #FBF9F5; }
+.mailHd span { color: var(--home-dim); }
+.mailBd { padding: 22px 28px; display: grid; gap: 12px; font-size: 15px; line-height: 1.55; }
+.mailBd p { margin: 0; }
+.mailBtn { justify-self: start; background: #2B3A1C; color: #F4F1E6; font-weight: 700; padding: 11px 18px; border-radius: 8px; font-size: 15px; }
+.mailFt { padding: 14px 28px 20px; border-top: 1px solid var(--home-line); font-size: 12px; color: var(--home-dim); display: grid; gap: 4px; }
+/* invoice paper: Letter at 96 dpi is 816 px wide */
+.paper { width: 816px; background: #fff; color: #1d1d1d; font-family: Helvetica, Arial, sans-serif; border: 1px solid #d6d2ca; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+.paper .acc { height: 8px; background: #2B3A1C; }
+.paper .pin { padding: 34px 56px 40px; display: grid; gap: 18px; font-size: 13px; }
+.paper .idb { display: flex; justify-content: space-between; gap: 20px; }
+.paper .idb b { font-size: 16px; display: block; }
+.paper h4 { font-size: 26px; margin: 0; letter-spacing: 0.01em; }
+.paper .subl { color: #555; margin-top: 2px; }
+.paper .pfig { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #d6d2ca; border-radius: 4px; }
+.paper .pfig > div { padding: 10px 14px; } .paper .pfig > div + div { border-left: 1px solid #d6d2ca; }
+.paper .pfig span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; }
+.paper .pfig b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.paper .lab { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #666; font-weight: 700; margin-bottom: 4px; }
+.paper table { width: 100%; border-collapse: collapse; }
+.paper th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; border-bottom: 1px solid #bbb; padding: 6px 0; }
+.paper td { padding: 8px 0; border-bottom: 1px solid #e3e0da; vertical-align: top; }
+.paper td.r, .paper th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.paper .inc { margin: 4px 0 0; padding-left: 16px; color: #444; }
+.paper .tt td { border-bottom: 0; padding: 4px 0; }
+.paper .tt tr.big td { font-weight: 700; font-size: 15px; border-top: 1px solid #bbb; padding-top: 8px; }
+.paper .stamp { display: inline-block; border: 2px solid #2E6B2F; color: #2E6B2F; font-weight: 800; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 4px; font-size: 13px; }
+.paper .foot { color: #777; font-size: 11px; display: flex; justify-content: space-between; border-top: 1px solid #e3e0da; padding-top: 8px; }
+.paper.mini { width: 816px; }
+/* public club site */
+.site { box-sizing: content-box; width: 960px; padding: 0 0 22px; }
+.siteBar { background: #2B3A1C; color: #F4F1E6; padding: 12px 28px; display: flex; gap: 22px; align-items: center; font-size: 14px; border-radius: 8px 8px 0 0; }
+.siteBar b { font-size: 16px; margin-right: auto; }
+.siteIn { padding: 20px 28px 0; display: grid; gap: 14px; }
+.strip { display: grid; grid-template-columns: repeat(auto-fill, 184px); gap: 12px; }
+.strip > div { min-height: 72px; border: 1px solid var(--home-line); border-radius: 8px; background: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; text-align: center; padding: 6px; }
+.byLine { display: inline-flex; gap: 10px; align-items: center; font-size: 13px; color: var(--home-dim); border: 1px solid var(--home-line); background: #fff; border-radius: 8px; padding: 6px 10px; }
+.pcard { background: #fff; border: 1px solid var(--home-line); border-radius: 8px; padding: 12px 14px; display: grid; grid-template-columns: minmax(0,1fr) 18px; gap: 4px 8px; }
+.pcard .nm { font-size: 15px; font-weight: 650; } .pcard .s { font-size: 13px; color: var(--home-dim); grid-column: 1; }
+.pcard .chev { grid-row: 1 / span 3; grid-column: 2; align-self: start; }
+.pband { font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); display: flex; gap: 8px; padding-top: 4px; }
+.lockedRow { opacity: 0.6; }
+.planTbl td.y { color: var(--tag-new); font-weight: 700; }
+.planTbl td.n { color: var(--doc-soft); }
+.chip.q { background: rgba(70,55,30,0.08); color: var(--home-dim); }
+.phone .btnLime, .phone .btnOut { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.phone .ptabs span { padding: 12px 0; }
+.phone .ck { min-height: 44px; align-items: center; }
+.tap44 { min-width: 44px; min-height: 44px; padding: 0 10px; }
+.bandBtn { display: flex; gap: 8px; align-items: center; }
+/* ─── Stage 5 + 7 additions ─── */
+nav.tabs .grp { flex: 0 0 auto; align-self: center; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--doc-soft); padding: 0 2px 0 10px; }
+nav.tabs .grp:first-child { padding-left: 4px; }
+.rail { width: 210px; background: var(--home-card); border-right: 1px solid var(--home-line); padding: 14px 10px; display: grid; gap: 2px; align-content: start; font-size: 14px; border-radius: 8px 0 0 8px; }
+.rail .g { font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--home-dim); padding: 12px 10px 4px; }
+.rail .i { padding: 7px 10px; border-radius: 7px; color: var(--home-ink-soft); }
+.rail .i.on { background: var(--home-olive-soft); color: var(--home-olive); font-weight: 650; }
+.rail .i.nw { box-shadow: inset 0 0 0 1.5px var(--tag-new); color: var(--home-ink); font-weight: 650; }
+.shell { display: flex; width: 780px; min-height: 330px; }
+.shell .main { flex: 1; padding: 18px 22px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.vsw { display: inline-flex; background: #fff; border: 1px solid var(--home-line-strong); border-radius: 999px; padding: 3px; font-size: 13px; }
+.vsw span { padding: 4px 11px; border-radius: 999px; color: var(--home-ink-soft); }
+.vsw span.on { background: rgba(87,101,30,0.14); color: #3E4815; font-weight: 600; }
+.wk { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 6px; }
+.wkH { font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); padding: 4px 2px; }
+.wkD { display: grid; gap: 6px; align-content: start; min-height: 210px; }
+.bk { background: #fff; border: 1px solid var(--home-line); border-left: 3px solid var(--c, rgba(70,55,30,0.30)); border-radius: 6px; padding: 5px 7px; font-size: 12px; line-height: 1.35; color: var(--home-ink); }
+.bk b { display: block; font-size: 12px; }
+.bk .w { color: var(--home-dim); }
+.bk.ev { --c: rgba(70,55,30,0.30); }
+.dash { color: var(--home-faint); font-size: 12px; padding: 4px 2px; }
+.sgT { border-collapse: collapse; font-size: 12px; background: #fff; border: 1px solid var(--home-line); }
+.sgT th { font-family: var(--font-head); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--home-dim); text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--home-line); font-weight: 700; }
+.sgT td { padding: 6px; border-bottom: 1px solid var(--home-line); border-left: 1px solid var(--home-line); vertical-align: top; width: 150px; }
+.sgT td.fac { width: 118px; border-left: 0; font-weight: 650; font-size: 13px; }
+.sgT td.fac .s { display: block; font-weight: 400; font-size: 11px; color: var(--home-dim); }
+.slot { border: 1px solid var(--home-line); border-left: 3px solid var(--c, rgba(70,55,30,0.30)); border-radius: 6px; padding: 4px 6px; background: #fff; line-height: 1.35; }
+.slot + .slot { margin-top: 4px; }
+.slot .w { display: block; color: var(--home-dim); }
+.slot.open { border-style: dashed; border-left-width: 1px; color: var(--home-dim); }
+.slot.ev { --c: rgba(70,55,30,0.30); }
+.siteBar .tabsIn { display: flex; gap: 20px; font-size: 15px; font-weight: 600; }
+.siteBar .tabsIn span { padding: 6px 0; }
+.siteBar .tabsIn span.on { box-shadow: inset 0 -3px 0 #D9F99D; }
+.siteBar .tabsIn span.nw { outline: 1.5px dashed #D9F99D; outline-offset: 3px; border-radius: 3px; }
+.siteBar .acct { font-size: 13px; opacity: 0.9; }
+.pTabRow { display: flex; gap: 18px; background: #fff; border-bottom: 1px solid var(--home-line); padding: 0 16px; font-size: 14px; font-weight: 600; overflow: hidden; white-space: nowrap; }
+.pTabRow span { padding: 12px 0; flex: 0 0 auto; }
+.pTabRow span.on { box-shadow: inset 0 -3px 0 var(--home-ink); }
+.pTabRow span.nw { outline: 1.5px dashed var(--tag-new); outline-offset: -2px; border-radius: 3px; padding-inline: 4px; }
+.att { display: grid; grid-template-columns: minmax(0,1fr) 44px 44px; gap: 6px; align-items: center; padding: 6px 10px 6px 14px; min-height: 60px; background: #fff; }
+.att + .att { border-top: 1px solid var(--home-line); }
+.att .nm { font-size: 15px; font-weight: 650; } .att .s { display: block; font-size: 12px; color: var(--home-dim); font-weight: 400; }
+.here { width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid var(--home-line-strong); display: grid; place-items: center; font-size: 18px; color: #fff; background: #fff; }
+.here.on { background: var(--home-olive); border-color: var(--home-olive); }
+.hmark { width: 44px; height: 44px; display: grid; place-items: center; color: var(--home-ink-soft); font-size: 13px; font-weight: 800; border-radius: 10px; }
+.hmark.none { color: transparent; }
+.sheet { border: 1px solid var(--home-line-strong); border-radius: 16px 16px 0 0; background: #fff; padding: 16px; display: grid; gap: 10px; box-shadow: 0 -6px 24px rgba(36,30,21,0.12); }
+.sess { display: grid; grid-template-columns: minmax(0,1fr) 110px 90px 22px; gap: 14px; align-items: center; padding: 10px 14px; min-height: 56px; background: #fff; }
+.sess + .sess { border-top: 1px solid var(--home-line); }
+.sess .nm { font-size: 14px; font-weight: 650; } .sess .s { display: block; font-size: 12px; color: var(--home-dim); font-weight: 400; }
+.phone .sess { grid-template-columns: minmax(0,1fr) auto 18px; gap: 10px; }
+.famSess { display: grid; grid-template-columns: 20px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--home-line-strong); border-radius: 8px; background: #fff; }
+.famSess.on { border-color: var(--home-olive); background: var(--home-olive-soft); }
+.famSess .t { font-size: 14px; font-weight: 650; } .famSess .h { font-size: 12px; color: var(--home-dim); display: block; font-weight: 400; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.gameL { display: grid; grid-template-columns: 120px minmax(0,1fr) 110px; gap: 10px; padding: 8px 14px; font-size: 14px; background: #fff; align-items: center; }
+.gameL + .gameL { border-top: 1px solid var(--home-line); }
+.gameL .s { color: var(--home-dim); font-size: 12px; }
+.phone .gameL { grid-template-columns: 74px minmax(0,1fr) auto; padding: 10px 12px; }
+.wkPhone { display: grid; gap: 8px; }
+.dayH { font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); }
+.mailMini { width: 520px; }
+.chgT td:first-child { font-weight: 600; white-space: nowrap; }
+.askCh { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.askCh div { font-size: 12px; color: var(--doc-soft); background: var(--doc-bg); border-radius: 8px; padding: 6px 9px; }
+.askCh b { display: block; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-ink); }
+@media (max-width: 700px) { .askCh { grid-template-columns: 1fr; } }
+.ruled { font-size: 11px; font-weight: 700; color: var(--tag-new); }
+.fl.bl { color: var(--doc-accent); background: var(--doc-accent-soft); }
+.prow { display: grid; grid-template-columns: minmax(0,1fr) 18px; gap: 8px; align-items: center; padding: 10px 14px; min-height: 60px; background: #fff; }
+.prow + .prow { border-top: 1px solid var(--home-line); }
+.prow .nm { font-size: 16px; font-weight: 650; } .prow .s { display: block; font-size: 13px; color: var(--home-dim); margin-top: 2px; }
+.gRow { display: grid; gap: 3px; padding: 10px 14px; background: #fff; }
+.gRow + .gRow { border-top: 1px solid var(--home-line); }
+.gRow .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--home-dim); }
+.gRow .tm { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; color: var(--home-ink); } .gRow .tm b { font-variant-numeric: tabular-nums; }
+.gRow .tm.w { font-weight: 700; } .gRow .ns { font-size: 13px; color: var(--home-dim); }
+.linkRow { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; min-height: 48px; font-size: 15px; font-weight: 600; color: var(--home-olive); background: #fff; border-top: 1px solid var(--home-line); }
+.ico44 { width: 44px; height: 44px; display: inline-grid; place-items: center; color: var(--home-ink-soft); font-size: 17px; flex: 0 0 auto; }
+.mrow { display: grid; grid-template-columns: minmax(0,1fr) 44px; gap: 6px; align-items: center; padding: 8px 4px 8px 14px; background: #fff; }
+.mrow + .mrow { border-top: 1px solid var(--home-line); }
+.mrow .nm { font-size: 15px; font-weight: 650; display: block; } .mrow .s { display: block; font-size: 12px; color: var(--home-dim); }
+.mrow .act { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 650; color: var(--home-olive); }
+.card > .rlist.inset { border: 0; border-radius: 0; background: transparent; border-top: 1px solid var(--home-line); margin: 0 -20px -16px; }
+.site .srow, .pub .srow { min-height: 60px; } .site .srow .nm { font-size: 16px; } .site .srow .cap { font-size: 13px; }
+.pTabRow span { height: 44px; display: inline-flex; align-items: center; padding: 0; }
+</style>
+
+<style>
+/* ─── Part 1 additions ─── */
+/* C5 booking row: a date lead column, the name over its venue, the state trailing, the chevron */
+/* ClubRow with leadWide: the date column is ONE nowrap line, 14.5rem ("Wed, Oct 28 · 10:30–11:30 a.m.", the season schedule's List) */
+.erow { display: grid; grid-template-columns: 14.5rem minmax(0,1fr) auto 22px; gap: 14px; align-items: center; padding: 0.7rem 14px; min-height: 66px; background: var(--home-card); }
+.erow + .erow { border-top: 1px solid var(--home-line); }
+.erow .ld { font-size: 14px; color: var(--home-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.erow .nm { font-size: 14px; font-weight: 650; color: var(--home-ink); } .erow .cap { display: block; font-size: 12px; color: var(--home-dim); }
+/* RepChip, neutral: the badge row's uppercase data-face chip */
+.rchip { font-family: var(--font-data); font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: rgba(70,55,30,0.08); color: var(--home-dim); white-space: nowrap; }
+.btnDanger { font: inherit; font-size: 14px; font-weight: 600; background: var(--danger-ink); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; white-space: nowrap; }
+/* the admin bar, naming a record page ("← Deals │ business", useHandNamedPlace) */
+.abar { display: flex; align-items: baseline; gap: 10px; padding: 10px 28px; margin: -22px -28px 0; border-bottom: 1px solid var(--home-line); background: var(--home-card); border-radius: 8px 8px 0 0; flex-wrap: wrap; }
+.abar .bk { font-size: 14px; color: var(--home-ink-soft); }
+.abar .sep { color: var(--home-line-strong); }
+.abar .nmB { font-family: var(--font-head); font-size: 17px; font-weight: 700; color: var(--home-ink); }
+.abar .fx { font-size: 13px; color: var(--home-dim); }
+.xBtn { margin-left: auto; width: 32px; height: 32px; display: inline-grid; place-items: center; color: var(--home-ink-soft); font-size: 15px; border-radius: 8px; flex: 0 0 auto; }
+.ckBtn { width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 8px; background: var(--home-olive-soft); color: var(--home-olive); font-size: 15px; font-weight: 700; flex: 0 0 auto; }
+.floatWrap { position: relative; }
+.floatPill { position: absolute; right: 18px; bottom: 14px; font-size: 13px; font-weight: 600; color: var(--home-ink); background: #fff; border: 1px solid var(--home-line-strong); border-radius: 999px; padding: 6px 12px; box-shadow: 0 4px 14px rgba(36,30,21,0.12); }
+.floatPill::before { content: "✓ "; color: var(--good); }
+.phone .inp { min-height: 44px; display: flex; align-items: center; }
+.phone .inp.ta { align-items: flex-start; }
+.pbar .bkT { width: 44px; height: 44px; display: inline-grid; place-items: center; margin: -10px 0 -10px -12px; font-size: 18px; }
+/* House league's "Past seasons" shelf, reused: a toggle with a count and a chevron */
+.shelf { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 2px; }
+.shelf .sT { font-size: 16px; font-weight: 700; color: var(--home-ink); }
+.shelf .sC { font-family: var(--font-data); font-size: 12px; font-weight: 600; color: var(--home-dim); }
+.shelf .sV { font-size: 16px; color: var(--home-dim); }
+.rail .i[data-note], .linkRow[data-note] { cursor: pointer; }
+.trash { width: 14px; height: 14px; flex: 0 0 auto; }
+.prow3 { display: grid; grid-template-columns: minmax(0,1fr) auto 18px; gap: 8px; align-items: center; padding: 10px 14px; min-height: 64px; background: #fff; }
+.prow3 + .prow3 { border-top: 1px solid var(--home-line); }
+.prow3 .nm { font-size: 16px; font-weight: 650; } .prow3 .s { display: block; font-size: 13px; color: var(--home-dim); margin-top: 1px; }
+/* headed table, option B */
+.etbl td.ld { width: 130px; color: var(--home-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.etbl td.chev { width: 28px; }
+.etbl tr.bandTr td { background: var(--home-paper); font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); padding: 6px 12px; }
+.bandBtn .show { margin-left: auto; font-family: var(--font-ui); text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--home-olive); }
+.errLine { font-size: 14px; color: var(--danger-ink); }
+.tickRow { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--home-ink); margin-top: 2px; }
+.timeRow { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px; align-items: center; }
+.timeRow .to { font-size: 13px; color: var(--home-dim); }
+.dd { border: 1px solid var(--home-line-strong); border-radius: 9px; background: #fff; box-shadow: 0 8px 26px rgba(36,30,21,0.16); padding: 6px; display: grid; gap: 1px; }
+.dd .mi.on { background: var(--home-olive-soft); }
+.dd .add { color: var(--home-olive); font-weight: 650; border-top: 1px solid var(--home-line); border-radius: 0; margin-top: 4px; padding-top: 9px; }
+.qa { display: grid; gap: 3px; }
+.qa .q { font-size: 14px; color: var(--home-dim); }
+.qa .a { font-size: 14px; color: var(--home-ink); margin: 0; }
+.iconBtn { width: 32px; height: 32px; border: 1px solid var(--home-line-strong); border-radius: 8px; display: inline-grid; place-items: center; font-size: 14px; color: var(--home-ink-soft); background: #fff; }
+.delLink { font-size: 14px; color: var(--danger-ink); display: inline-flex; gap: 6px; align-items: center; }
+.bodyEnd { border-top: 1px solid var(--home-line); padding-top: 14px; }
+.savePill { font-size: 12px; font-weight: 600; color: var(--good); background: var(--good-bg); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.whead .sp { flex: 1; }
+.raisedWrap { position: relative; }
+.raisedWrap .under { opacity: 0.45; }
+.raisedWrap .over { position: absolute; left: 70px; top: 60px; }
+.phone.full { min-height: 760px; display: flex; flex-direction: column; }
+.phone.full .pbody { flex: 1; }
+.pfoot { padding: 12px 16px 16px; border-top: 1px solid var(--home-line); background: #fff; }
+.pfoot .btnLime { width: 100%; }
+.toast { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; background: #241E15; color: #F8F4ED; border-radius: 8px; padding: 9px 14px; justify-self: start; }
+.kpill { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(70,55,30,0.08); color: var(--home-ink-soft); white-space: nowrap; }
+.compare { display: grid; gap: 6px; }
+.compare .lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-soft); }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Board Ready · Stage 5 · Part 1 · the Events place and the create-event window · Session 1 drawings, Nov 27, 2026 · after /design and one /marketing pass · ALL 14 ASKS RULED A, Nov 27</span>
+    <h1>Events, Part 1: the list, the window and an event’s own page, drawn for what the earlier rounds left open</h1>
+    <p class="lead">Drawn on Riverdale Minor Ball as of Monday, April 12, 2027, a League Plus club with a house league, six rep teams and a venue library. This page draws only what Part 1 builds: a list, one window that makes or changes an event, and the event’s page. There is nothing public, no calendar, no sign-ups and no money; those parts come later and are not drawn here. Round 1 (Nov 24) and round 2 (Nov 25) hold the rulings this builds on. Each of the 14 open points is one numbered ask on the last tab, and the first answer is my recommendation. Click any number, tag or red flag to read what it refers to.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="t1" data-pane="p1" aria-selected="true">1 · Where it sits</button>
+    <button type="button" role="tab" id="t2" data-pane="p2" aria-selected="false">2 · The list</button>
+    <button type="button" role="tab" id="t3" data-pane="p3" aria-selected="false">3 · Adding an event</button>
+    <button type="button" role="tab" id="t4" data-pane="p4" aria-selected="false">4 · The event’s page</button>
+    <button type="button" role="tab" id="t5" data-pane="p5" aria-selected="false">5 · Asks</button>
+  </nav>
+
+  <!-- 1 · WHERE IT SITS -->
+  <section class="pane" id="p1" role="tabpanel" aria-labelledby="t1">
+    <h2>Events always sits in Programs, after House league, for the people who open it</h2>
+    <p>Round 1 drew one rail, the one where House league is running. The shipped rail has three other shapes: house league not started yet (it moves under “Also on your plan”), a person whose only program is house league (the registrar, for whom it leads), and a plan with no Events at all. Drawn here so the build places Events once for all four. <button class="fl" type="button" data-f="F1">F1</button> <button class="fl" type="button" data-f="F2">F2</button></p>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p1"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>An admin, house league running</b><button class="mark" type="button" data-ask="12">12</button><button class="tag same" type="button" data-note="UNCHANGED shape from round 1: Events after House league in Programs. Tournaments is a foot door for everyone but the tournament director, so it isn’t in this group.">UNCHANGED</button></div>
+        <span class="chrome">club admin · desktop · the rail</span>
+        <div class="scroll"><div class="frame" style="width:230px"><div class="rail" style="border-radius:8px;border-right:0">
+          <span class="i same-part">Overview</span><span class="i same-part">Calendar</span><span class="i same-part">Permits</span><span class="i same-part">Schedules</span>
+          <span class="g same-part">Programs</span><span class="i same-part">Rep teams</span><span class="i same-part">House league</span><span class="i nw" role="button" tabindex="0" data-note="Events, outlined because it is the new row. It opens the Events list (tab 2). Its place in the group is ask 12; who sees it is ruling 1 and ask 11.">Events</span>
+          <span class="g same-part">Club</span><span class="i same-part">Accounting</span><span class="i same-part">Families</span><span class="i same-part">Communications</span><span class="i same-part">Sponsorships</span><span class="i same-part">Public site</span><span class="i same-part">Organization</span>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>An admin, no house-league season yet</b><button class="mark" type="button" data-ask="12">12</button><button class="tag new" type="button" data-note="NEW: House league moves under “Also on your plan” until the club runs a season, as it does today. Events stays in Programs. It needs no setup before it can be used, the way Sponsorships shows in Club before the first deal. Recommended in ask 12.">NEW</button></div>
+        <span class="chrome">club admin · desktop · the rail</span>
+        <div class="scroll"><div class="frame" style="width:230px"><div class="rail" style="border-radius:8px;border-right:0">
+          <span class="i same-part">Overview</span><span class="i same-part">Calendar</span><span class="i same-part">Permits</span><span class="i same-part">Schedules</span>
+          <span class="g same-part">Programs</span><span class="i same-part">Rep teams</span><span class="i nw" role="button" tabindex="0" data-note="Events, outlined because it is the new row. It opens the Events list (tab 2). Its place in the group is ask 12; who sees it is ruling 1 and ask 11.">Events</span>
+          <span class="g same-part">Also on your plan</span><span class="i same-part">House league</span>
+          <span class="g same-part">Club</span><span class="i same-part">Accounting</span><span class="i same-part">Families</span><span class="i same-part">Communications</span><span class="i same-part">Sponsorships</span><span class="i same-part">Public site</span><span class="i same-part">Organization</span>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>The registrar (or the league admin)</b><button class="mark" type="button" data-ask="11">11</button><button class="tag new" type="button" data-note="NEW: for a person whose only program is house league, House league leads even before a season (the 2026-11-06 ruling). Events follows it. Opening Events doesn’t change that: Events isn’t a program in that rule, so House league still takes the phone bar’s third slot. Ask 11 asks whether the league admin opens Events by default, as the registrar does.">NEW</button></div>
+        <span class="chrome">club admin · desktop · the rail</span>
+        <div class="scroll"><div class="frame" style="width:230px"><div class="rail" style="border-radius:8px;border-right:0">
+          <span class="i same-part">Overview</span><span class="i same-part">Calendar</span><span class="i same-part">Schedules</span>
+          <span class="g same-part">Programs</span><span class="i same-part">House league</span><span class="i nw" role="button" tabindex="0" data-note="Events, outlined because it is the new row. It opens the Events list (tab 2). Its place in the group is ask 12; who sees it is ruling 1 and ask 11.">Events</span>
+          <span class="g same-part">Club</span><span class="i same-part">Communications</span>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>A Tournament or Tournament Plus club</b><button class="tag same" type="button" data-note="RULED (gate, BUSINESS_DECISIONS.md 2026-11-10): Events rides League Plus and both Club bands. On Tournament and Tournament Plus it is absent: no row, no upsell, no locked tile. Nothing presents events as a reason to move from League Plus to Club.">RULED</button></div>
+        <span class="chrome">tournament admin · desktop · the rail</span>
+        <div class="scroll"><div class="frame" style="width:230px"><div class="rail" style="border-radius:8px;border-right:0">
+          <span class="i same-part">Overview</span><span class="i same-part">Tournaments</span><span class="i same-part">Calendar</span>
+          <span class="g same-part">Club</span><span class="i same-part">Public site</span><span class="i same-part">Organization</span>
+        </div></div></div>
+        <p class="small" style="color:var(--doc-soft)">No Events row and no mention of it.</p>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Phone · the More sheet</b><button class="mark" type="button" data-ask="12">12</button><button class="tag new" type="button" data-note="NEW: the More sheet lists the sidebar’s places under the sidebar’s headings, less what the phone bar and its tiles already show (N7). Events is never a phone-bar slot, so it is always a row here, under Programs. Round 1 nearly missed the sheet in the coaches portal; it is drawn so the build doesn’t.">NEW</button></div>
+        <span class="chrome">club admin · phone · 390 · More</span>
+        <div class="scroll"><div class="frame phone">
+          <div class="sheet" style="border-radius:16px 16px 0 0;box-shadow:none;border:0">
+            <span class="capL same-part">Programs</span>
+            <div class="rlist"><div class="linkRow same-part" style="color:var(--home-ink);border-top:0">Rep teams<span class="chev">›</span></div><div class="linkRow nwRow" role="button" tabindex="0" data-note="The Events row in the More sheet, outlined because it is new. It is always a sheet row, because Events never takes a phone-bar slot (ask 12)." style="color:var(--home-ink);box-shadow:inset 0 0 0 1.5px var(--tag-new)">Events<span class="chev">›</span></div></div>
+            <span class="capL same-part">Club</span>
+            <div class="rlist same-part"><div class="linkRow" style="color:var(--home-ink);border-top:0">Communications<span class="chev">›</span></div><div class="linkRow" style="color:var(--home-ink)">Sponsorships<span class="chev">›</span></div><div class="linkRow" style="color:var(--home-ink)">Public site<span class="chev">›</span></div><div class="linkRow" style="color:var(--home-ink)">Organization<span class="chev">›</span></div></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="explain">
+        <h3>Who opens Events in Part 1</h3>
+        <table class="docTbl">
+          <thead><tr><th>Person</th><th>Opens Events</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Owner, admin</td><td>Yes</td><td class="s">Ruling 1.</td></tr>
+            <tr><td>Registrar</td><td>Yes</td><td class="s">Ruling 1.</td></tr>
+            <tr><td>League admin</td><td>Ask 11</td><td class="s">Ruling 1 doesn’t name them. They outrank the registrar on house league and already save venues.</td></tr>
+            <tr><td>Treasurer</td><td>No, unless given it</td><td class="s">Ruling 1. Paid events (Part 4) may want them; that part decides.</td></tr>
+            <tr><td>Anyone else</td><td>When the club gives it</td><td class="s">A new “Events” row in Manage member access, as Sponsorships has.</td></tr>
+          </tbody>
+        </table>
+        <p>There are no tabs in Part 1. The Sign-ups tab arrives with the first camp or clinic (Stage 7).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · THE LIST -->
+  <section class="pane" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <h2>The list leads each row with its day and time, names the event over its venue, and marks a staff event</h2>
+    <p>Round 1 joined up to five facts in one dotted line, and its phone rows each dropped a different fact. The owner ruled dotted lines out on Nov 26. The redraw uses the product’s one booking row (TABLE_AND_LIST_STANDARD §11.1 C5), the row the schedule and calendar lists already use: the day leads, the name is the link, the venue is the caption and the state trails. Every row says the same things on a desk and on a phone. <button class="fl" type="button" data-f="F3">F3</button></p>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p2"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+
+    <div class="spec">
+      <div class="specHead"><b>Before · round 1’s rows</b><button class="tag re" type="button" data-note="WHAT ROUND 1 DREW (Nov 24): one caption line, kind · day · time · venue · audience, joined by dots. Ruled out by the Nov 26 standard: different facts get columns, and a dot is allowed only in a quiet caption with two items at most.">BEFORE</button></div>
+      <span class="chrome">club admin · desktop · 960 · excerpt</span>
+      <div class="scroll"><div class="frame adm" style="padding:14px 20px">
+        <div class="rlist">
+          <div class="band">June 2027 <span class="bc">2</span></div>
+          <div class="srow" style="grid-template-columns:minmax(0,1fr) auto 22px"><div><span class="nm">Coaches’ meeting</span><span class="cap">Other · Wed, Jun 16 · 7:00–8:30 p.m. · Riverdale Community Centre · Club staff</span></div><span></span><span class="chev">›</span></div>
+          <div class="srow" style="grid-template-columns:minmax(0,1fr) auto 22px"><div><span class="nm">Year-end banquet</span><span class="cap">Banquet · Sat, Jun 26 · 6:00–10:00 p.m. · Riverdale Legion Hall · Everyone</span></div><span></span><span class="chev">›</span></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="spec">
+      <div class="specHead"><b>After · the whole screen</b><button class="mark" type="button" data-ask="1">1</button><button class="mark" type="button" data-ask="13">13</button><button class="tag new" type="button" data-note="NEW: the kit’s ClubSection → ClubRowList → ClubRowBand (a month) → ClubRow, as shipped. lead + leadWide is the date column, one line of day and time (the season schedule’s List already reads “Wed, Oct 28 · 10:30–11:30 a.m.”). title is the name, the link. caption is the venue’s name. trail is a neutral RepChip “CLUB STAFF” on a staff event only; Everyone is the usual case and carries no mark. Kind isn’t on the row: the name almost always says it, and it is on the event’s page. The count of coming events sits on the toolbar’s left (§3.9). Past events fold into House league’s shipped “Past seasons” shelf, renamed “Past events”, under the list. No year pill and no search in Part 1 (ask 13). The lime “Add an event” is the screen’s one lime.">NEW</button></div>
+      <span class="chrome">club admin · desktop · 960 · Events, Monday April 12, 2027</span>
+      <div class="scroll"><div class="frame adm">
+        <div class="phead same-part" style="border-bottom:0;padding-bottom:0"><p class="ttl">Events</p></div>
+        <div class="toolbar"><span class="small" style="font-size:14px">5 coming up</span><span class="sp"></span><span class="btnLime">+ Add an event</span></div>
+        <div class="rlist">
+          <div class="band">April 2027 <span class="bc">1</span></div>
+          <div class="erow"><span class="ld">Wed, Apr 21 · 7:00–8:30 p.m.</span><span><span class="nm">Coaches’ meeting</span><span class="cap">Riverdale Community Centre</span></span><span class="rchip">Club staff</span><span class="chev">›</span></div>
+          <div class="band">May 2027 <span class="bc">1</span></div>
+          <div class="erow"><span class="ld">Sat, May 1 · 10:00 a.m.–1:00 p.m.</span><span><span class="nm">Opening day</span><span class="cap">Lions Park</span></span><span></span><span class="chev">›</span></div>
+          <div class="band">June 2027 <span class="bc">2</span></div>
+          <div class="erow"><span class="ld">Jun 12–13 · 9:00 a.m.–4:00 p.m.</span><span><span class="nm">Umpire weekend</span><span class="cap">Lions Park</span></span><span class="rchip">Club staff</span><span class="chev">›</span></div>
+          <div class="erow"><span class="ld">Sat, Jun 26 · 6:00–10:00 p.m.</span><span><span class="nm">Year-end banquet</span><span class="cap">Riverdale Legion Hall</span></span><span></span><span class="chev">›</span></div>
+          <div class="band">September 2027 <span class="bc">1</span></div>
+          <div class="erow"><span class="ld">Tue, Sep 21 · 7:00 p.m.</span><span><span class="nm">Annual general meeting</span><span class="cap">Riverdale Community Centre</span></span><span></span><span class="chev">›</span></div>
+        </div>
+        <div class="shelf"><span class="sT">Past events</span><span class="sC">3</span><span class="sV">›</span></div>
+      </div></div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Phone · the same list</b><button class="mark" type="button" data-ask="1">1</button><button class="fl" type="button" data-f="F6">F6</button><button class="tag new" type="button" data-note="NEW, and an EXTENSION of ClubRow’s phone form. Shipped, a row with a date column puts the title and trail on line 1, then the lead joined to the caption on line 2: “Sat, Jun 26 · 6:00–10:00 p.m. · Riverdale Legion Hall”, three facts and two dots, which the Nov 26 rule forbids (F6). Drawn here, the caption keeps its own third line, so the day and time are the line’s two items. The build adds this as one ClubRow option (never a second row class) with an exception-register entry. Every row has the same three lines; round 1 dropped kind, venue and audience unevenly.">EXTENSION</button></div>
+        <span class="chrome">club admin · phone · 390</span>
+        <div class="scroll"><div class="frame phone">
+          <div class="pbar same-part">Events</div>
+          <div class="pbody">
+            <span class="btnLime" style="display:flex;justify-content:center;min-height:44px;align-items:center">+ Add an event</span>
+            <div class="rlist">
+              <div class="band">April 2027</div>
+              <div class="prow3"><span><span class="nm">Coaches’ meeting</span><span class="s">Wed, Apr 21 · 7:00–8:30 p.m.</span><span class="s">Riverdale Community Centre</span></span><span class="rchip">Club staff</span><span class="chev">›</span></div>
+              <div class="band">May 2027</div>
+              <div class="prow3"><span><span class="nm">Opening day</span><span class="s">Sat, May 1 · 10:00 a.m.–1:00 p.m.</span><span class="s">Lions Park</span></span><span></span><span class="chev">›</span></div>
+              <div class="band">June 2027</div>
+              <div class="prow3"><span><span class="nm">Umpire weekend</span><span class="s">Jun 12–13 · 9:00 a.m.–4:00 p.m.</span><span class="s">Lions Park</span></span><span class="rchip">Club staff</span><span class="chev">›</span></div>
+              <div class="prow3"><span><span class="nm">Year-end banquet</span><span class="s">Sat, Jun 26 · 6:00–10:00 p.m.</span><span class="s">Riverdale Legion Hall</span></span><span></span><span class="chev">›</span></div>
+            </div>
+            <div class="shelf"><span class="sT">Past events</span><span class="sC">3</span><span class="sV">›</span></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="stack">
+        <div class="spec">
+          <div class="specHead"><b>Option B · a headed table</b><button class="mark" type="button" data-ask="1">1</button><button class="tag re" type="button" data-note="OPTION B for ask 1: every fact in its own column under a heading, kind and Shown to included. It follows “different facts get columns” literally, but the standard (§11.1 C5) rejects a table whose columns answer no column question for a booking list. Nobody adds up or sorts by kind or audience here, and a phone still falls back to the row above.">OPTION B</button></div>
+          <span class="chrome">club admin · desktop · 960 · excerpt</span>
+          <div class="scroll"><div class="frame adm" style="padding:14px 20px">
+            <table class="tbl etbl">
+              <thead><tr><th>Day</th><th>Event</th><th>Kind</th><th>Where</th><th>Shown to</th><th></th></tr></thead>
+              <tbody>
+                <tr class="bandTr"><td colspan="6">June 2027</td></tr>
+                <tr><td class="ld">Jun 12–13<span class="s">9:00 a.m.–4:00 p.m.</span></td><td class="nm">Umpire weekend</td><td>Other</td><td>Lions Park</td><td>Club staff</td><td class="chev">›</td></tr>
+                <tr><td class="ld">Sat, Jun 26<span class="s">6:00–10:00 p.m.</span></td><td class="nm">Year-end banquet</td><td>Banquet</td><td>Riverdale Legion Hall</td><td>Everyone</td><td class="chev">›</td></tr>
+              </tbody>
+            </table>
+          </div></div>
+        </div>
+        <div class="explain">
+          <h3>How the list reads <button class="mark" type="button" data-ask="13">13</button></h3>
+          <ul>
+            <li><b>Coming events, by month,</b> from today on. An event that has started and not ended stays in its month.</li>
+            <li><b>An event is past the day after its last day,</b> in the club’s time, the same day round 1 takes it off the site.</li>
+            <li><b>An event across two months</b> is listed once, under its first day’s month.</li>
+            <li><b>Past events</b> is House league’s shipped “Past seasons” shelf under the list, closed, with its count. Opened, it lists past events by month, the newest month first.</li>
+            <li><b>No year pill and no search in Part 1.</b> The only Year pill in club admin is the money side’s fiscal year, and a club has a few dozen events a year. Search comes back when the list is long enough to need it.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Past events, opened</b><button class="mark" type="button" data-ask="13">13</button><button class="tag same" type="button" data-note="UNCHANGED component: House league’s “Past seasons” shelf (a toggle with aria-expanded, a count and a chevron, 44 px tall), here “Past events”. Opened, its list is the same ClubRowList, with months as bands, the newest first. Past rows keep full ink: a finished event isn’t called off, and the faded “muted” row is for called-off bookings only (C9).">UNCHANGED</button></div>
+        <span class="chrome">club admin · desktop · 960 · the end of the page</span>
+        <div class="scroll"><div class="frame adm" style="padding:14px 28px">
+          <div class="shelf"><span class="sT">Past events</span><span class="sC">3</span><span class="sV" style="transform:rotate(90deg)">›</span></div>
+          <div class="rlist">
+            <div class="band">March 2027 <span class="bc">1</span></div>
+            <div class="erow"><span class="ld">Sat, Mar 20 · All day</span><span><span class="nm">Registration day</span><span class="cap">Riverdale Community Centre</span></span><span></span><span class="chev">›</span></div>
+            <div class="band">September 2026 <span class="bc">2</span></div>
+            <div class="erow"><span class="ld">Tue, Sep 22 · 7:00 p.m.</span><span><span class="nm">Annual general meeting</span><span class="cap">Riverdale Community Centre</span></span><span></span><span class="chev">›</span></div>
+            <div class="erow"><span class="ld">Sat, Sep 12 · 6:00–10:00 p.m.</span><span><span class="nm">Year-end banquet</span><span class="cap">Riverdale Legion Hall</span></span><span></span><span class="chev">›</span></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="stack">
+        <div class="spec">
+          <div class="specHead"><b>Before the first event</b><button class="mark" type="button" data-ask="7">7</button><button class="tag re" type="button" data-note="RESTYLED from round 1: the standard’s empty state is one sentence and one action. Round 1 named camps and clinics, which Part 1 doesn’t offer (ask 6), and promised the calendar and club site. Its sentence here is written for the day Events opens on production (ask 7, A).">RESTYLED</button></div>
+          <span class="chrome">club admin · empty · narrowed</span>
+          <div class="scroll"><div class="frame adm w560" style="padding:14px 20px">
+            <div class="phead same-part" style="border-bottom:0;padding-bottom:0"><p class="ttl">Events</p></div>
+            <div class="empty"><b>No events yet</b><span class="small">Add your banquet, your AGM or a coaches’ meeting. An event for everyone shows on your public site and your calendar.</span><span><span class="btnLime">+ Add an event</span></span></div>
+          </div></div>
+        </div>
+        <div class="spec">
+          <div class="specHead"><b>Nothing coming up, and a failed load</b><button class="mark" type="button" data-ask="13">13</button><button class="tag new" type="button" data-note="NEW: with only past events, one line says so above the closed Past events shelf, and there is no empty box. A failed load is one inline line in the danger colour ABOVE the list, and the list keeps whatever it last showed (§3.7).">NEW</button></div>
+          <span class="chrome">club admin · two states · narrowed</span>
+          <div class="scroll"><div class="frame adm w560" style="padding:14px 20px">
+            <p class="small" style="font-size:14px;color:var(--home-ink-soft)">No upcoming events.</p>
+            <div class="shelf"><span class="sT">Past events</span><span class="sC">3</span><span class="sV">›</span></div>
+            <p class="errLine" style="border-top:1px solid var(--home-line);padding-top:12px">Events didn’t load. Reload the page to try again.</p>
+            <div class="rlist"><div class="band">May 2027 <span class="bc">1</span></div><div class="erow" style="grid-template-columns:12rem minmax(0,1fr) auto 22px"><span class="ld">Sat, May 1 · 10:00 a.m.</span><span><span class="nm">Opening day</span><span class="cap">Lions Park</span></span><span></span><span class="chev">›</span></div></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · ADDING AN EVENT -->
+  <section class="pane" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <h2>One window asks for the event, with a day or several, a time or All day, and a venue the person can add</h2>
+    <p>Round 1’s window less what later parts add: no field time from a permit (Part 2), no footer line naming it, and no note about sign-ups or a price. The two choices are ticks, and each one changes the fields under it. The window asks before it saves. Closing it after typing asks Keep writing or Discard. <button class="fl" type="button" data-f="F4">F4</button></p>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p3"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Add an event · one day</b><button class="mark" type="button" data-ask="6">6</button><button class="mark" type="button" data-ask="7">7</button><button class="mark" type="button" data-ask="9">9</button><button class="tag re" type="button" data-note="RESTYLED from round 1’s window: KitDialog kind=form, size medium (640), dirty + discardAsk. Removed: the subtitle that promised the calendar and site, field time from a permit (Part 2), its footer line, and “Sign-ups, sessions and a price are added on the event’s page.” “Several days” and “All day” become ticks (a link that reshapes a form gives no state to a screen reader). Added: the /legal helper line under About it. The fields are the shared DateInput and TimeInput (never the browser’s own control) and the venue dropdown.">RESTYLED</button></div>
+        <span class="chrome">KitDialog · form · medium</span>
+        <div class="scroll"><div class="frame dimmer">
+          <div class="win" style="width:640px">
+            <div class="whead"><div><p class="wtitle">Add an event</p></div><span class="xBtn" aria-label="Close">✕</span></div>
+            <div class="wbody">
+              <div class="two"><div class="fld"><span class="l">Name <span class="req">*</span></span><span class="inp">Year-end banquet</span></div><div class="fld"><span class="l">Kind <span class="req">*</span></span><span class="inp sel">Banquet <span>▾</span></span></div></div>
+              <div class="two">
+                <div class="fld"><span class="l">Day <span class="req">*</span></span><span class="inp">Sat, Jun 26, 2027</span><span class="tickRow"><span class="box"></span>Several days</span></div>
+                <div class="fld"><span class="l">Time <span class="req">*</span></span><div class="timeRow"><span class="inp">6:00 p.m.</span><span class="to">to</span><span class="inp">10:00 p.m.</span></div><span class="tickRow"><span class="box"></span>All day</span></div>
+              </div>
+              <div class="fld"><span class="l">Where <span class="req">*</span></span><span class="inp sel">Riverdale Legion Hall <span>▾</span></span><span class="hint">From your Venue library.</span></div>
+              <div class="sec"><p class="secH">Shown to</p>
+                <div class="radioRow on"><span class="dot"></span><span><span class="t">Everyone</span><br><span class="h">On your public site and your calendar</span></span></div>
+                <div class="radioRow"><span class="dot"></span><span><span class="t">Club staff</span><br><span class="h">On your calendar only, never on your public site</span></span></div>
+              </div>
+              <div class="fld"><span class="l">About it</span><span class="inp ta">Dinner, the season’s awards and a slideshow. Tickets at the door.</span><span class="hint">Don’t write a child’s name or health details here.</span></div>
+            </div>
+            <div class="wfoot"><span class="btnOut">Cancel</span><span class="btnLime">Add event</span></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="stack">
+        <div class="spec">
+          <div class="specHead"><b>Several days ticked</b><button class="mark" type="button" data-ask="8">8</button><button class="tag new" type="button" data-note="NEW: “Several days” turns Day into First day and Last day: two shared DateInputs, the second with rangeStart, so it shades the run and refuses a day before the first. One time for every day, or All day. Days that aren’t back to back are separate events in Part 1; a clinic’s chosen dates come with Stage 7’s sessions. The last day is stored as its own fact, the one /legal’s retention clock runs from.">NEW</button></div>
+          <span class="chrome">the window’s middle, changed</span>
+          <div class="scroll"><div class="frame" style="padding:16px 20px;width:600px;background:#fff">
+            <div class="two">
+              <div class="fld"><span class="l">First day <span class="req">*</span></span><span class="inp">Sat, Jun 12, 2027</span><span class="tickRow"><span class="box on">✓</span>Several days</span></div>
+              <div class="fld"><span class="l">Last day <span class="req">*</span></span><span class="inp">Sun, Jun 13, 2027</span></div>
+            </div>
+            <div class="fld" style="margin-top:12px"><span class="l">Time each day <span class="req">*</span></span><div class="timeRow" style="max-width:290px"><span class="inp">9:00 a.m.</span><span class="to">to</span><span class="inp">4:00 p.m.</span></div><span class="tickRow"><span class="box"></span>All day</span></div>
+          </div></div>
+        </div>
+        <div class="spec">
+          <div class="specHead"><b>All day ticked, and the two time errors</b><button class="mark" type="button" data-ask="9">9</button><button class="tag new" type="button" data-note="NEW: a start time or All day is required; the end is optional. All day hides both time boxes. Moving the start moves the end with it (the shipped endFollowingStart). An end before the start is held with a line under the field, in the coaches portal’s words, and nothing runs past midnight: an evening that does leaves the end blank.">NEW</button></div>
+          <span class="chrome">the time field, three states</span>
+          <div class="scroll"><div class="frame" style="padding:16px 20px;width:600px;background:#fff;display:grid;gap:14px">
+            <div class="fld"><span class="l">Time <span class="req">*</span></span><span class="tickRow"><span class="box on">✓</span>All day</span></div>
+            <div class="fld"><span class="l">Time <span class="req">*</span></span><div class="timeRow" style="max-width:290px"><span class="inp err" style="color:#8F877E">Choose a time</span><span class="to">to</span><span class="inp"></span></div><span class="errL">Choose a start time, or tick All day.</span></div>
+            <div class="fld"><span class="l">Time <span class="req">*</span></span><div class="timeRow" style="max-width:290px"><span class="inp">6:00 p.m.</span><span class="to">to</span><span class="inp err">1:00 a.m.</span></div><span class="errL">The end needs to be after the start. For an evening past midnight, leave the end blank.</span></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Where · the list, and adding a venue</b><button class="mark" type="button" data-ask="10">10</button><button class="tag new" type="button" data-note="NEW: the venue dropdown lists the library’s venues (archived ones hidden) and ends with “Add a venue”. That opens the venue library’s own Add venue window over this one (KitDialog raised, as Payees opens over an entry), with its same four fields. On Add venue, the new place joins the library and is picked here. Anyone who opens Events can add a venue this way. Changing or archiving a venue stays in the Venue library with the people who save there today.">NEW</button></div>
+        <span class="chrome">the Where dropdown, open</span>
+        <div class="scroll"><div class="frame" style="padding:16px 20px;width:420px;background:#fff;display:grid;gap:6px">
+          <span class="inp sel">Choose a venue <span>▴</span></span>
+          <div class="dd">
+            <span class="mi">Lions Park<span class="h">42 Lions Park Rd</span></span>
+            <span class="mi on">Riverdale Community Centre<span class="h">8 Hall St</span></span>
+            <span class="mi">Riverdale Legion Hall<span class="h">120 Main St</span></span>
+            <span class="mi add">＋ Add a venue</span>
+          </div>
+        </div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Add venue, raised over the event window</b><button class="mark" type="button" data-ask="10">10</button><button class="tag same" type="button" data-note="UNCHANGED window (the Venue library’s AddVenueWindow, medium, 640: Name, Address with its map-link hint, Facilities with “＋ Add a facility”, Notes; Cancel · Add venue), opened raised from a second place, as Payees opens over an entry. Its eyebrow still says Venue library, so the person knows where the venue goes. The registrar is refused by today’s venue-library save, so the build gives Events its own add path (ask 10, A).">UNCHANGED</button></div>
+        <span class="chrome">KitDialog · form · raised</span>
+        <div class="scroll"><div class="frame dimmer raisedWrap" style="width:780px;min-height:520px">
+          <div class="win under" style="width:640px"><div class="whead"><p class="wtitle">Add an event</p><span class="xBtn">✕</span></div><div class="wbody"><div class="fld"><span class="l">Name *</span><span class="inp">Year-end banquet</span></div><div class="fld"><span class="l">Where *</span><span class="inp sel">Choose a venue <span>▾</span></span></div></div></div>
+          <div class="win over" style="width:640px;left:56px;top:56px">
+            <div class="whead"><div><span class="small">Venue library</span><p class="wtitle">Add venue</p></div><span class="xBtn">✕</span></div>
+            <div class="wbody">
+              <div class="fld"><span class="l">Name <span class="req">*</span></span><span class="inp">Riverdale Legion Hall</span></div>
+              <div class="fld"><span class="l">Address</span><span class="inp">120 Main St, Riverdale</span><span class="hint">Used for the map link on every schedule and family calendar.</span></div>
+              <p class="secH">Facilities</p><span><span class="btnOut">＋ Add a facility</span></span>
+              <div class="fld"><span class="l">Notes</span><span class="inp ta" style="min-height:46px;color:#8F877E">Parking, gate access, washrooms…</span></div>
+            </div>
+            <div class="wfoot"><span class="btnOut">Cancel</span><span class="btnLime">Add venue</span></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Phone · the window covers the screen</b><button class="mark" type="button" data-ask="7">7</button><button class="tag re" type="button" data-note="RESTYLED from round 1’s phone window, which dropped Shown to, About it and every hint, so a phone user couldn’t make a staff event. Here every field of the desktop window is present, in one column. Full screen with a back arrow (the 2026-10-12 window standard), the button pinned at the foot.">RESTYLED</button></div>
+        <span class="chrome">club admin · phone · 390</span>
+        <div class="scroll"><div class="frame phone full">
+          <div class="pbar"><span class="bkT" aria-label="Back">←</span>Add an event</div>
+          <div class="pbody">
+            <div class="fld"><span class="l">Name *</span><span class="inp">Year-end banquet</span></div>
+            <div class="fld"><span class="l">Kind *</span><span class="inp sel">Banquet <span>▾</span></span></div>
+            <div class="fld"><span class="l">Day *</span><span class="inp">Sat, Jun 26, 2027</span><span class="tickRow" style="min-height:44px"><span class="box"></span>Several days</span></div>
+            <div class="fld"><span class="l">Time *</span><div class="timeRow"><span class="inp">6:00 p.m.</span><span class="to">to</span><span class="inp">10:00 p.m.</span></div><span class="tickRow" style="min-height:44px"><span class="box"></span>All day</span></div>
+            <div class="fld"><span class="l">Where *</span><span class="inp sel">Riverdale Legion Hall <span>▾</span></span></div>
+            <div class="sec"><p class="secH">Shown to</p>
+              <div class="radioRow on"><span class="dot"></span><span><span class="t">Everyone</span><br><span class="h">On your public site and your calendar</span></span></div>
+              <div class="radioRow"><span class="dot"></span><span><span class="t">Club staff</span><br><span class="h">On your calendar only, never on your public site</span></span></div>
+            </div>
+            <div class="fld"><span class="l">About it</span><span class="inp ta">Dinner, the season’s awards and a slideshow.</span><span class="hint">Don’t write a child’s name or health details here.</span></div>
+          </div>
+          <div class="pfoot"><span class="btnLime" style="display:flex;justify-content:center;min-height:44px;align-items:center">Add event</span></div>
+        </div></div>
+      </div>
+      <div class="explain">
+        <h3>The words that promise unbuilt things <button class="mark" type="button" data-ask="7">7</button></h3>
+        <table class="docTbl">
+          <thead><tr><th>Round 1’s words</th><th>True in Part 1?</th><th>Here</th></tr></thead>
+          <tbody>
+            <tr><td>Subtitle: “It shows on your calendar, and on your club site when it’s for everyone.”</td><td class="s">No: no calendar (Part 2), no site (Part 3)</td><td class="s">Removed. The window needs no subtitle.</td></tr>
+            <tr><td>Everyone: “On your club site and your calendar”</td><td class="s">Not until Parts 2 and 3</td><td class="s">Kept as “On your public site and your calendar” (the product’s name for the site), if Events opens on production only once both are built (ask 7, A).</td></tr>
+            <tr><td>Club staff: “On your calendar only”</td><td class="s">Not until Part 2</td><td class="s">Kept the same way, with “never on your public site” added: that is the promise /legal holds.</td></tr>
+            <tr><td>Empty state: “… a camp or a clinic. Events for everyone show on your calendar and your club site.”</td><td class="s">No</td><td class="s">Rewritten to what is true on the day it opens.</td></tr>
+            <tr><td>“Sign-ups, sessions and a price are added on the event’s page.”</td><td class="s">No</td><td class="s">Removed. The part that builds sign-ups adds its own words.</td></tr>
+          </tbody>
+        </table>
+        <p><b>Kind</b> offers Banquet, AGM and Other in Part 1 (ask 6). Champs day joins with its own slice after Part 2; Camp and Clinic join with Stage 7, which gives them their own pages.</p>
+      </div>
+    </div>
+
+    <div class="spec">
+      <div class="specHead"><b>After “Add the event”</b><button class="mark" type="button" data-ask="5">5</button><button class="tag new" type="button" data-note="NEW: the window closes onto the new event’s own page (tab 4), with the shared toast “Event added.” One rule for every kind, so a camp in Stage 7 opens its page the same way round 1 drew. The list is one click back.">NEW</button></div>
+      <span class="chrome">club admin · desktop · the moment after</span>
+      <div class="scroll"><div class="frame adm w620">
+        <div class="abar"><span class="bk">← Events</span><span class="sep">│</span><span class="nmB">Year-end banquet</span><span class="fx">Banquet · Sat, Jun 26, 2027</span></div>
+        <span class="toast">Event added.</span>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- 4 · THE EVENT'S PAGE -->
+  <section class="pane" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+    <h2>A plain event has a page of one card: it reads first, the pencil edits it and saves as you go, and Delete ends the page</h2>
+    <p>Round 1 drew a camp’s page and round 2 a paid banquet’s. Both are an event’s page with more on it. A plain event’s page is the same page with only its facts. Later parts add their cards above and below this one, and nothing moves. <button class="fl" type="button" data-f="F5">F5</button></p>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p4"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>The banquet’s page</b><button class="mark" type="button" data-ask="2">2</button><button class="mark" type="button" data-ask="4">4</button><button class="tag new" type="button" data-note="NEW: a record page one level down. The admin bar names it, as the sponsorship deal’s does (useHandNamedPlace): “← Events │ Year-end banquet”, with the kind and day as quiet words beside the name (two items, the caption the dot rule allows). One ClubSection card, “About the banquet”, with the pencil in its head, as the deal’s Deal card has. Short facts are label-left, value-right, each second fact quietly under the first. The free text is question over answer (2026-11-21). The rare door ends the body as a link that asks, as on the house-league season page and the deal page: “Delete this event” (ask 4).">NEW</button></div>
+        <span class="chrome">club admin · desktop · 960</span>
+        <div class="scroll"><div class="frame adm">
+          <div class="abar"><span class="bk">← Events</span><span class="sep">│</span><span class="nmB">Year-end banquet</span><span class="fx">Banquet · Sat, Jun 26, 2027</span></div>
+          <div class="card">
+            <div class="cardTop"><p class="cardH">About the banquet</p><span class="iconBtn" aria-label="Edit">✎</span></div>
+            <dl class="facts">
+              <dt>When</dt><dd>Sat, Jun 26, 2027<span class="s">6:00–10:00 p.m.</span></dd>
+              <dt>Where</dt><dd>Riverdale Legion Hall<span class="s">120 Main St, Riverdale</span></dd>
+              <dt>Shown to</dt><dd>Everyone</dd>
+            </dl>
+            <div class="qa" style="border-top:1px solid var(--home-line);padding-top:12px"><span class="q">About it</span><p class="a">Dinner, the season’s awards and a slideshow. Tickets at the door.</p></div>
+          </div>
+          <div class="bodyEnd"><span class="delLink"><svg class="trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Delete this event</span></div>
+        </div></div>
+      </div>
+      <div class="stack">
+        <div class="spec">
+          <div class="specHead"><b>An AGM with nothing written, and an Other</b><button class="mark" type="button" data-ask="2">2</button><button class="tag new" type="button" data-note="NEW: the card’s title follows the kind: About the banquet, About the AGM, About the event (Other). Champs day, Clinic and Camp follow the same rule when they arrive. With nothing written, About it is absent: a caption is a fact or nothing. The pencil is how it gets written.">NEW</button></div>
+          <span class="chrome">two pages · narrowed</span>
+          <div class="scroll"><div class="frame adm w560">
+            <div class="abar"><span class="bk">← Events</span><span class="sep">│</span><span class="nmB">Annual general meeting</span><span class="fx">AGM · Tue, Sep 21, 2027</span></div>
+            <div class="card">
+              <div class="cardTop"><p class="cardH">About the AGM</p><span class="iconBtn" aria-label="Edit">✎</span></div>
+              <dl class="facts"><dt>When</dt><dd>Tue, Sep 21, 2027<span class="s">7:00 p.m.</span></dd><dt>Where</dt><dd>Riverdale Community Centre<span class="s">8 Hall St, Riverdale</span></dd><dt>Shown to</dt><dd>Everyone</dd></dl>
+            </div>
+          </div></div>
+          <div class="scroll"><div class="frame adm w560">
+            <div class="abar"><span class="bk">← Events</span><span class="sep">│</span><span class="nmB">Umpire weekend</span><span class="fx">Other · Jun 12–13, 2027</span></div>
+            <div class="card">
+              <div class="cardTop"><p class="cardH">About the event</p><span class="iconBtn" aria-label="Edit">✎</span></div>
+              <dl class="facts"><dt>When</dt><dd>Sat, Jun 12 – Sun, Jun 13, 2027<span class="s">9:00 a.m.–4:00 p.m. each day</span></dd><dt>Where</dt><dd>Lions Park<span class="s">42 Lions Park Rd</span></dd><dt>Shown to</dt><dd>Club staff</dd></dl>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>The pencil · editing saves as you go</b><button class="mark" type="button" data-ask="3">3</button><button class="tag new" type="button" data-note="NEW: the pencil opens the event’s record window already editing (KitDialog record + edit, as the sponsorship package window): “Event” as the eyebrow, the name as the title, the check that ends editing where the pencil was, and the × close. There is no footer. The floating Saved pill sits at the body’s bottom-right corner (KitDialog status). The fields are the same as Add, and each change saves as you go (useRecordAutosave). A cleared required field is held, with its line under it. Every field can change in Part 1, the kind included. This replaces round 2’s Cancel · Save footer: the club’s rule since 2026-09-24 is that creating asks and editing saves as you go, and its one exception is a change that tells people. Part 1 tells no one. The exception arrives when a date move on a paid event sends a notice (26A).">NEW</button></div>
+        <span class="chrome">KitDialog · form · medium · record, editing</span>
+        <div class="scroll"><div class="frame dimmer">
+          <div class="win floatWrap" style="width:640px">
+            <div class="whead"><div><span class="small">Event</span><p class="wtitle">Year-end banquet</p></div><span class="ckBtn" aria-label="Done editing" style="margin-left:auto">✓</span><span class="xBtn" style="margin-left:4px">✕</span></div>
+            <div class="wbody" style="padding-bottom:64px">
+              <div class="two"><div class="fld"><span class="l">Name *</span><span class="inp">Year-end banquet</span></div><div class="fld"><span class="l">Kind *</span><span class="inp sel">Banquet <span>▾</span></span></div></div>
+              <div class="two"><div class="fld"><span class="l">Day *</span><span class="inp">Sat, Jun 26, 2027</span></div><div class="fld"><span class="l">Time *</span><div class="timeRow"><span class="inp">6:00 p.m.</span><span class="to">to</span><span class="inp">10:00 p.m.</span></div></div></div>
+              <div class="fld"><span class="l">Where *</span><span class="inp sel">Riverdale Legion Hall <span>▾</span></span></div>
+              <p class="notDrawn">Shown to and About it follow, as in Add.</p>
+            </div>
+            <span class="floatPill">Saved</span>
+          </div>
+        </div></div>
+      </div>
+      <div class="stack">
+        <div class="spec">
+          <div class="specHead"><b>Delete this event</b><button class="mark" type="button" data-ask="4">4</button><button class="mark" type="button" data-ask="14">14</button><button class="tag new" type="button" data-note="NEW: the body’s last line opens a question window (KitDialog kind=question) that names the event and its day. Keep it (outline) is the safe answer, and Delete the event is the shipped danger button. Delete goes back to the list with the toast “Event deleted.” Delete lives on the page, not in the edit window: on a record PAGE the rare door ends the page’s body (the house-league season page, the sponsorship deal’s Withdraw). There is no Cancel in Part 1: a called-off event matters once someone outside the admin can see it, so cancelling arrives with the part that first shows it to them. Round 2’s paid cancel (26A) is that part’s window. Nothing is written to the owner’s Audit log (ask 14).">NEW</button></div>
+          <span class="chrome">KitDialog · question</span>
+          <div class="scroll"><div class="frame dimmer">
+            <div class="win sm">
+              <div class="whead"><div><p class="wtitle">Delete the year-end banquet?</p><span class="wmeta">Sat, Jun 26, 2027</span></div></div>
+              <div class="wbody"><p class="small" style="font-size:14px;color:var(--home-ink-soft)">It comes off your events list for good.</p></div>
+              <div class="wfoot"><span class="btnOut">Keep it</span><span class="btnDanger">Delete the event</span></div>
+            </div>
+          </div></div>
+        </div>
+        <div class="spec">
+          <div class="specHead"><b>Phone · the page</b><button class="mark" type="button" data-ask="2">2</button><button class="tag new" type="button" data-note="NEW: the bar carries a 44 px back arrow and the name, with the kind and day under it. The card’s facts stack label over value at 390, each second fact on its own quiet line, as on the desk. Delete ends the body. The pencil stays in the card’s head at 44 px.">NEW</button></div>
+          <span class="chrome">club admin · phone · 390</span>
+          <div class="scroll"><div class="frame phone">
+            <div class="pbar"><span class="bkT" aria-label="Back to Events">←</span><span>Year-end banquet<span class="sm">Banquet · Sat, Jun 26</span></span></div>
+            <div class="pbody">
+              <div class="card">
+                <div class="cardTop"><p class="cardH">About the banquet</p><span class="iconBtn" style="width:44px;height:44px" aria-label="Edit">✎</span></div>
+                <div class="qa"><span class="q">When</span><p class="a">Sat, Jun 26, 2027</p><span class="small">6:00–10:00 p.m.</span></div>
+                <div class="qa"><span class="q">Where</span><p class="a">Riverdale Legion Hall</p><span class="small">120 Main St, Riverdale</span></div>
+                <div class="qa"><span class="q">Shown to</span><p class="a">Everyone</p></div>
+                <div class="qa"><span class="q">About it</span><p class="a">Dinner, the season’s awards and a slideshow. Tickets at the door.</p></div>
+              </div>
+              <div class="bodyEnd"><span class="delLink" style="min-height:44px"><svg class="trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Delete this event</span></div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · ASKS -->
+  <section class="pane" id="p5" role="tabpanel" aria-labelledby="t5" hidden>
+    <h2>Your asks</h2>
+    <p>The 14 points the Part 1 build prompt left open, in its order. Each says what changes for a family, a coach and a club admin. The first answer is my recommendation and is selected. Change any you disagree with, add a note, then press Build the summary and paste it into the chat. Your picks are kept in this browser only.</p>
+    <div id="asks" style="display:grid;gap:14px"></div>
+    <div class="ask">
+      <h3>Paste-back</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btnDoc primary" id="build" type="button">Build the summary</button><button class="btnDoc" id="copy" type="button">Copy</button></div>
+      <pre class="out" id="out">Press Build the summary.</pre>
+    </div>
+  </section>
+</div>
+
+<dialog class="note" id="note"><h3 id="noteT"></h3><div id="noteB"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btnDoc" id="noteGo" type="button" hidden>Go to the ask</button><button class="btnDoc primary" id="noteX" type="button">Close</button></div></dialog>
+
+<script>
+(function(){
+var LAST = "p5";
+var ASKS = [
+  {n:1, t:"The list’s rows", why:"Round 1 joined up to five facts with dots, ruled out on Nov 26. The standard already has one booking row (§11.1 C5) for the schedule and calendar lists: the day leads, the name is the link, the venue is the caption, the state trails.", o:[
+    "The booking row (ClubRow as shipped) on a desk: the day and time lead on one line, the name over its venue, a “CLUB STAFF” chip only on a staff event, the chevron. Kind is on the event’s page, not the row. On a phone, every row has three lines (name, day and time, venue), which is one new ClubRow option with a register entry (F6)",
+    "A headed table on a desk (Day, Event, Kind, Where, Shown to), the booking row on a phone"],
+    ch:["Nothing.","Nothing.","Every row says the same things; a staff event is marked."]},
+  {n:2, t:"One event’s own page", why:"Rounds 1 and 2 drew a camp’s and a paid banquet’s page; nothing drew a plain event’s. Part 2’s calendar ends on “Open the event” (7A), so the page is the event’s home from the start.", o:[
+    "A page one level down: “← Events │ name”, the kind and day beside the name, one card titled by the kind (About the banquet, About the AGM, About the event for Other) with When, Where and Shown to, then About it as question over answer. With nothing written, About it is absent. Delete ends the page",
+    "No page in Part 1: a row opens the event in a record window (reads first, the pencil edits), and the page arrives with sign-ups in Part 3"],
+    ch:["Nothing.","Nothing.","Opens an event and reads it."]},
+  {n:3, t:"Editing", why:"Round 2 drew Cancel · Save. The club’s rule since 2026-09-24 is that creating asks and editing saves as you go, and the one exception is a change that tells people. The sponsorship windows follow it. Part 1 tells no one.", o:[
+    "The card’s pencil opens the event’s record window already editing (the check that ends editing and the × in its head, the floating Saved pill, no footer), and each change saves as you go. Every field can change, the kind included. A held save that asks first arrives in the part where a change tells people (a paid event’s date, 26A)",
+    "A window with Cancel · Save, as round 2 drew, asking before any change saves"],
+    ch:["Nothing.","Nothing.","Fixes a time and it’s saved."]},
+  {n:4, t:"Cancelling or deleting", why:"Nothing drew or ruled an event with no sign-ups and no money. Cancel and Delete are two acts (2026-10-09): called off, or never should have been there. Calling off matters once someone outside the admin can see the event, and in Part 1 nobody can.", o:[
+    "Delete only in Part 1: “Delete this event” ends the page and asks (Keep it · Delete the event), then the list says “Event deleted.” Cancel arrives with the part that first shows events to people outside the admin",
+    "Both now: Cancel keeps it on the list marked Cancelled, and Delete removes it"],
+    ch:["Nothing.","Nothing.","Removes a mistaken event."]},
+  {n:5, t:"After “Add the event”", why:"Round 1 opened the camp page after saving a camp and said nothing for other kinds.", o:[
+    "The window closes onto the new event’s page with the toast “Event added.”, for every kind",
+    "Back to the list, with the toast and the new row in its month"],
+    ch:["Nothing.","Nothing.","Sees what was made."]},
+  {n:6, t:"Champs day, Camp and Clinic in Part 1", why:"Their own pieces come later (a season and its games after Part 2; sessions, spots and a price in Stage 7), and round 1 opens a camp page on save. A camp made now as a plain event would have to become one later.", o:[
+    "Hold them back: Part 1 offers Banquet, AGM and Other. Each joins with the part that builds it",
+    "Offer all six now as plain events; later parts add their pieces to the ones already made",
+    "Offer Clinic too (a free one-day clinic is common), hold Champs day and Camp"],
+    ch:["Nothing.","Nothing.","Three kinds now; a clinic is Other until Stage 7."]},
+  {n:7, t:"Words that promise unbuilt things, and when Part 1 reaches production", why:"In Part 1 nothing reads “Shown to”: there is no calendar and no site. Round 1’s subtitle, both hints, the empty state and the sign-ups line describe Parts 2–4. The Sponsorships release hold is the precedent for building ahead and opening on one day.", o:[
+    "Build Parts 1 and 2 behind one release hold, closed on production and open on dev, and open Events with Part 3, when an Everyone event first reaches the club site. The words are written for that day. The subtitle and the sign-ups line are removed",
+    "Open with Part 2 (the calendar). The Everyone hint drops “public site” until Part 3 adds it back",
+    "Open Part 1 alone. No subtitle, no Shown to hints, and an empty state that says only what an event is"],
+    ch:["Nothing until the club site carries events.","Nothing.","Events appears on production in one go, with its words true."]},
+  {n:8, t:"Several days", why:"Ruling 2 says “one day or several” and nothing more. /legal wants the end date kept as its own fact for the later retention clock.", o:[
+    "“Several days” turns Day into First day and Last day (the shared date fields, the second shading the run), with one time for every day or All day. Days that aren’t back to back are separate events; a clinic’s chosen dates come with Stage 7’s sessions",
+    "A time for each day, set row by row"],
+    ch:["Nothing.","Nothing.","A weekend is one event."]},
+  {n:9, t:"Time", why:"Ruling 2 says “a time or All day”. The shipped fields drag the end with the start and never roll into the next day.", o:[
+    "A start time or All day is required, and the end is optional. An end before the start is held: “The end needs to be after the start. For an evening past midnight, leave the end blank.” Nothing runs past midnight in Part 1",
+    "Allow past midnight: an end before the start means the next day, and the field says “Ends Sun, Jun 27”"],
+    ch:["Nothing.","Nothing.","Can’t save a time that ends before it starts."]},
+  {n:10, t:"Adding a new venue from the list", why:"Ruling 2: a new place is added to the library from the same list. Today only the owner, admins, the league admin and tournament creators save to the library, so the registrar ruling 1 lets in would be refused. No club picker adds as well as chooses, and Add venue doesn’t yet open over another window.", o:[
+    "The Where list ends with “＋ Add a venue”, which opens the Venue library’s own Add venue window over the event window. Anyone who opens Events may add a venue this way; changing or archiving one stays in the Venue library",
+    "Only people who save to the Venue library see “Add a venue”; anyone else reads “Not in the list? An admin adds it in the Venue library.”"],
+    ch:["Nothing.","Nothing.","A registrar adds the Legion Hall without asking an admin."]},
+  {n:11, t:"The league admin", why:"Ruling 1 names the owner, admins and the registrar. The league admin outranks the registrar on house league and already saves venues; a champs day will be theirs.", o:[
+    "In by default, as the registrar is",
+    "Out by default; the club gives it in Manage member access"],
+    ch:["Nothing.","Nothing.","The league admin sees Events in Programs."]},
+  {n:12, t:"Where Events sits", why:"Today only the Club group takes added places, and House league moves under “Also on your plan” until a season runs. Ruling 1 says after House league.", o:[
+    "Always in Programs: after House league when House league is there, otherwise in House league’s place after Rep teams. Never under “Also on your plan”, because it needs no setup first. On a phone it is a More sheet row under Programs",
+    "Follow House league: under “Also on your plan” until the club’s first event"],
+    ch:["Nothing.","Nothing.","Finds Events in the same group every time."]},
+  {n:13, t:"The list over time: a year, Past, search and the odd states", why:"Round 1 drew the Year pill, which is the money side’s fiscal year, and a Search. A club has a few dozen events a year.", o:[
+    "No year pill and no search in Part 1. Coming events by month, the count on the toolbar; past events fold into House league’s shipped shelf (“Past events”), which opens to past months, newest first. An event is past the day after its last day and is listed under its first day’s month; “No upcoming events.” and a one-line load failure above the list cover the rest",
+    "A calendar-year pill (January to December) and Search, as round 1 drew",
+    "The fiscal-year pill, as Sponsorships’ Deals list has"],
+    ch:["Nothing.","Nothing.","One list, with past events folded away."]},
+  {n:14, t:"The records trail", why:"The owner’s Audit log shows member, pay-link, form and privacy events only. Sponsorships, the venue library and Permits write nothing there.", o:[
+    "No: Events writes nothing to the Audit log, as Sponsorships and the venue library don’t",
+    "Making, changing and deleting an event show on the Audit log"],
+    ch:["Nothing.","Nothing.","Nothing new on the Audit log."]}
+];
+var NOTES = {
+  1:"Ask 1 · Rows. Recommended: the product’s one booking row, so the Events list reads like the schedule and calendar lists. A table here would have columns nobody adds up or sorts by.",
+  2:"Ask 2 · The page. Recommended: build the page now. The calendar’s “Open the event” (Part 2), sign-ups (Part 3) and the money band (Part 4) all land on it, so the row’s target never changes.",
+  3:"Ask 3 · Editing. Recommended: saves as you go. Round 2’s Save was drawn before anyone checked it against the 2026-09-24 rule. The held save comes back exactly where the rule’s exception says it should.",
+  4:"Ask 4 · Delete. Recommended: Delete only. Cancel is for an event someone else has seen; Part 1 has no such reader.",
+  5:"Ask 5 · After adding. Recommended: the page, for one rule across every kind and every later part.",
+  6:"Ask 6 · Kinds. Recommended: three kinds now, so no event changes meaning when its part arrives.",
+  7:"Ask 7 · Words and release. Recommended: one hold over Parts 1 and 2, opened with Part 3. Every word is then true on the day a club first sees it, and Shown to means something on that day.",
+  8:"Ask 8 · Several days. Recommended: a first and last day with one time.",
+  9:"Ask 9 · Time. Recommended: start or All day required, end optional, nothing past midnight.",
+  10:"Ask 10 · Adding a venue. Recommended: reuse the Venue library’s Add venue window, raised, open to anyone who opens Events, for adding only.",
+  11:"Ask 11 · League admin. Recommended: in by default.",
+  12:"Ask 12 · Placement. Recommended: always in Programs.",
+  13:"Ask 13 · Over time. Recommended: no year, no search; Past folds away.",
+  14:"Ask 14 · Audit log. Recommended: nothing written."
+};
+var FINDINGS = {
+  F1:["F1 · Only the Club group takes added places today", "What the code does: the sidebar’s groups come from one map. Programs holds Rep teams and House league (and Tournaments only for the tournament director). Communications and Sponsorships are spliced into Club before Public site. Nothing is spliced into Programs yet.", "What the build must do: add Events to Programs as the first non-program place there, and carry it into the phone’s More sheet, which reads the same groups (ask 12)."],
+  F2:["F2 · The registrar can open Events but can’t save a venue", "What the code does: the venue library’s save allows the owner, admins, the league admin and anyone with “Run tournaments”. The registrar and the treasurer are refused.", "What this drawing does: ask 10 recommends an add path of Events’ own, so the person ruling 1 lets in isn’t stopped at the venue field."],
+  F3:["F3 · The drawn phone rows dropped facts unevenly", "What round 1 drew: the clinic kept its kind, the champs day kept its venue, the banquet kept its time, and two rows were missing. A reader couldn’t tell a staff event from a public one on a phone.", "What this drawing does: every row carries the day, the time, the venue and, for a staff event, its chip, on both sizes."],
+  F4:["F4 · There is no All day control and no date range field", "What the code does: the shared fields are one date, one time and one date-and-time. A range is two date fields (the second shades the run). “All day” exists only as display text on the calendar.", "What the build must do: two ticks, “Several days” and “All day”, that change which fields show, built from the shared fields. A native date control fails the build."],
+  F5:["F5 · Round 2’s edit window has a Save the club’s rule doesn’t allow", "What round 2 drew: Edit the year-end banquet with Cancel · Save. What the code does: the sponsorship package, sponsor and invoice-details windows save as you go, under the 2026-09-24 ruling. The ruled exception is a change that tells people (2026-10-09). The sponsorship deal’s edit window is one such case: it keeps a Done foot because a change there can revise an invoice the business receives.", "What this drawing does: editing saves as you go (ask 3), because nothing in Part 1 tells anyone. Round 2’s Sign-ups section is drawn into this same window when Part 3 builds it, and its paid-event date move is the held exception."],
+  F6:["F6 · The shipped phone row joins three facts", "What the code does: on a phone, a ClubRow with a date column puts the title and trail on line 1, then the date joined to the caption on line 2 with a dot. With a time in the lead, that is “Sat, Jun 26 · 6:00–10:00 p.m. · Riverdale Legion Hall”: three facts and two dots. The Nov 26 rule allows two items in a quiet caption.", "What this drawing does: the venue keeps its own third line on the phone, built as one ClubRow option with an exception-register entry, never a second row class. A list whose date column holds a day and a time, such as the season schedule’s List, may already show the same three-fact line on a phone. That is a finding for the standard to check, not for this part to fix."]
+};
+var KEY = "br-stage5-p1-session1-v1";
+var S = { pick:{}, note:{}, tab:"p1", seg:{} };
+try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); if (got && typeof got === "object") S = Object.assign(S, got); } } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+var host = document.getElementById("asks");
+function pickOf(a){ return S.pick[a.n] != null ? S.pick[a.n] : 0; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+ASKS.forEach(function(a){
+  var box = document.createElement("div"); box.className = "ask"; box.id = "ask" + a.n;
+  var h = "<h3><span class=\"mark\" aria-hidden=\"true\" style=\"cursor:default\">" + a.n + "</span>" + esc(a.t) + "</h3><p class=\"why\">" + esc(a.why) + "</p>";
+  h += "<div class=\"askCh\"><div><b>A family</b>" + esc(a.ch[0]) + "</div><div><b>A coach</b>" + esc(a.ch[1]) + "</div><div><b>A club admin</b>" + esc(a.ch[2]) + "</div></div>";
+  a.o.forEach(function(o, i){
+    var id = "a" + a.n + "o" + i;
+    h += "<label class=\"opt\" for=\"" + id + "\"><input type=\"radio\" name=\"a" + a.n + "\" id=\"" + id + "\" value=\"" + i + "\"><span><b>" + String.fromCharCode(65 + i) + ".</b> " + esc(o) + (i === 0 ? "<span class=\"rec\">RECOMMENDED</span>" : "") + "</span></label>";
+  });
+  h += "<label for=\"n" + a.n + "\" style=\"font-size:12px;color:var(--doc-soft)\">Note</label><textarea id=\"n" + a.n + "\"></textarea>";
+  box.innerHTML = h; host.appendChild(box);
+  var r = document.getElementById("a" + a.n + "o" + pickOf(a)); if (r) r.checked = true;
+  var ta = document.getElementById("n" + a.n); ta.value = S.note[a.n] || "";
+  box.addEventListener("change", function(ev){ if (ev.target.name === "a" + a.n) { S.pick[a.n] = Number(ev.target.value); save(); } });
+  ta.addEventListener("input", function(){ S.note[a.n] = ta.value; save(); });
+});
+
+function build(){
+  var L = ["Board Ready Stage 5 Part 1, Session 1 drawings (Nov 27, 2026)", ""];
+  ASKS.forEach(function(a){
+    var p = pickOf(a);
+    L.push(a.n + String.fromCharCode(65 + p) + " · " + a.t + ": " + a.o[p] + (p === 0 ? " (recommended)" : ""));
+    var n = (S.note[a.n] || "").trim(); if (n) L.push("   note: " + n);
+  });
+  L.push(""); L.push("Short form: " + ASKS.map(function(a){ return a.n + String.fromCharCode(65 + pickOf(a)); }).join(" · "));
+  document.getElementById("out").textContent = L.join("\n");
+}
+document.getElementById("build").addEventListener("click", build);
+document.getElementById("copy").addEventListener("click", function(){
+  build(); var txt = document.getElementById("out").textContent; var btn = this;
+  function sel(){ var r = document.createRange(); r.selectNodeContents(document.getElementById("out")); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press Ctrl+C"; }
+  try { navigator.clipboard.writeText(txt).then(function(){ btn.textContent = "Copied"; }, sel); } catch (e) { sel(); }
+});
+
+var tabs = Array.prototype.slice.call(document.querySelectorAll("nav.tabs button"));
+function show(id){
+  tabs.forEach(function(b){ var on = b.getAttribute("data-pane") === id; b.setAttribute("aria-selected", on ? "true" : "false"); document.getElementById(b.getAttribute("data-pane")).hidden = !on; });
+  S.tab = id; save();
+}
+tabs.forEach(function(b){ b.addEventListener("click", function(){ show(b.getAttribute("data-pane")); }); });
+show(S.tab && document.getElementById(S.tab) ? S.tab : "p1");
+
+Array.prototype.forEach.call(document.querySelectorAll(".seg"), function(seg){
+  var pane = document.getElementById(seg.getAttribute("data-seg"));
+  function set(v){ Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-v") === v ? "true" : "false"); }); pane.classList.toggle("diffs", v === "diff"); S.seg[seg.getAttribute("data-seg")] = v; save(); }
+  seg.addEventListener("click", function(ev){ var b = ev.target.closest("button"); if (b) set(b.getAttribute("data-v")); });
+  set(S.seg[seg.getAttribute("data-seg")] || "all");
+});
+
+var dlg = document.getElementById("note"), goBtn = document.getElementById("noteGo"), goTo = null;
+function open(title, paras, ask){
+  document.getElementById("noteT").textContent = title;
+  var b = document.getElementById("noteB"); b.innerHTML = "";
+  paras.forEach(function(t){ var p = document.createElement("p"); p.textContent = t; b.appendChild(p); });
+  goTo = ask || null; goBtn.hidden = !ask;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+}
+document.getElementById("noteX").addEventListener("click", function(){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); });
+goBtn.addEventListener("click", function(){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); show(LAST); var el = document.getElementById("ask" + goTo); if (el) el.scrollIntoView({ block: "start" }); });
+document.addEventListener("click", function(ev){
+  var m = ev.target.closest(".mark[data-ask]");
+  if (m) { var n = Number(m.getAttribute("data-ask")); var a = ASKS.filter(function(x){ return x.n === n; })[0]; open("Ask " + n + " · " + a.t, [NOTES[n] || a.why, "Recommended: " + a.o[0] + "."], n); return; }
+  var f = ev.target.closest(".fl[data-f]");
+  if (f) { var F = FINDINGS[f.getAttribute("data-f")]; if (F) open(F[0], [F[1], F[2]], null); return; }
+  var t = ev.target.closest("[data-note]");
+  if (t) { ev.preventDefault(); open(t.textContent.trim(), [t.getAttribute("data-note")], null); }
+});
+document.addEventListener("keydown", function(ev){
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches("[role=button][data-note]")) { ev.preventDefault(); ev.target.click(); }
+});
+})();
+</script>

@@ -1778,6 +1778,12 @@ export const SCREENS = [
   { id: 'admin-sponsorships-sponsors', area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/sponsorships/sponsors` },
   { id: 'admin-sponsorships-setup',    area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/sponsorships/setup` },
   { id: 'admin-sponsorships-form',     area: 'families', session: 'repClubOwner', ready: '#form-fixed', path: (c) => `/${c.clubSlug}/admin/sponsorships/setup/form` },
+  // Board Ready Stage 5, Part 1: the Events place — its list and the Add an event window. ⚠ HELD until Part 3
+  // (lib/events-open.ts): it opens only on `next dev` against the dev database, so on staging or any production build these two
+  // redirect to the admin home. Sweep them with `check:layout --changed` on the dev server until the hold lifts.
+  { id: 'admin-events',                area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/events` },
+  { id: 'admin-events-add',            area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/events`,
+    interact: (page) => openKitDialogBy(page, page.getByRole('button', { name: 'Add an event', exact: true }).first()), scope: '[data-kit-dialog]' },
   // Club Communications: the place that replaced the Families Emails tab (/admin/club-emails), and its New email menu's
   // "To families" window open over it — the window's one door (Send is never pressed).
   { id: 'admin-club-emails',           area: 'families', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/club-emails` },

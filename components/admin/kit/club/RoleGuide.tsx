@@ -40,6 +40,8 @@ export default function RoleGuide({
     ...(carries('module_sponsorships') ? [{ key: 'sponsorships' as const, label: 'Sponsorships' }] : []),
     ...(carries('module_public_site') ? [{ key: 'public-site' as const, label: 'Public site' }] : []),
     { key: 'league-tournaments', label: carries('module_house_league') ? 'House league · Tournaments' : 'Tournaments' },
+    // Board Ready Stage 5: after House league, as in Programs. Absent while held (lib/events-open.ts) and off its plans.
+    ...(carries('module_events') ? [{ key: 'events' as const, label: 'Events' }] : []),
     ...(carries('module_families') ? [{ key: 'families' as const, label: 'Families (household records)' }] : []),
     { key: 'members', label: 'Members' },
     { key: 'owner-only', label: 'Plan & billing (default access) · Settings · Audit log' },

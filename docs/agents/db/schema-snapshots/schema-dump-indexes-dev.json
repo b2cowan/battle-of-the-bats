@@ -570,6 +570,21 @@
     "indexdef": "CREATE UNIQUE INDEX child_match_rejections_pkey ON public.child_match_rejections USING btree (id)"
   },
   {
+    "tablename": "club_events",
+    "indexname": "club_events_org_days_idx",
+    "indexdef": "CREATE INDEX club_events_org_days_idx ON public.club_events USING btree (org_id, starts_on, ends_on)"
+  },
+  {
+    "tablename": "club_events",
+    "indexname": "club_events_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_events_pkey ON public.club_events USING btree (id)"
+  },
+  {
+    "tablename": "club_events",
+    "indexname": "club_events_venue_idx",
+    "indexdef": "CREATE INDEX club_events_venue_idx ON public.club_events USING btree (org_venue_id) WHERE (org_venue_id IS NOT NULL)"
+  },
+  {
     "tablename": "club_form_answer_clears",
     "indexname": "club_form_answer_clears_form_idx",
     "indexdef": "CREATE INDEX club_form_answer_clears_form_idx ON public.club_form_answer_clears USING btree (form_id)"

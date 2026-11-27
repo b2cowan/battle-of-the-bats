@@ -44,6 +44,8 @@ const ROLL: Record<string, [css: string, rule: string]> = {
   'components/accounting/PayeeCombobox.tsx': ['components/accounting/PayeeCombobox.module.css', '.dropdown'],
   // Sponsorships › Offer a deal's Business field (Board Ready Stage 6 Part 2): the payee picker's own list rule.
   'components/admin/kit/club/sponsorships/BusinessPicker.tsx': ['components/accounting/PayeeCombobox.module.css', '.dropdown'],
+  // Events › the event window's Where (Board Ready Stage 5 Part 1): the payee picker's own list rule, as the business field.
+  'components/admin/kit/club/events/VenuePicker.tsx': ['components/accounting/PayeeCombobox.module.css', '.dropdown'],
   'components/accounting/PaymentMethodCombobox.tsx': ['components/accounting/PayeeCombobox.module.css', '.dropdown'],
   'components/venue/WhereField.tsx': ['components/venue/WhereField.module.css', '.list'],
   'components/coaches/TagSearchCombobox.tsx': ['app/[orgSlug]/coaches/coaches.module.css', '.tagComboDropdown'],

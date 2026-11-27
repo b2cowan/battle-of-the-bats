@@ -337,6 +337,11 @@
   .row:has(> .rowLead) .rowLead { order: 4; width: auto; font-size: var(--type-support); }
   .row:has(> .rowLead):has(.rowCaption) .rowLead::after { content: ' ·'; }
   .row:has(> .rowLead) .rowCaption { order: 5; flex: 1 1 0; min-width: 0; }
+  /* `leadOwnLine` (Board Ready Stage 5 Part 1 ask 1, register K-34): three lines on a phone, never joined by a dot (the
+     2026-11-26 rule): the title and trail, then the lead alone, then the caption alone — the club's events list. */
+  li[data-lead-own-line] > .row:has(> .rowLead) .rowLead { flex-basis: 100%; }
+  li[data-lead-own-line] > .row:has(> .rowLead):has(.rowCaption) .rowLead::after { content: none; }
+  li[data-lead-own-line] > .row:has(> .rowLead) .rowCaption { flex-basis: 100%; order: 5; }
   /* `captionFirst`: the date and caption read above the title (Results' "when" line over two teams). */
   /* The time and the caption share their FIRST line's baseline, so a caption that wraps (a long field name, the
      schedule day's state chip — Tournament admin redesign Stage 3) keeps "4:00 p.m. · Diamond 2" on one line rather

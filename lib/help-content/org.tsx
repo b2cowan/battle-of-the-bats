@@ -2410,6 +2410,55 @@ const orgHelp: HelpPageContent = {
       ],
     },
     {
+      // Board Ready Stage 5, Part 1. HELD with the place until Part 3 (lib/help-content/held.ts, lib/events-open.ts): written for
+      // the day Events opens (ruling 7A), so its "Shown to" words are the window's own.
+      id: 'club-events',
+      heading: 'Events — the club’s banquet, AGM and other events',
+      summary: 'The Events place keeps your club’s own events: a year-end banquet, an AGM, a coaches’ meeting. Add an event with its day, time and venue, choose who it’s shown to, and change or delete it from its own page.',
+      keywords: [
+        'events', 'event', 'club events', 'add an event', 'banquet', 'year-end banquet', 'agm', 'annual general meeting', 'other',
+        'coaches meeting', 'several days', 'first day', 'last day', 'all day', 'start time', 'end time', 'past midnight',
+        'where', 'venue', 'add a venue', 'venue library', 'shown to', 'everyone', 'club staff', 'about it', 'past events',
+        'no upcoming events', 'delete this event', 'delete an event', 'event deleted', 'event added', 'change an event', 'edit an event',
+        'who can open events', 'manage member events', "coaches' meeting", 'limited to some teams', 'archived venue', 'venue archived', 'done editing',
+      ],
+      searchText: 'events place programs sidebar after house league more sheet phone add an event name kind banquet agm other day several days first day last day one time for every day time all day start time end time optional the end needs to be after the start an evening past midnight leave the end blank where from your venue library add a venue opens the venue library add venue window shown to everyone on your public site and your calendar club staff on your calendar only never on your public site about it no child’s name or health details add event event added the event’s page when where shown to pencil saves as you go every field can change the kind too delete this event keep it delete the event event deleted coming up by month past events shelf the day after its last day no upcoming events who can open events owner admins league admin registrar manage member league plus club plan no email no audit log',
+      content: (
+        <p><strong>Events</strong> keeps your club&rsquo;s own events: a year-end banquet, an AGM, a coaches&rsquo; meeting. It sits in <strong>Programs</strong> in the sidebar, after <strong>House league</strong> (after <strong>Rep teams</strong> if you don&rsquo;t run house league yet), and on a phone it is a row in the <strong>More</strong> sheet. Coming events are listed by month, soonest first, with how many are coming up beside <strong>Add an event</strong>. An event moves to <strong>Past events</strong> the day after its last day. That shelf is folded to start; open it for past months, newest first.</p>
+      ),
+      subtopics: [
+        {
+          id: 'club-events-t-add',
+          title: 'Adding an event',
+          content: (
+            <>
+              <p>Press <strong>Add an event</strong>. The window asks for:</p>
+              <ul>
+                <li><strong>Name</strong> and <strong>Kind</strong>: Banquet, AGM or Other.</li>
+                <li><strong>Day</strong>. Tick <strong>Several days</strong> for an event that runs on days in a row: you choose the <strong>First day</strong> and a <strong>Last day</strong> after it, and one time covers every day. Days that aren&rsquo;t in a row are separate events.</li>
+                <li><strong>Time</strong>: a start time, and an end if you know it, or tick <strong>All day</strong>. The end has to be after the start; for an evening that runs past midnight, leave the end blank.</li>
+                <li><strong>Where</strong>: a venue from your Venue library. If it isn&rsquo;t there, choose <strong>＋ Add a venue</strong> at the end of the list, which opens the Venue library&rsquo;s own Add venue window and picks the new venue when you save it. A venue you add here joins the club&rsquo;s Venue library for everyone who uses it. Changing or archiving a venue stays in the Venue library. A venue an event is held at can be archived but never deleted.</li>
+                <li><strong>Shown to</strong>: <strong>Everyone</strong> (on your public site and your calendar) or <strong>Club staff</strong> (on your calendar only, never on your public site).</li>
+                <li><strong>About it</strong>: a few lines, if you like. Don&rsquo;t write a child&rsquo;s name or health details here.</li>
+              </ul>
+              <p>Nothing is saved until you press <strong>Add event</strong>. The window then opens the event&rsquo;s page and says <strong>Event added.</strong> Adding an event sends no email.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-t-page',
+          title: 'An event’s page: changing or deleting it',
+          content: (
+            <>
+              <p>Open an event from the list to see its page: when, where and who it&rsquo;s shown to, and what you wrote about it. Press the pencil to change it. Each change saves as you go; the check mark (<strong>Done editing</strong>) closes the window. Every field can change, the kind included; a change that would leave the event incomplete isn&rsquo;t saved, and the reason shows under the field.</p>
+              <p><strong>Delete this event</strong> at the end of the page asks <strong>Delete &ldquo;the event&rsquo;s name&rdquo;?</strong>; choose <strong>Delete the event</strong>, or <strong>Keep it</strong>. Once deleted, it comes off your events list for good.</p>
+              <HelpNote variant="info" title="Who can open Events">The owner, admins, the league admin and the registrar, by default. Anyone else gets it from <strong>Members &rarr; Manage</strong>, on the <strong>Events</strong> row (see <a href="#roles">Roles explained</a>). Events comes with the League Plus and Club plans. A member limited to some teams still gets it, because an event holds no one&rsquo;s contact details.</HelpNote>
+            </>
+          ),
+        },
+      ],
+    },
+    {
       id: 'club-sponsorships',
       heading: 'Sponsorships — packages and the businesses that back your club',
       summary: 'The Sponsorships place keeps your packages, your sponsors and where each one shows on your public site, and the invoice details and form you will sell with. It also covers how a business pays, by card or by cheque, and how to refund a card payment. Four tabs: Deals, Packages, Sponsors and Setup.',

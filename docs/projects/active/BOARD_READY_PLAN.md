@@ -1477,6 +1477,93 @@ same day, which proposed each of these):
 **Part 1 build prompt written 2026-11-27:** `BOARD_READY_STAGE5_P1_BUILD_PROMPT.md`, two sessions (Session 1 draws what
 the drawings leave open and gets it ruled; Session 2 builds). Nothing is built.
 
+**Part 1 Session 1 drawn 2026-11-27, and ALL 14 ASKS RULED 2026-11-27, every one as recommended (A)** (owner: "all A, as
+recommended") — 1A · 2A · 3A · 4A · 5A · 6A · 7A · 8A · 9A · 10A · 11A · 12A · 13A · 14A. The rulings, as ruled:
+1. **The list's rows:** the booking row (ClubRow as shipped) on a desk: the day and time lead on one line, the name over its
+   venue, a "CLUB STAFF" chip only on a staff event, the chevron. Kind is on the event's page, not the row. On a phone,
+   every row has three lines (name, day and time, venue), which is one new ClubRow option with a register entry (F6).
+2. **One event's own page:** a page one level down: "← Events │ name", the kind and day beside the name, one card titled by
+   the kind (About the banquet, About the AGM, About the event for Other) with When, Where and Shown to, then About it as
+   question over answer. With nothing written, About it is absent. Delete ends the page.
+3. **Editing:** the card's pencil opens the event's record window already editing (the check that ends editing and the ×
+   in its head, the floating Saved pill, no footer), and each change saves as you go. Every field can change, the kind
+   included. A held save that asks first arrives in the part where a change tells people (a paid event's date, 26A).
+4. **Cancelling or deleting:** Delete only in Part 1: "Delete this event" ends the page and asks (Keep it · Delete the
+   event), then the list says "Event deleted." Cancel arrives with the part that first shows events to people outside the
+   admin.
+5. **After "Add the event":** the window closes onto the new event's page with the toast "Event added.", for every kind.
+6. **Champs day, Camp and Clinic in Part 1:** held back: Part 1 offers Banquet, AGM and Other. Each joins with the part
+   that builds it.
+7. **Words, and when Part 1 reaches production:** build Parts 1 and 2 behind one release hold, closed on production and
+   open on dev, and open Events with Part 3, when an Everyone event first reaches the club site. The words are written for
+   that day. The subtitle and the sign-ups line are removed.
+8. **Several days:** "Several days" turns Day into First day and Last day (the shared date fields, the second shading the
+   run), with one time for every day or All day. Days that aren't back to back are separate events; a clinic's chosen
+   dates come with Stage 7's sessions.
+9. **Time:** a start time or All day is required, and the end is optional. An end before the start is held: "The end needs
+   to be after the start. For an evening past midnight, leave the end blank." Nothing runs past midnight in Part 1.
+10. **Adding a new venue from the list:** the Where list ends with "＋ Add a venue", which opens the Venue library's own Add
+    venue window over the event window. Anyone who opens Events may add a venue this way; changing or archiving one stays
+    in the Venue library.
+11. **The league admin:** in by default, as the registrar is.
+12. **Where Events sits:** always in Programs: after House league when House league is there, otherwise in House league's
+    place after Rep teams. Never under "Also on your plan", because it needs no setup first. On a phone it is a More sheet
+    row under Programs.
+13. **The list over time:** no year pill and no search in Part 1. Coming events by month, the count on the toolbar; past
+    events fold into House league's shipped shelf ("Past events"), which opens to past months, newest first. An event is
+    past the day after its last day and is listed under its first day's month; "No upcoming events." and a one-line load
+    failure above the list cover the rest.
+14. **The records trail:** Events writes nothing to the Audit log, as Sponsorships and the venue library don't.
+
+The words drawn in the specimens are the ones after the `/marketing` pass (the drawing is their record): "Add event" on the
+window's button under the title "Add an event"; Shown to hints "On your public site and your calendar" and "On your
+calendar only, never on your public site" (the product's name for the site; ask 7's "club site" is that site); the About
+it helper "Don't write a child's name or health details here." (/legal); empty state "No events yet" with "Add your
+banquet, your AGM or a coaches' meeting. An event for everyone shows on your public site and your calendar."
+Not ruled by these asks: whether "Events didn't load" gets a retry control (the drawing has none).
+
+Drawing: https://claude.ai/artifact/BmKpU5Z3k4P3Dw1tkgKdUG, source
+`BOARD_READY_STAGE5_P1_DRAWINGS.html` (after `/design` and one `/marketing` pass). The asks are the build prompt's 14 open
+points, in its order. Found while drawing, for the rulings to weigh: round 2's edit window (Cancel · Save) breaks the
+2026-09-24 "edit autosaves" rule, and nothing in Part 1 tells anyone of a change (F5). The shipped phone row with a date
+column joins day · time · venue, three items against the 2026-11-26 rule (F6, an extension proposed). The registrar
+can't save to the venue library today (F2). The product's word for the site is "public site", never "club site". The venue
+library's unfinished changes noted in the prompt were committed (`ad2551219`) before this drawing.
+
+**Part 1 BUILT on dev 2026-11-27 (Session 2)** to the drawing and the 14 rulings; owner walk **§583**
+(https://claude.ai/artifact/WM3HxTd9xb7BKz3CtLjyfq, `BOARD_READY_STAGE5_P1_WALK.html`, 7 walks, 42 steps, one owner call).
+Migration **556** (`club_events`; the module matrix CHECK learns `module_events`) applied to dev at the owner's word ("yes apply
+556 to dev"); production step recorded in `MANUAL_PROD_STEPS.json` (apply BEFORE the promote that carries this code: the Venue
+library reads `club_events` even while Events is held). What was built, and the build-time calls:
+- **The hold (ask 7A):** `lib/events-open.ts`. Open only on `next dev` against a database that is not production; every
+  production build (staging too) is closed; `EVENTS_OPEN` flips in Part 3. One plan question closes every door
+  (`planCarriesModule`), held by `tests/unit/events-switch-guard.test.ts`.
+- **Access (asks 1, 11):** `module_events`, on by default for the owner, admins, the league admin and the registrar; League
+  Plus and both Club bands. **Build-time call, put to the owner as walk §583 Call 1:** a member limited to some teams is NOT
+  barred (unlike Sponsorships): an event holds no contact details, and the league roles that hold it by default can carry a team
+  limit, so a bar would have made every save of such a member's access refuse.
+- **Programs placement (ask 12):** its own place spliced into Programs after House league (else after Rep teams), not an
+  `AdminProgramKey`, so it never takes a phone-bar slot and the registrar's one-program shape is untouched.
+- **The phone row (ask 1):** `ClubRow` `leadOwnLine`, register K-34.
+- **Add a venue from Events (ask 10):** the library's ONE add extracted (`addLibraryVenue`), called by the library and by
+  `/api/admin/events/venues` behind `requireEvents`; that door never accepts the bookings contact. A venue an event uses (past
+  included) is kept: Archive, never Delete (`venueHold` 'event'); a library rename carries to an event not yet ended.
+- **Reviews:** `/legal` re-check (all four rules hold; `docs/agents/legal/BOARD_READY_STAGE5_P1_BUILD_RECHECK.md`), `/marketing`
+  word pass, `/simplify`, `/review` (7 defects fixed, among them a double press on Add event making two events), `/ux` at 390,
+  `/docs`, `/strategy` drift check (Facts doc trued). Probe `.probe/stage5-p1-events-probe.mjs`: 24/24. The rendered layout check
+  could not run (its saved sign-in had expired, and the repair signs everyone out): the walk looks at the screens.
+
+**Owed to Part 3, when Events opens (`EVENTS_OPEN` → true):**
+- `/legal`: "Everyone" is preselected and every Part 1 event carries it unchosen; before a public reader exists, re-confirm the
+  setting on events made before Part 3, or default to Club staff (`/legal` re-check 2026-11-27).
+- `/docs`, written then (they would show on production while held): the Venue library article (people with Events add venues;
+  an event keeps a venue; a rename reaches an event not yet ended), Roles explained (an Events row and the league roles'
+  bullets), the sidebar article ("Programs (Rep teams, House league, Events)"), and the calendar and public site lines when
+  Parts 2 and 3 make events appear there.
+- `roleOpensSentence` (the invite's words) names Events for the league admin and the registrar.
+- `/strategy`: re-run the drift check and change the Facts doc's Module inclusions note from HELD to open.
+- The layout sweep's two Events screens (`admin-events`, `admin-events-add`) run on any build only once the hold lifts.
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·

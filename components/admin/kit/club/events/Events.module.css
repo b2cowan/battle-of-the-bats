@@ -1,0 +1,87 @@
+/* Board Ready Stage 5, Part 1 — the club's Events place (the list, the window, one event's page). Tokens only. The Past events
+   shelf wears House league's own (HouseLeagueHome.module.css); rows, sections and the empty state are RepKit's. */
+
+.screen { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+
+/* The list's toolbar: the count left (a fact), the screen's one lime right. */
+.toolbar { display: flex; align-items: center; gap: 0.75rem; }
+.grow { flex: 1; min-width: 0; }
+.count { font-size: var(--type-support); color: var(--text-secondary); }
+.addButton { display: inline-flex; align-items: center; gap: 0.35rem; }
+.noneComing { margin: 0; font-size: var(--type-support); color: var(--text-secondary); }
+.loadFailed { margin: 0; font-size: var(--type-support); color: var(--danger-ink, var(--danger)); }
+.deskOnly { display: inline; }
+
+/* The window's form. */
+.form { display: flex; flex-direction: column; }
+.twoCol { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 1rem; }
+.fieldError { margin: 0.1rem 0 0; font-size: var(--type-support); color: var(--danger-ink, var(--danger)); }
+.tick {
+  display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 0.35rem; align-self: flex-start;
+  font-size: var(--type-support); color: var(--text-primary); cursor: pointer;
+}
+.timeRow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.5rem; }
+.timeTo { font-size: var(--type-support); color: var(--text-secondary); }
+.choices { margin: 0 0 0.9rem; padding: 0; border: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.5rem; }
+.sectionHead {
+  grid-column: 1 / -1; padding: 0; margin: 0 0 0.15rem;
+  font-family: var(--font-display); font-size: var(--type-label); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; /* type-ok: eyebrow (the window's "Shown to" section head, drawn in capitals) */
+  color: var(--home-dim, var(--text-tertiary));
+}
+.choiceRow {
+  display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.6rem 0.75rem; cursor: pointer;
+  border: 1px solid var(--home-line); border-radius: 8px; background: var(--home-card);
+}
+.choiceRowPicked { border-color: var(--home-olive); box-shadow: inset 0 0 0 1px var(--home-olive); }
+.choiceRow input { margin-top: 0.2rem; }
+.choiceRow > span { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.choiceName { color: var(--text-primary); font-weight: 600; }
+
+/* The Where picker's button wears the field's look (PayeeCombobox's input); the list's second line is the address. */
+.pickerButton { display: flex; align-items: center; width: 100%; text-align: left; cursor: pointer; }
+.pickerValue { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); }
+.pickerPlaceholder { flex: 1; min-width: 0; color: var(--text-tertiary); }
+.pickerSub { display: block; font-size: var(--type-support); color: var(--text-tertiary); font-weight: 400; }
+
+/* One event's card: facts as label and value, the second line quiet under the first. */
+.facts { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 0.65rem 1rem; margin: 0; }
+.facts dt { color: var(--text-secondary); font-size: var(--type-support); }
+.facts dd { margin: 0; color: var(--text-primary); min-width: 0; overflow-wrap: anywhere; }
+.factSub { display: block; font-size: var(--type-support); color: var(--text-tertiary); }
+.about { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--home-line); }
+.aboutQ { margin: 0 0 0.25rem; font-size: var(--type-support); color: var(--home-dim, var(--text-tertiary)); }
+.aboutA { margin: 0; color: var(--text-primary); white-space: pre-line; overflow-wrap: anywhere; }
+.bodyEnd { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--home-line); }
+.editButton {
+  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+  border: 1px solid var(--home-line-strong); border-radius: 8px; background: var(--home-card); color: var(--text-secondary); cursor: pointer;
+}
+.editButton:hover { color: var(--home-olive); border-color: var(--home-olive); }
+.editButton:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+.askMeta { margin: 0 0 0.35rem; font-size: var(--type-support); color: var(--text-tertiary); }
+.askBody { margin: 0; color: var(--text-secondary); }
+.gone { margin: 0 0 0.5rem; color: var(--text-secondary); }
+.goneLink { color: var(--home-olive); font-weight: 700; }
+
+/* The kit's phone floor is 768 and below (KitDialog, RepKit): the taps here follow it, and the one-column window follows the
+   window's own 640. */
+@media (max-width: 768px) {
+  .tick { min-height: var(--tap-min, 44px); }
+  .choiceRow { min-height: var(--tap-min, 44px); }
+  .editButton { width: var(--tap-min, 44px); height: var(--tap-min, 44px); }
+  .addButton { min-height: var(--tap-min, 44px); }
+  /* The Where list's rows (the shared picker's .option sets no phone floor): a venue with no address and ＋ Add a venue too. */
+  .pickerOption { min-height: var(--tap-min, 44px); }
+}
+@media (max-width: 640px) {
+  .deskOnly { display: none; }
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .toolbar .grow, .toolbar .count { display: none; }
+  .addButton { justify-content: center; min-height: var(--tap-min, 44px); }
+  .twoCol, .choices { grid-template-columns: minmax(0, 1fr); }
+  .tick { min-height: var(--tap-min, 44px); }
+  .choiceRow { min-height: var(--tap-min, 44px); }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+  .facts dd + dt { margin-top: 0.6rem; }
+  .editButton { width: var(--tap-min, 44px); height: var(--tap-min, 44px); }
+}

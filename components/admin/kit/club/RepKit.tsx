@@ -117,6 +117,9 @@ type RowBase = {
   leadWide?: boolean;
   /** On a phone, the lead and caption read ABOVE the title (Results' "when" line over its two teams). */
   captionFirst?: boolean;
+  /** On a phone, the lead takes a line of its OWN under the title and the caption the line after it — three lines,
+   *  never "lead · caption" joined by a dot (the 2026-11-26 rule; the club's events list, register K-34). */
+  leadOwnLine?: boolean;
   trail?: ReactNode;
   /** The one door: a chevron, last, right — only where something opens. */
   chevron?: boolean;
@@ -148,7 +151,7 @@ export type ClubRowProps =
   | (RowBase & { as?: 'static' });
 
 export function ClubRow(props: ClubRowProps) {
-  const { title, caption, mark, markWide, lead, leadTime, leadWide, captionFirst, trail, chevron, actions, beside, muted, grip, itemRef, itemStyle } = props;
+  const { title, caption, mark, markWide, lead, leadTime, leadWide, captionFirst, leadOwnLine, trail, chevron, actions, beside, muted, grip, itemRef, itemStyle } = props;
   const opens = props.as === 'link' || props.as === 'button';
   const cls = `${styles.row}${opens ? ` ${styles.rowDoor}` : ''}`;
   const chevronEl = <span className={styles.rowChevron}><ChevronRight size={16} aria-hidden /></span>;
@@ -170,7 +173,7 @@ export function ClubRow(props: ClubRowProps) {
   );
   const itemCls = `${styles.rowItem}${actions ? ` ${styles.rowItemWithActions}` : ''}${beside ? ` ${styles.rowItemBeside}` : ''}${muted ? ` ${styles.rowItemMuted}` : ''}${grip ? ` ${styles.rowItemWithGrip}` : ''}`;
   return (
-    <li ref={itemRef} style={itemStyle} className={itemCls} data-row-list-row data-caption-first={captionFirst || undefined}>
+    <li ref={itemRef} style={itemStyle} className={itemCls} data-row-list-row data-caption-first={captionFirst || undefined} data-lead-own-line={leadOwnLine || undefined}>
       {grip && <span className={styles.rowGrip}>{grip}</span>}
       {props.as === 'link' ? (
         <Link

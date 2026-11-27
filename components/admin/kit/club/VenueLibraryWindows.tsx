@@ -350,8 +350,19 @@ export function VenueWindow({ q, venue, usage, permits = [], onOpenPermit, canSa
   );
 }
 
-/** Add venue — the four things, asked; nothing saves until "Add venue" is pressed. */
-export function AddVenueWindow({ q, onClose, onAdded }: { q: string; onClose: () => void; onAdded: (venue: LibraryVenue) => void }) {
+/**
+ * Add venue — the four things, asked; nothing saves until "Add venue" is pressed. The Events window opens it `raised` over
+ * itself (Board Ready Stage 5 Part 1 ask 10) and posts it to Events' own door (`endpoint`, the same one add behind
+ * `opensEvents`), which answers with the venue's id, name and address.
+ */
+// org-slug-ok: `endpoint` is joined to `q` (the page's "orgSlug=…" query) where it posts.
+export function AddVenueWindow<V extends { id: string; name: string } = LibraryVenue>({ q, onClose, onAdded, endpoint = '/api/admin/org/venues', raised = false }: {
+  q: string; onClose: () => void; onAdded: (venue: V) => void;
+  /** Where the add posts (`{ action: 'save-venue', data }`). The library's route by default. */
+  endpoint?: string;
+  /** Opened over another window (the event window), as Payees over an entry. */
+  raised?: boolean;
+}) {
   const [draft, setDraft] = useState<VenueDraft>({ name: '', address: '', notes: '', bookingsEmail: '', facilities: [] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -363,7 +374,7 @@ export function AddVenueWindow({ q, onClose, onAdded }: { q: string; onClose: ()
     setBusy(true); setError('');
     try {
       // org-slug-ok: `q` is the page's "orgSlug=…" query, passed in as a prop
-      const r = await moneyFetch<{ venue?: LibraryVenue }>(`/api/admin/org/venues?${q}`, jsonInit('POST', {
+      const r = await moneyFetch<{ venue?: V }>(`${endpoint}?${q}`, jsonInit('POST', {
         action: 'save-venue',
         data: {
           name: draft.name.trim(), address: draft.address.trim() || null, notes: draft.notes.trim() || null,
@@ -386,6 +397,7 @@ export function AddVenueWindow({ q, onClose, onAdded }: { q: string; onClose: ()
       title="Add venue"
       onClose={onClose}
       busy={busy}
+      raised={raised}
       footer={
         <>
           <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Cancel</button>

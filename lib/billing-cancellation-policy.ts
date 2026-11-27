@@ -2,6 +2,7 @@ import type { Capability } from './roles';
 import type { PlanConfig } from './plan-config';
 import { pluralize } from './utils';
 import { sponsorshipsOpen } from './sponsorships-open';
+import { eventsOpen } from './events-open';
 
 /** Shared with server retention and the billing profile; values are unchanged by the presentation migration. */
 export const BILLING_RETENTION_DAYS = 90;
@@ -24,6 +25,7 @@ const ORGANIZATION_MODULE_SHUTDOWN_COPY: Partial<Record<Capability, ModuleShutdo
   module_accounting: { full: 'Accounting: ledgers, the club budget, allocations to teams', short: 'Accounting', shortOrder: 1 },
   module_families: { full: 'The Families area — household records, the family worklist, and duplicate review', short: 'Families', shortOrder: 2 },
   module_sponsorships: { full: 'Sponsorships: packages, deals and where each sponsor shows', short: 'Sponsorships', shortOrder: 5 },
+  module_events: { full: 'Events: the club’s banquets, AGMs and other events', short: 'Events', shortOrder: 6 },
 };
 
 export const PREMIUM_COACH_SHUTDOWN_AREAS = [
@@ -57,9 +59,11 @@ export function fallBackShutdownAreas(
 /** The enabled modules (plan entitlements plus add-ons) that have shutdown copy, in the server's order. */
 function shutdownModules(plan: Pick<PlanConfig, 'moduleEntitlements'> | undefined, enabledAddons: readonly string[]) {
   const enabled = new Set<string>([...(plan?.moduleEntitlements ?? []), ...enabledAddons]);
-  // ⚖ HELD (owner 2026-11-22): a place no customer can open is not listed as something that stops — lib/sponsorships-open.ts.
+  // ⚖ HELD (owner 2026-11-22; 2026-11-27 for Events): a place no customer can open is not listed as something that stops —
+  // lib/sponsorships-open.ts, lib/events-open.ts.
   return (Object.entries(ORGANIZATION_MODULE_SHUTDOWN_COPY) as [Capability, ModuleShutdownCopy][])
-    .filter(([cap]) => enabled.has(cap) && (cap !== 'module_sponsorships' || sponsorshipsOpen()));
+    .filter(([cap]) => enabled.has(cap) && (cap !== 'module_sponsorships' || sponsorshipsOpen())
+      && (cap !== 'module_events' || eventsOpen()));
 }
 
 /** D25: the Club summary is another projection of the SAME selected server areas, with real active-team count. */

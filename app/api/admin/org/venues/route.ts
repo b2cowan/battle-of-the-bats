@@ -3,9 +3,12 @@ import { getAuthContextWithScope, unauthorized, forbidden } from '@/lib/api-auth
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
-import { FACILITY_TYPES, type FacilityType } from '@/lib/types';
+import type { FacilityType } from '@/lib/types';
 import { canSaveVenueLibrary, canReadVenueLibrary, duplicateFacilityName, splitLockedRefusal, VENUE_LIBRARY_WORDS } from '@/lib/venue-library';
-import { carryWordsForward, facilitiesBooked, facilitiesWithPartsBooked, facilityHolds, readVenueUsage, venueHold, venueIsBooked } from '@/lib/venue-library-server';
+import {
+  addLibraryVenue, carryWordsForward, facilitiesBooked, facilitiesWithPartsBooked, facilityHolds, libraryFacilityKind, libraryText,
+  readVenueUsage, venueHold, venueIsBooked,
+} from '@/lib/venue-library-server';
 import { sectionsOf, type FieldSections } from '@/lib/field-parts';
 import { readVenuePermits } from '@/lib/permit-server';
 import { bookingsEmailProblem } from '@/lib/venue-library';
@@ -156,8 +159,8 @@ export const GET = withObservability(async (req: Request) => {
 
 type FacilityDraft = { id?: string | null; key?: string; name?: unknown; facilityType?: unknown; sections?: unknown };
 
-const text = (v: unknown): string | null => (typeof v === 'string' ? v.trim() || null : null);
-const kindOf = (v: unknown): FacilityType => (FACILITY_TYPES.includes(v as FacilityType) ? (v as FacilityType) : 'other');
+const text = libraryText;
+const kindOf = libraryFacilityKind;
 
 export const POST = withObservability(async (req: Request) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
@@ -178,31 +181,10 @@ export const POST = withObservability(async (req: Request) => {
 
     // -- save-venue: Add venue (create asks) --------------------------------
     if (action === 'save-venue') {
-      const name = text(data?.name);
-      if (!name) return venueRefusal(400, 'name_required', 'Give the venue a name.');
-      const facilities = (Array.isArray(data?.facilities) ? data.facilities as FacilityDraft[] : [])
-        .map(f => ({ name: text(f.name), facilityType: kindOf(f.facilityType), sections: sectionsOf(f.sections) }))
-        .filter((f): f is { name: string; facilityType: FacilityType; sections: FieldSections } => !!f.name);
-      const twice = duplicateFacilityName(facilities.map(f => f.name));
-      if (twice) return venueRefusal(400, 'facility_name_taken', `Two facilities can’t both be called “${twice}”.`);
-      const bookingsEmail = text(data?.bookingsEmail);
-      const emailProblem = bookingsEmailProblem(bookingsEmail);
-      if (emailProblem) return venueRefusal(400, 'bookings_email', emailProblem);
-      const { data: venue, error } = await supabaseAdmin.from('org_venues').insert({
-        org_id: orgId, name, address: text(data?.address), notes: text(data?.notes), bookings_email: bookingsEmail, is_active: true,
-      }).select('*').single();
-      if (error) throw error;
-      if (facilities.length) {
-        const { error: fErr } = await supabaseAdmin.from('org_venue_facilities').insert(facilities.map((f, i) => ({
-          org_venue_id: venue.id, org_id: orgId, name: f.name, facility_type: f.facilityType, display_order: i, sections: f.sections,
-        })));
-        if (fErr) {
-          // The venue alone would be a half-added record: take it back and say so.
-          await supabaseAdmin.from('org_venues').delete().eq('id', venue.id).eq('org_id', orgId);
-          throw fErr;
-        }
-      }
-      const [saved] = await readVenues(orgId, { withArchived: true, venueId: venue.id });
+      // The one add (`addLibraryVenue`): the Events place's "＋ Add a venue" calls the same one (Board Ready Stage 5).
+      const added = await addLibraryVenue(orgId, data);
+      if (!added.ok) return venueRefusal(added.status, added.code, added.error);
+      const [saved] = await readVenues(orgId, { withArchived: true, venueId: added.id });
       return NextResponse.json({ success: true, venue: saved });
     }
 
@@ -362,6 +344,9 @@ export const POST = withObservability(async (req: Request) => {
       }
       if (hold === 'date_off') {
         return venueRefusal(409, 'venue_in_date_off', `A date off on one of the club’s schedules names ${existing.name}, so it can be archived but not deleted.`);
+      }
+      if (hold === 'event') {
+        return venueRefusal(409, 'venue_in_event', `One of the club’s events is held at ${existing.name}, so it can be archived but not deleted.`);
       }
       // org_venue_facilities cascade via FK.
       const { error } = await supabaseAdmin.from('org_venues').delete().eq('id', id).eq('org_id', orgId);

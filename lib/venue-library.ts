@@ -105,15 +105,16 @@ export interface LibraryVenue {
   facilities: LibraryFacility[];
 }
 
-/** The club's own planning that keeps a venue: a permit's time, a club schedule's time, or a date off naming it. */
-export type VenueHold = 'permit' | 'schedule' | 'date_off';
+/** The club's own planning that keeps a venue: a permit's time, a club schedule's time, a date off naming it, or one of the
+ *  club's own events (Board Ready Stage 5: an event is held there, past included, so the venue archives and keeps its name). */
+export type VenueHold = 'permit' | 'schedule' | 'date_off' | 'event';
 
 const HOLD_WORDS: Record<VenueHold, string> = {
   permit: 'A permit holds time there.',
   schedule: 'One of the club’s schedules holds time there.',
   date_off: 'A date off on one of the club’s schedules names it.',
+  event: 'One of the club’s events is held there.',
 };
-
 /** One program's use of a venue, as the library reads it. */
 export interface VenueSeasonUse { id: string; name: string; games: number; practices: number }
 export interface VenueTournamentUse { id: string; name: string; games: number }

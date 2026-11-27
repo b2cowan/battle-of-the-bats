@@ -3053,6 +3053,159 @@
         "column_default": "now()"
       },
       {
+        "table_name": "club_events",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_events",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 3,
+        "column_name": "name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 4,
+        "column_name": "kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 5,
+        "column_name": "starts_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 6,
+        "column_name": "ends_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 7,
+        "column_name": "all_day",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "club_events",
+        "pos": 8,
+        "column_name": "start_time",
+        "data_type": "time without time zone",
+        "udt_name": "time",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 9,
+        "column_name": "end_time",
+        "data_type": "time without time zone",
+        "udt_name": "time",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 10,
+        "column_name": "org_venue_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 11,
+        "column_name": "location",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 12,
+        "column_name": "location_address",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 13,
+        "column_name": "shown_to",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": "'everyone'::text"
+      },
+      {
+        "table_name": "club_events",
+        "pos": 14,
+        "column_name": "about",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 15,
+        "column_name": "created_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 16,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_events",
+        "pos": 17,
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "club_form_answer_clears",
         "pos": 1,
         "column_name": "id",
@@ -36051,6 +36204,27 @@
         "constraint_name": "child_match_rejections_rejected_by_fkey"
       },
       {
+        "table_name": "club_events",
+        "column_name": "created_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_events_created_by_fkey"
+      },
+      {
+        "table_name": "club_events",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_events_org_id_fkey"
+      },
+      {
+        "table_name": "club_events",
+        "column_name": "org_venue_id",
+        "foreign_table": "org_venues",
+        "foreign_column": "id",
+        "constraint_name": "club_events_org_venue_id_fkey"
+      },
+      {
         "table_name": "club_form_answer_clears",
         "column_name": "form_id",
         "foreign_table": "club_forms",
@@ -43063,6 +43237,21 @@
         "indexdef": "CREATE UNIQUE INDEX child_match_rejections_pkey ON public.child_match_rejections USING btree (id)"
       },
       {
+        "tablename": "club_events",
+        "indexname": "club_events_org_days_idx",
+        "indexdef": "CREATE INDEX club_events_org_days_idx ON public.club_events USING btree (org_id, starts_on, ends_on)"
+      },
+      {
+        "tablename": "club_events",
+        "indexname": "club_events_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_events_pkey ON public.club_events USING btree (id)"
+      },
+      {
+        "tablename": "club_events",
+        "indexname": "club_events_venue_idx",
+        "indexdef": "CREATE INDEX club_events_venue_idx ON public.club_events USING btree (org_venue_id) WHERE (org_venue_id IS NOT NULL)"
+      },
+      {
         "tablename": "club_form_answer_clears",
         "indexname": "club_form_answer_clears_form_idx",
         "indexdef": "CREATE INDEX club_form_answer_clears_form_idx ON public.club_form_answer_clears USING btree (form_id)"
@@ -49986,6 +50175,60 @@
       },
       {
         "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_about_check",
+        "check_clause": "((about IS NULL) OR ((char_length(btrim(about)) >= 1) AND (char_length(btrim(about)) <= 2000)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_days_run_forward",
+        "check_clause": "(ends_on >= starts_on)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_kind_check",
+        "check_clause": "(kind = ANY (ARRAY['banquet'::text, 'agm'::text, 'other'::text, 'champs_day'::text, 'clinic'::text, 'camp'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_location_address_check",
+        "check_clause": "((location_address IS NULL) OR (char_length(location_address) <= 300))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_location_check",
+        "check_clause": "((char_length(btrim(location)) >= 1) AND (char_length(btrim(location)) <= 200))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_name_check",
+        "check_clause": "((char_length(btrim(name)) >= 1) AND (char_length(btrim(name)) <= 100))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_shown_to_check",
+        "check_clause": "(shown_to = ANY (ARRAY['everyone'::text, 'staff'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_time_shape",
+        "check_clause": "((all_day AND (start_time IS NULL) AND (end_time IS NULL)) OR ((NOT all_day) AND (start_time IS NOT NULL) AND ((end_time IS NULL) OR (end_time > start_time))))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_events",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
         "table_name": "club_form_answer_clears",
         "detail": "club_form_answer_clears_has_target",
         "check_clause": "((subject_id IS NOT NULL) OR (submission_id IS NOT NULL))"
@@ -54422,7 +54665,7 @@
         "kind": "CHECK",
         "table_name": "platform_plan_module_entitlements",
         "detail": "platform_plan_module_entitlements_module_check",
-        "check_clause": "(module_key = ANY (ARRAY['module_tournaments'::text, 'module_communications'::text, 'module_members'::text, 'module_public_site'::text, 'module_house_league'::text, 'module_accounting'::text, 'module_rep_teams'::text, 'module_families'::text, 'module_sponsorships'::text]))"
+        "check_clause": "(module_key = ANY (ARRAY['module_tournaments'::text, 'module_communications'::text, 'module_members'::text, 'module_public_site'::text, 'module_house_league'::text, 'module_accounting'::text, 'module_rep_teams'::text, 'module_families'::text, 'module_sponsorships'::text, 'module_events'::text]))"
       },
       {
         "kind": "CHECK",
