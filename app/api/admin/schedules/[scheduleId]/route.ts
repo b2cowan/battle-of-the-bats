@@ -4,7 +4,7 @@ import { clearSettled } from '@/lib/needs-attention';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import {
   draftToSave, editSlotsStep, familyOthers, familyTeamTwice, keepingFor, loadSchedule, readParts, requestOnStored, timeWithoutPermit, pricePermitOf, readBill, readClubTeams, readName, readRequestPrices, readScheduleRequest,
-  repTeamsRefusal, resolveScheduler, roomChecker, saveScheduleStep, schedulePermitIds, schedulePrices, scheduleView, schedulerRefusal, timePayload,
+  repTeamsRefusal, resolveScheduler, roomChecker, saveScheduleStep, schedulePermitIds, schedulePrices, scheduleView, savedForHouseLeague, schedulerRefusal, timePayload,
   type ScheduleRequest, type ServerKeeping,
 } from '@/lib/club-schedule-server';
 import { changesSummary, sendLog } from '@/lib/club-schedule-send';
@@ -135,6 +135,10 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     ]);
     if (gone) return gone;
     const kept = new Map(loaded.slots.filter(s => !s.removed && (s.locked || s.movedByHand)).map(s => [s.key, s]));
+    // A regenerate keeps house league on every slot it has a saved game or practice on, whatever the draft says of it.
+    if (change.kind === 'regenerate') {
+      for (const [key, s] of await savedForHouseLeague(orgId, loaded.slots, req.settings.teamIds)) if (!kept.has(key)) kept.set(key, s);
+    }
     // Never over the rest of the family's places, never a team it already has then (Phase 8).
     const draft = draftToSave(req, prices, assignments, kept, keep, family);
     if (!draft.ok) return draft.response;

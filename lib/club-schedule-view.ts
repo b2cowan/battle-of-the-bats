@@ -308,6 +308,9 @@ export interface GenerateSummary {
   half: string[];
   kept: number;
   notKept: number;
+  /** Slots kept for a saved house-league game or practice, and those of them the new time doesn't have. */
+  leagueKept?: number;
+  leagueNotKept?: number;
   /** A sent schedule's practices before today, which stay as sent (P10 A — the regenerate question counts them). */
   past?: number;
   /** Set when the per-day setting is what leaves slots open (Stage 13 fix-now 3): the setting, and the most slots the teams

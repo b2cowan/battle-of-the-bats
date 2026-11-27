@@ -2015,7 +2015,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
           </div>
         )}
         {!partOf && <Statement
-          lead={editing ? W.keepLead : W.saveLead(draft.name.trim())}
+          lead={editing ? (gen?.summary.leagueKept ? W.keepLeadLeague : W.keepLead) : W.saveLead(draft.name.trim())}
           rest={editing ? (editing.schedule.state === 'final' ? W.regenSent : W.regenNotSent) : W.saveRest}
           bullets={W.statementBullets(pick.totals.handedOut, pick.totals.slots, pick.teams.filter(t => t.got > 0).length, pick.totals.open, pick.totals.held)}
         />}
@@ -2174,9 +2174,11 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
             </>
           )}
         >
-          <p>{sent ? W.regenLeadSent : W.regenLead} <b>{W.regenKept(lockedOnly, movedByHand)}</b></p>
+          <p>{gen?.summary.leagueKept ? W.regenLeadKept(sent) : sent ? W.regenLeadSent : W.regenLead} <b>{W.regenKept(lockedOnly, movedByHand)}</b></p>
+          {!!gen?.summary.leagueKept && <p><b>{W.regenLeague(gen.summary.leagueKept)}</b></p>}
           {sent && !!gen?.summary.past && <p>{W.regenPast(gen.summary.past)}</p>}
           {gen && gen.summary.notKept > 0 && <p>{W.notKept(gen.summary.notKept)}</p>}
+          {!!gen?.summary.leagueNotKept && <p>{W.leagueNotKept(gen.summary.leagueNotKept)}</p>}
           <p>{editing.schedule.state === 'final' ? W.regenSent : W.regenNotSent}</p>
         </KitDialog>
       )}

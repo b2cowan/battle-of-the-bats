@@ -654,7 +654,28 @@ Migration first. Drawn together with Stage 3.
       keep rule compares by side for a row holding its own past, so an untouched side row is no longer split in two (this
       replaces "trims by field, as before" above). **For the owner:** a regenerate is still a fresh hand-out: an unlocked
       slot with a saved game can go to a rep team, and Send then moves the game with house league's time or takes it off,
-      as it does practices (lock the slot to keep it). Whether a slot with a saved game should be kept is not ruled.
+      as it does practices (lock the slot to keep it). **Ruled 2026-11-27** (owner: "I agree with your recommendation on
+      1"): a regenerate keeps any slot that has a saved house-league game. **Then (owner: "yes to both, build now"):** a
+      slot with a house-league practice is kept the same way; when the new hours no longer have that time it works as a
+      locked slot does (not kept; Send moves what is on it with house league's time that week, or takes it off).
+      **Built 2026-11-27:** `savedForHouseLeague` (a game not cancelled or postponed, a practice not cancelled, on a slot
+      house league holds), read by the drafts (`buildEngineInput`) and the regenerate save, never stored as locked; the
+      regenerate question says how many stay and how many the new time no longer has; the help says it. Not kept once
+      house league is unticked in the settings; taking a permit off is not a regenerate. Checked on dev through the real
+      reads, nothing written: 22 of the walk schedule's 48 slots kept at the same hours, 0 kept and 22 reported when the
+      hours move 30 minutes. The drafts step shows a kept slot with the lock mark, as it does a locked one. Accepted: a
+      game saved between the drafts and the save still keeps its slot, so a team the draft put there gets one fewer.
+      The two new sentences have had no `/marketing` pass; not browser-checked.
+      **`/review` before the commit (four lenses, then one over the fixes).** Fixed: a slot dropped and not yet sent was
+      not kept when new hours brought its time back (three lenses; now kept, never locked, `leagueKeptSlots`); a saved
+      practice running past a shortened slot did not hold the next one (practices now follow the games' rule, by the slot
+      they sit on: `home`, replacing `ownGame`); "replaces every slot nobody placed by hand" beside the new line (the
+      drafts step and the question now say what isn't kept); the help named neither the unticked case nor "still to come";
+      tests that passed with the feature removed. **Accepted:** the draft/save race above; a slot dropped earlier and now
+      in the past can count as "isn't in the new time" with nothing left to move; a practice past a shortened slot is not
+      moved by Send, and the next slot is held only with "never over a booking" on (locked slots the same). **Open:**
+      whether a schedule with house league unticked should keep such slots (built: not kept; the question says nothing
+      about them).
       **Accepted:** a game that already started today no longer holds its slot against a regenerate (practices the same);
       Send does not move a game left running past a shortened slot (practices the same). **Older limits, not fixed:** Find
       the time offers no side when the form's other side covers only part of the permit's hours, and a found whole-field

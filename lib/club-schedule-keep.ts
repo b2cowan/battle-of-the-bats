@@ -1,5 +1,6 @@
 import { addCalendarDays, mondayOfDay, utcToZonedInputs } from './timezone';
 import { clock, overlappingBlocks, weekdayOf } from './permit-time';
+import { isProgramHolder } from './club-schedule-holders';
 import { isPrimeSlot, slotOrder, slotPosOf, slotWeight, type ScheduleBlock, type ScheduleTime, type Slot, type WeightOf } from './club-schedule-engine';
 import { maskProp, masksOn, maskOf, samePlace, WHOLE } from './field-parts';
 import type { ScheduleSettings } from './club-schedule-settings';
@@ -72,6 +73,20 @@ export function pinnedSlots<S extends KeepSlot>(stored: readonly S[], change: Ke
     if (change.kind === 'take_off') return s.permitId !== change.permitId || past(s);
     return past(s);
   });
+}
+
+/**
+ * ⚖ A REGENERATE KEEPS A SLOT WITH A SAVED HOUSE-LEAGUE GAME OR PRACTICE (owner 2026-11-27), by slot key: the stored slots
+ * house league holds that `savedIds` names, while house league is ticked in the settings. A slot dropped and not yet sent
+ * still holds house league and what is saved on it, so new hours that bring its time back keep it too (a live slot at the
+ * same place and start wins), never locked.
+ */
+export function leagueKeptSlots<S extends KeepSlot & { id: string }>(stored: readonly S[], teamIds: readonly string[], savedIds: ReadonlySet<string>): Map<string, S> {
+  const ticked = new Set(teamIds.filter(isProgramHolder));
+  const live = new Set(stored.filter(s => !s.removed).map(s => s.key));
+  return new Map(stored
+    .filter(s => (!s.removed || !live.has(s.key)) && savedIds.has(s.id) && s.teamIds.some(t => ticked.has(t)))
+    .map(s => [s.key, s.removed ? { ...s, locked: false, movedByHand: false } : s]));
 }
 
 /** Does this row of time hold that slot — its place, its weekday, its hours, its dates, and the SAME permit (what prices it)? */

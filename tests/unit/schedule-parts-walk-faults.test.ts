@@ -6,8 +6,10 @@ import { groupLeagueTime, type LeagueTimeSlot } from '../../lib/league-time.ts';
 import { overlappingBlocks, placesHeld, windowOn, type PartBlock, type PermitTime } from '../../lib/permit-time.ts';
 import { freeTime, type FreeFilters, type FreePermit } from '../../lib/permit-free-time.ts';
 import { rowsFromFound, settleOverlaps } from '../../lib/club-schedule-permit-rows.ts';
-import { heldSlots, type PoolBooking, type ScheduleBlock, type Slot } from '../../lib/club-schedule-engine.ts';
-import { timeKeeping, type KeepSlot } from '../../lib/club-schedule-keep.ts';
+import { heldSlots, slotPlaceStart, type PoolBooking, type ScheduleBlock, type Slot } from '../../lib/club-schedule-engine.ts';
+import { leagueKeptSlots, timeKeeping, type KeepSlot } from '../../lib/club-schedule-keep.ts';
+import { HOUSE_LEAGUE } from '../../lib/club-schedule-holders.ts';
+import { SCHEDULE_SCREEN_WORDS as W } from '../../lib/club-schedule-words.ts';
 
 /**
  * THREE FAULTS FOUND BY THE STAGE 2 WALK'S CODE CHECK (walk §581, 2026-11-27; plan
@@ -41,7 +43,8 @@ describe('1. A schedule’s own house-league games never hold its time (a regene
   });
   const gameFrom = (start: string, end: string, own: boolean, mask?: number): PoolBooking => ({
     key: 'league_game:g', venueId: LIONS, facilityId: F1, ...(mask ? { sectionMask: mask } : {}), startMs: at(start), endMs: at(end),
-    ownerName: 'Spring house league', kind: 'game', ...(own ? { ownGame: true } : {}),
+    ownerName: 'Spring house league', kind: 'game',
+    ...(own ? { home: slotPlaceStart({ venueId: LIONS, facilityId: F1, sectionMask: mask, startMs: at(start) }) } : {}),
   });
   const heldBy = (slots: Slot[], game: PoolBooking) => [...heldSlots(slots, [game]).keys()];
 
@@ -62,6 +65,12 @@ describe('1. A schedule’s own house-league games never hold its time (a regene
     assert.deepEqual(heldBy([slotAt('18:00', '19:00')], gameFrom('18:00', '19:00', true, A)), []);
   });
 
+  it('a practice inside its own slot, starting later than it, holds nothing there; run past a slot cut short, it holds the next', () => {
+    const practice = (from: string, to: string): PoolBooking => ({ ...gameFrom(from, to, false), kind: 'practice', home: slotPlaceStart(slotAt('18:00', '19:00')) });
+    assert.deepEqual(heldBy([slotAt('18:00', '21:00')], practice('19:30', '21:00')), []);
+    assert.deepEqual(heldBy([slotAt('18:00', '19:00'), slotAt('19:00', '20:00')], practice('18:00', '19:30')), ['19:00-0']);
+  });
+
   it('a side’s game leaves the other side free', () => {
     const slots = [slotAt('18:00', '19:00', A), slotAt('18:00', '19:00', B)];
     assert.deepEqual(heldBy(slots, gameFrom('18:00', '19:00', true, A)), []);
@@ -72,10 +81,11 @@ describe('1. A schedule’s own house-league games never hold its time (a regene
     const gamesRead = lookup.slice(lookup.indexOf(".from('league_games')"), lookup.indexOf(".from('league_practices')"));
     assert.match(gamesRead, /\.select\('[^']*\bslot_use_id\b[^']*'\)/);
     const server = readFileSync('lib/club-schedule-server.ts', 'utf8');
-    assert.match(server, /ownGameOn\(b\.gameSlotOf\) \? \{ ownGame: true \}/);
-    assert.match(server, /!\(b\.endAssumed && ownGameOn\(b\.gameSlotOf\)\)/);
-    // The page reads the family's slot ids too; a family member's game is not this schedule's own.
-    assert.match(server, /gameSlotIds: loaded\.slots\.map\(s => s\.id\)/);
+    assert.match(server, /b\.program === 'league' \? homes\.get\(b\.gameSlotOf \?\? b\.clubSlotOf \?\? ''\)/);
+    assert.match(server, /if \(home === undefined \? ownEvent\(b\.clubSlotOf\) : b\.endAssumed\) return \[\];/);
+    // The page reads the family's slot ids too; a family member's slots are not this schedule's own.
+    assert.match(server, /ownSlots: loaded\.slots, teamIds: \[\]/);
+    assert.match(server, /ownSlots: p\.storedSlots/);
   });
 
   it('a game with no stored end says so, so it never holds the slot after its own', () => {
@@ -197,5 +207,57 @@ describe('3. Find the time: the form holding one side leaves the other to be fou
     assert.deepEqual(other.overlaps, []);
     const same = settleOverlaps([row('a', A, 'p1'), row('b', A, 'p2')], ['p1', 'p2'], range);
     assert.deepEqual(same.blocks.map(b => b.id), ['a']);
+  });
+});
+
+describe('A regenerate keeps a slot with a saved house-league game or practice (owner 2026-11-27)', () => {
+  const server = readFileSync('lib/club-schedule-server.ts', 'utf8');
+  const reader = server.slice(server.indexOf('export async function savedForHouseLeague'), server.indexOf('async function houseLeagueSlots'));
+  const stored = (id: string, o: Partial<KeepSlot> = {}): KeepSlot & { id: string } => ({
+    id, key: id, venueId: LIONS, facilityId: F1, blockId: null, permitId: null, startsAt: '2027-03-07T23:00:00Z', endsAt: '2027-03-08T00:00:00Z',
+    teamIds: [HOUSE_LEAGUE], locked: false, movedByHand: false, removed: false, ...o,
+  });
+  const kept = (rows: (KeepSlot & { id: string })[], saved: string[], ticked: string[] = [HOUSE_LEAGUE, 't1']) =>
+    [...leagueKeptSlots(rows, ticked, new Set(saved)).values()].map(s => s.id);
+
+  it('a slot house league holds with something saved on it; not one with nothing, nor a rep team’s', () => {
+    assert.deepEqual(kept([stored('a'), stored('b'), stored('c', { teamIds: ['t1'] })], ['a', 'c']), ['a']);
+  });
+
+  it('not once house league is unticked', () => {
+    assert.deepEqual(kept([stored('a')], ['a'], ['t1']), []);
+  });
+
+  it('dropped and not yet sent: kept when its time comes back, never locked', () => {
+    const back = leagueKeptSlots([stored('a', { removed: true, locked: true, movedByHand: true })], [HOUSE_LEAGUE], new Set(['a'])).get('a')!;
+    assert.deepEqual([back.locked, back.movedByHand], [false, false]);
+    // A live slot at the same place and start wins over the dropped one.
+    assert.deepEqual(kept([stored('old', { key: 'k', removed: true }), stored('new', { key: 'k' })], ['old', 'new']), ['new']);
+  });
+
+  it('a game that is on, or a practice not cancelled', () => {
+    assert.match(reader, /from\('league_games'\)[\s\S]*?neq\('status', 'cancelled'\)\.neq\('status', 'postponed'\)/);
+    assert.match(reader, /from\('league_practices'\)[\s\S]*?neq\('status', 'cancelled'\)/);
+    assert.match(reader, /return leagueKeptSlots\(stored, teamIds,/);
+  });
+
+  it('the drafts and the save keep the same slots; taking a permit off is not a regenerate', () => {
+    assert.match(server, /savedForHouseLeague\(orgId, p\.storedSlots, p\.settings\.teamIds\)/);
+    assert.match(server, /if \(byHand \|\| forLeague\) fixed\.set\(/);
+    const route = readFileSync('app/api/admin/schedules/[scheduleId]/route.ts', 'utf8');
+    assert.match(route, /change\.kind === 'regenerate'\) \{\s*for \(const \[key, s\] of await savedForHouseLeague\(orgId, loaded\.slots, req\.settings\.teamIds\)\) if \(!kept\.has\(key\)\) kept\.set\(key, s\);/);
+    const generate = readFileSync('app/api/admin/schedules/generate/route.ts', 'utf8');
+    assert.match(generate, /leagueKept: /);
+    assert.match(generate, /leagueNotKept: /);
+    const window = readFileSync('components/admin/kit/club/schedules/NewScheduleWindow.tsx', 'utf8');
+    assert.match(window, /W\.regenLeague\(gen\.summary\.leagueKept\)/);
+    assert.match(window, /W\.leagueNotKept\(gen\.summary\.leagueNotKept\)/);
+  });
+
+  it('the question says how many stay, and which the new time no longer has', () => {
+    assert.equal(W.regenLeague(1), 'The 1 slot with a saved house-league game or practice stays with house league.');
+    assert.equal(W.regenLeague(6), 'The 6 slots with a saved house-league game or practice stay with house league.');
+    assert.equal(W.regenLeadKept(true), 'The draft you picked replaces every slot from today on that isn’t kept.');
+    assert.equal(W.leagueNotKept(2), '2 slots with a saved house-league game or practice aren’t in the new time. When you send the changes, games and practices still to come on them move with house league’s time that week, or come off.');
   });
 });

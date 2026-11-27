@@ -218,12 +218,13 @@ export interface PoolBooking {
   kind?: string | null;
   /** Another schedule's FINAL slot only (Session 2D): since when it has held the time. Absent on a booking. */
   heldSince?: number | null;
-  /** A house-league game on one of the asking schedule's OWN slots (`heldSlots` says what it still holds). */
-  ownGame?: boolean;
+  /** A house-league game or practice on one of the asking schedule's OWN slots: that slot's `slotPlaceStart` (`heldSlots`
+   *  says what it still holds). */
+  home?: string;
 }
 
 /** One slot's identity on the books: its place, part and start. */
-const placeStart = (s: { venueId: string | null; facilityId: string | null; sectionMask?: number | null; startMs: number }) =>
+export const slotPlaceStart = (s: { venueId: string | null; facilityId: string | null; sectionMask?: number | null; startMs: number }) =>
   `${s.venueId}|${s.facilityId ?? ''}|${maskOf(s.sectionMask)}|${s.startMs}`;
 
 /**
@@ -231,10 +232,10 @@ const placeStart = (s: { venueId: string | null; facilityId: string | null; sect
  * booking with no facility set holds nothing here — it is "busy then", the clash rule's softer finding, which the
  * calendar still marks; holding every field for it would hand out none of them.
  *
- * ⚖ THE SCHEDULE'S OWN GAMES (`ownGame`) never hold the slot they sit on, or a regenerate would drop it from house league.
- * Where that slot is still among `slots` (same place, part and start) the game stays where it is, so it holds any OTHER
- * slot it runs into (a slot cut shorter than its game). Where it isn't, the game moves or leaves with its time when the
- * changes are sent, and holds nothing.
+ * ⚖ THE SCHEDULE'S OWN HOUSE-LEAGUE GAMES AND PRACTICES (`home`) never hold the slot they sit on, or a regenerate would
+ * drop it from house league. Where that slot is still among `slots` (same place, part and start) they stay where they are,
+ * so they hold any OTHER slot they run into (a slot cut shorter than what is on it). Where it isn't, they move or leave
+ * with its time when the changes are sent, and hold nothing.
  */
 export function heldSlots(
   slots: readonly Slot[], bookings: readonly PoolBooking[],
@@ -243,14 +244,14 @@ export function heldSlots(
 ): Map<string, PoolBooking> {
   const bucket = byVenueDay(bookings);
   const out = new Map<string, PoolBooking>();
-  const cutAt = new Set(slots.map(placeStart));
+  const cutAt = new Set(slots.map(slotPlaceStart));
   for (const s of slots) {
     // The earliest booking in the list wins (engineContext lists the bookings before other schedules' slots, so a team's
     // practice on another schedule's slot is the name said).
     let hit = -1;
     const mine = mineSince?.(s);
-    const here = placeStart(s);
-    const stays = (b: PoolBooking) => !b.ownGame || (cutAt.has(placeStart(b)) && placeStart(b) !== here);
+    const here = slotPlaceStart(s);
+    const stays = (b: PoolBooking) => b.home === undefined || (cutAt.has(b.home) && b.home !== here);
     const takes = (b: PoolBooking) => stays(b) && (b.heldSince === undefined || takesFrom({ state: 'final', heldSince: b.heldSince }, mine));
     for (const k of venueDays(s.venueId, s.startMs, s.endMs)) {
       for (const i of bucket.get(k) ?? []) {

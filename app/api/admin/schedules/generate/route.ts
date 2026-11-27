@@ -19,7 +19,8 @@ import { SCHEDULE_REFUSALS as R, SCHEDULE_WORDS as W, measureLines, warningLine 
 //     30 slots a week · 354 slots"; each team's share in slots; what is left open; what a booking holds) — no drafts.
 //   → otherwise: THREE RANKED DRAFTS (round 0; "Three more drafts" asks round 1, 2, …), each with its score, its measures
 //     in words, its warnings, and its assignments; every slot the time holds, each marked prime / held.
-//   With `scheduleId` (Tools › Settings…, a regenerate): the slots locked or moved by hand there are KEPT (Ask 19), and on
+//   With `scheduleId` (Tools › Settings…, a regenerate): the slots locked or moved by hand there are KEPT (Ask 19), as are
+//   those with a saved house-league game or practice (`savedForHouseLeague`), and on
 //   a sent schedule every slot before today, locked or not (P10 A; `club-schedule-keep.ts`).
 //   With `partOf` (Tools › Add time… on a FINAL schedule, Phase 8 Session 2): the drafts of a new PART of that schedule — a
 //   schedule of its own, asked exactly as New schedule asks (its time, its dates off, its teams, its settings), cut and
@@ -108,7 +109,10 @@ export const POST = withObservability(async (req: Request) => {
     // Case C only ("Half cost" whole fields): a field's PART is never shared either, but it is not a half facility.
     half: [...new Set(input.slots.filter(s => s.weight < 1 && s.facilityId && !s.sectionMask).map(s => s.facilityId!))],
     kept: [...input.fixed.keys()].filter(k => slotKeys.has(k)).length,
-    notKept: [...input.fixed.keys()].filter(k => !slotKeys.has(k)).length,
+    notKept: [...input.fixed.keys()].filter(k => !slotKeys.has(k) && !built.leagueSaved.has(k)).length,
+    // Kept only for house league's saved games and practices: said apart in the regenerate question.
+    leagueKept: [...built.leagueSaved].filter(k => slotKeys.has(k)).length,
+    leagueNotKept: [...built.leagueSaved].filter(k => !slotKeys.has(k)).length,
     // A sent schedule's practices before today, which stay as they were sent (P10 A: the regenerate question counts them).
     past: keep ? pastPractices(keep) : 0,
   };

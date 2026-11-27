@@ -1082,6 +1082,7 @@ export const SCHEDULE_SCREEN_WORDS = {
   saveLead: (name: string) => `Saving keeps ${name} as a draft. Nothing reaches a team until you send it.`,
   saveRest: 'On its page you can read every week, export it, change these settings and adjust it by hand.',
   keepLead: 'Keeping this draft replaces the slots nobody placed by hand.',
+  keepLeadLeague: 'Keeping this draft replaces the slots nobody placed by hand, except those with a saved house-league game or practice.',
   saveDraft: 'Save as a draft',
   saving: 'Saving…',
   settingsBack: 'Settings',
@@ -1090,6 +1091,8 @@ export const SCHEDULE_SCREEN_WORDS = {
   regenLead: 'The draft you picked replaces every slot nobody placed by hand.',
   /** On a sent schedule (P10 A): nothing before today moves, said where the admin decides, with the count. */
   regenLeadSent: 'The draft you picked replaces every slot from today on, except the ones someone placed by hand.',
+  /** With slots kept for house league, "nobody placed by hand" would be false: the lead says what isn't kept. */
+  regenLeadKept: (sent: boolean) => `The draft you picked replaces every slot${sent ? ' from today on' : ''} that isn’t kept.`,
   regenPast: (practices: number) => `The ${pluralize(practices, 'practice')} before today ${practices === 1 ? 'stays as it was' : 'stay as they were'} sent.`,
   regenKept: (locked: number, moved: number) => {
     const parts = [locked ? `the ${pluralize(locked, 'slot')} you locked` : '', moved ? `the ${moved} you moved by hand` : ''].filter(Boolean);
@@ -1097,6 +1100,7 @@ export const SCHEDULE_SCREEN_WORDS = {
     const said = parts.join(' and ');
     return `${capFirst(said)} ${locked + moved === 1 ? 'stays where it is' : 'stay where they are'}.`;
   },
+  regenLeague: (n: number) => `The ${pluralize(n, 'slot')} with a saved house-league game or practice ${n === 1 ? 'stays' : 'stay'} with house league.`,
   regenNotSent: 'It hasn’t been sent, so no team is told.',
   regenSent: 'It has already been sent, so no team is told until you send the changes from its page.',
   regenKeep: 'Keep it',
@@ -1105,6 +1109,7 @@ export const SCHEDULE_SCREEN_WORDS = {
   regenBack: 'Go back',
   regenGo: 'Regenerate',
   notKept: (n: number) => `${pluralize(n, 'slot')} locked or moved by hand ${n === 1 ? 'isn’t' : 'aren’t'} in the new time, so ${n === 1 ? 'it goes' : 'they go'}.`,
+  leagueNotKept: (n: number) => `${pluralize(n, 'slot')} with a saved house-league game or practice ${n === 1 ? 'isn’t' : 'aren’t'} in the new time. When you send the changes, games and practices still to come on ${n === 1 ? 'it' : 'them'} move with house league’s time that week, or come off.`,
 
   // The schedule's page (specimens 6–10, 14)
   back: 'Schedules',
