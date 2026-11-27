@@ -13,6 +13,8 @@ import {
   resourceObjectPath,
 } from '@/lib/resource-file-storage';
 import { keyStillNamed } from '@/lib/resource-file-server';
+import { RULES_PICTURE_BOX, resaveImage, resaveRefusal } from '@/lib/org-image-resave';
+import { ORG_IMAGE_TYPES as RESAVE_TYPES } from '@/lib/org-image-limits';
 /**
  * THE RULES SCREEN'S FILES (Board Ready W2 fix B, sweep 3 finding 2). The `resources` bucket used to let ANY signed-in account
  * upload and delete from the browser; it now takes no browser writes at all. Upload and delete come here: the caller must be a
@@ -47,8 +49,21 @@ export const POST = withObservability(async (req: Request) => {
   }
   if (file.size > RESOURCE_MAX_BYTES) return NextResponse.json({ error: 'File must be 9 MB or smaller' }, { status: 400 });
 
+  // A JPG, PNG or WebP is a public picture like a logo, so it is opened and saved again first: a photo of a field map taken
+  // on a phone keeps no location or device details at its public address (lib/org-image-resave.ts). It keeps its own
+  // format, so the stored name and type still match; one whose bytes are another format is refused. Other files (a PDF, a
+  // GIF, a document) are stored as sent.
+  let bytes: ArrayBuffer | Buffer = await file.arrayBuffer();
+  if ((RESAVE_TYPES as readonly string[]).includes(file.type)) {
+    const made = await resaveImage(bytes, RULES_PICTURE_BOX);
+    if (!made.ok || made.contentType !== file.type) {
+      return NextResponse.json({ error: resaveRefusal(made.ok ? 'wrong_type' : made.reason) }, { status: 400 });
+    }
+    bytes = made.bytes;
+  }
+
   const path = resourceObjectPath(ctx.org.id, tournamentId, randomUUID(), file.name);
-  const { error: uploadError } = await supabaseAdmin.storage.from(BUCKET).upload(path, await file.arrayBuffer(), {
+  const { error: uploadError } = await supabaseAdmin.storage.from(BUCKET).upload(path, bytes, {
     contentType: file.type,
     cacheControl: '3600',
     upsert: false,

@@ -34,7 +34,8 @@ describe('the logo tile is decided on the server and built once', () => {
 
   it('writes the shape with the logo: upload measures, stock is square, removal clears', () => {
     const upload = readSource('app/api/admin/org-logo/route.ts');
-    assert.match(upload, /measureLogoAspect\(bytes\)/);
+    // Measured from the re-saved picture (its phone turn applied), 2026-11-27 (lib/org-image-resave.ts).
+    assert.match(upload, /const logoAspect = made\.width \/ made\.height;/);
     assert.match(upload, /update\(\{ logo_url: logoUrl, logo_aspect: logoAspect \}\)/);
     assert.match(upload, /update\(\{ logo_url: null, logo_aspect: null \}\)/);
     assert.match(readSource('lib/stock-logo-render.ts'), /update\(\{ logo_url: logoUrl, logo_aspect: 1 \}\)/);

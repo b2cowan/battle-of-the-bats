@@ -81,7 +81,8 @@ describe('eventSwitchOrder — finished events sink to the foot of the list (202
 describe('the event logo’s shape is stored with the logo (mig 460)', () => {
   it('the upload measures it and the removal clears it', () => {
     const route = readSource('app/api/admin/tournament-logo/route.ts');
-    assert.match(route, /const \[\{ error: uploadError \}, logoAspect\] = await Promise\.all\(\[[\s\S]*?measureLogoAspect\(bytes\),\s*\]\);/);
+    // Measured from the re-saved picture (its phone turn applied), 2026-11-27 (lib/org-image-resave.ts).
+    assert.match(route, /const logoAspect = made\.width \/ made\.height;/);
     assert.match(route, /\.update\(\{ logo_url: logoUrl, logo_aspect: logoAspect \}\)/);
     assert.match(route, /\.update\(\{ logo_url: null, logo_aspect: null \}\)/);
   });

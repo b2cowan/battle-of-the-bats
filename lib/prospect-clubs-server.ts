@@ -2,7 +2,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { supabaseAdmin } from './supabase-admin';
 import { ensureOrgLogoBucket, ORG_LOGO_BUCKET } from './org-logo-storage';
-import { readImageSize } from './org-logo-measure';
+import { LOGO_BOX, resaveImage } from './org-image-resave';
 import { isReservedOrgSlug } from './reserved-slugs';
 import { openPreviewOrgIds } from './preview-org-server';
 import { writePlatformAuditLog } from './platform-audit';
@@ -39,8 +39,6 @@ export type MakeResult =
   | { ok: false; kind: 'fields'; errors: MakeErrors }
   | { ok: false; kind: 'cap' }
   | { ok: false; kind: 'failed' };
-
-const EXT: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
 // The club's NAME is checked by the database step alone (exact, any case; PV011 a club that runs its own, PV015 a preview
 // already made): a name check through the API's pattern matching would read `*` as a wildcard (/review 2026-11-25).
@@ -79,16 +77,19 @@ export async function makePreviewClub(input: MakeInput, logo: File, actor: { id:
   }
 
   // The file's own bytes decide whether it is an image (the type a browser sends is only its word).
+  // Then it is opened and saved again, as every public picture is (lib/org-image-resave.ts): a logo saved from a phone keeps no
+  // location or device details at its public address.
   const bytes = new Uint8Array(await logo.arrayBuffer());
-  const size = sniffedType(bytes) === logo.type ? await readImageSize(bytes) : null;
-  if (!size || !size.width || !size.height) return { ok: false, kind: 'fields', errors: { logo: MAKE_WORDS.err.logoType } };
+  const made = sniffedType(bytes) === logo.type ? await resaveImage(bytes, LOGO_BOX) : null;
+  if (!made || !made.ok) return { ok: false, kind: 'fields', errors: { logo: MAKE_WORDS.err.logoType } };
+  const size = { width: made.width, height: made.height };
 
   const orgId = randomUUID();
-  const path = `${orgId}/logo.${EXT[logo.type]}`;
+  const path = `${orgId}/logo.${made.ext}`;
   let uploaded = false;
   try {
     await ensureOrgLogoBucket();
-    const { error: upErr } = await supabaseAdmin.storage.from(ORG_LOGO_BUCKET).upload(path, bytes, { contentType: logo.type, upsert: false });
+    const { error: upErr } = await supabaseAdmin.storage.from(ORG_LOGO_BUCKET).upload(path, made.bytes, { contentType: made.contentType, upsert: false });
     if (upErr) throw new Error(`[prospect-clubs] the logo did not upload: ${upErr.message}`);
     uploaded = true;
     const { data: urlData } = supabaseAdmin.storage.from(ORG_LOGO_BUCKET).getPublicUrl(path);

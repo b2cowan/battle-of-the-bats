@@ -2,7 +2,8 @@
  * Read a logo's pixel size from its bytes — server only (sharp is a native module, loaded only when an image has to be read).
  * ONE home for the arithmetic: EXIF orientations 5–8 lay a picture on its side, and every surface that shows it shows it
  * turned, so the size is the turned one. Null on any failure (never a guess). Read by the family email's logo size
- * (`lib/club-email-context.ts`), by the upload route (`measureLogoAspect`, stored as `organizations.logo_aspect`, mig 458),
+ * (`lib/club-email-context.ts`), by the team crest (`measureLogoAspect`; the club and event logo uploads measure their
+ * re-saved picture instead, lib/org-image-resave.ts, since 2026-11-27),
  * and repeated by the one-time pass over logos uploaded before the column (scripts/backfill-org-logo-aspect.mjs, an .mjs
  * that cannot import this).
  */

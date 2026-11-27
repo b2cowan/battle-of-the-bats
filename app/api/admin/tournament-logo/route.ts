@@ -5,15 +5,10 @@ import { hasPlanFeature } from '@/lib/plan-features';
 import { hasCapability } from '@/lib/roles';
 import { withObservability } from '@/lib/observability';
 import { ORG_LOGO_BUCKET as BUCKET, ensureOrgLogoBucket } from '@/lib/org-logo-storage';
-import { measureLogoAspect } from '@/lib/org-logo-measure';
+import { LOGO_BOX, everyFormatPath, resaveImage, resaveRefusal } from '@/lib/org-image-resave';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
-const EXT_MAP: Record<string, string> = {
-  'image/jpeg': 'jpg',
-  'image/png':  'png',
-  'image/webp': 'webp',
-};
 
 export const POST = withObservability(async (req: Request) => {
   const url = new URL(req.url);
@@ -45,19 +40,22 @@ export const POST = withObservability(async (req: Request) => {
   if (!ALLOWED_MIME.includes(file.type)) return NextResponse.json({ error: 'Only JPEG, PNG, and WebP images are allowed' }, { status: 400 });
   if (file.size > MAX_BYTES) return NextResponse.json({ error: 'File must be 2 MB or smaller' }, { status: 400 });
 
+  // Opened and saved again before it is stored: no location or device details reach the public address, and the bytes, not
+  // the browser's label, decide the type (lib/org-image-resave.ts).
+  const made = await resaveImage(await file.arrayBuffer(), LOGO_BOX);
+  if (!made.ok) return NextResponse.json({ error: resaveRefusal(made.reason) }, { status: 400 });
+
   await ensureOrgLogoBucket();
 
-  const ext  = EXT_MAP[file.type];
-  const path = `${ctx.org.id}/${tournamentId}/logo.${ext}`;
-  const bytes = await file.arrayBuffer();
-
-  // The shape is measured while the file uploads (the two are independent; `measureLogoAspect` never throws).
-  const [{ error: uploadError }, logoAspect] = await Promise.all([
-    supabaseAdmin.storage.from(BUCKET).upload(path, bytes, { contentType: file.type, upsert: true }),
-    measureLogoAspect(bytes),
-  ]);
-
+  const base = `${ctx.org.id}/${tournamentId}/logo`;
+  const path = `${base}.${made.ext}`;
+  const { error: uploadError } = await supabaseAdmin.storage.from(BUCKET).upload(path, made.bytes, { contentType: made.contentType, upsert: true });
   if (uploadError) return NextResponse.json({ error: uploadError.message }, { status: 500 });
+  // A logo stored before under another format would stay at its public address: it goes (best-effort).
+  await supabaseAdmin.storage.from(BUCKET).remove(everyFormatPath(base).filter(p => p !== path));
+
+  // The re-save applied the phone's turn, so the stored picture's own size is the shape families see.
+  const logoAspect = made.width / made.height;
 
   const { data: urlData } = supabaseAdmin.storage.from(BUCKET).getPublicUrl(path);
   // Version stamp, as the organization's logo has (`/api/admin/org-logo`): the storage path is stable across re-uploads of the
@@ -102,9 +100,7 @@ export const DELETE = withObservability(async (req: Request) => {
     );
   }
 
-  for (const ext of ['jpg', 'png', 'webp']) {
-    await supabaseAdmin.storage.from(BUCKET).remove([`${ctx.org.id}/${tournamentId}/logo.${ext}`]);
-  }
+  await supabaseAdmin.storage.from(BUCKET).remove(everyFormatPath(`${ctx.org.id}/${tournamentId}/logo`));
 
   const { error } = await supabaseAdmin
     .from('tournaments')
