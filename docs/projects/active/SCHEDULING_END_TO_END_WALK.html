@@ -1,0 +1,1249 @@
+<title>Scheduling End to End</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: the house drawings sheet. Sticky numbered tabs, one section on screen at a time, a View row where a tab compares,
+   product frames drawn at true size in the shipped warm theme with clickable numbered notes. Cool slate chrome so the warm
+   frames read as specimens, not as the page. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --new: #2D5B86; --re: #7A4E12; --same: #6B7480; --gone: #9B2C2C;
+  --ok: #2F6B3A; --ok-soft: rgba(47, 107, 58, 0.12); --part: #7A4E12; --part-soft: rgba(122, 78, 18, 0.12); --no: #9B2C2C; --no-soft: rgba(155, 44, 44, 0.10);
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  /* the product's shipped warm tokens (fixed: a specimen looks the same in either theme) */
+  --p-paper: #F8F4ED; --p-card: #FFFFFF; --p-ink: #241E15; --p-ink2: #4A4235; --p-dim: #615A54;
+  --p-line: rgba(70, 55, 30, 0.12); --p-line2: rgba(70, 55, 30, 0.20); --p-fill: rgba(70, 55, 30, 0.06);
+  --p-olive: #57651E; --p-olive-soft: rgba(87, 101, 30, 0.10); --p-lime: #D9F99D; --p-amber: #835006;
+  --p-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0;
+    --ok: #8FD19B; --ok-soft: rgba(143, 209, 155, 0.14); --part: #E2B36E; --part-soft: rgba(226, 179, 110, 0.14); --no: #F2A0A0; --no-soft: rgba(242, 160, 160, 0.13); color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0;
+  --ok: #8FD19B; --ok-soft: rgba(143, 209, 155, 0.14); --part: #E2B36E; --part-soft: rgba(226, 179, 110, 0.14); --no: #F2A0A0; --no-soft: rgba(242, 160, 160, 0.13); color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.doc { max-width: 1680px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
+.dochead { display: grid; gap: 4px; margin-bottom: 12px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.dochead h1 { margin: 0; font-size: 24px; line-height: 1.2; text-wrap: balance; }
+.dochead p { margin: 0; color: var(--muted); max-width: 90ch; }
+
+.stabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--rule);
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.stabs::-webkit-scrollbar { display: none; }
+.stabs button { border: 0; background: none; color: var(--muted); cursor: pointer; white-space: nowrap; font: 600 14px/1 var(--doc-font); padding: 14px 12px 12px; border-bottom: 2px solid transparent; }
+.stabs button:hover { color: var(--fg); }
+.stabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.viewrow { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 12px 0 14px; }
+.vgroup { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vgroup > span { font: 600 11px/1 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 2px; }
+.seg button { border: 0; background: none; color: var(--muted); cursor: pointer; font: 600 13px/1 var(--doc-font); padding: 8px 11px; border-radius: 6px; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+
+.lede { margin: 14px 0; max-width: 92ch; }
+.h2 { margin: 22px 0 8px; font-size: 18px; line-height: 1.3; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.panel h3 { margin: 0 0 6px; font-size: 15.5px; }
+.panel p { margin: 0 0 8px; }
+.panel p:last-child { margin-bottom: 0; }
+.panel ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.q { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 4px 18px; padding: 11px 0; border-top: 1px solid var(--rule); }
+.q:first-of-type { border-top: 0; }
+.q b { font-weight: 600; }
+.q span { color: var(--muted); }
+.q span strong { color: var(--fg); }
+@media (max-width: 720px) { .q { grid-template-columns: 1fr; } }
+
+.tw { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+table.d { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 860px; }
+.d th { text-align: left; font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.d td { padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.d tr:last-child td { border-bottom: 0; }
+.d .n { font: 700 13px/1.5 var(--doc-mono); color: var(--muted); width: 28px; }
+.d .dim { color: var(--muted); }
+.ch { display: inline-block; font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 7px; border-radius: 4px; white-space: nowrap; }
+.ch.ok { color: var(--ok); background: var(--ok-soft); } .ch.part { color: var(--part); background: var(--part-soft); } .ch.no { color: var(--no); background: var(--no-soft); }
+.ch.fl { color: var(--accent); background: var(--accent-soft); }
+
+/* the walk: findings */
+.finds { display: grid; gap: 10px; max-width: 1100px; }
+.fd { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 2px 12px; }
+.fd .id { font: 700 13px/1.6 var(--doc-mono); color: var(--muted); grid-row: span 3; }
+.fd h4 { margin: 0; font-size: 15px; line-height: 1.4; }
+.fd p { margin: 0; color: var(--muted); }
+.fd .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.built { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; max-width: 1100px; margin-bottom: 12px; }
+.built h3 { margin: 0 0 6px; font-size: 15.5px; }
+.built ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.built q { quotes: "\201C" "\201D"; color: var(--fg); font-weight: 600; }
+.built li { color: var(--muted); }
+.built li b { color: var(--fg); font-weight: 600; }
+
+/* specimens */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+.fcol { min-width: 0; display: grid; gap: 18px; }
+.fscroll { overflow-x: auto; max-width: 100%; padding-bottom: 6px; }
+.notes { min-width: 0; display: grid; gap: 8px; align-content: start; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.nt { text-align: left; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); border-radius: 10px; padding: 10px 12px; cursor: pointer;
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font: 14px/1.5 var(--doc-font); }
+.nt:hover { border-color: var(--accent); }
+.nt.flash { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
+.nn { grid-row: span 3; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--doc-mono); color: #fff; background: var(--same); }
+.nt.new .nn { background: var(--new); } .nt.re .nn { background: var(--re); } .nt.gone .nn { background: var(--gone); }
+:root[data-theme="dark"] .nn, :root[data-theme="dark"] .pin { color: #14171A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nn, :root:not([data-theme="light"]) .pin { color: #14171A; } }
+.nt b { font-weight: 600; }
+.nt .tx { color: var(--muted); font-size: 13.5px; }
+.tag { justify-self: start; font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--rule); color: var(--same); }
+.nt.new .tag { color: var(--new); border-color: var(--new); } .nt.re .tag { color: var(--re); border-color: var(--re); } .nt.gone .tag { color: var(--gone); border-color: var(--gone); }
+.pin { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 0; cursor: pointer; vertical-align: middle;
+  font: 700 11px/1 var(--doc-mono); color: #fff; background: var(--new); margin: 0 4px; flex: none; }
+.pin.re { background: var(--re); } .pin.same { background: var(--same); } .pin.gone { background: var(--gone); }
+.lbl { font: 600 11px/1.4 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.lbl.after { color: var(--new); } .lbl.before { color: var(--gone); }
+[data-only="after"] [data-v="before"] { display: none; }
+
+/* ── the product frame (shipped warm theme) ───────────────────────────────────────── */
+.fr { font: 14px/1.45 var(--p-sans); color: var(--p-ink); background: var(--p-paper); border: 1px solid var(--p-line2); border-radius: 10px; overflow: hidden; }
+.fr.desk { width: 1280px; }
+.fr.mid { width: 620px; }
+.fr b { font-weight: 700; }
+.sbar { display: flex; align-items: center; gap: 14px; padding: 14px 28px 0; background: var(--p-card); }
+.sbar .back { font-weight: 600; color: var(--p-ink2); padding-right: 14px; border-right: 1px solid var(--p-line); }
+.sbar h2 { margin: 0; font: 700 20px/1.2 var(--p-sans); }
+.chip { font: 700 10.5px/1 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; background: var(--p-fill); border: 1px solid var(--p-line2); color: var(--p-ink2); }
+.stab { display: flex; gap: 22px; padding: 12px 28px 0; background: var(--p-card); border-bottom: 1px solid var(--p-line); font-weight: 600; color: var(--p-dim); }
+.stab span { padding-bottom: 10px; border-bottom: 2px solid transparent; }
+.stab .on { color: var(--p-ink); border-bottom-color: var(--p-olive); }
+.pg { padding: 16px 28px 22px; display: grid; gap: 14px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sp { flex: 1; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--p-line2); border-radius: 8px; padding: 8px 14px; font-weight: 650; background: var(--p-card); white-space: nowrap; }
+.btn.lime { background: var(--p-lime); border-color: transparent; color: #2E3A0C; }
+.btn.off { opacity: 0.5; }
+.quiet { padding: 8px 4px; color: var(--p-ink2); font-weight: 600; }
+.ic { width: 15px; height: 15px; flex: none; color: var(--p-dim); vertical-align: -2px; }
+.udoor { color: var(--p-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.sbar h2 small { font-size: 13px; color: var(--p-dim); }
+.fil { border: 1px solid var(--p-line2); border-radius: 8px; padding: 8px 12px; color: var(--p-ink2); background: var(--p-card); }
+.fil b { color: var(--p-ink); }
+.track { display: inline-flex; gap: 2px; background: var(--p-card); border: 1px solid var(--p-line2); border-radius: 999px; padding: 3px; }
+.track span { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; font-weight: 600; font-size: 13px; color: var(--p-ink2); }
+.track .on { background: var(--p-olive-soft); color: var(--p-olive); }
+.tline { color: var(--p-ink2); font-size: 13.5px; }
+.link { color: var(--p-olive); font-weight: 650; white-space: nowrap; }
+.empty { text-align: center; padding: 34px 16px; color: var(--p-ink2); display: grid; gap: 4px; }
+.menu { justify-self: end; width: 230px; background: var(--p-card); border: 1px solid var(--p-line2); border-radius: 10px; padding: 6px; display: grid; margin-top: -8px; }
+.menu span { padding: 9px 10px; border-radius: 6px; font-weight: 600; }
+.sect { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; }
+.sect .meta { margin-left: auto; color: var(--p-dim); font-size: 13px; }
+.sect > .sh { display: flex; align-items: center; gap: 10px; padding: 13px 18px 9px; }
+.sect > .sh h3 { margin: 0; font: 700 16px/1.3 var(--p-sans); }
+.cl { list-style: none; margin: 0; padding: 0 18px 15px; display: grid; gap: 9px; }
+.cl li { display: flex; align-items: center; gap: 10px; }
+.tk { flex: none; width: 20px; height: 20px; border-radius: 999px; border: 1.5px solid var(--p-line2); display: grid; place-items: center; color: #fff; }
+.tk.done { background: var(--p-olive); border-color: var(--p-olive); }
+.tk svg { width: 12px; height: 12px; }
+.st { display: grid; min-width: 0; flex: 1; }
+.st .t { font-weight: 650; }
+.st .l { font-size: 13px; color: var(--p-ink2); }
+.tk.opt { border-style: dashed; color: var(--p-dim); font: 700 13px/1 var(--p-sans); }
+.ecard { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; padding: 24px 22px; display: grid; gap: 8px; justify-items: start; }
+.ecard .ei { width: 28px; height: 28px; color: var(--p-dim); }
+.setup { padding: 20px 24px 22px; display: grid; gap: 12px; }
+.setup .ey { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); }
+.setup h3 { margin: -6px 0 4px; font: 700 21px/1.25 var(--p-sans); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.steps li { display: flex; gap: 12px; align-items: center; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; padding: 12px 14px; }
+.mk { flex: none; width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; font: 700 13px/1 var(--p-sans); background: var(--p-fill); color: var(--p-ink2); }
+.mk.done { background: var(--p-olive); color: #fff; }
+.mk svg { width: 13px; height: 13px; }
+.steps .bd { flex: 1; min-width: 0; display: grid; }
+.steps .bd b { font-size: 15px; }
+.steps .bd span { font-size: 13px; color: var(--p-ink2); }
+.ecard .et { font: 700 16px/1.3 var(--p-sans); }
+.ecard p { margin: 0; color: var(--p-ink2); max-width: 62ch; }
+.spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 620px)); gap: 18px; align-items: start; }
+.spec > div { min-width: 0; }
+.cap { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+/* asks */
+.asks { display: grid; gap: 12px; max-width: 1000px; }
+.ask { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.ask h3 { margin: 0; font-size: 16px; }
+.ask p { margin: 0; color: var(--muted); }
+.ask label { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.ask label input { margin-top: 4px; flex: none; accent-color: var(--accent); }
+.ask label b { font-weight: 600; }
+.ask .ruled { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--new); }
+.ask .rc { font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--new); margin-left: 4px; }
+.ask textarea { width: 100%; min-height: 56px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--doc-font); padding: 8px 10px; resize: vertical; }
+.copyrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+#out { width: 100%; min-height: 150px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+
+dialog { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--fg); max-width: 560px; padding: 18px 20px; }
+dialog::backdrop { background: rgba(10, 15, 20, 0.45); }
+dialog h3 { margin: 0 0 6px; font-size: 17px; }
+dialog p { margin: 0 0 10px; color: var(--muted); }
+dialog .close { margin-top: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 8px; padding: 7px 14px; font: 600 13px var(--doc-font); cursor: pointer; }
+/* round 2: the league admin's windows, the figures band, tables, draft cards (drawn from the shipped KitDialog, JoinedBand,
+   the kit table and the club scheduler's draft cards) */
+.win { background: var(--p-card); border-radius: 12px; border: 1px solid var(--p-line2); font: 14px/1.45 var(--p-sans); color: var(--p-ink); }
+.win.med { width: 640px; } .win.xw { width: 1024px; }
+.win b { font-weight: 700; }
+.whd { display: flex; align-items: flex-start; gap: 12px; padding: 18px 22px 14px; border-bottom: 1px solid var(--p-line); }
+.whd h4 { margin: 0; font: 700 19px/1.25 var(--p-sans); }
+.weye { display: block; font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); margin-bottom: 4px; }
+.whd .x { margin-left: auto; color: var(--p-dim); font-size: 20px; line-height: 1; }
+.wbd { padding: 16px 22px 18px; display: grid; gap: 12px; }
+.wbd p { margin: 0; }
+.wft { display: flex; align-items: center; gap: 10px; padding: 12px 22px; border-top: 1px solid var(--p-line); }
+.wft .fs { flex: 1; color: var(--p-ink2); font-size: 13px; min-width: 0; }
+.hint { color: var(--p-ink2); font-size: 13.5px; }
+.rt { font-weight: 700; }
+.sel { display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; border: 1px solid var(--p-line2); border-radius: 8px; padding: 8px 12px; background: var(--p-card); min-width: 150px; }
+.fld { display: grid; gap: 4px; justify-items: start; }
+.fld > span:first-child { font-weight: 600; font-size: 13px; color: var(--p-ink2); }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.g3 .sel { min-width: 0; width: 100%; }
+.fig { color: var(--p-ink2); font-variant-numeric: tabular-nums; }
+.notice { border: 1px solid var(--p-line2); background: var(--p-fill); border-radius: 8px; padding: 10px 13px; display: grid; gap: 2px; font-size: 13.5px; }
+.olist { width: 320px; background: var(--p-card); border: 1px solid var(--p-line2); border-radius: 8px; padding: 4px; display: grid; }
+.olist span { padding: 8px 10px; border-radius: 6px; }
+.olist .on { background: var(--p-olive-soft); color: var(--p-olive); font-weight: 600; }
+.band { display: inline-grid; grid-template-columns: repeat(4, auto); background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.band > div { min-width: 144px; padding: 8px 16px 8px 12px; border-left: 1px solid var(--p-line); display: grid; gap: 2px; }
+.band > div:first-child { border-left: 0; }
+.band .lab { font: 600 11px/1.2 var(--p-sans); letter-spacing: 0.09em; text-transform: uppercase; color: var(--p-dim); }
+.band .val { font: 700 17px/1.3 var(--p-sans); font-variant-numeric: tabular-nums; }
+.band .amber { color: var(--p-amber); }
+.band .door .lab::after { content: " →"; color: var(--p-olive); opacity: 0.55; }
+table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.t th { text-align: left; font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink2); padding: 9px 14px; border-bottom: 1px solid var(--p-line2); white-space: nowrap; }
+.t td { padding: 10px 14px; border-bottom: 1px solid var(--p-line); vertical-align: top; }
+.t tr:last-child td { border-bottom: 0; }
+.t .num { text-align: right; font-variant-numeric: tabular-nums; }
+.t .amb { color: var(--p-amber); font-weight: 600; }
+.t .dim { color: var(--p-dim); }
+.t .nm { font-weight: 650; }
+.tf { border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); overflow: hidden; }
+.drafts2 { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 18px; align-items: start; }
+.cards2 { display: grid; gap: 10px; }
+.dcard { border: 1px solid var(--p-line); border-radius: 8px; padding: 11px 14px; display: grid; gap: 6px; align-content: start; }
+.dcard.on { border: 2px solid var(--p-olive); padding: 10px 13px; }
+.dcard .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 700; }
+.dcard .score { font: 700 20px/1 var(--p-sans); color: var(--p-olive); }
+.dcard .score small { font-size: 12px; color: var(--p-dim); font-weight: 600; }
+.dcard ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 13px; color: var(--p-dim); }
+.dcard li { display: flex; gap: 6px; align-items: flex-start; }
+.dcard li svg { flex: none; width: 13px; height: 13px; margin-top: 3px; color: var(--p-olive); }
+.dcard li.amber { color: var(--p-amber); }
+.dcard li.amber svg { color: var(--p-amber); }
+.mx td, .mx th { text-align: center; }
+.mx td:first-child, .mx th:first-child { text-align: left; }
+.mx .self { color: var(--p-dim); }
+.wk { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink2); padding: 8px 12px; background: var(--p-fill); }
+.gr { display: grid; grid-template-columns: 200px 1fr 220px; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--p-line); align-items: center; }
+.gr .dim { color: var(--p-ink2); }
+.track button { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; font-weight: 600; font-size: 13px; color: var(--p-ink2); }
+.track button:focus-visible { outline: 2px solid var(--p-olive); outline-offset: 2px; }
+.track button.on { background: var(--p-olive-soft); color: var(--p-olive); }
+.wins { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.notice.warn { border-color: rgba(131, 80, 6, 0.30); background: rgba(131, 80, 6, 0.08); }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 7px 14px; border: 1px solid var(--p-line2); background: var(--p-olive-soft); color: var(--p-olive); font-weight: 600; }
+.rr { display: grid; grid-template-columns: 18px 1.25fr 1fr 1.1fr; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--p-line); align-items: center; font-size: 13.5px; }
+.rr:first-child { border-top: 0; }
+.rr .dim { color: var(--p-ink2); }
+.rr .amb { color: var(--p-amber); font-weight: 600; }
+.rd { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--p-line2); }
+.rd.on { border: 5px solid var(--p-olive); }
+.cmp3 { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 900px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="warn" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="act" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="clip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M12 12.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 14v1.5l1 1"/></symbol>
+</svg>
+
+<div class="doc">
+  <header class="dochead">
+    <span class="eyebrow">Scheduling, end to end · walk and proposal · ruled 2026-11-27</span>
+    <h1>From a town permit to a family’s calendar</h1>
+    <p>Walked from the code as it runs today, from five seats: the club admin, the league admin, a rep coach, a house league coach and a family. Nothing on this page is built. Round 2 adds the league admin’s build, in tabs 2 and 3. All 17 asks were ruled as recommended on 2026-11-27 (tab 8). The plan is written in eight stages; no stage has a go to build.</p>
+  </header>
+
+  <nav class="stabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-tab="verdict" aria-selected="true">1 · The answer</button>
+    <button type="button" role="tab" data-tab="build" aria-selected="false">2 · Building a house league schedule today</button>
+    <button type="button" role="tab" data-tab="buildnew" aria-selected="false">3 · Building it, proposed</button>
+    <button type="button" role="tab" data-tab="walk" aria-selected="false">4 · The walk, seat by seat</button>
+    <button type="button" role="tab" data-tab="scenarios" aria-selected="false">5 · Scenarios</button>
+    <button type="button" role="tab" data-tab="proposal" aria-selected="false">6 · Getting there, proposed</button>
+    <button type="button" role="tab" data-tab="stages" aria-selected="false">7 · Stages</button>
+    <button type="button" role="tab" data-tab="asks" aria-selected="false">8 · Asks, ruled</button>
+  </nav>
+
+  <!-- ═════════════ 1 · THE ANSWER ═════════════ -->
+  <section data-panel="verdict">
+    <p class="lede"><b>Each room is well built. The corridor between them is missing.</b> Permits, the club’s schedule and the house league schedule are three good tools, and each explains itself. No screen says they are one job, in what order, or whose turn it is. And the chain stops one step short of the people it is for: the club’s schedule tells coaches, and tells no family.</p>
+
+    <div class="panel" style="max-width:1100px;margin-bottom:14px;border-color:var(--accent)">
+      <h3>Round 2 · your reply of 2026-11-27</h3>
+      <p>You asked the question the first round did not go deep on: <b>is it easy for the house league admin to build the schedule, and can they see a summary of what they built the way a club admin can?</b> Tabs 2 and 3 are the answer.</p>
+      <div class="q"><b>Is it easy to understand how to generate games?</b><span><strong>Easy to press, hard to steer.</strong> The admin makes one choice: every team plays every other once, or twice. They cannot ask for a number of games, a start week or one game a week. Games fill the earliest dates and the end of the season is left empty, and the screen does not say so.</span></div>
+      <div class="q"><b>Can they see a summary like the club admin’s?</b><span><strong>A small one, and it is hidden.</strong> A per-team table sits folded inside the Schedule health window. It has games, home and away, byes, prime time and places. It has no opponents, no games a week and nothing about practices, and there is no way to see one team’s season.</span></div>
+      <div class="q"><b>Building outside a permit</b><span><strong>Not possible for a league admin today.</strong> That was your ruling of October 27. I have recorded today’s words as a new ruling and drawn it so the reason for October’s still holds: free anywhere the club holds no permit, and on a permitted place only the time the club gave. Asks 10 and 11.</span></div>
+    </div>
+    <div class="panel" style="max-width:1100px">
+      <h3>Your five questions</h3>
+      <div class="q"><b>Is the workflow clear to all users?</b><span><strong>Inside each screen, yes. Between screens, no.</strong> The clearest seat is the club admin building a rep schedule: two numbered steps, plain statements, “Nothing reaches a team until you send it.” The least clear are the league admin, whose work waits on a club step they cannot see, and a rep team’s family, who is told nothing.</span></div>
+      <div class="q"><b>Is anything missing?</b><span><strong>Eight things</strong>, none of them a new screen: a visible order of work, a second round of Generate games when more time arrives, a game length per division, a make-up finder, practices in a weather closure, a check for a coach with two teams, a home for rep home games, and telling rep families. Tab 4 has those 27 findings; tab 2 adds 16 on the league admin’s build.</span></div>
+      <div class="q"><b>Are we showing the right screens?</b><span><strong>Yes. I would not add a page, a wizard or a sidebar row.</strong> Two placements are wrong: the three steps that make a house league schedule sit in a ⋯ menu, and the Venue library, which everything depends on, sits four tabs deep under Organization.</span></div>
+      <div class="q"><b>Is it clear to a first-time user?</b><span><strong>No.</strong> The order of the work is written down once, in one help paragraph, and it stops at Schedules. The club’s setup checklist has five steps and none is a venue, a permit or a schedule. A new admin learns each prerequisite by running into it.</span></div>
+      <div class="q"><b>Is it flexible enough?</b><span><strong>For rep practices, very. For house league and for a season that changes under you, partly.</strong> Tab 5 runs 20 scenarios: 8 work, 7 work in part, 3 do not, 2 are already being built.</span></div>
+    </div>
+
+    <h2 class="h2">The chain as built</h2>
+    <p class="lede" style="margin-top:0">Eight steps, three places, two roles. The last column is the finding: how the person who does the next step learns it is their turn.</p>
+    <div class="tw"><table class="d">
+      <thead><tr><th></th><th>Step</th><th>Who</th><th>Where it lives</th><th>The hand-off to the next step</th><th></th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td>Add the park and its diamonds</td><td class="dim">Owner, admin, league admin</td><td>Organization › Venue library, the fourth tab</td><td class="dim">Add permit’s Venue list is simply empty. No link.</td><td><span class="ch no">Nothing</span></td></tr>
+        <tr><td class="n">2</td><td>Add the permit</td><td class="dim">Owner, admin, league admin</td><td>Permits</td><td class="dim">“Hand out this time in a schedule ›” at the foot of the permit’s own window, for an owner or admin. It opens nothing on a phone.</td><td><span class="ch part">One door</span></td></tr>
+        <tr><td class="n">3</td><td>Build the club’s schedule: settings, three drafts, save</td><td class="dim">Owner or admin only, at a desk</td><td>Schedules</td><td class="dim">“Saving keeps it as a draft. Nothing reaches a team until you send it.”</td><td><span class="ch ok">Clear</span></td></tr>
+        <tr><td class="n">4</td><td>Send it, for review and then final</td><td class="dim">Owner or admin</td><td>The schedule’s page</td><td class="dim">Rep coaches get an email and a notification. League admins get a notification, no email. Families get nothing.</td><td><span class="ch part">Uneven</span></td></tr>
+        <tr><td class="n">5</td><td>Divide house league’s time into each division’s game time and practice time</td><td class="dim">League admin</td><td>Season › Schedule › Tools ⋯ › House league’s time</td><td class="dim">One line on the Schedule tab names the hours.</td><td><span class="ch part">Words only</span></td></tr>
+        <tr><td class="n">6</td><td>Generate games, once per division</td><td class="dim">League admin</td><td>Tools ⋯ › Generate games</td><td class="dim">“Saved N games as a draft. Publish when you’re ready.”</td><td><span class="ch ok">Clear</span></td></tr>
+        <tr><td class="n">7</td><td>Publish the teams, then publish the schedule</td><td class="dim">League admin</td><td>Teams &amp; draft, then the Schedule tab’s header</td><td class="dim">One email to each family. Coaches are not copied.</td><td><span class="ch part">Uneven</span></td></tr>
+        <tr><td class="n">8</td><td>Hand out practices, then tell the families</td><td class="dim">League admin</td><td>Tools ⋯ › Practice time</td><td class="dim">The window ends on “Next you choose whether to tell the families.”</td><td><span class="ch ok">Clear</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="two" style="margin-top:16px;max-width:1100px">
+      <div class="panel"><h3>What already works and should not change</h3><ul>
+        <li>New schedule’s two numbered steps, and the sentence under every blocked button that says what is missing.</li>
+        <li>A league admin’s “Ask for time”, which puts a card on the owner’s Overview.</li>
+        <li>When the club moves or takes back time, house league’s games move or are postponed with it.</li>
+        <li>“Changes to send” after publishing: undo on each change, and one email to a family with two children.</li>
+        <li>Clash checks that warn and never block, across rep, house league and tournaments.</li>
+      </ul></div>
+      <div class="panel"><h3>Where I would push back on the question</h3>
+        <p>You asked whether the workflow is clear. The product does not have one workflow yet. It has three tools that happen to feed each other. So the fix is not better instructions on each screen. It is letting each screen show the step before it and the step after it.</p>
+        <p>I would also not solve this with a guided setup. A wizard is used once; the season changes for five months. The order has to live on the working screens.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ 2 · BUILDING TODAY ═════════════ -->
+  <section data-panel="build" hidden>
+    <p class="lede"><b>Today a league admin makes one choice and gets one draft.</b> The other two schedulers in the product, the club’s and the tournament’s, both show several scored drafts with a plain-language list of what each one does well. House league is the odd one out. Findings here are numbered G; the first round’s are F, in tab 4.</p>
+
+    <div class="built"><h3>Generate games, as it runs today</h3><ol>
+      <li><b>Step 1 of 2, “when and where”,</b> lists the division’s game time. Each row ends in <q>3 games a week</q>, which counts slots, not games a team plays. Under it: <q>Jun 1 – Aug 24 · 39 game slots in all.</q> Nothing is chosen here.</li>
+      <li><b>Step 2 of 2, “match-ups”,</b> has one control under <q>U12 · every team plays every other team</q>: Once or Twice. Beside it: <q>10 games each · 30 games</q>. Then up to three sentences: byes, <q>Home and away are balanced for you</q>, and which rare time is shared out.</li>
+      <li><b>The footer</b> says <q>30 games in 39 slots, Jun 1 – Aug 3. Nothing is saved yet.</q> That is the only sign that the last three weeks will be empty.</li>
+      <li><b>Check the games</b> answers one of three ways: <q>Ready to save: 30 games</q>, <q>30 games, with 2 things to look at</q>, or <q>This doesn’t fit U12’s time</q>.</li>
+      <li><b>“Ready to save”</b> gives three or four sentences: the dates and weeks, <q>Every team plays 10 games, 5 at home.</q>, a prime-time sentence, and <q>Schedule health 87.</q> with no reason for the number. A link opens one flat list of every game.</li>
+      <li><b>Save</b> closes the window with <q>Saved 30 games as a draft. Publish when you’re ready.</q> Generate games then leaves the Tools menu for that division.</li>
+    </ol></div>
+
+    <h2 class="h2">Getting to a draft</h2>
+    <div class="finds">
+      <div class="fd"><span class="id">G1</span><h4>One choice, and it is not the convenor’s question</h4><p>A convenor thinks “13 Tuesdays, so 13 games each”. The product offers 5 or 10. There is no number of games, no first week, no limit of one game a week, and no dates to skip.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+      <div class="fd"><span class="id">G2</span><h4>Games fill the earliest dates and the season ends early</h4><p>30 games in 39 slots finishes on Aug 3 and leaves three Tuesdays empty. Nothing counts the open slots or says where they are. With two game nights a week, teams play twice a week early and not at all late.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+      <div class="fd"><span class="id">G3</span><h4>One draft, the same every time</h4><p>Pressing again gives the identical schedule. The club’s scheduler shows three scored drafts and “Three more drafts”. So does the tournament’s.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+      <div class="fd"><span class="id">G4</span><h4>No way to start over</h4><p>A draft is deleted one game at a time. Generate games only returns when every game is gone, and while it is gone the menu does not say why.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+      <div class="fd"><span class="id">G5</span><h4>“Schedule health 87.” with no reason</h4><p>The check shows the number alone. A games-per-team target set earlier in Schedule health can lower it, and the window does not mention the target.</p><div class="meta"><span class="ch part">Medium</span><span class="ch ok">Opened</span></div></div>
+      <div class="fd"><span class="id">G6</span><h4>Before saving, the only detail is a flat list</h4><p>Not by week, not by team. No home and away per team, no opponents, no early or late count, no fields.</p><div class="meta"><span class="ch part">Medium</span><span class="ch ok">Opened</span></div></div>
+      <div class="fd"><span class="id">G7</span><h4>Four small traps</h4><p>“3 games a week” means three slots. The bye sentence promises “never two weeks running” but is worked out by round, so the check can contradict it. Giving a division time inside this window is saved the moment Next is pressed, even if the admin then cancels. After saving a division picked inside the window, the page still shows the one it was on.</p><div class="meta"><span class="ch part">Medium</span><span class="ch fl">Lead</span></div></div>
+    </div>
+
+    <h2 class="h2">Seeing what was built</h2>
+    <div class="finds">
+      <div class="fd"><span class="id">G8</span><h4>The per-team table is folded inside Schedule health</h4><p>“Team detail”: Games, Home–away, Byes, Prime time, Places. It covers every division at once. It is the only per-team view the admin has.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+      <div class="fd"><span class="id">G9</span><h4>Nothing shows who plays whom</h4><p>No count of opponents and no count of how often two teams meet, anywhere. It matters most after a few cancellations and hand-added games, when the schedule is no longer a clean round.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+      <div class="fd"><span class="id">G10</span><h4>No way to see one team’s season</h4><p>The views are List, Week and Month. The only filter is Games or Practices. A coach asks “when do the Twins play?” and the admin scans every week.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+      <div class="fd"><span class="id">G11</span><h4>Practices are never counted</h4><p>Not per team, not per week, not in an export. Before handing them out, the preview is one sentence: “Every team gets 1 practice a week.” The team-by-team plan is worked out and never shown.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+      <div class="fd"><span class="id">G12</span><h4>No totals for the time</h4><p>House league’s time lists hours a week for each piece. It never says how many game slots a division has used and how many are open.</p><div class="meta"><span class="ch part">Medium</span><span class="ch fl">Lead</span></div></div>
+      <div class="fd"><span class="id">G13</span><h4>With several divisions, there is no roll-up</h4><p>Which divisions have time, games, a published schedule, practices handed out, families told? The admin opens each one to find out. The season’s Overview shows registration figures only.</p><div class="meta"><span class="ch part">Medium</span><span class="ch fl">Lead</span></div></div>
+    </div>
+
+    <h2 class="h2">Changing it afterwards</h2>
+    <div class="finds">
+      <div class="fd"><span class="id">G14</span><h4>“Pick one of its open times”, and no list of them</h4><p>That is the refusal a league admin gets when a game is moved off the division’s time. No screen lists the open times, when moving a game or when giving a postponed one a new date.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+      <div class="fd"><span class="id">G15</span><h4>No swap, no drag</h4><p>The club’s grid drags and swaps. A house league game is changed in a form, one at a time. Two games trading places is two edits, and the first one clashes until the second is made.</p><div class="meta"><span class="ch part">Medium</span><span class="ch fl">Lead</span></div></div>
+      <div class="fd"><span class="id">G16</span><h4>A handed-out practice cannot be adjusted for one team</h4><p>It reads “Only the club can move or remove this practice.” The one door is to hand them all out again.</p><div class="meta"><span class="ch part">Medium</span><span class="ch fl">Lead</span></div></div>
+    </div>
+
+    <h2 class="h2">The three schedulers, side by side</h2>
+    <div class="tw"><table class="d">
+      <thead><tr><th>What the admin gets</th><th>Club’s schedule</th><th>Tournament</th><th>House league</th></tr></thead>
+      <tbody>
+        <tr><td>Drafts to choose from</td><td class="dim">Three, scored out of 100, and “Three more drafts”</td><td class="dim">Several, by style, scored, and “Three more drafts”</td><td><span class="ch no">One</span> <span class="dim">the same every time</span></td></tr>
+        <tr><td>What a draft does well, in sentences</td><td class="dim">A ticked list on each card: shares, prime time, early and late, fields, open slots</td><td class="dim">A list on each card: clashes, back-to-backs, rest</td><td><span class="ch part">Three sentences</span> <span class="dim">and a bare health number</span></td></tr>
+        <tr><td>Each team’s numbers before saving</td><td class="dim">By team and By day, for the chosen draft</td><td class="dim">The games of the chosen draft</td><td><span class="ch no">None</span> <span class="dim">a flat list of games</span></td></tr>
+        <tr><td>Figures on the working page</td><td class="dim">A band: Handed out, Open, Short, Clashes</td><td class="dim">The Schedule health button</td><td><span class="ch part">Health button</span></td></tr>
+        <tr><td>A view by team</td><td class="dim">Yes, a row opens the team’s slots</td><td class="dim">In Schedule health</td><td><span class="ch part">Folded in health</span></td></tr>
+        <tr><td>Why something is open or short</td><td class="dim">A window that groups by reason and offers the fix</td><td class="dim">Issue rows</td><td><span class="ch part">Issue rows</span></td></tr>
+        <tr><td>Changing it by hand</td><td class="dim">Drag, Swap with, Give it to, Lock</td><td class="dim">Edit and drag</td><td><span class="ch part">A form, one game</span></td></tr>
+        <tr><td>Starting over</td><td class="dim">Regenerate the unlocked slots</td><td class="dim">Generate again</td><td><span class="ch no">None</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">The house league column is from code I opened. The club and tournament columns are a helper’s reading; the club column matches what I read in round 1.</p>
+  </section>
+
+  <!-- ═════════════ 3 · BUILDING IT, PROPOSED ═════════════ -->
+  <section data-panel="buildnew" hidden>
+    <div class="viewrow">
+      <div class="vgroup"><span>Screen</span><div class="seg" data-seg="bdraw">
+        <button type="button" aria-pressed="true" data-bdraw="d">D · Generate games</button>
+        <button type="button" aria-pressed="false" data-bdraw="e">E · The schedule, by team</button>
+        <button type="button" aria-pressed="false" data-bdraw="f">F · Practice time</button>
+        <button type="button" aria-pressed="false" data-bdraw="g">G · Moving a game, own time, every division</button>
+      </div></div>
+      <div class="vgroup" data-bdraw-show="d"><span>View</span><div class="seg" data-seg="cmpd"><button type="button" aria-pressed="true" data-show="all">Before and after</button><button type="button" aria-pressed="false" data-show="after">Only the new windows</button></div></div>
+      <div class="vgroup" data-bdraw-show="e" hidden><span>View</span><div class="seg" data-seg="cmpe"><button type="button" aria-pressed="true" data-show="all">Before and after</button><button type="button" aria-pressed="false" data-show="after">Only the new screen</button></div></div>
+      <div class="vgroup" data-bdraw-show="f" hidden><span>View</span><div class="seg" data-seg="cmpf"><button type="button" aria-pressed="true" data-show="all">Before and after</button><button type="button" aria-pressed="false" data-show="after">Only the new window</button></div></div>
+    </div>
+    <div class="panel" style="max-width:1100px;margin-bottom:14px">
+      <h3>Three promises to the league admin</h3>
+      <ul>
+        <li><b>Tell me what I am getting before I save.</b></li>
+        <li><b>Show it to me by team afterwards, games and practices together.</b></li>
+        <li><b>Let me change my mind.</b></li>
+      </ul>
+      <p style="margin-top:8px;color:var(--muted)">One fixture throughout: U12, six teams, three game slots every Tuesday from Jun 1 to Aug 24, 2027, which is 39 slots. All figures are worked out, and all new sentences are placeholders for /marketing. Windows are drawn at their shipped widths.</p>
+    </div>
+
+    <!-- D -->
+    <div data-bdraw-show="d">
+      <div class="stage">
+        <div class="fcol" data-cmp="cmpd">
+          <div data-v="before">
+            <div class="lbl before">Before · today’s step 2 and its check, in the shipped 640px window</div>
+            <div class="fscroll"><div class="wins">
+              <div class="win med">
+                <div class="whd"><div><span class="weye">Summer 2027 · step 2 of 2</span><h4>Generate games: match-ups</h4></div><span class="x">×</span></div>
+                <div class="wbd">
+                  <p class="rt">U12 · every team plays every other team</p>
+                  <div class="row"><span class="sel">Twice <span>▾</span></span><span class="fig">10 games each · 30 games</span><button type="button" class="pin gone" data-goto="d1">1</button></div>
+                  <p class="hint">6 teams: no byes.</p>
+                  <p class="hint">Home and away are balanced for you: 5 home games each.</p>
+                </div>
+                <div class="wft"><span class="fs">30 games in 39 slots, Jun 1 – Aug 3. Nothing is saved yet.<button type="button" class="pin gone" data-goto="d2">2</button></span><span class="btn">Back</span><span class="btn lime">Check the games</span></div>
+              </div>
+              <div class="win med">
+                <div class="whd"><div><span class="weye">Summer 2027 · checked</span><h4>Ready to save: 30 games</h4></div><span class="x">×</span></div>
+                <div class="wbd">
+                  <p class="hint">Jun 1 – Aug 3, 2027 · 10 weeks</p>
+                  <p class="hint">Every team plays 10 games, 5 at home.</p>
+                  <p class="hint">Schedule health 100.</p>
+                  <p><span class="udoor">See the 30 games</span><button type="button" class="pin gone" data-goto="d3">3</button></p>
+                </div>
+                <div class="wft"><span class="fs">Saving puts these 30 games in U12’s draft. Nobody sees them until you publish.</span><span class="btn">Back</span><span class="btn lime">Save 30 games</span></div>
+              </div>
+            </div></div>
+          </div>
+          <div data-v="after">
+            <div class="lbl after">After · step 2 asks the convenor’s questions</div>
+            <div class="fscroll"><div class="wins">
+              <div class="win med">
+                <div class="whd"><div><span class="weye">Summer 2027 · step 2 of 2</span><h4>Generate games: how many, and when</h4></div><span class="x">×</span></div>
+                <div class="wbd">
+                  <div class="row" style="justify-content:space-between"><span class="rt">U12</span><span class="fig">6 teams</span></div>
+                  <div class="g3">
+                    <label class="fld"><span>Each team plays<button type="button" class="pin" data-goto="d4">4</button></span><span class="sel">13 games, one a week <span>▾</span></span></label>
+                    <label class="fld"><span>First games<button type="button" class="pin" data-goto="d5">5</button></span><span class="sel">Week of Jun 1 <span>▾</span></span></label>
+                    <label class="fld"><span>In one week, a team plays</span><span class="sel">1 game at most <span>▾</span></span></label>
+                  </div>
+                  <p class="hint">39 games in 39 game slots, Jun 1 to Aug 24. No slot is left open for a make-up.<button type="button" class="pin" data-goto="d6">6</button></p>
+                  <p class="hint">Every team meets every other team 2 or 3 times.</p>
+                  <p class="hint">6 teams: no byes.</p>
+                </div>
+                <div class="wft"><span class="fs">Nothing is saved yet.</span><span class="btn">Back</span><span class="btn lime">Generate drafts</span></div>
+              </div>
+              <div class="win med">
+                <div class="whd"><div><span class="weye">Summer 2027 · step 2 of 2</span><h4>Generate games: how many, and when</h4></div><span class="x">×</span></div>
+                <div class="wbd">
+                  <div class="row" style="justify-content:space-between"><span class="rt">U12</span><span class="fig">6 teams</span></div>
+                  <div class="g3">
+                    <label class="fld"><span>Each team plays</span><span class="sel">Another number <span>▾</span></span></label>
+                    <label class="fld"><span>Games</span><span class="sel">15</span></label>
+                    <label class="fld"><span>First games</span><span class="sel">Week of Jun 1 <span>▾</span></span></label>
+                  </div>
+                  <div class="notice warn"><b>45 games need 45 game slots. U12’s game time has 39 by Aug 24.</b><span>Give U12 more time, or choose 13 games or fewer.</span><button type="button" class="pin" data-goto="d9" style="justify-self:start">9</button></div>
+                </div>
+                <div class="wft"><span class="fs">Nothing is saved.</span><span class="btn">Back</span><span class="btn lime">Give U12 more time</span></div>
+              </div>
+            </div></div>
+            <p class="cap">The choices in “Each team plays”, as the options of the shipped dropdown: 5 games, every team once. 10 games, every team twice. 13 games, one a week. Another number.</p>
+            <div class="lbl after" style="margin-top:18px">After · the drafts, laid out as the club’s New schedule lays out its drafts, in the same 1,024px window<button type="button" class="pin" data-goto="d7">7</button></div>
+            <div class="fscroll"><div class="win xw">
+              <div class="whd"><div><span class="weye">Summer 2027 · drafts for U12</span><h4>Generate games: choose a draft</h4></div><span class="x">×</span></div>
+              <div class="wbd">
+                <div class="drafts2">
+                  <div class="cards2">
+                    <div class="dcard on"><div class="top"><span>Best overall</span><span class="score">96<small>/100</small></span></div><ul>
+                      <li><svg><use href="#check"/></svg>Every team plays 13 games, one a week</li>
+                      <li><svg><use href="#check"/></svg>6 or 7 at home</li>
+                      <li><svg><use href="#check"/></svg>Every team meets every other 2 or 3 times</li>
+                      <li><svg><use href="#check"/></svg>Late games taken in turn: 4 or 5 each</li>
+                      <li><svg><use href="#check"/></svg>Both diamonds taken in turn</li></ul></div>
+                    <div class="dcard"><div class="top"><span>Another mix</span><span class="score">91<small>/100</small></span></div><ul>
+                      <li><svg><use href="#check"/></svg>Every team plays 13 games, one a week</li>
+                      <li><svg><use href="#check"/></svg>6 or 7 at home</li>
+                      <li class="amber"><svg><use href="#warn"/></svg>Late games not taken evenly: Mets have 6, Cubs have 3</li></ul></div>
+                    <div class="dcard"><div class="top"><span>A third mix</span><span class="score">88<small>/100</small></span></div><ul>
+                      <li><svg><use href="#check"/></svg>Every team plays 13 games, one a week</li>
+                      <li><svg><use href="#check"/></svg>6 or 7 at home</li>
+                      <li class="amber"><svg><use href="#warn"/></svg>Diamond 2 not taken evenly: Jays play 7 of 13 there</li></ul></div>
+                    <span class="link">Three more drafts</span>
+                  </div>
+                  <div style="display:grid;gap:12px;min-width:0">
+                    <div class="row"><span class="rt">Best overall</span><span class="track"><button type="button" class="on" data-read="team">By team</button><button type="button" data-read="week">By week</button><button type="button" data-read="who">Who plays whom</button></span><button type="button" class="pin" data-goto="d8">8</button></div>
+                    <div class="tf" data-read-show="team"><table class="t">
+                      <thead><tr><th>Team</th><th class="num">Games</th><th class="num">Home</th><th class="num">Away</th><th class="num">Opponents</th><th class="num">Late games</th><th class="num">On Diamond 2</th></tr></thead>
+                      <tbody>
+                        <tr><td class="nm">Cubs</td><td class="num">13</td><td class="num">6</td><td class="num">7</td><td class="num">5</td><td class="num">4</td><td class="num">5</td></tr>
+                        <tr><td class="nm">Jays</td><td class="num">13</td><td class="num">7</td><td class="num">6</td><td class="num">5</td><td class="num">4</td><td class="num">5</td></tr>
+                        <tr><td class="nm">Mets</td><td class="num">13</td><td class="num">6</td><td class="num">7</td><td class="num">5</td><td class="num">4</td><td class="num">4</td></tr>
+                        <tr><td class="nm">Rays</td><td class="num">13</td><td class="num">6</td><td class="num">7</td><td class="num">5</td><td class="num">5</td><td class="num">4</td></tr>
+                        <tr><td class="nm">Reds</td><td class="num">13</td><td class="num">7</td><td class="num">6</td><td class="num">5</td><td class="num">5</td><td class="num">4</td></tr>
+                        <tr><td class="nm">Twins</td><td class="num">13</td><td class="num">7</td><td class="num">6</td><td class="num">5</td><td class="num">4</td><td class="num">4</td></tr>
+                      </tbody></table></div>
+                    <div class="tf" data-read-show="week" hidden>
+                      <div class="wk">Tue, Jun 1</div>
+                      <div class="gr"><span>6:00–7:30 p.m.</span><span><b>Twins</b> vs <b>Cubs</b></span><span class="dim">Lions Park, Diamond 1</span></div>
+                      <div class="gr"><span>6:00–7:30 p.m.</span><span><b>Rays</b> vs <b>Reds</b></span><span class="dim">Lions Park, Diamond 2</span></div>
+                      <div class="gr"><span>7:30–9:00 p.m.</span><span><b>Jays</b> vs <b>Mets</b></span><span class="dim">Lions Park, Diamond 1</span></div>
+                      <div class="wk">Tue, Jun 8</div>
+                      <div class="gr"><span>6:00–7:30 p.m.</span><span><b>Mets</b> vs <b>Rays</b></span><span class="dim">Lions Park, Diamond 1</span></div>
+                      <div class="gr"><span>6:00–7:30 p.m.</span><span><b>Cubs</b> vs <b>Jays</b></span><span class="dim">Lions Park, Diamond 2</span></div>
+                      <div class="gr"><span>7:30–9:00 p.m.</span><span><b>Reds</b> vs <b>Twins</b></span><span class="dim">Lions Park, Diamond 1</span></div>
+                      <div class="gr"><span class="link">Show the other 11 Tuesdays</span><span></span><span></span></div>
+                    </div>
+                    <div class="tf" data-read-show="who" hidden><table class="t mx">
+                      <thead><tr><th>Times they meet</th><th>Cubs</th><th>Jays</th><th>Mets</th><th>Rays</th><th>Reds</th><th>Twins</th></tr></thead>
+                      <tbody>
+                        <tr><td class="nm">Cubs</td><td class="self">–</td><td>3</td><td>2</td><td>3</td><td>2</td><td>3</td></tr>
+                        <tr><td class="nm">Jays</td><td>3</td><td class="self">–</td><td>3</td><td>2</td><td>3</td><td>2</td></tr>
+                        <tr><td class="nm">Mets</td><td>2</td><td>3</td><td class="self">–</td><td>3</td><td>2</td><td>3</td></tr>
+                        <tr><td class="nm">Rays</td><td>3</td><td>2</td><td>3</td><td class="self">–</td><td>3</td><td>2</td></tr>
+                        <tr><td class="nm">Reds</td><td>2</td><td>3</td><td>2</td><td>3</td><td class="self">–</td><td>3</td></tr>
+                        <tr><td class="nm">Twins</td><td>3</td><td>2</td><td>3</td><td>2</td><td>3</td><td class="self">–</td></tr>
+                      </tbody></table></div>
+                  </div>
+                </div>
+              </div>
+              <div class="wft"><span class="fs">Saving puts these 39 games in U12’s draft. Nobody sees them until you publish.</span><span class="btn">Back</span><span class="btn lime">Save 39 games</span></div>
+            </div></div>
+          </div>
+        </div>
+        <div class="notes">
+          <button type="button" class="nt gone" id="d1"><span class="nn">1</span><b>One choice</b><span class="tag">Today</span><span class="tx">Once is 5 games each, Twice is 10. Neither is the 13 the convenor has Tuesdays for. G1.</span></button>
+          <button type="button" class="nt gone" id="d2"><span class="nn">2</span><b>The only sign the season ends early</b><span class="tag">Today</span><span class="tx">“Jun 1 – Aug 3” in a footer. Three Tuesdays and nine slots are left empty and nothing counts them. G2.</span></button>
+          <button type="button" class="nt gone" id="d3"><span class="nn">3</span><b>One draft and a flat list</b><span class="tag">Today</span><span class="tx">Three sentences, a health number and a link to every game in one list. Pressing again gives the same schedule. G3, G5, G6.</span></button>
+          <button type="button" class="nt new" id="d4"><span class="nn">4</span><b>How many games each</b><span class="tag">New</span><span class="tx">The shipped dropdown, with its choices worked out from the division’s time: every team once, every team twice, one a week for as long as the time lasts, or another number, which opens a number field beside it. Ask 3.</span></button>
+          <button type="button" class="nt new" id="d5"><span class="nn">5</span><b>The first week, and one game a week</b><span class="tag">New</span><span class="tx">Today games start at the first slot still to come and can land twice in a week. “First games” lets a league keep the opening weeks for practice. “1 game at most” spreads the season out. “No limit” is today’s behaviour and stays a choice.</span></button>
+          <button type="button" class="nt new" id="d6"><span class="nn">6</span><b>The open slots, said, and what they mean</b><span class="tag">New</span><span class="tx">The line always says how many slots the choice uses, how many it leaves open, and until when. A full season leaves nothing for a rained-out game, so it says that too. With every team twice it would read “30 games in 39 game slots. 9 slots are left open, the last 3 Tuesdays.”</span></button>
+          <button type="button" class="nt new" id="d7"><span class="nn">7</span><b>Three scored drafts, as the club’s scheduler shows them</b><span class="tag">New</span><span class="tx">The same layout as New schedule’s drafts: the cards down the left with “Three more drafts” under them, and the chosen draft read beside them, in the 1,024px window you ruled for that step on Nov 24. Today this window is 640px, so it grows for this step only. Each card has a name, a score out of 100, a ticked line for what the draft does well and an amber line for what it does not. The score is the Schedule health score the page already shows, so one number means one thing. Ask 4.</span></button>
+          <button type="button" class="nt new" id="d8"><span class="nn">8</span><b>The chosen draft, three ways</b><span class="tag">New</span><span class="tx">By team gives each team’s games, home, away, opponents, late games and diamonds. By week is the list a parent would read, drawn as the shipped schedule list. Who plays whom counts how often each pair meets. Press the three options in the drawing to see each. It is three options, so it is the shipped white switch. Closes G6 and G9 before anything is saved.</span></button>
+          <button type="button" class="nt new" id="d9"><span class="nn">9</span><b>When it does not fit, step 2 says so</b><span class="tag">New</span><span class="tx">Today the admin presses Check the games to learn the choice does not fit. Here the amber notice appears as soon as the number is chosen, with today’s words, and the lime becomes Give U12 more time. When every draft shares a problem, such as a team playing twice in a day because the time leaves no other way, the same amber notice sits above the cards, as the club’s does.</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- E -->
+    <div data-bdraw-show="e" hidden>
+      <p class="lede" style="margin-top:0">The whole Schedule tab at desk width (1,280px, true size), for U12 with its 39 draft games saved and practices handed out. The figures band is about 56px tall and sits under the toolbar, so it adds about 72px above the schedule on every view.</p>
+      <div class="stage">
+        <div class="fcol" data-cmp="cmpe">
+          <div data-v="before">
+            <div class="lbl before">Before · as it ships today · figures illustrative</div>
+            <div class="fscroll"><div class="fr desk">
+              <div class="sbar"><span class="back">← Seasons</span><h2>Summer 2027 <small>▾</small></h2><span class="chip">Playing now</span></div>
+              <div class="stab"><span>Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span class="on">Schedule</span><span>Standings</span><span>Money</span><span>Email families</span></div>
+              <div class="pg">
+                <div class="row"><span class="chip">Draft</span><span class="sp"></span><span class="btn"><svg class="ic"><use href="#act"/></svg>96 Schedule health<button type="button" class="pin gone" data-goto="e1">1</button></span><span class="btn lime">Publish schedule</span></div>
+                <div class="tline"><svg class="ic"><use href="#cal"/></svg> Games: 4.5 hours a week · Practice time: 3 hours a week. From <b>Summer diamonds 2027</b>. <span class="udoor">House league’s time →</span></div>
+                <div class="row"><span class="fil">Division <b>U12</b> ▾</span><span class="track"><span class="on">List</span><span>Week</span><span>Month</span></span><span class="sp"></span><span class="quiet">Show ▾</span><span class="btn">Export</span><span class="btn lime">+ Add Event ▾</span><span class="btn">⋯ Tools ▾</span></div>
+                <div class="tf">
+                  <div class="wk">Jun 1 – 7</div>
+                  <div class="gr"><span>Tue, Jun 1 · 6:00 p.m.</span><span><b>Twins</b> vs <b>Cubs</b></span><span class="dim">Lions Park · Diamond 1</span></div>
+                  <div class="gr"><span>Tue, Jun 1 · 6:00 p.m.</span><span><b>Rays</b> vs <b>Reds</b></span><span class="dim">Lions Park · Diamond 2</span></div>
+                  <div class="gr"><span>Tue, Jun 1 · 7:30 p.m.</span><span><b>Jays</b> vs <b>Mets</b></span><span class="dim">Lions Park · Diamond 1</span></div>
+                  <div class="gr"><span>Thu, Jun 3</span><span><b>Practices</b> · 6 teams</span><span class="dim">Lions Park · Diamond 1</span></div>
+                  <div class="wk">Jun 8 – 14</div>
+                  <div class="gr"><span>Tue, Jun 8 · 6:00 p.m.</span><span><b>Mets</b> vs <b>Rays</b></span><span class="dim">Lions Park · Diamond 1</span></div>
+                  <div class="gr"><span>Tue, Jun 8 · 6:00 p.m.</span><span><b>Cubs</b> vs <b>Jays</b></span><span class="dim">Lions Park · Diamond 2</span></div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+          <div data-v="after">
+            <div class="lbl after">After · the By team view, with the figures under the toolbar</div>
+            <div class="fscroll"><div class="fr desk">
+              <div class="sbar"><span class="back">← Seasons</span><h2>Summer 2027 <small>▾</small></h2><span class="chip">Playing now</span></div>
+              <div class="stab"><span>Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span class="on">Schedule</span><span>Standings</span><span>Money</span><span>Email families</span></div>
+              <div class="pg">
+                <div class="row"><span class="chip">Draft</span><span class="sp"></span><span class="btn"><svg class="ic"><use href="#act"/></svg>96 Schedule health</span><span class="btn lime">Publish schedule</span></div>
+                <div class="tline"><svg class="ic"><use href="#cal"/></svg> Games: 4.5 hours a week · Practice time: 3 hours a week. From <b>Summer diamonds 2027</b>. <span class="udoor">House league’s time →</span></div>
+                <div class="row"><span class="fil">Division <b>U12</b> ▾</span><span class="pill">View <b>By team</b> ▾</span><button type="button" class="pin" data-goto="e3">3</button><span class="sp"></span><span class="btn">Export</span><span class="btn lime">+ Add Event ▾</span><span class="btn">⋯ Tools ▾</span></div>
+                <div class="row"><div class="band"><div><span class="lab">Games</span><span class="val">39</span></div><div><span class="lab">Each team</span><span class="val">13</span></div><div><span class="lab">Open game slots</span><span class="val">0</span></div><div class="door"><span class="lab">Practices</span><span class="val">1 a week</span></div></div><button type="button" class="pin" data-goto="e2">2</button></div>
+                <div class="tf"><table class="t">
+                  <thead><tr><th>Team</th><th class="num">Games</th><th class="num">Home</th><th class="num">Away</th><th class="num">Opponents</th><th class="num">Late games</th><th class="num">Practices</th><th>Next game</th><th>Against</th><th></th></tr></thead>
+                  <tbody>
+                    <tr><td class="nm">Cubs</td><td class="num">13</td><td class="num">6</td><td class="num">7</td><td class="num">5 of 5</td><td class="num">4</td><td class="num">13</td><td>Tue, Jun 1, 6:00 p.m.</td><td>at Twins</td><td class="dim">›</td></tr>
+                    <tr><td class="nm">Jays</td><td class="num">13</td><td class="num">7</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">4</td><td class="num">13</td><td>Tue, Jun 1, 7:30 p.m.</td><td>vs Mets</td><td class="dim">›</td></tr>
+                    <tr><td class="nm">Mets</td><td class="num">13</td><td class="num">6</td><td class="num">7</td><td class="num">5 of 5</td><td class="num">4</td><td class="num">13</td><td>Tue, Jun 1, 7:30 p.m.</td><td>at Jays</td><td class="dim">›</td></tr>
+                    <tr><td class="nm">Rays</td><td class="num">13</td><td class="num">6</td><td class="num">7</td><td class="num">5 of 5</td><td class="num">5</td><td class="num">13</td><td>Tue, Jun 1, 6:00 p.m.</td><td>vs Reds</td><td class="dim">›</td></tr>
+                    <tr><td class="nm">Reds</td><td class="num">13</td><td class="num">7</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">5</td><td class="num">13</td><td>Tue, Jun 1, 6:00 p.m.</td><td>at Rays</td><td class="dim">›</td></tr>
+                    <tr><td class="nm">Twins</td><td class="num">13</td><td class="num">7</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">4</td><td class="num">13</td><td>Tue, Jun 1, 6:00 p.m.</td><td>vs Cubs</td><td class="dim">›</td></tr>
+                  </tbody></table></div>
+                <div class="row"><span class="link">Who plays whom</span><button type="button" class="pin" data-goto="e5">5</button></div>
+              </div>
+            </div></div>
+            <div class="lbl after" style="margin-top:18px">After · the toolbar on List, Week and Month<button type="button" class="pin" data-goto="e4">4</button></div>
+            <div class="fscroll"><div class="fr desk"><div class="pg">
+              <div class="row"><span class="fil">Division <b>U12</b> ▾</span><span class="pill">View <b>List</b> ▾</span><span class="fil">Team <b>Twins</b> ▾</span><span class="sp"></span><span class="quiet">Show ▾</span><span class="btn">Export</span><span class="btn lime">+ Add Event ▾</span><span class="btn">⋯ Tools ▾</span></div>
+            </div></div></div>
+          </div>
+        </div>
+        <div class="notes">
+          <button type="button" class="nt gone" id="e1"><span class="nn">1</span><b>The summary is behind this button, folded</b><span class="tag">Today</span><span class="tx">Schedule health opens a window. The per-team table is a fold at its foot called Team detail, for every division at once. G8.</span></button>
+          <button type="button" class="nt new" id="e2"><span class="nn">2</span><b>The figures band</b><span class="tag">New</span><span class="tx">The club schedule page’s joined band, four tiles: games, games each, open game slots, and practices a week. It sits under the toolbar because it is about the division picked there. Practices is a door to Practice time for someone who runs the season. Open game slots is a door to the list of them when there are any; at 0 it is a plain figure. Things that need a look stay on the Schedule health button, which already counts them. On a phone the four figures are rows. It appears once the division has games; before that the steps from tab 6 stand in its place. Closes G12. Ask 2.</span></button>
+          <button type="button" class="nt new" id="e3"><span class="nn">3</span><b>By team, as a fourth view</b><span class="tag">New</span><span class="tx">Your rule is that the white switch holds up to three views and the olive View pill takes over past that, which is how the club schedule page offers its four. So adding By team turns this page’s switch into the pill. One row a team: games, home, away, how many of its possible opponents it meets, late games, practices, its next game and who against. A figure that is off is amber. After games are played, Games reads as played and still to play. Team and Show are absent on this view, where they would filter nothing. On a phone it joins Week and Month in the View drawer as a list of rows. Closes G8, G11 and part of G9. Ask 1 puts the pill to you.</span></button>
+          <button type="button" class="nt new" id="e4"><span class="nn">4</span><b>A Team filter</b><span class="tag">New</span><span class="tx">On List, Week and Month, beside Division and drawn the same way. It narrows the view to one team’s games and practices. Pressing a team’s row on By team lands here with that team picked: the season a coach or parent asks about, in one press. Closes G10.</span></button>
+          <button type="button" class="nt new" id="e5"><span class="nn">5</span><b>Who plays whom</b><span class="tag">New</span><span class="tx">The grid from screen D, opened under the table. It earns its place after the season starts: a few cancellations and hand-added games, and it shows at a glance that two teams have met four times and two others once.</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- F -->
+    <div data-bdraw-show="f" hidden>
+      <p class="lede" style="margin-top:0">Practice time, in its shipped 640px window. U12 has Thursdays, 6:00 to 9:00 p.m. on Diamond 1, with two teams on it at once. Everything above the new table is unchanged and drawn as it ships.</p>
+      <div class="stage">
+        <div class="fcol" data-cmp="cmpf">
+          <div class="fscroll"><div class="wins">
+            <div data-v="before">
+              <div class="lbl before">Before · today</div>
+              <div class="win med">
+                <div class="whd"><div><span class="weye">Summer 2027 · U12</span><h4>Practice time</h4></div><span class="x">×</span></div>
+                <div class="wbd">
+                  <p class="rt">U12’s practice time <span class="hint" style="font-weight:400">· from house league’s time</span></p>
+                  <div class="row" style="justify-content:space-between"><span><b>Thursdays · 6:00–9:00 p.m.</b><br><span class="hint">Lions Park · Diamond 1</span></span><span class="fig">3 hours a week</span></div>
+                  <p><span class="link">+ Give U12 more time</span></p>
+                  <p class="rt">Hand it to the teams</p>
+                  <div class="g3">
+                    <label class="fld"><span>Each practice</span><span class="sel">60 minutes <span>▾</span></span></label>
+                    <label class="fld"><span>Teams at once</span><span class="sel">2 per facility <span>▾</span></span></label>
+                    <label class="fld"><span>Practices a week</span><span class="sel">1 a week <span>▾</span></span></label>
+                  </div>
+                  <div class="notice"><b>Every team gets 1 practice a week.</b><span>Teams take turns at the early and late times, week by week.</span><button type="button" class="pin gone" data-goto="f1" style="justify-self:start">1</button></div>
+                </div>
+                <div class="wft"><span class="fs">Next you choose whether to tell the families.</span><span class="btn">Cancel</span><span class="btn lime">Hand out practices</span></div>
+              </div>
+            </div>
+            <div data-v="after">
+              <div class="lbl after">After · the same window, with each team’s practices</div>
+              <div class="win med">
+                <div class="whd"><div><span class="weye">Summer 2027 · U12</span><h4>Practice time</h4></div><span class="x">×</span></div>
+                <div class="wbd">
+                  <p class="rt">U12’s practice time <span class="hint" style="font-weight:400">· from house league’s time</span></p>
+                  <div class="row" style="justify-content:space-between"><span><b>Thursdays · 6:00–9:00 p.m.</b><br><span class="hint">Lions Park · Diamond 1</span></span><span class="fig">3 hours a week</span></div>
+                  <p><span class="link">+ Give U12 more time</span></p>
+                  <p class="rt">Hand it to the teams</p>
+                  <div class="g3">
+                    <label class="fld"><span>Each practice</span><span class="sel">60 minutes <span>▾</span></span></label>
+                    <label class="fld"><span>Teams at once</span><span class="sel">2 per facility <span>▾</span></span></label>
+                    <label class="fld"><span>Practices a week</span><span class="sel">1 a week <span>▾</span></span></label>
+                  </div>
+                  <div class="notice"><b>Every team gets 1 practice a week.</b><span>Teams take turns at the early and late times, week by week.</span></div>
+                  <div class="tf"><table class="t">
+                    <thead><tr><th>Team</th><th class="num">Practices</th><th class="num">6:00 p.m.</th><th class="num">7:00 p.m.</th><th class="num">8:00 p.m.</th></tr></thead>
+                    <tbody>
+                      <tr><td class="nm">Cubs</td><td class="num">13</td><td class="num">5</td><td class="num">4</td><td class="num">4</td></tr>
+                      <tr><td class="nm">Jays</td><td class="num">13</td><td class="num">4</td><td class="num">4</td><td class="num">5</td></tr>
+                      <tr><td class="nm">Mets</td><td class="num">13</td><td class="num">4</td><td class="num">4</td><td class="num">5</td></tr>
+                      <tr><td class="nm">Rays</td><td class="num">13</td><td class="num">4</td><td class="num">5</td><td class="num">4</td></tr>
+                      <tr><td class="nm">Reds</td><td class="num">13</td><td class="num">4</td><td class="num">5</td><td class="num">4</td></tr>
+                      <tr><td class="nm">Twins</td><td class="num">13</td><td class="num">5</td><td class="num">4</td><td class="num">4</td></tr>
+                    </tbody></table></div>
+                  <button type="button" class="pin" data-goto="f2" style="justify-self:start">2</button>
+                </div>
+                <div class="wft"><span class="fs">Next you choose whether to tell the families.</span><span class="btn">Cancel</span><span class="btn lime">Hand out practices</span></div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+        <div class="notes">
+          <button type="button" class="nt gone" id="f1"><span class="nn">1</span><b>One sentence before the button</b><span class="tag">Today</span><span class="tx">The team-by-team plan is already worked out behind this line and never shown. After the button, practices are not counted anywhere. G11.</span></button>
+          <button type="button" class="nt new" id="f2"><span class="nn">2</span><b>Each team’s practices, before handing out</b><span class="tag">New</span><span class="tx">A row a team: how many practices in the season and how many at each start time. It changes as the three settings change. When the time is short, the team going without most is amber. With more than three start times the columns become Earliest, Latest and In between, so the table always fits the window. The same counts feed Practices on the By team view. Ask 7.</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- G -->
+    <div data-bdraw-show="g" hidden>
+      <p class="lede" style="margin-top:0">Three smaller pieces. The first is drawn for U10, which played every team twice and has nine slots open on the last three Tuesdays, plus one freed by a cancelled game.</p>
+      <div class="spec" style="grid-template-columns:repeat(auto-fit,minmax(300px,640px))">
+        <div><div class="lbl after">Giving a postponed game a new date<button type="button" class="pin" data-goto="g1">1</button></div><div class="win med">
+          <div class="whd"><div><span class="weye">Summer 2027 · U10</span><h4>Give it a new date</h4></div><span class="x">×</span></div>
+          <div class="wbd">
+            <p><b>Rays vs Mets</b>, postponed from Tue, Jun 15.</p>
+            <div class="g3">
+              <label class="fld"><span>Date</span><span class="sel">Tue, Aug 10</span></label>
+              <label class="fld"><span>Time</span><span class="sel">6:00 p.m.</span></label>
+              <label class="fld"><span>End time</span><span class="sel">7:30 p.m.</span></label>
+            </div>
+            <label class="fld"><span>Where</span><span class="sel" style="min-width:300px">Lions Park, Diamond 1 <span>▾</span></span></label>
+            <p class="rt">Open times for U10</p>
+            <div class="tf">
+              <div class="rr"><span class="rd on"></span><span>Tue, Aug 10, 6:00–7:30 p.m.</span><span class="dim">Lions Park, Diamond 1</span><span>Both teams free</span></div>
+              <div class="rr"><span class="rd"></span><span>Tue, Aug 10, 7:30–9:00 p.m.</span><span class="dim">Lions Park, Diamond 1</span><span>Both teams free</span></div>
+              <div class="rr"><span class="rd"></span><span>Tue, Jul 6, 7:30–9:00 p.m.</span><span class="dim">Lions Park, Diamond 2</span><span class="amb">Rays also play at 6:00 p.m.</span></div>
+            </div>
+            <p><span class="link">Show all 10</span></p>
+          </div>
+          <div class="wft"><span class="fs"></span><span class="btn">Cancel</span><span class="btn lime">Save</span></div>
+        </div></div>
+        <div><div class="lbl after">House league’s time: time of its own<button type="button" class="pin" data-goto="g2">2</button></div><div class="win med">
+          <div class="whd"><div><span class="weye">Summer 2027 · House league’s time</span><h4>Add time of our own</h4></div><span class="x">×</span></div>
+          <div class="wbd">
+            <p class="hint">For a place the club holds no permit for, such as a school field the league books itself.</p>
+            <div class="g3">
+              <label class="fld"><span>Place</span><span class="sel">St. Anne School, field <span>▾</span></span></label>
+              <label class="fld"><span>Days</span><span class="sel">Saturdays <span>▾</span></span></label>
+              <label class="fld"><span>Each slot</span><span class="sel">60 minutes <span>▾</span></span></label>
+              <label class="fld"><span>From</span><span class="sel">9:00 a.m.</span></label>
+              <label class="fld"><span>Until</span><span class="sel">12:00 p.m.</span></label>
+              <span></span>
+              <label class="fld"><span>First day</span><span class="sel">Sat, Jun 5</span></label>
+              <label class="fld"><span>Last day</span><span class="sel">Sat, Aug 28</span></label>
+            </div>
+            <div class="notice"><b>39 slots, 3 hours a week.</b><span>It joins house league’s time as “Not given yet”, to give to a division.</span></div>
+          </div>
+          <div class="wft"><span class="fs">Checked against every other booking at the place.</span><span class="btn">Cancel</span><span class="btn lime">Add this time</span></div>
+        </div><p class="cap">On a place the club holds a permit for, the window answers instead: “Lions Park is on the club’s Summer diamonds permit on Tuesdays. Ask the club for that time.” with Ask for time.</p></div>
+      </div>
+      <div class="lbl after" style="margin-top:20px">The season’s Overview: a Schedules table, under the Divisions table that ships today<button type="button" class="pin" data-goto="g3">3</button></div>
+      <div class="fscroll"><div class="fr" style="width:1000px"><div class="pg"><div class="sect">
+        <div class="sh"><h3>Schedules</h3></div>
+        <div style="padding:0 8px 8px"><table class="t">
+          <thead><tr><th>Division</th><th class="num">Teams</th><th>Game time</th><th class="num">Games</th><th>Schedule</th><th>Practices</th><th>Families told</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="nm">U8</td><td class="num">8</td><td>4 hours a week</td><td class="num">28</td><td>Published Jun 2</td><td>1 a week</td><td>May 30</td><td class="dim">›</td></tr>
+            <tr><td class="nm">U10</td><td class="num">6</td><td>4.5 hours a week</td><td class="num">30</td><td>Published Jun 2</td><td>1 a week</td><td>May 30</td><td class="dim">›</td></tr>
+            <tr><td class="nm">U12</td><td class="num">6</td><td>4.5 hours a week</td><td class="num">39</td><td class="amb">Draft</td><td>1 a week</td><td class="amb">Not yet</td><td class="dim">›</td></tr>
+            <tr><td class="nm">U14</td><td class="num">4</td><td class="amb">None yet</td><td class="num dim">–</td><td class="dim">–</td><td class="dim">–</td><td class="dim">–</td><td class="dim">›</td></tr>
+          </tbody></table></div>
+      </div></div></div></div>
+      <div class="notes" style="margin-top:16px">
+        <button type="button" class="nt new" id="g1"><span class="nn">1</span><b>The open times, in the game’s own form</b><span class="tag">New</span><span class="tx">Under Where, in the form that ships today: the division’s game slots that no game holds, the ones where both teams are free first. Picking a row fills Date, Time, End time and Where, and Save commits as it does now. A row that would have a team play twice that day says so in amber and can still be picked. The fields still take any other time the placing rule allows (ask 10). With a full season the list reads “U12 has no open game time” and offers House league’s time. Closes G14 and F15. Ask 8.</span></button>
+        <button type="button" class="nt new" id="g2"><span class="nn">2</span><b>Building outside a permit</b><span class="tag">New</span><span class="tx">Your words of 2026-11-27. A league admin adds time at a place the club holds no permit for, and it joins House league’s time. From there it is the same Generate games and the same Practice time, so there is one way to build a schedule, not two. Every clash check still runs. On a place the club does hold a permit for, time it has not given stays the club’s, which is the reason for your October 27 ruling. It is drawn as a level of the House league’s time window, opened from a door at its foot. Asks 10 and 11.</span></button>
+        <button type="button" class="nt new" id="g3"><span class="nn">3</span><b>Every division on one page</b><span class="tag">New</span><span class="tx">A second table on the season’s Overview, under Divisions. The Divisions table that ships has Born in, Players, Price and Early bird, and its rows open the division’s settings. This one has the schedule’s facts, amber where something is still to do, and its rows open that division’s Schedule tab. So a division is in two tables with two different doors; adding these seven columns to Divisions would make it too wide. Hidden while the season is still getting ready. Closes G13. Ask 9.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ 4 · THE WALK ═════════════ -->
+  <section data-panel="walk" hidden>
+    <div class="viewrow">
+      <div class="vgroup"><span>Seat</span><div class="seg" data-seg="seat">
+        <button type="button" aria-pressed="true" data-seat="club">Club admin</button>
+        <button type="button" aria-pressed="false" data-seat="league">League admin</button>
+        <button type="button" aria-pressed="false" data-seat="rep">Rep coach</button>
+        <button type="button" aria-pressed="false" data-seat="hlc">House league coach</button>
+        <button type="button" aria-pressed="false" data-seat="fam">Families</button>
+        <button type="button" aria-pressed="false" data-seat="words">Words</button>
+      </div></div>
+    </div>
+    <p class="lede" style="margin-top:0">The first round’s 27 findings, across all five seats. Quoted words are the product’s own. A finding marked <span class="ch ok">Opened</span> is one where I read the code behind it myself. One marked <span class="ch fl">Lead</span> is a helper’s reading that I have not opened yet; it gets checked before anything is built on it.</p>
+
+    <div data-seat-show="club">
+      <div class="built"><h3>What the club admin meets, in order</h3><ol>
+        <li><b>The sidebar</b> reads Overview, Calendar, Permits, Schedules. The Venue library is not there; it is the fourth tab of Organization, the last row of the Club group.</li>
+        <li><b>Permits, empty:</b> <q>No permits for this year</q>, then <q>Permits are the time the club holds at its venues — a town’s field permit, a dome’s winter contract.</q> No button of its own, no next step.</li>
+        <li><b>Add permit</b> asks for a name, issuer, who it is for, first and last day, then blocks of time: a venue, its facilities, days, from and until. Dates off are added one day at a time, and each says what is booked that day.</li>
+        <li><b>The permit’s window</b> shows the time held, booked and unused, and ends with <q>Hand out this time in a schedule ›</q>.</li>
+        <li><b>Schedules, empty:</b> <q>No schedules yet</q>, then <q>A schedule hands the club’s time to its teams… Start one with New schedule.</q></li>
+        <li><b>New schedule</b> is two steps. Step 1 asks for the time (permits or typed), who gets it and how much (rep teams, plus one row for house league as a whole), and rules. Step 2 shows three ranked drafts.</li>
+        <li><b>Send</b> asks <q>For review first</q> or <q>Final now</q>, with the bill optional. Its statement: <q>Families see their team’s slots on the team’s schedule. Nothing is emailed to a family.</q></li>
+        <li><b>After final,</b> changes wait as unsent, then <q>Send the changes</q>. More time later is <q>Add time…</q>.</li>
+      </ol></div>
+      <div class="finds">
+        <div class="fd"><span class="id">F1</span><h4>Venues come first, and nothing says so</h4><p>With no venues, Add permit’s Venue list holds only “Choose a venue”. Nothing links to the Venue library, and the Permits empty state assumes venues exist.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F2</span><h4>The setup checklist stops before any of this</h4><p>Its five steps are staff, teams, a head coach, the public site and the budget. Venues, permits and schedules are not on it.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F3</span><h4>One door from a permit to a schedule</h4><p>It sits at the foot of the permit’s own window and shows to an owner or admin only. The Permits list and both empty states never name the next step.</p><div class="meta"><span class="ch part">Medium</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F4</span><h4>Two dead ends on a phone</h4><p>New schedule is desk-only by your ruling, which is right. But the permit’s door still shows on a phone and opens nothing, and the empty Schedules page still says “Start one with New schedule.” Neither says it opens on a computer.</p><div class="meta"><span class="ch part">Medium</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F5</span><h4>A running permit can vanish from the list</h4><p>The list files a permit under the fiscal year it starts in. One that began last year and is in use today is missing from this year, and the page can say “No permits for this year” while it runs.</p><div class="meta"><span class="ch part">Medium</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F6</span><h4>A house-league-only club is told it has no rep teams</h4><p>With nothing to schedule, the page says “There are no rep teams with a season running to hand time to yet.” A sentence that names both programs exists and is not used there.</p><div class="meta"><span class="ch same">Low</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F7</span><h4>Changing a permit’s hours under a live schedule gives no warning</h4><p>Delete is guarded (“hands this time out, so the permit stays”). Editing the hours or dates is not.</p><div class="meta"><span class="ch part">Medium</span><span class="ch fl">Lead</span></div></div>
+        <div class="fd"><span class="id">F8</span><h4>One slot length for the whole schedule</h4><p>House league’s games are “the length of a slot”. An hour for U8 and ninety minutes for U14 means two club schedules. Practices already pick their own length inside the time.</p><div class="meta"><span class="ch part">Medium</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F9</span><h4>Only an owner or admin can build a schedule</h4><p>A league admin can add permits but cannot hand them out. A volunteer field scheduler has to be made a full admin, with everything that opens. Owner and admin only was your ruling at Stage 11.</p><div class="meta"><span class="ch part">Medium</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F10</span><h4>The club’s schedule makes practices, never games</h4><p>A rep team’s home games cannot be given club time. The coach adds them by hand at the same diamond and is only warned of a clash.</p><div class="meta"><span class="ch part">Medium</span><span class="ch ok">Opened</span></div></div>
+      </div>
+    </div>
+
+    <div data-seat-show="league" hidden>
+      <div class="built"><h3>What the league admin meets, in order</h3><ol>
+        <li><b>A season’s tabs:</b> Overview, Registrations, Teams &amp; draft, Schedule, Standings, Money, Email families. The Overview’s only checklist is <q>Before you open registration</q>.</li>
+        <li><b>No time yet:</b> <q>The club hasn’t given this season any time yet.</q> A league admin gets <q>Ask for time</q>. An owner or admin gets a second sentence with no link, on a desk only.</li>
+        <li><b>Time arrives</b> only when a club schedule that holds a “House league” row is made final. The league admin hears by notification: <q>The club gave house league time… Divide it into games and practices.</q></li>
+        <li><b>Schedule › Tools ⋯ › House league’s time:</b> each block of the club’s time gets <q>Give it to</q> a division’s games or its practice time.</li>
+        <li><b>Tools ⋯ › Generate games:</b> every team plays every other, once or twice. The only choice. Game length, nights and fields all come from the time.</li>
+        <li><b>Publish schedule</b> waits for the teams: <q>Publish U12’s teams first, so every family knows its child’s team.</q> Then one email per family.</li>
+        <li><b>Tools ⋯ › Practice time:</b> each practice’s length, teams at once, practices a week, then <q>Hand out practices</q> and <q>Tell the families their practice times</q>.</li>
+        <li><b>After publishing,</b> edits wait in <q>Changes to send</q>. Weather is <q>Close a place</q>.</li>
+      </ol></div>
+      <div class="finds">
+        <div class="fd"><span class="id">F11</span><h4>Their work waits on a step they cannot see</h4><p>Only a final club schedule gives time. A draft gives nothing and shows nothing, so the league admin waits on a Finalize they cannot see or press. When it happens they get a notification and no email.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F12</span><h4>When the owner is the league admin, “the club” is them</h4><p>They are told the club hasn’t given time, with no door from that sentence and the sentence hidden on a phone. “Give house league time” lands on the Schedules list, where the words are about handing time to rep teams.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F13</span><h4>The three steps that make a schedule are in a ⋯ menu</h4><p>House league’s time, Practice time and Generate games. Nothing on the tab shows the order: divide, generate, publish teams, publish the schedule, hand out practices, tell families.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F14</span><h4>Generate games works once</h4><p>It is offered only while a division has no games. When a second permit arrives in June, the club can use Add time, and the league admin adds the rest one game at a time.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F15</span><h4>A make-up is found by hand</h4><p>A postponed game waits under “Needs a new date”. “Give it a new date” does not offer the division’s open game time.</p><div class="meta"><span class="ch part">Medium</span><span class="ch fl">Lead</span></div></div>
+        <div class="fd"><span class="id">F16</span><h4>A weather closure skips practices</h4><p>Close a place postpones or cancels games and emails the families. Practices at the same park that night are listed as “Not changed here”, for house league and for rep.</p><div class="meta"><span class="ch part">Medium</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F17</span><h4>Nothing checks a coach with two teams</h4><p>Schedule health scores clashes, twice in a day, home and away, and byes. It never looks at coaches, and never checks a team’s practice against its own game.</p><div class="meta"><span class="ch part">Medium</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F18</span><h4>Two rules that disagree</h4><p>A league admin cannot add a game outside the division’s game time, even at a typed address. The same person can add a practice anywhere, and it does not count against practice time.</p><div class="meta"><span class="ch same">Low</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F19</span><h4>An older generator is still in the code</h4><p>“Rounds per week”, reachable only on a plan no club is on. Housekeeping.</p><div class="meta"><span class="ch same">Low</span><span class="ch fl">Lead</span></div></div>
+      </div>
+    </div>
+
+    <div data-seat-show="rep" hidden>
+      <div class="built"><h3>What a rep coach meets</h3><ol>
+        <li><b>Review:</b> an email <q>{Schedule}: {Team}’s slots and bill, for review</q> and a card on the team’s Overview with <q>Looks good</q> or <q>Ask for a change</q>.</li>
+        <li><b>Final:</b> an email ending <q>They’re on {Team}’s schedule now. Your families see them there.</q> The practices carry <q>From {Schedule} · the club’s schedule</q>.</li>
+        <li><b>On a club practice,</b> time and place are locked: <q>Only the club can move or remove this practice.</q> The coach can still set arrival, notes and uniform, take attendance and plan it.</li>
+        <li><b>The one move is Hand back,</b> for this practice, this and future, or all. An optional tick asks the club for the money back.</li>
+        <li><b>Their own games and practices</b> go in through Add event, with a live clash line when a club venue is picked.</li>
+      </ol></div>
+      <div class="finds">
+        <div class="fd"><span class="id">F20</span><h4>After final, the only move is Hand back</h4><p>“Ask for a change” exists only during review. This is already ruled and in flight: coach trades are Stages 4 and 5 of the fields project.</p><div class="meta"><span class="ch part">Medium</span><span class="ch fl">In flight</span></div></div>
+        <div class="fd"><span class="id">F21</span><h4>A coach cannot see the club’s open time</h4><p>An open or handed-back slot is invisible to them. Also covered by the trades ruling (coaches may see other teams’ name, time and field).</p><div class="meta"><span class="ch part">Medium</span><span class="ch fl">In flight</span></div></div>
+        <div class="fd"><span class="id">F22</span><h4>“Slots” in the email, “practices” on the screen</h4><p>The same thing under two names in one hand-off.</p><div class="meta"><span class="ch same">Low</span><span class="ch fl">Lead</span></div></div>
+      </div>
+    </div>
+
+    <div data-seat-show="hlc" hidden>
+      <div class="built"><h3>What a house league coach meets</h3><ol>
+        <li><b>One signed-in team page,</b> not the Coaches Portal: published games and practices to read, a calendar link, scores, and the roster.</li>
+        <li><b>Before publishing:</b> <q>U12’s schedule isn’t published yet. Your games show here when it is.</q></li>
+        <li><b>Emails:</b> a copy when games change, and a note when families were sent practice times. Not the publish itself.</li>
+      </ol></div>
+      <div class="finds">
+        <div class="fd"><span class="id">F23</span><h4>The coach is the last to know, and cannot answer</h4><p>Publishing emails every family and copies no coach. The page is read-only: no way to say “I coach two teams that night” or to ask for a change.</p><div class="meta"><span class="ch part">Medium</span><span class="ch fl">Lead</span></div></div>
+      </div>
+    </div>
+
+    <div data-seat-show="fam" hidden>
+      <div class="built"><h3>What a family meets</h3><ol>
+        <li><b>House league:</b> one email when the division’s schedule is published, one for practice times, one for each batch of changes. The public schedule page shows games by division.</li>
+        <li><b>Rep:</b> the public team page shows games only. Practices are never public, by ruling. The coach’s own edits and cancellations send a family notice.</li>
+        <li><b>Weather:</b> house league families are emailed. Rep families see a “Place closed” mark.</li>
+        <li><b>One place for both children</b> is the signed-in family page, which ships switched off.</li>
+      </ol></div>
+      <div class="finds">
+        <div class="fd"><span class="id">F24</span><h4>A rep family is told nothing the club does</h4><p>Not the first send, not a moved practice, not a removed one, not a hand-back. The coach’s email says “Your families see them there” and the hand-back says “Your families see it as cancelled.” Both rely on family sign-in, which is off unless switched on.</p><div class="meta"><span class="ch no">High</span><span class="ch ok">Opened</span></div></div>
+        <div class="fd"><span class="id">F25</span><h4>The public house league schedule has no team filter and no subscribe</h4><p>Division tabs only. A parent scans every game in U12 to find the Twins.</p><div class="meta"><span class="ch part">Medium</span><span class="ch fl">Lead</span></div></div>
+        <div class="fd"><span class="id">F26</span><h4>Two children, two programs, two places</h4><p>The one calendar for both is behind the family sign-in. Your ruling stands: the answer is the signed-in family app, not a stopgap.</p><div class="meta"><span class="ch part">Medium</span><span class="ch fl">In flight</span></div></div>
+      </div>
+    </div>
+
+    <div data-seat-show="words" hidden>
+      <div class="finds">
+        <div class="fd"><span class="id">F27</span><h4>Six phrases for telling people, and three words doing triple duty</h4><p>Telling: “Send”, “Finalize and send”, “Send the changes”, “Publish schedule”, “Changes to send”, “Tell the families their practice times”. “Draft” is a club schedule’s state, an unpublished house league schedule, and the player draft. “Part” is added time, a side of a field, and a piece of house league’s time. “Give it to” hands time to a team and, one level down, to a division.</p><div class="meta"><span class="ch part">Medium</span><span class="ch fl">Lead</span></div></div>
+      </div>
+      <div class="panel" style="max-width:1100px;margin-top:12px"><h3>My read</h3><p>The two verbs are worth keeping if they mean something: <b>Send</b> goes to coaches and staff, <b>Publish</b> goes to families. That is nearly true today. I would make it a rule and hand the rest to /marketing, not rename things piecemeal.</p></div>
+    </div>
+  </section>
+
+  <!-- ═════════════ 3 · SCENARIOS ═════════════ -->
+  <section data-panel="scenarios" hidden>
+    <p class="lede">Twenty ways a club actually schedules, run against what the product does today.</p>
+    <div class="tw"><table class="d">
+      <thead><tr><th></th><th>Scenario</th><th>Today</th><th></th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td>Rep teams share a winter dome by percentage, with prime time shared fairly</td><td class="dim">Shares, prime time, and three drafts to compare.</td><td><span class="ch ok">Works</span></td></tr>
+        <tr><td class="n">2</td><td>A team needs two practices a week; another cannot do Wednesdays</td><td class="dim">“A set number a week” and “A team’s day off”.</td><td><span class="ch ok">Works</span></td></tr>
+        <tr><td class="n">3</td><td>Two towns, two parks, one schedule</td><td class="dim">Several permits on one schedule; dates off name their parks.</td><td><span class="ch ok">Works</span></td></tr>
+        <tr><td class="n">4</td><td>A second permit arrives in June</td><td class="dim">The club uses Add time. House league cannot generate into it (F14).</td><td><span class="ch part">Partly</span></td></tr>
+        <tr><td class="n">5</td><td>Half a field each, two teams at once</td><td class="dim">Sides and quarters, walked 2026-11-27.</td><td><span class="ch ok">Works</span></td></tr>
+        <tr><td class="n">6</td><td>Teams that must practise at the same time</td><td class="dim">Ruled; Stage 3 of the fields project.</td><td><span class="ch fl">In flight</span></td></tr>
+        <tr><td class="n">7</td><td>Two coaches swap practices</td><td class="dim">Ruled; Stages 4 and 5 of the fields project.</td><td><span class="ch fl">In flight</span></td></tr>
+        <tr><td class="n">8</td><td>A club-owned field with no permit</td><td class="dim">“No permit: type the time below”.</td><td><span class="ch ok">Works</span></td></tr>
+        <tr><td class="n">9</td><td>A winter block with different teams from summer</td><td class="dim">Each schedule has its own time and teams; a copy carries it a year on.</td><td><span class="ch ok">Works</span></td></tr>
+        <tr><td class="n">10</td><td>One permit shared by rep practices and house league games</td><td class="dim">House league is one row beside the teams. Its time is cut to the schedule’s one slot length (F8).</td><td><span class="ch part">Partly</span></td></tr>
+        <tr><td class="n">11</td><td>U8 plays an hour, U14 plays ninety minutes</td><td class="dim">Two club schedules, one per length.</td><td><span class="ch part">Partly</span></td></tr>
+        <tr><td class="n">12</td><td>Youngest divisions early, oldest late</td><td class="dim">By ticking each division’s parts of the time. Nothing does it for you.</td><td><span class="ch ok">Works</span></td></tr>
+        <tr><td class="n">13</td><td>A house-league-only club run by one person</td><td class="dim">Works, by a detour through Schedules that talks about rep teams (F6, F12).</td><td><span class="ch part">Partly</span></td></tr>
+        <tr><td class="n">14</td><td>A field closed for one date</td><td class="dim">Games move or are postponed. Practices are moved by hand (F16).</td><td><span class="ch part">Partly</span></td></tr>
+        <tr><td class="n">15</td><td>A rained-out night and its make-ups</td><td class="dim">One press to postpone. Each make-up re-dated by hand (F15).</td><td><span class="ch part">Partly</span></td></tr>
+        <tr><td class="n">16</td><td>A league that only plays games</td><td class="dim">Practice time is optional.</td><td><span class="ch ok">Works</span></td></tr>
+        <tr><td class="n">17</td><td>Half-hour practice, then the game, same night</td><td class="dim">By hand. Nothing ties a team’s practice to its game or checks them (F17).</td><td><span class="ch part">Partly</span></td></tr>
+        <tr><td class="n">18</td><td>A coach with two teams</td><td class="dim">Never checked.</td><td><span class="ch no">No</span></td></tr>
+        <tr><td class="n">19</td><td>Rep home games on the club’s diamonds</td><td class="dim">The club’s schedule makes practices only (F10).</td><td><span class="ch no">No</span></td></tr>
+        <tr><td class="n">20</td><td>A field scheduler who is not a club admin</td><td class="dim">Owner or admin only (F9).</td><td><span class="ch no">No</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Left out on purpose, as rare for your clubs today: alternate-week patterns, and games against another club’s teams. Neither is supported. Say if either matters for a club you are talking to.</p>
+  </section>
+
+  <!-- ═════════════ 4 · PROPOSAL ═════════════ -->
+  <section data-panel="proposal" hidden>
+    <div class="viewrow">
+      <div class="vgroup"><span>Screen</span><div class="seg" data-seg="draw">
+        <button type="button" aria-pressed="true" data-draw="a">A · The league admin’s Schedule tab</button>
+        <button type="button" aria-pressed="false" data-draw="b">B · The club admin’s first hour</button>
+        <button type="button" aria-pressed="false" data-draw="c">C · After the club sends</button>
+      </div></div>
+      <div class="vgroup" data-draw-show="a"><span>View</span><div class="seg" data-seg="cmp"><button type="button" aria-pressed="true" data-show="all">Before and after</button><button type="button" aria-pressed="false" data-show="after">Only the new screen</button></div></div>
+    </div>
+    <div class="panel" style="max-width:1100px;margin-bottom:14px">
+      <h3>The proposal in three rules</h3>
+      <ul>
+        <li><b>Every screen in the chain says where its time came from and what happens to it next.</b></li>
+        <li><b>A step that waits on someone else names who, and offers the door or the ask.</b></li>
+        <li><b>A step is a row with a button until it is done. Then it is gone.</b> The working screen stays the working screen.</li>
+      </ul>
+      <p style="margin-top:8px;color:var(--muted)">No new page, no wizard, no new sidebar row. Every new sentence drawn here is a placeholder for /marketing. The drawings went through the /design check in round 1.</p>
+    </div>
+
+    <!-- A -->
+    <div data-draw-show="a">
+      <p class="lede" style="margin-top:0">The whole screen at desk width (1,280px, true size; scroll sideways inside the frame if your window is narrower). U12 has time from the club and published teams, and no games yet. The new section is about 270px tall as drawn. On the first day, with all seven steps open, it is about 410px and the toolbar sits near the bottom of an 800px-tall window. That is the worst case, and it shrinks with every step done.</p>
+      <div class="stage">
+        <div class="fcol" data-cmp="cmp">
+          <div data-v="before">
+            <div class="lbl before">Before · as it ships today, with the Tools menu open · figures illustrative</div>
+            <div class="fscroll"><div class="fr desk">
+              <div class="sbar"><span class="back">← Seasons</span><h2>Summer 2027 <small>▾</small></h2><span class="chip">Playing now</span></div>
+              <div class="stab"><span>Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span class="on">Schedule</span><span>Standings</span><span>Money</span><span>Email families</span></div>
+              <div class="pg">
+                <div class="row"><span class="sp"></span><span class="btn"><svg class="ic"><use href="#act"/></svg>— Schedule health</span></div>
+                <div class="tline"><svg class="ic"><use href="#cal"/></svg> Games: 3 hours a week · Practice time: 1.5 hours a week. From <b>Summer diamonds 2027</b>. <span class="udoor">House league’s time →</span></div>
+                <div class="row"><span class="fil">Division <b>U12</b> ▾</span><span class="track"><span class="on">List</span><span>Week</span><span>Month</span></span><span class="sp"></span><span class="quiet">Show ▾</span><span class="btn off">Export</span><span class="btn lime">+ Add Event ▾</span><span class="btn">⋯ Tools ▾<button type="button" class="pin gone" data-goto="a1">1</button></span></div>
+                <div class="menu"><span>House league’s time</span><span>Practice time</span><span>Generate games</span></div>
+                <div class="empty"><b>U12 has no games or practices yet.</b><span>Add one, or generate the season’s games.</span></div>
+              </div>
+            </div></div>
+          </div>
+          <div data-v="after">
+            <div class="lbl after">After · the same screen, with the steps still to do on the page</div>
+            <div class="fscroll"><div class="fr desk">
+              <div class="sbar"><span class="back">← Seasons</span><h2>Summer 2027 <small>▾</small></h2><span class="chip">Playing now</span></div>
+              <div class="stab"><span>Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span class="on">Schedule</span><span>Standings</span><span>Money</span><span>Email families</span></div>
+              <div class="pg">
+                <div class="row"><span class="sp"></span><span class="btn"><svg class="ic"><use href="#act"/></svg>— Schedule health</span></div>
+                <div class="sect">
+                  <div class="sh"><h3>Getting U12’s schedule out</h3><button type="button" class="pin" data-goto="a2">2</button><span class="meta">3 of 7 done</span></div>
+                  <ul class="cl">
+                    <li><span class="tk"></span><span class="st"><span class="t">Games</span><span class="l">65 game slots are open. Every team plays every other team.</span></span><button type="button" class="pin" data-goto="a4">4</button><span class="btn">Generate games</span></li>
+                    <li><span class="tk"></span><span class="st"><span class="t">Publish the schedule</span><span class="l">Once the games are saved. Each family gets one email.</span></span></li>
+                    <li><span class="tk opt">–</span><span class="st"><span class="t">Practices</span><span class="l">Hand out U12’s practice time to its 6 teams.</span></span><span class="btn">Hand out practices</span></li>
+                    <li><span class="tk opt">–</span><span class="st"><span class="t">Tell the families their practice times</span><span class="l">Once practices are handed out.</span></span></li>
+                  </ul>
+                </div>
+                <div class="tline"><svg class="ic"><use href="#cal"/></svg> Games: 3 hours a week · Practice time: 1.5 hours a week. From <b>Summer diamonds 2027</b>. <span class="udoor">House league’s time →</span><button type="button" class="pin same" data-goto="a6">6</button></div>
+                <div class="row"><span class="fil">Division <b>U12</b> ▾</span><span class="track"><span class="on">List</span><span>Week</span><span>Month</span></span><span class="sp"></span><span class="quiet">Show ▾</span><span class="btn off">Export</span><span class="btn lime">+ Add Event ▾</span><span class="btn">⋯ Tools ▾<button type="button" class="pin same" data-goto="a5">5</button></span></div>
+                <div class="empty"><b>U12 has no games or practices yet.</b><span>Add one, or generate the season’s games.</span></div>
+              </div>
+            </div></div>
+          </div>
+          <div>
+            <div class="lbl after">Step one, before any time is given<button type="button" class="pin" data-goto="a3">3</button></div>
+            <div class="spec">
+              <div><div class="fr mid"><div class="pg"><div class="sect">
+                <div class="sh"><h3>Getting U12’s schedule out</h3><span class="meta">0 of 7 done</span></div>
+                <ul class="cl"><li><span class="tk"></span><span class="st"><span class="t">Time from the club</span><span class="l">The club hasn’t given this season any time yet.</span></span><span class="btn">Ask for time</span></li></ul>
+              </div></div></div><p class="cap">A league admin. The words and the button are today’s. The six later steps follow, each with its sentence and no button.</p></div>
+              <div><div class="fr mid"><div class="pg"><div class="sect">
+                <div class="sh"><h3>Getting U12’s schedule out</h3><span class="meta">0 of 7 done</span></div>
+                <ul class="cl"><li><span class="tk"></span><span class="st"><span class="t">Time from the club</span><span class="l">This season has no time yet. It comes from one of the club’s permits.</span></span><span class="btn">Give this season time</span></li></ul>
+              </div></div></div><p class="cap">An owner or admin, who is the club. The button opens New schedule with House league already ticked.</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="notes">
+          <button type="button" class="nt gone" id="a1"><span class="nn">1</span><b>The order lived in a menu</b><span class="tag">Today</span><span class="tx">The three steps that make a schedule are behind Tools, in an order the menu does not explain. The line above the toolbar names the hours and not what to do with them. Closes F13.</span></button>
+          <button type="button" class="nt new" id="a2"><span class="nn">2</span><b>The steps still to do, for the division picked</b><span class="tag">New</span><span class="tx">Drawn from the shipped “Before you open registration” checklist on the season’s Overview: the same ring, title, line and outline button. Only steps still to do are listed, and the heading counts the rest. Once the division has games, the figures band from tab 3 takes the section’s place, and the practice steps become that band’s Practices tile. While it is up, the two shipped reminder lines (publish the teams first, and families not yet told their practice times) are absent, because a step says the same thing.</span></button>
+          <button type="button" class="nt new" id="a3"><span class="nn">3</span><b>Step one names who you are waiting on</b><span class="tag">New</span><span class="tx">A league admin keeps today’s sentence and Ask for time. An owner or admin is not told to wait for “the club”; they get the button that gives the time. On a phone that button is replaced by a sentence saying New schedule opens on a computer. Closes F11 and F12. Ask 12.</span></button>
+          <button type="button" class="nt new" id="a4"><span class="nn">4</span><b>A step that cannot start says why</b><span class="tag">New</span><span class="tx">The next step that can be done carries its button. A later one has a sentence and no button, so nothing is offered that would be refused. When Publish the schedule becomes the next step, its door is the lime Publish schedule the tab’s header already shows; the row gets no second button. If more time arrives after the games are made, the Games row returns as “Generate the rest” (ask 6). Practices and telling families are optional steps, drawn with the shipped dashed ring.</span></button>
+          <button type="button" class="nt" id="a5"><span class="nn">5</span><b>The toolbar and Tools</b><span class="tag">Unchanged</span><span class="tx">A league admin in week nine still opens House league’s time and Practice time from Tools. The steps are for getting started; the menu is for coming back. One thing the design check noticed here: Export is greyed today when a division has no games, and your rule is that a door which cannot open is absent. That is a Stage 1 item, not part of this drawing.</span></button>
+          <button type="button" class="nt" id="a6"><span class="nn">6</span><b>The time line</b><span class="tag">Unchanged</span><span class="tx">It still says where the division’s time comes from and opens House league’s time. Its two facts are joined with a dot today; saying them as a sentence is a Stage 1 word fix.</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- B -->
+    <div data-draw-show="b" hidden>
+      <p class="lede" style="margin-top:0">Three changes on the club admin’s side. The first two show today beside the proposal. Frames are the page’s content column; the screens around them do not change, and each screen keeps its one lime button at the top.</p>
+      <div class="spec">
+        <div><div class="lbl before">Permits, empty · today</div><div class="fr mid"><div class="pg"><div class="ecard"><svg class="ei"><use href="#file"/></svg><span class="et">No permits for this year</span><p>Permits are the time the club holds at its venues — a town’s field permit, a dome’s winter contract. Each venue shows the permits that hold time there, and every booking form says when a time falls outside them.</p></div></div></div></div>
+        <div><div class="lbl after">Permits, empty, no venues yet · proposed<button type="button" class="pin" data-goto="b1">1</button></div><div class="fr mid"><div class="pg"><div class="ecard"><svg class="ei"><use href="#file"/></svg><span class="et">Add a venue first</span><p>A permit holds time at one of the club’s venues. Add the park and its diamonds, then come back for the permit.</p><span class="btn">Add a venue</span></div></div></div></div>
+        <div><div class="lbl before">Schedules, empty · today</div><div class="fr mid"><div class="pg"><div class="ecard"><svg class="ei"><use href="#clip"/></svg><span class="et">No schedules yet</span><p>A schedule hands the club’s time to its teams: a dome’s winter nights, a town’s field permit. Start one with New schedule.</p></div></div></div></div>
+        <div><div class="lbl after">Schedules, empty · proposed<button type="button" class="pin re" data-goto="b2">2</button></div><div class="fr mid"><div class="pg"><div class="ecard"><svg class="ei"><use href="#clip"/></svg><span class="et">No schedules yet</span><p>A schedule hands the club’s time to its teams and to house league. It starts from a permit, or from time you type in. You choose from three drafts, and nothing reaches a team until you send it. Start one with New schedule.</p></div></div></div></div>
+      </div>
+      <div class="lbl after" style="margin-top:20px">The club’s setup page · proposed · three steps join the five that ship<button type="button" class="pin" data-goto="b3">3</button></div>
+      <div class="fscroll"><div class="fr" style="width:860px"><div class="setup">
+        <span class="ey">Set up your club</span><h3>Get Milton Softball ready for the season</h3>
+        <ol class="steps">
+          <li><span class="mk done"><svg><use href="#check"/></svg></span><span class="bd"><b>Staff your board</b><span>Invite an admin and a treasurer so the work isn’t all yours.</span></span><span class="btn">Members</span></li>
+          <li><span class="mk done"><svg><use href="#check"/></svg></span><span class="bd"><b>Add your teams</b><span>Each team and the season it is playing.</span></span><span class="btn">Rep teams</span></li>
+          <li><span class="mk">3</span><span class="bd"><b>Name a head coach for every team</b><span>Each coach gets the Premium Coaches Portal, included in your plan.</span></span><span class="btn lime">Invite a coach</span></li>
+          <li><span class="mk">4</span><span class="bd"><b>Add your venues</b><span>The parks and gyms you play at, with their diamonds or courts.</span></span><span class="btn lime">Venue library</span></li>
+          <li><span class="mk">5</span><span class="bd"><b>Add your permits</b><span>The time the club holds at each venue.</span></span><span class="btn lime">Permits</span></li>
+          <li><span class="mk">6</span><span class="bd"><b>Hand out the time</b><span>A schedule gives that time to your teams and to house league.</span></span><span class="btn lime">Schedules</span></li>
+          <li><span class="mk">7</span><span class="bd"><b>Put your club online</b><span>Add a tagline and a contact email to your public page.</span></span><span class="btn lime">Public site</span></li>
+          <li><span class="mk">8</span><span class="bd"><b>Plan the club’s budget</b><span>What the season costs, and what each team contributes.</span></span><span class="btn lime">Budget</span></li>
+        </ol>
+      </div></div></div>
+      <div class="notes" style="margin-top:16px">
+        <button type="button" class="nt new" id="b1"><span class="nn">1</span><b>The empty state knows what is missing</b><span class="tag">New</span><span class="tx">With no venues it sends the admin to add one. The button is an outline, because it leaves for another page and the screen’s one lime stays Add permit at the top. With venues it keeps today’s words and gains one sentence: a schedule then hands that time to your teams. Add permit’s Venue field gains “Add a venue…” as its last choice. Closes F1 and F3.</span></button>
+        <button type="button" class="nt re" id="b2"><span class="nn">2</span><b>The empty state says what comes before and after</b><span class="tag">Reworded</span><span class="tx">It names house league, where a schedule starts, and that sending is a separate step. No button in the card: the lime New schedule at the top is the door, as today. On a phone, where that button is absent, the last sentence becomes “New schedule opens on a computer.” The permit’s door says the same there. Closes F4 and F6.</span></button>
+        <button type="button" class="nt new" id="b3"><span class="nn">3</span><b>Three steps join the setup page</b><span class="tag">New</span><span class="tx">Steps 4, 5 and 6, shown only on a plan that has permits. They follow the shipped rows: a number that becomes a tick, a title, what it asks, and a button on every row, lime while the step is open. A step is done when the club has a venue, a permit, and a schedule that has been sent. The same three appear in “Still to do” on an admin’s Overview. Closes F2.</span></button>
+      </div>
+    </div>
+
+    <!-- C -->
+    <div data-draw-show="c" hidden>
+      <p class="lede" style="margin-top:0">One quiet line on the club schedule’s page, under its figures, once the schedule is final and holds house league time. Today the page says nothing about what house league did with it. Not shown on a phone, where the figures are not shown either.</p>
+      <div class="spec">
+        <div><div class="lbl after">Just after the club sends · proposed<button type="button" class="pin" data-goto="c1">1</button></div><div class="fr mid"><div class="pg">
+          <div class="tline"><svg class="ic"><use href="#cal"/></svg> <b>House league holds 4.5 hours a week.</b> None of it is divided into games or practices yet. Its league admins were told by notification. <span class="link">Open Summer 2027’s schedule<svg class="ic" style="color:inherit;width:14px;height:14px"><use href="#chev"/></svg></span></div>
+        </div></div></div>
+        <div><div class="lbl after">The same line, later</div><div class="fr mid"><div class="pg">
+          <div class="tline"><svg class="ic"><use href="#cal"/></svg> <b>House league holds 4.5 hours a week.</b> All of it is divided, and U10 and U12 have published games on it. <span class="link">Open Summer 2027’s schedule<svg class="ic" style="color:inherit;width:14px;height:14px"><use href="#chev"/></svg></span></div>
+        </div></div></div>
+      </div>
+      <div class="notes" style="margin-top:16px">
+        <button type="button" class="nt new" id="c1"><span class="nn">1</span><b>The club can see its time being used</b><span class="tag">New</span><span class="tx">The admin who gave the time sees whether it was picked up, without opening the season. It is the mirror of the league admin’s step one. Drawn as the shipped quiet line (a small icon, secondary text, the schedule page’s olive door with a chevron), not as an amber warning: nothing is wrong. Shown only to someone who can open house league.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ 7 · STAGES ═════════════ -->
+  <section data-panel="stages" hidden>
+    <p class="lede">Reordered around the league admin’s build, which you named as the part that matters most. Ordered by what depends on what, and by where rework would cost most. The asks are ruled; the order is my recommendation, and no stage has a go to build.</p>
+    <div class="tw"><table class="d">
+      <thead><tr><th>Stage</th><th>Covers</th><th>Closes</th><th>Asks</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td><b>1 · Doors and words</b></td><td class="dim">Dead ends and wrong sentences across the chain, and the four small traps in Generate games.</td><td>F1, F3–F6, F19, F22, G7, part of F12 and F24</td><td class="dim">None. Copy through /marketing.</td><td><span class="ch fl">Drawn in part, tab 6 B</span></td></tr>
+        <tr><td><b>2 · See the schedule by team</b></td><td class="dim">The By team view, the Team filter, the figures band, practices counted, and every division on the Overview. Nothing about how a schedule is made changes.</td><td>G8–G13</td><td>1, 2, 9</td><td><span class="ch fl">Drawn, tab 3 E and G</span></td></tr>
+        <tr><td><b>3 · Generate games asks the real questions</b></td><td class="dim">How many games each, the first week, one game a week, three scored drafts, the draft read three ways, Start over, Generate the rest.</td><td>G1–G6, F14</td><td>3, 4, 5, 6</td><td><span class="ch fl">Drawn, tab 3 D</span></td></tr>
+        <tr><td><b>4 · Practices you can see first</b></td><td class="dim">Each team’s practices in Practice time before they are handed out.</td><td>G11, part of G16</td><td>7</td><td><span class="ch fl">Drawn, tab 3 F</span></td></tr>
+        <tr><td><b>5 · Moving a game</b></td><td class="dim">The division’s open times when a game moves or a postponed one is dated.</td><td>G14, F15</td><td>8</td><td><span class="ch fl">Drawn, tab 3 G</span></td></tr>
+        <tr><td><b>6 · Time of its own</b></td><td class="dim">Building outside a permit, one rule for where a league admin can place things, and the short path for a club one person runs.</td><td>F12, F18</td><td>10, 11, 12</td><td><span class="ch fl">Drawn in part, tab 3 G</span></td></tr>
+        <tr><td><b>7 · The path on the screen</b></td><td class="dim">The steps on the Schedule tab until a division has games, the three steps on the club’s setup page, the house league line on the club schedule.</td><td>F2, F11, F13</td><td>14</td><td><span class="ch fl">Drawn, tab 6</span></td></tr>
+        <tr><td><b>8 · Wider</b></td><td class="dim">A game length per division, practices in a weather closure, a check for a coach with two teams, swapping two games, rep home games, who may build the club’s schedule, families told.</td><td>F8–F10, F16, F17, F23, F24, G15</td><td>13, 15, 16, 17</td><td><span class="ch same">Proposed · its own drawings, /legal and /strategy</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="two" style="margin-top:16px;max-width:1100px">
+      <div class="panel"><h3>Why this order</h3><ul>
+        <li>Stage 2 comes first of the real work. It only reads what exists, so nothing built later reworks it, and a league admin feels it on the first day.</li>
+        <li>Stage 3 reuses Stage 2’s per-team figures for its draft cards. Built the other way round, the figures are worked out twice.</li>
+        <li>Stages 4 and 5 are small and stand alone.</li>
+        <li>Stage 6 changes where time can come from. It does not change Generate games, which reads slots the same way.</li>
+        <li>Stage 7 comes after 3 and 6, because both change the steps the list has to name.</li>
+      </ul></div>
+      <div class="panel"><h3>Already ruled or in flight, not proposed again</h3><ul>
+        <li>The same-time rule, coach swaps and give-and-take (the fields project, Stages 3 to 5). They answer F20 and F21.</li>
+        <li>The signed-in family app. It answers F26, and is where F25’s subscribe belongs.</li>
+        <li>A free-time view across permits, in the president summary.</li>
+        <li>“Cancel a day across programs”, in the ideas backlog. Stage 8’s closure fix should be planned with it.</li>
+        <li>The club gives house league its time as a whole, and the league admin divides it. Nothing here changes that.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <!-- ═════════════ 8 · ASKS ═════════════ -->
+  <section data-panel="asks" hidden>
+    <p class="lede"><b>Ruled 2026-11-27, in your words:</b> “all as recommended, write the plan and PM brief, this looks much better.” Every ask below stands at its first option. It is a ruling on the asks, not a go to build. Question 15a is still open. The plan and the PM brief are written beside this page’s source.</p>
+    <div class="asks">
+      <div class="ask" style="border-color:var(--accent)"><h3>Recorded · your words, 2026-11-27</h3>
+        <p style="color:var(--fg)">“The house league admin needs to be able to set the games/practices schedules for house league once the permits have been granted and time allocated. They should be able to do it without permits if they want to build a schedule outside of a permit like they can today.”</p>
+        <p><b>What the product does today:</b> a league admin cannot. Generate games only fills time the club has given, and a single game placed anywhere else is refused. An owner or admin can type time without a permit in the club’s schedule and give it to house league. An older generator that asked “when and where” once is still in the code and no plan on sale reaches it.</p>
+        <p><b>The ruling it touches:</b> yours of 2026-10-27. “The club needs to have a single place to control times, they might get a permit for a diamond 5 days a week but only want to allocate 2 to house league, we can’t have the house league people allowed to click any day or time before the club allocates the time they choose to allocate to them.”</p>
+        <p><b>How I have read today’s words:</b> October’s reason is about a diamond the club holds a permit for. It does not reach a place with no permit. Asks 10 and 11 put that reading to you.</p></div>
+
+      <div class="ask"><h3>The league admin’s build</h3><p>Tab 3. These are the part you said matters most.</p></div>
+      <div class="ask" data-ask="1"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>1 · A By team view and a Team filter on the Schedule tab</h3><p>Screen E.</p>
+        <label><input type="radio" name="a1" value="A"><span><b>A.</b> By team as a fourth view, with the Team filter on the other three. Four views means the white switch becomes the olive View pill here, by your own rule, as on the club schedule page.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a1" value="B"><span><b>B.</b> Keep the three-view switch. By team opens as a window from the band’s Each team figure. The Team filter is added either way.</span></label>
+        <label><input type="radio" name="a1" value="C"><span><b>C.</b> Leave the per-team table inside Schedule health.</span></label></div>
+      <div class="ask" data-ask="2"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>2 · A figures band on the Schedule tab once a division has games</h3><p>Screen E. Four figures under the toolbar, about 72px of height.</p>
+        <label><input type="radio" name="a2" value="A"><span><b>A.</b> On every view, as the club schedule page shows its band.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a2" value="B"><span><b>B.</b> On the By team view only, so List, Week and Month keep their height.</span></label>
+        <label><input type="radio" name="a2" value="C"><span><b>C.</b> No band.</span></label></div>
+      <div class="ask" data-ask="3"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>3 · Generate games asks how many games each team plays</h3><p>Screen D.</p>
+        <label><input type="radio" name="a3" value="A"><span><b>A.</b> Games each, the first week, and at most one game a week.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a3" value="B"><span><b>B.</b> Games each only.</span></label>
+        <label><input type="radio" name="a3" value="C"><span><b>C.</b> Keep Once or Twice.</span></label></div>
+      <div class="ask" data-ask="4"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>4 · Drafts to choose from</h3><p>Screen D. The club’s and the tournament’s schedulers both show scored drafts.</p>
+        <label><input type="radio" name="a4" value="A"><span><b>A.</b> Three scored drafts with a ticked list each, and “Three more drafts”.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a4" value="B"><span><b>B.</b> One draft with its ticked list, and “Try another”.</span></label>
+        <label><input type="radio" name="a4" value="C"><span><b>C.</b> One draft, as today.</span></label></div>
+      <div class="ask" data-ask="5"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>5 · Starting over</h3><p>Not drawn. For a draft only, never a published schedule.</p>
+        <label><input type="radio" name="a5" value="A"><span><b>A.</b> “Start over” removes a division’s draft games after a question, and Generate games is offered again.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a5" value="B"><span><b>B.</b> Leave it at one game at a time.</span></label></div>
+      <div class="ask" data-ask="6"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>6 · More time arrives mid-season</h3>
+        <label><input type="radio" name="a6" value="A"><span><b>A.</b> “Generate the rest” places the games still to be played into the new time, as drafts.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a6" value="B"><span><b>B.</b> Keep one game at a time.</span></label></div>
+      <div class="ask" data-ask="7"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>7 · Practice time shows each team’s practices before handing out</h3><p>Screen F.</p>
+        <label><input type="radio" name="a7" value="A"><span><b>A.</b> Yes.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a7" value="B"><span><b>B.</b> No.</span></label></div>
+      <div class="ask" data-ask="8"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>8 · Open times when a game moves</h3><p>Screen G, first piece.</p>
+        <label><input type="radio" name="a8" value="A"><span><b>A.</b> List the division’s open times, both teams free first.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a8" value="B"><span><b>B.</b> No.</span></label></div>
+      <div class="ask" data-ask="9"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>9 · Every division’s schedule on the season’s Overview</h3><p>Screen G, third piece.</p>
+        <label><input type="radio" name="a9" value="A"><span><b>A.</b> Yes.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a9" value="B"><span><b>B.</b> No.</span></label></div>
+
+      <div class="ask"><h3>Time</h3><p>Where house league’s time can come from.</p></div>
+      <div class="ask" data-ask="10"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>10 · On a place the club holds a permit for</h3><p>The question your two rulings leave open.</p>
+        <label><input type="radio" name="a10" value="A"><span><b>A.</b> A league admin is free anywhere the club holds no permit. On a permitted place they use only the time the club gave, and can ask for more.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a10" value="B"><span><b>B.</b> A league admin can place games and practices anywhere, with a warning. This sets aside the October 27 ruling.</span></label></div>
+      <div class="ask" data-ask="11"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>11 · How a schedule is built outside a permit</h3><p>Screen G, second piece.</p>
+        <label><input type="radio" name="a11" value="A"><span><b>A.</b> “Add time of our own” in House league’s time, then the same Generate games and Practice time.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a11" value="B"><span><b>B.</b> A second generator that asks when and where, as the old one did.</span></label></div>
+      <div class="ask" data-ask="12"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>12 · A club where one person runs both sides</h3>
+        <label><input type="radio" name="a12" value="A"><span><b>A.</b> “Give this season time” opens from the season, straight into the short form.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a12" value="B"><span><b>B.</b> Keep the trip through Schedules and only fix where the button lands.</span></label></div>
+      <div class="ask" data-ask="13"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>13 · A game length for each division</h3><p>Games take the club’s slot length today. Practices pick their own.</p>
+        <label><input type="radio" name="a13" value="A"><span><b>A.</b> The league admin sets each division’s game length inside its game time. Needs a database review before it is drawn.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a13" value="B"><span><b>B.</b> Stay with the club’s slot length. Two lengths means two schedules, and the screen says so.</span></label></div>
+
+      <div class="ask"><h3>Getting there, and the far end</h3><p>Tab 6 and the first round.</p></div>
+      <div class="ask" data-ask="14"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>14 · The steps on the season’s Schedule tab</h3><p>Tab 6, screen A. Changed since round 1: the steps show until the division has games, then the figures band takes their place.</p>
+        <label><input type="radio" name="a14" value="A"><span><b>A.</b> Yes, as described.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a14" value="B"><span><b>B.</b> On the season’s Overview only.</span></label>
+        <label><input type="radio" name="a14" value="C"><span><b>C.</b> Not now.</span></label></div>
+      <div class="ask"><h3>15a · How do Milton’s rep teams get their home-game diamonds today?</h3><p>Ask 15 depends on it. If the town or the league assigns them outside the club’s permits, the gap is smaller than it looks.</p><textarea id="n0" aria-label="How rep teams get home-game diamonds"></textarea></div>
+      <div class="ask" data-ask="15"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>15 · Rep home games on the club’s diamonds</h3>
+        <label><input type="radio" name="a15" value="A"><span><b>A.</b> A coach can mark a club-given slot as a home game. The time and place stay the club’s.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a15" value="B"><span><b>B.</b> The club hands out game slots as their own kind, beside practices.</span></label>
+        <label><input type="radio" name="a15" value="C"><span><b>C.</b> Not needed. Home games stay with the coach.</span></label></div>
+      <div class="ask" data-ask="16"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>16 · Who can build the club’s schedule</h3><p>This revisits a ruling. You set owner and admin only at Stage 11. I am raising it because a league admin can already add the permits and then cannot hand them out.</p>
+        <label><input type="radio" name="a16" value="A"><span><b>A.</b> A “Schedules” permission the owner can give a member, the way Accounting is given.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a16" value="B"><span><b>B.</b> League admins can build schedules.</span></label>
+        <label><input type="radio" name="a16" value="C"><span><b>C.</b> Owner and admin only, as today.</span></label></div>
+      <div class="ask" data-ask="17"><span class="ruled">Ruled 2026-11-27 · A, as recommended</span><h3>17 · Rep families and the club’s changes</h3><p>The two sentences that promise more than happens are fixed in Stage 1 either way.</p>
+        <label><input type="radio" name="a17" value="A"><span><b>A.</b> A club change to a team’s practice reaches its families through the notice a coach’s own change already sends. Goes through /legal first.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a17" value="B"><span><b>B.</b> Telling families waits for the signed-in family app.</span></label></div>
+      <div class="ask"><h3>Anything else</h3><textarea id="n9" aria-label="Other notes"></textarea></div>
+      <div class="ask"><h3>About these drawings</h3><p id="designnote">Both rounds went through the /design check before hand-off. In round 2 it changed these: a fourth view takes the View pill, because your rule gives the white switch three. The drafts step is laid out as the club’s, cards down the left and the reading beside them, in the 1,024px window. The band has four figures and sits under the toolbar; the fifth repeated the Schedule health button. The open times sit inside the game’s own form as rows to pick. The Overview table is drawn beside the Divisions table that already ships. The fixtures were made to agree across screens. It also noticed one thing that ships today and is not part of this proposal: Publish schedule and Add Event are both lime on the Schedule tab.</p></div>
+      <div class="copyrow"><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" style="color:var(--muted)"></span></div>
+      <textarea id="out" readonly aria-label="Your answers, to paste back" hidden></textarea>
+    </div>
+  </section>
+
+</div>
+
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgB"></p><button type="button" class="close" id="dlgC">Close</button></dialog>
+
+<script>
+(function () {
+  var KEY = "sched-e2e-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+
+  var tabs = document.querySelectorAll(".stabs [data-tab]");
+  function show(name, keep) {
+    if (!document.querySelector("[data-panel=\"" + name + "\"]")) return;
+    tabs.forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === name)); });
+    document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    if (!keep) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
+    put("tab", name);
+  }
+  tabs.forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.tab); window.scrollTo(0, 0); }); });
+  var start = (location.hash || "").slice(1) || get("tab");
+  if (start) show(start, true);
+  window.addEventListener("hashchange", function () { show((location.hash || "").slice(1), true); });
+
+  function pick(attr, value) {
+    document.querySelectorAll("[data-" + attr + "-show]").forEach(function (x) { x.hidden = x.getAttribute("data-" + attr + "-show") !== value; });
+  }
+  document.querySelectorAll(".seg").forEach(function (seg) {
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      ["seat", "draw", "bdraw"].forEach(function (k) { if (b.dataset[k]) pick(k, b.dataset[k]); });
+      if (b.dataset.show) { var c = document.querySelector("[data-cmp=\"" + seg.dataset.seg + "\"]"); if (c) c.dataset.only = b.dataset.show === "after" ? "after" : ""; }
+    });
+  });
+
+  document.querySelectorAll(".track button[data-read]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      b.parentNode.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      pick("read", b.dataset.read);
+    });
+  });
+
+  var dlg = document.getElementById("dlg");
+  document.getElementById("dlgC").addEventListener("click", function () { dlg.close(); });
+  function openNote(n) {
+    document.getElementById("dlgT").textContent = n.querySelector("b").textContent + " · " + n.querySelector(".tag").textContent;
+    document.getElementById("dlgB").textContent = n.querySelector(".tx").textContent;
+    if (dlg.showModal) dlg.showModal();
+  }
+  document.addEventListener("click", function (e) {
+    var pin = e.target.closest("[data-goto]");
+    if (pin) {
+      e.preventDefault(); e.stopPropagation();
+      var n = document.getElementById(pin.dataset.goto); if (!n) return;
+      openNote(n);
+      n.classList.add("flash"); setTimeout(function () { n.classList.remove("flash"); }, 1400);
+      return;
+    }
+    var nt = e.target.closest(".nt");
+    if (nt) openNote(nt);
+  });
+
+  // asks: remembered in this browser, copied back as text
+  document.querySelectorAll(".asks input[type=radio]").forEach(function (r) {
+    r.checked = r.value === "A";
+    r.disabled = true;
+  });
+  ["n0", "n9"].forEach(function (id) {
+    var t = document.getElementById(id); var v = get(id); if (v) t.value = v;
+    t.addEventListener("input", function () { put(id, t.value); });
+  });
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Scheduling end to end: my answers", ""];
+    lines.push("15a · Rep home-game diamonds today: " + (document.getElementById("n0").value.trim() || "(no answer)"));
+    document.querySelectorAll("[data-ask]").forEach(function (a) {
+      var c = a.querySelector("input:checked");
+      lines.push(a.querySelector("h3").textContent + ": " + (c ? c.value : "(not ruled)"));
+    });
+    var other = document.getElementById("n9").value.trim();
+    if (other) { lines.push(""); lines.push("Notes: " + other); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

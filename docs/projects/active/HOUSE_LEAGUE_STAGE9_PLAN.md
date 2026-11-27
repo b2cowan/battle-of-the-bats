@@ -198,6 +198,14 @@ has not allocated to house league, and a league admin does **not** change *open*
 and" is struck). **How** the club allocates to house league (to the program as a whole, or straight to each division and
 team) was not ruled: it is ask **9d2·15**, open.
 
+**⚖ Narrowed 2026-11-27 (owner: "they should be able to do it without permits if they want to build a schedule outside of
+a permit"; then "all as recommended").** The amendment above still holds **on a place the club holds a permit for**: a
+league admin uses only the time the club gave, and can ask for more. It no longer reaches a place the club holds no
+permit for, where a league admin adds house league's own time and builds the same way. The same rulings widen 9d2·3
+(Generate games also asks games each, the first week and one game a week, with three drafts), amend 9d2·11 ("Generate
+the rest") and add a By team view to 9d2·12. Record and stages: `SCHEDULING_END_TO_END_PLAN.md` §2 (rulings 1, 3, 4, 6,
+10, 11) and §2.1.
+
 - **9d2·1** C: a division's schedule is a draft until Publish schedule, which emails its families once. After that, changes
   wait under Changes to send and go live and are emailed together on ✓. An urgent cancel or postpone sends at once from the
   game. No unpublish.

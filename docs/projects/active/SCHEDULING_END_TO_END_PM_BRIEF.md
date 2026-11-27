@@ -1,0 +1,80 @@
+# Scheduling, end to end — PM brief
+
+**Plan:** [SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md) · **Walk and drawings:**
+[SCHEDULING_END_TO_END_WALK.html](SCHEDULING_END_TO_END_WALK.html) (https://claude.ai/artifact/BJDG47ant8E6a2VLHkfa7G)
+· owner rulings 2026-11-27.
+
+## What changes
+
+**For the volunteer who builds a house league schedule.**
+
+- **Generate games asks their questions.** How many games does each team play, which week do games start, and does a team
+  play at most once a week. The choices are worked out from the time the division has, so "13 games, one a week" is one
+  of them. Today the only choice is every team once or twice.
+- **They choose between three drafts.** Each has a score and a short list of what it does well and what it does not, such
+  as "late games not taken evenly". They can read the chosen draft by team, by week, or as a grid of who plays whom,
+  before anything is saved. Today there is one draft, the same every time.
+- **They can see the schedule by team.** A By team view on the Schedule tab: each team's games, home and away, how many
+  of its opponents it meets, late games, practices and next game. A Team filter shows one team's whole season. Four
+  figures sit above the schedule: games, games each, open game slots, practices.
+- **They see each team's practices before handing them out,** and practices are counted afterwards.
+- **When a game has to move, the open times are listed** in the game's own window, with the ones where both teams are
+  free first.
+- **They can change their mind.** "Start over" clears a draft. "Generate the rest" fills time that arrives mid-season.
+- **They can build outside a permit.** A league that books its own school field adds that time itself and builds the same
+  way. On a place the club holds a permit for, they still use only the time the club gave them.
+- **Every division is on one page,** with what is still to do in amber.
+
+**For the club admin.**
+
+- Empty pages name the next step: venues before permits, permits before a schedule, and what happens after a schedule is
+  saved.
+- The club's setup page gains three steps: add your venues, add your permits, hand out the time.
+- The club's schedule says what house league did with the time it was given.
+- A club one person runs gives a season its time from the season, without a detour.
+
+**Later, each with its own drawing.** A game length for each division. A rep coach marking a club-given slot as a home
+game. A Schedules permission for a field scheduler who is not a club admin. A rep team's families told when the club
+changes a practice.
+
+## Why it matters
+
+Building the schedule is the hardest job a house league volunteer does in the product, and today it gives them the least
+help. The club's scheduler and the tournament's scheduler both show several drafts and explain each one. House league's
+makes one, fills the earliest dates, leaves the end of the season empty without saying so, and offers no way to start
+again. The only table of each team's numbers is folded inside another window, and it does not count opponents or
+practices.
+
+Around that, nothing tells a first-time club that venues, permits, the club's schedule and the house league schedule are
+one job done in that order. Each step is found by running into it.
+
+## Who sees what
+
+- **League admins, and the owner or an admin running a league,** get everything in the first list.
+- **The steps and the doors that change things** show only to someone who runs the season. Anyone who can read the season
+  reads By team, the figures and the Overview table.
+- **"Give this season time"** shows to an owner or admin. A league admin keeps "Ask for time".
+- **Coaches and families** see no change in the first seven stages. The four later items reach them.
+- **Plans:** no change. Everything shows wherever house league and the club's schedule already do.
+
+## Priority
+
+High. It is the product's weakest step for the house league customer, and the owner named it as the part that matters
+most. The recommended start is the two stages with nothing to redo later: the dead ends and wrong sentences, then seeing
+the schedule by team.
+
+## Success looks like
+
+- A convenor with 13 Tuesdays and six teams gets 13 games each, one a week, in one pass, and no game is added by hand.
+- Before saving, they can say how many games each team has, how many are at home, and how often each pair meets.
+- After saving, "when do the Twins play" and "how many practices do the Rays have" are each one press.
+- A draft they do not like is gone in one step.
+- A rained-out game gets a new date from a list, without a refusal.
+- A new club reaches a first schedule without help, because each empty page names the next step.
+- A league admin on a town permit still cannot take time the club has not given.
+
+## What is still open
+
+- A go to build. The rulings settled the asks; no stage has started.
+- How Milton's rep teams get their home-game diamonds today, which the home-game item waits on.
+- Four smaller calls listed in the plan (§2.2), each put with its stage's drawing.

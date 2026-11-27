@@ -383,6 +383,14 @@
       "next": "The walk, the census and the end state in one publish: today's rep-team screens walked for Milton on a phone and a computer, every team list drawn once as level, then age, then teams side by side, and a four-level club drawn to test it.",
       "remains": "The structure itself (levels, real age groups, an optional side such as Purple or White), people who run a level with a /legal look, every admin team list redrawn as one set, and the public Teams page drawn with the website project. Seven calls of yours come back from the drawing.",
       "waitsOn": [], "finishesAfter": [],
-      "youOwe": ["Ask Milton Bats how their VP of Rep and VP of Select split the work (teams, tryouts, schedules, money, families, emails), and paste it into the plan for the drawing session"] }
+      "youOwe": ["Ask Milton Bats how their VP of Rep and VP of Select split the work (teams, tryouts, schedules, money, families, emails), and paste it into the plan for the drawing session"] },
+    { "id": "scheduling-end-to-end", "name": "Scheduling, end to end: building a house league schedule", "track": "product", "state": "open", "checked": true,
+      "files": ["SCHEDULING_END_TO_END_PLAN.md","SCHEDULING_END_TO_END_PM_BRIEF.md","SCHEDULING_END_TO_END_WALK.html"], "ledger": ["Scheduling end to end"],
+      "goals": ["quality"], "lane": "later", "order": 57, "phase": "Planning",
+      "stage": "Now: walked from every seat and drawn; all 17 asks ruled as recommended on 27 Nov; the plan is written in eight stages → Next: your go to build, starting with the dead ends and wrong sentences, then seeing a schedule by team",
+      "next": "Your go to build the first two stages: the dead ends and wrong sentences across permits, schedules and house league, then the By team view, the Team filter and the four figures on the season's Schedule tab.",
+      "remains": "Eight stages, each with its own go. First the two that nothing later reworks. Then Generate games asking how many games each team plays, with three scored drafts, Start over and Generate the rest; each team's practices shown before they are handed out; open times listed when a game moves; a league adding its own time outside a permit; and the steps on the screen for a first-time club. Last, four items that each need their own drawing: a game length for each division, rep home games, a Schedules permission, and telling a rep team's families when the club changes a practice.",
+      "waitsOn": [], "finishesAfter": [],
+      "youOwe": ["Say how Milton's rep teams get their home-game diamonds today (the home-game item is drawn once you do)", "Say go on the first two stages, or name a different start"] }
   ]
 }

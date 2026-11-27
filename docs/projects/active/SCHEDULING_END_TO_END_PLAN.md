@@ -1,0 +1,357 @@
+# Scheduling, end to end — plan
+
+**Owner rulings 2026-11-27** (all binding; §2). Walk, findings and drawings:
+[SCHEDULING_END_TO_END_WALK.html](SCHEDULING_END_TO_END_WALK.html), artifact
+https://claude.ai/artifact/BJDG47ant8E6a2VLHkfa7G (round 2, after the /design check). PM brief:
+[SCHEDULING_END_TO_END_PM_BRIEF.md](SCHEDULING_END_TO_END_PM_BRIEF.md). Status lives on the board (`scheduling-end-to-end`).
+
+## 0. Why this exists
+
+The owner asked for a walk of scheduling from a town permit to a family's calendar, from every seat, and then named the
+part that matters most: **making the house league admin's life as easy as possible when building a schedule.**
+
+What the walk found, in two sentences. Permits, the club's schedule and the house league schedule are three good tools
+that each explain themselves, and no screen says they are one job, in what order, or whose turn it is. And the tool the
+league admin builds with gives far less help than the other two schedulers: one choice, one draft, no start over, and a
+per-team summary folded inside another window.
+
+## 1. The owner's words
+
+**The ask (2026-11-27):** "do a detailed walkthrough of how we schedule games and practices from end to end, starting at
+permits, to the club allocating time, to the house league admin allocating times to games and practices, to publishing.
+is the workflow clear to all users? is anything missing? are we showing the right screens? for a first time user, is it
+clear how the process works? is it flexible enough to accomodate different scheduling scenarios?"
+
+**After round 1 (2026-11-27):** "the house league admin needs to be able to set the games/practices schedules for house
+league once the permits have been granted and time allocated. they should be able to do it without permits if they want
+to build a schedule outside of a permit like they can today. one thing I didn't see and is the part I am the most curious
+about is improving the user experience and information presented to the house league admin who is creating the schedule.
+is it easy for them to understand how to generate games/practices? can they see summarized information after a schedule is
+made like the club admins can on the scheduler (i.e. number of games for each team, number of distinct opponents for each
+team, number of games/practices scheduled for each, etc.). that is the main part of the workflow that I am concerned with
+the most, making the life of the house league admin as easy as possible when building these schedules."
+
+**The ruling (2026-11-27), on the 17 asks of round 2:** "all as recommended, write the plan and PM brief, this looks much
+better."
+
+## 2. Rulings
+
+Each ask's recommended option, as the asks page worded it. "Drawn" names the screen on the artifact (tab 3 holds D–G,
+tab 6 holds A–C).
+
+| # | Ruling | Drawn | Stage |
+|---|---|---|---|
+| 1 | **A By team view on the season's Schedule tab, as a fourth view, with a Team filter on the other three.** Four views means the white view switch becomes the olive View pill on this page (the standing rule: a switch holds three), as the club schedule page has it. | E | 2 |
+| 2 | **A figures band on the Schedule tab once a division has games, on every view:** games, games each, open game slots, practices. Under the toolbar, about 72px. | E | 2 |
+| 3 | **Generate games asks how many games each team plays, the first week, and at most one game a week.** The choices for games each are worked out from the division's time. | D | 3 |
+| 4 | **Three scored drafts with a ticked list each, and "Three more drafts"**, laid out as the club's New schedule lays out its drafts. | D | 3 |
+| 5 | **"Start over" removes a division's draft games after a question, and Generate games is offered again.** A draft only, never a published schedule. | not drawn | 3 |
+| 6 | **"Generate the rest" places the games still to be played into time that arrives mid-season, as drafts.** | not drawn | 3 |
+| 7 | **Practice time shows each team's practices before they are handed out.** | F | 4 |
+| 8 | **Moving a game, or dating a postponed one, lists the division's open times, both teams free first.** | G | 5 |
+| 9 | **Every division's schedule in one table on the season's Overview.** | G | 2 |
+| 10 | **A league admin is free anywhere the club holds no permit. On a permitted place they use only the time the club gave, and can ask for more.** | G | 6 |
+| 11 | **A schedule outside a permit is built by "Add time of our own" in House league's time, then the same Generate games and Practice time.** One way to build, not two. | G | 6 |
+| 12 | **A club one person runs: "Give this season time" opens from the season, straight into the short form.** | A (step one) | 6 |
+| 13 | **The league admin sets each division's game length inside its game time.** A database review comes before it is drawn. | not drawn | 8 |
+| 14 | **The steps still to do show on the season's Schedule tab until the division has games; then the figures band takes their place.** | A | 7 |
+| 15 | **A coach can mark a club-given slot as a home game. The time and place stay the club's.** | not drawn | 8 |
+| 16 | **A "Schedules" permission the owner can give a member, the way Accounting is given.** | not drawn | 8 |
+| 17 | **A club change to a team's practice reaches its families through the notice a coach's own change already sends.** Through /legal first. | not drawn | 8 |
+
+### 2.1 Earlier rulings these change
+
+A build session reading an older plan must not apply the older text unqualified. Pointers were added to the two plans
+marked †.
+
+| Earlier ruling | Where it is recorded | What 2026-11-27 changes |
+|---|---|---|
+| The amendment of 2026-10-27: "we can't have the house league people allowed to click any day or time before the club allocates the time they choose to allocate to them." | `HOUSE_LEAGUE_STAGE9_PLAN.md` §0h † | **Narrowed, not reversed** (10, 11). Its reason is a diamond the club holds a permit for and has not finished allocating. It still holds on a permitted place. It no longer reaches a place the club holds no permit for. |
+| 9d2·3: Generate games "only pairs teams: once or twice through". | `HOUSE_LEAGUE_STAGE9_PLAN.md` §0h | Widened (3, 4): games each, first week, one a week, three drafts. It still never picks a day, time or place outside the division's game time. |
+| 9d2·11: "A published division adds games one at a time." | `HOUSE_LEAGUE_STAGE9_PLAN.md` §0h | Amended (6): "Generate the rest" for time that arrives later. |
+| 9d2·12: List · Week · Month. | `HOUSE_LEAGUE_STAGE9_PLAN.md` §0h | A fourth view, By team (1). |
+| Who builds the club's schedules: owner and admin (Stage 11 Ask 3; the gate's own comment cites Ask 6). | `CLUB_PERMITS_AND_SCHEDULER_PLAN.md` line 221 †; `lib/club-schedule-gate.ts` | Amended (16): a Schedules permission a member can be given. |
+| "Only the club can move or remove this practice." | `lib/club-schedule-words.ts:43` | **Unchanged.** Ruling 15 lets a coach say what a slot is used for; the time and place stay locked. |
+| The club gives house league its time as a whole; the league admin divides it (9d2·15). | `HOUSE_LEAGUE_STAGE9_PLAN.md` §0h | **Unchanged.** |
+
+### 2.2 Not ruled
+
+- **A go to build.** "All as recommended" ruled the asks. No stage has a build go.
+- **The order of the stages.** §5 is a recommendation by dependency and rework risk.
+- **Ask 15a:** how Milton's rep teams get their home-game diamonds today. Ruling 15 is recorded; its drawing waits on this
+  answer, because if the town or league assigns those diamonds outside the club's permits the gap is smaller than it looks.
+- **Every new sentence on the drawings.** They are placeholders; `/marketing` settles them at each stage.
+- **Shapes that were never drawn** (5, 6, 13, 15, 16, 17, and the Stage 8 items). Each needs its own drawing and asks
+  before it is built.
+- **Questions that came up while planning** (owner calls, to be put with the stage's drawing):
+  1. *A place the club schedules without a permit* (time typed into a club schedule). Ruling 10 says "holds no permit".
+     Is time on such a schedule that the club has not given also the club's? (Stage 6.)
+  2. *One number for games each.* Schedule health has its own "Games per team" rule per division. Ruling 3 adds the same
+     number to Generate games. Recommended: Generate's number becomes the division's plan, so the health score and the
+     draft agree. (Stage 3.)
+  3. *Generate the rest on a published division:* do the new games wait in Changes to send like any change, or go out in
+     their own send? (Stage 3.)
+  4. *Start over and practices:* recommended that it removes draft games only and never touches practices. (Stage 3.)
+
+## 3. What the walk found
+
+Evidence is file and line as read on 2026-11-27. **O** = opened by the planning session. **L** = a helper's reading, a
+lead: open the code before building on it.
+
+### 3.1 The league admin's build (G)
+
+| # | Finding | Evidence | |
+|---|---|---|---|
+| G1 | One choice (Once / Twice). No games each, first week, weekly limit or dates to skip. | `components/admin/kit/club/league/schedule/GenerateGamesWindow.tsx:281-314` | O |
+| G2 | Games fill the earliest slots; the season's end is left open and never counted. | `lib/league-game-generator.ts:18-19` (header), `planGames` `:190-299` | O |
+| G3 | One draft, identical every time (teams sorted by name, no randomness). | `lib/league-game-generator.ts:191-192` | O |
+| G4 | No start over. Generate is offered only while a division has no game rows; no bulk delete. | `schedule/page.tsx:1241-1248`, `:1307`; `lib/league-generate-server.ts:63-67` (L) | O |
+| G5 | "Schedule health N." alone in the check; a games-per-team rule set in health lowers it unexplained. | `GenerateGamesWindow.tsx:320-325`; `schedule/generate/route.ts:38,57` (L) | O |
+| G6 | Before saving, a flat list of games is the only detail. | `GenerateGamesWindow.tsx:326-341` | O |
+| G7 | Four traps: "N games a week" counts slots; the bye hint is by round while the warning is by week; giving time inside the window saves on Next; the page stays on the old division after saving another. | `GenerateGamesWindow.tsx:219-221`, `:133-146`, `:257`; `lib/league-game-generator.ts:168-181`, `:461`; `schedule/page.tsx:1495-1499` | L |
+| G8 | The only per-team table is a fold in Schedule health, every division at once: Games, Home–away, Byes, Prime time, Places. | `LeagueHealthWindow.tsx:148-173`; `lib/league-schedule-health.ts:366-395` | O |
+| G9 | Nothing counts opponents or how often two teams meet. | no "opponent" in `lib/league-schedule-health.ts`, `lib/league-game-generator.ts` | O |
+| G10 | No one-team view. Views are List, Week, Month; the filter is Games / Practices. | `schedule/page.tsx:632-635`, `:866-870` | O |
+| G11 | Practices are never counted. The preview before hand-out is one sentence; the plan's rows are computed and not drawn. | `PracticeTimeWindow.tsx:114-137`; `lib/league-practice-time.ts:236-307` | O |
+| G12 | House league's time has no totals: slots used by games against slots open. | `HouseLeagueTimeWindow.tsx:215-231` | L |
+| G13 | No roll-up across divisions. The Overview's Divisions table is Born in, Players, Price, Early bird. | `DivisionsBlock.tsx:62-132` | L |
+| G14 | "Pick one of its open times" with no list of them. | `lib/league-game-place.ts:46`; `lib/league-schedule-words.ts:98-99` | O |
+| G15 | No swap and no drag; a form, one game. | `schedule/GameWindow.tsx:330-407` | L |
+| G16 | A handed-out practice cannot be adjusted for one team. | `practices/PracticeWindow.tsx:18-20`, `:86-90` | L |
+
+### 3.2 The chain, from all five seats (F)
+
+| # | Finding | Evidence | |
+|---|---|---|---|
+| F1 | Venues come first and nothing says so; Add permit's Venue list has no door to the library. | `components/admin/kit/club/PermitWindows.tsx:396-401` | O |
+| F2 | The club's setup steps are board, teams, coaches, public, budget. | `lib/club-setup-words.ts:6-14`; no "permit", "venue" or "schedule" in `lib/club-checklist.ts` | O |
+| F3 | One door from a permit to a schedule, at the foot of the permit's window, owner or admin only. | `PermitWindows.tsx:681-682`, `:990-995` | O |
+| F4 | Two dead ends on a phone: that door, and "Start one with New schedule." | `app/[orgSlug]/admin/schedules/page.tsx:89`, `:192` | O |
+| F5 | The Permits list files a permit by the year it starts. | `lib/permit-server.ts:220` | O |
+| F6 | A house-league-only club reads the rep-only sentence; the one naming both programs is unused there. | `lib/club-schedule-words.ts:88-89`; `schedules/page.tsx:189`, `:195` | O |
+| F7 | Editing a permit's time under a live schedule gives no warning. | `app/api/admin/org/permits/route.ts:279-293` | L |
+| F8 | One slot length per club schedule; a game is "the length of a slot". | `NewScheduleWindow.tsx:1241-1246`; `lib/league-game-generator.ts:434` | O |
+| F9 | Only an owner or admin builds a club schedule. | `lib/club-schedule-gate.ts:21` | O |
+| F10 | A club schedule makes practices only. | `supabase/migrations/326_the_club_hands_out_its_time.sql:579-582` | O |
+| F11 | Only a final club schedule gives house league time; league admins hear by notification, not email. | `lib/league-time.ts:12-17`; `lib/league-time-handoff.ts:92` | O |
+| F12 | An owner who runs the league is told "the club hasn't given…", with no door, on a desk only; "Give house league time" lands on the Schedules list. | `seasons/[seasonId]/page.tsx:286-296`; `schedule/page.tsx:1195`, `:1484` | O |
+| F13 | House league's time, Practice time and Generate games are in the Tools menu. | `schedule/page.tsx:1299-1308` | O |
+| F14 | Generate works once per division. | `schedule/page.tsx:1241-1245` | O |
+| F15 | A make-up is re-dated by hand. | `schedule/GameWindow.tsx:470-477` | L |
+| F16 | Close a place leaves practices "Not changed here". | `lib/place-closure-window.ts:533`, `:547` | O |
+| F17 | No check for a coach with two teams, or a team's practice against its game. | no "coach" in `lib/league-schedule-health.ts` | O |
+| F18 | A league admin's game must be on game time; a practice can go anywhere. | `lib/league-game-place.ts:46`; `schedule/page.tsx:383-547` (L) | O |
+| F19 | The older generator is still in the code. | `schedule/page.tsx:240-379`; `schedule/generate/route.ts:135` onward | O |
+| F20 | After final, a rep coach's only move is Hand back. In flight: the fields project. | `lib/club-schedule-coach.ts:203-227` | L |
+| F21 | A coach cannot see the club's open time. In flight: the fields project. | `lib/venue-clash-lookup.ts:263-289` | L |
+| F22 | The coach's email says "slots", the screen says "practices". | `lib/club-schedule-words.ts:415-431`, `:668-671` | L |
+| F23 | Publishing copies no coach; the coach's page is read-only. | `lib/league-schedule-mail.ts:38` | L |
+| F24 | A rep family is told nothing the club does; two sentences say otherwise. | `lib/club-schedule-words.ts:48`, `:53`, `:431`; `lib/family-guardian.ts:40` | O |
+| F25 | The public house league schedule has no team filter and no subscribe. | `app/[orgSlug]/league/[seasonSlug]/schedule/page.tsx:50-60` | L |
+| F26 | One place for a family with a child in each program is behind the family sign-in. In flight: the family app. | `app/(consumer)/family/page.tsx:39` | L |
+| F27 | Six phrases for telling people; "draft" and "part" mean three things each. | `lib/club-schedule-words.ts`, `lib/league-schedule-words.ts`, `lib/league-time.ts` | L |
+
+## 4. The end state
+
+**Build to the drawings.** The artifact's tabs 3 and 6 are the specification for everything marked drawn in §2; each note
+carries a NEW / REWORDED / UNCHANGED tag. What follows is the same thing in words, for a reader without the page.
+
+### 4.1 The league admin
+
+- **Generate games, step 2** (the shipped 640px window): the division on the left and its team count on the right; three
+  dropdowns in a row, *Each team plays*, *First games*, *In one week, a team plays*. *Each team plays* offers every team
+  once, every team twice, one a week for as long as the time lasts, and another number (a number field appears). One line
+  always says how many slots the choice uses, how many it leaves open and until when, and that a full season leaves none
+  for a make-up. A choice that does not fit shows the amber notice at once with today's words, and the lime becomes
+  *Give U12 more time*. The lime otherwise reads *Generate drafts*.
+- **Generate games, the drafts** (the 1,024px window, the club's layout): cards down the left, each a name, a score out of
+  100 and a line per measure (ticked, or amber); *Three more drafts* under them; the chosen draft read beside them by
+  *By team*, *By week* or *Who plays whom* (three options, the white switch). The score is the Schedule health score. A
+  problem every draft shares shows as an amber notice above the cards. Footer: what saving does, *Back*, *Save N games*.
+- **The Schedule tab:** the view control is the olive View pill with List, Week, Month and By team. Under the toolbar, once
+  the division has games, a four-figure joined band: Games, Each team, Open game slots, Practices. Practices is a door to
+  Practice time for whoever runs the season; Open game slots is a door to their list when there are any. Things to look at
+  stay on the Schedule health button.
+- **By team:** one row a team: Games, Home, Away, Opponents ("5 of 5"), Late games, Practices, Next game, Against. A figure
+  that is off is amber. A row opens the List with the Team filter set to that team. *Who plays whom* opens under the table.
+  Team and Show are absent on this view. After games are played, Games reads as played and still to play.
+- **Team filter:** on List, Week and Month, beside Division and drawn the same way.
+- **Practice time:** under the result line, a row a team: Practices, and a count at each start time (with more than three
+  start times: Earliest, Latest, In between).
+- **A game's form:** under Where, *Open times for {division}* as rows to pick; picking one fills Date, Time, End time and
+  Where. A row that would have a team play twice that day says so in amber and can still be picked.
+- **House league's time:** a door at its foot opens a level, *Add time of our own*: Place, Days, Each slot, From, Until,
+  First day, Last day; a line counts the slots; *Cancel*, *Add this time*. The time joins as Not given yet. On a place the
+  club holds a permit for, it answers with the permit's name and *Ask for time*.
+- **The season's Overview:** a *Schedules* section under Divisions: Division, Teams, Game time, Games, Schedule, Practices,
+  Families told. Amber where something is still to do. A row opens that division's Schedule tab. Hidden while the season
+  is getting ready.
+- **The steps:** on the Schedule tab, for the division picked, until it has games: the steps still to do, drawn from the
+  shipped "Before you open registration" checklist. Step one names who the admin is waiting on.
+- **On a phone:** the band's figures are rows; By team joins Week and Month in the View drawer as a list of rows; windows
+  are full screen.
+
+### 4.2 The club admin
+
+- **Permits, empty, with no venues:** "Add a venue first" and an outline door to the Venue library (the screen's lime stays
+  Add permit). With venues: today's words plus what comes next. Add permit's Venue list ends with "Add a venue…".
+- **Schedules, empty:** says where a schedule starts, that it gives three drafts, and that sending is a separate step. On a
+  phone, where New schedule is absent by ruling, it says New schedule opens on a computer; so does the permit's door.
+- **The setup page:** three steps join the five, on a plan with permits: Add your venues, Add your permits, Hand out the
+  time. The same three appear in "Still to do" on an admin's Overview.
+- **The club schedule's page:** once final and holding house league time, one quiet line says how much house league holds
+  and what it has done with it, with a door to the season.
+
+## 5. Stages
+
+Recommended order. Each stage is its own build session with its own go.
+
+### Stage 1 — Doors and words
+**Covers.** Every dead end and wrong sentence, no new shapes.
+- The Permits and Schedules empty states and the phone lines (drawn, tab 6 B). `app/[orgSlug]/admin/permits/page.tsx:300`,
+  `lib/permit-words.ts:362-363`, `schedules/page.tsx:188-195`, `lib/club-schedule-words.ts:733-734`.
+- Use the sentence that names both programs when there is nothing to schedule (`club-schedule-words.ts:89`).
+- The Permits list shows a permit in every fiscal year it runs in, not only the year it starts (`lib/permit-server.ts:220`).
+- "Give house league time" opens New schedule with House league ticked, the way an ask's door does
+  (`lib/league-time-handoff.ts:134-145`), from `schedule/page.tsx:1195` and `:1484`. The owner's "no time" line on the
+  season's Overview gets its door (`seasons/[seasonId]/page.tsx:286-296`).
+- The two family sentences say what is true (`club-schedule-words.ts:48`, `:431`). `/legal` reads the new wording.
+- Generate games' four traps (G7), and the dotted time line said as a sentence (`lib/league-time.ts:567-570`).
+- Export on the season's Schedule tab is absent, not greyed, while a division has no games (`schedule/page.tsx:1282`).
+- Remove the older generator (F19), **after** confirming no organization holds house league without the club's schedule
+  (the three plans that carry one carry the other; check granted entitlements, counts only on production).
+- Leads to open first: a permit saves with no blocks (`lib/permit-form.ts:84-94`); three refusals still say "Venue library"
+  (`app/api/admin/org/permits/route.ts:58,145,276`); "field" used of gyms and courts in permit words.
+
+**Closes** F1, F3–F6, F19, F22, G7, part of F12 and F24. **Gates:** `/marketing` for every sentence, `/legal` for the two
+family sentences, `/docs`, `/review`. **Done when** no screen in the chain ends without naming the next step.
+
+### Stage 2 — See the schedule by team
+**Covers.** Rulings 1, 2, 9. Reads only; nothing about how a schedule is made changes.
+- Per-team facts in one place. Today's are in `lib/league-schedule-health.ts:366-395` (games against plan, postponed, home,
+  away, byes, places, the rarest time). **New:** opponents met and of how many, meetings per pair, games at each start
+  time (late games), practices per team in the season and a week. Find where a division's practices are read before
+  designing the count (lead).
+- The View pill with four views (`schedule/page.tsx:632-635`; the club schedule page's pill is the pattern,
+  `app/[orgSlug]/admin/schedules/[scheduleId]/page.tsx:748-878`). The phone's View drawer gains By team.
+- The Team filter beside Division (`schedule/page.tsx:1434-1437`); a `team` address parameter beside `division`.
+- The band: `JoinedBand` (`components/admin/kit/club/schedules/ScheduleParts.tsx:56`), four tiles. Open game slots = the
+  division's game slots (`lib/league-time-server.ts`) less the ones a game holds (`lib/league-game-place.ts:53-61`).
+- The Overview's Schedules section, under `DivisionsBlock`.
+- Schedule health keeps its Team detail fold; decide at the build whether it points to By team.
+- A finished season reads in place and locked (Q16): every piece here is a read, so it shows there unchanged.
+
+**Closes** G8–G13. **Owes:** the phone frames for the band and By team (not drawn). **Gates:** `/design` on those,
+`/marketing`, `/docs`, `/review`. **Tests:** the per-team facts as a pure function with the drawn fixture (6 teams, 39
+games: rows sum to 13, home to 39, the pair grid symmetric). **Done when** a league admin can answer "how many games,
+against whom, how many practices" for any team without opening a window.
+
+### Stage 3 — Generate games asks the real questions
+**Covers.** Rulings 3, 4, 5, 6.
+- The generator (`planGames`, `lib/league-game-generator.ts:190-299`) takes games each (cycling the round robin and
+  stopping part-way through a round), a first week and a weekly limit, and still places only into the division's game
+  time. Today's "once" and "twice" are two of its values.
+- Drafts: the same plan from different team orders, each scored by the league health rules. **The save must write the
+  draft the admin chose:** the route plans again on the server from its own read before it writes
+  (`lib/league-game-generator.ts:4-5`), so a draft carries a seed from the check to the save.
+- The drafts step follows the club's (`NewScheduleWindow.tsx:1972-2080`, `Schedules.module.css:206-240`) in the `xwide`
+  window (`components/shared/KitDialog.module.css:59-65`). The window is `medium` for steps 1 and 2.
+- Start over: a division's draft games removed in one step, refused once the division is published.
+- Generate the rest: a division with games is offered Generate again when its game time has open slots and its teams are
+  under the plan.
+
+**Closes** G1–G6, F14. **Owes:** drawings and asks for Start over and Generate the rest, and owner questions 2, 3 and 4
+of §2.2. **Gates:** `/design`, `/marketing`, `/docs`, `/review`; `/dba` only if a draft's seed or the plan is stored.
+**Tests:** generator units for each choice (13 each over 39 slots uses every slot once; one a week never places a team
+twice in a week; a first week leaves earlier slots open; the same seed gives the same draft). **Done when** a convenor
+can ask for the season they have in mind and choose between drafts they can read.
+
+### Stage 4 — Practices you can see first
+**Covers.** Ruling 7. The plan's rows already exist (`planPractices`, `lib/league-practice-time.ts:236-307`); the window
+draws them under its result line (`PracticeTimeWindow.tsx:195-227`).
+**Closes** G11, part of G16. **Gates:** `/marketing`, `/docs`, `/review`. **Done when** the admin sees each team's count
+and start times change as the three settings change.
+
+### Stage 5 — Moving a game
+**Covers.** Ruling 8, in the game's form (`schedule/GameWindow.tsx:330-407`) and in Give it a new date.
+**Closes** G14, F15. **Check first:** `HOUSE_LEAGUE_INSEASON_TRUST_PLAN.md` (scoped in June, waiting on its own go) for
+overlap. **Gates:** `/design` on the phone form, `/marketing`, `/docs`, `/review`. **Done when** the refusal that says
+"pick one of its open times" can be answered from the same window.
+
+### Stage 6 — Time of its own
+**Covers.** Rulings 10, 11, 12.
+- Where own time is stored is the first decision, with `/dba`. Recommended, to be argued there: it is a club schedule that
+  house league owns, final when it is added, with no permit, so every reader that already works (the calendar, the clash
+  check, House league's time, Generate games) keeps working. The standing rule is one model of time
+  (`CLUB_PERMITS_AND_SCHEDULER_PLAN.md` line 219). "Give it to house league" already saves and finalizes in one step
+  (`app/api/admin/schedules/route.ts:126-155`, lead).
+- The permit test: a place and time inside one of the club's permits is refused with the permit's name and Ask for time.
+- One rule for placing by hand: a league admin's single game or practice follows the same line (`lib/league-game-place.ts:46`
+  for games; the practice form is unrestricted today, `schedule/page.tsx:383-547`, lead).
+- Ruling 12 rides here: "Give this season time" from the season.
+
+**Closes** F12, F18. **Owes:** owner question 1 of §2.2; the whole-window drawing with its states. **Gates:** `/dba`
+before the drawing, `/design`, `/marketing`, `/docs`, `/review`. **Done when** a league with a school field builds its
+season without the club's schedule, and a league on a town permit still cannot take time the club has not given.
+
+### Stage 7 — The path on the screen
+**Covers.** Ruling 14 and tab 6's screens A, B (the setup page) and C.
+- The steps on the Schedule tab (the shipped checklist: `seasons/[seasonId]/page.tsx:244-282`,
+  `components/admin/kit/club/league/LeagueSeason.module.css:46-61`, `:201-203`). After Stages 3 and 6 its steps are: time,
+  the division's part of it, teams published, games; then the band takes over.
+- Three steps on the club's setup page (`components/admin/kit/club/ClubSetupKit.tsx:150-171`,
+  `lib/club-setup-words.ts`, `lib/club-checklist.ts`) and in "Still to do".
+- The house league line on the club schedule's page, drawn as a quiet line, not an amber one.
+
+**Closes** F2, F11, F13. **Gates:** `/design` (the steps are redrawn once Stages 3 and 6 have settled them),
+`/marketing`, `/docs`, `/review`.
+
+### Stage 8 — Wider
+Each item is its own drawing and asks before any build.
+- **A game length per division** (13): `/dba` first, since a division then cuts its own game time the way Practice time
+  cuts practice time.
+- **Rep home games** (15): waits on ask 15a.
+- **A Schedules permission** (16): the gate is `lib/club-schedule-gate.ts`; every door that reads it follows.
+- **Rep families told** (17): through the family notice a coach's change sends (`lib/family-notify.ts`). `/legal` before
+  the drawing, as it changes what the product emails people.
+- From the walk, not yet asked: practices in a weather closure (F16; plan it with "Cancel a day across programs" in the
+  ideas backlog), a check for a coach with two teams (F17), swapping two games (G15), adjusting one team's handed-out
+  practice (G16), the house league coach copied at publish (F23).
+
+### Why this order
+- Stage 1 has no shape decisions and removes the dead ends.
+- Stage 2 only reads what exists, so nothing later reworks it, and Stage 3's draft cards reuse its per-team facts.
+- Stages 4 and 5 are small and stand alone.
+- Stage 6 changes where time can come from; Generate games reads slots the same way either side of it.
+- Stage 7 follows 3 and 6 because both change the steps its list names.
+
+## 6. Rules for every build session
+
+1. **The drawing comes first.** A stage whose shape is drawn builds to it. A stage or item marked "owes" publishes its
+   drawing as an artifact and gets its asks ruled before any code. Every drawing goes through `/design` before hand-off.
+2. **Argue from the code.** §3's lines are a starting point. Anything marked L is opened before it is built on.
+3. **Never a second way to build a schedule.** The older "when and where" generator is not revived (ruling 11).
+4. **The words:** the unit is "slot"; times read "8:00 a.m."; a new cell or list holds no dotted joins; no door is drawn
+   disabled; one lime per screen and per window.
+5. **Records in the same commit:** the board line, the help articles (`/docs`: `lib/help-content/house-league.tsx`
+   "Generate a house league schedule" and "House league's time"; `org.tsx` permits and club schedules), and the QA
+   ledger's walk when one is owed.
+6. **No pricing or plan change is in this project.** Every piece shows wherever house league and the club's schedule
+   already show.
+
+## 7. Related work
+
+| Project | Why it matters here |
+|---|---|
+| Club schedules: part of a permit, same time, coach trades | Its Stages 3–5 answer F20 and F21. The same-time rule also reaches Practice time; build Stage 4 here with that in view. |
+| Family accounts (the signed-in family app) | Answers F26; where F25's subscribe belongs. Ruling 17 does not wait for it. |
+| Every tournament game on a real venue (widened to every schedule) | "Add time of our own" picks a real place; keep to its rule on typed places. |
+| House league in-season trust | Possible overlap with Stage 5. |
+| After-launch club work | The free-time view across permits, and coaches entering their own permits. |
+
+## 8. Records
+
+- **This plan** holds the rulings and the stages. **The board** holds the status.
+- **The artifact** is the walk and the drawings; its asks tab shows the rulings.
+- **Pointers added 2026-11-27:** `HOUSE_LEAGUE_STAGE9_PLAN.md` §0h and `CLUB_PERMITS_AND_SCHEDULER_PLAN.md` line 221.
+- When a stage is built, its section here gains the commit and the walk number, and the board line moves in that commit.

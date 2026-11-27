@@ -218,7 +218,7 @@ calendar and in the clash check; what a head coach, a house-league admin and a f
 |---|---|---|
 | **One model of the club's time** — a block (venue, facility, days, hours, date range) a permit records and a schedule hands out; never two slot models | Stage 11 Ask 2, 2026-10-08 | §5.1 |
 | **A finalized club slot on a team's schedule is the club's own booking, read-only to the coach**; the coach keeps arrival, notes, attendance, the lineup; the coach can hand a slot back, which frees it | Stage 11 Ask 1, 2026-10-08; D3 amended narrowly | §5.6 |
-| **Who builds and finalizes:** owner and admin for any team or program; a league admin for house league's own teams; a head coach reads the schedule that includes their team, never edits it | Stage 11 Ask 3 | §5.3, §5.6 |
+| **Who builds and finalizes:** owner and admin for any team or program; a league admin for house league's own teams; a head coach reads the schedule that includes their team, never edits it. ⚖ Amended 2026-11-27: a "Schedules" permission the owner can give a member, the way Accounting is given, is ruled (`SCHEDULING_END_TO_END_PLAN.md` ruling 16, its Stage 8) | Stage 11 Ask 3 | §5.3, §5.6 |
 | **Time only** — practice, training and facility time; game pairing stays with house league's and the tournament's generators | Stage 11 Ask 4 | §5.3 |
 | **The release waits for both stages** | Stage 11 Ask 5 (against the recommendation), 2026-10-08 | §7 |
 | **League Plus and both Club bands carry the scheduler**, alike, never an upgrade lever | Stage 11 Ask 6; `BUSINESS_DECISIONS.md` 2026-10-08 | Ask 4 |
