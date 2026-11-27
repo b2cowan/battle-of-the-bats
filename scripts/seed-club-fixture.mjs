@@ -200,21 +200,27 @@ const LAKESHORE_SPONSORS = [
   { id: 's-hall', name: 'Hall Real Estate' },
   { id: 's-summit', name: 'Summit Physio', link: 'https://example.com/lynx/summit-physio', endsOn: '2025-12-31', mark: { top: 'Summit', bottom: 'Physio', colour: '#243B57' } },
 ];
-async function lakeshoreSponsorRows(clubId) {
+/** A sponsor's logo: `mark` drawn into a small PNG, stored where the admin's upload route puts one; its public address. */
+let logoBucketReady = false;
+async function uploadSponsorMark(clubId, mark) {
   const sharp = (await import('sharp')).default;
-  const { data: buckets } = await db.storage.listBuckets();
-  if (!buckets?.some(b => b.name === 'org-logos')) die('sponsor logo bucket', (await db.storage.createBucket('org-logos', { public: true })).error);
+  if (!logoBucketReady) {
+    const { data: buckets } = await db.storage.listBuckets();
+    if (!buckets?.some(b => b.name === 'org-logos')) die('sponsor logo bucket', (await db.storage.createBucket('org-logos', { public: true })).error);
+    logoBucketReady = true;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 160 72">
+    <circle cx="34" cy="36" r="17" fill="${mark.colour}"/>
+    <text x="62" y="33" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="${mark.colour}">${mark.top}</text>
+    <text x="62" y="51" font-family="Arial, sans-serif" font-size="15" fill="${mark.colour}">${mark.bottom}</text></svg>`;
+  const path = `${clubId}/sponsors/${crypto.randomUUID()}.png`;
+  die('sponsor logo upload', (await db.storage.from('org-logos').upload(path, await sharp(Buffer.from(svg)).png().toBuffer(), { contentType: 'image/png', upsert: false })).error);
+  return db.storage.from('org-logos').getPublicUrl(path).data.publicUrl;
+}
+async function lakeshoreSponsorRows(clubId) {
   const rows = [];
   for (const { mark, ...row } of LAKESHORE_SPONSORS) {
-    if (mark) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 160 72">
-        <circle cx="34" cy="36" r="17" fill="${mark.colour}"/>
-        <text x="62" y="33" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="${mark.colour}">${mark.top}</text>
-        <text x="62" y="51" font-family="Arial, sans-serif" font-size="15" fill="${mark.colour}">${mark.bottom}</text></svg>`;
-      const path = `${clubId}/sponsors/${crypto.randomUUID()}.png`;
-      die('sponsor logo upload', (await db.storage.from('org-logos').upload(path, await sharp(Buffer.from(svg)).png().toBuffer(), { contentType: 'image/png', upsert: false })).error);
-      row.logoUrl = db.storage.from('org-logos').getPublicUrl(path).data.publicUrl;
-    }
+    if (mark) row.logoUrl = await uploadSponsorMark(clubId, mark);
     rows.push(row);
   }
   return rows;
@@ -229,6 +235,19 @@ async function seedLakeshoreSponsors(clubId) {
     die('sponsor place', (await db.from('club_sponsor_places').insert({ org_id: clubId, sponsor_id: data.id, kind: 'club', ends_on: s.endsOn ?? null, source: 'typed' })).error);
   }
 }
+// Public tournament pages · Sponsors Part 1 — UAT Rep Club's tournament's sponsors (`--tournament-sponsors`,
+// `addTournamentSponsors`): seven show on its Overview, one ended yesterday.
+const TOURNAMENT_SPONSOR_PACKAGE = 'Tournament weekend partner';
+const TOURNAMENT_SPONSORS = [
+  { name: 'Bronte Park Pizza', link: 'https://example.com/rep-club/bronte-park-pizza', mark: { top: 'Bronte Park', bottom: 'Pizza', colour: '#9A2B1F' } },
+  { name: 'Miller Foods', link: 'https://example.com/rep-club/miller-foods', mark: { top: 'Miller', bottom: 'Foods', colour: '#2F5D2B' }, alsoClub: true },
+  { name: 'Oakridge Dental', link: 'https://example.com/rep-club/oakridge-dental', mark: { top: 'Oakridge', bottom: 'Dental', colour: '#14595C' } },
+  { name: 'Ace Sports Supply', link: 'https://example.com/rep-club/ace-sports' },
+  { name: 'Milton Ford', link: 'https://example.com/rep-club/milton-ford', mark: { top: 'Milton', bottom: 'Ford', colour: '#243B57' }, endsIn: 60 },
+  { name: 'Cedar Ridge Landscaping', mark: { top: 'Cedar Ridge', bottom: 'Landscaping', colour: '#5B4A1E' } },
+  { name: 'Lakeview Insurance', link: 'https://example.com/rep-club/lakeview-insurance', mark: { top: 'Lakeview', bottom: 'Insurance', colour: '#3B2F6B' }, deal: true },
+  { name: 'Northside Roofing', link: 'https://example.com/rep-club/northside-roofing', mark: { top: 'Northside', bottom: 'Roofing', colour: '#6B2F2F' }, endsIn: -1 },
+];
 const REP_ONLY_OWNER = {
   name: 'Dana Whitfield',
   email: (process.env.UAT_REP_ONLY_OWNER_EMAIL ?? 'uat-rep-only-owner@uat-rep-club.local').toLowerCase(),
@@ -355,6 +374,15 @@ const tournamentGamesArg = process.argv.find(a => a === '--tournament-games' || 
 if (tournamentGamesArg) {
   head(`Club Tier Stage 7d — the tournament's games for ${ORG_NAME} (added; nothing rebuilt)`);
   await addTournamentGames(tournamentGamesArg.endsWith('=finished') ? 'finished' : 'upcoming');
+  head('Done');
+  process.exit(0);
+}
+
+// ── Public tournament pages · Sponsors Part 1 — `--tournament-sponsors`: ADD the club tournament's sponsors, and stop ─
+// Additive, never a reset. Re-running replaces exactly the businesses this step wrote (by name) and their deal.
+if (process.argv.includes('--tournament-sponsors')) {
+  head(`Public tournament sponsors — ${ORG_NAME}'s tournament (added; nothing rebuilt)`);
+  await addTournamentSponsors();
   head('Done');
   process.exit(0);
 }
@@ -1323,6 +1351,83 @@ async function addTournamentGames(mode = 'upcoming') {
   }
   ok(`assistant on 15U AAA (schedule editing, no Register for tournaments): ${ASSISTANT.email} / ${DEFAULT_PASSWORD}`);
   ok(`tournament games (${mode}): 15U published, ${games.length} games ${start} → ${end} — 15U AAA plays 4 (vs Guelph, at Milton, vs Oakville, the final at Milton)${finished ? '; finishes 2nd of 4' : ''}`);
+}
+
+/**
+ * Public tournament pages · Sponsors (Part 1, §7a) — the club tournament's sponsors, for the strip at the foot of its
+ * Overview. Eight businesses, every shape the walk needs: seven show (one with no logo, so its tile is its name; one from
+ * a deal; one also on the club's home strip; one with a last day two months out) and one ended yesterday (never shown).
+ * The tournament moves between its moments with `--tournament-games[=finished]`; a finished one keeps its strip.
+ *
+ * The deal is an OFFERED deal whose "Your logo on our website" line is ticked — the product's own rule for a deal's place
+ * (`dealPlaceUp`, lib/club-sponsorship-deals.ts: paid, or that line ticked). A paid one is written only by the payment
+ * functions, which a fixture does not fake. The list itself is TOURNAMENT_SPONSORS, beside the Lakeshore club's.
+ */
+async function addTournamentSponsors() {
+  const org = await one('find org', db.from('organizations').select('id').eq('slug', ORG_SLUG).single());
+  const tourn = await one('find tournament', db.from('tournaments').select('id, name, slug').eq('org_id', org.id).eq('slug', `uat-rep-club-invitational-${Y}`).single());
+  const names = TOURNAMENT_SPONSORS.map(s => s.name);
+
+  // Re-run: exactly what this step wrote — the deal first (a business with a deal can't be removed), its package, then
+  // the businesses (their places go with them) and their logo files.
+  const prior = await one('find prior sponsors', db.from('club_sponsors').select('id, logo_url').eq('org_id', org.id).in('name', names));
+  // Checked BEFORE anything is deleted, so a refusal leaves the fixture whole: only this step's own offered deal goes. A
+  // deal a walk invoiced or paid (its payments would go, their book lines would not), or one on another business that
+  // took this package (the package can't be removed under it), stops the re-run instead.
+  const pkgs = await one('find prior package', db.from('club_sponsorship_packages').select('id').eq('org_id', org.id).eq('name', TOURNAMENT_SPONSOR_PACKAGE));
+  const priorIds = new Set(prior.map(s => s.id));
+  const touching = [
+    ...(prior.length ? await one('deals on the businesses', db.from('club_sponsor_deals').select('id, sponsor_id, state, package_name').eq('org_id', org.id).in('sponsor_id', [...priorIds])) : []),
+    ...(pkgs.length ? await one('deals on the package', db.from('club_sponsor_deals').select('id, sponsor_id, state, package_name').eq('org_id', org.id).in('package_id', pkgs.map(p => p.id))) : []),
+  ];
+  const notOurs = touching.filter(d => !priorIds.has(d.sponsor_id) || d.state !== 'offered' || d.package_name !== TOURNAMENT_SPONSOR_PACKAGE);
+  if (notOurs.length) {
+    console.error(`✗ Refusing to re-run: ${notOurs.length} deal(s) on these businesses or on "${TOURNAMENT_SPONSOR_PACKAGE}" moved past the seeded offer (a walk invoiced, paid or offered one). Rebuild with --reset.`);
+    process.exit(1);
+  }
+  if (prior.length) {
+    die('clear deals', (await db.from('club_sponsor_deals').delete().eq('org_id', org.id).in('sponsor_id', prior.map(s => s.id))).error);
+    die('clear sponsors', (await db.from('club_sponsors').delete().eq('org_id', org.id).in('id', prior.map(s => s.id))).error);
+    const files = prior.map(s => s.logo_url?.split('/org-logos/')[1]).filter(Boolean);
+    if (files.length) await db.storage.from('org-logos').remove(files);
+  }
+  die('clear package', (await db.from('club_sponsorship_packages').delete().eq('org_id', org.id).eq('name', TOURNAMENT_SPONSOR_PACKAGE)).error);
+
+  const last = await one('last position', db.from('club_sponsors').select('position').eq('org_id', org.id).order('position', { ascending: false }).limit(1).maybeSingle());
+  let position = last?.position ?? 0;
+  const owner = board.find(p => p.key === 'OWNER');
+  const pkg = await one('package', db.from('club_sponsorship_packages').insert({
+    org_id: org.id, name: TOURNAMENT_SPONSOR_PACKAGE, price: 500, place_kind: 'tournament', logo_on_site: true, items: [],
+  }).select('id').single());
+  const ended = (s) => s.endsIn != null && s.endsIn < 0;
+  const note = (s) => [s.alsoClub && 'also on the club home', !s.mark && 'no logo: its name', !s.link && 'no link',
+    s.endsIn != null && !ended(s) && `last day ${daysFromNow(s.endsIn)}`, s.deal && `from a deal, "${TOURNAMENT_SPONSOR_PACKAGE}"`].filter(Boolean).join(', ');
+  for (const s of TOURNAMENT_SPONSORS) {
+    const logoUrl = s.mark ? await uploadSponsorMark(org.id, s.mark) : null;
+    const sp = await one(`sponsor ${s.name}`, db.from('club_sponsors').insert({
+      org_id: org.id, name: s.name, link: s.link ?? null, logo_url: logoUrl, position: ++position,
+    }).select('id').single());
+    const endsOn = s.endsIn == null ? null : daysFromNow(s.endsIn);
+    if (s.alsoClub) die('club place', (await db.from('club_sponsor_places').insert({ org_id: org.id, sponsor_id: sp.id, kind: 'club', source: 'typed' })).error);
+    let dealId = null;
+    if (s.deal) {
+      const deal = await one('deal', db.from('club_sponsor_deals').insert({
+        org_id: org.id, sponsor_id: sp.id, package_id: pkg.id, package_name: TOURNAMENT_SPONSOR_PACKAGE, package_items: [], logo_on_site: true,
+        place_kind: 'tournament', target_id: tourn.id, target_name: tourn.name, ends_on: endsOn, amount: 500, state: 'offered',
+        offered_on: daysFromNow(-14), offered_by_name: owner.name,
+      }).select('id').single());
+      // 'logo' is LOGO_ITEM (lib/club-sponsorship-deals.ts): the line whose tick puts an unpaid deal's place up.
+      die('logo line ticked', (await db.from('club_sponsor_deal_items').insert({ org_id: org.id, deal_id: deal.id, item_id: 'logo', done_by_name: owner.name })).error);
+      dealId = deal.id;
+    }
+    die(`place ${s.name}`, (await db.from('club_sponsor_places').insert({
+      org_id: org.id, sponsor_id: sp.id, kind: 'tournament', target_id: tourn.id, ends_on: endsOn, source: dealId ? 'deal' : 'typed', deal_id: dealId,
+    })).error);
+  }
+  const showing = TOURNAMENT_SPONSORS.filter(s => !ended(s));
+  ok(`${tourn.name}: ${showing.length} sponsors on its Overview strip — ${showing.map(s => (note(s) ? `${s.name} (${note(s)})` : s.name)).join(' · ')}`);
+  for (const s of TOURNAMENT_SPONSORS.filter(ended)) ok(`${s.name} ended ${daysFromNow(s.endsIn)}: on the list, never on the strip`);
+  ok(`the Overview: /${ORG_SLUG}/${tourn.slug} · sign in as ${owner.email} / ${DEFAULT_PASSWORD} for the admin preview`);
 }
 
 async function addClubPermits() {

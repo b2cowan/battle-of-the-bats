@@ -18,6 +18,8 @@ import { publicFrameHost } from '@/lib/public-frame';
 import { resolveOrgHomeHref } from '@/lib/module-entitlements';
 import { clubColourRoles } from '@/lib/club-colour-roles';
 import { directionsHref } from '@/lib/family-schedule-format';
+import { tournamentSponsorsFor } from '@/lib/club-sponsorships-server';
+import { sponsorsWithoutLinks } from '@/lib/club-sponsorships';
 import TournamentOverview from '@/components/public/TournamentOverview';
 
 /**
@@ -41,7 +43,7 @@ export default async function TournamentHomeContent({
 }) {
   const readOptions = { admin: true };
   // The independent reads in one round trip; the games read needs the divisions.
-  const [allAnnouncements, divisions, allTeams, venues, href] = await Promise.all([
+  const [allAnnouncements, divisions, allTeams, venues, href, sponsorsNow] = await Promise.all([
     getAnnouncements(tournament.id, readOptions),
     getDivisions(tournament.id, readOptions),
     getTeams(tournament.id, readOptions),
@@ -49,7 +51,14 @@ export default async function TournamentHomeContent({
     // The public pages are spelled for the address the visitor is on (a club's own web address has no club name in it);
     // the admin preview is always on our host.
     orgLinks(orgSlug),
+    // The sponsors strip (§7a): this tournament's places showing today, every moment. A failed read costs the strip, never
+    // the page.
+    tournamentSponsorsFor(org.id, tournament.id, org.planId).catch(error => {
+      console.error('[tournament overview] sponsors read failed', error);
+      return [];
+    }),
   ]);
+  const sponsors = isPreview ? sponsorsWithoutLinks(sponsorsNow) : sponsorsNow;
   // Only published divisions' games — an unpublished schedule never reaches this page (D1).
   const { games: allGames, withheld: scheduleWithheld } = await readPublicGames(tournament.id, divisions);
   const now = tournamentToday();
@@ -155,6 +164,7 @@ export default async function TournamentHomeContent({
       champions={champions}
       afterDoors={afterDoors}
       host={host}
+      sponsors={sponsors}
       hostColours={{ fill: clubRoles.fill, onFill: clubRoles.onFill, edge: clubRoles.edge }}
     />
   );

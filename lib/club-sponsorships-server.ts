@@ -9,10 +9,9 @@ import { fetchAll, fetchAllIn } from './supabase-paging';
 import { upsertOrgPublicSiteContent } from './db';
 import { ORG_LOGO_BUCKET } from './org-image-limits';
 import { parseSponsorLogoUrl } from './sponsor-logo';
-import { hasPlanFeature } from './plan-features';
 import { tournamentToday, ORG_TIME_ZONE } from './timezone';
 import {
-  EMPTY_SETTINGS, homeStrip, placeShowing,
+  EMPTY_SETTINGS, homeStrip, placeShowing, tournamentSponsorsShow, tournamentStrip,
   type ClubSponsor, type PackageInput, type SponsorInput, type SponsorPlace, type SponsorPlaceKind, type SponsorshipPackage,
   type PlaceTargets, type SponsorshipSettings, type PublicSponsor,
 } from './club-sponsorships';
@@ -24,6 +23,7 @@ type PlaceRow = { id: string; sponsor_id: string; kind: SponsorPlaceKind; target
 type SponsorRow = { id: string; name: string; logo_url: string | null; link: string | null; position: number };
 
 const placeOf = (r: PlaceRow): SponsorPlace => ({ id: r.id, kind: r.kind, targetId: r.target_id, endsOn: r.ends_on, source: r.source, dealId: r.deal_id });
+const sponsorOf = (r: SponsorRow, places: SponsorPlace[]): ClubSponsor => ({ id: r.id, name: r.name, logoUrl: r.logo_url, link: r.link, position: r.position, places });
 
 /** Every sponsor of the club, in the club's order, each with its places (oldest first). */
 export async function readSponsors(orgId: string): Promise<ClubSponsor[]> {
@@ -35,9 +35,7 @@ export async function readSponsors(orgId: string): Promise<ClubSponsor[]> {
   if (p.error) throw p.error;
   const by = new Map<string, SponsorPlace[]>();
   for (const r of (p.data ?? []) as PlaceRow[]) by.set(r.sponsor_id, [...(by.get(r.sponsor_id) ?? []), placeOf(r)]);
-  return ((s.data ?? []) as SponsorRow[]).map(r => ({
-    id: r.id, name: r.name, logoUrl: r.logo_url, link: r.link, position: r.position, places: by.get(r.id) ?? [],
-  }));
+  return ((s.data ?? []) as SponsorRow[]).map(r => sponsorOf(r, by.get(r.id) ?? []));
 }
 
 export async function readSponsor(orgId: string, id: string): Promise<ClubSponsor | null> {
@@ -48,7 +46,7 @@ export async function readSponsor(orgId: string, id: string): Promise<ClubSponso
   if (s.error) throw s.error;
   if (p.error) throw p.error;
   const r = s.data as SponsorRow | null;
-  return r ? { id: r.id, name: r.name, logoUrl: r.logo_url, link: r.link, position: r.position, places: ((p.data ?? []) as PlaceRow[]).map(placeOf) } : null;
+  return r ? sponsorOf(r, ((p.data ?? []) as PlaceRow[]).map(placeOf)) : null;
 }
 
 /** How many club places show today: the home strip's count, without reading the list. */
@@ -288,9 +286,37 @@ const publicOf = (s: ClubSponsor): PublicSponsor => ({ id: s.id, name: s.name, .
 export async function publicSponsorsFor(orgId: string, planId: OrgPlan | null | undefined, now: Date = new Date()): Promise<{ home: PublicSponsor[]; about: PublicSponsor[] }> {
   const today = tournamentToday(now, ORG_TIME_ZONE);
   const list = await readSponsors(orgId);
-  const tournamentsShow = !!planId && hasPlanFeature(planId, 'advanced_tournament_branding');
+  const tournamentsShow = tournamentSponsorsShow(planId);
   const about = list.filter(s => s.places.some(p => placeShowing(p, today) && (p.kind !== 'tournament' || tournamentsShow)));
   return { home: homeStrip(list, today).map(publicOf), about: about.map(publicOf) };
+}
+
+/**
+ * A tournament's sponsors now, for the strip at the foot of its Overview (Public tournament pages §7a): the places on THIS
+ * tournament, showing today, in the list's order, at most 20 (`tournamentStrip`) — and none at all unless the
+ * organization's plan carries the branding gate. One read: this tournament's places, each with its sponsor (a page every
+ * family opens); only the name, logo and link leave the server.
+ */
+export async function tournamentSponsorsFor(orgId: string, tournamentId: string, planId: OrgPlan | null | undefined, now: Date = new Date()): Promise<PublicSponsor[]> {
+  if (!tournamentSponsorsShow(planId)) return [];
+  const today = tournamentToday(now, ORG_TIME_ZONE);
+  const { data, error } = await supabaseAdmin.from('club_sponsor_places')
+    .select('id, sponsor_id, kind, target_id, ends_on, source, deal_id, created_at, s:club_sponsors!club_sponsor_places_sponsor_id_fkey!inner(id, name, logo_url, link, position)')
+    .eq('org_id', orgId).eq('kind', 'tournament').eq('target_id', tournamentId)
+    // The sponsor's own organization too (the foreign key is the sponsor's id alone), as divisionSponsorsFor asks.
+    .eq('s.org_id', orgId)
+    // A fixed order under the sort by position (stable), so two sponsors at one position never swap at the 20th tile.
+    .order('created_at').order('id');
+  if (error) throw error;
+  // A sponsor can hold this tournament twice (a typed place and a deal's): one entry, both places.
+  const by = new Map<string, ClubSponsor>();
+  for (const r of (data ?? []) as unknown as (PlaceRow & { s: SponsorRow })[]) {
+    const place = placeOf(r);
+    const sponsor = by.get(r.s.id);
+    if (sponsor) sponsor.places.push(place);
+    else by.set(r.s.id, sponsorOf(r.s, [place]));
+  }
+  return tournamentStrip([...by.values()], tournamentId, today).map(publicOf);
 }
 
 /** Each division's sponsors showing today, for the "Sponsored by" line under its name (ask 1). */

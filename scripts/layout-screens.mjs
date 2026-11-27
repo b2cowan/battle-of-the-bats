@@ -2053,6 +2053,10 @@ export const SCREENS = [
    */
   { id: 'pubt-overview',          session: 'anon', path: () => '/stage2-cedar-valley/winter-warmup',               ready: '[data-public-frame-band]',
     route: 'app/[orgSlug]/[tournamentSlug]' },
+  // Public tournament pages · Sponsors (§7a): the club tournament with its sponsors strip — seven tiles, one a name only
+  // (scripts/seed-club-fixture.mjs --tournament-sponsors). The slug carries the year the fixture was BUILT; rebuild it in a new year.
+  { id: 'pubt-overview-sponsors', session: 'anon', path: () => `/uat-rep-club/uat-rep-club-invitational-${new Date().getFullYear()}`, ready: '[aria-labelledby="sponsors"]',
+    route: 'app/[orgSlug]/[tournamentSlug]' },
   { id: 'pubt-schedule-pale',     session: 'anon', path: () => '/stage1-lakeshore-lightning/fall-classic/schedule', ready: '[data-public-frame-band]',
     route: 'app/[orgSlug]/[tournamentSlug]/schedule' },
   // Stage 3: prepare + read back with seed-public-stage3-fixtures.mjs (DEV only). Each entry fails if its state is absent.

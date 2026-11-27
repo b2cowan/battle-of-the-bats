@@ -20,6 +20,8 @@ import PublicRegisterCard from './PublicRegisterCard';
 import PublicFactsList from './PublicFactsList';
 import PublicChampions from './PublicChampions';
 import PublicHostCard, { type HostCardColours } from './PublicHostCard';
+import { ClubSponsorStrip } from './ClubSponsors';
+import type { PublicSponsor } from '@/lib/club-sponsorships';
 import FollowTournamentLine from './FollowTournamentLine';
 import PublicPage from './PublicPage';
 import kit from './ClubKit.module.css';
@@ -35,7 +37,8 @@ import styles from './PublicParts.module.css';
  *     has time) → News.
  *   · AFTER THE EVENT (Part 3) — the champions first → the doors → the host card. No News here: the News tab has it.
  *
- * "Follow this tournament" sits above all three, inside the installed app only. Absent beats empty: a part with nothing
+ * Under all three, the tournament's sponsors (Public tournament pages §7a: the club home's strip, full width under both
+ * columns, absent when none is showing). "Follow this tournament" sits above all three, inside the installed app only. Absent beats empty: a part with nothing
  * in it does not render. No ticker here (the line's own page list, lib/public-ticker-pages.ts), no alerts control
  * (app-only, 2026-10-27), no Event Snapshot, no Explore row.
  *
@@ -68,6 +71,7 @@ export default function TournamentOverview({
   champions,
   afterDoors,
   host,
+  sponsors,
   hostColours,
 }: {
   orgSlug: string;
@@ -101,6 +105,8 @@ export default function TournamentOverview({
   afterDoors: { href: string; label: string; sub?: string | null }[];
   /** The host card (null = the organizer has no public club page) and the club's own colours for it. */
   host: HostCardView | null;
+  /** The tournament's sponsors showing today (`tournamentSponsorsFor`; the preview's come without links). Empty = absent. */
+  sponsors: readonly PublicSponsor[];
   hostColours: HostCardColours;
 }) {
   const gameDay = moment === 'gameDay';
@@ -197,6 +203,9 @@ export default function TournamentOverview({
         {main.some(Boolean) && <div className={styles.colMain}>{keyed(main)}</div>}
         {side.some(Boolean) && <div className={styles.colSide}>{keyed(side)}</div>}
       </div>
+      {/* The sponsors (§7a ruling 5): the page's last thing, full width under both columns on a computer, after the side
+          column on a phone, in every moment. The club home's own strip; absent when nothing is showing. */}
+      <ClubSponsorStrip sponsors={sponsors} />
     </PublicPage>
   );
 }

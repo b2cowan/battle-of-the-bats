@@ -13,7 +13,8 @@ import { between, readCode } from './_source-code.ts';
  *   · the old list column is read by nothing, and is dropped by a held migration; the logo bucket is the club logos';
  *   · the logo route is Sponsorships', opens the file, and deletes only the club's own;
  *   · the "has it ended" filter is the PUBLIC pages' loaders' — never the place's own read;
- *   · the strip is on the HOME only, the section on the About page only — never the frame, the footer or another page;
+ *   · the strip is on the HOME (and a tournament's Overview, public-tournament-sponsors.test.ts), the section on the
+ *     About page only — never the frame, the footer or another page;
  *   · sponsors are not a home section, and do not count toward "N of 4 ready", and do not open the About page;
  *   · the club's thank-you wears none of the coach money book's words.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -145,12 +146,14 @@ describe('the ended filter belongs to the public pages\' loaders', () => {
 
 describe('the strip is the home\'s and the section is the About page\'s — nowhere else', () => {
   // Board Ready Stage 6 (ask 1): a division's "Sponsored by" line, on its schedule and standings pages, joins the two.
-  it('only the home component, the About page and a division\'s schedule and standings import the sponsor parts', () => {
+  // Public tournament pages §7a (2026-11-27): a tournament's Overview draws the same strip, with that tournament's sponsors.
+  it('only the home component, the About page, a division\'s schedule and standings, and a tournament\'s Overview import the sponsor parts', () => {
     const users = [...walk('app'), ...walk('components'), ...walk('lib')]
       .filter(p => !p.endsWith('ClubSponsors.tsx') && /ClubSponsors['"]/.test(read(p)));
     assert.deepEqual(users.sort(), [
       'app/[orgSlug]/about/page.tsx', 'app/[orgSlug]/league/[seasonSlug]/schedule/page.tsx',
       'app/[orgSlug]/league/[seasonSlug]/standings/page.tsx', 'components/public/ClubSiteHome.tsx',
+      'components/public/TournamentOverview.tsx',
     ]);
   });
   it('the frame, the footer and the shared frame data know nothing of sponsors', () => {

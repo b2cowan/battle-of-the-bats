@@ -1,5 +1,10 @@
 # Public tournament pages · Sponsors — design kickoff prompt
 
+**✅ DONE 2026-11-27: drawn from the shipped sponsor list and all nine asks ruled A** (drawing
+https://claude.ai/artifact/SQ1tENdWT4PD4H3zGA21gP, rulings `PUBLIC_TOURNAMENT_SITE_REVIEW_PLAN.md` §7a). Its question A
+(a club-wide choice modelled on the look rule) was replaced by ruling 1: the existing per-person control decides. Next:
+`PUBLIC_TOURNAMENT_SPONSORS_BUILD_PROMPT.md`. The text below is the original kickoff, kept as history.
+
 **▶ UNBLOCKED 2026-11-22: Board Ready Stage 6 is drawn and ruled** (`BOARD_READY_PLAN.md` §5 Stage 6, both rounds). Its
 rulings REPLACE open questions 1 and 2 below; draw from them, do not re-ask them:
 - **Where the logo shows = one record (Stage 6 ask 1A).** A business is kept once and has *places*: a kind (the club, a

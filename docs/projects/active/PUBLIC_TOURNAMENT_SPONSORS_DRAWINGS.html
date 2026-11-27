@@ -1,0 +1,610 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Tournament sponsors</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;650;700&family=Barlow+Condensed:wght@700&family=IBM+Plex+Mono:wght@700&display=swap">
+<style>
+/* Layout: sticky tabs and view row; one station at a time; true-size product frames on a neutral desk; Today above Proposed. */
+:root{
+  --pg:#eef0f2; --pg-card:#fff; --pg-ink:#1a1e24; --pg-soft:#566070; --pg-line:#d6dbe2; --pg-acc:#2f5bd3; --desk:#d9dde3; --pg-rec:#e7edfb;
+  /* product frames: the admin warm theme and the public light frame, identical in both page themes */
+  --card:#fff; --paper:#F8F4ED; --ink:#241E15; --sec:#4A4235; --ter:#615A54; --olive:#57651E;
+  --line:rgba(70,55,30,.12); --line2:rgba(70,55,30,.20); --warn:#835006; --lime:#D9F99D; --onlime:#0f1123; --ok:#3F6212; --danger:#9F2D20;
+  --cg:#F6F5F2; --cc:#fff; --ct:#1F1B16; --cd:#6F675B; --cl:#E4E0D8; --live:#1E7B45;
+  --band:#17324d; --bandacc:#E0A526; --onband:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;color-scheme:dark}}
+:root[data-theme="dark"]{--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--pg);color:var(--pg-ink);font:14px/1.55 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pg);z-index:10}
+.wrap{max-width:2040px;margin:0 auto;padding-block:0 48px}
+header{padding-block:18px 8px}
+h1{font-size:20px;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--pg-soft);max-width:80ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--pg);z-index:9;padding-block:8px;border-bottom:1px solid var(--pg-line)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:600 13px Inter,sans-serif;padding:7px 11px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--pg-acc);border-color:var(--pg-acc);color:var(--pg-card)}
+.viewrow{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:8px;font-size:12px;color:var(--pg-soft)}
+.viewrow>span{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.track{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--pg-line);border-radius:18px;background:var(--pg-card)}
+.track button{border:0;background:none;color:var(--pg-soft);font:600 12px Inter,sans-serif;padding:5px 11px;border-radius:999px;cursor:pointer}
+.track button[aria-pressed="true"]{background:var(--pg-rec);color:var(--pg-ink)}
+section{padding-top:16px}
+.say{max-width:80ch;margin:0 0 12px}
+.pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.spec{min-width:0;max-width:100%}
+.cap{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--pg-soft);margin:0 0 6px}
+.desk{background:var(--desk);border-radius:10px;padding:12px;overflow-x:auto;max-width:100%}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--pg-acc);outline-offset:1px}
+
+/* ── public tournament frame (light) ── */
+.pub{width:1280px;background:var(--cg);color:var(--ct);border-radius:10px;overflow:hidden;font:14px/1.45 Inter,sans-serif;display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-areas:'band band' 'rail main' 'foot foot'}
+.band{grid-area:band;background:var(--band);color:var(--onband);border-bottom:3px solid var(--bandacc);display:flex;align-items:center;gap:14px;padding:14px 32px}
+.band .lg{width:44px;height:44px;border-radius:10px;background:var(--bandacc);color:var(--band);display:grid;place-items:center;font:700 16px 'Barlow Condensed',sans-serif;flex:0 0 auto}
+.band b{display:block;font:700 22px/1.15 Inter,sans-serif}
+.band small{font-size:13px;opacity:.9}
+.band .st{margin-left:12px;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:2px 9px}
+.band .si{margin-left:auto;font-weight:650;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:7px 14px}
+.rail{grid-area:rail;background:var(--cc);border-right:1px solid var(--cl);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.rail span{padding:9px 12px;border-radius:7px;font-weight:600;color:var(--ct)}
+.rail span.on{background:var(--cg);box-shadow:inset 3px 0 0 var(--bandacc)}
+.main{grid-area:main;min-width:0;padding:28px 32px 32px}
+.page{max-width:960px;display:flex;flex-direction:column;gap:24px}
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:start}
+.col{display:flex;flex-direction:column;gap:24px;min-width:0}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sh{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0}
+.sh b{font:700 16px Inter,sans-serif;color:var(--ct)}
+.sh a{font-weight:650;color:var(--ct);text-decoration:underline;font-size:14px}
+.cardx{background:var(--cc);border:1px solid var(--cl);border-radius:8px}
+.reg{padding:16px;display:flex;flex-direction:column;gap:8px}
+.reg strong{font-size:16px;color:var(--ct)}
+.reg small{color:var(--cd)}
+.pbtn{align-self:flex-start;background:var(--band);color:var(--onband);border-radius:8px;padding:10px 18px;font-weight:650;min-height:44px;display:inline-flex;align-items:center}
+.facts div{display:grid;grid-template-columns:130px 1fr;gap:12px;padding:12px 16px;border-top:1px solid var(--cl)}
+.facts div:first-child{border-top:0}
+.facts span{color:var(--cd)}
+.game{padding:12px 16px;border-top:1px solid var(--cl);display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.game:first-child{border-top:0}
+.game small{grid-column:1/-1;color:var(--cd);font-size:12px}
+.game.live{box-shadow:inset 3px 0 0 var(--live)}
+.game b{font-weight:650}
+.game em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.post{padding:14px 16px;border-top:1px solid var(--cl)}
+.post:first-child{border-top:0}
+.post b{display:block}
+.post small{color:var(--cd)}
+.host{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.host .hr{display:flex;gap:12px;align-items:center}
+.host .hi{width:44px;height:44px;border-radius:10px;background:#1F5E6B;color:#fff;display:grid;place-items:center;font:700 15px 'Barlow Condensed',sans-serif}
+.host small{display:block;color:var(--cd);font-size:12px}
+.host .hb{border:1px solid #1F5E6B;color:#1F5E6B;border-radius:8px;min-height:44px;display:grid;place-items:center;font-weight:650}
+.champ{padding:16px;display:flex;flex-direction:column;gap:4px;box-shadow:inset 3px 0 0 var(--bandacc)}
+.champ small{color:var(--cd);font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+.champ b{font-size:18px}
+.door{padding:14px 16px;border-top:1px solid var(--cl);display:flex;justify-content:space-between}
+.door:first-child{border-top:0}
+.door small{display:block;color:var(--cd)}
+.foot{grid-area:foot;background:var(--cc);border-top:1px solid var(--cl);padding:20px 32px;display:flex;flex-direction:column;gap:6px;color:var(--cd);font-size:13px}
+.foot b{color:var(--ct)}
+/* the sponsor strip: the club home's own recipe (ClubSponsors.module.css) */
+.strip{display:flex;flex-wrap:wrap;gap:12px;padding:16px}
+.tile{width:184px;min-height:72px;padding:6px 10px;border:1px solid var(--cl);border-radius:8px;background:var(--cc);display:grid;place-items:center;text-align:center;font:700 14px/1.2 Inter,sans-serif;color:#4c463d;overflow:hidden}
+.logo{height:52px;width:100%;display:grid;place-items:center;line-height:1}
+.newbit{outline:2px dashed #2f5bd3;outline-offset:4px;border-radius:8px}
+
+/* phones */
+.phone{width:402px;height:844px;border-radius:24px;border:6px solid #20242b;overflow:hidden;background:var(--cg);display:flex;flex-direction:column}
+.phone .scr{flex:1;overflow-y:auto}
+.pp{background:var(--cg);color:var(--ct);font:14px/1.45 Inter,sans-serif}
+.pp .band{padding:12px 16px;gap:10px}
+.pp .band b{font-size:17px}
+.pp .band .lg{width:36px;height:36px;font-size:13px}
+.pp .band .si,.pp .band .st{display:none}
+.ptabs{display:flex;gap:18px;background:var(--cc);border-bottom:1px solid var(--cl);padding:0 16px;height:48px;align-items:stretch;overflow:hidden}
+.ptabs span{display:flex;align-items:center;font-weight:600;white-space:nowrap}
+.ptabs span.on{box-shadow:inset 0 -3px 0 var(--bandacc)}
+.pp .main{padding:16px}
+.pp .page{gap:24px}
+.pp .strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
+.pp .tile{width:auto;min-height:64px}
+.pp .foot{padding:16px}
+.pp .facts div{grid-template-columns:110px 1fr}
+
+/* ── admin (warm kit) ── */
+.adm{width:1200px;background:var(--paper);color:var(--sec);border-radius:10px;overflow:hidden;font:14px/1.5 Inter,sans-serif;display:grid;grid-template-columns:236px minmax(0,1fr)}
+.arail{background:var(--card);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:1px;font-size:13.5px}
+.arail .ev{padding:6px 10px 12px;font:700 14px Inter,sans-serif;color:var(--ink)}
+.arail .ev small{display:block;font:400 12px Inter,sans-serif;color:var(--ter)}
+.arail .g{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--ter);padding:12px 10px 4px}
+.arail span{padding:6px 10px;border-radius:6px;color:var(--sec);font-weight:600}
+.arail span.on{background:rgba(87,101,30,.12);color:var(--olive)}
+.arail .ft{margin-top:auto;border-top:1px solid var(--line);padding-top:10px}
+.abody{padding:22px 40px 36px;min-width:0;display:flex;flex-direction:column;gap:18px;max-width:900px}
+.ah{font:700 22px Inter,sans-serif;color:var(--ink);margin:0}
+.bdoor{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.bdoor small{display:block;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--ok)}
+.bdoor b{color:var(--ink);font-size:15px}
+.cs{display:flex;flex-direction:column;gap:8px}
+.cs .ch{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cs .ch b{font:700 16px Inter,sans-serif;color:var(--ink)}
+.cs .ch p{margin:2px 0 0;color:var(--ter);font-size:13px}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--line);min-height:56px}
+.row:first-child{border-top:0}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;color:var(--ink);font-weight:650}
+.row .t small{display:block;color:var(--ter);font-size:13px}
+.row .chev{color:var(--ter)}
+.row.dim{opacity:.6}
+.thumb{width:76px;height:36px;border:1px solid var(--line);border-radius:6px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:0 0 auto;font-size:11px;color:var(--ter)}
+.thumb .logo{height:30px;transform:scale(.62);width:160%}
+.band2{padding:6px 16px;background:var(--paper);border-top:1px solid var(--line);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--sec)}
+.band2:first-child{border-top:0}
+.chip{display:inline-block;font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);border:1px solid var(--line2);background:rgba(70,55,30,.05);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip.deal{color:#1d4f8a;border-color:rgba(29,79,138,.35);background:rgba(29,79,138,.07)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+.coll{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.coll b{color:var(--ink);font-size:15px}
+.coll small{color:var(--ter);margin-left:10px}
+.lock{display:flex;gap:8px;align-items:center;min-height:44px;padding:0;font-size:13px;line-height:1.35;color:var(--ter)}
+.sw2{display:grid;grid-template-columns:1fr 1fr}
+.sw2 .row{border-top:1px solid var(--line)}
+.sw2 .row:nth-child(-n+2){border-top:0}
+.sw2 .row:nth-child(odd){border-right:1px solid var(--line)}
+.acc{width:100%;border-collapse:collapse;font-size:14px}
+.acc th{text-align:left;font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--sec);padding:8px 12px;border-bottom:1px solid var(--line)}
+.acc td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+.acc td b{color:var(--ink);font-weight:650}
+.acc td small{display:block;color:var(--ter);font-size:12.5px}
+.sel2{display:inline-block;border:1px solid var(--line2);border-radius:6px;padding:5px 28px 5px 10px;background:#fff;color:var(--ink);min-width:72px;position:relative}
+.sel2::after{content:"⌄";position:absolute;right:9px;top:3px;color:var(--ter)}
+.fold{background:var(--paper);border:1px solid var(--line);border-radius:8px;margin-top:8px}
+.fold>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 12px;border-top:1px solid var(--line)}
+.fold>div:first-child{border-top:0}
+.fold small{display:block;color:var(--warn);font-size:12px}
+.chk{display:inline-block;width:16px;height:16px;border:1.5px solid rgba(36,30,21,.5);border-radius:3px;vertical-align:-3px;margin-right:8px}
+.chk.on{background:var(--lime);border-color:var(--onlime)}
+.scrim{background:rgba(36,30,21,.28);border-radius:10px;padding:24px;display:grid;place-items:center}
+.ibtn{width:36px;height:36px;border:1px solid var(--line2);border-radius:6px;display:grid;place-items:center;background:#fff;color:var(--sec)}
+.lock .pl{font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(87,101,30,.4);color:var(--olive);border-radius:999px;padding:1px 8px;margin-left:auto}
+.btn{font:650 14px/1.25 Inter,sans-serif;padding:.45rem .9rem;border-radius:6px;min-height:36px;border:1px solid var(--line2);background:var(--card);color:var(--sec);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.lime{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.hint{color:var(--ter);font-size:13px;margin:0}
+.note{color:var(--ter);font-size:13px;margin:0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.note a{color:var(--olive);font-weight:650;text-decoration:none;white-space:nowrap}
+.sw{width:34px;height:20px;border-radius:999px;background:var(--olive);position:relative;flex:0 0 auto}
+.sw::after{content:"";position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.tb{display:flex;gap:8px;align-items:center}
+.search{border:1px solid var(--line2);border-radius:6px;background:var(--card);padding:7px 10px;width:240px;color:var(--ter)}
+.pa{background:var(--paper);color:var(--sec);font:14px/1.5 Inter,sans-serif;min-height:100%}
+.pa .top{background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;font:700 16px Inter,sans-serif;color:var(--ink)}
+.pa .abody{padding:14px 16px 24px;max-width:none}
+.pa .btn{min-height:44px}
+.pa .row{min-height:64px}
+
+/* ── windows ── */
+.win{width:560px;max-width:100%;background:var(--card);color:var(--sec);border:1px solid #CDD1BC;border-radius:12px;font:14px/1.5 Inter,sans-serif}
+.wh{padding:1.1rem 24px .3rem}
+.wh small{display:block;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--ter)}
+.wh b{font:700 18px/1.25 Inter,sans-serif;color:var(--ink)}
+.wb{padding:.6rem 24px 1rem;display:flex;flex-direction:column;gap:14px}
+.wf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding:.85rem 24px;border-top:1px solid var(--line)}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld label{font-weight:650;color:var(--ink);font-size:13.5px}
+.fld .in{border:1px solid var(--line2);border-radius:6px;padding:8px 10px;min-height:40px;color:var(--ink);background:#fff}
+.fld .in.ph{color:var(--ter)}
+.req{color:var(--danger)}
+.menu{border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(36,30,21,.12);background:#fff;overflow:hidden}
+.menu div{padding:8px 12px;border-top:1px solid var(--line)}
+.menu div:first-child{border-top:0}
+.menu b{display:block;color:var(--ink);font-weight:600}
+.menu small{color:var(--ter);font-size:12px}
+.menu .gh{background:var(--paper);font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--ter);padding:5px 12px}
+.menu .add{color:var(--olive);font-weight:650}
+.menu .sel{background:rgba(87,101,30,.08)}
+.logobox{width:160px;height:72px;border:1px solid var(--line2);border-radius:8px;display:grid;place-items:center;background:#fff;overflow:hidden}
+.logobox.empty{border-style:dashed;color:var(--ter);font-size:13px}
+.readf{display:flex;gap:14px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.readf b{display:block;color:var(--ink)}
+.readf small{display:block;color:var(--ter);font-size:13px}
+.danger{color:var(--danger);font-weight:650;background:none;border:0;padding:0;font-size:14px;align-self:flex-start}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line)}
+.tick:first-child{border-top:0}
+.tick i{width:18px;height:18px;border:1.5px solid rgba(36,30,21,.5);border-radius:3px;flex:0 0 18px;margin-top:2px}
+.tick i.on{background:var(--lime);border-color:var(--onlime);position:relative}
+.tick i.on::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--onlime);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tick b{display:block;color:var(--ink);font-weight:600}
+.tick small{display:block;color:var(--ter);font-size:12.5px}
+.pwin{background:var(--card);min-height:100%;display:flex;flex-direction:column;font:14px/1.5 Inter,sans-serif;color:var(--sec)}
+.pwin .wt{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font:700 16px Inter,sans-serif;color:var(--ink)}
+.pwin .wb{flex:1;padding:14px 16px}
+.pwin .wf{padding:12px 16px}
+.pwin .btn{min-height:44px;flex:1;justify-content:center}
+.pwin .fld .in{min-height:44px}
+.host b{font-size:20px;line-height:1.2}
+
+/* markers, differs, asks */
+.mk{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;border:0;background:#2f5bd3;color:#fff;font:700 11px Inter,sans-serif;cursor:pointer;margin-left:6px;vertical-align:middle;padding:0;text-transform:none;letter-spacing:0;flex:0 0 auto}
+body.differs .same{opacity:.22}
+dialog{border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);border-radius:12px;max-width:min(460px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h3{margin:0 0 6px;font-size:15px}
+dialog button{font:600 13px Inter,sans-serif;padding:6px 14px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg);color:var(--pg-ink);cursor:pointer}
+.ask{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;margin-bottom:10px;max-width:860px}
+.ask h3{margin:0 0 4px;font-size:14px}
+.ask p{margin:0 0 8px;color:var(--pg-soft);font-size:13px;max-width:80ch}
+.ask label{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:6px;cursor:pointer}
+.ask label.rec{background:var(--pg-rec)}
+.ask input{margin-top:4px}
+.paste{max-width:860px;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px}
+.paste textarea{width:100%;min-height:120px;font:13px/1.5 'IBM Plex Mono',monospace;background:var(--pg);color:var(--pg-ink);border:1px solid var(--pg-line);border-radius:8px;padding:10px}
+.paste button{font:650 13px Inter,sans-serif;padding:7px 14px;border-radius:7px;border:1px solid var(--pg-acc);background:var(--pg-acc);color:var(--pg-card);cursor:pointer;margin-top:8px}
+.fixed{max-width:860px;color:var(--pg-soft)}
+.fixed li{margin-bottom:4px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Sponsors on a tournament's Overview: the strip, the organizer's card, the list without a club</h1>
+  <p>Drawn 2026-11-27 from what ships today: one sponsor list per organization, where a tournament is one of a sponsor's places. <b>Ruled 2026-11-27: all nine asks as recommended (A).</b> All businesses, clubs and tournaments are made-up examples. Blue numbers open an explanation; a dashed blue outline marks what is new. The asks are on the last tab.</p>
+</header>
+
+<div class="bar">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="viewrow" id="viewrow">
+    <span id="caserow">Moment <span class="track" id="cases"></span></span>
+    <span id="lookrow">Who runs it <span class="track" id="looks"></span></span>
+    <span id="admrow">Case <span class="track" id="acases"></span></span>
+    <span id="difrow">View <span class="track" id="dif"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></span></span>
+  </div>
+</div>
+
+<section data-tab="ov">
+  <p class="say" data-say></p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · computer, 1,280 px</p><div class="desk"><div id="ov-old"></div></div></div>
+    <div class="spec"><p class="cap">Proposed · computer, 1,280 px</p><div class="desk"><div id="ov-new"></div></div></div>
+  </div>
+</section>
+
+<section data-tab="ovp" hidden>
+  <p class="say" data-say></p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · phone</p><div class="desk"><div class="phone"><div class="scr" id="ovp-old"></div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · phone</p><div class="desk"><div class="phone"><div class="scr" id="ovp-new"></div></div></div></div>
+  </div>
+</section>
+
+<section data-tab="adm" hidden>
+  <p class="say" data-asay></p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · the tournament's Public site page</p><div class="desk"><div id="adm-old"></div></div></div>
+    <div class="spec"><p class="cap">Proposed</p><div class="desk"><div id="adm-new"></div></div></div>
+  </div>
+</section>
+
+<section data-tab="admp" hidden>
+  <p class="say">The same card on a phone, and the window it opens. A window on a phone is a full screen with a back arrow (the One window rule), as the Sponsors tab's window is today.</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · the Public site page</p><div class="desk"><div class="phone"><div class="scr" id="admp-page"></div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · Add a sponsor</p><div class="desk"><div class="phone"><div class="scr" id="admp-win"></div></div></div></div>
+  </div>
+</section>
+
+<section data-tab="win" hidden>
+  <p class="say">The window the tournament card opens, for someone who does not open the club's Sponsorships. It reuses two shipped pieces: the business picker from <b>Offer a deal</b>, and the logo box and last-day field from the Sponsors tab's window. A business is picked from the club's one list first, so nobody types it twice.</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">A · Picking the business</p><div class="desk" id="w-a"></div></div>
+    <div class="spec"><p class="cap">B · A new business</p><div class="desk" id="w-b"></div></div>
+    <div class="spec"><p class="cap">C · One already in the club's list</p><div class="desk" id="w-c"></div></div>
+    <div class="spec"><p class="cap">D · A row on the card, after "Change this sponsor"</p><div class="desk" id="w-d"></div></div>
+  </div>
+</section>
+
+<section data-tab="club" hidden>
+  <p class="say">The club's own Sponsors tab, at 20 sponsors and a dozen tournaments. Where a sponsor shows is already set here today, with a tournament as one of its places. Two things strain at this size: a row that lists every place in one dotted line, and a tournament picker that can't tell two tournaments with the same name apart.</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · Sponsorships › Sponsors</p><div class="desk"><div id="club-old"></div></div></div>
+    <div class="spec"><p class="cap">Proposed</p><div class="desk"><div id="club-new"></div></div></div>
+  </div>
+  <div class="pair" style="margin-top:16px">
+    <div class="spec"><p class="cap">Today · the "Shows on" picker, open</p><div class="desk" id="pick-old"></div></div>
+    <div class="spec"><p class="cap">Proposed</p><div class="desk" id="pick-new"></div></div>
+  </div>
+</section>
+
+<section data-tab="org" hidden>
+  <p class="say">An organization that runs only tournaments (Tournament Plus) has no club site and no Sponsorships, so today it has nowhere to keep a sponsor at all. Proposed: one <b>Sponsors</b> page beside Tournaments, the same list and window as a club's, where "Shows on" offers only its tournaments. No deals, packages or invoices (display only, as ruled). Each tournament's Public site page also gets the card from tab 3.</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · the organization's screens</p><div class="desk"><div id="org-old"></div></div></div>
+    <div class="spec"><p class="cap">Proposed</p><div class="desk"><div id="org-new"></div></div></div>
+  </div>
+</section>
+
+<section data-tab="who" hidden>
+  <p class="say">Who may put a sponsor on a club's tournament (ask 1). There is no "tournament organizer" role. A club gives a person the Tournaments program, then turns each of twelve controls on or off for them, and can limit them to some tournaments. One of their twelve On/Off controls already decides who changes a tournament's public site. Proposed: the same control also covers its sponsors, and says so.</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · Manage member › Tournaments</p><div class="desk" id="who-old"></div></div>
+    <div class="spec"><p class="cap">Proposed</p><div class="desk" id="who-new"></div></div>
+  </div>
+</section>
+
+<section data-tab="asks" hidden>
+  <p class="say">Ranked by how much each one changes. The shaded choice is the recommendation. Pick one per ask; the block at the foot fills in as you choose. Copy it and paste it back.</p>
+  <div id="asklist"></div>
+  <div class="paste">
+    <p class="cap">Paste-back</p>
+    <textarea id="pb" readonly aria-label="Your rulings, to paste back"></textarea>
+    <label for="pbn" class="cap" style="display:block;margin-top:8px">Notes (optional)</label>
+    <textarea id="pbn" aria-label="Notes" style="min-height:60px"></textarea>
+    <button type="button" id="copy">Copy</button> <span id="copied" class="cap"></span>
+  </div>
+  <h3 style="font-size:14px;margin:20px 0 6px">Fixed whatever you choose</h3>
+  <ul class="fixed">
+    <li>The strip is the club home's own: the heading "Sponsors", equal tiles, a logo contained and never cropped, the name as text when there is no logo, the whole tile a link opening a new tab, two a row on a phone. No tiers.</li>
+    <li>It is absent when nothing is showing: no heading, no placeholder. It follows the Tournament Plus branding gate, so a free event never shows it.</li>
+    <li>A paid deal for a tournament puts its logo on that tournament's strip by itself, as it does on the club home today. A deal's place is changed on the deal, never on the tournament's card.</li>
+    <li>The admin preview of the Overview shows the strip with its links switched off, as it does the host card.</li>
+    <li>/legal: nothing new is collected from a business. A tournament-only organization now keeps a business's name, logo and link, as a club already does. No review needed for the drawing; the build's privacy-policy check covers it.</li>
+  </ul>
+</section>
+</div>
+
+<dialog id="dlg"><h3 id="dt"></h3><p id="dp"></p><form method="dialog"><button>Close</button></form></dialog>
+
+<script>
+const NOTES={
+ 1:['The strip, at the foot','The club home\'s own strip, unchanged: heading "Sponsors", tiles 184 px wide and at least 72 tall, the logo contained in 52 px. On a computer it runs full width under both columns, the foot of the page above the footer (ask 5).'],
+ 2:['Why not in the side column','At 1,200 px the Overview has two columns and the host card and News sit in the narrow right one, about 390 px. A strip there gives two tiles a row beside a tall left column, and on game day it would sit under the scores. Full width keeps it the page\'s last thing, as on the club home.'],
+ 3:['Same order on every moment','Before: register, facts, host, News, then sponsors. Game day: the games, results, News, host, then sponsors. After: champions, final standings, host, then sponsors. The plan\'s order (§5) already put sponsors last in each.'],
+ 4:['The strip ignores the band','A tournament with its own colours keeps the strip neutral: white tiles on the page ground, the club\'s line colour. A sponsor\'s logo is never tinted to match an event.'],
+ 5:['Phone: two a row','The club home\'s phone recipe: two equal tiles a row, 8 px apart, at least 64 px tall. It sits after the side column\'s last part, so on a phone it is the page\'s last section before the footer.'],
+ 6:['A tournament with no club','No host card. Sponsors follow News before the event and the final-standings doors after it.'],
+ 7:['The card, on the page that already owns the look','The tournament\'s Public site page already holds what families see: which pages, the look, the logo. Sponsors are one more thing on the same public page, so they join it as the last section. Its rows are the Sponsors tab\'s rows.'],
+ 8:['From a deal','A paid deal\'s place shows here with the Deal chip. Opening it says the club changes the place or the last day on the deal. Nobody changes a paid place from the tournament.'],
+ 9:['Where the list lives','The card shows this tournament\'s part of the club\'s one list. People who open Sponsorships get the door; everyone else reads that the club keeps the list there.'],
+ 10:['Locked on a free event','Ruled: Sponsors is shown locked and names Tournament Plus. Proposed as its own section with the shipped lock line, so the feature is seen where it would live (ask 4).'],
+ 11:['Empty: one line and the button','Nothing on the Overview, since an empty part is absent. The card says where a sponsor would show.'],
+ 12:['Search the list first','The shipped business picker: the club\'s sponsors with a grey line saying where each shows now, and "+ New business" at the foot. Picking an existing one means nobody types the same business twice (the reason the one-list ruling gave).'],
+ 13:['A new business','Name, logo and link, as on the Sponsors tab. It joins the club\'s one list with this tournament as its only place. The club sees it on its Sponsors tab.'],
+ 14:['Last day on this tournament','The shipped date field. Empty means it stays on after the tournament ends, so the finished Overview still thanks them (ask 7).'],
+ 15:['Shared details stay with the club','Its name, logo and link also show on the club home and elsewhere, so a tournament\'s organizer can\'t change them from here (ask 3). A business that shows only on this tournament, and isn\'t from a deal, stays fully changeable.'],
+ 16:['Take it off, never delete','The window opens read-only, as the Sponsors tab\'s does, and "Change this sponsor" opens this. "Take it off this tournament" is new words: the Sponsors tab\'s "Remove sponsor" deletes the business from the whole list, which a tournament must not do. The business stays in the club\'s list, with its other places.'],
+ 17:['Today: one dotted line','A sponsor with four places reads "The club · Spring Classic 2026 · Fall Frenzy 2026 · U13 · until Dec 31, 2026", which breaks the list standard (a dot only in a quiet caption, two items at most) and runs long.'],
+ 18:['Proposed: a count','One or two places keep their names ("The club and Spring Classic 2026"). Three or more read "4 places". The window lists each place on its own row, as it does today.'],
+ 19:['Finished, said plainly','A finished tournament\'s sponsors still show on its Overview until their last day, so the row stays under Showing and says the tournament is finished.'],
+ 20:['Dates under each tournament','Today a tournament is its name alone. Proposed: its dates on the grey line, the same two-line picker. Finished tournaments are still left out unless one is already set.'],
+ 21:['One page beside Tournaments','The organization\'s short sidebar has Tournaments and Settings & access. Sponsors joins them, on Tournament Plus only. On the free plan the page is not there; the event\'s Public site page shows the lock.'],
+ 22:['Shows on: only tournaments','No "The club", no divisions or teams. Everything else is the club\'s window: name, logo, link, a place and a last day per row.'],
+ 23:['The control that decides','Under Tournaments, each person has twelve On/Off controls. This one lets them change a tournament\'s public site: its pages, look and logo. Proposed: it also lets them put sponsors on the tournaments they open, and its words say so. The owner and admins have it on; a staff member starts with it off, and the club turns it on for one person at a time ("Changed for Dana"). The tournament ticks below it limit which tournaments that is.'],
+ 24:['Nothing else changes','Deals, packages, invoices and the whole list stay with Sponsorships, which is its own access (Stage 6 ask 12).']
+};
+const mk=n=>`<button type="button" class="mk" data-n="${n}" aria-label="Note ${n}">${n}</button>`;
+/* made-up businesses: a logo is a small lettering specimen, drawn the way a real one sits contained in the tile */
+const S={
+ nor:{n:'Northshore Pizza',l:'<span style="font:700 22px/1 Georgia,serif;color:#b23a2e;font-style:italic">Northshore</span><span style="font:700 10px/1 Inter;color:#b23a2e;letter-spacing:.3em;display:block;margin-top:3px">PIZZA</span>'},
+ blu:{n:'Bluewater Credit Union',l:'<span style="font:700 15px/1.05 Inter;color:#0d4f8b">bluewater<br><span style="font-weight:400;font-size:11px;letter-spacing:.08em">CREDIT UNION</span></span>'},
+ lak:{n:'Lakeview Dental',l:'<span style="font:600 19px/1 Inter;color:#2a8c82">Lakeview <b style="font-weight:700">Dental</b></span>'},
+ rid:{n:'Ridgeway Hardware',l:'<span style="font:700 24px/1 \'Barlow Condensed\',sans-serif;color:#222;background:#f2c12e;padding:4px 8px">RIDGEWAY</span>'},
+ kes:{n:'Kestrel Auto',l:'<span style="font:700 20px/1 \'Barlow Condensed\',sans-serif;color:#7a1f1f;letter-spacing:.06em">KESTREL AUTO</span>'},
+ sum:{n:'Summit Physio',l:'<span style="font:600 18px/1 Inter;color:#4b5d23">&#9650; summit<span style="font-weight:400"> physio</span></span>'},
+ cop:{n:'Copper Kettle Diner',l:null},
+ map:{n:'Maple Lane Bakery',l:'<span style="font:italic 700 18px/1 Georgia,serif;color:#8a4b14">Maple Lane</span>'}
+};
+const tile=k=>`<div class="tile">${S[k].l?`<span class="logo">${S[k].l}</span>`:S[k].n}</div>`;
+const thumb=k=>`<span class="thumb">${S[k].l?`<span class="logo">${S[k].l}</span>`:'No logo'}</span>`;
+const TS=['nor','blu','rid','lak','kes','sum','cop'];
+
+let MOM='before',LOOK='own',ACASE='club';
+const MOMS={before:'Before the event',game:'Game day',after:'After the event'};
+const LOOKS={own:'Club · own colours',club:'Club · the club\'s look',solo:'No club'};
+const ACASES={club:'Club tournament',solo:'No club',free:'Free plan',none:'No sponsors yet'};
+
+function bandVars(){return LOOK==='club'?'--band:#1F5E6B;--bandacc:#B7A24C':LOOK==='solo'?'--band:#3b2a5c;--bandacc:#e58f3c':'--band:#17324d;--bandacc:#E0A526'}
+const TNAME=()=>LOOK==='solo'?'Coastal Fastpitch Open 2026':'Spring Classic 2026';
+const TSUB=()=>LOOK==='solo'?'Jun 19–21, 2026 · Run by Coastal Fastpitch Events':'Jun 12–14, 2026 · Lions Park';
+const ST={before:'Starts in 16 days',game:'Live now',after:'Finished'};
+function band(){return `<div class="band same"><span class="lg">${LOOK==='solo'?'CF':'SC'}</span><div><b>${TNAME()}</b><small>${TSUB()}</small></div><span class="st">${ST[MOM]}</span><span class="si">Sign in</span></div>`}
+const RAIL=['Overview','Schedule','Standings','Playoffs','Teams','News','Rules','Register'];
+const sh=(t,a)=>`<p class="sh"><b>${t}</b>${a?`<a>${a}</a>`:''}</p>`;
+function parts(){
+ const host=LOOK==='solo'?'':`<div class="cardx host"><div class="hr"><span class="hi">HMB</span><div><small>Hosted by</small><b>Harbourview Minor Ball</b></div></div><span class="hb">Visit the club</span></div>`;
+ const news=`<div class="sec">${sh('News','All announcements')}<div class="cardx"><div class="post"><b>Parking at Lions Park</b><small>Use the north lot on Saturday. The south lot is closed for the farmers' market.</small></div><div class="post"><b>Schedule posted</b><small>Every division's pool games are up. Playoffs follow on Sunday.</small></div></div></div>`;
+ if(MOM==='before'){
+  return {main:`<div class="cardx reg"><strong>Registration is open</strong><small>Closes Fri, May 15 · 12 of 16 places taken</small><span class="pbtn">Register a team</span></div><div class="cardx facts"><div><span>Divisions</span>U11, U13, U15</div><div><span>Teams</span>24</div><div><span>Where</span>Lions Park</div><div><span>Schedule</span>Posted before the event</div><div><span>Rules</span>Format and rules</div></div>`,side:host+news};
+ }
+ if(MOM==='game'){
+  const g=(a,b,s,t,c)=>`<div class="game ${c||''}"><b>${a}</b><em>${s[0]}</em><b>${b}</b><em>${s[1]}</em><small>${t}</small></div>`;
+  return {main:`<div class="sec">${sh('Live now')}<div class="cardx">${g('Harbourview Hawks','Milltown Mustangs',['4','3'],'U13 · Diamond 2','live')}${g('Lakeshore Lynx','Brookfield Bears',['1','1'],'U11 · Diamond 1','live')}</div></div><div class="sec">${sh('Up next','Full schedule')}<div class="cardx">${g('Riverside Rockets','Harbourview Hawks',['',''],'10:30 a.m. · U15 · Diamond 3')}${g('Milltown Mustangs','Lakeshore Lynx',['',''],'11:45 a.m. · U11 · Diamond 1')}</div></div>`,
+   side:`<div class="sec">${sh('Latest results','All results')}<div class="cardx">${g('Brookfield Bears','Riverside Rockets',['7','2'],'Final · U13')}${g('Harbourview Hawks','Lakeshore Lynx',['5','4'],'Final · U11')}</div></div>${news}${host}`};
+ }
+ return {main:`<div class="sec"><p class="sh"><b>Champions</b></p><div class="cardx champ"><small>U13 champions</small><b>Harbourview Hawks</b><span>Beat Milltown Mustangs 6–4 in the final</span></div><div class="cardx champ"><small>U11 champions</small><b>Lakeshore Lynx</b><span>Beat Brookfield Bears 3–2 in the final</span></div></div><div class="cardx"><div class="door"><span><b>Final standings</b><small>Every division's table</small></span>›</div><div class="door"><span><b>Game results</b><small>All 58 games</small></span>›</div></div>`,side:host};
+}
+function strip(marks,phone){
+ const M=n=>marks?mk(n):'';
+ return `<div class="sec newbit">${`<p class="sh"><b>Sponsors${M(phone?5:1)}${!phone?M(2)+M(3):''}</b></p>`}<div class="cardx"><div class="strip">${TS.map((k,i)=>i===0&&!phone&&marks?tile(k).replace('</div>',M(4)+'</div>'):tile(k)).join('')}</div></div></div>`;
+}
+function foot(){return `<div class="foot same"><b>${TNAME()}</b><span>${LOOK==='solo'?'Run by Coastal Fastpitch Events':'Hosted by Harbourview Minor Ball'} · Questions: the organizer's email on the Rules page</span></div>`}
+function ov(isNew){
+ const p=parts();
+ return `<div class="pub" style="${bandVars()}">${band()}<div class="rail same">${RAIL.map((r,i)=>`<span class="${i?'':'on'}">${r}</span>`).join('')}</div><div class="main"><div class="page"><div class="cols same"><div class="col">${p.main}</div><div class="col">${p.side}</div></div>${isNew?strip(true,false)+(LOOK==='solo'?'<span style="font-size:12px;color:#6F675B">No host card '+mk(6)+'</span>':''):''}</div></div>${foot()}</div>`;
+}
+function ovp(isNew){
+ const p=parts();
+ return `<div class="pp" style="${bandVars()}">${band()}<div class="ptabs same">${RAIL.slice(0,5).map((r,i)=>`<span class="${i?'':'on'}">${r}</span>`).join('')}</div><div class="main"><div class="page"><div class="same" style="display:flex;flex-direction:column;gap:24px">${p.main}${p.side}</div>${isNew?strip(true,true):''}</div></div>${foot()}</div>`;
+}
+
+/* ── admin: the tournament's Public site page ── */
+function arail(solo){
+ const g=(t,items)=>`<span class="g">${t}</span>`+items.map(i=>`<span class="${i==='Public site'?'on':''}">${i}</span>`).join('');
+ return `<div class="arail same"><div class="ev">${solo?'Coastal Fastpitch Open 2026':'Spring Classic 2026'}<small>${solo?'Coastal Fastpitch Events':'Harbourview Minor Ball'}</small></div>${g('Operations',['Dashboard','Teams','Schedule','Results','Check-in','Staff kit','Communications','Chat'])}${g('Setup',['Event settings','Venues & facilities','Divisions','Rules & resources','Public site'])}${g('Admin',solo?['Settings & access','Tournaments']:['Tournaments'])}${solo?'':'<span class="ft">‹ Club</span>'}</div>`;
+}
+function pageTop(free){
+ return `<h2 class="ah same">Public site</h2><div class="bdoor same"><div><small>Online</small><b>See your public site</b><span style="display:block;color:var(--ter);font-size:13px">Opens in a new tab</span></div><span>↗</span></div>
+ <div class="cs same"><div class="ch"><div><b>Pages</b><p>Which pages families see on this tournament's public site.</p></div></div><div class="rows"><div class="sw2">${['Schedule','Standings','Playoffs','Teams','News','Rules','Register','Champions'].map(p=>`<div class="row"><div class="t"><b>${p}</b></div><span class="sw"></span></div>`).join('')}</div></div><div class="rows"><div class="row"><div class="t"><b>Show coaches' names</b><small>On Teams and team pages</small></div><span class="sw"></span></div></div></div>
+ ${free?'<div class="lock same"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> <span>Your logo, colours and type on this site</span><span class="pl">Tournament Plus</span></div>':'<div class="coll same"><span><b>Look</b><small>Its own colours · Barlow type</small></span>⌄</div><div class="coll same"><span><b>Logo</b><small>spring-classic.png</small></span>⌄</div>'}`;
+}
+const ROWS_T=[
+ ['blu','Bluewater Credit Union','Until Sun, Jun 14, 2026',1],
+ ['nor','Northshore Pizza','Until Sun, Jun 14, 2026'],
+ ['rid','Ridgeway Hardware','No last day'],
+ ['cop','Copper Kettle Diner','Until Sun, Jun 14, 2026']
+];
+function sponsorCard(c,phone){
+ if(c==='free')return `<div class="cs newbit"><div class="ch"><div><b>Sponsors${mk(10)}</b></div></div><div class="lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> <span>Your sponsors' logos at the foot of the Overview</span><span class="pl">Tournament Plus</span></div></div>`;
+ const add=`<span class="btn lime">+ ${phone?'Add':'Add a sponsor'}</span>`;
+ if(c==='none')return `<div class="cs newbit"><div class="ch"><div><b>Sponsors</b><p>They show at the foot of this tournament's Overview.</p></div>${add}</div><div class="rows"><div class="row"><div class="t"><small>No sponsors on this tournament yet. One you add shows at the foot of its Overview.${mk(11)}</small></div></div></div><p class="note"><span>Kept in the club's Sponsorships, with the club's other sponsors.</span><a>Sponsorships ›</a></p></div>`;
+ const solo=c==='solo';
+ const rows=ROWS_T.map(([k,n,cap,deal],i)=>`<div class="row">${thumb(k)}<div class="t"><b>${n}</b><small>${solo&&deal?'Until Sun, Jun 21, 2026':cap}</small></div>${deal&&!solo?`<span class="chip deal">Deal</span>${i===0?mk(8):''}`:''}<span class="chev">›</span></div>`).join('');
+ return `<div class="cs newbit"><div class="ch"><div><b>Sponsors${mk(7)}</b><p>They show at the foot of this tournament's Overview, in this order.</p></div>${add}</div><div class="rows">${rows}</div><p class="note">${solo?'<span>Kept with your other tournaments\' sponsors.</span><a>Sponsors ›</a>':`<span>Kept in the club's Sponsorships, with the club's other sponsors.${mk(9)}</span><a>Sponsorships ›</a>`}</p></div>`;
+}
+function adm(isNew){
+ const c=ACASE, solo=c==='solo', free=c==='free';
+ return `<div class="adm">${arail(solo||free)}<div class="abody">${pageTop(free)}${isNew?sponsorCard(c,false):''}</div></div>`;
+}
+function admp(){
+ return `<div class="pa"><div class="top">☰ Public site</div><div class="abody">${pageTop(false).replace('<h2 class="ah same">Public site</h2>','')}${sponsorCard('club',true)}</div></div>`;
+}
+
+/* ── windows ── */
+const W=(eyebrow,title,body,foot)=>`<div class="win"><div class="wh"><small>${eyebrow}</small><b>${title}</b></div><div class="wb">${body}</div><div class="wf">${foot}</div></div>`;
+const lastDay=(v,n)=>`<div class="fld"><label>Last day on this tournament${n?mk(n):''}</label><span class="in ${v?'':'ph'}">${v||'yyyy-mm-dd'}</span><p class="hint">Families see the sponsor through this day, then it leaves by itself. Leave it empty and it stays on after the tournament ends.</p></div>`;
+function winA(){return W('Sponsors · Spring Classic 2026','Add a sponsor',`<div class="fld"><label>Business <span class="req">*</span>${mk(12)}</label><span class="in">Kes|</span><div class="menu"><div><b>Kestrel Auto</b><small>Spring Classic 2025, finished</small></div><div><b>Kestrel Kids Dentistry</b><small>Not showing anywhere</small></div><div class="add">+ New business “Kes”</div></div></div>`,'<span class="btn">Cancel</span><span class="btn lime" style="opacity:.5">Add sponsor</span>')}
+function winB(){return W('Sponsors · Spring Classic 2026','Add a sponsor',`<div class="fld"><label>Business <span class="req">*</span></label><span class="in">New business: Summit Physio ✕</span></div><div class="fld"><label>Logo${mk(13)}</label><div class="logobox empty">No logo</div><span class="btn" style="align-self:flex-start">Upload a logo</span><p class="hint">JPG, PNG or WebP, up to 2 MB. Without a logo, families see the name.</p></div><div class="fld"><label>Link</label><span class="in ph">https://</span></div>${lastDay('2026-06-14',14)}`,'<span class="btn">Cancel</span><span class="btn lime">Add sponsor</span>')}
+function winC(){return W('Sponsors · Spring Classic 2026','Add a sponsor',`<div class="fld"><label>Business <span class="req">*</span></label><span class="in">Northshore Pizza ✕</span></div><div class="readf"><span class="logobox" style="width:120px;height:54px"><span class="logo" style="transform:scale(.8)">${S.nor.l}</span></span><div><b>Northshore Pizza</b><small>northshorepizza.ca</small><small>Also on your home page. The club's Sponsorships keeps its name, logo and link.${mk(15)}</small></div></div>${lastDay('2026-06-14')}`,'<span class="btn">Cancel</span><span class="btn lime">Add sponsor</span>')}
+function winD(){return W('Sponsors · Spring Classic 2026','Ridgeway Hardware',`<div class="readf"><span class="logobox" style="width:120px;height:54px"><span class="logo" style="transform:scale(.8)">${S.rid.l}</span></span><div><b>Ridgeway Hardware</b><small>ridgewayhardware.ca</small><small>Also on your home page. The club's Sponsorships keeps its name, logo and link.</small></div></div>${lastDay('')}<button type="button" class="danger">✕ Take it off this tournament${mk(16)}</button><p class="hint" style="margin-top:-8px">It stays in the club's list.</p>`,'<span class="btn">Done</span>')}
+function winP(){return `<div class="pwin"><div class="wt">← Add a sponsor</div><div class="wb" style="display:flex;flex-direction:column;gap:14px"><div class="fld"><label>Business <span class="req">*</span></label><span class="in">New business: Summit Physio ✕</span></div><div class="fld"><label>Logo</label><div class="logobox empty">No logo</div><span class="btn" style="align-self:flex-start">Upload a logo</span><p class="hint">JPG, PNG or WebP, up to 2 MB. Without a logo, families see the name.</p></div><div class="fld"><label>Link</label><span class="in ph">https://</span></div>${lastDay('2026-06-14')}</div><div class="wf"><span class="btn lime">Add sponsor</span></div></div>`}
+
+/* ── the club's Sponsors tab ── */
+const CLUB=[
+ ['blu','Bluewater Credit Union',['The club','Spring Classic 2026','Fall Frenzy 2026','U13'],'Dec 31, 2026',1],
+ ['nor','Northshore Pizza',['The club','Spring Classic 2026'],'Jun 14, 2026'],
+ ['kes','Kestrel Auto',['Spring Classic 2025'],null,0,1],
+ ['lak','Lakeview Dental',['The club'],'Aug 31, 2027'],
+ ['rid','Ridgeway Hardware',['The club','Spring Classic 2026'],null]
+];
+function capOld(p,u){return `<span class="dot"></span>${p.join(' · ')} · ${u?'until '+u:'no last day'}`}
+function capNew(p,u,fin,i){
+ const where=p.length>2?`${p.length} places`:p.join(' and ')+(fin?', finished':'');
+ return `<span class="dot"></span>${where} · ${u?'until '+u:'no last day'}${i===0?mk(18):''}${fin?mk(19):''}`;
+}
+function club(isNew){
+ const rows=CLUB.map(([k,n,p,u,deal,fin],i)=>{
+  const changed=p.length>2||fin||p.length===2;
+  return `<div class="row ${!isNew||changed?'':'same'}">${thumb(k)}<div class="t"><b>${n}</b><small>${isNew?capNew(p,u,fin,i):capOld(p,u)+(i===0?mk(17):'')}</small></div>${deal?'<span class="chip deal">Deal</span>':''}<span class="chev">›</span></div>`;
+ }).join('');
+ return `<div class="adm" style="width:1000px;grid-template-columns:1fr"><div class="abody" style="max-width:none"><h2 class="ah same">Sponsorships</h2><div class="tb same" style="gap:22px;border-bottom:1px solid var(--line);padding-bottom:8px"><span>Deals</span><span>Packages</span><span style="color:var(--olive);font-weight:650;box-shadow:0 10px 0 -8px var(--olive)">Sponsors</span><span>Setup</span></div><div class="tb same"><span class="search">Search sponsors</span><span class="btn lime" style="margin-left:auto">+ Add a sponsor</span></div><div class="rows"><div class="band2 same">Showing · 18</div>${rows}<div class="row same"><div class="t"><small>13 more showing, not drawn</small></div></div><div class="band2 same">Not showing · 2</div><div class="row same">${thumb('cop')}<div class="t"><b>Copper Kettle Diner</b><small>Not showing anywhere yet</small></div><span class="chev">›</span></div><div class="row dim same">${thumb('map')}<div class="t"><b>Maple Lane Bakery</b><small>Last day was Jun 14, 2026</small></div><span class="chip">Ended</span><span class="chev">›</span></div></div><p class="hint same">Showing 14 of 20 places on your home page.</p></div></div>`;
+}
+function pick(isNew){
+ const t=[['Spring Classic 2026','Jun 12–14, 2026'],['Fall Frenzy 2026','Sep 18–20, 2026'],['Winter Indoor Cup','Jan 22–24, 2027'],['Spring Classic 2027','May 28–30, 2027']];
+ return `<div class="win" style="width:440px"><div class="wb"><div class="fld"><label>Shows on</label><span class="in">Spring Classic 2026 ⌃</span><div class="menu"><div class="same"><b>The club</b></div><div class="gh same">Divisions</div><div class="same"><b>U13</b><small>Spring 2026 house league</small></div><div class="gh same">Tournaments</div>${t.map(([n,d],i)=>`<div class="${i===0?'sel':''}"><b>${n}</b>${isNew?`<small>${d}</small>${i===0?mk(20):''}`:''}</div>`).join('')}</div></div></div></div>`;
+}
+
+/* ── tournament-only organization ── */
+function org(isNew){
+ const rail=`<div class="arail same"><div class="ev">Coastal Fastpitch Events<small>Tournament Plus</small></div><span class="${isNew?'':'on'}">Tournaments</span>${isNew?`<span class="on" style="outline:2px dashed #2f5bd3">Sponsors${mk(21)}</span>`:''}<span>Settings & access</span></div>`;
+ if(!isNew)return `<div class="adm" style="width:1000px">${rail}<div class="abody"><h2 class="ah">Tournaments</h2><div class="rows"><div class="row"><div class="t"><b>Coastal Fastpitch Open 2026</b><small>Jun 19–21, 2026</small></div><span class="chev">›</span></div><div class="row"><div class="t"><b>Coastal Fall Showcase 2026</b><small>Sep 25–27, 2026</small></div><span class="chev">›</span></div></div></div></div>`;
+ const R=[['nor','Northshore Pizza','Coastal Fastpitch Open 2026 · until Jun 21, 2026'],['sum','Summit Physio','2 tournaments · no last day'],['cop','Copper Kettle Diner','Coastal Fall Showcase 2026 · until Sep 27, 2026']];
+ return `<div class="adm" style="width:1000px">${rail}<div class="abody"><h2 class="ah">Sponsors</h2><p class="hint">Each tournament's sponsors show at the foot of its Overview.</p><div class="tb"><span class="search">Search sponsors</span><span class="btn lime" style="margin-left:auto">+ Add a sponsor</span></div><div class="rows"><div class="band2">Showing · 3</div>${R.map(([k,n,c])=>`<div class="row">${thumb(k)}<div class="t"><b>${n}</b><small><span class="dot"></span>${c}</small></div><span class="chev">›</span></div>`).join('')}</div><div class="scrim">${W('Sponsors','Summit Physio',`<div class="fld"><label>Name <span class="req">*</span></label><span class="in">Summit Physio</span></div><div class="fld"><label>Logo</label><div class="logobox"><span class="logo">${S.sum.l}</span></div></div><div style="display:grid;grid-template-columns:1fr 160px 28px;gap:10px;align-items:end"><div class="fld"><label>Shows on${mk(22)}</label><span class="in">Coastal Fastpitch Open 2026 ⌄</span></div><div class="fld"><label>Last day</label><span class="in ph">yyyy-mm-dd</span></div><span class="ibtn" aria-label="Remove this place">✕</span><div class="fld"><span class="in">Coastal Fall Showcase 2026 ⌄</span></div><div class="fld"><span class="in ph">yyyy-mm-dd</span></div><span class="ibtn" aria-label="Remove this place">✕</span></div><p class="hint">Families see the sponsor through this day, then it leaves by itself.</p><span style="color:var(--olive);font-weight:650">+ Show it on another tournament too</span>`,'<span class="btn">Done</span>')}</div></div></div>`;
+}
+
+/* ── who ── */
+function who(isNew){
+ /* the shipped twelve, in order; a staff member starts with four of them on */
+ const L=[['Create and delete tournaments',0],['Manage registrations',0],['Manage the schedule and brackets',0],['Update game times and venues',1],['Submit scores',1],['Check teams in at the gate',1],['Manage contacts and venues',0],['Post announcements',1],['Post and edit rules documents',0],['Send email communications',0],['Seal (archive) tournaments',0]];
+ const sel=on=>`<span class="sel2">${on?'On':'Off'}</span>`;
+ const fold=`<div class="fold">${L.map(([l,on])=>`<div class="same"><span>${l}</span>${sel(on)}</div>`).join('')}<div><span><b style="font-weight:600;color:var(--ink)">${isNew?'Manage tournament branding and sponsors':'Manage tournament branding'}</b>${isNew?mk(23):''}<small>Changed for Dana</small></span>${sel(1)}</div></div><div class="fold same"><div style="display:block"><p class="hint" style="margin:0 0 4px">Only 1 tournament.</p><span><i class="chk on"></i>Spring Classic 2026</span><br><span><i class="chk"></i>Fall Frenzy 2026</span></div></div>`;
+ return W('Manage member','Dana Whitfield',`<p class="hint same">Staff · helps run the Spring Classic</p><p style="margin:0;font-weight:700;color:var(--ink)">What Dana can open</p><p class="hint same">Each program starts the way every staff member has it.</p><table class="acc"><thead><tr><th>Program</th><th>For Dana</th></tr></thead><tbody><tr><td><b>Tournaments ⌃</b>${fold}</td><td>${sel(1)}</td></tr><tr class="same"><td><b>Communications</b></td><td>${sel(0)}</td></tr><tr><td><b>Sponsorships</b>${isNew?mk(24):''}<small>Deals, packages, invoices and the club's whole sponsor list</small></td><td>${sel(0)}</td></tr></tbody></table>`,'<span class="btn">Cancel</span><span class="btn lime">Save</span>');
+}
+
+/* ── asks ── */
+const ASKS=[
+ ['1','Who puts sponsors on a club\'s tournament','The ruled want: a club can keep its tournaments\' sponsors itself, or let whoever runs a tournament add their own. Today no club-wide setting is needed for that: whoever runs a tournament can only change its public site if the club turned on "Manage tournament branding" for them, one person at a time (tab 8). A club-wide rule like the look rule would be a second switch over the same people.',
+  ['A · The control that already decides the public site decides its sponsors too, and is renamed "Manage tournament branding and sponsors". The owner and admins hold it; the club gives it to a director, or doesn\'t.','B · A club-wide rule in Sponsorships › Setup, like the look rule: "Only the club" or "The club, and whoever runs a tournament", on top of that control.','C · Only people who open Sponsorships. Everyone else reads the card.']],
+ ['2','Where a tournament-only organization keeps its list','No club site and no Sponsorships, so its list needs a home (tab 7).',
+  ['A · A Sponsors page beside Tournaments, the club\'s list and window with only tournaments to pick, plus each tournament\'s card. Tournament Plus only.','B · Each tournament\'s card only; its picker offers businesses from the organization\'s other tournaments. There is no page to see or remove the whole list.']],
+ ['3','A business already in the club\'s list, added from the tournament\'s card','Its name, logo and link show on the club home and elsewhere too (tab 5, window C).',
+  ['A · From the card: this tournament\'s last day, or take it off. Name, logo and link stay with Sponsorships, except for a business that shows only on this tournament and isn\'t from a deal.','B · Everything, as on the Sponsors tab.','C · Add and take off only; no last day from the card.']],
+ ['4','The lock on a free event','Ruled: Sponsors shows locked and names Tournament Plus. Two ways to draw that (tab 3, case "Free plan").',
+  ['A · Its own Sponsors section holding one lock line, under the look\'s lock line. Two short lines on the page.','B · No Sponsors section; the existing lock line reads "Your logo, colours, type and sponsors on this site".']],
+ ['5','Where the strip sits on a computer','At 1,200 px the Overview has two columns, and the host card and News are in the narrow one (tab 1).',
+  ['A · Full width under both columns, the page\'s last thing above the footer, as on the club home.','B · Last in the narrow side column, two tiles a row.']],
+ ['6','How many sponsors one tournament shows','Ruling 11 made 20 the home strip\'s limit only, so the list could hold 100 across all places. A tournament strip was not in front of that ruling.',
+  ['A · 20, the same strip with the same limit, refused with the home\'s words: "This tournament shows 20 sponsors at most. Remove one, or give one a last day, first."','B · No limit of its own beyond the list\'s 100.','C · All of them, folding after 20 behind "Show 6 more sponsors".']],
+ ['7','A finished tournament','The ruled order keeps sponsors on the Overview after the event (after the host card).',
+  ['A · Its sponsors stay on its Overview until their last day, or for good with none. New places can\'t pick it. The club\'s list says "finished".','B · A tournament place ends by itself when the tournament finishes.']],
+ ['8','The club\'s list at a dozen tournaments','Tab 6: one dotted line per sponsor today, and a tournament is its name alone in the picker.',
+  ['A · A sponsor with three or more places reads "4 places" in the list (each place stays on its own row in the window), and each tournament in the picker gets its dates on the grey line.','B · Leave both as today.']],
+ ['9','The words for a tournament place','The drafts say "the tournament\'s pages" in two spots and "page" in one. The strip is on the Overview only.',
+  ['A · One page: the business reads "Your logo on our website (the tournament\'s page)"; the club\'s hint reads "At the foot of the tournament\'s Overview, from the day the deal is paid until its last day." /marketing confirms.','B · "Pages", as drafted.']]
+];
+const pick_=ASKS.map(()=> 'A');
+function drawAsks(){
+ asklist.innerHTML=ASKS.map(([n,h,p,opts],i)=>`<div class="ask"><h3>${n} · ${h}</h3><p>${p}</p>${opts.map((o,j)=>{const L=o[0];return `<label class="${j===0?'rec':''}"><input type="radio" name="a${i}" value="${L}" ${pick_[i]===L?'checked':''}><span>${o}</span></label>`}).join('')}</div>`).join('');
+ fillPb();
+}
+function fillPb(){
+ const notes=document.getElementById('pbn').value.trim();
+ pb.value='Tournament sponsors drawing (PUBLIC_TOURNAMENT_SPONSORS_DRAWINGS.html) — rulings:\n'+ASKS.map(([n,h],i)=>`${n}${pick_[i]} · ${h}`).join('\n')+(notes?'\nNotes: '+notes:'');
+}
+
+/* ── wiring ── */
+function sayOv(){
+ const m={before:'Before the event. Sponsors follow News and the host card.',game:'Game day. Sponsors follow the results, News and the host card, below the live games.',after:'After the event. Sponsors follow the champions and the host card, so a finished tournament still thanks them.'}[MOM];
+ const l={own:' The tournament wears its own colours; the strip stays neutral.',club:' The tournament wears the club\'s look; the strip is the same.',solo:' An organization with no club: no host card.'}[LOOK];
+ return '<b>'+MOMS[MOM]+'.</b> '+m.split('. ').slice(1).join('. ')+l+' Nothing else on the page moves.';
+}
+const ASAY={club:'<b>A club tournament,</b> for someone who runs it. The Sponsors section joins the page that already sets what families see. Its rows are this tournament\'s part of the club\'s one list.',solo:'<b>An organization with no club</b> (Tournament Plus). The same card; its door goes to the organization\'s Sponsors page (tab 7).',free:'<b>A free event.</b> Sponsors shows locked, naming Tournament Plus, as ruled. Nothing shows on the Overview.',none:'<b>No sponsors yet.</b> The Overview shows no strip at all; the card says where one would show.'};
+function draw(){
+ document.querySelectorAll('[data-say]').forEach(e=>e.innerHTML=sayOv()+(e.closest('[data-tab="ovp"]')?' To judge text size, open this page on your phone.':''));
+ document.querySelector('[data-asay]').innerHTML=ASAY[ACASE];
+ ['old','new'].forEach(k=>{const n=k==='new';
+  document.getElementById('ov-'+k).innerHTML=ov(n);
+  document.getElementById('ovp-'+k).innerHTML=ovp(n);
+  document.getElementById('adm-'+k).innerHTML=adm(n);
+  document.getElementById('club-'+k).innerHTML=club(n);
+  document.getElementById('pick-'+k).innerHTML=pick(n);
+  document.getElementById('org-'+k).innerHTML=org(n);
+  document.getElementById('who-'+k).innerHTML=who(n);
+ });
+ cases.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===MOM));
+ looks.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LOOK));
+ acases.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===ACASE));
+}
+document.getElementById('admp-page').innerHTML=admp();
+document.getElementById('admp-win').innerHTML=winP();
+document.getElementById('w-a').innerHTML=winA();
+document.getElementById('w-b').innerHTML=winB();
+document.getElementById('w-c').innerHTML=winC();
+document.getElementById('w-d').innerHTML=winD();
+const TABS=[['ov','1 · Overview'],['ovp','2 · Overview on a phone'],['adm','3 · The tournament\'s card'],['admp','4 · Card on a phone'],['win','5 · Add a sponsor'],['club','6 · The club\'s list'],['org','7 · No club'],['who','8 · Who changes it'],['asks','9 · Asks']];
+tabs.innerHTML=TABS.map(([k,l])=>`<button type="button" role="tab" data-t="${k}">${l}</button>`).join('');
+cases.innerHTML=Object.entries(MOMS).map(([k,v])=>`<button type="button" data-c="${k}">${v}</button>`).join('');
+looks.innerHTML=Object.entries(LOOKS).map(([k,v])=>`<button type="button" data-l="${k}">${v}</button>`).join('');
+acases.innerHTML=Object.entries(ACASES).map(([k,v])=>`<button type="button" data-a="${k}">${v}</button>`).join('');
+let differs=false;
+function show(k){
+ if(!TABS.some(t=>t[0]===k))k='ov';
+ document.querySelectorAll('section').forEach(s=>s.hidden=s.dataset.tab!==k);
+ tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k));
+ const ovk=['ov','ovp'].includes(k), cmp=['ov','ovp','adm','club','org','who'].includes(k);
+ caserow.hidden=!ovk;lookrow.hidden=!ovk;admrow.hidden=k!=='adm';difrow.hidden=!cmp;viewrow.hidden=!cmp;
+ document.body.classList.toggle('differs',cmp&&differs);
+}
+function goTab(k){show(k);try{history.replaceState(null,'','#'+k)}catch(e){}scrollTo(0,0)}
+document.addEventListener('click',e=>{
+ const m=e.target.closest('.mk');
+ if(m){e.preventDefault();e.stopPropagation();const [t,p]=NOTES[m.dataset.n];dt.textContent=m.dataset.n+' · '+t;dp.textContent=p;dlg.showModal();return}
+ const t=e.target.closest('[data-t]');if(t)return goTab(t.dataset.t);
+ const c=e.target.closest('[data-c]');if(c){MOM=c.dataset.c;return draw()}
+ const l=e.target.closest('[data-l]');if(l){LOOK=l.dataset.l;return draw()}
+ const a=e.target.closest('[data-a]');if(a){ACASE=a.dataset.a;return draw()}
+ const v=e.target.closest('[data-v]');if(v){differs=v.dataset.v==='diff';dif.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===v));document.body.classList.toggle('differs',differs);return}
+});
+document.addEventListener('change',e=>{const r=e.target;if(r.name&&r.name[0]==='a'){pick_[+r.name.slice(1)]=r.value;fillPb()}});
+document.addEventListener('input',e=>{if(e.target.id==='pbn')fillPb()});
+copy.addEventListener('click',()=>{const done=()=>{copied.textContent='Copied'};try{navigator.clipboard.writeText(pb.value).then(done,()=>{pb.select();copied.textContent='Selected: press Ctrl+C'})}catch(err){pb.select();copied.textContent='Selected: press Ctrl+C'}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+drawAsks();draw();show(location.hash.slice(1));
+</script>

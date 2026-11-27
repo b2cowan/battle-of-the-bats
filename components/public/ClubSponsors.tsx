@@ -12,7 +12,9 @@ import PublicSectionHead from './PublicSectionHead';
  * ruled 2026-10-19 Ask 17; words CLUB_TIER_STAGE4D_COPY.md §D). Two placements, one list:
  *
  *   ClubSponsorStrip  the last thing on the HOME page, above the footer — a tile each: the logo alone, or the name as text
- *                     when there is no logo. Home only (not the shared frame, not team, tryout or tournament pages).
+ *                     when there is no logo. Also the last thing on a TOURNAMENT's Overview, with that tournament's
+ *                     sponsors (Public tournament pages §7a: "the club strip itself"; `tournamentSponsorsFor`). Never the
+ *                     shared frame, a team or tryout page, or a tournament's other pages.
  *   ClubSponsorList   the Sponsors section at the foot of the ABOUT page — the logo beside the name.
  *
  * Both are handed the sponsors a family may see NOW (`publicSponsorsFor`, lib/club-sponsorships-server.ts — an ended one

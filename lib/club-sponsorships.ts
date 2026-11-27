@@ -15,6 +15,8 @@
 import { checkEmail, checkLink } from './site-field-checks';
 import { isCalendarDate } from './timezone';
 import { SPONSORSHIPS_WORDS as W } from './club-sponsorships-words';
+import { canUseAdvancedTournamentBranding } from './tournament-branding';
+import type { OrgPlan } from './types';
 
 export type SponsorPlaceKind = 'club' | 'division' | 'team' | 'tournament';
 export const SPONSOR_PLACE_KINDS: readonly SponsorPlaceKind[] = ['club', 'division', 'team', 'tournament'];
@@ -23,6 +25,8 @@ export const SPONSOR_PLACE_KINDS: readonly SponsorPlaceKind[] = ['club', 'divisi
 export const SPONSOR_LIST_MAX = 100;
 /** The home strip's limit (ask 11): the club places, in the list's order. */
 export const HOME_STRIP_MAX = 20;
+/** A tournament's strip holds the home's own 20 (Public tournament pages §7a ruling 6): the same strip, the same limit. */
+export const TOURNAMENT_STRIP_MAX = HOME_STRIP_MAX;
 export const SPONSOR_NAME_MAX = 80;
 export const PACKAGE_NAME_MAX = 80;
 export const PACKAGE_ITEMS_MAX = 20;
@@ -112,13 +116,37 @@ export const sponsorShowing = (s: Pick<ClubSponsor, 'places'>, today: string): b
 /** A sponsor that came from a deal can't be removed here (round 1 tab 8). */
 export const sponsorHasDeal = (s: Pick<ClubSponsor, 'places'>): boolean => s.places.some(p => p.source === 'deal');
 
-/** The home strip: every sponsor with a club place showing, in the list's order, at most 20 (ask 11). */
-export function homeStrip<T extends Pick<ClubSponsor, 'places' | 'position'>>(list: readonly T[], today: string): T[] {
+/** A strip: every sponsor with a matching place showing today, in the list's order, at most `max`. */
+function stripOf<T extends Pick<ClubSponsor, 'places' | 'position'>>(list: readonly T[], today: string, match: (p: SponsorPlace) => boolean, max: number): T[] {
   return [...list]
-    .filter(s => s.places.some(p => p.kind === 'club' && placeShowing(p, today)))
+    .filter(s => s.places.some(p => match(p) && placeShowing(p, today)))
     .sort((a, b) => a.position - b.position)
-    .slice(0, HOME_STRIP_MAX);
+    .slice(0, max);
 }
+
+/** The home strip: every sponsor with a club place showing, in the list's order, at most 20 (ask 11). */
+export const homeStrip = <T extends Pick<ClubSponsor, 'places' | 'position'>>(list: readonly T[], today: string): T[] =>
+  stripOf(list, today, p => p.kind === 'club', HOME_STRIP_MAX);
+
+/**
+ * A tournament's strip, at the foot of its Overview (Public tournament pages §7a): every sponsor with a place on THIS
+ * tournament showing today, in the list's order, at most 20 (ruling 6). The tournament's own state is not asked: a
+ * finished tournament keeps its sponsors until their last day (ruling 7). The plan gate is the caller's
+ * (`tournamentSponsorsShow`), asked before the list is read.
+ */
+export const tournamentStrip = <T extends Pick<ClubSponsor, 'places' | 'position'>>(list: readonly T[], tournamentId: string, today: string): T[] =>
+  stripOf(list, today, p => p.kind === 'tournament' && p.targetId === tournamentId, TOURNAMENT_STRIP_MAX);
+
+/** The organizer's admin preview draws the same tiles with the links off (the host card's switch): no link, so a tile is
+ *  plain, never a door out of the preview. */
+export const sponsorsWithoutLinks = (list: readonly PublicSponsor[]): PublicSponsor[] =>
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the link is the one field left out
+  list.map(({ link: _link, ...rest }) => rest);
+
+/** Whether a tournament place shows on any public page: the organization's plan carries the tournament branding gate
+ *  (Board Ready Stage 6 ask 2; minimum Tournament Plus — the org's plan decides, no key of its own). */
+export const tournamentSponsorsShow = (planId: OrgPlan | null | undefined): boolean =>
+  !!planId && canUseAdvancedTournamentBranding({ planId });
 
 /** How many club places show today, the Sponsors tab's "Showing N of 20 places on your home page." */
 export const homePlacesShowing = (list: readonly Pick<ClubSponsor, 'places'>[], today: string): number =>
