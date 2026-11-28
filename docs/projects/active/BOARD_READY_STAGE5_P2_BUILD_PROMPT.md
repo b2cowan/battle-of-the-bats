@@ -199,6 +199,27 @@ Open on 2026-11-27 (nothing found that settles them; check again):
 
 ## Session 3: the schedule listings, the coaches' row, the closed-place list
 
+### Handed over by Session 2 (2026-11-28; re-check each)
+
+- **Session 2 is committed** (`8aa7cfc34` migration 562, `2b694590c` the code). Its walk **§589** may still be open when this
+  session starts (owner 2026-11-28: Session 3 runs beside it). **Anything the walk turns up is fixed in THIS chat**, so one chat
+  owns the event window at a time; this session's walk re-checks those screens.
+- **An event is the third slot holder:** holder id `event:{id}`; every read of a slot's holders selects `HOLDER_EMBEDS` and goes
+  through `teamsOnly` / `isTeamHolder` (`lib/club-schedule-holders.ts`). The event's held slots: `readEventFieldTime` and
+  `readCalendarEvents` (`lib/club-events-server.ts`, the only file that may read `club_events` besides the venue library).
+- **The naming rule (/legal 2026-11-28, `docs/agents/legal/BOARD_READY_STAGE5_P2_S2_BUILD_RECHECK.md`):** an event is NAMED only to
+  someone who opens Events; anyone else reads "a club event". E12 is the deliberate exception the rulings make (the coach sees the
+  event's name, when, where and the club's lines, nothing about who comes): re-run `/legal` on it, as this prompt says.
+- **Cancel exists** (`club_events.cancelled_at`): the coaches' row and the feed show a cancelled event struck through /
+  "Cancelled · …" (ruling 11). A Club staff event stays with the team's staff (ruling 5); an "Only people with the link" event
+  (Part 5) must be one rule away from leaving every listing read.
+- **The event window** now has the Field time section between Where and Shown to; "Also on these schedules" goes between Shown to
+  and About it (ruling 13), and its footer line sits under the field-time line ("Takes …"), never joined to it.
+- **Migration number:** 562–564 are taken; the next free looked like **565** (check again).
+- **Owner calls still open from §589** (none blocks this session): the closed-place line's wording, an event's time on a draft
+  schedule, who may free an event's slot, Put it back's words. If call 1 is ruled "say only that it's closed", that line is
+  `EVENTS_WORDS.page.closed` and `eventClosedLine` — E7's list doesn't quote it.
+
 ### Facts read from the code (re-check)
 
 - **E11 in the window:** a listing store (a season with some divisions, some rep teams) is new; part of Session 2's
