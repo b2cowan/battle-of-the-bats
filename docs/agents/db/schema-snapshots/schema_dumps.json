@@ -3206,6 +3206,15 @@
         "column_default": "now()"
       },
       {
+        "table_name": "club_events",
+        "pos": 18,
+        "column_name": "cancelled_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "club_form_answer_clears",
         "pos": 1,
         "column_name": "id",
@@ -5150,6 +5159,42 @@
         "column_default": null
       },
       {
+        "table_name": "club_schedule_slot_events",
+        "pos": 1,
+        "column_name": "slot_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_slot_events",
+        "pos": 2,
+        "column_name": "event_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_slot_events",
+        "pos": 3,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_slot_events",
+        "pos": 4,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "club_schedule_slot_programs",
         "pos": 1,
         "column_name": "slot_id",
@@ -5373,6 +5418,15 @@
         "udt_name": "int2",
         "is_nullable": "NO",
         "column_default": "0"
+      },
+      {
+        "table_name": "club_schedule_slots",
+        "pos": 19,
+        "column_name": "let_go_by_event",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
       },
       {
         "table_name": "club_schedules",
@@ -37331,6 +37385,27 @@
         "constraint_name": "club_schedule_sends_sent_by_fkey"
       },
       {
+        "table_name": "club_schedule_slot_events",
+        "column_name": "event_id",
+        "foreign_table": "club_events",
+        "foreign_column": "id",
+        "constraint_name": "club_schedule_slot_events_event_id_fkey"
+      },
+      {
+        "table_name": "club_schedule_slot_events",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_schedule_slot_events_org_id_fkey"
+      },
+      {
+        "table_name": "club_schedule_slot_events",
+        "column_name": "slot_id",
+        "foreign_table": "club_schedule_slots",
+        "foreign_column": "id",
+        "constraint_name": "club_schedule_slot_events_slot_id_fkey"
+      },
+      {
         "table_name": "club_schedule_slot_programs",
         "column_name": "org_id",
         "foreign_table": "organizations",
@@ -44622,6 +44697,21 @@
         "indexdef": "CREATE INDEX club_schedule_sends_sent_by_idx ON public.club_schedule_sends USING btree (sent_by) WHERE (sent_by IS NOT NULL)"
       },
       {
+        "tablename": "club_schedule_slot_events",
+        "indexname": "club_schedule_slot_events_event_idx",
+        "indexdef": "CREATE INDEX club_schedule_slot_events_event_idx ON public.club_schedule_slot_events USING btree (event_id)"
+      },
+      {
+        "tablename": "club_schedule_slot_events",
+        "indexname": "club_schedule_slot_events_org_idx",
+        "indexdef": "CREATE INDEX club_schedule_slot_events_org_idx ON public.club_schedule_slot_events USING btree (org_id)"
+      },
+      {
+        "tablename": "club_schedule_slot_events",
+        "indexname": "club_schedule_slot_events_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_schedule_slot_events_pkey ON public.club_schedule_slot_events USING btree (slot_id)"
+      },
+      {
         "tablename": "club_schedule_slot_programs",
         "indexname": "club_schedule_slot_programs_org_idx",
         "indexdef": "CREATE INDEX club_schedule_slot_programs_org_idx ON public.club_schedule_slot_programs USING btree (org_id)"
@@ -51893,6 +51983,12 @@
         "check_clause": null
       },
       {
+        "kind": "RLS",
+        "table_name": "club_schedule_slot_events",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
         "kind": "CHECK",
         "table_name": "club_schedule_slot_programs",
         "detail": "club_schedule_slot_programs_program_check",
@@ -51909,6 +52005,12 @@
         "table_name": "club_schedule_slot_teams",
         "detail": "ENABLED",
         "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_slots",
+        "detail": "club_schedule_slots_let_go_by_event_len",
+        "check_clause": "((let_go_by_event IS NULL) OR ((char_length(let_go_by_event) >= 1) AND (char_length(let_go_by_event) <= 100)))"
       },
       {
         "kind": "CHECK",

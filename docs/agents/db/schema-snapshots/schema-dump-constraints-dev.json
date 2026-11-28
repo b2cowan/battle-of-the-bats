@@ -2040,6 +2040,46 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_schedule_slot_events",
+    "constraint_name": "club_schedule_slot_events_event_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "event_id",
+    "foreign_table": "club_events",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_schedule_slot_events",
+    "constraint_name": "club_schedule_slot_events_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_schedule_slot_events",
+    "constraint_name": "club_schedule_slot_events_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "slot_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_schedule_slot_events",
+    "constraint_name": "club_schedule_slot_events_slot_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "slot_id",
+    "foreign_table": "club_schedule_slots",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
     "table_name": "club_schedule_slot_programs",
     "constraint_name": "club_schedule_slot_programs_org_id_fkey",
     "constraint_type": "FOREIGN KEY",

@@ -1045,6 +1045,21 @@
     "indexdef": "CREATE INDEX club_schedule_sends_sent_by_idx ON public.club_schedule_sends USING btree (sent_by) WHERE (sent_by IS NOT NULL)"
   },
   {
+    "tablename": "club_schedule_slot_events",
+    "indexname": "club_schedule_slot_events_event_idx",
+    "indexdef": "CREATE INDEX club_schedule_slot_events_event_idx ON public.club_schedule_slot_events USING btree (event_id)"
+  },
+  {
+    "tablename": "club_schedule_slot_events",
+    "indexname": "club_schedule_slot_events_org_idx",
+    "indexdef": "CREATE INDEX club_schedule_slot_events_org_idx ON public.club_schedule_slot_events USING btree (org_id)"
+  },
+  {
+    "tablename": "club_schedule_slot_events",
+    "indexname": "club_schedule_slot_events_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_schedule_slot_events_pkey ON public.club_schedule_slot_events USING btree (slot_id)"
+  },
+  {
     "tablename": "club_schedule_slot_programs",
     "indexname": "club_schedule_slot_programs_org_idx",
     "indexdef": "CREATE INDEX club_schedule_slot_programs_org_idx ON public.club_schedule_slot_programs USING btree (org_id)"

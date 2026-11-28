@@ -2164,6 +2164,9 @@ the studio and mirrored to the platform audit log.
 <!-- dict:col:club_schedule_slots.removed_at -->
 **`removed_at`** (timestamptz, nullable) — gotcha 4: a FINAL schedule's slot whose time the settings removed, kept until Send the changes has retired its practices.
 
+<!-- dict:col:club_schedule_slots.let_go_by_event -->
+**`let_go_by_event`** (text, nullable, 1–100; **mig 562**, Board Ready Stage 5 Part 2 ruling 7) — the NAME of the club event that last let this slot go, so the open slot reads "Open · was held by Opening day" on the schedule (the shipped "handed back by" is a coach's act). Written by triggers only: `club_schedule_slot_events_let_go` (an event's hold row goes while the event still exists — a new day or venue, a cancel, an untick in the event window, Give it to on the schedule) and `club_events_name_on_delete` (a deleted event names itself first; the cascade can no longer read it). Cleared by `club_schedule_slot_held_again` when the slot gets ANY holder again (AFTER INSERT on each of the three holder tables). Both writes are courtesies wrapped so they never fail the delete they ride on.
+
 **`club_schedule_slot_teams` fields:**
 
 <!-- dict:col:club_schedule_slot_teams.slot_id -->
@@ -2202,7 +2205,24 @@ the studio and mirrored to the platform audit log.
 <!-- dict:col:club_schedule_slot_programs.program -->
 <!-- dict:col:club_schedule_slot_programs.org_id -->
 <!-- dict:col:club_schedule_slot_programs.created_at -->
-**`slot_id`** (PK; FK → `club_schedule_slots.id` ON DELETE CASCADE) / **`program`** (text, CHECK `house_league` — the only program that holds time) / **`org_id`** (FK → `organizations.id` ON DELETE CASCADE; trigger `club_schedule_slot_programs_check`: the slot's own org, else `slot_owner`; no team on it, else `slot_both`) / **`created_at`**. One program per slot.
+**`slot_id`** (PK; FK → `club_schedule_slots.id` ON DELETE CASCADE) / **`program`** (text, CHECK `house_league` — the only program that holds time) / **`org_id`** (FK → `organizations.id` ON DELETE CASCADE; trigger `club_schedule_slot_programs_check`: the slot's own org, else `slot_owner`; no team on it, else `slot_both`; since mig 562 no club event on it either) / **`created_at`**. One program per slot.
+
+### A club event in the club's time: `club_schedule_slot_events`
+<!-- dict:table:club_schedule_slot_events -->
+
+**Purpose (Board Ready Stage 5 Part 2, mig 562 — plan `docs/projects/active/BOARD_READY_PLAN.md` §5 Stage 5, round 1 ask 4 and Part 2 Session 1 rulings 1, 2, 6, 7, 8, 10, 11, all A 2026-11-27):** the THIRD kind of slot holder, beside rep teams (`club_schedule_slot_teams`) and House league (`club_schedule_slot_programs`): a club event's "Field time from your permit". It holds time the way House league does — kept by the club, **never billed, never shared, never traded, never sent to a team** (the app's holder id is `event:{event_id}`, which `teamsOnly` takes out at every edge, lib/club-schedule-holders.ts). The slot's time is a BOOKING in the clash pool (`clubEventBooking`, lib/venue-clash.ts): the permit counts it Booked with a "Club events" tag (ruling 6, F5), and it is the ONLY way an event clashes (ruling 10).
+
+**Who reads, who writes:** server-only — RLS on, no policies, nothing to `anon`/`authenticated`, `service_role` grants. Writes: `club_event_hold_set(p_org, p_event, p_slots)` (the event window's ticks; refusals `not_found` · `cancelled` · `not_found_slot` · `taken` · `not_fit`, each with the slot's id; moves the version of every schedule whose slots changed, never `changed_since_sent`), `club_schedule_edit_slots` (an edit's optional `eventId`, '' = none — Give it to › Club events; LEFT OUT, the slot's event is KEPT, so an older tab never drops a hold), and the triggers on `club_events` below. `club_schedule_save` never reads or writes this table (F1's floor): a save keeps an event's hold on every slot it lists; a DRAFT save deletes the slots it doesn't list, so the app keeps an event's slot in every remake as it keeps a locked one (F8, `keptAsStored`).
+
+**Gotchas:** (1) **One kind of holder** (`slot_both`): this table's check refuses a slot teams or House league hold, and since mig 562 both of theirs refuse a slot an event holds. All three take the slot's row lock. (2) **The event must FIT** (`club_event_fits_slot`, trigger `event_fit`): the same venue, on one of the event's days in America/Toronto. The time of day is NOT checked (the window lists every slot that day; a new time keeps the slots, ruling 7). (3) **The hold follows the event** (trigger `club_events_let_go_on_change`, AFTER UPDATE on `club_events`): a new day or venue lets go of every slot it no longer fits; a cancel (`cancelled_at` set) lets go of all of it; a deleted event's rows go by CASCADE after `club_events_name_on_delete` names it on its slots. Nothing moves to a new slot by itself. (4) A removed slot (`removed_at`) holds nothing a reader shows (every read filters it). (5) A cancelled event can't take time (`event_cancelled`). (6) A slot a FINAL schedule's save takes off (`removed_at`) lets its event go at once (trigger `club_schedule_slots_removed_lets_go`), so no hidden hold outlives it. (7) **Lock order** (every writer of a slot's holders): the schedule, then the event (the check takes it FOR SHARE, `club_event_hold_set` FOR NO KEY UPDATE after the schedules by id), then the slot. `club_event_hold_set` checks every slot before it writes, so a refusal changes nothing. (8) An event-only change on a sent schedule is never `changed_since_sent` (nothing of it is sent to a team).
+
+**`club_schedule_slot_events` fields:**
+
+<!-- dict:col:club_schedule_slot_events.slot_id -->
+<!-- dict:col:club_schedule_slot_events.event_id -->
+<!-- dict:col:club_schedule_slot_events.org_id -->
+<!-- dict:col:club_schedule_slot_events.created_at -->
+**`slot_id`** (PK — one event per slot; FK → `club_schedule_slots.id` ON DELETE CASCADE) / **`event_id`** (FK → `club_events.id` ON DELETE CASCADE; index) / **`org_id`** (FK → `organizations.id` ON DELETE CASCADE; trigger `club_schedule_slot_events_check`: the slot's and the event's own org, else `slot_owner` / `event_owner`) / **`created_at`**. Not moved by a team move (`team-move-coverage` STAYS: a Coaches Portal holds none).
 
 **`league_slot_uses` fields:**
 
@@ -7686,6 +7706,7 @@ is read as stopped after the grace period (gotcha 4).
 4. **`shown_to = 'staff'` never reaches any public page, feed, sitemap, share image or public data** (/legal). Part 1 adds no public reader at all.
 5. **`kind`** CHECK names all six ruled kinds; Part 1 offers only `banquet | agm | other` (ask 6). Each other kind joins with the part that builds it.
 6. **SERVICE ROLE ONLY** (RLS on, no policies, revoked from anon and authenticated). Nothing is written to the Audit log (ask 14).
+7. **Field time (mig 562)** is `club_schedule_slot_events`, never a column here: its triggers `club_events_let_go_on_change` (AFTER UPDATE — a new day or venue, or a cancel, lets go of what no longer fits) and `club_events_name_on_delete` (BEFORE DELETE — names the event on its slots) keep it following the event. The club calendar shows events (its fourth program, "Club events") only to someone who opens Events; the clash pool carries their field time for every reader.
 
 <!-- dict:col:club_events.id -->
 <!-- dict:col:club_events.org_id -->
@@ -7704,7 +7725,8 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_events.created_by -->
 <!-- dict:col:club_events.created_at -->
 <!-- dict:col:club_events.updated_at -->
-**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`name`** (text, 1–100) / **`kind`** (CHECK `banquet | agm | other | champs_day | clinic | camp`) / **`starts_on`** (date, the first day) / **`ends_on`** (date, the last day, inclusive; CHECK `>= starts_on`) / **`all_day`** (bool, default false) / **`start_time`** / **`end_time`** (time, nullable; see gotcha 2) / **`org_venue_id`** (FK → `org_venues` SET NULL) / **`location`** (text, NOT NULL, the venue's name as chosen) / **`location_address`** (text, nullable, its address as chosen) / **`shown_to`** (CHECK `everyone | staff`, default `everyone`; "Our families" and "Only people with the link" join with later parts) / **`about`** (text, nullable, 1–2000; the window's helper says no child's name or health details) / **`created_by`** (FK → auth.users, SET NULL) / **`created_at` / `updated_at`**.
+<!-- dict:col:club_events.cancelled_at -->
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`name`** (text, 1–100) / **`kind`** (CHECK `banquet | agm | other | champs_day | clinic | camp`) / **`starts_on`** (date, the first day) / **`ends_on`** (date, the last day, inclusive; CHECK `>= starts_on`) / **`all_day`** (bool, default false) / **`start_time`** / **`end_time`** (time, nullable; see gotcha 2) / **`org_venue_id`** (FK → `org_venues` SET NULL) / **`location`** (text, NOT NULL, the venue's name as chosen) / **`location_address`** (text, nullable, its address as chosen) / **`shown_to`** (CHECK `everyone | staff`, default `everyone`; "Our families" and "Only people with the link" join with later parts) / **`about`** (text, nullable, 1–2000; the window's helper says no child's name or health details) / **`created_by`** (FK → auth.users, SET NULL) / **`created_at` / `updated_at`**. / **`cancelled_at`** (timestamptz, nullable; **mig 562**, Part 2 ruling 11) — when the club cancelled it: it stays on the Events list and the calendar, struck through, and lets go of its field time (the trigger above); "Put it back" sets it null and brings no field time back. Nobody is emailed.
 
 ## `club_sponsors`
 <!-- dict:table:club_sponsors -->
