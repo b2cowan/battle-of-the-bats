@@ -191,7 +191,7 @@ describe('"Ask for time" (A3, A6)', () => {
   });
   it('the owner gets one bell when it is asked, never the asker', () => {
     const server = readCode('lib/league-time-handoff-server.ts');
-    assert.match(server, /const \[owners, door\] = await Promise\.all\(\[orgOwnerUserIds\(p\.orgId\), askDoor\(p\.orgId\)\]\);/);
+    assert.match(server, /const \[owners, door\] = await Promise\.all\(\[orgOwnerUserIds\(p\.orgId\), readTimeAskDoor\(p\.orgId\)\]\);/);
     assert.match(server, /eventType: 'house_league_time_asked', userIds: owners, excludeUserIds: \[p\.actorId\]/);
   });
   it('names nobody on the league admin’s screens (C6 A)', () => {
@@ -262,7 +262,8 @@ describe('This morning: "House league asks for time" (A4)', () => {
     assert.deepEqual(timeAskDoor({ permitIds: ['p1', 'p2'], schedules: 0 }), { kind: 'new', permitId: null });
     assert.equal(timeAskHref('/hb/admin', { kind: 'new', permitId: 'p1' }), '/hb/admin/schedules?new=1&league=1&permit=p1');
     assert.equal(timeAskHref('/hb/admin', { kind: 'new', permitId: null }), '/hb/admin/schedules?new=1&league=1');
-    assert.equal(timeAskHref('/hb/admin', { kind: 'permits' }), '/hb/admin/permits');
+    assert.equal(timeAskHref('/hb/admin', { kind: 'permits' }), '/hb/admin/permits?for=league');
+    assert.equal(notificationDestination('/hb/admin/permits?for=league', 'admin'), 'Open Permits');
   });
 });
 

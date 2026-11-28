@@ -197,8 +197,9 @@ export async function readTimeAsk(orgId: string, seasonId: string): Promise<stri
   return (data as { asked_at: string } | null)?.asked_at ?? null;
 }
 
-/** Where the ask opens for someone who gives time: the club's permits and schedules, counted. */
-async function askDoor(orgId: string) {
+/** Where the ask opens for someone who gives time: the club's permits and schedules, counted. The season's reads carry it too,
+ *  so "Give house league time" opens the right place on the click (owner 2026-11-27). */
+export async function readTimeAskDoor(orgId: string) {
   const [permits, schedules] = await Promise.all([
     supabaseAdmin.from('org_permits').select('id').eq('org_id', orgId).order('id').limit(2),
     // parts-ok: only none vs some matters, and a part has a parent.
@@ -240,7 +241,7 @@ export async function askForTime(p: {
   }
   const askedAt = (rows[0] as { asked_at: string }).asked_at;
   try {
-    const [owners, door] = await Promise.all([orgOwnerUserIds(p.orgId), askDoor(p.orgId)]);
+    const [owners, door] = await Promise.all([orgOwnerUserIds(p.orgId), readTimeAskDoor(p.orgId)]);
     if (owners.length) {
       await notify({
         orgId: p.orgId, eventType: 'house_league_time_asked', userIds: owners, excludeUserIds: [p.actorId],
@@ -268,7 +269,7 @@ export async function readTimeAsksCard(orgId: string): Promise<TimeAsksCard | nu
   if (!asking.length) return null;
   const [facts, door] = await Promise.all([
     Promise.all(asking.map(({ season: s }) => seasonTimeFacts(orgId, { id: s.id, seasonStartDate: s.season_start_date, seasonEndDate: s.season_end_date }))),
-    askDoor(orgId),
+    readTimeAskDoor(orgId),
   ]);
   const waiting = asking.filter((_, i) => !facts[i].given);
   return waiting.length ? { seasons: waiting.map(r => ({ name: r.season.name, askedAt: r.askedAt })), door } : null;

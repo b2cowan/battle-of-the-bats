@@ -147,12 +147,29 @@ export function giveHouseLeagueTimeHref(orgSlug: string): string {
   return `/${orgSlug}/admin/schedules?new=1&league=1`;
 }
 
+/**
+ * A "Give house league time" door, decided BEFORE the click (owner 2026-11-27: the door used to open Schedules and bounce to
+ * Permits a second or two later). The season's reads carry the club's door (`readTimeAskDoor`); a door whose read failed or
+ * hasn't landed falls back to the one address, where the Schedules page picks by the same rule.
+ */
+export function giveTimeHref(orgSlug: string, door: TimeAskDoor | null | undefined): string {
+  return door ? timeAskHref(`/${orgSlug}/admin`, door) : giveHouseLeagueTimeHref(orgSlug);
+}
+
+/** `?for=league` on Permits: the visitor came to give house league time and the club has no permit. */
+export const PERMITS_FOR_LEAGUE = 'for=league';
+
+/** [marketing] Permits, reached from a house league door with no permit at the club: why they are here. */
+// Never "the club has none": the page reads a fiscal year at a time, and another year may hold permits (/review).
+export const PERMITS_FOR_LEAGUE_WHY = 'House league’s time comes from a permit. Add the club’s permit here, then give house league its time in a new schedule.';
+
 /** [marketing] Where a door to New schedule would stand on a phone, where New schedule is absent by ruling (§5.9). */
 export const NEW_SCHEDULE_ON_A_COMPUTER = 'New schedule opens on a computer.';
 
 /** The door's address under `/{org}/admin` (`?new=1&permit=` opens New schedule on that permit, as a permit's own door does). */
 export function timeAskHref(base: string, door: TimeAskDoor): string {
-  if (door.kind === 'permits') return `${base}/permits`;
+  // Permits says why they are there (owner 2026-11-27): they came to give house league time.
+  if (door.kind === 'permits') return `${base}/permits?${PERMITS_FOR_LEAGUE}`;
   // `league=1`: the New schedule that opens has House league ticked, and only it (S1·3).
   return `${base}/schedules?new=1&league=1${door.permitId ? `&permit=${encodeURIComponent(door.permitId)}` : ''}`;
 }

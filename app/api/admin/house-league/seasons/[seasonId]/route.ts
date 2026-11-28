@@ -16,7 +16,7 @@ import type { LeagueSeason, LeagueSeasonStatus, Organization } from '@/lib/types
 import { withObservability } from '@/lib/observability';
 import { cutoffFor } from '@/lib/born-years';
 import { newerSeasons, openRegistrationRefusal } from '@/lib/house-league-season';
-import { isFinishedLeagueSeason } from '@/lib/house-league-access';
+import { canHouseLeague, isFinishedLeagueSeason } from '@/lib/house-league-access';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { registrationOwes, seasonCharges } from '@/lib/league-price';
 import { isCalendarDate } from '@/lib/timezone';
@@ -27,7 +27,7 @@ import { clearingCentsByReg } from '@/lib/league-debits';
 import { seedLeagueSeasonBudget } from '@/lib/house-league-budget';
 import { clubSchedulerOn } from '@/lib/club-schedule-gate';
 import { seasonTimeFacts } from '@/lib/league-time-server';
-import { readTimeAsk } from '@/lib/league-time-handoff-server';
+import { readTimeAsk, readTimeAskDoor } from '@/lib/league-time-handoff-server';
 import { removeSeasonFormFiles, seasonFormFacts } from '@/lib/club-form-server';
 import { seasonScheduleSummary } from '@/lib/league-schedule-summary-server';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
@@ -78,9 +78,15 @@ export const GET = withObservability(async (_req: Request,
     // (the program's own time, a head count of what the time window reads), and has the league admin DIVIDED any of it
     // (a slot use)? Asked only where the club's schedule exists, and not of a finished season. A failed count is null.
     // Stage 13d (A3): and when did the season last ask for time ("Asked Nov 13"; a failed read is no ask, never a wrong one).
+    // And where "Give house league time" opens, decided here so the door goes there on the click (owner 2026-11-27); a failed
+    // read is no door, and the link falls back to Schedules, which picks by the same rule. Only for whoever builds schedules (the
+    // door is theirs): a registrar is kept out of Permits, so the season read never tells them what permits the club holds (/review).
     schedulerOn && !isFinishedLeagueSeason(season)
-      ? Promise.all([seasonTimeFacts(ctx!.org.id, season), readTimeAsk(ctx!.org.id, seasonId)])
-        .then(([facts, askedAt]) => ({ ...facts, askedAt }), () => null)
+      ? Promise.all([
+        seasonTimeFacts(ctx!.org.id, season), readTimeAsk(ctx!.org.id, seasonId),
+        canHouseLeague(ctx!, ctx!.org, 'giveTime') ? readTimeAskDoor(ctx!.org.id).catch(() => null) : null,
+      ])
+        .then(([facts, askedAt, door]) => ({ ...facts, askedAt, door }), () => null)
       : Promise.resolve(null),
   ]);
 

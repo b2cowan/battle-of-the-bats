@@ -44,7 +44,7 @@ import sch from '@/components/admin/kit/club/schedules/Schedules.module.css';
 import { SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W } from '@/lib/club-schedule-words';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 import { scheduleDates, type ScheduleListRow } from '@/lib/club-schedule-view';
-import { NEW_SCHEDULE_ON_A_COMPUTER, timeAskDoor } from '@/lib/league-time-handoff';
+import { NEW_SCHEDULE_ON_A_COMPUTER, timeAskDoor, timeAskHref, type TimeAskDoor } from '@/lib/league-time-handoff';
 
 /** `leaguePlan`: the plan carries house league. `repTeams`: this member opens Rep Teams (S1·5: what a schedule is, by what the club has). */
 interface ListRead { schedules: ScheduleListRow[]; nothingToSchedule: boolean; canMoney: boolean; leaguePlan?: boolean; repTeams?: boolean }
@@ -111,8 +111,13 @@ export default function SchedulesPage() {
     void (async () => {
       // org-slug-ok: `q` is built from the org context's slug above
       const r = await moneyFetch<NewInputs>(`/api/admin/schedules?${q}&new=1`).catch(() => null);
-      const door = r?.ok ? timeAskDoor({ permitIds: r.data.permits.map(p => p.id), schedules: rows.length }) : { kind: 'new' as const, permitId: null };
-      if (door.kind === 'permits') { router.replace(`/${slug}/admin/permits`); return; }
+      // A failed or malformed answer opens New schedule with no permit chosen: never a page left on its loading state (/review).
+      let door: TimeAskDoor = { kind: 'new', permitId: null };
+      try {
+        if (r?.ok) door = timeAskDoor({ permitIds: r.data.permits.map(p => p.id), schedules: rows.length });
+      } catch { /* the fallback above stands */ }
+      // Permits, told why (`?for=league`). The doors decide this before the click now (owner 2026-11-27); this is the fallback.
+      if (door.kind === 'permits') { router.replace(timeAskHref(`/${slug}/admin`, door)); return; }
       if (door.kind === 'new') setDoorPermit(door.permitId);
       setNewOpen(true);
     })();
@@ -128,7 +133,10 @@ export default function SchedulesPage() {
   // the club's name (a plan without the scheduler, whose card reads under it).
   const header = <TabPageHeader title={W.title} inlineActions />;
 
-  if (orgLoading || (!read && !failed)) return <PageLoading header={header} label="Loading the schedules…" />;
+  // A house league door still being picked (`league=1`, the window not yet open) reads as loading, never as the list it may
+  // leave a second later for Permits (owner 2026-11-27: the list flashed, its New schedule live under the bounce).
+  const pickingDoor = canNew && leagueStart && !startPermitParam && !newOpen && search.get('new') === '1';
+  if (orgLoading || (!read && !failed) || (pickingDoor && !failed)) return <PageLoading header={header} label="Loading the schedules…" />;
   // ⚖ Ask 6 = A (Club Tier Stage 13a, F-NAV-12): a person who doesn't build schedules gets the ONE "not yours" screen; a plan
   // without the scheduler keeps its own card.
   if (failed?.notYours) return <NotYours page="schedules" />;

@@ -74,6 +74,12 @@ export interface HouseLeagueAccess {
    * the club's schedule and does NOT give time — a league admin. An owner or an admin gives it (Ask 14 A), so never asks.
    */
   askForTime: boolean;
+  /**
+   * Give house league time (Scheduling end to end S1·3, owner 2026-11-27): whoever builds the club's schedules — an owner or
+   * an admin on a plan with the club's schedule. Only they are told where "Give house league time" opens: the season's reads
+   * carry the club's door for them alone, so a registrar is never told what permits the club holds.
+   */
+  giveTime: boolean;
   /** Move the season between statuses, including reopening a finished one. */
   changeStatus: boolean;
   /** Work registrations: approve, waitlist, decline, withdraw, notes, add by hand. */
@@ -113,6 +119,7 @@ export function houseLeagueAccess(
     run: runner && !finished,
     placeAnywhere: runner && !finished && (!clubSchedulerOn(org.planId) || isScheduleBuilder(member.role)),
     askForTime: runner && !finished && clubSchedulerOn(org.planId) && !isScheduleBuilder(member.role),
+    giveTime: opens && clubSchedulerOn(org.planId) && isScheduleBuilder(member.role),
     changeStatus: runner,
     register: desk && !finished,
     takeFees: desk,

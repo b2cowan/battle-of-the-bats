@@ -5,7 +5,8 @@ import { getLeagueSeasonById } from '@/lib/db';
 import { withObservability } from '@/lib/observability';
 import { readLeagueTime, saveLeagueTime } from '@/lib/league-time-server';
 import { LEAGUE_TIME_REFUSALS, readChangesBody } from '@/lib/league-time';
-import { readTimeAsk } from '@/lib/league-time-handoff-server';
+import { readTimeAsk, readTimeAskDoor } from '@/lib/league-time-handoff-server';
+import { canHouseLeague } from '@/lib/house-league-access';
 
 /**
  * HOUSE LEAGUE'S TIME (Club Tier Stage 11b Part 3, frame k2) — lib/league-time-server.ts holds the rules.
@@ -23,8 +24,14 @@ export const GET = withObservability(async (req: NextRequest, { params }: { para
   const season = await getLeagueSeasonById(seasonId, ctx.org.id);
   if (!season) return NextResponse.json({ error: LEAGUE_TIME_REFUSALS.notFound, code: 'not_found' }, { status: 404 });
   // Stage 13d (A3): the season's ask rides with the read ("Asked Nov 13" in the window and in Generate games).
-  const [time, askedAt] = await Promise.all([readLeagueTime(ctx.org.id, season), readTimeAsk(ctx.org.id, season.id)]);
-  return NextResponse.json({ ...time, askedAt });
+  // And where "Give house league time" opens (owner 2026-11-27): decided here, so the door goes there on the click. A failed
+  // read is no door; the link falls back to Schedules, which picks by the same rule. Only for whoever builds schedules on a plan
+  // with them (the door is theirs): a registrar is kept out of Permits, so this read never tells them what the club holds (/review).
+  const givesTime = canHouseLeague(ctx, ctx.org, 'giveTime');
+  const [time, askedAt, door] = await Promise.all([
+    readLeagueTime(ctx.org.id, season), readTimeAsk(ctx.org.id, season.id), givesTime ? readTimeAskDoor(ctx.org.id).catch(() => null) : null,
+  ]);
+  return NextResponse.json({ ...time, askedAt, door });
 }, { route: '/api/admin/house-league/seasons/[seasonId]/time' });
 
 export const POST = withObservability(async (req: NextRequest, { params }: { params: Promise<{ seasonId: string }> }) => {

@@ -51,7 +51,7 @@ import { pluralize } from '@/lib/utils';
 import type { LeagueSeason } from '@/lib/types';
 import Link from 'next/link';
 import AskForTime from '@/components/admin/kit/club/league/time/AskForTime';
-import { giveHouseLeagueTimeHref } from '@/lib/league-time-handoff';
+import { giveTimeHref, type TimeAskDoor } from '@/lib/league-time-handoff';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { formatLeagueMoney, type SeasonMoney } from '@/lib/league-money';
 import { TILE_WORDS } from '@/lib/house-league-money-words';
@@ -79,7 +79,7 @@ interface SeasonDetail {
   money?: SeasonMoney;
   /** Has the club given this season any of its time (9f-2 mk.noTime), and has any of it been divided into a division's
    *  games or practices (Stage 13 fix-now 4)? Null where the club's schedule does not exist. */
-  clubTime?: { given: boolean; divided: boolean; askedAt?: string | null } | null;
+  clubTime?: { given: boolean; divided: boolean; askedAt?: string | null; door?: TimeAskDoor | null } | null;
   /** The Schedules table's rows by division (Scheduling end to end Stage 2); absent while getting ready, null on a failed read. */
   schedules?: Record<string, DivisionScheduleSummary> | null;
   /** Board Ready Stage 4: what the season's sign-up form holds (null when it didn't read). */
@@ -300,7 +300,7 @@ export default function SeasonOverviewPage() {
       {showNoTime && (
         <p className={s.timeNote}>
           {!access?.askForTime
-            ? (isPhone ? SF.noTimePhone : <>{SF.noTimeOwner}{' '}<Link href={giveHouseLeagueTimeHref(orgSlug)} className="btn btn-outline btn-sm">{SF.giveTimeDoor}</Link></>)
+            ? (isPhone ? SF.noTimePhone : <>{SF.noTimeOwner}{' '}<Link href={giveTimeHref(orgSlug, clubTime?.door)} className="btn btn-outline btn-sm">{SF.giveTimeDoor}</Link></>)
             : <>{SF.noTime}{' '}<AskForTime
                 /* org-slug-ok: the control adds `orgQuery` to its one call */
                 api={`/api/admin/house-league/seasons/${seasonId}`} orgQuery={`?orgSlug=${encodeURIComponent(orgSlug)}`}

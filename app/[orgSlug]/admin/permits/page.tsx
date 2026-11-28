@@ -42,8 +42,9 @@ import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
 import { CoachListToolbar } from '@/components/coaches/kit';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import {
-  ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead,
+  Callout, ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
+import { PERMITS_FOR_LEAGUE_WHY } from '@/lib/league-time-handoff';
 import { AddPermitWindow, PermitWindow } from '@/components/admin/kit/club/PermitWindows';
 import { clubWorkbookBrand } from '@/lib/export/club-schedule-export';
 import { BudgetLineHandOff } from '@/components/admin/kit/club/money/BudgetWindows';
@@ -304,8 +305,13 @@ export default function PermitsPage() {
         <LoadFailed title={PW.loadFailed} onRetry={() => void load()} />
       ) : !permits ? (
         <LoadingState label="Loading the club’s permits…" />
-      ) : permitList.length === 0 ? (
-        venues && venues.length === 0 ? (
+      ) : permitList.length === 0 ? (<>
+        {/* Sent here by "Give house league time" with no permit at the club (`?for=league`, owner 2026-11-27): say why, above
+            the empty year's own next step (a venue first, or Add permit). Gone once the year has a permit, and only on the year
+            they land on (the current one), never a past year picked from the pill, and only to someone who can add the permit it
+            asks for (a typed address never tells a reader to add one) (/review). */}
+        {search.get('for') === 'league' && permits.year.current && permits.canSave && <Callout role="note">{PERMITS_FOR_LEAGUE_WHY}</Callout>}
+        {venues && venues.length === 0 ? (
           // No venue, no permit (W1–W3): the Venue library is the way in, as an outline door for those who can add a permit —
           // Add permit stays the screen's one lime, and nobody else is shown a door they cannot use.
           <EmptyCard icon={<FileClock size={28} aria-hidden />} title={PW.emptyNoVenueTitle}
@@ -317,8 +323,8 @@ export default function PermitsPage() {
           <EmptyCard icon={<FileClock size={28} aria-hidden />} title={PW.emptyTitle}>
             {venues ? PW.emptyBodyReady : PW.emptyBody}
           </EmptyCard>
-        )
-      ) : table}
+        )}
+      </>) : table}
 
       {top?.kind === 'permit' && (
         <PermitWindow

@@ -16,7 +16,7 @@ import {
 } from '@/lib/export';
 import { pluralize } from '@/lib/utils';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
-import { giveHouseLeagueTimeHref } from '@/lib/league-time-handoff';
+import { giveTimeHref, type TimeAskDoor } from '@/lib/league-time-handoff';
 import { monthWords } from '@/lib/calendar-recipe';
 import { EVENT_COLORS, EVENT_LABELS } from '@/lib/coach-schedule-vocab';
 import { EVENT_ICONS } from '@/components/coaches/eventTypeMark';
@@ -598,7 +598,8 @@ export default function SchedulePage() {
   // House league's time (Club Tier Stage 11b Part 3): the time line reads it; Tools, the line and `?time=1` (the club
   // schedule's "← House league's time" replays the open) open its window.
   const buildsSchedules = useBuildsSchedules();
-  const [leagueTime, setLeagueTime] = useState<LeagueTime | null>(null);
+  // `door`: where Give house league time opens, decided by the read (owner 2026-11-27: no bounce through Schedules).
+  const [leagueTime, setLeagueTime] = useState<(LeagueTime & { door?: TimeAskDoor | null }) | null>(null);
   // The window mounts only once the season has loaded, so the server's render and the first client render agree.
   const [timeOpen, setTimeOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('time') === '1');
   // Practice time (Part 4, frame h1): Tools › Practice time. Its "+ Give U12 more time" opens House league's time on that
@@ -612,7 +613,7 @@ export default function SchedulePage() {
     const res = await fetch(`/api/admin/house-league/seasons/${seasonId}/time${orgQuery}`, { cache: 'no-store' }).catch(() => null);
     // A failed re-read keeps the last good line rather than hiding it (/review).
     const data = res?.ok ? await res.json().catch(() => null) : null;
-    if (data) setLeagueTime(data as LeagueTime);
+    if (data) setLeagueTime(data as LeagueTime & { door?: TimeAskDoor | null });
   }, [seasonId, orgQuery]);
   useDeferredLoad(!!orgQuery, loadLeagueTime);
   // Tell the families (House League 9d-3, frames c1–c3): the step after a hand-out, and each division's amber count of
@@ -1086,7 +1087,7 @@ export default function SchedulePage() {
   // a window unmounted by that swap would stand and drop its Back step twice (/review 2026-10-27, ?time=1).
   const timeWindow = timeOpen && season ? (
     <HouseLeagueTimeWindow orgSlug={orgSlug} seasonId={seasonId} seasonName={season.name}
-      canDivide={canManage} canAsk={canAsk} schedulesHref={buildsSchedules ? giveHouseLeagueTimeHref(orgSlug) : null} openOn={timeOn ?? undefined}
+      canDivide={canManage} canAsk={canAsk} schedulesHref={buildsSchedules ? giveTimeHref(orgSlug, leagueTime?.door) : null} openOn={timeOn ?? undefined}
       onClose={() => {
         setTimeOpen(false);
         setTimeOn(null);
@@ -1389,7 +1390,7 @@ export default function SchedulePage() {
           /* org-slug-ok: the window adds `orgQuery` (below) to every call it makes */
           api={`/api/admin/house-league/seasons/${seasonId}`}
           orgQuery={orgQuery}
-          schedulesHref={buildsSchedules ? giveHouseLeagueTimeHref(orgSlug) : null}
+          schedulesHref={buildsSchedules ? giveTimeHref(orgSlug, leagueTime?.door) : null}
           canAsk={canAsk}
           practices={healthPractices}
           rules={healthRules}

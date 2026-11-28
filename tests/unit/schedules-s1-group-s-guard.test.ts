@@ -7,8 +7,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { SCHEDULE_SCREEN_WORDS as W, SCHEDULE_REFUSALS as R, SCHEDULE_WORDS, teamEmail, changesEmail } from '../../lib/club-schedule-words.ts';
 import { HAND_BACK_WORDS as H } from '../../lib/club-hand-back-words.ts';
-import { NEW_SCHEDULE_ON_A_COMPUTER, giveHouseLeagueTimeHref, timeAskDoor, timeAskHref } from '../../lib/league-time-handoff.ts';
+import { NEW_SCHEDULE_ON_A_COMPUTER, PERMITS_FOR_LEAGUE_WHY, giveHouseLeagueTimeHref, giveTimeHref, timeAskDoor, timeAskHref } from '../../lib/league-time-handoff.ts';
 import { START_FROM_WORDS as SF } from '../../lib/house-league-start-from.ts';
+import { houseLeagueAccess } from '../../lib/house-league-access.ts';
 import { readCode } from './_source-code.ts';
 
 describe('the Schedules list says what a schedule is, by what the club has (W14, W14b, W15, W16, W17)', () => {
@@ -43,10 +44,35 @@ describe('Give house league time (S1·3)', () => {
     assert.deepEqual(timeAskDoor({ permitIds: ['a'], schedules: 3 }), { kind: 'new', permitId: null });
     assert.equal(timeAskHref('/m/admin', { kind: 'new', permitId: null }), '/m/admin/schedules?new=1&league=1');
   });
+  it('Give house league time is decided before the click: the season reads carry the door, and Permits says why (owner 2026-11-27)', () => {
+    assert.equal(giveTimeHref('m', { kind: 'permits' }), '/m/admin/permits?for=league');
+    assert.equal(giveTimeHref('m', { kind: 'new', permitId: 'p1' }), '/m/admin/schedules?new=1&league=1&permit=p1');
+    assert.equal(giveTimeHref('m', null), '/m/admin/schedules?new=1&league=1', 'no door read: the one address, where Schedules picks');
+    // Only whoever builds schedules is told the door: a registrar is kept out of Permits (/review).
+    // Both routes ask the one gate field (`giveTime`): a house-league route never reads a role itself (house-league-gate-guard).
+    assert.match(readCode('app/api/admin/house-league/seasons/[seasonId]/route.ts'), /canHouseLeague\(ctx!, ctx!\.org, 'giveTime'\) \? readTimeAskDoor\(ctx!\.org\.id\)\.catch\(\(\) => null\) : null/);
+    const time = readCode('app/api/admin/house-league/seasons/[seasonId]/time/route.ts');
+    assert.match(time, /const givesTime = canHouseLeague\(ctx, ctx\.org, 'giveTime'\);/);
+    const org = (planId: string) => ({ id: 'o', planId, moduleEntitlements: null }) as never;
+    const who = (role: string) => ({ role, capabilities: null, repGroupIds: null }) as never;
+    for (const r of ['owner', 'admin']) assert.equal(houseLeagueAccess(who(r), org('club'), null).giveTime, true, r);
+    for (const r of ['league_admin', 'league_registrar', 'treasurer']) assert.equal(houseLeagueAccess(who(r), org('club'), null).giveTime, false, r);
+    assert.match(time, /givesTime \? readTimeAskDoor\(ctx\.org\.id\)\.catch\(\(\) => null\) : null/);
+    assert.match(readCode('app/[orgSlug]/admin/house-league/seasons/[seasonId]/page.tsx'), /<Link href=\{giveTimeHref\(orgSlug, clubTime\?\.door\)\}/);
+    const tab = readCode('app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx');
+    assert.doesNotMatch(tab, /giveHouseLeagueTimeHref\(/, 'every door on the tab uses the decided door');
+    assert.equal(tab.match(/schedulesHref=\{buildsSchedules \? giveTimeHref\(orgSlug, leagueTime\?\.door\) : null\}/g)?.length, 2);
+    const permits = readCode('app/[orgSlug]/admin/permits/page.tsx');
+    // Only to someone who can add the permit it asks for: a typed `?for=league` never tells a reader to add one (/review).
+    assert.match(permits, /\{search\.get\('for'\) === 'league' && permits\.year\.current && permits\.canSave && <Callout role="note">\{PERMITS_FOR_LEAGUE_WHY\}<\/Callout>\}/);
+    assert.doesNotMatch(PERMITS_FOR_LEAGUE_WHY, /has none/, 'the page reads one fiscal year: never claim the club holds no permit');
+  });
   it('the page applies the door once the list is known, and New schedule opens with only House league ticked', () => {
     const page = readCode('app/[orgSlug]/admin/schedules/page.tsx');
     assert.match(page, /timeAskDoor\(\{ permitIds: r\.data\.permits\.map\(p => p\.id\), schedules: rows\.length \}\)/);
-    assert.match(page, /router\.replace\(`\/\$\{slug\}\/admin\/permits`\)/);
+    // The fallback for a typed address: Permits, told why; and a door still being picked reads as loading, never the list.
+    assert.match(page, /if \(door\.kind === 'permits'\) \{ router\.replace\(timeAskHref\(`\/\$\{slug\}\/admin`, door\)\); return; \}/);
+    assert.match(page, /\(pickingDoor && !failed\)\) return <PageLoading/);
     assert.match(page, /startHouseLeague=\{leagueStart\}/);
     const win = readCode('components/admin/kit/club/schedules/NewScheduleWindow.tsx');
     assert.match(win, /startHouseLeague && leagueNow\.length \? leagueNow/);
