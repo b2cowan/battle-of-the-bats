@@ -12,6 +12,7 @@ import { closureActor, placeClosureGate } from '@/lib/place-closure-route';
 import {
   closeFrame, closeSource, mayCloseEveryPlaceHere, seasonNextDay, seasonPlacesOn, sendAfterPress, showingClosureFacts,
 } from '@/lib/place-closure-window-server';
+import { opensEvents } from '@/lib/club-events-place';
 
 // The press sends inside the request: one send per division of every season, then the rep coaches.
 export const maxDuration = 120;
@@ -97,7 +98,9 @@ export const GET = withObservability(async (req: Request) => {
     if (!places || !daysOk(first, last)) return bad();
     // K1 + T1: every place at once only where the frame offers it.
     if (places[0].venueId === null && !canAll) return forbidden();
-    source = await closeSource(ctx.org, ctx.role, { places, firstDay: first, lastDay: last });
+    // E7 (Board Ready Stage 5 Part 2 ruling 12): the club's events it meets, for someone who opens Events.
+    source = await closeSource(ctx.org, ctx.role, { places, firstDay: first, lastDay: last },
+      { events: opensEvents({ role: ctx.role, capabilities: ctx.capabilities }, ctx.org) });
     if (!source) return NextResponse.json({ error: W.errNotFound }, { status: 404 });
   }
   return NextResponse.json({ frame, closures, rows, seasonPlaces, seasonDay, source });

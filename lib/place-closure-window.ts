@@ -104,6 +104,9 @@ export interface CloseTournament {
 /** Whom the rep email reaches for a team: its head coach, its other coaches (no head coach on file), or nobody. */
 export type RepReach = 'head' | 'others' | 'none';
 
+/** A club event a closure meets (E7): its name and "Sat, Apr 24 · 9:00 a.m.–5:00 p.m.". */
+export interface CloseEvent { id: string; name: string; when: string }
+
 export interface CloseSource {
   today: string;
   places: ClosedPlace[];
@@ -116,6 +119,12 @@ export interface CloseSource {
   repHidden: boolean;
   tournaments: CloseTournament[];
   practices: number;
+  /**
+   * E7 (Board Ready Stage 5 Part 2 ruling 12, F4): the club's events this closure meets, for "Not changed here" — nothing
+   * moves or cancels by itself. Each opens in Events. Empty for someone who doesn't open Events (an event is named only to
+   * them, /legal 2026-11-28).
+   */
+  events?: CloseEvent[];
   /** One entry per family per season (a guardian email): the teams its children play on. No email leaves the server. */
   families: string[][];
   /** Per rep team listed: whom its email reaches. */
@@ -543,14 +552,25 @@ export const CLOSE_WORDS = {
   tournamentUnlinked: (isToday: boolean) =>
     `Plays ${isToday ? 'today' : 'that day'}. Its diamonds aren’t linked to your places, so its games aren’t counted here.`,
   tournamentDoor: 'After you close',
+  /** E7 (Board Ready Stage 5 Part 2 ruling 12, drawing tab 7): the group line and each row's door. */
+  eventsGroup: 'Club events',
+  eventsSub: 'change them in Events',
+  eventsDoor: 'Open in Events',
   practices: (n: number, places: readonly ClosedPlace[], isToday: boolean) =>
     `${n === 1 ? '1 practice' : `${n} practices`} at ${placesWord(places)} ${isToday ? 'today' : 'that day'} ${n === 1 ? 'isn’t' : 'aren’t'} changed here.`,
   closing: (games: number, teams: number) => `${gamesWord(games)}, ${pluralize(teams, 'team')}.`,
-  /** The phone's folded header: "Not changed here · 1 tournament (its own Rain delay) · 2 practices". */
-  notChangedCount: (tournaments: number, practices: number, door: boolean) => [
-    tournaments ? `${pluralize(tournaments, 'tournament')}${door ? ' (its own Rain delay)' : ''}` : null,
-    practices ? pluralize(practices, 'practice') : null,
-  ].filter(Boolean).join(' · '),
+  /** The phone's folded header ("Not changed here · 1 tournament (its own Rain delay) · 2 practices"): two kinds a dot apart (the shipped caption), three as a sentence list (no third dot). */
+  notChangedCount: (tournaments: number, practices: number, door: boolean, events = 0) => {
+    const parts = [
+      tournaments ? `${pluralize(tournaments, 'tournament')}${door ? ' (its own Rain delay)' : ''}` : null,
+      events ? pluralize(events, 'club event') : null,
+      practices ? pluralize(practices, 'practice') : null,
+    ].filter((x): x is string => !!x);
+    // Three read as a list, without the Rain delay aside (each tournament row says it once open; /marketing 2026-11-28).
+    if (parts.length > 2) return joinWithAnd([pluralize(tournaments, 'tournament'), ...parts.slice(1)]);
+    // dot-join-ok: the folded header's quiet caption, two items at most.
+    return parts.join(' · ');
+  },
 
   // The summary (a Statement) and the site's preview.
   /** Phone: "5 games. 58 families emailed in 2 sends, and 1 rep coach." */

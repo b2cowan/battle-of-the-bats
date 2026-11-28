@@ -12,6 +12,8 @@
  * Part 2 (Session 2; drawing tab 2): "Field time from your permit" between Where and Shown to (`FieldTimeBlock`). Adding,
  * the ticks ride with "Add event" and the foot says what the event takes; editing, each tick saves at once and a new day or
  * venue says in one line what it let go (ruling 7).
+ * Part 2 Session 3 (drawing tab 5, ruling 13): "Also on these schedules" between Shown to and About it (`ListingBlock`).
+ * Adding, the rows ride with "Add event" and the foot's second line says where it is listed; editing, each change saves at once.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import KitDialog, { DialogCancel } from '../KitDialog';
@@ -29,10 +31,12 @@ import {
   type ClubEvent, type ClubEventDraft, type EventField, type EventFieldErrors,
 } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
-import { eventsApi, eventsQuery, sendEvent, type EventVenue } from './api';
+import { eventsApi, eventsQuery, sendEvent, sendListing, type EventVenue } from './api';
 import VenuePicker from './VenuePicker';
 import FieldTimeBlock, { useFieldTime, type FieldTimeAsk } from './FieldTimeBlock';
 import { FIELD_TIME_WORDS as F, type FieldRow } from '@/lib/club-event-field-time';
+import { NO_LISTING, listingFootLine, listingWithin, type EventListing } from '@/lib/club-event-listing';
+import ListingBlock, { useListingOptions } from './ListingBlock';
 import css from './Events.module.css';
 
 const BLANK: ClubEventDraft = {
@@ -68,6 +72,12 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
   const [letGo, setLetGo] = useState<string | null>(null);
   const [tickError, setTickError] = useState<string | null>(null);
   const [ticking, setTicking] = useState(false);
+  // Session 3 (ruling 13): Also on these schedules. Adding, the rows ticked ride with "Add event"; editing, each change saves at
+  // once, and the read follows the event's saved first day (a new day can bring other seasons).
+  const [listing, setListing] = useState<EventListing>(NO_LISTING);
+  const [listingKey, setListingKey] = useState(0);
+  const [listingBusy, setListingBusy] = useState(false);
+  const [listingError, setListingError] = useState<string | null>(null);
 
   const checked = useMemo(() => checkEventDraft(draft, { allowKind: event?.kind }), [draft, event?.kind]);
   const clientErrors: EventFieldErrors = checked.ok ? {} : checked.errors;
@@ -82,7 +92,7 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
     if (r.event) {
       const moved = !saved || saved.venueId !== r.event.venueId || saved.startsOn !== r.event.startsOn || saved.endsOn !== r.event.endsOn;
       setSaved(r.event);
-      if (moved) { setLetGo(r.letGo); setReloadKey(k => k + 1); }
+      if (moved) { setLetGo(r.letGo); setReloadKey(k => k + 1); setListingKey(k => k + 1); }
       onSaved?.(r.event);
     }
   }, [slug, event, draft, onSaved, saved]);
@@ -129,6 +139,33 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
   const ticked = creating ? picked : mine;
   const takes = F.takes(rows.filter(r => r.state !== 'held' && r.slotIds.every(id => ticked.has(id))));
 
+  const listingAsk = creating ? { day: isCalendarDate(draft.startsOn) ? draft.startsOn : null } : saved ? { eventId: saved.id } : null;
+  const { read: listingRead, failed: listingFailed, setRead: setListingRead } = useListingOptions(slug, listingAsk, listingKey);
+  const listingOptions = listingRead?.options ?? null;
+  // Adding: a row the new day no longer offers is dropped, never sent. Editing: the read is the stored listing.
+  useEffect(() => {
+    if (!listingRead) return;
+    // A day being retyped reads no seasons: prune only against a real day's read (/review 2026-11-28).
+    if (creating && !listingAsk?.day) return;
+    if (creating) setListing(l => { const kept = listingWithin(l, listingRead.options); return JSON.stringify(kept) === JSON.stringify(l) ? l : kept; });
+    else setListing(listingRead.listing);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the read is what changes; its ask is read with it
+  }, [creating, listingRead]);
+  const listedLine = creating && listingOptions ? listingFootLine(listing, listingOptions) : null;
+
+  async function changeListing(next: EventListing) {
+    setListingError(null);
+    if (creating) { setListing(next); return; }
+    if (listingBusy || !saved) return;
+    const before = listing;
+    setListing(next);
+    setListingBusy(true);
+    const r = await sendListing(slug, saved.id, next);
+    setListingBusy(false);
+    if (!r.ok) { setListing(before); setListingError(r.error); return; }
+    setListingRead({ options: r.options, listing: r.listing });
+  }
+
   async function toggle(row: FieldRow, on: boolean) {
     setTickError(null);
     const next = new Set(ticked);
@@ -154,7 +191,7 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
       return;
     }
     setBusy(true);
-    const r = await sendEvent(eventsApi(slug), 'POST', { ...draft, slotIds: [...picked] });
+    const r = await sendEvent(eventsApi(slug), 'POST', { ...draft, slotIds: [...picked], listing });
     // A landed save keeps `busy` on: the host navigates with this window still open (KitDialog's rule), and a second press
     // in that gap must not make a second event (/review 2026-11-27).
     if (!r.ok) {
@@ -245,6 +282,9 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
         {errLine('shownTo')}
       </fieldset>
 
+      <ListingBlock options={listingOptions} listing={listing} failed={listingFailed} busy={listingBusy} error={listingError}
+        onChange={next => void changeListing(next)} />
+
       <div className={ck.field}>
         <label className={ck.label} htmlFor="ev-about">{W.window.about}</label>
         <textarea id="ev-about" className={ck.textarea} rows={3} maxLength={EVENT_ABOUT_MAX} value={draft.about}
@@ -296,7 +336,13 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
         onClose={() => void leave()}
         edit={creating ? undefined : { editing: true, label: W.window.doneEditing, disabled: saving, onToggle: () => void leave() }}
         status={creating ? undefined : <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} />}
-        footerStart={creating && takes ? <span className={css.footLine}>{takes}</span> : undefined}
+        footerStart={creating && (takes || listedLine) ? (
+          // Up to two quiet lines, each saying one thing, never joined (ruling 13): what it takes, then where it is listed.
+          <span className={css.footLines}>
+            {takes && <span className={css.footLine}>{takes}</span>}
+            {listedLine && <span className={css.footLine}>{listedLine}</span>}
+          </span>
+        ) : undefined}
         footer={creating ? (
           <>
             <DialogCancel>{W.window.cancel}</DialogCancel>

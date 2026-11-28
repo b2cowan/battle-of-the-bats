@@ -15,8 +15,8 @@
 >   window's "Club events" tag (6); and the test that a schedule save keeps an event's hold (1, F1).
 > - **Session 3:** the house league coach's team page and the families' signed-in schedules (5); Close a place's
 >   "Not changed here" (12); and no public season row (3).
-> **Session 2 BUILT on dev 2026-11-28** (plan, "Part 2 Session 2 BUILT"; walk §589 https://claude.ai/artifact/YXNZM9Ce9DroBYPihnXz4e). Next: Session 3, in a new chat,
-> after the walk.
+> **Session 2 BUILT on dev 2026-11-28** (plan, "Part 2 Session 2 BUILT"; walk §589 https://claude.ai/artifact/YXNZM9Ce9DroBYPihnXz4e), committed `8aa7cfc34`, `2b694590c`.
+> **Session 3 BUILT on dev 2026-11-28** (plan, "Part 2 Session 3 BUILT"; migration 565; walk §591 https://claude.ai/artifact/G15y2yxeuxCeRnoazQ7xqC). Next: Part 3.
 
 ## What a club gets
 

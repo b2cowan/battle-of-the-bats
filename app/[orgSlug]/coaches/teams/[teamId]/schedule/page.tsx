@@ -50,6 +50,8 @@ import {
   type ScheduleRowDecor, type ScheduleViewData,
 } from '@/components/coaches/ScheduleCalendarViews';
 import ScheduleEventSheet, { deleteEventRequest } from '@/components/coaches/ScheduleEventSheet';
+import ClubEventSheet from '@/components/coaches/ClubEventSheet';
+import { clubEventDayRows, type TeamClubEvent } from '@/lib/club-event-team-row';
 import { sheetViewFromTab, type SheetView } from '@/lib/coach-schedule-sheet';
 import ScheduleEventForm, {
   addHoursLocal, DEFAULT_EVENT_HOUR, seedAddForm, seedEditForm,
@@ -200,6 +202,11 @@ export default function CoachesSchedulePage({
   const [clubSources, setClubSources] = useState<Record<string, { scheduleId: string; scheduleName: string; handedBackTeamId: string | null; ask?: ClubSourceAskView | null; handBack?: PracticeHandBack | null; handedBack?: boolean }>>({});
   /** The club closed these games' places (Club Website Stage 2, K9; `closureMarks` on the events read). */
   const [closureMarks, setClosureMarks] = useState<Record<string, MarkWords>>({});
+  /** The club's events listed on this team (Board Ready Stage 5 Part 2 Session 3, E12; `clubEvents` on the events read), and
+   *  the one whose read-only sheet is open. */
+  const [clubEvents, setClubEvents] = useState<TeamClubEvent[]>([]);
+  const [openClubEvent, setOpenClubEvent] = useState<TeamClubEvent | null>(null);
+  const clubEventRows = useMemo(() => clubEvents.flatMap(e => clubEventDayRows(e)), [clubEvents]);
   /** The duplicate notice's "Remove my copy" in flight. */
   const [saving, setSaving] = useState(false);
   // Game event ids whose saved lineup disagrees with attendance (server-computed) — badges the list.
@@ -383,6 +390,7 @@ export default function CoachesSchedulePage({
       setTagsByEventId(data.tagsByEventId ?? {});
       setClubSources(data.clubSources ?? {});
       setClosureMarks(data.closureMarks ?? {});
+      setClubEvents(Array.isArray(data.clubEvents) ? data.clubEvents : []);
       setPlaces(Array.isArray(data.places) ? data.places : []);
       setClubVenues(data.clubVenues?.inClub ? { inClub: true, venues: data.clubVenues.venues ?? [] } : { inClub: false, venues: [] });
       setUsualFacilityByVenue(data.usualFacilityByVenue ?? {});
@@ -788,6 +796,7 @@ export default function CoachesSchedulePage({
   };
   const viewData: ScheduleViewData = {
     events, tryoutSessions, unmirroredGames, sport: sportPack.id, tryoutsHref: `${base}/tryouts`, decor: rowDecor,
+    clubEvents: clubEventRows, openClubEvent: setOpenClubEvent,
   };
 
   // Page-header ruling 2026-08-11: header actions, extracted so the CoachPageHeader call stays
@@ -1028,6 +1037,8 @@ export default function CoachesSchedulePage({
       )}
 
       {/* ── Detail slide-over ─────────────────────────────────────────────── */}
+      {/* E12: a club event's read-only sheet (no door; only the club changes it). */}
+      {openClubEvent && <ClubEventSheet event={openClubEvent} onClose={() => setOpenClubEvent(null)} />}
       {/* One sheet per event: keyed on the event, so opening another starts clean — its view, the
           room's filter, a half-typed score, the award dialog. The RSVP sheet is the sheet's own sibling. */}
       {selectedEvent && (

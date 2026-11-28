@@ -20,6 +20,8 @@ import { readScoreRecords } from './league-coach-scores-server';
 import type { LeagueGame } from './types';
 import { maskProp } from './field-parts';
 import { placeNamer } from './house-league-coach-place';
+import { readListedEvents } from './club-events-server';
+import type { TeamClubEvent } from './club-event-team-row';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -74,6 +76,9 @@ export interface CoachTeamPage {
   myTeams: CoachTeamCard[];
   /** The team's practices from today on (Club Tier Stage 11b Part 4, 11b·C): a live season only. */
   practices: CoachPractice[];
+  /** Board Ready Stage 5 Part 2 Session 3 (E12, F3): the club's events listed on the team's division, from today on, at the
+   *  coach's reach (a Club staff one too). A live season only; read-only rows that open nothing. */
+  clubEvents: TeamClubEvent[];
   /** The team's games (House League 9d-2b Part 5, 9d2·7): a live season only, and only once the division's schedule is
    *  published — as families last heard them, never a change still waiting to be sent. */
   games: CoachGame[];
@@ -220,7 +225,7 @@ export async function readCoachTeamPage(
   // season's page it is the final place (9f·6), from the same live table (9f·2: nothing is stored).
   const ranks = (view === 'open' || view === 'finished') && !!team.division_id && !!division?.schedule_published_at && division.show_standings !== false;
   const scored = (view === 'open' || view === 'finished') && !!team.division_id && !!division?.schedule_published_at;
-  const [coachRows, players, myTeams, contactEmail, practices, games, tell, standings, scores] = await Promise.all([
+  const [coachRows, players, myTeams, contactEmail, practices, games, tell, standings, scores, clubEvents] = await Promise.all([
     view === 'gone' ? Promise.resolve([] as { name: string }[]) : readCoachNames(teamId),
     view === 'open' || view === 'finished' ? readTeamPlayers(teamId) : Promise.resolve([] as CoachPlayer[]),
     getCoachTeamCards(userId, now),
@@ -232,6 +237,9 @@ export async function readCoachTeamPage(
     view === 'open' ? readTellOf(card.orgId, teamId) : Promise.resolve(null),
     ranks ? computeStandings(team.division_id!, season.sport) : Promise.resolve(null),
     scored ? readTeamScores(card.orgId, team.division_id!, teamId, userId, now, view === 'open') : Promise.resolve([] as CoachScoreRow[]),
+    view === 'open'
+      ? readListedEvents(card.orgId, { kind: 'league', seasonId: team.season_id, divisionId: team.division_id }, 'staff', { fromDay: orgDayKey(now.toISOString()) })
+      : Promise.resolve([] as TeamClubEvent[]),
   ]);
   const practiceTold = tell && coachToldLine({
     state: tell.state, toldAt: tell.at, listed: practices.length,
@@ -245,6 +253,7 @@ export async function readCoachTeamPage(
     contactEmail,
     myTeams,
     practices,
+    clubEvents,
     games: games.games,
     gamesPublished: games.published,
     practiceTold,

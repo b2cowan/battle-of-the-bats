@@ -110,6 +110,12 @@ button.othersHead { cursor: pointer; }
 .otherRow > div { flex: 1; min-width: 0; }
 .otherRow strong { display: block; font-weight: 650; }
 .otherDoor { flex: none; font-size: var(--type-support); color: var(--text-tertiary); }
+/* E7 (Board Ready Stage 5 Part 2, drawing tab 7): a club event's "Open in Events", a real link (the tournament's door is
+   plain text). 44px tall at touch widths, as every door in the window. */
+.otherDoorLink { flex: none; display: inline-flex; align-items: center; font-size: var(--type-support); color: var(--home-olive); font-weight: 700; text-decoration: none; }
+.otherDoorLink:hover { text-decoration: underline; }
+.otherDoorLink:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+@media (max-width: 768px) { .otherDoorLink { min-height: var(--tap-min, 44px); } }
 .otherGroup { padding: 0.45rem 0.75rem 0; border-top: 1px solid var(--home-line); font-size: var(--type-support); color: var(--text-tertiary); }
 
 /* The practices' line. */

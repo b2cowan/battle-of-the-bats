@@ -10,6 +10,7 @@ import { formatTime, formatTimeRange } from '@/lib/utils';
 import column from '../../../league-column.module.css';
 import kit from '@/components/public/ClubKit.module.css';
 import s from './CoachSchedule.module.css';
+import { CLUB_EVENT_ROW_WORDS as CW, clubEventDayRows, clubEventTime, type ClubEventDay, type TeamClubEvent } from '@/lib/club-event-team-row';
 
 /**
  * THE TEAM'S SCHEDULE on a house-league coach's page (House League 9d-2b Part 5, frame g3, ruling 9d2·7; 11b·C's
@@ -18,9 +19,14 @@ import s from './CoachSchedule.module.css';
  * a coach never reads a game or a change families haven't been told about. A game waiting for a new date follows the list
  * under "Needs a new date", whatever its old day. Read only: the league admin changes them. Never on a family-facing page:
  * practices stay off the public schedule.
+ * Board Ready Stage 5 Part 2 Session 3 (E12, F3; ruling 5): a club event listed on the team's division is a row in the page's
+ * own row style — "Year-end banquet · 6:00–10:00 p.m." over "Riverdale Legion Hall · From Riverdale Minor Ball" — one a day,
+ * struck with the page's neutral Cancelled chip when cancelled, as its practices are. It reads; it opens nothing.
  */
-export default function CoachSchedule({ practices, games, gamesPublished, divisionName, toldLine }: {
+export default function CoachSchedule({ practices, clubEvents = [], games, gamesPublished, divisionName, toldLine }: {
   practices: CoachPractice[];
+  /** E12: the club's events listed on the team's division, from today on. */
+  clubEvents?: TeamClubEvent[];
   games: CoachGame[];
   gamesPublished: boolean;
   divisionName: string;
@@ -34,6 +40,9 @@ export default function CoachSchedule({ practices, games, gamesPublished, divisi
   const rows: { ms: number; order: number; node: ReactNode }[] = [
     ...dated.map(g => ({ ms: Date.parse(g.startsAt!), order: 0, node: <GameRow key={g.id} game={g} today={today} /> })),
     ...practices.map(p => ({ ms: Date.parse(p.startsAt), order: 1, node: <PracticeRow key={p.id} practice={p} today={today} /> })),
+    ...clubEvents.flatMap(e => clubEventDayRows(e)).filter(d => d.day >= today).map(d => ({
+      ms: Date.parse(d.startsAt), order: 2, node: <ClubEventRow key={`ce-${d.event.id}-${d.day}`} row={d} today={today} />,
+    })),
   ].sort((a, b) => a.ms - b.ms || a.order - b.order);
 
   return (
@@ -87,6 +96,23 @@ function GameRow({ game: g, today }: { game: CoachGame; today: string }) {
         : g.result ? <span className={column.state}>{g.result}</span>
         : movedFrom ? <span className={column.state}><span className={`${kit.chip} ${kit.chipWarn}`}>{P.moved}</span></span>
         : null}
+    </li>
+  );
+}
+
+function ClubEventRow({ row: d, today }: { row: ClubEventDay; today: string }) {
+  const e = d.event;
+  // dot-join-ok: the row's place line, as the practice row's (drawn, F3: "Riverdale Legion Hall · From Riverdale Minor Ball").
+  const sub = [e.location, CW.from(e.clubName)].filter(Boolean).join(' · ');
+  return (
+    <li className={`${column.game}${e.cancelled ? ` ${column.struck}` : ''}`}>
+      <When iso={d.startsAt} today={today} />
+      <span className={column.match}>
+        {/* dot-join-ok: the name and its time, the page's own row (drawn, F3: "Year-end banquet · 6:00–10:00 p.m."). */}
+        <span className={column.matchName}>{e.name} · {clubEventTime(e)}</span>
+        <span className={column.place}>{sub}</span>
+      </span>
+      {e.cancelled && <span className={column.state}><span className={`${kit.chip} ${kit.chipNeutral}`}>{CW.cancelled}</span></span>}
     </li>
   );
 }

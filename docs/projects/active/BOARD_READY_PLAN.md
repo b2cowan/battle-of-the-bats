@@ -1685,6 +1685,39 @@ What was built, and the calls made while building:
   an earlier "was held by" line with the old name; layout entries not added (`scripts/layout-screens.mjs` is another session's, and the
   Events screens can't be swept while held).
 
+**Part 2 Session 3 BUILT on dev 2026-11-28** (build prompt `BOARD_READY_STAGE5_P2_BUILD_PROMPT.md` Session 3) to the Session 1 drawing and
+rulings 3, 4, 5, 11 (the coaches' row), 12 (E7) and 13; owner walk **§591** (https://claude.ai/artifact/G15y2yxeuxCeRnoazQ7xqC,
+`BOARD_READY_STAGE5_P2_S3_WALK.html`, 7 walks, 33 boxes, three owner calls). Migration **565** (`club_event_listings`: where an event is
+listed, never who may see it; scope rep, a null team = every rep team; scope season, a null division = every division; a check refuses another
+club's team, season or division; written whole by `club_event_listing_set`) applied to dev at the owner's word ("Yes, apply to dev");
+production step in `MANUAL_PROD_STEPS.json`: **556, then 562, then 565, BEFORE the promote that carries this code** (the coaches' Schedule,
+both feeds, the house league coach page and the families' schedule read the table). What was built, and the calls made while building:
+- **The window (ruling 13):** "Also on these schedules" between Shown to and About it: a row per house league season running on the event's
+  first day (its dates hold the day; not completed or archived), and Rep teams (the club's teams with a season under way), each with the
+  shipped multi-pick, given a greyed state for this (`MultiSelectDropdown` `disabled`). A season or team the event already names stays
+  offered so it can be unticked. Adding, it rides with Add event and the foot's second line says where (`listingFootLine`); editing, each
+  change saves at once. The event page's **Listed on** fact, a line per part. **Build call (said to the owner, call 3 in the walk):** "All" is
+  read each time: every running rep team, so a team whose season starts later gets the row.
+- **The row (rulings 4, 5, 11):** `readListedEvents` (lib/club-events-server.ts) is the one read: the club's plan through the free-time door
+  first (a held or unbought Events lists nothing), the team's own live season bounds it (a rep team from the day its live program year was
+  made, a house league season between its dates: /review, so last year's banquet never follows a team), and `eventReaches` (families: an
+  Everyone event only; the one rule Part 5's link-only events join). Coaches portal: List, Week and Month and the phone, a grey calendar mark,
+  "Walk banquet · From {club}", struck with Cancelled; the read-only sheet (`ClubEventSheet`) ends "Only the club can change this event.".
+  A house league coach's team page lists it from today on. Both coaches' feeds ("13U AAA · Walk banquet", "Cancelled · …"). Families: the
+  signed-in team schedule and the family calendar address, never answerable (`club_event` is no Coming switch's kind).
+- **E7 (ruling 12):** Close a place's Not changed here gains "Club events · change them in Events" by the one closure-meets-event rule
+  (`closureMeeting`), only for someone who opens Events; "Open in Events" opens a new tab (call 1 in the walk).
+- **Reviews:** `/legal` (`docs/agents/legal/BOARD_READY_STAGE5_P2_S3_BUILD_RECHECK.md`): one must-fix applied (the Club staff hint
+  said "calendar only"; now "On your calendar and the staff schedules of teams you list it on, not your public site"), policy text owed at
+  Part 3, the help's Shown to line owed at Part 3, a soft spot (a Club staff event's About in the coach feed) as walk call 2. One
+  `/marketing` pass (five word changes). `/simplify` (shared helpers, the plan read through the door, one read in parallel). `/review`
+  (fixed: the season bound, the listing written before the field time, a retyped day no longer drops ticks, the desk Month's "+N club events",
+  a past event reads as done for families, an empty PUT is refused, the 31-day cap). `/ux` at 390 (each pick under its row on a phone, so
+  the Teams list opens on the screen). Probes: `.probe/stage5-p2-listing-steps.sql` (10/10, rolled back) and
+  `.probe/stage5-p2-listing-probe.mjs` (17/17). Tests: `tests/unit/board-ready-stage5-p2-listing.test.ts`.
+- **Left as they stand:** no family fixture on the walk's teams (tests hold the reach); help waits for Part 3; layout entries not added (the
+  Events screens can't be swept while held).
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·

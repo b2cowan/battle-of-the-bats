@@ -36,6 +36,7 @@ import { resolveCoachTeamRead } from '@/lib/coach-team-read';
 import { isVisibleToFamilies } from '@/lib/family-access';
 import { getSportPack, DEFAULT_SPORT } from '@/lib/sports';
 import { clubSourcesFor } from '@/lib/club-schedule-coach';
+import { readListedEvents } from '@/lib/club-events-server';
 import { withoutClubMoney } from '@/lib/club-hand-back-money';
 import { scheduleHeadcounts } from '@/lib/family-availability-coach';
 
@@ -115,7 +116,7 @@ export const GET = withObservability(async (req: Request,
   // The club's venues (Club Tier Stage 6a, Ask 1) ride the same read: the Venue field lists them above the team's
   // places, read-only, and only in a club with a Venue library — `inClub: false` keeps a team outside a club's
   // picker exactly as built. The usual facility per venue is the dropdown's opening pick (Ask 2) — read only in a club.
-  const [[lineupMismatchEventIds, lineupReadiness], [tags, tagsByEventId, awardCountByEventId, places, clubBook, clubSources, familyHeadcounts, closureMarks]] = await Promise.all([lineupReads, Promise.all([
+  const [[lineupMismatchEventIds, lineupReadiness], [tags, tagsByEventId, awardCountByEventId, places, clubBook, clubSources, familyHeadcounts, closureMarks, clubEvents]] = await Promise.all([lineupReads, Promise.all([
     getRepTeamTagLibrary(teamId, 'game', ctx.org.id),
     getRepTeamEventTagsMap(events.map(e => e.id)),
     getRepEventAwardCountsMap(events.map(e => e.id)),
@@ -131,6 +132,9 @@ export const GET = withObservability(async (req: Request,
     // Club Website Stage 2 (K9): the club closed a game's place — "Place closed" on the chip, "Needs a new date" on its
     // sheet. Read for this team's own events; it clears when the coach moves or cancels the game, or the club reopens.
     repMarkWords(ctx.org.id, events.map(e => e.id)),
+    // Board Ready Stage 5 Part 2 Session 3 (E12): the club's events listed on this team — read-only rows at the staff's reach
+    // (a Club staff event stays with the team's staff). Empty while the club's plan doesn't carry Events (the hold included).
+    readListedEvents(ctx.org.id, { kind: 'rep', teamId }, 'staff', { fromDay: from?.slice(0, 10), toDay: to?.slice(0, 10) }),
   ])]);
   const lineupStatusByEvent = lineupReadiness?.statusByEvent ?? null;
   // D11: beside the badge, how many innings still need a decision — a Ready lineup may carry open
@@ -161,6 +165,8 @@ export const GET = withObservability(async (req: Request,
     familiesSeeSchedule: isVisibleToFamilies(team.scheduleVisibility),
     // Event id → the closed place and the game's day (the chip, and the sheet's "From {club} · …" note).
     closureMarks,
+    // E12: the club's events listed on this team (when, where, the club's lines; nothing about who comes).
+    clubEvents,
     // Omitted while families can't answer on this team: every coach screen is then exactly as before.
     ...(familyHeadcounts ? { familyHeadcounts } : {}),
     ...(lineupStatusByEvent ? { lineupStatusByEvent } : {}),

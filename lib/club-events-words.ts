@@ -26,7 +26,9 @@ export const EVENTS_WORDS = {
   shownTo: { everyone: 'Everyone', staff: 'Club staff' } satisfies Record<ClubEventShownTo, string>,
   shownToHint: {
     everyone: 'On your public site and your calendar',
-    staff: 'On your calendar only, never on your public site',
+    // /legal 2026-11-28 (Part 2 Session 3): once listed on a team, a Club staff event reaches that team's staff and their
+    // calendar feeds — "calendar only" was no longer true.
+    staff: 'On your calendar and the staff schedules of teams you list it on, not your public site',
   } satisfies Record<ClubEventShownTo, string>,
   /** The row's chip on a staff event only (ask 1). */
   staffChip: 'Club staff',

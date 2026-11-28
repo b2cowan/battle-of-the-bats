@@ -68,6 +68,9 @@
 .multiSelectValue { font-weight: 600; color: var(--text-primary); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .multiSelectSummary > svg { flex-shrink: 0; }
 .multiSelect[open] .multiSelectSummary { border-color: var(--logic-lime); }
+/* Greyed (`disabled`): the face as it would read, dimmed, opening nothing (Board Ready Stage 5 Part 2 ruling 13). */
+.multiSelectDisabled { cursor: default; background: none; }
+.multiSelectDisabled .multiSelectLabel, .multiSelectDisabled .multiSelectValue { color: var(--text-tertiary); font-weight: 400; }
 /* `face="chevron"` — the chevron alone, beside the title it switches (a house-league season's name, Club Tier Stage 13i).
    A 44px square at every width, as the season's phone switch was; no pill face. The panel below is the pill's own. */
 .multiSelectChevronFace {

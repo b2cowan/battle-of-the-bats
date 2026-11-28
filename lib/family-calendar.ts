@@ -4,7 +4,7 @@ import { hashNoLoginToken } from './no-login-token';
 import { GUARDIAN_TIER_ENABLED } from './family-guardian';
 import { getFamilyReach } from './family-access';
 import { teamKey } from './family-link-reach';
-import { familyTeamSchedule, HIDDEN } from './family-team-schedule';
+import { familyTeamSchedule, HIDDEN, CLUB_EVENT_ENTRY_TYPE } from './family-team-schedule';
 import { calendarLinkSecret, coachFeedUrl, signCoachCalendarToken, verifyCoachCalendarToken } from './coach-calendar-link';
 import { teamFeedEntries } from './export/team-feed-words';
 import type { ICSInstantEventInput } from './export/ics';
@@ -114,7 +114,11 @@ export async function readFamilyFeed(raw: string): Promise<FamilyFeedAnswer> {
   const entries: ICSInstantEventInput[] = [];
   for (const s of schedules) {
     if (!s || s === HIDDEN) continue;
-    entries.push(...teamFeedEntries({ teamName: s.teamName, sport: s.sport, reader: 'family', events: s.entries }));
+    // A club event is written from `clubEvents` (an All day one as the day), never as one of the team's own entries.
+    entries.push(...teamFeedEntries({
+      teamName: s.teamName, sport: s.sport, reader: 'family',
+      events: s.entries.filter(e => e.eventType !== CLUB_EVENT_ENTRY_TYPE), clubEvents: s.clubEvents,
+    }));
   }
   return { kind: 'calendar', calendarName, entries };
 }

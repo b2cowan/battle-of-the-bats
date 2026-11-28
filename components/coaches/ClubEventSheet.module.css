@@ -1,0 +1,20 @@
+/* A club event's read-only sheet in the coaches portal (Board Ready Stage 5 Part 2 Session 3; drawing tab 6). */
+.typeWord {
+  display: inline-flex; align-items: center; padding: 0.1rem 0.45rem; border-radius: 999px;
+  border: 1px solid var(--border-2); font-size: var(--type-support); color: var(--text-secondary);
+}
+.struck { text-decoration: line-through; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 1rem; margin: 0.25rem 0 0.9rem; }
+.facts dt { font-size: var(--type-support); color: var(--text-tertiary); }
+.facts dd { margin: 0; font-size: var(--type-body); color: var(--text-primary); min-width: 0; overflow-wrap: anywhere; }
+.sub { display: block; font-size: var(--type-support); color: var(--text-secondary); }
+.about { margin: 0 0 0.5rem; }
+.aboutQ { margin: 0 0 0.2rem; font-size: var(--type-support); color: var(--text-tertiary); }
+.aboutA { margin: 0; font-size: var(--type-body); color: var(--text-primary); white-space: pre-line; overflow-wrap: anywhere; }
+/* The sheet's last line, in the foot (pinned on a phone): who changes it. */
+.end { margin: 0; font-size: var(--type-support); color: var(--text-secondary); }
+
+@media (max-width: 640px) {
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+  .facts dd + dt { margin-top: 0.6rem; }
+}

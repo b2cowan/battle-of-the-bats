@@ -10,6 +10,7 @@ import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import type { ClubEvent, ClubEventDraft, EventFieldErrors } from '@/lib/club-events';
 import type { HeldLine } from '@/lib/club-event-field-time';
+import type { EventListing, ListingOptions } from '@/lib/club-event-listing';
 
 export type EventVenue = { id: string; name: string; address: string | null };
 
@@ -45,6 +46,8 @@ export function useClubEvents() {
 export type EventRead = {
   event: ClubEvent; venues: EventVenue[];
   fieldTime?: HeldLine[]; closed?: string | null;
+  /** Session 3: the page's Listed on lines ([] = nothing listed). */
+  listedOn?: string[];
 };
 
 /** One event's read. `missing` = not this club's, or deleted. */
@@ -72,7 +75,7 @@ export function useClubEvent(eventId: string) {
 
 export type EventSent = { ok: true; event: ClubEvent | null; letGo: string | null } | { ok: false; status: number; error: string; fieldErrors: EventFieldErrors };
 
-export async function sendEvent(url: string, method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', body?: ClubEventDraft | (ClubEventDraft & { slotIds: string[] }) | { take: string[] } | { letGo: string[] } | { cancelled: boolean }, signal?: AbortSignal): Promise<EventSent> {
+export async function sendEvent(url: string, method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', body?: ClubEventDraft | (ClubEventDraft & { slotIds: string[]; listing: EventListing }) | { take: string[] } | { letGo: string[] } | { cancelled: boolean }, signal?: AbortSignal): Promise<EventSent> {
   try {
     const init = body === undefined ? { method } : jsonInit(method, body);
     const r = await moneyFetch<{ event?: ClubEvent; fieldErrors?: EventFieldErrors; letGo?: string | null }>(url, { ...init, signal });
@@ -81,5 +84,16 @@ export async function sendEvent(url: string, method: 'POST' | 'PATCH' | 'PUT' | 
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e;
     return { ok: false, status: 0, error: W.say.failed, fieldErrors: {} };
+  }
+}
+
+/** Session 3: save an event's whole listing while editing (ruling 13). The listing as stored and the window's options, or the refusal's words. */
+export async function sendListing(slug: string, eventId: string, listing: EventListing):
+  Promise<{ ok: true; listing: EventListing; options: ListingOptions } | { ok: false; error: string }> {
+  try {
+    const r = await moneyFetch<{ listing: EventListing; options: ListingOptions }>(eventsApi(slug, `/${eventId}/listing`), jsonInit('PUT', { listing }));
+    return r.ok ? { ok: true, listing: r.data.listing, options: r.data.options } : { ok: false, error: refusalText(r.data, W.say.failed) };
+  } catch {
+    return { ok: false, error: W.say.failed };
   }
 }

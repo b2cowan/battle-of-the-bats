@@ -13,6 +13,13 @@ import { fetchAll } from './supabase-paging';
 import { isUuid } from './utils';
 import { checkEventDraft, clockOf, type ClubEvent, type ClubEventDraft, type ClubEventKind, type EventFieldErrors } from './club-events';
 import { EVENTS_WORDS as W } from './club-events-words';
+import { NO_LISTING, listingFactLines, listingWithin, type EventListing, type ListingOptions } from './club-event-listing';
+import { eventReaches, type TeamClubEvent, type TeamScheduleAudience } from './club-event-team-row';
+import { hasModuleEntitlement, isTournamentOnlyWorkspace, type EntitlementOrg } from './module-entitlements';
+import { effectiveOrgFactsById } from './entitlement-grants';
+import { isLiveLeagueSeasonStatus } from './family-link-reach';
+import { getActiveRepProgramYear } from './db';
+import { orgDayKey } from './timezone';
 
 type Row = {
   id: string; name: string; kind: ClubEventKind; starts_on: string; ends_on: string; all_day: boolean;
@@ -197,6 +204,22 @@ export async function readGivableEvents(orgId: string, venueIds: readonly string
     allDay: r.all_day, startTime: clockOf(r.start_time), endTime: clockOf(r.end_time) }));
 }
 
+/**
+ * The club's events on a day in [fromDay, toDay] at these venues (null = any venue), not cancelled — Close a place's
+ * "Not changed here" (E7, ruling 12), which then asks the one closure-meets-event rule (`closureMeeting`) of each.
+ */
+export async function readEventsAt(orgId: string, venueIds: readonly string[] | null, fromDay: string, toDay: string): Promise<ClubEvent[]> {
+  const venues = venueIds ? [...new Set(venueIds)].filter(isUuid) : null;
+  if (venues && !venues.length) return [];
+  const rows = await fetchAll<Row>((a, b) => {
+    let q = supabaseAdmin.from('club_events').select(COLUMNS).eq('org_id', orgId).is('cancelled_at', null)
+      .not('org_venue_id', 'is', null).lte('starts_on', toDay).gte('ends_on', fromDay);
+    if (venues) q = q.in('org_venue_id', venues);
+    return q.order('starts_on').order('id').range(a, b);
+  });
+  return rows.map(mapRow);
+}
+
 /** The window's ticks (ruling 4): the event holds exactly these slots. The database refuses a slot that isn't open or doesn't
  *  fit (mig 562 `club_event_hold_set`); its code comes back as is. */
 export async function setEventFieldTime(orgId: string, eventId: string, slotIds: readonly string[]):
@@ -242,4 +265,176 @@ export async function readCalendarEvents(orgId: string, fromDay: string, toDay: 
     : [];
   const nameOf = new Map(names.map(s => [s.id, s.part_label ?? s.name]));
   return events.map(event => ({ event, held: (held.get(event.id) ?? []).map(h => ({ ...h, scheduleName: nameOf.get(h.scheduleId) ?? '' })) }));
+}
+
+// ── Where an event is listed (Part 2 Session 3, mig 565): the window's "Also on these schedules", and E12's team rows ──
+
+type ListingRow = { event_id: string; scope: 'rep' | 'season'; rep_team_id: string | null; season_id: string | null; division_id: string | null };
+const LISTING_COLUMNS = 'event_id, scope, rep_team_id, season_id, division_id';
+
+/** Rows → the window's shape (a season's "all" row beats any division row of it; the writer never stores both). */
+function listingOf(rows: readonly ListingRow[]): EventListing {
+  const rep = rows.filter(r => r.scope === 'rep');
+  const repTeams: EventListing['repTeams'] = !rep.length ? null
+    : rep.some(r => !r.rep_team_id) ? 'all' : rep.map(r => r.rep_team_id!).sort();
+  const bySeason = new Map<string, ListingRow[]>();
+  for (const r of rows) if (r.scope === 'season' && r.season_id) (bySeason.get(r.season_id) ?? bySeason.set(r.season_id, []).get(r.season_id)!).push(r);
+  const seasons = [...bySeason].map(([seasonId, list]) => ({
+    seasonId, divisionIds: list.some(r => !r.division_id) ? 'all' as const : list.map(r => r.division_id!).sort(),
+  }));
+  return { repTeams, seasons };
+}
+
+/** Each event's listing (the window, the event page), by event id; an event with none is absent. */
+export async function readEventListings(orgId: string, eventIds: readonly string[]): Promise<Map<string, EventListing>> {
+  const ids = [...new Set(eventIds)].filter(isUuid);
+  if (!ids.length) return new Map();
+  const rows = await fetchAll<ListingRow>((a, b) => supabaseAdmin.from('club_event_listings').select(LISTING_COLUMNS)
+    .eq('org_id', orgId).in('event_id', ids).order('id').range(a, b));
+  const byEvent = new Map<string, ListingRow[]>();
+  for (const r of rows) (byEvent.get(r.event_id) ?? byEvent.set(r.event_id, []).get(r.event_id)!).push(r);
+  return new Map([...byEvent].map(([id, list]) => [id, listingOf(list)]));
+}
+
+/** The house league seasons a listing may name (ruling 13: running on the event's day), plus any it already names. */
+async function listingSeasons(orgId: string, day: string | null, keep: readonly string[]): Promise<ListingOptions['seasons']> {
+  type SeasonRow = { id: string; name: string; status: string; season_start_date: string | null; season_end_date: string | null };
+  const rows = await fetchAll<SeasonRow>((a, b) =>
+    supabaseAdmin.from('league_seasons').select('id, name, status, season_start_date, season_end_date')
+      .eq('org_id', orgId).order('season_start_date').order('id').range(a, b));
+  const kept = new Set(keep);
+  // Running on the day: its dates hold the day, and it isn't finished. A season with no dates can't be said to run.
+  const running = (s: SeasonRow) => !!day && isLiveLeagueSeasonStatus(s.status)
+    && !!s.season_start_date && !!s.season_end_date && s.season_start_date <= day && day <= s.season_end_date;
+  const seasons = rows.filter(s => running(s) || kept.has(s.id));
+  if (!seasons.length) return [];
+  const divisions = await fetchAll<{ id: string; season_id: string; name: string }>((a, b) => supabaseAdmin.from('league_divisions')
+    .select('id, season_id, name').in('season_id', seasons.map(s => s.id)).order('sort_order').order('name').order('id').range(a, b));
+  return seasons.map(s => ({ id: s.id, name: s.name, divisions: divisions.filter(d => d.season_id === s.id).map(d => ({ id: d.id, name: d.name })) }));
+}
+
+/**
+ * What the window may offer (ruling 13): the club's running rep teams (a live season), and the house league seasons running
+ * on `day`. A listing the event already holds keeps its seasons and its unarchived teams offered, so they can be unticked.
+ */
+export async function readListingOptions(orgId: string, day: string | null, current: EventListing = NO_LISTING): Promise<ListingOptions> {
+  const keep = new Set(Array.isArray(current.repTeams) ? current.repTeams : []);
+  const [teams, seasons] = await Promise.all([
+    // Lazily: club-schedule-server reads this file's event names, so a static import would make the two a cycle.
+    import('./club-schedule-server').then(m => m.readClubTeams(orgId, { repTeams: true })),
+    listingSeasons(orgId, day, current.seasons.map(s => s.seasonId)),
+  ]);
+  return { repTeams: teams.filter(t => t.season || keep.has(t.id)).map(t => ({ id: t.id, name: t.name })), seasons };
+}
+
+/** Write an event's whole listing (mig 565 `club_event_listing_set`; a refusal writes nothing). Its refusal code, as is. */
+export async function setEventListing(orgId: string, eventId: string, listing: EventListing): Promise<{ ok: true } | { ok: false; code: string }> {
+  const { error } = await supabaseAdmin.rpc('club_event_listing_set', {
+    p_org: orgId, p_event: eventId,
+    p_rep: listing.repTeams === null ? null : listing.repTeams === 'all' ? [] : listing.repTeams,
+    p_seasons: listing.seasons.map(s => ({ seasonId: s.seasonId, divisionIds: s.divisionIds === 'all' ? null : s.divisionIds })),
+  });
+  if (!error) return { ok: true };
+  const code = /^(listing_\w+)/.exec(error.message ?? '')?.[1];
+  if (code) return { ok: false, code };
+  throw error;
+}
+
+/**
+ * Save the window's listing for this event: only what the window may offer on the event's first day is kept (a team that
+ * left, a season not running that day and not already listed, drop: `listingWithin`), then written whole. The listing as
+ * stored, or the refusal's code.
+ */
+export async function saveEventListing(orgId: string, event: Pick<ClubEvent, 'id' | 'startsOn'>, listing: EventListing):
+  Promise<{ ok: true; listing: EventListing; options: ListingOptions } | { ok: false; code: string }> {
+  const current = (await readEventListings(orgId, [event.id])).get(event.id) ?? NO_LISTING;
+  const options = await readListingOptions(orgId, event.startsOn, current);
+  const kept = listingWithin(listing, options);
+  const out = await setEventListing(orgId, event.id, kept);
+  return out.ok ? { ok: true, listing: kept, options } : out;
+}
+
+/** The event page's "Listed on" fact: a line per part, named as the window names them ([] when nothing is listed). */
+export async function eventListedOnLines(orgId: string, event: Pick<ClubEvent, 'id' | 'startsOn'>): Promise<string[]> {
+  const listing = (await readEventListings(orgId, [event.id])).get(event.id);
+  if (!listing) return [];
+  return listingFactLines(listing, await readListingOptions(orgId, event.startsOn, listing));
+}
+
+/** Does this club's PLAN carry Events (the hold included)? Every team-side read asks it, so a held or unbought Events shows a
+ *  team nothing (Part 1 ruling 7: every new door asks the same plan question). Fails closed. */
+async function clubEventsOn(orgId: string): Promise<{ on: boolean; clubName: string }> {
+  // The plan right now through the one door (free time included; plan-reader-door-guard), never the stored columns.
+  const [facts, named] = await Promise.all([
+    effectiveOrgFactsById([orgId]).then(m => m.get(orgId)),
+    supabaseAdmin.from('organizations').select('name').eq('id', orgId).maybeSingle(),
+  ]);
+  if (named.error) throw named.error;
+  if (!facts || !named.data) return { on: false, clubName: '' };
+  const org: EntitlementOrg = { planId: facts.planId, subscriptionStatus: facts.subscriptionStatus, enabledAddons: facts.enabledAddons };
+  return { on: !isTournamentOnlyWorkspace(org) && hasModuleEntitlement(org, 'module_events'), clubName: (named.data.name as string) ?? '' };
+}
+
+/** A rep team of the club, not archived, with a live program year: its listings count from the day that year was made. */
+async function repSeasonBound(orgId: string, teamId: string): Promise<{ fromDay?: string; toDay?: string } | null> {
+  const { data: t, error } = await supabaseAdmin.from('rep_teams').select('id').eq('id', teamId).eq('org_id', orgId).eq('is_archived', false).maybeSingle();
+  if (error) throw error;
+  if (!t) return null;
+  const year = await getActiveRepProgramYear(teamId);
+  return year ? { fromDay: orgDayKey(year.createdAt) } : null;
+}
+
+/** A house league season of the club: its listings fall between its dates (an open side bounds nothing). */
+async function leagueSeasonBound(orgId: string, seasonId: string): Promise<{ fromDay?: string; toDay?: string } | null> {
+  const { data, error } = await supabaseAdmin.from('league_seasons').select('season_start_date, season_end_date')
+    .eq('id', seasonId).eq('org_id', orgId).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  return { fromDay: (data.season_start_date as string | null) ?? undefined, toDay: (data.season_end_date as string | null) ?? undefined };
+}
+
+/** Whose schedule: a rep team of the club, or a house league team (its season and division). */
+export type ListedTeam = { kind: 'rep'; teamId: string } | { kind: 'league'; seasonId: string; divisionId: string | null };
+
+/**
+ * E12 — the club's events listed on this team's schedule, for this reader, meeting [fromDay, toDay] when given (club days).
+ * The team must be the club's own (an archived rep team, another club's team or season lists nothing). Cancelled events stay,
+ * struck through (ruling 11). Families get only an Everyone event (`eventReaches`). Nothing about who signed up is read.
+ */
+export async function readListedEvents(orgId: string, team: ListedTeam, audience: TeamScheduleAudience,
+  range: { fromDay?: string; toDay?: string } = {}): Promise<TeamClubEvent[]> {
+  if (team.kind === 'rep' ? !isUuid(team.teamId) : !isUuid(team.seasonId)) return [];
+  // The plan gate and the team's own season are independent: read together. The team's season bounds what it lists
+  // (/review 2026-11-28): a listing is the team's, not a season's, so without it last year's banquet would follow a rep
+  // team into its next season (its List, its feed, its families' schedule). A rep team's season starts when its live
+  // program year was made; a house league season runs between its dates. No live season, nothing listed.
+  const [gate, bound] = await Promise.all([
+    clubEventsOn(orgId),
+    team.kind === 'rep' ? repSeasonBound(orgId, team.teamId) : leagueSeasonBound(orgId, team.seasonId),
+  ]);
+  if (!gate.on || !bound) return [];
+  const fromDay = [range.fromDay, bound.fromDay].filter((d): d is string => !!d).sort().pop();
+  const toDay = [range.toDay, bound.toDay].filter((d): d is string => !!d).sort()[0];
+  range = { fromDay, toDay };
+  let q = supabaseAdmin.from('club_event_listings').select(LISTING_COLUMNS).eq('org_id', orgId);
+  q = team.kind === 'rep'
+    ? q.eq('scope', 'rep').or(`rep_team_id.is.null,rep_team_id.eq.${team.teamId}`)
+    : q.eq('scope', 'season').eq('season_id', team.seasonId);
+  const rows = await fetchAll<ListingRow>((a, b) => q.order('id').range(a, b));
+  const ids = [...new Set(rows
+    .filter(r => team.kind === 'rep' || !r.division_id || r.division_id === team.divisionId)
+    .map(r => r.event_id))];
+  if (!ids.length) return [];
+  const events = await fetchAll<Row>((a, b) => {
+    let eq = supabaseAdmin.from('club_events').select(COLUMNS).eq('org_id', orgId).in('id', ids);
+    if (range.toDay) eq = eq.lte('starts_on', range.toDay);
+    if (range.fromDay) eq = eq.gte('ends_on', range.fromDay);
+    return eq.order('starts_on').order('id').range(a, b);
+  });
+  return events.filter(r => eventReaches({ shownTo: r.shown_to }, audience)).map(mapRow)
+    .map((e): TeamClubEvent => ({
+      id: e.id, name: e.name, startsOn: e.startsOn, endsOn: e.endsOn, allDay: e.allDay, startTime: e.startTime, endTime: e.endTime,
+      location: e.location, locationAddress: e.locationAddress, shownTo: e.shownTo, about: e.about, cancelled: !!e.cancelledAt,
+      clubName: gate.clubName,
+    }));
 }

@@ -105,7 +105,7 @@ export default async function CoachTeamPage({ params }: { params: Promise<{ orgS
         </div>
         {/* g3 (9d2·7): the team's published games and its practices, from today on — a live season only. */}
         {view === 'open' && (
-          <CoachSchedule practices={page.practices} games={page.games} gamesPublished={page.gamesPublished} divisionName={team.divisionName} toldLine={page.practiceTold} />
+          <CoachSchedule practices={page.practices} clubEvents={page.clubEvents} games={page.games} gamesPublished={page.gamesPublished} divisionName={team.divisionName} toldLine={page.practiceTold} />
         )}
         <p className={`${kit.sub} ${styles.seeAll}`}><Link href={scheduleHref} className={styles.link}>{SCHEDULE_PUBLIC_WORDS.coachSeeSeason}</Link></p>
       </section>

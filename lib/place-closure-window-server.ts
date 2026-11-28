@@ -11,16 +11,19 @@ import { listActiveStaffForTeams } from './coach-membership';
 import { hasModuleEntitlement, type EntitlementOrg } from './module-entitlements';
 import { sendRainout } from './league-rainout-send';
 import { addCalendarDays, orgDayKey, tournamentToday, zonedWallClockToUtc } from './timezone';
-import { isAllDiamonds, markPlaceOfAll, markSpent, type ClosureScope, type ClosureVerb, type RepMark } from './place-closures';
+import { isAllDiamonds, markPlaceOfAll, markSpent, type ClosedPlace, type ClosureScope, type ClosureVerb, type RepMark } from './place-closures';
 import { placeClosureSource, reopenPlaceClosure } from './place-closures-server';
 import { isUuid } from './utils';
 import {
   closedParks, mayCloseEveryPlace, seesEveryProgram,
-  type ClosureFacts, type CloseFrame, type CloseHeldGame, type CloseSource, type RepReach, type ReopenPreview, type StaffClosure,
+  type ClosureFacts, type CloseEvent, type CloseFrame, type CloseHeldGame, type CloseSource, type RepReach, type ReopenPreview, type StaffClosure,
 } from './place-closure-window';
 import { sendClosureCoachEmails, type CoachMailTeam } from './place-closure-mail';
 import type { RainSendDivision } from './league-rainout';
 import type { OrgRole } from './types';
+import { readEventFieldTime, readEventsAt } from './club-events-server';
+import { eventRowWhen } from './club-events';
+import { closureMeeting, heldFacilitiesByDay, type ShowingClosure } from './place-closures-server';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -117,9 +120,16 @@ async function repReachOf(orgId: string, teamIds: readonly string[]): Promise<Re
  */
 export async function closeSource(org: Org, role: OrgRole, input: {
   places: { venueId: string | null; facilityId: string | null }[]; firstDay: string; lastDay: string;
-}): Promise<CloseSource | null> {
+}, opts: { events?: boolean } = {}): Promise<CloseSource | null> {
   const src = await placeClosureSource(org.id, input);
   if (!src) return null;
+  // E7: the club's events it meets, only for someone who opens Events. A courtesy: a failed read leaves the group out.
+  const eventsRead = opts.events
+    ? eventsMeeting(org.id, src.places, input.firstDay, input.lastDay).catch(e => {
+      console.error('[place-closure-window] the club events could not be read:', e);
+      return [] as CloseEvent[];
+    })
+    : Promise.resolve([] as CloseEvent[]);
   const everyProgram = seesEveryProgram(role);
   const runsLeague = hasModuleEntitlement(org, 'module_house_league');
   const runsRep = hasModuleEntitlement(org, 'module_rep_teams');
@@ -183,9 +193,31 @@ export async function closeSource(org: Org, role: OrgRole, input: {
       id: t.id, name: t.name, games: t.games, atPlace: t.atPlace, diamondIds: t.diamondIds, door: everyProgram,
     })),
     practices: src.practices,
+    events: await eventsRead,
     families,
     repReach,
   };
+}
+
+/**
+ * E7 (ruling 12): the club's events this closure meets, by the ONE rule the event's page and the calendar's amber line use
+ * (`closureMeeting`): every place, the event's place, or a diamond the event holds field time on that day.
+ */
+async function eventsMeeting(orgId: string, places: readonly ClosedPlace[], firstDay: string, lastDay: string): Promise<CloseEvent[]> {
+  const every = places.some(p => p.scope === 'all');
+  const events = await readEventsAt(orgId, every ? null : places.flatMap(p => (p.venueId ? [p.venueId] : [])), firstDay, lastDay);
+  if (!events.length) return [];
+  const held = await readEventFieldTime(orgId, events.map(e => e.id));
+  const closures: ShowingClosure[] = places.map(p => ({
+    scope: p.scope, venueId: p.venueId, facilityId: p.facilityId, placeName: p.name, facilityName: p.facilityName ?? null,
+    firstDay, lastDay, line: null,
+  }));
+  return events
+    .filter(e => closureMeeting(closures, {
+      venueId: e.venueId, startsOn: e.startsOn, endsOn: e.endsOn,
+      heldFacilities: heldFacilitiesByDay((held.get(e.id) ?? []).map(h => ({ day: orgDayKey(h.startsAt), facilityId: h.facilityId }))),
+    }))
+    .map(e => ({ id: e.id, name: e.name, when: eventRowWhen(e) }));
 }
 
 /**

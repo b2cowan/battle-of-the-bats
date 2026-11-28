@@ -113,7 +113,8 @@ describe('Part 7 — one calendar address per parent', () => {
   it('it serves what the parent reaches NOW, titled by team (the family reader of the feed recipe), never by child', () => {
     const read = functionBody(cal, 'readFamilyFeed');
     assert.match(read, /getFamilyReach\(feed\.user_id\)/);
-    assert.match(read, /teamFeedEntries\(\{ teamName: s\.teamName, sport: s\.sport, reader: 'family', events: s\.entries \}\)/);
+    // Board Ready Stage 5 Part 2 Session 3 (E12): the club's Everyone events ride as `clubEvents`, never as the team's entries.
+    assert.match(read, /teamFeedEntries\(\{\s*teamName: s\.teamName, sport: s\.sport, reader: 'family',\s*events: s\.entries\.filter\(e => e\.eventType !== CLUB_EVENT_ENTRY_TYPE\), clubEvents: s\.clubEvents,\s*\}\)/);
     assert.ok(!/firstName|first_name|player/i.test(read), 'the feed reads no child field');
     assert.equal(W.calendar.feedName, 'Your family’s teams');
   });

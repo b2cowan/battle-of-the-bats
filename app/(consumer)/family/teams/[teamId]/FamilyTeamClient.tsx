@@ -21,6 +21,7 @@ import answerStyles from './FamilyAnswers.module.css';
 import { MARK_WORDS } from '@/lib/place-closures';
 import { LIVE_NOW } from '@/lib/club-game-live';
 import { eventFieldName } from '@/lib/field-parts';
+import { CLUB_EVENT_ROW_WORDS } from '@/lib/club-event-team-row';
 
 /**
  * The family team page (S3; Signed-in family accounts Stage 4a, Part 6, drawing tab 3) — one scrolling schedule, opened at
@@ -214,7 +215,7 @@ export default function FamilyTeamClient({
                   {scheduleRowTitle(entry, teamName)}
                 </div>
                 <div className={styles.rowSub}>
-                  {[scheduleDayLabel(entry.startsAt), completed || postponed ? null : scheduleTimeLabel(entry.startsAt), postponed ? null : placeLabel(entry)]
+                  {[scheduleDayLabel(entry.startsAt), completed || postponed ? null : entry.allDay ? CLUB_EVENT_ROW_WORDS.allDay : scheduleTimeLabel(entry.startsAt), postponed ? null : placeLabel(entry)]
                     .filter(Boolean)
                     .join(' · ')}
                   {cancelled && ` · ${W.team.cancelled}`}

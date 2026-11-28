@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import { isUuid } from '@/lib/utils';
 import { requireEvents } from '@/lib/club-events-auth';
-import { changeClubEvent, deleteClubEvent, readClubEvent, readEventFieldTime, readEventVenues } from '@/lib/club-events-server';
+import { changeClubEvent, deleteClubEvent, eventListedOnLines, readClubEvent, readEventFieldTime, readEventVenues } from '@/lib/club-events-server';
 import { eventSideFacts, letGoLine } from '@/lib/club-event-field-time-server';
 import type { ClubEventDraft } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
@@ -10,7 +10,7 @@ import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 /**
  * ONE EVENT (Board Ready Stage 5, Part 1). Anyone who opens Events.
  * GET    — the event and the Where list's venues (its page, and its window already editing); Part 2: its field time, a line
- *          each with its schedule, and ruling 12's amber line while a closure of its place lasts (null otherwise).
+ *          each with its schedule, and ruling 12's amber line while a closure of its place lasts (null otherwise); Session 3: `listedOn`, the page's Listed on lines.
  * PATCH  — the window's change, saved as you go (ask 3): the whole draft, proved whole; a refused field comes back keyed by
  *          field and nothing is written. Part 2 ruling 7: a new day or venue lets go of the field time it no longer fits (mig
  *          562's trigger); `letGo` is the window's one line saying which. A new time keeps it.
@@ -30,7 +30,8 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     const orgId = gate.ctx.org.id;
     const [event, venues] = await Promise.all([readClubEvent(orgId, eventId), readEventVenues(orgId)]);
     if (!event) return notFound();
-    return NextResponse.json({ event, venues, ...(await eventSideFacts(orgId, event)) });
+    const [facts, listedOn] = await Promise.all([eventSideFacts(orgId, event), eventListedOnLines(orgId, event)]);
+    return NextResponse.json({ event, venues, ...facts, listedOn });
   } catch (err) {
     return captureAndJson(err, { error: W.list.loadFailed, code: 'load_failed' }, 500);
   }

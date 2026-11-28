@@ -10,6 +10,7 @@
  * line while a closure of its place lasts ("The event stays as it is until you change it."); and "Cancel this event" above
  * Delete — it asks (Keep it · Cancel the event), then the bar and the page say Cancelled, its field time is open again, and
  * "Put it back" undoes it without the field time. Nobody is emailed.
+ * Part 2 Session 3 (drawing tab 5, ruling 13): a Listed on fact, a line per part ("2027 House League, all divisions").
  */
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -22,6 +23,7 @@ import { useHandNamedPlace } from '@/components/admin/AdminBarPlace';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { eventDayLine, eventHeadLine, eventTimeLine } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
+import { LISTING_WORDS as L } from '@/lib/club-event-listing';
 import { eventsApi, sendEvent, useClubEvent, withVenue } from './api';
 import EventWindow from './EventWindow';
 import css from './Events.module.css';
@@ -123,6 +125,12 @@ export default function EventPage({ eventId }: { eventId: string }) {
           )}
           <dt>{W.page.shownTo}</dt>
           <dd>{W.shownTo[e.shownTo]}</dd>
+          {(data?.listedOn?.length ?? 0) > 0 && (
+            <>
+              <dt>{L.factHead}</dt>
+              <dd>{data!.listedOn!.map(line => <span key={line} className={css.factLine}>{line}</span>)}</dd>
+            </>
+          )}
         </dl>
         {data?.closed && <p className={css.closedLine}>{data.closed} {W.page.closedStays}</p>}
         {e.about && (

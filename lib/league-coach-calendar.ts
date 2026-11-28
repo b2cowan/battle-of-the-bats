@@ -12,6 +12,7 @@ import {
   verifyCoachCalendarToken,
   type CoachCalendarDomain,
 } from './coach-calendar-link';
+import { readListedEvents } from './club-events-server';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -101,9 +102,17 @@ export async function readLeagueCoachFeed(token: string, origin: string): Promis
   const view = houseLeagueCoachAccess([link], link.userId, link.teamId, team.season);
   if (view !== 'open') return { kind: 'stopped', calendarName };
 
-  const events = await readCoachFeedEvents({
-    orgId: team.card.orgId, seasonId: team.seasonId, divisionId: team.divisionId, schedulePublished: team.schedulePublished, teamId: link.teamId,
-  });
+  const [events, clubEvents] = await Promise.all([
+    readCoachFeedEvents({
+      orgId: team.card.orgId, seasonId: team.seasonId, divisionId: team.divisionId, schedulePublished: team.schedulePublished, teamId: link.teamId,
+    }),
+    // Board Ready Stage 5 Part 2 Session 3 (E12, ruling 5): the club's events listed on the team's division, at the coach's
+    // reach ("The same, in the house league coach's feed"). Never fatal: a failure leaves the team's own entries.
+    readListedEvents(team.card.orgId, { kind: 'league', seasonId: team.seasonId, divisionId: team.divisionId }, 'staff').catch(e => {
+      console.error('[league-coach-calendar] the club events read failed (the feed still answers):', e);
+      return [];
+    }),
+  ]);
 
   const today = tournamentToday();
   if (shouldRecordCalendarRead(link.lastReadOn, today)) {
@@ -118,6 +127,6 @@ export async function readLeagueCoachFeed(token: string, origin: string): Promis
   return {
     kind: 'live',
     calendarName,
-    entries: teamFeedEntries({ teamName: team.card.teamName, sport: null, reader: 'coach', events, linkFor: () => page }),
+    entries: teamFeedEntries({ teamName: team.card.teamName, sport: null, reader: 'coach', events, clubEvents, linkFor: () => page }),
   };
 }

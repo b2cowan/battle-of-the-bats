@@ -27,6 +27,7 @@ export default function MultiSelectDropdown({
   allLabel = 'All',
   restQuiet = false,
   restSelection,
+  disabled = false,
 }: {
   /** Sits to the left of the summary value — "Show", "Item". */
   label: string;
@@ -68,6 +69,11 @@ export default function MultiSelectDropdown({
    */
   restQuiet?: boolean;
   restSelection?: ReadonlySet<string>;
+  /**
+   * GREYED (Board Ready Stage 5 Part 2 ruling 13, 2026-11-27: the event window's "Also on these schedules" — a pick is greyed
+   * until its row is ticked). The face reads as it would, dimmed, and opens nothing; it is not a tab stop.
+   */
+  disabled?: boolean;
 }) {
   /* Off its rest: the pill's tint below, and — inside a `FilterGroup` (the Ledgers' phone Filter sheet) — a
      count on the Filter button, with Reset putting it back to rest: a seeded subset where there is one,
@@ -110,6 +116,18 @@ export default function MultiSelectDropdown({
       ))}
     </>
   );
+
+  if (disabled) {
+    return (
+      <div className={styles.multiSelect} aria-disabled="true">
+        <span className={`${styles.multiSelectSummary} ${styles.multiSelectDisabled}`}>
+          <span className={styles.multiSelectLabel}>{label}</span>
+          <span className={styles.multiSelectValue}>{summary}</span>
+          <ChevronDown size={14} aria-hidden />
+        </span>
+      </div>
+    );
+  }
 
   if (group?.mode === 'row') {
     // A row always says what it is set to — the sheet is where a coach reads the whole state at once (Ledger Phone

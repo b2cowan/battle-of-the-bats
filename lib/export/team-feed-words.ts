@@ -25,6 +25,7 @@
  */
 
 import type { ICSInstantEventInput } from './ics';
+import { clubEventDayRows, type TeamClubEvent } from '../club-event-team-row';
 import { eventSurfaceLabel } from '../sports';
 import type { EventPart } from '../field-parts';
 import { sideWord, COACH_GAME_EVENT_TYPES } from '../coach-tournament-games';
@@ -98,6 +99,11 @@ export interface TeamFeedInput {
   tryoutDays?: readonly FeedTryoutDay[];
   /** A coach's only. Every game the overlay read returned — the ones already on the list are dropped here. */
   organizerGames?: readonly FeedOrganizerGame[];
+  /**
+   * E12 (Board Ready Stage 5 Part 2 Session 3): the club's events listed on this team, ALREADY cut to this reader by the
+   * caller (`readListedEvents`' audience: a family is passed only an Everyone event). "13U AAA · Rep year-end banquet".
+   */
+  clubEvents?: readonly TeamClubEvent[];
   /** F7 — the link back for one entry, or null for none. */
   linkFor?: (kind: FeedEntryKind, id: string) => string | null;
   timeZone?: string;
@@ -252,6 +258,24 @@ export function teamFeedEntries(input: TeamFeedInput): ICSInstantEventInput[] {
         description: g.tournamentName || undefined,
         url: link('organizer_game', g.id),
         cancelled,
+      });
+    }
+  }
+
+  // E12 (ruling 5 and 11): "{Team} · {name}", "Cancelled · {Team} · {name}"; the place and the club's lines. One entry a day
+  // (one time for every day), an All day one as the day. Nothing about who is coming.
+  for (const e of input.clubEvents ?? []) {
+    for (const d of clubEventDayRows(e, timeZone)) {
+      out.push({
+        uid: `club-event-${e.id}-${d.day}`,
+        title: `${e.cancelled ? CANCELLED_LEAD : ''}${teamName} · ${e.name}`,
+        startsAtIso: d.startsAt,
+        endsAtIso: d.endsAt,
+        durationHours: GAME_HOURS,
+        ...(d.allDay ? { allDay: { start: d.day, end: d.day } } : {}),
+        location: [e.location, e.locationAddress].filter(Boolean).join(', ') || undefined,
+        description: e.about?.trim() || undefined,
+        cancelled: e.cancelled,
       });
     }
   }

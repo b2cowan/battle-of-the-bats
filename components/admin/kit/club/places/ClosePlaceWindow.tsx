@@ -504,8 +504,9 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
   // T2 (item 10 of the gate): a game a closure still showing already marks is marked again quietly — listed here, never
   // ticked or counted, its coach not emailed again.
   const heldGames = source?.repHeld ?? [];
-  const others = source ? { tournaments: source.tournaments, practices: source.practices, rep: repHiddenGames.length, held: heldGames.length } : null;
-  const othersCount = others ? others.tournaments.length + others.practices + others.rep + others.held : 0;
+  // E7 (Board Ready Stage 5 Part 2 ruling 12, F4): the club's events it meets sit here too — nothing moves by itself.
+  const others = source ? { tournaments: source.tournaments, practices: source.practices, rep: repHiddenGames.length, held: heldGames.length, events: source.events ?? [] } : null;
+  const othersCount = others ? others.tournaments.length + others.practices + others.rep + others.held + others.events.length : 0;
   const emails = sum?.families ?? 0;
   const total = sum ? W.closing(sum.games, sum.teams) : '';
   const left = CLOSE_LINE_MAX - line.length;
@@ -694,7 +695,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
                 ? (
                   <button type="button" className={s.othersHead} aria-expanded={othersOpen} onClick={() => setOthersOpen(o => !o)}>
                     <b>{W.notChanged}</b>
-                    <span>{W.notChangedCount(others.tournaments.length, others.practices, others.tournaments.some(t => t.door))}</span>
+                    <span>{W.notChangedCount(others.tournaments.length, others.practices, others.tournaments.some(t => t.door), others.events.length)}</span>
                     <ChevronDown size={16} aria-hidden className={othersOpen ? s.othersOpen : undefined} />
                   </button>
                 )
@@ -728,6 +729,19 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
                           : W.tournamentUnlinked(isToday)}</span>
                       </div>
                       {t.door && <span className={s.otherDoor}>{W.tournamentDoor}</span>}
+                    </div>
+                  ))}
+                </>)}
+                {others.events.length > 0 && (<>
+                  <div className={s.otherGroup}>{W.eventsGroup} · {W.eventsSub}</div>
+                  {others.events.map(ev => (
+                    <div key={ev.id} className={s.otherRow}>
+                      <div>
+                        <strong>{ev.name}</strong>
+                        <span className={s.sub}>{ev.when}</span>
+                      </div>
+                      {/* A new tab, so the closure being written here is never lost on the way (build call, said in the walk). */}
+                      <a className={s.otherDoorLink} href={`/${orgSlug}/admin/events/${ev.id}`} target="_blank" rel="noopener">{W.eventsDoor}</a>
                     </div>
                   ))}
                 </>)}

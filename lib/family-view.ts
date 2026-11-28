@@ -83,6 +83,8 @@ export interface FamilyScheduleEntry {
    * the readers its game does (a private team's only its own families) and no page reads it a second way.
    */
   mark: MarkWords | null;
+  /** A club event's row with no clock (Board Ready Stage 5 Part 2 Session 3, E12): the row reads All day, never 12:00 a.m. */
+  allDay?: boolean;
 }
 
 export interface FamilyTeamView {

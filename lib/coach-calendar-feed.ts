@@ -18,6 +18,7 @@ import { onOrAfterSeasonFloor } from './tournament-game-mirror';
 import { tournamentToday } from './timezone';
 import type { ICSInstantEventInput } from './export/ics';
 import { teamCalendarName, teamFeedEntries, type FeedOrganizerGame } from './export/team-feed-words';
+import { readListedEvents } from './club-events-server';
 import {
   calendarLinkSecret,
   coachLinkStopReason,
@@ -39,7 +40,9 @@ import {
  *     the list doesn't hold yet (the overlay's own server read, de-duplicated the overlay's way), and the tryout days
  *     ONLY for a coach who holds the tryouts capability — in the coach's words (F6: arrival, uniform, notes).
  *
- * There are no staff-only events to add (S6D-06): an event has no visibility of its own.
+ * There are no staff-only events to add (S6D-06): an event has no visibility of its own. A CLUB event listed on the team
+ * (Board Ready Stage 5 Part 2 Session 3, E12) carries the staff's reach: a Club staff one is in the coach's feed, as on
+ * the coach's Schedule.
  *
  * The last read is recorded at most once a day (the owner's cost ruling), on a live read only.
  */
@@ -81,12 +84,17 @@ export async function readCoachFeed(token: string, origin: string): Promise<Coac
   }
 
   const capabilities = resolveCoachCapabilities(link.coachRole, link.capabilities);
-  const [events, tryoutDays, organizerGames] = await Promise.all([
+  const [events, tryoutDays, organizerGames, clubEvents] = await Promise.all([
     getRepTeamEvents(season.id),
     capabilities.tryouts
       ? getRepTryout(season.id).then(t => (t ? getRepTryoutSessions(t.id) : []))
       : Promise.resolve([]),
     readOrganizerGames(team.id),
+    // E12: never fatal, as the organizer's games: a failure leaves the team's own events in the feed.
+    readListedEvents(org.id, { kind: 'rep', teamId: team.id }, 'staff').catch(e => {
+      console.error('[coach-calendar-feed] the club events read failed (the feed still answers):', e);
+      return [];
+    }),
   ]);
 
   const today = tournamentToday();
@@ -108,6 +116,7 @@ export async function readCoachFeed(token: string, origin: string): Promise<Coac
       events,
       tryoutDays,
       organizerGames,
+      clubEvents,
       // F7 — a coach's entry opens the event in the portal (the Schedule's own deep link); a tryout day the Tryouts page.
       linkFor: (kind, id) => (kind === 'event' ? `${base}/schedule?event=${encodeURIComponent(id)}`
         : kind === 'tryout' ? `${base}/tryouts` : `${base}/schedule`),

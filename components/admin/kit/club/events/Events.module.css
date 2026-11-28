@@ -87,6 +87,14 @@
 .factLine { display: block; }
 .factLine + .factLine { margin-top: 0.35rem; }
 .trailWord { font-size: var(--type-support); color: var(--text-secondary); margin-right: 0.5rem; }
+/* Part 2 Session 3 (drawing tab 5, ruling 13): Also on these schedules — one column of tick rows, each a tick and a name with
+   the shipped multi-pick beside it; the footer's lines stacked, never joined. */
+.listingBlock { grid-template-columns: minmax(0, 1fr); }
+.listingWide { grid-column: 1 / -1; margin: 0; }
+.listingRows { display: flex; flex-direction: column; gap: 0.35rem; }
+.listingRow { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.listingTick { display: inline-flex; align-items: center; gap: 0.45rem; font-size: var(--type-body); color: var(--text-primary); cursor: pointer; min-width: 0; }
+.footLines { display: flex; flex-direction: column; gap: 0.1rem; }
 
 /* The kit's phone floor is 768 and below (KitDialog, RepKit): the taps here follow it, and the one-column window follows the
    window's own 640. */
@@ -99,6 +107,7 @@
   .pickerOption { min-height: var(--tap-min, 44px); }
   .fieldRow { min-height: var(--tap-min, 44px); align-items: center; }
   .noticeDoor { min-height: var(--tap-min, 44px); }
+  .listingTick { min-height: var(--tap-min, 44px); }
 }
 @media (max-width: 640px) {
   .deskOnly { display: none; }
@@ -106,6 +115,10 @@
   .toolbar .grow, .toolbar .count { display: none; }
   .addButton { justify-content: center; min-height: var(--tap-min, 44px); }
   .twoCol, .choices { grid-template-columns: minmax(0, 1fr); }
+  /* /ux at 390 (Session 3): each pick under its own row, indented to the name, so every row reads alike and the pick's
+     list opens below it on the screen (beside a long season name it wrapped, and the Teams list ran off the right edge). */
+  .listingRow { flex-direction: column; align-items: flex-start; gap: 0.15rem; }
+  .listingRow > :last-child { margin-left: 1.6rem; }
   .tick { min-height: var(--tap-min, 44px); }
   .choiceRow { min-height: var(--tap-min, 44px); }
   .facts { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
