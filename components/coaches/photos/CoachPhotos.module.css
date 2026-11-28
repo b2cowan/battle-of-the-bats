@@ -1,0 +1,87 @@
+/* The coach's photo send and the team's Photos page (Club Website Stage 3, Session 3D; drawing tab 5). Tokens only. No
+   motion anywhere (the stage's hard limit): the progress bar steps, the toast appears and goes. */
+
+/* ── The send window ─────────────────────────────────────────────────────────────────────────────────────────────── */
+.thumbs {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.5rem;
+}
+.thumb {
+  position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden;
+  background: var(--home-card, rgba(255,255,255,0.07));
+  border: 1px solid var(--home-line-strong, rgba(255,255,255,0.12));
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb[data-unreadable] { border-style: dashed; }
+.thumbName {
+  position: absolute; left: 0.35rem; right: 0.35rem; bottom: 0.35rem;
+  font-size: var(--type-support); color: var(--text-secondary); overflow-wrap: anywhere;
+}
+/* The remove control: a 44px tap target on its corner (tab 5), the mark small inside it. */
+.thumbRemove {
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px;
+  display: inline-flex; align-items: flex-start; justify-content: flex-end; padding: 0.3rem;
+  background: none; border: none; cursor: pointer; color: var(--text-primary);
+}
+.thumbRemove svg {
+  background: var(--home-card, rgba(255,255,255,0.9)); border-radius: 999px; padding: 2px;
+  border: 1px solid var(--home-line-strong, rgba(0,0,0,0.12));
+}
+.addMore { width: 100%; justify-content: center; min-height: 44px; margin-top: 0.75rem; }
+.from { margin-top: 1rem; }
+.tick { align-items: flex-start; margin-top: 1rem; line-height: 1.4; }
+.tick input { margin-top: 0.2rem; }
+.footHint { font-size: var(--type-support); color: var(--text-tertiary); }
+.callout {
+  margin: 0 0 0.75rem; padding: 0.65rem 0.8rem; border-radius: 6px;
+  background: var(--home-warn-soft, rgba(245, 180, 0, 0.12));
+  border: 1px solid var(--home-warn-line, rgba(245, 180, 0, 0.35));
+}
+.callout p { margin: 0; }
+.callout p + p { margin-top: 0.3rem; }
+.sending { display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem 0; }
+.sendingLine { margin: 0; font-weight: 600; }
+.bar { height: 6px; border-radius: 999px; background: var(--home-line-strong, rgba(255,255,255,0.12)); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--logic-lime); }
+.toast {
+  position: fixed; left: 50%; bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  z-index: 60; max-width: min(380px, calc(100vw - 2rem));
+  padding: 0.7rem 1rem; border-radius: 8px;
+  background: var(--pitch-black); color: var(--paper, #fff); font-size: var(--type-body);
+}
+
+/* ── The glance row on a computer: one slim row under the board's cards (the phone's is inside its frame of rows) ── */
+.glanceDesk { margin-top: 0.75rem; }
+@media (max-width: 640px) { .glanceDesk { display: none; } }
+
+/* ── The team's Photos page ──────────────────────────────────────────────────────────────────────────────────────── */
+.sendBlock { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.25rem; }
+.sendBlock .sendButton { width: 100%; justify-content: center; min-height: 44px; }
+.sendBlock p { margin: 0; }
+.clearFoot { margin-top: 0.75rem; }
+.groupGrid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.6rem;
+}
+.groupTile {
+  display: flex; flex-direction: column; gap: 0.35rem; width: 100%; text-align: left;
+  background: none; border: none; padding: 0; cursor: pointer; color: inherit; font: inherit;
+}
+.groupTile img, .tileBlank {
+  width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block;
+  background: var(--home-card, rgba(255,255,255,0.07));
+  border: 1px solid var(--home-line-strong, rgba(255,255,255,0.12));
+}
+.tileLine { font-size: var(--type-support); color: var(--text-secondary); }
+.photoBig { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 6px; display: block; background: var(--home-card, rgba(255,255,255,0.07)); }
+.photoFacts { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.75rem; }
+.photoFacts p { margin: 0; }
+.takeOff { width: 100%; justify-content: center; min-height: 44px; margin-top: 1rem; }
+
+/* ── A tournament record's "Send photos" on a phone: full width under the header (a computer's sits in the title row) ── */
+.tripPhone { display: none; }
+@media (max-width: 640px) {
+  .tripPhone { display: flex; flex-direction: column; gap: 0.35rem; margin: 0 0 1rem; }
+  .tripPhone button { width: 100%; justify-content: center; min-height: 44px; }
+  .tripPhone p { margin: 0; }
+}

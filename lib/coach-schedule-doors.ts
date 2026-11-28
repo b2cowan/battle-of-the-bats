@@ -2,6 +2,7 @@ import {
   canManageAwards,
   canManageSchedule,
   canLogScoutingObservation,
+  canSendPhotos,
   type CoachCapabilities,
 } from './coach-capabilities';
 
@@ -57,6 +58,9 @@ export interface ScheduleDrawerDoors {
   scoreForm: boolean;
   awards: boolean;
   editEvent: boolean;
+  /** A game's "Photos" row (Club Website Stage 3, 3D): the photo routes' own gate, `canSendPhotos`. Whether the club's shelf is
+   *  open, and whether the game has been played, are the club's and the event's facts, decided where the row is drawn. */
+  photos: boolean;
 }
 
 const CLOSED: Readonly<ScheduleDrawerDoors> = {
@@ -66,6 +70,7 @@ const CLOSED: Readonly<ScheduleDrawerDoors> = {
   scoreForm: false,
   awards: false,
   editEvent: false,
+  photos: false,
 };
 
 export function scheduleDrawerDoors(
@@ -84,5 +89,6 @@ export function scheduleDrawerDoors(
     scoreForm: ev.isGame && canManageSchedule(caps),
     awards: canManageAwards(caps),
     editEvent: canManageSchedule(caps),
+    photos: ev.isGame && canSendPhotos(caps),
   };
 }

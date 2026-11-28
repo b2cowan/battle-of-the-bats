@@ -45,7 +45,22 @@ describe('a helper on a game meets the Scouting tab and nothing else', () => {
   it('meets NO tab on a game with no named opponent — a TBD slot is never a dead end', () => {
     const d = scheduleDrawerDoors(helper(), tbdGame);
     assert.equal(d.scoutingTab, false);
-    assert.equal(Object.values(d).some(Boolean), false);
+    // Photos is the one door a helper keeps: "Send photos to the club" is on for every kind of staff (W2, Club Website
+    // Stage 3), and a game's photos need no opponent.
+    const { photos, ...rest } = d;
+    assert.equal(photos, true);
+    assert.equal(Object.values(rest).some(Boolean), false);
+  });
+});
+
+describe('a game’s Photos door (Club Website Stage 3, 3D) rides the photo routes’ own gate', () => {
+  it('opens on a game for a coach who holds "Send photos to the club", never on a practice', () => {
+    assert.equal(scheduleDrawerDoors(assistant(), game).photos, true);
+    assert.equal(scheduleDrawerDoors(assistant(), practice).photos, false);
+  });
+  it('closes when the head coach turned the switch off for them, and while capabilities load', () => {
+    assert.equal(scheduleDrawerDoors(resolveCoachCapabilities('assistant_coach', { sendPhotos: false }), game).photos, false);
+    assert.equal(scheduleDrawerDoors(null, game).photos, false);
   });
 });
 

@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import sharp from 'sharp';
 import { BANNER_BOX, LOGO_BOX, everyFormatPath, resaveImage, resaveRefusal } from '../../lib/org-image-resave.ts';
+import { isHeic } from '../../lib/document-upload.ts';
+import { filesUnder, readSource, valueReachableFrom } from './_source-code.ts';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -92,6 +94,50 @@ describe('the bytes decide, and a refusal says why in the shared words', () => {
   });
   it('every stored name under one base, for a replacement or a removal', () => {
     assert.deepEqual(everyFormatPath('org/logo'), ['org/logo.jpg', 'org/logo.png', 'org/logo.webp']);
+  });
+});
+
+// ── An iPhone photo (HEIC), Club Website Stage 3 Session 3D ─────────────────────────────────────────────────────────────
+// Proved on real HEIC files on 2026-11-27 (an iPhone-style tiled "heic" image and three single-image ones: decoded, fitted to
+// 2560, written as a JPEG with no EXIF, ICC, XMP or orientation; the probe is .probe/club-photos-3d/prove-heic.mts). Here: the
+// bytes decide it is HEIC, and only the photo shelf asks for one.
+const heicHeader = (brand: string, compatible = '') => {
+  const bytes = Buffer.alloc(64);
+  bytes.writeUInt32BE(24, 0);
+  bytes.write('ftyp', 4, 'latin1');
+  bytes.write(brand, 8, 'latin1');
+  if (compatible) bytes.write(compatible, 16, 'latin1');
+  return bytes;
+};
+
+describe('an iPhone photo is read only where it is asked for', () => {
+  it('the bytes say HEIC, whatever the name (the shared sniffer, lib/document-upload.ts)', () => {
+    for (const brand of ['heic', 'heix', 'hevc']) assert.equal(isHeic(heicHeader(brand)), true, brand);
+    assert.equal(isHeic(heicHeader('mif1', 'heic')), true, 'a generic HEIF naming a HEIC brand');
+    assert.equal(isHeic(heicHeader('mif1', 'avif')), false, 'a generic HEIF holding an AVIF is not an iPhone photo');
+    assert.equal(isHeic(heicHeader('avif')), false);
+    assert.equal(isHeic(Buffer.from('not a picture')), false);
+  });
+  it('an upload that did not ask for HEIC refuses one as the wrong type (its words name JPG, PNG and WebP)', async () => {
+    assert.deepEqual(await resaveImage(heicHeader('heic'), LOGO_BOX), { ok: false, reason: 'wrong_type' });
+  });
+  it('the photo shelf asks for it, and a HEIC it cannot decode is unreadable, never stored', async () => {
+    assert.deepEqual(await resaveImage(heicHeader('heic'), { ...LOGO_BOX, acceptHeic: true }), { ok: false, reason: 'unreadable' });
+  });
+  it('only the photo shelf asks', () => {
+    const callers = ['app', 'lib', 'components'].flatMap(dir => filesUnder(dir, '.ts').concat(filesUnder(dir, '.tsx')))
+      .filter(f => /acceptHeic:\s*true/.test(readSource(f)));
+    assert.deepEqual(callers, ['lib/club-photos.ts']);
+  });
+  it('the decoder runs on our server only: nothing a browser loads reaches the re-save (/legal 3D S4, the LGPL library)', () => {
+    const browserFiles = ['app', 'components', 'lib'].flatMap(dir => filesUnder(dir, '.ts').concat(filesUnder(dir, '.tsx')))
+      .filter(f => /^\s*['"]use client['"]/m.test(readSource(f)));
+    const reaching = browserFiles.filter(f => valueReachableFrom(f).has('lib/org-image-resave.ts'));
+    assert.deepEqual(reaching, [], `a browser file reaches the HEIC decoder: ${reaching.join(', ')}`);
+    for (const f of ['app', 'components', 'lib'].flatMap(dir => filesUnder(dir, '.ts').concat(filesUnder(dir, '.tsx')))) {
+      if (f === 'lib/org-image-resave.ts' || f === 'lib/heic-decode.d.ts') continue;
+      assert.doesNotMatch(readSource(f), /from ['"]heic-decode['"]|import\(['"]heic-decode['"]\)/, `${f} imports the decoder: only the re-save does`);
+    }
   });
 });
 

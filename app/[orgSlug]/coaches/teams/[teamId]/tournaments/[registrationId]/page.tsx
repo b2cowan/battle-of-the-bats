@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase-server';
 import { getCoachingAssignmentsForUser, getOrganizationBySlug } from '@/lib/db';
-import { canOpenTournaments, canWriteMoney, isMoneyRedactedForTeam } from '@/lib/coach-capabilities';
+import { canOpenTournaments, canSendPhotos, canWriteMoney, isMoneyRedactedForTeam } from '@/lib/coach-capabilities';
 import { registrationBelongsToRepTeam, tournamentEntryNames, tournamentEntryTabTitle } from '@/lib/coach-registration-access';
 import { CoachTournamentRecordHeader } from '@/components/coaches/CoachTournamentRecordParts';
 import CoachTournamentRecord from '@/components/coaches/CoachTournamentRecord';
@@ -67,6 +67,7 @@ export default async function PremiumCoachTournamentRecordPage({ params }: Route
           title={names?.tournamentName ?? names?.teamName ?? 'Tournament'}
           backHref={backHref}
           help={{ module: 'coaches', sectionIds: ['tournaments'], label: 'Tournaments', fullGuideHref: `/${orgSlug}/coaches/help#tournaments` }}
+          photos={canSendPhotos(assignment.capabilities) ? { orgSlug, teamId, teamName: assignment.teamName, registrationId } : undefined}
         />
       }
       registrationId={registrationId}

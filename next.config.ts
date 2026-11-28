@@ -55,6 +55,10 @@ const nextConfig: NextConfig = {
     '/legal/*': ['./lib/legal-documents/**/*.md'],
     '/legal/*/*': ['./lib/legal-documents/**/*.md'],
   },
+  // The iPhone photo decoder (lib/org-image-resave.ts, Club Website Stage 3 3D) is a WebAssembly build of libheif with its
+  // wasm inlined in a ~9 MB script. Left to the bundler it is re-parsed into every server chunk that reaches the re-save;
+  // loaded from node_modules it is read once, when a HEIC actually arrives (sharp is on Next's own external list).
+  serverExternalPackages: ['heic-decode'],
   // Amplify's build machine is a fixed 8GB, and this app's webpack production build was
   // OOM-killing the build worker even at a 7GB Node heap. Webpack's persistent filesystem
   // cache (serializing the whole compiled module graph to .next/cache after every build)

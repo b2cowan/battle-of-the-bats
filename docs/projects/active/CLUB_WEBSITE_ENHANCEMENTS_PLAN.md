@@ -2071,6 +2071,79 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   (`faq-tryout-consent`, rep teams guide) names the optional photo card, kept apart from the application, the list, the
   export, the scorecards and the evaluators. Guard 31/31; 101 related unit files pass (2,292); full unit run 19,705 pass. **Walk:** Owner QA Ledger §586 ([CLUB_WEBSITE_STAGE3_3C_WALK.html](CLUB_WEBSITE_STAGE3_3C_WALK.html), 34 steps, published 2026-11-27). **PASSED 34 of 34 on 2026-11-27** (owner paste-back, no notes); the walk's Calls 1 and 2 were put to the owner and both ruled the same day as recommended, built and committed apart from these records ("yes, go ahead with both and commit"): **Call 1**, the tryout question names the season's YEAR ("…if they make the {team} for 2026", as tab 3 drew it), the type now refusing a season's name, so 3E's "Copy the question" takes the year too; the question's template and version are unchanged. A season that spans two years shows its one recorded year. **Call 2**, the upcoming Privacy Policy's line now opens "On the club's website" (`/legal` review §10), changed in place before production and before the notice.
 
+- 2026-11-28 — **Stage 3 Session 3D built: the coach's send (Pass 1, behind the switch); committed 2026-11-28 after
+  /simplify and /review (below).** Start conditions held (25 rulings ticked; Milton's answers not in; `GUARDIAN_TIER_ENABLED` unset on
+  production per the release record). **Seven calls where the drawing or the code disagreed with the plan, put to the owner
+  before building and ruled as recommended** ("yes, all seven as recommended", 2026-11-27): (1) the board is six ranked tiles
+  by design (`BOARD_SLOT_COUNT`) and Photos would be the one dropped, so the Photos row sits APART from the six, always last
+  (inside the phone's frame of rows as drawn; one slim row under the cards on a computer); (2) "the club is told when storage
+  is full" needs a record: **mig 563** `photo_send_refusals` (562 was taken by club events mid-session); (3) HEIC: the
+  installed sharp reads HEIF only for AVIF (no libde265), so the one re-save gains a WebAssembly libheif decoder
+  (`heic-decode` → `libheif-js`, LGPL-3.0, server only; `serverExternalPackages`), behind `acceptHeic` which only the
+  photo shelf passes; (4) one photo per request (the 10 MB request limit; makes "Sending 3 of 4…" and "Try again sends only
+  the 2" true), a photo over 9 MB shrunk in the browser first; (5) the Photos page lists every photo filed under the team this
+  season; (6) "From, picked for you": the door's game or tournament, else today's game or the latest in 7 days, else "No
+  game"; (7) the doors show only where the family question is asked (`photoQuestionContact`) — the Team plan carries no
+  `module_public_site`, which is what keeps a coach's own team shut (guarded). **Built to tab 5:** `lib/club-photos-coach.ts`
+  (shelf, list with chips, send, full-shelf record, take-off, the coach's own photo read, From options with name-free labels
+  "{opponent} game" / the tournament's name / "No game"), `lib/club-photos-coach-chip.ts` (the chip from state, placement and
+  the rule's yes/no only), `photosShowingNow` in the rule's home, the words in `lib/club-photo-words.ts`
+  (`COACH_PHOTO_WORDS`), four routes under `/api/coaches/{org}/teams/{team}/photos`, the team's Photos page, the send
+  window (KitDialog form, full screen on a phone, 44px removes, "+ Add more photos", up to 20, the required tick, part failure
+  and Try again, the full-storage line keeping the picks, the toast), a game's "On this event" Photos row (league and
+  tournament games, played, not cancelled), "Send photos" in a tournament record's header (plain; full width on a phone), the
+  staff sheet's "Send photos to the club" switch (`sendPhotos`, on in every preset, not Sensitive, not a staff-list chip).
+  **Found while building:** games are stored as `league_game` / `tournament_game`, never `game` — the first filter would
+  have offered no game anywhere. **Reviews:** `/db` read mig 563 before apply (no blockers; should-fixes applied: a seen mark,
+  the shared null rule, a created_at index, the writer clamps 1–20, is best-effort and writes one row per coach and team per ten
+  minutes; team-move coverage lists it); `/marketing` one pass (two real bugs fixed: "0 of 1 photo sent" / "The 0 that
+  arrived" now read "That photo didn't send." / "Nothing has reached the club yet."; "Photos from your team"; "Staff page");
+  `/legal` build read = §11 of `CLUB_WEBSITE_STAGE3_PHOTO_DRAWING_REVIEW.md` (its MUST-FIX was the migration's `AS $`,
+  fixed). **Owner rulings 2026-11-28** ("i agree with your recommendations, go ahead"): mig 563 applied to dev (fixture 19/19);
+  **the switch decides SEEING as well as sending** — the team's Photos page, its count, each photo and a take-off need it (a
+  helper or treasurer whose switch is off sees none of the team's photos; the head coach always holds it); the upcoming
+  Privacy and Terms (2027-01-11) now say the sender "took the photos or may send them, and the players in them are from the
+  team", and Privacy §9 gains the full-storage record's **90 days** (sha256 moved in the registry and the notice's key; the
+  notice is not sent). Not taken: /legal S2 (take-off only while showing): a protective one-way act stays open on any placed
+  photo. **Owed to 3F:** prune `photo_send_refusals` at 90 days with the clear-out (the switch already waits for its
+  schedule); sweep bucket files with no row; `event_label` never public. **Owed to 3E:** the club's callout reads the
+  refusals and marks them seen. **Proved on dev:** the HEIC probe (`.probe/club-photos-3d/prove-heic.mts`: a tiled "heic"
+  image decoded and fitted to 2560, JPEG out with no EXIF/ICC/XMP) and the route probe (`.probe/club-photos-3d/routes.mjs`,
+  as Kestrel Bay's rep coach: JPEG and HEIC sent, a bad file 422, no tick 400, the list grouped with chips, a photo streamed
+  `no-store` + `noindex` with no EXIF, take-off of an unplaced photo and another team's photo both not found; cleaned up).
+  **Guards:** `club-photos-guard` (a coach module never reads an answer, subject or player; the chip rule; the switch on
+  send, list, photo and take-off; the tick's version and our file name; a full shelf refuses and records; Coaches Portal pages
+  never reach the answers), `org-image-resave` (HEIC by its bytes, only the shelf asks, the decoder never in a browser
+  file), `coach-schedule-sheet-guard` (Photos last), `coach-page-actions-guard` (the Photos page; the tournament header's
+  one action, hidden on a phone), `coach-staff-kinds`, `coach-overview`, `team-move-coverage`; SQL fixture 19/19.
+  Typecheck clean on these files; full unit run 19,770 (the 4 failures left are other sessions' work in progress). Dev
+  server restarted (new package, config line, new files). **Not proved:** a local production build with the decoder
+  external (the dev server loads it); a real iPhone photo (the walk sends one from the owner's phone). Walk owed.
+  **`/simplify` then `/review`, then committed (owner 2026-11-28: "yes, run /simplify then /review then commit").** /simplify
+  (four lenses): the browser now draws every photo at the club's 2560 web size before it goes (5–8x fewer bytes over a field's
+  signal); the Photos grid shows a 480 preview made as it is served, never kept; HEIC sniffing reuses the stricter shared
+  `isHeic` (lib/document-upload.ts: a generic HEIF holding an AVIF is not an iPhone photo); the HEIC path decodes to pixels
+  and joins the one fit-and-encode path (a JPEG lays transparency on white); one home each for "No game", the 20-a-send cap
+  and the size limit; `photoEventDate`, `pluralize`, `COACH_GAME_EVENT_TYPES`, `CoachNotOnTeam`, `CoachFigureRow` and
+  `CoachLoadError` reused; the client reads the server's types; a game's Photos row rides the door model
+  (`ScheduleDrawerDoors.photos`), the shelf read only for a played game; the tournament door is passed only to a switch holder.
+  Skipped: caching coach previews (no-store is the privacy rule), one read of the club's facts per request (shared rule), a
+  route-opening helper. /review (high-risk, four lenses; no cross-team or cross-club leak, no answer, name or reason to a
+  coach): **fixed** — Try again could store a photo twice (each photo now carries its own id, which becomes the photo's id;
+  one already with the club is answered "sent"; proved on dev); the counts across Try again rounds; a full shelf now keeps
+  Try again (S4 "send these again"); a sign-in that lapsed, a closed season or a refused From stop the batch with a reason;
+  the list read placements by team and season (an id list overflowed past a few hundred photos); "picked for you" prefers
+  a game already under way; the door's own game or tournament is always offered; a future game is refused; labels clipped
+  without splitting an emoji and never blank; an oversize body refused before it is read; HEIC decodes one at a time per
+  server; a take-off that fails or finds the photo already off says so; a refresh after a send never replaces the page with
+  the load error; the glance count re-reads after a send or take-off; the staff sheet's lint (refs read during render).
+  **High, routed:** the upcoming Privacy §9 promises the full-shelf record goes at 90 days and nothing deletes it yet — added
+  to Session 3F's clear-out in the build prompt (the switch already waits for that schedule). **Advisory, not changed (owner
+  may rule):** "Send photos to the club" is a standard grant, so a manager who manages staff can turn it back on for a helper
+  the head coach turned off, and a role change resets it to the role's preset (as every grant does); the 2,000 limit is
+  club-wide (one team can fill it); a count-then-insert can pass 2,000 by a few at once. Rendered check not run (another
+  session's shared stylesheet widened it to every screen, and its sign-in sessions had expired).
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.

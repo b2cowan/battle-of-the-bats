@@ -35,7 +35,7 @@ const HEIC_BRANDS = new Set(['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx', 'he
 const ascii4 = (b: Uint8Array, at: number) => String.fromCharCode(b[at], b[at + 1], b[at + 2], b[at + 3]);
 
 /** An ISO media file whose first box is `ftyp` naming a HEIC brand (as major brand, or as compatible to a generic HEIF one). */
-function isHeic(b: Uint8Array): boolean {
+export function isHeic(b: Uint8Array): boolean {
   if (b.length < 16 || ascii4(b, 4) !== 'ftyp') return false;
   const major = ascii4(b, 8);
   if (HEIC_BRANDS.has(major)) return true;

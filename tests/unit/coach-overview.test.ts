@@ -38,6 +38,7 @@ const HEAD_CAPS: CoachCapabilities = {
   manageStaff: true,
   tournaments: true,
   registerTournaments: true,
+  sendPhotos: true,
 };
 
 function caps(overrides: Partial<CoachCapabilities> = {}): CoachCapabilities {

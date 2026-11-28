@@ -36,9 +36,10 @@ const css = stripComments(readSource(STYLES));
 
 describe('E1 — one shape: the summary, the door rows, the foot row', () => {
   it('the rows are the portal\'s row recipe in one frame, and a view is opened by a ROW, never a tab', () => {
-    assert.match(sheet, /<CoachRowList label="On this event" className=\{styles\.sheetDoorRows\}>\s*\{planRow\}\{attendanceRow\}\{lineupRow\}\{scoutingRow\}\s*<\/CoachRowList>/,
-      'the order a job is done in: the plan, Attendance, the Lineup, the book');
-    assert.match(sheet, /const doorRows = planRow \|\| attendanceRow \|\| lineupRow \|\| scoutingRow \? \(/, 'no empty frame when no row applies');
+    // Photos last (Club Website Stage 3, Session 3D, tab 5: "one more row under Attendance, Lineup and Scouting").
+    assert.match(sheet, /<CoachRowList label="On this event" className=\{styles\.sheetDoorRows\}>\s*\{planRow\}\{attendanceRow\}\{lineupRow\}\{scoutingRow\}\{photosRow\}\s*<\/CoachRowList>/,
+      'the order a job is done in: the plan, Attendance, the Lineup, the book, then the photos');
+    assert.match(sheet, /const doorRows = planRow \|\| attendanceRow \|\| lineupRow \|\| scoutingRow \|\| photosRow \? \(/, 'no empty frame when no row applies');
   });
   it('every row rides its door — a door a person cannot use is not drawn', () => {
     assert.match(sheet, /const attendanceRow = drawerDoors\.attendanceTab \? \(/);

@@ -19,6 +19,8 @@ import {
 } from '@/lib/coach-staff-delegation';
 import { GRANT_LABELS } from '@/lib/coach-staff-labels';
 import { isTeamWorkspaceOrg } from '@/lib/team-workspace-entitlements';
+import { COACH_PHOTO_WORDS } from '@/lib/club-photo-words';
+import { useTeamPhotoShelf } from '@/components/coaches/photos/useTeamPhotoShelf';
 import { useOrg } from '@/lib/org-context';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import css from './CoachStaffPanel.module.css';
@@ -91,7 +93,7 @@ export type SheetTarget =
 // ── The controls, with their sentences ──────────────────────────────────────────────────────
 
 type SegKey = 'schedule' | 'documents' | 'money';
-type SwitchKey = 'attendance' | 'lineups' | 'development' | 'staffChat' | 'scoutingBook' | 'rosterPii' | 'notes' | 'announcementsSend' | 'tryouts' | 'tournaments' | 'registerTournaments' | 'manageStaff';
+type SwitchKey = 'attendance' | 'lineups' | 'development' | 'staffChat' | 'scoutingBook' | 'rosterPii' | 'notes' | 'announcementsSend' | 'tryouts' | 'tournaments' | 'registerTournaments' | 'manageStaff' | 'sendPhotos';
 /** A three-way option: its button label, and the one word the row chip uses ("Schedule · edit"). */
 type SegOption = { value: string; label: string; chip: string };
 export type StaffControl =
@@ -131,6 +133,16 @@ const EVERYDAY_ALL: ReadonlyArray<StaffControl> = [
 // ⚖ While chat is paused (2026-10-18, ruling P7) the Staff chat switch — and so its chip on the staff list — is not
 // shown. The stored grant is untouched, so each assistant keeps the setting they had when chat returns.
 export const EVERYDAY: ReadonlyArray<StaffControl> = EVERYDAY_ALL.filter(control => !(CHAT_PAUSED && control.key === 'staffChat'));
+
+/**
+ * SEND PHOTOS TO THE CLUB (Club Website Stage 3, W2, 2026-11-27): a STANDARD row, on for every kind of staff member, the
+ * head coach turns it off for one person. Drawn only where the club's photo shelf is open on this team (a club's rep team,
+ * the public site's plan, a families' email, the switch on), so a coach's own team and a club without the shelf never see
+ * it; and it is not in EVERYDAY, so the staff list's chips stay as they were (a default-on switch is no news on a row).
+ * Its sentence names the club, so it is built where the club's name is known.
+ */
+export const photosControl = (club: string): StaffControl =>
+  ({ kind: 'switch', key: 'sendPhotos', label: GRANT_LABELS.sendPhotos, sentence: COACH_PHOTO_WORDS.grantSentence(club) });
 
 export const SENSITIVE: ReadonlyArray<StaffControl> = [
   { kind: 'seg', key: 'money', label: GRANT_LABELS.money, sentence: 'Budget, dues, expenses and every payment.', sensitive: true,
@@ -303,6 +315,7 @@ export default function CoachStaffSheet({
   const uid = useId();
   const { currentOrg } = useOrg();
   const isTeamWorkspace = isTeamWorkspaceOrg(currentOrg);
+  const photoShelf = useTeamPhotoShelf(orgSlug, teamId);
   const panelRef = useRef<HTMLDivElement>(null);
   const base = `/api/coaches/${orgSlug}/teams/${teamId}/staff`;
 
@@ -714,7 +727,7 @@ export default function CoachStaffSheet({
                   <p className={shared.convGhostNote}>Choose who they are, and their starting access appears here for you to adjust.</p>
                 ) : (
                   <>
-                    {EVERYDAY.map(renderControl)}
+                    {(photoShelf?.open && photoShelf.club ? [...EVERYDAY, photosControl(photoShelf.club)] : EVERYDAY).map(renderControl)}
                     <p className={css.standingNote}>{STANDING_ACCESS_NOTE}</p>
                   </>
                 )}

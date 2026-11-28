@@ -18,7 +18,9 @@
 --  11. a game gives the photo its season, whatever the sender passed;
 --  12. a removed or deleted photo queues its file for deletion; a removed photo stays removed;
 --  13. a person's account going (every user FK is SET NULL, which is an UPDATE) passes every guard trigger;
---  14. deleting the team takes its photos, subjects and placements, and queues every file;
+--  14. deleting the team takes its photos, subjects and placements, and queues every file; a full-shelf refusal stays,
+--      its team gone to NULL (mig 563, Session 3D);
+--  15. a full-shelf refusal (mig 563) is a record: its count never changes, it is marked seen once, a foreign team is refused.
 --  12b. a photo that is passed leaves its place at once, so the team's one-photo slot frees for the next choice;
 --  12c. a photo re-filed under no team leaves its team page and its players are unticked, by the club user who ticked;
 --  12d. a team photo with nobody left ticked holds;
@@ -272,6 +274,24 @@ begin
   end if;
   v_ok := v_ok + 1;
 
+  -- 15. a full-shelf refusal is a record (mig 563): seen once, never re-counted, never another club's team
+  insert into photo_send_refusals (org_id, team_id, user_id, photo_count) values (v_org, v_team, v_user, 6);
+  begin
+    update photo_send_refusals set photo_count = 18 where org_id = v_org;
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 15: a refusal''s count changed';
+  exception when check_violation then null; end;
+  update photo_send_refusals set seen_at = now(), seen_by = v_user where org_id = v_org;
+  begin
+    update photo_send_refusals set seen_at = now() + interval '1 day' where org_id = v_org;
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 15: a refusal was marked seen twice';
+  exception when check_violation then null; end;
+  begin
+    insert into photo_send_refusals (org_id, team_id, photo_count)
+      select o.id, v_team, 1 from organizations o where o.id <> v_org limit 1;
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 15: another club''s refusal named this team';
+  exception when check_violation then null; end;
+  v_ok := v_ok + 1;
+
   -- 13. an account's deletion: the FK SET NULL updates (simulated column by column) pass every guard
   update photo_answers set recorded_by_user_id = null where org_id = v_org and recorded_by_user_id is not null;
   update photo_subjects set added_by = null where org_id = v_org;
@@ -280,6 +300,8 @@ begin
   update photo_placements set taken_down_by = null where org_id = v_org and taken_down_by is not null;
   update photo_placements set taken_off_by = null where org_id = v_org and taken_off_by is not null;
   update photos set decided_by = null, removed_by = null, no_one_recognizable_by = null, sent_by_user_id = null where org_id = v_org;
+  update photo_send_refusals set user_id = null where org_id = v_org;
+  update photo_send_refusals set seen_by = null where org_id = v_org;
   begin
     update photo_answers set answer = 'yes', recorded_by_user_id = null where tryout_registration_id = t_a;
     raise exception 'CLUB PHOTOS FIXTURE FAIL 13: an answer changed alongside the account going';
@@ -296,8 +318,11 @@ begin
   if (select count(*) from photo_storage_removals where org_id = v_org) <> v_n then
     raise exception 'CLUB PHOTOS FIXTURE FAIL 14: % photos went, % files queued', v_n, (select count(*) from photo_storage_removals where org_id = v_org);
   end if;
+  if not exists (select 1 from photo_send_refusals where org_id = v_org and team_id is null) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 14: the full-shelf refusal went with the team';
+  end if;
   v_ok := v_ok + 1;
 
-  raise exception 'CLUB PHOTOS FIXTURE OK: %/18', v_ok;
+  raise exception 'CLUB PHOTOS FIXTURE OK: %/19', v_ok;
 end
 $fixture$;

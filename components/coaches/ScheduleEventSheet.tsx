@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type SetStateAction } from 'react';
-import { ArrowLeft, ChevronRight, ClipboardList, ExternalLink, Eye, FileText, Link2, ListOrdered, MapPin, Pencil, Trash2, Trophy, Users, Video, X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, ClipboardList, ExternalLink, Eye, FileText, Image as ImageIcon, Link2, ListOrdered, MapPin, Pencil, Trash2, Trophy, Users, Video, X } from 'lucide-react';
 import { EVENT_ICONS, EVENT_COLORS } from '@/components/coaches/eventTypeMark';
 import UnsavedChangesGuard from '@/components/coaches/UnsavedChangesGuard';
 import { MARK_WORDS, type MarkWords } from '@/lib/place-closures';
@@ -20,6 +20,11 @@ import {
   familyEventOpen, lineupFamilyOuts, roomFamilySummary, type LineupFamilyAnswer, type RoomFamilyAnswers,
 } from '@/lib/family-availability-rules';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
+import { useTeamPhotoShelf } from '@/components/coaches/photos/useTeamPhotoShelf';
+import { useCoachPhotoSend } from '@/components/coaches/photos/CoachPhotoSend';
+import { COACH_PHOTO_WORDS as PHOTO_WORDS } from '@/lib/club-photo-words';
+import { useCoaches } from '@/lib/coaches-context';
+import { tournamentToday } from '@/lib/timezone';
 import { formatStoredClock as fmtClock } from '@/lib/utils';
 import { arrivalIsAfterStartAt, arrivalNoteSuffix } from '@/lib/coach-arrival';
 import { eventSurfaceLabel, type SportPack } from '@/lib/sports';
@@ -225,6 +230,16 @@ export default function ScheduleEventSheet({
   onAwardsChanged: () => void;
 }) {
   const confirm = useConfirm();
+  /* A game's Photos row (Club Website Stage 3, Session 3D; tab 5): this coach may send (the door model, `drawerDoors.photos`),
+     the game has been played and isn't cancelled, and the club's photo shelf is open on this team (read only then). It opens
+     straight into the phone's photos with this game filled in. */
+  const photoGame = drawerDoors.photos && ev.status !== 'cancelled' && !!ev.startsAt && orgDayKey(ev.startsAt) <= tournamentToday();
+  const photoShelf = useTeamPhotoShelf(orgSlug, photoGame ? teamId : null);
+  const { assignments: photoAssignments } = useCoaches();
+  const photoSend = useCoachPhotoSend({
+    orgSlug, teamId, club: photoShelf?.club ?? '', opened: { game: ev.id }, raised: true,
+    teamName: photoAssignments.find(a => a.teamId === teamId)?.teamName ?? '',
+  });
   /** The view open inside the sheet — the attendance room, the scouting panel — or none. */
   const [view, setView] = useState<SheetView | null>(initialView);
   /** Hand back's question (a club practice), open. */
@@ -1280,10 +1295,25 @@ export default function ScheduleEventSheet({
     />
   ) : null;
 
-  const doorRows = planRow || attendanceRow || lineupRow || scoutingRow ? (
-    <CoachRowList label="On this event" className={styles.sheetDoorRows}>
-      {planRow}{attendanceRow}{lineupRow}{scoutingRow}
-    </CoachRowList>
+  const photosRow = photoGame && photoShelf?.open ? (
+      <CoachRow
+        as="button"
+        aria-haspopup="dialog"
+        onClick={photoSend.pick}
+        mark={<ImageIcon size={20} aria-hidden />}
+        title={PHOTO_WORDS.gameRowTitle}
+        caption={PHOTO_WORDS.gameRowCaption}
+        door="chevron"
+      />
+    ) : null;
+
+  const doorRows = planRow || attendanceRow || lineupRow || scoutingRow || photosRow ? (
+    <>
+      <CoachRowList label="On this event" className={styles.sheetDoorRows}>
+        {planRow}{attendanceRow}{lineupRow}{scoutingRow}{photosRow}
+      </CoachRowList>
+      {photosRow && photoSend.element}
+    </>
   ) : null;
 
   /* THE FOOT — the record's once-in-a-record doors, the same at every width (owner, 2026-10-09: "portal standard in

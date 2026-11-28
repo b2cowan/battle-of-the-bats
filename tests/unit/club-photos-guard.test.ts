@@ -282,3 +282,110 @@ describe('the answers’ words have one home with a version (P5)', () => {
     }
   });
 });
+
+// ── The coach's send (Session 3D) ─────────────────────────────────────────────────────────────────────────────────────
+describe('the coach’s send (Session 3D)', () => {
+  const COACH = 'lib/club-photos-coach.ts';
+  const ROUTES = {
+    list: 'app/api/coaches/[orgSlug]/teams/[teamId]/photos/route.ts',
+    from: 'app/api/coaches/[orgSlug]/teams/[teamId]/photos/from/route.ts',
+    file: 'app/api/coaches/[orgSlug]/teams/[teamId]/photos/[photoId]/route.ts',
+    takeOff: 'app/api/coaches/[orgSlug]/teams/[teamId]/photos/[photoId]/take-off/route.ts',
+  };
+
+  it('the coach entry points include the Coaches Portal pages (app/[orgSlug]/coaches/…), and none reaches the answers', () => {
+    const pages = SOURCE.filter(f => f.startsWith('app/[orgSlug]/coaches/'));
+    assert.ok(pages.some(f => f.endsWith('/photos/page.tsx')), 'the team’s Photos page moved: point this guard at it');
+    const culprits = pages.filter(f => reachableFrom(f).has(ANSWERS));
+    assert.deepEqual(culprits, [], `a Coaches Portal page reaches the answers: ${culprits.join(', ')}`);
+  });
+  it('the coach’s module never reads an answer, a subject, a player or a reason — "Held" is one word for every cause', () => {
+    assert.equal(reachableFrom(COACH).has(ANSWERS), false);
+    const src = readCode(COACH);
+    assert.doesNotMatch(src, /photo_answers|photo_effective_answer|photo_subjects|roster_player|player_first_name|guardian/,
+      'the coach’s photo module reads only the photo, its placements and the rule’s yes or no');
+    assert.match(src, /photosShowingNow\(/, 'the chips ask the one rule');
+  });
+  it('a chip is worked out from the state, the placement and the rule’s yes/no only', async () => {
+    const { coachChipFor } = await import('../../lib/club-photos-coach-chip.ts');
+    assert.equal(coachChipFor('waiting', null, false), 'awaiting');
+    assert.equal(coachChipFor('kept', null, false), 'kept');
+    assert.equal(coachChipFor('kept', { taken_off_at: null }, true), 'on_site');
+    assert.equal(coachChipFor('kept', { taken_off_at: null }, false), 'held');
+    assert.equal(coachChipFor('kept', { taken_off_at: '2026-11-26T12:00:00Z' }, false), 'taken_off');
+    assert.equal(coachChipFor('passed', null, false), 'passed');
+    assert.equal(coachChipFor('removed', { taken_off_at: null }, true), 'removed');
+    assert.equal(W.COACH_PHOTO_WORDS.lineHeld, W.PHOTO_HELD_LINE);
+  });
+  it('a send needs the live season, the coach’s switch (W2), the open shelf and the tick, every time', () => {
+    const route = readCode(ROUTES.list);
+    const post = route.slice(route.indexOf('export const POST'));
+    assert.match(post, /resolveLiveCoachTeamContext\(/);
+    assert.match(post, /denyUnless\(canSendPhotos\(assignment\.capabilities\)/);
+    assert.match(post, /coachPhotoShelf\(ctx\.org\)/);
+    assert.match(post, /form\.get\('tick'\) !== 'yes'/);
+    assert.match(readCode(ROUTES.from), /denyUnless\(canSendPhotos\(/);
+  });
+  it('the switch decides SEEING as well as sending (owner 2026-11-28): the list, a photo and a take-off each ask it', () => {
+    const list = readCode(ROUTES.list);
+    const get = list.slice(list.indexOf('export const GET'), list.indexOf('export const POST'));
+    assert.ok(get.includes('if (!canSend) return NextResponse.json({ open: true, club: shelf.club, canSend: false });'),
+      'a coach without the switch learns only that the shelf is open: no count, no list');
+    assert.ok(get.indexOf('if (!canSend)') < get.indexOf('teamPhotoList('), 'the switch is asked before the list is read');
+    assert.ok(get.indexOf('if (!canSend)') < get.indexOf('teamPhotosOnSite('), 'the switch is asked before the count is read');
+    assert.ok(readCode(ROUTES.file).includes('if (!canSendPhotos(assignment.capabilities) || !(await coachPhotoShelf(ctx.org))) return photoNotFound();'));
+    assert.ok(readCode(ROUTES.takeOff).includes('denyUnless(canSendPhotos(assignment.capabilities)'));
+    const glance = read('components/coaches/photos/CoachPhotosGlance.tsx');
+    assert.ok(glance.includes('if (!shelf?.open || !shelf.canSend) return null;'), 'the glance row (both widths share it) needs the switch');
+    assert.ok(read('lib/coach-schedule-doors.ts').includes('photos: ev.isGame && canSendPhotos(caps)'), 'a game’s Photos row rides the door model');
+    assert.ok(read('app/[orgSlug]/coaches/teams/[teamId]/tournaments/[registrationId]/page.tsx').includes('photos={canSendPhotos(assignment.capabilities) ?'),
+      'a tournament’s Send photos is offered only to a coach who holds the switch');
+  });
+  it('a sent photo stores the tick’s version, our own file name, and goes through the one re-save', () => {
+    const src = readCode(COACH);
+    assert.match(src, /sender_tick_version: PHOTO_SENDER_TICK_VERSION/);
+    assert.match(src, /savePhotoFile\(input\.orgId, photoId, input\.bytes\)/, 'the one store: re-saved, our path, zero cache');
+    assert.match(src, /discardPhotoFile\(saved\.storagePath\)/, 'a failed row takes its file with it');
+    assert.doesNotMatch(src, /file\.name|\.name\b.*storage_path/, 'the phone’s file name is never kept');
+  });
+  it('the shelf opens only where the family question is asked — the public site’s plan, which a coach’s own team lacks', async () => {
+    const body = functionBody(readCode(COACH), 'coachPhotoShelf') ?? '';
+    assert.match(body, /photoQuestionContact\(org\.id\)/);
+    const { PLAN_CONFIG } = await import('../../lib/plan-config.ts');
+    assert.ok(!(PLAN_CONFIG.team.moduleEntitlements as readonly string[]).includes('module_public_site'),
+      'a coach’s own team (the Team plan) gained the public site: the photo shelf would open on it — decide that first');
+  });
+  it('Try again never stores a photo twice: the window’s own id is the photo’s id, and one already with the club is answered "sent"', () => {
+    const body = functionBody(readCode(COACH), 'sendTeamPhoto');
+    assert.ok(body.includes('const photoId = input.clientKey;'));
+    assert.ok(body.includes("if (!isUuid(input.clientKey)) return { ok: false, reason: 'failed' };"), 'the id is checked before it is used as a path');
+    assert.ok(body.includes('already.data.org_id === input.orgId && already.data.team_id === input.teamId'), 'another team’s photo id is refused');
+    assert.ok(readCode('components/coaches/photos/CoachPhotoSend.tsx').includes("body.append('key', batch[i].key);"));
+  });
+  it('a full shelf refuses and is recorded for the club; nothing is removed', () => {
+    const src = readCode(COACH);
+    assert.match(src, /count >= PHOTOS_PER_CLUB/);
+    assert.match(src, /recordFullShelf\(/);
+    assert.doesNotMatch(src, /\.from\('photos'\)\s*\.delete\(/, 'a send never removes a photo');
+  });
+  it('a coach’s own thumbnails stream through the photo route’s one answer (no-store, noindex, one not-found)', () => {
+    const route = readCode(ROUTES.file);
+    assert.ok(route.includes('servePhoto(photoId, { photoToServe: id => teamPhotoFile(ctx.org.id, teamId, id), readPhoto })'));
+    assert.ok(route.includes('photoPreviewBytes(await readPhotoBytes(path))'), 'a preview is made from the stored photo, never kept');
+    assert.doesNotMatch(route, /supabase|storage|\.from\(/);
+  });
+  it('a take-off is one-way: it marks the live team placement taken off and never puts one back or deletes', () => {
+    const body = functionBody(readCode(COACH), 'takeTeamPhotoOff') ?? '';
+    assert.match(body, /taken_off_by: userId, taken_off_at:/);
+    assert.match(body, /\.is\('taken_down_at', null\)\s*\.is\('taken_off_at', null\)/);
+    assert.doesNotMatch(body, /\.delete\(|taken_off_at: null|state: 'removed'/);
+    assert.match(readCode(ROUTES.takeOff), /takeTeamPhotoOff\(ctx\.org\.id, teamId, photoId, ctx\.user\.id\)/);
+  });
+  it('the coach’s screens draw a photo with a plain <img>, never a name in its alt text', () => {
+    for (const f of SOURCE.filter(x => x.startsWith('components/coaches/photos/'))) {
+      const src = read(f);
+      assert.doesNotMatch(src, /from ['"]next\/image['"]/, `${f} imports next/image`);
+      for (const m of src.matchAll(/alt=\{?["'`]([^"'`]*)["'`]/g)) assert.match(m[1], /^(Photo|)$/, `${f}: alt text "${m[1]}"`);
+    }
+  });
+});

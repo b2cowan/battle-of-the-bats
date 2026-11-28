@@ -128,6 +128,21 @@ export async function photoShowingOn(
   return (await photoMayShowData(photoId, where.place)) ? photoId : null;
 }
 
+/**
+ * A sender's question (Session 3D): of these placed photos, which show now? The ids that pass both halves. Yes or no only — the
+ * coach's one cause-free "Held" is every placed photo NOT in the answer, whatever the reason (Q5; the /ux review: on a
+ * two-player photo any cause names the family).
+ */
+export async function photosShowingNow(orgId: string, placed: ReadonlyArray<{ photoId: string; place: PhotoPlace }>): Promise<Set<string>> {
+  const showing = new Set<string>();
+  if (placed.length === 0) return showing;
+  const places = [...new Set(placed.map(p => p.place))];
+  const clubOk = new Map(await Promise.all(places.map(async place => [place, await orgMayShowPhotos(orgId, place)] as const)));
+  const answers = await Promise.all(placed.map(async p => (clubOk.get(p.place) && (await photoMayShowData(p.photoId, p.place)) ? p.photoId : null)));
+  for (const id of answers) if (id) showing.add(id);
+  return showing;
+}
+
 /** Remove a stored file whose `photos` row was never written (see `savePhotoFile`). */
 export async function discardPhotoFile(storagePath: string): Promise<void> {
   const { error } = await supabaseAdmin.storage.from(CLUB_PHOTO_BUCKET).remove([storagePath]);
@@ -159,7 +174,7 @@ export async function savePhotoFile(
   photoId: string,
   input: ArrayBuffer | Uint8Array,
 ): Promise<{ ok: true; storagePath: string; width: number; height: number } | { ok: false; reason: Extract<ResavedImage, { ok: false }>['reason'] | 'upload_failed' }> {
-  const saved = await resaveImage(input, { ...PHOTO_BOX, format: 'jpeg' });
+  const saved = await resaveImage(input, { ...PHOTO_BOX, format: 'jpeg', acceptHeic: true });
   if (!saved.ok) return saved;
   const storagePath = photoStoragePath(orgId, photoId);
   const { error } = await supabaseAdmin.storage.from(CLUB_PHOTO_BUCKET).upload(storagePath, saved.bytes, {

@@ -88,7 +88,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       { version: '2026-11-28', sha256: '05f4bc5c30f310d96a36c428be4fc287c139defcf3a148aadf005b14cf709843' },
       // UPCOMING — the club photos version (Session 3A2). PROVISIONAL date: the release that first takes it to production sets the
       // real one (that promote day + 35 days) before production serves it; then the notice email names it.
-      { version: '2027-01-11', sha256: '9fcb8ce9a0152212ee37cc22fadaee1732982255ea3bf55e7407f3ae39e260db' },
+      { version: '2027-01-11', sha256: 'b96354454dd9aba6e4121226a079aa472974af55077a4a57c2b591b4a60ef8c4' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -99,7 +99,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       { version: '2026-11-23', sha256: '013c2bca8c15ce6f3fb7507449412ee75c41e46e4dbf40e068e74c8abf6b4423' },
       { version: '2026-11-24', sha256: '4799eb1df81bf71c26aad6416161c39b4ef106de800a118da6f045df1457f3d5' },
       { version: '2026-11-28', sha256: '6953b37f794439f3e97f54a030fb83326ef5fa006132c2b7ac63d0669f77b379' },
-      { version: '2027-01-11', sha256: '8416ccd5a8976bcafd3a0ede2622ae99d36fa2f7056f20ec3800af728675a894' }, // UPCOMING, provisional (above)
+      { version: '2027-01-11', sha256: 'b0e32aabffaa1398c45f637a59a9d5a66028731c44f2a21ecad5a089a078ff21' }, // UPCOMING, provisional (above)
     ],
     oldestAccepted: '2026-11-22',
   },

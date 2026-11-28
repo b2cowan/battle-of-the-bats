@@ -312,7 +312,9 @@ band on a phone, the banner field and its chooser).
 3. **Guard tests, the leak half:** no photo in a share card, link preview, `og:image`, email, PDF, calendar feed,
    sitemap or manifest (widen `lib/club-share.ts`'s "never a player" guard to name the team photo and the banner); no
    name in alt text, file name or label; no photo or caption reaches any AI service.
-4. **The clear-out:** the sweep route (12 months; 90 days after a No) and its removal queue are built; **the schedule is
+4. **The clear-out:** the sweep route (12 months; 90 days after a No) and its removal queue are built; it also deletes
+   `photo_send_refusals` rows **90 days after they were made** (3D, mig 563: the upcoming Privacy Policy §9 promises it, owner
+   2026-11-28) and bucket files with no `photos` row (/legal 3D S3); **the schedule is
    its own migration and is created only on the owner's word in that session** (shared automation, AGENCY_RULES). Until
    it runs, nothing clears; say so in the release notes.
 5. **The close:** `/simplify`, `/review`, `/legal` (the built words against the frozen versions), `/docs` (the four new

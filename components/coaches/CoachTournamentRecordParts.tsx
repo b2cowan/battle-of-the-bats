@@ -7,6 +7,11 @@ import { CoachRow } from '@/components/coaches/CoachRowList';
 import type { HelpRequest } from '@/components/help/help-drawer-context';
 import { shareLink } from '@/lib/share-card';
 import { publicHref, useClubPublicOrigin } from '@/lib/use-club-public-origin';
+import { COACH_PHOTO_WORDS as PHOTO_WORDS } from '@/lib/club-photo-words';
+import { useTeamPhotoShelf } from '@/components/coaches/photos/useTeamPhotoShelf';
+import { useCoachPhotoSend } from '@/components/coaches/photos/CoachPhotoSend';
+import coach from '@/app/[orgSlug]/coaches/coaches.module.css';
+import photoCss from '@/components/coaches/photos/CoachPhotos.module.css';
 
 /**
  * The client halves of the coach's tournament page (Club Tier Stage 7d, drawing 7) — the record
@@ -24,18 +29,43 @@ export function CoachTournamentRecordHeader({
   title,
   backHref,
   help,
+  photos,
 }: {
   title: string;
   backHref?: string;
   help: HelpRequest;
+  /**
+   * "Send photos" (Club Website Stage 3, Session 3D; tab 5): passed by the page only for a coach who may send
+   * (`canSendPhotos`, decided on the server), so its photos file under this tournament; drawn only where the club's photo
+   * shelf is open (read only then). It opens straight into the phone's photos. Plain, never lime: the page's work is the
+   * tournament, not the photos.
+   */
+  photos?: { orgSlug: string; teamId: string; teamName: string; registrationId: string };
 }) {
+  const shelf = useTeamPhotoShelf(photos?.orgSlug ?? '', photos?.teamId);
+  const send = useCoachPhotoSend({
+    orgSlug: photos?.orgSlug ?? '', teamId: photos?.teamId ?? '', teamName: photos?.teamName ?? '',
+    club: shelf?.club ?? '', opened: { trip: photos?.registrationId },
+  });
+  const canSendPhotos = !!photos && !!shelf?.open;
   return (
-    <CoachPageHeader
-      title={title}
-      backTo={backHref ? { href: backHref, label: 'Tournaments' } : undefined}
-      help={help}
-      helpLabel="Tournaments"
-    />
+    <>
+      <CoachPageHeader
+        title={title}
+        backTo={backHref ? { href: backHref, label: 'Tournaments' } : undefined}
+        help={help}
+        helpLabel="Tournaments"
+        actions={canSendPhotos ? <button type="button" className={coach.btnSecondary} onClick={send.pick}>{PHOTO_WORDS.tripButton}</button> : undefined}
+        actionsPhoneHidden
+      />
+      {canSendPhotos && (
+        <div className={photoCss.tripPhone}>
+          <button type="button" className={coach.btnSecondary} onClick={send.pick}>{PHOTO_WORDS.tripButtonPhone}</button>
+          <p className={coach.formHint}>{PHOTO_WORDS.tripHintPhone}</p>
+        </div>
+      )}
+      {canSendPhotos && send.element}
+    </>
   );
 }
 

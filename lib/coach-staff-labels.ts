@@ -23,6 +23,7 @@ export const GRANT_LABELS: Readonly<Record<keyof Required<AssistantCapabilityGra
   manageStaff: 'Manage staff',
   tournaments: 'Run tournaments',
   registerTournaments: 'Register for tournaments',
+  sendPhotos: 'Send photos to the club',
 };
 
 export function grantLabel(key: keyof Required<AssistantCapabilityGrants>): string {

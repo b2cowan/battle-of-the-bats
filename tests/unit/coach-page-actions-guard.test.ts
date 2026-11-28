@@ -401,8 +401,23 @@ const SITES: Site[] = [
     // the TOURNAMENT with the back arrow to the list. No action: the Fan view is navigation, so it sits in
     // the page's chip row under the title, never in this slot. The free shell does not render this header
     // (its sticky header names the tournament) — the record draws that shell's "?" in the chip row instead.
+    // ⚖ Club Website Stage 3, Session 3D (drawing tab 5, owner 2026-11-27): "Send photos" — a VERB (send this tournament's
+    // photos to the club), plain, never lime, shown only where the club's photo shelf is open and the coach may send. On a
+    // phone the header row drops it and the page draws its own full-width "Send photos from this tournament" under the
+    // header (tab 5's phone), so the row is hidden there rather than squeezed beside the title.
     file: 'components/coaches/CoachTournamentRecordParts.tsx', occurrence: 0,
-    screen: 'A tournament entry (titled by the tournament)', variant: 'standard', helpHost: 'masthead', actions: null,
+    screen: 'A tournament entry (titled by the tournament)', variant: 'standard', helpHost: 'masthead',
+    actions: {
+      from: 'inline', slot: 'action', holds: 'Send photos (to the club’s photo shelf), where the shelf is open',
+      phoneHidden: 'true', phoneInTitleRow: null,
+    },
+  },
+  {
+    // The team's Photos page (Club Website Stage 3, Session 3D; drawing tab 5): "← Photos", the way up to the Overview whose
+    // "Photos" row opens it. No action: its one act, the lime "Send photos to the club", is the page's first block, full
+    // width as drawn, and is absent for a coach whose switch is off.
+    file: 'components/coaches/photos/CoachTeamPhotos.tsx', occurrence: 0,
+    screen: 'The team’s Photos page', variant: 'standard', helpHost: 'masthead', actions: null,
   },
   {
     // Preview development handout (Phase 3, mockup screen 6) — ONE component draws the page. The way

@@ -46,6 +46,7 @@ export interface AssistantCapabilityGrants {
   manageStaff?: boolean;         // open the Staff page: invite, set others' access, remove (see below)
   tournaments?: boolean;         // RUN the workspace's tournaments — everything on that page (see below)
   registerTournaments?: boolean; // ENTER the team in other organizers' tournaments (see below)
+  sendPhotos?: boolean;          // send the team's photos to the club's photo shelf (see below)
 }
 
 /**
@@ -166,6 +167,16 @@ export interface CoachCapabilities {
    * team sees and looks after the entries (status, roster submission, the entry's contact).
    */
   registerTournaments: boolean;
+  /**
+   * ═══ SEND PHOTOS TO THE CLUB (Club Website Stage 3, ruling W2, 2026-11-27) ═══
+   * Send the team's photos to the club's private photo shelf from the Coaches Portal (the team's Photos page, a game's
+   * "On this event" row, a tournament record's header). Sending publishes nothing: the club chooses what shows. The owner
+   * ruled every staff member sends by default, with a STANDARD row on the staff sheet the head coach can turn off for one
+   * person — so it is TRUE in the assistant default and in all four kind presets, and always TRUE for a head coach. The
+   * server checks it on every send. Not Sensitive: it hands over no record and reads nothing back about a player (a
+   * coach never learns why a photo is held — lib/club-photos-coach.ts).
+   */
+  sendPhotos: boolean;
 }
 
 /** The least-privilege bundle a freshly-invited assistant gets before any grant. */
@@ -199,6 +210,8 @@ export const ASSISTANT_DEFAULTS: Readonly<CoachCapabilities> = {
   tournaments: false,
   // OFF by default — an entry commits the team to another organizer's dates and fees.
   registerTournaments: false,
+  // ON by default (W2): every staff member sends the team's photos; the head coach turns it off per person.
+  sendPhotos: true,
 };
 
 /** A head coach's full-access bundle. */
@@ -221,6 +234,7 @@ const HEAD_COACH_ALL: Readonly<CoachCapabilities> = {
   manageStaff: true,
   tournaments: true,
   registerTournaments: true,
+  sendPhotos: true,
 };
 
 /**
@@ -271,7 +285,7 @@ export const STAFF_PRESETS: Readonly<Record<StaffKind, Readonly<Required<Assista
     schedule: true, scheduleManage: true, attendance: true, lineups: true, staffChat: true,
     documents: 'view', money: 'off', rosterPii: false, notes: false, announcementsSend: false,
     tryouts: false, scoutingBook: true, development: false, manageStaff: false, tournaments: false,
-    registerTournaments: false,
+    registerTournaments: false, sendPhotos: true,
   },
   /**
    * ⚠ THE MANAGER STARTS WITH `manageStaff` ON (owner ruling 2026-09-13, D2) — the only preset that
@@ -291,12 +305,13 @@ export const STAFF_PRESETS: Readonly<Record<StaffKind, Readonly<Required<Assista
     // ON (owner D1, 2026-10-13): entering the team in someone else's tournament is the manager's job
     // too. ⚠ Existing managers WERE backfilled for this one (A3, migration 329) — see the field's note.
     registerTournaments: true,
+    sendPhotos: true,
   },
   treasurer: {
     schedule: true, scheduleManage: false, attendance: false, lineups: false, staffChat: false,
     documents: 'off', money: 'write', rosterPii: false, notes: false, announcementsSend: false,
     tryouts: false, scoutingBook: false, development: false, manageStaff: false, tournaments: false,
-    registerTournaments: false,
+    registerTournaments: false, sendPhotos: true,
   },
   /**
    * THE HELPER PRESET (Phase 4) — a named bundle of the grants above, nothing more.
@@ -319,7 +334,7 @@ export const STAFF_PRESETS: Readonly<Record<StaffKind, Readonly<Required<Assista
     schedule: true, scheduleManage: false, attendance: false, lineups: false, staffChat: false,
     documents: 'off', money: 'off', rosterPii: false, notes: false, announcementsSend: false,
     tryouts: false, scoutingBook: true, development: false, manageStaff: false, tournaments: false,
-    registerTournaments: false,
+    registerTournaments: false, sendPhotos: true,
   },
 };
 
@@ -541,6 +556,7 @@ export function resolveCoachCapabilities(
     manageStaff: g.manageStaff ?? ASSISTANT_DEFAULTS.manageStaff,
     tournaments: g.tournaments ?? ASSISTANT_DEFAULTS.tournaments,
     registerTournaments: g.registerTournaments ?? ASSISTANT_DEFAULTS.registerTournaments,
+    sendPhotos: g.sendPhotos ?? ASSISTANT_DEFAULTS.sendPhotos,
   };
 }
 
@@ -570,9 +586,16 @@ export function grantsOf(c: CoachCapabilities): Required<AssistantCapabilityGran
     manageStaff: c.manageStaff,
     tournaments: c.tournaments,
     registerTournaments: c.registerTournaments,
+    sendPhotos: c.sendPhotos,
   };
 }
 export const MANAGE_STAFF_DENIED_MESSAGE = 'Managing staff isn’t turned on for you.';
+
+/** Send the team's photos to the club (W2), and SEE them: the head coach always, otherwise the standard grant (on by
+ *  default). ⚖ It decides seeing as well as sending (owner 2026-11-28, /legal 3D Q3): a head coach who turns it off for a
+ *  parent helper hides the team's photos from them too. The server asks it on every send, list, photo and take-off; every
+ *  door (the glance row, the Photos page, a game's row, a tournament's header) asks it too. */
+export const canSendPhotos = (c: CoachCapabilities) => c.isHeadCoach || c.sendPhotos;
 
 // ── Predicates ───────────────────────────────────────────────────────────────
 export const canViewMoney = (c: CoachCapabilities) => c.money !== 'off';
@@ -924,6 +947,7 @@ export function sanitizeAssistantGrants(input: unknown): AssistantCapabilityGran
   const ms = bool(src.manageStaff); if (ms !== undefined) out.manageStaff = ms;
   const tn = bool(src.tournaments); if (tn !== undefined) out.tournaments = tn;
   const rt = bool(src.registerTournaments); if (rt !== undefined) out.registerTournaments = rt;
+  const sp = bool(src.sendPhotos); if (sp !== undefined) out.sendPhotos = sp;
   if (typeof src.money === 'string' && MONEY_VALUES.includes(src.money as MoneyAccess)) out.money = src.money as MoneyAccess;
   if (typeof src.documents === 'string' && DOCS_VALUES.includes(src.documents as DocsAccess)) out.documents = src.documents as DocsAccess;
   return out;

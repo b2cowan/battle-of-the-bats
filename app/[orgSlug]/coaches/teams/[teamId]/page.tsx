@@ -62,6 +62,7 @@ import styles from '../../coaches.module.css';
 import { CoachCard, CoachDoorCard, CoachEyebrow, CoachFigure, CoachBar, kit } from '@/components/coaches/kit';
 import type { RepRosterPlayer, RepTeamEvent, RepEventType } from '@/lib/types';
 import type { Headcount } from '@/lib/family-availability-rules';
+import { CoachPhotosGlanceDesk, CoachPhotosGlancePhone } from '@/components/coaches/photos/CoachPhotosGlance';
 
 
 /**
@@ -2331,6 +2332,8 @@ export default function TeamOverviewPage({
             </CoachCard>
           ))}
         </div>
+        {/* Photos sits apart from the six (Club Website Stage 3, 3D call 1): its own row, always last. */}
+        <CoachPhotosGlanceDesk orgSlug={orgSlug} teamId={teamId} teamBase={base} />
         {/* ON A PHONE A TILE IS A ROW (phone re-evaluation stage 1 · B3, owner ruling 2026-09-21).
             The SAME six tiles — `buildTile` decides the words and the numbers, `resolveBoard` the
             set and the order, and neither knows this list exists — drawn as the portal's one row
@@ -2385,6 +2388,7 @@ export default function TeamOverviewPage({
           {Array.from({ length: board.pendingSlots }, (_, i) => (
             <CoachRow key={`pending-row-${i}`} as="static" title="…" className={styles.rowListMuted} aria-hidden />
           ))}
+          <CoachPhotosGlancePhone orgSlug={orgSlug} teamId={teamId} teamBase={base} />
         </CoachFigureRows>
       </section>
 

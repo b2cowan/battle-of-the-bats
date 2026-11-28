@@ -7638,6 +7638,26 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:photo_storage_removals.created_at -->
 **`path`** (text PK) / **`org_id`** (uuid, NOT NULL, no FK) / **`created_at`**.
 
+## `photo_send_refusals`
+<!-- dict:table:photo_send_refusals -->
+
+**Purpose:** **A coach's send refused because the club's photo shelf was full** (2,000 photos, S4; Club Website Stage 3 Session 3D, **mig 563**). Full refuses new photos and never removes one, so the coach's picks stay on the phone and the club is told here instead ("Coaches tried to send 6 photos while your photo storage was full", the club's Photos page, Session 3E). Written by the coach's send (`lib/club-photos-coach.ts`, `recordFullShelf`).
+
+**Gotchas (read first):**
+1. **Append-only** (trigger `photo_send_refusals_append_only`, an allow-list): `team_id` and `user_id` may only go to NULL (FK SET NULL is an UPDATE); `seen_at` is set once from NULL, with `seen_by` alongside it or alone, and after that `seen_by` may only go to NULL. Every other column is frozen, and a column added later is frozen by default. DELETE is not blocked (the org cascade needs it; the clear-out, Session 3F, prunes old rows by `created_at`).
+2. **One row per coach and team per ten minutes** (the writer checks before inserting), so tapping Send again on the same picks is not counted twice; `photo_count` is clamped to 1–20 (the send window's cap) and the write is best-effort (a failure never turns the coach's refusal into an error).
+3. Holds **no photo, file name or player**: a count and a time. A team on the row is the club's own (INSERT trigger `photo_send_refusals_team_in_club`). Service role only.
+
+<!-- dict:col:photo_send_refusals.id -->
+<!-- dict:col:photo_send_refusals.org_id -->
+<!-- dict:col:photo_send_refusals.team_id -->
+<!-- dict:col:photo_send_refusals.user_id -->
+<!-- dict:col:photo_send_refusals.photo_count -->
+<!-- dict:col:photo_send_refusals.created_at -->
+<!-- dict:col:photo_send_refusals.seen_at -->
+<!-- dict:col:photo_send_refusals.seen_by -->
+**`id`** / **`org_id`** (FK CASCADE) / **`team_id`** (rep team, SET NULL) / **`user_id`** (the coach, SET NULL) / **`photo_count`** (1–20, the photos still to go when refused) / **`created_at`** / **`seen_at`** + **`seen_by`** (the club read the callout; SET NULL on the account).
+
 ## `club_form_ticks`
 <!-- dict:table:club_form_ticks -->
 
