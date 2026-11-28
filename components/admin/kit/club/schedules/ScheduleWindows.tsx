@@ -25,7 +25,9 @@ import { useDismissable } from '@/lib/overlay-hooks';
 import { formatMonthYear, formatStoredDate, formatWeekRange, utcToZonedInputs } from '@/lib/timezone';
 import { formatTime, joinWithAnd, pluralize } from '@/lib/utils';
 import { slotHolds } from '@/lib/club-schedule-settings';
-import { HOUSE_LEAGUE, isProgramHolder } from '@/lib/club-schedule-holders';
+import { HOUSE_LEAGUE, eventHolder, eventIdOf, isEventHolder, isProgramHolder } from '@/lib/club-schedule-holders';
+import { useOrg } from '@/lib/org-context';
+import Link from 'next/link';
 import { planMove, type WeeksScope } from '@/lib/club-schedule-engine';
 import { PART_WORDS, SCHEDULE_SCREEN_WORDS as W, sendLogLine } from '@/lib/club-schedule-words';
 import { HAND_BACK_WORDS as H } from '@/lib/club-hand-back-words';
@@ -144,6 +146,13 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
   const running = view.teams.filter(t => t.season && !isProgramHolder(t.id));
   const houseLeagueHere = slot.teamIds.some(isProgramHolder);
   const offerHouseLeague = view.houseLeague || houseLeagueHere;
+  // Board Ready Stage 5 Part 2 (drawing tab 3, ruling 4): a club event holds the slot alone; Give it to's Club events group
+  // lists only the events on this slot's day at its venue (absent when none), for a reader who opens Events.
+  const { currentOrg } = useOrg();
+  const eventHere = slot.teamIds.find(isEventHolder) ?? null;
+  const eventsHere = (view.events ?? []).filter(e => e.venueId === slot.venueId && e.startsOn <= slot.day && e.endsOn >= slot.day);
+  const offerEvents = eventsHere.length > 0;
+  const grouped = offerHouseLeague || offerEvents || !!eventHere;
   const [confirmTo, setConfirmTo] = useState<string[] | null>(null);
   /** A change away from house league with practices or games on the slot asks first (k5, 9d2·16); unused time goes with
    *  no question. */
@@ -164,7 +173,7 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
   const held = slot.heldBy && !slot.teamIds.length;
   // A slot's room (Stage 11c): a sharing rule's teams up to its number — Change team adds a partner while there is room.
   // Who may join the teams in it: whoever the slot's room holds beside them — a partner of their sharing rule.
-  const partners = slot.teamIds.length && !houseLeagueHere ? running.filter(t => !slot.teamIds.includes(t.id) && slotHolds([...slot.teamIds, t.id], slot.weight, sharing)) : [];
+  const partners = slot.teamIds.length && !houseLeagueHere && !eventHere ? running.filter(t => !slot.teamIds.includes(t.id) && slotHolds([...slot.teamIds, t.id], slot.weight, sharing)) : [];
   const shared = slot.teamIds.length > 1;
   if (confirmTo) {
     const to = confirmTo.length ? joinWithAnd(confirmTo.map(nameOf)) : null;
@@ -191,15 +200,25 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
   return (
     <KitDialog kind="question" eyebrow={W.slotEyebrow(view.schedule.name)} title={`${dayHead(slot.day)} · ${slotTime(slot)}`} identity={where} onClose={onClose} busy={busy}>
       <dl className={sch.read2}>
-        <dt>{houseLeagueHere ? W.slotHeld : shared ? `${W.slotTeams}, ${W.slotShared}` : W.slotTeam}</dt>
+        <dt>{houseLeagueHere || eventHere ? W.slotHeld : shared ? `${W.slotTeams}, ${W.slotShared}` : W.slotTeam}</dt>
         <dd>
           {houseLeagueHere ? (
             [W.heldByHouseLeague, slot.houseLeague?.use].filter(Boolean).join(' · ')
+          ) : eventHere ? (
+            <>
+              {nameOf(eventHere)}
+              <small>
+                {W.aClubEvent}
+                {view.opensEvents && currentOrg?.slug && (
+                  <>{/* dot-join-ok: the drawn two-item caption under the event's name (drawing tab 3) */} · <Link className={sch.inlineDoor} href={`/${currentOrg.slug}/admin/events/${eventIdOf(eventHere)}`}>{W.openInEvents}</Link></>
+                )}
+              </small>
+            </>
           ) : slot.teamIds.length ? (
             <span className={sch.slotTeamList}>
               {slot.teamIds.map(t => <span key={t} className={sch.withSwatch}><Swatch colour={colourOf(t)} />{nameOf(t)}</span>)}
             </span>
-          ) : slot.handedBack?.teamId ? W.handedBackSlot(nameOf(slot.handedBack.teamId)) : W.openSlot}
+          ) : slot.letGoBy ? W.letGoBySlot(slot.letGoBy) : slot.handedBack?.teamId ? W.handedBackSlot(nameOf(slot.handedBack.teamId)) : W.openSlot}
           {repeats && <small>{repeats}</small>}
         </dd>
         {part && <><dt>{PART_WORDS.slotPart}</dt><dd>{part}</dd></>}
@@ -231,10 +250,17 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
             <select id="slot-team" className={ck.select} value={one ?? ''} disabled={busy} aria-describedby={houseLeagueHere ? 'slot-team-hint' : undefined}
               onChange={e => { const v = e.target.value; change(v.startsWith('+') ? [...slot.teamIds, v.slice(1)] : v ? [v] : []); }}>
               <option value="">{W.nobody}</option>
-              {offerHouseLeague ? (
+              {grouped ? (
                 <>
                   {running.length > 0 && <optgroup label={W.repTeams}>{running.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>}
-                  <optgroup label={W.programs}><option value={HOUSE_LEAGUE}>{W.heldByHouseLeague}</option></optgroup>
+                  {offerHouseLeague && <optgroup label={W.programs}><option value={HOUSE_LEAGUE}>{W.heldByHouseLeague}</option></optgroup>}
+                  {(offerEvents || eventHere) && (
+                    <optgroup label={W.clubEvents}>
+                      {/* The event holding it stays a choice even when the reader can't give events (its value must be in the list). */}
+                      {eventHere && !eventsHere.some(e => eventHolder(e.id) === eventHere) && <option value={eventHere}>{nameOf(eventHere)}</option>}
+                      {eventsHere.map(e => <option key={e.id} value={eventHolder(e.id)}>{W.eventOption(e.name, e.when)}</option>)}
+                    </optgroup>
+                  )}
                 </>
               ) : running.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
               {partners.length > 0 && (
@@ -252,7 +278,7 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
           <RecordAction icon={slot.locked ? <LockOpen size={14} aria-hidden /> : <Lock size={14} aria-hidden />} onClick={() => onLock(!slot.locked)} disabled={busy}>
             {slot.locked ? W.unlockSlot : W.lockSlot}
           </RecordAction>
-          {one && !shared && !houseLeagueHere && (
+          {one && !shared && !houseLeagueHere && !eventHere && (
             <RecordAction icon={<ArrowLeftRight size={14} aria-hidden />} onClick={onSwap} disabled={busy}>{W.swapWith}</RecordAction>
           )}
           {slot.teamIds.length > 0 && (

@@ -110,8 +110,8 @@ describe('2. the coach schedule’s toolbar', () => {
     assert.ok(venue > 0 && program > venue && team > program);
     assert.match(code, /<MultiSelectDropdown restQuiet label="Venue"/);
     // One toolbar line (6c Ask 4, 2026-10-10) — the dates end the left side (no zone sentence, owner 2026-10-19),
-    // Export alone in the actions.
-    assert.match(code, /<CoachListToolbar\s+actions=\{exportMenu\}/);
+    // Board Ready Stage 5 Part 2 (ruling 7): Export, then the white "Add an event" for those who open Events.
+    assert.match(code, /<CoachListToolbar\s+actions=\{toolbarActions\}/);
     assert.match(code, /<div className=\{coach\.calNavOnLine\}>\{dateNav\}<\/div>\s*<\/CoachListToolbar>/);
     assert.match(code, /formats=\{\['xlsx', 'csv', 'ics'\]\}/);
   });
@@ -145,6 +145,15 @@ describe('3. nothing on the calendar writes (D3)', () => {
     const win = views.slice(views.indexOf('export function BookingWindow'));
     assert.doesNotMatch(win, /\bedit=\{/);
     assert.doesNotMatch(win, /btn-lime/);
+  });
+  it('the ONE write is a club event, through Events’ own window, for someone who opens Events (Board Ready Stage 5 Part 2, ruling 7)', () => {
+    const page = readCode(CAL_PAGE);
+    assert.match(page, /const opensEvents = readerPrograms\.includes\('event'\);/);
+    assert.match(page, /const addEvent = opensEvents \? \(/);
+    assert.match(page, /<EventWindow slug=\{slug\} event=\{null\} venues=\{adding\}/, 'opened empty (ruling 9)');
+    // Nothing else of a club event changes here: its read window's foot is the door into Events.
+    const views = readCode(CAL_VIEWS);
+    assert.doesNotMatch(views, /EventWindow/);
   });
 });
 

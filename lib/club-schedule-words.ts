@@ -91,7 +91,9 @@ export const SCHEDULE_REFUSALS = {
   nothingToSchedule: 'There are no rep teams with a season running to hand time to yet.',
   nothingToScheduleLeague: 'There are no rep teams or house-league seasons running to hand time to yet.',
   repTeamsClosed: 'This schedule gives time to rep teams, and your access doesn’t include Rep teams. An owner or an admin with Rep teams can change it.',
-  slotBoth: 'A slot is held by rep teams or by house league, never both.',
+  slotBoth: 'A slot has one holder: rep teams, house league or a club event.',
+  /** (not drawn, Board Ready Stage 5 Part 2) Give it to › Club events refused: the event isn't at this place that day, or is cancelled. */
+  eventNotHere: 'That event isn’t at this place on this day, or it was cancelled. Choose another, or change the event in Events.',
   ruleNamesHouseLeague: 'A rule names house league. Its league admins divide its time, so take house league out of the rule.',
   notFound: 'That schedule isn’t here any more. Reload the page.',
   changed: 'This schedule changed since you opened it. Reload it to see the change, then try again.',
@@ -1224,7 +1226,8 @@ export const SCHEDULE_SCREEN_WORDS = {
   // so "Keep it" read as the opposite of what it does (owner, 2026-11-13).
   regenBack: 'Go back',
   regenGo: 'Regenerate',
-  notKept: (n: number) => `${pluralize(n, 'slot')} locked or moved by hand ${n === 1 ? 'isn’t' : 'aren’t'} in the new time, so ${n === 1 ? 'it goes' : 'they go'}.`,
+  // Board Ready Stage 5 Part 2: a club event's slot is kept as a locked one is, and goes the same way.
+  notKept: (n: number) => `${pluralize(n, 'slot')} locked, moved by hand or held by a club event ${n === 1 ? 'isn’t' : 'aren’t'} in the new time, so ${n === 1 ? 'it goes' : 'they go'}.`,
   leagueNotKept: (n: number) => `${pluralize(n, 'slot')} with a saved house-league game or practice ${n === 1 ? 'isn’t' : 'aren’t'} in the new time. When you send the changes, games and practices still to come on ${n === 1 ? 'it' : 'them'} move with house league’s time that week, or come off.`,
 
   // The schedule's page (specimens 6–10, 14)
@@ -1262,6 +1265,15 @@ export const SCHEDULE_SCREEN_WORDS = {
   facilityHead: 'Facility',
   noTime: '—',
   handedBackSlot: (team: string) => `Open · handed back by ${team}`,
+  // Board Ready Stage 5 Part 2 (drawing tab 3, ruling 7): an event's own words, since "handed back" is a coach's act.
+// dot-join-ok: the drawn two-item caption (Part 2 drawing tab 3), the shape of handedBackSlot above.
+  letGoBySlot: (event: string) => `Open · was held by ${event}`,
+  clubEvents: 'Club events',
+  /** The slot window's line under an event's name, before its door. */
+  aClubEvent: 'A club event',
+  openInEvents: 'Open in Events ›',
+  /** Give it to › Club events: "Opening day, 9:00 a.m.–5:00 p.m.". */
+  eventOption: (name: string, when: string) => `${name}, ${when}`,
   locked: 'Locked',
   fairTitle: 'Fair shares',
   /** Fair shares B (Sidebar Strip & Grid Width, Stage 1 — ratified 2026-10-12): the team table's card under the grid,
@@ -1392,6 +1404,8 @@ export const SCHEDULE_SCREEN_WORDS = {
   repTeams: 'Rep teams',
   heldByHouseLeague: 'House league',
   repSlotReads: 'A rep team holds this time. An owner or an admin can give it to house league.',
+  /** (Board Ready Stage 5 Part 2) House league's read of a slot a club event holds. */
+  eventSlotReads: 'A club event holds this time. An owner or an admin can give it to house league.',
   // The club takes time back (k5, 9d2·16 — the practices half (11b) and the games half (9d-2b Part 5)).
   // One slot (the settled repeating form is k5's "Give every Thursday at 6:00 p.m. on {facility} to {team}?"; the window's
   // identity line already names the facility). Settled by /marketing 2026-10-27 (HOUSE_LEAGUE_STAGE9D2_11B_COPY.md).

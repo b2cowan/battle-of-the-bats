@@ -46,6 +46,7 @@ import {
 } from '@/lib/club-calendar-view';
 import cal from './ClubCalendar.module.css';
 import { WhereLine } from '@/components/venue/WhereField';
+import { EVENTS_WORDS } from '@/lib/club-events-words';
 import { PERMIT_WORDS as PW, permitCalendarLine } from '@/lib/permit-words';
 
 type Open = (b: CalendarBooking) => void;
@@ -289,7 +290,8 @@ export function BookingWindow({ b, onClose }: { b: CalendarBooking; onClose: () 
   const { currentOrg } = useOrg();
   const { tournaments, setCurrentTournament } = useTournament();
   const when = `${dayWords(b.day)} · ${timeWords(b)}`;
-  const where = whereWords(b);
+  // A club event's Where is its place alone: its fields are its Field time (Board Ready Stage 5 Part 2, drawing tab 4).
+  const where = b.clubEvent ? b.where.venueName ?? b.where.text ?? '' : whereWords(b);
   const exact = b.clashesWith.filter(o => o.clash === 'booked_by');
   const busy = b.clashesWith.filter(o => o.clash === 'busy_then');
   const door = b.door;
@@ -337,7 +339,16 @@ export function BookingWindow({ b, onClose }: { b: CalendarBooking; onClose: () 
         )}
         {b.program === 'league' && <><dt>Season</dt><dd>{b.ownerName}{b.what && <small>{b.what}</small>}</dd></>}
         {b.program === 'tournament' && <><dt>Tournament</dt><dd>{b.ownerName}<small>{b.what}</small></dd></>}
+        {b.clubEvent && b.clubEvent.fieldTime.length > 0 && (
+          <>
+            <dt>{EVENTS_WORDS.page.fieldTime}</dt>
+            <dd>{b.clubEvent.fieldTime.map(t => <span key={t.label} className={cal.readLine}>{t.label}<small>{EVENTS_WORDS.page.fieldTimeFrom(t.schedule)}</small></span>)}</dd>
+          </>
+        )}
+        {b.clubEvent && <><dt>{EVENTS_WORDS.page.shownTo}</dt><dd>{EVENTS_WORDS.shownTo[b.clubEvent.shownTo]}</dd></>}
       </dl>
+      {/* Ruling 12: said in one amber line while a closure of its place lasts; nothing moves by itself. */}
+      {b.clubEvent?.closed && <p className={cal.closedLine}>{b.clubEvent.closed}</p>}
       {pairBlock(W.clashesWithHeading, exact)}
       {pairBlock(W.mayClashHeading, busy)}
       {/* Once, here, never on the row (Club Tier 10a, Ask 3): the time is outside the club's permit there. Quiet. */}

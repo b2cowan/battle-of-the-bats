@@ -98,10 +98,11 @@ export default function LeagueClubSchedulePage() {
   const labelOfUse = (u: LeagueUse) => houseLeagueUse(divisionName.get(u.divisionId) ?? W.aDivision, u.kind);
   const who = (x: LeagueClubSlot) => x.holder.kind === 'house_league'
     ? (x.holder.use ? labelOfUse(x.holder.use) : x.holder.otherSeason ? W.club.legend.houseLeague : W.notGiven)
-    : x.holder.kind === 'rep' ? (x.holder.teams?.length ? joinWithAnd(x.holder.teams) : W.club.aRepTeam) : W.club.open;
+    : x.holder.kind === 'rep' ? (x.holder.teams?.length ? joinWithAnd(x.holder.teams) : W.club.aRepTeam)
+    : x.holder.kind === 'event' ? x.holder.name : W.club.open;
   const chipClass = (x: LeagueClubSlot) => `${sch.slot} ${x.holder.kind === 'house_league'
     ? (x.holder.use || x.holder.otherSeason ? s.chipHl : s.chipNotGiven)
-    : x.holder.kind === 'rep' ? s.chipRep : sch.slotOpen}`;
+    : x.holder.kind === 'rep' || x.holder.kind === 'event' ? s.chipRep : sch.slotOpen}`;
   const chip = (x: LeagueClubSlot, place?: string) => (
     <button key={x.id} type="button" className={chipClass(x)} onClick={() => setOpenId(x.id)}>
       <span className={sch.slotTime}>{slotTime(x)}</span>
@@ -243,6 +244,7 @@ function SlotRead({ slot, read, scheduleName, where, who, canChange, labelOfUse,
 
   const facts: [string, ReactNode][] = [[W.club.where, where]];
   if (holder.kind === 'house_league') facts.push([W.club.heldBy, W.club.houseLeague(who)]);
+  else if (holder.kind === 'event') facts.push([W.club.heldBy, who]);
   else facts.push([W.club.team, who]);
   if (slot.repeats) facts.push([W.club.repeats, slot.repeats]);
 
@@ -256,6 +258,7 @@ function SlotRead({ slot, read, scheduleName, where, who, canChange, labelOfUse,
           {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
         </dl>
         {holder.kind === 'rep' && <p className={ck.notice}>{SW.repSlotReads}</p>}
+        {holder.kind === 'event' && <p className={ck.notice}>{SW.eventSlotReads}</p>}
         {holder.kind === 'open' && <p className={ck.notice}>{W.club.openNote}</p>}
         {holder.kind === 'house_league' && slot.canUse && canChange && (
           <fieldset className={s.choices}>

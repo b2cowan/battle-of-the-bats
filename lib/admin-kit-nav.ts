@@ -316,7 +316,8 @@ export function canOpenCalendar({ canUse, tournamentTier }: {
   canUse: (capability: Capability) => boolean;
   tournamentTier: boolean;
 }): boolean {
-  return !tournamentTier && (canUse('module_rep_teams') || canUse('module_house_league') || canUse('module_tournaments'));
+  // Board Ready Stage 5 Part 2: club events are the Calendar's fourth program (held with Events, `canOpenModule`).
+  return !tournamentTier && (canUse('module_rep_teams') || canUse('module_house_league') || canUse('module_tournaments') || canUse('module_events'));
 }
 
 export function kitCalendarLink({ base, canUse, isCanceled, tournamentTier }: {

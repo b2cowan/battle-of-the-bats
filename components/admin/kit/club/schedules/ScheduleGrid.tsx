@@ -24,6 +24,7 @@ import { DndContext, DragOverlay, PointerSensor, pointerWithin, useDraggable, us
 import { AlertTriangle, Lock, Undo2 } from 'lucide-react';
 import { dayHeading } from '@/lib/calendar-recipe';
 import { SCHEDULE_SCREEN_WORDS as W } from '@/lib/club-schedule-words';
+import { isEventHolder } from '@/lib/club-schedule-holders';
 import { HAND_BACK_WORDS as H } from '@/lib/club-hand-back-words';
 import { joinWithAnd } from '@/lib/utils';
 import { cellKey, dropVerdict, heldWords, slotPlaceName, slotRowKey, slotTime, slotsByCell, type DropKind, type PlaceRow, type ScheduleAsk, type ScheduleView, type SharingRead, type SlotView } from '@/lib/club-schedule-view';
@@ -178,16 +179,21 @@ function SlotChip({ s, canDrag, dimmed, moved, ask, over, dragging, nameOf, colo
   nameOf: (id: string) => string; colourOf: (id: string) => string; placeOf: (s: SlotView) => string; onOpen: (s: SlotView) => void;
 }) {
   const { setNodeRef: dropRef } = useDroppable({ id: s.key, disabled: !canDrag });
-  const one = s.teamIds.length === 1 ? s.teamIds[0] : null;
+  // A club event's slot (Board Ready Stage 5 Part 2) holds no TEAM: it is named, never dragged, and wears no team colour on its
+  // edge (drawing tab 3) — so it is never `one`.
+  const event = s.teamIds.some(isEventHolder);
+  const one = s.teamIds.length === 1 && !event ? s.teamIds[0] : null;
   const drag = useDraggable({ id: `${s.key}::${one ?? ''}`, disabled: !canDrag || !one });
   const held = !s.teamIds.length && !!s.heldBy;
   const open = !s.teamIds.length && !s.heldBy;
-  const handed = open && s.handedBack?.teamId ? nameOf(s.handedBack.teamId) : null;
+  // A club event's let-go is newer than any hand-back (a new holder clears it): it is said first, as the slot window says it.
+  const handed = open && !s.letGoBy && s.handedBack?.teamId ? nameOf(s.handedBack.teamId) : null;
   // A shared slot (Stage 11c): its names stacked and its edge in each team's colour, in equal parts.
   const shared = s.teamIds.length > 1;
   const who = s.teamIds.length ? joinWithAnd(s.teamIds.map(nameOf))
     : held ? heldWords(s.heldBy!)
     : handed ? W.handedBackSlot(handed)
+    : open && s.letGoBy ? W.letGoBySlot(s.letGoBy)
     : W.openSlot;
   const edge = shared
     ? `linear-gradient(to bottom, ${s.teamIds.map((t, i) => `${colourOf(t)} ${(i * 100) / s.teamIds.length}% ${((i + 1) * 100) / s.teamIds.length}%`).join(', ')})`
@@ -195,7 +201,7 @@ function SlotChip({ s, canDrag, dimmed, moved, ask, over, dragging, nameOf, colo
   const overCls = over === 'free' ? sch.slotOver : over === 'warn' ? sch.slotOverWarn : over === 'bad' ? sch.slotOverBad : '';
   const cls = [
     sch.slot, open ? sch.slotOpen : '', held ? sch.slotHeld : '', shared ? sch.slotShared : '', s.clash ? sch.slotClash : '', moved ? sch.slotMoved : '', s.unsent ? sch.slotUnsent : '',
-    ask ? sch.slotAsked : '', handed ? sch.slotHanded : '', dragging ? sch.slotDragging : '', overCls,
+    ask ? sch.slotAsked : '', handed ? sch.slotHanded : '', event ? sch.slotEvent : '', dragging ? sch.slotDragging : '', overCls,
   ].filter(Boolean).join(' ');
   const label = `${slotTime(s)}, ${placeOf(s)}: ${who}${shared ? `, ${W.slotShared}` : ''}${s.locked ? ', locked' : ''}${s.clash ? ', clashes with a booking' : ''}${ask ? `, ${H.pill.toLowerCase()} by ${ask.teamName}` : ''}`;
   return (

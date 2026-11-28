@@ -63,6 +63,31 @@
 .gone { margin: 0 0 0.5rem; color: var(--text-secondary); }
 .goneLink { color: var(--home-olive); font-weight: 700; }
 
+/* Part 2 — the window's "Field time from your permit" (drawing tab 2): a tick, the field and time, its hint under it. */
+.fieldTime { margin: 0 0 0.9rem; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.fieldDay { display: flex; flex-direction: column; gap: 0.15rem; }
+.fieldDayHead { margin: 0.35rem 0 0; font-size: var(--type-support); font-weight: 700; color: var(--text-secondary); }
+.fieldRow { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.35rem 0; cursor: pointer; }
+.fieldRow input { margin-top: 0.2rem; }
+.fieldRow > span { display: flex; flex-direction: column; gap: 0.05rem; min-width: 0; }
+.fieldRowHeld { cursor: default; }
+.fieldRowHeld .fieldLabel { color: var(--text-secondary); }
+.fieldLabel { color: var(--text-primary); font-weight: 600; }
+.fieldNotice { margin: 0 0 0.35rem; font-size: var(--type-support); color: var(--text-secondary); }
+/* The footer's quiet line, left of the buttons (KitDialog's footerStart). */
+.footLine { font-size: var(--type-support); color: var(--text-secondary); }
+/* The event page: a cancelled event's notice, and ruling 12's amber line. */
+.notice { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin: 0 0 0.9rem; padding: 0.6rem 0.75rem;
+  border: 1px solid var(--home-line); border-radius: 8px; background: var(--home-card); color: var(--text-secondary); }
+.noticeDoor { background: none; border: 0; padding: 0; color: var(--home-olive); font-weight: 700; cursor: pointer; font: inherit; }
+.noticeDoor:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+.closedLine { margin: 0.9rem 0 0; font-size: var(--type-support); color: var(--home-amber); }
+/* Cancel above Delete, each the kit's record door on its own line. */
+.recordDoors { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+.factLine { display: block; }
+.factLine + .factLine { margin-top: 0.35rem; }
+.trailWord { font-size: var(--type-support); color: var(--text-secondary); margin-right: 0.5rem; }
+
 /* The kit's phone floor is 768 and below (KitDialog, RepKit): the taps here follow it, and the one-column window follows the
    window's own 640. */
 @media (max-width: 768px) {
@@ -72,6 +97,8 @@
   .addButton { min-height: var(--tap-min, 44px); }
   /* The Where list's rows (the shared picker's .option sets no phone floor): a venue with no address and ＋ Add a venue too. */
   .pickerOption { min-height: var(--tap-min, 44px); }
+  .fieldRow { min-height: var(--tap-min, 44px); align-items: center; }
+  .noticeDoor { min-height: var(--tap-min, 44px); }
 }
 @media (max-width: 640px) {
   .deskOnly { display: none; }

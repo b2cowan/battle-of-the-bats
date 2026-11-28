@@ -27,8 +27,9 @@ import type { ClashBookingKind } from './venue-clash.ts';
 import type { PermitOutside } from './permit-words.ts';
 import type { ICSInstantEventInput } from './export/ics.ts';
 
-export type CalendarProgram = 'rep' | 'league' | 'tournament';
-export type CalendarKind = 'practice' | 'game' | 'tryout' | 'team_event' | 'tournament_day';
+/** Board Ready Stage 5 Part 2 (ruling 7): club events are the fourth program, with no colour, said in words. */
+export type CalendarProgram = 'rep' | 'league' | 'tournament' | 'event';
+export type CalendarKind = 'practice' | 'game' | 'tryout' | 'team_event' | 'tournament_day' | 'club_event';
 export type CalendarView = 'list' | 'week' | 'month';
 
 /** The other side of a clash, as the read window says it. `key` is that booking's calendar key (a tournament game's is
@@ -118,6 +119,13 @@ export interface CalendarBooking {
    * the Team filter finds the booking under any of them. Absent: one team.
    */
   sharedWith?: { teamId: string; name: string }[];
+  /**
+   * A CLUB EVENT (Board Ready Stage 5 Part 2, ruling 7): one booking per day it runs. Its read window says When, Where, its
+   * Field time (a line each, "From {schedule}" under it), Shown to, and ruling 12's amber line while a closure of its place
+   * lasts; its foot is the one door "Open the event". A cancelled one is `state: 'cancelled'`, struck through. It clashes
+   * only through the field time it holds (ruling 10).
+   */
+  clubEvent?: { id: string; shownTo: 'everyone' | 'staff'; fieldTime: { label: string; schedule: string }[]; closed: string | null } | null;
 }
 
 export interface CalendarRead {
@@ -138,15 +146,15 @@ export interface CalendarRead {
 // Words
 // ---------------------------------------------------------------------------
 
-export const PROGRAM_WORD: Record<CalendarProgram, string> = { rep: 'Rep teams', league: 'House league', tournament: 'Tournaments' };
+export const PROGRAM_WORD: Record<CalendarProgram, string> = { rep: 'Rep teams', league: 'House league', tournament: 'Tournaments', event: 'Club events' };
 /** The program's word ON a booking (house league and tournaments say theirs; a team's colour says it for a team). */
-export const PROGRAM_TAG: Record<CalendarProgram, string | null> = { rep: null, league: 'House league', tournament: 'Tournament' };
+export const PROGRAM_TAG: Record<CalendarProgram, string | null> = { rep: null, league: 'House league', tournament: 'Tournament', event: 'Club event' };
 
 /** The Status column's word for a booking that is on (a called-off one says the recipe's `STATE_WORDS`). */
 export const STATUS_ON_WORD = 'Scheduled';
 
 export const KIND_EYEBROW: Record<CalendarKind, string> = {
-  practice: 'Practice', game: 'Game', tryout: 'Tryout', team_event: 'Team event', tournament_day: 'Tournament',
+  practice: 'Practice', game: 'Game', tryout: 'Tryout', team_event: 'Team event', tournament_day: 'Tournament', club_event: 'Club event',
 };
 
 export const CALENDAR_WORDS = {
@@ -169,6 +177,9 @@ export const CALENDAR_WORDS = {
   doorTryouts: (team: string) => `Open ${possessive(team)} tryouts`,
   doorSeason: (season: string) => `Open ${possessive(season)} schedule`,
   doorTournament: (name: string) => `Open ${name}`,
+  /** Board Ready Stage 5 Part 2 (rulings 7, 9): a club event's door, and the toolbar's button for those who open Events. */
+  doorEvent: 'Open the event',
+  addEvent: 'Add an event',
   /** Export's one line (/marketing): the range, the filters, the count — "what the page shows". */
   exportHolds: (range: string, filters: readonly string[], n: number) =>
     [range, ...filters, `${pluralize(n, 'booking')}, as shown`].join(' · '),
@@ -278,7 +289,7 @@ export function filterOptions(bookings: readonly CalendarBooking[], venueNames?:
       ...[...venues].map(([id, v]) => ({ id, ...v })).sort(byLabel),
       ...(elsewhere ? [{ id: ELSEWHERE, label: CALENDAR_WORDS.elsewhere, count: elsewhere }] : []),
     ],
-    programs: (['rep', 'league', 'tournament'] as const).filter(p => programs.has(p)).map(p => ({ id: p, label: PROGRAM_WORD[p], count: programs.get(p)! })),
+    programs: (['rep', 'league', 'tournament', 'event'] as const).filter(p => programs.has(p)).map(p => ({ id: p, label: PROGRAM_WORD[p], count: programs.get(p)! })),
     teams: [...teams].map(([id, t]) => ({ id, ...t })).sort(byLabel),
   };
 }

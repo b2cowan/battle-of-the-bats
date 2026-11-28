@@ -126,6 +126,10 @@
 .read small { display: block; margin-top: 0.15rem; font-size: var(--type-support); color: var(--text-tertiary); }
 /* The permit note under the facts: air above it so it doesn't crowd the last row's grey sub-line. */
 .permitNote { margin-top: 0.75rem; }
+/* Board Ready Stage 5 Part 2: a club event's Field time lines, and ruling 12's amber line while its place is closed. */
+.readLine { display: block; }
+.readLine + .readLine { margin-top: 0.4rem; }
+.closedLine { margin: 0.75rem 0 0; font-size: var(--type-support); color: var(--home-amber); }
 /* "Clashes with": one WHITE block with an amber edge (tinted panels are retired). */
 .pair { margin-top: 0.9rem; padding: 0.6rem 0.75rem; border: 1px solid var(--home-line); border-left: 3px solid var(--home-amber); border-radius: 8px; background: var(--card-bg); font-size: var(--type-body); }
 .pairHead { margin: 0 0 0.3rem; font-family: var(--font-display); font-size: var(--type-support); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-amber); }
@@ -224,4 +228,12 @@
 .dayHead .outsideLink > * { min-width: 0; white-space: normal; }
 @media (max-width: 768px) {
   .nextGo { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+}
+
+/* Board Ready Stage 5 Part 2 (ruling 7): "＋ Add an event", white, at the toolbar's end; its ＋ alone at 44 px on a phone. */
+.addEvent { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+.addRefused { margin: 0 0 0.5rem; font-size: var(--type-support); color: var(--danger-ink, var(--danger)); }
+@media (max-width: 640px) {
+  .addEvent { min-width: var(--tap-min, 44px); min-height: var(--tap-min, 44px); justify-content: center; padding-inline: 0; }
+  .addEventWords { display: none; }
 }

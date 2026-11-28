@@ -2,7 +2,7 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { fetchAll } from './supabase-paging';
 import { maskOf } from './field-parts';
-import { holdersOf, isProgramHolder, type ProgramEmbed } from './club-schedule-holders';
+import { HOLDER_EMBEDS, holdersOf, isEventHolder, isProgramHolder, type EventEmbed, type ProgramEmbed } from './club-schedule-holders';
 import type { ScheduledTime } from './permit-time';
 
 /**
@@ -28,12 +28,12 @@ export interface ScheduleSlotHeld extends ScheduledTime {
 }
 
 const holdsOf = (holders: readonly string[]): ScheduledTime['holds'] =>
-  !holders.length ? 'open' : holders.some(isProgramHolder) ? 'house_league' : 'teams';
+  !holders.length ? 'open' : holders.some(isProgramHolder) ? 'house_league' : holders.some(isEventHolder) ? 'event' : 'teams';
 
 type Row = {
   id: string; schedule_id: string; family_id: string; org_venue_id: string; facility_id: string | null; section_mask: number | null;
   starts_at: string; ends_at: string; created_at: string;
-  club_schedule_slot_teams: { team_id: string }[] | null; club_schedule_slot_programs: ProgramEmbed;
+  club_schedule_slot_teams: { team_id: string }[] | null; club_schedule_slot_programs: ProgramEmbed; club_schedule_slot_events: EventEmbed;
   club_schedules: { name: string; state: ScheduleSlotHeld['state']; finalized_at: string | null } | null;
 };
 
@@ -49,7 +49,7 @@ export async function readScheduleSlotsIn(
 ): Promise<ScheduleSlotHeld[]> {
   const rows = await fetchAll<Row>((a, b) => {
     let q = supabaseAdmin.from('club_schedule_slots')
-      .select('id, schedule_id, family_id, org_venue_id, facility_id, section_mask, starts_at, ends_at, created_at, club_schedule_slot_teams(team_id), club_schedule_slot_programs(program), club_schedules!inner(name, state, finalized_at)')
+      .select(`id, schedule_id, family_id, org_venue_id, facility_id, section_mask, starts_at, ends_at, created_at, ${HOLDER_EMBEDS}, club_schedules!inner(name, state, finalized_at)`)
       .eq('org_id', orgId).is('removed_at', null)
       // The lower bound on the start keeps the read to the window, not every slot the club ever had before it.
       .gt('starts_at', new Date(fromMs - SLOT_MAX_MS).toISOString())

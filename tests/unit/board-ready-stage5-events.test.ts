@@ -40,7 +40,7 @@ const DRAFT: ClubEventDraft = {
 const event = (over: Partial<ClubEvent> = {}): ClubEvent => ({
   id: 'e1', name: 'Year-end banquet', kind: 'banquet', startsOn: '2027-06-26', endsOn: '2027-06-26', allDay: false,
   startTime: '18:00', endTime: '22:00', venueId: 'v1', location: 'Riverdale Legion Hall', locationAddress: '120 Main St, Riverdale',
-  shownTo: 'everyone', about: null, ...over,
+  shownTo: 'everyone', about: null, cancelledAt: null, ...over,
 });
 
 describe('who opens Events (round 1 ask 1, Part 1 ask 11)', () => {

@@ -266,8 +266,10 @@ export const slotTime = (s: Pick<SlotView, 'startClock' | 'endClock'>) => format
 
 /** "Tryout day · 13U AAA" — a slot a booking already holds, drawn as that booking. */
 export function heldWords(h: NonNullable<SlotView['heldBy']>): string {
-  const what = h.kind === 'tryout' ? 'Tryout day' : h.kind === 'game' ? 'Game' : h.kind === 'practice' ? 'Practice' : 'Booked';
-  return `${what} · ${h.ownerName}`;
+  const what = h.kind === 'tryout' ? 'Tryout day' : h.kind === 'game' ? 'Game' : h.kind === 'practice' ? 'Practice' : h.kind === 'club_event' ? 'Club event' : 'Booked';
+  // A club event's field time is named only to someone who opens Events (/legal 2026-11-28): the kind alone.
+  // dot-join-ok: the held line's two items (kind · who), as before.
+  return h.ownerName ? `${what} · ${h.ownerName}` : what;
 }
 
 /** "Mon, Tue, Wed" — a team's usual nights. */

@@ -1498,6 +1498,8 @@ Migration first. No money moves.
 - [ ] "Like-for-like" is decided by the bill's own measure (same priced minutes at the same kept rate), not by eye.
 - [ ] The notice to the club (the schedule's builders), naming anything T6 lets through.
 - [ ] Permission: T5. Guard that the closed-season rules hold (a trade is an instrument: live season only).
+- [ ] A slot a club event holds is "a field the club keeps for another group" (T6), as House league's is: never traded
+      (Board Ready Stage 5 Part 2, ruling 1, 2026-11-27).
 - [ ] `/legal` check before hand-off: a new notice between coaches and to the club.
 
 ### Stage 5 — Give and take, the bill follows (T2, T3)

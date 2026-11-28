@@ -52,7 +52,7 @@ import { PART_WORDS as P, SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W, la
 import { addTeamResults, familyShown, memberView, partChangeLines, type PartRead } from '@/lib/club-schedule-family';
 import WhichPartWindow from '@/components/admin/kit/club/schedules/WhichPartWindow';
 import { HAND_BACK_WORDS as H } from '@/lib/club-hand-back-words';
-import { isProgramHolder } from '@/lib/club-schedule-holders';
+import { isEventHolder, isProgramHolder, teamsOnly } from '@/lib/club-schedule-holders';
 import { fetchDoorNote } from '@/lib/needs-attention-door';
 import { facilityListWords, weekdayPlural } from '@/lib/permit-words';
 import { permitDoor, type ScheduleOutside } from '@/lib/permit-dates-off-view';
@@ -212,7 +212,8 @@ export default function SchedulePage() {
   // ── Names, colours, places — looked up by id, once per read ──
   const teamById = useMemo(() => new Map((shown?.teams ?? []).map(t => [t.id, t])), [shown]);
   const slotByKey = useMemo(() => new Map((shown?.slots ?? []).map(x => [x.key, x])), [shown]);
-  const nameOf = useCallback((id: string) => teamById.get(id)?.name ?? (isProgramHolder(id) ? W.heldByHouseLeague : 'A team'), [teamById]);
+  // A club event holding a slot is named by the view (Board Ready Stage 5 Part 2).
+  const nameOf = useCallback((id: string) => teamById.get(id)?.name ?? (isProgramHolder(id) ? W.heldByHouseLeague : shown?.eventNames?.[id] ?? (isEventHolder(id) ? W.aClubEvent : 'A team')), [teamById, shown]);
   const colourOf = useCallback((id: string) => teamColour(shown?.teams ?? [], id), [shown]);
   const groupOf = useCallback((id: string) => teamById.get(id)?.groupId ?? null, [teamById]);
   // A slot's place with its part (Stage 2): "Field 1, side A" in every tooltip, notice and window.
@@ -328,7 +329,8 @@ export default function SchedulePage() {
   // ── Tools ──
   const weekSlots = shown ? shown.slots.filter(x => weekSet.has(x.day)) : [];
   /** The week's handed-out slots no lock holds — what Lock this week and Clear this week reach, and the question counts. */
-  const unlockedHeld = weekSlots.filter(x => x.teamIds.length && !x.locked);
+  // A club event's slot is the event's to let go (Board Ready Stage 5 Part 2): the week's tools never reach it.
+  const unlockedHeld = weekSlots.filter(x => x.teamIds.length && !x.locked && !x.teamIds.some(isEventHolder));
   const weekScope = cols?.mode === 'dates' && oneWeekday ? W.scopeDates(oneWeekday) : W.scopeWeek;
   const lockWeek = () => {
     if (!unlockedHeld.length) { say(W.nothingToLock(weekScope)); return; }
@@ -456,7 +458,7 @@ export default function SchedulePage() {
   // A part SENT without a bill (tab 5, note 2): the shipped final-not-billed path — Bill the teams, then Review the bill.
   // Hidden from a reader without the club's Accounting (it has no door they can use) and from a part marked free (walk §538 call C2).
   /** A sent part with practices for a rep team on it: the only kind a bill is owed for. */
-  const sentWithTeams = (x: (typeof parts)[number]) => x.state === 'final' && !x.billed && x.view.slots.some(sl => sl.teamIds.some(id => !isProgramHolder(id)));
+  const sentWithTeams = (x: (typeof parts)[number]) => x.state === 'final' && !x.billed && x.view.slots.some(sl => teamsOnly(sl.teamIds).length > 0);
   const unbilledSent = !own.canMoney ? [] : parts.filter(x => sentWithTeams(x) && !x.billDismissed)
     .map(x => ({ id: x.id, text: P.sentNotBilled(x.label) }));
   /** A part marked "It's free" can still be billed later: Tools › Bill {part}… (owner 2026-11-17, the review's undo — no extra line on the page). */
@@ -733,10 +735,11 @@ export default function SchedulePage() {
           <section key={d} className={sch.pday} aria-label={formatShortWeekdayDate(d)}>
             {list.map(x => (
               <button key={x.key} type="button" className={`${sch.prow} ${sch.prowButton}`} onClick={() => setWin({ kind: 'slot', key: x.key })} data-slot-chip>
-                {x.teamIds[0] ? <Swatch colour={colourOf(x.teamIds[0])} /> : <span className={sch.swatchEmpty} aria-hidden />}
+                {x.teamIds[0] && !isEventHolder(x.teamIds[0]) ? <Swatch colour={colourOf(x.teamIds[0])} /> : <span className={sch.swatchEmpty} aria-hidden />}
                 <span className={sch.prowMain}>
                   <span className={sch.prowTime}>{slotTime(x)} · {placeOfSlot(x)}</span>
-                  <span className={`${sch.prowWho}${x.teamIds.length ? '' : ` ${sch.prowOpen}`}`}>{x.teamIds.length ? x.teamIds.map(nameOf).join(' · ') : W.openSlot}</span>
+                  {/* dot-join-ok: a shared slot's team names, as before; the open slot's line is the drawn two-item "Open · was held by …". */}
+                  <span className={`${sch.prowWho}${x.teamIds.length ? '' : ` ${sch.prowOpen}`}`}>{x.teamIds.length ? x.teamIds.map(nameOf).join(' · ') : x.letGoBy ? W.letGoBySlot(x.letGoBy) : W.openSlot}</span>
                 </span>
                 {/* An asked Sunday (D1): the amber pill, Hand back's glyph and its words at the row's end — what waits on someone. */}
                 {asked.has(x.id) && <RepChip tone="warn"><Undo2 size={12} aria-hidden />{H.pill}</RepChip>}

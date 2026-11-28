@@ -23,7 +23,7 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 import { isUuid } from './utils';
-import { HOUSE_LEAGUE } from './club-schedule-holders';
+import { HOUSE_LEAGUE, isEventHolder } from './club-schedule-holders';
 import { isCalendarDate } from './timezone';
 
 /**
@@ -284,6 +284,8 @@ export const slotHolds = (teamIds: readonly string[], weight: number, pools: Par
  */
 export function moveLanding(from: { teamIds: readonly string[]; weight: number }, to: { teamIds: readonly string[]; weight: number }, teamId: string,
   pools: Parameters<typeof slotRoom>[2]): { kind: 'into' } | { kind: 'swap'; withTeam: string } | null {
+  // A club event's slot (Board Ready Stage 5 Part 2) is never a landing: a team neither joins an event nor swaps it away.
+  if (to.teamIds.some(isEventHolder)) return null;
   if (slotHolds([...to.teamIds, teamId], to.weight, pools)) return { kind: 'into' };
   if (to.teamIds.length === 1 && slotHolds([...from.teamIds.filter(t => t !== teamId), to.teamIds[0]], from.weight, pools)) return { kind: 'swap', withTeam: to.teamIds[0] };
   return null;

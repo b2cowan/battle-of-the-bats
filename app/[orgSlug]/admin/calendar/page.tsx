@@ -29,10 +29,14 @@
  *                 range and the filters). It writes what the page shows. No PDF week and no subscribable link in the first
  *                 cut (Ask 10 hands the feeds to the schedule deep dive's stage 4).
  *
- * ⚠ NOTHING HERE WRITES (D3): no Add, no drag, no pencil. The coach keeps the schedule.
+ * ⚠ NOTHING HERE WRITES A TEAM'S, HOUSE LEAGUE'S OR A TOURNAMENT'S BOOKING (D3): no drag, no pencil. The coach keeps the
+ *   schedule. The ONE write is a club event's (Board Ready Stage 5 Part 2, ruling 7; D5 reopened for club events, Q7): a white
+ *   "＋ Add an event" at the toolbar's end (its ＋ on a phone), for those who open Events, opens Events' own window empty
+ *   (ruling 9: pressing a day adds nothing); after adding you stay here with "Event added." and the event in its week. A club
+ *   event reads first and its window's foot says "Open the event" — its changes are made in Events, never here.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, CalendarDays, CalendarRange, ChevronRight, List } from 'lucide-react';
+import { AlertTriangle, CalendarDays, CalendarRange, ChevronRight, List, Plus } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
@@ -60,6 +64,10 @@ import {
 } from '@/lib/club-calendar-view';
 import LoadingState from '@/components/shared/LoadingState';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
+import PageNotice, { useNotice } from '@/components/admin/kit/club/PageNotice';
+import EventWindow from '@/components/admin/kit/club/events/EventWindow';
+import { eventsApi, withVenue, type EventVenue } from '@/components/admin/kit/club/events/api';
+import { EVENTS_WORDS } from '@/lib/club-events-words';
 
 const VIEWS: CalendarView[] = ['list', 'week', 'month'];
 /** The phone's View drawer — no List: on a phone it is the same stack as Week (see the header). */
@@ -89,6 +97,10 @@ export default function ClubCalendarPage() {
   const [read, setRead] = useState<CalendarRead | null>(null);
   const [failed, setFailed] = useState<{ refused: boolean; text: string; notYours?: boolean } | null>(null);
   const [open, setOpen] = useState<CalendarBooking | null>(null);
+  // "Add an event" (ruling 9): Events' own window, opened empty; the Where list is read when it opens.
+  const [adding, setAdding] = useState<EventVenue[] | null>(null);
+  const [addRefused, setAddRefused] = useState<string | null>(null);
+  const [notice, setNotice] = useNotice();
   const [seenTeams, setSeenTeams] = useState<Map<string, string>>(() => new Map());
   /** Month's day, opened in its List (its Week on a phone) — scrolled to once that week is drawn. */
   const jumpTo = useRef<string | null>(null);
@@ -212,6 +224,21 @@ export default function ClubCalendarPage() {
     />
   );
 
+  /** Board Ready Stage 5 Part 2 (rulings 7, 9): the one write here, for those who open Events. */
+  const opensEvents = readerPrograms.includes('event');
+  const startAdding = async () => {
+    setAddRefused(null);
+    const r = await moneyFetch<{ venues: EventVenue[] }>(eventsApi(slug)).catch(() => null);
+    if (!r?.ok) { setAddRefused(EVENTS_WORDS.list.loadFailed); return; }
+    setAdding(r.data.venues);
+  };
+  const addEvent = opensEvents ? (
+    <button type="button" className={`btn btn-outline ${cal.addEvent}`} onClick={() => void startAdding()} aria-label={W.addEvent}>
+      <Plus size={15} aria-hidden /><span className={cal.addEventWords}>{W.addEvent}</span>
+    </button>
+  ) : null;
+  const toolbarActions = <>{exportMenu}{addEvent}</>;
+
   /** Whether the page shows more than one program — a booking then says its program in words (C5). */
   const multiProgram = readerPrograms.length > 1;
   // Every calendar's date row (§289): the List here is a week, so it steps and reads as one.
@@ -253,12 +280,14 @@ export default function ClubCalendarPage() {
   return (
     <div className={ck.pageWide}>
       {header}
+      {notice && <PageNotice notice={notice} />}
+      {addRefused && <p className={cal.addRefused} role="alert">{addRefused}</p>}
 
       {/* ⚖ Toolbar Rules, Rule 2 (Stage 3, 2026-10-19 — the hub's Calendar · After): which week on the left — the
           switch and the dates; the
           narrowings right of the gap — Venue · Program · Team and the clash pill — then Export. */}
       <CoachListToolbar
-        actions={exportMenu}
+        actions={toolbarActions}
         filters={(
           <>
             <FilterGroup>
@@ -316,6 +345,13 @@ export default function ClubCalendarPage() {
       </OutsideMarksContext.Provider>
 
       {open && <BookingWindow b={open} onClose={() => setOpen(null)} />}
+      {adding && (
+        <EventWindow slug={slug} event={null} venues={adding}
+          onVenueAdded={v => setAdding(list => (list ? withVenue(list, v) : list))}
+          // Ruling 9: you stay on the calendar, the event in its week (the read follows the range on screen).
+          onAdded={() => { setAdding(null); setNotice({ tone: 'good', text: EVENTS_WORDS.toast.added }); void load(); }}
+          onClose={() => setAdding(null)} />
+      )}
     </div>
   );
 }

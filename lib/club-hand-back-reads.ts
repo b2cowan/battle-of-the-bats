@@ -219,6 +219,8 @@ export interface StandingSlot {
   starts_at: string; removed_at: string | null; club_schedule_slot_teams: { team_id: string }[] | null;
   /** House league holding it (Stage 11b): the club gave it on — `taken`, as another team's. */
   club_schedule_slot_programs?: { program: string } | { program: string }[] | null;
+  /** A club event holding it (Board Ready Stage 5 Part 2, mig 562): `taken` too. */
+  club_schedule_slot_events?: { event_id: string } | { event_id: string }[] | null;
 }
 
 /** WHERE A HANDED-BACK SUNDAY STANDS NOW, for `teamId` — the one reading the practice's end, Take it back's rows and the
@@ -227,7 +229,9 @@ export function slotStanding(slot: StandingSlot | null | undefined, teamId: stri
   if (!slot || slot.removed_at) return 'removed';
   const teams = (slot.club_schedule_slot_teams ?? []).map(t => t.team_id);
   const program = slot.club_schedule_slot_programs;
-  if (teams.some(t => t !== teamId) || (Array.isArray(program) ? program.length > 0 : !!program)) return 'taken';
+  const event = slot.club_schedule_slot_events;
+  const holds = (x: unknown) => (Array.isArray(x) ? x.length > 0 : !!x);
+  if (teams.some(t => t !== teamId) || holds(program) || holds(event)) return 'taken';
   if (teams.length) return 'returned';
   return slot.starts_at <= now ? 'started' : 'open';
 }
@@ -311,7 +315,7 @@ export async function practiceHandBacks(orgId: string, teamId: string, slotIds: 
       .select('id, late_for, state, asked_at, closed_at, asked_cents, accepted_cents, credited_cents, to_pay_cents, decline_reason, club_schedule_hand_back_slots ( id )')
       .eq('org_id', orgId).in('late_for', c).in('state', ['waiting', 'accepted', 'declined']).order('id').range(a, b)),
     fetchAllIn<StandingSlot & { id: string }>([...bySlot.keys()], (c, a, b) => supabaseAdmin
-      .from('club_schedule_slots').select('id, starts_at, removed_at, club_schedule_slot_teams ( team_id ), club_schedule_slot_programs ( program )').eq('org_id', orgId).in('id', c).order('id').range(a, b)),
+      .from('club_schedule_slots').select('id, starts_at, removed_at, club_schedule_slot_teams ( team_id ), club_schedule_slot_programs ( program ), club_schedule_slot_events ( event_id )').eq('org_id', orgId).in('id', c).order('id').range(a, b)),
   ]);
   const lateOf = new Map<string, LateRow>();
   for (const l of lates) {

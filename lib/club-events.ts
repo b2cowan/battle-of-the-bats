@@ -47,6 +47,8 @@ export type ClubEvent = {
   locationAddress: string | null;
   shownTo: ClubEventShownTo;
   about: string | null;
+  /** When the club cancelled it (Part 2 ruling 11, mig 562): it stays listed, struck through. Null = on. */
+  cancelledAt: string | null;
 };
 
 /** What the window sends: every field as typed. The server proves it (`checkEventDraft`) and fills the venue's words. */
@@ -65,11 +67,11 @@ export type ClubEventDraft = {
   about: string;
 };
 
-export type EventField = 'name' | 'kind' | 'startsOn' | 'endsOn' | 'startTime' | 'endTime' | 'venueId' | 'shownTo' | 'about';
+export type EventField = 'name' | 'kind' | 'startsOn' | 'endsOn' | 'startTime' | 'endTime' | 'venueId' | 'shownTo' | 'about' | 'fieldTime';
 export type EventFieldErrors = Partial<Record<EventField, string>>;
 
 /** The proved shape, before the server adds the venue's words. */
-export type CheckedEventDraft = Omit<ClubEvent, 'id' | 'location' | 'locationAddress' | 'venueId'> & { venueId: string };
+export type CheckedEventDraft = Omit<ClubEvent, 'id' | 'location' | 'locationAddress' | 'venueId' | 'cancelledAt'> & { venueId: string };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -211,6 +213,7 @@ export function eventHeadLine(e: ClubEvent): string {
   const day = e.endsOn === e.startsOn
     ? `${formatShortWeekdayDate(e.startsOn)}, ${yearOf(e.startsOn)}`
     : (formatEventDateRange(e.startsOn, e.endsOn, true) ?? e.startsOn);
-  // dot-join-ok: the bar's quiet caption beside the name, two items (drawn and ruled, Part 1 ask 2).
-  return `${W.kinds[e.kind]} · ${day}`;
+  // dot-join-ok: the bar's quiet caption beside the name, two items (drawn and ruled, Part 1 ask 2). A cancelled event says
+  // Cancelled in the kind's place (Part 2 drawing tab 7: "Cancelled · Sat, Apr 24, 2027").
+  return `${e.cancelledAt ? W.page.cancelled : W.kinds[e.kind]} · ${day}`;
 }

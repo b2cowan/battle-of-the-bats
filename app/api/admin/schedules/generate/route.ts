@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
 import { isUuid } from '@/lib/utils';
 import { maskProp } from '@/lib/field-parts';
-import { generateDrafts, seatCounts, shareTargets, slotsTeamsCanHold, teamSlotSizes, teamsCanHold } from '@/lib/club-schedule-engine';
+import { generateDrafts, seatCounts, seatSlots, shareTargets, slotsTeamsCanHold, teamSlotSizes, teamsCanHold } from '@/lib/club-schedule-engine';
 import {
   buildEngineInput, familyOthers, hasPartOf, keepingFor, loadSchedule, partParent, partTimeRefusal, pricePermitOf, readRequestPrices, readScheduleRequest, repTeamsRefusal,
   resolveScheduler, schedulerRefusal, teamNamer,
@@ -72,7 +72,7 @@ export const POST = withObservability(async (req: Request) => {
   const { input } = built;
   const nameOf = teamNamer(teams);
   const avoid = settings.rules.avoidBookings;
-  const counts = seatCounts(input.slots, settings, input.held, input.fixed);
+  const counts = seatCounts(seatSlots(input.slots, input.outside), settings, input.held, input.fixed);
   // A team kept on parts holds more practices for its share (Stage 2: a quarter counts ¼) — the Slots column says so.
   const targets = shareTargets(input.teams, settings, counts, { sizeOf: teamSlotSizes(input.slots, input.teams, settings.rules) });
   const perWeek = new Map<string, number>();

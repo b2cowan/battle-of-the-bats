@@ -567,7 +567,7 @@ export interface ScheduledTime extends BookingPlace {
   scheduleId: string;
   by: string;
   /** Nobody (an open slot), house league's time not yet given out, or teams not yet sent. */
-  holds: 'open' | 'house_league' | 'teams';
+  holds: 'open' | 'house_league' | 'teams' | 'event';
   /** Since when its schedule has held this slot (null while not final): the later of the schedule's finalize and the
    *  slot's own making, so time a final schedule gains afterwards counts from when it gained it. Two final schedules on
    *  the same ground: the one that held it first keeps it. */

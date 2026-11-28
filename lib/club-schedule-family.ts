@@ -14,7 +14,7 @@
  *     parent's own view, and an edit goes to the part that owns its slot.
  *   - `partChangeLines`: an unsent part's practices as Needs attention's change lines ("Gains Thu, Dec 10, 6:00 p.m. · …").
  */
-import { isProgramHolder } from './club-schedule-holders';
+import { isTeamHolder } from './club-schedule-holders';
 import { PART_WORDS, changeGroups, changeLine, type ChangeGroup, type TeamChange } from './club-schedule-words';
 import { addCalendarDays, formatStoredDate } from './timezone';
 import type { ScheduleView, SlotView } from './club-schedule-server';
@@ -61,7 +61,7 @@ export function familyClashes(own: readonly FamilySlot[], others: readonly Famil
     while (lo < hi) { const mid = (lo + hi) >> 1; if (theirs[mid].s.startMs < mine.startMs - LONGEST_MS) lo = mid + 1; else hi = mid; }
     let placeWith: string | null = null;
     const teams: FamilyClash['teams'] = [];
-    const mineTeams = mine.teamIds.filter(id => !isProgramHolder(id));
+    const mineTeams = mine.teamIds.filter(isTeamHolder);
     for (let i = lo; i < theirs.length && theirs[i].s.startMs < mine.endMs; i++) {
       const { s, name } = theirs[i];
       if (!overlaps(mine, s)) continue;
@@ -199,7 +199,7 @@ export function partChangeLines(part: Pick<PartRead, 'view'>): { teamId: string;
   const out = new Map<string, TeamChange[]>();
   for (const s of v.slots) {
     for (const t of s.teamIds) {
-      if (isProgramHolder(t)) continue;
+      if (!isTeamHolder(t)) continue;
       const p = venue.get(s.venueId);
       const place = [p?.venueName ?? '', s.facilityId ? p?.facilities.find(f => f.id === s.facilityId)?.name ?? '' : ''].filter(Boolean).join(' · ');
       (out.get(t) ?? out.set(t, []).get(t)!).push({ kind: 'gains', startMs: Date.parse(s.startsAt), endMs: Date.parse(s.endsAt), place });

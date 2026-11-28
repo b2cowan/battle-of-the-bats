@@ -9,8 +9,11 @@
  * Fields (ask 2): Name and Kind (Banquet · AGM · Other, ask 6); Day, or First day and Last day under "Several days" (ask 8),
  * with ONE time for every day; a start time or All day, the end optional (ask 9); Where from the Venue library, whose list ends
  * with "＋ Add a venue" (the library's own window, raised over this one, ask 10); Shown to; About it with /legal's helper.
+ * Part 2 (Session 2; drawing tab 2): "Field time from your permit" between Where and Shown to (`FieldTimeBlock`). Adding,
+ * the ticks ride with "Add event" and the foot says what the event takes; editing, each tick saves at once and a new day or
+ * venue says in one line what it let go (ruling 7).
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { SavePill } from '../RepKit';
 import { FormError } from '../money/MoneyKit';
@@ -20,7 +23,7 @@ import DateInput from '@/components/shared/DateInput';
 import TimeInput from '@/components/shared/TimeInput';
 import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
 import { endFollowingStart } from '@/lib/date-field';
-import { addCalendarDays } from '@/lib/timezone';
+import { addCalendarDays, isCalendarDate } from '@/lib/timezone';
 import {
   EVENT_ABOUT_MAX, EVENT_NAME_MAX, EVENT_SHOWN_TO, OFFERED_EVENT_KINDS, checkEventDraft, draftOf,
   type ClubEvent, type ClubEventDraft, type EventField, type EventFieldErrors,
@@ -28,6 +31,8 @@ import {
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { eventsApi, eventsQuery, sendEvent, type EventVenue } from './api';
 import VenuePicker from './VenuePicker';
+import FieldTimeBlock, { useFieldTime, type FieldTimeAsk } from './FieldTimeBlock';
+import { FIELD_TIME_WORDS as F, type FieldRow } from '@/lib/club-event-field-time';
 import css from './Events.module.css';
 
 const BLANK: ClubEventDraft = {
@@ -55,6 +60,14 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
   const [formError, setFormError] = useState<string | null>(null);
   const [addingVenue, setAddingVenue] = useState(false);
   const [refusedOnce, setRefusedOnce] = useState(false);
+  // Part 2: the field time. Adding: the slots ticked. Editing: the event as last saved (the read follows its day and place,
+  // so a tick is never asked of a day the event isn't on yet), the line ruling 7 says, and a refused tick's words.
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [saved, setSaved] = useState<ClubEvent | null>(event);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [letGo, setLetGo] = useState<string | null>(null);
+  const [tickError, setTickError] = useState<string | null>(null);
+  const [ticking, setTicking] = useState(false);
 
   const checked = useMemo(() => checkEventDraft(draft, { allowKind: event?.kind }), [draft, event?.kind]);
   const clientErrors: EventFieldErrors = checked.ok ? {} : checked.errors;
@@ -66,8 +79,13 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
     const r = await sendEvent(eventsApi(slug, `/${event!.id}`), 'PATCH', draft, signal);
     if (!r.ok) { setServerErrors(r.fieldErrors); throw new Error(r.error); }
     setServerErrors({});
-    if (r.event) onSaved?.(r.event);
-  }, [slug, event, draft, onSaved]);
+    if (r.event) {
+      const moved = !saved || saved.venueId !== r.event.venueId || saved.startsOn !== r.event.startsOn || saved.endsOn !== r.event.endsOn;
+      setSaved(r.event);
+      if (moved) { setLetGo(r.letGo); setReloadKey(k => k + 1); }
+      onSaved?.(r.event);
+    }
+  }, [slug, event, draft, onSaved, saved]);
   const { saving, dirty, saveError, touch, settle, handleSave } = useRecordAutosave({
     enabled: !creating, loading: false, sig: JSON.stringify(draft), blocked, write, failText: W.say.failed,
   });
@@ -92,6 +110,40 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
     onClose();
   };
 
+  // The section's ask: adding, the draft's place and days as typed; editing, the event as saved.
+  const creatingAsk: FieldTimeAsk | null = draft.venueId && isCalendarDate(draft.startsOn)
+    ? { venueId: draft.venueId, startsOn: draft.startsOn, endsOn: draft.severalDays && isCalendarDate(draft.endsOn) && draft.endsOn > draft.startsOn ? draft.endsOn : draft.startsOn, eventId: null }
+    : null;
+  const editingAsk: FieldTimeAsk | null = saved?.venueId && !saved.cancelledAt
+    ? { venueId: saved.venueId, startsOn: saved.startsOn, endsOn: saved.endsOn, eventId: saved.id } : null;
+  const ask = creating ? creatingAsk : editingAsk;
+  const { read: fieldRead, failed: fieldFailed } = useFieldTime(slug, ask, reloadKey);
+  const rows = useMemo(() => (fieldRead?.days ?? []).flatMap(d => d.rows), [fieldRead]);
+  const mine = useMemo(() => new Set(rows.filter(r => r.state === 'mine').flatMap(r => r.slotIds)), [rows]);
+  // Adding: a tick the new day or place no longer lists (or someone took meanwhile) is dropped, never sent.
+  useEffect(() => {
+    if (!creating) return;
+    const open = new Set(rows.filter(r => r.state === 'open').flatMap(r => r.slotIds));
+    setPicked(p => (([...p].every(id => open.has(id))) ? p : new Set([...p].filter(id => open.has(id)))));
+  }, [creating, rows]);
+  const ticked = creating ? picked : mine;
+  const takes = F.takes(rows.filter(r => r.state !== 'held' && r.slotIds.every(id => ticked.has(id))));
+
+  async function toggle(row: FieldRow, on: boolean) {
+    setTickError(null);
+    const next = new Set(ticked);
+    for (const id of row.slotIds) { if (on) next.add(id); else next.delete(id); }
+    if (creating) { setPicked(next); return; }
+    if (ticking || !saved) return;
+    setTicking(true);
+    // A change to what it holds now (the server applies it), never the whole set as this read last saw it.
+    const r = await sendEvent(eventsApi(slug, `/${saved.id}/field-time`), 'PUT', on ? { take: row.slotIds } : { letGo: row.slotIds });
+    setTicking(false);
+    if (!r.ok) setTickError(r.error);
+    setLetGo(null);
+    setReloadKey(k => k + 1);
+  }
+
   async function add() {
     if (busy) return;
     setTried(true);
@@ -102,13 +154,14 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
       return;
     }
     setBusy(true);
-    const r = await sendEvent(eventsApi(slug), 'POST', draft);
+    const r = await sendEvent(eventsApi(slug), 'POST', { ...draft, slotIds: [...picked] });
     // A landed save keeps `busy` on: the host navigates with this window still open (KitDialog's rule), and a second press
     // in that gap must not make a second event (/review 2026-11-27).
     if (!r.ok) {
       setBusy(false);
       setServerErrors(r.fieldErrors);
-      if (Object.keys(r.fieldErrors).length === 0) setFormError(r.error);
+      if (r.fieldErrors.fieldTime) { setTickError(r.fieldErrors.fieldTime); setReloadKey(k => k + 1); }
+      else if (Object.keys(r.fieldErrors).length === 0) setFormError(r.error);
       return;
     }
     if (r.event) onAdded?.(r.event);
@@ -175,6 +228,9 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
         {errLine('venueId')}
       </div>
 
+      <FieldTimeBlock read={fieldRead} failed={fieldFailed} picked={ticked} busy={ticking} notice={creating ? null : letGo}
+        error={tickError} onToggle={(row, on) => void toggle(row, on)} />
+
       <fieldset className={css.choices}>
         <legend className={css.sectionHead}>{W.window.shownTo}</legend>
         {EVENT_SHOWN_TO.map(s => (
@@ -240,6 +296,7 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
         onClose={() => void leave()}
         edit={creating ? undefined : { editing: true, label: W.window.doneEditing, disabled: saving, onToggle: () => void leave() }}
         status={creating ? undefined : <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} />}
+        footerStart={creating && takes ? <span className={css.footLine}>{takes}</span> : undefined}
         footer={creating ? (
           <>
             <DialogCancel>{W.window.cancel}</DialogCancel>

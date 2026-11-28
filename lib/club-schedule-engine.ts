@@ -547,7 +547,14 @@ export interface EngineInput {
   teamBookings: ReadonlyMap<string, readonly TeamBooking[]>;
   /** Slot key → the teams it keeps (locked, or moved by hand): a regenerate never moves them (Ask 19). */
   fixed: ReadonlyMap<string, readonly string[]>;
+  /** Slots held by a club event (Board Ready Stage 5 Part 2): kept (in `fixed`, with no team) and never a team's seat — the
+   *  shares never count them, so no team reads short for time it could never have. */
+  outside?: ReadonlySet<string>;
 }
+
+/** The slots a team could hold: every slot but a club event's (`EngineInput.outside`). The one filter the shares read. */
+export const seatSlots = <S extends { key: string }>(slots: readonly S[], outside?: ReadonlySet<string> | null): S[] =>
+  outside?.size ? slots.filter(s => !outside.has(s.key)) : [...slots];
 
 interface Rules {
   eligible(team: EngineTeam, slot: Slot): boolean;
@@ -737,11 +744,12 @@ function prepare(input: EngineInput) {
   for (const s of slots) {
     // A held slot is left out — unless it is KEPT (locked or moved by hand): its teams are counted toward their shares.
     if (settings.rules.avoidBookings && input.held.has(s.key) && !input.fixed.has(s.key)) continue;
+    if (input.outside?.has(s.key)) continue; // a club event's: kept, no team's seat
     if (!seatsByWeek.has(s.week)) { seatsByWeek.set(s.week, []); weeks.push(s.week); }
     seatsByWeek.get(s.week)!.push({ slot: s });
   }
   weeks.sort();
-  const targets = shareTargets(input.teams, settings, seatCounts(slots, settings, input.held, input.fixed));
+  const targets = shareTargets(input.teams, settings, seatCounts(seatSlots(slots, input.outside), settings, input.held, input.fixed));
   return { weeks, seatsByWeek, targets, sharing: sharingPools(settings.rules.sharing, input.teams) };
 }
 

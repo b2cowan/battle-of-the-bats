@@ -31,6 +31,7 @@ const KIND_WORD: Record<ClashBookingKind, string> = {
   game: 'game',
   tryout: 'tryout',
   team_event: 'team event',
+  club_event: 'club event',
 };
 
 /** "a" or "an" before a name — by sound, so "a UAT Rep Club …" and "an Eastview Classic …" both read right. */
@@ -45,6 +46,10 @@ function article(name: string): string {
 export function clashOtherName(o: Pick<ClashOther, 'program' | 'ownerName' | 'kind'>): string {
   const word = KIND_WORD[o.kind] ?? 'booking';
   if (o.program === 'rep') return `${o.ownerName} ${word}`;
+  // A club event is named by its own name, its kind in brackets so the name stays whole in a sentence and in a list
+  // (/marketing 2026-11-28): "Diamond 2 is booked by Opening day (a club event), 10:00 a.m.–1:00 p.m.".
+  // /legal 2026-11-28: a reader who doesn't open Events is never told an event's name (the pool gives it none).
+  if (o.program === 'event') return o.ownerName ? `${o.ownerName} (a club event)` : 'a club event';
   return `${article(o.ownerName)} ${o.ownerName} ${word}`;
 }
 

@@ -17,6 +17,8 @@ import { maskProp, maskSuffix, type FieldSections } from './field-parts.ts';
 export type LeagueClubHolder =
   | { kind: 'house_league'; use: LeagueUse | null; otherSeason: boolean }
   | { kind: 'rep'; teams: string[] | null }
+  /** A club event holds it (Board Ready Stage 5 Part 2, mig 562): named, never house league's to use. */
+  | { kind: 'event'; name: string }
   | { kind: 'open' };
 
 export interface LeagueClubSlot {
@@ -57,6 +59,9 @@ export interface LeagueClubSchedule {
 export interface RawClubSlot {
   id: string; venueId: string; facilityId: string | null; sectionMask?: number; startsAt: string; day: string; weekday: number;
   startClock: string; endClock: string; teamIds: string[]; houseLeague: boolean; removed: boolean;
+  /** The club event holding it, by name (null: none), and its id (a run is one event's). */
+  event?: string | null;
+  eventId?: string | null;
 }
 
 const DAY_NAMES = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -80,7 +85,7 @@ export function projectClubSlots(p: {
   inSeason: (day: string) => boolean;
 }): LeagueClubSlot[] {
   const live = p.slots.filter(s => !s.removed);
-  const holderKey = (s: RawClubSlot) => (s.houseLeague ? 'house_league' : s.teamIds.length ? [...s.teamIds].sort().join(',') : 'open');
+  const holderKey = (s: RawClubSlot) => (s.houseLeague ? 'house_league' : s.eventId ? `event:${s.eventId}` : s.teamIds.length ? [...s.teamIds].sort().join(',') : 'open');
   // A run is one weekday, clock, place (its part included: side A's run is not side B's) and holder.
   const runKey = (s: RawClubSlot) => `${s.weekday}|${s.startClock}|${s.venueId}|${s.facilityId ?? ''}${maskSuffix(s.sectionMask)}|${holderKey(s)}`;
   const runs = new Map<string, string[]>();
@@ -92,6 +97,7 @@ export function projectClubSlots(p: {
       const otherSeason = !!u && u.seasonId !== p.seasonId;
       const holder: LeagueClubHolder = s.houseLeague
         ? { kind: 'house_league', use: u && !otherSeason ? u.use : null, otherSeason }
+        : s.event ? { kind: 'event', name: s.event }
         : s.teamIds.length
           ? { kind: 'rep', teams: p.teamName ? s.teamIds.map(id => p.teamName!.get(id) ?? '').filter(Boolean) : null }
           : { kind: 'open' };

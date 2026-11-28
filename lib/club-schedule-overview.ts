@@ -3,7 +3,7 @@ import { utcToZonedInputs } from './timezone';
 import { slotRowKey, type PlaceRow, type ScheduleAsk, type SlotView } from './club-schedule-view';
 import { SCHEDULE_SCREEN_WORDS as W } from './club-schedule-words';
 import { takenCountWords } from './permit-words';
-import { isProgramHolder } from './club-schedule-holders';
+import { isTeamHolder } from './club-schedule-holders';
 import type { ScheduleOutside } from './permit-dates-off-view';
 
 export interface OverviewDate {
@@ -130,7 +130,7 @@ export function scheduleOutsideWords(
   const days = outside.days.map(d => d.day);
   const keys = new Set(outside.days.flatMap(d => d.slotKeys));
   const onDays = view.slots.filter(x => keys.has(x.key));
-  const practices = onDays.flatMap(x => x.teamIds.filter(t => !isProgramHolder(t)).map(t => `${t}|${x.day}`));
+  const practices = onDays.flatMap(x => x.teamIds.filter(isTeamHolder).map(t => `${t}|${x.day}`));
   const on = new Set(practices);
   const teamIds = view.teams.map(t => t.id).filter(id => days.some(d => on.has(`${id}|${d}`)));
   const everyDay = teamIds.every(t => days.every(d => on.has(`${t}|${d}`)));

@@ -179,6 +179,7 @@ const STAYS: Record<string, string> = {
   photo_placements: 'where a club photo shows on the club’s site (Club Website Stage 3 mig 559); follows its photo, which stays',
   photo_answers: 'a family’s answer to ONE club’s photo question (Club Website Stage 3 mig 559); consent to one club never moves to another',
   photo_storage_removals: 'club photo files still to delete; a path, never moved (Club Website Stage 3 mig 559)',
+  photo_send_refusals: 'a club’s record that a coach’s send met its full photo shelf (Club Website Stage 3 mig 563); a Coaches Portal has no photo shelf, so it holds none',
   // ── Org-level setup a Coaches Portal does not use ────────────────────────────────────────────
   org_budget_lines: 'the club-side org budget (a Coaches Portal has none); moved rows that pointed at one are cleared',
   org_fiscal_years: 'the club’s fiscal years (mig 318) — the years its own plan and books are closed by; a team’s money runs on seasons, never fiscal years, so a Coaches Portal has none to move',
@@ -206,6 +207,7 @@ const STAYS: Record<string, string> = {
   // Club Tier Stage 11b (migs 392–393): house league as a holder of the club's time. A Coaches Portal has no club
   // schedule and no house league, so nothing moves.
   club_schedule_slot_programs: 'which club schedule slots house league holds (Club Tier 11b); a Coaches Portal holds none',
+  club_schedule_slot_events: 'which club schedule slots a club event holds (Board Ready Stage 5 Part 2, mig 562); a Coaches Portal holds none',
   league_slot_uses: 'how a league admin divided house league’s club time (Club Tier 11b); a Coaches Portal has no house league',
   league_practice_time: 'a house-league division’s Practice time settings (Club Tier 11b); a Coaches Portal has no house league',
   league_practice_rules: 'a house-league season’s same-time rules (Club schedules Stage 3, mig 560); a Coaches Portal has no house league',

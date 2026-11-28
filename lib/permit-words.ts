@@ -240,6 +240,8 @@ export const usedPercent = (booked: number, held: number) => `${Math.round(usedR
 function heldUnusedPart(h: HeldUnused, withHours: boolean): string {
   const of = withHours ? `${hoursWords(h.minutes)} of ` : '';
   if (h.holds === 'house_league') return `${of}house-league time on ${h.by} not given out`;
+  // A club event's slot is Booked (its field time is a booking, mig 562), so it is never unused; said plainly if it ever is.
+  if (h.holds === 'event') return `${of}club-event time on ${h.by}`;
   // "waiting to be sent", not "given to teams": the sentence says no team has it yet (the Stage 2 /marketing pass, 2026-11-27).
   if (h.holds === 'teams') return `${withHours ? `${hoursWords(h.minutes)} ` : 'time '}on ${h.by} waiting to be sent`;
   return `${of}open slots on ${h.by}`;
@@ -540,10 +542,10 @@ export function dayWithWeekday(day: string): string {
 }
 
 /** A booking a date off took, as the notice and the form count it: its program and kind. */
-export interface TakenKind { program: 'rep' | 'league' | 'tournament'; kind: 'practice' | 'game' | 'tryout' | 'team_event' }
+export interface TakenKind { program: 'rep' | 'league' | 'tournament' | 'event'; kind: 'practice' | 'game' | 'tryout' | 'team_event' | 'club_event' }
 
-/** The chip on a notice row: Game, Practice, Tryout or Team event. */
-export const takenChip = (k: TakenKind['kind']) => ({ practice: 'Practice', game: 'Game', tryout: 'Tryout', team_event: 'Team event' })[k];
+/** The chip on a notice row: Game, Practice, Tryout, Team event or Club event (a club event's field time, mig 562). */
+export const takenChip = (k: TakenKind['kind']) => ({ practice: 'Practice', game: 'Game', tryout: 'Tryout', team_event: 'Team event', club_event: 'Club event' })[k];
 
 const TAKEN_ORDER: [string, string, (b: TakenKind) => boolean][] = [
   ['practice', 'practices', b => b.kind === 'practice' && b.program !== 'league'],
@@ -553,6 +555,7 @@ const TAKEN_ORDER: [string, string, (b: TakenKind) => boolean][] = [
   ['tournament game', 'tournament games', b => b.kind === 'game' && b.program === 'tournament'],
   ['tryout', 'tryouts', b => b.kind === 'tryout'],
   ['team event', 'team events', b => b.kind === 'team_event'],
+  ['club event', 'club events', b => b.kind === 'club_event'],
 ];
 
 /** "3 practices and 2 house-league games" — what a day holds, by kind, in `TAKEN_ORDER`: practices, house-league practices

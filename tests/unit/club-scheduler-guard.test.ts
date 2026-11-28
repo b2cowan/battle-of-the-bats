@@ -71,7 +71,8 @@ describe('the scheduler rides League Plus and both Club bands, checked on the se
     assert.match(gate, /const leaguePlan = hasModuleEntitlement\(ctx\.org, 'module_house_league'\);\s*const houseLeague = leaguePlan && await houseLeagueRuns\(ctx\.org\.id\);/);
     assert.match(gate, /const canSchedule = repTeams \|\| houseLeague;/);
     // House league opening the door never opens the rep teams to a member the owner kept out (11b review).
-    assert.match(gate, /canSchedule, houseLeague, leaguePlan, repTeams \}/);
+    // Board Ready Stage 5 Part 2: whether this member opens Events (Give it to's Club events), held with Events.
+    assert.match(gate, /canSchedule, houseLeague, leaguePlan, repTeams, events: opensEvents\(ctx, ctx\.org\) \}/);
     assert.match(functionBody(readCode('lib/club-schedule-server.ts'), 'readClubTeams'), /if \(opts\.repTeams === false\) return/);
     for (const f of ['app/api/admin/schedules/[scheduleId]/route.ts', 'app/api/admin/schedules/[scheduleId]/send/route.ts', 'app/api/admin/schedules/generate/route.ts']) {
       assert.match(readCode(f), /repTeamsRefusal\(r, loaded\)/, `${f} refuses a rep schedule to a member without Rep Teams`);

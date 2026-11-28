@@ -698,3 +698,14 @@ details.chGroup[open] .chToggle > span + span { display: inline; }
 .findEmpty b { color: var(--text-primary); }
 .findDoors { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
 .foundNote { display: block; margin-top: 0.15rem; font-size: var(--type-support); font-weight: 600; color: var(--badge-warning-ink); }
+
+/* Board Ready Stage 5 Part 2: the slot window's door into an event ("A club event · Open in Events ›"). */
+.inlineDoor { color: var(--home-olive); font-weight: 700; text-decoration: none; }
+.inlineDoor:hover { text-decoration: underline; }
+.inlineDoor:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+/* An event's slot on the grid wears no team colour on its edge (drawing tab 3). */
+.slotEvent { --tc: var(--home-line-strong); }
+@media (max-width: 768px) {
+  /* /ux 390 (2026-11-28): the door is a finger wide on a phone. */
+  .inlineDoor { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+}

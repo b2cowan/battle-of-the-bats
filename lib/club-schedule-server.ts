@@ -17,7 +17,7 @@ import { readAmount } from './club-bill-split';
 import { byFirstHeld, clock, fieldPrices, overlappingBlocks, shareOf, type DateOff, type PlaceUnit } from './permit-time';
 import { permitPlaces, rowOffItsPermit, savedPermitPlaces } from './club-schedule-permit-rows';
 import {
-  ageOf, cutSlots, draftsOn, gameDaysOf, heldSlots, slotPlaceStart, seatCounts, shareTargets, slotKeyOf, slotWeight, teamResults, teamSlotSizes, teamTwice,
+  ageOf, cutSlots, draftsOn, gameDaysOf, heldSlots, slotPlaceStart, seatCounts, seatSlots, shareTargets, slotKeyOf, slotWeight, teamResults, teamSlotSizes, teamTwice,
   type DraftHold, type EngineInput, type EngineTeam, type PoolBooking, type ScheduleBlock, type ScheduleTime, type Slot, type TeamBooking, type TeamResult,
   type WeightOf,
 } from './club-schedule-engine';
@@ -26,12 +26,15 @@ import {
   closingRow, DEFAULT_PRICE_MODE, hourOfScale, paymentPeriods, PRICE_MODES, priceTheBill, pricedMinutes, pricedMinutesByPermit, teamInstallments,
   type BillSlot, type ClosingRow, type Installment, type PaymentPeriod, type KeptRates, type PaymentPlan, type PriceMode, type PricedBill,
 } from './club-schedule-bill';
-import { PART_WORDS, SCHEDULE_REFUSALS as R, houseLeagueUse } from './club-schedule-words';
+import { PART_WORDS, SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS, houseLeagueUse } from './club-schedule-words';
 import { familyClashes, partLabelFor, type FamilyMember, type FamilySlot, type PartRead } from './club-schedule-family';
 import { partIsGone } from './club-schedule-family-send';
 import { clubDay, keptHandBacks, waitingAsksOfSchedule, type KeptHandBack } from './club-hand-back-reads';
 import { scheduleMoney, type ScheduleMoney } from './club-money-reads';
-import { HOUSE_LEAGUE, holdersOf, isProgramHolder, storedHolders, teamsOnly, type ProgramEmbed } from './club-schedule-holders';
+import { HOLDER_EMBEDS, HOUSE_LEAGUE, eventHolder, eventIdOf, holdersOf, isEventHolder, isProgramHolder, keptAsStored, storedHolders, teamsOnly, type EventEmbed, type ProgramEmbed } from './club-schedule-holders';
+import { readEventNames, readGivableEvents } from './club-events-server';
+import { eventTime } from './club-events';
+import { opensEvents } from './club-events-place';
 import { sameTimeRefusal } from './club-schedule-same-time';
 import { readScheduleSlotsIn } from './club-schedule-others-server';
 import { engineSlotOf, leagueKeptSlots, pinnedSlots, slotsWithPinned, timeKeeping, type KeepChange, type Keeping } from './club-schedule-keep';
@@ -85,6 +88,9 @@ export interface SchedulerCtx {
   /** This member opens Rep Teams: the rep teams are offered, and a schedule that hands them time is theirs to change
    *  (/review 2026-10-27 — house league opening the door must not open the rep teams to a member the owner kept out). */
   repTeams: boolean;
+  /** This member opens Events (Board Ready Stage 5 Part 2, ruling 4): Give it to offers the club's events on a slot's day at
+   *  its venue, and an event's slot names it with a door into Events. Held with Events (lib/events-open.ts). */
+  events: boolean;
 }
 
 /** A house-league season that isn't finished: something of house league's to hand time to (the rep teams' "running
@@ -124,7 +130,7 @@ export async function resolveScheduler(req: Request, opts: { write?: boolean } =
   if (opts.write && !canSchedule) {
     return { error: refusal(409, 'nothing_to_schedule', leaguePlan ? R.nothingToScheduleLeague : R.nothingToSchedule) };
   }
-  return { ctx, canMoney: canMoveClubMoney(ctx, ctx.org), canSchedule, houseLeague, leaguePlan, repTeams };
+  return { ctx, canMoney: canMoveClubMoney(ctx, ctx.org), canSchedule, houseLeague, leaguePlan, repTeams, events: opensEvents(ctx, ctx.org) };
 }
 
 /** A database refusal (the floor: mig 326's raises) said in words, never a 500. Null when it isn't one of ours. */
@@ -137,6 +143,8 @@ export function floorRefusal(e: unknown): Response | null {
   if (/\bslot_place\b|\bblock_venue\b|\bblock_facility\b/.test(msg)) return refusal(409, 'place_gone', R.placeGone);
   if (/\bslot_team\b/.test(msg)) return refusal(409, 'team_gone', R.teamGone);
   if (/\bslot_both\b/.test(msg)) return refusal(409, 'slot_both', R.slotBoth);
+  // Give it to › Club events (mig 562): the event isn't at this slot's place on its day, is cancelled, or the slot is gone.
+  if (/\bevent_fit\b|\bevent_cancelled\b|\bevent_owner\b|\bslot_removed\b/.test(msg)) return refusal(409, 'event_not_here', R.eventNotHere);
   if (/\bchanged:/.test(msg)) return refusal(409, 'changed', R.changed);
   // A field's part its split doesn't offer, a part on a permit's block, or one ground named twice in a row (mig 541).
   if (/\bpart_illegal\b|\bpart_on_permit\b|\bpart_overlap\b/.test(msg)) return refusal(409, 'part_gone', R.partGone);
@@ -261,6 +269,8 @@ export interface StoredSlot {
   movedByHand: boolean;
   handedBack: { at: string; by: string | null; teamId: string | null } | null;
   removed: boolean;
+  /** The club event that last let this slot go (mig 562, ruling 7): "Open · was held by Opening day". */
+  letGoBy?: string | null;
 }
 
 export interface LoadedSchedule {
@@ -320,8 +330,8 @@ export async function loadSchedule(orgId: string, scheduleId: string): Promise<L
   const row = data as ScheduleRow;
   const [time, slotRows] = await Promise.all([
     readScheduleTime(orgId, scheduleId, row),
-    fetchAll<{ id: string; org_venue_id: string; facility_id: string | null; section_mask: number | null; block_id: string | null; starts_at: string; ends_at: string; locked: boolean; moved_by_hand: boolean; handed_back_at: string | null; handed_back_by: string | null; handed_back_team_id: string | null; removed_at: string | null; club_schedule_slot_teams: { team_id: string }[] | null; club_schedule_slot_programs: ProgramEmbed }>((a, b) => supabaseAdmin
-      .from('club_schedule_slots').select('id, org_venue_id, facility_id, section_mask, block_id, starts_at, ends_at, locked, moved_by_hand, handed_back_at, handed_back_by, handed_back_team_id, removed_at, club_schedule_slot_teams(team_id), club_schedule_slot_programs(program)')
+    fetchAll<{ id: string; org_venue_id: string; facility_id: string | null; section_mask: number | null; block_id: string | null; starts_at: string; ends_at: string; locked: boolean; moved_by_hand: boolean; handed_back_at: string | null; handed_back_by: string | null; handed_back_team_id: string | null; removed_at: string | null; club_schedule_slot_teams: { team_id: string }[] | null; club_schedule_slot_programs: ProgramEmbed; club_schedule_slot_events: EventEmbed; let_go_by_event: string | null }>((a, b) => supabaseAdmin
+      .from('club_schedule_slots').select(`id, org_venue_id, facility_id, section_mask, block_id, starts_at, ends_at, locked, moved_by_hand, handed_back_at, handed_back_by, handed_back_team_id, removed_at, let_go_by_event, ${HOLDER_EMBEDS}`)
       .eq('org_id', orgId).eq('schedule_id', scheduleId).order('starts_at').order('id').range(a, b)),
   ]);
   const read = readScheduleSettings(row.settings);
@@ -338,6 +348,7 @@ export async function loadSchedule(orgId: string, scheduleId: string): Promise<L
       locked: s.locked, movedByHand: s.moved_by_hand,
       handedBack: s.handed_back_at ? { at: s.handed_back_at, by: s.handed_back_by, teamId: s.handed_back_team_id } : null,
       removed: !!s.removed_at,
+      letGoBy: s.let_go_by_event ?? null,
     })),
   };
 }
@@ -641,10 +652,10 @@ async function familyMembers(orgId: string, root: string, except: string | null)
   // A slot taken off but not yet sent (`removed_at` set) still holds its PLACE until Send the changes lands, so the cut must
   // not offer it. (Mig 541's overlap floor ignores removed rows, so this is stricter than the database, deliberately: a
   // taken-off slot comes back if the change is undone.) It holds no TEAM (its teams go with it).
-  const slots = await fetchAll<{ id: string; schedule_id: string; org_venue_id: string; facility_id: string | null; section_mask: number | null; starts_at: string; ends_at: string; removed_at: string | null; club_schedule_slot_teams: { team_id: string }[] | null; club_schedule_slot_programs: ProgramEmbed; club_schedules: { name: string; part_label: string | null } | null }>((a, b) => {
+  const slots = await fetchAll<{ id: string; schedule_id: string; org_venue_id: string; facility_id: string | null; section_mask: number | null; starts_at: string; ends_at: string; removed_at: string | null; club_schedule_slot_teams: { team_id: string }[] | null; club_schedule_slot_programs: ProgramEmbed; club_schedule_slot_events: EventEmbed; club_schedules: { name: string; part_label: string | null } | null }>((a, b) => {
     const read = supabaseAdmin
       .from('club_schedule_slots')
-      .select('id, schedule_id, org_venue_id, facility_id, section_mask, starts_at, ends_at, removed_at, club_schedule_slot_teams(team_id), club_schedule_slot_programs(program), club_schedules(name, part_label)')
+      .select(`id, schedule_id, org_venue_id, facility_id, section_mask, starts_at, ends_at, removed_at, ${HOLDER_EMBEDS}, club_schedules(name, part_label)`)
       .eq('org_id', orgId).eq('family_id', root);
     return (except ? read.neq('schedule_id', except) : read).order('id').range(a, b);
   });
@@ -778,7 +789,8 @@ export async function buildEngineInput(orgId: string, p: {
   const pinnedKeys = new Set(p.keep?.pinned.map(s => s.key) ?? []);
   const leagueSaved = new Set<string>();
   for (const s of p.storedSlots) {
-    const byHand = pinnedKeys.has(s.key) || (!s.removed && (s.locked || s.movedByHand));
+    // A club event's slot is kept as a locked one is (Board Ready Stage 5 Part 2, F8): the engine never assigns it.
+    const byHand = pinnedKeys.has(s.key) || keptAsStored(s);
     // House league's saved games and practices keep their slot too (a dropped, unsent one whose time is back included).
     const forLeague = !byHand && saved.get(s.key)?.id === s.id;
     if (forLeague) leagueSaved.add(s.key);
@@ -787,6 +799,7 @@ export async function buildEngineInput(orgId: string, p: {
   const input: EngineInput = {
     slots: checked.slots, teams: ticked, settings: p.settings, held: heldSlots(checked.slots, ctx.pool, ctx.mineSince),
     teamBookings: ctx.teamBookings, fixed,
+    outside: new Set(p.storedSlots.filter(s => !s.removed && s.teamIds.some(isEventHolder)).map(s => s.key)),
   };
   // Another schedule's draft on a slot's ground: the drafts step's warning (Session 2D), by slot key.
   return { ok: true, input, prices: ctx.prices, places: ctx.places, pool: ctx.pool, draftsOn: draftsOn(checked.slots, ctx.drafts), leagueSaved };
@@ -842,11 +855,16 @@ export interface SlotView {
    *  given yet), and the teams with a practice on it still to come (k5 names them before the club takes it back). `games`:
    *  the division's games on it still to come and on (House League 9d-2b Part 5; k5's games half) — null when none. */
   houseLeague?: HouseLeagueSlot | null;
+  /** Open, and a club event let it go (mig 562, ruling 7): "Open · was held by {name}". Null otherwise. */
+  letGoBy?: string | null;
   /** On the family's page (Phase 8, `familyShown`): the added part it belongs to (null: the schedule itself), and whether
    *  that part is still to be sent (the grid's soft olive). Never set on a schedule's own view. */
   partId?: string | null;
   unsent?: boolean;
 }
+
+/** A club event Give it to may offer (Board Ready Stage 5 Part 2). */
+export interface GivableEvent { id: string; name: string; startsOn: string; endsOn: string; venueId: string; when: string }
 
 export interface BillView {
   lineId: string | null; permitId: string | null; amount: number | null; plan: PaymentPlan; firstDue: string | null; dates: string[] | null;
@@ -990,6 +1008,14 @@ export interface ScheduleView {
   canMoney: boolean;
   /** The club has house league: a slot's Give it to offers House league under Programs (Stage 11b, h3). */
   houseLeague: boolean;
+  /** Board Ready Stage 5 Part 2: each club event holding a slot here, by its holder id (`event:{id}`), with its name — the
+   *  grid's holder line and the slot window's "Held by". */
+  eventNames: Record<string, string>;
+  /** The club's events Give it to may offer here (ruling 4), for a reader who opens Events: not cancelled, at one of the
+   *  schedule's venues, on one of its days. The window lists a slot only its own day's events at its venue. Empty otherwise. */
+  events: GivableEvent[];
+  /** The reader opens Events: an event's slot carries a door into it. */
+  opensEvents: boolean;
   /** The asks waiting on this schedule, oldest first (Stage 11d part B — the callout, the ringed Sundays, the slot window). */
   asks: ScheduleAsk[];
   /** MONEY — null unless `canMoney` and the schedule has made its bill: what each team pays for its time, in cents (its
@@ -1084,7 +1110,7 @@ function ruleGameDays(rules: readonly { teamIds: readonly string[]; groupIds: re
 }
 
 /** THE SCHEDULE'S PAGE: the schedule, its time, every slot (held and clashing marked), fairness, the bill. */
-export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMoney: boolean, opts: { houseLeague?: boolean; familySlotIds?: readonly string[] } = {}): Promise<ScheduleView> {
+export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMoney: boolean, opts: { houseLeague?: boolean; familySlotIds?: readonly string[]; events?: boolean } = {}): Promise<ScheduleView> {
   const row = loaded.row;
   const permitId = pricePermitOf(row);
   const live = loaded.slots.filter(s => !s.removed);
@@ -1126,7 +1152,14 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
   const billSlots = billSlotsOf(slots, assignments, ctx.prices.priceKeyOf);
   const pricing = canMoney ? schedulePricing(row, ctx.prices, billSlots, permitId) : null;
   const held = heldSlots(slots, ctx.pool, ctx.mineSince);
-  const houseLeagueOf = await houseLeagueSlots(orgId, stored.filter(s => s.teamIds.some(isProgramHolder)).map(s => s.id));
+  const placeIdsHere = [...new Set([...loaded.time.blocks.map(b => b.venueId), ...stored.map(s => s.venueId)])];
+  const [houseLeagueOf, eventNameOf, givable] = await Promise.all([
+    houseLeagueSlots(orgId, stored.filter(s => s.teamIds.some(isProgramHolder)).map(s => s.id)),
+    // Board Ready Stage 5 Part 2: the events holding slots here are named whoever reads (the slot is theirs either way);
+    // Give it to's events only for a reader who opens Events.
+    readEventNames(orgId, stored.flatMap(s => s.teamIds.filter(isEventHolder).map(h => eventIdOf(h)!))),
+    opts.events ? readGivableEvents(orgId, placeIdsHere, row.starts_on, row.ends_on) : Promise.resolve([]),
+  ]);
   const teamById = new Map(teams.map(t => [t.id, t]));
   const ticked = loaded.settings.teamIds.map(id => teamById.get(id)).filter((t): t is ClubTeam => !!t);
   const tickedIds = new Set(ticked.map(t => t.id));
@@ -1134,13 +1167,16 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
   const allTeams = [...ticked, ...inSlots];
   const avoid = loaded.settings.rules.avoidBookings;
   // A slot locked or moved by hand is kept whatever holds it: it counts as a seat, never as left out.
-  const kept = new Set(stored.filter(s => s.locked || s.movedByHand).map(s => s.key));
-  const counts = seatCounts(slots, loaded.settings, held, kept);
+  const kept = new Set(stored.filter(keptAsStored).map(s => s.key));
+  // A club event's slot is kept, but no team's seat (Board Ready Stage 5 Part 2): the shares leave it out.
+  const eventKeys = new Set(stored.filter(s => s.teamIds.some(isEventHolder)).map(s => s.key));
+  const seatable = seatSlots(slots, eventKeys);
+  const counts = seatCounts(seatable, loaded.settings, held, kept);
   const seats = counts.capacity;
-  const targets = shareTargets(ticked, loaded.settings, counts, { sizeOf: teamSlotSizes(slots, ticked, loaded.settings.rules) });
+  const targets = shareTargets(ticked, loaded.settings, counts, { sizeOf: teamSlotSizes(seatable, ticked, loaded.settings.rules) });
   const results = teamResults(slots, assignments, allTeams, targets);
   // Slots given to a team — a shared slot once (Stage 11c: "Handed out 250 of 300").
-  const handedOut = stored.filter(s => s.teamIds.length > 0).length;
+  const handedOut = stored.filter(s => s.teamIds.length > 0 && !eventKeys.has(s.key)).length;
   const clashes = slots.filter(s => held.has(s.key) && (assignments.get(s.key) ?? []).length).length;
   const placeIds = [...new Set(loaded.time.blocks.map(b => b.venueId))];
   return {
@@ -1172,6 +1208,7 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
         heldBy: h ? { ownerName: h.ownerName, kind: h.kind ?? null } : null,
         clash: !!h && s.teamIds.length > 0,
         houseLeague: s.teamIds.some(isProgramHolder) ? houseLeagueOf.get(s.id) ?? { use: null, division: null, practiceTeams: [], games: null } : null,
+        letGoBy: s.teamIds.length ? null : s.letGoBy ?? null,
       };
     }),
     fairness: {
@@ -1189,6 +1226,10 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
     fromPermits: fromIds.filter(id => names.has(id)).map(id => ({ id, name: names.get(id)! })),
     canMoney,
     houseLeague: !!opts.houseLeague,
+    opensEvents: !!opts.events,
+    // Named only to a reader who opens Events (/review 2026-11-28, the /legal rule for clash lines): else "A club event".
+    eventNames: Object.fromEntries([...eventNameOf].map(([id, e]) => [eventHolder(id), opts.events ? e.name : SCHEDULE_SCREEN_WORDS.aClubEvent])),
+    events: givable.map(e => ({ id: e.id, name: e.name, startsOn: e.startsOn, endsOn: e.endsOn, venueId: e.venueId, when: eventTime({ allDay: e.allDay, startTime: e.startTime, endTime: e.endTime }) })),
     // An ask with no Sunday left to count (every one started, or came back to the team) lapses at the next sweep, and
     // Accept refuses it: a callout whose Answer can only refuse is a dead end, so it isn't shown (Payment requests keeps it).
     asks: waiting.filter(a => a.count > 0).map(a => ({
@@ -1214,7 +1255,7 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
  * changes waiting for Send the changes, as Needs attention lists them.
  */
 export async function readParts(orgId: string, parent: LoadedSchedule, opts: {
-  houseLeague?: boolean; canMoney?: boolean;
+  houseLeague?: boolean; canMoney?: boolean; events?: boolean;
   /** False: a reader who can't open Rep Teams is not shown a part that holds rep teams (the parent's own gate, for each part). */
   repTeams?: boolean;
   changesOf?: (part: LoadedSchedule) => Promise<{ teams: PartRead['changes'] }>;
@@ -1228,7 +1269,7 @@ export async function readParts(orgId: string, parent: LoadedSchedule, opts: {
   if (!loaded.length) return { parts: [], familySlotIds: [] };
   const familySlotIds = [parent, ...loaded].flatMap(l => l.slots.map(s => s.id));
   const [views, changes] = await Promise.all([
-    Promise.all(loaded.map(l => scheduleView(orgId, l, !!opts.canMoney, { houseLeague: opts.houseLeague, familySlotIds }))),
+    Promise.all(loaded.map(l => scheduleView(orgId, l, !!opts.canMoney, { houseLeague: opts.houseLeague, familySlotIds, events: opts.events }))),
     Promise.all(loaded.map(l => (opts.changesOf && l.row.state === 'final' && l.row.changed_since_sent ? opts.changesOf(l) : Promise.resolve(null)))),
   ]);
   return {
@@ -1270,8 +1311,8 @@ export async function scheduleList(orgId: string): Promise<ScheduleListRow[]> {
   const [blocks, slots, places] = await Promise.all([
     fetchAllIn<{ schedule_id: string; org_venue_id: string; org_time_block_facilities: BlockFacilityRow[] | null }>(ids, (c, a, b) => supabaseAdmin
       .from('org_time_blocks').select('schedule_id, org_venue_id, org_time_block_facilities(facility_id)').eq('org_id', orgId).in('schedule_id', c).order('id').range(a, b)),
-    fetchAllIn<{ schedule_id: string; club_schedule_slot_teams: { team_id: string }[] | null; club_schedule_slot_programs: ProgramEmbed }>(ids, (c, a, b) => supabaseAdmin
-      .from('club_schedule_slots').select('schedule_id, club_schedule_slot_teams(team_id), club_schedule_slot_programs(program)').eq('org_id', orgId).in('schedule_id', c).is('removed_at', null).order('id').range(a, b)),
+    fetchAllIn<{ schedule_id: string; club_schedule_slot_teams: { team_id: string }[] | null; club_schedule_slot_programs: ProgramEmbed; club_schedule_slot_events: EventEmbed }>(ids, (c, a, b) => supabaseAdmin
+      .from('club_schedule_slots').select(`schedule_id, ${HOLDER_EMBEDS}`).eq('org_id', orgId).in('schedule_id', c).is('removed_at', null).order('id').range(a, b)),
     readClubPlaces(orgId),
   ]);
   const nameOf = await resolvePersonNamer(orgId, rows.map(r => r.sent_by));
@@ -1328,8 +1369,9 @@ export function timePayload(time: ScheduleTime & { blockIds?: (string | null)[] 
 export function slotsPayload(slots: readonly Slot[], assignments: ReadonlyMap<string, readonly string[]>, kept: ReadonlyMap<string, StoredSlot>) {
   return slots.map(s => {
     const k = kept.get(s.key);
-    // House league goes as the slot's program, never as a team (Stage 11b; the floor refuses both, `slot_both`).
-    const held = storedHolders(k && (k.locked || k.movedByHand) ? k.teamIds : [...(assignments.get(s.key) ?? [])]);
+    // House league goes as the slot's program, never as a team (Stage 11b; the floor refuses both, `slot_both`). A club
+    // event's slot keeps its event (F8): the save never writes the event table, so the hold stays as long as the slot does.
+    const held = storedHolders(k && keptAsStored(k) ? k.teamIds : [...(assignments.get(s.key) ?? [])]);
     return {
       venueId: s.venueId, facilityId: s.facilityId, sectionMask: maskOf(s.sectionMask), startsAt: new Date(s.startMs).toISOString(), endsAt: new Date(s.endMs).toISOString(),
       blockIndex: s.blockIndex,

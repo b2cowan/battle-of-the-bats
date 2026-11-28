@@ -17,6 +17,8 @@ import { tournamentToday } from '@/lib/timezone';
 import { DEFAULT_PRICE_MODE } from '@/lib/club-schedule-bill';
 import { slotWeight } from '@/lib/club-schedule-engine';
 import type { KeepChange } from '@/lib/club-schedule-keep';
+import { eventIdOf, isEventHolder, keptAsStored, teamsOnly } from '@/lib/club-schedule-holders';
+import { isUuid } from '@/lib/utils';
 
 // ---------------------------------------------------------------------------
 // ONE SCHEDULE (Club Tier Stage 11a, part A — hub K4MPu4ni53Ct7yrDcmWJd9 → Stages 10 + 11, specimens 6–10, 14).
@@ -96,9 +98,9 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     return NextResponse.json({ outside, version: loaded.row.version }, noStore);
   }
   // Its added parts first: their slot ids are the family's, which neither view reads as a booking (Phase 8).
-  const family = await readParts(r.ctx.org.id, loaded, { houseLeague: r.houseLeague, canMoney: r.canMoney, repTeams: r.repTeams, changesOf: part => changesSummary(r, part) });
+  const family = await readParts(r.ctx.org.id, loaded, { houseLeague: r.houseLeague, canMoney: r.canMoney, repTeams: r.repTeams, events: r.events, changesOf: part => changesSummary(r, part) });
   const [view, replies, log, changes] = await Promise.all([
-    scheduleView(r.ctx.org.id, loaded, r.canMoney, { houseLeague: r.houseLeague, familySlotIds: family.familySlotIds }),
+    scheduleView(r.ctx.org.id, loaded, r.canMoney, { houseLeague: r.houseLeague, familySlotIds: family.familySlotIds, events: r.events }),
     scheduleReplies(r.ctx.org.id, scheduleId),
     familySendLog(r.ctx.org.id, scheduleId),
     loaded.row.changed_since_sent ? changesSummary(r, loaded) : Promise.resolve({ teams: [] }),
@@ -134,7 +136,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
       familyOthers(orgId, loaded.row),
     ]);
     if (gone) return gone;
-    const kept = new Map(loaded.slots.filter(s => !s.removed && (s.locked || s.movedByHand)).map(s => [s.key, s]));
+    // Locked, moved by hand, or a club event's (F8): kept exactly as stored.
+    const kept = new Map(loaded.slots.filter(keptAsStored).map(s => [s.key, s]));
     // A regenerate keeps house league on every slot it has a saved game or practice on, whatever the draft says of it.
     if (change.kind === 'regenerate') {
       for (const [key, s] of await savedForHouseLeague(orgId, loaded.slots, req.settings.teamIds)) if (!kept.has(key)) kept.set(key, s);
@@ -206,6 +209,12 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
         crowds ? schedulePrices(orgId, loaded) : null,
       ]);
       const running = new Set(teams.filter(x => x.season).map(x => x.id));
+      // Give it to › Club events (Board Ready Stage 5 Part 2, ruling 4): an event holds a slot ALONE, given by a member who
+      // opens Events. Whether it FITS (its venue, one of its days, not cancelled) is the database's one rule (mig 562's trigger,
+      // `event_fit`), said as `event_not_here` by `floorRefusal` — never a second copy here.
+      const eventHolderOk = (ids: readonly unknown[]) =>
+        !ids.some(x => typeof x === 'string' && isEventHolder(x))
+        || (r.events && ids.length === 1 && isUuid(eventIdOf(ids[0] as string) ?? ''));
       // A team already on the schedule may stay where it is (its season ended mid-schedule): only NEW time needs a season.
       const onSchedule = new Set(loaded.slots.filter(s => !s.removed).flatMap(s => s.teamIds));
       const edits: { slotId: string; teamIds?: string[]; locked?: boolean; movedByHand?: boolean }[] = [];
@@ -214,8 +223,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
         const edit: (typeof edits)[number] = { slotId: e.slotId };
         if (undo) {
           // Put back exactly as it was before the move the notice names (its teams, its lock, whether a hand moved it).
-          if (!Array.isArray(e.teamIds) || !e.teamIds.every(x => typeof x === 'string' && (running.has(x) || onSchedule.has(x)))
-            || typeof e.locked !== 'boolean' || typeof e.movedByHand !== 'boolean') {
+          if (!Array.isArray(e.teamIds) || !e.teamIds.every(x => typeof x === 'string' && (running.has(x) || onSchedule.has(x) || isEventHolder(x)))
+            || !eventHolderOk(e.teamIds) || typeof e.locked !== 'boolean' || typeof e.movedByHand !== 'boolean') {
             return schedulerRefusal(409, 'changed', R.changed);
           }
           edits.push({ slotId: e.slotId, teamIds: [...new Set(e.teamIds as string[])], locked: e.locked, movedByHand: e.movedByHand });
@@ -223,7 +232,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
         }
         if (e.teamIds !== undefined) {
           const here = new Set(bySlot.get(e.slotId)!.teamIds);
-          if (!Array.isArray(e.teamIds) || !e.teamIds.every(x => typeof x === 'string' && (running.has(x) || here.has(x)))) {
+          if (Array.isArray(e.teamIds) && !eventHolderOk(e.teamIds)) return schedulerRefusal(409, 'event_not_here', R.eventNotHere);
+          if (!Array.isArray(e.teamIds) || !e.teamIds.every(x => typeof x === 'string' && (running.has(x) || here.has(x) || isEventHolder(x)))) {
             return schedulerRefusal(409, 'team_not_running', 'That team has no season running, so it can’t be given time. Start its season first.');
           }
           edit.teamIds = [...new Set(e.teamIds as string[])];
@@ -251,17 +261,18 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
         const own = new Set(loaded.settings.teamIds);
         for (const x of edits) {
           const here = new Set(bySlot.get(x.slotId)!.teamIds);
-          if (x.teamIds?.some(t => !own.has(t) && !here.has(t))) return schedulerRefusal(409, 'team_not_in_part', PART_WORDS.teamNotInPart(label));
+          if (teamsOnly(x.teamIds ?? []).some(t => !own.has(t) && !here.has(t))) return schedulerRefusal(409, 'team_not_in_part', PART_WORDS.teamNotInPart(label));
         }
       }
       // A team the rest of the family already has then (the schedule it was added to, or another part).
-      const given = edits.filter(x => x.teamIds?.length);
+      // A team's time only: an event holds no team (it is never "twice at once").
+      const given = edits.filter(x => teamsOnly(x.teamIds ?? []).length);
       if (given.length) {
         const family = await familyOthers(orgId, loaded.row);
         const nameOf = (id: string) => teams.find(c => c.id === id)?.name ?? 'A team';
         const twice = familyTeamTwice(
           given.map(x => { const s = bySlot.get(x.slotId)!; return { key: s.id, venueId: s.venueId, facilityId: s.facilityId, startMs: Date.parse(s.startsAt), endMs: Date.parse(s.endsAt) }; }),
-          key => given.find(x => x.slotId === key)?.teamIds ?? [], family, nameOf);
+          key => teamsOnly(given.find(x => x.slotId === key)?.teamIds ?? []), family, nameOf);
         if (twice) return schedulerRefusal(409, 'team_twice', twice);
       }
       const saved = await editSlotsStep(orgId, scheduleId, actor, version, edits);

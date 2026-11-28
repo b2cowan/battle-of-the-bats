@@ -50,10 +50,10 @@ import { zonedWallClockToUtc } from './timezone.ts';
 const MIN = 60_000;
 
 /** Which program a booking belongs to. A tryout day is the rep team's (it is that team's diamond time). */
-export type ClashProgram = 'rep' | 'league' | 'tournament';
+export type ClashProgram = 'rep' | 'league' | 'tournament' | 'event';
 
 /** What a booking IS, in the only words another program's reader may see (Ask 5: name, kind, time — nothing else). */
-export type ClashBookingKind = 'practice' | 'game' | 'tryout' | 'team_event';
+export type ClashBookingKind = 'practice' | 'game' | 'tryout' | 'team_event' | 'club_event';
 
 /** The finding kinds — two, for two bookings that meet. A permit's answer is beside them, never one of them (above). */
 export type ClashKind = 'booked_by' | 'busy_then';
@@ -184,6 +184,26 @@ export function tryoutSessionBooking(row: {
     key: `tryout_session:${row.id}`, program: 'rep', owner: `team:${row.team_id}`, ownerName: names.team, kind: 'tryout',
     ...w, ...placed(row.org_venue_id, row.org_venue_facility_id),
     venueName: names.venue ?? null, facilityName: names.facility ?? null,
+  };
+}
+
+/**
+ * A club event's field time (Board Ready Stage 5 Part 2, mig 562): one slot of a club schedule the event holds. It is the
+ * event's ONLY booking (ruling 10): an event with no field time never clashes and makes nothing else clash, so the event
+ * itself (a banquet in a hall) is never a row here. Its slot is `clubSlotOf`, so the schedule that holds it never reads it
+ * as a booking on its own time (the schedule already shows the event as the slot's holder), and the event's several
+ * slots are one owner, never a clash with each other. A cancelled event holds nothing (its hold rows go, mig 562).
+ */
+export function clubEventBooking(h: {
+  slotId: string; eventId: string; startsAt: string; endsAt: string; venueId: string | null; facilityId: string | null; sectionMask?: number | null;
+}, names: { event: string; venue?: string | null; facility?: string | null }): ClubBooking | null {
+  const w = windowOf(h.startsAt, h.endsAt);
+  if (!w) return null;
+  return {
+    key: `club_event:${h.slotId}`, program: 'event', owner: `event:${h.eventId}`, ownerName: names.event, kind: 'club_event',
+    ...w, ...placed(h.venueId, h.facilityId, h.sectionMask),
+    venueName: names.venue ?? null, facilityName: names.facility ?? null,
+    clubSlotOf: h.slotId,
   };
 }
 

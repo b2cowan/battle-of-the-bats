@@ -5,7 +5,7 @@ import { getLeagueSeasons } from './db';
 import { addCalendarDays, formatShortWeekdayDate, orgDayKey, zonedWallClockToUtc } from './timezone';
 import { COACH_GAME_EVENT_TYPES } from './coach-tournament-games';
 import {
-  STRIP_CLOSURE_COLUMNS, firstClosureMatch, isAllDiamonds, markPlaceOfAll, markStanding, placeEntriesValid, repTypedText, stripClosureOf,
+  STRIP_CLOSURE_COLUMNS, closedPlaceName, firstClosureMatch, isAllDiamonds, markPlaceOfAll, markStanding, placeEntriesValid, repTypedText, stripClosureOf,
   type ClosedPlace, type MarkWords, type ClosureScope, type ClosureVerb, type MarkedEventNow, type PlaceMatch, type RepMark, type StripClosure,
 } from './place-closures';
 
@@ -420,4 +420,58 @@ async function practicesAt(orgId: string, places: readonly ClosedPlace[], fromIs
         .order('id').range(a, b)),
   ]);
   return [...league, ...rep].filter(p => at(p.org_venue_id, p.org_venue_facility_id)).length;
+}
+
+// ── A closure an event meets (Board Ready Stage 5 Part 2 ruling 12) ─────────────────────────────────────────────────
+
+/** A closure showing now (not reopened, not past its Until), as an event is matched against it. */
+export interface ShowingClosure {
+  scope: ClosureScope; venueId: string | null; facilityId: string | null; placeName: string | null; facilityName: string | null;
+  firstDay: string; lastDay: string;
+  /** The admin's line for the families' email (admin surfaces only: it never reaches the site). */
+  line: string | null;
+}
+
+/** The club's closures showing now that cover any day of [fromDay, toDay] — ONE read for every event a page shows. */
+export async function closuresShowingIn(orgId: string, fromDay: string, toDay: string, now: Date = new Date()): Promise<ShowingClosure[]> {
+  const { data, error } = await supabaseAdmin.from('org_place_closures')
+    .select('scope, org_venue_id, org_venue_facility_id, place_name, facility_name, first_day, last_day, line')
+    .eq('org_id', orgId).is('reopened_at', null).gt('ends_at', now.toISOString())
+    .lte('first_day', toDay).gte('last_day', fromDay)
+    .order('created_at').order('press_seq');
+  if (error) throw error;
+  type Row = { scope: ClosureScope; org_venue_id: string | null; org_venue_facility_id: string | null; place_name: string | null; facility_name: string | null; first_day: string; last_day: string; line: string | null };
+  return ((data ?? []) as Row[]).map(r => ({
+    scope: r.scope, venueId: r.org_venue_id, facilityId: r.org_venue_facility_id, placeName: r.place_name, facilityName: r.facility_name,
+    firstDay: r.first_day, lastDay: r.last_day, line: r.line,
+  }));
+}
+
+/** The facilities an event holds field time on, by club day (the diamond test below). */
+export function heldFacilitiesByDay(held: readonly { day: string; facilityId: string | null }[]): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const h of held) if (h.facilityId) (out.get(h.day) ?? out.set(h.day, []).get(h.day)!).push(h.facilityId);
+  return out;
+}
+
+/**
+ * The first closure that meets an event (ruling 12), in press order: one covering one of its days that closes every place,
+ * the event's place, or a diamond the event holds field time on that day (a diamond's closure doesn't close a banquet in
+ * the clubhouse). Pure. Nothing moves or cancels by itself.
+ */
+export function closureMeeting(closures: readonly ShowingClosure[], event: {
+  venueId: string | null; startsOn: string; endsOn: string; heldFacilities?: ReadonlyMap<string, readonly string[]>;
+}): { place: string | null; day: string; line: string | null } | null {
+  if (!event.venueId) return null;
+  for (const c of closures) {
+    const from = c.firstDay > event.startsOn ? c.firstDay : event.startsOn;
+    const to = c.lastDay < event.endsOn ? c.lastDay : event.endsOn;
+    for (let d = from; d <= to; d = addCalendarDays(d, 1)) {
+      const meets = c.scope === 'all'
+        || (c.scope === 'place' && c.venueId === event.venueId)
+        || (c.scope === 'diamond' && c.venueId === event.venueId && !!c.facilityId && (event.heldFacilities?.get(d) ?? []).includes(c.facilityId));
+      if (meets) return { place: closedPlaceName({ scope: c.scope, placeName: c.placeName, facilityName: c.facilityName }), day: d, line: c.line };
+    }
+  }
+  return null;
 }

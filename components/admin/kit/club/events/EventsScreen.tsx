@@ -48,7 +48,10 @@ export default function EventsScreen() {
   const href = (e: ClubEvent) => `/${slug}/admin/events/${e.id}`;
   const row = (e: ClubEvent) => (
     <ClubRow key={e.id} as="link" href={href(e)} lead={eventRowWhen(e)} leadWide leadOwnLine title={e.name} caption={e.location}
-      trail={e.shownTo === 'staff' ? <RepChip>{W.staffChip}</RepChip> : undefined} chevron />
+      // Part 2 ruling 11: a cancelled event keeps its row, "Cancelled" in the trail before the Club staff chip.
+      trail={e.cancelledAt || e.shownTo === 'staff'
+        ? <>{e.cancelledAt && <span className={css.trailWord}>{W.page.cancelled}</span>}{e.shownTo === 'staff' && <RepChip>{W.staffChip}</RepChip>}</>
+        : undefined} chevron />
   );
   const months = (list: EventMonth[], label: string) => (
     <ClubRowList inset label={label}>

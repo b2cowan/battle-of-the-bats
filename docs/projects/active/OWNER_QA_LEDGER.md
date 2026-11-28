@@ -29225,3 +29225,16 @@ Committed 2026-11-26, ahead of the walk (owner: "simplify and commit"): `d3d1bcc
 
 **Left out:** the game time changing while a draft is being chosen (the drafts are made again; the tests cover it); Schedule health's two new "Games not shared evenly" lines (only on an uneven schedule; the tests pin them); the rendered layout check on the Schedule tab and the Generate games window (its sign-in has expired and repairing it signs other sessions out; owner 2026-11-28: leave it), so the phone steps look at the screens.
 <!-- /§588 -->
+
+## §589 · Board Ready Stage 5 · Part 2 · Session 2 · An event's field time, Cancel, and the calendar — **adding an event at a venue a schedule holds that day lists the day's slots: open ones can be ticked, House league's and a team's say who has them and can't be; the footer says what the event takes and the page lists its field time; while editing a tick saves at once and a new day lets the time go and says so; the schedule names the event as the slot's holder with no team colour, Give it to has Club events, and a slot an event let go reads "Open · was held by …"; Cancel asks, keeps the event listed and struck through and opens its time, Put it back brings the event without it; the calendar shows Club events with a white Add an event (a ＋ on a phone) and a read window that opens Events; the permit tags the time "Club events"; a Tournament plan sees none of it**
+<!-- §589 -->
+**Walk published 2026-11-28.** [Interactive walk](https://claude.ai/artifact/YXNZM9Ce9DroBYPihnXz4e) (walks A–G, 45 boxes; 4 owner calls) · [repository HTML](BOARD_READY_STAGE5_P2_S2_WALK.html). Database change 562 is on dev (production: 556 then 562, before the promote). Not committed yet (commit at the owner's yes).
+
+**Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data). **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (club owner) for walks A–E and G; `uat-club-registrar@uat-rep-club.local`, `uat-club-league-admin@uat-rep-club.local` and `uat-owner@uat-test-org.local` (no Events) in walk F.
+
+**Data:** none to make: the schedule "Saturdays at Kinsmen, December 2026" holds Kinsmen Park on Sat, Dec 5, 2026 (open, house-league and team slots). The walks make and delete their own events.
+
+**Walks:** A field time in Add an event (10) · B changing the event lets time go (6) · C the schedule names the event (5) · D the calendar (7) · E Cancel and Put it back (6) · F who sees it, and the clear-up (6) · G the permit counts it (5).
+
+**Left out:** a split field (tests hold it), the closure line (needs a closure, which emails families; tests hold it), a coach's clash line (tests hold "a club event"), a scheduler without Events.
+<!-- /§589 -->

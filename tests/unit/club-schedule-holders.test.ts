@@ -29,8 +29,9 @@ function input(teams: EngineTeam[], over: Partial<ScheduleSettings> = {}, rules:
 
 describe('the edges: house league in, house league out', () => {
   it('a slot\'s holders split into its rep teams and its program — never both kinds in the database (11b·B)', () => {
-    assert.deepEqual(storedHolders(['t1', 't2']), { teamIds: ['t1', 't2'], program: null });
-    assert.deepEqual(storedHolders([HOUSE_LEAGUE]), { teamIds: [], program: HOUSE_LEAGUE });
+    // Board Ready Stage 5 Part 2 (mig 562): the third holder rides as its own field, null here.
+    assert.deepEqual(storedHolders(['t1', 't2']), { teamIds: ['t1', 't2'], program: null, eventId: null });
+    assert.deepEqual(storedHolders([HOUSE_LEAGUE]), { teamIds: [], program: HOUSE_LEAGUE, eventId: null });
     assert.deepEqual(teamsOnly(['t1', HOUSE_LEAGUE]), ['t1']);
     assert.ok(isProgramHolder(HOUSE_LEAGUE) && !isProgramHolder('t1'));
   });

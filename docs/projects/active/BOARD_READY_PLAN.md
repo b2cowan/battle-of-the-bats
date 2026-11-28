@@ -1565,6 +1565,126 @@ library reads `club_events` even while Events is held). What was built, and the 
 - `/strategy`: re-run the drift check and change the Facts doc's Module inclusions note from HELD to open.
 - The layout sweep's two Events screens (`admin-events`, `admin-events-add`) run on any build only once the hold lifts.
 
+**Part 2 build prompt written 2026-11-27** (owner: "yes, write the part 2 build prompt"): `BOARD_READY_STAGE5_P2_BUILD_PROMPT.md`,
+three sessions (Session 1 draws what is open and gets it ruled; Session 2 builds field time and the calendar; Session 3 the
+schedule listings E11, the coaches' row E12 and E7). Its 13 open asks include the order beside Club schedules Stages 4–5
+(an event becomes a third slot holder), E11's public row (Part 2 held, or Part 3), the coaches' row words against the
+shipped "never a bare 'From the club'" rule, what a held slot costs, and whether Cancel arrives with E12. Nothing is built.
+
+**Part 2 Session 1 drawn 2026-11-27, and ALL 13 ASKS RULED 2026-11-27, every one as recommended (A)** (owner: "all A,
+as recommended") — 1A · 2A · 3A · 4A · 5A · 6A · 7A · 8A · 9A · 10A · 11A · 12A · 13A. The rulings, as ruled:
+1. **The order:** build field time now, ahead of Club schedules Stages 4–5. An event holds time the way House league
+   does: kept by the club, never billed, never shared, never traded. One line goes into the trades plan's Stage 4: an
+   event-held slot is a field kept for another group (T6). Sessions 2 and 3 stay apart, so Session 2 carries the event
+   through every reader of a slot, with a test that a schedule save keeps it (F1).
+2. **Split fields:** one row per field and time ("Field 1 (whole), 8:00–10:00 a.m."). It is offered only when every part
+   has an open slot at that same start and end, and ticking it takes every part. With one part held, the row can't be
+   ticked and says "Quarter B is 11U AA's at this time. An event takes the whole field." Parts open at different times
+   aren't offered. The phone shows the same rows at 44 pixels.
+3. **E11's public row** moves to Part 3, with the rest of the public site. Part 2 builds the picker that decides where an
+   event is listed; Part 3 adds the public row with the page it opens.
+4. **The coaches' row words:** the club practice row's construction. The row reads "Rep year-end banquet · From
+   Riverdale Minor Ball" (the suffix in grey), and the type word is "Club event". The sheet reads "From Riverdale Minor
+   Ball · a club event" and ends "Only the club can change this event." This replaces E12's "From the club · Club event".
+5. **What the coach sees, everywhere:** the same row in List, Week and Month and on a phone, with its own grey mark.
+   - It opens a read-only sheet ending "Only the club can change this event.", with no door. This replaces E12's "Ask the
+     club" (F2).
+   - A house league coach sees the row on the team page's Schedule when the event lists the team's division (F3).
+   - Both coaches' calendar feeds carry it ("13U AAA · Rep year-end banquet").
+   - A named team's families see an Everyone event on their signed-in team schedule. A Club staff event never leaves the
+     team's staff.
+6. **Cost:** nobody is billed. The event's time is on no team's bill, so no team pays more, and the permit's cost stays
+   the club's. Nothing new reaches the club's books. The permit window counts the time as Booked, with a "Club events"
+   tag (F5).
+7. **When the event changes:** the held time follows the event's day and place.
+   - A new day or venue, a cancel or a delete lets go of every slot the event no longer fits. Those slots go back Open at
+     once and read "Open · was held by Opening day" on the schedule.
+   - The window says which in one line and lists the new day's slots unticked.
+   - A new time keeps the slots. Nothing moves to a new slot by itself.
+8. **No schedule yet for that day:** field time only where a schedule has a slot. With none at that venue that day, the
+   section says "No schedule has Lions Park on Sat, Apr 24 yet. Once one does, give the event its time from that
+   schedule's “Give it to” list." The schedule's Give it to offers the club's events on that day. Round 1's "marked held,
+   next schedule leaves it out" is not built.
+9. **"Add an event" from the calendar:** the toolbar button and the phone bar's ＋ open the window empty. Pressing a day
+   adds nothing. After adding, you stay on the calendar with "Event added." and the event in its week.
+10. **The clash read:** an event clashes only through the field time it holds: that diamond, that part and that time,
+    against any other booking there. An event with no field time never clashes and makes nothing else clash.
+11. **Cancel arrives in Part 2**, beside Delete.
+    - "Cancel this event" asks first (Keep it · Cancel the event).
+    - The event stays on the Events list and the calendar, struck through with "Cancelled", and its field time goes back
+      Open.
+    - The coaches' rows are struck through with "Cancelled", and the feed writes "Cancelled · …".
+    - Nobody is emailed. "Put it back" undoes it, without the field time.
+12. **A closure that meets an event:** Close a place lists the club's events in its "Not changed here" box ("Club events
+    · change them in Events", each row opening in Events) (F4). The event's page and its calendar window say it in one
+    amber line while the closure lasts. Nothing moves or cancels by itself.
+13. **E11's pickers:** two tick rows between Shown to and About it, each a name with the shipped multi-pick beside it.
+    - A row for each house league season running on the event's day ("2027 House League", its pick "Divisions All ▾"),
+      absent when none runs.
+    - "Rep teams", its pick "Teams All ▾".
+    - Ticking a row sets it to All. On a phone each pick opens below itself, as it does today.
+    - The footer adds one line, such as "Listed on the schedules of all 6 rep teams", under the field-time line, never
+      joined to it.
+
+The words drawn in the specimens are the ones after the `/marketing` pass (the drawing is their record). A change to a
+held slot's hint, made in that pass, sits beside ruling 4's "the club frees it on the schedule first, as today". It now
+reads "13U AAA has this time. Give it to the event on Spring 2027 to use it." The calendar window's door stays ruling 7's
+"Open the event".
+Not ruled by these asks: the Events list's cancelled row is drawn only in words ("Cancelled" in the trail, before a "Club
+staff" chip); the shipped multi-pick has no greyed state yet, which ask 13's rows need.
+
+Drawing: https://claude.ai/artifact/NJzUZc4saNLcvej5jVnug3, source `BOARD_READY_STAGE5_P2_DRAWINGS.html` (after `/design`
+and one `/marketing` pass). Found while drawing, for the rulings to weigh (each is checked against the code; details on
+the drawing's red flags):
+- **F1:** every reader of a slot's holders knows rep teams and House league only, and the schedule's save writes an
+  unknown holder back as none. So an ordinary save would delete an event's hold. Session 2 must teach every reader and
+  prove it with a test.
+- **F2:** "Ask the club" exists only in the money hand-back. Nothing lets a coach message the club about an event, so
+  E12's door has nowhere to go.
+- **F3:** house league coaches don't use the coaches portal. Their team page is signed in and coach-only. E12 says "in
+  the coaches portal".
+- **F4:** the shipped Close a place window keeps a "Not changed here" box. E7's events fit there, not among the games it
+  changes.
+- **F5:** the permit window's Use would read an event-held slot as Unused.
+- **F8:** remaking a draft keeps locked slots. An event's slot must be kept the same way.
+- **The trades plan's Stages 4–5** (ruled T1–T9, not drawn or started) move time only between two rep teams. Their T6
+  already blocks "a field the club keeps for another group".
+- **`/accounting` was not run on ask 6:** what an event's field time costs the club is the product's customer
+  bookkeeping, which CLAUDE.md puts outside `/accounting`. No FieldLogicHQ charge changes.
+
+**Part 2 Session 2 BUILT on dev 2026-11-28** (build prompt `BOARD_READY_STAGE5_P2_BUILD_PROMPT.md` Session 2) to the Session 1
+drawing and rulings 1, 2, 4, 6–11 and ruling 12's amber line; owner walk **§589** (https://claude.ai/artifact/YXNZM9Ce9DroBYPihnXz4e,
+`BOARD_READY_STAGE5_P2_S2_WALK.html`, 7 walks, 45 boxes, four owner calls). Migration **562** (`club_schedule_slot_events`, the third
+slot holder; `club_events.cancelled_at`; `club_schedule_slots.let_go_by_event`; the triggers that keep one kind of holder, keep the
+event's fit, and let time go on a new day, a new venue, a cancel, a delete or a slot taken off a sent schedule) applied to dev at the
+owner's word ("give me the prompt to apply 562 and proceed with the close out"), re-applied after `/review`; production step in
+`MANUAL_PROD_STEPS.json`: **apply 556, then 562, BEFORE the promote that carries this code** (every clash read selects 562's table).
+What was built, and the calls made while building:
+- **The holder:** an event's holder id is `event:{id}`, taken out at every edge House league is (`teamsOnly`): never billed, never sent,
+  never a team's seat in Fair shares (`seatSlots`), kept through every remake as a locked slot is (`keptAsStored`). A schedule's save
+  never writes the event table; a dropped slot's time is said in the regenerate's "goes" line, now "locked, moved by hand or held by a
+  club event".
+- **The clash pool:** an event's field time is a booking (rulings 6, 10): Booked on the permit with one "Club events" tag; the only way an
+  event clashes. **/legal fix (2026-11-28):** an event is named in a clash, on the schedule and on house league's view only for someone
+  who opens Events; everyone else reads "a club event" (recheck `docs/agents/legal/BOARD_READY_STAGE5_P2_S2_BUILD_RECHECK.md`).
+- **The window:** a tick while editing is a change (take these / let these go) applied to what the event holds now, so a part given from
+  the schedule is never released by an unrelated tick; a refused tick changes nothing (`/review`).
+- **Give it to › Club events:** for a member who opens Events; whether the event fits is the database's one rule (`event_fit`, said as
+  "That event isn't at this place on this day, or it was cancelled…").
+- **Reviews:** `/legal` (one fix above, two owner calls), one `/marketing` pass (five word changes), `/simplify` (a date check that hid
+  the section while adding, fixed; shared helpers), `/review` (5 lenses; fixed: a refusal that kept earlier ticks, Fair shares counting an
+  event's slot as a seat, a lock order that could deadlock, a cancel racing a tick, "Changed since sent" on an event-only change, a
+  hidden hold on a removed slot, a drop that could swap an event away, nameless "Booked ·" lines). Probes: `.probe/stage5-p2-field-time-steps.sql`
+  (19/19, rolled back) and `.probe/stage5-p2-field-time-probe.mjs` (20/20). The rendered layout check could not run (its saved sign-ins
+  had expired; the repair signs everyone out).
+- **Owner calls (walk §589):** 1 the closed-place line quotes the club's families' line (/legal recommends saying only that it is
+  closed); 2 an event's time on a DRAFT schedule counts as booked at once; 3 a schedule builder without Events can free an event's slot;
+  4 Put it back's words.
+- **Left as they stand (said in the walk):** a split field in the window is proved by tests only (no fixture); the closure line needs a
+  closure, which emails families; the Overview's This week now counts club events for those who open Events; renaming an event leaves
+  an earlier "was held by" line with the old name; layout entries not added (`scripts/layout-screens.mjs` is another session's, and the
+  Events screens can't be swept while held).
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·

@@ -7,7 +7,10 @@ import { weekdayOf } from './permit-time';
 import { addCalendarDays, mondayOfDay, utcToZonedInputs } from './timezone';
 import { canOpenModule, type MemberAccessInput } from './member-access';
 import { loadSchedule, readClubTeams } from './club-schedule-server';
-import { HOUSE_LEAGUE } from './club-schedule-holders';
+import { HOUSE_LEAGUE, eventOfHolders, teamsOnly } from './club-schedule-holders';
+import { readEventNames } from './club-events-server';
+import { opensEvents } from './club-events-place';
+import { SCHEDULE_SCREEN_WORDS } from './club-schedule-words';
 import { maskProp, maskSuffix } from './field-parts';
 import { practicesStillToCome } from './league-time-server';
 import { projectClubSlots, type LeagueClubSchedule, type RawClubSlot } from './league-club-schedule';
@@ -46,12 +49,17 @@ export async function readLeagueClubSchedule(p: {
 
   const repTeams = canOpenRepTeams(p.member, p.org);
   const from = mondayOfDay(p.cursor), to = addCalendarDays(from, 6);
+  // Board Ready Stage 5 Part 2: an event's slot is named (the slot is the event's either way; nothing about who comes).
+  const namesEvents = opensEvents(p.member, p.org);
+  const eventNames = namesEvents ? await readEventNames(p.orgId, live.map(s => eventOfHolders(s.teamIds)).filter((x): x is string => !!x)) : new Map<string, { name: string }>();
   const raw: RawClubSlot[] = loaded.slots.map(s => {
     const start = utcToZonedInputs(s.startsAt), end = utcToZonedInputs(s.endsAt);
     return {
       id: s.id, venueId: s.venueId, facilityId: s.facilityId, ...maskProp(s.sectionMask), startsAt: s.startsAt, day: start.date, weekday: weekdayOf(start.date),
       startClock: start.time, endClock: end.time, houseLeague: s.teamIds.includes(HOUSE_LEAGUE),
-      teamIds: s.teamIds.filter(id => id !== HOUSE_LEAGUE), removed: s.removed,
+      teamIds: teamsOnly(s.teamIds), removed: s.removed, eventId: eventOfHolders(s.teamIds),
+      // Named only to someone who opens Events (/review 2026-11-28); a house league admin without it reads "A club event".
+      event: (ev => (ev ? (namesEvents ? eventNames.get(ev)?.name : null) ?? SCHEDULE_SCREEN_WORDS.aClubEvent : null))(eventOfHolders(s.teamIds)),
     };
   });
   const weekHl = raw.filter(s => !s.removed && s.houseLeague && s.day >= from && s.day <= to).map(s => s.id);

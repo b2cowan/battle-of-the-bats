@@ -2,15 +2,18 @@ import { NextResponse } from 'next/server';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import { isUuid } from '@/lib/utils';
 import { requireEvents } from '@/lib/club-events-auth';
-import { changeClubEvent, deleteClubEvent, readClubEvent, readEventVenues } from '@/lib/club-events-server';
+import { changeClubEvent, deleteClubEvent, readClubEvent, readEventFieldTime, readEventVenues } from '@/lib/club-events-server';
+import { eventSideFacts, letGoLine } from '@/lib/club-event-field-time-server';
 import type { ClubEventDraft } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 
 /**
  * ONE EVENT (Board Ready Stage 5, Part 1). Anyone who opens Events.
- * GET    — the event and the Where list's venues (its page, and its window already editing).
+ * GET    — the event and the Where list's venues (its page, and its window already editing); Part 2: its field time, a line
+ *          each with its schedule, and ruling 12's amber line while a closure of its place lasts (null otherwise).
  * PATCH  — the window's change, saved as you go (ask 3): the whole draft, proved whole; a refused field comes back keyed by
- *          field and nothing is written.
+ *          field and nothing is written. Part 2 ruling 7: a new day or venue lets go of the field time it no longer fits (mig
+ *          562's trigger); `letGo` is the window's one line saying which. A new time keeps it.
  * DELETE — "Delete the event" (ask 4: delete only in Part 1).
  */
 export const dynamic = 'force-dynamic';
@@ -26,7 +29,8 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
   try {
     const orgId = gate.ctx.org.id;
     const [event, venues] = await Promise.all([readClubEvent(orgId, eventId), readEventVenues(orgId)]);
-    return event ? NextResponse.json({ event, venues }) : notFound();
+    if (!event) return notFound();
+    return NextResponse.json({ event, venues, ...(await eventSideFacts(orgId, event)) });
   } catch (err) {
     return captureAndJson(err, { error: W.list.loadFailed, code: 'load_failed' }, 500);
   }
@@ -39,12 +43,25 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   if (!isUuid(eventId)) return notFound();
   const body = await req.json().catch(() => null) as ClubEventDraft | null;
   if (!body || typeof body !== 'object') return NextResponse.json({ error: W.say.failed }, { status: 400 });
-  const saved = await changeClubEvent(gate.ctx.org.id, eventId, body);
+  const orgId = gate.ctx.org.id;
+  const was = await readClubEvent(orgId, eventId);
+  if (!was) return notFound();
+  // Ruling 7's line needs what the event held BEFORE the write (the trigger lets go inside it) — read only for a move.
+  const lastDay = body.severalDays === true ? body.endsOn : body.startsOn;
+  const moves = body.venueId !== was.venueId || body.startsOn !== was.startsOn || lastDay !== was.endsOn;
+  const before = moves ? (await readEventFieldTime(orgId, [eventId])).get(eventId) ?? [] : [];
+  const saved = await changeClubEvent(orgId, eventId, body);
   if (!saved.ok) {
     if ('notFound' in saved) return notFound();
     return NextResponse.json({ error: Object.values(saved.errors)[0] ?? W.say.failed, fieldErrors: saved.errors }, { status: 400 });
   }
-  return NextResponse.json({ event: saved.event });
+  // The line is a courtesy: its read never fails the save that already happened.
+  const letGo = before.length && (was.venueId !== saved.event.venueId || was.startsOn !== saved.event.startsOn || was.endsOn !== saved.event.endsOn)
+    ? await readEventFieldTime(orgId, [eventId])
+      .then(after => letGoLine(orgId, before, after.get(eventId) ?? [], was.venueId !== saved.event.venueId ? 'place' : 'day'))
+      .catch(() => null)
+    : null;
+  return NextResponse.json({ event: saved.event, letGo });
 }, { route: '/api/admin/events/[eventId]' });
 
 export const DELETE = withObservability(async (req: Request, { params }: Params) => {

@@ -34,7 +34,7 @@ import { addCalendarDays, orgDayKey, zonedWallClockToUtc } from './timezone';
 import { loadHeadCoaches, type ClubBoardHeadCoach } from './club-team-board';
 import { listActiveStaffForTeams } from './coach-membership';
 import {
-  findClashPairs, leagueBooking, repEventBooking, tournamentGameBooking, tournamentGameMinutes, tryoutSessionBooking,
+  clubEventBooking, findClashPairs, leagueBooking, repEventBooking, tournamentGameBooking, tournamentGameMinutes, tryoutSessionBooking,
   type ClubBooking,
 } from './venue-clash';
 import { clashOtherName, facilityWords } from './venue-clash-words';
@@ -43,6 +43,10 @@ import { VENUE_FACILITY_SEPARATOR } from './venue-label';
 import { SCRIMMAGE_LABEL } from './coach-schedule-vocab';
 import { DEFAULT_BOOKING_MINUTES } from './booking-length';
 import { checkClubPermitsQuietly } from './permit-lookup';
+import { opensEvents } from './club-events-place';
+import { readCalendarEvents } from './club-events-server';
+import { eventClosedLine, heldLines, type FieldSlot } from './club-event-field-time';
+import { closureMeeting, closuresShowingIn, heldFacilitiesByDay } from './place-closures-server';
 import {
   CALENDAR_WORDS as W, type CalendarBooking, type CalendarDoor, type CalendarOther, type CalendarProgram, type CalendarRead,
   type CalendarWhere,
@@ -66,6 +70,8 @@ export function calendarPrograms(member: MemberAccessInput, org: EntitlementOrg)
   if (canOpenModule(member, org, 'module_rep_teams')) out.push('rep');
   if (canOpenModule(member, org, 'module_house_league')) out.push('league');
   if (canOpenModule(member, org, 'module_tournaments')) out.push('tournament');
+  // Board Ready Stage 5 Part 2 (ruling 7): club events, for someone who opens Events (held with it, lib/events-open.ts).
+  if (opensEvents(member, org)) out.push('event');
   return out;
 }
 
@@ -149,7 +155,7 @@ export async function readClubCalendar(reader: CalendarReader, from: string, to:
   const inRange = (day: string) => day >= from && day <= to;
 
   // ── The reads (every one scoped by the club's org_id) ──
-  const [repRows, tryoutRows, gameRows, practiceRows, tournaments, libVenues, libFacilities] = await Promise.all([
+  const [repRows, tryoutRows, gameRows, practiceRows, tournaments, libVenues, libFacilities, clubEvents] = await Promise.all([
     fetchAll<RepRow>((a, b) => supabaseAdmin.from('rep_team_events')
       .select('id, team_id, event_type, name, opponent, home_away, is_scrimmage, starts_at, ends_at, status, location, location_address, field_number, org_venue_id, org_venue_facility_id, section_mask, source_tournament_game_id, club_schedule_slot_id')
       .eq('org_id', orgId).neq('event_type', 'external_tournament')
@@ -171,6 +177,9 @@ export async function readClubCalendar(reader: CalendarReader, from: string, to:
     fetchAll<{ id: string; name: string; address: string | null }>((a, b) => supabaseAdmin
       .from('org_venues').select('id, name, address').eq('org_id', orgId).order('id').range(a, b)),
     fetchAll<Named & { sections?: number | null }>((a, b) => supabaseAdmin.from('org_venue_facilities').select('id, name, sections').eq('org_id', orgId).order('id').range(a, b)),
+    // Club events (Board Ready Stage 5 Part 2): their field time is in the clash pool for every reader (ruling 10), the events
+    // themselves are shown only to someone who opens Events.
+    readCalendarEvents(orgId, dayFrom, dayTo),
   ]);
 
   const games = await fetchAllIn<GameRow>(tournaments.map(t => t.id), (c, a, b) => supabaseAdmin.from('games')
@@ -270,6 +279,14 @@ export async function readClubCalendar(reader: CalendarReader, from: string, to:
     for (const r of rows) {
       if (!r.org_venue_id) continue;
       add(leagueBooking({ ...r, kind }, { season: season.get(r.season_id)?.name ?? 'House league', ...placeNames(r.org_venue_id, r.org_venue_facility_id) }), season.get(r.season_id)?.sport);
+    }
+  }
+  // A club event's field time: each slot it holds is its booking (ruling 10), drawn on the event's booking for that day, so a
+  // clash on the field time is said on the event. An event with no field time is never in the pool.
+  for (const { event: ev, held } of clubEvents) {
+    for (const h of held) {
+      // Named only to someone who opens Events (/legal 2026-11-28): the other side of a clash reaches every reader.
+      add(clubEventBooking(h, { event: programs.includes('event') ? ev.name : '', ...placeNames(h.venueId, h.facilityId) }), null, `club_event:${ev.id}:${orgDayKey(h.startsAt)}`);
     }
   }
   for (const g of games) {
@@ -400,6 +417,54 @@ export async function readClubCalendar(reader: CalendarReader, from: string, to:
         });
       }
     }
+  }
+
+  // A CLUB EVENT (ruling 7): one booking per day it runs, no colour, its program said in words. A cancelled one stays, struck
+  // through (ruling 11). Its window's Field time and ruling 12's closed line ride with it.
+  if (programs.includes('event')) {
+    // ONE read of the closures for every event shown (a courtesy: a failure leaves the line out, never the calendar).
+    const live = clubEvents.filter(x => !x.event.cancelledAt && x.event.venueId);
+    const closures = live.length
+      ? await closuresShowingIn(orgId, live.reduce((m, x) => (x.event.startsOn < m ? x.event.startsOn : m), live[0].event.startsOn),
+        live.reduce((m, x) => (x.event.endsOn > m ? x.event.endsOn : m), live[0].event.endsOn))
+        .catch(e => { console.error('[club-calendar] the closures could not be read:', e); return []; })
+      : [];
+    const closedOf = clubEvents.map(({ event: ev, held }) => (ev.cancelledAt ? null : closureMeeting(closures, {
+      venueId: ev.venueId, startsOn: ev.startsOn, endsOn: ev.endsOn,
+      heldFacilities: heldFacilitiesByDay(held.map(h => ({ day: orgDayKey(h.startsAt), facilityId: h.facilityId }))),
+    })));
+    clubEvents.forEach(({ event: ev, held }, i) => {
+      const slots: FieldSlot[] = held.map(h => ({
+        slotId: h.slotId, scheduleId: h.scheduleId, scheduleName: h.scheduleName, day: orgDayKey(h.startsAt),
+        facilityId: h.facilityId, facilityName: (h.facilityId ? facilityName.get(h.facilityId) : null) ?? venueName.get(h.venueId) ?? '',
+        sections: h.facilityId ? fieldSections.get(h.facilityId) ?? 1 : 1, mask: h.sectionMask,
+        startMs: Date.parse(h.startsAt), endMs: Date.parse(h.endsAt), holder: { kind: 'event', eventId: ev.id, name: ev.name },
+      }));
+      const lines = heldLines(slots, ev.id);
+      const c = closedOf[i];
+      for (let day = ev.startsOn; day <= ev.endsOn; day = addCalendarDays(day, 1)) {
+        if (!inRange(day)) continue;
+        const key = `club_event:${ev.id}:${day}`;
+        const onDay = lines.filter(l => l.day === day);
+        const fields = [...new Set(onDay.map(l => l.field))];
+        const startMs = Date.parse(zonedWallClockToUtc(day, ev.allDay || !ev.startTime ? '00:00' : ev.startTime)!);
+        const endMs = ev.allDay || !ev.startTime ? startMs + DAY : ev.endTime ? Date.parse(zonedWallClockToUtc(day, ev.endTime)!) : startMs + DEFAULT_BOOKING_MINUTES * 60_000;
+        bookings.push({
+          key, program: 'event', kind: 'club_event', day, startMs, endMs, hasEnd: ev.allDay || !!ev.endTime, allDay: ev.allDay,
+          teamId: null, ownerName: ev.name, colour: null, headCoach: null, who: ev.name, what: '', sport: null,
+          where: ev.venueId
+            ? { venueId: ev.venueId, venueName: ev.location, facility: fields.length === 1 ? fields[0] : null, address: ev.locationAddress ?? venueAddress.get(ev.venueId) ?? null, text: null }
+            : { venueId: null, venueName: null, facility: null, address: ev.locationAddress, text: ev.location },
+          ...clashOf(key),
+          door: { label: W.doorEvent, href: `/${slug}/admin/events/${ev.id}` },
+          state: ev.cancelledAt ? 'cancelled' : null,
+          clubEvent: {
+            id: ev.id, shownTo: ev.shownTo, fieldTime: onDay.map(l => ({ label: l.label, schedule: l.schedule })),
+            closed: c ? eventClosedLine(ev, c) : null,
+          },
+        });
+      }
+    });
   }
 
   // A tournament day: ONE booking — its span, its game count, its divisions, its venues (the tournament's own copies).

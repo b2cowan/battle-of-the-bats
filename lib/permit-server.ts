@@ -20,6 +20,7 @@
  * covers is never listed on a permit (owner 2026-10-11 — the booking says so where it is made; see permit-time.ts §3).
  */
 import { supabaseAdmin } from './supabase-admin';
+import { PROGRAM_WORD } from './club-calendar-view';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { addCalendarDays, zonedWallClockToUtc } from './timezone';
 import { fiscalYearOf, fiscalYearOptions, type FiscalSetting, type FiscalYear, type FiscalYearOption } from './club-fiscal-year';
@@ -203,9 +204,10 @@ async function permitUseOf(orgId: string, permits: readonly PermitRecord[], t: P
       ? readScheduleSlotsIn(orgId, fromMs, toMs, { finalOnly: true, venueIds: [...new Set(permits.flatMap(p => p.blocks.map(b => b.venueId)))] })
       : Promise.resolve([]),
   ]);
-  // A booking on a part counts its share (Stage 2, Session 2D).
+  // A booking on a part counts its share (Stage 2, Session 2D). A club event's field time is Booked, tagged "Club events"
+  // as one group, never by each event's name (Board Ready Stage 5 Part 2, ruling 6, F5); it is on no team's bill.
   const bookings: UseBooking[] = pool.bookings.map((b: ClubBooking) => ({
-    key: b.key, ownerName: b.ownerName, venueId: b.venueId, facilityId: b.facilityId, startMs: b.startMs, endMs: b.endMs, ...maskProp(b.sectionMask),
+    key: b.key, ownerName: b.program === 'event' ? PROGRAM_WORD.event : b.ownerName, venueId: b.venueId, facilityId: b.facilityId, startMs: b.startMs, endMs: b.endMs, ...maskProp(b.sectionMask),
   }));
   for (const p of permits) {
     out.set(p.id, {

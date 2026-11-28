@@ -330,11 +330,14 @@ describe('Toolbar Rules · Rules 1 and 2 — find and narrow sit right (Stage 3)
     assert.doesNotMatch(head, /<ViewSwitch|<SingleSelectDropdown/);
   });
 
-  it('the Calendar: the dates end the left side, Export alone in the actions', () => {
+  it('the Calendar: the dates end the left side, Export then Add an event in the actions', () => {
     const f = 'app/[orgSlug]/admin/calendar/page.tsx';
-    const [bar] = toolbars(readCode(f), f);
+    const code = readCode(f);
+    const [bar] = toolbars(code, f);
     assert.match(bar.children, /<div className=\{coach\.calNavOnLine\}>\{dateNav\}<\/div>\s*$/);
-    assert.equal(propOf(bar, 'actions'), 'exportMenu');
+    // Board Ready Stage 5 Part 2 (ruling 7): the white "Add an event" joins at the end, for those who open Events.
+    assert.equal(propOf(bar, 'actions'), 'toolbarActions');
+    assert.match(code, /const toolbarActions = <>\{exportMenu\}\{addEvent\}<\/>;/);
   });
 
   it('the counts: ONE wording, "24 drills" / "2 of 24 drills"; Payment requests, the library and Opponents wear it; the picker and the dock have none', () => {

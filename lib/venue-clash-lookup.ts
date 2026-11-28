@@ -30,12 +30,14 @@ import {
   repEventBooking,
   tryoutSessionBooking,
   leagueBooking,
+  clubEventBooking,
   tournamentGameBooking,
   tournamentGameMinutes,
   type ClubBooking,
   type ClashFinding,
 } from './venue-clash';
 import { clashLine, clashLineText } from './venue-clash-words';
+import { readEventFieldTimeIn } from './club-events-server';
 import { checkClubPermitsOrFlag, checkClubPermitsQuietly } from './permit-lookup';
 import { permitLine, type PermitOutside } from './permit-words';
 import { fieldPartName, sectionsOf, type FieldSections } from './field-parts';
@@ -259,7 +261,7 @@ async function readClubPool(orgId: string, fromMs: number, toMs: number): Promis
 
   // Every read pages past the 1,000-row cap (`fetchAll`): a season-long series asks about a season of a busy club's
   // bookings, and a page cut off at the cap would drop clashes without a word.
-  const [repRows, tryoutRows, gameRows, practiceRows, diamonds, facilities] = await Promise.all([
+  const [repRows, tryoutRows, gameRows, practiceRows, diamonds, facilities, eventSlots] = await Promise.all([
     fetchAll<RepRow>((a, b) => supabaseAdmin.from('rep_team_events')
       // `section_mask` on every booking table that has one (mig 541): the part of the field, so side A and side B at
       // one time are not a clash. Tryout days and tournament games book whole fields (no column; they read 0).
@@ -292,6 +294,8 @@ async function readClubPool(orgId: string, fromMs: number, toMs: number): Promis
       .eq('tournaments.org_id', orgId)
       .order('id').range(a, b)),
     fetchAll<FacilityNameRow>((a, b) => supabaseAdmin.from('org_venue_facilities').select('id, name, org_venue_id, facility_type, sections').eq('org_id', orgId).order('id').range(a, b)),
+    // A club event's field time (Board Ready Stage 5 Part 2, mig 562): the slots it holds are its bookings (ruling 10).
+    readEventFieldTimeIn(orgId, fromIso, toIso),
   ]);
   for (const f of facilities) {
     names.facility.set(f.id, f.name);
@@ -331,6 +335,15 @@ async function readClubPool(orgId: string, fromMs: number, toMs: number): Promis
       const b = leagueBooking({ ...r, kind }, { season: seasonName.get(r.season_id) ?? 'House league', ...words(r.org_venue_id, r.org_venue_facility_id) });
       if (b) out.push(b);
     }
+  }
+
+  for (const h of eventSlots) {
+    const b = clubEventBooking(h, {
+      // /legal 2026-11-28: the pool reaches readers who don't open Events (a coach's venue check), so an event is never
+      // named here: its clash line says "a club event". Only the calendar, for someone who opens Events, names it.
+      event: '', ...words(h.venueId, h.facilityId),
+    });
+    if (b) out.push(b);
   }
 
   // Tournament games on the linked copies, by local date (padded a day: the window is instants, the column a date).

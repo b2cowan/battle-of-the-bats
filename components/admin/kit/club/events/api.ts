@@ -9,6 +9,7 @@ import { useOrg } from '@/lib/org-context';
 import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import type { ClubEvent, ClubEventDraft, EventFieldErrors } from '@/lib/club-events';
+import type { HeldLine } from '@/lib/club-event-field-time';
 
 export type EventVenue = { id: string; name: string; address: string | null };
 
@@ -40,17 +41,23 @@ export function useClubEvents() {
   return { slug, data, error, reload, setData };
 }
 
+/** One event as its page reads it: the event, the Where list, and (Part 2) its field time and ruling 12's closed line. */
+export type EventRead = {
+  event: ClubEvent; venues: EventVenue[];
+  fieldTime?: HeldLine[]; closed?: string | null;
+};
+
 /** One event's read. `missing` = not this club's, or deleted. */
 export function useClubEvent(eventId: string) {
   const { currentOrg } = useOrg();
   const slug = currentOrg?.slug ?? '';
-  const [data, setData] = useState<{ event: ClubEvent; venues: EventVenue[] } | null>(null);
+  const [data, setData] = useState<EventRead | null>(null);
   const [missing, setMissing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     if (!slug) return;
     try {
-      const r = await moneyFetch<{ event: ClubEvent; venues: EventVenue[] }>(eventsApi(slug, `/${eventId}`));
+      const r = await moneyFetch<EventRead>(eventsApi(slug, `/${eventId}`));
       if (r.status === 404) { setMissing(true); return; }
       if (!r.ok) { setError(W.list.loadFailed); return; }
       setError(null);
@@ -63,13 +70,13 @@ export function useClubEvent(eventId: string) {
   return { slug, data, missing, error, reload, setData };
 }
 
-export type EventSent = { ok: true; event: ClubEvent | null } | { ok: false; status: number; error: string; fieldErrors: EventFieldErrors };
+export type EventSent = { ok: true; event: ClubEvent | null; letGo: string | null } | { ok: false; status: number; error: string; fieldErrors: EventFieldErrors };
 
-export async function sendEvent(url: string, method: 'POST' | 'PATCH' | 'DELETE', body?: ClubEventDraft, signal?: AbortSignal): Promise<EventSent> {
+export async function sendEvent(url: string, method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', body?: ClubEventDraft | (ClubEventDraft & { slotIds: string[] }) | { take: string[] } | { letGo: string[] } | { cancelled: boolean }, signal?: AbortSignal): Promise<EventSent> {
   try {
     const init = body === undefined ? { method } : jsonInit(method, body);
-    const r = await moneyFetch<{ event?: ClubEvent; fieldErrors?: EventFieldErrors }>(url, { ...init, signal });
-    if (r.ok) return { ok: true, event: r.data.event ?? null };
+    const r = await moneyFetch<{ event?: ClubEvent; fieldErrors?: EventFieldErrors; letGo?: string | null }>(url, { ...init, signal });
+    if (r.ok) return { ok: true, event: r.data.event ?? null, letGo: r.data.letGo ?? null };
     return { ok: false, status: r.status, error: refusalText(r.data, W.say.failed), fieldErrors: r.data.fieldErrors ?? {} };
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e;

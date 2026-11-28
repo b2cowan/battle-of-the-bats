@@ -51,6 +51,25 @@ export const EVENTS_WORDS = {
     deleteBody: 'It comes off your events list for good.',
     keep: 'Keep it',
     deleteGo: 'Delete the event',
+    // Part 2 (Session 1 drawing, tab 7; ruling 11): Cancel beside Delete.
+    fieldTime: 'Field time',
+    fieldTimeFrom: (schedule: string) => `From ${schedule}`,
+    cancel: 'Cancel this event',
+    cancelAsk: (name: string) => `Cancel “${name}”?`,
+    /** The ask's body: what stays, what opens up (the field time's words only when it holds some). */
+    cancelBody: (field: string | null) =>
+      `It stays on your events list and calendar marked Cancelled${field ? `, and its field time on ${field} opens up` : ''}. Nobody is emailed.`,
+    /** (not drawn) The ask when the event holds time on several fields. */
+    cancelBodySeveral: 'It stays on your events list and calendar marked Cancelled, and its field time opens up. Nobody is emailed.',
+    cancelGo: 'Cancel the event',
+    cancelled: 'Cancelled',
+    /** The notice on a cancelled event's page, with its door. */
+    cancelledNotice: (hadFieldTime: boolean) => (hadFieldTime ? 'Cancelled. Its field time is open again.' : 'Cancelled.'),
+    putBack: 'Put it back',
+    /** Ruling 12: the amber line while a closure of its place lasts. */
+    closed: (place: string | null, when: string, line: string | null) =>
+      `${place ? `${place} is` : 'Every place is'} closed ${when}${line ? `: “${line}${/[.!?]$/.test(line.trim()) ? '' : '.'}”` : '.'}`,
+    closedStays: 'The event stays as it is until you change it.',
     /** (not drawn) An address to an event that is not this club's, or was deleted. */
     gone: 'This event isn’t here any more.',
     goneBack: 'Back to Events',
@@ -79,7 +98,7 @@ export const EVENTS_WORDS = {
     addGo: 'Add event',
     doneEditing: 'Done editing',
   },
-  toast: { added: 'Event added.', deleted: 'Event deleted.' },
+  toast: { added: 'Event added.', deleted: 'Event deleted.', cancelled: 'Event cancelled.', putBack: 'Event put back.' },
   check: {
     name: 'Name the event.', // (not drawn)
     nameLong: 'Keep the name to 100 characters.', // (not drawn)
