@@ -29181,6 +29181,8 @@ Committed 2026-11-26, ahead of the walk (owner: "simplify and commit"): `d3d1bcc
 **Walks:** A the strip in three moments, computer and phone (7) · B the tournament's Sponsors section (9) · C who puts sponsors on a tournament (5) · D the 21st sponsor (5) · E the club's list at a dozen tournaments (8) · F one page in every sentence (3) · G the free plan (3) · H a tournament-only organization (6). **Call 1:** dates in the deal-offer window's tournament list too — **RULED A 2026-11-27** (the same dates, a small follow-up).
 
 **Left out:** the admin preview of a draft event with its links off, and the business's own offer page wording (both covered by the build's tests); a paid deal past 20 (no paid deal in the fixture); the rendered layout check on the Sponsors tab and window (no dev server during the build), so walk A's phone step looks at the screen.
+
+**✅ PASSED 2026-11-27, 46 of 46** (owner paste-back; A 7/7, B 9/9, C 5/5, D 5/5, E 8/8, F 3/3, G 3/3, H 6/6; no notes came back). Call 1 was ruled before the paste-back (A, above); its follow-up is not built. The "Left out" items above stay unwalked.
 <!-- /§585 -->
 
 ## §586 · Club website · Stage 3 · Session 3C · The family's photo question — **the house league sign-up and the tryout form each ask one optional photo question per child (neither choice picked, a blank counts as No, "Clear my answer" before it is saved); Your sign-up lists each child's answer with Change or Answer and stays changeable after the teams are made; the club's tryout list and applicant never show it; all behind the photo switch, off on production**

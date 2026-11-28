@@ -264,6 +264,9 @@ still list tournaments by name alone (the walk's call 1, RULED A 2026-11-27: giv
 every tournament's name, and now dates, in the sponsor screens (a broader Sponsorships-scope question); `check:layout` on the
 Sponsors tab and window not run (no dev server during the build).
 
+**Walk §585 PASSED 46 of 46 on 2026-11-27** (owner paste-back, all eight walks, no notes). Parts 1–4 are built and
+walked. Still open: call 1's dates in the deal-offer window and a deal's place list, and the `check:layout` run above.
+
 ## Out of scope (ruled)
 
 Selling sponsorships from the tournament side; sponsors on any tournament page other than the Overview; tiers; team
