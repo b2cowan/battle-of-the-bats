@@ -208,6 +208,7 @@ const STAYS: Record<string, string> = {
   club_schedule_slot_programs: 'which club schedule slots house league holds (Club Tier 11b); a Coaches Portal holds none',
   league_slot_uses: 'how a league admin divided house league’s club time (Club Tier 11b); a Coaches Portal has no house league',
   league_practice_time: 'a house-league division’s Practice time settings (Club Tier 11b); a Coaches Portal has no house league',
+  league_practice_rules: 'a house-league season’s same-time rules (Club schedules Stage 3, mig 560); a Coaches Portal has no house league',
   rep_allocation_credits: 'a CLUB’s credit on a team’s bill (Club Tier 11d); a coach’s own org never bills a team, so it has none to move',
   rep_allocation_credit_parts: 'how a club’s credit was applied to a bill’s payments; a coach’s own org has none',
   rep_team_groups: 'the org’s own groups; the club files the team under its groups (the team’s group is cleared)',

@@ -1,27 +1,127 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-11-27 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-11-28 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**✅ No structural drift** between dev and prod.
+**⚠️ 221 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 0 | 0 | — |
-| Columns | 0 | 0 | 0 |
-| Indexes | 0 | 0 | 0 |
-| Constraints | 0 | 0 | — |
-| RLS / CHECK | 0 | 0 | 0 (RLS state) |
+| Tables | 8 | 0 | — |
+| Columns | 94 | 0 | 0 |
+| Indexes | 34 | 0 | 0 |
+| Constraints | 43 | 0 | — |
+| RLS / CHECK | 41 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (0)
-_none_
+### Only in DEV (8)
+- `club_events`
+- `league_practice_rules`
+- `photo_answers`
+- `photo_placements`
+- `photo_storage_removals`
+- `photo_subjects`
+- `photos`
+- `policy_notice_sends`
 
 ### Only in PROD (0)
 _none_
 
 ## Columns
-### Only in DEV (0)
-_none_
+### Only in DEV (94)
+- `club_events.about`
+- `club_events.all_day`
+- `club_events.created_at`
+- `club_events.created_by`
+- `club_events.end_time`
+- `club_events.ends_on`
+- `club_events.id`
+- `club_events.kind`
+- `club_events.location`
+- `club_events.location_address`
+- `club_events.name`
+- `club_events.org_id`
+- `club_events.org_venue_id`
+- `club_events.shown_to`
+- `club_events.start_time`
+- `club_events.starts_on`
+- `club_events.updated_at`
+- `league_practice_rules.org_id`
+- `league_practice_rules.same_time`
+- `league_practice_rules.season_id`
+- `league_practice_rules.updated_at`
+- `league_practice_rules.updated_by`
+- `league_practice_rules.version`
+- `photo_answers.answer`
+- `photo_answers.created_at`
+- `photo_answers.guardian_email`
+- `photo_answers.id`
+- `photo_answers.league_registration_id`
+- `photo_answers.org_id`
+- `photo_answers.recorded_by_kind`
+- `photo_answers.recorded_by_user_id`
+- `photo_answers.roster_player_id`
+- `photo_answers.seq`
+- `photo_answers.tryout_registration_id`
+- `photo_answers.words_shown`
+- `photo_answers.words_version`
+- `photo_answers.written_guardian_name`
+- `photo_answers.written_on`
+- `photo_placements.chosen_at`
+- `photo_placements.chosen_by`
+- `photo_placements.id`
+- `photo_placements.org_id`
+- `photo_placements.photo_id`
+- `photo_placements.place`
+- `photo_placements.program_year_id`
+- `photo_placements.taken_down_at`
+- `photo_placements.taken_down_by`
+- `photo_placements.taken_down_source`
+- `photo_placements.taken_off_at`
+- `photo_placements.taken_off_by`
+- `photo_placements.team_id`
+- `photo_storage_removals.created_at`
+- `photo_storage_removals.org_id`
+- `photo_storage_removals.path`
+- `photo_subjects.added_at`
+- `photo_subjects.added_by`
+- `photo_subjects.id`
+- `photo_subjects.org_id`
+- `photo_subjects.photo_id`
+- `photo_subjects.roster_player_id`
+- `photo_subjects.unticked_at`
+- `photo_subjects.unticked_by`
+- `photos.clear_after`
+- `photos.created_at`
+- `photos.decided_at`
+- `photos.decided_by`
+- `photos.event_label`
+- `photos.event_on`
+- `photos.height`
+- `photos.id`
+- `photos.label`
+- `photos.no_one_recognizable_at`
+- `photos.no_one_recognizable_by`
+- `photos.no_one_recognizable_version`
+- `photos.org_id`
+- `photos.program_year_id`
+- `photos.removed_at`
+- `photos.removed_by`
+- `photos.rep_team_event_id`
+- `photos.sender_tick_at`
+- `photos.sender_tick_version`
+- `photos.sent_by_staff_membership_id`
+- `photos.sent_by_user_id`
+- `photos.state`
+- `photos.storage_path`
+- `photos.team_id`
+- `photos.tournament_registration_id`
+- `photos.width`
+- `policy_notice_sends.claimed_at`
+- `policy_notice_sends.documents`
+- `policy_notice_sends.effective_on`
+- `policy_notice_sends.notice_key`
+- `policy_notice_sends.sent_at`
+- `policy_notice_sends.user_id`
 
 ### Only in PROD (0)
 _none_
@@ -30,8 +130,41 @@ _none_
 _none_
 
 ## Indexes
-### Only in DEV (0)
-_none_
+### Only in DEV (34)
+- `club_events_org_days_idx`
+- `club_events_pkey`
+- `club_events_venue_idx`
+- `league_practice_rules_org_idx`
+- `league_practice_rules_pkey`
+- `photo_answers_league_idx`
+- `photo_answers_org_idx`
+- `photo_answers_pkey`
+- `photo_answers_roster_idx`
+- `photo_answers_tryout_idx`
+- `photo_placements_one_banner`
+- `photo_placements_one_team_photo`
+- `photo_placements_org_idx`
+- `photo_placements_photo_idx`
+- `photo_placements_pkey`
+- `photo_placements_team_season_idx`
+- `photo_storage_removals_created_idx`
+- `photo_storage_removals_org_idx`
+- `photo_storage_removals_pkey`
+- `photo_subjects_one_counted_per_player`
+- `photo_subjects_org_idx`
+- `photo_subjects_photo_idx`
+- `photo_subjects_pkey`
+- `photo_subjects_roster_idx`
+- `photos_clear_idx`
+- `photos_event_idx`
+- `photos_org_state_idx`
+- `photos_pkey`
+- `photos_season_idx`
+- `photos_staff_idx`
+- `photos_storage_path_key`
+- `photos_team_season_idx`
+- `photos_trip_idx`
+- `policy_notice_sends_pkey`
 
 ### Only in PROD (0)
 _none_
@@ -40,8 +173,50 @@ _none_
 _none_
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (0)
-_none_
+### Only in DEV (43)
+- `club_events.club_events_created_by_fkey`
+- `club_events.club_events_org_id_fkey`
+- `club_events.club_events_org_venue_id_fkey`
+- `club_events.club_events_pkey`
+- `league_practice_rules.league_practice_rules_org_id_fkey`
+- `league_practice_rules.league_practice_rules_pkey`
+- `league_practice_rules.league_practice_rules_season_id_fkey`
+- `league_practice_rules.league_practice_rules_updated_by_fkey`
+- `photo_answers.photo_answers_league_registration_id_fkey`
+- `photo_answers.photo_answers_org_id_fkey`
+- `photo_answers.photo_answers_pkey`
+- `photo_answers.photo_answers_recorded_by_user_id_fkey`
+- `photo_answers.photo_answers_roster_player_id_fkey`
+- `photo_answers.photo_answers_tryout_registration_id_fkey`
+- `photo_placements.photo_placements_chosen_by_fkey`
+- `photo_placements.photo_placements_org_id_fkey`
+- `photo_placements.photo_placements_photo_id_fkey`
+- `photo_placements.photo_placements_pkey`
+- `photo_placements.photo_placements_program_year_id_fkey`
+- `photo_placements.photo_placements_taken_down_by_fkey`
+- `photo_placements.photo_placements_taken_off_by_fkey`
+- `photo_placements.photo_placements_team_id_fkey`
+- `photo_storage_removals.photo_storage_removals_pkey`
+- `photo_subjects.photo_subjects_added_by_fkey`
+- `photo_subjects.photo_subjects_org_id_fkey`
+- `photo_subjects.photo_subjects_photo_id_fkey`
+- `photo_subjects.photo_subjects_pkey`
+- `photo_subjects.photo_subjects_roster_player_id_fkey`
+- `photo_subjects.photo_subjects_unticked_by_fkey`
+- `photos.photos_decided_by_fkey`
+- `photos.photos_no_one_recognizable_by_fkey`
+- `photos.photos_org_id_fkey`
+- `photos.photos_pkey`
+- `photos.photos_program_year_id_fkey`
+- `photos.photos_removed_by_fkey`
+- `photos.photos_rep_team_event_id_fkey`
+- `photos.photos_sent_by_staff_membership_id_fkey`
+- `photos.photos_sent_by_user_id_fkey`
+- `photos.photos_storage_path_key`
+- `photos.photos_team_id_fkey`
+- `photos.photos_tournament_registration_id_fkey`
+- `policy_notice_sends.policy_notice_sends_pkey`
+- `policy_notice_sends.policy_notice_sends_user_id_fkey`
 
 ### Only in PROD (0)
 _none_
@@ -50,8 +225,48 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (0)
-_none_
+### CHECK only in DEV (41)
+- `club_events.club_events_about_check`
+- `club_events.club_events_days_run_forward`
+- `club_events.club_events_kind_check`
+- `club_events.club_events_location_address_check`
+- `club_events.club_events_location_check`
+- `club_events.club_events_name_check`
+- `club_events.club_events_shown_to_check`
+- `club_events.club_events_time_shape`
+- `league_practice_rules.league_practice_rules_same_time_check`
+- `league_practice_rules.league_practice_rules_version_check`
+- `photo_answers.photo_answers_answer_check`
+- `photo_answers.photo_answers_club_record_is_written`
+- `photo_answers.photo_answers_guardian_email_check`
+- `photo_answers.photo_answers_one_subject`
+- `photo_answers.photo_answers_recorded_by_kind_check`
+- `photo_answers.photo_answers_roster_place_is_club_recorded`
+- `photo_answers.photo_answers_words_shown_check`
+- `photo_answers.photo_answers_words_version_check`
+- `photo_answers.photo_answers_written_guardian_name_check`
+- `photo_placements.photo_placements_place_check`
+- `photo_placements.photo_placements_place_shape`
+- `photo_placements.photo_placements_taken_down_shape`
+- `photo_placements.photo_placements_taken_down_source_check`
+- `photo_placements.photo_placements_taken_off_shape`
+- `photo_subjects.photo_subjects_untick_has_when`
+- `photos.photos_decided_has_when`
+- `photos.photos_event_label_check`
+- `photos.photos_game_and_trip_need_a_team`
+- `photos.photos_height_check`
+- `photos.photos_label_check`
+- `photos.photos_no_one_recognizable_version_check`
+- `photos.photos_no_team_is_unrecognizable`
+- `photos.photos_removed_has_when`
+- `photos.photos_sender_tick_version_check`
+- `photos.photos_state_check`
+- `photos.photos_storage_path_check`
+- `photos.photos_team_and_season_together`
+- `photos.photos_width_check`
+- `policy_notice_sends.policy_notice_sends_documents_check`
+- `policy_notice_sends.policy_notice_sends_key_is_its_date`
+- `policy_notice_sends.policy_notice_sends_notice_key_check`
 
 ### CHECK only in PROD (0)
 _none_

@@ -1069,9 +1069,10 @@ No migration expected (the rule is one more entry in the schedule's settings).
       are under Stage 2, "Drawing, round 1: the asks". **Ruled 2026-11-25** (7 A, 10 A, 11 A, 12 A, 13 A, 14 C).
       Ask 14 C adds the rule inside house league's Practice time window: **drawn in round 2 (2026-11-25)**, tab 7, with its
       home and report as round 2's Ask 6, **ruled 2026-11-25 (A)**.
-- [ ] House league (round 2 Ask 6 A): the rule in `PracticeTimeWindow.tsx` under "Hand it to the teams"; the planner
+- [x] House league (round 2 Ask 6 A): the rule in `PracticeTimeWindow.tsx` under "Hand it to the teams"; the planner
       (`planPractices`, `lib/league-practice-time.ts`) places a linked team at its partner's existing start where it can;
-      R6 from both divisions' time; one notice line per rule.
+      R6 from both divisions' time; one notice line per rule. **Built in Session 3D, 2026-11-27, with mig 560** (the
+      stage's one migration, owner-approved; build notes under the build prompt).
 - [x] `lib/club-schedule-settings.ts`: the rule's shape, limits and validator beside `sharing`; `rulesOn`, `defaultRules`.
       **Built in Session 3A, 2026-11-27** (build notes under the build prompt).
 - [x] `lib/club-schedule-engine.ts`: a per-week step between `needsFor` and `planWeek` that picks starts where every
@@ -1321,6 +1322,134 @@ the owner wants it, the one next-step line for every cancelled house-league prac
 the Stage 2 pass); `/docs` (the scheduler's rules help and Practice time); the board line; the Stage 3 walk at the
 owner's word; Stage 4's build prompt. `/legal` and `/accounting` are not triggered (no new email, nothing new
 collected, the bill does not change: R3).
+
+**Session 3D, house league part — built 2026-11-27 (commit at the owner's word); the stage's close still to run.**
+- **It needed a migration** (the session stopped and asked, as the prompt says): Practice time's settings are
+  `league_practice_time`'s two integers per DIVISION, and Ask 6 A's rule names teams in any division, so it is the
+  SEASON's. Owner 2026-11-27: "yes to both, go with your recommendation" — a migration, and **the rules are saved by
+  Hand out, in the same step as the practices** (Cancel drops an unsaved rule). `/dba` 2026-11-27 approved a table with
+  changes (all applied): **mig 560** `league_practice_rules` (season PK, `same_time` jsonb ≤ 20, `version`), and
+  `league_practices_hand_out` dropped and recreated with `p_rules` / `p_rules_version` (default NULL, so the old caller
+  and the scripts' checks keep working), service_role only, `search_path` pinned. **Applied to dev 2026-11-27**; prod
+  pending (MANUAL_PROD_STEPS.json: apply before the promote that ships the code). Dictionary: the table, and the owed
+  `rules.sameTime` line on `club_schedules.settings` (3A–3C's debt, paid).
+- **The planner** (`planPractices` step 6, `sameTimeStep`, `lib/league-practice-time.ts`): after the plan has given every
+  team its count, a week-by-week climb moves a linked team's practice to another start the week offers (a free seat, or a
+  swap) and keeps a move only when the week keeps MORE of the rules; the hand-out's floors hold on every move. The other
+  divisions' practices never move. With no rule naming this division, nothing moves and the rows are byte-for-byte the
+  old ones (tested). The report (`kept`): same time counts each of the fewest's practices (R4), together = one start at
+  one venue; never counts this division's practices overlapping another of the rule's; the commonest reason for the
+  misses (before / after / between this division's starts, another venue, a day with no time, or held by another rule).
+- **The rules module** `lib/league-practice-rules.ts`: the stored reader (drops a team gone since), the refusals —
+  the club's own (`sameTimeProblems`, asked as they are) and R6 from BOTH divisions' time (each division's starts on its
+  own settings) — the partners' fingerprint, and every word (`PRACTICE_RULE_WORDS`, all `[marketing]`).
+- **The server** reads every division's time and saved settings, the season's teams and rules, and the other teams'
+  practices inside this division's dates; a hand-out refuses `rules_changed` (another hand-out saved rules: the window
+  takes the saved ones) and `changed` when a named partner's practices moved since the window read them.
+- **The window:** the rules under the notice, "+ Add teams at the same time" under them, New schedule's rule row (its
+  classes); a line per rule in the existing notice; a rule that can't be saved stops Hand out with an error line and opens.
+- **⚖ Calls made in the build, for the owner (not drawn):** (1) **a rule added in a division's window must name one of
+  its teams** (else, once saved, it would vanish from that window) — amber, "Name at least one U12 team…". (2)
+  **Together is the same start at the same venue** (the club's "same building"); **never is overlapping times** (the
+  club's), stricter than the drawn hint's "never at the same start". (3) **A division with no practice time yet refuses
+  nothing** (R6 can't know it); the notice says "…has no practices yet". (4) **The partner's practices are all its live
+  ones, hand-booked too.** (5) **A linked team never changes who goes without** in a short week (the turns stay equal); a
+  rule may move a linked team off its usual part and clock (Ask 10 A: the rule ranks above the conveniences). (6)
+  **The division handed out first can't move the other's practices**: its rule takes effect for the second division when
+  that one is handed out (the ruling's "matches the other's practices as they stand").
+- **Tests:** `tests/unit/league-practice-rules.test.ts` (19: the drawing's 6 of 10 and its two sentences, R4 and the
+  floors, no rule = no change, never, two of one division, another venue, no practices, R6's faces, the club's refusal,
+  another division's rule, the stored reader, the fingerprint); `league-practice-time.test.ts`'s body tests updated.
+- **After `/simplify` (the close, 2026-11-27; 3A–3C had each had their own pass, so it read 3D and where 3D meets them):**
+  the climb was 2.0 s with 10 rules and 5.5 s with 15 on a 20-team division (measured): a try now rescores only the
+  moved teams' rules and works on numbers, writing a moved row back once a week — 0.1–0.2 s, the rows byte-for-byte the
+  same on six fixtures (large, short time, sides, rules inside the division). The week list no longer cuts starts for a
+  plan with no rule; one `clockOf` serves `partsOf` and `practiceStarts`; one `readRuleShape` serves the body and the
+  stored reader. The window plans again only when the rules it plans on change (a half-filled rule's first team doesn't),
+  `added` is a flag on the draft, the Teams list is memoised. The server reads the settings once and the partners beside
+  the told teams. The rule row's words are New schedule's (`SCHEDULE_SCREEN_WORDS`, one home) and "on 6 of 10 Sundays"
+  is the club report's `ruleSpan`. **Not taken:** the club's `ruleReport` for house league's counts (different keys, the
+  drawn wording differs); the SQL step's own shape checks (`/dba`-approved defence, already on dev); `notHere` /
+  half-filled refused on the server too (a behaviour question for `/review`); the rule row as a shared component with
+  New schedule's, and one shared FNV hash (both outside this diff).
+- **After `/review` (the close, 2026-11-27; five lenses, 3D only).** Fixed: (1) **a `changed` reload could save stale
+  rules over another division's newer save** — the window now sends the version its DRAFTS came from
+  (`rulesVersion` state), so a newer save is refused `rules_changed` and the window takes it; (2) **a rule vanished
+  mid-edit** when its last team of this division was unticked, and Hand out then deleted it for the season (or saved a
+  rule naming none of this division's teams) — a draft is `shown` for its life, so it is held instead; (3) **a "never"
+  rule of two teams of this division counted each clash twice** ("on 20 Mondays" of 10) — once per pair now; (4) **a rule
+  of two of this division's teams and another division's never lined up** (a move of one of them can't complete the
+  time) — the climb also counts a step toward the partner's start, worth less than any time kept, only for such rules
+  (two-team rules plan byte-for-byte as before); (5) **"after U12's time ends" said of a practice inside the time** — now
+  against the time's end, "between" otherwise; (6) **"Each time" said of 6 of 10** — "On 6 of them"; (7) **"has no
+  practices yet" said of two teams that never practice in the same week** — its own sentence (`fewestPractices`);
+  (8) **a partner practice that started while the window was open refused the next hand-out** ("Another division's
+  practices changed") — the window sends back its read's start (`saw.partnersFrom`) and the hand-out reads from it, held
+  to the last day; (9) the window stays busy until a refusal's reload lands; (10) **mig 560 gained `notify pgrst, 'reload
+  schema'`** (553's practice; a no-op on the schema, added after the dev apply — MANUAL_PROD_STEPS says so); (11) the
+  dictionary's `version` CHECK and first save; the route's header. Tests: 5 new (`the /review fixes`) + the body's
+  `partnersFrom`. **Accepted, not fixed (owner's to overrule):** two divisions handed out within the same second each
+  plan on the other's old practices (no row is wrong, the floors hold in SQL; a rule may be kept less well than the
+  notice said, until the next hand-out) — closing it means a practices counter checked under the season lock, a
+  migration change; a runner can name every team in every rule and make the climb slow (own org, privileged); every
+  hand-out now waits on the season's lock (by design: rules are the season's); Start next season doesn't copy the rules
+  (by design: the dictionary's gotcha 2); the server doesn't refuse `notHere` itself (the window does; a crafted body
+  can only save what the same runner could save from the other division's window).
+- **Committed 2026-11-27 with the `/simplify` and `/review` fixes** (owner: "yes, commit it and re-apply 560 to dev");
+  mig 560 re-applied to dev the same day with its reload line. Steps 1–3 of the close are done.
+- **Still to run (the close, at the owner's word):** ~~`/simplify` and `/review` on the stage's diff~~ (done), the ONE `/marketing`
+  pass (now with `PRACTICE_RULE_WORDS` and the owner's question on the cancelled-practice line), `/docs`, the board line,
+  the Stage 3 walk, Stage 4's build prompt.
+
+#### Stage 3 close prompt (written 2026-11-27 by Session 3D; owner: "give me the prompt to run the sequence")
+
+> Pasted into a fresh chat (`/clear` first): *"Read and follow docs/projects/active/SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md
+> — Stage 3 close prompt"*. Owner's go for the whole sequence is given by pasting it; each step that needs the owner's
+> word says so, and the session STOPS there.
+
+**Start.** `git status` first; other sessions share the working copy (never `git add -A`; commit through a private index,
+`reference_partial_commit_shared_tree.md`; grep a shared file's staged hunks before committing,
+`reference_shared_ledger_truncation.md`). Read the four Session build notes above (3A, 3B, 3C, 3D) — they are the
+stage's record. **3D is uncommitted.** Its files, all of them its own:
+`supabase/migrations/560_house_league_keeps_its_same_time_rules.sql`, `lib/league-practice-rules.ts`,
+`tests/unit/league-practice-rules.test.ts`, `lib/league-practice-time.ts`, `lib/league-practice-time-server.ts`,
+`components/admin/kit/club/league/time/PracticeTimeWindow.tsx`, `tests/unit/league-practice-time.test.ts`, this plan.
+**3D's hunks only** in three shared files that carry other sessions' edits: `docs/agents/db/DATA_DICTIONARY.md` (the
+`league_practice_rules` block and its table marker, the `league_practices_hand_out` mention in "Writes go through", the
+`rules.sameTime` sentence on `club_schedules.settings`), `supabase/migrations/MANUAL_PROD_STEPS.json` (the `560_…` entry),
+`tests/unit/team-move-coverage.test.ts` (the `league_practice_rules` STAYS line). Schema snapshots: refresh
+(`npm run refresh:snapshots`) and include them. Known reds NOT this stage's (2026-11-27): `house-league-gate-guard`
+(another session's season and time routes), the schema-parity baseline (every dev-only table awaiting prod), the admin
+lettering, index-coverage and dot-join gates (other sessions' files) — say so, don't fix them.
+
+**The sequence, in order:**
+1. **`/simplify`** on the stage's diff: 3D's uncommitted files, plus 3A–3C as committed (`git log --oneline -12` for the
+   Stage 3 commits; Sessions 3A `a9c3c78fc`, 3B `d551299ea`, 3C `c8c4cfb35`). Apply the fixes; re-run the focused tests
+   (`tests/unit/league-practice-rules.test.ts`, `league-practice-time.test.ts`, `club-schedule-same-time.test.ts`,
+   `club-schedule-engine.test.ts`, `club-schedule-view.test.ts`).
+2. **`/review`** on the same diff; fix what it confirms. Points worth its eye in 3D: the climb's cost on a large division
+   (it is a brute-force hill climb per week), the partners' fingerprint vs. a hand-out of the other division in flight,
+   the rules lock order in mig 560, and the window's rules state across a `changed` reload.
+3. **Commit 3D** (with the simplify/review fixes) at that point — **ask the owner first** ("commit?"), as every session
+   did. Message names what changes for a league admin and quotes the owner's words.
+4. **The ONE `/marketing` pass** for Stage 3 ("Words for /marketing", the Stage 3 rows): the rule's names and hints in
+   New schedule and Settings, R6's refusals and reasons (`SAME_TIME_WORDS`), the report sentences (`GAP_WORDS` rule
+   lines, `ruleLine`, `droppedLine`), the hand-move tooltip and notice (`SAME_TIME_WORDS.tip`, `.after`), and house
+   league's (`PRACTICE_RULE_WORDS`). Put to the owner: **the one next-step line for every cancelled house-league practice
+   in the send's notice** (left by the Stage 2 pass) — yes or no. Present the words; **STOP for the owner's approval**;
+   apply them; commit at his word.
+5. **`/docs`**: the scheduler's rules help (Teams at the same time, the report lines, the hand-move warning) and house
+   league's Practice time article (the rule, the notice line, saved by Hand out). Commit at his word.
+6. **Records:** the board line for this project (`docs/agents/strategy/OWNER_BRIEF_PROJECTS.json`, in the same commit as
+   the records — it carries other sessions' edits, so your hunk only); this plan's Stage 3 marked built; the 3B/3C/3D
+   ⚖ calls listed as owner calls in one place.
+7. **The Stage 3 walk** — write it as a checkable Artifact (house rules: 20–50 boxes, one action per step, exact logins
+   with `UATPassword2026!`, words traced to the render branch) covering New schedule's rule, the drafts and the report,
+   a hand move, and house league's Practice time across two divisions. **Restart the dev server first** (new files and
+   shared modules since the last restart). Hand it over; the walk runs at the owner's word.
+8. **Stage 4's build prompt** (Like-for-like swaps between coaches: migration first, phone-first drawing in the coaches
+   portal, `/legal` before hand-off), written from what Stage 3 changed, under Stage 4 in this plan. Then recommend
+   `/clear`.
 
 ### Stage 4 — Like-for-like swaps between coaches (T1, T4–T7, T9)
 Migration first. No money moves.

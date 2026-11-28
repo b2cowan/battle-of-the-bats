@@ -21,6 +21,9 @@
  *   5. plans each run of weeks with the same parts on its own (/review 2026-10-27): when the club changes its time
  *      mid-season (a date taken back, a slot moved or extended), a week is planned with what it has — never a promise
  *      made on parts that week doesn't hold. The window's figures are the typical week's (the shape most weeks have).
+ *   6. moves a linked team to its partners' starts (Club schedules Stage 3, round 2 Ask 6 A — `sameTimeStep`): the
+ *      season's same-time rules, the other divisions' practices as they stand. Only after 1–5, and only a move that
+ *      keeps more of the rules, so no team loses a practice and with no rule nothing moves. Rules: lib/league-practice-rules.ts.
  *
  * ⚖ ITS OWN PLANNER, not the club engine's (lib/club-schedule-engine.ts). The engine cuts a schedule's blocks into slots
  * and shares them by percentage and prime time through a weekly min-cost flow; its turn-taking moves a team's facility
@@ -38,6 +41,7 @@ import { SERIES_SCOPE_ROWS } from './coach-series-scope.ts';
 import type { LeaguePractice } from './types.ts';
 import type { CurrentPractice, ToldPractice } from './league-practice-tell.ts';
 import type { PlacePart } from './league-time.ts';
+import type { PracticeRulesRead } from './league-practice-rules.ts';
 
 /** One slot of a division's practice time, its club day and clock already worked out in the club's zone. */
 export interface PracticeTimeSlot {
@@ -87,6 +91,49 @@ export interface PracticePlan {
   turns: boolean;
   /** Parts shorter than one practice (they stay open). */
   tooShort: number;
+  /** Club schedules Stage 3 (round 2 Ask 6 A): each same-time rule naming one of this division's teams, as planned — in
+   *  the rules' order. Empty with no rule. */
+  kept: PracticeRuleKept[];
+}
+
+/** Teams at the same time in house league (Club schedules Stage 3, round 2 Ask 6 A): teams of ANY division of the season,
+ *  at the same start at the same venue (`same`; a side of a field is a place, Ask 7 A read the same way), or never at
+ *  overlapping times (`never`). It tries, never guarantees (R2), and never gives a team an extra practice to match (R4).
+ *  Stored per season (`league_practice_rules`, mig 560), saved by Hand out. Named by teams only (R10). */
+export interface PracticeRule { teamIds: string[]; when: 'same' | 'never' }
+
+/** Another division's practice as it stands — "whichever division is handed out matches the other's practices as they
+ *  stand". `venueId` null for a practice at a typed place (it is never together with anything). */
+export interface PartnerPractice { teamId: string; scheduledAt: string; endsAt: string; venueId: string | null; place: string }
+
+/** Why a time a rule wanted wasn't kept, from the first team of another division the week could not meet (the clock is
+ *  "09:00" on the club's clock). `held`: the time that lines up is taken by a team another rule keeps where it is. */
+export type PracticeMiss =
+  | { kind: 'noTime'; teamId: string; weekday: number }
+  | { kind: 'before' | 'after' | 'between'; teamId: string; clock: string }
+  | { kind: 'elsewhere'; teamId: string; place: string }
+  | { kind: 'held' };
+
+/** One rule, as planned over the plan's weeks. Same time: each practice of the team with the fewest is a time (R4), kept
+ *  when every team of the rule starts then at that venue. Never: a time is a practice of this division's that overlaps
+ *  another team of the rule's. */
+export interface PracticeRuleKept {
+  /** Its place in the rules list. */
+  index: number;
+  when: 'same' | 'never';
+  teamIds: string[];
+  wanted: number;
+  together: number;
+  /** The times' one weekday (1 = Monday) when they all fall on one, for "on 6 of 10 Sundays". */
+  weekday: number | null;
+  /** The team with the fewest practices, and whether another has more (R4's "as often as … practices"). */
+  fewest: string;
+  unequal: boolean;
+  /** How many practices the fewest has: 0 is "has no practices yet"; more with nothing wanted is two teams that never
+   *  practice in the same week. */
+  fewestPractices: number;
+  /** The commonest reason a wanted time was missed, and how many of the misses it explains. */
+  why: { miss: PracticeMiss; count: number } | null;
 }
 
 /** What the route answers: the division, its practice time still to come, its teams, and the settings it opens on — the
@@ -100,18 +147,52 @@ export interface PracticeTimeRead {
   /** 9d-3 (9d3·6): each team's practices now and what its families were told (told teams only), so the window's
    *  re-hand-out confirm says how many told teams a hand-out changes BEFORE it is written (lib/league-practice-tell.ts). */
   told?: { current: Record<string, CurrentPractice[]>; snapshot: Record<string, ToldPractice[]> };
+  /** Club schedules Stage 3: the season's same-time rules and what they read (lib/league-practice-rules.ts). */
+  rules: PracticeRulesRead;
 }
 
 /**
- * A hand-out's body: the division, the two settings, and what the window SAW (its slots and teams). The server plans again
- * from its own read and refuses `changed` when that read isn't what the window planned over, so the practices written
- * are the ones the lime counted — never a plan the league admin didn't see.
+ * A hand-out's body: the division, the two settings, the season's rules as the window holds them (saved with the
+ * practices), and what the window SAW (its slots and teams, the rules' version, the partners' fingerprint). The server
+ * plans again from its own read and refuses `changed` when that read isn't what the window planned over, so the practices
+ * written are the ones the lime counted — never a plan the league admin didn't see.
  */
-export interface HandOutBody { divisionId: string; settings: PracticeSettings; saw: { slotIds: string[]; teamIds: string[] } }
+export interface HandOutBody {
+  divisionId: string;
+  settings: PracticeSettings;
+  rules: PracticeRule[];
+  saw: { slotIds: string[]; teamIds: string[]; rulesVersion: number; partners: string; partnersFrom: string };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** A Save names at most this many slots (lib/league-time.ts's MAX_GIVE). */
 const MAX_SLOTS = 2000;
+/** At most this many same-time rules a season (the table's CHECK, mig 560). */
+export const MAX_PRACTICE_RULES = 20;
+
+/** A hand-out's rules, by shape only (≤ 20; each `when` same|never and ≥ 2 distinct team ids); null when malformed. What
+ *  needs names and the time is `practiceRuleProblems`. */
+function readRulesBody(v: unknown): PracticeRule[] | null {
+  if (!Array.isArray(v) || v.length > MAX_PRACTICE_RULES) return null;
+  const out: PracticeRule[] = [];
+  for (const r of v) {
+    const o = readRuleShape(r);
+    if (!o || o.teamIds.length > 200 || !o.teamIds.every(x => typeof x === 'string' && UUID.test(x))) return null;
+    const teamIds = distinctRuleIds(o.teamIds as string[]);
+    if (teamIds.length < 2) return null;
+    out.push({ teamIds, when: o.when });
+  }
+  return out;
+}
+
+/** A rule's shape, as sent or stored: a `when` of same|never and a list of team ids (each reader checks the ids). */
+export function readRuleShape(r: unknown): { when: PracticeRule['when']; teamIds: unknown[] } | null {
+  const o = (r ?? {}) as Record<string, unknown>;
+  return (o.when === 'same' || o.when === 'never') && Array.isArray(o.teamIds) ? { when: o.when, teamIds: o.teamIds } : null;
+}
+
+/** A rule's distinct ids, in order, lower-cased. */
+export const distinctRuleIds = (ids: readonly string[]) => [...new Set(ids.map(x => x.toLowerCase()))];
 
 export function readHandOutBody(body: unknown): HandOutBody | null {
   const b = (body ?? {}) as Record<string, unknown>;
@@ -120,8 +201,14 @@ export function readHandOutBody(body: unknown): HandOutBody | null {
   const ids = (v: unknown) => (Array.isArray(v) && v.length <= MAX_SLOTS && v.every(x => typeof x === 'string' && UUID.test(x))
     ? (v as string[]).map(x => x.toLowerCase()) : null);
   const slotIds = ids(saw.slotIds), teamIds = ids(saw.teamIds);
-  if (typeof b.divisionId !== 'string' || !UUID.test(b.divisionId) || !settings || !slotIds || !teamIds) return null;
-  return { divisionId: b.divisionId.toLowerCase(), settings, saw: { slotIds, teamIds } };
+  const rules = readRulesBody(b.rules);
+  const rulesVersion = saw.rulesVersion;
+  const partners = typeof saw.partners === 'string' && saw.partners.length <= 64 ? saw.partners : null;
+  const partnersFrom = typeof saw.partnersFrom === 'string' && saw.partnersFrom.length <= 40 && Number.isFinite(Date.parse(saw.partnersFrom))
+    ? saw.partnersFrom : null;
+  if (typeof b.divisionId !== 'string' || !UUID.test(b.divisionId) || !settings || !slotIds || !teamIds || !rules || partners === null || partnersFrom === null
+    || !Number.isInteger(rulesVersion) || (rulesVersion as number) < 0) return null;
+  return { divisionId: b.divisionId.toLowerCase(), settings, rules, saw: { slotIds, teamIds, rulesVersion: rulesVersion as number, partners, partnersFrom } };
 }
 
 /** The same ids, in any order. */
@@ -176,17 +263,21 @@ const overlap = (a: Part, b: Part) => a.weekday === b.weekday && a.startMin < b.
  *  Ask 6 A, round 2 Ask 5 A; the hand-out step refuses more, mig 552). */
 const atOnceOn = (slot: Pick<PracticeTimeSlot, 'field'>, s: PracticeSettings) => (slot.field ? 1 : s.teamsAtOnce);
 
+/** A slot's clock in minutes and how many practices fit in it, one after another. A slot that ends at midnight reads
+ *  "00:00": its end is the next day's start. */
+function clockOf(slot: Pick<PracticeTimeSlot, 'start' | 'end'>, s: PracticeSettings) {
+  const startMin = minutesOf(slot.start);
+  const endMin = minutesOf(slot.end) <= startMin ? minutesOf(slot.end) + 24 * 60 : minutesOf(slot.end);
+  return { startMin, endMin, pieces: Math.max(0, Math.floor((endMin - startMin) / s.practiceMinutes)) };
+}
+
 /** The division's parts, Monday first, then by clock and facility. */
 function partsOf(slots: readonly PracticeTimeSlot[], s: PracticeSettings): Part[] {
   const map = new Map<string, Part>();
   for (const slot of slots) {
     const key = `${slot.weekday}|${slot.start}|${slot.end}|${slot.placeKey}`;
-    // A slot that ends at midnight reads "00:00": its end is the next day's start.
-    const startMin = minutesOf(slot.start);
-    const endMin = minutesOf(slot.end) <= startMin ? minutesOf(slot.end) + 24 * 60 : minutesOf(slot.end);
     const part = map.get(key) ?? {
-      key, order: 0, weekday: slot.weekday, startMin, endMin,
-      pieces: Math.max(0, Math.floor((endMin - startMin) / s.practiceMinutes)), atOnce: atOnceOn(slot, s), seats: 0, byWeek: new Map(),
+      key, order: 0, weekday: slot.weekday, ...clockOf(slot, s), atOnce: atOnceOn(slot, s), seats: 0, byWeek: new Map(),
     };
     part.seats = part.pieces * part.atOnce;
     // One slot a week per part (a part is one weekday's clock on one facility); a duplicate keeps the first.
@@ -232,11 +323,34 @@ export function splitFieldsOf(slots: readonly PracticeTimeSlot[]): { name: strin
   return [...byId.values()].sort((a, b) => byName(a.name, b.name));
 }
 
+/** The venue a slot is at: its place key is the venue id, a bar, then the facility (and its part). */
+const venueOfSlot = (slot: Pick<PracticeTimeSlot, 'placeKey'>) => slot.placeKey.split('|')[0];
+
+/** One start a practice may take: its slot, its instants and how many teams it holds (Teams at once; 1 on a part). */
+interface Position { slot: PracticeTimeSlot; startMs: number; cap: number; venue: string }
+
+/** Every start a division's time offers on its settings, each a practice long inside its slot — what R6 lines up
+ *  (lib/league-practice-rules.ts) and what a linked team may move to. */
+export function practiceStarts(slots: readonly PracticeTimeSlot[], s: PracticeSettings): Position[] {
+  const out: Position[] = [];
+  for (const slot of slots) {
+    const { pieces } = clockOf(slot, s);
+    for (let k = 0; k < pieces; k++) {
+      out.push({ slot, startMs: Date.parse(slot.startsAt) + k * s.practiceMinutes * MIN, cap: atOnceOn(slot, s), venue: venueOfSlot(slot) });
+    }
+  }
+  return out;
+}
+
 /** THE PLAN: a division's practices over its practice time (the header says how). */
 export function planPractices(p: {
   slots: readonly PracticeTimeSlot[];
   teams: readonly PracticeTimeTeam[];
   settings: PracticeSettings;
+  /** The season's same-time rules (whole and accepted ones only — the window and the server refuse the rest first). */
+  rules?: readonly PracticeRule[];
+  /** The other divisions' practices still to come, as they stand. */
+  partners?: readonly PartnerPractice[];
 }): PracticePlan {
   const { settings: s } = p;
   const teams = [...p.teams].sort((a, b) => byName(a.name, b.name) || a.id.localeCompare(b.id));
@@ -268,7 +382,7 @@ export function planPractices(p: {
   const typical = [...shapes.values()].sort((a, b) => b.weeks.length - a.weeks.length || a.weeks[0].localeCompare(b.weeks[0]))[0];
   const seatsAWeek = typical ? typical.parts.reduce((n, x) => n + x.seats, 0) : 0;
   if (!teams.length || !typical) {
-    return { rows: [], slotIds, seatsAWeek, perTeam: 0, practicesAWeek: 0, openAWeek: seatsAWeek, goWithout: 0, turns: false, tooShort };
+    return { rows: [], slotIds, seatsAWeek, perTeam: 0, practicesAWeek: 0, openAWeek: seatsAWeek, goWithout: 0, turns: false, tooShort, kept: [] };
   }
 
   const rows: PlannedPractice[] = [];
@@ -276,34 +390,295 @@ export function planPractices(p: {
     const from = Date.parse(slot.startsAt) + Math.floor(seat / atOnceOn(slot, s)) * s.practiceMinutes * MIN;
     rows.push({ slotId: slot.id, teamId, scheduledAt: new Date(from).toISOString(), endsAt: new Date(from + s.practiceMinutes * MIN).toISOString() });
   };
+  /** Each week's rows (a contiguous run of `rows`) and its slots: what the same-time step moves within. */
+  const weeks: PlanWeek[] = [];
   for (const shape of shapes.values()) {
     const plan = planShape(shape.parts);
     for (const week of shape.weeks) {
       const w = weekIndex(week);
+      const from = rows.length;
       if (plan.short) {
         // Short time: ONE ring of every team over the week's seats, one step a week — each team goes without as often as
         // any other, and moves through the parts' early and late times as it goes round (a part of its own would leave
         // the same few teams sharing the gaps all season).
         const seats = shape.parts.flatMap(part => Array.from({ length: part.seats }, (_, seat) => ({ slot: part.byWeek.get(week)!, seat })));
         teams.forEach((t, i) => { const at = seats[mod(i + w, teams.length)]; if (at) place(at.slot, at.seat, t.id); });
-        continue;
+      } else {
+        for (const part of shape.parts) {
+          const m = plan.members.get(part.key) ?? [];
+          // Room to spare uses the earliest seats; the teams move through them a practice time a week.
+          const step = m.length ? part.atOnce % m.length : 0;
+          m.forEach((teamId, i) => place(part.byWeek.get(week)!, mod(i + w * step, m.length), teamId));
+        }
       }
-      for (const part of shape.parts) {
-        const m = plan.members.get(part.key) ?? [];
-        // Room to spare uses the earliest seats; the teams move through them a practice time a week.
-        const step = m.length ? part.atOnce % m.length : 0;
-        m.forEach((teamId, i) => place(part.byWeek.get(week)!, mod(i + w * step, m.length), teamId));
-      }
+      weeks.push({ week, from, to: rows.length, slots: shape.parts.map(part => part.byWeek.get(week)!) });
     }
   }
+
+  // Teams at the same time (Stage 3): a linked team moves to its partners' starts where it can, week by week, after the
+  // plan above has given every team its count — so a rule never costs a team a practice (R4) and with no rule nothing moves.
+  const kept = sameTimeStep({ rows, weeks, teams, rules: p.rules ?? [], partners: p.partners ?? [], settings: s });
 
   const t = planShape(typical.parts);
   const practicesAWeek = t.short ? t.seats : t.perTeam * teams.length;
   const turns = t.short || typical.parts.some(x => Math.ceil((t.members.get(x.key)?.length ?? 0) / x.atOnce) > 1);
   return {
     rows, slotIds, seatsAWeek, perTeam: t.perTeam, practicesAWeek, openAWeek: seatsAWeek - practicesAWeek,
-    goWithout: t.short ? teams.length - t.seats : 0, turns, tooShort,
+    goWithout: t.short ? teams.length - t.seats : 0, turns, tooShort, kept,
   };
+}
+
+interface PlanWeek { week: string; from: number; to: number; slots: PracticeTimeSlot[] }
+
+/** A practice as the same-time step reads it: a team, a start and an end (ms), a venue, its club day, and (another
+ *  division's) the place it is at, for the report's "practices at Kinsmen Park". */
+interface Held { teamId: string; startMs: number; endMs: number; venue: string | null; day: string; place?: string }
+
+/**
+ * TEAMS AT THE SAME TIME, PLANNED (round 2 Ask 6 A). Per week, a hill climb over this division's linked teams: move one
+ * of a linked team's practices to another start the week offers — into a free seat, or swapping with the team there —
+ * and keep the move only when the week keeps MORE of the rules (each same-time time met counts one, each pair apart
+ * that overlaps counts one against). Every move keeps the hand-out's floors: a seat's teams at once, one practice per slot
+ * per team, never a team twice at once. The partner's practices never move (they are another division's, as they stand).
+ * Then the report, rule by rule. Mutates `rows`.
+ * ⚖ A move is scored by the rules it touches only (the moved teams' rules; every other rule's score can't change), and the
+ * climb works on numbers, writing a moved row back once at the end of its week: a 20-team division with 15 rules plans in
+ * well under a second (the /simplify pass, 2026-11-27, measured 5.5 s when every try rescored the whole week).
+ */
+function sameTimeStep(p: {
+  rows: PlannedPractice[];
+  weeks: readonly PlanWeek[];
+  teams: readonly PracticeTimeTeam[];
+  rules: readonly PracticeRule[];
+  partners: readonly PartnerPractice[];
+  settings: PracticeSettings;
+}): PracticeRuleKept[] {
+  const inside = new Set(p.teams.map(t => t.id));
+  const active = p.rules.map((rule, index) => ({ rule, index })).filter(({ rule }) => rule.teamIds.some(id => inside.has(id)));
+  if (!active.length) return [];
+  const len = p.settings.practiceMinutes * MIN;
+  const named = new Set(active.flatMap(({ rule }) => rule.teamIds));
+  // The other divisions' practices of the rules' teams, by club week and team.
+  const outside = new Map<string, Map<string, Held[]>>();
+  for (const x of p.partners) {
+    if (inside.has(x.teamId) || !named.has(x.teamId)) continue;
+    const day = utcToZonedInputs(x.scheduledAt).date;
+    const monday = mondayOfDay(day);
+    const week = outside.get(monday) ?? outside.set(monday, new Map()).get(monday)!;
+    (week.get(x.teamId) ?? week.set(x.teamId, []).get(x.teamId)!)
+      .push({ teamId: x.teamId, startMs: Date.parse(x.scheduledAt), endMs: Date.parse(x.endsAt), venue: x.venueId, day, place: x.place });
+  }
+  const overlaps = (a: Held, b: Held) => a.startMs < b.endMs && b.startMs < a.endMs;
+  const heldAt = (teamId: string, q: Pick<Position, 'slot' | 'startMs' | 'venue'>): Held =>
+    ({ teamId, startMs: q.startMs, endMs: q.startMs + len, venue: q.venue, day: q.slot.day });
+
+  /** Together: one start at one venue (a typed place is never together with anything). */
+  const together = (a: Held, b: Held) => a.venue !== null && a.venue === b.venue && a.startMs === b.startMs;
+  /** Same time: the first team's practices every other team of the rule shares a start with (each a time kept), at most
+   *  the week's wanted (the fewest's). */
+  const sameIn = (rule: PracticeRule, of: (teamId: string) => readonly Held[]) => {
+    const lists = rule.teamIds.map(of);
+    const wanted = Math.min(...lists.map(l => l.length));
+    if (!wanted) return { wanted, met: [] as Held[] };
+    const met = lists[0].filter(h => lists.every((l, i) => i === 0 || l.some(o => together(h, o))));
+    return { wanted, met: met.slice(0, wanted) };
+  };
+  /** Never: each time two of the rule's teams overlap, one of them this division's — ONCE per pair, said by this
+   *  division's practice (two of this division's teams clashing on a Monday is one Monday, not two: /review 2026-11-27). */
+  const apartIn = (rule: PracticeRule, of: (teamId: string) => readonly Held[]) => {
+    const all = rule.teamIds.flatMap(id => of(id));
+    const clashes: Held[] = [];
+    for (let i = 0; i < all.length; i++) {
+      for (let j = i + 1; j < all.length; j++) {
+        const a = all[i], b = all[j];
+        if (a.teamId !== b.teamId && (inside.has(a.teamId) || inside.has(b.teamId)) && overlaps(a, b)) clashes.push(inside.has(a.teamId) ? a : b);
+      }
+    }
+    return clashes;
+  };
+  /** A rule with two or more of this division's teams AND another division's: a move of ONE of this division's teams
+   *  can't complete a time (its partner here must follow), so the climb also counts each of this division's practices
+   *  that stands with another division's team of the rule — a step toward the time, worth less than any time kept
+   *  (/review 2026-11-27: two U12 teams together at 10:30 never moved to the U9 team's noon). */
+  const anchored = active.map(({ rule }) =>
+    rule.when === 'same' && rule.teamIds.some(id => !inside.has(id)) && rule.teamIds.filter(id => inside.has(id)).length >= 2);
+  const TIME = 1000;
+  const scoreOf = (r: number, of: (teamId: string) => readonly Held[]) => {
+    const { rule } = active[r];
+    if (rule.when === 'never') return -TIME * apartIn(rule, of).length;
+    let score = TIME * sameIn(rule, of).met.length;
+    if (anchored[r]) {
+      const theirs = rule.teamIds.filter(id => !inside.has(id)).flatMap(id => of(id));
+      for (const id of rule.teamIds) if (inside.has(id)) for (const h of of(id)) if (theirs.some(o => together(h, o))) score++;
+    }
+    return score;
+  };
+
+  /** This division's linked teams, each with the rules (by place in `active`) that name it. */
+  const rulesOf = new Map<string, number[]>();
+  active.forEach(({ rule }, r) => {
+    for (const id of rule.teamIds) if (inside.has(id)) (rulesOf.get(id) ?? rulesOf.set(id, []).get(id)!).push(r);
+  });
+  const linked = [...rulesOf.keys()];
+  /** The rules a move of these teams can change (every other rule's score stays as it was): theirs, once each. */
+  const rulesTouched = (a: string, b: string | undefined) => {
+    const mine = rulesOf.get(a) ?? [];
+    const theirs = b === undefined ? [] : (rulesOf.get(b) ?? []).filter(r => !mine.includes(r));
+    return theirs.length ? [...mine, ...theirs] : mine;
+  };
+
+  /** Each week as planned, for the report: the starts it offers and every team's practices that week. */
+  const planned = p.weeks.map(week => {
+    const positions = practiceStarts(week.slots, p.settings);
+    const slotOf = new Map(week.slots.map(x => [x.id, x]));
+    const posKey = (slotId: string, startMs: number) => `${slotId}|${startMs}`;
+    const posAt = new Map(positions.map(q => [posKey(q.slot.id, q.startMs), q]));
+    // The week's practices as numbers while the climb runs (local index j = row index − week.from).
+    const n = week.to - week.from;
+    const slotIdOf: string[] = [];
+    const held: Held[] = [];
+    const byTeam = new Map<string, number[]>();
+    const occupants = new Map<string, number[]>();
+    for (let j = 0; j < n; j++) {
+      const r = p.rows[week.from + j];
+      const startMs = Date.parse(r.scheduledAt);
+      slotIdOf.push(r.slotId);
+      const slot = slotOf.get(r.slotId)!;
+      held.push(heldAt(r.teamId, { slot, startMs, venue: venueOfSlot(slot) }));
+      (byTeam.get(r.teamId) ?? byTeam.set(r.teamId, []).get(r.teamId)!).push(j);
+      const k = posKey(r.slotId, startMs);
+      (occupants.get(k) ?? occupants.set(k, []).get(k)!).push(j);
+    }
+    const of = (teamId: string): readonly Held[] =>
+      (inside.has(teamId) ? (byTeam.get(teamId) ?? []).map(j => held[j]) : outside.get(week.week)?.get(teamId) ?? []);
+    const scores = active.map((_, r) => scoreOf(r, of));
+    const set = (j: number, q: Position) => { slotIdOf[j] = q.slot.id; held[j] = heldAt(held[j].teamId, q); };
+    const occupy = (j: number, from: string, to: string) => {
+      const was = occupants.get(from)!;
+      was.splice(was.indexOf(j), 1);
+      const now = occupants.get(to) ?? occupants.set(to, []).get(to)!;
+      now.push(j);
+      now.sort((a, b) => a - b);
+    };
+    /** The hand-out's floors for one team after a move: one practice per slot, never twice at once. */
+    const fine = (teamId: string) => {
+      const own = byTeam.get(teamId) ?? [];
+      for (let x = 0; x < own.length; x++) {
+        for (let y = x + 1; y < own.length; y++) {
+          if (slotIdOf[own[x]] === slotIdOf[own[y]] || overlaps(held[own[x]], held[own[y]])) return false;
+        }
+      }
+      return true;
+    };
+    // Its own slot's other starts first, then the week's order: a move that keeps a team's place is the smaller one.
+    const optionsOf = new Map<string, Position[]>();
+    const options = (slotId: string) => optionsOf.get(slotId) ?? optionsOf.set(slotId,
+      [...positions].sort((a, b) => Number(b.slot.id === slotId) - Number(a.slot.id === slotId) || a.startMs - b.startMs)).get(slotId)!;
+
+    // A few rounds: each round takes the single best move; a week holds a handful of linked teams.
+    const moved = new Set<number>();
+    for (let round = 0; round < 4 * linked.length + 4; round++) {
+      let best: { gain: number; j: number; q: Position; other: number | null; here: Position | undefined } | null = null;
+      for (const teamId of linked) {
+        for (const j of byTeam.get(teamId) ?? []) {
+          const fromSlot = slotIdOf[j], fromHeld = held[j];
+          const here = posAt.get(posKey(fromSlot, fromHeld.startMs));
+          for (const q of options(fromSlot)) {
+            if (q === here) continue;
+            const there = occupants.get(posKey(q.slot.id, q.startMs)) ?? [];
+            const tries: (number | null)[] = [...(there.length < q.cap ? [null] : []), ...there.filter(o => held[o].teamId !== teamId)];
+            for (const other of tries) {
+              if (other !== null && !here) continue;
+              const otherSlot = other === null ? '' : slotIdOf[other], otherHeld = other === null ? null : held[other];
+              set(j, q);
+              if (other !== null) set(other, here!);
+              const otherTeam = otherHeld?.teamId;
+              const ok = fine(teamId) && (otherTeam === undefined || fine(otherTeam));
+              let gain = 0;
+              if (ok) for (const r of rulesTouched(teamId, otherTeam)) gain += scoreOf(r, of) - scores[r];
+              slotIdOf[j] = fromSlot; held[j] = fromHeld;
+              if (other !== null) { slotIdOf[other] = otherSlot; held[other] = otherHeld!; }
+              if (ok && gain > 0 && (!best || gain > best.gain)) best = { gain, j, q, other, here };
+            }
+          }
+        }
+      }
+      if (!best) break;
+      const { j, q, other, here } = best;
+      const fromKey = posKey(slotIdOf[j], held[j].startMs), toKey = posKey(q.slot.id, q.startMs);
+      set(j, q);
+      occupy(j, fromKey, toKey);
+      moved.add(j);
+      if (other !== null) { set(other, here!); occupy(other, toKey, fromKey); moved.add(other); }
+      for (const r of rulesTouched(held[j].teamId, other === null ? undefined : held[other].teamId)) scores[r] = scoreOf(r, of);
+    }
+    for (const j of moved) {
+      const h = held[j];
+      p.rows[week.from + j] = { slotId: slotIdOf[j], teamId: h.teamId, scheduledAt: new Date(h.startMs).toISOString(), endsAt: new Date(h.endMs).toISOString() };
+    }
+    return { positions, of };
+  });
+
+  // ── The report ──
+  return active.map(({ rule, index }) => {
+    let wanted = 0, together = 0;
+    const totals = new Map(rule.teamIds.map(id => [id, 0]));
+    const days: string[] = [];
+    const misses = new Map<string, { miss: PracticeMiss; count: number }>();
+    for (const { positions, of } of planned) {
+      for (const id of rule.teamIds) totals.set(id, totals.get(id)! + of(id).length);
+      if (rule.when === 'never') {
+        const clash = apartIn(rule, of);
+        together += clash.length;
+        days.push(...clash.map(h => h.day));
+        continue;
+      }
+      const { wanted: w, met } = sameIn(rule, of);
+      wanted += w;
+      together += met.length;
+      if (met.length >= w) continue;
+      const miss = missOf(rule, of, positions, met);
+      const key = JSON.stringify(miss);
+      const entry = misses.get(key) ?? misses.set(key, { miss, count: 0 }).get(key)!;
+      entry.count += w - met.length;
+    }
+    const fewest = [...totals.entries()].reduce((a, b) => (b[1] < a[1] ? b : a))[0];
+    // The fewest's practices are the times; their days say "on 6 of 10 Sundays".
+    if (rule.when === 'same') for (const { of } of planned) days.push(...of(fewest).map(h => h.day));
+    const weekdays = [...new Set(days.map(weekdayOf))];
+    const why = [...misses.values()].sort((a, b) => b.count - a.count)[0] ?? null;
+    return {
+      index, when: rule.when, teamIds: rule.teamIds, wanted: rule.when === 'never' ? 0 : wanted, together,
+      weekday: weekdays.length === 1 ? weekdays[0] : null, fewest,
+      unequal: [...totals.values()].some(n => n > totals.get(fewest)!), fewestPractices: totals.get(fewest)!, why,
+    };
+  });
+
+  /** A missed week's reason: the first team of another division whose practice this division couldn't meet, read against
+   *  the starts this division's time offers that day at that venue. All teams in this division: the time that lines up is
+   *  another rule's (`held`). */
+  function missOf(rule: PracticeRule, of: (teamId: string) => readonly Held[], positions: readonly Position[], met: readonly Held[]): PracticeMiss {
+    for (const id of rule.teamIds) {
+      if (inside.has(id)) continue;
+      const theirs = of(id).find(h => !met.some(m => together(m, h)));
+      if (!theirs) continue;
+      const day = positions.filter(q => q.slot.day === theirs.day);
+      if (!day.length) return { kind: 'noTime', teamId: id, weekday: weekdayOf(theirs.day) };
+      const there = theirs.venue === null ? [] : day.filter(q => q.venue === theirs.venue);
+      if (!there.length) return { kind: 'elsewhere', teamId: id, place: theirs.place ?? '' };
+      const clock = utcToZonedInputs(new Date(theirs.startMs).toISOString()).time;
+      if (theirs.startMs < Math.min(...there.map(q => q.startMs))) return { kind: 'before', teamId: id, clock };
+      // After the time ENDS, not after its last start: a practice inside the time that isn't a start is "between".
+      const ends = Math.max(...there.map(q => {
+        const c = clockOf(q.slot, p.settings);
+        return Date.parse(q.slot.startsAt) + (c.endMin - c.startMin) * MIN;
+      }));
+      if (theirs.startMs >= ends) return { kind: 'after', teamId: id, clock };
+      if (!there.some(q => q.startMs === theirs.startMs)) return { kind: 'between', teamId: id, clock };
+      return { kind: 'held' };
+    }
+    return { kind: 'held' };
+  }
 }
 
 /** Words. Settled: HOUSE_LEAGUE_STAGE9D2_11B_COPY.md "Practice time (h1)"; [marketing] marks the build's own drafts. */

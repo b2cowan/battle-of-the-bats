@@ -2310,6 +2310,16 @@
     "indexdef": "CREATE INDEX league_practice_emails_season_idx ON public.league_practice_emails USING btree (season_id)"
   },
   {
+    "tablename": "league_practice_rules",
+    "indexname": "league_practice_rules_org_idx",
+    "indexdef": "CREATE INDEX league_practice_rules_org_idx ON public.league_practice_rules USING btree (org_id)"
+  },
+  {
+    "tablename": "league_practice_rules",
+    "indexname": "league_practice_rules_pkey",
+    "indexdef": "CREATE UNIQUE INDEX league_practice_rules_pkey ON public.league_practice_rules USING btree (season_id)"
+  },
+  {
     "tablename": "league_practice_tells",
     "indexname": "league_practice_tells_division_idx",
     "indexdef": "CREATE INDEX league_practice_tells_division_idx ON public.league_practice_tells USING btree (division_id)"

@@ -1,18 +1,21 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
-import { getDivisionsForSeason, getTeamsForDivision } from './db';
+import { getDivisionsForSeason, getTeamsForSeason } from './db';
 import { readClubPlaces } from './permit-lookup';
 import { weekdayOf } from './permit-time';
 import { mondayOfDay, utcToZonedInputs } from './timezone';
-import { fetchAllIn } from './supabase-paging';
+import { fetchAll, fetchAllIn } from './supabase-paging';
 import { formatPartLocation } from './venue-label';
 import { fieldPartName, maskSuffix } from './field-parts';
 import { houseLeagueSlotRows, usesOf } from './league-time-server';
 import { LEAGUE_TIME_REFUSALS, partOfSlot } from './league-time';
 import {
   DEFAULT_SETTINGS, planPractices, readSettings, sameIds, PRACTICE_TIME_REFUSALS as R,
-  type HandOutBody, type PracticeTimeRead, type PracticeTimeSlot,
+  type HandOutBody, type PartnerPractice, type PracticeTimeRead, type PracticeTimeSlot,
 } from './league-practice-time';
+import {
+  partnersKey, practiceRuleProblems, readStoredRules, sameRules, PRACTICE_RULE_WORDS as W, type OtherTime, type SeasonTeam,
+} from './league-practice-rules';
 import type { LeagueSeason } from './types';
 import { readPracticesNow, readTold } from './league-practice-tell-server';
 
@@ -36,45 +39,72 @@ import { readPracticesNow, readTold } from './league-practice-tell-server';
 
 /** THE WINDOW: a division's practice time still to come, its teams and its settings. Null when the division isn't the
  *  season's. */
-export async function readPracticeTime(orgId: string, season: LeagueSeason, divisionId: string, withTold = false): Promise<PracticeTimeRead | null> {
+export async function readPracticeTime(orgId: string, season: LeagueSeason, divisionId: string, withTold = false,
+  partnersFrom?: string): Promise<PracticeTimeRead | null> {
   const divisions = await getDivisionsForSeason(season.id);
   const division = divisions.find(d => d.id === divisionId);
   if (!division) return null;
-  const [rows, places, teams, stored] = await Promise.all([
+  const [rows, places, seasonTeams, storedAll, storedRules] = await Promise.all([
     houseLeagueSlotRows(orgId, season),
     readClubPlaces(orgId),
-    getTeamsForDivision(divisionId),
-    supabaseAdmin.from('league_practice_time').select('practice_minutes, teams_at_once')
-      .eq('org_id', orgId).eq('season_id', season.id).eq('division_id', divisionId).maybeSingle(),
+    getTeamsForSeason(season.id, { strict: true }),
+    // Every division's saved settings: this one's opens the window; another's gives its starts, for R6 (Stage 3).
+    supabaseAdmin.from('league_practice_time').select('division_id, practice_minutes, teams_at_once')
+      .eq('org_id', orgId).eq('season_id', season.id),
+    supabaseAdmin.from('league_practice_rules').select('same_time, version').eq('org_id', orgId).eq('season_id', season.id).maybeSingle(),
   ]);
-  if (stored.error) throw stored.error;
+  if (storedAll.error) throw storedAll.error;
+  const stored = (storedAll.data ?? []).find(r => r.division_id === divisionId) ?? null;
+  if (storedRules.error) throw storedRules.error;
+  const teams = seasonTeams.filter(t => t.divisionId === divisionId);
   const uses = await usesOf(orgId, rows.map(r => r.id));
-  const slots = rows
-    .filter(r => { const u = uses.get(r.id); return u && u.season_id === season.id && u.division_id === divisionId && u.kind === 'practices'; })
-    .map((r): PracticeTimeSlot => {
-      const start = utcToZonedInputs(r.starts_at), end = utcToZonedInputs(r.ends_at);
-      const venue = places.venueName.get(r.org_venue_id) ?? '';
-      const name = (r.facility_id ? places.facilityName.get(r.facility_id) : null) ?? venue;
-      // A side or a quarter is its own place (it holds one team, round 2 Ask 5 A); its label names the part.
-      const field = partOfSlot({ facilityId: r.facility_id, sectionMask: r.section_mask }, name, f => places.sectionsOf.get(f) ?? 1);
-      return {
-        id: r.id, day: start.date, weekday: weekdayOf(start.date), start: start.time, end: end.time, startsAt: r.starts_at,
-        place: field ? fieldPartName(field.name, field.mask, field.sections, ', ') : name,
-        placeKey: `${r.org_venue_id}|${r.facility_id ?? ''}${maskSuffix(r.section_mask)}`, venue,
-        ...(field ? { field } : {}),
-      };
-    })
-    .sort((a, b) => a.startsAt.localeCompare(b.startsAt) || a.placeKey.localeCompare(b.placeKey));
-  const saved = stored.data
+  const toSlot = (r: (typeof rows)[number]): PracticeTimeSlot => {
+    const start = utcToZonedInputs(r.starts_at), end = utcToZonedInputs(r.ends_at);
+    const venue = places.venueName.get(r.org_venue_id) ?? '';
+    const name = (r.facility_id ? places.facilityName.get(r.facility_id) : null) ?? venue;
+    // A side or a quarter is its own place (it holds one team, round 2 Ask 5 A); its label names the part.
+    const field = partOfSlot({ facilityId: r.facility_id, sectionMask: r.section_mask }, name, f => places.sectionsOf.get(f) ?? 1);
+    return {
+      id: r.id, day: start.date, weekday: weekdayOf(start.date), start: start.time, end: end.time, startsAt: r.starts_at,
+      place: field ? fieldPartName(field.name, field.mask, field.sections, ', ') : name,
+      placeKey: `${r.org_venue_id}|${r.facility_id ?? ''}${maskSuffix(r.section_mask)}`, venue,
+      ...(field ? { field } : {}),
+    };
+  };
+  const bySlot = (a: PracticeTimeSlot, b: PracticeTimeSlot) => a.startsAt.localeCompare(b.startsAt) || a.placeKey.localeCompare(b.placeKey);
+  /** Each division's practice time still to come, by division. */
+  const timeOf = new Map<string, PracticeTimeSlot[]>();
+  for (const r of rows) {
+    const u = uses.get(r.id);
+    if (!u || u.season_id !== season.id || u.kind !== 'practices') continue;
+    (timeOf.get(u.division_id) ?? timeOf.set(u.division_id, []).get(u.division_id)!).push(toSlot(r));
+  }
+  const slots = (timeOf.get(divisionId) ?? []).sort(bySlot);
+  const saved = stored
     ? readSettings({
-      practiceMinutes: stored.data.practice_minutes, teamsAtOnce: stored.data.teams_at_once,
+      practiceMinutes: stored.practice_minutes, teamsAtOnce: stored.teams_at_once,
       practicesAWeek: await practicesAWeekNow(orgId, slots.map(x => x.id)),
     })
     : null;
   // The re-hand-out confirm's facts, for the window only (a hand-out reads the division again and never asks): the told
   // teams' practices now and what they were told. A team never told has nobody to tell twice.
-  const told = withTold ? await readTold(teams.map(t => t.id)) : null;
+  // The other divisions' practices (the rules' partners, Stage 3) are read beside it.
+  const [told, partnersRead] = await Promise.all([
+    withTold ? readTold(teams.map(t => t.id)) : null,
+    slots.length ? readPartners(orgId, season.id, new Set(teams.map(t => t.id)), slots, places.venueName, partnersFrom)
+      : { from: new Date().toISOString(), rows: [] },
+  ]);
   const current = told ? await readPracticesNow(orgId, [...told.keys()]) : null;
+
+  // ── Teams at the same time (Club schedules Stage 3, round 2 Ask 6 A) ──
+  const divisionName = new Map(divisions.map(d => [d.id, d.name]));
+  const rulesTeams: SeasonTeam[] = seasonTeams
+    .filter(t => divisionName.has(t.divisionId))
+    .map(t => ({ id: t.id, name: t.name, divisionId: t.divisionId, divisionName: divisionName.get(t.divisionId)! }));
+  const settingsOf = new Map((storedAll.data ?? []).map(r => [r.division_id as string,
+    readSettings({ practiceMinutes: r.practice_minutes, teamsAtOnce: r.teams_at_once, practicesAWeek: 1 }) ?? DEFAULT_SETTINGS]));
+  const others: OtherTime[] = [...timeOf.entries()].filter(([d]) => d !== divisionId && divisionName.has(d))
+    .map(([d, list]) => ({ divisionId: d, name: divisionName.get(d)!, settings: settingsOf.get(d) ?? DEFAULT_SETTINGS, slots: list.sort(bySlot) }));
   return {
     division: { id: division.id, name: division.name },
     slots,
@@ -82,7 +112,36 @@ export async function readPracticeTime(orgId: string, season: LeagueSeason, divi
     settings: saved ?? DEFAULT_SETTINGS,
     saved: !!saved,
     ...(told && current ? { told: { current: Object.fromEntries(current), snapshot: Object.fromEntries([...told].map(([t, r]) => [t, r.snapshot])) } } : {}),
+    rules: {
+      list: readStoredRules(storedRules.data?.same_time, new Set(rulesTeams.map(t => t.id))),
+      version: (storedRules.data?.version as number | undefined) ?? 0,
+      teams: rulesTeams, others, partners: partnersRead.rows, partnersFrom: partnersRead.from,
+    },
   };
+}
+
+/** The other divisions' practices still to come, inside this division's dates (the only ones a plan can meet): every
+ *  live practice of the season's other teams, hand-booked ones too — "the other's practices as they stand". `since`: a
+ *  hand-out reads from the moment its window read from (/review 2026-11-27), so a partner's practice that STARTED while
+ *  the window was open is still in both reads and the fingerprint still matches — never "Another division's practices
+ *  changed" when nothing did. Held to the last day, so a body can't widen the read further. */
+async function readPartners(orgId: string, seasonId: string, mine: ReadonlySet<string>, slots: readonly PracticeTimeSlot[],
+  venueName: ReadonlyMap<string, string>, since?: string): Promise<{ from: string; rows: PartnerPractice[] }> {
+  const now = Date.now();
+  const asked = since ? Date.parse(since) : NaN;
+  const start = Number.isFinite(asked) ? Math.min(now, Math.max(asked, now - 24 * 3600_000)) : now;
+  const from = new Date(Math.max(start, Date.parse(slots[0].startsAt) - 24 * 3600_000)).toISOString();
+  const to = new Date(Math.max(...slots.map(s => Date.parse(s.startsAt))) + 2 * 24 * 3600_000).toISOString();
+  const rows = await fetchAll<{ team_id: string; scheduled_at: string; ends_at: string | null; org_venue_id: string | null; location: string | null }>(
+    (a, b) => supabaseAdmin.from('league_practices').select('id, team_id, scheduled_at, ends_at, org_venue_id, location')
+      .eq('org_id', orgId).eq('season_id', seasonId).neq('status', 'cancelled')
+      .gt('scheduled_at', from).lt('scheduled_at', to).order('id').range(a, b));
+  return { from, rows: rows.filter(r => !mine.has(r.team_id) && r.scheduled_at).map(r => ({
+    teamId: r.team_id, scheduledAt: r.scheduled_at,
+    // A practice with no end reads as an hour (the hand-booked form's default).
+    endsAt: r.ends_at ?? new Date(Date.parse(r.scheduled_at) + 3600_000).toISOString(),
+    venueId: r.org_venue_id, place: (r.org_venue_id ? venueName.get(r.org_venue_id) : null) ?? r.location ?? '',
+  })) };
 }
 
 /**
@@ -111,12 +170,26 @@ const refused = (status: number, code: string, error: string): HandOutResult => 
 
 /** THE HAND-OUT: read again, check it is what the window saw, plan again, and write through the step. */
 export async function handOutPractices(p: { orgId: string; season: LeagueSeason; actorId: string; body: HandOutBody }): Promise<HandOutResult> {
-  const read = await readPracticeTime(p.orgId, p.season, p.body.divisionId);
+  const read = await readPracticeTime(p.orgId, p.season, p.body.divisionId, false, p.body.saw.partnersFrom);
   if (!read) return refused(404, 'not_found', LEAGUE_TIME_REFUSALS.notFound);
   const changed = () => refused(409, 'changed', R.changed(read.division.name));
   if (!sameIds(read.slots.map(s => s.id), p.body.saw.slotIds) || !sameIds(read.teams.map(t => t.id), p.body.saw.teamIds)) return changed();
 
-  const plan = planPractices({ slots: read.slots, teams: read.teams, settings: p.body.settings });
+  // The rules (Stage 3): the version the window read, a team gone underneath, the partners it planned against, then the
+  // refusals the window shows (asked of this division's rules only: another division's window answers for its own).
+  const rules = read.rules;
+  const rulesChanged = () => refused(409, 'rules_changed', W.rulesChanged);
+  if (p.body.saw.rulesVersion !== rules.version) return rulesChanged();
+  const known = new Set(rules.teams.map(t => t.id));
+  if (p.body.rules.some(r => r.teamIds.some(id => !known.has(id)))) return rulesChanged();
+  if (partnersKey(rules.partners, p.body.rules) !== p.body.saw.partners) return refused(409, 'changed', W.othersChanged);
+  const problem = practiceRuleProblems({
+    rules: p.body.rules, teams: rules.teams, divisionId: read.division.id,
+    mine: { slots: read.slots, settings: p.body.settings }, others: rules.others,
+  }).find(x => x);
+  if (problem) return refused(400, 'bad_rule', problem.short);
+
+  const plan = planPractices({ slots: read.slots, teams: read.teams, settings: p.body.settings, rules: p.body.rules, partners: rules.partners });
   if (!plan.rows.length) return refused(400, 'nothing', R.nothing);
   const slot = new Map(read.slots.map(s => [s.id, s]));
   const rows = plan.rows.map(r => {
@@ -137,6 +210,9 @@ export async function handOutPractices(p: { orgId: string; season: LeagueSeason;
     // The step keeps the two settings it knows; practices a week is the plan's, read back from the practices.
     p_slots: plan.slotIds, p_rows: rows,
     p_settings: { practiceMinutes: p.body.settings.practiceMinutes, teamsAtOnce: p.body.settings.teamsAtOnce },
+    // Saved with the practices (owner 2026-11-27); an unchanged list is left as it is, so the version moves only on a change.
+    p_rules: sameRules(p.body.rules, rules.list) ? null : p.body.rules,
+    p_rules_version: rules.version,
   });
   if (error) {
     const message = error.message ?? '';
@@ -153,5 +229,7 @@ export async function handOutPractices(p: { orgId: string; season: LeagueSeason;
   if (r.code === 'bad_settings') return refused(400, 'bad_settings', R.badSettings);
   if (r.code === 'not_found') return refused(404, 'not_found', LEAGUE_TIME_REFUSALS.notFound);
   if (r.code === 'season_closed') return refused(423, 'season_closed', R.seasonClosed);
+  if (r.code === 'rules_changed') return rulesChanged();
+  if (r.code === 'bad_rules') return refused(400, 'bad_rule', W.badRules);
   return changed();
 }

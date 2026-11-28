@@ -12,8 +12,9 @@ import { divisionInSeason } from '@/lib/league-season-scope';
  * PRACTICE TIME (Club Tier Stage 11b Part 4, frame h1) — lib/league-practice-time-server.ts holds the rules.
  * GET `?divisionId=`: a division's practice time still to come, its teams and its saved settings — everyone who reads
  * house league (the window's door is the league's runners'; the read hides nothing a registrar can't already see).
- * POST `{ divisionId, settings, saw: { slotIds, teamIds } }`: hand the practices out — the league's runners on a live
- * season. The server plans again from its own read; the client's rows are never sent.
+ * POST `{ divisionId, settings, rules, saw: { slotIds, teamIds, rulesVersion, partners, partnersFrom } }`: hand the
+ * practices out, and save the season's same-time rules with them (Club schedules Stage 3) — the league's runners on a
+ * live season. The server plans again from its own read; the client's rows are never sent.
  */
 
 export const GET = withObservability(async (req: NextRequest, { params }: { params: Promise<{ seasonId: string }> }) => {

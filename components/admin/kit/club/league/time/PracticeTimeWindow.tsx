@@ -1,8 +1,9 @@
 'use client';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { AlertTriangle, Check, Pencil, Trash2 } from 'lucide-react';
 import KitDialog, { DialogReason } from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
-import { repKit, useDeferredLoad } from '../../RepKit';
+import { RecordAction, repKit, useDeferredLoad } from '../../RepKit';
 import LoadingState from '@/components/shared/LoadingState';
 import { hoursAWeek, partsShapes, placesWords } from '@/lib/league-time';
 import {
@@ -11,8 +12,23 @@ import {
 } from '@/lib/league-practice-time';
 import { joinWithAnd } from '@/lib/utils';
 import { handOutAgainCounts, predictHandOut, PRACTICE_TELL_WORDS as TW } from '@/lib/league-practice-tell';
+import {
+  partnersKey, practiceRuleProblems, ruleIsHere, teamLabel, MAX_PRACTICE_RULES, PRACTICE_RULE_WORDS as RW,
+} from '@/lib/league-practice-rules';
+import type { PracticeRule } from '@/lib/league-practice-time';
+import { PickField } from '../../PermitWindows';
+import sch from '../../schedules/Schedules.module.css';
 import s from './LeagueTime.module.css';
 import p from './PracticeTime.module.css';
+
+/** A rule as the window edits it: a key for React and the open row, and `shown` when this window shows it — it named
+ *  one of this division's teams when the window took the rules, or it was added here. Fixed for the draft's life, so a
+ *  rule never vanishes mid-edit when its last team of this division is unticked (it is held instead: /review 2026-11-27). */
+type RuleDraft = PracticeRule & { key: string; shown?: true };
+/** A rule with its teams named: the others are half-filled, never planned or sent. */
+const isWhole = (x: Pick<PracticeRule, 'teamIds'>) => x.teamIds.length >= 2;
+let ruleSeq = 0;
+const newRuleKey = () => `r${++ruleSeq}`;
 
 /**
  * PRACTICE TIME (Club Tier Stage 11b Part 4, frame h1; words HOUSE_LEAGUE_STAGE9D2_11B_COPY.md "Practice time (h1)"). A
@@ -28,6 +44,10 @@ import p from './PracticeTime.module.css';
  * ⚖ The owner, an admin and a league admin on a live season reach it (Tools › Practice time); a registrar never does.
  * ⚖ A hand-out says what it saw (its slots and teams): when either changed underneath, the server refuses `changed` and
  * the window reads again, so the practices written are the ones the lime counted.
+ * ⚖ TEAMS AT THE SAME TIME (Club schedules Stage 3, round 2 Ask 6 A, tab 7): the season's rules under "Hand it to the
+ * teams", any division's teams; each rule shown in every division it names; a line per rule in the notice; refused on
+ * entry by the same function the server asks (lib/league-practice-rules.ts). Saved by Hand out, with the practices
+ * (owner 2026-11-27): Cancel drops what was added. The rules of other divisions ride along unchanged.
  */
 export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divisionId, divisionName, onClose, onGiveMore, onHandedOut }: {
   orgSlug: string;
@@ -46,26 +66,76 @@ export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divi
   const [busy, setBusy] = useState(false);
   const [settings, setSettings] = useState<PracticeSettings | null>(null);
   const [again, setAgain] = useState<{ told: number; change: number; same: number } | null>(null);
+  /** The season's same-time rules as this window holds them (saved by Hand out; Cancel drops them). */
+  const [rules, setRules] = useState<RuleDraft[]>([]);
+  /** The stored version the drafts were taken from. A hand-out sends THIS, never the latest read's: a `changed` reload
+   *  keeps the drafts, so sending the reload's version would save them over a list another hand-out saved since (/review
+   *  2026-11-27). A newer save is refused `rules_changed` and the window takes the saved rules. */
+  const [rulesVersion, setRulesVersion] = useState(0);
+  const [openRule, setOpenRule] = useState<string | null>(null);
   const url = `/api/admin/house-league/seasons/${seasonId}/practice-time?orgSlug=${encodeURIComponent(orgSlug)}`;
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (freshRules: boolean) => {
     const r = await fetch(`${url}&divisionId=${encodeURIComponent(divisionId)}`, { cache: 'no-store' }).catch(() => null);
     const data = r ? await r.json().catch(() => null) : null;
     if (!r?.ok || !data) { setFailed((data as { error?: string } | null)?.error ?? W.loadFailed); return null; }
-    setRead(data as PracticeTimeRead);
-    return data as PracticeTimeRead;
+    const next = data as PracticeTimeRead;
+    setRead(next);
+    // The stored rules replace the window's only on the first read and when another hand-out saved them meanwhile.
+    if (freshRules) {
+      setRules(next.rules.list.map(x => ({
+        key: newRuleKey(), teamIds: x.teamIds, when: x.when, ...(ruleIsHere(x, divisionId, next.rules.teams) ? { shown: true as const } : {}),
+      })));
+      setRulesVersion(next.rules.version);
+      setOpenRule(null);
+    }
+    return next;
   }, [url, divisionId]);
 
   useDeferredLoad(true, useCallback(async () => {
-    const data = await load();
+    const data = await load(true);
     if (data) setSettings(data.settings);
   }, [load]));
 
-  const plan = useMemo(() => (read && settings ? planPractices({ slots: read.slots, teams: read.teams, settings }) : null), [read, settings]);
+  const ruleTeams = read?.rules.teams;
+  const labels = useMemo(() => new Map((ruleTeams ?? []).map(t => [t.id, teamLabel(t)])), [ruleTeams]);
+  const labelOf = useCallback((id: string) => labels.get(id) ?? '', [labels]);
+  /** The Teams list: this division's teams first, then every other division's, each named with its division (note 2). */
+  const teamOptions = useMemo(() => (ruleTeams ?? [])
+    .map(t => ({ id: t.id, label: labels.get(t.id) ?? '', here: t.divisionId === divisionId, division: t.divisionName }))
+    .sort((a, b) => Number(b.here) - Number(a.here) || a.division.localeCompare(b.division, 'en-CA', { numeric: true })
+      || a.label.localeCompare(b.label, 'en-CA', { numeric: true })), [ruleTeams, labels, divisionId]);
+  const whole = useMemo(() => rules.filter(isWhole), [rules]);
+  /** Each whole rule's refusal: named none of this division's teams, or the shared ones. */
+  const held = useMemo(() => {
+    if (!read || !settings) return new Map<string, string>();
+    const out = new Map<string, string>();
+    const problems = practiceRuleProblems({
+      rules: whole, teams: read.rules.teams, divisionId, mine: { slots: read.slots, settings }, others: read.rules.others,
+    });
+    whole.forEach((x, i) => {
+      if (!ruleIsHere(x, divisionId, read.rules.teams)) out.set(x.key, RW.notHere(divisionName));
+      else if (problems[i]) out.set(x.key, problems[i]!.open ?? problems[i]!.short);
+    });
+    return out;
+  }, [read, settings, whole, divisionId, divisionName]);
+  /** The rules this window shows: those naming one of its teams, and those added here (round 2 tab 7, note 1). */
+  const shownRules = useMemo(() => rules.filter(x => x.shown), [rules]);
+  /** The rules the plan reads: whole and not refused — by content, so an edit that changes none of them (a half-filled
+   *  rule's first team, a refused rule's When) doesn't plan the division again. */
+  const planKey = JSON.stringify(whole.filter(x => !held.has(x.key)).map(x => [x.when, x.teamIds]));
+  const planRules = useMemo(() => (JSON.parse(planKey) as [PracticeRule['when'], string[]][]).map(([when, teamIds]) => ({ when, teamIds })), [planKey]);
+
+  const plan = useMemo(() => (read && settings
+    ? planPractices({ slots: read.slots, teams: read.teams, settings, rules: planRules, partners: read.rules.partners })
+    : null), [read, settings, planRules]);
 
   /** The lime: straight to the hand-out, or — a told team in the division — the question first (copy section B). */
   function askOrHandOut() {
     if (!read || !settings || !plan) return;
+    // A rule that can't be saved stops the hand-out, as a half-filled rule stops Generate in New schedule.
+    const stuck = shownRules.find(x => !isWhole(x) || held.has(x.key));
+    if (stuck) { setFailed(RW.fixFirst); setOpenRule(stuck.key); return; }
     const told = new Map(Object.entries(read.told?.snapshot ?? {}).map(([t, snapshot]) => [t, { snapshot }]));
     if (told.size > 0) {
       const nowMs = Date.now();
@@ -83,16 +153,27 @@ export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divi
     setAgain(null);
     setBusy(true);
     setFailed(null);
+    // Every whole rule of the season — those of other divisions unchanged — is saved with the practices.
+    const sent = whole.map(x => ({ teamIds: x.teamIds, when: x.when }));
     const r = await fetch(url, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ divisionId, settings, saw: { slotIds: read.slots.map(x => x.id), teamIds: read.teams.map(t => t.id) } }),
+      body: JSON.stringify({
+        divisionId, settings, rules: sent,
+        saw: {
+          slotIds: read.slots.map(x => x.id), teamIds: read.teams.map(t => t.id),
+          rulesVersion, partners: partnersKey(read.rules.partners, sent), partnersFrom: read.rules.partnersFrom,
+        },
+      }),
     }).catch(() => null);
     const data = (r ? await r.json().catch(() => null) : null) as { error?: string; code?: string } | null;
-    setBusy(false);
-    if (r?.ok) { onHandedOut(); return; }
+    if (r?.ok) { setBusy(false); onHandedOut(); return; }
     setFailed(data?.error ?? W.saveFailed);
-    // The time or the teams moved underneath (or the floors refused a plan made on them): read again, keep the settings.
-    if (data?.code === 'changed' || data?.code === 'slot_full' || data?.code === 'team_twice') await load();
+    // The time or the teams moved underneath (or the floors refused a plan made on them): read again, keep the settings
+    // and the rules — unless another hand-out saved the rules meanwhile, when the window takes the saved ones. The window
+    // stays busy until the read lands, so nothing is edited or sent on the read it is replacing.
+    if (data?.code === 'changed' || data?.code === 'slot_full' || data?.code === 'team_twice') await load(false);
+    if (data?.code === 'rules_changed') await load(true);
+    setBusy(false);
   }
 
   const rows = useMemo(() => {
@@ -111,6 +192,8 @@ export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divi
   const noTeams = !!read && !empty && read.teams.length === 0;
   const count = plan?.practicesAWeek ?? 0;
 
+  // Stage 3 (note 4): a line per rule in the notice the window already has, worked out as the dropdowns change.
+  const ruleNotes = plan?.kept.map(k => <span key={`rule-${k.index}`}>{RW.kept(k, labelOf, divisionName).join(' ')}</span>) ?? null;
   let result: ReactNode = null;
   if (plan && !empty && !noTeams) {
     if (!plan.seatsAWeek) {
@@ -120,6 +203,7 @@ export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divi
         <div className={`${ck.notice} ${ck.noticeWarn} ${p.result}`}>
           <b>{W.shortLead(plan.practicesAWeek, read!.teams.length)}</b>
           <span>{W.shortTurns(plan.goWithout)}</span>
+          {ruleNotes}
         </div>
       );
     } else {
@@ -131,6 +215,7 @@ export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divi
           {fewer && <span>{W.notRoomFor(settings.practicesAWeek)}</span>}
           {plan.openAWeek > 0 && <span className={p.phone}>{W.open(plan.openAWeek)}</span>}
           {plan.turns && <span className={p.desk}>{W.turns}</span>}
+          {ruleNotes}
         </div>
       );
     }
@@ -152,6 +237,68 @@ export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divi
   }
 
   const minutes = settings ? [...new Set([...PRACTICE_MINUTES, settings.practiceMinutes])].sort((a, b) => a - b) : [...PRACTICE_MINUTES];
+
+  const patchRule = (key: string, patch: Partial<RuleDraft>) => {
+    setFailed(null);
+    setRules(list => list.map(x => (x.key === key ? { ...x, ...patch } : x)));
+  };
+  function addRule() {
+    const key = newRuleKey();
+    setRules(list => [...list, { key, teamIds: [], when: 'same', shown: true }]);
+    setOpenRule(key);
+  }
+  function removeRule(key: string) {
+    setFailed(null);
+    setRules(list => list.filter(x => x.key !== key));
+    setOpenRule(null);
+  }
+  /** A rule: its sentence and a pencil; opened, its two fields, ✓ in the pencil's spot, and Remove this rule (New
+   *  schedule's rule row, the same classes). Nothing is saved until Hand out. */
+  const ruleRow = (x: RuleDraft) => {
+    const sentence = RW.sentence(joinWithAnd(x.teamIds.map(labelOf)), x.when);
+    const problem = held.get(x.key);
+    if (openRule !== x.key) {
+      const unfinished = !isWhole(x);
+      const said = unfinished ? `${RW.title}: ${RW.unfinished}` : problem ? `${RW.title}: ${problem}` : sentence;
+      return (
+        <div key={x.key} className={sch.ruleLine}>
+          <span className={unfinished || problem ? sch.ruleUnfinished : sch.ruleSentence}>{said}</span>
+          <button type="button" className={sch.rulePencil} aria-label={RW.edit(said)} onClick={() => setOpenRule(x.key)} disabled={busy}>
+            <Pencil size={15} aria-hidden />
+          </button>
+        </div>
+      );
+    }
+    const id = (f: string) => `pt-${x.key}-${f}`;
+    return (
+      <div key={x.key} className={sch.ruleOpen} role="group" aria-labelledby={id('title')}>
+        <div className={sch.ruleLine}>
+          <span id={id('title')} className={sch.ruleTitle}>{RW.title}</span>
+          <button type="button" className={sch.rulePencil} aria-label={RW.done} onClick={() => setOpenRule(null)}>
+            <Check size={16} aria-hidden />
+          </button>
+        </div>
+        <div className={sch.ruleFields}>
+          <PickField id={id('teams')} label={RW.teams} required options={teamOptions} selected={x.teamIds} placeholder={RW.chooseTeams}
+            onChange={ids => patchRule(x.key, { teamIds: ids })} disabled={busy} />
+          <label className={ck.field} htmlFor={id('when')}>
+            <span className={ck.label}>{RW.when}</span>
+            <select id={id('when')} className={ck.select} value={x.when} disabled={busy}
+              onChange={e => patchRule(x.key, { when: e.target.value as RuleDraft['when'] })}>
+              <option value="same">{RW.same}</option>
+              <option value="never">{RW.never}</option>
+            </select>
+          </label>
+        </div>
+        {problem ? (
+          <p className={`${sch.ruleHint} ${sch.ruleHintWarn}`} role="status"><AlertTriangle size={14} aria-hidden /><span>{problem}</span></p>
+        ) : <p className={sch.ruleHint}>{x.when === 'never' ? RW.neverHint : RW.sameHint}</p>}
+        <div className={sch.ruleEnd}>
+          <RecordAction icon={<Trash2 size={13} aria-hidden />} onClick={() => removeRule(x.key)}>{RW.remove}</RecordAction>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <KitDialog kind="form" size="medium" eyebrow={W.eyebrow(seasonName, divisionName)} title={W.title} onClose={onClose} busy={busy}
@@ -222,6 +369,11 @@ export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divi
                 {splitFields.length > 0 && <p className={ck.hint}>{W.partsHoldOne(splitFields)}</p>}
                 <div aria-live="polite">{result}</div>
                 {plan && plan.tooShort > 0 && plan.seatsAWeek > 0 && <p className={ck.hint}>{W.tooShort(plan.tooShort)}</p>}
+                {/* Teams at the same time (round 2 tab 7): the rules under the notice, the door under them (note 3). */}
+                {shownRules.length > 0 && <div className={sch.ruleList}>{shownRules.map(ruleRow)}</div>}
+                {rules.length < MAX_PRACTICE_RULES && (
+                  <button type="button" className={`${ck.link} ${p.door}`} disabled={busy} onClick={addRule}>{RW.add}</button>
+                )}
               </>
             )}
           </section>

@@ -12557,6 +12557,60 @@
         "column_default": "now()"
       },
       {
+        "table_name": "league_practice_rules",
+        "pos": 1,
+        "column_name": "season_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "league_practice_rules",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "league_practice_rules",
+        "pos": 3,
+        "column_name": "same_time",
+        "data_type": "jsonb",
+        "udt_name": "jsonb",
+        "is_nullable": "NO",
+        "column_default": "'[]'::jsonb"
+      },
+      {
+        "table_name": "league_practice_rules",
+        "pos": 4,
+        "column_name": "version",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
+        "table_name": "league_practice_rules",
+        "pos": 5,
+        "column_name": "updated_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "league_practice_rules",
+        "pos": 6,
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "league_practice_tells",
         "pos": 1,
         "column_name": "id",
@@ -38607,6 +38661,27 @@
         "constraint_name": "league_practice_emails_season_id_fkey"
       },
       {
+        "table_name": "league_practice_rules",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "league_practice_rules_org_id_fkey"
+      },
+      {
+        "table_name": "league_practice_rules",
+        "column_name": "season_id",
+        "foreign_table": "league_seasons",
+        "foreign_column": "id",
+        "constraint_name": "league_practice_rules_season_id_fkey"
+      },
+      {
+        "table_name": "league_practice_rules",
+        "column_name": "updated_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "league_practice_rules_updated_by_fkey"
+      },
+      {
         "table_name": "league_practice_tells",
         "column_name": "division_id",
         "foreign_table": "league_divisions",
@@ -45810,6 +45885,16 @@
         "tablename": "league_practice_emails",
         "indexname": "league_practice_emails_season_idx",
         "indexdef": "CREATE INDEX league_practice_emails_season_idx ON public.league_practice_emails USING btree (season_id)"
+      },
+      {
+        "tablename": "league_practice_rules",
+        "indexname": "league_practice_rules_org_idx",
+        "indexdef": "CREATE INDEX league_practice_rules_org_idx ON public.league_practice_rules USING btree (org_id)"
+      },
+      {
+        "tablename": "league_practice_rules",
+        "indexname": "league_practice_rules_pkey",
+        "indexdef": "CREATE UNIQUE INDEX league_practice_rules_pkey ON public.league_practice_rules USING btree (season_id)"
       },
       {
         "tablename": "league_practice_tells",
@@ -53496,6 +53581,24 @@
       {
         "kind": "RLS",
         "table_name": "league_practice_emails",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "league_practice_rules",
+        "detail": "league_practice_rules_same_time_check",
+        "check_clause": "((jsonb_typeof(same_time) = 'array'::text) AND (jsonb_array_length(same_time) <= 20))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "league_practice_rules",
+        "detail": "league_practice_rules_version_check",
+        "check_clause": "(version >= 0)"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "league_practice_rules",
         "detail": "ENABLED",
         "check_clause": null
       },

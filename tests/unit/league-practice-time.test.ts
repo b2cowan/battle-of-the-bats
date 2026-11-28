@@ -244,9 +244,23 @@ describe('Practice time: two a week, and a week the club took a date back', () =
 
 describe('Practice time: a hand-out says what it saw', () => {
   const D = '11111111-1111-4111-8111-111111111111', S = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', T = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
-  it('takes a division, the two settings and the slots and teams the window planned over', () => {
-    assert.deepEqual(readHandOutBody({ divisionId: D, settings: { practiceMinutes: 60, teamsAtOnce: 1, practicesAWeek: 1 }, saw: { slotIds: [S.toUpperCase()], teamIds: [T] } }),
-      { divisionId: D, settings: { practiceMinutes: 60, teamsAtOnce: 1, practicesAWeek: 1 }, saw: { slotIds: [S], teamIds: [T] } });
+  const R = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+  const saw = { slotIds: [S.toUpperCase()], teamIds: [T], rulesVersion: 2, partners: '2:abc', partnersFrom: '2026-11-27T12:00:00.000Z' };
+  it('takes a division, the two settings, the season\'s rules and what the window planned over', () => {
+    assert.deepEqual(readHandOutBody({ divisionId: D, settings: { practiceMinutes: 60, teamsAtOnce: 1, practicesAWeek: 1 }, rules: [{ teamIds: [T, R.toUpperCase()], when: 'same' }], saw }),
+      { divisionId: D, settings: { practiceMinutes: 60, teamsAtOnce: 1, practicesAWeek: 1 }, rules: [{ teamIds: [T, R], when: 'same' }],
+        saw: { slotIds: [S], teamIds: [T], rulesVersion: 2, partners: '2:abc', partnersFrom: '2026-11-27T12:00:00.000Z' } });
+  });
+  it('refuses rules that aren\'t rules, and a hand-out without the rules\' version (Stage 3)', () => {
+    const body = (rules: unknown, s: object = saw) => readHandOutBody({ divisionId: D, settings: { practiceMinutes: 60, teamsAtOnce: 1, practicesAWeek: 1 }, rules, saw: s });
+    assert.equal(body(undefined), null);
+    assert.equal(body([{ teamIds: [T, T], when: 'same' }]), null, 'one team twice is fewer than two');
+    assert.equal(body([{ teamIds: [T, R], when: 'sometimes' }]), null);
+    assert.equal(body([{ teamIds: [T, 'u12'], when: 'never' }]), null);
+    assert.equal(body(Array.from({ length: 21 }, () => ({ teamIds: [T, R], when: 'never' }))), null, 'at most 20');
+    assert.equal(body([], { slotIds: [S], teamIds: [T], partners: '' }), null);
+    assert.equal(body([], { ...saw, partnersFrom: 'not a time' }), null, 'the partners read’s start is a time (/review 2026-11-27)');
+    assert.notEqual(body([]), null);
   });
   it('refuses rows (the server plans), a missing saw, bad settings or a bad id', () => {
     assert.equal(readHandOutBody({ divisionId: D, settings: { practiceMinutes: 60, teamsAtOnce: 1, practicesAWeek: 1 } }), null);
