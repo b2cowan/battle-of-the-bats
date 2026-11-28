@@ -1,0 +1,383 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Tournament emails, the page's look</title>
+<style>
+/* Layout: sticky tabs and a View row; one section at a time; each email drawn at its true size (a 600px card in a
+   computer reading pane, a 390px phone) on a neutral desk, Today beside Proposed. Emails are light-only, so the
+   specimens keep fixed colours; only the page around them follows the theme. */
+:root{
+  --pg:#eef0f2; --pg-card:#fff; --pg-ink:#1a1e24; --pg-soft:#566070; --pg-line:#d6dbe2; --pg-acc:#2f5bd3; --desk:#d9dde3; --pg-rec:#e7edfb; --pg-warn:#8a4b00; --pg-warnbg:#fff4e0;
+  /* the email envelope's own fixed colours (lib/email-envelope-warm.ts WARM_EMAIL) */
+  --e-ground:#f6f1ea; --e-edge:#c9c1b2; --e-cardedge:#dad3c9; --e-ink:#211c15; --e-sec:#665f57; --e-olive:#55641c; --e-lime:#d9f99d;
+  --mail:#ffffff; --mail-ink:#202124; --mail-soft:#5f6368; --mail-line:#e3e3e3;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#ffc278;--pg-warnbg:#3a2a12;color-scheme:dark}}
+:root[data-theme="dark"]{--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#ffc278;--pg-warnbg:#3a2a12;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--pg);color:var(--pg-ink);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pg);z-index:10}
+.wrap{max-width:1640px;margin:0 auto;padding-block:0 48px}
+header{padding-block:18px 8px}
+h1{font-size:20px;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--pg-soft);max-width:86ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--pg);z-index:9;padding-block:8px;border-bottom:1px solid var(--pg-line)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:600 13px Inter,system-ui,sans-serif;padding:7px 11px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--pg-acc);border-color:var(--pg-acc);color:var(--pg-card)}
+.viewrow{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:8px;font-size:12px;color:var(--pg-soft)}
+.viewrow>span{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.track{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--pg-line);border-radius:18px;background:var(--pg-card)}
+.track button{border:0;background:none;color:var(--pg-soft);font:600 12px Inter,system-ui,sans-serif;padding:5px 11px;border-radius:999px;cursor:pointer}
+.track button[aria-pressed="true"]{background:var(--pg-rec);color:var(--pg-ink)}
+section{padding-top:16px}
+.say{max-width:86ch;margin:0 0 12px}
+.say p{margin:0 0 8px}
+.note{max-width:86ch;background:var(--pg-warnbg);color:var(--pg-ink);border:1px solid var(--pg-line);border-left:3px solid var(--pg-warn);border-radius:8px;padding:10px 14px;margin:0 0 14px}
+.note b{color:var(--pg-warn)}
+.pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.spec{min-width:0;max-width:100%}
+.cap{font:700 11px ui-monospace,"IBM Plex Mono",Menlo,monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--pg-soft);margin:0 0 6px}
+.cap em{font-style:normal;color:var(--pg-acc)}
+.desk{background:var(--desk);border-radius:10px;padding:12px;overflow-x:auto;max-width:100%}
+button:focus-visible,a:focus-visible{outline:2px solid var(--pg-acc);outline-offset:1px}
+table.grid{border-collapse:collapse;width:100%;max-width:1100px;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:8px;overflow:hidden}
+.tw{overflow-x:auto;max-width:100%}
+.grid th,.grid td{text-align:left;padding:8px 12px;border-top:1px solid var(--pg-line);vertical-align:top}
+.grid thead th{border-top:0;font-size:12px;color:var(--pg-soft);font-weight:650}
+.grid td small{display:block;color:var(--pg-soft)}
+.chip{display:inline-block;font:650 11.5px Inter,system-ui,sans-serif;border-radius:999px;padding:1px 8px;border:1px solid var(--pg-line);white-space:nowrap}
+.chip.band{background:#17324d;color:#fff;border-color:#17324d}
+.chip.plain{background:var(--pg-card);color:var(--pg-ink)}
+.chip.fix{background:var(--pg-warnbg);color:var(--pg-warn);border-color:var(--pg-warn)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}
+
+/* ── the mail app around the email ── */
+.mailapp{background:var(--mail);color:var(--mail-ink);border-radius:10px;overflow:hidden;font:14px/1.45 Arial,Helvetica,sans-serif;position:relative}
+.mailapp.computer{width:720px}
+.mailapp.phone{width:402px;border:6px solid #20242b;border-radius:26px}
+.mhead{padding:14px 20px 10px;border-bottom:1px solid var(--mail-line);display:flex;flex-direction:column;gap:3px}
+.phone .mhead{padding:12px 14px 8px}
+.msubj{font-size:18px;font-weight:700;margin:0 0 4px;line-height:1.3}
+.phone .msubj{font-size:16px}
+.mrow{display:grid;grid-template-columns:70px minmax(0,1fr);gap:6px;font-size:13px;color:var(--mail-soft);position:relative}
+.phone .mrow{grid-template-columns:62px minmax(0,1fr);font-size:12.5px}
+.mrow b{color:var(--mail-ink);font-weight:700}
+.mrow i{font-style:normal;color:var(--mail-soft)}
+.mbody{padding:24px 8px}
+.computer .mbody{padding:24px 60px}
+
+/* ── the envelope (true values from lib/email-envelope-warm.ts) ── */
+.card{background:#fff;border:1px solid var(--e-edge);border-radius:12px;color:var(--e-ink);font-family:Arial,Helvetica,sans-serif;text-align:left;max-width:600px;margin:0 auto}
+.card.plain .pad{padding:28px 26px}
+.phone .card.plain .pad{padding:22px 18px}
+.card .pad{padding:22px 26px 26px}
+.phone .card .pad{padding:18px 18px 22px}
+.wm{margin:0 0 22px;line-height:1;font:700 18px/1 Arial,Helvetica,sans-serif;color:var(--e-ink);letter-spacing:-.01em}
+.wm span{font-weight:400;color:var(--e-olive)}
+.eband{padding:14px 26px;border-radius:11px 11px 0 0;display:flex;align-items:center;gap:12px;position:relative}
+.phone .eband{padding:12px 18px}
+.tile{width:44px;height:44px;border-radius:10px;flex:0 0 44px;display:grid;place-items:center;font:700 16px/1 Arial,Helvetica,sans-serif}
+.tile img{display:block;max-width:36px;max-height:36px}
+.ename{font:700 18px/1.25 Arial,Helvetica,sans-serif;word-break:break-word;min-width:0}
+.e-h{margin:0 0 16px;font:700 22.4px/1.2 Arial,Helvetica,sans-serif;color:var(--e-ink)}
+.e-p{margin:0 0 14px;font:16px/1.55 Arial,Helvetica,sans-serif;color:var(--e-ink)}
+.e-panel{background:var(--e-ground);border:1px solid var(--e-cardedge);border-left:3px solid var(--e-sec);padding:24px;margin:24px 0}
+.e-pl{margin:0 0 8px;font:700 16px/1.3 Arial,Helvetica,sans-serif;color:var(--e-ink)}
+.e-sm{margin:16px 0 0;font:13.6px/1.55 Arial,Helvetica,sans-serif;color:var(--e-sec)}
+.e-sm a,.e-link{color:var(--e-olive);text-decoration:underline}
+.e-btn{display:inline-block;background:var(--e-lime);border:1px solid var(--e-olive);border-radius:10px;padding:14px 26px;font:700 16px/1.2 Arial,Helvetica,sans-serif;color:var(--e-ink);margin:6px 0 18px;text-decoration:none}
+.e-foot{margin:28px 0 0;padding-top:16px;border-top:1px solid var(--e-cardedge);font:14px/1.55 Arial,Helvetica,sans-serif}
+.e-foot a{color:var(--e-olive);font-weight:700;text-decoration:underline}
+.e-plat{margin:14px 0 0;font:12px/1.4 Arial,Helvetica,sans-serif;color:var(--e-sec)}
+.e-plat b{font-weight:700;color:var(--e-ink)}
+.e-plat b span{font-weight:400;color:var(--e-olive)}
+.newbit{outline:2px dashed #2f5bd3;outline-offset:3px}
+/* what is the same on both sides, dimmed by "Show only what differs" */
+body.differs .same{opacity:.16}
+body.differs .newbit{outline-color:#2f5bd3}
+
+/* numbered markers: each opens its ask */
+.mk{position:absolute;width:22px;height:22px;border-radius:50%;background:#2f5bd3;color:#fff;font:700 12px/22px Inter,system-ui,sans-serif;text-align:center;border:2px solid #fff;cursor:pointer;padding:0;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.mk:hover{background:#1d3f9e}
+.mk.inrow{position:static;display:inline-block;margin-left:6px;vertical-align:middle}
+
+/* asks */
+.asks{display:flex;flex-direction:column;gap:12px;max-width:980px}
+.ask{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:14px 16px}
+.ask:target,.ask.hl{border-color:var(--pg-acc);box-shadow:0 0 0 2px var(--pg-acc)}
+.ask h3{margin:0 0 6px;font-size:15px;text-wrap:balance}
+.ask h3 span{display:inline-block;min-width:24px;height:24px;border-radius:50%;background:var(--pg-acc);color:var(--pg-card);text-align:center;font:700 12px/24px Inter,system-ui,sans-serif;margin-right:8px}
+.ask p{margin:0 0 6px;max-width:86ch}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:6px 0 0}
+.opt b{white-space:nowrap}
+.rec{color:var(--pg-acc);font-weight:700}
+.why{color:var(--pg-soft)}
+.tag{font:700 10.5px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-left:6px;color:var(--pg-soft)}
+.tag.new{color:var(--pg-acc)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Tournament emails in the page's look</h1>
+  <p>Drawings only, nothing is built. Ask 12 (ruled 2026-10-27): a tournament's emails wear what its public page wears. Every email is the real "Team accepted" email, drawn at true size: the 600px card inside a computer reading pane, and a 390px phone. <b>Open this page on your phone</b> to judge the phone column. Emails ask to stay light, so the specimens do not follow this page's theme. A <span style="outline:2px dashed #2f5bd3;outline-offset:2px">dashed blue outline</span> marks what is new or changed; a numbered blue dot opens its ask.</p>
+</header>
+
+<div class="bar">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="viewrow">
+    <span>View <span class="track" id="viewTrack"><button type="button" aria-pressed="true" data-view="all">Everything</button><button type="button" aria-pressed="false" data-view="differs">Show only what differs</button></span></span>
+    <span>Device <span class="track" id="devTrack"><button type="button" aria-pressed="true" data-dev="both">Both</button><button type="button" aria-pressed="false" data-dev="computer">Computer</button><button type="button" aria-pressed="false" data-dev="phone">Phone</button></span></span>
+  </div>
+</div>
+
+<main>
+<!-- 1 -->
+<section id="s-rule" data-tab="1 · The rule">
+  <div class="note"><b>Read before the drawings.</b> Two things in Ask 12 as it was summarized do not match the code. (1) "A club tournament wears the club's band" is not what its page does: under "Club's look by default" a club tournament with its own colours wears them on its page. Drawn here: the email wears exactly the band its page wears, by the same rule. (2) Three tournament emails already wear a band today, and the wrong one: the team fee receipt, the refund and the pay link wear the <i>organization's</i> saved look, with no plan check and no club rule. So a club tournament with its own colours sends receipts in the club's colours, and a Tournament Plus event's receipts wear the old organization look you ruled on 2026-11-02 is kept but never shown. Drawn here as fixed.</div>
+  <div class="say">
+    <p><b>One rule, the page's.</b> The band on a tournament's emails is the band on its public page: the same choice of colours, the same pale-colour guard, the same logo order. Nothing new for an organizer to set.</p>
+  </div>
+  <div class="tw"><table class="grid">
+    <thead><tr><th>The event</th><th>Its page today</th><th>Its emails today</th><th>Its emails proposed</th></tr></thead>
+    <tbody>
+      <tr><td><b>Club tournament</b><small>League Plus, Club, Club · Association</small></td><td>The club's colours, or the tournament's own where the club's rule allows ("Club's look by default")</td><td><span class="chip plain">Plain</span> <small>receipt, refund, pay link: the club's band, even when the page wears the tournament's own colours</small></td><td><span class="chip band">The page's band</span><small>club's or the tournament's own, by the club's rule</small></td></tr>
+      <tr><td><b>Paid standalone event</b><small>Tournament Plus</small></td><td>Its own colours, else the plain look</td><td><span class="chip plain">Plain</span> <small>receipt, refund, pay link: the organization's old saved look</small> <span class="chip fix">wrong today</span></td><td><span class="chip band">The page's band</span><small>its own colours; plain when it has none</small></td></tr>
+      <tr><td><b>Free event</b><small>Tournament plan</small></td><td>The plain FieldLogicHQ look</td><td><span class="chip plain">Plain</span></td><td><span class="chip plain">Plain</span><small>unchanged look; see ask 7 for the sender and replies</small></td></tr>
+    </tbody>
+  </table></div>
+  <div class="say" style="margin-top:14px">
+    <p><b>The logo</b> follows the page too: the tournament's logo, else the club's (a Tournament Plus event: its own only). Email can carry only a PNG or JPEG we store, so a WebP or SVG logo shows as the tournament's initials in a coloured tile (ask 8).</p>
+    <p><b>A pale colour</b> is handled by the same guard the page band uses: the band keeps the colour and takes dark text, and its rule beneath takes a darker shade (tab 5).</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="s-club" data-tab="2 · Club tournament" hidden>
+  <div class="say"><p>Cedar Valley Soccer Club's <b>Winter Warmup 2027</b>, following the club's look: the club's navy and gold, the club's crest (the tournament has no logo of its own). The band names the tournament, as its page does; the foot names the club. Everything under the band is today's email word for word.</p></div>
+  <div class="pair" data-pair="club"></div>
+</section>
+
+<!-- 3 -->
+<section id="s-own" data-tab="3 · Own colours (Tournament Plus)" hidden>
+  <div class="say"><p>Halton Tournament Events' <b>Halton Spring Classic 2027</b>, a Tournament Plus event with its own red and no logo: the tile shows its initials. The same email for a club tournament that has its own colours under "Club's look by default".</p></div>
+  <div class="pair" data-pair="own"></div>
+  <div class="say" style="margin-top:18px"><p><b>The team fee receipt, today and proposed.</b> Today it wears the organization's old saved look (teal), which no page shows. Proposed: the event's red, like every other email from this event.</p></div>
+  <div class="pair" data-pair="receipt"></div>
+</section>
+
+<!-- 4 -->
+<section id="s-free" data-tab="4 · Free event" hidden>
+  <div class="say"><p>Brampton Minor Ball's <b>Maple Leaf Cup 2027</b> on the free plan. The look stays plain, as ruled. What changes is outside the card: who it says it is from, and where a reply goes (ask 7). Today a reply goes to our sending address, which nobody reads.</p></div>
+  <div class="pair" data-pair="free"></div>
+</section>
+
+<!-- 5 -->
+<section id="s-pale" data-tab="5 · Pale colour" hidden>
+  <div class="say"><p>Cedar Valley's <b>Summer Slam 2027</b> with its own pale gold (#F2D16B). The guard keeps the gold, sets the name in near-black, and draws the rule beneath in a darker gold (#806F39), the same values its page band gets. The initials tile turns near-black so it still reads. No decision needed unless this looks wrong to you.</p><p>Two things mail apps do on their own, today too: some phone apps recolour an email in dark mode even though it asks to stay light (a pale band can come out darker), and Outlook on a computer draws the band's corners square.</p></div>
+  <div class="pair" data-pair="pale"></div>
+</section>
+
+<!-- 6 -->
+<section id="s-long" data-tab="6 · Long name" hidden>
+  <div class="say"><p>A tournament named <b>The Greater Toronto Area Fall Invitational Classic for U11 to U15 Girls 2027</b>. The page band stops at two lines; an email cannot do that reliably (mail apps ignore it), so the name wraps in full (ask 10). The From line names the club, so it stays short; the subject names the team, as today.</p></div>
+  <div class="pair" data-pair="long"></div>
+</section>
+
+<!-- 7 -->
+<section id="s-off" data-tab="7 · Images off" hidden>
+  <div class="say"><p>The club tournament from tab 2 with images blocked, as Outlook and many work mail apps do by default. The band is a coloured table cell with the name as text, so it stays; the crest falls back to its alt text, the initials, in the club's navy on the white tile. The buttons and the wordmark are text and do not change. Today's email has no image to lose.</p><p>Drawn as the kindest case. Outlook shows a small box with the initials inside it and a note to download pictures; a few apps show the box empty. Either way the band and the name stay, which is the part that says whose email it is.</p></div>
+  <div class="pair" data-pair="off"></div>
+</section>
+
+<!-- 8 -->
+<section id="s-which" data-tab="8 · Which emails" hidden>
+  <div class="say"><p>Every email a tournament sends, from the code (2026-11-28). The ones to a team wear the look; the ones to the organizer's own people stay plain, like the admin screens they belong to (ask 3).</p></div>
+  <div class="tw"><table class="grid">
+    <thead><tr><th>Email</th><th>Goes to</th><th>Today</th><th>Proposed</th></tr></thead>
+    <tbody>
+      <tr><td><b>To the team: 14 emails</b><small>Registration received<br>Waitlist<br>Team registered (added by the host, or a file import)<br>Invitation to claim a team<br>Accepted (one team, or many at once)<br>Not accepted<br>Payment recorded<br>Payment reminder<br>Announcement<br>Schedule published<br>Game-day reminder<br>Results are final (the FieldLogicHQ promotion comes out first: ask 9)<br>Coach access reminder<br>Chat sign-up reminder</small></td><td>The coach, the team's email or whoever registered it</td><td><span class="chip plain">Plain</span></td><td><span class="chip band">Band</span></td></tr>
+      <tr><td><b>Team fees: 4 emails</b><small>Team fee receipt<br>Refund<br>Pay link<br>New pay link</small></td><td>The payer, the team</td><td><span class="chip band">Organization's band</span><small><span class="chip fix">wrong look</span></small></td><td><span class="chip band">Band</span><small>the event's, by the page rule</small></td></tr>
+      <tr><td><b>To the organizer's people: 4 kinds</b><small>New registration alert (the tournament's contact)<br>Staff notices: registrations, payments, no-shows, chat, champions (signed-in staff)<br>Card dispute opened<br>Dispute reminder</small></td><td>The organizer's own people</td><td><span class="chip plain">Plain</span></td><td><span class="chip plain">Plain</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="say" style="margin-top:14px"><p><b>Seen in the census, not part of this look (for the build to know):</b> the one-team Accept and Decline ignore a customised template, which the many-at-once send honours; a game-day reminder can be scheduled for a free event when a game is edited, though publishing never schedules one there; and the game-day reminder's replies go to FieldLogicHQ, not the organizer. And for <code>/marketing</code>: today's headings and buttons break the type rules ("🎉 Team Accepted!", the title-case "View Your Registration Dashboard"); this look leaves the words alone.</p></div>
+</section>
+
+<!-- 9 -->
+<section id="s-asks" data-tab="9 · Asks" hidden>
+  <div class="note"><b>Ruled 2026-11-28: all eleven as recommended (A).</b> Owner: "yes to all 11". Ask 9 is built first, on its own; the look waits for its build plan.</div>
+  <div class="asks">
+    <div class="ask" id="ask-1"><h3><span>1</span>Emails follow the page's band, by the page's own rule</h3>
+      <p>A club tournament with its own colours wears them in email when the club's rule lets its page wear them. "Always the club's look" makes every email the club's.</p>
+      <div class="opt"><b class="rec">A · recommended</b><span>The page's band exactly. <span class="why">One rule, nothing to drift: a coach sees the same colours on the page and in the inbox.</span></span><b>B</b><span>Always the club's band for a club tournament, whatever its page wears.</span></div></div>
+    <div class="ask" id="ask-2"><h3><span>2</span>The receipt, refund and pay links move to the event's look</h3>
+      <p>They wear the organization's saved look today, with no plan check and no club rule.</p>
+      <div class="opt"><b class="rec">A · recommended</b><span>Move them onto the same rule as every other tournament email. <span class="why">Today a Tournament Plus event's receipt wears a look you ruled is never shown.</span></span><b>B</b><span>Leave them on the organization's look.</span></div></div>
+    <div class="ask" id="ask-3"><h3><span>3</span>Only emails to a team wear the look</h3>
+      <p>The new registration alert, staff notices and card dispute emails go to the organizer's own people.</p>
+      <div class="opt"><b class="rec">A · recommended</b><span>Those stay plain. <span class="why">They are the product talking to its user, like the admin screens; the club's family emails draw the same line.</span></span><b>B</b><span>Every tournament email wears the band.</span></div></div>
+    <div class="ask" id="ask-4"><h3><span>4</span>The band names the tournament; the foot names the organizer</h3>
+      <p>The band reads "Winter Warmup 2027", as the page band does. A new line closes the card: "Sent through FieldLogicHQ, the software Cedar Valley Soccer Club uses.", the line the club's family emails already carry, with no link.</p>
+      <div class="opt"><b class="rec">A · recommended</b><span>Tournament in the band, organizer in the foot. <span class="why">The coach registered for the event; the foot says who runs it. /legal: an unlinked line reads as who sent it, never as an advert.</span></span><b>B</b><span>The organizer's name in the band, the tournament in the heading.</span></div></div>
+    <div class="ask" id="ask-5"><h3><span>5</span>From: "{Organizer} via FieldLogicHQ"</h3>
+      <p>Today every tournament email is From "FieldLogicHQ". The club's family emails, and these events' own receipts, already say "Cedar Valley Soccer Club via FieldLogicHQ" (the name shortened past 48 characters).</p>
+      <div class="opt"><b class="rec">A · recommended</b><span>The organizer's name. <span class="why">/legal: true about who sends it, short, and an organization's name is its account's own; any admin types a tournament name ("FieldLogicHQ Support" is a tournament name too).</span></span><b>B</b><span>"{Tournament} via FieldLogicHQ".</span></div></div>
+    <div class="ask" id="ask-6"><h3><span>6</span>A reply goes to the tournament's contact</h3>
+      <p>Today there is no reply address, so a coach who presses Reply writes to our sending address, which nobody reads. Every one of these emails already prints the tournament's contact ("Questions? Contact…").</p>
+      <div class="opt"><b class="rec">A · recommended</b><span>Reply-To the tournament's contact, else the organizer's public contact, else none. The tournament's settings say "Replies to your tournament's emails come here." <span class="why">/legal: within the purpose the organizer typed it for; it may be a volunteer's own mailbox, so say so where it is set.</span></span><b>B</b><span>No reply address, as today.</span></div></div>
+    <div class="ask" id="ask-7"><h3><span>7</span>A free event: plain look, but the sender and replies too</h3>
+      <p>The ruling keeps a free event plain. The From name and the reply address are not part of the look.</p>
+      <div class="opt"><b class="rec">A · recommended</b><span>Free keeps the plain card and gains asks 5 and 6. <span class="why">A lost reply is a broken email on any plan; the band stays the paid part.</span></span><b>B</b><span>A free event stays exactly as today.</span></div></div>
+    <div class="ask" id="ask-8"><h3><span>8</span>The logo: the page's order; initials when email can't carry it</h3>
+      <p>The tournament's logo, else the club's. The tournament's logo upload takes WebP, and email takes only PNG or JPEG, so a WebP logo shows as the tournament's initials. The page's tile uses the tournament's initials too.</p>
+      <div class="opt"><b class="rec">A · recommended</b><span>The page's order; initials of the tournament name when the logo can't go in an email. <span class="why">No new upload step; the band always reads.</span></span><b>B</b><span>Also save a PNG copy of every logo at upload so email can always show one (more build, a later step).</span></div></div>
+    <div class="ask" id="ask-9"><h3><span>9</span>The results email's FieldLogicHQ promotion comes out, now</h3>
+      <p>"Results are final" carries two FieldLogicHQ pitches: "Keep this team going… Explore the Coaches Portal" and "Running your own tournament? See how FieldLogicHQ helps organizers…". /legal: most likely a promotional email under the anti-spam law, with no unsubscribe link, sent to addresses we hold only for the organizer. That breaks two published promises: the Data Terms ("never use it to advertise") and the privacy policy ("every promotional email from us has an unsubscribe link"). Under the club's name and colours it would read as the club promoting us.</p>
+      <div class="opt"><b class="rec">A · recommended</b><span>Remove both on every plan as its own small fix, ahead of this look. Keep the results links and the Coaches Portal link at the foot (the coach's own team). <span class="why">It is live on production today.</span></span><b>B</b><span>Keep a FieldLogicHQ message to coaches: it needs its own consent design and a lawyer's view first.</span></div></div>
+    <div class="ask" id="ask-10"><h3><span>10</span>A long tournament name wraps in full</h3>
+      <p>The page band stops at two lines. Mail apps don't reliably support a two-line cut, and one that does would hide the end of the name ("…U15 Girls 2027").</p>
+      <div class="opt"><b class="rec">A · recommended</b><span>Wrap the whole name. <span class="why">A taller band is better than a name that changes meaning when cut.</span></span><b>B</b><span>Cut it after a set number of letters with "…".</span></div></div>
+    <div class="ask" id="ask-11"><h3><span>11</span>One lime button per email</h3>
+      <p>"Team accepted" has two lime buttons today, Pay now and the dashboard (tab 2). The house rule for every public surface, emails included, is one lime per view, the others white with an edge. Under a coloured band the two limes pull harder against it.</p>
+      <div class="opt"><b class="rec">A · recommended</b><span>With this look, the second button in any tournament email becomes white with the olive edge; Pay now keeps the lime. <span class="why">The band names whose email it is; the one lime says what to do.</span></span><b>B</b><span>Leave the buttons as they are.</span></div></div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+  // ── the cases. Colours from the shipped rule (clubBand → clubColourRoles), computed 2026-11-28. ──
+  var crest = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 40"><path d="M18 1 34 6v13c0 10-7 17-16 20C9 36 2 29 2 19V6z" fill="#17324D" stroke="#E0A526" stroke-width="2"/><text x="18" y="25" text-anchor="middle" font-family="Arial" font-weight="700" font-size="12" fill="#E0A526">CV</text></svg>');
+  var LOOK = {
+    navy: { fill:'#17324D', on:'#FFFFFF', accent:'#E0A526', tile:'#E0A526', tileInk:'#17324D', ink:'#17324D' },
+    red:  { fill:'#B3261E', on:'#FFFFFF', accent:null, tile:'#FFFFFF', tileInk:'#B3261E', ink:'#B3261E' },
+    teal: { fill:'#1F5E6B', on:'#FFFFFF', accent:null, tile:'#FFFFFF', tileInk:'#1F5E6B', ink:'#1F5E6B' },
+    gold: { fill:'#F2D16B', on:'#1F1B16', accent:'#806F39', tile:'#1F1B16', tileInk:'#F2D16B', ink:'#806F39' }
+  };
+  var C = {
+    club: { org:'Cedar Valley Soccer Club', t:'Winter Warmup 2027', initials:'WW', look:LOOK.navy, logo:crest, contact:'tournaments@cedarvalley.example', team:'Cedar Valley U13 Girls', div:'U13 Girls', fee:'$450.00 due by January 9, 2027' },
+    own:  { org:'Halton Tournament Events', t:'Halton Spring Classic 2027', initials:'HS', look:LOOK.red, logo:null, contact:'info@haltonclassic.example', team:'Oakville Storm U11', div:'U11 Boys', fee:'$525.00 due by March 1, 2027' },
+    free: { org:'Brampton Minor Ball', t:'Maple Leaf Cup 2027', initials:'ML', look:null, logo:null, contact:'mapleleafcup@bramptonball.example', team:'Bramalea Blue Jays', div:'13U', fee:'$300.00 due by April 4, 2027' },
+    pale: { org:'Cedar Valley Soccer Club', t:'Summer Slam 2027', initials:'SS', look:LOOK.gold, logo:null, contact:'tournaments@cedarvalley.example', team:'Cedar Valley U13 Girls', div:'U13 Girls', fee:'$450.00 due by June 5, 2027' },
+    long: { org:'Cedar Valley Soccer Club', t:'The Greater Toronto Area Fall Invitational Classic for U11 to U15 Girls 2027', initials:'TG', look:LOOK.navy, logo:crest, contact:'tournaments@cedarvalley.example', team:'Cedar Valley U13 Girls', div:'U13 Girls', fee:'$450.00 due by September 4, 2027' }
+  };
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function mk(n, style){ return '<button type="button" class="mk" data-ask="' + n + '" style="' + style + '" aria-label="Ask ' + n + '">' + n + '</button>'; }
+  function mkRow(n){ return '<button type="button" class="mk inrow" data-ask="' + n + '" aria-label="Ask ' + n + '">' + n + '</button>'; }
+
+  function head(c, o){
+    var none = '<i>none: Reply writes to our sending address, which nobody reads</i>';
+    var from = o.proposed || o.fromOrgToday ? esc(c.org) + ' via FieldLogicHQ' : 'FieldLogicHQ';
+    var reply = o.proposed ? esc(c.contact) : none;
+    var cls = o.proposed && !o.fromOrgToday ? ' class="newbit"' : '';
+    var rcls = o.proposed ? ' class="newbit"' : '';
+    var m7 = o.proposed && !c.look ? mkRow(7) : '';
+    return '<div class="mhead"><p class="msubj">' + (o.subject ? esc(o.subject) : 'Your Team Has Been Accepted — ' + esc(c.team)) + '</p>'
+      + '<div class="mrow"><span>From</span><span><b' + cls + '>' + from + '</b> <i>(our sending address)</i>' + (o.proposed ? mkRow(5) + m7 : '') + '</span></div>'
+      + '<div class="mrow"><span>Reply to</span><span' + rcls + '>' + reply + (o.proposed ? mkRow(6) + m7 : '') + '</span></div></div>';
+  }
+  function band(c, o){
+    var L = c.look, tile;
+    if (c.logo && !o.imagesOff) tile = '<span class="tile" style="background:#fff"><img src="' + c.logo + '" width="32" height="36" alt="' + c.initials + '"></span>';
+    else if (c.logo && o.imagesOff) tile = '<span class="tile" style="background:#fff;color:' + L.ink + '" title="The image is blocked: its alt text shows">' + c.initials + '</span>';
+    else tile = '<span class="tile" style="background:' + L.tile + ';color:' + L.tileInk + '">' + c.initials + '</span>';
+    var rule = L.accent ? 'border-bottom:3px solid ' + L.accent + ';' : '';
+    return '<div class="eband newbit" style="background:' + L.fill + ';' + rule + '">' + tile + '<span class="ename" style="color:' + L.on + '">' + esc(c.t) + '</span>'
+      + mk(1, 'right:-10px;top:-10px') + mk(4, 'right:20px;top:-10px') + (c.logo || o.logoMk ? mk(8, 'left:-10px;top:-10px') : '') + '</div>';
+  }
+  function accepted(c){
+    return '<div class="same">'
+      + '<h2 class="e-h">🎉 Team Accepted!</h2>'
+      + '<p class="e-p">Hi <strong>Jordan</strong>,</p>'
+      + '<p class="e-p">Great news! <strong>' + esc(c.team) + '</strong> has been accepted into the <strong>' + esc(c.div) + '</strong> division for <strong>' + esc(c.t) + '</strong>.</p>'
+      + '<div class="e-panel"><p class="e-pl">Payment</p><p class="e-p" style="margin:0 0 12px;font-size:15.7px"><strong>Amount due:</strong> ' + esc(c.fee) + '</p>'
+      + '<p class="e-p" style="margin:0 0 12px">Pay online by card.</p>'
+      + '<p class="e-sm">Questions? Contact <a>' + esc(c.contact) + '</a>.</p></div>'
+      + '<span class="e-btn">Pay now</span><br><span class="e-btn">View Your Registration Dashboard</span>' + '<span style="position:relative;display:inline-block;width:0;height:0">' + mk(11, 'left:6px;top:-58px') + '</span>'
+      + '<div class="e-foot"><a>See your team’s schedule, status and updates in your Coaches Portal</a></div></div>';
+  }
+  function receiptBody(c){
+    return '<div class="same"><h2 class="e-h" style="font-size:24px">Receipt R-20270114-0042</h2>'
+      + '<p class="e-p">' + esc(c.org) + ' received <strong>$525.00</strong> by card for <strong>' + esc(c.team) + '</strong> at ' + esc(c.t) + '.</p>'
+      + '<p class="e-p" style="color:#665f57;font-size:13px">The rest of the receipt is unchanged and not drawn.</p></div>';
+  }
+  function platform(c){ return '<p class="e-plat newbit">Sent through <b>FieldLogic<span>HQ</span></b>, the software ' + esc(c.org) + ' uses.</p>'; }
+  function card(c, o){
+    var body = o.body === 'receipt' ? receiptBody(c) : accepted(c);
+    var banded = o.proposed ? !!c.look : !!o.todayLook;
+    if (!banded) return '<div class="card plain"><div class="pad"><p class="wm same">FieldLogic<span>HQ</span></p>' + body + '</div></div>';
+    var cc = o.proposed ? c : Object.assign({}, c, { look: o.todayLook, t: o.todayName || c.t, logo: null, initials: o.todayInitials || c.initials });
+    var b = band(cc, o);
+    if (!o.proposed) b = b.replace(/ newbit/, ' same').replace(/<button[^>]*>\d+<\/button>/g, '');
+    var foot = o.proposed ? platform(c) : platform(cc).replace(' newbit', ' same');
+    return '<div class="card">' + b + '<div class="pad">' + body + foot + '</div></div>';
+  }
+  function mail(c, o, device){
+    return '<div class="mailapp ' + device + '">' + head(c, o) + '<div class="mbody">' + card(c, o) + '</div></div>';
+  }
+  function spec(label, c, o, device){
+    var tagged = o.proposed ? '<em>Proposed</em>' : 'Today';
+    return '<div class="spec" data-dev="' + device + '"><p class="cap">' + tagged + ' · ' + label + ' · ' + (device === 'phone' ? 'phone, 390px' : 'computer, 600px card') + '</p><div class="desk">' + mail(c, o, device) + '</div></div>';
+  }
+  function pairOf(c, label, extra){
+    extra = extra || {};
+    var t = Object.assign({ proposed:false }, extra.today || {}), p = Object.assign({ proposed:true }, extra.prop || {});
+    return ['computer','phone'].map(function(d){ return spec(label, c, t, d) + spec(label, c, p, d); }).join('');
+  }
+
+  var R = {
+    club: pairOf(C.club, 'Team accepted'),
+    own: pairOf(C.own, 'Team accepted'),
+    receipt: pairOf(C.own, 'Team fee receipt', {
+      today: { body:'receipt', todayLook:LOOK.teal, todayName:'Halton Tournament Events', todayInitials:'HT', fromOrgToday:true, subject:'Receipt R-20270114-0042 — Halton Tournament Events' },
+      prop:  { body:'receipt', fromOrgToday:true, subject:'Receipt R-20270114-0042 — Halton Tournament Events' } }),
+    free: pairOf(C.free, 'Team accepted'),
+    pale: pairOf(C.pale, 'Team accepted', { prop: { logoMk:true } }),
+    long: pairOf(C.long, 'Team accepted'),
+    off: pairOf(C.club, 'Team accepted, images off', { today: { imagesOff:true }, prop: { imagesOff:true } })
+  };
+  document.querySelectorAll('[data-pair]').forEach(function(el){ el.innerHTML = R[el.getAttribute('data-pair')]; });
+
+  // ── tabs ──
+  var secs = Array.prototype.slice.call(document.querySelectorAll('main > section'));
+  var tabs = document.getElementById('tabs');
+  secs.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role','tab'); b.textContent = s.getAttribute('data-tab');
+    b.setAttribute('aria-selected', i === 0 ? 'true' : 'false'); b.setAttribute('data-for', s.id);
+    b.addEventListener('click', function(){ show(s.id, true); });
+    tabs.appendChild(b);
+  });
+  function show(id, push){
+    secs.forEach(function(s){ s.hidden = s.id !== id; });
+    tabs.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-selected', b.getAttribute('data-for') === id ? 'true' : 'false'); });
+    if (push) { try { history.replaceState(null, '', '#' + id); } catch (e) {} }
+  }
+  var start = (location.hash || '').slice(1);
+  if (start && document.getElementById(start) && start.indexOf('s-') === 0) show(start, false);
+
+  // ── markers open their ask ──
+  document.addEventListener('click', function(e){
+    var m = e.target.closest && e.target.closest('.mk'); if (!m) return;
+    show('s-asks', true);
+    var a = document.getElementById('ask-' + m.getAttribute('data-ask'));
+    document.querySelectorAll('.ask.hl').forEach(function(x){ x.classList.remove('hl'); });
+    if (a) { a.classList.add('hl'); a.scrollIntoView({ block:'center' }); }
+  });
+
+  // ── view and device switches ──
+  function track(id, attr, apply){
+    var t = document.getElementById(id);
+    t.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if (!b) return;
+      t.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      apply(b.getAttribute(attr));
+    });
+  }
+  track('viewTrack', 'data-view', function(v){ document.body.classList.toggle('differs', v === 'differs'); });
+  track('devTrack', 'data-dev', function(v){
+    document.querySelectorAll('.spec[data-dev]').forEach(function(s){ s.hidden = v !== 'both' && s.getAttribute('data-dev') !== v; });
+  });
+})();
+</script>
