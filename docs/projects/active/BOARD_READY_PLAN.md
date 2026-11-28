@@ -1541,7 +1541,8 @@ library reads `club_events` even while Events is held). What was built, and the 
 - **Access (asks 1, 11):** `module_events`, on by default for the owner, admins, the league admin and the registrar; League
   Plus and both Club bands. **Build-time call, put to the owner as walk §583 Call 1:** a member limited to some teams is NOT
   barred (unlike Sponsorships): an event holds no contact details, and the league roles that hold it by default can carry a team
-  limit, so a bar would have made every save of such a member's access refuse.
+  limit, so a bar would have made every save of such a member's access refuse. **RULED 2026-11-27, as built** (owner: "Call 1
+  as built"), after walk §583 passed 42 of 42. Ask again when Parts 3–5 bring sign-ups and money into Events.
 - **Programs placement (ask 12):** its own place spliced into Programs after House league (else after Rep teams), not an
   `AdminProgramKey`, so it never takes a phone-bar slot and the registrar's one-program shape is untouched.
 - **The phone row (ask 1):** `ClubRow` `leadOwnLine`, register K-34.
