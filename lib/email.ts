@@ -822,18 +822,16 @@ export function tournamentResultsFinalizedHtml(p: {
   resultsUrl: string;
   scheduleUrl: string;
   teamsUrl: string;
-  fieldLogicUrl: string;
-  /** Express-interest destination ("keep this team going"). NOT a checkout link (no billing param). */
-  teamUrl?: string;
   contactEmail?: string;
   /** Coach-portal claim footer (Phase 5m) — carries the registration + claim-key email. */
   registrationId?: string;
   coachEmail?: string;
 }) {
-  // The afterglow earned-ask: ONE express-interest bridge ("keep this team going"), framed as
-  // interest — not a purchase (the pressure ladder allows a single post-event ask). The
-  // checkout-flavored billing link was removed (Phase 5m / J5-059); teamUrl now points at the
-  // repaired express-interest destination.
+  // ⚠ NO FIELDLOGICHQ PROMOTION IN HERE (owner 2026-11-28, Ask 12's ask 9; /legal CASL_TOURNAMENT_EMAIL_LOOK.md finding 2).
+  // This goes to the organizer's team contacts, whose addresses we hold only as the organizer's service provider. It
+  // carried "Keep this team going… Explore the Coaches Portal" and "Running your own tournament? See how FieldLogicHQ
+  // helps organizers…": a promotional email with no unsubscribe, against the Data Terms ("never use it to advertise")
+  // and the Privacy Policy. The results links and the coach portal footer (the coach's own team) are service links.
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">That's a wrap — final results are in 🎉</h2>
     <p>Hi <strong>${greetingName(p.coachName)}</strong>,</p>
@@ -847,16 +845,6 @@ export function tournamentResultsFinalizedHtml(p: {
       </p>
     </div>
     <p style="color:${WARM_EMAIL.secondary};font-size:0.88rem;">Thanks for being part of the tournament.</p>
-    ${p.teamUrl ? `
-      <div style="${warmPanelStyle('olive')}">
-        <p style="${WARM_EMAIL_STYLE.panelLabel}">Keep this team going</p>
-        <p style="margin:0 0 1rem;color:${WARM_EMAIL.ink};line-height:1.6;">Your Coaches Portal stays free between tournaments — roster, schedule, and team comms in one place. Tell us which tools you'd want next; no commitment.</p>
-        ${warmEmailButton('Explore the Coaches Portal', escapeEmailHtml(p.teamUrl))}
-      </div>
-    ` : ''}
-    <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;line-height:1.55;margin-top:1.5rem;">
-      Running your own tournament? <a href="${escapeEmailHtml(p.fieldLogicUrl)}" style="color:${WARM_EMAIL.olive};">See how FieldLogicHQ helps organizers manage registration, schedules, results, and post-event reporting.</a>
-    </p>
     ${coachPortalFooter({ registrationId: p.registrationId })}
   `);
 }

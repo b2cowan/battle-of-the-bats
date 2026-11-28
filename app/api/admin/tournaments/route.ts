@@ -210,10 +210,6 @@ async function sendCompletionResultsNotification(input: {
   const resultsUrl = `${SITE_URL}/${ctx.org.slug}/${tournament.slug}/standings`;
   const scheduleUrl = `${SITE_URL}/${ctx.org.slug}/${tournament.slug}/schedule`;
   const teamsUrl = `${SITE_URL}/${ctx.org.slug}/${tournament.slug}/teams`;
-  const fieldLogicUrl = `${SITE_URL}/pricing?source=post_event_results_email`;
-  // Express-interest destination (Phase 5m / J5-059): no billing param — the repaired /coaches/start
-  // captures interest, it doesn't start a purchase. The single post-event earned ask.
-  const teamUrl = `${SITE_URL}/coaches/start?source=post_event_results_email&orgSlug=${encodeURIComponent(ctx.org.slug)}&tournamentSlug=${encodeURIComponent(tournament.slug)}`;
   // Coach-facing results email respects the "Communication with coaches" toggle and resolves
   // the selected contact member. Off → no contact shown.
   const resultsFallback = (await getOrgOwnerEmail(ctx.org.id)) ?? ctx.org.contactEmail ?? null;
@@ -235,8 +231,6 @@ async function sendCompletionResultsNotification(input: {
         resultsUrl,
         scheduleUrl,
         teamsUrl,
-        fieldLogicUrl,
-        teamUrl,
         contactEmail,
         registrationId: recipient.id,
         coachEmail: recipient.email ?? undefined,

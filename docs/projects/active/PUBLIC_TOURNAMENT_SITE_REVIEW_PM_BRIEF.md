@@ -6,6 +6,20 @@ Priority: Stage 7 closed 2026-11-01; Stage 1a (look ownership) drawn and ruled 2
 **Stage 6 implementation:** committed `295ebce8a` on dev 2026-10-31 (all parts combined). Owner walk §435 passed 2026-11-01.
 Plan: `PUBLIC_TOURNAMENT_SITE_REVIEW_PLAN.md`. Mockups: the review hub (Claude Artifact).
 
+## Tournament emails wear the page's look (drawn and ruled 2026-11-28; build prompt written, nothing built)
+
+**What changes:** a coach opening an email about a tournament sees the same coloured band the tournament's page wears
+(the club's colours, or the event's own where the club allows; the plain card on a free event), the event's name and
+logo in it, and a line at the foot saying who runs it. The email says it is from the organizer ("Cedar Valley Soccer
+Club via FieldLogicHQ") instead of "FieldLogicHQ", and pressing Reply reaches the tournament's contact instead of a
+mailbox nobody reads, on every plan. Team-fee receipts stop wearing a look no page shows. Staff emails stay plain.
+**Why it matters:** an email that looks like the event and answers a reply is one a coach trusts and acts on; a paid
+event's branding reaches the inbox, where coaches spend more time than on the page. **Already fixed on the way:** the
+results email no longer promotes FieldLogicHQ to the organizer's coaches (a legal finding). **Priority:** after the
+Sponsors close; three build sessions; the owner ruled (2026-11-28) that a Tournament Plus event with no colours of its
+own wears its page's navy band, with its name and logo. **Success:** the walk's three real sends look like their pages on a phone and a
+computer, Reply reaches the organizer, and no club family email changes.
+
 ## Stage 1a — who owns the look (drawn and ruled 2026-11-02; build prompt written, nothing built)
 
 **What changes for a club:** one new choice at the end of the club's Look settings: its tournaments wear the club's

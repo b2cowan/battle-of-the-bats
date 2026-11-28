@@ -204,7 +204,6 @@ const AUTOMATIC: Preview[] = [
     html: tournamentResultsFinalizedHtml({
       tournamentName: S.tournamentName, coachName: S.coachName,
       resultsUrl: PUBLIC + '/standings', scheduleUrl: PUBLIC + '/schedule', teamsUrl: PUBLIC + '/teams',
-      fieldLogicUrl: 'https://dev.fieldlogichq.ca', teamUrl: 'https://dev.fieldlogichq.ca/coaches/start?source=post_event_results_email',
       contactEmail: S.contactEmail, registrationId: S.teamId, coachEmail: S.coachEmail,
     }),
   },
