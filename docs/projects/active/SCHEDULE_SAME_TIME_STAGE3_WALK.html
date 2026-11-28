@@ -1,0 +1,661 @@
+<title>Club schedules · Stage 3 · Teams at the same time</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk §587 · Club schedules · Stage 3</span>
+    <h1>Club schedules · Stage 3 · Teams at the same time</h1>
+    <p class="lead">One purpose: a club can say that some teams practice at the same start time, or never at overlapping times. The scheduler tries to keep the rule and says how often it did and why not, refuses a rule that can never be kept, warns when a hand move breaks it, and house league’s Practice time keeps the same kind of rule across divisions.</p>
+    <p class="lead">Four walks, 42 steps, <b>in order</b> (D can go any time after the data is made). Written Nov 28, 2026. Everything runs on this computer, on dev data. The league admin is a made-up person whose address can never receive mail, and nothing in this walk sends an email. Fifteen owner calls sit at the foot and are not counted.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code> on this computer. <b>Not the staging site.</b> The club is <b>UAT Rep Club</b>.</dd>
+      <dt>Club owner</dt><dd><code>uat-club-owner@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walks A, B and C.</dd>
+      <dt>League admin</dt><dd><code>uat-club-league-admin@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walk D.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private. Use a separate window for each person so you are never signed in as two at once.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>Restart the dev server first</b> (<code>npm run dev</code>, wait for “Ready”). Stage 3 changed shared parts of the product, and a server started before it will show the old words.</li>
+      <li><b>The walk’s data is made once, before you start.</b> Ask me, or run this yourself. It is safe to run again, it only ever touches the made-up venue below and what this walk makes, and it never changes a password:<pre>node --env-file=.env.local .probe/same-time-walk/fixture.mjs</pre></li>
+      <li>It makes <b>Same Time Park</b>, a venue with Field 1, Field 2, Field 3 and Field 4. Two permits on it: <b>Same time · rep time</b> (Sundays, 9:00 a.m. to 11:00 a.m., Fields 1 and 2, April 11 to June 13, 2027, ten Sundays) and <b>Same time · house league time</b>. <b>One booking</b> on the rep Sundays: 15U AAA’s practice holds Field 2 on Sun, May 9, 9:00 a.m. to 11:00 a.m., so that one Sunday has a single free place at each start.</li>
+      <li>For house league it makes the season <b>Same time league 2027</b> with three divisions, <b>U12</b> (Hawks, Owls, Wrens), <b>U9</b> (Foxes, Otters, Moles) and <b>U7</b> (Voles, Shrews, Mice), and one finished club schedule, <b>Same time · house league</b>, that has already given each division its practice time: U12 on Thursdays 6:00 to 9:00 p.m. on Field 3, U9 on the same Thursdays on Field 4, U7 on Wednesdays 6:00 to 7:00 p.m. on Field 3.</li>
+      <li><b>No rep schedule is made for you.</b> You make it in walk A, save it in walk B, and move practices on it in walk C. Leave every setting you are not told about as it opens.</li>
+      <li>If a Schedules page fails to load with an error, stop and tell me: another change in the same working copy may be waiting on a database step on dev.</li>
+      <li>When you are done, tell me. I take the walk’s data away again (the foot of this page says what goes).</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Not in this walk</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
+    <p class="lead">Fifteen things I decided while building because the drawings did not say. Each stands as built until you rule. For each, tick <b>As built</b> to keep it, or <b>Change it</b> and say how. You can answer whenever you like; none of this changes what the walk checks.</p>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done: what I take away</h2>
+    <p>Nothing here is for you to do. I run the same file with <code>--teardown</code>:</p>
+    <pre>node --env-file=.env.local .probe/same-time-walk/fixture.mjs --teardown</pre>
+    <p>It removes, in this order: the house-league season <b>Same time league 2027</b> with its games, practices and saved same-time rules; every schedule named “Same time …” (the one you saved in walk B and the one the data made) with their slots and the coach calendar items made from them; the venue’s time rows; 15U AAA’s one booking on Same Time Park; the two permits; and last Same Time Park with its four fields. It removes the schedules before the venue, because a field that is booked cannot be taken away. No other venue, schedule, permit, team or account is touched, and no password is.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "club-schedules-stage3-same-time-walk-v1";
+  var PAGE = "Club schedules · Stage 3 · Teams at the same time (§587)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "A rule in New schedule, and a rule that can never be kept",
+  "job": "Club owner · computer width · New schedule",
+  "forText": "The club adds two Teams at the same time rules to a new schedule, one that puts two teams at the same start time and one that keeps two teams apart. A rule with fewer than two of its teams ticked says it is not in use. A rule that can never be kept is refused in amber, with the reason, and holds Generate drafts until it is removed.",
+  "passes": "Both rules read as sentences, each says “not in use” while only one of its teams is ticked, and the day-off rule makes the same-time rule say, in the exact words below, that 11U AA is off every Sunday and all of the time is on Sundays, and stops Generate drafts.",
+  "notIn": "Generating drafts and saving (walk B). The refusals for a team in a sharing rule, in two same-time rules, or both together and apart are held by the automatic tests (owner calls 1 to 3).",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/schedules (Schedules).",
+  "steps": [
+   {
+    "d": "Open <b>Schedules<\/b> and press <b>New schedule<\/b>.",
+    "s": "A window <b>New schedule<\/b>, “Step 1 of 2 · settings”, with a <b>Permits<\/b> field that reads “No permit: type the time below”."
+   },
+   {
+    "d": "Tick the permit <b>Same time · rep time<\/b>.",
+    "s": "A card for it with one row of hours at Same Time Park: <b>Sun<\/b>, 9:00 a.m. to 11:00 a.m. The schedule’s name fills in as <b>Same time · rep time<\/b>, and its first and last day fill in as April 11 and June 13, 2027."
+   },
+   {
+    "d": "Under <b>Who, and how much<\/b>, press <b>None<\/b> beside the Team heading, then tick the box on the <b>Junior<\/b> group’s row. Leave House league unticked.",
+    "s": "Four teams are ticked, <b>9U AA<\/b>, <b>11U AA<\/b>, <b>12U AA<\/b> and <b>13U AAA<\/b>, and the closing row of the list reads <b>4 teams<\/b>."
+   },
+   {
+    "d": "Open <b>Rules<\/b> (press its line) and press <b>Add a rule<\/b>.",
+    "s": "A menu of six kinds of rule. The last one is <b>Teams at the same time<\/b>, with the small line “Teams at the same start time, or kept apart”."
+   },
+   {
+    "d": "Press <b>Teams at the same time<\/b>.",
+    "s": "A rule opens in place, titled <b>Teams at the same time<\/b>, with a <b>Teams<\/b> field (“Choose the teams”) and a <b>When<\/b> field that reads <b>At the same time<\/b>. Under them the hint reads: “The drafts try to put these teams at the same start time at one venue, each on its own facility or side. A team never gets more than its share to match another; the drafts say where they couldn’t.”"
+   },
+   {
+    "d": "In <b>Teams<\/b> tick <b>9U AA<\/b>, then <b>11U AA<\/b>, then press the ✓ at the rule’s top right.",
+    "s": "The rule closes into one line: <b>9U AA and 11U AA at the same time<\/b>. It is not amber and has nothing after it."
+   },
+   {
+    "d": "Press <b>Add a rule<\/b>, choose <b>Teams at the same time<\/b> again, and change <b>When<\/b> to <b>Never at the same time<\/b>.",
+    "s": "The hint changes to: “The drafts keep these teams apart: no two of them practice at overlapping times, at any venue.”"
+   },
+   {
+    "d": "In <b>Teams<\/b> tick <b>11U AA<\/b>, then <b>12U AA<\/b>, then press the ✓.",
+    "s": "Two rule lines now: <b>9U AA and 11U AA at the same time<\/b> and <b>11U AA and 12U AA never at the same time<\/b>. (11U AA is in both on purpose: it can be together with one team and apart from another.) Neither is amber."
+   },
+   {
+    "d": "In the team list under <b>Who, and how much<\/b>, untick <b>11U AA<\/b>.",
+    "s": "Both rule lines go quiet and end with <b>not in use: it needs two of its teams ticked<\/b>, because each names 11U AA and has only one other team ticked."
+   },
+   {
+    "d": "Tick <b>11U AA<\/b> again.",
+    "s": "Both lines read as plain sentences again, with no “not in use”."
+   },
+   {
+    "d": "Press <b>Add a rule<\/b>, choose <b>A team’s day off<\/b>, set <b>Team<\/b> to <b>11U AA<\/b> and <b>Off<\/b> to <b>Every Sunday<\/b>.",
+    "s": "The same-time line turns amber and reads <b>Teams at the same time: 9U AA and 11U AA can never be at the same time. Change the rule, or remove it.<\/b> The “never” line is not refused: only a rule that asks for the same time can be impossible."
+   },
+   {
+    "d": "Press the pencil on that amber line.",
+    "s": "The rule opens, and under its fields, beside a warning triangle and in amber: <b>9U AA and 11U AA can never be at the same time: 11U AA is off every Sunday, and all of this schedule’s time is on Sundays.<\/b>"
+   },
+   {
+    "d": "Press <b>Generate drafts<\/b>.",
+    "s": "No drafts are made, and the window stays on settings. An error line reads <b>9U AA and 11U AA can never be at the same time. Change the rule, or remove it.<\/b> and the Rules part is open."
+   },
+   {
+    "d": "Press the pencil on <b>11U AA off every Sunday<\/b>, then press <b>Remove this rule<\/b>.",
+    "s": "The day-off line is gone and the amber is gone: the same-time line reads <b>9U AA and 11U AA at the same time<\/b> again."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "The drafts, the saved schedule and its report",
+  "job": "Club owner · computer width · carries on from A",
+  "forText": "Each draft card says, rule by rule, how often the rule was kept. The saved schedule’s page carries one sentence about a rule that was not kept every week, and the Open slots and short teams window shows the week it missed and why.",
+  "passes": "The card line reads “9 of 10 Sundays”, the page line and the window name the same two teams, and the one missed Sunday is May 9, the Sunday 15U AAA’s practice holds Field 2.",
+  "notIn": "Anything about the shares and open slots lists: with these four teams every team has its share and no slot is open, so only the new rule section shows.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "The New schedule window from walk A, then the saved schedule’s page.",
+  "steps": [
+   {
+    "d": "Press <b>Generate drafts<\/b>.",
+    "s": "“Step 2 of 2 · drafts for Same time · rep time” with three draft cards, the first named <b>Best overall<\/b>. Each card lists these lines among its others: an amber <b>9U AA and 11U AA at the same time on 9 of 10 Sundays<\/b>, then <b>11U AA and 12U AA never at the same time<\/b>, then <b>Leaves out the 2 slots 15U AAA’s practice holds<\/b>. The third card, Youngest earliest, has one more line, <b>9U AA and 11U AA never after 10:00 a.m.<\/b> The 10 is every Sunday the permit holds. The 9 is every Sunday but May 9, where 15U AAA’s practice holds Field 2 and only Field 1 is free at each start. <b>If a card says 10 of 10, the booking was not seen: that is an Issue.<\/b>"
+   },
+   {
+    "d": "Leave the first card (<b>Best overall<\/b>) chosen and press <b>Save as a draft<\/b>.",
+    "s": "The schedule’s page opens as a <b>Draft<\/b>, named Same time · rep time, on the Grid."
+   },
+   {
+    "d": "Read the line above the grid.",
+    "s": "It ends with a <b>See why<\/b> button, and its last sentence is <b>9U AA and 11U AA weren’t at the same time every week.<\/b> (No team is short and no slot is open, so it is the line’s only sentence. If a sentence about a team being short comes first, that is the older line and this one is the last.)"
+   },
+   {
+    "d": "Press <b>See why<\/b>.",
+    "s": "The window <b>Open slots and short teams<\/b>, with the schedule’s name above it. One section: the heading <b>9U AA and 11U AA were at the same time on 9 of 10 Sundays<\/b>, then <b>On 1 Sunday they were apart.<\/b>, a <b>Change the rules<\/b> button, and a table titled <b>Sundays apart<\/b> with the columns <b>When<\/b> and <b>Why<\/b> and one row: <b>Sun, May 9<\/b> and <b>No other place there was free for 11U AA at that start<\/b>."
+   },
+   {
+    "d": "Press <b>Change the rules<\/b>.",
+    "s": "The settings window for this schedule opens with the Rules part unfolded, and both rules are listed as lines. Close it without changing anything."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "A hand move that breaks the rule",
+  "job": "Club owner · computer width · carries on from B",
+  "forText": "Dragging a practice so that a same-time pair is no longer at the same start warns, in words, before and after the drop, and still lets you drop. The warning shows in the drag’s tip, in the menu of which weeks, and in a notice that stays until it is closed and can be undone. A move that breaks nothing keeps the ordinary notice.",
+  "passes": "The tip, the menu and the notice all say that 9U AA stays at 9:00 a.m. and 11U AA is no longer at the same time as it, the notice stays until closed or undone, and the move that breaks nothing says nothing of the kind.",
+  "notIn": "A hand move that breaks only a “never” rule, and a swap that pulls the other team out of its group (owner calls 6 and 7): each needs a schedule built for it, and the automatic tests hold both. Dragging is a computer’s job, so nothing here is at phone width.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "The saved schedule’s page from walk B, on the Grid.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "On the <b>Grid<\/b>, find the <b>Sun, Apr 18<\/b> column (use the date arrows if it is not on screen) and read it.",
+    "s": "On <b>Field 1<\/b>: <b>11U AA<\/b> at 9:00–10:00 a.m. and <b>12U AA<\/b> at 10:00–11:00 a.m. On <b>Field 2<\/b>: <b>9U AA<\/b> at 9:00–10:00 a.m. and <b>13U AAA<\/b> at 10:00–11:00 a.m. So 9U AA and 11U AA share the 9:00 a.m. start, as the rule asks. <b>Stop if your Apr 18 reads differently<\/b>: a different draft was saved, and the next steps would name other teams."
+   },
+   {
+    "d": "Press and drag <b>11U AA<\/b>’s 9:00 a.m. practice (Field 1) over <b>12U AA<\/b>’s 10:00 a.m. practice (Field 1) and hold it there. Do not let go.",
+    "s": "A tip follows the pointer, in amber. It names the day, the time and the place (Sun, Apr 18, 10:00–11:00 a.m., Field 1) and ends with: <b>9U AA stays at 9:00 a.m., so they are no longer at the same time<\/b>. It is a warning, not a refusal."
+   },
+   {
+    "d": "Let go.",
+    "s": "A small menu opens at the drop. Its head reads <b>Swap 11U AA’s Sunday 9:00 a.m. slot with 12U AA’s:<\/b> and, under it in the warning colour, <b>9U AA stays at 9:00 a.m., so they are no longer at the same time.<\/b> The three choices under it are all offered: This week only, This & later weeks, Every week."
+   },
+   {
+    "d": "Choose <b>This week only<\/b>.",
+    "s": "A white notice appears, its words wrapping onto more than one line, with <b>Undo<\/b> and a close button (×). It reads <b>11U AA and 12U AA swapped. It is no longer at the same time as 9U AA that Sunday.<\/b> On the grid, Apr 18 now has 11U AA at 10:00 a.m. and 12U AA at 9:00 a.m. on Field 1."
+   },
+   {
+    "d": "Leave the page alone for 15 seconds.",
+    "s": "The notice is still there. A notice about a broken rule stays until it is closed."
+   },
+   {
+    "d": "Press <b>Undo<\/b>.",
+    "s": "Apr 18 is as it was (11U AA at 9:00 a.m., 12U AA at 10:00 a.m., on Field 1). The notice is replaced by <b>Put back as it was<\/b>, which fades by itself."
+   },
+   {
+    "d": "Press and drag <b>12U AA<\/b>’s 10:00 a.m. practice (Field 1) over <b>13U AAA<\/b>’s 10:00 a.m. practice (Field 2) and hold it there.",
+    "s": "The tip ends with <b>swaps with 13U AAA<\/b> and carries no warning: the swap leaves 9U AA and 11U AA at the same start, and 12U AA stays at a different start from 11U AA."
+   },
+   {
+    "d": "Let go.",
+    "s": "The menu’s head reads <b>Swap 12U AA’s Sunday 10:00 a.m. slot with 13U AAA’s:<\/b> with <b>no warning sentence<\/b> under it."
+   },
+   {
+    "d": "Choose <b>This week only<\/b>.",
+    "s": "The notice reads only <b>12U AA and 13U AAA swapped<\/b>, with no sentence about a rule, and it fades by itself after a few seconds, as it always did."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "House league: the same rule across divisions",
+  "job": "League admin · computer width · House league › Practice time",
+  "forText": "In a division’s Practice time the league admin can add Teams at the same time, naming teams of any division. The notice says, per rule, whether it is kept; Cancel drops an unsaved rule; Hand out practices saves it with the practices; the rule shows in every division it names; a rule that names none of this division’s teams, and a rule that can never line up, say so in amber.",
+  "passes": "The notice lines read exactly as quoted, the rule survives a hand-out and shows in the other division, U9 Otters is planned to U12 Hawks’s start once U12 is handed out, and the two amber refusals and the error line read as quoted.",
+  "notIn": "The next-step line after a club send cancels a practice (hand out again, which redoes the whole division): it needs a club send that cancels a practice, which this data does not build. Emails: nothing here sends one; the Tell step is always closed with Not yet.",
+  "who": "League admin uat-club-league-admin@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/house-league (season Same time league 2027 › Schedule).",
+  "steps": [
+   {
+    "stop": true,
+    "who": "League admin",
+    "d": "Sign in as the league admin. Open <b>House league › Same time league 2027 › Schedule<\/b>, choose the division <b>U12<\/b>, and open <b>Tools<\/b> (⋯) › <b>Practice time<\/b>.",
+    "s": "A window <b>Practice time<\/b> over <b>Same time league 2027 · U12<\/b>. Under <b>Hand it to the teams<\/b>: <b>Each practice<\/b> 60 minutes, <b>Teams at once<\/b> 1 per facility, <b>Practices a week<\/b> 1 a week, and the line <b>Every team gets 1 practice a week.<\/b> Under that, <b>+ Add teams at the same time<\/b>. <b>Stop if there is no such season<\/b>: the data was not made."
+   },
+   {
+    "who": "League admin",
+    "d": "Press <b>+ Add teams at the same time<\/b>.",
+    "s": "A rule opens in place: the title <b>Teams at the same time<\/b>, a <b>Teams<\/b> field (“Choose the teams”), a <b>When<\/b> field reading <b>At the same time<\/b>, and the hint “The practices try to put these teams at the same start time at one venue. A team never gets an extra practice to match another.”"
+   },
+   {
+    "who": "League admin",
+    "d": "Open <b>Teams<\/b> and tick <b>U12 Hawks<\/b>, then <b>U9 Otters<\/b>.",
+    "s": "The list names every team of the season with its division in front, this division’s three first (U12 Hawks, U12 Owls, U12 Wrens). The box reads <b>U12 Hawks, U9 Otters<\/b>."
+   },
+   {
+    "who": "League admin",
+    "d": "Press the ✓.",
+    "s": "The rule closes into <b>U12 Hawks and U9 Otters at the same time<\/b>. In the notice above it, after “Every team gets 1 practice a week.”, a new line reads <b>U12 Hawks and U9 Otters aren’t at the same time: U9 Otters has no practices yet.<\/b> (U9 has not been handed out, so there is nothing to line up with yet.)"
+   },
+   {
+    "who": "League admin",
+    "d": "Press <b>Cancel<\/b>, then open <b>Tools › Practice time<\/b> on U12 again.",
+    "s": "No rule is listed, only <b>+ Add teams at the same time<\/b>: Cancel dropped the unsaved rule, and the notice has no rule line."
+   },
+   {
+    "who": "League admin",
+    "d": "Add the same rule again: <b>+ Add teams at the same time<\/b>, tick <b>U12 Hawks<\/b> then <b>U9 Otters<\/b>, press the ✓.",
+    "s": "The same line <b>U12 Hawks and U9 Otters at the same time<\/b> and the same notice line <b>U12 Hawks and U9 Otters aren’t at the same time: U9 Otters has no practices yet.<\/b>"
+   },
+   {
+    "who": "League admin",
+    "d": "Press <b>Hand out practices<\/b>. If <b>Tell the families their practice times<\/b> opens, press <b>Not yet<\/b>.",
+    "s": "Nothing refuses, and the window closes. (This hand-out saves the practices and the rule together.)"
+   },
+   {
+    "who": "League admin",
+    "d": "Open <b>Tools › Practice time<\/b> on U12 again.",
+    "s": "The rule is there, saved: <b>U12 Hawks and U9 Otters at the same time<\/b>, with the same notice line (U9 Otters still has no practices). Close the window with Cancel."
+   },
+   {
+    "who": "League admin",
+    "d": "Choose the division <b>U9<\/b> and open <b>Tools › Practice time<\/b>.",
+    "s": "The same rule is listed in U9’s window, <b>U12 Hawks and U9 Otters at the same time<\/b>, and the notice reads <b>U12 Hawks and U9 Otters are at the same time every Thursday.<\/b> (U9’s practices are planned to match U12’s as they now stand. Without the rule, U9 Otters would be at 8:00 p.m. every Thursday and U12 Hawks at 6:00 p.m.)"
+   },
+   {
+    "who": "League admin",
+    "d": "Press <b>Hand out practices<\/b> (and <b>Not yet<\/b> if the Tell step opens).",
+    "s": "Nothing refuses, and the window closes."
+   },
+   {
+    "who": "League admin",
+    "d": "Choose the division <b>U12<\/b> and open <b>Tools › Practice time<\/b> again.",
+    "s": "The notice line has changed from “…has no practices yet” to <b>U12 Hawks and U9 Otters are at the same time every Thursday.<\/b> Close the window with Cancel."
+   },
+   {
+    "who": "League admin",
+    "d": "Choose the division <b>U9<\/b>, open <b>Tools › Practice time<\/b>, press <b>+ Add teams at the same time<\/b> and tick <b>U12 Owls<\/b>, then <b>U12 Wrens<\/b> (neither is a U9 team).",
+    "s": "The new rule shows, in amber with a warning triangle: <b>Name at least one U9 team. A rule shows in the Practice time of each division it names.<\/b>"
+   },
+   {
+    "who": "League admin",
+    "d": "Press <b>Hand out practices<\/b>.",
+    "s": "Nothing is handed out. An error line reads <b>Finish or change the rules marked in amber before handing out.<\/b> and the amber rule stays open."
+   },
+   {
+    "who": "League admin",
+    "d": "Press <b>Cancel<\/b>, open division <b>U12<\/b> › <b>Tools › Practice time<\/b>, press <b>+ Add teams at the same time<\/b> and tick <b>U12 Owls<\/b>, then <b>U7 Voles<\/b>.",
+    "s": "In amber: <b>U12 Owls and U7 Voles can never be at the same time: U12’s and U7’s practice times never share a start at one venue.<\/b> (U7 practices on Wednesdays, U12 on Thursdays.) Press Cancel to leave: nothing is saved."
+   }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": "1",
+  "q": "A sharing team and a same-time rule",
+  "why": "A team that is in a sharing rule can’t be in a Teams at the same time rule at all, together or apart, because a pair kept apart that also shares a facility contradicts itself. Loosening this later costs nothing; tightening it later would refuse saved schedules."
+ },
+ {
+  "id": "2",
+  "q": "One “at the same time” rule per team",
+  "why": "A team can be in only one “at the same time” rule, so A with B and B with C must be written as one rule of three, because the drafts place each group whole and separate."
+ },
+ {
+  "id": "3",
+  "q": "Together and apart",
+  "why": "Two teams can’t be both together and apart in two rules (the window says so and asks you to take them out of one). “Never” rules may overlap each other freely."
+ },
+ {
+  "id": "4",
+  "q": "A “never” rule never costs a team time",
+  "why": "The drafts keep a “never at the same time” rule only when that hands out as much, so a rule never takes a practice from a team; when they couldn’t keep it, the card says so (“…though a rule keeps them apart”). Walk B’s card shows the kept case."
+ },
+ {
+  "id": "5",
+  "q": "A dropped placement is a line on the card",
+  "why": "When the drafts run out of tries and drop a placement, that is one line on the draft card, not a row in Open slots and short teams, because the drafts step has no why window and a saved schedule keeps no record of a drop."
+ },
+ {
+  "id": "6",
+  "q": "A swap that pulls the other team out of its group",
+  "why": "A swap that moves the other team out of its group names it (“…so 11U AA and 9U AA are no longer at the same time”), because the team you dragged isn’t the one that breaks the rule. Not shown in this walk."
+ },
+ {
+  "id": "7",
+  "q": "A hand move that breaks a “never” rule",
+  "why": "A hand move that puts two “never” teams together warns the same way, in amber, and still drops (“…practices at 10:00 a.m. too, though a rule keeps them apart”). Not shown in this walk."
+ },
+ {
+  "id": "8",
+  "q": "Change team doesn’t warn",
+  "why": "Changing a slot’s team in the slot’s own window doesn’t warn about a rule, because it gives the slot to another team rather than moving one; the page’s line counts what it leaves."
+ },
+ {
+  "id": "9",
+  "q": "One sentence in the which-weeks menu",
+  "why": "The menu of which weeks says one sentence, from the first choice that breaks the rule, not one per choice; the notice after you pick says exactly what the chosen weeks broke. Walk C steps 3 and 4 show both."
+ },
+ {
+  "id": "10",
+  "q": "A rule must name one of the division’s teams",
+  "why": "A rule added in a division’s Practice time must name one of that division’s teams (“Name at least one U9 team…”), because otherwise, once saved, it would vanish from that window. Walk D step 12 shows it."
+ },
+ {
+  "id": "11",
+  "q": "Same time means the same start at one venue",
+  "why": "In house league, “together” means the same start at the same venue and “never” means overlapping times, which is stricter than the drawn hint; the hints now say so. Walk D step 2 shows the hint."
+ },
+ {
+  "id": "12",
+  "q": "A division with no practice time yet",
+  "why": "A division with no practice time yet refuses nothing, and the notice says “…has no practices yet”, because there is no time to check against. Walk D step 4 shows the notice."
+ },
+ {
+  "id": "13",
+  "q": "A partner’s practices are all its live ones",
+  "why": "A partner’s practices are all its live ones, including ones booked by hand, because a hand-booked practice is still where the team is."
+ },
+ {
+  "id": "14",
+  "q": "Short weeks",
+  "why": "A linked team never changes who goes without in a short week, and a rule may move a linked team off its usual part and start, because the equal turns come first and the rule ranks above the conveniences."
+ },
+ {
+  "id": "15",
+  "q": "Whichever division goes first",
+  "why": "The division handed out first can’t move the other’s practices; the rule takes effect for the second division when it is handed out. Walk D steps 4, 9 and 11 show it."
+ }
+];
+  var NOTIN = [
+ "The one next-step line in house league’s notice after the club sends a change that cancels practices (hand out again, which redoes the whole division). It needs a club send that cancels a practice, which this data does not build; the automatic tests hold it.",
+ "A hand move that breaks only a “never” rule, and a swap that pulls the other team out of its group (owner calls 6 and 7). Each needs a saved schedule built for it; the automatic tests hold both.",
+ "The refusals for a team that is in a sharing rule, in two “at the same time” rules, or both together and apart (owner calls 1 to 3). The automatic tests hold them.",
+ "Adding or changing these rules on a saved schedule through its settings, “never” rules in house league’s Practice time, copying rules into next season (they are not copied, by design), and anything at phone width."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  var CALL_OPTS = [["A", "As built"], ["B", "Change it (say how in the notes)"]];
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "How would you change it?"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "How would you change call " + c.id);
+      how.hidden = state.choice[c.id] !== "B";
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      CALL_OPTS.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          how.hidden = state.choice[c.id] !== "B";
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      if (a === "A") label = "As built";
+      if (a === "B") label = "Change it" + ((state.how[c.id] || "").trim() ? ": " + state.how[c.id].trim() : " (no how given)");
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>

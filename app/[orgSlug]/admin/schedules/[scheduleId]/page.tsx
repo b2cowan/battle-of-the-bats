@@ -319,7 +319,10 @@ export default function SchedulePage() {
     // A same-time rule the move breaks, said again after the drop in the notice's held face (R7, Ask 12 A) — read over
     // every slot on the page, as the drag's tooltip is: a partner may stand on another part's time.
     const broke = breakNotice(rulesBrokenBy({ slots: shown.slots, edits: plan.edits, teams: shown.teams, rules: shown.schedule.settings.rules }), m.teamId, nameOf);
-    void edit(plan.edits, `${swapWith ? W.swapped(nameOf(m.teamId), nameOf(swapWith)) : W.moved(nameOf(m.teamId), where, span)}${why}${broke ? ` ${broke}` : ''}`, { stay: !!broke });
+    // The moved line is a fading notice's lone phrase; a sentence after it needs the full stop between them.
+    const head = swapWith ? W.swapped(nameOf(m.teamId), nameOf(swapWith)) : W.moved(nameOf(m.teamId), where, span);
+    const tail = `${why}${broke ? ` ${broke}` : ''}`;
+    void edit(plan.edits, tail ? `${head}.${tail}` : head, { stay: !!broke });
   }
 
   // ── Tools ──
