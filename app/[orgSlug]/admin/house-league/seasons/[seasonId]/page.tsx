@@ -28,6 +28,8 @@ import { ClubSection, EmptyCard, LoadFailed, PageLoading, repKit, useDeferredLoa
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import SeasonStatusWindow from '@/components/admin/kit/club/league/SeasonStatusWindow';
+import SchedulesBlock from '@/components/admin/kit/club/league/SchedulesBlock';
+import type { DivisionScheduleSummary } from '@/lib/league-team-facts';
 import DeleteSeasonWindow from '@/components/admin/kit/club/league/DeleteSeasonWindow';
 import DivisionsBlock, { type SeasonDivision } from '@/components/admin/kit/club/league/DivisionsBlock';
 import AddAgeGroupsWindow from '@/components/admin/kit/club/league/AddAgeGroupsWindow';
@@ -78,6 +80,8 @@ interface SeasonDetail {
   /** Has the club given this season any of its time (9f-2 mk.noTime), and has any of it been divided into a division's
    *  games or practices (Stage 13 fix-now 4)? Null where the club's schedule does not exist. */
   clubTime?: { given: boolean; divided: boolean; askedAt?: string | null } | null;
+  /** The Schedules table's rows by division (Scheduling end to end Stage 2); absent while getting ready, null on a failed read. */
+  schedules?: Record<string, DivisionScheduleSummary> | null;
   /** Board Ready Stage 4: what the season's sign-up form holds (null when it didn't read). */
   form?: FormFacts | null;
 }
@@ -103,7 +107,8 @@ export default function SeasonOverviewPage() {
   const load = useCallback(async () => {
     if (!orgSlug || !seasonId) return;
     try {
-      const res = await fetch(`/api/admin/house-league/seasons/${seasonId}?orgSlug=${encodeURIComponent(orgSlug)}`);
+      // `schedules=1`: the Overview alone asks for the Schedules table's rows (every other season tab reads this too).
+      const res = await fetch(`/api/admin/house-league/seasons/${seasonId}?orgSlug=${encodeURIComponent(orgSlug)}&schedules=1`);
       const data = await res.json().catch(() => ({}));
       if (res.status === 404) { setFailed('missing'); return; }
       if (!res.ok) throw new Error(data.error ?? 'load failed');
@@ -230,6 +235,12 @@ export default function SeasonOverviewPage() {
     seasonStatus: season.status, seasonId: season.id, summary, divisions, base: `/${orgSlug}/admin`,
     money: charges && detail.money && access?.readMoney ? { owing: detail.money.owing, owingPlayers: detail.money.owingPlayers } : null,
   };
+  // Schedules (Scheduling end to end Stage 2): hidden while getting ready; first, under the figures, once registration closed.
+  const schedules = season.status !== 'draft' && orgSlug
+    ? <SchedulesBlock seasonId={season.id} orgSlug={orgSlug} divisions={divisions} summary={detail.schedules ?? null}
+        finished={isFinishedLeagueSeason(season)} onRetry={() => void load()} /> : null;
+  // Registration has closed: by its status, or by its close date passing while the status still says open.
+  const schedulesFirst = season.status !== 'draft' && (season.status !== 'registration_open' || regState === 'closedByDate');
 
   return (
     <div className={repKit.page}>
@@ -371,6 +382,11 @@ export default function SeasonOverviewPage() {
         </div>
       )}
 
+      {/* ⚖ SCHEDULES (Scheduling end to end Stage 2, ruling 9, S2·8): every division's schedule. Hidden while the season is
+          getting ready; under Divisions while registration is open; from the day it closes, straight under the figures,
+          because those are the weeks the schedules are built and the season's own facts have stopped changing. */}
+      {schedulesFirst && schedules}
+
       {/* The season, then how it takes registrations, then the divisions inside it — the order a coach sets it up. */}
       <SeasonBlock season={season} canEdit={canRun} orgSlug={orgSlug} onSaved={changed} />
       <RegistrationBlock season={season} canEdit={canRun} orgSlug={orgSlug} onSaved={changed} door={regDoor} charges={charges} openSignal={openRegistration} friendsPlan={hasOrgVenueLibrary(currentOrg?.planId)}
@@ -385,6 +401,7 @@ export default function SeasonOverviewPage() {
         onChanged={changed}
         onAdd={() => setAdding(true)}
       />
+      {!schedulesFirst && schedules}
 
       {/* The rare doors end the body (a sentence and a link that asks), never a pinned row. */}
       {/* In order: Complete, Start next season, Reopen (copy §12: Start next season comes before Reopen). */}

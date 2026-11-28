@@ -283,6 +283,44 @@ test) and `/docs` (Permits, Schedules, Generate games, House league's time, the 
 games: rows sum to 13, home to 39, the pair grid symmetric). **Done when** a league admin can answer "how many games,
 against whom, how many practices" for any team without opening a window.
 
+**Stage 2 drawing and its asks (owner 2026-11-27: "all as recommended", ask 8 at B).** Drawing
+https://claude.ai/artifact/8q2vYaR84QfJv858Mc3TJC, source `SCHEDULING_STAGE2_DRAWINGS.html` (through `/design`). The line
+above that Schedule health keeps its Team detail fold is superseded by S2·3.
+
+| # | Ruling |
+|---|---|
+| S2·1 | "Late games": a column for each start time, headed by the time, up to three. Past three, Earliest, In between and Latest, counted within each day at each place. |
+| S2·2 | Games stays each team's total on the schedule, amber off the plan. Played joins from the first game played and counts games whose time has passed, scores or not; Postponed joins while a game waits for a date. In the band, Games becomes Played, "19 of 38". |
+| S2·3 | Schedule health's Team detail fold goes; one line and a door to By team take its place. |
+| S2·4 | The Excel export gets a second sheet, By team, with the view's columns. CSV and the calendar file stay as they are. |
+| S2·5 | Families told counts the families the schedule reached, amber when some emails did not send; a Changes to send column joins it. |
+| S2·6 | Open game slots counts the slots from today on that no game holds. Everyone who reads the season sees the figure and can open its list. |
+| S2·7 | On a phone the figures are rows on By team only; computers keep the band on every view. |
+| S2·8 | The Overview's Schedules table sits under Divisions while registration is open, and straight under the figures from the day it closes. |
+| S2·9 | The Team filter sits beside Show, right of the gap, white at rest and olive once a team is picked; on a phone it joins Show in the Filter sheet. |
+| Byes | (owner 2026-11-27, when the fold went) A Byes column on By team only while a team in the division has a bye, amber on byes two weeks running. The start-time columns supersede prime time; places are dropped. |
+
+**Built 2026-11-27 (Session B), walk §584** (https://claude.ai/artifact/RjapAprKrqTC2QqUvUokMv); commit at the owner's
+word. Everything above. Each team's facts are worked out once, in `lib/league-team-facts.ts`, from a list of games and
+practices and Schedule health's own result (games, postponed, home and away, byes and which teams are off are read from
+health, never counted twice), so Stage 3's drafts can call it on unsaved games. The four figures use the club schedule's
+joined band from where it lives (`components/admin/kit/club/schedules/ScheduleParts.tsx`); it was not moved. The
+Overview's table is a server summary on the season read (`?schedules=1`, `lib/league-schedule-summary-server.ts`).
+`/simplify` and `/review` ran on the build; the Byes column, added after, had its own `/review` (no defects). `/marketing`
+settled the words (`lib/league-by-team-words.ts`); it changed only placeholders: Open game slots' lead ("Game time from now
+on with no game on it."), its column "Where" and "needs a new date" (the page's own words for a postponed game), the empty
+card's sentence, the sheet's "Games in between", the band's screen-reader name, and the Overview's load-failed line moved
+into the words file. `/docs`: the Schedule page answer names four views and the Team filter, two new answers (By team; the
+four figures and the Overview's table), and Schedule health's Team detail entry replaced. Schedule health no longer works
+out each team's prime time and places, which nothing read once the fold went (the Byes `/review`'s advisory; owner
+2026-11-27, "remove the leftover"); the place key it shared moved to the facts file, its only reader. Left as found:
+- Byes counts a week lost to a postponed or cancelled game as a bye, as Schedule health always has. In a division with an
+  even number of teams, one postponement can bring the Byes column in for its two teams.
+- The page's List, Week and Month words are written on the page rather than in a words file (as before this stage).
+- The rendered layout check has not run. Its saved sign-ins were repaired 2026-11-27 (owner yes), but the PC was under
+  the sweep's memory floor (the dev server had grown to 8 GB); it runs after the next dev-server restart, as
+  `--only=admin-hl-season,admin-hl-schedule,admin-hl-schedule-health`. By team itself has no screen in the sweep's list.
+
 ### Stage 3 — Generate games asks the real questions
 **Covers.** Rulings 3, 4, 5, 6.
 - The generator (`planGames`, `lib/league-game-generator.ts:190-299`) takes games each (cycling the round robin and

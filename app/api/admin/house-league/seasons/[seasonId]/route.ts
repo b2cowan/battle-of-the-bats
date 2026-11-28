@@ -29,6 +29,7 @@ import { clubSchedulerOn } from '@/lib/club-schedule-gate';
 import { seasonTimeFacts } from '@/lib/league-time-server';
 import { readTimeAsk } from '@/lib/league-time-handoff-server';
 import { removeSeasonFormFiles, seasonFormFacts } from '@/lib/club-form-server';
+import { seasonScheduleSummary } from '@/lib/league-schedule-summary-server';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
 
 // Two steps go back (Club Tier Stage 9a; owner 2026-10-24): Reopen registration only while registration is closed and play
@@ -128,7 +129,18 @@ export const GET = withObservability(async (_req: Request,
   const clearingCents = clearingCentsByReg(seasonDebits);
   // Board Ready Stage 4: what the season's sign-up form holds (the Registration block's line, the checklist's form step,
   // Start next season's line). Made on first need, with the waiver moved in. A failed read is null: the block says "…".
-  const form = await seasonFormFacts(season.id).catch(() => null);
+  // Scheduling end to end Stage 2 (ruling 9): the Overview's Schedules table — each division's games, practices a week,
+  // game time and publishing line, summed here so the Overview never reads the whole schedule. Only when asked
+  // (`schedules=1`, the Overview: every season tab reads this route) and not while the season is getting ready (the
+  // section is hidden then); a failed read is null and the section says it couldn't load.
+  const wantsSchedules = new URL(_req.url).searchParams.get('schedules') === '1';
+  const [form, schedules] = await Promise.all([
+    seasonFormFacts(season.id).catch(() => null),
+    !wantsSchedules || season.status === 'draft' ? Promise.resolve(null)
+      : seasonScheduleSummary(ctx!.org.id, season, divisions.map(d => d.id), teams.map(t => ({ id: t.id, divisionId: t.divisionId })),
+        schedulerOn && !isFinishedLeagueSeason(season))
+        .catch(e => { console.error('[league-season] the schedules summary failed:', e); return null; }),
+  ]);
   return NextResponse.json({
     season,
     deletable,
@@ -156,6 +168,7 @@ export const GET = withObservability(async (_req: Request,
     // club's schedule does not exist (nothing to give) or a count failed (a note is never shown on a guess). Who reads
     // which second sentence is the page's, from the one gate's answer (an owner or an admin gives the time).
     clubTime: timeUses,
+    schedules,
   });
 }, { route: '/api/admin/house-league/seasons/[seasonId]' });
 

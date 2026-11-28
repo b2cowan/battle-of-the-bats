@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import {
   buildLeagueScheduleHealth, DEFAULT_LEAGUE_HEALTH_RULES, leagueHealthGameOf, leagueHealthPracticeOf, leagueHealthRulesOf, leagueIssueWords,
-  primeTimeCell, sameLeagueHealthRules,
+  sameLeagueHealthRules,
   type LeagueHealthGame, type LeagueHealthIssue, type LeagueHealthPractice, type LeagueHealthTeam,
 } from '../../lib/league-schedule-health.ts';
 import { buildEventScheduleHealth } from '../../lib/schedule-metrics.ts';
@@ -67,9 +67,7 @@ describe('Dev House League 2026', () => {
     ]);
   });
 
-  it('every team\'s games all fall on one time, so prime time is even; the plan is said per division', () => {
-    assert.ok(r.teams.every(t => t.primeTime === 'even'));
-    assert.equal(primeTimeCell(r.teams[0].primeTime), 'even');
+  it('the plan is said per division', () => {
     assert.deepEqual(r.plans, [{ divisionId: 'B', games: 2, schedule: 2, set: false }, { divisionId: 'A', games: 2, schedule: 2, set: false }]);
   });
 
@@ -243,27 +241,6 @@ describe('a division with teams and no games (9d-2a /review call 2)', () => {
   });
 });
 
-describe('prime time', () => {
-  // Three teams, Tuesday evenings and one Saturday morning: the Saturday is the rarest time.
-  const sat = (home: string, away: string, day: string) => ({ ...g('A', home, away, day), scheduledAt: `${day}T14:00:00+00:00` });
-  const tue = (home: string, away: string, day: string) => ({ ...g('A', home, away, day), scheduledAt: `${day}T22:00:00+00:00` });
-  const three = teams.filter(t => t.divisionId === 'A');
-
-  it('one team with the only Saturday morning games, the others none: the cell says each share', () => {
-    const games = [sat('cards', 'orioles', '2026-06-06'), tue('twins', 'cards', '2026-06-09'), tue('orioles', 'twins', '2026-06-16'), tue('cards', 'twins', '2026-06-23'), tue('orioles', 'cards', '2026-06-30'), sat('cards', 'orioles', '2026-07-04')];
-    const r = buildLeagueScheduleHealth({ games, practices: [], teams: three });
-    const of = (id: string) => primeTimeCell(r.teams.find(t => t.teamId === id)!.primeTime);
-    assert.equal(of('cards'), '2 Saturday mornings');
-    assert.equal(of('twins'), '0 Saturday mornings');
-  });
-
-  it('shares within one of each other are even', () => {
-    const games = [sat('cards', 'orioles', '2026-06-06'), tue('twins', 'cards', '2026-06-09'), tue('orioles', 'twins', '2026-06-16'), tue('cards', 'twins', '2026-06-23')];
-    const r = buildLeagueScheduleHealth({ games, practices: [], teams: three });
-    assert.ok(r.teams.every(t => t.primeTime === 'even'));
-  });
-});
-
 describe('the page\'s rows', () => {
   it('a game and a practice as the page holds them read the same as their rows', () => {
     const game = { id: 'g', seasonId: 's', divisionId: 'd', homeTeamId: 'h', awayTeamId: 'a', scheduledAt: at('2026-06-01'), endsAt: null, orgVenueId: 'v', orgVenueFacilityId: 'f', location: null, homeScore: null, awayScore: null, status: 'scheduled' as const, notes: null, slotUseId: null, movedFrom: null, createdAt: '', updatedAt: '' };
@@ -305,7 +282,12 @@ describe('the season\'s schedule wears it (step 6, d1)', () => {
     assert.match(PAGE, /schedule\/rules\$\{orgQuery\}/);
   });
 
-  it('a door that leaves the window waits while the rules are unsaved; Team detail stays', () => {
-    assert.match(WINDOW, /if \(dirty && x\.door !== 'teams'\) return null;/);
+  it('a door that leaves the window waits while the rules are unsaved; every door leaves it now', () => {
+    assert.match(WINDOW, /if \(dirty\) return null;/);
+  });
+  it('By team replaced the Team detail fold (Scheduling Stage 2, S2·3): a team\'s count opens By team on its division', () => {
+    assert.doesNotMatch(WINDOW, /healthTeamTable|H\.teamDetail/);
+    assert.match(WINDOW, /case 'teams': return \{ label: H\.show, onClick: \(\) => onOpenByTeam\(issueDivision\(x\.issue\)\) \};/);
+    assert.match(WINDOW, /BY_TEAM_WORDS\.health\.line/);
   });
 });

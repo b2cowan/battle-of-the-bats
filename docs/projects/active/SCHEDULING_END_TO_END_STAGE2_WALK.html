@@ -1,0 +1,186 @@
+<title>Scheduling Stage 2 Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The Stage 1 walk's sheet, reused. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+</style>
+
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · §584 · Scheduling end to end · Stage 2 · see the schedule by team · 2026-11-27</span>
+    <h1>Any team’s games, opponents and practices, without opening a window</h1>
+    <p class="lede">Seven short walks, 28 steps. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Then copy your answers into the chat.</p>
+  </header>
+
+  <div class="bar"><span class="n" id="count">0 of 28</span><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" class="muted"></span></div>
+
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). The dev server was restarted at hand-off; if a page shows an error, restart it once.</li>
+      <li><b>Password for every login below:</b> <code>UATPassword2026!</code></li>
+      <li><b>The owner</b> (walks A, B, C, D1, E, G): <code>uat-club-owner@uat-rep-club.local</code>, club <b>UAT Rep Club</b>. Runs the season.</li>
+      <li><b>The registrar</b> (walk F): <code>uat-club-registrar@uat-rep-club.local</code>, same club. Reads the season and cannot change it.</li>
+      <li><b>The families owner</b> (D2–D4): <code>uat-families-owner@qa-families-fixture.local</code>, club <b>QA Families Fixture</b>.</li>
+      <li><b>The figures below are true until the Saturday, Dec 5 games.</b> After that day, Played and Next game move on by themselves.</li>
+      <li><b>“A phone”</b> means the browser window made narrower than 640 pixels, or the page opened on your phone.</li>
+      <li><b>Stop check:</b> signed in as the owner, <code>/uat-rep-club/admin/house-league</code> lists <b>2026 Fall House League</b> and <b>Parts walk league 2027</b>.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · By team in the middle of a season <span class="cnt">12 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">Signed in as the owner, open House league › <b>2026 Fall House League</b> › Schedule and pick Division <b>U9 Rookie</b>.</span><span class="see">four figures in one band under the toolbar: <b>Played 5 of 8</b>, <b>Each team 0 to 7</b> (amber), <b>Open game slots 12</b> and <b>Practices 1 a week</b>.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Open the <b>View</b> pill.</span><span class="see"><b>List</b>, <b>Week</b>, <b>Month</b> and <b>By team</b>.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Pick <b>By team</b>.</span><span class="see">a row for each of Blues, Greens, Hawks, Owls and Reds, headed <b>Games</b>, <b>Played</b>, <b>Postponed</b>, <b>Home</b>, <b>Away</b>, <b>Opponents</b>, <b>Byes</b>, then <b>Games starting at</b> over <b>Earliest</b>, <b>In between</b> and <b>Latest</b> (the division has four start times), then <b>Practices</b>, <b>Next game</b> and <b>Against</b>. The Team and Show filters are gone from the toolbar.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Read Reds’ row.</span><span class="see">Games 7, Played 5, Postponed 1, Home 7, Away 0, Opponents <b>1 of 4</b>, Byes —, Earliest 6, In between —, Latest —, Practices 7, Next game <b>Sat, Dec 5, 12:00 p.m.</b>, Against <b>vs Blues</b>. Postponed, Home, Away and Opponents are amber.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Read the Greens, Hawks and Owls rows.</span><span class="see">Greens: Games 0, Byes 5, Practices 3, Next game —. Hawks and Owls: Games 1, Opponents 1 of 4 (not amber), Byes 4, Practices 0; Hawks’ next game <b>Sat, Dec 5, 11:00 a.m.</b> <b>vs Owls</b>, Owls’ <b>at Hawks</b>. Games, Byes and Practices are amber on all three (byes two weeks running; fewer practices than Reds).</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Open <b>Who plays whom</b> under the table.</span><span class="see">a grid of the five teams headed <b>Times they meet</b>: Reds and Blues 7, Hawks and Owls 1, every other pair 0, a dash where a team meets itself. Every number except the two 7s is amber.</span></div>
+    <div class="step" data-id="A7"><input type="checkbox" aria-label="A7 done"><span class="id">A7</span><span class="do">Press <b>Hawks</b> in the table.</span><span class="see">List, with the Team filter on Hawks (olive), showing only Hawks vs Owls on Sat, Dec 5 at 11:00 a.m.</span></div>
+    <div class="step" data-id="A8"><input type="checkbox" aria-label="A8 done"><span class="id">A8</span><span class="do">Open the <b>Team</b> filter (right of the gap, beside Show).</span><span class="see"><b>All teams</b> and the five teams, Hawks ticked.</span></div>
+    <div class="step" data-id="A9"><input type="checkbox" aria-label="A9 done"><span class="id">A9</span><span class="do">Tick <b>Reds</b> as well.</span><span class="see">Reds’ games and practices join Hawks’ game in the list. The four figures don’t change: they are the whole division’s.</span></div>
+    <div class="step" data-id="A10"><input type="checkbox" aria-label="A10 done"><span class="id">A10</span><span class="do">Press <b>Export</b> › Excel and open the file.</span><span class="see">two sheets. <b>Schedule</b> holds only Hawks’ and Reds’ games (Export follows the Team filter). <b>By team</b> holds all five teams with the view’s columns; its start columns read <b>Earliest games</b>, <b>Games in between</b> and <b>Latest games</b>.</span></div>
+    <div class="step" data-id="A11"><input type="checkbox" aria-label="A11 done"><span class="id">A11</span><span class="do">Press <b>Open game slots</b> in the figures.</span><span class="see">a window, U9 Rookie above its title, <b>Game time from now on with no game on it.</b>, a Date / Time / Where table of 12 slots, earliest first, and at its foot <b>Reds vs Blues needs a new date.</b></span></div>
+    <div class="step" data-id="A12"><input type="checkbox" aria-label="A12 done"><span class="id">A12</span><span class="do">Close it and press <b>Practices</b> in the figures.</span><span class="see">the Practice time window for U9 Rookie (you run the season).</span></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · Schedule health points to By team <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Close Practice time and press the score button at the top of the Schedule page.</span><span class="see">Schedule health with its tiles and issues, no <b>Team detail</b> fold, and under the issues <b>Each team’s games, opponents and practices are on By team.</b> with <b>Open By team</b>.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Press <b>Show them</b> on the home-and-away issue that names Reds and Blues.</span><span class="see">the window closes on <b>By team</b> for U9 Rookie.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Pick <b>List</b>, open the score button again and press <b>Open By team</b>.</span><span class="see">the window closes on By team for U9 Rookie.</span></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · Before a season starts <span class="cnt">1 step</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Open House league › <b>Parts walk league 2027</b> › Schedule (division U10 Parts) and pick <b>By team</b>.</span><span class="see">Reds, Blues, Greens and Golds, Games 3 each; no Played, Postponed or Byes column; one start column, <b>6:00 p.m.</b>, under Games starting at; Practices; Next game <b>Tue, Jan 5, 6:00 p.m.</b> for every team. The band reads <b>Games 6</b> (not Played), <b>Each team 3</b>, <b>Open game slots 26</b>.</span></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · No practices, no games, a finished season <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Back in 2026 Fall House League › Schedule, pick Division <b>R2 Walk</b> (still on By team).</span><span class="see">no Practices column, and the Practices figure reads <b>None yet</b> in grey.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Sign in as the families owner, open House league › <b>Summer 2026</b> › Schedule and pick <b>By team</b>.</span><span class="see">a card, <b>U11 has no games yet</b>, <b>Once there are games, each team’s home and away games, opponents and practices show here.</b>, and no figures under the toolbar.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Open Summer 2026’s <b>Overview</b>.</span><span class="see">a <b>Schedules</b> table near the top, straight under the figures (its registration has closed), with U11’s Game time <b>None yet</b> in amber.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Switch to <b>Summer 2025</b> (finished) with the arrow beside the season’s name.</span><span class="see">the same Schedules table, read-only, with nothing amber.</span></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · The season Overview’s Schedules table <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Signed in as the owner again, open <b>2026 Fall House League</b> › Overview.</span><span class="see">a <b>Schedules</b> table under the Divisions table (registration is open until Dec 31), headed Division, Teams, Game time, Games, Practices, Schedule, Families told, Changes to send, with a row for each of U9 Rookie, R1 Walk, R2 Walk and R3 Walk. U9 Rookie reads 5 teams, its game time in hours a week, 8 games, 1 a week, <b>Draft</b> in amber. R3 Walk is a <b>Draft</b> too; R1 Walk and R2 Walk read <b>Published</b> and their day.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Press U9 Rookie’s row.</span><span class="see">the Schedule tab on U9 Rookie, in <b>By team</b>.</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Go back to the Overview with the window made a phone.</span><span class="see">Schedules as a list of rows, each ending in its one thing to do: U9 Rookie and R3 Walk <b>Draft</b> in amber; R1 Walk and R2 Walk <b>Published</b> and their day, unless a change is waiting (then <b>1 change to send</b>, or more, in amber).</span></div>
+  </section>
+
+  <section class="card" data-walk="F">
+    <h2>F · Someone who reads the season and doesn’t run it <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">At full width, sign in as the registrar and open 2026 Fall House League › Schedule › U9 Rookie › <b>By team</b>.</span><span class="see">the same table and four figures as in walk A. <b>Practices</b> is a plain figure, not a door; <b>Open game slots</b> still opens its list.</span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Close the list and press the score button.</span><span class="see"><b>Open By team</b> under the issues, and the rules said in words with no <b>Adjust the rules</b>.</span></div>
+  </section>
+
+  <section class="card" data-walk="G">
+    <h2>G · On a phone <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="G1"><input type="checkbox" aria-label="G1 done"><span class="id">G1</span><span class="do">Signed in as the owner on U9 Rookie’s Schedule, make the window a phone and press the view button in the title row.</span><span class="see">a <b>View</b> drawer with <b>Week</b>, <b>Month</b> and <b>By team</b> (a phone has no List).</span></div>
+    <div class="step" data-id="G2"><input type="checkbox" aria-label="G2 done"><span class="id">G2</span><span class="do">Pick <b>By team</b>.</span><span class="see">the four figures as rows in a white frame, then a row for each team: its name and a chevron, its figures, and a <b>Next game</b> line with who it is against.</span></div>
+    <div class="step" data-id="G3"><input type="checkbox" aria-label="G3 done"><span class="id">G3</span><span class="do">Press <b>Hawks</b>.</span><span class="see">Week, on the week with Hawks vs Owls on Sat, Dec 5, narrowed to Hawks. No figure rows above the week.</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Not in this walk</h2>
+    <ul>
+      <li><b>A finished season with games:</b> no dev club whose login is known has one. By team, the figures and the Overview table take the same “finished, so no amber” switch from the page; D4 is the one place you see it. No test covers it.</li>
+      <li><b>Three start times or fewer, each with its own column:</b> C1 shows one. The fixture tests pin two and the band split past three.</li>
+      <li><b>The rendered layout check</b> on the Overview, the Schedule tab and Schedule health: its sign-ins are repaired, but this computer was too short of memory to run it, so it runs after the next dev-server restart. The phone steps (E3, G1–G3) look at the screens meanwhile.</li>
+      <li><b>Prime time and places</b> are gone from Schedule health with its Team detail fold, as ruled. By team’s start-time columns replace prime time.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your answers"></textarea>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "s2walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["§584 Scheduling Stage 2 walk: " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length);
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

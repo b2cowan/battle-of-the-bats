@@ -2,11 +2,18 @@
 /**
  * A HOUSE-LEAGUE SEASON'S SCHEDULE HEALTH WINDOW (Stage 9d-2a step 6, frames d2–d4; ruling 9d2·4: the tournament's button
  * and window, a league's rules). The shape is the tournament's, part for part — its frame (`HealthWindowFrame`), its tiles
- * (`Metric`), its issue rows (`IssueRow`), its team detail, its foot and its rules editor (`HealthRulesDoor`,
- * `HealthRulesEditor`) — so the two cannot drift; what it says is lib/league-schedule-health.ts's.
+ * (`Metric`), its issue rows (`IssueRow`), its foot and its rules editor (`HealthRulesDoor`, `HealthRulesEditor`) — so
+ * the two cannot drift; what it says is lib/league-schedule-health.ts's. Each team's detail is the Schedule tab's By team
+ * view now (below).
  *
  * Every door does something in the schedule: "Show them" / "Show it" close the window on the booking's day (the page's
- * `onShow`), "Give it a new date" opens the postponed game (`onOpenGame`), and a team's count opens Team detail here.
+ * `onShow`), "Give it a new date" opens the postponed game (`onOpenGame`), and a team's count (short of its games, or
+ * home and away apart) opens By team on that team's division (`onOpenByTeam`).
+ *
+ * ⚖ NO TEAM DETAIL FOLD (Scheduling, end to end, Stage 2, S2·3, owner 2026-11-27 "all as recommended"). Each team's games,
+ * opponents and practices are the season Schedule tab's By team view, worked out by lib/league-team-facts.ts from this
+ * window's own result, so the two cannot disagree. Where the fold was, one line and its door open By team for the
+ * division picked on the page. The window keeps its job: the score and the things to look at.
  *
  * ⚖ ADJUST THE RULES (9d-2b Part 6, frame d3; mig 412). The foot says the season's rules; whoever runs the season has the
  * door, and the editor opens under it. The window re-scores on the draft as it changes (`rescore`), so the score, tiles
@@ -14,7 +21,7 @@
  * the window wait until they are saved or discarded (the tournament's rule). Games per team is per DIVISION (an empty
  * field = the number most of its teams were given); the other two are the season's.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { HealthWindowFrame } from '@/app/[orgSlug]/admin/tournaments/schedule/components/ScheduleHealthWindow';
 import {
@@ -26,15 +33,17 @@ import { GAME_DAY_WORDS } from '@/lib/game-day-words';
 import { SCHEDULE_DAY_WORDS } from '@/lib/schedule-words';
 import {
   DEFAULT_LEAGUE_HEALTH_RULES, GAMES_PER_TEAM_MAX, HOME_AWAY_TOLERANCES, LEAGUE_HEALTH_WORDS as H, leagueIssueWords,
-  primeTimeCell, sameLeagueHealthRules, type LeagueHealthIssue, type LeagueHealthRules, type LeagueScheduleHealth,
+  sameLeagueHealthRules, type LeagueHealthIssue, type LeagueHealthRules, type LeagueScheduleHealth,
 } from '@/lib/league-schedule-health';
+import { BY_TEAM_WORDS } from '@/lib/league-by-team-words';
 import s from './SeasonSchedule.module.css';
 
 /** The phone's window shows two issues, then "{n} more. Show all" (d4). */
 const PHONE_ISSUES = 2;
 
 export default function LeagueHealthWindow({
-  health, rescore, divisionIds, eyebrow, team, label, place, divisionName, phone, canRun, onSaveRules, onShow, onOpenGame, onClose,
+  health, rescore, divisionIds, eyebrow, team, label, place, divisionName, phone, canRun, onSaveRules, onShow, onOpenGame,
+  onOpenByTeam, onClose,
 }: {
   /** The season's health by its saved rules (the header button's score). */
   health: LeagueScheduleHealth;
@@ -58,6 +67,8 @@ export default function LeagueHealthWindow({
   onShow: (issue: LeagueHealthIssue) => void;
   /** Open the postponed (or undated) game's window. */
   onOpenGame: (gameId: string) => void;
+  /** Close on the Schedule tab's By team view: on a division, or (null) on the one picked on the page. */
+  onOpenByTeam: (divisionId: string | null) => void;
   onClose: () => void;
 }) {
   const saved = health.rules;
@@ -76,23 +87,23 @@ export default function LeagueHealthWindow({
     ? [GAME_DAY_WORDS.healthCaption(shown.tone, shown.issues.length), SCHEDULE_DAY_WORDS.healthScope(shown.divisions)].filter(Boolean).join(' · ')
     : H.nothingToScore;
   const [allIssues, setAllIssues] = useState(false);
-  const [teamsOpen, setTeamsOpen] = useState(false);
-  const teamsRef = useRef<HTMLDetailsElement>(null);
-  // Opened from an issue's door, Team detail sits under the issues: bring it into view.
-  const [scrollTeams, setScrollTeams] = useState(0);
-  useEffect(() => { if (scrollTeams) teamsRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [scrollTeams]);
 
   const said = shown.issues.map(issue => ({ issue, ...leagueIssueWords(issue, { team, label, place, division: divisionName }) }));
   const shownIssues = phone && !allIssues ? said.slice(0, PHONE_ISSUES) : said;
+  // A team's division, for the doors that open By team on it.
+  const divisionOfTeam = new Map(shown.teams.map(t => [t.teamId, t.divisionId]));
+  const issueDivision = (issue: LeagueHealthIssue): string | null =>
+    issue.kind === 'home_away' ? issue.divisionId : issue.kind === 'short' ? divisionOfTeam.get(issue.teamIds[0]) ?? null : null;
   const doorOf = (x: (typeof said)[number]) => {
-    // A door that leaves the window waits while the rules are unsaved: leaving would drop them unasked.
-    if (dirty && x.door !== 'teams') return null;
+    // A door that leaves the window waits while the rules are unsaved: leaving would drop them unasked. Every door
+    // leaves it now that By team replaced the fold.
+    if (dirty) return null;
     switch (x.door) {
       case 'date': {
         const id = x.issue.kind === 'postponed' || x.issue.kind === 'outside_permit' ? x.issue.gameId : null;
         return id ? { label: canRun ? H.giveDate : H.showIt, onClick: () => onOpenGame(id) } : null;
       }
-      case 'teams': return { label: H.show, onClick: () => { setTeamsOpen(true); setScrollTeams(n => n + 1); } };
+      case 'teams': return { label: H.show, onClick: () => onOpenByTeam(issueDivision(x.issue)) };
       case 'show': return { label: H.show, onClick: () => onShow(x.issue) };
       case 'showIt': return { label: H.showIt, onClick: () => onShow(x.issue) };
       case 'none': return null;
@@ -146,31 +157,10 @@ export default function LeagueHealthWindow({
           </div>
 
           {shown.teams.length > 0 && (
-            <details ref={teamsRef} className={ts.healthDetails} open={teamsOpen} onToggle={e => setTeamsOpen(e.currentTarget.open)}>
-              <summary className={ts.healthDetailsSummary}>{H.teamDetail}</summary>
-              <div className={ts.healthTeamTableWrap}>
-                <table className={ts.healthTeamTable}>
-                  <thead>
-                    <tr>
-                      <th>{H.columns.team}</th><th>{H.columns.games}</th><th>{H.columns.homeAway}</th>
-                      <th>{H.columns.byes}</th><th>{H.columns.primeTime}</th><th>{H.columns.places}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {shown.teams.map(row => (
-                      <tr key={row.teamId}>
-                        <td>{row.name}</td>
-                        <td>{H.gamesCell(row.have, row.plan, row.postponed)}</td>
-                        <td>{row.home}–{row.away}</td>
-                        <td>{row.byes}</td>
-                        <td>{primeTimeCell(row.primeTime)}</td>
-                        <td>{row.places}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </details>
+            <p className={s.healthMore}>
+              {BY_TEAM_WORDS.health.line}
+              {!dirty && <>{' '}<button type="button" className={ts.healthIssueDoor} onClick={() => onOpenByTeam(null)}>{BY_TEAM_WORDS.health.door}</button></>}
+            </p>
           )}
         </>
       )}

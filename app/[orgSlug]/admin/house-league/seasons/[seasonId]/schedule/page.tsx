@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams } from 'next/navigation';
-import { CalendarClock, CalendarDays, CalendarRange, Clock, CloudRain, List, MoreHorizontal, Plus, X, Wand2 } from 'lucide-react';
+import { CalendarClock, CalendarDays, CalendarRange, Clock, CloudRain, List, MoreHorizontal, Plus, Users, X, Wand2 } from 'lucide-react';
 import Link from 'next/link';
 import { useOrg } from '@/lib/org-context';
 import { ORG_TIME_ZONE, mondayOfDay, orgDayKey, utcToZonedInputs, tournamentToday } from '@/lib/timezone';
@@ -21,14 +21,20 @@ import { monthWords } from '@/lib/calendar-recipe';
 import { EVENT_COLORS, EVENT_LABELS } from '@/lib/coach-schedule-vocab';
 import { EVENT_ICONS } from '@/components/coaches/eventTypeMark';
 import { rangeFor, stepCursor, type CalendarView } from '@/lib/club-calendar-view';
-import { GAME_WINDOW_WORDS, SEASON_SCHEDULE_WORDS as W, seasonCalendar, seasonClashes, seasonOpeningDay, type SeasonBooking, type SeasonGameSlot } from '@/lib/league-season-calendar';
+import { GAME_WINDOW_WORDS, SEASON_SCHEDULE_WORDS as W, bookingTeamIds, seasonCalendar, seasonClashes, seasonOpeningDay, type SeasonBooking, type SeasonGameSlot } from '@/lib/league-season-calendar';
 import ExportMenu from '@/components/admin/ExportMenu';
 import { CoachListToolbar } from '@/components/coaches/kit';
 import MultiSelectDropdown from '@/components/coaches/MultiSelectDropdown';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import FilterGroup from '@/components/coaches/FilterGroup';
 import { WeekView } from '@/components/admin/kit/club/ClubCalendarViews';
-import { CalendarViewSwitch, ScheduleDateNav } from '@/components/coaches/ScheduleCalendarViews';
+import { ScheduleDateNav } from '@/components/coaches/ScheduleCalendarViews';
+import ByTeamView, { ByTeamEmpty } from '@/components/admin/kit/club/league/schedule/ByTeamView';
+import ScheduleFigures from '@/components/admin/kit/club/league/schedule/ScheduleFigures';
+import OpenGameSlotsWindow from '@/components/admin/kit/club/league/schedule/OpenGameSlotsWindow';
+import { leagueDivisionFacts, openGameSlots } from '@/lib/league-team-facts';
+import { BY_TEAM_WORDS, byTeamSheet } from '@/lib/league-by-team-words';
+import { isFinishedLeagueSeason } from '@/lib/house-league-access';
 import { NeedsDateFold, ScoresToCheckFold, SeasonListView, SeasonMonthView } from '@/components/admin/kit/club/league/schedule/SeasonScheduleViews';
 import type { GameScoreRecord } from '@/lib/league-coach-scores';
 import GameWindow from '@/components/admin/kit/club/league/schedule/GameWindow';
@@ -461,7 +467,7 @@ function CancelPracticeModal({
 
 /*
  * THE SEASON'S SCHEDULE (House League 9d-2a step 3; ruling 9d2·12, frames b1–b3). List · Week · Month with games and
- * practices together, on the club calendar's own parts — the switch (`CalendarViewSwitch`), the date row
+ * practices together, on the club calendar's own parts — the view (the olive View pill since Stage 2, below), the date row
  * (`ScheduleDateNav`), the Week (`WeekView`), the quiet Show pill — and the season's List, Month and "Needs a new date"
  * fold (`SeasonScheduleViews`). The page reads the WHOLE season once (teams, games, practices) and the division is a scope
  * over it: switching is instant, and a clash with another division's booking on the same diamond is still marked.
@@ -470,12 +476,23 @@ function CancelPracticeModal({
  *                 and Month only (on a phone List and Week both stack a week's days).
  *   ⚰ the Practices view (→ 2026-10-27): a third kind of view, where C1 says a view is a span of time. A practice is a
  *     booking in every view and opens its window (h2); Add asks a game or a practice, and a practice asks its team.
+ *
+ * ⚖ BY TEAM, THE FOURTH VIEW (Scheduling, end to end, Stage 2: rulings 1, 2 of 2026-11-27 and asks S2·1–S2·9, drawing
+ * https://claude.ai/artifact/8q2vYaR84QfJv858Mc3TJC). Four views take the olive View pill (the white switch holds three),
+ * as the club schedule page's do. By team is one row a team (`ByTeamView`), its facts lib/league-team-facts.ts's, read
+ * from this page's own Schedule health. Under the toolbar, once the division has games, the four figures
+ * (`ScheduleFigures`) on every view; on a phone they are rows, on By team only (S2·7). A Team filter narrows List, Week
+ * and Month, beside Show right of the gap (the toolbar rules' place for a narrowing, S2·9), and on a phone in the Filter
+ * sheet; a By team row lands on it (List on a computer, Week on a phone, which has no List). A link's `?team=` is read
+ * once on arrival, as `?division=` is.
  */
-const VIEWS: CalendarView[] = ['list', 'week', 'month'];
+/** A season view: the calendar's three spans of time, and By team. */
+type SeasonView = CalendarView | 'team';
+const VIEWS: SeasonView[] = ['list', 'week', 'month', 'team'];
 /** The phone's View drawer — no List: on a phone it is the same stack of day frames as Week. */
-const PHONE_VIEWS: CalendarView[] = ['week', 'month'];
-const VIEW_WORD: Record<CalendarView, string> = { list: 'List', week: 'Week', month: 'Month' };
-const VIEW_GLYPH: Record<CalendarView, React.ElementType> = { list: List, week: CalendarRange, month: CalendarDays };
+const PHONE_VIEWS: SeasonView[] = ['week', 'month', 'team'];
+const VIEW_WORD: Record<SeasonView, string> = { list: 'List', week: 'Week', month: 'Month', team: BY_TEAM_WORDS.view };
+const VIEW_GLYPH: Record<SeasonView, React.ElementType> = { list: List, week: CalendarRange, month: CalendarDays, team: Users };
 /** A booking's edge on one division's calendar is its KIND (R4: the kind on a one-team calendar), the coach's two colours. */
 const KIND_COLOUR = { game: EVENT_COLORS.league_game, practice: EVENT_COLORS.practice } as const;
 
@@ -525,11 +542,22 @@ export default function SchedulePage() {
   // The calendar (9d2·12): the view, the cursor's day, and the Show filter (not remembered between visits — the club
   // calendar's 2026-10-01 rule). A desk opens on List, the season (R1); a phone draws Week for it.
   const phone = useIsPhone();
-  const [view, setView] = useState<CalendarView>('list');
-  const shownView: CalendarView = phone && view === 'list' ? 'week' : view;
+  // The Overview's Schedules rows ask for By team (`?view=team`): read before the first draw, so List never flashes first.
+  const [view, setView] = useState<SeasonView>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'team' ? 'team' : 'list'));
+  const shownView: SeasonView = phone && view === 'list' ? 'week' : view;
+  /** The span the dates read and step through: Month's, or a week (List and By team show no dates and keep Week's). */
+  const span: CalendarView = shownView === 'month' ? 'month' : 'week';
   /** The day the admin moved the dates to; until then the season's own opening day (C3, below). */
   const [cursorPick, setCursorPick] = useState<string | null>(null);
   const [show, setShow] = useState<Set<string>>(() => new Set());
+  /** The Team filter (S2·9): the teams picked; empty = every team. A pick from another division drops out (`teamFilter`). */
+  const [teamPick, setTeamPick] = useState<Set<string>>(() => new Set());
+  const [teamPickOf, setTeamPickOf] = useState(selectedDivId);
+  if (teamPickOf !== selectedDivId) { setTeamPickOf(selectedDivId); if (teamPick.size) setTeamPick(new Set()); }
+  /** Open game slots' list (S2·6). */
+  const [slotsOpen, setSlotsOpen] = useState(false);
+  /** "Now" for Played, Next game and Open game slots: the moment the page opened. */
+  const [nowMs, setNowMs] = useState(() => Date.now());
   /** Month's day, opened in List (Week on a phone) — scrolled to once that view is drawn. */
   const jumpTo = useRef<string | null>(null);
   /** The day the last health door took the admin to: the List opens that week even if it was folded away. */
@@ -614,8 +642,8 @@ export default function SchedulePage() {
     setDivisions(divs ?? []);
     // A notice's Open names the division the change is in (`?division=`); an unknown one falls back to the first.
     const asked = new URLSearchParams(window.location.search).get('division');
-    if (divs?.length && !selectedDivId) setSelectedDivId(divs.find((d: LeagueDivision) => d.id === asked)?.id ?? divs[0].id);
-  }, [seasonId, selectedDivId, orgQuery]);
+    if (divs?.length) setSelectedDivId(cur => (cur && divs.some((d: LeagueDivision) => d.id === cur) ? cur : divs.find((d: LeagueDivision) => d.id === asked)?.id ?? divs[0].id));
+  }, [seasonId, orgQuery]);
 
   // The org venue library feeds the field picker. A failed fetch (older plan, no access)
   // degrades to the free-text input — never a blocked form.
@@ -647,6 +675,7 @@ export default function SchedulePage() {
     setChanges(g.changes ?? {});
     setScoreRecords(new Map(Object.entries((g.scores ?? {}) as Record<string, GameScoreRecord>)));
     setPractices(p.practices ?? []);
+    setNowMs(Date.now());
     setScheduleRead('ok');
   }, [seasonId, orgQuery, beginRead]);
   useDeferredLoad(!!orgQuery, loadSchedule);
@@ -703,16 +732,26 @@ export default function SchedulePage() {
     return { bookings: c.bookings.map(paint), needsDate: c.needsDate.map(paint) };
   }, [season, divGames, divPractices, clashes, teamName, divisions, venues, gameSlots, gamePermits, changes]);
 
+  // The Team filter (S2·9): the division's teams picked; a booking is a team's when the team plays in it or practises.
+  const teamFilter = useMemo(() => new Set(divTeams.filter(t => teamPick.has(t.id)).map(t => t.id)), [divTeams, teamPick]);
+  const forTeams = (b: SeasonBooking) => !teamFilter.size || bookingTeamIds(b).some(id => teamFilter.has(id));
   // Show (9d2·12): empty = both kinds; a choice ON stays listed with 0 so it can always be taken off.
-  const shown = calendar.bookings.filter(b => !show.size || show.has(b.kind));
+  const forShow = (b: SeasonBooking) => !show.size || show.has(b.kind);
+  const shown = calendar.bookings.filter(b => forShow(b) && forTeams(b));
   const showOptions = (['game', 'practice'] as const)
-    .map(k => ({ id: k, label: W.showWord[k], count: calendar.bookings.filter(b => b.kind === k).length }))
+    .map(k => ({ id: k, label: W.showWord[k], count: calendar.bookings.filter(b => b.kind === k && forTeams(b)).length }))
     .filter(o => o.count > 0 || show.has(o.id));
+  const teamOptions = useMemo(() => {
+    const count = new Map<string, number>();
+    for (const b of calendar.bookings) for (const id of bookingTeamIds(b)) count.set(id, (count.get(id) ?? 0) + 1);
+    return [...divTeams].sort((a, b) => a.name.localeCompare(b.name)).map(t => ({ id: t.id, label: t.name, count: count.get(t.id) ?? 0 }));
+  }, [calendar.bookings, divTeams]);
+  const needsDateShown = shownView === 'team' ? calendar.needsDate : calendar.needsDate.filter(forTeams);
   const today = tournamentToday();
   // C3 — Week and Month open on today when this week holds something; otherwise on the season's next day with something on
   // it, and a finished season on its last — until the admin moves the dates.
   const cursor = cursorPick ?? seasonOpeningDay(calendar.bookings, today);
-  const range = rangeFor(shownView === 'list' ? 'week' : shownView, cursor);
+  const range = rangeFor(span, cursor);
   const inRange = (b: SeasonBooking) => b.day >= range.from && b.day <= range.to;
 
   /** A health door's jump: counted, so a second door to the same day and view still scrolls. */
@@ -734,11 +773,24 @@ export default function SchedulePage() {
     arrived.current = true;
     const params = new URLSearchParams(window.location.search);
     const day = params.get('day');
-    if (!params.has('division') && !day) return;
+    // A link can open the tab on one team (S2·9), read once as the division is: the team's season, in List (Week on a
+    // phone). A team that isn't the division's is ignored.
+    const team = params.get('team');
+    // The Overview's Schedules rows open the division on By team (`?view=team`), read once as well.
+    const asView = params.get('view');
+    if (!params.has('division') && !day && !team && !asView) return;
     params.delete('division');
     params.delete('day');
+    params.delete('team');
+    params.delete('view');
     const rest = params.toString();
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${rest ? `?${rest}` : ''}`);
+    if (asView === 'team') setView('team');
+    if (team && teamMap.get(team)?.divisionId === selectedDivId) {
+      setTeamPick(new Set([team]));
+      if (phone) setCursorPick(teamOpeningDay(team));
+      setView(phone ? 'week' : 'list');
+    }
     if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
     setShow(new Set());
     jumpTo.current = day;
@@ -746,20 +798,33 @@ export default function SchedulePage() {
     setCursorPick(day);
     setView(phone ? 'week' : 'list');
     setJumpTick(n => n + 1);
-  }, [scheduleRead, selectedDivId, phone]);
+  }, [scheduleRead, selectedDivId, phone, teamMap]);
 
   // ── Schedule health (step 6, d1–d4) ── the whole season's, worked out from the read the page already holds (games and
   // practices, every division: the clash pool is the season's), so it follows every write with no read of its own. Scored
   // by the season's rules (9d-2b Part 6), and by the window's draft while the rules are being adjusted (`rescoreHealth`).
   const healthRules = useMemo(() => leagueHealthRulesOf(season, divisions), [season, divisions]);
+  const healthGames = useMemo(() => games.map(leagueHealthGameOf), [games]);
+  const healthPractices = useMemo(() => practices.map(leagueHealthPracticeOf), [practices]);
+  const healthTeams = useMemo(() => teams.map(t => ({ id: t.id, name: t.name, divisionId: t.divisionId })), [teams]);
   const rescoreHealth = useCallback((rules: LeagueHealthRules) => buildLeagueScheduleHealth({
-    games: games.map(leagueHealthGameOf),
-    practices: practices.map(leagueHealthPracticeOf),
-    teams: teams.map(t => ({ id: t.id, name: t.name, divisionId: t.divisionId })),
-    rules,
-    outsidePermit,
-  }), [games, practices, teams, outsidePermit]);
+    games: healthGames, practices: healthPractices, teams: healthTeams, rules, outsidePermit,
+  }), [healthGames, healthPractices, healthTeams, outsidePermit]);
   const health = useMemo(() => rescoreHealth(healthRules), [rescoreHealth, healthRules]);
+  // ── By team and the four figures (Scheduling end to end, Stage 2) ── each division's facts, read from the health above
+  // (one source: the two can never disagree) and worked out once for the season, so picking a division costs nothing; the
+  // picked one's, or null while it has no games; and its game slots from now on that no game holds (S2·6).
+  const seasonFacts = useMemo(() => leagueDivisionFacts({ games: healthGames, practices: healthPractices, health, nowMs }),
+    [healthGames, healthPractices, health, nowMs]);
+  const divFacts = useMemo(() => {
+    const f = seasonFacts.find(x => x.divisionId === selectedDivId);
+    return f && f.games > 0 ? f : null;
+  }, [seasonFacts, selectedDivId]);
+  const divOpenSlots = useMemo(() => {
+    const held = new Set(divGames.filter(g => g.status !== 'cancelled' && g.status !== 'postponed' && g.slotUseId).map(g => g.slotUseId!));
+    return openGameSlots(gameSlots.filter(s => s.divisionId === selectedDivId), held, nowMs);
+  }, [divGames, gameSlots, selectedDivId, nowMs]);
+  const finished = isFinishedLeagueSeason(season);
   /** Adjust the rules' Save (d3): null when saved (the season reads again, so the score follows), else what to say. */
   const saveHealthRules = async (rules: LeagueHealthRules): Promise<string | null> => {
     const res = await fetch(`/api/admin/house-league/seasons/${seasonId}/schedule/rules${orgQuery}`, {
@@ -800,6 +865,7 @@ export default function SchedulePage() {
     if (!target) return;
     if (target.divisionId) setSelectedDivId(target.divisionId);
     setShow(new Set());
+    setTeamPick(new Set());
     jumpTo.current = target.day;
     setRevealDay(target.day);
     setCursorPick(target.day);
@@ -821,8 +887,24 @@ export default function SchedulePage() {
     if (b.source.kind === 'game') setGameWindow({ id: b.source.game.id });
     else setOpenPractice(b.source.practice);
   };
-  const pickView = (v: CalendarView) => { jumpTo.current = null; setView(v); };
-  const step = (dir: -1 | 1) => { jumpTo.current = null; setCursorPick(stepCursor(shownView, cursor, dir)); };
+  const pickView = (v: SeasonView) => { jumpTo.current = null; setView(v); };
+  const step = (dir: -1 | 1) => { jumpTo.current = null; setCursorPick(stepCursor(span, cursor, dir)); };
+  /** A team's own opening day, as the season's (C3) but over its bookings only: Week on a phone opens there. */
+  const teamOpeningDay = (teamId: string) => seasonOpeningDay(calendar.bookings.filter(b => bookingTeamIds(b).includes(teamId)), today);
+  /** A By team row (S2·9): that team's season, every kind shown — List on a computer; Week on a phone (it has no List), at
+   *  the team's own week. */
+  const openTeam = (teamId: string) => {
+    jumpTo.current = null;
+    setTeamPick(new Set([teamId]));
+    setShow(new Set());
+    if (phone) { setCursorPick(teamOpeningDay(teamId)); setView('week'); } else setView('list');
+  };
+  /** A place, said ("Lions Park, Diamond 1"): Schedule health's issues and Open game slots' rows. */
+  const placeName = (venueId: string, facilityId: string | null, sectionMask?: number) => {
+    const v = venues.find(x => x.id === venueId);
+    const f = facilityId ? v?.facilities?.find(x => x.id === facilityId) : undefined;
+    return parkFieldWords(v?.name ?? noun, f?.name, sectionMask, sectionsOf(f?.sections));
+  };
 
   // ── Practice CRUD ──────────────────────────────────────────────────────────
 
@@ -926,8 +1008,11 @@ export default function SchedulePage() {
 
   // The division's games, as before (one row a game, home and away, the score): what a convenor sends on. Practices stay
   // out of the file — they were never in it, and a team's practices are its coach's to send.
+  // The Team filter narrows the file as it narrows the view (the export catalog says Export follows the filters): a team's
+  // own games. Practices were never in the file. The By team sheet stays the whole division's.
+  const exportGames = teamFilter.size ? divGames.filter(g => teamFilter.has(g.homeTeamId) || teamFilter.has(g.awayTeamId)) : divGames;
   function buildGameExportRows() {
-    return divGames.map(g => {
+    return exportGames.map(g => {
       const home = teamMap.get(g.homeTeamId);
       const away = teamMap.get(g.awayTeamId);
       const dt   = g.scheduledAt ? formatDateTime(g.scheduledAt) : null;
@@ -957,7 +1042,9 @@ export default function SchedulePage() {
     const rows     = buildGameExportRows();
     const headers  = serializeHeaders(SCHEDULE_EXPORT_COLS);
     const data     = serializeRows(rows, SCHEDULE_EXPORT_COLS);
-    return downloadXLSX(exportFile('xlsx'), headers, data, 'Schedule');
+    // S2·4: a second sheet, By team — the view's columns. CSV and the calendar file stay one table of games.
+    const byTeam = divFacts ? byTeamSheet(divFacts, id => teamName.get(id) ?? '') : null;
+    return downloadXLSX(exportFile('xlsx'), headers, data, 'Schedule', byTeam ? { extraSheets: [byTeam] } : undefined);
   }
 
   function handleExportCSV() {
@@ -971,7 +1058,7 @@ export default function SchedulePage() {
   async function handleExportICS() {
     await downloadICSFromInstants(
       exportFile('ics'),
-      houseLeagueCalendarEntries(divGames, id => teamMap.get(id)?.name),
+      houseLeagueCalendarEntries(exportGames, id => teamMap.get(id)?.name),
       `${season?.name ?? 'House league'} schedule`,
     );
   }
@@ -1064,13 +1151,13 @@ export default function SchedulePage() {
   };
 
   const ViewGlyph = VIEW_GLYPH[shownView];
-  const dateNav = shownView === 'list' ? null : <ScheduleDateNav view={shownView} cursor={cursor} onStep={step} />;
+  const dateNav = shownView === 'list' || shownView === 'team' ? null : <ScheduleDateNav view={shownView} cursor={cursor} onStep={step} />;
 
   // ⚖ ONE Export (C11): Excel first, then CSV and the calendar file — the division's games. Every plan that runs a house
   // league exports (the free League plan that could not is gone, owner 2026-11-19).
   const exportMenu = divGames.length === 0 ? null : (
     <ExportMenu formats={['xlsx', 'csv', 'ics']}
-      holds={{ title: `${divName ? `${divName} · ` : ''}${pluralize(divGames.length, 'game')}` }}
+      holds={{ title: `${divName ? `${divName} · ` : ''}${pluralize(exportGames.length, 'game')}` }}
       onExportXLSX={handleExportXLSX} onExportCSV={handleExportCSV} onExportICS={handleExportICS} />
   );
   // Add (b1): a game, or a practice (which asks its team). The league's runners on a live season. Drawn as the coaches
@@ -1105,6 +1192,11 @@ export default function SchedulePage() {
     body = <LoadFailed title="We couldn’t load the schedule." onRetry={() => void loadSchedule()} />;
   } else if (scheduleRead === 'loading') {
     body = <LoadingState label="Loading the schedule…" />;
+  } else if (shownView === 'team') {
+    // By team (Stage 2): one row a team once the division has games; until then, the kit's empty card.
+    body = divFacts
+      ? <ByTeamView facts={divFacts} divisionName={divName} teamName={id => teamName.get(id) ?? ''} finished={finished} onOpenTeam={openTeam} />
+      : <ByTeamEmpty divisionName={divName} />;
   } else if (all === 0) {
     body = (
       <div className={styles.emptyState}>
@@ -1133,18 +1225,18 @@ export default function SchedulePage() {
     body = (
       <>
         <WeekView cursor={cursor} bookings={week} onOpen={b => openBooking(b as SeasonBooking)} multiProgram={false} />
-        {week.length === 0 && <p className={styles.hint}>{show.size ? W.nothingMatches : W.emptyWeek}</p>}
+        {week.length === 0 && <p className={styles.hint}>{show.size || teamFilter.size ? W.nothingMatches : W.emptyWeek}</p>}
       </>
     );
   } else {
     // Month draws a postponed game on the day it had, "· Postponed" (b2); List and Week never draw it as on.
-    const month = [...shown, ...calendar.needsDate.filter(b => b.startMs && (!show.size || show.has(b.kind)))]
+    const month = [...shown, ...needsDateShown.filter(b => b.startMs && (!show.size || show.has(b.kind)))]
       .filter(inRange).sort((a, b) => a.startMs - b.startMs);
     body = (
       <>
         <SeasonMonthView cursor={cursor} bookings={month} today={today} onOpen={openBooking}
           onDay={d => { jumpTo.current = d; setCursorPick(d); setView(phone ? 'week' : 'list'); }} />
-        {month.length === 0 && <p className={styles.hint}>{show.size ? W.nothingMatches : W.emptyMonth(monthWords(cursor))}</p>}
+        {month.length === 0 && <p className={styles.hint}>{show.size || teamFilter.size ? W.nothingMatches : W.emptyMonth(monthWords(cursor))}</p>}
       </>
     );
   }
@@ -1215,8 +1307,14 @@ export default function SchedulePage() {
           the gap; Export, Add and Tools at the end. */}
       <CoachListToolbar
         actions={<>{exportMenu}{!phone && addMenu}{toolsMenu}</>}
-        filters={(
+        // Team and Show narrow a span of time; By team shows every team, so it has neither (and a phone no Filter).
+        // (null, never undefined: the toolbar keeps one parent for the actions, so an open Export menu never remounts.)
+        filters={shownView === 'team' ? null : (
           <FilterGroup>
+            {divTeams.length > 1 && (
+              <MultiSelectDropdown restQuiet label={BY_TEAM_WORDS.table.team} options={teamOptions} selected={teamFilter}
+                onChange={setTeamPick} allLabel={BY_TEAM_WORDS.teamFilterAll} />
+            )}
             <MultiSelectDropdown restQuiet label={W.show} options={showOptions} selected={show} onChange={setShow} allLabel={W.showAll} />
           </FilterGroup>
         )}
@@ -1225,20 +1323,29 @@ export default function SchedulePage() {
           <SingleSelectDropdown label={W.division} lead value={selectedDivId} onChange={setSelectedDivId}
             options={divisions.map(d => ({ id: d.id, label: d.name }))} />
         )}
-        {/* The switch hides on a phone through its wrapper (the club calendar's). */}
+        {/* ⚖ Four views, the olive View pill (Scheduling Stage 2, ruling 1): the club schedule page's. It hides on a phone
+            through its wrapper (the club calendar's); the phone's View drawer is the glyph in the title row. */}
         <span className={cal.viewDesk}>
-          <CalendarViewSwitch views={VIEWS} value={view} onChange={pickView} label={W.viewLabel} />
+          <SingleSelectDropdown label={BY_TEAM_WORDS.viewPill} lead value={view} onChange={v => pickView(v as SeasonView)}
+            options={VIEWS.map(v => ({ id: v, label: VIEW_WORD[v] }))} />
         </span>
         {dateNav && <div className={coach.calNavOnLine}>{dateNav}</div>}
       </CoachListToolbar>
       {/* The dates on their own row at 900 px and narrower. */}
       {dateNav && <div className={cal.dateRow}>{dateNav}</div>}
 
+      {/* The four figures (Stage 2, ruling 2): once the division has games, on every view; on a phone, rows on By team. */}
+      {scheduleRead === 'ok' && divFacts && (
+        <ScheduleFigures facts={divFacts} divisionName={divName} openSlots={divOpenSlots.length}
+          canRun={canManage && !!selectedDiv} finished={finished} phoneRows={shownView === 'team'}
+          onOpenSlots={() => setSlotsOpen(true)} onOpenPractices={() => setPracticeTimeOpen(true)} />
+      )}
+
       {/* Postponed games wait above every view until they have a date (9d2·10). */}
       {scheduleRead === 'ok' && (
         // The jump from a rain-out's New dates lands under the pinned bar's tabs without its scroll margin (Phase 2).
         <div ref={needsDateRef} className={cal.jumpTarget}>
-          <NeedsDateFold key={newDatesKey} bookings={calendar.needsDate} onOpen={openBooking} startOpen={newDatesKey > 0} />
+          <NeedsDateFold key={newDatesKey} bookings={needsDateShown} onOpen={openBooking} startOpen={newDatesKey > 0} />
           <ScoresToCheckFold bookings={calendar.bookings} scores={scoreRecords} onOpen={openBooking} />
         </div>
       )}
@@ -1309,6 +1416,8 @@ export default function SchedulePage() {
           onOpenChanges={divisionId => { if (divisionId) setSelectedDivId(divisionId); setChangesOpen(true); }}
           onNewDates={divisionId => {
             setSelectedDivId(divisionId);
+            // Every closed game waiting for a date, whoever plays in it.
+            setTeamPick(new Set());
             setNewDatesKey(k => k + 1);
             requestAnimationFrame(() => needsDateRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
           }}
@@ -1430,11 +1539,7 @@ export default function SchedulePage() {
           eyebrow={season?.name ?? ''}
           team={id => teamName.get(id) ?? 'Team'}
           label={key => bookingOf(key)?.label ?? ''}
-          place={(venueId, facilityId, sectionMask) => {
-            const v = venues.find(x => x.id === venueId);
-            const f = facilityId ? v?.facilities?.find(x => x.id === facilityId) : undefined;
-            return parkFieldWords(v?.name ?? noun, f?.name, sectionMask, sectionsOf(f?.sections));
-          }}
+          place={placeName}
           divisionName={id => divisions.find(d => d.id === id)?.name ?? ''}
           phone={phone}
           canRun={canManage}
@@ -1445,8 +1550,23 @@ export default function SchedulePage() {
             if (g) setSelectedDivId(g.divisionId);
             setGameWindow({ id, redate: true });
           }}
+          // S2·3: By team replaced the Team detail fold; a team's count opens it on that team's division.
+          onOpenByTeam={divisionId => {
+            setHealthOpen(false);
+            if (divisionId) setSelectedDivId(divisionId);
+            setTeamPick(new Set());
+            pickView('team');
+          }}
           onClose={() => setHealthOpen(false)}
         />
+      )}
+
+      {/* Open game slots (S2·6): the division's game time from now on that no game holds; a read, for every reader. */}
+      {slotsOpen && selectedDiv && (
+        <OpenGameSlotsWindow divisionName={divName}
+          slots={divOpenSlots.map(s => ({ slotId: s.slotId, startsAt: s.startsAt, endsAt: s.endsAt, place: placeName(s.venueId, s.facilityId, s.sectionMask) }))}
+          waiting={calendar.needsDate.filter(b => b.kind === 'game').map(b => b.who)}
+          onClose={() => setSlotsOpen(false)} />
       )}
 
       {/* A hand-booked practice's form, opened to edit */}

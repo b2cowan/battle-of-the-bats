@@ -148,10 +148,13 @@ describe('5. the permit line and "See the permit" (9d-2a step 7, frames b4, c3, 
     assert.match(body, /const runs = !houseLeagueRefusal\(ctx, 'run', season\);/);
     assert.match(body, /if \(runs\) \{[\s\S]*checkClubPermitsQuietly\(/);
   });
-  it('the season\'s game time goes to someone who runs the season too, and a failed read of it never fails the schedule (review 2026-10-28)', () => {
+  it('the season\'s game time goes to every reader (Open game slots, Scheduling Stage 2 S2·6), and a failed read of it never fails the schedule (review 2026-10-28)', () => {
     const get = readCode(SCHEDULE_ROUTE);
     const body = get.slice(get.indexOf('export const GET'), get.indexOf('export const POST'));
-    assert.match(body, /runs \? seasonGameSlots\(ctx!\.org\.id, seasonId\)\.catch\(\(\) => \[\]\) : Promise\.resolve\(\[\]\)/);
+    assert.match(body, /q, seasonGameSlots\(ctx!\.org\.id, seasonId\)\.catch\(\(\) => \[\]\),/);
+  });
+  it('the game window\'s "Time from" stays with whoever runs the season: the window is its one gate, now every reader has the slots', () => {
+    assert.match(readCode(WINDOW), /const timeFrom = canRun \? booking\?\.clubSchedule\?\.scheduleName \?\? null : null;/);
   });
   it('the record says the line from the season read, for whoever runs it, with the door', () => {
     const w = readCode(WINDOW);

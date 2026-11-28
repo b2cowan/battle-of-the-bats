@@ -146,7 +146,7 @@ export async function seasonGameSlots(orgId: string, seasonId: string): Promise<
   return rows.map(r => {
     const schedule = Array.isArray(r.club_schedules) ? r.club_schedules[0] : r.club_schedules;
     return {
-      slotId: r.id, divisionId: division.get(r.id)!, startsAt: r.starts_at, venueId: r.org_venue_id, facilityId: r.facility_id,
+      slotId: r.id, divisionId: division.get(r.id)!, startsAt: r.starts_at, endsAt: r.ends_at, venueId: r.org_venue_id, facilityId: r.facility_id,
       ...maskProp(r.section_mask), scheduleId: r.schedule_id, scheduleName: schedule?.name ?? '',
     };
   });

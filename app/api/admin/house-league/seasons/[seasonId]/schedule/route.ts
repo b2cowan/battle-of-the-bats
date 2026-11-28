@@ -13,7 +13,9 @@ import type { PermitOutside } from '@/lib/permit-words';
 import { seasonGameSlots } from '@/lib/league-time-server';
 import { houseLeagueAccess } from '@/lib/house-league-access';
 import { placeGame } from '@/lib/league-game-place';
-import { heldChangesOf, heldGamesOf, isShownHeld, type HeldGameOf } from '@/lib/league-game-changes-server';
+import { heldChangesOf, heldGamesOf, isShownHeld } from '@/lib/league-game-changes-server';
+// The publishing line (when, families told, changes waiting) is the Overview's Schedules table's too: one helper.
+import { schedulePublishing } from '@/lib/league-schedule-summary-server';
 import { asLastSent } from '@/lib/league-game-changes';
 import type { ChangeKind } from '@/lib/league-game-changes';
 import { readSeasonScoreRecords } from '@/lib/league-coach-scores-server';
@@ -80,9 +82,10 @@ export const GET = withObservability(async (req: Request,
     q = q.gte('scheduled_at', start.toISOString()).lt('scheduled_at', end.toISOString());
   }
 
-  // The season's game time and each game's permit line are for someone who runs the season (the window shows "Time from" and
-  // "See the permit" to them alone), so a reader is sent neither. The game time is decoration on the read: a failed read of
-  // it leaves the schedule loading, as a failed permit read does.
+  // Each game's permit line is for someone who runs the season (the window shows "See the permit" to them alone), so a
+  // reader is not sent it. The season's game time goes to every reader (Scheduling end to end Stage 2, S2·6, owner
+  // 2026-11-27): Open game slots is a read. "Time from" stays the runner's, gated where the game window draws it. The
+  // game time is decoration on the read: a failed read of it leaves the schedule loading, as a failed permit read does.
   const runs = !houseLeagueRefusal(ctx, 'run', season);
   const heldRowsRead = heldChangesOf(seasonId);
   // Who entered each score (9e-3, mig 428): the window's "Coach entered" / "Reported" and the "Scores to check" fold —
@@ -97,7 +100,7 @@ export const GET = withObservability(async (req: Request,
       .catch(e => { console.error('[league-schedule] the dates-off read failed (no health lines):', e); return null; })
     : Promise.resolve(null);
   const [{ data, error }, gameSlots, held, heldRows, scoreRecords, taken] = await Promise.all([
-    q, runs ? seasonGameSlots(ctx!.org.id, seasonId).catch(() => []) : Promise.resolve([]),
+    q, seasonGameSlots(ctx!.org.id, seasonId).catch(() => []),
     heldRowsRead.then(rows => heldGamesOf(seasonId, undefined, rows)), heldRowsRead,
     readSeasonScoreRecords(ctx!.org.id, seasonId).catch(() => []),
     takenRead,
@@ -133,32 +136,6 @@ export const GET = withObservability(async (req: Request,
   return NextResponse.json({ games, gameSlots, permits, publishing, changes, scores, outsidePermit });
 }, { route: '/api/admin/house-league/seasons/[seasonId]/schedule' });
 
-/**
- * Each published division's line (9d-2b, e1): when, how many families its Publish emailed and how it went (the season's
- * `schedule_published` notice), and how many GAMES have a change waiting (one moved twice is one; one moved and moved back
- * is none — `heldGamesOf`'s net). A division absent from the map is a draft.
- * ⚠ A failed read THROWS: a published division read as a draft would offer Publish again (the SQL refuses it, but the
- * screen would say the wrong thing).
- */
-async function schedulePublishing(seasonId: string, held: readonly HeldGameOf[]) {
-  const [divs, notices] = await Promise.all([
-    supabaseAdmin.from('league_divisions').select('id, schedule_published_at').eq('season_id', seasonId).not('schedule_published_at', 'is', null),
-    supabaseAdmin.from('league_season_notices').select('division_id, family_count, reached_count, failed_count, created_at')
-      .eq('season_id', seasonId).eq('kind', 'schedule_published').order('created_at', { ascending: false }),
-  ]);
-  for (const r of [divs, notices]) if (r.error) throw r.error;
-  const out: Record<string, { publishedAt: string; families: number | null; reached: number; failed: number; held: number }> = {};
-  for (const d of divs.data ?? []) {
-    const n = (notices.data ?? []).find(x => x.division_id === d.id);
-    out[d.id as string] = {
-      publishedAt: d.schedule_published_at as string,
-      // A silent backfill (9d2b·A) and a Publish that reached nobody have no notice: no count to say.
-      families: n ? n.family_count as number : null, reached: (n?.reached_count as number) ?? 0, failed: (n?.failed_count as number) ?? 0,
-      held: held.filter(h => h.divisionId === d.id && isShownHeld(h)).length,
-    };
-  }
-  return out;
-}
 
 export const POST = withObservability(async (req: Request,
   { params }: { params: Promise<{ seasonId: string }> },) => {

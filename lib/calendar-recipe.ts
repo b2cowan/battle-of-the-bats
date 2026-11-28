@@ -75,6 +75,12 @@ export function monthCells(cursor: string): (string | null)[] {
 /** A called-off booking's one word (C9) — the chips, the read windows and the club calendar's Status column say it. */
 export const STATE_WORDS = { cancelled: 'Cancelled', postponed: 'Postponed' } as const;
 
+/** A day and its clock in a sentence or a cell: "Tue, Jun 1, 6:00 p.m." (a team's next game — Find a child's next line and
+ *  the season schedule's By team). `eventWhenWords` below is the same day and clock as a label, joined by " · ". */
+export function dayAndClockWords(iso: string): string {
+  return `${dayWords(orgDayKey(iso))}, ${formatTime(utcToZonedInputs(iso).time)}`;
+}
+
 /**
  * An event's when, in the one spelling and clock (C8, C10): "Sat, Oct 10 · 6:00–8:00 p.m."; the end's day too when it
  * runs into another ("Sat, Oct 10 · 10:00 p.m. – Sun, Oct 11 · 1:00 a.m."), so an overnight range is never misread.

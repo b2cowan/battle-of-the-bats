@@ -25,9 +25,9 @@
  * carry the rest, byes least because a bye two weeks running is a team waiting, not a night gone wrong. A season with one
  * of the first two badly wrong falls below Healthy on that alone. Bands are the tournament's: 85 Healthy, 70 Review, below
  * Needs work.
- * Movement is dropped (9d2·4): a house-league team does not travel between games in a day. "Places" stays in team detail
- * as a fact, and so does "Prime time" (each team's share of its division's rarest time, as the generator shares it out);
- * neither costs a point.
+ * Movement is dropped (9d2·4): a house-league team does not travel between games in a day. "Places" and "Prime time" went
+ * with the Team detail fold (Scheduling, end to end, Stage 2, owner 2026-11-27): By team's start-time columns answer prime
+ * time, and places were dropped. Neither ever cost a point.
  *
  * ⚖ THE RULES ARE THE SEASON'S, KEPT (9d-2b Part 6, frame d3; mig 412). 9d-2a said the rules it assumed and had no door
  * (owner 2026-10-27); "Adjust the rules" now keeps them: twice in a day and the home-and-away tolerance on the season,
@@ -35,14 +35,13 @@
  * division short). The defaults are what 9d-2a assumed, so a season nobody adjusted scores as it did.
  */
 import {
-  byesBackToBack, GENERATE_WORDS, primeTimeWords, rarestTimeShare, twiceInADay, type DatedGame, type SlotTime,
+  byesBackToBack, GENERATE_WORDS, twiceInADay, type DatedGame,
 } from './league-game-generator.ts';
 import {
   bookingKey, findLeagueBookingConflicts, isBlockingConflict, type LeagueBooking,
 } from './league-schedule-conflict.ts';
 import { formatStoredDate, mondayOfDay, orgDayKey, utcToZonedInputs } from './timezone.ts';
 import { formatTime, pluralize } from './utils.ts';
-import { weekdayOf } from './permit-time.ts';
 import { dayWords } from './calendar-recipe.ts';
 import { maskOf, maskProp, WHOLE } from './field-parts.ts';
 import type { ScheduleHealthTone } from './schedule-metrics.ts';
@@ -177,9 +176,6 @@ export interface LeagueTeamHealth {
   home: number;
   away: number;
   byes: number;
-  places: number;
-  /** Its share of its division's rarest time: 'even' when every team's is within one (or the division has one time). */
-  primeTime: 'even' | { games: number; time: SlotTime };
 }
 
 export interface LeagueScheduleHealth {
@@ -204,10 +200,11 @@ export interface LeagueScheduleHealth {
   plans: { divisionId: string; games: number; schedule: number; set: boolean }[];
 }
 
-const isOn = (status: string) => status === 'scheduled' || status === 'completed';
+/** A game that is on or played (not cancelled, not postponed). Shared with each team's facts (lib/league-team-facts.ts). */
+export const isOn = (status: string) => status === 'scheduled' || status === 'completed';
 
-/** The most common count in a list (the larger on a tie); 0 for none. */
-function modeOf(counts: readonly number[]): number {
+/** The most common count in a list (the larger on a tie); 0 for none. Shared with each team's facts. */
+export function modeOf(counts: readonly number[]): number {
   const m = new Map<number, number>();
   for (const c of counts) m.set(c, (m.get(c) ?? 0) + 1);
   return [...m].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? 0;
@@ -364,9 +361,7 @@ export function buildLeagueScheduleHealth(input: {
   const score = Math.max(0, Math.min(100, Math.round(Object.values(breakdown).reduce((a, b) => a + b, 0))));
   const tone: ScheduleHealthTone = score >= 85 ? 'good' : score >= 70 ? 'warning' : 'danger';
 
-  // ── Team detail ──
-  const placesOf = new Map(teams.map(t => [t.id, new Set<string>()]));
-  for (const g of onGames) for (const t of [g.homeTeamId, g.awayTeamId]) placesOf.get(t)?.add(g.venueId ? `${g.venueId}|${g.facilityId ?? ''}` : `typed:${g.location ?? ''}`);
+  // ── Each team (By team reads these through lib/league-team-facts.ts) ──
   const byeWeeks = new Map<string, number>();
   for (const d of divisionIds) {
     const dated = datedOf(d);
@@ -376,21 +371,9 @@ export function buildLeagueScheduleHealth(input: {
       byeWeeks.set(t.id, [...weeks].filter(w => !plays.has(w)).length);
     }
   }
-  // Prime time, as the generator shares it out: the division's rarest time as it is SAID (a weekday and its part of the day).
-  const primeOf = new Map<string, LeagueTeamHealth['primeTime']>();
-  for (const d of divisionIds) {
-    const mine = teams.filter(x => x.divisionId === d);
-    const r = rarestTimeShare(onGames.filter(x => x.divisionId === d).map(g => {
-      const { date, time } = utcToZonedInputs(g.scheduledAt);
-      return { homeTeamId: g.homeTeamId, awayTeamId: g.awayTeamId, weekday: weekdayOf(date), start: time };
-    }), mine.map(x => x.id));
-    const even = !r || Math.max(...r.counts) - Math.min(...r.counts) <= 1;
-    mine.forEach((x, i) => primeOf.set(x.id, even ? 'even' : { games: r.counts[i], time: r.time }));
-  }
   const teamRows: LeagueTeamHealth[] = teamsWithGames.map(t => ({
     teamId: t.id, name: t.name, divisionId: t.divisionId, have: have.get(t.id)!, plan: plan.get(t.id) ?? 0,
     postponed: postponedOf.get(t.id)!, home: home.get(t.id)!, away: away.get(t.id)!, byes: byeWeeks.get(t.id) ?? 0,
-    places: placesOf.get(t.id)!.size, primeTime: primeOf.get(t.id) ?? 'even',
   }));
 
   return {
@@ -440,10 +423,6 @@ export const LEAGUE_HEALTH_WORDS = {
   more: (n: number) => `${n} more.`, showAll: 'Show all',
   /** [build] nothing to look at (the tournament's line says it for a tournament). */
   noIssues: 'Nothing to look at. Every team has its games, and nothing clashes.',
-  teamDetail: 'Team detail',
-  columns: { team: 'Team', games: 'Games', homeAway: 'Home–away', byes: 'Byes', primeTime: 'Prime time', places: 'Places' },
-  gamesCell: (have: number, plan: number, postponed: number) => `${have} of ${plan}${postponed ? ` · ${postponed} postponed` : ''}`,
-  even: 'even',
   rulesNote: 'The score uses this season’s rules.',
   gamesPerTeam: 'Games per team',
   twice: 'A team can play twice in a day',
@@ -468,7 +447,8 @@ export const LEAGUE_HEALTH_WORDS = {
 /** An instant on the club's clock, "11:00 a.m." */
 const clockAt = (ms: number) => formatTime(utcToZonedInputs(new Date(ms).toISOString()).time);
 
-/** What an issue's one door does: show its bookings in the schedule, open the postponed game, or open team detail. */
+/** What an issue's one door does: show its bookings in the schedule, open the postponed game, or open the Schedule tab's
+ *  By team view on the team's division ('teams'; it replaced the Team detail fold, Scheduling Stage 2 S2·3). */
 export type LeagueIssueDoor = 'show' | 'showIt' | 'date' | 'teams' | 'none';
 
 /** An issue, said, with its door and tone. `team` names a team by id, `label` a booking by the page's key ("Tigers vs
@@ -519,7 +499,3 @@ export function leagueIssueWords(issue: LeagueHealthIssue, ctx: {
     }
   }
 }
-
-/** The Prime time cell: "even", or the team's share of its division's rarest time ("1 Saturday morning"). */
-export const primeTimeCell = (p: LeagueTeamHealth['primeTime']) =>
-  p === 'even' ? LEAGUE_HEALTH_WORDS.even : `${p.games} ${primeTimeWords(p.time, p.games)}`;

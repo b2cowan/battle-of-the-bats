@@ -194,19 +194,42 @@ Hand off in the owner's language and ask before committing.
 
 ### Progress (tick as you go)
 
-- [ ] Plan and drawings read; Session A's commit is in
-- [ ] Stage 2 drawing published, through `/design`
-- [ ] Asks ruled
-- [ ] The facts function and its tests
-- [ ] The View pill, By team, the Team filter
-- [ ] The four figures
-- [ ] The Overview's Schedules section
-- [ ] The phone
-- [ ] `/simplify`, `/review`, `/marketing`, `/docs`
-- [ ] Checks run; dev server restarted
-- [ ] Walk written and in the ledger
-- [ ] Board line and plan record updated
+- [x] Plan and drawings read; Session A's commit is in (`ac93c5c91`)
+- [x] Stage 2 drawing published, through `/design` — https://claude.ai/artifact/8q2vYaR84QfJv858Mc3TJC, source
+  `SCHEDULING_STAGE2_DRAWINGS.html`
+- [x] Asks ruled — S2·1 to S2·9 "all as recommended" (S2·8 is B), 2026-11-27; and, when Schedule health's Team detail
+  fold went, a **Byes column on By team only while a team in the division has a bye** (amber on byes two weeks running;
+  prime time superseded by the start-time columns, places dropped), 2026-11-27
+- [x] The facts function and its tests (`lib/league-team-facts.ts`, reads Schedule health's result)
+- [x] The View pill, By team, the Team filter
+- [x] The four figures
+- [x] The Overview's Schedules section (a server summary on the season read, `?schedules=1`)
+- [x] The phone
+- [x] `/simplify`, `/review` — and `/review` of the Byes column, added after (2026-11-27: no defects; its one advisory, the
+  prime time and places Schedule health still worked out, removed at the owner's word), `/marketing` (placeholders only, no ruled
+  word changed), `/docs` (2026-11-27)
+- [x] Checks run; dev server restarted (2026-11-27: typecheck clean; verify:changed 19,700 pass, 1 fail in another
+  session's club photo words, the possessive guard on `lib/club-photo-words.ts:98`). `check:layout` has not run: its sign-ins were repaired
+  (owner yes, 2026-11-27) but the PC was under the memory floor with the dev server at 8 GB. After a dev-server restart,
+  run `--only=admin-hl-season,admin-hl-schedule,admin-hl-schedule-health`, never `--changed` while another session's
+  shared stylesheet is in the working copy (it widens to every screen)
+- [x] Walk written and in the ledger (§584, https://claude.ai/artifact/RjapAprKrqTC2QqUvUokMv)
+- [x] Board line and plan record updated
 - [ ] Owner's word to commit; committed
+
+**Session B's files** (stage these by name; the working copy holds other sessions' work):
+new — `lib/league-team-facts.ts`, `lib/league-by-team-words.ts`, `lib/league-schedule-summary-server.ts`,
+`components/admin/kit/club/league/SchedulesBlock.tsx`, `components/admin/kit/club/league/schedule/ByTeamView.tsx`,
+`ScheduleFigures.tsx`, `OpenGameSlotsWindow.tsx` and `ByTeam.module.css` beside it, `tests/unit/league-team-facts.test.ts`,
+`docs/projects/active/SCHEDULING_STAGE2_DRAWINGS.html`; changed — the season Schedule page and Overview page under
+`app/[orgSlug]/admin/house-league/seasons/[seasonId]/`, the season and schedule routes under
+`app/api/admin/house-league/seasons/[seasonId]/`, `components/admin/kit/club/league/schedule/LeagueHealthWindow.tsx`,
+`lib/league-schedule-health.ts`, `lib/league-season-calendar.ts`, `lib/league-time-server.ts`, `lib/league-time.ts`,
+`lib/calendar-recipe.ts`, `tests/unit/league-schedule-health.test.ts`, `tests/unit/house-league-game-window-guard.test.ts`,
+and this file; the close's records — new `docs/projects/active/SCHEDULING_END_TO_END_STAGE2_WALK.html`; changed
+`docs/projects/active/SCHEDULING_END_TO_END_PLAN.md`, and Stage 2's hunks only of `lib/help-content/house-league.tsx`,
+`docs/projects/active/OWNER_QA_LEDGER.md` (§584) and `docs/agents/strategy/OWNER_BRIEF_PROJECTS.json` (the
+`scheduling-end-to-end` line). Before staging a changed file, read its diff: drop any hunk that is not Stage 2's.
 
 ---
 

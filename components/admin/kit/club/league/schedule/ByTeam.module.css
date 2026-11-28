@@ -1,0 +1,60 @@
+/* By team (Scheduling, end to end, Stage 2; drawing https://claude.ai/artifact/8q2vYaR84QfJv858Mc3TJC). The table is the
+   kit's (RepKit `.tableFrame` / `.table`) and the figures are the club schedule's joined band; these are only what they
+   lack. Both forms render and the kit's `deskOnly` / `phoneOnly` decide (no first-paint flash of the wrong one). */
+
+.amber { color: var(--badge-warning-ink); font-weight: 650; }
+
+/* "Games starting at" over the start columns (S2·1): one heading in capitals, the clock under it in its own lowercase
+   "p.m." (the clock rule has no carve-out for headings). The kit's `.table th` is (0,1,1); these outrank it. */
+table th.lead { vertical-align: bottom; }
+table th.groupHead { text-align: center; border-bottom-color: var(--home-line); padding-bottom: 0.2rem; }
+table th.clock {
+  text-transform: none; /* type-ok: a clock is never set in capitals */
+  letter-spacing: 0;
+  padding-top: 0.2rem;
+}
+
+/* Who plays whom: a fold under the table, its summary the olive door text. */
+.fold { margin-top: 0.75rem; }
+.foldSummary {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2rem; cursor: pointer; list-style: none;
+  color: var(--home-olive); font-weight: 650; font-size: var(--type-body);
+}
+.foldSummary::-webkit-details-marker { display: none; }
+.fold[open] .foldChevron { transform: rotate(180deg); }
+.foldBody { margin-top: 0.4rem; max-width: 48rem; }
+.grid th, .grid td { text-align: center; }
+.grid th:first-child, .grid td:first-child { text-align: left; }
+.gridName { font-weight: 650; }
+@media (max-width: 768px) {
+  .foldSummary { min-height: var(--tap-min, 44px); }
+}
+
+/* The phone's By team: one frame, a hairlined row a team (the phone standard, never a card per team). Every fact the
+   computer shows, as small labelled figures that line up from row to row. */
+.rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--home-line); border-radius: 8px; background: var(--card-bg); overflow: hidden; }
+.rows > li + li { border-top: 1px solid var(--home-line); }
+.row {
+  display: grid; gap: 0.25rem; width: 100%; padding: 0.55rem 0.9rem 0.65rem 1.1rem; background: none; border: 0;
+  text-align: left; font: inherit; color: inherit; cursor: pointer;
+}
+.row:hover { background: var(--home-olive-soft); }
+.row:focus-visible { outline: 2px solid var(--home-olive); outline-offset: -2px; }
+.rowHead { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-weight: 700; font-size: var(--type-body); color: var(--text-primary); }
+.rowHead svg { color: var(--text-tertiary); flex: none; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.1rem 0.5rem; margin: 0; }
+.facts > div { display: grid; min-width: 0; }
+.facts dt { font-size: var(--type-label); font-weight: 600; color: var(--text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.facts dd { margin: 0; font-weight: 700; font-size: var(--type-body); font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.facts dd.amber { color: var(--badge-warning-ink); }
+.next { font-size: var(--type-support); color: var(--text-secondary); }
+.next b { color: var(--text-primary); font-weight: 600; }
+
+/* The four figures: the joined band on a computer; on a phone, figure rows in their own white frame (Sponsorships'
+   phone band is the shipped pattern), only on By team (S2·7). */
+.figures { margin: 0 0 0.75rem; }
+.figure { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.figureQuiet { color: var(--text-secondary); font-weight: 600; }
+
+/* The Open game slots window's list. */
+.slotLead { margin: 0; color: var(--text-secondary); font-size: var(--type-support); }

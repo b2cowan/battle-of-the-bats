@@ -35,6 +35,9 @@ export interface SeasonGameSlot {
   slotId: string;
   divisionId: string;
   startsAt: string;
+  /** When the slot ends (the Open game slots list says "10:00–11:30 a.m.", Scheduling Stage 2). The read always sends it;
+   *  a slot built by hand may leave it out. */
+  endsAt?: string;
   venueId: string;
   facilityId: string | null;
   /** The slot's part; absent on the whole field. A game matches its slot only on the same part (side A ≠ side B). */
@@ -335,12 +338,15 @@ export function teamNextBooking(bookings: readonly SeasonBooking[], teamId: stri
     if (b.state || b.endMs <= nowMs) continue;
     // A game already scored is played, even inside its default window (a score entered before the hour is up).
     if (b.source.kind === 'game' && b.source.game.status === 'completed') continue;
-    const mine = b.source.kind === 'game'
-      ? b.source.game.homeTeamId === teamId || b.source.game.awayTeamId === teamId
-      : b.source.practice.teamId === teamId;
-    if (mine) return b;
+    if (bookingTeamIds(b).includes(teamId)) return b;
   }
   return null;
+}
+
+/** The teams a booking is: a game's two, a practice's one. The one test of "this team's bookings" (the next booking above,
+ *  the season Schedule tab's Team filter). */
+export function bookingTeamIds(b: Pick<SeasonBooking, 'source'>): string[] {
+  return b.source.kind === 'game' ? [b.source.game.homeTeamId, b.source.game.awayTeamId] : [b.source.practice.teamId];
 }
 
 /**
@@ -385,7 +391,6 @@ export const SEASON_SCHEDULE_WORDS = {
   show: 'Show',
   showAll: 'Games and practices',
   showWord: { game: 'Games', practice: 'Practices' } as Record<SeasonShow, string>,
-  viewLabel: 'Show the schedule as',
   /** A practice on a calendar cell or row: the club calendar's spelling ("13U AAA practice"). */
   practiceTitle: (team: string) => `${team} practice`,
 } as const;

@@ -559,6 +559,14 @@ export function divisionTimeLine(sources: readonly LeagueTimeSource[], divisionI
   return { schedules, games: games.length ? daysAndClocksWords(games) : null, practices: practices.length ? daysAndClocksWords(practices) : null };
 }
 
+/** A division's game time a week, in minutes, over every source (the season Overview's Schedules table, Scheduling end to
+ *  end Stage 2) — summed the way the window's own figures are. */
+export function divisionGameMinutes(sources: readonly LeagueTimeSource[], divisionId: string): number {
+  return sources.flatMap(s => s.stretches.flatMap(x => x.rows))
+    .filter(r => r.use?.divisionId === divisionId && r.use.kind === 'games')
+    .reduce((n, r) => n + r.minutesAWeek, 0);
+}
+
 /**
  * The time line said, one sentence naming the division (Scheduling end to end S1·8, W29): "U12 plays Tue and Thu,
  * 6:00–7:30 p.m., and has practice time Mon and Wed, 6:00–9:00 p.m." then "It comes from {A}." (the caller draws the names,

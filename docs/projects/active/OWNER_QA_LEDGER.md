@@ -29154,3 +29154,16 @@ Committed 2026-11-26, ahead of the walk (owner: "simplify and commit"): `d3d1bcc
 
 **Left out:** field time from a permit, the calendar, the coaches' view and any public page (Parts 2 and 3); sign-ups and money (Parts 3–5); the rendered layout check (its saved sign-in had expired; the repair signs everyone out), so the walk's phone steps look at the screens.
 <!-- /§583 -->
+
+## §584 · Scheduling end to end · Stage 2 · See the schedule by team — **a house league season's Schedule tab has four views in an olive View pill, and By team shows one row a team (games, played, postponed, home, away, opponents, byes while a team has one, games at each start time or Earliest / In between / Latest past three, practices, next game and against; amber where something needs doing, none on a finished season); a team's row opens its season in List with the Team filter on it; Who plays whom folds under the table; four figures sit under the toolbar once a division has games (Games or Played, Each team, Open game slots with its list, Practices as a door to Practice time for whoever runs the season); Schedule health's Team detail fold is gone for a line and an Open By team door; the Excel export gains a By team sheet; the season Overview gains a Schedules table**
+<!-- §584 -->
+**Walk published 2026-11-27.** [Interactive walk](https://claude.ai/artifact/RjapAprKrqTC2QqUvUokMv) (walks A–G, 28 steps; no owner calls) · [repository HTML](SCHEDULING_END_TO_END_STAGE2_WALK.html). No database change. Plan: `SCHEDULING_END_TO_END_PLAN.md` §5 Stage 2 (rulings S2·1–S2·9 and the Byes column). Drawing: `SCHEDULING_STAGE2_DRAWINGS.html` (asks 1–9 ruled 2026-11-27, all as recommended, ask 8 B).
+
+**Where:** this computer, `http://localhost:3000` (dev data). Dev server restarted at hand-off. **Sign in** (all `UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (runs the season) and `uat-club-registrar@uat-rep-club.local` (reads it), UAT Rep Club; `uat-families-owner@qa-families-fixture.local` (QA Families Fixture).
+
+**Data:** existing fixtures, nothing added. UAT Rep Club's 2026 Fall House League, U9 Rookie (five teams, a postponed and a cancelled game, byes two weeks running, four start times, 12 open game slots); Parts walk league 2027, U10 Parts (before its season); R2 Walk (no practices); QA Families Fixture's Summer 2026 (no games) and Summer 2025 (finished). The figures hold until the Dec 5, 2026 games.
+
+**Walks:** A By team in the middle of a season (12) · B Schedule health points to By team (3) · C before a season starts (1) · D no practices, no games, a finished season (4) · E the Overview's Schedules table (3) · F a reader who doesn't run the season (2) · G on a phone (3).
+
+**Left out:** a finished season with games (no dev club with a known login has one; D4 sees the no-amber rule on the Overview table only, and no test covers it); the rendered layout check on the Overview, the Schedule tab and Schedule health (its sign-ins were repaired 2026-11-27, but the PC was under the sweep's memory floor; it runs after the next dev-server restart), so the phone steps look at the screens.
+<!-- /§584 -->

@@ -1,0 +1,990 @@
+<title>Scheduling Stage 2 Drawings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: the house drawings sheet (owner 2026-10-28). Sticky numbered tabs, one section on screen at a time, a View row
+   where a tab compares, product frames at true size in the shipped warm theme with clickable numbered notes. Cool slate
+   chrome so the warm frames read as specimens, not as the page. Controls drawn from the components that ship. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --new: #2D5B86; --re: #7A4E12; --same: #6B7480; --gone: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  /* the product's shipped warm tokens (fixed: a specimen looks the same in either theme) */
+  --p-paper: #F8F4ED; --p-card: #FFFFFF; --p-ink: #241E15; --p-ink2: #4A4235; --p-dim: #615A54;
+  --p-line: rgba(70, 55, 30, 0.12); --p-line2: rgba(70, 55, 30, 0.20); --p-fill: rgba(70, 55, 30, 0.06);
+  --p-olive: #57651E; --p-olive-soft: rgba(87, 101, 30, 0.10); --p-olive-08: rgba(87, 101, 30, 0.08); --p-olive-40: rgba(87, 101, 30, 0.40);
+  --p-lime: #D9F99D; --p-amber: #6B4105; --p-good: #2F6B3A; --p-good-soft: rgba(47, 107, 58, 0.12); --p-scrim: rgba(36, 30, 21, 0.28);
+  --p-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --p-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.doc { max-width: 1680px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
+.dochead { display: grid; gap: 4px; margin-bottom: 12px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.dochead h1 { margin: 0; font-size: 24px; line-height: 1.2; text-wrap: balance; }
+.dochead p { margin: 0; color: var(--muted); max-width: 92ch; }
+.stabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--rule);
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.stabs::-webkit-scrollbar { display: none; }
+.stabs button { border: 0; background: none; color: var(--muted); cursor: pointer; white-space: nowrap; font: 600 14px/1 var(--doc-font); padding: 14px 12px 12px; border-bottom: 2px solid transparent; }
+.stabs button:hover { color: var(--fg); }
+.stabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.viewrow { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 12px 0 4px; }
+.vgroup { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vgroup > span { font: 600 11px/1 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 2px; }
+.seg button { border: 0; background: none; color: var(--muted); cursor: pointer; font: 600 13px/1 var(--doc-font); padding: 8px 11px; border-radius: 6px; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.lede { margin: 14px 0; max-width: 96ch; }
+.lede b { font-weight: 600; }
+.h2 { margin: 26px 0 8px; font-size: 17px; line-height: 1.3; }
+.tip { background: var(--surface); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; max-width: 96ch; margin: 12px 0; }
+.stage { display: grid; gap: 18px; align-items: start; }
+.fscroll { overflow-x: auto; max-width: 100%; padding-bottom: 6px; }
+.notes { min-width: 0; display: grid; gap: 8px; align-content: start; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.nt { text-align: left; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); border-radius: 10px; padding: 10px 12px; cursor: pointer;
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font: 14px/1.5 var(--doc-font); }
+.nt:hover { border-color: var(--accent); }
+.nt.flash { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
+.nn { grid-row: span 3; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--doc-mono); color: #fff; background: var(--same); }
+.nt.new .nn { background: var(--new); } .nt.re .nn { background: var(--re); } .nt.gone .nn { background: var(--gone); }
+:root[data-theme="dark"] .nn, :root[data-theme="dark"] .pin { color: #14171A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nn, :root:not([data-theme="light"]) .pin { color: #14171A; } }
+.nt b { font-weight: 600; }
+.nt .tx { color: var(--muted); font-size: 13.5px; }
+.tag { justify-self: start; font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--rule); color: var(--same); }
+.nt.new .tag { color: var(--new); border-color: var(--new); } .nt.re .tag { color: var(--re); border-color: var(--re); } .nt.gone .tag { color: var(--gone); border-color: var(--gone); }
+.pin { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 0; cursor: pointer; vertical-align: middle;
+  font: 700 11px/1 var(--doc-mono); color: #fff; background: var(--new); margin: 0 4px; flex: none; }
+.pin.re { background: var(--re); } .pin.same { background: var(--same); } .pin.gone { background: var(--gone); }
+.lbl { font: 600 11px/1.4 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.lbl.after { color: var(--new); } .lbl.before { color: var(--gone); }
+.cap { font-size: 13px; color: var(--muted); margin-top: 6px; max-width: 80ch; }
+.row2 { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+.row2 > div { min-width: 0; }
+
+/* ── the product frame (shipped warm theme) ── */
+.fr { font: 14px/1.45 var(--p-sans); color: var(--p-ink); background: var(--p-paper); border: 1px solid var(--p-line2); border-radius: 10px; overflow: hidden; position: relative; }
+.fr.desk { width: 1280px; }
+.fr.phone { width: 390px; border-radius: 22px; }
+.fr b { font-weight: 700; }
+.ic { width: 15px; height: 15px; flex: none; vertical-align: -3px; }
+/* pinned bar + tabs (SeasonFrame) */
+.pbar { display: flex; align-items: center; gap: 14px; padding: 14px 28px 0; background: var(--p-card); }
+.pbar .back { font-weight: 600; color: var(--p-ink2); padding-right: 14px; border-right: 1px solid var(--p-line); white-space: nowrap; }
+.pbar h2 { margin: 0; font: 700 20px/1.2 var(--p-sans); white-space: nowrap; }
+.pbar h2 small { font-size: 13px; color: var(--p-dim); }
+.pbar .facts { color: var(--p-dim); font-size: 13px; }
+.stab { display: flex; gap: 22px; padding: 12px 28px 0; background: var(--p-card); border-bottom: 1px solid var(--p-line); font-weight: 600; color: var(--p-dim); white-space: nowrap; overflow: hidden; }
+.stab span { padding-bottom: 10px; border-bottom: 2px solid transparent; }
+.stab .on { color: var(--p-ink); border-bottom-color: var(--p-olive); }
+.pg { padding: 16px 28px 22px; display: grid; gap: 12px; }
+.lockl { font-size: 12px; color: var(--p-ink2); }
+/* chips (RepChip) */
+.chip { display: inline-flex; align-items: center; font: 700 10.5px/1 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; background: var(--p-fill); border: 1px solid var(--p-line2); color: var(--p-ink2); white-space: nowrap; }
+.chip.good { background: var(--p-good-soft); border-color: rgba(47, 107, 58, 0.30); color: var(--p-good); }
+/* rows */
+.ta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }
+.sp { flex: 1; }
+/* admin buttons */
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; border: 1px solid var(--p-line2); border-radius: 6px; padding: 0 14px; font: 700 13px/1 var(--p-sans); background: var(--p-card); color: var(--p-ink); white-space: nowrap; }
+.btn.lime { background: var(--p-lime); border-color: transparent; }
+.btn .ic { color: var(--p-dim); }
+.btn .score { font-variant-numeric: tabular-nums; }
+.btn .badge { min-width: 18px; height: 18px; border-radius: 999px; background: rgba(107, 65, 5, 0.12); color: var(--p-amber); font: 700 11px/18px var(--p-sans); text-align: center; padding: 0 5px; }
+.btn.sq { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+.btn.sq.lime { font-size: 20px; font-weight: 600; }
+.tline { color: var(--p-ink2); font-size: 13.5px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.tline .ic { color: var(--p-dim); }
+.udoor { color: var(--p-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+/* SingleSelectDropdown, lead (Division, View, Team once picked) */
+.pl { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 10px; font-size: 12px; border: 1px solid var(--p-olive-40); background: var(--p-olive-08); white-space: nowrap; position: relative; }
+.pl .k { color: var(--p-olive); }
+.pl b { font-weight: 600; color: var(--p-ink); }
+.pl .ic { width: 13px; height: 13px; color: var(--p-ink2); }
+.pl.open { border-color: var(--p-olive); }
+.pl.rest { border-color: var(--p-line2); background: var(--p-card); }
+.pl.rest .k { color: var(--p-ink2); font-weight: 600; }
+.pl.tall { min-height: 44px; padding: 0 12px; font-size: 13px; }
+/* the white view switch (ViewSwitch) */
+.sw { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--p-line2); border-radius: 999px; background: var(--p-card); }
+.sw span { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; font: 600 12px/1 var(--p-sans); color: var(--p-ink2); }
+.sw .on { background: var(--p-olive-soft); color: var(--p-olive); }
+/* a narrowing pill (MultiSelectDropdown restQuiet / FilterGroup): white, 8px corners at rest; olive tint once set */
+.ms { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 10px; font-size: 12px; border: 1px solid var(--p-line); background: var(--p-card); color: var(--p-ink2); white-space: nowrap; }
+.ms b { font-weight: 600; color: var(--p-ink); }
+.ms .ic { width: 13px; height: 13px; color: var(--p-ink2); }
+.ms.on { border-color: var(--p-olive-40); background: var(--p-olive-08); }
+.ms.on .k { color: var(--p-olive); }
+.ms.open { border-color: var(--p-olive); }
+.ms.tall { min-height: 44px; padding: 0 12px; font-size: 13px; }
+.ms .cnt { font-weight: 700; color: var(--p-ink); }
+/* the dropdown panel (FilterPill panel) */
+.dd { position: absolute; z-index: 2; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); padding: 6px; min-width: 190px; display: grid; gap: 1px; }
+.dd span { position: relative; padding: 5px 8px 5px 22px; border-radius: 6px; font-size: 14px; color: var(--p-ink2); }
+.dd span.on { color: var(--p-ink); font-weight: 600; }
+.dd span.on::before { content: ""; position: absolute; left: 8px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--p-olive); }
+/* the joined band (JoinedBand, across) */
+.jb { display: inline-grid; grid-template-columns: repeat(4, auto); background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; justify-self: start; }
+.jb > div { min-width: 144px; padding: 8px 16px 8px 12px; border-left: 1px solid var(--p-line); display: grid; gap: 2px; }
+.jb > div:first-child { border-left: 0; }
+.jb .lab { font: 700 11px/1.2 var(--p-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--p-dim); white-space: nowrap; }
+.jb .val { font: 750 16.8px/1.3 var(--p-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jb .val.amb { color: var(--p-amber); }
+.jb .val.q { color: var(--p-ink2); font-weight: 600; }
+.jb .door .lab::after { content: " \2192"; color: var(--p-olive); opacity: 0.55; }
+.jb .door { cursor: pointer; }
+/* the kit table (RepKit) */
+.tw { border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); overflow: hidden; }
+table.kt { width: 100%; border-collapse: collapse; font-size: 14px; }
+.kt th { text-align: left; font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); padding: 8px 16px; border-bottom: 1px solid var(--p-line2); white-space: nowrap; }
+.kt td { padding: 8px 16px; border-bottom: 1px solid var(--p-line); vertical-align: middle; white-space: nowrap; }
+.kt tr:last-child td { border-bottom: 0; }
+.kt th[rowspan] { vertical-align: bottom; }
+.kt th.grp { text-align: center; border-bottom: 1px solid var(--p-line); padding-bottom: 4px; }
+.kt th.t2 { text-transform: none; letter-spacing: 0; padding-top: 4px; }
+.kt .num { text-align: right; font-variant-numeric: tabular-nums; }
+.kt .amb { color: var(--p-amber); font-weight: 650; }
+.kt .dim { color: var(--p-dim); }
+.kt .nm { font-weight: 650; }
+.kt .go { width: 44px; text-align: right; color: var(--p-dim); }
+.kt .go .ic { width: 16px; height: 16px; }
+.kt tr.hov td { background: var(--p-olive-soft); }
+.kt.mx td, .kt.mx th { text-align: center; }
+.kt.mx td:first-child, .kt.mx th:first-child { text-align: left; }
+.kt.mx .self { color: var(--p-dim); }
+/* the club kit table (the Overview's Divisions) */
+table.ct { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ct th { text-align: left; font: 650 12px/1.25 var(--p-sans); color: var(--p-dim); padding: 9px 14px; border-bottom: 1px solid var(--p-line2); white-space: nowrap; }
+.ct td { padding: 10px 14px; border-bottom: 1px solid var(--p-line); color: var(--p-ink2); vertical-align: middle; white-space: nowrap; }
+.ct tr:last-child td { border-bottom: 0; }
+.ct.up th { font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); }
+.ct .ttl { color: var(--p-ink); font-weight: 650; }
+.ct .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ct .amb { color: var(--p-amber); font-weight: 650; }
+.ct .note { display: block; font-size: 12px; color: var(--p-dim); }
+.ct .go { width: 40px; text-align: right; color: var(--p-dim); }
+.ct .go .ic { width: 16px; height: 16px; }
+.meter { display: inline-block; width: 46px; height: 5px; border-radius: 3px; background: var(--p-fill); vertical-align: middle; margin-right: 8px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--p-olive); }
+/* ClubSection */
+.sect { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; }
+.sect > .sh { display: flex; align-items: center; gap: 10px; padding: 13px 18px 6px; }
+.sect > .sh h3 { margin: 0 auto 0 0; font: 700 16px/1.25 var(--p-sans); }
+.sect > .sb { padding: 6px 18px 17px; }
+.sect .hint { font-size: 12px; color: var(--p-dim); margin: 8px 0 0; }
+.facts2 { display: grid; grid-template-columns: 190px 1fr; gap: 7px 16px; font-size: 14px; }
+.facts2 span:nth-child(odd) { color: var(--p-dim); }
+.btn-o { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; border: 1px solid var(--p-line2); border-radius: 6px; padding: 0 10px; font: 700 12px/1 var(--p-sans); background: var(--p-card); }
+/* the season's figures band (LeagueSeason .band) */
+.sband { display: grid; grid-template-columns: repeat(6, 1fr); background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; overflow: hidden; }
+.sband > div { padding: 12px 16px; border-left: 1px solid var(--p-line); display: grid; gap: 2px; }
+.sband > div:first-child { border-left: 0; }
+.sband .lab { font: 700 11px/1.2 var(--p-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); }
+.sband .val { font: 700 22px/1.2 var(--p-sans); font-variant-numeric: tabular-nums; }
+.sband .val.amb { color: var(--p-amber); }
+.sband .hn { font-size: 12px; color: var(--p-dim); }
+/* the season list (List view) */
+.tf { border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); overflow: hidden; }
+.wk { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink2); padding: 8px 14px; background: var(--p-fill); }
+.gr { display: grid; grid-template-columns: 120px 90px 1fr 220px; gap: 10px; padding: 9px 14px; border-top: 1px solid var(--p-line); align-items: center; }
+.gr .dim { color: var(--p-ink2); }
+.gr .pr { color: var(--p-ink2); }
+.fold { display: inline-flex; align-items: center; gap: 6px; color: var(--p-olive); font-weight: 650; font-size: 14px; }
+.fold .ic { width: 14px; height: 14px; }
+.ecard { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; padding: 24px 22px; display: grid; gap: 8px; justify-items: start; }
+.ecard .ei { width: 28px; height: 28px; color: var(--p-dim); }
+.ecard .et { font: 700 16px/1.3 var(--p-sans); }
+.ecard p { margin: 0; color: var(--p-ink2); max-width: 62ch; }
+/* windows (KitDialog) */
+.win { background: var(--p-card); border-radius: 12px; border: 1px solid var(--p-line2); font: 14px/1.45 var(--p-sans); color: var(--p-ink); }
+.win.med { width: 640px; }
+.whd { display: flex; align-items: flex-start; gap: 12px; padding: 18px 22px 14px; border-bottom: 1px solid var(--p-line); }
+.whd h4 { margin: 0; font: 700 19px/1.25 var(--p-sans); }
+.weye { display: block; font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); margin-bottom: 4px; }
+.whd .x { margin-left: auto; color: var(--p-dim); font-size: 20px; line-height: 1; }
+.wbd { padding: 16px 22px 18px; display: grid; gap: 12px; }
+.wbd p { margin: 0; }
+.wft { display: flex; align-items: center; gap: 10px; padding: 12px 22px; border-top: 1px solid var(--p-line); }
+.wft .fs { flex: 1; color: var(--p-ink2); font-size: 13px; min-width: 0; }
+.hint { color: var(--p-ink2); font-size: 13.5px; }
+/* phone parts */
+.php { display: grid; gap: 10px; padding: 12px 14px 18px; }
+.phbar { display: flex; align-items: center; gap: 10px; padding: 12px 14px 0; background: var(--p-card); }
+.phbar .bk { width: 32px; height: 32px; display: grid; place-items: center; color: var(--p-ink2); }
+.phbar h2 { margin: 0; font: 700 18px/1.2 var(--p-sans); flex: 1; }
+.phtab { display: flex; gap: 18px; padding: 10px 14px 0; background: var(--p-card); border-bottom: 1px solid var(--p-line); font-weight: 600; font-size: 13.5px; color: var(--p-dim); white-space: nowrap; overflow: hidden; }
+.phtab span { padding-bottom: 9px; border-bottom: 2px solid transparent; }
+.phtab .on { color: var(--p-ink); border-bottom-color: var(--p-olive); }
+.glyph { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; color: var(--p-ink2); }
+.glyph .ic { width: 20px; height: 20px; }
+.hbp { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 10px; border: 1px solid var(--p-line2); border-radius: 6px; background: var(--p-card); font-weight: 700; font-size: 13px; }
+.hbp .ic { color: var(--p-dim); }
+.btn.ph { min-height: 44px; }
+.frows { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.frows > div { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 14px 7px 18px; border-top: 1px solid var(--p-line); }
+.frows > div:first-child { border-top: 0; }
+.frows .t { font-weight: 600; flex: 1; }
+.frows .f { font-weight: 700; font-variant-numeric: tabular-nums; }
+.frows .f.amb { color: var(--p-amber); }
+.frows .ch { width: 16px; color: var(--p-dim); display: grid; place-items: center; }
+.frows .ch .ic { width: 15px; height: 15px; }
+.trows { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.trow { padding: 8px 14px 10px 18px; border-top: 1px solid var(--p-line); display: grid; gap: 4px; }
+.trow:first-child { border-top: 0; }
+.trow .hd { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 15px; }
+.trow .hd .ic { color: var(--p-dim); width: 16px; height: 16px; }
+.fg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px 8px; }
+.fg div { display: grid; gap: 0; }
+.fg .l { font: 600 11px/1.25 var(--p-sans); color: var(--p-dim); white-space: nowrap; }
+.fg .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+.trow .nx { font-size: 13px; color: var(--p-ink2); }
+.trow .nx b { color: var(--p-ink); font-weight: 600; }
+.dnav { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border: 1px solid var(--p-line2); border-radius: 999px; background: var(--p-card); padding: 0 6px; font-weight: 600; font-size: 13.5px; }
+.dnav span:first-child, .dnav span:last-child { width: 36px; display: grid; place-items: center; color: var(--p-ink2); }
+.dayf { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.dayf .dh { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink2); padding: 9px 14px; border-bottom: 1px solid var(--p-line); }
+.dayf .dr { display: grid; grid-template-columns: 70px 1fr; gap: 2px 10px; padding: 9px 14px; border-top: 1px solid var(--p-line); font-size: 13.5px; }
+.dayf .dh + .dr { border-top: 0; }
+.dayf .dr .pl2 { grid-column: 2; color: var(--p-ink2); font-size: 12.5px; }
+.foldline { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--gone); z-index: 3; }
+.foldline span { position: absolute; right: 8px; top: -22px; font: 700 10.5px/1 var(--doc-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--gone); background: var(--p-paper); padding: 4px 6px; border-radius: 4px; border: 1px solid var(--gone); }
+.scrim { position: absolute; inset: 0; background: var(--p-scrim); z-index: 2; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: var(--p-card); border: 1px solid var(--p-line2); border-bottom: 0; border-radius: 18px 18px 0 0; padding: 6px 8px 14px; }
+.sheet .grab { width: 38px; height: 4px; border-radius: 2px; background: var(--p-line2); margin: 4px auto 8px; }
+.sheet .sh2 { font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); padding: 4px 10px 8px; }
+.sheet .mi { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 10px; border-radius: 9px; }
+.sheet .mi .ic { color: var(--p-olive); width: 16px; height: 16px; }
+.sheet .mi .ml { flex: 1; font-weight: 650; }
+.sheet .mi .mv { color: var(--p-ink2); font-size: 13px; }
+.sheet .mi .ck { color: var(--p-olive); width: 15px; height: 15px; }
+.sheet .sub { display: grid; padding: 0 6px 4px 30px; }
+.sheet .sub span { position: relative; min-height: 44px; display: flex; align-items: center; padding-left: 16px; color: var(--p-ink2); }
+.sheet .sub span.on { color: var(--p-ink); font-weight: 600; }
+.sheet .sub span.on::before { content: ""; position: absolute; left: 2px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--p-olive); }
+.sheet .rule { border-top: 1px solid var(--p-line); margin: 4px 6px; }
+/* the Overview, reordered by the toggle (ask 8) */
+.ov { display: flex; flex-direction: column; gap: 12px; padding: 16px 28px 22px; }
+.ov > * { order: 10; }
+.ov .o-sub { order: 1; } .ov .o-band { order: 2; } .ov .o-season { order: 3; } .ov .o-reg { order: 4; } .ov .o-div { order: 5; } .ov .o-sch { order: 6; } .ov .o-doors { order: 7; }
+.ov[data-ord="rec"] .o-sch { order: 3; } .ov[data-ord="rec"] .o-season { order: 4; } .ov[data-ord="rec"] .o-reg { order: 5; } .ov[data-ord="rec"] .o-div { order: 6; }
+.o-sch { outline: 2px solid var(--new); outline-offset: 3px; border-radius: 8px; }
+.rare { color: var(--p-ink2); font-size: 13.5px; }
+.rare .lk { color: var(--p-olive); font-weight: 650; }
+.phsec .rw { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px 8px 18px; border-top: 1px solid var(--p-line); }
+.phsec .rw:first-child { border-top: 0; }
+.phsec .rw .tt { flex: 1; display: grid; }
+.phsec .rw .tt b { font-weight: 650; }
+.phsec .rw .tt span { font-size: 12px; color: var(--p-dim); }
+.phsec .rw .tr { font-size: 13px; font-weight: 600; color: var(--p-ink2); white-space: nowrap; }
+.phsec .rw .tr.amb { color: var(--p-amber); }
+.phsec .rw .ic { color: var(--p-dim); width: 15px; height: 15px; }
+.xl { border: 1px solid var(--p-line2); border-radius: 8px; overflow: hidden; background: #fff; font: 12px/1.3 Calibri, "Segoe UI", system-ui, sans-serif; color: #222; width: 620px; }
+.xl table { border-collapse: collapse; width: 100%; }
+.xl td, .xl th { border: 1px solid #DADCE0; padding: 4px 6px; text-align: left; white-space: nowrap; }
+.xl th { background: #F3F4F6; font-weight: 700; }
+.xl .tabs { display: flex; gap: 2px; background: #F3F4F6; border-top: 1px solid #DADCE0; padding: 0 6px; }
+.xl .tabs span { padding: 5px 12px; color: #555; }
+.xl .tabs .on { background: #fff; color: #1D6F42; font-weight: 700; border-bottom: 2px solid #1D6F42; }
+/* asks */
+.asks { display: grid; gap: 12px; max-width: 1000px; }
+.ask { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.ask h3 { margin: 0; font-size: 16px; }
+.ask p { margin: 0; color: var(--muted); }
+.ask p b { color: var(--fg); font-weight: 600; }
+.ask label { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.ask label input { margin-top: 4px; flex: none; accent-color: var(--accent); }
+.ask label b { font-weight: 600; }
+.ask .rc { font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--new); margin-left: 6px; }
+.ask .see { justify-self: start; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 6px; padding: 5px 10px; font: 600 12.5px var(--doc-font); cursor: pointer; }
+.ask textarea { width: 100%; min-height: 52px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--doc-font); padding: 8px 10px; resize: vertical; }
+.copyrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+#out { width: 100%; min-height: 150px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+dialog { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--fg); max-width: 560px; padding: 18px 20px; }
+dialog::backdrop { background: rgba(10, 15, 20, 0.45); }
+dialog h3 { margin: 0 0 6px; font-size: 17px; }
+dialog p { margin: 0 0 10px; color: var(--muted); }
+dialog .close { margin-top: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 8px; padding: 7px 14px; font: 600 13px var(--doc-font); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="range" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM16 2v4M8 2v4M3 10h18M17 14h-6M13 18H7M7 14h.01M17 18h.01"/></symbol>
+  <symbol id="act" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+  <symbol id="dl" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><path fill="currentColor" d="M5 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm7 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm7 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div class="doc">
+  <header class="dochead">
+    <span class="eyebrow">Scheduling, end to end · Stage 2 · see the schedule by team · drawings for ruling</span>
+    <h1>A house league division, team by team</h1>
+    <p>The Schedule tab’s By team view, the four figures, the Team filter and the Overview’s Schedules table. Screen E and the Overview table were ruled on 2026-11-27 and stay binding. This page draws what they left open: the phone, mid-season, the early states, who reads it, and the Overview as a whole page. Nine asks are on the last tab. Nothing here is built. Every sentence is a placeholder until /marketing reads it.</p>
+  </header>
+
+  <nav class="stabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-tab="tab" aria-selected="true">1 · The Schedule tab</button>
+    <button type="button" role="tab" data-tab="mid" aria-selected="false">2 · Mid-season</button>
+    <button type="button" role="tab" data-tab="early" aria-selected="false">3 · Before it is all there</button>
+    <button type="button" role="tab" data-tab="who" aria-selected="false">4 · Who reads it</button>
+    <button type="button" role="tab" data-tab="phone" aria-selected="false">5 · On a phone</button>
+    <button type="button" role="tab" data-tab="ov" aria-selected="false">6 · The season’s Overview</button>
+    <button type="button" role="tab" data-tab="asks" aria-selected="false">7 · Asks</button>
+  </nav>
+
+  <!-- ═════════════ 1 · THE SCHEDULE TAB ═════════════ -->
+  <section data-panel="tab">
+    <div class="viewrow"><div class="vgroup"><span>View</span><div class="seg" data-grp="t1"><button type="button" aria-pressed="true" data-val="all">Before and after</button><button type="button" aria-pressed="false" data-val="after">Only the new screen</button></div></div></div>
+    <p class="lede">The whole tab at a computer’s width (1,280px, true size) on <b>Thursday, May 27, 2027</b>. U12 has six teams and its 39 draft games are saved, 13 Tuesdays at Lions Park with two start times. Its practices are handed out, Thursdays. The season starts Tuesday, June 1. Screen E of the walk, drawn this time from the controls that ship.</p>
+    <div class="stage">
+      <div data-in="t1" data-on="all">
+        <div class="lbl before">Before · as it ships today</div>
+        <div class="fscroll"><div class="fr desk">
+          <div class="pbar"><span class="back">← Seasons</span><h2>Summer 2027 <small>▾</small></h2><span class="facts">House league</span><span class="chip">Starts Jun 1</span></div>
+          <div class="stab"><span>Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span class="on">Schedule</span><span>Standings</span><span>Money</span><span>Email families</span></div>
+          <div class="pg">
+            <div class="ta"><span class="chip">Draft</span><span class="sp"></span><span class="btn"><svg class="ic"><use href="#act"/></svg><span class="score">96</span> Schedule health</span><span class="btn lime">Publish schedule</span></div>
+            <div class="tline"><svg class="ic"><use href="#cal"/></svg><span>Games: 4.5 hours a week · Practice time: 3 hours a week. From <b>Summer diamonds 2027</b>.</span><span class="udoor">House league’s time →</span></div>
+            <div class="tb"><span class="pl"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="sw"><span class="on">List</span><span>Week</span><span>Month</span></span><span class="sp"></span><span class="ms">Show<svg class="ic"><use href="#down"/></svg></span><span class="btn"><svg class="ic"><use href="#dl"/></svg>Export</span><span class="btn lime"><svg class="ic" style="color:inherit"><use href="#plus"/></svg>Add Event<svg class="ic" style="color:inherit;width:12px"><use href="#down"/></svg></span><span class="btn">Tools<svg class="ic" style="width:12px"><use href="#down"/></svg></span></div>
+            <div class="tf">
+              <div class="wk">Jun 1 – 7</div>
+              <div class="gr"><span>Tue, Jun 1</span><span>6:00 p.m.</span><span><b>Twins</b> vs <b>Cubs</b></span><span class="dim">Lions Park, Diamond 1</span></div>
+              <div class="gr"><span>Tue, Jun 1</span><span>6:00 p.m.</span><span><b>Rays</b> vs <b>Reds</b></span><span class="dim">Lions Park, Diamond 2</span></div>
+              <div class="gr"><span>Tue, Jun 1</span><span>7:30 p.m.</span><span><b>Jays</b> vs <b>Mets</b></span><span class="dim">Lions Park, Diamond 1</span></div>
+              <div class="gr"><span>Thu, Jun 3</span><span>6:00 p.m.</span><span><b>Practices</b>, 6 teams</span><span class="dim">Lions Park, Diamond 1</span></div>
+              <div class="wk">Jun 8 – 14</div>
+              <div class="gr"><span>Tue, Jun 8</span><span>6:00 p.m.</span><span><b>Mets</b> vs <b>Rays</b></span><span class="dim">Lions Park, Diamond 1</span></div>
+            </div>
+            <p class="cap" style="margin:0;color:var(--p-dim)">The per-team table is a fold at the foot of the Schedule health window, every division at once. Nothing on the tab counts a team’s games, opponents or practices.</p>
+          </div>
+        </div></div>
+      </div>
+
+      <div>
+        <div class="lbl after">After · By team, with the four figures under the toolbar<button type="button" class="pin" data-goto="a1">1</button><button type="button" class="pin" data-goto="a2">2</button><button type="button" class="pin" data-goto="a3">3</button></div>
+        <div class="fscroll"><div class="fr desk">
+          <div class="pbar"><span class="back">← Seasons</span><h2>Summer 2027 <small>▾</small></h2><span class="facts">House league</span><span class="chip">Starts Jun 1</span></div>
+          <div class="stab"><span>Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span class="on">Schedule</span><span>Standings</span><span>Money</span><span>Email families</span></div>
+          <div class="pg">
+            <div class="ta"><span class="chip">Draft</span><span class="sp"></span><span class="btn"><svg class="ic"><use href="#act"/></svg><span class="score">96</span> Schedule health</span><span class="btn lime">Publish schedule</span><button type="button" class="pin same" data-goto="a8">8</button></div>
+            <div class="tline"><svg class="ic"><use href="#cal"/></svg><span>Games: 4.5 hours a week · Practice time: 3 hours a week. From <b>Summer diamonds 2027</b>.</span><span class="udoor">House league’s time →</span></div>
+            <div class="tb"><span class="pl"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="pl"><span class="k">View</span><b>By team</b><svg class="ic"><use href="#down"/></svg></span><button type="button" class="pin" data-goto="a1">1</button><span class="sp"></span><span class="btn"><svg class="ic"><use href="#dl"/></svg>Export</span><span class="btn lime"><svg class="ic" style="color:inherit"><use href="#plus"/></svg>Add Event<svg class="ic" style="color:inherit;width:12px"><use href="#down"/></svg></span><span class="btn">Tools<svg class="ic" style="width:12px"><use href="#down"/></svg></span></div>
+            <div class="tb"><div class="jb"><div><span class="lab">Games</span><span class="val">39</span></div><div><span class="lab">Each team</span><span class="val">13</span></div><div><span class="lab">Open game slots</span><span class="val">0</span></div><div class="door"><span class="lab">Practices</span><span class="val">1 a week</span></div></div><button type="button" class="pin" data-goto="a2">2</button></div>
+            <div class="tw"><table class="kt">
+              <thead><tr><th rowspan="2">Team</th><th class="num" rowspan="2">Games</th><th class="num" rowspan="2">Home</th><th class="num" rowspan="2">Away</th><th class="num" rowspan="2">Opponents</th><th class="grp" colspan="2">Games starting at</th><th class="num" rowspan="2">Practices</th><th rowspan="2">Next game</th><th rowspan="2">Against</th><th class="go" rowspan="2"></th></tr><tr><th class="num t2">6:00 p.m.</th><th class="num t2">7:30 p.m.</th></tr></thead>
+              <tbody>
+                <tr><td class="nm">Cubs</td><td class="num">13</td><td class="num">6</td><td class="num">7</td><td class="num">5 of 5</td><td class="num">9</td><td class="num">4</td><td class="num">13</td><td>Tue, Jun 1, 6:00 p.m.</td><td>at Twins</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                <tr><td class="nm">Jays</td><td class="num">13</td><td class="num">7</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">9</td><td class="num">4</td><td class="num">13</td><td>Tue, Jun 1, 7:30 p.m.</td><td>vs Mets</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                <tr><td class="nm">Mets</td><td class="num">13</td><td class="num">6</td><td class="num">7</td><td class="num">5 of 5</td><td class="num">9</td><td class="num">4</td><td class="num">13</td><td>Tue, Jun 1, 7:30 p.m.</td><td>at Jays</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                <tr><td class="nm">Rays</td><td class="num">13</td><td class="num">6</td><td class="num">7</td><td class="num">5 of 5</td><td class="num">8</td><td class="num">5</td><td class="num">13</td><td>Tue, Jun 1, 6:00 p.m.</td><td>vs Reds</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                <tr><td class="nm">Reds</td><td class="num">13</td><td class="num">7</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">8</td><td class="num">5</td><td class="num">13</td><td>Tue, Jun 1, 6:00 p.m.</td><td>at Rays</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                <tr><td class="nm">Twins</td><td class="num">13</td><td class="num">7</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">9</td><td class="num">4</td><td class="num">13</td><td>Tue, Jun 1, 6:00 p.m.</td><td>vs Cubs</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+              </tbody></table></div>
+            <div class="tb"><span class="fold"><svg class="ic"><use href="#down"/></svg>Who plays whom</span><button type="button" class="pin" data-goto="a5">5</button><span class="cap" style="margin:0;color:var(--p-dim)">(drawn open on tab 2)</span><button type="button" class="pin re" data-goto="a4">4</button></div>
+          </div>
+        </div></div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <div class="lbl after">The View pill, open<button type="button" class="pin" data-goto="a1">1</button></div>
+          <div class="fr" style="width:520px;height:250px"><div class="pg">
+            <div class="tb"><span class="pl"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="pl open"><span class="k">View</span><b>By team</b><svg class="ic"><use href="#up"/></svg></span><span class="sp"></span><span class="btn"><svg class="ic"><use href="#dl"/></svg>Export</span></div>
+            <div class="dd" style="left:118px;top:62px"><span>List</span><span>Week</span><span>Month</span><span class="on">By team</span></div>
+          </div></div>
+        </div>
+        <div>
+          <div class="lbl after">The Team filter, open, on List<button type="button" class="pin" data-goto="a6">6</button></div>
+          <div class="fr" style="width:560px;height:330px"><div class="pg">
+            <div class="tb"><span class="pl"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="pl"><span class="k">View</span><b>List</b><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="ms open"><span class="k">Team</span><svg class="ic"><use href="#up"/></svg></span><span class="ms">Show<svg class="ic"><use href="#down"/></svg></span></div>
+            <div class="dd" style="right:100px;top:62px"><span class="on">All teams</span><span>Cubs</span><span>Jays</span><span>Mets</span><span>Rays</span><span>Reds</span><span>Twins</span></div>
+          </div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="lbl after">List, with Twins picked (where a Twins row on By team lands)<button type="button" class="pin" data-goto="a6">6</button><button type="button" class="pin" data-goto="a7">7</button></div>
+        <div class="fscroll"><div class="fr desk"><div class="pg">
+          <div class="tb"><span class="pl"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="pl"><span class="k">View</span><b>List</b><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="ms on"><span class="k">Team</span><b>Twins</b><svg class="ic"><use href="#down"/></svg></span><span class="ms">Show<svg class="ic"><use href="#down"/></svg></span><span class="btn"><svg class="ic"><use href="#dl"/></svg>Export</span><span class="btn lime"><svg class="ic" style="color:inherit"><use href="#plus"/></svg>Add Event<svg class="ic" style="color:inherit;width:12px"><use href="#down"/></svg></span><span class="btn">Tools<svg class="ic" style="width:12px"><use href="#down"/></svg></span></div>
+          <div class="tb"><div class="jb"><div><span class="lab">Games</span><span class="val">39</span></div><div><span class="lab">Each team</span><span class="val">13</span></div><div><span class="lab">Open game slots</span><span class="val">0</span></div><div class="door"><span class="lab">Practices</span><span class="val">1 a week</span></div></div></div>
+          <div class="tf">
+            <div class="wk">Jun 1 – 7</div>
+            <div class="gr"><span>Tue, Jun 1</span><span>6:00 p.m.</span><span><b>Twins</b> vs <b>Cubs</b></span><span class="dim">Lions Park, Diamond 1</span></div>
+            <div class="gr"><span>Thu, Jun 3</span><span>6:00 p.m.</span><span class="pr">Twins practice</span><span class="dim">Lions Park, Diamond 1</span></div>
+            <div class="wk">Jun 8 – 14</div>
+            <div class="gr"><span>Tue, Jun 8</span><span>7:30 p.m.</span><span><b>Reds</b> vs <b>Twins</b></span><span class="dim">Lions Park, Diamond 1</span></div>
+            <div class="gr"><span>Thu, Jun 10</span><span>7:00 p.m.</span><span class="pr">Twins practice</span><span class="dim">Lions Park, Diamond 1</span></div>
+            <div class="wk">Jun 15 – 21</div>
+            <div class="gr"><span>Tue, Jun 15</span><span>6:00 p.m.</span><span><b>Twins</b> vs <b>Jays</b></span><span class="dim">Lions Park, Diamond 2</span></div>
+            <div class="gr"><span>Thu, Jun 17</span><span>8:00 p.m.</span><span class="pr">Twins practice</span><span class="dim">Lions Park, Diamond 1</span></div>
+          </div>
+        </div></div></div>
+      </div>
+
+      <div class="notes">
+        <button type="button" class="nt re" id="a1"><span class="nn">1</span><b>The View pill, four views</b><span class="tag">Reshaped · ruled</span><span class="tx">Your rule: the white switch holds up to three views, and the olive View pill takes over past that. By team makes four, so the switch becomes the pill. It is the same control as the Division filter beside it and as the club schedule page’s View, and it opens the same way: a white list, the chosen view marked with the olive dot. Team and Show are absent on By team because there they would hide teams from a table whose job is to show them all.</span></button>
+        <button type="button" class="nt new" id="a2"><span class="nn">2</span><b>The four figures</b><span class="tag">New · ruled</span><span class="tx">The club schedule page’s joined band, four tiles: Games, Each team, Open game slots, Practices. About 56px tall, under the toolbar, on every view, once the division has games. The arrow after a label means the tile opens something. Practices opens Practice time, for someone who runs the season. Open game slots opens the list of them while there are any; at 0 it is a plain figure. The things that need a look stay on the Schedule health button, which already counts them.</span></button>
+        <button type="button" class="nt new" id="a3"><span class="nn">3</span><b>By team</b><span class="tag">New · ruled</span><span class="tx">One row a team. Opponents reads “5 of 5”: the teams it meets out of the teams it could meet. A figure that is off reads amber: Games against the division’s plan, Home and Away further apart than the season allows, Opponents short of every team, Practices below the team with the most. Those tests are the ones Schedule health already makes, worked out by the same piece of the product, so this table and the health window can never disagree. Pressing a row opens List with that team picked. The team’s name and one chevron, as every kit table has it.</span></button>
+        <button type="button" class="nt re" id="a4"><span class="nn">4</span><b>A column for each start time</b><span class="tag">Ask 1</span><span class="tx">Screen E had one column, Late games. Nothing in house league says what “late” means today, so this drawing shows the recommendation: a column for each start time, the way Practice time’s ruled table counts practices. With two start times you read 9 and 4 for the Cubs. The times sit under one heading, “Games starting at”, so they keep their lowercase “p.m.” (the clock rule has no carve-out for table headings, which are otherwise in capitals). Tab 3 draws a division with three, and what happens past three.</span></button>
+        <button type="button" class="nt new" id="a5"><span class="nn">5</span><b>Who plays whom</b><span class="tag">New · ruled</span><span class="tx">A fold under the table that opens the grid from screen D. It matters most once the season is under way, when a cancellation or a hand-added game leaves two teams meeting once and two others four times. Drawn open on tab 2.</span></button>
+        <button type="button" class="nt re" id="a6"><span class="nn">6</span><b>The Team filter</b><span class="tag">New · ask 9</span><span class="tx">On List, Week and Month. Screen E put it beside Division, drawn the same way. Your toolbar rules (built and checked by the build) put anything that narrows a list to the right of the gap, beside Show, with the narrowing pill’s squarer corners. Division chooses what you read and is always set; Team narrows it and rests at All teams. So it is drawn here beside Show: white at rest, the olive tint once a team is picked. Ask 9 puts the choice to you. It narrows the view to that team’s games and its own practices. A link can open the tab on one team, the way a notice’s link opens it on one division.</span></button>
+        <button type="button" class="nt same" id="a7"><span class="nn">7</span><b>The figures stay the division’s</b><span class="tag">Unchanged</span><span class="tx">With Twins picked, the four figures still count U12, not the Twins. The Twins’ own counts are their row on By team. A band that changed with the filter would make Games read 13 here and 39 one press later.</span></button>
+        <button type="button" class="nt same" id="a8"><span class="nn">8</span><b>Kept as it ships</b><span class="tag">Unchanged</span><span class="tx">The Draft chip, Schedule health, Publish schedule, the time line, Export, Add Event and Tools. Stage 1 rewrites the time line’s words and takes Export away while a division has no games; this stage draws neither. Two lime buttons ship on this tab today (Publish schedule and Add Event), and a third, Changes to send, appears once a published division has changes waiting. On a phone, Publish and + are both lime. That breaks the one-lime rule. It is not part of this stage, and it is reported here so it is not lost.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ 2 · MID-SEASON ═════════════ -->
+  <section data-panel="mid" hidden>
+    <p class="lede"><b>Wednesday, July 14, 2027.</b> Seven Tuesdays are played. Rays vs Mets on June 15 was postponed and is waiting for a new date. Reds vs Cubs on June 29 was rained out and cancelled, and has no make-up yet. The club has given U12 one more morning, Saturday, August 28: three slots. U12’s schedule went to its families on May 28.</p>
+    <div class="stage">
+      <div>
+        <div class="lbl after">By team, mid-season<button type="button" class="pin" data-goto="b1">1</button><button type="button" class="pin" data-goto="b2">2</button><button type="button" class="pin" data-goto="b3">3</button><button type="button" class="pin" data-goto="b4">4</button></div>
+        <div class="fscroll"><div class="fr desk">
+          <div class="pbar"><span class="back">← Seasons</span><h2>Summer 2027 <small>▾</small></h2><span class="facts">House league</span><span class="chip good">Playing now</span></div>
+          <div class="stab"><span>Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span class="on">Schedule</span><span>Standings</span><span>Money</span><span>Email families</span></div>
+          <div class="pg">
+            <div class="ta"><span class="chip good">Published</span><span class="sp"></span><span class="btn"><svg class="ic"><use href="#act"/></svg><span class="score">88</span> Schedule health<span class="badge">3</span></span><span class="btn">Close a place</span></div>
+            <div class="tline"><svg class="ic"><use href="#cal"/></svg><span>Games: 4.5 hours a week · Practice time: 3 hours a week. From <b>Summer diamonds 2027</b>.</span><span class="udoor">House league’s time →</span></div>
+            <div class="tline"><span>Told 72 families on May 28.</span></div>
+            <div class="tb"><span class="pl"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="pl"><span class="k">View</span><b>By team</b><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="btn"><svg class="ic"><use href="#dl"/></svg>Export</span><span class="btn lime"><svg class="ic" style="color:inherit"><use href="#plus"/></svg>Add Event<svg class="ic" style="color:inherit;width:12px"><use href="#down"/></svg></span><span class="btn">Tools<svg class="ic" style="width:12px"><use href="#down"/></svg></span></div>
+            <div class="tb"><div class="jb"><div><span class="lab">Played</span><span class="val">19 of 38</span></div><div><span class="lab">Each team</span><span class="val amb">12 to 13</span></div><div class="door"><span class="lab">Open game slots</span><span class="val">3</span></div><div class="door"><span class="lab">Practices</span><span class="val">1 a week</span></div></div><button type="button" class="pin" data-goto="b1">1</button><button type="button" class="pin" data-goto="b3">3</button></div>
+            <div class="tw"><table class="kt">
+              <thead><tr><th rowspan="2">Team</th><th class="num" rowspan="2">Games</th><th class="num" rowspan="2">Played</th><th class="num" rowspan="2">Postponed</th><th class="num" rowspan="2">Home</th><th class="num" rowspan="2">Away</th><th class="num" rowspan="2">Opponents</th><th class="grp" colspan="2">Games starting at</th><th class="num" rowspan="2">Practices</th><th rowspan="2">Next game</th><th rowspan="2">Against</th><th class="go" rowspan="2"></th></tr><tr><th class="num t2">6:00 p.m.</th><th class="num t2">7:30 p.m.</th></tr></thead>
+              <tbody>
+                <tr><td class="nm">Cubs</td><td class="num amb">12</td><td class="num">6</td><td class="num dim">–</td><td class="num">6</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">8</td><td class="num">4</td><td class="num">13</td><td>Tue, Jul 20, 6:00 p.m.</td><td>vs Mets</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                <tr><td class="nm">Jays</td><td class="num">13</td><td class="num">7</td><td class="num dim">–</td><td class="num">7</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">9</td><td class="num">4</td><td class="num">13</td><td>Tue, Jul 20, 6:00 p.m.</td><td>vs Reds</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                <tr><td class="nm">Mets</td><td class="num">13</td><td class="num">6</td><td class="num amb">1</td><td class="num">6</td><td class="num">7</td><td class="num">5 of 5</td><td class="num">9</td><td class="num">3</td><td class="num">13</td><td>Tue, Jul 20, 6:00 p.m.</td><td>at Cubs</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                <tr><td class="nm">Rays</td><td class="num">13</td><td class="num">6</td><td class="num amb">1</td><td class="num">6</td><td class="num">7</td><td class="num">5 of 5</td><td class="num">8</td><td class="num">4</td><td class="num">13</td><td>Tue, Jul 20, 7:30 p.m.</td><td>at Twins</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                <tr><td class="nm">Reds</td><td class="num amb">12</td><td class="num">6</td><td class="num dim">–</td><td class="num">6</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">7</td><td class="num">5</td><td class="num">13</td><td>Tue, Jul 20, 6:00 p.m.</td><td>at Jays</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                <tr><td class="nm">Twins</td><td class="num">13</td><td class="num">7</td><td class="num dim">–</td><td class="num">7</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">9</td><td class="num">4</td><td class="num">13</td><td>Tue, Jul 20, 7:30 p.m.</td><td>vs Rays</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+              </tbody></table></div>
+            <div class="tb"><span class="fold"><svg class="ic"><use href="#up"/></svg>Who plays whom</span><button type="button" class="pin" data-goto="b4">4</button></div>
+            <div class="tw" style="max-width:720px"><table class="kt mx">
+              <thead><tr><th>Times they meet</th><th>Cubs</th><th>Jays</th><th>Mets</th><th>Rays</th><th>Reds</th><th>Twins</th></tr></thead>
+              <tbody>
+                <tr><td class="nm">Cubs</td><td class="self">–</td><td>3</td><td>2</td><td>3</td><td class="amb">1</td><td>3</td></tr>
+                <tr><td class="nm">Jays</td><td>3</td><td class="self">–</td><td>3</td><td>2</td><td>3</td><td>2</td></tr>
+                <tr><td class="nm">Mets</td><td>2</td><td>3</td><td class="self">–</td><td>3</td><td>2</td><td>3</td></tr>
+                <tr><td class="nm">Rays</td><td>3</td><td>2</td><td>3</td><td class="self">–</td><td>3</td><td>2</td></tr>
+                <tr><td class="nm">Reds</td><td class="amb">1</td><td>3</td><td>2</td><td>3</td><td class="self">–</td><td>3</td></tr>
+                <tr><td class="nm">Twins</td><td>3</td><td>2</td><td>3</td><td>2</td><td>3</td><td class="self">–</td></tr>
+              </tbody></table></div>
+          </div>
+        </div></div>
+      </div>
+
+      <div>
+        <div class="lbl after">Open game slots, opened from its figure<button type="button" class="pin" data-goto="b3">3</button></div>
+        <div class="win med">
+          <div class="whd"><div><span class="weye">Summer 2027 · U12</span><h4>Open game slots</h4></div><span class="x">×</span></div>
+          <div class="wbd">
+            <p class="hint">U12’s game time from today on that no game holds.</p>
+            <div class="tw"><table class="kt">
+              <thead><tr><th>Date</th><th>Time</th><th>Place</th></tr></thead>
+              <tbody>
+                <tr><td>Sat, Aug 28</td><td>10:00–11:30 a.m.</td><td>Lions Park, Diamond 1</td></tr>
+                <tr><td>Sat, Aug 28</td><td>10:00–11:30 a.m.</td><td>Lions Park, Diamond 2</td></tr>
+                <tr><td>Sat, Aug 28</td><td>11:30 a.m.–1:00 p.m.</td><td>Lions Park, Diamond 1</td></tr>
+              </tbody></table></div>
+          </div>
+          <div class="wft"><span class="fs">Rays vs Mets is waiting for a new date.</span><span class="btn">Close</span></div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <button type="button" class="nt re" id="b1"><span class="nn">1</span><b>Games, once the season is under way</b><span class="tag">Ask 2</span><span class="tx">The recommendation, drawn. Games stays each team’s total on the schedule. A cancelled game leaves it, so the Cubs and the Reds read 12 against U12’s plan of 13. That is amber because something can still be done: a make-up fits in one of the open slots. Played joins from the first game played and counts games whose time has passed, scores or not, so a division that keeps no scores still reads right. In the band, Games becomes Played, 19 of 38, and Each team reads 12 to 13 in amber.</span></button>
+        <button type="button" class="nt new" id="b2"><span class="nn">2</span><b>Postponed</b><span class="tag">Ask 2</span><span class="tx">A column that joins only while a game in the division is waiting for a new date, amber because something needs doing. The Rays and the Mets each count that game in Games, and Next game skips it, since it has no date. The start-time columns leave it out for the same reason, which is why the Mets read 9 and 3. Once it has a new date the column goes.</span></button>
+        <button type="button" class="nt new" id="b3"><span class="nn">3</span><b>Open game slots</b><span class="tag">Ask 6</span><span class="tx">The division’s game time from today on that no game holds. The June 29 slot that the cancelled game held has passed, so it is not counted; a slot in the past cannot take a game. Above 0, the figure opens a window that lists them, and nothing more. Putting a game into one is Stage 5’s work, in the game’s own form. The window is a read, so everyone who reads the season can open it. Today, only the people who run the season are sent the slots at all.</span></button>
+        <button type="button" class="nt new" id="b4"><span class="nn">4</span><b>Who plays whom, open</b><span class="tag">New · ruled</span><span class="tx">The Cubs and the Reds now meet once, where every other pair meets two or three times, so that cell is amber. A postponed game still counts here: those two teams will still meet. Each row sums to that team’s Games. The fold opens under the table and pushes nothing above it.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ 3 · BEFORE IT IS ALL THERE ═════════════ -->
+  <section data-panel="early" hidden>
+    <p class="lede">Three states the ruled screen did not draw: games but no practices yet, no games at all, and a division with three start times. The third is ask 1.</p>
+    <div class="stage">
+      <div>
+        <div class="lbl after">U12 on Thursday, May 20: games saved, practices not handed out yet<button type="button" class="pin" data-goto="c1">1</button></div>
+        <div class="fscroll"><div class="fr desk"><div class="pg">
+          <div class="tb"><span class="pl"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="pl"><span class="k">View</span><b>By team</b><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="btn"><svg class="ic"><use href="#dl"/></svg>Export</span><span class="btn lime"><svg class="ic" style="color:inherit"><use href="#plus"/></svg>Add Event<svg class="ic" style="color:inherit;width:12px"><use href="#down"/></svg></span><span class="btn">Tools<svg class="ic" style="width:12px"><use href="#down"/></svg></span></div>
+          <div class="tb"><div class="jb"><div><span class="lab">Games</span><span class="val">39</span></div><div><span class="lab">Each team</span><span class="val">13</span></div><div><span class="lab">Open game slots</span><span class="val">0</span></div><div class="door"><span class="lab">Practices</span><span class="val q">None yet</span></div></div></div>
+          <div class="tw"><table class="kt">
+            <thead><tr><th rowspan="2">Team</th><th class="num" rowspan="2">Games</th><th class="num" rowspan="2">Home</th><th class="num" rowspan="2">Away</th><th class="num" rowspan="2">Opponents</th><th class="grp" colspan="2">Games starting at</th><th rowspan="2">Next game</th><th rowspan="2">Against</th><th class="go" rowspan="2"></th></tr><tr><th class="num t2">6:00 p.m.</th><th class="num t2">7:30 p.m.</th></tr></thead>
+            <tbody>
+              <tr><td class="nm">Cubs</td><td class="num">13</td><td class="num">6</td><td class="num">7</td><td class="num">5 of 5</td><td class="num">9</td><td class="num">4</td><td>Tue, Jun 1, 6:00 p.m.</td><td>at Twins</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+              <tr><td class="nm">Jays</td><td class="num">13</td><td class="num">7</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">9</td><td class="num">4</td><td>Tue, Jun 1, 7:30 p.m.</td><td>vs Mets</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+              <tr><td class="nm">Mets</td><td class="num">13</td><td class="num">6</td><td class="num">7</td><td class="num">5 of 5</td><td class="num">9</td><td class="num">4</td><td>Tue, Jun 1, 7:30 p.m.</td><td>at Jays</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+            </tbody></table></div>
+          <p class="cap" style="margin:0;color:var(--p-dim)">Three of six rows drawn.</p>
+        </div></div></div>
+      </div>
+
+      <div>
+        <div class="lbl after">U14, with no games yet<button type="button" class="pin" data-goto="c2">2</button></div>
+        <div class="fscroll"><div class="fr desk"><div class="pg">
+          <div class="tline"><svg class="ic"><use href="#cal"/></svg><span>U14 has no time from the club yet.</span><span class="udoor">House league’s time →</span></div>
+          <div class="tb"><span class="pl"><span class="k">Division</span><b>U14</b><svg class="ic"><use href="#down"/></svg></span><span class="pl"><span class="k">View</span><b>By team</b><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="btn lime"><svg class="ic" style="color:inherit"><use href="#plus"/></svg>Add Event<svg class="ic" style="color:inherit;width:12px"><use href="#down"/></svg></span><span class="btn">Tools<svg class="ic" style="width:12px"><use href="#down"/></svg></span></div>
+          <div class="ecard"><svg class="ei"><use href="#users"/></svg><span class="et">U14 has no games yet</span><p>Each team’s games, home and away, opponents and practices show here once it has some.</p></div>
+        </div></div></div>
+      </div>
+
+      <div>
+        <div class="lbl after">U10, with three start times (ask 1): the two ways to count<button type="button" class="pin re" data-goto="c3">3</button></div>
+        <div class="row2">
+          <div>
+            <div class="lbl">A · a column for each start time (recommended)</div>
+            <div class="fr" style="width:680px"><div class="pg"><div class="tw"><table class="kt">
+              <thead><tr><th rowspan="2">Team</th><th class="num" rowspan="2">Games</th><th class="num" rowspan="2">Home</th><th class="num" rowspan="2">Away</th><th class="grp" colspan="3">Games starting at</th></tr><tr><th class="num t2">5:30 p.m.</th><th class="num t2">7:00 p.m.</th><th class="num t2">8:30 p.m.</th></tr></thead>
+              <tbody>
+                <tr><td class="nm">Bears</td><td class="num">10</td><td class="num">5</td><td class="num">5</td><td class="num">3</td><td class="num">3</td><td class="num">4</td></tr>
+                <tr><td class="nm">Bees</td><td class="num">10</td><td class="num">5</td><td class="num">5</td><td class="num">4</td><td class="num">3</td><td class="num">3</td></tr>
+                <tr><td class="nm">Foxes</td><td class="num">10</td><td class="num">5</td><td class="num">5</td><td class="num">3</td><td class="num">3</td><td class="num">4</td></tr>
+                <tr><td class="nm">Hawks</td><td class="num">10</td><td class="num">5</td><td class="num">5</td><td class="num">4</td><td class="num">3</td><td class="num">3</td></tr>
+                <tr><td class="nm">Owls</td><td class="num">10</td><td class="num">5</td><td class="num">5</td><td class="num">3</td><td class="num">4</td><td class="num">3</td></tr>
+                <tr><td class="nm">Wolves</td><td class="num">10</td><td class="num">5</td><td class="num">5</td><td class="num">3</td><td class="num">4</td><td class="num">3</td></tr>
+              </tbody></table></div>
+              <p class="cap" style="margin:0;color:var(--p-dim)">Past three start times the columns become Earliest, In between and Latest: the first game of that day at that place, the last one, and the ones between.</p></div></div>
+          </div>
+          <div>
+            <div class="lbl">B · one Late games column, the day’s last start time</div>
+            <div class="fr" style="width:500px"><div class="pg"><div class="tw"><table class="kt">
+              <thead><tr><th>Team</th><th class="num">Games</th><th class="num">Home</th><th class="num">Away</th><th class="num">Late games</th></tr></thead>
+              <tbody>
+                <tr><td class="nm">Bears</td><td class="num">10</td><td class="num">5</td><td class="num">5</td><td class="num">4</td></tr>
+                <tr><td class="nm">Bees</td><td class="num">10</td><td class="num">5</td><td class="num">5</td><td class="num">3</td></tr>
+                <tr><td class="nm">Foxes</td><td class="num">10</td><td class="num">5</td><td class="num">5</td><td class="num">4</td></tr>
+                <tr><td class="nm">Hawks</td><td class="num">10</td><td class="num">5</td><td class="num">5</td><td class="num">3</td></tr>
+                <tr><td class="nm">Owls</td><td class="num">10</td><td class="num">5</td><td class="num">5</td><td class="num">3</td></tr>
+                <tr><td class="nm">Wolves</td><td class="num">10</td><td class="num">5</td><td class="num">5</td><td class="num">3</td></tr>
+              </tbody></table></div>
+              <p class="cap" style="margin:0;color:var(--p-dim)">The 5:30 and 7:00 p.m. games are not told apart.</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <button type="button" class="nt new" id="c1"><span class="nn">1</span><b>No practices yet</b><span class="tag">New</span><span class="tx">The Practices figure reads “None yet” and still opens Practice time for someone who runs the season, the place to hand them out. It is not amber: some leagues hold no practices, and a figure that stayed amber all season would teach people to ignore amber. The Practices column is absent until there are practices to count; a column of dashes says nothing.</span></button>
+        <button type="button" class="nt new" id="c2"><span class="nn">2</span><b>No games yet</b><span class="tag">New</span><span class="tx">No figures: a band of zeros is noise. By team shows the empty card that ships elsewhere in the kit, left-aligned with its icon above the title. The shipped time line already says U14 has no time. Export is absent here because Stage 1 takes it away while a division has no games. Stage 7 later puts the steps still to do in this place (ruling 14). Until then the card offers no door, since the door that applies (House league’s time, or Generate games once there is time) is already on the screen.</span></button>
+        <button type="button" class="nt re" id="c3"><span class="nn">3</span><b>What “late” means</b><span class="tag">Ask 1</span><span class="tx">Nothing in house league defines a late game today. Schedule health’s nearest fact is “the rarest time”, by weekday and part of the day. A counts every start time, as Practice time’s table does (ruled, screen F), so the two tables read alike and the heading says exactly what was counted. B keeps the one column but cannot tell 5:30 from 7:00. A third way, a set hour the league chooses, would need a new setting; it is not drawn.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ 4 · WHO READS IT ═════════════ -->
+  <section data-panel="who" hidden>
+    <div class="viewrow"><div class="vgroup"><span>Seat</span><div class="seg" data-grp="t4"><button type="button" aria-pressed="true" data-val="run">Runs the season</button><button type="button" aria-pressed="false" data-val="read">Reads it, a registrar</button><button type="button" aria-pressed="false" data-val="done">A finished season</button></div></div></div>
+    <p class="lede">The top of the tab from three seats. The first two are mid-season, July 14, as on tab 2. The third is the same season after it finished. Switch between them: only the doors change, and the figures stay the same.</p>
+    <div class="stage">
+      <div data-in="t4" data-on="run">
+        <div class="lbl after">Owner, admin or league admin · July 14</div>
+        <div class="fscroll"><div class="fr desk">
+          <div class="pbar"><span class="back">← Seasons</span><h2>Summer 2027 <small>▾</small></h2><span class="facts">House league</span><span class="chip good">Playing now</span></div>
+          <div class="pg">
+            <div class="ta"><span class="chip good">Published</span><span class="sp"></span><span class="btn"><svg class="ic"><use href="#act"/></svg><span class="score">88</span> Schedule health<span class="badge">3</span></span><span class="btn">Close a place</span></div>
+            <div class="tb"><span class="pl"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="pl"><span class="k">View</span><b>By team</b><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="btn"><svg class="ic"><use href="#dl"/></svg>Export</span><span class="btn lime"><svg class="ic" style="color:inherit"><use href="#plus"/></svg>Add Event<svg class="ic" style="color:inherit;width:12px"><use href="#down"/></svg></span><span class="btn">Tools<svg class="ic" style="width:12px"><use href="#down"/></svg></span></div>
+            <div class="tb"><div class="jb"><div><span class="lab">Played</span><span class="val">19 of 38</span></div><div><span class="lab">Each team</span><span class="val amb">12 to 13</span></div><div class="door"><span class="lab">Open game slots</span><span class="val">3</span></div><div class="door"><span class="lab">Practices</span><span class="val">1 a week</span></div></div></div>
+            <div class="tw"><table class="kt"><thead><tr><th rowspan="2">Team</th><th class="num" rowspan="2">Games</th><th class="num" rowspan="2">Played</th><th class="num" rowspan="2">Postponed</th><th class="num" rowspan="2">Home</th><th class="num" rowspan="2">Away</th><th class="num" rowspan="2">Opponents</th><th class="grp" colspan="2">Games starting at</th><th class="num" rowspan="2">Practices</th><th rowspan="2">Next game</th><th rowspan="2">Against</th><th class="go" rowspan="2"></th></tr><tr><th class="num t2">6:00 p.m.</th><th class="num t2">7:30 p.m.</th></tr></thead>
+              <tbody><tr><td class="nm">Cubs</td><td class="num amb">12</td><td class="num">6</td><td class="num dim">–</td><td class="num">6</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">8</td><td class="num">4</td><td class="num">13</td><td>Tue, Jul 20, 6:00 p.m.</td><td>vs Mets</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+              <tr><td class="nm">Jays</td><td class="num">13</td><td class="num">7</td><td class="num dim">–</td><td class="num">7</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">9</td><td class="num">4</td><td class="num">13</td><td>Tue, Jul 20, 6:00 p.m.</td><td>vs Reds</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr></tbody></table></div>
+          </div>
+        </div></div>
+      </div>
+      <div data-in="t4" data-on="read" hidden>
+        <div class="lbl after">A registrar, who reads the season and does not run it · July 14<button type="button" class="pin" data-goto="d1">1</button></div>
+        <div class="fscroll"><div class="fr desk">
+          <div class="pbar"><span class="back">← Seasons</span><h2>Summer 2027 <small>▾</small></h2><span class="facts">House league</span><span class="chip good">Playing now</span></div>
+          <div class="pg">
+            <div class="ta"><span class="chip good">Published</span><span class="sp"></span><span class="btn"><svg class="ic"><use href="#act"/></svg><span class="score">88</span> Schedule health<span class="badge">3</span></span></div>
+            <div class="tb"><span class="pl"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="pl"><span class="k">View</span><b>By team</b><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="btn"><svg class="ic"><use href="#dl"/></svg>Export</span><span class="btn">Tools<svg class="ic" style="width:12px"><use href="#down"/></svg></span></div>
+            <div class="tb"><div class="jb"><div><span class="lab">Played</span><span class="val">19 of 38</span></div><div><span class="lab">Each team</span><span class="val amb">12 to 13</span></div><div class="door"><span class="lab">Open game slots</span><span class="val">3</span></div><div><span class="lab">Practices</span><span class="val">1 a week</span></div></div></div>
+            <div class="tw"><table class="kt"><thead><tr><th rowspan="2">Team</th><th class="num" rowspan="2">Games</th><th class="num" rowspan="2">Played</th><th class="num" rowspan="2">Postponed</th><th class="num" rowspan="2">Home</th><th class="num" rowspan="2">Away</th><th class="num" rowspan="2">Opponents</th><th class="grp" colspan="2">Games starting at</th><th class="num" rowspan="2">Practices</th><th rowspan="2">Next game</th><th rowspan="2">Against</th><th class="go" rowspan="2"></th></tr><tr><th class="num t2">6:00 p.m.</th><th class="num t2">7:30 p.m.</th></tr></thead>
+              <tbody><tr><td class="nm">Cubs</td><td class="num amb">12</td><td class="num">6</td><td class="num dim">–</td><td class="num">6</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">8</td><td class="num">4</td><td class="num">13</td><td>Tue, Jul 20, 6:00 p.m.</td><td>vs Mets</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+              <tr><td class="nm">Jays</td><td class="num">13</td><td class="num">7</td><td class="num dim">–</td><td class="num">7</td><td class="num">6</td><td class="num">5 of 5</td><td class="num">9</td><td class="num">4</td><td class="num">13</td><td>Tue, Jul 20, 6:00 p.m.</td><td>vs Reds</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr></tbody></table></div>
+          </div>
+        </div></div>
+      </div>
+      <div data-in="t4" data-on="done" hidden>
+        <div class="lbl after">Anyone, after the season is finished · September 10 (reads in place, locked)<button type="button" class="pin" data-goto="d2">2</button></div>
+        <div class="fscroll"><div class="fr desk">
+          <div class="pbar"><span class="back">← Seasons</span><h2>Summer 2027 <small>▾</small></h2><span class="facts">House league</span><span class="chip">Finished</span></div>
+          <div class="pg">
+            <div class="lockl">This season is finished, so this page is locked. Money stays open for late fees.</div>
+            <div class="ta"><span class="chip good">Published</span><span class="sp"></span><span class="btn"><svg class="ic"><use href="#act"/></svg><span class="score">90</span> Schedule health<span class="badge">2</span></span></div>
+            <div class="tb"><span class="pl"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="pl"><span class="k">View</span><b>By team</b><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="btn"><svg class="ic"><use href="#dl"/></svg>Export</span><span class="btn">Tools<svg class="ic" style="width:12px"><use href="#down"/></svg></span></div>
+            <div class="tb"><div class="jb"><div><span class="lab">Played</span><span class="val">38 of 38</span></div><div><span class="lab">Each team</span><span class="val">12 to 13</span></div><div><span class="lab">Open game slots</span><span class="val">0</span></div><div><span class="lab">Practices</span><span class="val">1 a week</span></div></div></div>
+            <div class="tw" style="max-width:980px"><table class="kt"><thead><tr><th rowspan="2">Team</th><th class="num" rowspan="2">Games</th><th class="num" rowspan="2">Played</th><th class="num" rowspan="2">Home</th><th class="num" rowspan="2">Away</th><th class="num" rowspan="2">Opponents</th><th class="grp" colspan="3">Games starting at</th><th class="num" rowspan="2">Practices</th><th class="go" rowspan="2"></th></tr><tr><th class="num t2">10:00 a.m.</th><th class="num t2">6:00 p.m.</th><th class="num t2">7:30 p.m.</th></tr></thead>
+              <tbody><tr><td class="nm">Cubs</td><td class="num">12</td><td class="num">12</td><td class="num">6</td><td class="num">6</td><td class="num">5 of 5</td><td class="num dim">–</td><td class="num">8</td><td class="num">4</td><td class="num">13</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+              <tr><td class="nm">Mets</td><td class="num">13</td><td class="num">13</td><td class="num">6</td><td class="num">7</td><td class="num">5 of 5</td><td class="num">1</td><td class="num">9</td><td class="num">3</td><td class="num">13</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr></tbody></table></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt same" id="d1"><span class="nn">1</span><b>Someone who reads the season</b><span class="tag">Ruled · drawn</span><span class="tx">A registrar, or anyone who can read the season and does not run it, gets every figure, every row and Who plays whom. What goes is what changes something, and today it is already absent for them: Publish, Close a place, Add Event, and Practice time and Generate games in Tools. Practices loses its arrow because Practice time is a tool for whoever runs the season. Open game slots keeps its arrow, because its list is a read. To make that work, the product starts sending the slots to readers, which it does not do today.</span></button>
+        <button type="button" class="nt same" id="d2"><span class="nn">2</span><b>A finished season</b><span class="tag">Ruled · drawn</span><span class="tx">It reads in place and locked (the ruling for house league seasons), so every piece of this stage shows, with no door that changes anything. Next game and Against are absent once there is no game left to play. The postponed game was replayed on Saturday, August 28 at 10:00 a.m., so that start time now has its own column: the Mets and the Rays played one game there. Open game slots reads 0, because none are ahead. Each team reads 12 to 13, and the Cubs’ 12, with no amber: amber means something to do, and nothing can be done about a finished season.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ 5 · ON A PHONE ═════════════ -->
+  <section data-panel="phone" hidden>
+    <div class="tip"><b>Open this tab on your phone.</b> The frames are drawn at a phone’s true width (390px). The red dashed line marks where the first screen ends on a phone 844px tall. Below it you have to scroll.</div>
+    <p class="lede">The phone keeps its shape today. View is a glyph in the title row that opens a drawer, and it offers Week and Month; a phone has no List. The Division pill stays on the toolbar row, and Show sits behind one Filter button.</p>
+    <div class="stage">
+      <div class="row2">
+        <div>
+          <div class="lbl after">By team, from the View drawer · May 27<button type="button" class="pin" data-goto="e1">1</button><button type="button" class="pin" data-goto="e2">2</button></div>
+          <div class="fr phone">
+            <div class="foldline" style="top:844px"><span>First screen ends</span></div>
+            <div class="phbar"><span class="bk"><svg class="ic"><use href="#left"/></svg></span><h2>Summer 2027</h2><span class="chip">Starts Jun 1</span></div>
+            <div class="phtab"><span>Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span class="on">Schedule</span><span>Standings</span></div>
+            <div class="php">
+              <div class="ta"><span class="chip">Draft</span><span class="sp"></span><span class="glyph"><svg class="ic"><use href="#users"/></svg></span><span class="hbp"><svg class="ic"><use href="#act"/></svg>96</span><span class="btn lime ph">Publish</span><span class="btn lime sq">+</span></div>
+              <div class="tline" style="font-size:12.5px"><span>From the club’s schedule ·</span><span class="udoor">House league’s time →</span></div>
+              <div class="tb"><span class="pl tall"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="btn sq"><svg class="ic"><use href="#dl"/></svg></span><span class="btn sq"><svg class="ic"><use href="#more"/></svg></span></div>
+              <div class="frows"><div><span class="t">Games</span><span class="f">39</span><span class="ch"></span></div><div><span class="t">Each team</span><span class="f">13</span><span class="ch"></span></div><div><span class="t">Open game slots</span><span class="f">0</span><span class="ch"></span></div><div><span class="t">Practices</span><span class="f">1 a week</span><span class="ch"><svg class="ic"><use href="#chev"/></svg></span></div></div>
+              <div class="trows">
+                <div class="trow"><div class="hd">Cubs<svg class="ic"><use href="#chev"/></svg></div>
+                  <div class="fg"><div><span class="l">Games</span><span class="v">13</span></div><div><span class="l">Home</span><span class="v">6</span></div><div><span class="l">Away</span><span class="v">7</span></div><div><span class="l">Opponents</span><span class="v">5 of 5</span></div>
+                  <div><span class="l">6:00 p.m.</span><span class="v">9</span></div><div><span class="l">7:30 p.m.</span><span class="v">4</span></div><div><span class="l">Practices</span><span class="v">13</span></div></div>
+                  <div class="nx">Next game <b>Tue, Jun 1, 6:00 p.m.</b> at Twins</div></div>
+                <div class="trow"><div class="hd">Jays<svg class="ic"><use href="#chev"/></svg></div>
+                  <div class="fg"><div><span class="l">Games</span><span class="v">13</span></div><div><span class="l">Home</span><span class="v">7</span></div><div><span class="l">Away</span><span class="v">6</span></div><div><span class="l">Opponents</span><span class="v">5 of 5</span></div>
+                  <div><span class="l">6:00 p.m.</span><span class="v">9</span></div><div><span class="l">7:30 p.m.</span><span class="v">4</span></div><div><span class="l">Practices</span><span class="v">13</span></div></div>
+                  <div class="nx">Next game <b>Tue, Jun 1, 7:30 p.m.</b> vs Mets</div></div>
+                <div class="trow"><div class="hd">Mets<svg class="ic"><use href="#chev"/></svg></div>
+                  <div class="fg"><div><span class="l">Games</span><span class="v">13</span></div><div><span class="l">Home</span><span class="v">6</span></div><div><span class="l">Away</span><span class="v">7</span></div><div><span class="l">Opponents</span><span class="v">5 of 5</span></div>
+                  <div><span class="l">6:00 p.m.</span><span class="v">9</span></div><div><span class="l">7:30 p.m.</span><span class="v">4</span></div><div><span class="l">Practices</span><span class="v">13</span></div></div>
+                  <div class="nx">Next game <b>Tue, Jun 1, 7:30 p.m.</b> at Jays</div></div>
+                <div class="trow"><div class="hd">Rays<svg class="ic"><use href="#chev"/></svg></div>
+                  <div class="fg"><div><span class="l">Games</span><span class="v">13</span></div><div><span class="l">Home</span><span class="v">6</span></div><div><span class="l">Away</span><span class="v">7</span></div><div><span class="l">Opponents</span><span class="v">5 of 5</span></div>
+                  <div><span class="l">6:00 p.m.</span><span class="v">8</span></div><div><span class="l">7:30 p.m.</span><span class="v">5</span></div><div><span class="l">Practices</span><span class="v">13</span></div></div>
+                  <div class="nx">Next game <b>Tue, Jun 1, 6:00 p.m.</b> vs Reds</div></div>
+                <div class="trow"><div class="hd">Reds<svg class="ic"><use href="#chev"/></svg></div>
+                  <div class="fg"><div><span class="l">Games</span><span class="v">13</span></div><div><span class="l">Home</span><span class="v">7</span></div><div><span class="l">Away</span><span class="v">6</span></div><div><span class="l">Opponents</span><span class="v">5 of 5</span></div>
+                  <div><span class="l">6:00 p.m.</span><span class="v">8</span></div><div><span class="l">7:30 p.m.</span><span class="v">5</span></div><div><span class="l">Practices</span><span class="v">13</span></div></div>
+                  <div class="nx">Next game <b>Tue, Jun 1, 6:00 p.m.</b> at Rays</div></div>
+                <div class="trow"><div class="hd">Twins<svg class="ic"><use href="#chev"/></svg></div>
+                  <div class="fg"><div><span class="l">Games</span><span class="v">13</span></div><div><span class="l">Home</span><span class="v">7</span></div><div><span class="l">Away</span><span class="v">6</span></div><div><span class="l">Opponents</span><span class="v">5 of 5</span></div>
+                  <div><span class="l">6:00 p.m.</span><span class="v">9</span></div><div><span class="l">7:30 p.m.</span><span class="v">4</span></div><div><span class="l">Practices</span><span class="v">13</span></div></div>
+                  <div class="nx">Next game <b>Tue, Jun 1, 6:00 p.m.</b> vs Cubs</div></div>
+              </div>
+              <div class="fold" style="min-height:44px"><svg class="ic"><use href="#down"/></svg>Who plays whom</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;gap:22px">
+          <div>
+            <div class="lbl after">The View drawer, with By team in it<button type="button" class="pin" data-goto="e3">3</button></div>
+            <div class="fr phone" style="height:430px">
+              <div class="phbar"><span class="bk"><svg class="ic"><use href="#left"/></svg></span><h2>Summer 2027</h2><span class="chip">Starts Jun 1</span></div>
+              <div class="phtab"><span>Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span class="on">Schedule</span></div>
+              <div class="php"><div class="ta"><span class="chip">Draft</span><span class="sp"></span><span class="glyph" style="background:var(--p-olive-soft)"><svg class="ic"><use href="#users"/></svg></span><span class="hbp"><svg class="ic"><use href="#act"/></svg>96</span><span class="btn lime ph">Publish</span><span class="btn lime sq">+</span></div></div>
+              <div class="scrim"></div>
+              <div class="sheet"><div class="grab"></div><div class="sh2">View</div>
+                <div class="mi"><svg class="ic"><use href="#range"/></svg><span class="ml">Week</span></div>
+                <div class="mi"><svg class="ic"><use href="#cal"/></svg><span class="ml">Month</span></div>
+                <div class="mi"><svg class="ic"><use href="#users"/></svg><span class="ml">By team</span><svg class="ck"><use href="#check"/></svg></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="lbl after">The Filter sheet, with Team in it, on Week<button type="button" class="pin" data-goto="e4">4</button></div>
+            <div class="fr phone" style="height:600px">
+              <div class="phbar"><span class="bk"><svg class="ic"><use href="#left"/></svg></span><h2>Summer 2027</h2><span class="chip">Starts Jun 1</span></div>
+              <div class="php"><div class="tb"><span class="pl tall"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="ms tall open"><span class="k">Filter</span><svg class="ic"><use href="#up"/></svg></span><span class="sp"></span><span class="btn sq"><svg class="ic"><use href="#dl"/></svg></span><span class="btn sq"><svg class="ic"><use href="#more"/></svg></span></div></div>
+              <div class="sheet"><div class="grab"></div><div class="sh2">Filter</div>
+                <div class="mi"><span class="ml">Team</span><span class="mv">All teams</span><svg class="ic" style="color:var(--p-dim)"><use href="#up"/></svg></div>
+                <div class="sub"><span class="on">All teams</span><span>Cubs</span><span>Jays</span><span>Mets</span><span>Rays</span><span>Reds</span><span>Twins</span></div>
+                <div class="rule"></div>
+                <div class="mi"><span class="ml">Show</span><span class="mv">Games and practices</span><svg class="ic" style="color:var(--p-dim)"><use href="#down"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="lbl after">Ask 7: Week on a phone, with the four figures as rows above it<button type="button" class="pin re" data-goto="e5">5</button></div>
+        <div class="row2">
+          <div>
+            <div class="lbl">B · rows on every view, as on a computer</div>
+            <div class="fr phone" style="height:900px">
+              <div class="foldline" style="top:844px"><span>First screen ends</span></div>
+              <div class="phbar"><span class="bk"><svg class="ic"><use href="#left"/></svg></span><h2>Summer 2027</h2><span class="chip">Starts Jun 1</span></div>
+              <div class="phtab"><span>Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span class="on">Schedule</span><span>Standings</span></div>
+              <div class="php">
+                <div class="ta"><span class="chip">Draft</span><span class="sp"></span><span class="glyph"><svg class="ic"><use href="#range"/></svg></span><span class="hbp"><svg class="ic"><use href="#act"/></svg>96</span><span class="btn lime ph">Publish</span><span class="btn lime sq">+</span></div>
+                <div class="tline" style="font-size:12.5px"><span>From the club’s schedule ·</span><span class="udoor">House league’s time →</span></div>
+                <div class="tb"><span class="pl tall"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="ms tall"><span class="k">Filter</span><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="btn sq"><svg class="ic"><use href="#dl"/></svg></span><span class="btn sq"><svg class="ic"><use href="#more"/></svg></span></div>
+                <div class="dnav"><span>‹</span><span>Jun 1 – 7, 2027</span><span>›</span></div>
+                <div class="frows"><div><span class="t">Games</span><span class="f">39</span><span class="ch"></span></div><div><span class="t">Each team</span><span class="f">13</span><span class="ch"></span></div><div><span class="t">Open game slots</span><span class="f">0</span><span class="ch"></span></div><div><span class="t">Practices</span><span class="f">1 a week</span><span class="ch"><svg class="ic"><use href="#chev"/></svg></span></div></div>
+                <div class="dayf"><div class="dh">Tue, Jun 1</div>
+                  <div class="dr"><span>6:00 p.m.</span><b>Twins vs Cubs</b><span class="pl2">Lions Park, Diamond 1</span></div>
+                  <div class="dr"><span>6:00 p.m.</span><b>Rays vs Reds</b><span class="pl2">Lions Park, Diamond 2</span></div>
+                  <div class="dr"><span>7:30 p.m.</span><b>Jays vs Mets</b><span class="pl2">Lions Park, Diamond 1</span></div></div>
+                <div class="dayf"><div class="dh">Thu, Jun 3</div>
+                  <div class="dr"><span>6:00 p.m.</span><b>Practices, 6 teams</b><span class="pl2">Lions Park, Diamond 1</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="lbl">A · rows on By team only (recommended): Week as it ships</div>
+            <div class="fr phone" style="height:900px">
+              <div class="foldline" style="top:844px"><span>First screen ends</span></div>
+              <div class="phbar"><span class="bk"><svg class="ic"><use href="#left"/></svg></span><h2>Summer 2027</h2><span class="chip">Starts Jun 1</span></div>
+              <div class="phtab"><span>Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span class="on">Schedule</span><span>Standings</span></div>
+              <div class="php">
+                <div class="ta"><span class="chip">Draft</span><span class="sp"></span><span class="glyph"><svg class="ic"><use href="#range"/></svg></span><span class="hbp"><svg class="ic"><use href="#act"/></svg>96</span><span class="btn lime ph">Publish</span><span class="btn lime sq">+</span></div>
+                <div class="tline" style="font-size:12.5px"><span>From the club’s schedule ·</span><span class="udoor">House league’s time →</span></div>
+                <div class="tb"><span class="pl tall"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="ms tall"><span class="k">Filter</span><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="btn sq"><svg class="ic"><use href="#dl"/></svg></span><span class="btn sq"><svg class="ic"><use href="#more"/></svg></span></div>
+                <div class="dnav"><span>‹</span><span>Jun 1 – 7, 2027</span><span>›</span></div>
+                <div class="dayf"><div class="dh">Tue, Jun 1</div>
+                  <div class="dr"><span>6:00 p.m.</span><b>Twins vs Cubs</b><span class="pl2">Lions Park, Diamond 1</span></div>
+                  <div class="dr"><span>6:00 p.m.</span><b>Rays vs Reds</b><span class="pl2">Lions Park, Diamond 2</span></div>
+                  <div class="dr"><span>7:30 p.m.</span><b>Jays vs Mets</b><span class="pl2">Lions Park, Diamond 1</span></div></div>
+                <div class="dayf"><div class="dh">Thu, Jun 3</div>
+                  <div class="dr"><span>6:00 p.m.</span><b>Practices, 6 teams</b><span class="pl2">Lions Park, Diamond 1</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <button type="button" class="nt new" id="e1"><span class="nn">1</span><b>The four figures, as rows</b><span class="tag">New · ruled</span><span class="tx">The kit’s phone figure rows (Sponsorships draws its band this way on a phone): one white frame, a hairline between rows, the label on the left and the figure on the right. Practices has a chevron because it opens Practice time. Open game slots gets one whenever there are any. Each row is 44px, a tap’s height. The club schedule page shows no figures on a phone, so there was nothing there to copy.</span></button>
+        <button type="button" class="nt new" id="e2"><span class="nn">2</span><b>By team, as rows</b><span class="tag">New · ruled</span><span class="tx">One frame, a hairlined row a team: the phone standard (never a card per team). Each row keeps every fact the computer shows, as small labelled figures that line up from team to team, so they still read as columns. Next game is one plain line under them. A row is about 130px, so the six teams take about two screens. Filter is absent on By team, as Team and Show are on a computer. Pressing a row opens Week with that team picked, at the week of its next game. A phone has no List, so it cannot land on List as the computer does.</span></button>
+        <button type="button" class="nt new" id="e3"><span class="nn">3</span><b>The View drawer</b><span class="tag">New · ruled</span><span class="tx">The drawer that ships, with a third row. The glyph in the title row becomes the By team icon while By team is open.</span></button>
+        <button type="button" class="nt new" id="e4"><span class="nn">4</span><b>Team, on a phone</b><span class="tag">New</span><span class="tx">On a computer, Team is a pill beside Division. On a phone, the toolbar row has no room for a second pill beside Division, Filter, Export and Tools at 390px. Team narrows what you see, and the Filter sheet is where a phone keeps its narrowings, so Team joins Show there, first. Filter shows its count once a team is picked, and Reset filters puts Team back to All teams.</span></button>
+        <button type="button" class="nt re" id="e5"><span class="nn">5</span><b>The figures above Week</b><span class="tag">Ask 7</span><span class="tx">Ruling 2 puts the figures on every view. On a computer they cost about 72px of 800. On a phone the four rows cost about 180px of 844, and Week’s first day moves from the top half of the screen to below its middle. Recommended: on a phone the rows sit only on By team, which is where they are read. On a computer, ruling 2 stands unchanged.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ 6 · THE OVERVIEW ═════════════ -->
+  <section data-panel="ov" hidden>
+    <div class="viewrow"><div class="vgroup"><span>Order</span><div class="seg" data-grp="t6"><button type="button" aria-pressed="true" data-val="rec">Recommended (ask 8 B)</button><button type="button" aria-pressed="false" data-val="ruled">Under Divisions (ask 8 A)</button></div></div></div>
+    <p class="lede">The whole Overview at a computer’s width on <b>Thursday, May 27</b>, as an owner or admin sees it. A league admin also sees the “This morning” tiles above the figures, which pushes everything below them down a little more. Everything but the new Schedules section is drawn as it ships, with shortened words. The blue outline marks the new section.</p>
+    <div class="stage">
+      <div>
+        <div class="lbl after">The season’s Overview, with the Schedules table<button type="button" class="pin" data-goto="f1">1</button><button type="button" class="pin" data-goto="f2">2</button><button type="button" class="pin re" data-goto="f3">3</button></div>
+        <div class="fscroll"><div class="fr desk">
+          <div class="pbar"><span class="back">← Seasons</span><h2>Summer 2027 <small>▾</small></h2><span class="facts">House league</span><span class="chip">Starts Jun 1</span></div>
+          <div class="stab"><span class="on">Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span>Schedule</span><span>Standings</span><span>Money</span><span>Email families</span></div>
+          <div class="ov" id="ovBody" data-ord="rec">
+            <div class="o-sub tb"><span style="color:var(--p-ink2)">Jun 1 – Aug 28, 2027 · Baseball</span><span class="sp"></span><span class="btn-o">View season page</span></div>
+            <div class="o-band sband">
+              <div><span class="lab">Players</span><span class="val">284</span><span class="hn">of 288 spots</span></div>
+              <div><span class="lab">To review</span><span class="val">0</span><span class="hn">Registrations</span></div>
+              <div><span class="lab">Waitlist</span><span class="val">6</span></div>
+              <div><span class="lab">Teams</span><span class="val">24</span></div>
+              <div><span class="lab">Owed</span><span class="val">$47,820</span><span class="hn">284 players</span></div>
+              <div><span class="lab">Still owing</span><span class="val amb">$1,240</span><span class="hn">9 players</span></div>
+            </div>
+            <div class="o-season sect"><div class="sh"><h3>Season</h3></div><div class="sb"><div class="facts2"><span>Name</span><span>Summer 2027</span><span>Dates</span><span>Jun 1 – Aug 28, 2027</span><span>Description</span><span>Recreational baseball for ages 6 to 14.</span></div></div></div>
+            <div class="o-reg sect"><div class="sh"><h3>Registration</h3></div><div class="sb"><div class="facts2"><span>Registration dates</span><span>Feb 1 – Apr 30, 2027</span><span>Early bird</span><span>$20 off through Mar 31</span><span>Sign-up form</span><span>12 questions</span><span>How to pay</span><span>Card or e-transfer</span><span>New registrations</span><span>Approved as they come in, up to each division’s spots.</span><span>Waitlist</span><span>Moves up on its own when a spot frees.</span></div></div></div>
+            <div class="o-div sect"><div class="sh"><h3>Divisions</h3><span class="btn-o">+ Add age groups</span></div><div class="sb" style="padding-inline:4px">
+              <table class="ct"><thead><tr><th>Division</th><th>Born in</th><th>Players</th><th>Price</th><th>Early bird</th><th class="go"></th></tr></thead>
+                <tbody>
+                  <tr><td class="ttl">U8</td><td>2019–2020</td><td><span class="meter"><i style="width:100%"></i></span>96 of 96<span class="note">3 on the waitlist</span></td><td>$165</td><td>$145 through Mar 31</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                  <tr><td class="ttl">U10</td><td>2017–2018</td><td><span class="meter"><i style="width:100%"></i></span>72 of 72</td><td>$175</td><td>$155 through Mar 31</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                  <tr><td class="ttl">U12</td><td>2015–2016</td><td><span class="meter"><i style="width:100%"></i></span>72 of 72</td><td>$185</td><td>$165 through Mar 31</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                  <tr><td class="ttl">U14</td><td>2013–2014</td><td><span class="meter"><i style="width:92%"></i></span>44 of 48<span class="note">3 on the waitlist</span></td><td>$195</td><td>$175 through Mar 31</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                </tbody></table>
+              <p class="hint" style="padding-inline:14px">A price change applies to new sign-ups only.</p></div></div>
+            <div class="o-sch sect"><div class="sh"><h3>Schedules</h3></div><div class="sb" style="padding-inline:4px">
+              <table class="ct up"><thead><tr><th>Division</th><th class="num">Teams</th><th>Game time</th><th class="num">Games</th><th>Practices</th><th>Schedule</th><th class="num">Families told</th><th class="num">Changes to send</th><th class="go"></th></tr></thead>
+                <tbody>
+                  <tr><td class="ttl">U8</td><td class="num">8</td><td>4 hours a week</td><td class="num">28</td><td>1 a week</td><td>Published May 25</td><td class="num">88 of 88</td><td class="num">–</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                  <tr><td class="ttl">U10</td><td class="num">6</td><td>4.5 hours a week</td><td class="num">30</td><td>1 a week</td><td>Published May 25</td><td class="num amb">66 of 68</td><td class="num amb">2</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                  <tr><td class="ttl">U12</td><td class="num">6</td><td>4.5 hours a week</td><td class="num">39</td><td>1 a week</td><td class="amb">Draft</td><td class="num">–</td><td class="num">–</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                  <tr><td class="ttl">U14</td><td class="num">4</td><td class="amb">None yet</td><td class="num">–</td><td>–</td><td>–</td><td class="num">–</td><td class="num">–</td><td class="go"><svg class="ic"><use href="#chev"/></svg></td></tr>
+                </tbody></table></div></div>
+            <div class="o-doors rare">Planning the next one? <span class="lk">Start next season</span></div>
+          </div>
+        </div></div>
+      </div>
+
+      <div>
+        <div class="lbl after">The Schedules section on a phone<button type="button" class="pin" data-goto="f4">4</button></div>
+        <div class="fr phone"><div class="php">
+          <div class="sect phsec"><div class="sh"><h3>Schedules</h3></div><div style="border-top:1px solid var(--p-line)">
+            <div class="rw"><span class="tt"><b>U8</b><span>28 games</span></span><span class="tr">Published May 25</span><svg class="ic"><use href="#chev"/></svg></div>
+            <div class="rw"><span class="tt"><b>U10</b><span>30 games</span></span><span class="tr amb">2 changes to send</span><svg class="ic"><use href="#chev"/></svg></div>
+            <div class="rw"><span class="tt"><b>U12</b><span>39 games</span></span><span class="tr amb">Draft</span><svg class="ic"><use href="#chev"/></svg></div>
+            <div class="rw"><span class="tt"><b>U14</b><span>4 teams</span></span><span class="tr amb">No game time yet</span><svg class="ic"><use href="#chev"/></svg></div>
+          </div></div>
+        </div></div>
+      </div>
+
+      <div class="notes">
+        <button type="button" class="nt new" id="f1"><span class="nn">1</span><b>Every division’s schedule in one table</b><span class="tag">New · ruled</span><span class="tx">One row a division, amber where something is still to do. Pressing a row opens that division’s Schedule tab on By team. Its headings follow the table standard, in capitals. The Divisions table on this page uses an older, sentence-case heading. That is drift, reported here and not copied; it is not fixed in this stage. Hidden while the season is getting ready, because no division can have a schedule then. Every reader of the season sees it. It holds no door that changes anything, and opening a row is a read.</span></button>
+        <button type="button" class="nt re" id="f2"><span class="nn">2</span><b>Families told</b><span class="tag">Ask 5</span><span class="tx">The ruled drawing gave this column a date (U8: told May 30, published June 2). In the product those are one moment: publishing a division’s schedule is what emails its families. So two different dates cannot happen. Recommended: the column counts the families the schedule reached, amber when some emails did not send (U10: 66 of 68), with Changes to send beside it. Those are the changes made since publishing that the families have not been told about yet.</span></button>
+        <button type="button" class="nt re" id="f3"><span class="nn">3</span><b>Where it sits</b><span class="tag">Ask 8</span><span class="tx">Under Divisions, as the walk drew it, the table starts about 900px down, below a laptop’s first screen, under the season’s facts and registration’s, which stop changing once registration closes. A league admin’s “This morning” tiles push it further. Recommended: from the day registration closes, Schedules sits straight under the figures, and Season, Registration and Divisions follow. Those are the weeks the schedules are built, and this table is the list of what is left. While registration is open it stays under Divisions. Switch Order above to compare.</span></button>
+        <button type="button" class="nt new" id="f4"><span class="nn">4</span><b>On a phone</b><span class="tag">New</span><span class="tx">The Divisions table that ships scrolls sideways on a phone. That is drift from the phone standard, reported here and not fixed in this stage. Schedules is drawn to the standard instead, one frame of rows. Each row names the division with one fact under it, and on the right the one thing still to do, or the date it was published.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ 7 · ASKS ═════════════ -->
+  <section data-panel="asks" hidden>
+    <div class="tip"><b>Ruled 2026-11-27, in your words: “all as recommended”.</b> Every ask below stands at its recommended option: 1 A, 2 A, 3 A, 4 A, 5 A, 6 A, 7 A, 8 B, 9 A. The drawings on tabs 1 to 6 already show those options.</div>
+    <p class="lede">Nine asks. The first four are the ones the build prompt named. Four more came up while reading the code against the ruled drawings, and the ninth came from the /design check. Your 17 rulings of November 27 are not reopened. Ask 7 narrows ruling 2 for a phone only, ask 8 moves where the ruled Overview table sits, and ask 9 is where two of your rulings disagree. Pick one option each, add a note if you want, then copy your answers back.</p>
+    <div class="asks">
+      <div class="ask" data-ask="1"><h3>1 · What “late games” means when a division has three or more start times</h3><p>Nothing in house league defines a late game today. Tab 3 draws U10 with three start times.</p>
+        <label><input type="radio" name="q1" id="q1a" value="A"><span><b>A.</b> A column for each start time, headed by the time, up to three. Past three: Earliest, In between and Latest (the first game of that day at that place, the last, and the ones between). The same counting as Practice time’s table.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q1" id="q1b" value="B"><span><b>B.</b> One Late games column: games at the day’s last start time, however many there are.</span></label>
+        <label><input type="radio" name="q1" id="q1c" value="C"><span><b>C.</b> Late means at or after an hour the league sets. Needs a new setting.</span></label>
+        <button type="button" class="see" data-see="early">See tab 3</button><textarea id="n1" aria-label="Notes on ask 1"></textarea></div>
+      <div class="ask" data-ask="2"><h3>2 · What Games reads once the season is under way</h3><p>Tab 2. Includes what “played” means. Today a game whose date has passed stays scheduled until someone enters a score, and some divisions keep no scores.</p>
+        <label><input type="radio" name="q2" id="q2a" value="A"><span><b>A.</b> Games stays each team’s total on the schedule, amber off the plan. Played joins from the first game played and counts games whose time has passed, scores or not. Postponed joins while a game waits for a new date. In the band, Games becomes Played, “19 of 38”.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q2" id="q2b" value="B"><span><b>B.</b> Games splits into two columns, Played and To play; a postponed game counts in To play.</span></label>
+        <label><input type="radio" name="q2" id="q2c" value="C"><span><b>C.</b> As A, but Played counts only games with a score entered.</span></label>
+        <button type="button" class="see" data-see="mid">See tab 2</button><textarea id="n2" aria-label="Notes on ask 2"></textarea></div>
+      <div class="ask" data-ask="3"><h3>3 · Schedule health’s Team detail fold</h3><p>Today the health window ends in a fold of every division’s teams at once: Games, Home–away, Byes, Prime time, Places. By team reads the same facts from the same place either way.</p>
+        <label><input type="radio" name="q3" id="q3a" value="A"><span><b>A.</b> The fold goes. In its place, one line and a door: “Each team’s games, opponents and practices are on By team”, which opens By team for the division picked. The window keeps its job, the score and the things to look at.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q3" id="q3b" value="B"><span><b>B.</b> Keep the fold as it is, so a convenor can see every division’s teams at once there.</span></label>
+        <textarea id="n3" aria-label="Notes on ask 3"></textarea></div>
+      <div class="ask" data-ask="4"><h3>4 · The Excel export gains a By team sheet</h3><p>Export writes the division’s games to Excel, CSV or a calendar file. The Excel file can already hold more than one sheet.</p>
+        <div class="xl"><table><thead><tr><th>Team</th><th>Games</th><th>Home</th><th>Away</th><th>Opponents</th><th>6:00 p.m.</th><th>7:30 p.m.</th><th>Practices</th></tr></thead><tbody><tr><td>Cubs</td><td>13</td><td>6</td><td>7</td><td>5 of 5</td><td>9</td><td>4</td><td>13</td></tr><tr><td>Jays</td><td>13</td><td>7</td><td>6</td><td>5 of 5</td><td>9</td><td>4</td><td>13</td></tr></tbody></table><div class="tabs"><span>Schedule</span><span class="on">By team</span></div></div>
+        <label><input type="radio" name="q4" id="q4a" value="A"><span><b>A.</b> Yes. The Excel file gets a second sheet, By team, with the view’s columns. CSV and the calendar file stay as they are.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q4" id="q4b" value="B"><span><b>B.</b> No. By team stays on the screen.</span></label>
+        <textarea id="n4" aria-label="Notes on ask 4"></textarea></div>
+      <div class="ask" data-ask="5"><h3>5 · Families told, on the Overview</h3><p>From the code: publishing a division’s schedule is the moment its families are emailed, so the drawn table’s two dates (published, families told) are always the same date.</p>
+        <label><input type="radio" name="q5" id="q5a" value="A"><span><b>A.</b> Families told counts the families the schedule reached, amber when some emails did not send (“66 of 68”). A Changes to send column joins it: changes made since publishing that families have not been told about.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q5" id="q5b" value="B"><span><b>B.</b> Drop Families told; the Schedule column’s published date already says when. Add Changes to send.</span></label>
+        <label><input type="radio" name="q5" id="q5c" value="C"><span><b>C.</b> Families told means the date the teams went out to families, which is a separate, earlier step.</span></label>
+        <button type="button" class="see" data-see="ov">See tab 6</button><textarea id="n5" aria-label="Notes on ask 5"></textarea></div>
+      <div class="ask" data-ask="6"><h3>6 · What Open game slots counts</h3><p>The product keeps every slot of the season, past ones too, and today sends them only to whoever runs the season.</p>
+        <label><input type="radio" name="q6" id="q6a" value="A"><span><b>A.</b> Slots from today on that no game holds. Everyone who reads the season sees the figure and can open its list.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q6" id="q6b" value="B"><span><b>B.</b> Every slot of the season that no game holds, past ones included.</span></label>
+        <textarea id="n6" aria-label="Notes on ask 6"></textarea></div>
+      <div class="ask" data-ask="7"><h3>7 · The four figures on a phone</h3><p>Tab 5. On a phone the four rows cost about 180px of an 844px screen.</p>
+        <label><input type="radio" name="q7" id="q7a" value="A"><span><b>A.</b> On a phone, the rows sit on By team only. Week and Month start under the toolbar as they do today. Computers keep ruling 2: the band on every view.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q7" id="q7b" value="B"><span><b>B.</b> Rows on every view on a phone too, as ruling 2 reads.</span></label>
+        <button type="button" class="see" data-see="phone">See tab 5</button><textarea id="n7" aria-label="Notes on ask 7"></textarea></div>
+      <div class="ask" data-ask="8"><h3>8 · Where Schedules sits on the Overview</h3><p>Tab 6, with its Order switch. Under Divisions it starts about 900px down, below a laptop’s first screen.</p>
+        <label><input type="radio" name="q8" id="q8a" value="A"><span><b>A.</b> Under Divisions, as the walk drew it, all season.</span></label>
+        <label><input type="radio" name="q8" id="q8b" value="B"><span><b>B.</b> Under Divisions while registration is open. From the day it closes, straight under the figures, with Season, Registration and Divisions after it.<span class="rc">Recommended</span></span></label>
+        <button type="button" class="see" data-see="ov">See tab 6</button><textarea id="n8" aria-label="Notes on ask 8"></textarea></div>
+      <div class="ask" data-ask="9"><h3>9 · Where the Team filter sits on a computer</h3><p>Screen E (ruled) put Team beside Division, drawn the same way. Your toolbar rules, which the build checks, put anything that narrows a list right of the gap, beside Show, as a squarer pill. The two rulings disagree here. Tab 1 draws the second.</p>
+        <label><input type="radio" name="q9" id="q9a" value="A"><span><b>A.</b> Beside Show, right of the gap, as every other narrowing sits: white at rest, the olive tint once a team is picked. On a phone it joins Show in the Filter sheet either way.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q9" id="q9b" value="B"><span><b>B.</b> Beside Division, as screen E drew it. The toolbar rule then gets a written exception for this page.</span></label>
+        <button type="button" class="see" data-see="tab">See tab 1</button><textarea id="n10" aria-label="Notes on ask 9"></textarea></div>
+      <div class="ask"><h3>Anything else</h3><textarea id="n9" aria-label="Other notes"></textarea></div>
+      <div class="ask"><h3>About these drawings</h3><p id="designnote">Drawn from the controls that ship: the View pill is the Division filter’s component, the four figures are the club schedule page’s joined band, the tables are the kit’s, the Team and Show filters are the narrowing pill, and the phone rows are the kit’s phone figure rows. The /design check ran before this page reached you and changed these: the Team filter moved beside Show, with the narrowing pill’s squarer corners (ask 9), and Show is drawn as the pill it ships as. Start times sit under one “Games starting at” heading so they keep “p.m.” in lowercase. The finished season shows no amber, because nothing can be done there. The phone’s By team row lost an empty Filter button, its labels went from 10px to 11px, and the Filter sheet’s choices are 44px. The Overview’s Schedules table takes the table standard’s capital headings rather than copying the Divisions table’s older ones, and Families told reads “88 of 88” on every row so the column lines up. The U10 specimen was widened so its last column is not cut off. It also reported, and this stage leaves alone: two or three lime buttons on the Schedule tab, and the Divisions table’s sentence-case headings and sideways scroll on a phone.</p></div>
+      <div class="copyrow"><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" style="color:var(--muted)"></span></div>
+      <textarea id="out" readonly aria-label="Your answers, to paste back" hidden></textarea>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgB"></p><button type="button" class="close" id="dlgC">Close</button></dialog>
+
+<script>
+(function () {
+  var KEY = "sched-s2-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+
+  var tabs = document.querySelectorAll(".stabs [data-tab]");
+  function show(name, keep) {
+    if (!document.querySelector("[data-panel=\"" + name + "\"]")) return;
+    tabs.forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === name)); });
+    document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    if (!keep) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
+    put("tab", name);
+  }
+  tabs.forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.tab); window.scrollTo(0, 0); }); });
+  var start = (location.hash || "").slice(1) || get("tab");
+  if (start) show(start, true);
+  window.addEventListener("hashchange", function () { show((location.hash || "").slice(1), true); });
+  document.querySelectorAll("[data-see]").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.see); window.scrollTo(0, 0); }); });
+
+  function apply(grp, val) {
+    document.querySelectorAll("[data-in=\"" + grp + "\"]").forEach(function (el) { el.hidden = el.dataset.on.split(" ").indexOf(val) < 0; });
+    if (grp === "t6") { var ov = document.getElementById("ovBody"); if (ov) ov.dataset.ord = val; }
+  }
+  document.querySelectorAll(".seg[data-grp]").forEach(function (seg) {
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      apply(seg.dataset.grp, b.dataset.val);
+    });
+  });
+
+  var dlg = document.getElementById("dlg");
+  document.getElementById("dlgC").addEventListener("click", function () { dlg.close(); });
+  function openNote(n) {
+    document.getElementById("dlgT").textContent = n.querySelector("b").textContent + " · " + n.querySelector(".tag").textContent;
+    document.getElementById("dlgB").textContent = n.querySelector(".tx").textContent;
+    if (dlg.showModal) dlg.showModal();
+  }
+  document.addEventListener("click", function (e) {
+    var pin = e.target.closest("[data-goto]");
+    if (pin) {
+      e.preventDefault(); e.stopPropagation();
+      var n = document.getElementById(pin.dataset.goto); if (!n) return;
+      openNote(n);
+      n.classList.add("flash"); setTimeout(function () { n.classList.remove("flash"); }, 1400);
+      return;
+    }
+    var nt = e.target.closest(".nt");
+    if (nt) openNote(nt);
+  });
+
+  // Ruled 2026-11-27, "all as recommended": each ask stands at its recommended option, locked.
+  var RULED = { q1: "A", q2: "A", q3: "A", q4: "A", q5: "A", q6: "A", q7: "A", q8: "B", q9: "A" };
+  document.querySelectorAll(".asks input[type=radio]").forEach(function (r) {
+    r.checked = RULED[r.name] === r.value;
+    r.disabled = true;
+  });
+  ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10"].forEach(function (id) {
+    var t = document.getElementById(id); if (!t) return; var v = get(id); if (v) t.value = v;
+    t.addEventListener("input", function () { put(id, t.value); });
+  });
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Scheduling Stage 2 drawings: my answers", ""];
+    document.querySelectorAll("[data-ask]").forEach(function (a) {
+      var c = a.querySelector("input:checked");
+      var note = a.querySelector("textarea");
+      lines.push(a.querySelector("h3").textContent + ": " + (c ? c.value : "(not answered)") + (note && note.value.trim() ? " | " + note.value.trim() : ""));
+    });
+    var other = document.getElementById("n9").value.trim();
+    if (other) { lines.push(""); lines.push("Notes: " + other); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
