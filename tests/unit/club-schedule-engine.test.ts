@@ -782,7 +782,7 @@ describe('Stage 3 · teams at the same time, placed and reported', () => {
     assert.ok(group && !gaps.groups.some(g => (g.kind as string) === 'rule'), 'a rule is its own section, after the reasons');
     assert.equal(G.ruleHead(group, '13U AA and 9U AA'), '13U AA and 9U AA were at the same time on 9 of 10 Sundays');
     assert.equal(G.ruleExplain(group, nameOf),
-      '9U AA has 10 practices and 13U AA has 18, so 10 is the most they can be together: a team never gets extra time to match another. On 1 Sunday they were apart.');
+      '9U AA has 10 practices and 13U AA has 18, so 10 is the most they can be together: a team never gets more than its share to match another. On 1 Sunday they were apart.');
     assert.equal(G.ruleTable(group), 'Sundays apart');
     assert.equal(G.ruleWhy(group.misses[0], nameOf), '13U AA is off that day: school trip');
     assert.match(G.pageLine(gaps, [], 'this week', () => '13U AA and 9U AA') ?? '', /short of its share, .* 13U AA and 9U AA weren’t at the same time every week.$/, 'one sentence more in the one line');

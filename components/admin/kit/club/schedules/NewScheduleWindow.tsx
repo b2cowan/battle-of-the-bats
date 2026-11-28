@@ -1742,7 +1742,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
     if (openRule !== r.key) {
       // A same-time rule the window refuses reads in amber, "{title}: …" — the half-filled rule's pattern (n-2).
       // dot-join-ok: the idle rule's quiet caption, two items (its sentence and why it isn't in use), unchanged since 11c
-      const said = !r.whole ? `${title}: ${W.ruleUnfinished}` : r.held ? `${title}: ${r.held.short}` : r.idle ? `${r.words} · ${W.ruleIdle}` : r.words;
+      const said = !r.whole ? `${title}: ${W.ruleUnfinished}` : r.held ? `${title}: ${r.held.short}` : r.idle ? `${r.words} · ${r.kind === 'sameTime' ? W.ruleIdleSameTime : W.ruleIdle}` : r.words;
       return (
         <div key={r.key} className={sch.ruleLine}>
           <span className={!r.whole || r.held ? sch.ruleUnfinished : r.idle ? sch.ruleIdle : sch.ruleSentence}>{said}</span>

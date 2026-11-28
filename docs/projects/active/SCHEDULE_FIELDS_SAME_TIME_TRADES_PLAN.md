@@ -1397,9 +1397,9 @@ collected, the bill does not change: R3).
   can only save what the same runner could save from the other division's window).
 - **Committed 2026-11-27 with the `/simplify` and `/review` fixes** (owner: "yes, commit it and re-apply 560 to dev");
   mig 560 re-applied to dev the same day with its reload line. Steps 1–3 of the close are done.
-- **Still to run (the close, at the owner's word):** ~~`/simplify` and `/review` on the stage's diff~~ (done), the ONE `/marketing`
-  pass (now with `PRACTICE_RULE_WORDS` and the owner's question on the cancelled-practice line), `/docs`, the board line,
-  the Stage 3 walk, Stage 4's build prompt.
+- **Still to run (the close, at the owner's word):** ~~`/simplify` and `/review` on the stage's diff~~ (done), ~~the ONE
+  `/marketing` pass~~ (settled and applied 2026-11-27, "Words for /marketing"; commit at his word), `/docs`, the board
+  line, the Stage 3 walk, Stage 4's build prompt.
 
 #### Stage 3 close prompt (written 2026-11-27 by Session 3D; owner: "give me the prompt to run the sequence")
 
@@ -1609,9 +1609,32 @@ Migration only if Stage 4's record needs it.
 
 > Settled in ONE `/marketing` pass per stage, before the walk. Working words only.
 
-- [ ] "Teams at the same time" / "Never at the same time" — the rule's names in "Add a rule" — the club's schedule builder
-- [ ] The per-rule report sentences (placed together, could not, and each reason) — draft cards and the "why" window
-- [ ] The entry-time refusal for a group that can never line up — New schedule. Built in 3A as `SAME_TIME_WORDS`
+- [x] **Stage 3's words settled 2026-11-27 (the ONE Stage 3 `/marketing` pass; owner: "yes to all, practice time yes,
+      line yes with whole division").** 22 of 39 kept as built (every drawn sentence: the names, the When choice, the
+      rule row, R6's faces, the drag's tooltip and held notice, `ruleLine` / `droppedLine`, the report's spans and
+      headings, the shape refusals). Changed: the club hint "at the same start time at one venue" (was "the same start, in
+      the same building": a park is no building, and the code counts a venue); both "never" hints "no two of them practice
+      at overlapping times" (the club's adds ", at any venue"; was "never at the same start", narrower than the rule the
+      code keeps); the menu line "Teams at the same start time, or kept apart"; a same-time rule with under two ticked
+      teams "not in use: it needs two of its teams ticked" (`ruleIdleSameTime`; one ticked team is not "none"); R6
+      `tooFewPlaces` "no venue in this schedule's time has {n} … at the same start time", `noStartFits` "no start time …,
+      within their start and finish times", `keptApart` "the facilities kept for other teams leave no place for each of
+      them at the same start time"; `inSharing` names the rule as the menu does ("“Teams at the same time” rule");
+      `togetherAndApart` "in one rule that puts them at the same time and another that keeps them apart"; the why
+      window's "They were apart 2 times.", "a team never gets more than its share to match another", "The facilities at
+      that start are kept for a group … isn't in", and the never rule's "A rule keeps them apart, so each of these is a
+      time it wasn't kept." House league: the same hints; `neverStartTogether` "…never share a start at one venue";
+      `badRules` "A rule needs two different teams."; both reload refusals add "Nothing was handed out."; the no-week
+      lead-in "On 3 of the 10,"; the drawn "U12's time starts / ends" now "U12's practice time starts / ends" (owner:
+      "practice time yes"). **The cancelled-practice next step: YES** (owner, "with whole division"), on the league
+      admins' notice only (the club scheduler who sends can't act on it): "Cancelled practices stay cancelled until you
+      hand out again. Open the division's Practice time to give those teams new ones: it hands out the whole division
+      again." (one: "A cancelled practice stays … give that team a new one …"; several divisions: "Open Practice time for
+      each division with a cancelled practice …"), before the games-waiting line when both apply. A notice already
+      sent keeps its old words. `/docs` owes the house-league help one sentence on it.
+- [x] "Teams at the same time" / "Never at the same time" — the rule's names in "Add a rule" — the club's schedule builder
+- [x] The per-rule report sentences (placed together, could not, and each reason) — draft cards and the "why" window
+- [x] The entry-time refusal for a group that can never line up — New schedule. Built in 3A as `SAME_TIME_WORDS`
       (`lib/club-schedule-words.ts`): R6's three faces and its six reasons, Ask 11's drawn sentence, the When choice and
       its two hints (s-2's "working words"), and **two refusals the drawing never drew** — "{team} is in two “at the same
       time” rules. Put the teams in one rule, or take it out of one." and "{a} and {b} are in a rule to be at the same time

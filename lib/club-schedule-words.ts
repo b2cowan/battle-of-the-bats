@@ -290,16 +290,16 @@ export const SAME_TIME_WORDS = {
   neverSameDay: 'their days off leave no day they’re all free',
   timesFitNone: (team: string) => `${possessive(team)} start and finish times fit none of this schedule’s time`,
   timesNeverMeet: 'their start and finish times never overlap',
-  tooFewPlaces: (n: number, sides: boolean) => `this schedule’s time never has ${n} ${sides ? 'facilities or sides' : 'facilities'} at one start at one venue`,
+  tooFewPlaces: (n: number, sides: boolean) => `no venue in this schedule’s time has ${n} ${sides ? 'facilities or sides' : 'facilities'} at the same start time`,
   /** Not drawn: places, days off and times each leave a start, but never the same one. */
-  noStartFits: 'no start has room for all of them on a day they’re all free and inside their start and finish times',
-  keptApart: 'the facilities kept for a group keep them apart',
-  /** Ask 11 A (n-3), drawn. */
-  inSharing: (team: string) => `${team} is in a sharing rule, so it can’t be in a same-time rule too. Take it out of one.`,
+  noStartFits: 'no start time has room for all of them on a day they’re all free, within their start and finish times',
+  keptApart: 'the facilities kept for other teams leave no place for each of them at the same start time',
+  /** Ask 11 A (n-3), drawn; the rule named as the menu names it (Stage 3 /marketing pass, owner 2026-11-27). */
+  inSharing: (team: string) => `${team} is in a sharing rule, so it can’t be in a “Teams at the same time” rule too. Take it out of one.`,
   /** Not drawn. */
   inTwo: (team: string) => `${team} is in two “at the same time” rules. Put the teams in one rule, or take it out of one.`,
   /** Not drawn. */
-  togetherAndApart: (a: string, b: string) => `${a} and ${b} are in a rule to be at the same time and a rule never to be. Take them out of one.`,
+  togetherAndApart: (a: string, b: string) => `${a} and ${b} are in one rule that puts them at the same time and another that keeps them apart. Take them out of one.`,
   /**
    * R7, a hand move that breaks a rule — the drag's tooltip, after its day, time and place (h-1, drawn): "13U AA stays at
    * 9:00 a.m., so they are no longer at the same time". `mover` names the team that moves when it isn't the one dragged
@@ -1106,7 +1106,7 @@ export const SCHEDULE_SCREEN_WORDS = {
     sharing: { title: 'Sharing a facility', line: 'Teams that share a facility, 2 or more at once' },
     weekCap: { title: 'At most, a week', line: 'A weekly cap on any one team’s slots' },
     // The sixth kind, last in the menu (kinds in the order they were added; m-1) — the list puts it after sharing (s-1).
-    sameTime: { title: 'Teams at the same time', line: 'Teams at one start, or never at once' },
+    sameTime: { title: 'Teams at the same time', line: 'Teams at the same start time, or kept apart' },
   },
   always: 'Always',
   editRule: (sentence: string) => `Change this rule: ${sentence}`,
@@ -1135,9 +1135,10 @@ export const SCHEDULE_SCREEN_WORDS = {
   sameTimeWhen: 'When',
   sameTimeSame: 'At the same time',
   sameTimeNever: 'Never at the same time',
-  /** [marketing] Working words (s-2). */
-  sameTimeHint: 'The drafts try to put these teams at the same start, in the same building, each on its own facility or side. A team never gets more than its share to match another; the drafts say where they couldn’t.',
-  sameTimeNeverHint: 'The drafts keep these teams apart: never at the same start.',
+  /** [marketing] Settled in the Stage 3 pass (owner 2026-11-27): a venue, not a building (a park is no building); never
+   *  is overlapping times at any venue, which is what the drafts keep. */
+  sameTimeHint: 'The drafts try to put these teams at the same start time at one venue, each on its own facility or side. A team never gets more than its share to match another; the drafts say where they couldn’t.',
+  sameTimeNeverHint: 'The drafts keep these teams apart: no two of them practice at overlapping times, at any venue.',
   sharingHalf: (names: string, many: boolean) => `${names} ${many ? 'are half facilities, so they’re' : 'is a half facility, so it’s'} never shared.`,
   avoidGameDays: 'Never on a team’s game day',
   avoidGameDaysSub: 'Read from each team’s whole schedule, away games included',
@@ -1147,6 +1148,8 @@ export const SCHEDULE_SCREEN_WORDS = {
   removeRule: 'Remove this rule',
   ruleUnfinished: 'Finish this rule, or remove it.',
   ruleIdle: 'not in use: none of its teams is ticked',
+  /** A same-time rule is idle under two ticked teams, so one ticked team is not "none" (Stage 3 /marketing pass). */
+  ruleIdleSameTime: 'not in use: it needs two of its teams ticked',
   finishBy: (teams: string, time: string) => `${teams} finish by ${time}`,
   startAfterWords: (teams: string, time: string) => `${teams} start after ${time}`,
   startBetween: (teams: string, after: string, by: string) => `${teams} start after ${after} and finish by ${by}`,

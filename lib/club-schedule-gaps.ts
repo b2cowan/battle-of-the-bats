@@ -346,10 +346,10 @@ export const GAP_WORDS = {
     if (r.kind === 'sharing') return r.together ? `${who} shared a facility ${GAP_WORDS.ruleSpan(r, r.together, r.wanted)}` : `${who} never shared a facility`;
     return r.together ? `${who} were at the same time ${GAP_WORDS.ruleSpan(r, r.together, r.wanted)}` : `${who} were never at the same time`;
   },
-  /** Its explanation: R4's "a team never gets extra time to match another" when their counts differ; sharing's bill. */
+  /** Its explanation: R4's "a team never gets more than its share to match another" when their counts differ; sharing's bill. */
   ruleExplain(r: RuleKept, nameOf: (teamId: string) => string): string {
     const missed = r.misses.length;
-    if (r.kind === 'never') return 'A rule keeps them apart.';
+    if (r.kind === 'never') return 'A rule keeps them apart, so each of these is a time it wasn’t kept.';
     if (r.kind === 'sharing') {
       // "Each time" when nothing was shared — there is no "other"; "the other Sunday" for one (/review 2026-11-27).
       const unit = r.weekday ? weekdayOne(r.weekday) : 'time';
@@ -359,12 +359,12 @@ export const GAP_WORDS = {
     }
     const fewest = nameOf(r.fewest);
     const most = Math.max(...r.got.map(x => x.got));
-    const apart = r.weekday ? `On ${weekdayCount(missed, r.weekday)} they were apart.` : `${pluralize(missed, 'time')} they were apart.`;
+    const apart = r.weekday ? `On ${weekdayCount(missed, r.weekday)} they were apart.` : `They were apart ${pluralize(missed, 'time')}.`;
     if (most === r.wanted) return apart;
     const why = r.got.length === 2
       ? `${fewest} has ${pluralize(r.wanted, 'practice')} and ${nameOf(r.got.find(x => x.teamId !== r.fewest)!.teamId)} has ${most}, so ${r.wanted} is the most they can be together`
       : `${fewest} has the fewest practices, ${r.wanted}, so ${r.wanted} is the most they can all be together`;
-    return `${why}: a team never gets extra time to match another. ${apart}`;
+    return `${why}: a team never gets more than its share to match another. ${apart}`;
   },
   /** The heading over a rule's table: "Sundays apart" · "Times alone" · "Sundays together". */
   ruleTable(r: RuleKept): string {
@@ -379,7 +379,7 @@ export const GAP_WORDS = {
       case 'off': return `${t} is off that day${m.note ? `: ${m.note}` : ''}`;
       case 'game': return `${t} has a game day`;
       case 'times': return `That start is outside ${possessive(t)} start and finish times`;
-      case 'kept': return `The fields there then are kept for a group ${t} isn’t in`;
+      case 'kept': return `The facilities at that start are kept for a group ${t} isn’t in`;
       case 'places': return `No other place there was free for ${t} at that start`;
       case 'busy': return `${t} practiced somewhere else then`;
       case 'cap': return `${t} already had its practices that week`;

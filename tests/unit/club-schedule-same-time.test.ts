@@ -92,14 +92,14 @@ describe('Stage 3 · the form keeps a same-time rule through Settings…', () =>
 describe('Stage 3 · refused on entry, in the window and on the server alike', () => {
   it('Ask 11 A: a team in a sharing rule can’t be in a same-time rule (the drawn sentence), whichever When', () => {
     const sharing = [{ teamIds: [A9, u(7)], groupIds: [], atOnce: 2 }];
-    assert.equal(refusal({ sharing, sameTime: [together(A9, AA11)] }), '9U A is in a sharing rule, so it can’t be in a same-time rule too. Take it out of one.');
-    assert.equal(refusal({ sharing, sameTime: [apart(A9, AA11)] }), '9U A is in a sharing rule, so it can’t be in a same-time rule too. Take it out of one.');
+    assert.equal(refusal({ sharing, sameTime: [together(A9, AA11)] }), '9U A is in a sharing rule, so it can’t be in a “Teams at the same time” rule too. Take it out of one.');
+    assert.equal(refusal({ sharing, sameTime: [apart(A9, AA11)] }), '9U A is in a sharing rule, so it can’t be in a “Teams at the same time” rule too. Take it out of one.');
     assert.equal(refusal({ sharing: [{ teamIds: [], groupIds: [JUNIOR], atOnce: 2 }], sameTime: [together(A13, AA11)] }),
-      '11U AA is in a sharing rule, so it can’t be in a same-time rule too. Take it out of one.', 'through a group');
+      '11U AA is in a sharing rule, so it can’t be in a “Teams at the same time” rule too. Take it out of one.', 'through a group');
   });
   it('a team in two at-the-same-time rules, and two teams together and apart', () => {
     assert.equal(refusal({ sameTime: [together(A13, B11), together(B11, AA15)] }), '11U B is in two “at the same time” rules. Put the teams in one rule, or take it out of one.');
-    assert.equal(refusal({ sameTime: [together(A13, B11, AA15), apart(B11, AA15)] }), '11U B and 15U AA are in a rule to be at the same time and a rule never to be. Take them out of one.');
+    assert.equal(refusal({ sameTime: [together(A13, B11, AA15), apart(B11, AA15)] }), '11U B and 15U AA are in one rule that puts them at the same time and another that keeps them apart. Take them out of one.');
     assert.equal(refusal({ sameTime: [apart(A13, B11), apart(A13, AA15), together(B11, AA15)] }), null, 'apart from two teams, and those two together: fine');
   });
   it('a rule that does nothing (one ticked team) never refuses another', () => {
@@ -123,21 +123,21 @@ describe('Stage 3 · refused on entry, in the window and on the server alike', (
   });
   it('R6 · more teams than places at any one start — and a side is a place (Ask 7 A)', () => {
     const oneField = time([block([F1], [7], '09:00', '12:00')]);
-    assert.equal(why({ sameTime: [together(A13, B11)] }, oneField), '13U A and 11U B can never be at the same time: this schedule’s time never has 2 facilities at one start at one venue.');
-    assert.equal(why({ sameTime: [together(A13, B11, AA15)] }), '13U A, 11U B and 15U AA can never be at the same time: this schedule’s time never has 3 facilities at one start at one venue.');
+    assert.equal(why({ sameTime: [together(A13, B11)] }, oneField), '13U A and 11U B can never be at the same time: no venue in this schedule’s time has 2 facilities at the same start time.');
+    assert.equal(why({ sameTime: [together(A13, B11, AA15)] }), '13U A, 11U B and 15U AA can never be at the same time: no venue in this schedule’s time has 3 facilities at the same start time.');
     const sides = time([block([F1], [7], '09:00', '12:00', { [F1]: [3, 12] })]);
     assert.equal(why({ sameTime: [together(A13, B11)] }, sides), null, 'side A and side B of Field 1 at one start: together');
-    assert.equal(why({ sameTime: [together(A13, B11, AA15)] }, sides), '13U A, 11U B and 15U AA can never be at the same time: this schedule’s time never has 3 facilities or sides at one start at one venue.');
+    assert.equal(why({ sameTime: [together(A13, B11, AA15)] }, sides), '13U A, 11U B and 15U AA can never be at the same time: no venue in this schedule’s time has 3 facilities or sides at the same start time.');
   });
   it('R6 · each reason is true of the whole time; when only the reasons together keep them apart, it says that', () => {
     // Saturday on Field 1 only, Sunday on both: 11U B off Sundays — "never 2 facilities at one start" would be false.
     const twoDays = time([block([F1], [6], '09:00', '12:00'), block([F1, F2], [7], '09:00', '12:00')]);
     assert.equal(why({ sameTime: [together(A13, B11)], daysOff: OFF_SUNDAYS }, twoDays),
-      '13U A and 11U B can never be at the same time: no start has room for all of them on a day they’re all free and inside their start and finish times.');
+      '13U A and 11U B can never be at the same time: no start time has room for all of them on a day they’re all free, within their start and finish times.');
     // Saturday mornings and Sunday evenings: 13U A off Sundays, 11U B starts after 6:00 p.m. — its times fit Sunday.
     const satSun = time([block([F1, F2], [6], '09:00', '12:00'), block([F1, F2], [7], '18:00', '21:00')]);
     assert.equal(why({ sameTime: [together(A13, B11)], daysOff: [{ teamId: A13, date: null, weekday: 7, note: null }], windows: [{ teamIds: [B11], startAfter: '18:00', startBy: null, finishBy: null }] }, satSun),
-      '13U A and 11U B can never be at the same time: no start has room for all of them on a day they’re all free and inside their start and finish times.');
+      '13U A and 11U B can never be at the same time: no start time has room for all of them on a day they’re all free, within their start and finish times.');
   });
   it('R6 · a large group with places kept for another group is answered at once (no search blow-up)', () => {
     const many: SameTimeTeam[] = Array.from({ length: 12 }, (_, i) => ({ id: u(200 + i), name: `T${i}`, groupId: null }));
@@ -153,12 +153,12 @@ describe('Stage 3 · refused on entry, in the window and on the server alike', (
     // plain search tries in factorial time, every start of every week).
     const tight = { ...rules, fieldsBy: [{ facilityIds: [fields[0], fields[1]], groupIds: [], teamIds: [many[0].id] }] };
     const started = Date.now();
-    assert.match(sameTimeProblems(tight, many, slots)[0]?.open ?? '', /the facilities kept for a group keep them apart/);
+    assert.match(sameTimeProblems(tight, many, slots)[0]?.open ?? '', /the facilities kept for other teams leave no place for each of them at the same start time/);
     assert.ok(Date.now() - started < 2000, 'answered in well under the time a person waits');
   });
   it('R6 · facilities kept for a group that keep the teams apart', () => {
     const fieldsBy = [{ facilityIds: [F1, F2], groupIds: [JUNIOR], teamIds: [] }];
-    assert.equal(why({ sameTime: [together(A9, AA15)], fieldsBy }), '9U A and 15U AA can never be at the same time: the facilities kept for a group keep them apart.');
+    assert.equal(why({ sameTime: [together(A9, AA15)], fieldsBy }), '9U A and 15U AA can never be at the same time: the facilities kept for other teams leave no place for each of them at the same start time.');
     assert.equal(why({ sameTime: [together(A9, AA11)], fieldsBy }), null, 'both Junior: both fields are theirs');
   });
   it('a group that can line up, a Never rule, and a rule with one ticked team are refused nowhere', () => {

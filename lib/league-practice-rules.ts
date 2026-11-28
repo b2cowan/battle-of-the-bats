@@ -151,7 +151,9 @@ function lineUp(members: readonly SeasonTeam[], starts: (divisionId: string) => 
  *  never hint, the closed sentence, and the notice's lines ("U12 Cardinals and U9 Rays are at the same time on 6 of 10
  *  Sundays. On the other 4, Rays are at 9:00 a.m., before U12's time starts." · "U12 Blue Jays and U9 Orioles are never
  *  at the same time."). Not drawn, worded here for the Stage 3 /marketing pass: the same-time hint, the other reasons,
- *  a "never" rule broken, a rule naming none of this division's teams, and the refusals. */
+ *  a "never" rule broken, a rule naming none of this division's teams, and the refusals. Settled in that pass (owner
+ *  2026-11-27, "yes to all, practice time yes"): the drawn "U12's time" reads "U12's practice time", as the lines
+ *  after it do; the hints say a start time at one venue and overlapping times. */
 export const PRACTICE_RULE_WORDS = {
   add: '+ Add teams at the same time',
   // New schedule's rule row, word for word: one home, so a change to the club's reaches Practice time too.
@@ -161,8 +163,8 @@ export const PRACTICE_RULE_WORDS = {
   when: SW.sameTimeWhen,
   same: SW.sameTimeSame,
   never: SW.sameTimeNever,
-  sameHint: 'The practices try to put these teams at the same start at the same venue. A team never gets an extra practice to match another.',
-  neverHint: 'The practices keep these teams apart: never at the same start.',
+  sameHint: 'The practices try to put these teams at the same start time at one venue. A team never gets an extra practice to match another.',
+  neverHint: 'The practices keep these teams apart: no two of them practice at overlapping times.',
   remove: SW.removeRule,
   done: SW.ruleDone,
   edit: SW.editRule,
@@ -173,7 +175,7 @@ export const PRACTICE_RULE_WORDS = {
   fixFirst: 'Finish or change the rules marked in amber before handing out.',
   // R6's reasons, from both divisions' time.
   neverStartTogether: (divisions: readonly string[]) =>
-    `${joinWithAnd(divisions.map(possessive))} practice times never start at the same time at one venue`,
+    `${joinWithAnd(divisions.map(possessive))} practice times never share a start at one venue`,
   tooFewPlaces: (division: string, n: number) => `${possessive(division)} practice time never has ${n} places at one start`,
   /** The closed row: the club's sentence (s-1). */
   sentence: S.sentence,
@@ -201,19 +203,19 @@ export const PRACTICE_RULE_WORDS = {
     if (!k.why) return [lead];
     // The reason is said of as many times as it explains (/review 2026-11-27: "Each time" was said of 6 of 10).
     const which = k.why.count >= missed ? (k.together ? `On the other ${missed}` : 'Each time')
-      : k.together ? `On ${k.why.count} of the other ${missed}` : `On ${k.why.count} of them`;
+      : k.together ? `On ${k.why.count} of the other ${missed}` : `On ${k.why.count} of the ${missed}`;
     return [lead, `${which}, ${missWords(k.why.miss, labelOf, division)}.`];
   },
   // The route's refusals.
-  rulesChanged: 'The rules changed while you were looking: another hand-out saved them. Here they are again.',
-  othersChanged: 'Another division’s practices changed while you were looking. Here they are again.',
-  badRules: 'A rule names a team twice or fewer than two teams. Change the rule, or remove it.',
+  rulesChanged: 'The rules changed while you were looking: another hand-out saved them. Nothing was handed out. Here they are again.',
+  othersChanged: 'Another division’s practices changed while you were looking. Nothing was handed out. Here they are again.',
+  badRules: 'A rule needs two different teams. Change the rule, or remove it.',
 } as const;
 
 function missWords(m: PracticeMiss, labelOf: (teamId: string) => string, division: string): string {
   switch (m.kind) {
-    case 'before': return `${labelOf(m.teamId)} practices at ${formatTime(m.clock)}, before ${possessive(division)} time starts`;
-    case 'after': return `${labelOf(m.teamId)} practices at ${formatTime(m.clock)}, after ${possessive(division)} time ends`;
+    case 'before': return `${labelOf(m.teamId)} practices at ${formatTime(m.clock)}, before ${possessive(division)} practice time starts`;
+    case 'after': return `${labelOf(m.teamId)} practices at ${formatTime(m.clock)}, after ${possessive(division)} practice time ends`;
     case 'between': return `${labelOf(m.teamId)} practices at ${formatTime(m.clock)}, which isn’t one of ${possessive(division)} practice times`;
     case 'noTime': return `${labelOf(m.teamId)} practices on ${weekdayPlural(m.weekday)}, when ${division} has no practice time`;
     case 'elsewhere': return m.place ? `${labelOf(m.teamId)} practices at ${m.place}` : `${labelOf(m.teamId)} practices at another venue`;

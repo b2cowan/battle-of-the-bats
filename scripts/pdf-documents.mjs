@@ -1653,6 +1653,10 @@ export const NO_PDF_SCREENS = [
     reason: 'A permit\'s use workbook is xlsx only (Club Tier 10a); it reaches the renderers only through clubWorkbookBrand, the club workbook\'s letterhead, which lives beside the schedule\'s exporter (11a part B).',
   },
   {
+    file: 'components/admin/kit/club/league/time/PracticeTimeWindow.tsx',
+    reason: 'House league\'s Practice time offers no export at all; it reaches the renderers only through the field picker it borrows from the permit windows (Club schedules Stage 2E part 1), whose own entry is above.',
+  },
+  {
     file: 'app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx',
     reason: 'The season\'s schedule exports as a spreadsheet only; it reaches the renderers only through the permit window it opens from "See the permit" (House League 9d-2a step 7), whose own entry is above.',
   },

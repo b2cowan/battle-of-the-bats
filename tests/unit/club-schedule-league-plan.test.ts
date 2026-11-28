@@ -321,6 +321,13 @@ describe('the games words (9d-2b Part 5; h4 settled, the rest /marketing\'s)', (
     assert.equal(list.overflow, 'and 12 more on the schedule');
     assert.deepEqual(list.noun, { one: 'game', many: 'games' });
   });
+  it('a cancelled practice gets the next step: hand out again, and that redoes the whole division (Stage 3 /marketing, owner 2026-11-27)', () => {
+    const one = LEAGUE_ADMIN_NOTICE.notice({ scheduleName: 'S', divisions: ['U12'], ...NO_LEAGUE_COUNTS, cancelled: 1 });
+    assert.equal(one.facts.next, 'A cancelled practice stays cancelled until you hand out again. Open the division’s Practice time to give that team a new one: it hands out the whole division again.');
+    const several = LEAGUE_ADMIN_NOTICE.notice({ scheduleName: 'S', divisions: ['U10', 'U12'], ...NO_LEAGUE_COUNTS, moved: 2, cancelled: 3, gamesWaiting: 1 });
+    assert.equal(several.facts.next, 'Cancelled practices stay cancelled until you hand out again. Open Practice time for each division with a cancelled practice to give those teams new ones: it hands out the whole division again. 1 game waits in Changes to send. Families are told when you send them.');
+    assert.equal(LEAGUE_ADMIN_NOTICE.notice({ scheduleName: 'S', divisions: ['U12'], ...NO_LEAGUE_COUNTS, moved: 2 }).facts.next, undefined, 'a move needs no step');
+  });
 });
 
 describe('the words (h4, settled; a cancel is /marketing\'s)', () => {

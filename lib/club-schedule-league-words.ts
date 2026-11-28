@@ -206,6 +206,17 @@ const GAME_NOUN = { one: 'game', many: 'games' } as const;
 /** [marketing] Past 30 game lines in one notice (drawing tab 4's pin). */
 const gamesMore = (n: number) => `and ${n} more on the schedule`;
 
+/** [marketing] "Cancelled practices stay cancelled until you hand out again. Open the division’s Practice time to give
+ *  those teams new ones: it hands out the whole division again." Handing out again is the only way back, and it redoes
+ *  the division's upcoming practices, so the line says so. */
+const cancelledNext = (n: number, several: boolean) => {
+  // The notice names every division the send touched; only some may have lost a practice.
+  const where = several && n > 1 ? 'Practice time for each division with a cancelled practice' : 'the division’s Practice time';
+  return n === 1
+    ? `A cancelled practice stays cancelled until you hand out again. Open ${where} to give that team a new one: it hands out the whole division again.`
+    : `Cancelled practices stay cancelled until you hand out again. Open ${where} to give those teams new ones: it hands out the whole division again.`;
+};
+
 export const LEAGUE_ADMIN_NOTICE = {
   title: (scheduleName: string, c: LeagueNoticeCounts) => {
     const practices = c.moved + c.cancelled > 0, games = c.gamesMoved + c.gamesNeedDate + c.gamesRemoved > 0;
@@ -235,6 +246,14 @@ export const LEAGUE_ADMIN_NOTICE = {
       p.gamesRemoved ? `${p.gamesRemoved} removed from the draft` : '',
     ].filter(Boolean);
     const lines = p.gameLines ?? [];
+    // [marketing] The next-step lines (Stage 3 /marketing pass, owner 2026-11-27: "line yes with whole division"): a
+    // cancelled practice never comes back by itself, and the league admin is the one who can give it back.
+    const next = [
+      p.cancelled > 0 ? cancelledNext(p.cancelled, p.divisions.length > 1) : '',
+      p.gamesWaiting > 0
+        ? `${pluralize(p.gamesWaiting, 'game')} ${p.gamesWaiting === 1 ? 'waits' : 'wait'} in Changes to send. Families are told when you send them.`
+        : '',
+    ].filter(Boolean).join(' ');
     return {
       body,
       facts: noticeFacts([
@@ -242,9 +261,7 @@ export const LEAGUE_ADMIN_NOTICE = {
         factRow(L.divisions, joinWithAnd(p.divisions)),
         factRow(L.practices, practices[0], { lead: true, detail: practices.slice(1).join(' · ') }),
         factRow(L.games, games[0], { lead: true, detail: games.slice(1).join(' · '), list: capFactList(lines, GAME_NOUN, gamesMore) }),
-      ], p.gamesWaiting > 0
-        ? `${pluralize(p.gamesWaiting, 'game')} ${p.gamesWaiting === 1 ? 'waits' : 'wait'} in Changes to send. Families are told when you send them.`
-        : null),
+      ], next || null),
     };
   },
 } as const;

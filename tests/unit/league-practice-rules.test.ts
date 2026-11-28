@@ -76,7 +76,7 @@ describe('House league same-time rule: the drawing', () => {
   it('the notice says it in the drawing’s two sentences', () => {
     assert.deepEqual(RW.kept(plan.kept[0], labelOf, 'U12'), [
       'U12 Cardinals and U9 Rays are at the same time on 6 of 10 Sundays.',
-      'On the other 4, U9 Rays practices at 9:00 a.m., before U12’s time starts.',
+      'On the other 4, U9 Rays practices at 9:00 a.m., before U12’s practice time starts.',
     ]);
   });
 
@@ -165,7 +165,7 @@ describe('House league same-time rule: the /review fixes (2026-11-27)', () => {
     const plan = planPractices({ slots, teams: u12, settings: drawnSettings, rules: [{ teamIds: ['u12c', 'u9rays'], when: 'same' }], partners: mixed });
     assert.deepEqual(RW.kept(plan.kept[0], labelOf, 'U12'), [
       'U12 Cardinals and U9 Rays aren’t at the same time in any week.',
-      'On 6 of them, U9 Rays practices at 9:00 a.m., before U12’s time starts.',
+      'On 6 of the 10, U9 Rays practices at 9:00 a.m., before U12’s practice time starts.',
     ]);
   });
 
@@ -186,7 +186,7 @@ describe('House league same-time rule: refused on entry (R6 from both divisions�
   it('two divisions whose practice times never start together at one venue', () => {
     const [p] = practiceRuleProblems({ rules: [{ teamIds: ['u12c', 'u9rays'], when: 'same' }], teams: season, divisionId: 'U12', mine, others: [u9('09:00', '10:00')] });
     assert.equal(p?.short, 'U12 Cardinals and U9 Rays can never be at the same time. Change the rule, or remove it.');
-    assert.equal(p?.open, 'U12 Cardinals and U9 Rays can never be at the same time: U12’s and U9’s practice times never start at the same time at one venue.');
+    assert.equal(p?.open, 'U12 Cardinals and U9 Rays can never be at the same time: U12’s and U9’s practice times never share a start at one venue.');
   });
 
   it('a start both offer is enough (U9 at noon meets U12’s second practice)', () => {
