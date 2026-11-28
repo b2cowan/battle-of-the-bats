@@ -14,9 +14,7 @@ This file is the **index** of open work: **one line per project**. **A project's
 
 - [ ] **Families pay online** — status on the board · plan [CLUB_TIER_STAGE12_PAYMENTS_PLAN.md](docs/projects/active/CLUB_TIER_STAGE12_PAYMENTS_PLAN.md) · [STRIPE_OWNED_PRICING_PLAN.md](docs/projects/active/STRIPE_OWNED_PRICING_PLAN.md)
 - [ ] **Club release** — status on the board · plan [CLUB_TIER_PRODUCTION_READINESS_PLAN.md](docs/projects/active/CLUB_TIER_PRODUCTION_READINESS_PLAN.md)
-- [ ] **A schedule on several permits** — status on the board · plan [CLUB_SCHEDULE_SEVERAL_PERMITS_PLAN.md](docs/projects/active/CLUB_SCHEDULE_SEVERAL_PERMITS_PLAN.md)
 - [ ] **House league** — status on the board · plan [HOUSE_LEAGUE_STAGE9_PLAN.md](docs/projects/active/HOUSE_LEAGUE_STAGE9_PLAN.md)
-- [ ] **Club Communications** — status on the board · plan [CLUB_COMMUNICATIONS_PLAN.md](docs/projects/active/CLUB_COMMUNICATIONS_PLAN.md)
 - [ ] **Board Ready** — status on the board · plan [BOARD_READY_PLAN.md](docs/projects/active/BOARD_READY_PLAN.md)
 - [ ] **Release safety** — status on the board · plan [RELEASE_PROCESS_HARDENING_PLAN.md](docs/projects/active/RELEASE_PROCESS_HARDENING_PLAN.md)
 - [ ] **One board (this page)** — status on the board · plan [ONE_BOARD_PLAN.md](docs/projects/active/ONE_BOARD_PLAN.md)
@@ -33,7 +31,6 @@ This file is the **index** of open work: **one line per project**. **A project's
 - [ ] **Coaches portal tap targets** — status on the board · plan [COACH_TOUCH_TARGET_DEBT_PLAN.md](docs/projects/active/COACH_TOUCH_TARGET_DEBT_PLAN.md)
 - [ ] **Signed-in family accounts** — status on the board · plan [SIGNED_IN_FAMILY_ACCOUNTS_PLAN.md](docs/projects/active/SIGNED_IN_FAMILY_ACCOUNTS_PLAN.md)
 - [ ] **Milton demo world** — status on the board · plan [MILTON_DEMO_WORLD_PLAN.md](docs/projects/active/MILTON_DEMO_WORLD_PLAN.md)
-- [ ] **Retire the public demos** — status on the board · plan [RETIRE_PUBLIC_DEMOS_PLAN.md](docs/projects/active/RETIRE_PUBLIC_DEMOS_PLAN.md)
 - [ ] **US launch** — status on the board · no plan yet
 - [ ] **Club, after launch** — status on the board · plan [CLUB_TIER_PRODUCTION_READINESS_PLAN.md §7](docs/projects/active/CLUB_TIER_PRODUCTION_READINESS_PLAN.md)
 - [ ] **Tryouts from a phone** — status on the board · plan [COACH_TRYOUTS_PHONE_PLAN.md](docs/projects/active/COACH_TRYOUTS_PHONE_PLAN.md)
@@ -52,6 +49,8 @@ This file is the **index** of open work: **one line per project**. **A project's
 - [ ] **One trusted visitor address for every rate limit** — the per-visitor limits read an address a caller can forge; move all 22 readers onto the already-built trusted reader, after measuring what the hosted site really sends (owner 2026-11-18, found by the Stage 10 review; plan [TRUSTED_CLIENT_ADDRESS_PLAN.md](docs/projects/active/TRUSTED_CLIENT_ADDRESS_PLAN.md)).
 
 - [ ] **Layout check follow-ups from the 2026-11-27 release** — make four small link targets easier to tap ("See why" on schedules, "Terms of Service" and "Contact us" on billing, "Review on Registrations", the coaches help link, which also needs to look like a link); teach the check to skip closed menus and controls wrapped in a large enough label; trace the console error on the club's public site settings page (owner 2026-11-27)
+
+- [ ] **Two fixes left by the several-permits close** — an admin kept out of Rep Teams can still read, in the Send preview and the send log, the names, recipients and lines of an added part that holds rep teams (the send is blocked, the data is not withheld); a part drafted on one day and sent days later announces and bills the days already past. Run it through `/plan` as one small item (owner 2026-11-28, closing the project; the seven other review notes are parked in the archived plan's Close record).
 
 ## Living documents (not tasks; they evolve in place)
 

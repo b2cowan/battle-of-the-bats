@@ -1431,3 +1431,12 @@ TODO.md became one line per project (owner ruling 2026-11-17). Two kinds of line
 **Projects closed on the board:** One attendance record; What's new gets a home (closed without the coaches' Overview note). The house-league draft board at 120 players plan is archived (walk §387 passed; its re-check closed 2026-11-14).
 
 **Put on the board:** 📋📱 Tryouts from a phone · 🏡 The public face, warm · Coach portal — touch-target debt · 💬 Feedback window wears the portal that opens it.
+
+## Closed by the owner on 2026-11-28 (task list, Still waiting on you #1)
+
+"go ahead and close those 4 projects" (owner). Each was live on production; the board line of each says what was left at the close.
+
+- [x] **A schedule on several permits** — plan archived; two review notes went to a Chores line (a rep part's details read by an admin without Rep Teams; a part sent late bills past days), the other seven parked in the plan's Close record.
+- [x] **Club Communications** — plan archived; closed without the words pass on the three finish lines and without the short walk.
+- [x] **Retire the public demos** — plan archived; the owner's look at the five public pages was not recorded before the close.
+- [x] **Club schedules: open slots and short teams** (no TODO line of its own) — plan archived; its one open question (the 60-minute run that showed teams a slot short) left unanswered.
