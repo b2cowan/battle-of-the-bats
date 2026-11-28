@@ -29182,3 +29182,18 @@ Committed 2026-11-26, ahead of the walk (owner: "simplify and commit"): `d3d1bcc
 
 **Left out:** the admin preview of a draft event with its links off, and the business's own offer page wording (both covered by the build's tests); a paid deal past 20 (no paid deal in the fixture); the rendered layout check on the Sponsors tab and window (no dev server during the build), so walk A's phone step looks at the screen.
 <!-- /§585 -->
+
+## §586 · Club website · Stage 3 · Session 3C · The family's photo question — **the house league sign-up and the tryout form each ask one optional photo question per child (neither choice picked, a blank counts as No, "Clear my answer" before it is saved); Your sign-up lists each child's answer with Change or Answer and stays changeable after the teams are made; the club's tryout list and applicant never show it; all behind the photo switch, off on production**
+<!-- §586 -->
+**Walk published 2026-11-27.** [Interactive walk](https://claude.ai/artifact/GnhLRF26PTdAvK9n7LQL7Q) (walks A–E, 34 steps; two owner calls) · [repository HTML](CLUB_WEBSITE_STAGE3_3C_WALK.html). No database change. Committed `85e6d2732` (after the 3B review fixes, `9d9051421`). Build prompt: `CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md` §3C. Plan: `CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` Progress, 2026-11-27 3C entry. Drawing: `CLUB_WEBSITE_STAGE3_DRAWINGS.html` tabs 2–4. /legal's build read: `docs/agents/legal/CLUB_WEBSITE_STAGE3_PHOTO_DRAWING_REVIEW.md` §9. Every expected word was traced to the render branch before publishing (two corrections: the waiver tick's "the waiver", and help is searched inside each guide).
+
+**Where:** this computer, `http://localhost:3000` (dev data; `CLUB_PHOTOS_ENABLED=true` in `.env.local`). **Sign in** (`UATPassword2026!`): `president@kestrel-bay.example.test` (Kestrel Bay owner) for walks C and E; a private window, no sign-in, for the family.
+
+**Data:** Kestrel Bay's 2026 House League (open; U11's teams already made, so Ava's row proves the answer stays changeable after that). Walk C opens the U13 Ospreys' tryout sign-ups and closes them again at its end. Made-up families on `.example.test`; nothing is emailed.
+
+**Walks:** A the card on the sign-up form (10) · B Your sign-up's Photos block (9) · C the tryout form, and what the club sees (9) · D on a phone (4) · E help (2). **Call 1:** the tryout question's wording joins the season's name ("…the Kestrel Bay U13 Ospreys for 2026 Season"). **Call 2:** narrowing the frozen privacy wording ("A player's name is never shown with a photo" → "on the club's website").
+
+**Left out:** the signed-in family app's copy of the Photos block (the same block; Kestrel has no family account); the switch off and a club without its public site (no card; tests hold both); the evaluators' scorecards and coach screens (a build guard fails if either could reach an answer); the applicant export; a failed save (fail-closed, silent on the form; recorded for 3E). Found while checking: the Help page's own search box looks only at guide names, so "photo answer" finds nothing there until a guide is opened (true of every topic, not new).
+
+**✅ PASSED 2026-11-27, 34 of 34** (owner paste-back; A 10/10, B 9/9, C 9/9, D 4/4, E 2/2; no notes came back). Calls 1 and 2 were not in the paste-back; the owner ruled both the same day as recommended ("yes, go ahead with both and commit"): the tryout question now ends with the season's year ("for 2026", so step wording in walk C that quotes "for 2026 Season" is the old build), and the upcoming Privacy Policy line now opens "On the club's website". Both changes came after this walk; tests and typecheck cover them, no browser re-walk. The "Left out" items above stay unwalked.
+<!-- /§586 -->

@@ -1,0 +1,485 @@
+<title>Photo Question Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Club Website · Stage 3 · Session 3C · The family’s photo question</span>
+    <h1>The photo question: the sign-up card, Your sign-up and the tryout form</h1>
+    <p class="lead">A family now meets one optional photo question per child on the house league sign-up and one on the tryout form. Your sign-up shows each child’s answer and lets the family change it, even after the teams are made. Nobody on the club side sees an answer yet; that comes with the Photos screen in 3E.</p>
+    <p class="lead">Five walks, 34 steps, <b>in order</b>. Written Nov 27, 2026. Everything runs on Kestrel Bay on this computer. The photo switch is on for this computer only, and stays off on the live site. Nothing about photos is emailed.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000</code> on this computer, with the dev server running. <b>Not the staging site.</b></dd>
+      <dt>A family</dt><dd>Nobody signs in. Use a <b>private window</b> for walks A, B, the tryout form in C, and D.</dd>
+      <dt>Club president</dt><dd><code>president@kestrel-bay.example.test</code> · password <code>UATPassword2026!</code> (Morgan Ashby, the owner), at <code>http://localhost:3000/auth/login</code> in an ordinary window. Walks C and E.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <ul class="plain">
+      <li>The family’s made-up details, used in walks A and C (the addresses end in <code>.example.test</code>, so no email ever leaves):
+        <pre>Child 1   Ava Lindqvist     born 2016-06-15   (U11, whose teams are already made)
+Child 2   Ben Lindqvist     born 2020-06-15   (U7)
+Parent    Jo Lindqvist      jo.lindqvist@kestrel-bay.example.test
+Tryout    Riley Okafor      born 2014-05-20   parent Sam Okafor, sam.okafor@kestrel-bay.example.test</pre></li>
+      <li>Running a walk a second time? Change the children’s first names, or the form refuses them as already signed up.</li>
+      <li>“Nov 27” in the steps means the day you walk it.</li>
+      <li>If a page never loads, tell me.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Your calls (not walk steps)</h2>
+    <ul class="plain">
+      <li><b>Call 1, the tryout question’s wording.</b> It joins the team and the season’s name: <i>“Photos that include this player, if they make the Kestrel Bay U13 Ospreys for 2026 Season”</i>. Keep it, or ask me for a reworded line (a change to the question is a new version of its words).</li>
+      <li><b>Call 2, the frozen privacy wording.</b> /legal suggests narrowing “A player’s name is never shown with a photo” to “on the club’s website”, to match the card. It would be a new version of a frozen policy.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "club-website-stage3-3c-photo-question-walk-v1";
+  var PAGE = "Club Website Stage 3 · Session 3C · The family’s photo question";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "The card on the sign-up form",
+  "job": "A family · private window · computer width",
+  "forText": "The house league sign-up asks one optional photo question per child who will be signed up, with the fixed words once at the top.",
+  "passes": "Neither choice starts picked, the words appear once however many children, a child who fits no division isn’t asked, and Clear my answer puts a question back to blank.",
+  "notIn": "A club without its public site, or with the switch off: no card at all (tests hold both). The signed-in family app’s copy of the form (the same card).",
+  "who": "Nobody. A private window.",
+  "where": "http://localhost:3000/kestrel-bay/league/2026-house-league/register",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Open the sign-up address and scroll past <b>Documents and agreement</b>.",
+    "s": "A card headed <b>Photos · optional</b>: the paragraph <b>Kestrel Bay Softball Association may show photos that include your child…</b>, one question <b>Photos that include this child, for the 2026 House League</b>, the round choices <b>Yes, Kestrel Bay Softball Association may show them</b> and <b>No, please don’t</b>, neither picked, and <b>A blank answer counts as No. You can change it later from Your sign-up.</b> <b>Stop if there is no card.</b>"
+   },
+   {
+    "d": "Type <b>Ava</b> as Child 1’s first name.",
+    "s": "The question reads <b>Photos that include Ava, for the 2026 House League</b>."
+   },
+   {
+    "d": "Press <b>+ Add another child</b>.",
+    "s": "A second question, <b>Photos that include this child, for the 2026 House League</b>. The paragraph is still once, at the top of the card. The last line now ends <b>You can change any answer later from Your sign-up.</b>"
+   },
+   {
+    "d": "Type <b>Ben</b> as Child 2’s first name and <b>2005-06-15</b> as his date of birth.",
+    "s": "Ben’s question is gone (no division takes a child born in 2005), Ava’s stays, and the last line is back to <b>You can change it later from Your sign-up.</b>"
+   },
+   {
+    "d": "Change Ben’s date of birth to <b>2020-06-15</b>.",
+    "s": "<b>Photos that include Ben, for the 2026 House League</b> is back, under Ava’s."
+   },
+   {
+    "d": "Pick <b>Yes, Kestrel Bay Softball Association may show them</b> under Ava.",
+    "s": "Yes is picked for Ava, and <b>Clear my answer</b> appears under Ava’s choices only."
+   },
+   {
+    "d": "Press <b>Clear my answer</b>.",
+    "s": "Neither of Ava’s choices is picked, and <b>Clear my answer</b> is gone."
+   },
+   {
+    "d": "Pick <b>Yes</b> under Ava again. Leave Ben blank.",
+    "s": "Ava: Yes picked. Ben: neither picked."
+   },
+   {
+    "d": "Fill in the rest from “Before you start” (both last names, Ava’s date of birth, the parent) and tick <b>I have read and agree to the waiver.</b>",
+    "s": "The button under the form reads <b>Sign up 2 children</b>."
+   },
+   {
+    "stop": true,
+    "d": "Press <b>Sign up 2 children</b>.",
+    "s": "The confirmation, with <b>Your reference:</b> and a <b>Your sign-up →</b> link. <b>Stop if the sign-up is refused.</b>"
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "Your sign-up’s Photos block",
+  "job": "The same family · private window · carries on from A",
+  "forText": "Your sign-up shows each child’s photo answer and lets the family answer or change it. Ava is in U11, whose teams are already made, and her answer still changes.",
+  "passes": "The rows say what was answered and when, Save only works on a real change, each Save says what it means for that season, and a reload keeps both answers.",
+  "notIn": "The signed-in family app (the same block; Kestrel has no family account yet). A link that has stopped working (30 days after the season ends).",
+  "who": "Nobody. The private window from walk A.",
+  "where": "Your sign-up, opened from the confirmation’s Your sign-up → link.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Press <b>Your sign-up →</b> and scroll to <b>Photos</b>.",
+    "s": "A <b>Photos</b> list: <b>Ava</b> with <b>Yes · you answered Nov 27</b> and a <b>Change</b> button; <b>Ben</b> with <b>No answer yet, so it counts as No</b> and an <b>Answer</b> button. Under the list: <b>You can change these any time this season.</b> <b>Stop if there is no Photos list.</b>"
+   },
+   {
+    "d": "Press <b>Change</b> on Ava.",
+    "s": "Under Ava: <b>Photos that include Ava, for the 2026 House League</b>, the same paragraph under it, <b>Yes</b> picked, no <b>Clear my answer</b>, a greyed-out <b>Save</b> and <b>Cancel</b>."
+   },
+   {
+    "d": "Pick <b>No, please don’t</b>.",
+    "s": "<b>Save</b> can be pressed."
+   },
+   {
+    "d": "Press <b>Save</b>.",
+    "s": "Ava’s row reads <b>No · you answered Nov 27</b>, and under it: <b>Saved. For the 2026 House League, Kestrel Bay Softball Association’s website stops showing photos that include Ava right away. Posts Kestrel Bay Softball Association already made on its own social media pages are the club’s to take down. To ask for one, email info@kestrel-bay.example.test.</b>"
+   },
+   {
+    "d": "Press <b>Answer</b> on Ben.",
+    "s": "Ben’s question with neither choice picked, a greyed-out <b>Save</b> and <b>Cancel</b>."
+   },
+   {
+    "d": "Press <b>Cancel</b>.",
+    "s": "Ben’s row still reads <b>No answer yet, so it counts as No</b>."
+   },
+   {
+    "d": "Press <b>Answer</b> on Ben again and pick <b>Yes, Kestrel Bay Softball Association may show them</b>.",
+    "s": "Yes is picked and <b>Save</b> can be pressed."
+   },
+   {
+    "d": "Press <b>Save</b>.",
+    "s": "Ben’s row reads <b>Yes · you answered Nov 27</b>, and under it: <b>Saved. For the 2026 House League, Kestrel Bay Softball Association may show photos that include Ben.</b>"
+   },
+   {
+    "d": "Reload the page.",
+    "s": "Ava <b>No · you answered Nov 27</b>, Ben <b>Yes · you answered Nov 27</b>, each with <b>Change</b>, and no Saved lines."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "The tryout form, and what the club sees",
+  "job": "President and a family · computer width",
+  "forText": "The tryout form asks its own optional photo question, and the club’s tryout list never shows the answer.",
+  "passes": "The card says the answer doesn’t affect making the team, its last line names the club’s email for a change, and nothing about photos appears in the club’s list or the applicant.",
+  "notIn": "The evaluators’ scorecards and the coach’s screens (a build check fails if either could ever reach an answer). The applicant export (a download).",
+  "who": "president@kestrel-bay.example.test, password UATPassword2026!, and a private window for the form.",
+  "where": "Rep teams › Kestrel Bay U13 Ospreys › Tryouts, and http://localhost:3000/kestrel-bay/teams/u13-ospreys/tryouts/register",
+  "steps": [
+   {
+    "stop": true,
+    "who": "President",
+    "d": "Sign in as <code>president@kestrel-bay.example.test</code> and open <code>http://localhost:3000/kestrel-bay/admin/rep-teams/teams/781e5064-a890-48a6-8878-7060db5105d6/tryouts</code>.",
+    "s": "<b>Sign-ups</b> with a <b>Closed</b> chip and an <b>Open sign-ups</b> button. <b>Stop if it already says Open.</b>"
+   },
+   {
+    "who": "President",
+    "d": "Press <b>Open sign-ups</b>.",
+    "s": "The chip reads <b>Open</b>, with a <b>Copy link</b> button."
+   },
+   {
+    "stop": true,
+    "d": "In the private window, open <code>http://localhost:3000/kestrel-bay/teams/u13-ospreys/tryouts/register</code> and scroll past <b>Before you submit, please confirm</b>.",
+    "s": "A <b>Photos · optional</b> card: <b>Photos that include this player, if they make the Kestrel Bay U13 Ospreys for 2026 Season</b>, then <b>Your answer has no effect on whether this player makes the team. The coaches and evaluators never see it.</b>, the same paragraph, the two choices, neither picked, and <b>A blank answer counts as No. To change it later, email info@kestrel-bay.example.test and the club will record the change.</b> <b>Stop if there is no card.</b>"
+   },
+   {
+    "d": "Pick <b>Yes, Kestrel Bay Softball Association may show them</b>.",
+    "s": "Yes is picked and <b>Clear my answer</b> appears under it."
+   },
+   {
+    "d": "Fill in Riley and Sam from “Before you start” and tick the confirmations the form requires.",
+    "s": "Yes is still picked in the Photos card."
+   },
+   {
+    "d": "Press <b>Submit tryout application</b>.",
+    "s": "<b>Application received</b>, with Riley’s name."
+   },
+   {
+    "who": "President",
+    "d": "Reload the tryouts page.",
+    "s": "Riley Okafor in the list, under <b>Player</b>, <b>Date of birth</b>, <b>Guardian email</b>, <b>Submitted</b>, <b>Status</b> and <b>Consent</b>. No column or word about photos."
+   },
+   {
+    "who": "President",
+    "d": "Open Riley’s row.",
+    "s": "Riley’s application, with nothing about photos anywhere on it."
+   },
+   {
+    "who": "President",
+    "d": "Go back and press <b>Close sign-ups</b>.",
+    "s": "The chip reads <b>Closed</b> again."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "On a phone",
+  "job": "A phone, or a window about 390 wide · carries on from B",
+  "forText": "The card and the Photos list on a phone.",
+  "passes": "Nothing scrolls sideways, the choices are comfortable taps, and the editor’s buttons fit.",
+  "notIn": "Saving on the phone (the same press as the computer).",
+  "who": "Nobody. A private window.",
+  "where": "The sign-up address from walk A, and the Your sign-up address from walk B (copy it from the address bar).",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Open the sign-up address on the phone and scroll to <b>Photos · optional</b>.",
+    "s": "The card fits the width, each choice is a full-width row, and the page doesn’t scroll sideways. <b>Stop if it does.</b>"
+   },
+   {
+    "d": "Open the Your sign-up address on the phone and scroll to <b>Photos</b>.",
+    "s": "Each child’s name and <b>Change</b> share a line, with the answer under the name. Nothing is cut off."
+   },
+   {
+    "d": "Tap <b>Change</b> on Ben.",
+    "s": "The question, the paragraph and both choices fit; <b>Save</b> and <b>Cancel</b> sit on one row."
+   },
+   {
+    "d": "Tap <b>Cancel</b>.",
+    "s": "Ben’s row still reads <b>Yes · you answered Nov 27</b>."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "Help",
+  "job": "President · computer width",
+  "forText": "The help says what families now see.",
+  "passes": "Searching inside each guide for the photo answer finds the new words.",
+  "notIn": "The Help page’s own search box, which looks only at guide names. Every other help article (unchanged).",
+  "who": "president@kestrel-bay.example.test, password UATPassword2026!.",
+  "where": "http://localhost:3000/kestrel-bay/admin/help, then the House league and Rep teams guides.",
+  "steps": [
+   {
+    "d": "Open Help, open the <b>House league</b> guide, and search it for <b>photo answer</b>.",
+    "s": "The topic <b>What families see when they sign up</b>. Inside it, <b>Changing answers or ticking again on Your sign-up</b> has a point starting <b>The photo answer stays open.</b>"
+   },
+   {
+    "d": "Go back to Help, open the <b>Rep teams</b> guide, and search it for <b>photo answer</b>.",
+    "s": "<b>Do families consent to us collecting their information?</b> Its answer ends with a paragraph starting <b>When your site can show photos</b>, about the optional <b>Photos</b> card."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary)).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    render();
+  });
+  render();
+})();
+</script>

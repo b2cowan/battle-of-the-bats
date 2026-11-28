@@ -2069,7 +2069,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   says a blank counts as No; a tryout family has no Your sign-up to see it — 3E's Photos screen is where the club sees
   answers); no per-child cap on Your sign-up's appends (throttled; 3E to decide). /docs: the tryout consent FAQ
   (`faq-tryout-consent`, rep teams guide) names the optional photo card, kept apart from the application, the list, the
-  export, the scorecards and the evaluators. Guard 31/31; 101 related unit files pass (2,292); full unit run 19,705 pass.
+  export, the scorecards and the evaluators. Guard 31/31; 101 related unit files pass (2,292); full unit run 19,705 pass. **Walk:** Owner QA Ledger §586 ([CLUB_WEBSITE_STAGE3_3C_WALK.html](CLUB_WEBSITE_STAGE3_3C_WALK.html), 34 steps, published 2026-11-27). **PASSED 34 of 34 on 2026-11-27** (owner paste-back, no notes); the walk's Calls 1 and 2 were put to the owner and both ruled the same day as recommended, built and committed apart from these records ("yes, go ahead with both and commit"): **Call 1**, the tryout question names the season's YEAR ("…if they make the {team} for 2026", as tab 3 drew it), the type now refusing a season's name, so 3E's "Copy the question" takes the year too; the question's template and version are unchanged. A season that spans two years shows its one recorded year. **Call 2**, the upcoming Privacy Policy's line now opens "On the club's website" (`/legal` review §10), changed in place before production and before the notice.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
