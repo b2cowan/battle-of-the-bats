@@ -397,6 +397,8 @@ export function repGroupScopeGuard(ctx: AuthContextWithRole, teamGroupId: string
  * Full scope context: role + capabilities + tournament assignment list.
  * assignedTournamentIds === null means the user is unrestricted (owner, or no assignment rows).
  * Routes that filter by tournament must use this instead of getAuthContext().
+ * ⚠ THROWS when a non-owner's tournament ticks cannot be read (fails closed): a route lets it reach Next's error answer,
+ * or catches it into a 500 or into less access — never into "unrestricted", and never into a 401 (that signs a person out).
  */
 export async function getAuthContextWithScope(options: AuthContextOptions = {}): Promise<AuthContextWithScope | null> {
   const ctx = await getAuthContext(options);
@@ -408,9 +410,9 @@ export async function getAuthContextWithScope(options: AuthContextOptions = {}):
   const role = member.role as OrgRole;
   const capabilities = (member.capabilities as Record<string, boolean> | null) ?? null;
 
-  // ⚠ As before this helper existed, a failed read is taken as "no rows" (unrestricted) here: kept as it was, a known gap
-  // reported to the owner (Public tournament pages Part 3 review), not changed in passing for every scoped route.
-  const assignedTournamentIds = await readAssignedTournamentIds({ id: member.id as string, role }).catch(() => null);
+  // A failed ticks read THROWS here (fails closed, owner ruling 2026-11-27): never read as "every tournament". A caller that
+  // catches it must answer with an error or with LESS access (the public chip drops its staff hat) — never a 401 or a login.
+  const assignedTournamentIds = await readAssignedTournamentIds({ id: member.id as string, role });
   return { ...ctx, role, capabilities, assignedTournamentIds };
 }
 

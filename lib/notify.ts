@@ -174,10 +174,21 @@ export async function notify(opts: NotifyOptions): Promise<void> {
           opts.tournamentId &&
           member.role === 'staff'
         ) {
-          const { data: assignments } = await supabaseAdmin
+          const { data: assignments, error: aErr } = await supabaseAdmin
             .from('org_member_tournament_assignments')
             .select('tournament_id')
             .eq('org_member_id', member.id);
+          // A failed read fails CLOSED (owner ruling 2026-11-27): this staff member is left out of this one notice, never
+          // read as "every tournament" — and the others still hear it.
+          if (aErr) {
+            await captureError(aErr, {
+              route: 'lib/notify (tournament-scoped recipients)',
+              severity: 'warning',
+              org: { id: opts.orgId },
+              requestContext: { eventType: opts.eventType, tournamentId: opts.tournamentId, memberId: member.id },
+            });
+            continue;
+          }
 
           // Absence of rows = unrestricted. Rows present = must match.
           if (assignments && assignments.length > 0) {

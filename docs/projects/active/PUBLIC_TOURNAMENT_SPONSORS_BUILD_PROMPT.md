@@ -178,15 +178,40 @@ for Part 4's `/marketing` pass.
 refresh; the name "Sponsors" is spelled once (`TOURNAMENT_SPONSORS_TITLE`); a failed ticks read is a refusal on the page and
 every route (it used to read as "every tournament"); the page's read names only the divisions and teams a sponsor already
 shows on. Guards updated deliberately: the billing rail's page-layer list, the portal-tag census, the tab title's org rows,
-the help topic census (`sponsors`: its guide is Part 4's `/docs`). **Owner question (pre-existing, not changed):**
-`getAuthContextWithScope` still treats a failed ticks read as "every tournament" for every tournament route; fail-closed
-there would turn a database blip into an error page across the tournament admin. **Left as found (inherited from the club's
+the help topic census (`sponsors`: its guide is Part 4's `/docs`). **Owner question, RULED 2026-11-27 (owner: "Go with
+your recommendation"):** `getAuthContextWithScope` treated a failed ticks read as "every tournament" for every tournament
+route. **Ruling: fail closed** — the failed read throws, and the request errors, for a non-owner on every scoped route. The
+reason: a database blip that fails this read almost always fails the route's own reads too, so the error page is mostly a
+cost already paid, while failing open hands a person limited to some tournaments every tournament for that request. An
+owner is untouched (never read). Built as Part 4 step 0, in its own commit. **Left as found (inherited from the club's
 window, low):** the picker offers a tournament another row already holds (the save then refuses it); a row added while a save
 is in flight can be dropped by that save's answer; a business kept from a club plan with only a withdrawn deal is offered
 Remove, which the server refuses with words that name a deal page this organization cannot open.
 
 ## Part 4 — The club list at scale, the words, the close
 
+0. **The ticks read fails closed (ruled 2026-11-27, above; its OWN commit, before the rest).** In `lib/api-auth.ts`,
+   `getAuthContextWithScope` drops the `.catch(() => null)` on `readAssignedTournamentIds` and the "known gap" comment, so a
+   failed read throws for a non-owner. Then census every caller (a helper agent: ~60 routes plus `lib/admin-tournament-list.ts`,
+   `lib/tournament-preview.ts`, `lib/tournament-viewer-hats.ts`, `lib/place-closure-route.ts`, `lib/tournament-sponsors-auth.ts`,
+   `lib/chat-service.ts`, the scorekeeper, official and registrations routes) for any `try`/`.catch` that would turn the throw
+   back into "unrestricted" or into a 401 that sends a signed-in person to the login page; fix those to an error answer.
+   A guard in `tests/unit/public-tournament-sponsors-page.test.ts` (or `admin-reads-capability-guard`) asserts no `.catch` on
+   that call. `npm run typecheck`, the scoped route guards, then `/review` on this step alone. No customer-visible words change.
+   **Step 0 built 2026-11-27, `/review` run.** The census (88 direct calls in 65 files, 23 wrapper callers) found no catch
+   that turns the throw into "unrestricted", a 401 or a login redirect; `lib/tournament-viewer-hats.ts:175` catches it into
+   less access (the public chip loses its staff hat for that load) and is left so; the admin preview pages now error where a
+   failed read used to open any tournament. **`/review`'s widened lens found the same fail-open in three other readers of the
+   ticks, folded into this step by the owner ("fold 1–3 into step 0"):** `lib/notify.ts` (a staff member whose ticks can't be
+   read is left out of that notice, logged), Manage member's save (`members/[memberId]/assignments` PUT: the new ticks go in
+   first, then the others come off, then the ticks again — a half-done or raced save never leaves no rows; checked on dev
+   with `.probe/ticks-save-order.mjs`), and the Members list (`api/admin/members` GET: a failed read of the ticks or the team
+   groups is a 500, never "every tournament"). Guard: the step-0 block of `public-tournament-sponsors-page.test.ts`.
+   **Owner question, open:** the same fail-open on **team groups** (`org_member_rep_group_scopes`) — `getAuthContextWithRole`
+   reads a failed read as "every group" (every `repGroupScopeGuard`, `lib/families-auth.ts`, `lib/club-sponsorships-auth.ts`);
+   saving a member's groups (`members/[memberId]` PATCH ~546) deletes then inserts with neither error checked and answers
+   success; `lib/online-payment-landing.ts` `sponsorshipPeople` (~2045) and the PATCH's limited-member counts (~495, 508)
+   ignore their errors. Recommended: the same ruling, as its own small piece of work outside this project.
 1. **Ruling 8:** the Sponsors tab caption — one or two places by name ("The club and Spring Classic 2026"), three or
    more "N places", then "until …" / "no last day" (two dot items at most; `check:dot-joins`). The "Shows on" picker:
    each tournament's dates on its grey line (`places.ts:38`).

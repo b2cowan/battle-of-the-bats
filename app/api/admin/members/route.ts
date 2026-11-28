@@ -59,7 +59,9 @@ export const GET = withObservability(async (req: Request) => {
 
   // Batch-fetch tournament assignments for all members
   const memberIds = members.map(m => m.id);
-  const [{ data: allAssignments }, { data: allRepGroupScopes }] = await Promise.all([
+  // A failed read is an error answer, never "no limits" (owner ruling 2026-11-27, fail closed): the list would show every
+  // member as "every tournament", and a manager ticking one box would overwrite a list they had never seen.
+  const [{ data: allAssignments, error: assignmentsErr }, { data: allRepGroupScopes, error: groupScopesErr }] = await Promise.all([
     supabaseAdmin
       .from('org_member_tournament_assignments')
       .select('org_member_id, tournament_id')
@@ -69,6 +71,9 @@ export const GET = withObservability(async (req: Request) => {
       .select('member_id, group_id')
       .in('member_id', memberIds),
   ]);
+  if (assignmentsErr || groupScopesErr) {
+    return NextResponse.json({ error: 'We couldn’t read the members.' }, { status: 500 });
+  }
 
   const assignmentMap = new Map<string, string[]>();
   for (const a of allAssignments ?? []) {

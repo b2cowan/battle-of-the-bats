@@ -104,29 +104,37 @@ export const PUT = withObservability(async (req: Request, { params }: Params) =>
     }
   }
 
-  // Replace assignments atomically: delete existing, insert new
-  const { error: deleteError } = await supabaseAdmin
+  // Replace the ticks in the order that can never leave the person unlimited (owner ruling 2026-11-27, fail closed): the
+  // new ticks go in FIRST (a tick already held is kept), and only then are the others taken away. A failure part-way
+  // leaves the old list, or the old list plus the new — never no rows, which reads as "every tournament". (It used to
+  // delete first: a failed insert after it left the person in every tournament behind a "didn't save" answer.)
+  const rows = tournamentIds.map(tid => ({ org_member_id: memberId, tournament_id: tid }));
+  const putTicks = async () => rows.length === 0 ? null : (await supabaseAdmin
+    .from('org_member_tournament_assignments')
+    .upsert(rows, { onConflict: 'org_member_id,tournament_id', ignoreDuplicates: true })).error;
+
+  const insertError = await putTicks();
+  if (insertError) {
+    return NextResponse.json({ error: insertError.message }, { status: 500 });
+  }
+
+  // No ticks at all is the deliberate "every tournament", so an empty list takes every row away.
+  let others = supabaseAdmin
     .from('org_member_tournament_assignments')
     .delete()
     .eq('org_member_id', memberId);
+  if (tournamentIds.length > 0) others = others.not('tournament_id', 'in', `(${tournamentIds.join(',')})`);
+  const { error: deleteError } = await others;
 
   if (deleteError) {
     return NextResponse.json({ error: deleteError.message }, { status: 500 });
   }
 
-  if (tournamentIds.length > 0) {
-    const rows = tournamentIds.map(tid => ({
-      org_member_id: memberId,
-      tournament_id: tid,
-    }));
-
-    const { error: insertError } = await supabaseAdmin
-      .from('org_member_tournament_assignments')
-      .insert(rows);
-
-    if (insertError) {
-      return NextResponse.json({ error: insertError.message }, { status: 500 });
-    }
+  // Two saves of the same person at once could each take the other's ticks away and leave none. Every save therefore ENDS
+  // by putting its own ticks back (a no-op when nothing raced it), so the last write is always a tick, never an empty list.
+  const confirmError = await putTicks();
+  if (confirmError) {
+    return NextResponse.json({ error: confirmError.message }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true, tournamentIds });

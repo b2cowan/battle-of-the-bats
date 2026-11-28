@@ -119,3 +119,29 @@ describe('where it sits (the drawing’s tab 7)', () => {
     assert.equal(sheet?.label, TOURNAMENT_SPONSORS_TITLE);
   });
 });
+
+describe('the tournament-ticks read fails closed on every scoped route (owner ruling 2026-11-27, Part 4 step 0)', () => {
+  it('the scope context lets a failed read throw: never "every tournament", never caught into "not signed in"', () => {
+    const auth = readCode('lib/api-auth.ts');
+    const scope = auth.slice(auth.indexOf('export async function getAuthContextWithScope'), auth.indexOf('export async function readAssignedTournamentIds'));
+    assert.match(scope, /const assignedTournamentIds = await readAssignedTournamentIds\(\{ id: member\.id as string, role \}\);/);
+    assert.doesNotMatch(scope, /\.catch\(/, 'no catch in the scope context');
+    assert.doesNotMatch(scope, /\btry\s*\{/, 'no try around the read');
+  });
+  it('the three other readers of the ticks fail closed too (folded into step 0 by the owner, 2026-11-27)', () => {
+    const notify = readCode('lib/notify.ts');
+    assert.match(notify, /const \{ data: assignments, error: aErr \} = await supabaseAdmin\s*\.from\('org_member_tournament_assignments'\)/);
+    assert.match(notify, /if \(aErr\) \{\s*await captureError\(aErr, \{[\s\S]*?\}\);\s*continue;\s*\}/, 'a staff member whose ticks cannot be read is left out of the notice');
+
+    const save = readCode('app/api/admin/members/[memberId]/assignments/route.ts');
+    const insertAt = save.indexOf(".upsert(rows, { onConflict: 'org_member_id,tournament_id', ignoreDuplicates: true })");
+    const deleteAt = save.indexOf('.delete()');
+    assert.ok(insertAt > 0 && deleteAt > insertAt, 'the new ticks go in before the others are taken away: a half-done save never leaves no rows');
+    assert.match(save, /others = others\.not\('tournament_id', 'in', `\(\$\{tournamentIds\.join\(','\)\}\)`\)/, 'only the ticks not kept are taken away');
+    assert.ok(save.lastIndexOf('await putTicks()') > deleteAt && save.indexOf('await putTicks()') < deleteAt,
+      'the save puts its ticks in before the take-away AND after it, so two saves at once never leave none');
+
+    const list = readCode('app/api/admin/members/route.ts');
+    assert.match(list, /if \(assignmentsErr \|\| groupScopesErr\) \{\s*return NextResponse\.json\(\{ error: [^}]*\}, \{ status: 500 \}\);/, 'the Members list never shows a failed read as "every tournament"');
+  });
+});
