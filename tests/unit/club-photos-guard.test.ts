@@ -248,7 +248,8 @@ describe('the answers’ words have one home with a version (P5)', () => {
     W.photoQuestionBody('{Club}'),
     W.photoQuestionLine({ kind: 'season', child: '{child}', season: '{season}' }),
     W.photoQuestionLine({ kind: 'camp', child: '{child}', camp: '{camp}' }),
-    W.photoQuestionLine({ kind: 'tryout', team: '{team}', year: '{year}' }),
+    // The pin hashes the sentence with its slot named; the type takes a number.
+    W.photoQuestionLine({ kind: 'tryout', team: '{team}', year: '{year}' as unknown as number }),
     W.PHOTO_TRYOUT_NOTE,
   ].join('|');
   const PINS: Record<string, [string, string, string]> = {
@@ -268,7 +269,7 @@ describe('the answers’ words have one home with a version (P5)', () => {
     });
   }
   it('the stored sentence carries the tryout note only on a tryout', () => {
-    assert.match(W.photoWordsShown('Kestrel Bay', { kind: 'tryout', team: 'U13 Ospreys', year: '2027' }), /evaluators never see it/);
+    assert.match(W.photoWordsShown('Kestrel Bay', { kind: 'tryout', team: 'U13 Ospreys', year: 2027 }), /evaluators never see it/);
     assert.doesNotMatch(W.photoWordsShown('Kestrel Bay', { kind: 'season', child: 'Sam', season: '2027 season' }), /evaluators/);
   });
   it('the sentences live only here', () => {

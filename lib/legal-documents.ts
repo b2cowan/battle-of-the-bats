@@ -99,7 +99,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       { version: '2026-11-23', sha256: '013c2bca8c15ce6f3fb7507449412ee75c41e46e4dbf40e068e74c8abf6b4423' },
       { version: '2026-11-24', sha256: '4799eb1df81bf71c26aad6416161c39b4ef106de800a118da6f045df1457f3d5' },
       { version: '2026-11-28', sha256: '6953b37f794439f3e97f54a030fb83326ef5fa006132c2b7ac63d0669f77b379' },
-      { version: '2027-01-11', sha256: '0cc8c06550ed543ba33c0d3538cf1d6d038c9c9854b3e4fa9e71000ecdca0d34' }, // UPCOMING, provisional (above)
+      { version: '2027-01-11', sha256: '8416ccd5a8976bcafd3a0ede2622ae99d36fa2f7056f20ec3800af728675a894' }, // UPCOMING, provisional (above)
     ],
     oldestAccepted: '2026-11-22',
   },

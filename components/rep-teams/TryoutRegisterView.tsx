@@ -20,7 +20,7 @@ export default function TryoutRegisterView({
   /** The club's public-site contact (resolvePublicTryout), never the org's phantom `contactEmail` (F09). */
   contactEmail: string | null;
   team: { name: string; division?: string | null };
-  season: { id: string; name: string } | null;
+  season: { id: string; name: string; year: number } | null;
   backHref: string;
   privacyPolicyHref: string | null;
   /** Club Website Stage 3 (3C): photoQuestionContact's answer, when the photo question is asked. */
@@ -87,6 +87,7 @@ export default function TryoutRegisterView({
           yearId={season.id}
           teamName={team.name}
           yearName={season.name}
+          year={season.year}
           orgName={org.name}
           privacyPolicyHref={privacyPolicyHref}
           photoContact={photoContact}

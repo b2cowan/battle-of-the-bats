@@ -16,6 +16,8 @@ interface Props {
   yearId: string;
   teamName: string;
   yearName: string;
+  /** The season's year, for the photo question's line. */
+  year: number;
   orgName: string;
   /** Privacy-policy URL when the org has one set; null → consent renders without a link. */
   privacyPolicyHref?: string | null;
@@ -46,6 +48,7 @@ export default function TryoutRegisterForm({
   yearId,
   teamName,
   yearName,
+  year,
   orgName,
   privacyPolicyHref,
   photoContact = null,
@@ -379,7 +382,7 @@ export default function TryoutRegisterForm({
       {/* ── Club Website Stage 3 (3C, drawing tab 3): its own optional card after the confirmations ── */}
       {photoContact && (
         <PhotoQuestionCard club={orgName} idBase="tryout-photo" foot={photoTryoutFoot(photoContact)}
-          questions={[{ key: 'player', value: photo, door: { kind: 'tryout', team: teamName, year: yearName } }]}
+          questions={[{ key: 'player', value: photo, door: { kind: 'tryout', team: teamName, year } }]}
           onChange={(_, v) => setPhoto(v)} />
       )}
 

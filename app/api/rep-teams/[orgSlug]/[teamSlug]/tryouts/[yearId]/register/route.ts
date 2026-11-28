@@ -136,7 +136,7 @@ export const POST = withObservability(async (req: Request,
   if (photoAnswer) { // the write asks whether the club asks the question
     await appendFamilyPhotoAnswers(org.id, org.name, [{
       subject: { tryoutRegistrationId: registration.id }, answer: photoAnswer,
-      door: { kind: 'tryout', team: team.name, year: programYear.name },
+      door: { kind: 'tryout', team: team.name, year: programYear.year },
     }]);
   }
 

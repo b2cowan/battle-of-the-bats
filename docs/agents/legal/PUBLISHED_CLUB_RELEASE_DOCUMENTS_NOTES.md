@@ -486,6 +486,11 @@ owner-approved 2026-11-27 ("words approved, Terms minor"), frozen word for word 
 the Payments Terms are unchanged. A minor change for acceptance: `oldestAccepted` stays 2026-11-22, nobody accepts again.
 The drafts were deleted; their change logs and inline notes: `git show b049adba7:docs/agents/legal/drafts/<file>`.
 
+**Changed after freezing, 2026-11-27 (owner, walk §586 Call 2; before production and before the notice):** Privacy "What a
+photo never carries" now opens "On the club's website, a player's name is never shown with a photo". Hash and the notice's key
+moved with it; record: `CLUB_WEBSITE_STAGE3_PHOTO_DRAWING_REVIEW.md` §10. **Once the notice is sent, a wording change is a new
+version with its own notice.**
+
 **How it takes effect (owner rulings 2026-11-27, Session 3A2).** The version in force is now COMPUTED from the date (the newest
 registered version dated today or earlier, Toronto day). A version with a later date is UPCOMING: readable at its own address
 (`/legal/privacy/2027-01-11` and the others) with "Takes effect {date}" under the title, named by one line on the page in force

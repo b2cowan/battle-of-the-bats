@@ -33,7 +33,8 @@ export function photoQuestionBody(club: string): string {
 export type PhotoQuestionDoor =
   | { kind: 'season'; child: string; season: string }
   | { kind: 'camp'; child: string; camp: string }
-  | { kind: 'tryout'; team: string; year: string };
+  /** The season's YEAR (2026), never its name: a name reads "for 2026 Season" (owner 2026-11-27, walk §586 Call 1). */
+  | { kind: 'tryout'; team: string; year: number };
 
 /** The question line. */
 export function photoQuestionLine(door: PhotoQuestionDoor): string {

@@ -105,3 +105,22 @@ Read the built, uncommitted code (`lib/club-photo-words.ts`, `lib/club-photo-ans
 **Fine:** items 4, 5 (rows keep exact words and version), 6 ("Don't add a photo release" is right, `house-league.tsx:335`), 7 (guard tests). CASL: nothing emailed.
 
 **Lawyer's-eye flags (not gates):** latest answer wins, so a second guardian holding the link can flip a No to a Yes without notice; the question speaks to "your child" (check for adult players).
+
+## 10. S-6 applied to the upcoming Privacy Policy (2026-11-27)
+
+**Owner-approved 2026-11-27** (walk §586 Call 2: "yes, go ahead with both and commit"). In `privacy/2027-01-11.md`, "What a
+photo never carries": **"A player's name is never shown with a photo, and never used in its description or its file name."**
+is now **"On the club's website, a player's name is never shown with a photo, and never used in its description or its file
+name."** No other word changed (the paragraph was rewrapped).
+
+- **Changed in place, no new version:** read on `origin/master` the same day, production carries no 2027-01-11 file, and the
+  notes file records the notice as not sent. The file's sha256, the registry and the key of the notice's "what is new" sentence
+  moved together; that sentence ("on their website … never with a child's name") already says no more than the policy and is
+  unchanged.
+- **Verdict: ship.** It now matches the family's card ("On the website a name is never shown with a photo"). The old line also
+  reached the club's own social posts, which we cannot control, and the club's private screens, where Stage 3 shows who is in a
+  photo. The Data Terms line ("we never put a player's name with it", about a photo on a public page) and the policy's "What we
+  don't do" paragraph are already scoped that way and need no change.
+- **Read of the comma:** "On the club's website" now also covers the description and file name. That promises less, not
+  more; the paragraph above still says a photo is saved without its own file name, everywhere.
+- **Holds 3E and 3F to:** no name in a public caption, label, alt text or file name (build prompt, Hard limits).
