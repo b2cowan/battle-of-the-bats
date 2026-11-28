@@ -1,0 +1,1103 @@
+<title>Events Part 3 Drawings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: sticky numbered tabs (one decision each) → framed true-size specimens with their explanation beside them; the last tab is the owner's asks with a paste-back. */
+:root {
+  --doc-bg: #EDEFF1; --doc-panel: #FFFFFF; --doc-ink: #1C2127; --doc-soft: #4C5560; --doc-line: rgba(28,33,39,0.12);
+  --doc-accent: #2F5D8A; --doc-accent-soft: rgba(47,93,138,0.10); --doc-red: #A3261B; --doc-red-bg: rgba(163,38,27,0.10);
+  --tag-new: #2E6B2F; --tag-new-bg: rgba(46,107,47,0.12); --tag-re: #8A5A0B; --tag-re-bg: rgba(138,90,11,0.12); --tag-same: #4C5560; --tag-same-bg: rgba(76,85,96,0.10);
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", Inter, system-ui, sans-serif;
+  --font-club: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  /* the coaches/admin warm palette, fixed inside admin frames */
+  --home-paper: #F8F4ED; --home-card: #FFFFFF; --home-ink: #241E15; --home-ink-soft: #4A4235; --home-dim: #615A54; --home-faint: #7A726A;
+  --home-line: rgba(70,55,30,0.12); --home-line-strong: rgba(70,55,30,0.20); --home-olive: #57651E; --home-olive-soft: rgba(87,101,30,0.10);
+  --lime: #D9F99D; --lime-ink: #241E15; --warn: #8A5A0B; --warn-bg: rgba(138,90,11,0.10); --good: #2E6B2F; --good-bg: rgba(46,107,47,0.10); --err: #B03A22;
+  /* the public club site (ClubFrame.module.css tokens) + Riverdale's own colours, fixed inside club frames */
+  --c-ground: #F6F5F2; --c-card: #FFFFFF; --c-text: #1F1B16; --c-soft: #4E473D; --c-dim: #6F675B; --c-line: #E4E0D8; --c-line2: #D6D0C4;
+  --c-ok: #2C6A2A; --c-okbg: #E6F0E2; --c-bad: #A3261C; --c-badbg: #F6E3E0;
+  --c-fill: #1E4E79; --c-onfill: #FFFFFF; --c-ink: #1E4E79; --c-edge: #1E4E79; --c-accent: #E3A21A; --c-mark: #E3A21A; --c-field: #948B7D;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--doc-bg); color: var(--doc-ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--doc-panel); }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 60px; }
+header.top { display: grid; gap: 6px; margin-bottom: 14px; }
+.eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--doc-soft); font-weight: 600; }
+h1 { font-family: var(--font-head); font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
+.lead { margin: 0; color: var(--doc-soft); max-width: 88ch; }
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; display: flex; gap: 4px; padding: 5px; overflow-x: auto; }
+nav.tabs button { flex: 0 0 auto; border: 0; background: none; color: var(--doc-soft); font: inherit; font-weight: 600; padding: 8px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { background: var(--doc-accent-soft); color: var(--doc-accent); }
+nav.tabs button:focus-visible, .btnDoc:focus-visible, .mark:focus-visible, .tag:focus-visible, .fl:focus-visible, .seg button:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: 2px; }
+.viewRow { display: flex; align-items: center; gap: 10px; margin: 0; flex-wrap: wrap; }
+.viewRow .lbl { font-size: 12px; font-weight: 600; color: var(--doc-soft); }
+.seg { display: inline-flex; background: #FFFFFF; border: 1px solid rgba(70,55,30,0.20); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: none; font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; color: #4A4235; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: rgba(87,101,30,0.14); color: #3E4815; font-weight: 600; }
+.diffs .same-part { opacity: 0.22; }
+section.pane { display: grid; gap: 18px; margin-top: 14px; }
+.pane h2 { font-family: var(--font-head); font-size: 20px; margin: 0; text-wrap: balance; }
+.pane > p { margin: 0; max-width: 92ch; color: var(--doc-soft); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 18px; align-items: start; }
+.spec { min-width: 0; display: grid; gap: 8px; }
+.specHead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.specHead b { font-size: 13px; }
+.chrome { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-soft); }
+.scroll { overflow-x: auto; padding: 14px; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; }
+.row2 { display: flex; gap: 18px; align-items: flex-start; }
+.explain { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.explain h3 { margin: 0; font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.explain p, .explain li { margin: 0; color: var(--doc-soft); }
+.explain ul, .explain ol { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.explain b { color: var(--doc-ink); }
+.tag { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; padding: 2px 6px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); vertical-align: middle; }
+.tag.new { color: var(--tag-new); background: var(--tag-new-bg); }
+.tag.re { color: var(--tag-re); background: var(--tag-re-bg); }
+.tag.same { color: var(--tag-same); background: var(--tag-same-bg); }
+.mark { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #2F5D8A; color: #fff; font-size: 11px; font-weight: 700; border: 0; cursor: pointer; vertical-align: middle; flex: 0 0 auto; font-family: var(--font-ui); }
+.fl { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 6px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); color: var(--doc-red); background: var(--doc-red-bg); vertical-align: middle; }
+.docTbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.docTbl th { text-align: left; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--doc-soft); padding: 6px 8px; border-bottom: 1px solid var(--doc-line); }
+.docTbl td { padding: 8px; border-bottom: 1px solid var(--doc-line); vertical-align: top; color: var(--doc-ink); }
+.docTbl td.s { color: var(--doc-soft); }
+.tblWrap { overflow-x: auto; }
+
+/* ─── public club site specimens (fixed look) ─── */
+.cf { background: var(--c-ground); color: var(--c-text); font-family: Inter, system-ui, sans-serif; border-radius: 8px; overflow: hidden; border: 1px solid var(--c-line2); }
+.cf.desk { width: 1024px; }
+.cf.ph { width: 390px; border-radius: 22px; }
+.cbar { background: var(--c-fill); color: var(--c-onfill); border-bottom: 3px solid var(--c-accent); min-height: 72px; display: flex; align-items: center; gap: 12px; padding: 0 28px; }
+.ph .cbar { padding: 0 16px; min-height: 64px; }
+.clogo { width: 44px; height: 44px; border-radius: 10px; background: var(--c-accent); color: var(--c-fill); display: grid; place-items: center; font-family: var(--font-club); font-weight: 700; font-size: 18px; flex: 0 0 auto; }
+.cname { font-family: var(--font-club); font-weight: 700; font-size: 20px; line-height: 1.1; }
+.ctagl { font-size: 12px; font-weight: 500; opacity: 0.85; }
+.cnav { margin-left: auto; display: flex; gap: 4px; font-size: 14px; font-weight: 600; }
+.cnav span { padding: 6px 10px; border-radius: 6px; opacity: 0.88; }
+.cnav span.on { background: rgba(255,255,255,0.16); opacity: 1; }
+.csign { font-size: 13px; font-weight: 600; opacity: 0.9; margin-left: 14px; white-space: nowrap; }
+.ctabs { display: flex; gap: 2px; background: #fff; border-bottom: 1px solid var(--c-line); padding: 0 20px; font-size: 16px; font-weight: 600; overflow: hidden; white-space: nowrap; }
+.ctabs span { padding: 11px 10px; color: var(--c-soft); }
+.ctabs span.on { color: var(--c-ink); box-shadow: inset 0 -3px 0 var(--c-mark); }
+.ph .ctabs { font-size: 14px; padding: 0 8px; }
+.cmain { max-width: 720px; margin: 0 auto; padding: 28px 0 40px; display: grid; gap: 16px; }
+.ph .cmain { padding: 20px 16px 28px; gap: 14px; }
+.cmeta { font-size: 14px; color: var(--c-soft); margin: 0; }
+.ch1 { font-family: var(--font-club); font-weight: 700; font-size: 24px; line-height: 1.1; margin: 0; }
+.ph .ch1 { font-size: 24px; }
+.cabout { font-size: 16px; line-height: 1.55; margin: 0; color: var(--c-text); }
+.cplace { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; background: var(--c-card); border: 1px solid var(--c-line); border-radius: 8px; padding: 12px 16px; min-height: 60px; }
+.cplace b { font-size: 16px; font-weight: 600; display: block; }
+.cplace span { font-size: 12px; color: var(--c-dim); }
+.cdir { font-size: 14px; font-weight: 600; color: var(--c-text); white-space: nowrap; background: #fff; border: 1px solid var(--c-field); border-radius: 8px; padding: 7px 12px; }
+.ph .cdir { border: 0; padding: 0; width: 44px; height: 44px; display: grid; place-items: center; color: var(--c-ink); font-size: 18px; background: none; }
+.cbox { background: var(--c-card); border: 1px solid var(--c-line); border-radius: 8px; padding: 16px 20px; display: grid; gap: 10px; }
+.ph .cbox { padding: 14px 16px; }
+.cbig { font-size: 16px; font-weight: 600; margin: 0; }
+.cfill { font: inherit; font-size: 16px; font-weight: 600; background: var(--c-fill); color: var(--c-onfill); border: 0; border-radius: 8px; min-height: 44px; padding: 0 22px; justify-self: start; }
+.ph .cfill { justify-self: stretch; }
+.cline { font-size: 14px; color: var(--c-soft); margin: 0; }
+.ccontact { font-size: 14px; color: var(--c-soft); margin: 0; }
+.ccontact b { color: var(--c-text); display: block; }
+.cfoot { background: var(--c-fill); color: var(--c-onfill); border-top: 3px solid var(--c-accent); padding: 18px 28px; display: flex; gap: 14px; align-items: center; font-size: 13px; }
+.ph .cfoot { padding: 16px; flex-wrap: wrap; }
+.ccopy { border: 1px solid rgba(255,255,255,0.5); border-radius: 6px; padding: 3px 9px; font-weight: 600; }
+.cstate { font-size: 14px; font-weight: 600; padding: 10px 14px; border-radius: 8px; border-left: 3px solid var(--c-bad); background: var(--c-badbg); color: var(--c-bad); margin: 0; }
+.cpill { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 4px; background: var(--c-badbg); color: var(--c-bad); text-transform: uppercase; vertical-align: 3px; }
+.csec { font-size: 16px; font-weight: 700; color: var(--c-text); margin: 0; min-height: 44px; display: flex; align-items: center; }
+.clist { background: var(--c-card); border: 1px solid var(--c-line); border-left: 3px solid var(--c-edge); border-radius: 8px; overflow: hidden; }
+.crow { display: grid; grid-template-columns: minmax(0,1fr) 16px; align-items: center; gap: 8px; min-height: 60px; padding: 12px 16px; }
+.crow + .crow { border-top: 1px solid var(--c-line); }
+.crow b { display: block; font-size: 16px; font-weight: 600; }
+.crow span { font-size: 12px; color: var(--c-dim); }
+.crow i { font-style: normal; color: var(--c-dim); font-size: 18px; }
+.crow.nw, .lrow.nw { box-shadow: inset 0 0 0 2px rgba(47,93,138,0.55); } /* doc marker for a NEW row, not a product tint */
+.cform { display: grid; gap: 12px; }
+/* ClubForm.module.css: each part of a form is a white bordered card under a 12px uppercase band title */
+.csect { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+.csectT { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-soft); display: flex; justify-content: space-between; align-items: center; }
+.csectT span { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--c-ink); }
+.csecbtn { font: inherit; font-size: 15px; font-weight: 600; background: #fff; color: var(--c-text); border: 1px solid var(--c-field); border-radius: 8px; min-height: 44px; padding: 0 16px; justify-self: start; }
+.cpriv { font-size: 13px; color: var(--c-ink); font-weight: 600; margin: 0; }
+/* formKit.successPanel: centred, a green check, the event as a hint, a 20px title, the reference box */
+.csucc { display: grid; justify-items: center; text-align: center; gap: 10px; background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 24px 18px; }
+.csuccI { width: 56px; height: 56px; border-radius: 50%; background: var(--c-okbg); color: var(--c-ok); display: grid; place-items: center; font-size: 26px; font-weight: 700; }
+.csuccT { font-size: 20px; font-weight: 700; margin: 0; }
+.cref { background: var(--c-ground); border: 1px solid var(--c-line); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+.cref b { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.ckv { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.ckv span:first-child { color: var(--c-soft); }
+.cpcard { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; }
+.cpcardH { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 600; }
+.cchip.no { background: #ECE9E3; color: var(--c-dim); }
+.ckcard { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+.cfld { display: grid; gap: 5px; }
+.cfld label, .cfld .l { font-size: 13px; font-weight: 600; }
+.cinp { border: 1px solid var(--c-field); border-radius: 8px; padding: 9px 11px; font-size: 15px; background: #fff; min-height: 42px; color: var(--c-text); }
+.cinp.ta { min-height: 66px; }
+.cinp.sel { display: flex; justify-content: space-between; }
+.chint { font-size: 12px; color: var(--c-dim); }
+.cerr { font-size: 13px; color: var(--c-bad); font-weight: 600; }
+.ctwo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cpers { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid var(--c-line); }
+.cpersH { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; }
+.cpersH span { font-size: 13px; font-weight: 500; color: var(--c-ink); }
+.crad { display: flex; gap: 18px; font-size: 15px; }
+.crad span { display: inline-flex; gap: 7px; align-items: center; }
+.rdot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--c-field); background: #fff; display: inline-block; }
+.rdot.on { border: 5px solid var(--c-fill); }
+.clink { font-size: 14px; font-weight: 600; color: var(--c-ink); }
+.coutl { font: inherit; font-size: 16px; font-weight: 600; background: #fff; color: var(--c-text); border: 1px solid var(--c-field); border-radius: 8px; min-height: 44px; padding: 0 18px; }
+.ph .coutl { width: 100%; }
+.cchip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: var(--c-okbg); color: var(--c-ok); margin-left: 6px; vertical-align: 2px; }
+.cchip.no { background: #ECE9E3; color: var(--c-dim); }
+.cconfirm { background: #FFF8E8; border: 1px solid #EBD9A8; border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+.cbtns { display: flex; gap: 10px; flex-wrap: wrap; }
+.ph .cbtns > * { flex: 1 1 100%; }
+.cback { font-size: 14px; color: var(--c-ink); font-weight: 600; }
+/* the season schedule (league-column) */
+.ltabs { display: flex; gap: 8px; }
+.ltabs span { min-height: 44px; padding: 0 16px; display: grid; place-items: center; background: #fff; border: 1px solid var(--c-line); border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--c-soft); }
+.ltabs span.on { background: var(--c-fill); color: #fff; border: 1.5px solid var(--c-fill); }
+.lweek { display: grid; gap: 0; }
+.lweekH { font-size: 16px; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.lrows { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; overflow: hidden; }
+/* PublicSchedule.module.css: 104 | teams with the place under | 104 (state); no chevron on a game row */
+.lrow { display: grid; grid-template-columns: 104px minmax(0,1fr) 104px; gap: 12px; align-items: center; padding: 10px 14px; min-height: 56px; }
+.lrow + .lrow { border-top: 1px solid var(--c-line); }
+.lwhen b { display: block; font-size: 14px; font-weight: 600; }
+.lwhen span { font-size: 12px; color: var(--c-dim); }
+.lmatch { font-size: 15px; display: grid; gap: 2px; }
+.lmatch .vs { color: var(--c-dim); font-size: 13px; padding: 0 6px; }
+.lplace { font-size: 13px; color: var(--c-soft); }
+.lstate { justify-self: end; display: flex; gap: 8px; align-items: center; }
+.lrow.ev .lmatch b { display: block; font-size: 15px; font-weight: 600; }
+.lev { font-size: 12px; font-weight: 700; color: var(--c-ink); }
+.lrow.ev.cx .lmatch b { text-decoration: line-through; color: var(--c-dim); }
+.lrow i { font-style: normal; color: var(--c-dim); font-size: 18px; }
+.lpill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: var(--c-badbg); color: var(--c-bad); }
+.ph .lrow { grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; }
+.ph .lrow .lwhen { grid-column: 2; grid-row: 1; text-align: right; }
+.ph .lrow .lmatch { grid-column: 1; grid-row: 1; }
+.ph .lrow .lstate { grid-column: 2; grid-row: 2; }
+.ph .lrow .lstate:empty { display: none; }
+.lzone { font-size: 13px; color: var(--c-dim); margin: 0; }
+/* share card (half size) */
+/* lib/club-share-card-image.tsx at half size: padding 72/80/64, title sans 800 at 104 (76 past 22 characters), sub 42, a 16px edge */
+.share { width: 600px; height: 315px; background: var(--c-fill); color: #fff; border-bottom: 8px solid var(--c-accent); display: grid; grid-template-rows: auto 1fr auto; padding: 36px 40px 32px; border-radius: 6px; }
+.share .clogo { width: 60px; height: 60px; font-size: 24px; border-radius: 12px; }
+.share .st { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; font-size: 38px; font-weight: 800; line-height: 1.05; align-self: end; }
+.share .ss { font-size: 21px; opacity: 0.9; margin-top: 6px; }
+.unfurl { width: 600px; border: 1px solid #D5D9DE; border-radius: 10px; overflow: hidden; background: #fff; color: #1C2127; font-size: 13px; }
+.unfurl .u { padding: 10px 14px; display: grid; gap: 2px; }
+.unfurl .u small { color: #5B6570; }
+/* the email */
+.mail { width: 600px; background: #fff; border: 1px solid #D5D9DE; border-radius: 8px; color: #1F1B16; font-size: 15px; overflow: hidden; }
+.mailHead { padding: 10px 16px; background: #F4F5F7; border-bottom: 1px solid #E2E5E9; font-size: 12px; color: #4C5560; display: grid; gap: 2px; }
+.mailBand { background: var(--c-fill); color: #fff; border-bottom: 3px solid var(--c-accent); padding: 14px 22px; font-family: var(--font-club); font-weight: 700; font-size: 20px; }
+.mailBody { padding: 20px 22px; display: grid; gap: 12px; }
+.mailBody p { margin: 0; line-height: 1.5; }
+.mailBtn { justify-self: start; background: var(--c-fill); color: #fff; border-radius: 8px; padding: 10px 18px; font-weight: 600; }
+.mailFoot { padding: 12px 22px; border-top: 1px solid #E2E5E9; font-size: 12px; color: #6F675B; }
+
+/* ─── admin specimens (warm, fixed look) ─── */
+.frame { background: var(--home-paper); color: var(--home-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; border-radius: 8px; }
+.adm { box-sizing: content-box; width: 960px; padding: 22px 28px 28px; display: grid; gap: 16px; }
+.phead { display: flex; gap: 10px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--home-line); flex-wrap: wrap; }
+.phead .back { font-size: 13px; color: var(--home-ink-soft); }
+.phead .ttl { font-family: var(--font-head); font-size: 20px; font-weight: 700; margin: 0; }
+.phead .sub { font-size: 13px; color: var(--home-dim); }
+.card { background: var(--home-card); border: 1px solid var(--home-line); border-radius: 8px; padding: 16px 20px; display: grid; gap: 12px; }
+.cardTop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cardH { font-size: 16px; font-weight: 700; margin: 0; flex: 1; }
+.facts { display: grid; grid-template-columns: 170px minmax(0,1fr); gap: 10px 16px; margin: 0; font-size: 14px; }
+.facts dt { color: var(--home-dim); }
+.facts dd { margin: 0; color: var(--home-ink); }
+.facts dd .s { display: block; font-size: 12px; color: var(--home-dim); }
+.facts .nw { background: rgba(46,107,47,0.06); border-radius: 4px; }
+.btnOut { font: inherit; font-size: 13px; background: var(--home-card); color: var(--home-ink); border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 5px 12px; white-space: nowrap; }
+.pen { color: var(--home-ink-soft); font-size: 15px; }
+.figs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border: 1px solid var(--home-line); border-radius: 8px; overflow: hidden; }
+.figs div { padding: 10px 14px; display: grid; gap: 2px; }
+.figs div + div { border-left: 1px solid var(--home-line); }
+.figs small { font-size: 12px; color: var(--home-dim); }
+.figs b { font-size: 20px; font-family: var(--font-head); font-variant-numeric: tabular-nums; }
+.atbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.atbl th { text-align: left; font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); padding: 7px 10px; border-bottom: 1px solid var(--home-line); }
+.atbl td { padding: 10px; border-bottom: 1px solid var(--home-line); vertical-align: top; font-variant-numeric: tabular-nums; }
+.atbl td.d { color: var(--home-dim); }
+.atbl tr:last-child td { border-bottom: 0; }
+.fold { font-size: 13px; color: var(--home-dim); padding: 10px 4px 0; }
+.small { font-size: 12px; color: var(--home-dim); margin: 0; }
+.dimmer { background: rgba(36,30,21,0.18); padding: 28px; border-radius: 8px; }
+.win { width: 600px; background: var(--home-card); border: 1px solid rgba(87,101,30,0.30); border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 6px 28px rgba(36,30,21,0.12); }
+.whead { display: flex; gap: 8px; align-items: flex-start; padding: 17px 22px 6px; }
+.wtitle { font-size: 16px; font-weight: 700; margin: 0; flex: 1; }
+.wbody { padding: 8px 22px 16px; display: grid; gap: 14px; }
+.wfoot { display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 13px 22px; border-top: 1px solid var(--home-line); }
+.wfoot .fs { margin-right: auto; font-size: 13px; color: var(--home-dim); display: grid; }
+.btnLime { font: inherit; font-size: 14px; font-weight: 600; background: var(--lime); color: var(--lime-ink); border: 0; border-radius: 8px; padding: 8px 14px; white-space: nowrap; }
+.sec { border-top: 1px solid var(--home-line); padding-top: 12px; display: grid; gap: 10px; }
+.sec.nw { background: rgba(46,107,47,0.05); margin: 0 -22px; padding: 12px 22px; }
+.secH { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--home-dim); margin: 0; display: flex; gap: 8px; align-items: center; }
+.fld { display: grid; gap: 5px; }
+.fld .l { font-size: 13px; font-weight: 600; }
+.inp { border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 8px 11px; font-size: 14px; background: #fff; min-height: 38px; color: var(--home-ink); }
+.hint { font-size: 12px; color: var(--home-dim); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tick { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.box { width: 18px; height: 18px; border: 1.5px solid var(--home-line-strong); border-radius: 4px; flex: 0 0 auto; background: #fff; display: inline-grid; place-items: center; font-size: 12px; color: #fff; margin-top: 1px; }
+.box.on { background: var(--home-olive); border-color: var(--home-olive); }
+.radioRow { display: grid; grid-template-columns: 20px minmax(0,1fr); gap: 8px; padding: 9px 12px; border: 1px solid var(--home-line-strong); border-radius: 8px; }
+.radioRow.on { border-color: var(--home-olive); background: var(--home-olive-soft); }
+.dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--home-line-strong); margin-top: 2px; }
+.radioRow.on .dot { border: 5px solid var(--home-olive); }
+.radioRow .t { font-size: 14px; font-weight: 600; } .radioRow .h { font-size: 12px; color: var(--home-dim); }
+.door { font-size: 14px; font-weight: 650; color: var(--home-olive); }
+.amb { font-size: 13px; color: var(--home-ink); background: #fff; border: 1px solid var(--home-line); border-left: 3px solid #F59E0B; border-radius: 8px; padding: 9px 12px; }
+
+/* asks */
+.ask { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.ask h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; text-wrap: balance; }
+.ask .why { margin: 0; color: var(--doc-soft); max-width: 92ch; }
+.askCh { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.askCh div { font-size: 12px; color: var(--doc-soft); background: var(--doc-bg); border-radius: 8px; padding: 6px 9px; }
+.askCh b { display: block; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-ink); }
+@media (max-width: 700px) { .askCh { grid-template-columns: 1fr; } }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--doc-line); cursor: pointer; }
+.opt:has(input:checked) { border-color: var(--doc-accent); background: var(--doc-accent-soft); }
+.opt input { margin-top: 3px; accent-color: var(--doc-accent); }
+.opt .rec { font-size: 11px; font-weight: 700; color: var(--doc-accent); margin-left: 6px; }
+.ask textarea { font: inherit; border: 1px solid var(--doc-line); border-radius: 8px; padding: 8px; min-height: 48px; background: var(--doc-bg); color: var(--doc-ink); }
+.btnDoc { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--doc-line); background: var(--doc-panel); color: var(--doc-ink); cursor: pointer; }
+.btnDoc.primary { background: var(--doc-accent); border-color: var(--doc-accent); color: #fff; }
+:root[data-theme="dark"] .btnDoc.primary { color: #0B1520; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btnDoc.primary { color: #0B1520; } }
+pre.out { white-space: pre-wrap; background: var(--doc-bg); border: 1px solid var(--doc-line); border-radius: 8px; padding: 12px; font-size: 13px; min-height: 80px; overflow-x: auto; }
+dialog.note { max-width: min(620px, calc(100vw - 32px)); border: 1px solid var(--doc-line); border-radius: 12px; background: var(--doc-panel); color: var(--doc-ink); padding: 18px 20px; }
+dialog.note::backdrop { background: rgba(0,0,0,0.35); }
+dialog.note h3 { margin: 0 0 8px; font-size: 15px; }
+dialog.note p { margin: 0 0 10px; color: var(--doc-soft); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Board Ready · Stage 5 · Part 3 · the public event page, the free sign-up, and opening Events · Session 1 drawings, Nov 28, 2026 · after /legal, /strategy, /design and one /marketing pass · ALL 11 ASKS RULED A, Nov 28</span>
+    <h1>Events, Part 3: an event’s own page, a free sign-up, the season’s schedule, and Events on production</h1>
+    <p class="lead">Drawn on Riverdale Minor Ball as of Monday, April 12, 2027, a League Plus club with a house league, six rep teams and the Events place Parts 1 and 2 built. Its year-end banquet is Sat, Jun 26 at Riverdale Legion Hall, for everyone, with 120 spots and sign-ups until Sat, Jun 19. Rounds 1–3, Parts 1 and 2 and the club website’s E4, E5 and E11 hold the rulings this builds on; this page draws only what they left open. The 11 open points are numbered asks on the last tab (10 from the build prompt, one found while drawing), and the first answer is my recommendation. Click any number, tag or red flag to read what it refers to. Open it on your phone for the 390-wide frames.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="t1" data-pane="p1" aria-selected="true">1 · The address</button>
+    <button type="button" role="tab" id="t2" data-pane="p2" aria-selected="false">2 · The event’s page</button>
+    <button type="button" role="tab" id="t3" data-pane="p3" aria-selected="false">3 · Every state of it</button>
+    <button type="button" role="tab" id="t4" data-pane="p4" aria-selected="false">4 · Share and search</button>
+    <button type="button" role="tab" id="t5" data-pane="p5" aria-selected="false">5 · Signing up</button>
+    <button type="button" role="tab" id="t6" data-pane="p6" aria-selected="false">6 · Your sign-up</button>
+    <button type="button" role="tab" id="t7" data-pane="p7" aria-selected="false">7 · The club’s side</button>
+    <button type="button" role="tab" id="t8" data-pane="p8" aria-selected="false">8 · How long it’s kept</button>
+    <button type="button" role="tab" id="t9" data-pane="p9" aria-selected="false">9 · On the season’s schedule</button>
+    <button type="button" role="tab" id="t10" data-pane="p10" aria-selected="false">10 · Opening Events</button>
+    <button type="button" role="tab" id="t11" data-pane="p11" aria-selected="false">11 · Asks</button>
+  </nav>
+
+  <!-- 1 · THE ADDRESS -->
+  <section class="pane" id="p1" role="tabpanel" aria-labelledby="t1">
+    <h2>Every event gets an address when it is added, and it never changes</h2>
+    <p>The shareable link (ruled Nov 24) is the event’s page, so the club can send it before the site lists anything. Today an event has no address of its own, only its admin page. <button class="mark" type="button" data-ask="2">2</button> <button class="fl" type="button" data-f="F1">F1</button> <button class="fl" type="button" data-f="F2">F2</button></p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">The address · as typed in a browser</span></div>
+        <div class="scroll">
+          <table class="docTbl">
+            <thead><tr><th>Where</th><th>The event’s address</th></tr></thead>
+            <tbody>
+              <tr><td>On FieldLogicHQ</td><td><b>fieldlogichq.com/riverdale-minor-ball/events/year-end-banquet-2027</b></td></tr>
+              <tr><td>On the club’s own web address</td><td><b>riverdaleball.ca/events/year-end-banquet-2027</b></td></tr>
+              <tr><td class="s">A second “Year-end banquet” in 2027</td><td class="s">…/events/year-end-banquet-2027-2</td></tr>
+              <tr><td class="s">Renamed to “Awards night”</td><td class="s">Unchanged: …/events/year-end-banquet-2027</td></tr>
+              <tr><td class="s">Moved to Jan 2028</td><td class="s">Unchanged</td></tr>
+              <tr><td class="s">Deleted, then a new one named the same</td><td class="s">The new one gets …-2027-2. A deleted event’s address is never given out again.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="explain">
+        <h3><button class="mark" type="button" data-ask="2">2</button> What the address is made of</h3>
+        <ul>
+          <li><b>The name and the first day’s year</b>, made once, the first time the event is Everyone (when it is added, for most). A link already sent keeps working after a rename or a new day.</li>
+          <li><b>“events” becomes a section of the club site</b>, both on FieldLogicHQ and on a club’s own web address, so the page wears the club’s frame. <button class="fl" type="button" data-f="F2">F2</button></li>
+          <li><b>Tournament names stop taking section words.</b> Nothing stops a tournament being named “teams”, “news” or “events” today. Counted on Nov 28: no tournament on production or dev has one. <button class="fl" type="button" data-f="F1">F1</button></li>
+          <li><b>A Club staff event has no address</b> until it is first Everyone, so its name never sits in a link (/legal). One that goes back to Club staff keeps its address, which then shows the club’s page-not-found (tab 3).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">Events › Year-end banquet · desktop — ADMIN</span> <button class="tag re" type="button" data-note="RESTYLED: the shipped event page (Part 1) with a Public page fact under Listed on. The fact is new; the card is unchanged.">RESTYLED</button></div>
+        <div class="scroll"><div class="frame"><div class="adm" style="width:760px">
+          <div class="phead"><span class="back">← Events</span><span style="color:var(--home-line-strong)">│</span><span class="ttl">Year-end banquet</span></div>
+          <div class="card">
+            <div class="cardTop"><h3 class="cardH">About the banquet</h3><span class="pen">✎</span></div>
+            <dl class="facts">
+              <dt>When</dt><dd>Sat, Jun 26, 2027, 6:00–10:00 p.m.</dd>
+              <dt>Where</dt><dd>Riverdale Legion Hall<span class="s">120 King St</span></dd>
+              <dt>Shown to</dt><dd>Everyone</dd>
+              <dt>Listed on</dt><dd>2027 House League, every division</dd>
+              <dt class="nw">Public page</dt><dd class="nw">riverdaleball.ca/events/year-end-banquet-2027 &nbsp;<span class="btnOut">Copy link</span><span class="s">Anyone with the link can open it, even before your site lists it.</span></dd>
+            </dl>
+          </div>
+        </div></div></div>
+      </div>
+      <div class="explain">
+        <h3>Where the club gets the link <button class="tag new" type="button" data-note="NEW: one fact on the shipped event page, with the kit's Copy button.">NEW</button></h3>
+        <p>On the event’s page in Events, a <b>Public page</b> fact with <b>Copy link</b>. For a Club staff event the fact reads “None. A Club staff event isn’t on your public site.” While Events is held on production none of this shows.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · THE EVENT'S PAGE -->
+  <section class="pane" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <h2>One page per Everyone event, in the club’s own frame, with the sign-up at its foot</h2>
+    <p>Built to the club website drawing’s tab 4 (E4), with Riverdale’s banquet. No share, add-to-calendar or follow buttons (none exist on a club page). “Sponsored by” comes with the club website’s Stage 5 (E8). No tab is lit until News exists. <button class="mark" type="button" data-ask="3">3</button> <button class="fl" type="button" data-f="F9">F9</button> <button class="fl" type="button" data-f="F4">F4</button></p>
+    <div class="spec">
+      <div class="specHead"><span class="chrome">/riverdale-minor-ball/events/year-end-banquet-2027 · desktop 1024 — CLUB SITE</span> <button class="tag new" type="button" data-note="NEW page. The frame (bar, tabs, footer), the place row and the contact line are the shipped club site's; the sign-up box is new.">NEW</button></div>
+      <div class="scroll"><div class="cf desk">
+        <div class="cbar"><span class="clogo">RM</span><div><div class="cname">Riverdale Minor Ball</div><div class="ctagl">Baseball for Riverdale since 1974</div></div><span class="csign" style="margin-left:auto">Sign in</span></div>
+        <div class="ctabs"><span>Home</span><span>Teams</span><span>House league</span><span>Tournaments</span></div>
+        <div class="cmain">
+          <p class="cmeta">Sat, Jun 26, 2027<br>6:00–10:00 p.m.</p>
+          <h3 class="ch1">Year-end banquet</h3>
+          <p class="cabout">Dinner, the season’s awards and the volunteer thank-yous for every family in the club. Players eat free; bring the whole family.</p>
+          <div class="cplace"><div><b>Riverdale Legion Hall</b><span>120 King St, Riverdale</span></div><span class="cdir">➤ Directions</span></div>
+          <div class="cbox">
+            <p class="cbig">34 spots left</p>
+            <p class="cline">Sign up by Sat, Jun 19.</p>
+            <button class="cfill" type="button">Sign up</button>
+          </div>
+          <p class="ccontact">Questions? Email the club at <b>info@riverdaleball.ca</b></p>
+        </div>
+        <div class="cfoot"><div style="display:grid;gap:2px"><span>Questions? Email the club</span><span><b>info@riverdaleball.ca</b> <span class="ccopy" title="Copy email address">⧉</span></span></div><span style="margin-left:auto;opacity:.8">Riverdale Minor Ball</span></div>
+      </div></div>
+    </div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">The same page · phone 390</span></div>
+        <div class="scroll"><div class="cf ph">
+          <div class="cbar"><span class="clogo">RM</span><div><div class="cname">Riverdale Minor Ball</div></div><span class="csign" style="margin-left:auto">Sign in</span></div>
+          <div class="ctabs"><span>Home</span><span>Teams</span><span>House league</span><span>Tournaments</span></div>
+          <div class="cmain">
+            <p class="cmeta">Sat, Jun 26, 2027<br>6:00–10:00 p.m.</p>
+            <h3 class="ch1">Year-end banquet</h3>
+            <p class="cabout">Dinner, the season’s awards and the volunteer thank-yous for every family in the club. Players eat free; bring the whole family.</p>
+            <div class="cplace"><div><b>Riverdale Legion Hall</b><span>120 King St, Riverdale</span></div><span class="cdir">➤</span></div>
+            <div class="cbox"><p class="cbig">34 spots left</p><p class="cline">Sign up by Sat, Jun 19.</p><button class="cfill" type="button">Sign up</button></div>
+            <p class="ccontact">Questions? Email the club at <b>info@riverdaleball.ca</b></p>
+          </div>
+        </div></div>
+      </div>
+      <div class="explain">
+        <h3><button class="mark" type="button" data-ask="3">3</button> What is on it, and what never is</h3>
+        <ul>
+          <li><b>When, the name, About, the place with Directions</b>, then the sign-up when the event takes one, then the club’s contact line (its public contact address).</li>
+          <li><b>Never on it:</b> who is coming, a child, instructors or staff. The spot count is worked out at the moment the page is opened. <span title="legal">(/legal)</span></li>
+          <li><b>No spots set:</b> the box has no count, only “Sign up by …”. <b>No closing day set:</b> sign-ups close when the event starts, and the box says “Sign up by Sat, Jun 26.”</li>
+          <li><b>“Who it’s for”</b> (birth years) is left off: an event has no birth years today. Camps bring them (Stage 7). <button class="fl" type="button" data-f="F4">F4</button></li>
+          <li><b>The AGM, with no sign-up:</b> the same page without the box (tab 3).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">Club home · Open now · BEFORE (today)</span> <button class="tag same" type="button" data-note="UNCHANGED today: Open now lists open house league seasons and tryouts, two rows at most, nearest deadline first.">UNCHANGED</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <p class="csec">Open now</p>
+          <div class="clist">
+            <div class="crow"><div><b>2027 Fall House League</b><span>Sign up by Aug 31</span></div><i>›</i></div>
+          </div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">Club home · Open now · AFTER (the outlined row is new)</span> <button class="tag re" type="button" data-note="RESTYLED: the shipped Open now list gains an event row with an open sign-up (E5). The two-row cap and nearest-deadline order are unchanged.">RESTYLED</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <p class="csec">Open now</p>
+          <div class="clist">
+            <div class="crow nw"><div><b>Year-end banquet</b><span>Sign up by Jun 19</span></div><i>›</i></div>
+            <div class="crow"><div><b>2027 Fall House League</b><span>Sign up by Aug 31</span></div><i>›</i></div>
+          </div>
+        </div></div></div>
+      </div>
+      <div class="explain">
+        <h3>Open now (E5)</h3>
+        <ul>
+          <li>An event joins Open now <b>while its sign-up is open</b>, nearest closing day first, inside the shipped two rows and “1 more open now”.</li>
+          <li>It <b>leaves</b> the moment the sign-up closes, fills, or the event is cancelled. A full free event has nothing to do, so it leaves (“Full · waitlist open” is camps’).</li>
+          <li>An event without a sign-up travels by its link until News (Stage 4) gives it a “Coming up” row.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · EVERY STATE -->
+  <section class="pane" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <h2>Full, closed, cancelled, ended, and an address that shows nothing</h2>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p3"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <p>Each frame is the phone page from tab 2; only the part that changes is drawn at full strength in “Show only what differs”. <button class="mark" type="button" data-ask="3">3</button> <button class="mark" type="button" data-ask="11">11</button></p>
+    <div class="row2" style="overflow-x:auto;padding-bottom:6px">
+      <div class="spec" style="flex:0 0 auto">
+        <div class="specHead"><b>Full</b></div>
+        <div class="cf ph"><div class="cmain">
+          <p class="cmeta same-part">Sat, Jun 26, 2027<br>6:00–10:00 p.m.</p><h3 class="ch1 same-part">Year-end banquet</h3>
+          <div class="cplace same-part"><div><b>Riverdale Legion Hall</b><span>120 King St, Riverdale</span></div><span class="cdir">➤</span></div>
+          <div class="cbox"><p class="cbig">This event is full.</p><p class="cline">Questions? Email the club at <b>info@riverdaleball.ca</b></p></div>
+        </div></div>
+      </div>
+      <div class="spec" style="flex:0 0 auto">
+        <div class="specHead"><b>Past its closing day</b></div>
+        <div class="cf ph"><div class="cmain">
+          <p class="cmeta same-part">Sat, Jun 26, 2027<br>6:00–10:00 p.m.</p><h3 class="ch1 same-part">Year-end banquet</h3>
+          <div class="cplace same-part"><div><b>Riverdale Legion Hall</b><span>120 King St, Riverdale</span></div><span class="cdir">➤</span></div>
+          <div class="cbox"><p class="cbig">Sign-ups closed on Sat, Jun 19.</p><p class="cline">Questions? Email the club at <b>info@riverdaleball.ca</b></p></div>
+        </div></div>
+      </div>
+      <div class="spec" style="flex:0 0 auto">
+        <div class="specHead"><b>Cancelled</b> <button class="mark" type="button" data-ask="11">11</button></div>
+        <div class="cf ph"><div class="cmain">
+          <p class="cstate">Cancelled. Riverdale Minor Ball cancelled this event.</p>
+          <p class="cmeta same-part">Sat, Jun 26, 2027<br>6:00–10:00 p.m.</p><h3 class="ch1 same-part">Year-end banquet</h3>
+          <div class="cplace same-part"><div><b>Riverdale Legion Hall</b><span>120 King St, Riverdale</span></div><span class="cdir">➤</span></div>
+          <p class="ccontact same-part">Questions? Email the club at <b>info@riverdaleball.ca</b></p>
+        </div></div>
+      </div>
+    </div>
+    <div class="row2" style="overflow-x:auto;padding-bottom:6px">
+      <div class="spec" style="flex:0 0 auto">
+        <div class="specHead"><b>No sign-up (the AGM)</b></div>
+        <div class="cf ph"><div class="cmain">
+          <p class="cmeta">Tue, Sep 21, 2027<br>7:00 p.m.</p><h3 class="ch1">Annual general meeting</h3>
+          <p class="cabout">The board reports on the year, and members elect next year’s board. Every family with a player registered this year is a member.</p>
+          <div class="cplace"><div><b>Riverdale Public Library</b><span>210 Main St, Riverdale</span></div><span class="cdir">➤</span></div>
+          <p class="ccontact">Questions? Email the club at <b>info@riverdaleball.ca</b></p>
+        </div></div>
+      </div>
+      <div class="spec" style="flex:0 0 auto">
+        <div class="specHead"><b>Ended (from Sun, Jun 27)</b> <button class="tag same" type="button" data-note="UNCHANGED from the club website drawing's tab 4 ended frame: nothing of the event, one door. Until News exists the door goes to the club home.">AS DRAWN</button></div>
+        <div class="cf ph">
+          <div class="cbar"><span class="clogo">RM</span><div class="cname">Riverdale Minor Ball</div></div>
+          <div class="ctabs"><span>Home</span><span>Teams</span><span>House league</span><span>Tournaments</span></div>
+          <div class="cmain">
+            <h3 class="ch1">This event has ended</h3>
+            <p class="cline">See what’s coming up at Riverdale Minor Ball.</p>
+            <div class="clist"><div class="crow"><div><b>Riverdale Minor Ball home</b></div><i>›</i></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="spec" style="flex:0 0 auto">
+        <div class="specHead"><b>Club staff · deleted · unknown · no Events</b></div>
+        <div class="cf ph">
+          <div class="cbar"><span class="clogo">RM</span><div class="cname">Riverdale Minor Ball</div></div>
+          <div class="ctabs"><span>Home</span><span>Teams</span><span>House league</span><span>Tournaments</span></div>
+          <div class="cmain">
+            <h3 class="ch1">We couldn’t find that page</h3>
+            <p class="cline">The link may be old, or the page may have moved.</p>
+            <button class="coutl" type="button">Riverdale Minor Ball home</button>
+          </div>
+        </div>
+        <p class="small" style="max-width:390px;color:var(--doc-soft)">The club site’s shipped page-not-found, its words and its button as they ship.</p>
+      </div>
+    </div>
+    <div class="explain">
+      <h3><button class="mark" type="button" data-ask="3">3</button> The rules behind the frames</h3>
+      <ul>
+        <li><b>Full</b> and <b>closed</b> keep the page and swap the box for one sentence. A free event has no waitlist.</li>
+        <li><b>Cancelled</b> keeps the page so a family who has the link learns it, with no sign-up. It leaves Open now and the sitemap. Whether the people signed up get an email is ask 11.</li>
+        <li><b>Ended</b>, from the day after the last day: nothing of the event, one door (as drawn in E4). The admin keeps the event in Past events.</li>
+        <li><b>One page for every address that shows nothing:</b> a Club staff event, a deleted event, an address that never existed, a club whose plan no longer carries Events, and the hold. All five are the same page, so an address can’t tell anyone a staff event exists. <span>(/legal)</span></li>
+        <li><b>Several days</b> read “Fri, Jun 25 – Sun, Jun 27, 2027” over “9:00 a.m.–3:00 p.m.”; the page is the same.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4 · SHARE AND SEARCH -->
+  <section class="pane" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+    <h2>A shared link previews as the shipped club card with the event’s name; search finds an event only while it is coming</h2>
+    <p>The drawing gave one sentence: “the shipped club preview with the event’s name, never a photo of a child”. The shipped card can draw the club’s logo and nothing else, so no photo can reach it. Club website 3F widens the photo guard to team photos and banners; this card names neither, and 3F’s guard lists it with the others. <button class="mark" type="button" data-ask="4">4</button></p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">Share card · half size (1200 × 630 in the product)</span> <button class="tag re" type="button" data-note="RESTYLED: the shipped club share card (club colour, logo or initials, title, sub, accent edge) with the event's name as its title. The renderer is unchanged.">RESTYLED</button></div>
+        <div class="scroll">
+          <div class="share"><span class="clogo">RM</span><div class="st">Year-end banquet</div><div class="ss">Sat, Jun 26, 2027 · Riverdale Minor Ball</div></div>
+        </div>
+        <div class="scroll">
+          <div class="unfurl"><div class="share" style="width:598px;height:200px;border-radius:0;padding:20px 26px"><span class="clogo" style="width:44px;height:44px;font-size:18px">RM</span><div class="st" style="font-size:32px">Year-end banquet</div><div class="ss" style="font-size:14px">Sat, Jun 26, 2027 · Riverdale Minor Ball</div></div><div class="u"><small>riverdaleball.ca</small><b>Year-end banquet · Riverdale Minor Ball</b><small>Sat, Jun 26, 2027 at Riverdale Legion Hall</small></div></div>
+        </div>
+        <p class="small" style="color:var(--doc-soft)">How a messaging app shows the link. The preview’s line is the day and the place, never About.</p>
+      </div>
+      <div class="explain">
+        <h3><button class="mark" type="button" data-ask="4">4</button> What each state gives a search engine and a shared link</h3>
+        <div class="tblWrap"><table class="docTbl">
+          <thead><tr><th>The page</th><th>Sitemap</th><th>Indexed</th><th>Share card</th></tr></thead>
+          <tbody>
+            <tr><td>Everyone, coming</td><td>Yes</td><td>Yes</td><td>The event’s card</td></tr>
+            <tr><td>Full or closed</td><td>Yes</td><td>Yes</td><td>The event’s card</td></tr>
+            <tr><td>Cancelled</td><td>No</td><td>No</td><td>The event’s card</td></tr>
+            <tr><td>Ended</td><td>No</td><td>No</td><td>The club’s card</td></tr>
+            <tr><td>Page-not-found (staff, deleted, unknown, no Events, held)</td><td>No</td><td>No</td><td>The neutral card</td></tr>
+            <tr><td>The sign-up form, Your sign-up</td><td>No</td><td>No</td><td>The neutral card</td></tr>
+          </tbody>
+        </table></div>
+        <p>The sitemap lists club pages today (Teams, each team, open tryouts) and no house league page. An event page would join them while it is coming.</p>
+        <p><b>The name is now public</b> (the page title, the card, the sitemap and the address), so the event window’s Name gains the helper “This name is public. Don’t use a child’s name.” (/legal MUST-FIX), beside About it’s shipped “Don’t write a child’s name or health details here.”</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · SIGNING UP -->
+  <section class="pane" id="p5" role="tabpanel" aria-labelledby="t5" hidden>
+    <h2>Who’s coming, the club’s questions, and a contact: no account, no date of birth</h2>
+    <p>Round 1’s tab 7 frame, on the club site. “Person 1” replaces house league’s “Child 1”, and each person is an adult or a child. The club’s own questions sit in a new “For each person” group. <button class="mark" type="button" data-ask="5">5</button> <button class="fl" type="button" data-f="F3">F3</button></p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">…/events/year-end-banquet-2027/sign-up · phone 390 — CLUB SITE</span> <button class="tag re" type="button" data-note="RESTYLED: round 1's tab 7 form, on the club site's frame and fields. The house league form's person blocks, Remove and + Add another are its parts.">RESTYLED</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <span class="cback">← Back to Year-end banquet</span>
+          <h3 class="ch1">Sign up — Year-end banquet</h3>
+          <p class="cmeta">Sat, Jun 26, 2027, 6:00 p.m.<br>34 spots left</p>
+          <div class="csect">
+            <div class="csectT">Person 1</div>
+            <div class="cfld"><label>First name *</label><div class="cinp">Priya</div></div>
+            <div class="cfld"><label>Last name *</label><div class="cinp">Shah</div></div>
+            <div class="crad"><span><i class="rdot on"></i>Adult</span><span><i class="rdot"></i>Child</span></div>
+            <div class="cfld"><label>Meal *</label><div class="cinp sel"><span>Chicken</span><span>▾</span></div></div>
+          </div>
+          <div class="csect">
+            <div class="csectT">Person 2 <span>Remove</span></div>
+            <div class="cfld"><label>First name *</label><div class="cinp">Maya</div></div>
+            <div class="cfld"><label>Last name *</label><div class="cinp">S</div><span class="chint">For a child, the first letter of the last name is enough.</span></div>
+            <div class="crad"><span><i class="rdot"></i>Adult</span><span><i class="rdot on"></i>Child</span></div>
+            <div class="cfld"><label>Meal *</label><div class="cinp sel"><span>Kids’ pasta</span><span>▾</span></div></div>
+          </div>
+          <button class="csecbtn" type="button">+ Add another person</button>
+          <div class="csect">
+            <div class="csectT">Your contact</div>
+            <div class="cfld"><label>Your name *</label><div class="cinp">Priya Shah</div></div>
+            <div class="cfld"><label>Email *</label><div class="cinp">priya@example.com</div><span class="chint">We email your sign-up link here.</span></div>
+          </div>
+          <div class="csect">
+            <div class="csectT">A few questions</div>
+            <div class="cfld"><label>Anything we should know?</label><div class="cinp ta">Maya has a nut allergy.</div><span class="chint">Only answer what Riverdale Minor Ball needs to keep your family safe.</span></div>
+          </div>
+          <p class="chint" id="retLine">Riverdale Minor Ball removes this sign-up 90 days after the event. <button class="mark" type="button" data-ask="6">6</button></p>
+          <button class="cfill" type="button">Sign up 2 people</button>
+          <p class="cpriv">Riverdale Minor Ball’s privacy policy ↗</p>
+        </div></div></div>
+      </div>
+      <div class="explain">
+        <h3><button class="mark" type="button" data-ask="5">5</button> The form</h3>
+        <ul>
+          <li><b>Each person:</b> first name, last name, Adult or Child; for a child the last name’s first letter is enough (/legal). No date of birth, no division, no age check (camps have one, Stage 7).</li>
+          <li><b>Always asked, and nothing else:</b> each person’s name, Adult or Child, and the contact. Every other question is the club’s own and optional; the kind of event adds none. Meal here is Riverdale’s own question (owner, Nov 28).</li>
+          <li><b>The club’s questions</b> from the shipped question editor, asked <b>For each person</b> or <b>Once per sign-up</b>. A question can be marked Health; it carries the shipped health line (“Only answer what Riverdale Minor Ball needs to keep your family safe.”). <button class="fl" type="button" data-f="F3">F3</button></li>
+          <li><b>Your contact:</b> a name and an email. No phone. The email is where the link goes, and nothing else is ever sent to it but ask 11’s one message. A sign-up’s names and email never reach the club’s email lists (Communications) (/legal).</li>
+          <li><b>The form is throttled and bot-checked</b> as house league’s is.</li>
+          <li><b>Spots:</b> the button counts people. With 1 spot left and 2 people: “Only 1 spot left. Remove a person to sign up.” Spots are checked again on the press, so two families can’t both take the last one.</li>
+          <li><b>Closed while open:</b> pressing after the closing day, a cancel or the last spot says “Sign-ups for this event have closed.” and keeps what was typed.</li>
+          <li>The keep line above the button is ask 6.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">After Sign up · phone 390</span> <button class="tag new" type="button" data-note="NEW: round 1 drew no confirmation screen. Built from the house league's 'You're signed up' page shape.">NEW</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <div class="csucc">
+            <span class="csuccI">✓</span>
+            <p class="chint" style="margin:0">Year-end banquet</p>
+            <h3 class="csuccT">You’re signed up</h3>
+            <div class="cref">Your reference: <b>RB-4821</b></div>
+            <p class="cline">Priya and Maya are on the list for Sat, Jun 26 at 6:00 p.m.</p>
+            <p class="cline">We sent your sign-up link to <b>priya@example.com</b>. Keep it to change your answers or to say you can’t come.</p>
+            <button class="coutl" type="button">Open your sign-up</button>
+          </div>
+          <span class="cback">← Back to Year-end banquet</span>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">The email</span> <button class="tag new" type="button" data-note="NEW: one email, the sign-up's own transaction (ruling 9), in the club's email band. The Your sign-up link is its only link.">NEW</button></div>
+        <div class="scroll"><div class="mail">
+          <div class="mailHead"><span><b>From:</b> Riverdale Minor Ball via FieldLogicHQ</span><span><b>Reply-To:</b> info@riverdaleball.ca</span><span><b>Subject:</b> You’re signed up: Year-end banquet</span></div>
+          <div class="mailBand">Riverdale Minor Ball</div>
+          <div class="mailBody">
+            <p>You’re signed up for <b>Year-end banquet</b> on Sat, Jun 26, 2027 at 6:00 p.m., Riverdale Legion Hall, 120 King St.</p>
+            <span class="mailBtn">Your sign-up</span>
+            <p style="font-size:13px;color:#4E473D">Open it to change your answers or to say you can’t come. Anyone with this link can open your sign-up, so keep it to yourself.</p>
+          </div>
+          <div class="mailFoot">Reference RB-4821. Questions? Reply to this email to reach Riverdale Minor Ball. You get this email because you signed up for this event.</div>
+        </div></div>
+      </div>
+    </div>
+    <div class="explain">
+      <h3>Why the email names no one</h3>
+      <p>The ruling is “only the Your sign-up link”. The email carries the event, the day and the place and nobody’s name, so a forwarded or misdirected email says nothing about a child. The page behind the link has the names.</p>
+    </div>
+  </section>
+
+  <!-- 6 · YOUR SIGN-UP -->
+  <section class="pane" id="p6" role="tabpanel" aria-labelledby="t6" hidden>
+    <h2>Your sign-up: who is coming, change your answers, and “Can’t come anymore”, which ends it at once</h2>
+    <p>Round 1’s phone frame. House league’s withdraw is a request the club answers; an event’s “Can’t come anymore” is the family’s own, takes effect at once, and the club sees it. <button class="mark" type="button" data-ask="5">5</button> <button class="fl" type="button" data-f="F7">F7</button></p>
+    <div class="row2" style="overflow-x:auto;padding-bottom:6px">
+      <div class="spec" style="flex:0 0 auto">
+        <div class="specHead"><b>Your sign-up</b> <button class="tag re" type="button" data-note="RESTYLED: round 1's frame on the club site's look. No pay block (free).">RESTYLED</button></div>
+        <div class="cf ph"><div class="cmain">
+          <span class="cback">← Back to Year-end banquet</span>
+          <h3 class="ch1">Your sign-up</h3>
+          <p class="cmeta">Year-end banquet<br>Sat, Jun 26, 6:00 p.m.</p>
+          <p class="cline">Reference: <b>RB-4821</b>. Quote it if you contact the club.</p>
+          <div class="cpcard"><div class="cpcardH">Priya<span class="cchip">Coming</span></div><div class="ckv"><span>Adult or child</span><span>Adult</span></div><div class="ckv"><span>Meal</span><span>Chicken</span></div></div>
+          <div class="cpcard"><div class="cpcardH">Maya<span class="cchip">Coming</span></div><div class="ckv"><span>Adult or child</span><span>Child</span></div><div class="ckv"><span>Meal</span><span>Kids’ pasta</span></div></div>
+          <span class="clink">Change your answers</span>
+          <button class="coutl" type="button">Can’t come anymore</button>
+          <p class="chint">Anyone with this link can open this page. It stops working 30 days after the event.</p>
+        </div></div>
+      </div>
+      <div class="spec" style="flex:0 0 auto">
+        <div class="specHead"><b>After pressing “Can’t come anymore”</b> <button class="tag re" type="button" data-note="RESTYLED: the shipped in-place confirm of Your sign-up's 'Ask to withdraw' (a white card opened in place, Keep first, then the act). No window: the club site has none.">RESTYLED</button></div>
+        <div class="cf ph"><div class="cmain">
+          <span class="cback">← Back to Year-end banquet</span>
+          <h3 class="ch1">Your sign-up</h3>
+          <div class="ckcard">
+            <p class="cbig">Take Priya and Maya off the list?</p>
+            <p class="cline">They come off the list now and Riverdale Minor Ball sees it. To come after all, sign up again.</p>
+            <div class="cbtns"><button class="coutl" type="button">Keep the sign-up</button><button class="cfill" type="button">Take us off the list</button></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="spec" style="flex:0 0 auto">
+        <div class="specHead"><b>Ended by the family</b> <button class="tag new" type="button" data-note="NEW: the sign-up's ended state. The same page; the people read Not coming.">NEW</button></div>
+        <div class="cf ph"><div class="cmain">
+          <span class="cback">← Back to Year-end banquet</span>
+          <h3 class="ch1">Your sign-up</h3>
+          <p class="cstate" style="border-left-color:var(--c-dim);background:#ECE9E3;color:var(--c-soft)">You told Riverdale Minor Ball you can’t come.</p>
+          <div class="cpcard"><div class="cpcardH">Priya<span class="cchip no">Not coming</span></div></div>
+          <div class="cpcard"><div class="cpcardH">Maya<span class="cchip no">Not coming</span></div></div>
+          <span class="clink">Sign up again</span>
+          <p class="chint">Anyone with this link can open this page. It stops working 30 days after the event.</p>
+        </div></div>
+      </div>
+    </div>
+    <div class="explain">
+      <h3><button class="mark" type="button" data-ask="5">5</button> The rest of Your sign-up</h3>
+      <ul>
+        <li><b>Change your answers</b> opens the form filled in. A person can be taken off there while another stays on; the whole sign-up ends only with “Can’t come anymore”. It closes with the sign-up.</li>
+        <li><b>Only first names</b> show here (the Oct 31 ruling for Your sign-up), never a child’s last name.</li>
+        <li><b>The club took it off the list</b> (a double sign-up): the page reads only “Riverdale Minor Ball took this sign-up off the list.” with the club’s contact line, no names and no answers, and the people and answers are cleared at once.</li>
+        <li><b>The event is cancelled:</b> the page’s top line reads “Cancelled. Riverdale Minor Ball cancelled this event.” and the buttons go.</li>
+        <li><b>After the event</b> the page reads as it is, without the buttons, for 30 days; then the link says “This link no longer works.”, house league’s words.</li>
+        <li>The link is house league’s kind: signed, never stored, nothing to sign in to.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7 · THE CLUB'S SIDE -->
+  <section class="pane" id="p7" role="tabpanel" aria-labelledby="t7" hidden>
+    <h2>The club turns a sign-up on in the event window, writes its questions, and reads who’s coming on the event’s page</h2>
+    <p>Everything here is for someone who opens Events (the owner, admins, the league admin and the registrar by default). A Club staff event takes no sign-up. <button class="mark" type="button" data-ask="5">5</button> <button class="fl" type="button" data-f="F8">F8</button></p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">Add an event · the Sign-up section — ADMIN WINDOW</span> <button class="tag new" type="button" data-note="NEW section in the shipped event window, after Shown to and Also on these schedules, before About it. Only offered when Shown to is Everyone.">NEW</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><h3 class="wtitle">Add an event</h3><span class="pen">×</span></div>
+          <div class="wbody">
+            <div class="sec"><p class="secH">Shown to <button class="mark" type="button" data-ask="8">8</button></p>
+              <div class="radioRow on"><span class="dot"></span><div><div class="t">Everyone</div><div class="h">On your public site and your calendar</div></div></div>
+              <div class="radioRow"><span class="dot"></span><div><div class="t">Club staff</div><div class="h">On your calendar and the staff schedules of teams you list it on, not your public site</div></div></div>
+              <p class="hint">Neither is picked when the window opens (ask 8). Everyone is picked here.</p>
+            </div>
+            <div class="sec nw"><p class="secH">Sign-up</p>
+              <div class="tick"><span class="box on">✓</span><div><b>Take sign-ups on the event’s page</b><div class="hint">Free. Families sign up with no account and get a link to their sign-up.</div></div></div>
+              <div class="two">
+                <div class="fld"><span class="l">Spots</span><div class="inp">120</div><span class="hint">Leave blank for no limit. Counts people.</span></div>
+                <div class="fld"><span class="l">Sign up by</span><div class="inp">Sat, Jun 19, 2027</div><span class="hint">Leave blank to close when the event starts.</span></div>
+              </div>
+              <p class="hint">Each person is asked for a name and whether they’re an adult or a child. Add your own questions on the event’s page after you add it.</p>
+            </div>
+          </div>
+          <div class="wfoot"><span class="fs">Taking sign-ups, 120 spots</span><button class="btnLime" type="button">Add event</button></div>
+        </div></div></div>
+      </div>
+      <div class="explain">
+        <h3>Turning it on, and changing it</h3>
+        <ul>
+          <li><b>Only with Everyone.</b> With Club staff picked the section isn’t there. Switching a taking-sign-ups event to Club staff is refused while anyone is signed up: “People are signed up. Close the sign-up first.”</li>
+          <li><b>Editing saves as you go</b> (Part 1). Spots below the number signed up: “86 people are signed up already. Spots can’t go below 86.” Unticking closes the sign-up and keeps who’s coming.</li>
+          <li><b>The questions</b> open the shipped question editor from the event’s page (“Edit questions”), with Asked “For each person” or “Once per sign-up” and Health. <button class="fl" type="button" data-f="F3">F3</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="spec">
+      <div class="specHead"><span class="chrome">Events › Year-end banquet · the Sign-up and Who’s coming cards — ADMIN</span> <button class="tag new" type="button" data-note="NEW: two cards under About the banquet. The figures band replaces round 1's dotted header line; the list is a table because a column answers the question (the F-17 recipe).">NEW</button></div>
+      <div class="scroll"><div class="frame"><div class="adm">
+        <div class="card">
+          <div class="cardTop"><h3 class="cardH">Sign-up</h3><span class="pen">✎</span></div>
+          <dl class="facts">
+            <dt>Taking sign-ups</dt><dd>Until Sat, Jun 19, 2027</dd>
+            <dt>Spots</dt><dd>120</dd>
+            <dt>For each person</dt><dd>Meal</dd>
+            <dt>Once per sign-up</dt><dd>Anything we should know? (health) &nbsp;<span class="door">Edit questions</span></dd>
+          </dl>
+        </div>
+        <div class="card">
+          <div class="cardTop"><h3 class="cardH">Who’s coming</h3><span class="btnOut">Export ▾</span></div>
+          <div class="figs"><div><small>Coming</small><b>86</b></div><div><small>Spots left</small><b>34</b></div><div><small>Sign-ups close</small><b style="font-size:16px">Sat, Jun 19</b></div></div>
+          <table class="atbl">
+            <thead><tr><th>Sign-up</th><th>People</th><th>Signed up</th><th>Meal</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><b>Priya Shah</b><div class="small">Priya Shah (adult), Maya S. (child)</div></td><td>2</td><td class="d">Apr 9</td><td>Chicken, Kids’ pasta</td><td class="d">›</td></tr>
+              <tr><td><b>Daniel Okafor</b><div class="small">Daniel, Ngozi (adults), Ada, Tobi (children)</div></td><td>4</td><td class="d">Apr 8</td><td>2 Fish, 2 Kids’ pasta</td><td class="d">›</td></tr>
+              <tr><td><b>Marc Tremblay</b><div class="small">Marc (adult)</div></td><td>1</td><td class="d">Apr 6</td><td>Chicken</td><td class="d">›</td></tr>
+            </tbody>
+          </table>
+          <div class="fold">▸ Can’t come anymore (2)</div>
+          <p class="small">Health answers aren’t in this list. They open from each sign-up, and only the export that says so carries them.</p>
+        </div>
+      </div></div></div>
+    </div>
+    <div class="spec">
+      <div class="specHead"><span class="chrome">Who’s coming · phone 390 — ADMIN</span> <button class="tag new" type="button" data-note="NEW: the phone form of the card. Figures are rows (the phone rule), and the table becomes one row per sign-up.">NEW</button></div>
+      <div class="scroll"><div class="frame" style="width:390px;border-radius:22px;border:1px solid var(--home-line-strong);padding:16px;display:grid;gap:12px">
+        <div class="card" style="padding:14px 16px">
+          <div class="cardTop"><h3 class="cardH">Who’s coming</h3><span class="btnOut">Export ▾</span></div>
+          <div style="display:grid;border:1px solid var(--home-line);border-radius:8px">
+            <div style="display:flex;justify-content:space-between;padding:9px 12px;font-size:14px"><span class="small" style="font-size:14px">Coming</span><b>86</b></div>
+            <div style="display:flex;justify-content:space-between;padding:9px 12px;font-size:14px;border-top:1px solid var(--home-line)"><span class="small" style="font-size:14px">Spots left</span><b>34</b></div>
+            <div style="display:flex;justify-content:space-between;padding:9px 12px;font-size:14px;border-top:1px solid var(--home-line)"><span class="small" style="font-size:14px">Sign-ups close</span><b>Sat, Jun 19</b></div>
+          </div>
+          <div style="display:grid">
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:8px;align-items:center;padding:10px 2px;min-height:52px"><div><b style="font-size:14px">Priya Shah</b><div class="small">2 people, Apr 9</div></div><span style="font-size:14px">2</span><span class="small">›</span></div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:8px;align-items:center;padding:10px 2px;min-height:52px;border-top:1px solid var(--home-line)"><div><b style="font-size:14px">Daniel Okafor</b><div class="small">4 people, Apr 8</div></div><span style="font-size:14px">4</span><span class="small">›</span></div>
+          </div>
+          <div class="fold">▸ Can’t come anymore (2)</div>
+        </div>
+      </div></div>
+    </div>
+    <div class="explain">
+      <h3><button class="mark" type="button" data-ask="5">5</button> What the club reads</h3>
+      <ul>
+        <li><b>The figures:</b> Coming (people), Spots left (when spots are set), Sign-ups close. Round 1 joined these with dots in one line; they are a band here. <button class="fl" type="button" data-f="F8">F8</button></li>
+        <li><b>One row per sign-up</b> with the contact’s name, the people under it, how many, when, and up to three of the club’s own non-health answers as columns (house league’s rule).</li>
+        <li><b>A sign-up’s window</b> (the row’s ›) shows each person, the contact’s email and the answers, and ends with <b>Take off the list</b>, which asks first. No email is sent.</li>
+        <li><b>Health answers</b> open only for someone who opens Events <b>and</b> Registrations, because the published Data Terms say a club’s health answers are read only by the people who can open its registrations (/legal MUST-FIX). Anyone else sees “A health answer. People who open Registrations can read it.”</li>
+        <li><b>Export:</b> the house league’s menu (Excel, CSV, PDF), without health; “Excel with contact details and health answers” is its own line, only for that same person, and is logged.</li>
+        <li><b>Can’t come anymore</b> folds under the list, so the club sees who dropped and when.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8 · HOW LONG IT'S KEPT -->
+  <section class="pane" id="p8" role="tabpanel" aria-labelledby="t8" hidden>
+    <h2>A sign-up is removed on a clock that starts at the event’s last day</h2>
+    <p>/legal’s MUST CHANGE from round 1: the shipped clean-up clock reads house league seasons only, so an event form’s answers, health ones included, would never be removed. It must cover event sign-ups before the first one is taken. The clean-up runs every six hours. <button class="mark" type="button" data-ask="6">6</button> <button class="fl" type="button" data-f="F5">F5</button></p>
+    <div class="pair">
+      <div class="explain">
+        <h3><button class="mark" type="button" data-ask="6">6</button> The clock, for the year-end banquet (last day Sat, Jun 26)</h3>
+        <div class="tblWrap"><table class="docTbl">
+          <thead><tr><th>When</th><th>What happens</th></tr></thead>
+          <tbody id="retTbl">
+            <tr><td>Sat, Jun 26</td><td>The event. Sign-ups are closed by now.</td></tr>
+            <tr><td>Mon, Jul 26 (30 days)</td><td>Every Your sign-up link stops working.</td></tr>
+            <tr><td>Fri, Sep 24 (90 days)</td><td>Every sign-up is removed: the people, the contact and every answer. The club keeps the count (“86 people signed up”).</td></tr>
+            <tr><td class="s">Cancelled instead</td><td class="s">Removed 30 days after the cancel (unless put back before then).</td></tr>
+            <tr><td class="s">The event is deleted</td><td class="s">Removed at once, with the event.</td></tr>
+            <tr><td class="s">A sign-up taken off the list</td><td class="s">Its people and answers are removed at once.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="explain">
+        <h3>What each side reads</h3>
+        <ul id="retRead">
+          <li><b>The family</b>, above the Sign up button: “Riverdale Minor Ball removes this sign-up 90 days after the event.”</li>
+          <li><b>The club</b>, on Who’s coming once the event has passed: “Sign-ups are removed on Fri, Sep 24, 90 days after the event. Export them before then if you need them.” After that day: “86 people signed up. Their sign-ups were removed on Sep 24.”</li>
+          <li>Both lines show only once the clean-up is built and running. <b>The Privacy Policy’s §9</b> sentence for events is published only after its first successful run on production (ask 9).</li>
+          <li><b>No waiver on an event form in Part 3:</b> removing the whole sign-up would remove the club’s record of a signed waiver, so the event form offers questions only, no documents (/legal, for you to confirm in ask 6).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · ON THE SEASON'S SCHEDULE -->
+  <section class="pane" id="p9" role="tabpanel" aria-labelledby="t9" hidden>
+    <h2>An Everyone event listed on a house league season is one row in its week on that season’s public schedule</h2>
+    <p>Built to the club website drawing’s tab 10 (E11), read through the shipped house league public rule and the one games read, never a copy. A Club staff event never shows here. <button class="mark" type="button" data-ask="7">7</button></p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">/riverdale-minor-ball/league/2027-house-league/schedule · U11 tab · desktop — CLUB SITE</span> <button class="tag re" type="button" data-note="RESTYLED: the shipped season schedule. One new row kind, among the games by its time; a week holding only an event now gets its heading.">RESTYLED</button></div>
+        <div class="scroll"><div class="cf" style="width:860px"><div class="cmain" style="max-width:800px;padding:22px 24px 28px">
+          <span class="cback">← 2027 House League</span>
+          <h3 class="ch1">Schedule</h3>
+          <div class="ltabs"><span>U9</span><span class="on">U11</span><span>U13</span></div>
+          <p class="lzone">Times in Eastern time.</p>
+          <div class="lweek"><div class="lweekH">Jun 21 – 27, 2027</div>
+            <div class="lrows">
+              <div class="lrow"><div class="lwhen"><b>6:30 p.m.</b><span>Tue, Jun 22</span></div><div class="lmatch"><span>Blue Jays<span class="vs">vs</span>Cardinals</span><span class="lplace">Lions Park, Diamond 2</span></div><div class="lstate"></div></div>
+              <div class="lrow"><div class="lwhen"><b>10:00 a.m.</b><span>Sat, Jun 26</span></div><div class="lmatch"><span>Orioles<span class="vs">vs</span>Expos</span><span class="lplace">Lions Park, Diamond 1</span></div><div class="lstate"></div></div>
+              <div class="lrow ev nw"><div class="lwhen"><b>6:00 p.m.</b><span>Sat, Jun 26</span></div><div class="lmatch"><span class="lev">Club event</span><b>Year-end banquet</b><span class="lplace">Riverdale Legion Hall</span></div><div class="lstate"><i>›</i></div></div>
+            </div>
+          </div>
+          <div class="lweek"><div class="lweekH">Jun 28 – Jul 4, 2027</div>
+            <div class="lrows">
+              <div class="lrow ev nw"><div class="lwhen"><b>All day</b><span>Thu, Jul 1</span></div><div class="lmatch"><span class="lev">Club event</span><b>Canada Day parade</b><span class="lplace">Main St</span></div><div class="lstate"><i>›</i></div></div>
+              <div class="lrow ev cx nw"><div class="lwhen"><b>7:00 p.m.</b><span>Fri, Jul 2</span></div><div class="lmatch"><span class="lev">Club event</span><b>Parents’ night</b><span class="lplace">Riverdale Legion Hall</span></div><div class="lstate"><span class="lpill">Cancelled</span><i>›</i></div></div>
+            </div>
+          </div>
+        </div></div></div>
+        <p class="small" style="color:var(--doc-soft)">The blue outline marks the new rows on this drawing; the product draws them like any row. The event row’s › is the one deliberate difference from a game row, which opens nothing.</p>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">The same weeks · phone 390</span></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <h3 class="ch1">Schedule</h3>
+          <div class="ltabs"><span>U9</span><span class="on">U11</span><span>U13</span></div>
+          <div class="lweek"><div class="lweekH">Jun 21 – 27, 2027</div>
+            <div class="lrows">
+              <div class="lrow"><div class="lwhen"><b>10:00 a.m.</b><span>Sat, Jun 26</span></div><div class="lmatch"><span>Orioles<span class="vs">vs</span>Expos</span><span class="lplace">Lions Park, Diamond 1</span></div><div class="lstate"></div></div>
+              <div class="lrow ev nw"><div class="lwhen"><b>6:00 p.m.</b><span>Sat, Jun 26</span></div><div class="lmatch"><span class="lev">Club event</span><b>Year-end banquet</b><span class="lplace">Riverdale Legion Hall</span></div><div class="lstate"><i>›</i></div></div>
+            </div>
+          </div>
+          <div class="lweek"><div class="lweekH">Jun 28 – Jul 4, 2027</div>
+            <div class="lrows">
+              <div class="lrow ev cx nw"><div class="lwhen"><b>7:00 p.m.</b><span>Fri, Jul 2</span></div><div class="lmatch"><span class="lev">Club event</span><b>Parents’ night</b><span class="lplace">Riverdale Legion Hall</span></div><div class="lstate"><span class="lpill">Cancelled</span><i>›</i></div></div>
+            </div>
+          </div>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="explain">
+      <h3><button class="mark" type="button" data-ask="7">7</button> The rules</h3>
+      <ul>
+        <li><b>Which tabs:</b> the divisions the listing names. “Every division” puts it in each tab; U9 and U11 only puts it in those two. A season with one division has no tabs and shows it in its list.</li>
+        <li><b>Where in the week:</b> among the games by its time; All day sorts first in its day. The row opens the event’s page.</li>
+        <li><b>A week with only an event</b> gets its own heading (the Canada Day week). Today a week is drawn only when it holds games.</li>
+        <li><b>Cancelled</b> stays, struck through, with the shipped Cancelled pill a cancelled game wears.</li>
+        <li><b>Several days:</b> one row on the first day, its day column reading “Fri, Jun 25 – Sun, Jun 27”.</li>
+        <li><b>After it:</b> the row stays in its week (folded into “Show earlier weeks” with the games) and opens the ended page.</li>
+        <li><b>Families’ signed-in schedule</b> already shows it (Part 2); this is the public page anyone can open.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 10 · OPENING EVENTS -->
+  <section class="pane" id="p10" role="tabpanel" aria-labelledby="t10" hidden>
+    <h2>Opening Events on production: what a club sees that morning, and the order it happens in</h2>
+    <p>Part 1 ruling 7: open Events “with Part 3, when an Everyone event first reaches the club site”. Counted on production on Nov 28: <b>no club is on League Plus or a Club band</b>, and the table events live in isn’t there yet, so there is <b>no held event</b> with an unchosen “Everyone”. The flip reaches no customer today. <button class="mark" type="button" data-ask="8">8</button> <button class="mark" type="button" data-ask="9">9</button> <button class="mark" type="button" data-ask="10">10</button> <button class="fl" type="button" data-f="F6">F6</button></p>
+    <div class="pair">
+      <div class="explain">
+        <h3><button class="mark" type="button" data-ask="9">9</button> The morning Events opens, a League Plus or Club club has</h3>
+        <ul>
+          <li><b>Events in Programs</b>, after House league (a More sheet row on a phone).</li>
+          <li><b>The calendar’s Club events</b> and “Add an event”; a schedule’s Give it to › Club events; Close a place’s club events.</li>
+          <li><b>Coaches</b> read listed events on their team’s schedule and feed; <b>families</b> read Everyone ones on their signed-in schedule.</li>
+          <li><b>The public site:</b> the event page, the sign-up, Open now and the season row.</li>
+          <li><b>The hints become true</b>: “On your public site and your calendar”, and the empty state’s “An event for everyone shows on your public site and your calendar.”</li>
+          <li><b>The help</b> is published the same day: Events, the Shown to line, the Venue library, Roles explained, the sidebar, the calendar and schedules lines, the event page and the sign-up. The invite names Events for the league admin and the registrar.</li>
+        </ul>
+      </div>
+      <div class="explain">
+        <h3><button class="mark" type="button" data-ask="9">9</button> The order</h3>
+        <ol id="flipOrder">
+          <li>/legal writes Part 3’s sentences into <b>its own</b> Privacy Policy and Data Terms version, dated after Jan 11, 2027: Club website Stage 3’s version is frozen, is another session’s, and goes out before Part 3 is built. It is published with the notice email, and is in force on its effective day.</li>
+          <li>The event sign-up clean-up is built and proved (tab 8); §9’s event sentence goes in only after its first run on production.</li>
+          <li>Production database changes, in order: 556, 562, 565, then Part 3’s own.</li>
+          <li>Count production’s Everyone events; there must be none. If there is one, stop: you decide what happens to it.</li>
+          <li>The release that carries the code, with Events open, the help and the Facts doc’s note.</li>
+        </ol>
+        <p><button class="mark" type="button" data-ask="8">8</button> <b>Shown to has no default any more:</b> one press of Add event with Everyone already picked would put a page on the public site, so the window opens with neither picked and Add event asks “Choose who it’s shown to.” (/legal MUST-FIX: not Everyone).</p>
+        <p><button class="mark" type="button" data-ask="10">10</button> <b>/strategy, Nov 28:</b> nothing in the Facts doc changes but the HELD note (and the two lines that repeat it). Events rides exactly the three plans with a public club site, so no club has a site without Events. A club that leaves those plans reads page-not-found at an event’s address, checked on each visit, with free time counting as the plan.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 · ASKS -->
+  <section class="pane" id="p11" role="tabpanel" aria-labelledby="t11" hidden>
+    <h2>Your asks</h2>
+    <p>The 10 points the Part 3 build prompt left open, in its order, and one found while drawing (11). Each says what changes for a family, a coach and a club admin. The first answer is my recommendation and is selected. Change any you disagree with, add a note, then press Build the summary and paste it into the chat. Your picks are kept in this browser only.</p>
+    <div id="asks" style="display:grid;gap:14px"></div>
+    <div class="ask">
+      <h3>Paste-back</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btnDoc primary" id="build" type="button">Build the summary</button><button class="btnDoc" id="copy" type="button">Copy</button></div>
+      <pre class="out" id="out">Press Build the summary.</pre>
+    </div>
+  </section>
+</div>
+
+<dialog class="note" id="note"><h3 id="noteT"></h3><div id="noteB"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btnDoc" id="noteGo" type="button" hidden>Go to the ask</button><button class="btnDoc primary" id="noteX" type="button">Close</button></div></dialog>
+
+<script>
+(function(){
+var LAST = "p11";
+var KEY = "br-stage5-p3-session1-v1";
+var TITLE = "Board Ready Stage 5 Part 3, Session 1 drawings (Nov 28, 2026)";
+var ASKS = [
+  { n:1, t:"Scope and order",
+    why:"Part 1’s “Not in this part” table and round 2 ruling 33 (“after the free sign-up”) put the sign-up in Part 3; Part 2’s table dropped the word. Ruling 7 opens Events with Part 3. No production club is on League Plus or a Club band today.",
+    o:["The free sign-up is in Part 3 (Session 3). Events opens on production in Session 4, in the release that carries Part 3, once the policy version is published and production has 556, 562, 565 and Part 3’s own changes. Nothing from Parts 1–3 reaches a customer before then",
+       "The sign-up becomes its own part; Part 3 opens Events with the page and the season row only",
+       "As A, with Sessions 2 and 3 merged into one build"],
+    ch:["From the flip, opens an event’s page and signs up with no account.","Nothing new.","Gets Events, its public page and its sign-up together."] },
+  { n:2, t:"The address",
+    why:"An event has only an id today, and “events” is reserved nowhere: /{club}/events would be read as a tournament called “events”. No tournament on production or dev has a section word as its name (counted), but nothing stops one (F1).",
+    o:["/{club}/events/{name}-{year} (“year-end-banquet-2027”), made the first time the event is Everyone (when it is added, for most) and never changed by a rename or a new day; a second of the same name that year gets “-2”, and a deleted event’s address is never given out again. “events” becomes a section of the club site (on the club’s own web address too). A tournament can no longer take any section word as its name. The event’s admin page shows Public page with Copy link",
+       "The event’s id in the address (/events/3f6c2a…): nothing new to keep, an unreadable link",
+       "As A, but the address follows a rename"],
+    ch:["Gets a link that reads as the event and never breaks.","Nothing.","Copies the link from the event’s page to send before the site lists it."] },
+  { n:3, t:"The page’s frames",
+    why:"Drawn on tabs 2 and 3: with a sign-up, full, closed, cancelled, the AGM with none, ended, an address that shows nothing, and the phone.",
+    o:["As drawn: one page in the club’s frame with no tab lit until News exists. Full reads “This event is full.”, past its closing day “Sign-ups closed on Sat, Jun 19.”, cancelled keeps the page under “Cancelled. Riverdale Minor Ball cancelled this event.” with no sign-up, and the day after its last day it reads only “This event has ended” with one door to the club home. A Club staff event, a deleted one, an unknown address, a plan without Events and the hold all show the club site’s shipped page-not-found, identical, so an address tells no one a staff event exists. No birth years until camps",
+       "As A, but the ended page keeps the event’s name and day",
+       "As A, but a Club staff event’s address says “This event isn’t on the public site.”"],
+    ch:["Sees one page per event and knows when it is full, closed, cancelled or over.","Nothing.","A staff event’s link shows nothing to anyone."] },
+  { n:4, t:"The share card, the sitemap and search",
+    why:"The drawing gave one sentence. The shipped card can only draw the club’s logo. Club website 3F widens the photo guard; this card is listed under it.",
+    o:["The shipped club card with the event’s name as its title and “Sat, Jun 26, 2027 · Riverdale Minor Ball” under it, and the preview line is the day and the place, never About. An Everyone event that is coming (full and closed included) is in the sitemap and indexed; cancelled, ended, page-not-found, the sign-up form and Your sign-up are not. Agreed with 3F: its guard names this card. The event window’s Name gains “This name is public. Don’t use a child’s name.” (/legal MUST-FIX)",
+       "No card of its own (the club home’s), and no event in the sitemap"],
+    ch:["A shared link previews as the event.","Nothing.","An event can be found by search while it is coming."] },
+  { n:5, t:"The free sign-up’s frames",
+    why:"Drawn on tabs 5, 6 and 7. The forms know “For each child” and “Once per sign-up” today, for a child or a business; an event needs “For each person” (F3).",
+    o:["As drawn. Each person: first name, last name (a child’s first letter is enough), Adult or Child, and the club’s questions For each person or Once per sign-up (Health allowed, with the shipped health line); a contact name and email, never passed to the club’s email lists. No account, no date of birth; throttled and bot-checked. Spots count people and are checked on the press. “You’re signed up” says where the link went; the email names no one and carries only the Your sign-up link. Your sign-up shows first names only: Coming per person, Change your answers (a person can come off while another stays), and Can’t come anymore, which asks once and ends the whole sign-up at once. The link stops 30 days after the event. The club, for anyone who opens Events: a Sign-up card, Who’s coming with figures, a table and an Export, each sign-up’s window with Take off the list (it clears the people at once). Health answers open only for someone who also opens Registrations, as the published Data Terms promise (/legal MUST-FIX)",
+       "Names only in Part 3 (no club questions); the questions come with camps",
+       "A headcount only (“How many are coming?”)"],
+    ch:["Signs the family up in one form, with no account, and can drop out at once.","Nothing.","Sees who’s coming and what they answered, and exports it."] },
+  { n:6, t:"How long a sign-up is kept",
+    why:"/legal’s MUST CHANGE: the shipped clean-up clock reads house league seasons only. It must cover event sign-ups before the first is taken.",
+    o:["The whole sign-up (the people, the contact and every answer) is removed 90 days after the event’s last day, 30 days after a cancel, at once when the event is deleted or the sign-up is taken off the list; the club keeps the count. A new clean-up, built and running before the first sign-up is taken. The family reads it above the Sign up button, the club on Who’s coming once the event has passed. No waiver on an event form in Part 3 (removing the sign-up would remove its record). §9’s sentence goes in after the first run on production",
+       "As house league: only health and file answers go at 90 days; names, contact and other answers stay while the club does",
+       "The whole sign-up 30 days after the event, when the link stops"],
+    ch:["Knows the sign-up is gone 90 days after the event.","Nothing.","Exports before the 90 days if it needs the list."] },
+  { n:7, t:"The public season row (E11)",
+    why:"Drawn on tab 9: the frames in each division tab, a week with only an event, a cancelled one, several days, some divisions, the phone.",
+    o:["As drawn: one row in its week among the games by its time (“Club event” over the name and the place, the time and day beside it), opening the event’s page; in the tabs of the divisions the listing names; a week with only an event gets its heading; cancelled stays struck with the games’ Cancelled pill; several days is one row on the first day reading the run; it stays in its week after, opening the ended page. Everyone only, through the one games read and the house league public rule; the phone stacks the same row",
+       "In every division tab, whatever the listing names",
+       "A row on each day of a several-day event"],
+    ch:["Sees the banquet in the week it happens, beside the games.","Nothing.","Lists it once; it lands in the right tabs."] },
+  { n:8, t:"“Everyone” at the flip",
+    why:"Every event made while held defaults to Everyone. Counted on Nov 28: production holds no event and can’t make one while held (F6), so nothing made before the flip needs re-confirming. What remains is the default itself: /legal (MUST-FIX) says the window must not open with Everyone picked, because one press of Add event would publish a page. It offers Club staff as the default or a required choice; I recommend the choice, because a Club staff default fails quietly: an AGM the club meant to publish just never appears, and nothing tells them.",
+    o:["No default: Shown to opens with neither picked and Add event asks “Choose who it’s shown to.” Nothing to re-confirm. Session 4 counts production’s Everyone events right before the flip and stops on any; you decide what happens to one",
+       "Default to Club staff (/legal’s first option)",
+       "Keep Everyone as the default (refused by /legal)"],
+    ch:["Nothing.","Nothing.","Picks Everyone or Club staff for each event; one extra click."] },
+  { n:9, t:"The flip itself",
+    why:"Tab 10: what a club sees that morning, the help, the policy version and the order. Club website Stage 3 is writing the next Privacy Policy version now.",
+    o:["As drawn on tab 10. Part 3’s sentences (the event page, the sign-up, its clean-up, and Part 2’s owed lines: a listed Club staff event reaches those teams’ staff and their calendar addresses, an Everyone one their families) go in their own Privacy Policy and Data Terms version, dated after Jan 11, 2027 (/legal: Stage 3’s is frozen, another session’s, and its notice goes out before Part 3 is built). The change is likely minor, but the notice email still goes. No Payments Terms change (nothing is charged). The order: that version in force on its effective day, the clean-up proved, 556, 562, 565 and Part 3’s own changes on production, a count of zero, then the release that opens Events with the help",
+       "Join Club website Stage 3’s Jan 11 version, one notice for both (/legal advises against)"],
+    ch:["Is told once, in one notice.","Nothing.","Events, its help and its policy arrive together."] },
+  { n:10, t:"The plan question",
+    why:"/strategy, Nov 28 (read-only check).",
+    o:["Confirmed: only the Facts doc’s HELD note (and the two lines that repeat it) changes; no price, band or key. Events rides exactly League Plus, Club and Club Large, the three plans with a public club site, so no club has a site without Events. A club that leaves them reads page-not-found at an event’s address, checked on each visit, free time counting as the plan",
+       "Change the plan set (say which in the note)"],
+    ch:["Nothing.","Nothing.","Nothing changes in what the plan costs or carries."] },
+  { n:11, t:"Cancelling an event people signed up for",
+    why:"Found while drawing. Part 2 ruling 11: Cancel emails nobody. Round 1 ruling 9: Events sends no email by itself. With a sign-up, a family who signed up would turn up to a cancelled banquet unless told.",
+    o:["The cancel asks with the count (“86 people are signed up. Each sign-up gets one email that it’s cancelled.”); each contact gets one fixed email about their own sign-up, no names and no message from the club, with the Your sign-up link only, sent at the press, and the club sees “Sent to 84. 2 couldn’t be sent.” Put it back (within the 30 days) restores the sign-ups and sends each the same kind of email that it’s back on. Ruling 9 reads, restated: “Events sends no email by itself; the sign-up’s confirmation and a cancel or put-back notice to the people signed up, sent when the club presses, belong to the family’s own sign-up.”",
+       "No email: Your sign-up and the page say Cancelled; the club tells families itself"],
+    ch:["Is told the banquet is off, or back on.","Nothing.","Cancels once, and the people signed up are told."] }
+];
+var NOTES = {};
+ASKS.forEach(function(a){ NOTES[a.n] = "Ask " + a.n + " · " + a.t + ". " + a.why; });
+var FINDINGS = {
+  F1:["F1 · A tournament can take a section word as its name", "What the code does: the club site’s sections (league, teams, news, tryouts…) are protected only because a folder of that name wins over a tournament of that name. Creating or renaming a tournament checks the format and that the name is unused in the club, never against the section words. So a tournament named “teams” is hidden by the Teams page, and one named “events” would be hidden the day the event page ships.", "Counted Nov 28: none on production or dev. What the build does (ask 2): the tournament checks refuse every section word, “events” included."],
+  F2:["F2 · An events page wouldn’t wear the club’s frame", "What the code does: the club frame, the club’s own web address and the not-found face each read one list of public sections. “events” isn’t on it, so /{club}/events would be treated as a tournament page, with the tournament’s chrome.", "What the build does: add “events” to that one list, so every reader follows."],
+  F3:["F3 · “For each person” doesn’t exist yet", "What the code does: a form question is asked “For each child” or “Once per sign-up”, and a form is for a child sign-up or a business. Round 1 drew Stage 4’s editor with “For each person”.", "What the build does (Session 3): a third kind of form, for an event’s sign-up, whose per-person questions read “For each person”, with Health allowed. Its own migration."],
+  F4:["F4 · An event has no birth years", "What the code does: the event window (Part 1) has no “Who it’s for” field, and round 1 ruling 19 names birth years as that line. Only camps (Stage 7) have them.", "What this drawing does: the page leaves the line off until camps."],
+  F5:["F5 · The clean-up clock reads house league seasons only", "What the code does: the shipped clean-up clears health and file answers 90 days after a house league season is marked finished (or 120 days after its last day). Names, contacts and other answers stay while the club does. It knows nothing of events.", "What the build must do (Session 3): give event sign-ups their own clock from the event’s last day (ask 6), before the first sign-up is taken."],
+  F6:["F6 · Nothing to flip on production yet", "Counted Nov 28 (counts and schema only): production’s four clubs are on Tournament (2) and Team (2) plans; none on League Plus, Club or Club Large. The table events live in is not on production (556 waits), so no event exists there, and Events is closed on every production build.", "What it changes: ask 8 is about the default from now on, not about events already made; ask 1’s flip reaches no customer today."],
+  F7:["F7 · House league’s withdraw is a request; an event’s isn’t", "What the code does: Your sign-up for a house league season has “Ask to withdraw a child”, which the club answers by email. Nothing ends a sign-up at once.", "What this drawing does: “Can’t come anymore” is new for an event, ends the whole sign-up at once, and the club sees it (round 1 ruling 6)."],
+  F8:["F8 · Round 1’s Who’s coming header joins three facts with dots", "Round 1 drew “86 people · 34 spots left · closes Jun 19” as one line, which the Nov 26 rule refuses (facts get columns).", "What this drawing does: a figures band (Coming, Spots left, Sign-ups close) and a table."],
+  F9:["F9 · The event page lit News, which isn’t built", "The club website drawing’s tab 4 lights News. News is Stage 4’s and not built.", "What this drawing does: no tab is lit, as the drawing’s own ended frame does. Stage 4 lights News when it adds the tab."]
+};
+var S = { pick:{}, note:{}, tab:"p1", seg:{} };
+try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); if (got && typeof got === "object") S = Object.assign(S, got); } } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+var host = document.getElementById("asks");
+function pickOf(a){ return S.pick[a.n] != null ? S.pick[a.n] : 0; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+ASKS.forEach(function(a){
+  var box = document.createElement("div"); box.className = "ask"; box.id = "ask" + a.n;
+  var h = "<h3><span class=\"mark\" aria-hidden=\"true\" style=\"cursor:default\">" + a.n + "</span>" + esc(a.t) + "</h3><p class=\"why\">" + esc(a.why) + "</p>";
+  h += "<div class=\"askCh\"><div><b>A family</b>" + esc(a.ch[0]) + "</div><div><b>A coach</b>" + esc(a.ch[1]) + "</div><div><b>A club admin</b>" + esc(a.ch[2]) + "</div></div>";
+  a.o.forEach(function(o, i){
+    var id = "a" + a.n + "o" + i;
+    h += "<label class=\"opt\" for=\"" + id + "\"><input type=\"radio\" name=\"a" + a.n + "\" id=\"" + id + "\" value=\"" + i + "\"><span><b>" + String.fromCharCode(65 + i) + ".</b> " + esc(o) + (i === 0 ? "<span class=\"rec\">RECOMMENDED</span>" : "") + "</span></label>";
+  });
+  h += "<label for=\"n" + a.n + "\" style=\"font-size:12px;color:var(--doc-soft)\">Note</label><textarea id=\"n" + a.n + "\"></textarea>";
+  box.innerHTML = h; host.appendChild(box);
+  var r = document.getElementById("a" + a.n + "o" + pickOf(a)); if (r) r.checked = true;
+  var ta = document.getElementById("n" + a.n); ta.value = S.note[a.n] || "";
+  box.addEventListener("change", function(ev){ if (ev.target.name === "a" + a.n) { S.pick[a.n] = Number(ev.target.value); save(); } });
+  ta.addEventListener("input", function(){ S.note[a.n] = ta.value; save(); });
+});
+
+function build(){
+  var L = [TITLE, ""];
+  ASKS.forEach(function(a){
+    var p = pickOf(a);
+    L.push(a.n + String.fromCharCode(65 + p) + " · " + a.t + ": " + a.o[p] + (p === 0 ? " (recommended)" : ""));
+    var n = (S.note[a.n] || "").trim(); if (n) L.push("   note: " + n);
+  });
+  L.push(""); L.push("Short form: " + ASKS.map(function(a){ return a.n + String.fromCharCode(65 + pickOf(a)); }).join(" · "));
+  document.getElementById("out").textContent = L.join("\n");
+}
+document.getElementById("build").addEventListener("click", build);
+document.getElementById("copy").addEventListener("click", function(){
+  build(); var txt = document.getElementById("out").textContent; var btn = this;
+  function sel(){ var r = document.createRange(); r.selectNodeContents(document.getElementById("out")); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press Ctrl+C"; }
+  try { navigator.clipboard.writeText(txt).then(function(){ btn.textContent = "Copied"; }, sel); } catch (e) { sel(); }
+});
+
+var tabs = Array.prototype.slice.call(document.querySelectorAll("nav.tabs button"));
+function show(id){
+  tabs.forEach(function(b){ var on = b.getAttribute("data-pane") === id; b.setAttribute("aria-selected", on ? "true" : "false"); document.getElementById(b.getAttribute("data-pane")).hidden = !on; });
+  S.tab = id; save();
+}
+tabs.forEach(function(b){ b.addEventListener("click", function(){ show(b.getAttribute("data-pane")); }); });
+show(S.tab && document.getElementById(S.tab) ? S.tab : "p1");
+
+Array.prototype.forEach.call(document.querySelectorAll(".seg"), function(seg){
+  var pane = document.getElementById(seg.getAttribute("data-seg"));
+  function set(v){ Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-v") === v ? "true" : "false"); }); pane.classList.toggle("diffs", v === "diff"); S.seg[seg.getAttribute("data-seg")] = v; save(); }
+  seg.addEventListener("click", function(ev){ var b = ev.target.closest("button"); if (b) set(b.getAttribute("data-v")); });
+  set(S.seg[seg.getAttribute("data-seg")] || "all");
+});
+
+var dlg = document.getElementById("note"), goBtn = document.getElementById("noteGo"), goTo = null;
+function open(title, paras, ask){
+  document.getElementById("noteT").textContent = title;
+  var b = document.getElementById("noteB"); b.innerHTML = "";
+  paras.forEach(function(t){ var p = document.createElement("p"); p.textContent = t; b.appendChild(p); });
+  goTo = ask || null; goBtn.hidden = !ask;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+}
+document.getElementById("noteX").addEventListener("click", function(){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); });
+goBtn.addEventListener("click", function(){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); show(LAST); var el = document.getElementById("ask" + goTo); if (el) el.scrollIntoView({ block: "start" }); });
+document.addEventListener("click", function(ev){
+  var m = ev.target.closest(".mark[data-ask]");
+  if (m) { var n = Number(m.getAttribute("data-ask")); var a = ASKS.filter(function(x){ return x.n === n; })[0]; open("Ask " + n + " · " + a.t, [a.why, "Recommended: " + a.o[0] + "."], n); return; }
+  var f = ev.target.closest(".fl[data-f]");
+  if (f) { var F = FINDINGS[f.getAttribute("data-f")]; if (F) open(F[0], [F[1], F[2]], null); return; }
+  var t = ev.target.closest("[data-note]");
+  if (t) { ev.preventDefault(); open(t.textContent.trim(), [t.getAttribute("data-note")], null); }
+});
+})();
+</script>

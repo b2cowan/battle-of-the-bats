@@ -198,10 +198,11 @@ export function fieldRows(slots: readonly FieldSlot[], eventId: string | null): 
   return rows.sort((a, b) => a.day.localeCompare(b.day) || a.startMs - b.startMs || a.label.localeCompare(b.label, 'en-CA', { numeric: true }));
 }
 
-/** Ruling 12's amber line for an event a closure meets ("Lions Park is closed that day: “Wet fields.”"). */
-export function eventClosedLine(event: { startsOn: string; endsOn: string }, c: { place: string | null; day: string; line: string | null }): string {
+/** Ruling 12's amber line for an event a closure meets ("Lions Park is closed that day."). The closure's own line is never
+ *  quoted (walk §589 call 1). */
+export function eventClosedLine(event: { startsOn: string; endsOn: string }, c: { place: string | null; day: string }): string {
   const when = event.startsOn === event.endsOn ? 'that day' : `on ${formatShortWeekdayDate(c.day)}`;
-  return EVENTS_WORDS.page.closed(c.place, when, c.line);
+  return EVENTS_WORDS.page.closed(c.place, when);
 }
 
 /** One line of an event's own field time. */

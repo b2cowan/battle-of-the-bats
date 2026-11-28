@@ -1679,7 +1679,8 @@ What was built, and the calls made while building:
   had expired; the repair signs everyone out).
 - **Owner calls (walk §589):** 1 the closed-place line quotes the club's families' line (/legal recommends saying only that it is
   closed); 2 an event's time on a DRAFT schedule counts as booked at once; 3 a schedule builder without Events can free an event's slot;
-  4 Put it back's words.
+  4 Put it back's words. **RULED 2026-11-28, all four A** (asked at the start of Part 3 Session 1): 1A the line says only "Lions Park is
+  closed that day." (built the same day: the closure's own line is never quoted); 2A, 3A and 4A as built.
 - **Left as they stand (said in the walk):** a split field in the window is proved by tests only (no fixture); the closure line needs a
   closure, which emails families; the Overview's This week now counts club events for those who open Events; renaming an event leaves
   an earlier "was held by" line with the old name; layout entries not added (`scripts/layout-screens.mjs` is another session's, and the
@@ -1717,6 +1718,89 @@ both feeds, the house league coach page and the families' schedule read the tabl
   `.probe/stage5-p2-listing-probe.mjs` (17/17). Tests: `tests/unit/board-ready-stage5-p2-listing.test.ts`.
 - **Left as they stand:** no family fixture on the walk's teams (tests hold the reach); help waits for Part 3; layout entries not added (the
   Events screens can't be swept while held).
+- **Walk §591's three owner calls RULED 2026-11-28, all A, as built** (asked at the start of Part 3 Session 1): 1A Open in Events opens a new
+  tab; 2A a Club staff event's About stays in the coach feed; 3A "Rep teams · All" is read live.
+
+**Part 3 build prompt written 2026-11-28** (owner: "give me the prompt for part 3"): `BOARD_READY_STAGE5_P3_BUILD_PROMPT.md`, four
+sessions (Session 1 draws what is open and gets it ruled; Session 2 the public event page and E11's public season row; Session 3
+the free sign-up; Session 4 the policy text, the help, the Facts doc and the release that lifts the hold). **Said out loud in the
+prompt:** the free sign-up is Part 3's (Part 1's "Not in this part" table and round 2 ruling 33, "after the free sign-up"); Part 2's
+table had dropped the word. Ten open asks, among them the unreserved `/events` address, the share card and sitemap agreed with Club
+website 3F, the retention clock for event forms (/legal MUST CHANGE), and what happens at the flip to events made while held, which
+all default to Everyone. Nothing is drawn or built.
+
+**Part 3 Session 1 drawn 2026-11-28, and ALL 11 ASKS RULED 2026-11-28, every one as recommended (A)** (owner: "all A, as
+recommended") — 1A · 2A · 3A · 4A · 5A · 6A · 7A · 8A · 9A · 10A · 11A. The prompt's 10 asks and one found while drawing (11). The
+rulings, as ruled:
+1. **Scope and order:** the free sign-up is in Part 3 (Session 3). Events opens on production in Session 4, in the release that
+   carries Part 3, once the policy version is published and production has 556, 562, 565 and Part 3's own changes. Nothing from
+   Parts 1–3 reaches a customer before then.
+2. **The address:** `/{club}/events/{name}-{year}` ("year-end-banquet-2027"), made the first time the event is Everyone (when it is
+   added, for most) and never changed by a rename or a new day; a second of the same name that year gets "-2", and a deleted event's
+   address is never given out again. "events" becomes a section of the club site (on the club's own web address too). A tournament
+   can no longer take any section word as its name. The event's admin page shows Public page with Copy link.
+3. **The page's frames:** one page in the club's frame with no tab lit until News exists. Full reads "This event is full.", past its
+   closing day "Sign-ups closed on Sat, Jun 19.", cancelled keeps the page under "Cancelled. Riverdale Minor Ball cancelled this
+   event." with no sign-up, and the day after its last day it reads only "This event has ended" with one door to the club home. A
+   Club staff event, a deleted one, an unknown address, a plan without Events and the hold all show the club site's shipped
+   page-not-found, identical, so an address tells no one a staff event exists. No birth years until camps.
+4. **Share card, sitemap, search:** the shipped club card with the event's name as its title and "Sat, Jun 26, 2027 · Riverdale
+   Minor Ball" under it; the preview line is the day and the place, never About. An Everyone event that is coming (full and closed
+   included) is in the sitemap and indexed; cancelled, ended, page-not-found, the sign-up form and Your sign-up are not. Agreed with
+   Club website 3F: its guard names this card. The event window's Name gains "This name is public. Don't use a child's name."
+5. **The free sign-up:** each person: first name, last name (a child's first letter is enough), Adult or Child, and the club's
+   questions For each person or Once per sign-up (Health allowed, with the shipped health line); a contact name and email, never
+   passed to the club's email lists. No account, no date of birth; throttled and bot-checked. Spots count people and are checked on
+   the press. "You're signed up" says where the link went; the email names no one and carries only the Your sign-up link. Your
+   sign-up shows first names only: Coming per person, Change your answers (a person can come off while another stays), and Can't
+   come anymore, which asks once and ends the whole sign-up at once. The link stops 30 days after the event. The club, for anyone
+   who opens Events: a Sign-up card, Who's coming with figures, a table and an Export, each sign-up's window with Take off the list
+   (it clears the people at once). Health answers open only for someone who also opens Registrations, as the published Data Terms
+   promise. **Clarified with the owner the same day** (his question: "are we forcing them to offer a meal option?"): no. Only the
+   names, Adult or Child and the contact are always asked; every other question (a meal, a T-shirt size, "Anything we should
+   know?") is the club's own, optional, written in the shipped question editor, and the kind of event (Banquet, AGM, Other) adds
+   none. The drawing's Meal is Riverdale's own question.
+6. **How long a sign-up is kept:** the whole sign-up (the people, the contact and every answer) is removed 90 days after the event's
+   last day, 30 days after a cancel, at once when the event is deleted or the sign-up is taken off the list; the club keeps the
+   count. A new clean-up, built and running before the first sign-up is taken. The family reads it above the Sign up button, the
+   club on Who's coming once the event has passed. No waiver (document) on an event form in Part 3 (removing the sign-up would remove
+   its record). §9's sentence goes in after the first run on production.
+7. **The public season row (E11):** one row in its week among the games by its time ("Club event" over the name and the place, the
+   time and day beside it), opening the event's page; in the tabs of the divisions the listing names; a week with only an event gets
+   its heading; cancelled stays struck with the games' Cancelled pill; several days is one row on the first day reading the run; it
+   stays in its week after, opening the ended page. Everyone only, through the one games read and the house league public rule; the
+   phone stacks the same row.
+8. **"Everyone" at the flip:** no default. Shown to opens with neither picked and Add event asks "Choose who it's shown to." Nothing
+   to re-confirm (production holds no event). Session 4 counts production's Everyone events right before the flip and stops on any;
+   the owner decides what happens to one. (`/legal`'s MUST-FIX was "not Everyone"; its first option, a Club staff default, was not
+   taken because it fails quietly.)
+9. **The flip itself:** as drawn on tab 10. Part 3's sentences (the event page, the sign-up, its clean-up, and Part 2's owed lines: a
+   listed Club staff event reaches those teams' staff and their calendar addresses, an Everyone one their families) go in their own
+   Privacy Policy and Data Terms version, dated after 2027-01-11, not Club website Stage 3's. The change is likely minor, but the
+   notice email still goes. No Payments Terms change. The order: that version in force on its effective day, the clean-up proved,
+   556, 562, 565 and Part 3's own changes on production, a count of zero, then the release that opens Events with the help.
+10. **The plan question:** confirmed by `/strategy`: only the Facts doc's HELD note (and the two lines that repeat it) changes; no
+    price, band or key. Events rides exactly League Plus, Club and Club Large, the three plans with a public club site. A club that
+    leaves them reads page-not-found at an event's address, checked on each visit, free time counting as the plan.
+11. **Cancelling an event people signed up for:** the cancel asks with the count ("86 people are signed up. Each sign-up gets one
+    email that it's cancelled."); each contact gets one fixed email about their own sign-up, no names and no message from the club,
+    with the Your sign-up link only, sent at the press, and the club sees "Sent to 84. 2 couldn't be sent." Put it back (within the
+    30 days) restores the sign-ups and sends each the same kind of email that it's back on. **Round 1 ruling 9, restated by this
+    ruling:** "Events sends no email by itself; the sign-up's confirmation and a cancel or put-back notice to the people signed up,
+    sent when the club presses, belong to the family's own sign-up." This narrows Part 2 ruling 11 ("Nobody is emailed") to an
+    event without sign-ups.
+
+Drawing: https://claude.ai/artifact/YJRYEto6hLh68w2aY4Gaxy, source `BOARD_READY_STAGE5_P3_DRAWINGS.html` (after
+`/legal` (`docs/agents/legal/BOARD_READY_STAGE5_P3_DRAWING_REVIEW.md`), `/strategy` (read-only), `/design` and one `/marketing` pass).
+Facts found while drawing (counts and code, 2026-11-28): production has no club on League Plus or a Club band (2 Tournament, 2 Team) and no
+`club_events` table (556 pending), so no held event exists there; no tournament on production or dev is named after a public section, but
+nothing refuses one (F1); `events` is not on the public section list (F2); the forms know "For each child" and "Once per sign-up" for a child
+or a business only, so the event sign-up is a new form kind (F3); an event has no birth years (F4); the shipped clean-up reads house league
+seasons only (F5). `/legal` MUST-FIXes folded into the recommendations: the Name helper "This name is public. Don't use a child's name."; health
+answers only for someone who also opens Registrations (the published Data Terms' promise); Your sign-up shows first names only; no default for
+Shown to (recommended as a required choice rather than `/legal`'s first option, Club staff, because a staff default fails quietly); a new
+clean-up for event sign-ups before the first is taken; Part 3's own policy version dated after 2027-01-11. Walk §589 and §591's seven owner
+calls were ruled first (all A; §589 call 1 built in this chat).
 
 ### Stage 6 — Sponsorships (item 7)
 

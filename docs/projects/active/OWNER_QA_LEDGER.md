@@ -29246,6 +29246,8 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Walks:** A field time in Add an event (10) · B changing the event lets time go (6) · C the schedule names the event (5) · D the calendar (7) · E Cancel and Put it back (6) · F who sees it, and the clear-up (6) · G the permit counts it (5).
 
 **Left out:** a split field (tests hold it), the closure line (needs a closure, which emails families; tests hold it), a coach's clash line (tests hold "a club event"), a scheduler without Events.
+
+**Owner calls RULED 2026-11-28, all four A as recommended** (asked at the start of Part 3 Session 1, before its drawing; the walk's boxes are not yet reported): 1A the closed-place line says only that the place is closed ("Lions Park is closed that day."), never the club's closure line (built the same day in Part 3 Session 1's chat: `lib/club-events-words.ts`, `lib/club-event-field-time.ts`); 2A an event's time on a draft schedule counts as booked at once; 3A a schedule builder without Events can free an event's slot; 4A Put it back says "Event put back.".
 <!-- /§589 -->
 
 ## §591 · Board Ready Stage 5 · Part 2 · Session 3 · Also on these schedules, and the club event on a team’s schedule — **the event window lists the event on house league seasons running that day and on rep teams (each pick greyed until its row is ticked, ticking sets All), the footer and the event page say where it is listed; a named rep team’s coaches read it as a read-only row in List, Week and Month with a sheet that changes nothing; a team it doesn’t name reads nothing; a house league coach whose division it names reads it on the team page; Cancel strikes the coach’s row; Close a place lists the event in Not changed here; a Tournament plan sees none of it**
@@ -29259,6 +29261,8 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Walks:** A Also on these schedules while adding (9) · B the rep coach's Schedule (6) · C another team and the house league coach (3) · D changing where it is listed (4) · E Cancel reaches the coach's row (3) · F Close a place lists the event, never pressed (4) · G who sees it, and the clear-up (4).
 
 **Left out:** a family's signed-in schedule (no family account on these teams; tests hold Everyone only), the coaches' calendar feeds in a calendar app (tests hold the titles), a diamond's closure meeting an event's field time (tests hold it).
+
+**Owner calls RULED 2026-11-28, all three A as recommended, as built** (asked at the start of Part 3 Session 1; the walk's boxes are not yet reported): 1A Close a place's "Open in Events" opens a new tab; 2A a Club staff event's About stays in the coach's calendar feed; 3A "Rep teams · All" is read live (every running rep team).
 <!-- /§591 -->
 
 ## §592 · Scheduling end to end · Stage 1 · The last two pieces — **Add permit's Venue field is the club event window's picker (each venue's name over its address) with "＋ Add a venue" at its foot, which opens the Venue library's Add venue window over the permit and comes back with the new venue chosen in its block; Cancel leaves the block as it was; the Permits page keeps the venue without a reload; the pencil's form has the same list without the add. "Give house league time" goes straight to where the time starts (Permits with a note saying why, when the club has no permit), never through the Schedules list**
