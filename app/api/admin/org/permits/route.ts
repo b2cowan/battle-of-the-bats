@@ -106,7 +106,10 @@ export const GET = withObservability(async (req: Request) => {
     }
     if (params.get('teams') === '1') {
       // A member limited to some team groups reads only those groups' teams (the rep-teams routes' rule).
-      const limit = (await limitedCtx())?.repGroupIds ?? null;
+      // No answer is a refusal, never "every group" (owner ruling 2026-11-27, fail closed).
+      const scoped = await limitedCtx();
+      if (!scoped) return forbidden();
+      const limit = scoped.repGroupIds;
       let teamsQ = supabaseAdmin.from('rep_teams').select('id, name').eq('org_id', orgId).eq('is_archived', false);
       if (limit) teamsQ = teamsQ.in('group_id', limit);
       const { data, error } = await teamsQ.order('name');

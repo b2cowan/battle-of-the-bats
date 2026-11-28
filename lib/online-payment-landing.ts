@@ -2042,12 +2042,15 @@ async function sponsorshipPeople(org: Organization): Promise<string[]> {
     .eq('organization_id', org.id).eq('status', 'active');
   if (error) throw error;
   const rows = ((data ?? []) as (MemberRow & { id: string })[]).filter(m => m.user_id);
-  const { data: scoped } = rows.length
+  const { data: scoped, error: scopedErr } = rows.length
     ? await supabaseAdmin.from('org_member_rep_group_scopes').select('member_id').in('member_id', rows.map(m => m.id))
-    : { data: [] as { member_id: string }[] };
+    : { data: [] as { member_id: string }[], error: null };
   const limited = new Set(((scoped ?? []) as { member_id: string }[]).map(x => x.member_id));
+  // A failed read of the team-group limits fails CLOSED (owner ruling 2026-11-27): only the roles a group never limits hear
+  // it this time, never everyone as "not limited". It does not throw: this runs while a sponsor's card payment lands.
+  const isLimited = (m: MemberRow & { id: string }) => !GROUP_UNSCOPED_ROLES.includes(m.role) && (!!scopedErr || limited.has(m.id));
   return [...new Set(rows.filter(m => opensSponsorships({
-    role: m.role, capabilities: m.capabilities, limited: !GROUP_UNSCOPED_ROLES.includes(m.role) && limited.has(m.id),
+    role: m.role, capabilities: m.capabilities, limited: isLimited(m),
   }, org)).map(m => m.user_id))];
 }
 

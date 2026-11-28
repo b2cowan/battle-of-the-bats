@@ -144,4 +144,25 @@ describe('the tournament-ticks read fails closed on every scoped route (owner ru
     const list = readCode('app/api/admin/members/route.ts');
     assert.match(list, /if \(assignmentsErr \|\| groupScopesErr\) \{\s*return NextResponse\.json\(\{ error: [^}]*\}, \{ status: 500 \}\);/, 'the Members list never shows a failed read as "every tournament"');
   });
+  it('team groups fail closed the same way (owner ruling 2026-11-27: "team groups get the same ruling")', () => {
+    const auth = readCode('lib/api-auth.ts');
+    const role = auth.slice(auth.indexOf('export async function getAuthContextWithRole'), auth.indexOf('export function repGroupScopeGuard'));
+    assert.match(role, /const \{ data: scopes, error: scopesErr \} = await supabaseAdmin\s*\.from\('org_member_rep_group_scopes'\)/);
+    assert.match(role, /if \(scopesErr\) throw scopesErr;/, 'a failed read of a member’s team groups is never "every group"');
+    assert.doesNotMatch(role, /\.catch\(/);
+
+    const member = readCode('app/api/admin/members/[memberId]/route.ts');
+    assert.match(member, /async function limitedToSomeGroups\(memberId: string\): Promise<boolean> \{[\s\S]*?if \(error\) throw error;/);
+    assert.equal((member.match(/: await limitedToSomeGroups\(memberId\);/g) ?? []).length, 2, 'Families and Sponsorships both ask it');
+    assert.doesNotMatch(member, /\.count \?\? 0\) > 0;/, 'no failed count read as "not limited"');
+    const firstPut = member.indexOf('const putErr = await putGroups();');
+    const takeOff = member.indexOf("let others = supabaseAdmin.from('org_member_rep_group_scopes').delete()");
+    const again = member.indexOf('const againErr = await putGroups();');
+    assert.ok(firstPut > 0 && takeOff > firstPut && again > takeOff, 'saving groups: in, the others off, in again — never no rows');
+    assert.match(member, /if \(offErr\) return NextResponse\.json\(\{ error: offErr\.message \}, \{ status: 500 \}\);/, 'a failed write is an error, never a success');
+
+    const landing = readCode('lib/online-payment-landing.ts');
+    assert.match(landing, /!GROUP_UNSCOPED_ROLES\.includes\(m\.role\) && \(!!scopedErr \|\| limited\.has\(m\.id\)\)/, 'a failed read: only the never-limited roles hear a sponsor payment');
+    assert.match(readCode('app/api/admin/org/permits/route.ts'), /const scoped = await limitedCtx\(\);\s*if \(!scoped\) return forbidden\(\);/, 'the permits team list: no answer is a refusal, never every group');
+  });
 });

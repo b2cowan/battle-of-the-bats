@@ -29176,7 +29176,7 @@ Committed 2026-11-26, ahead of the walk (owner: "simplify and commit"): `d3d1bcc
 
 **Data:** `seed-club-fixture.mjs --tournament-sponsors` (UAT Rep Club Invitational 2026: seven showing, Northside Roofing ended), `--tournament-games[=today|=finished]` moves it between its moments (`=today` added for this walk); `seed-tournament-only-sponsors.mjs` (UAT Test Org's four); `seed-tournament-sponsors-walk.mjs free` (the free plan org) and `fill` / `unfill` (13 "Walk Sponsor" businesses for the 21st). The walk adds Harbour Bakery (walk B) and gives it three places (walk E).
 
-**Walks:** A the strip in three moments, computer and phone (7) · B the tournament's Sponsors section (9) · C who puts sponsors on a tournament (5) · D the 21st sponsor (5) · E the club's list at a dozen tournaments (8) · F one page in every sentence (3) · G the free plan (3) · H a tournament-only organization (6). **Call 1:** dates in the deal-offer window's tournament list too.
+**Walks:** A the strip in three moments, computer and phone (7) · B the tournament's Sponsors section (9) · C who puts sponsors on a tournament (5) · D the 21st sponsor (5) · E the club's list at a dozen tournaments (8) · F one page in every sentence (3) · G the free plan (3) · H a tournament-only organization (6). **Call 1:** dates in the deal-offer window's tournament list too — **RULED A 2026-11-27** (the same dates, a small follow-up).
 
 **Left out:** the admin preview of a draft event with its links off, and the business's own offer page wording (both covered by the build's tests); a paid deal past 20 (no paid deal in the fixture); the rendered layout check on the Sponsors tab and window (no dev server during the build), so walk A's phone step looks at the screen.
 <!-- /§585 -->

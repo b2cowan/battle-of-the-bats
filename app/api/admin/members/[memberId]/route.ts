@@ -41,6 +41,15 @@ async function ownerCount(orgId: string): Promise<number> {
   return count ?? 0;
 }
 
+/** Whether a member is limited to some team groups. A failed read THROWS (fails closed, owner ruling 2026-11-27): a grant a
+ *  limited member may never hold (Families, Sponsorships) is refused by an error, never let through as "not limited". */
+async function limitedToSomeGroups(memberId: string): Promise<boolean> {
+  const { count, error } = await supabaseAdmin.from('org_member_rep_group_scopes')
+    .select('group_id', { count: 'exact', head: true }).eq('member_id', memberId);
+  if (error) throw error;
+  return (count ?? 0) > 0;
+}
+
 /**
  * GET /api/admin/members/[memberId]
  * Returns the contact-assignment impact for a member — how many tournaments and
@@ -492,8 +501,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     && hasCapability(resultingRole, resultingCaps, 'module_families')) {
     const limited = hasRepGroupIdsUpdate
       ? Array.isArray(body.repGroupIds) && body.repGroupIds.some((id: unknown) => typeof id === 'string')
-      : ((await supabaseAdmin.from('org_member_rep_group_scopes')
-          .select('group_id', { count: 'exact', head: true }).eq('member_id', memberId)).count ?? 0) > 0;
+      : await limitedToSomeGroups(memberId);
     if (limited) {
       return NextResponse.json({ error: FAMILIES_GRANT_REFUSAL, code: 'families_team_limited' }, { status: 400 });
     }
@@ -505,8 +513,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     && hasCapability(resultingRole, resultingCaps, 'module_sponsorships')) {
     const limited = hasRepGroupIdsUpdate
       ? Array.isArray(body.repGroupIds) && body.repGroupIds.some((id: unknown) => typeof id === 'string')
-      : ((await supabaseAdmin.from('org_member_rep_group_scopes')
-          .select('group_id', { count: 'exact', head: true }).eq('member_id', memberId)).count ?? 0) > 0;
+      : await limitedToSomeGroups(memberId);
     if (limited) {
       return NextResponse.json({ error: SPONSORSHIPS_WORDS.limitedRefusal, code: 'sponsorships_team_limited' }, { status: 400 });
     }
@@ -543,16 +550,22 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
       }
     }
 
-    await supabaseAdmin
+    // The order that can never leave the person unlimited (owner ruling 2026-11-27, fail closed, as the tournament ticks):
+    // the new groups go in first, then the others come off, then the new ones again (two saves at once could each take the
+    // other's away). A failure part-way leaves the old groups, or old plus new — never none ("every group") — and is an
+    // error, never a success. (It used to delete first, check neither write and answer success.)
+    const rows = newGroupIds.map(gid => ({ member_id: memberId, group_id: gid }));
+    const putGroups = async () => rows.length === 0 ? null : (await supabaseAdmin
       .from('org_member_rep_group_scopes')
-      .delete()
-      .eq('member_id', memberId);
-
-    if (newGroupIds.length > 0) {
-      await supabaseAdmin
-        .from('org_member_rep_group_scopes')
-        .insert(newGroupIds.map(gid => ({ member_id: memberId, group_id: gid })));
-    }
+      .upsert(rows, { onConflict: 'member_id,group_id', ignoreDuplicates: true })).error;
+    const putErr = await putGroups();
+    if (putErr) return NextResponse.json({ error: putErr.message }, { status: 500 });
+    let others = supabaseAdmin.from('org_member_rep_group_scopes').delete().eq('member_id', memberId);
+    if (newGroupIds.length > 0) others = others.not('group_id', 'in', `(${newGroupIds.join(',')})`);
+    const { error: offErr } = await others;
+    if (offErr) return NextResponse.json({ error: offErr.message }, { status: 500 });
+    const againErr = await putGroups();
+    if (againErr) return NextResponse.json({ error: againErr.message }, { status: 500 });
 
     await writeOrgAudit(org.id, ctx.user.id, target.user_id, 'rep_group_scope_changed', { groupIds: newGroupIds });
   }

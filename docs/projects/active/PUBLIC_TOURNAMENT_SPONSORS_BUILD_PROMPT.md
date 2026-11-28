@@ -207,11 +207,21 @@ Remove, which the server refuses with words that name a deal page this organizat
    first, then the others come off, then the ticks again — a half-done or raced save never leaves no rows; checked on dev
    with `.probe/ticks-save-order.mjs`), and the Members list (`api/admin/members` GET: a failed read of the ticks or the team
    groups is a 500, never "every tournament"). Guard: the step-0 block of `public-tournament-sponsors-page.test.ts`.
-   **Owner question, open:** the same fail-open on **team groups** (`org_member_rep_group_scopes`) — `getAuthContextWithRole`
+   **Owner question, RULED 2026-11-27 (owner: "team groups get the same ruling"): fail closed, as the tournament ticks.** The same fail-open on **team groups** (`org_member_rep_group_scopes`) — `getAuthContextWithRole`
    reads a failed read as "every group" (every `repGroupScopeGuard`, `lib/families-auth.ts`, `lib/club-sponsorships-auth.ts`);
    saving a member's groups (`members/[memberId]` PATCH ~546) deletes then inserts with neither error checked and answers
    success; `lib/online-payment-landing.ts` `sponsorshipPeople` (~2045) and the PATCH's limited-member counts (~495, 508)
-   ignore their errors. Recommended: the same ruling, as its own small piece of work outside this project.
+   ignore their errors. The ruling: a failed read of a member's team groups is an error or less access, never every group; saving
+   a member's groups never leaves no rows and never answers success on a failed write. **Built 2026-11-27 (owner: "build team
+   groups now"), in its own commit:** `getAuthContextWithRole` throws on a failed group read (a census of 206 calls in 149 files
+   and 13 lib wrappers found no catch that turns it into "every group", a 401 or a login; every route sits in
+   `withObservability`, which rethrows it as a 500; the cost, as ruled: a group-limited person caught by a failed read sees the
+   error page across the admin shell, check-in and the scorekeeper for that load, never a sign-out); the member PATCH's Families
+   and Sponsorships refusals ask `limitedToSomeGroups` (throws); saving groups puts the new ones in, takes the others off,
+   then puts them in again, each write checked; `sponsorshipPeople` keeps only the never-limited roles on a failed read (it runs
+   while a card payment lands, so it does not throw); the permits route's team list refuses a missing answer instead of
+   reading it as every group. Guard: the team-groups test in `public-tournament-sponsors-page.test.ts`. The command shapes were
+   checked on dev with `.probe/groups-save-shape.mjs` (no dev member is group-limited).
 1. **Ruling 8:** the Sponsors tab caption — one or two places by name ("The club and Spring Classic 2026"), three or
    more "N places", then "until …" / "no last day" (two dot items at most; `check:dot-joins`). The "Shows on" picker:
    each tournament's dates on its grey line (`places.ts:38`).
@@ -250,7 +260,7 @@ dates in the deal-offer window's tournament list). Fixtures: `seed-club-fixture.
 added), `scripts/seed-tournament-sponsors-walk.mjs` (`fill` / `unfill` the 21st, `free` the free-plan org, owner
 `uat-sponsors-free-owner@uat-test-org.local` / `UATPassword2026!`). Tests: the Part 4 block of
 `public-tournament-sponsors-section.test.ts`. **Left as found (`/review`, low):** the deal-offer window and a deal's place
-still list tournaments by name alone (the walk's call); a member limited to some tournaments who holds Sponsorships sees
+still list tournaments by name alone (the walk's call 1, RULED A 2026-11-27: give them the same dates, a small follow-up, not built); a member limited to some tournaments who holds Sponsorships sees
 every tournament's name, and now dates, in the sponsor screens (a broader Sponsorships-scope question); `check:layout` on the
 Sponsors tab and window not run (no dev server during the build).
 

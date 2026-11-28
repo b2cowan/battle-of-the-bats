@@ -372,10 +372,13 @@ export async function getAuthContextWithRole(options: AuthContextOptions = {}): 
     return { ...ctx, role, capabilities, repGroupIds: null };
   }
 
-  const { data: scopes } = await supabaseAdmin
+  const { data: scopes, error: scopesErr } = await supabaseAdmin
     .from('org_member_rep_group_scopes')
     .select('group_id')
     .eq('member_id', member.id);
+  // A failed read THROWS (fails closed, owner ruling 2026-11-27, as the tournament ticks): never read as "every group". A
+  // caller that catches it must answer with an error or with LESS access — never a 401 or a login.
+  if (scopesErr) throw scopesErr;
 
   const repGroupIds = scopes?.length ? scopes.map(s => s.group_id as string) : null;
 
