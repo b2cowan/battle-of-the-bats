@@ -29135,11 +29135,13 @@ Committed 2026-11-26, ahead of the walk (owner: "simplify and commit"): `d3d1bcc
 
 **Where:** this computer, `http://localhost:3000` (dev data). Dev server restarted at hand-off. **Sign in** (all `UATPassword2026!`): `uat-owner@uat-test-org.local` (UAT Club Org), `uat-families-owner@qa-families-fixture.local` (QA Families Fixture), `uat-club-owner@uat-rep-club.local` and `uat-club-league-admin@uat-rep-club.local` (UAT Rep Club), `uat-club-coach-13aaa@uat-rep-club.local`.
 
-**Data:** existing fixtures; walk C adds and then deletes "S1 walk permit" (Aug 1 – Oct 31, 2026, $500).
+**Data:** existing fixtures; walk C adds and then deletes "S1 walk permit" (Aug 1 – Oct 31, 2027, $500; moved from 2026 on 2026-11-27 because 2025–26 is closed on UAT Rep Club and a permit with a cost cannot start in a closed year).
 
 **Walks:** A a club with nothing set up (3) · B an owner who runs the house league (5) · C permits and New schedule on a club with time (12) · D the league admin's Schedule tab (2) · E a rep coach's practice from the club (3).
 
 **Left out:** Generate games and Export-absent (every dev division has games; the tests pin them); the coach emails (dev sends none; tests pin them); the permit door with nothing running (no dev club in that state; a test pins it); Add permit's "＋ Add a venue" (S1·2, not built: it reuses the club events picker another session has not committed).
+
+**✅ PASSED 2026-11-27, 25 of 25** (owner paste-back; A 3/3, B 5/5, C 12/12, D 2/2, E 3/3; no notes came back). No owner calls in this walk. The "Left out" items above stay unwalked.
 <!-- /§582 -->
 
 ## §583 · Board Ready Stage 5 · Part 1 · The club's Events place — **Events sits in Programs after House league (a More sheet row on a phone, never a bar tab); Add an event asks before it saves, offers Banquet, AGM and Other, and lands on the event's page with "Event added."; a start time or All day is required and an end before the start is refused in the ruled words; several days are a first and a later last day with one time; the registrar adds a venue from the Where list; the pencil opens the event already editing and each change saves; past events fold into a Past events shelf; Delete asks and the list says "Event deleted."; the treasurer is refused until given Events, and a Tournament plan has no Events**
@@ -29168,6 +29170,8 @@ Committed 2026-11-26, ahead of the walk (owner: "simplify and commit"): `d3d1bcc
 **Walks:** A By team in the middle of a season (12) · B Schedule health points to By team (3) · C before a season starts (1) · D no practices, no games, a finished season (4) · E the Overview's Schedules table (3) · F a reader who doesn't run the season (2) · G on a phone (3).
 
 **Left out:** a finished season with games (no dev club with a known login has one; D4 sees the no-amber rule on the Overview table only, and no test covers it); the rendered layout check on the Overview, the Schedule tab and Schedule health (its sign-ins were repaired 2026-11-27, but the PC was under the sweep's memory floor; it runs after the next dev-server restart), so the phone steps look at the screens.
+
+**✅ PASSED 2026-11-27, 28 of 28** (owner paste-back; A 12/12, B 3/3, C 1/1, D 4/4, E 3/3, F 2/2, G 3/3; no notes came back). No owner calls in this walk. The "Left out" items above stay unwalked.
 <!-- /§584 -->
 
 ## §585 · Public tournament pages · Sponsors · Parts 1–4 — **a tournament's sponsors show as a strip at the foot of its Overview (before, game day and after; 20 at most; a finished tournament keeps them); the tournament's Public site page has a Sponsors section (add an existing business or a new one, re-date, take it off; name, logo and link change there only for a business whose only place is that tournament and that has no deal; a deal's place is changed on the deal); the control reads "Manage tournament branding and sponsors"; the 21st sponsor is refused at both doors in the same words; the club's Sponsors tab names one or two places, counts three or more, says "{name}, finished", and gives each tournament its dates in "Shows on"; the free plan holds one lock line; a tournament-only organization has its own Sponsors page**
@@ -29226,6 +29230,8 @@ Committed 2026-11-26, ahead of the walk (owner: "simplify and commit"): `d3d1bcc
 **Walks:** A Generate games on a five-team division (12) · B Generate the rest on a draft division (6) · C Generate the rest once the schedule is published (5) · D Start over (5) · E a reader, and a phone (3).
 
 **Left out:** the game time changing while a draft is being chosen (the drafts are made again; the tests cover it); Schedule health's two new "Games not shared evenly" lines (only on an uneven schedule; the tests pin them); the rendered layout check on the Schedule tab and the Generate games window (its sign-in has expired and repairing it signs other sessions out; owner 2026-11-28: leave it), so the phone steps look at the screens.
+
+**✅ PASSED 2026-11-28, 31 of 31** (owner paste-back; A 12/12, B 6/6, C 5/5, D 5/5, E 3/3; no notes came back). No owner calls in this walk. The "Left out" items above stay unwalked.
 <!-- /§588 -->
 
 ## §589 · Board Ready Stage 5 · Part 2 · Session 2 · An event's field time, Cancel, and the calendar — **adding an event at a venue a schedule holds that day lists the day's slots: open ones can be ticked, House league's and a team's say who has them and can't be; the footer says what the event takes and the page lists its field time; while editing a tick saves at once and a new day lets the time go and says so; the schedule names the event as the slot's holder with no team colour, Give it to has Club events, and a slot an event let go reads "Open · was held by …"; Cancel asks, keeps the event listed and struck through and opens its time, Put it back brings the event without it; the calendar shows Club events with a white Add an event (a ＋ on a phone) and a read window that opens Events; the permit tags the time "Club events"; a Tournament plan sees none of it**

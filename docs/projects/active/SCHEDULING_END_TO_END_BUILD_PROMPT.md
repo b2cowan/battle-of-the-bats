@@ -362,7 +362,7 @@ before committing.
   2026-11-27 at the owner's word, snapshots refreshed, the dictionary updated; dev server restarted the same day.
   check:layout on the Generate games window still owed, in the close)
 - [x] Walk written and in the ledger (§588, https://claude.ai/artifact/GwBrSfYpFb6Rv1M86ThHHR, 31 steps; data from
-  `scripts/seed-generate-walk.mjs`, built on dev 2026-11-28)
+  `scripts/seed-generate-walk.mjs`, built on dev 2026-11-28). Passed 31 of 31 on 2026-11-28, no notes
 - [x] Board line and plan record updated (2026-11-28)
 - [x] Owner's word to commit; committed (`16708c640`, 2026-11-28: "yes to both, commit it and restart the server")
 

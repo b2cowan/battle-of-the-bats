@@ -383,8 +383,8 @@ move onto the drafts, and the weekly limit offers 1 game, 2 games or no limit.
 twice in a week; a first week leaves earlier slots open; the same seed gives the same draft). **Done when** a convenor
 can ask for the season they have in mind and choose between drafts they can read.
 
-**Built 2026-11-27 (Session C), closed and committed 2026-11-28 (`16708c640`); walk §588** (https://claude.ai/artifact/GwBrSfYpFb6Rv1M86ThHHR, 31
-steps on the walk's own season). Everything above, S3·1 to S3·10. The generator (`lib/league-game-generator.ts`) takes games
+**Built 2026-11-27 (Session C), closed and committed 2026-11-28 (`16708c640`); walk §588 passed 31 of 31 on 2026-11-28**
+(https://claude.ai/artifact/GwBrSfYpFb6Rv1M86ThHHR, on the walk's own season; no notes). Everything above, S3·1 to S3·10. The generator (`lib/league-game-generator.ts`) takes games
 each, the first week and the weekly limit, and arranges week by week, sharing start times and places out as S3·2 rules; a
 seed changes the arrangement. Drafts are 48 seeds (24 for the rest) scored by Schedule health, the three best that differ a
 page (`lib/league-generate-drafts.ts`); the save makes the chosen seed's draft again on the server and refuses `changed` when

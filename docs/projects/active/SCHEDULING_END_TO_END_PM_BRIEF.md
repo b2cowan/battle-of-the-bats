@@ -79,8 +79,8 @@ the schedule by team.
 
 ## What is still open
 
-- Stages 1 and 2 are built and walked. Stage 3 (Generate games asks how many games, three scored drafts, Start over and
-  Generate the rest) is built, its reviews done on 28 November, and its walk (§588) is next. Stages 4 onward each need their
-  own go.
+- Stages 1, 2 and 3 are built and walked. Stage 3 (Generate games asks how many games, three scored drafts, Start over and
+  Generate the rest) passed its walk (§588, 31 of 31) on 28 November. Stage 1's last two pieces, built the same day, have
+  their walk (§592) next. Stages 4 onward each need their own go.
 - How Milton's rep teams get their home-game diamonds today, which the home-game item waits on.
 - One smaller call listed in the plan (§2.2), put with the "time of our own" drawing.
