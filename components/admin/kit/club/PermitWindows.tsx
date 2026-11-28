@@ -38,6 +38,8 @@ import { FormError, TextField, jsonInit, moneyFetch, refusalText } from './money
 import MoneySummaryBand, { type MoneyTile } from '@/components/coaches/MoneySummaryBand';
 import PayeeCombobox, { type PayeeSelection } from '@/components/accounting/PayeeCombobox';
 import PayeesWindow from './money/PayeesWindow';
+import VenuePicker from './events/VenuePicker';
+import { AddVenueWindow } from './VenueLibraryWindows';
 import { followPayeeChange, type PayeeChange } from '@/lib/expense-payee';
 import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
 import { useDismissable, useFieldMenu } from '@/lib/overlay-hooks';
@@ -262,7 +264,7 @@ function DayBookedNote({ q, permitId, day, draft, saves }: {
   );
 }
 
-function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, money, moneyLocked = null, document, onManagePayees }: {
+function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, money, moneyLocked = null, document, onManagePayees, onAddVenue }: {
   idPrefix: string;
   /** The stored permit the form edits (it autosaves), or null in Add permit — the dates-off count asks with it. */
   permitId?: string | null;
@@ -278,12 +280,16 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
   document: ReactNode;
   /** The issuer list's last row, "Manage payees…": the host raises the Payees window BESIDE its own (Stage 3d Ask 7a). */
   onManagePayees: () => void;
+  /** "＋ Add a venue" at the foot of a block's Venue field (Add permit, S1·2): the host raises the library's Add venue window
+   *  and chooses the new venue in this block. Absent, the field ends with its last venue (the permit's edit form). */
+  onAddVenue?: (blockKey: string, fieldId: string) => void;
 }) {
   const set = (patch: Partial<PermitDraft>) => onChange({ ...draft, ...patch });
   const setBlock = (key: string, patch: Partial<PermitBlockDraft>) =>
     set({ blocks: draft.blocks.map(b => (b.key === key ? { ...b, ...patch } : b)) });
   const facilities = useMemo(() => facilitiesOf(venues), [venues]);
   const venueOf = (id: string) => venues.find(v => v.id === id);
+  const activeVenues = useMemo(() => venues.filter(v => v.isActive), [venues]);
   const multiVenue = new Set(draft.blocks.map(x => x.venueId)).size > 1;
   const lines = useBudgetLines(q, draft.startsOn, money);
   const teams = useTeams(q, draft.heldFor === 'team');
@@ -391,17 +397,20 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
       <h3 className={vl.sectionHead}>{W.sectionTime}</h3>
       {draft.blocks.map((b, i) => {
         const v = venueOf(b.venueId);
+        const venueField = `${idPrefix}-b${i}-venue`;
         return (
           <div key={b.key} className={own.block}>
             <div className={own.blockWhere}>
-              <label className={ck.field} htmlFor={`${idPrefix}-b${i}-venue`}>
-                <span className={ck.label}>Venue<span className={repKit.req} aria-hidden>*</span></span>
-                <select id={`${idPrefix}-b${i}-venue`} className={ck.select} value={b.venueId}
-                  onChange={e => setBlock(b.key, { venueId: e.target.value, facilityIds: [] })}>
-                  <option value="">Choose a venue</option>
-                  {venues.filter(x => x.isActive || x.id === b.venueId).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
-                </select>
-              </label>
+              {/* The club event window's place picker (S1·2, owner 2026-11-27): each active venue's name over its address; a
+                  venue archived since that the block still holds shows as chosen. Not a <label> around it — a label
+                  forwards every option's press to the field's button. */}
+              <div className={ck.field}>
+                <label className={ck.label} htmlFor={venueField}>Venue<span className={repKit.req} aria-hidden>*</span></label>
+                <VenuePicker id={venueField} venues={activeVenues} value={b.venueId}
+                  current={v && !v.isActive ? v : null}
+                  onChange={venueId => setBlock(b.key, { venueId, facilityIds: [] })}
+                  onAddVenue={onAddVenue ? () => onAddVenue(b.key, venueField) : undefined} />
+              </div>
               <PickField id={`${idPrefix}-b${i}-facs`} label="Facilities"
                 options={(v?.facilities ?? []).map(f => ({ id: f.id, label: f.name }))}
                 selected={b.facilityIds} onChange={ids => setBlock(b.key, { facilityIds: ids })}
@@ -1148,12 +1157,22 @@ async function postPermitDocument(q: string, permitId: string, file: File): Prom
 
 // ── Add permit (create asks) ─────────────────────────────────────────────────────────────────────────
 
-export function AddPermitWindow({ q, venues, money, startVenueId, onAdded, onClose }: {
+/** A venue added from "＋ Add a venue" (S1·2), slotted in by name: the library's own order (the server's) is never re-sorted
+ *  around it (/review). The window's list and its host's both use it. */
+export function withAddedVenue<V extends { id: string; name: string }>(list: readonly V[], added: V): V[] {
+  const rest = list.filter(v => v.id !== added.id);
+  const at = rest.findIndex(v => v.name.localeCompare(added.name) > 0);
+  return at < 0 ? [...rest, added] : [...rest.slice(0, at), added, ...rest.slice(at)];
+}
+
+export function AddPermitWindow({ q, venues: givenVenues, money, startVenueId, onVenueAdded, onAdded, onClose }: {
   q: string;
   venues: readonly LibraryVenue[];
   money: boolean;
   /** A first block at this venue (Add permit opened from a venue). */
   startVenueId?: string | null;
+  /** A venue added from a block's "＋ Add a venue" (S1·2): the host keeps it in its own list. The form has it either way. */
+  onVenueAdded?: (venue: LibraryVenue) => void;
   /** `note`: the permit is added but something with it isn't (its document) — the permit's window says it. */
   onAdded: (id: string, name: string, startsOn: string, note?: string) => void;
   onClose: () => void;
@@ -1170,6 +1189,14 @@ export function AddPermitWindow({ q, venues, money, startVenueId, onAdded, onClo
   const [error, setError] = useState('');
   /** Payees, raised over this form (Stage 3d Ask 7a) — the permit waits underneath, exactly as typed. */
   const [managing, setManaging] = useState(false);
+  // "＋ Add a venue" (Scheduling end to end S1·2, owner 2026-11-27): the Venue library's own Add venue window, raised over
+  // this form as Payees is. The new venue joins the form's list in the library's name order and comes back chosen in the
+  // block it was asked from; Cancel leaves the block as it was. Kept here as well as told to the host, so the form never
+  // waits on the host's list.
+  const [addingVenue, setAddingVenue] = useState<{ blockKey: string; fieldId: string } | null>(null);
+  const [addedVenues, setAddedVenues] = useState<LibraryVenue[]>([]);
+  const venues = useMemo(() => addedVenues.reduce<readonly LibraryVenue[]>(withAddedVenue, givenVenues), [givenVenues, addedVenues]);
+  const refocusVenue = (fieldId: string) => window.requestAnimationFrame(() => document.getElementById(fieldId)?.focus());
   const facilities = useMemo(() => facilitiesOf(venues), [venues]);
   async function add() {
     if (busy) return;
@@ -1214,7 +1241,7 @@ export function AddPermitWindow({ q, venues, money, startVenueId, onAdded, onClo
     >
       <FormError>{error}</FormError>
       <PermitFields idPrefix="new-permit" q={q} draft={draft} onChange={setDraft} venues={venues} money={money}
-        onManagePayees={() => setManaging(true)}
+        onManagePayees={() => setManaging(true)} onAddVenue={(blockKey, fieldId) => setAddingVenue({ blockKey, fieldId })}
         document={(
           <div className={ck.field}>
             <span className={ck.label}>{W.document}</span>
@@ -1228,6 +1255,18 @@ export function AddPermitWindow({ q, venues, money, startVenueId, onAdded, onClo
     </KitDialog>
     {managing && (
       <PayeesWindow q={q} raised onChanged={c => setDraft(d => followIssuer(d, c))} onClose={() => setManaging(false)} />
+    )}
+    {addingVenue && (
+      // The library's own add (its route, its save rule — the same one Add permit's route checks).
+      <AddVenueWindow q={q} raised
+        onClose={() => { setAddingVenue(null); refocusVenue(addingVenue.fieldId); }}
+        onAdded={v => {
+          setAddedVenues(a => [...a.filter(x => x.id !== v.id), v]);
+          onVenueAdded?.(v);
+          setDraft(d => ({ ...d, blocks: d.blocks.map(b => (b.key === addingVenue.blockKey ? { ...b, venueId: v.id, facilityIds: [] } : b)) }));
+          setAddingVenue(null);
+          refocusVenue(addingVenue.fieldId);
+        }} />
     )}
     </>
   );

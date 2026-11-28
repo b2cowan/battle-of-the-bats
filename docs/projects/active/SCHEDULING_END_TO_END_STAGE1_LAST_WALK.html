@@ -1,0 +1,162 @@
+<title>Scheduling Stage 1 · Last Pieces Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+</style>
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · §592 · Scheduling end to end · Stage 1 · the last two pieces · 2026-11-28</span>
+    <h1>Add a venue without leaving the permit, and a house league door that goes straight there</h1>
+    <p class="lede">Three short walks, 23 steps. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Then copy your answers into the chat.</p>
+  </header>
+
+  <div class="bar"><span class="n" id="count">0 of 23</span><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" class="muted"></span></div>
+
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). The dev server was restarted at hand-off; if a page shows an error, restart it once.</li>
+      <li><b>Password for every login below:</b> <code>UATPassword2026!</code></li>
+      <li><b>Walk A:</b> <code>uat-club-owner@uat-rep-club.local</code>, club <b>UAT Rep Club</b> (it has venues and permits).</li>
+      <li><b>Walk B:</b> <code>uat-owner@uat-test-org.local</code>, club <b>UAT Club Org</b> (no venues, no permits).</li>
+      <li><b>Walk C:</b> <code>uat-families-owner@qa-families-fixture.local</code>, club <b>QA Families Fixture</b> (the Summer 2026 house league season running; no venues, permits or schedules).</li>
+      <li><b>“A phone”</b> means the browser window made narrower than 640 pixels, or the page opened on your phone.</li>
+      <li><b>Stop check:</b> after signing in as the Walk A owner, <code>http://localhost:3000/uat-rep-club/admin/permits</code> lists “Winter dome 2026–27”.</li>
+      <li>Walks A and B add a venue and a permit to dev; their last steps delete them again.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · Add a venue from Add permit <span class="cnt">13 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">Signed in as the Walk A owner, on <code>/uat-rep-club/admin/permits</code>, press <b>Add permit</b>.</span><span class="see">one block of time, its Venue reading <b>Choose a venue</b> and its Facilities <b>Choose a venue first</b>.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Open the Venue field.</span><span class="see">a list hanging over the form: each of the club’s venues, its name with its address under it, in name order, and <b>＋ Add a venue</b> last.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Pick any venue.</span><span class="see">its name in the field, and Facilities now offers that venue’s facilities.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Press <b>Add a block</b>.</span><span class="see">a second block, its Venue already the venue you picked.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Open the second block’s Venue and press <b>＋ Add a venue</b>.</span><span class="see">the Venue library’s <b>Add venue</b> window over the permit (Name, Address, Facilities, Notes), the permit still there behind it.</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Press <b>Cancel</b>.</span><span class="see">back on the permit, and both blocks still hold the venue you picked in A3.</span></div>
+    <div class="step" data-id="A7"><input type="checkbox" aria-label="A7 done"><span class="id">A7</span><span class="do">Open the second block’s Venue, press <b>＋ Add a venue</b>, name it <b>S1·2 walk park</b>, address <b>1 Walk St, Milton</b>, press <b>Add a facility</b>, name it <b>Diamond 1</b>, and press <b>Add venue</b>.</span><span class="see">back on the permit: the second block’s Venue reads <b>S1·2 walk park</b> and its Facilities offers <b>Diamond 1</b>. The first block still holds its own venue.</span></div>
+    <div class="step" data-id="A8"><input type="checkbox" aria-label="A8 done"><span class="id">A8</span><span class="do">Open the first block’s Venue.</span><span class="see"><b>S1·2 walk park</b> in the list in its name order, with <b>1 Walk St, Milton</b> under it. Close the list without picking.</span></div>
+    <div class="step" data-id="A9"><input type="checkbox" aria-label="A9 done"><span class="id">A9</span><span class="do">Fill it in and press Add permit: name <b>S1·2 walk permit</b>, from <b>Dec 1, 2026</b> to <b>Dec 31, 2026</b>, both blocks Monday 6:00–9:00 p.m., cost <b>$100</b> (any budget line it offers).</span><span class="see"><b>S1·2 walk permit added.</b> and the permit’s window opens.</span></div>
+    <div class="step" data-id="A10"><input type="checkbox" aria-label="A10 done"><span class="id">A10</span><span class="do">Press the pencil, then open the second block’s Venue.</span><span class="see"><b>S1·2 walk park</b> chosen and listed like any other venue, Facilities offering <b>Diamond 1</b>, and no <b>＋ Add a venue</b> at the foot (the permit’s own form doesn’t add venues).</span></div>
+    <div class="step" data-id="A11"><input type="checkbox" aria-label="A11 done"><span class="id">A11</span><span class="do">Close the permit, make the window a phone, press <b>Add permit</b> and open the Venue field.</span><span class="see"><b>S1·2 walk park</b> is in the list (no reload needed), each row easy to tap, <b>＋ Add a venue</b> last. Cancel Add permit.</span></div>
+    <div class="step" data-id="A12"><input type="checkbox" aria-label="A12 done"><span class="id">A12</span><span class="do">Back at full width, open <b>S1·2 walk permit</b> and delete it with <b>Delete this permit</b>.</span><span class="see">the permit is gone from the list.</span></div>
+    <div class="step" data-id="A13"><input type="checkbox" aria-label="A13 done"><span class="id">A13</span><span class="do">Open the Venue library, open <b>S1·2 walk park</b> and press <b>Delete this venue</b>.</span><span class="see">the venue is gone.</span></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · A club with no venue yet <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Signed in as the Walk B owner, open <code>/uat-club-org/admin/permits</code>.</span><span class="see">the <b>Add a venue first</b> card, and the lime <b>Add permit</b> at the top.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Press <b>Add permit</b> and open the Venue field.</span><span class="see">no venues, only <b>＋ Add a venue</b>.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Press it, name the venue <b>S1·2 empty walk park</b> and press <b>Add venue</b>.</span><span class="see">the block’s Venue reads <b>S1·2 empty walk park</b>.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Press <b>Cancel</b> on Add permit.</span><span class="see">the card now reads <b>No permits for this year</b>: the club has a venue, so “Add a venue first” is gone without a reload.</span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">Open the Venue library, open <b>S1·2 empty walk park</b> and press <b>Delete this venue</b>, then go back to Permits.</span><span class="see"><b>Add a venue first</b> again.</span></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · Give house league time goes straight there <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Signed in as the Walk C owner, open House league › <b>Summer 2026</b> › Overview.</span><span class="see"><b>This season has no time yet. Games and practices can be made once you give house league some of the club’s time.</b> with a <b>Give house league time</b> button.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Press <b>Give house league time</b>.</span><span class="see">the Permits page straight away (the Schedules page never shows on the way), with a note at the top: <b>House league’s time comes from a permit. Add the club’s permit here, then give house league its time in a new schedule.</b> and the <b>Add a venue first</b> card under it.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Open Permits from the sidebar instead.</span><span class="see">the same page with no note (it shows only when you came to give house league time).</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Type the address <code>/qa-families-fixture/admin/schedules?new=1&amp;league=1</code> (the old door’s address).</span><span class="see"><b>Loading the schedules…</b>, then the Permits page with the note. The Schedules list never flashes up first.</span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Go back to the season’s Overview and make the window a phone.</span><span class="see">the no-time sentence ending <b>New schedule opens on a computer.</b> and no button.</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Not in this walk</h2>
+    <ul>
+      <li><b>The door for a club with permits</b> (New schedule with House league ticked, its permit chosen when the club has one permit and no schedule): no dev club with a house league season and no time is in that state. The tests pin each address and that only an owner or an admin is told where the door goes.</li>
+      <li><b>A registrar or a league admin</b> on the season’s Overview: they never get the door (a league admin asks for time instead, as before). The tests pin that the season’s reads tell them nothing about the club’s permits.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your answers"></textarea>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "s1lastwalk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["§592 Scheduling Stage 1 last pieces walk: " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length);
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

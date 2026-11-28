@@ -29253,3 +29253,16 @@ Committed 2026-11-26, ahead of the walk (owner: "simplify and commit"): `d3d1bcc
 
 **Left out:** a family's signed-in schedule (no family account on these teams; tests hold Everyone only), the coaches' calendar feeds in a calendar app (tests hold the titles), a diamond's closure meeting an event's field time (tests hold it).
 <!-- /§591 -->
+
+## §592 · Scheduling end to end · Stage 1 · The last two pieces — **Add permit's Venue field is the club event window's picker (each venue's name over its address) with "＋ Add a venue" at its foot, which opens the Venue library's Add venue window over the permit and comes back with the new venue chosen in its block; Cancel leaves the block as it was; the Permits page keeps the venue without a reload; the pencil's form has the same list without the add. "Give house league time" goes straight to where the time starts (Permits with a note saying why, when the club has no permit), never through the Schedules list**
+<!-- §592 -->
+**Walk published 2026-11-28.** [Interactive walk](https://claude.ai/artifact/63LVGbiUjzxrWgQ5stAo3U) (walks A–C, 23 steps; no owner calls) · [repository HTML](SCHEDULING_END_TO_END_STAGE1_LAST_WALK.html). No database change. Plan: `SCHEDULING_END_TO_END_PLAN.md` §5 Stage 1, the "S1·2 built 2026-11-28" and "Adopted 2026-11-28" notes (rulings S1·2 and S1·3).
+
+**Where:** this computer, `http://localhost:3000` (dev data). Dev server restarted at hand-off. **Sign in** (all `UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (UAT Rep Club), `uat-owner@uat-test-org.local` (UAT Club Org), `uat-families-owner@qa-families-fixture.local` (QA Families Fixture).
+
+**Data:** existing fixtures; walk A adds and then deletes "S1·2 walk park" and "S1·2 walk permit" (Dec 1 – 31, 2026, $100); walk B adds and then deletes "S1·2 empty walk park".
+
+**Walks:** A add a venue from Add permit (13) · B a club with no venue yet (5) · C Give house league time goes straight there (5).
+
+**Left out:** the door for a club with permits (no dev club with a house league season and no time is in that state; the tests pin each address); a registrar or league admin on the season's Overview (they never get the door; the tests pin that the season's reads tell them nothing about the club's permits).
+<!-- /§592 -->

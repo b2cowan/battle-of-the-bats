@@ -45,7 +45,7 @@ import {
   Callout, ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
 import { PERMITS_FOR_LEAGUE_WHY } from '@/lib/league-time-handoff';
-import { AddPermitWindow, PermitWindow } from '@/components/admin/kit/club/PermitWindows';
+import { AddPermitWindow, PermitWindow, withAddedVenue } from '@/components/admin/kit/club/PermitWindows';
 import { clubWorkbookBrand } from '@/lib/export/club-schedule-export';
 import { BudgetLineHandOff } from '@/components/admin/kit/club/money/BudgetWindows';
 import YearPill from '@/components/admin/kit/club/money/YearPill';
@@ -355,6 +355,9 @@ export default function PermitsPage() {
       )}
       {adding && venues && (
         <AddPermitWindow q={q} venues={venues} money={money}
+          // A venue added from a block's "＋ Add a venue" (S1·2) joins the page's list: the permit it opens next, the next Add
+          // permit and the empty year's "Add a venue first" all know it without a reload.
+          onVenueAdded={v => setVenues(vs => (vs ? withAddedVenue(vs, v) : [v]))}
           onClose={() => setAdding(false)}
           onAdded={(id, name, startsOn, note) => {
             setAdding(false);

@@ -5,6 +5,8 @@
  * answers by opening the Venue library's own Add venue window over itself. The shipped picker's look and overlay behaviour
  * (PayeeCombobox's styles, `useDismissable` / `useFieldMenu`: the list hangs over the window, Escape closes it), as the offer
  * window's business field. A stored event whose venue was archived since keeps it, shown as chosen.
+ * A permit's block of time uses it too (Scheduling end to end S1·2, owner 2026-11-27): Add permit passes `onAddVenue`; the
+ * permit's own edit form passes none, and the list then ends with its last venue.
  */
 import { useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
@@ -21,7 +23,8 @@ export default function VenuePicker({ id, venues, value, current, onChange, onAd
   /** The stored event's venue words, when its venue is no longer offered (archived since). */
   current?: { id: string; name: string; address: string | null } | null;
   onChange: (venueId: string) => void;
-  onAddVenue: () => void;
+  /** "＋ Add a venue" at the list's foot; without it the foot is absent. */
+  onAddVenue?: () => void;
   invalid?: boolean;
   describedBy?: string;
 }) {
@@ -40,7 +43,7 @@ export default function VenuePicker({ id, venues, value, current, onChange, onAd
         <span className={picked ? css.pickerValue : css.pickerPlaceholder}>{picked ? picked.name : W.window.wherePlaceholder}</span>
         <ChevronDown size={14} className={styles.chevron} aria-hidden />
       </button>
-      {open && (
+      {open && (venues.length > 0 || onAddVenue) && (
         <div className={styles.dropdown} ref={menuRef}>
           {venues.length > 0 && (
             <div className={styles.section}>
@@ -53,11 +56,13 @@ export default function VenuePicker({ id, venues, value, current, onChange, onAd
               ))}
             </div>
           )}
-          <div className={styles.section}>
-            <button type="button" className={`${styles.option} ${styles.optionAction} ${css.pickerOption}`} onClick={() => { setOpen(false); onAddVenue(); }}>
-              {W.window.addVenue}
-            </button>
-          </div>
+          {onAddVenue && (
+            <div className={styles.section}>
+              <button type="button" className={`${styles.option} ${styles.optionAction} ${css.pickerOption}`} onClick={() => { setOpen(false); onAddVenue(); }}>
+                {W.window.addVenue}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

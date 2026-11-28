@@ -232,6 +232,31 @@ describe('the issuer list ends with "Manage payees…", as the Ledger\'s does (o
   });
 });
 
+describe('Add permit\'s Venue field ends with "＋ Add a venue" (Scheduling end to end S1·2, owner 2026-11-27)', () => {
+  const code = readCode('components/admin/kit/club/PermitWindows.tsx');
+  it('a block\'s Venue field is the club event window\'s place picker, active venues offered, an archived one shown as chosen', () => {
+    const fields = functionBody(code, 'PermitFields');
+    assert.doesNotMatch(fields, /<select id=\{`\$\{idPrefix\}-b\$\{i\}-venue`\}/, 'the native list is gone');
+    assert.match(fields, /<VenuePicker id=\{venueField\} venues=\{activeVenues\}/);
+    assert.match(fields, /current=\{v && !v\.isActive \? v : null\}/);
+    assert.doesNotMatch(fields, /<label className=\{ck\.field\} htmlFor=\{venueField\}/, 'never a label wrapped round the picker');
+  });
+  it('Add permit raises the library\'s own Add venue window BESIDE itself, and the new venue comes back chosen in its block', () => {
+    const add = functionBody(code, 'AddPermitWindow');
+    assert.match(add, /onAddVenue=\{\(blockKey, fieldId\) => setAddingVenue\(\{ blockKey, fieldId \}\)\}/);
+    assert.match(add, /<\/KitDialog>[\s\S]*<AddVenueWindow q=\{q\} raised/, 'Add venue mounts after the permit\'s own window');
+    assert.doesNotMatch(add, /<AddVenueWindow[^>]*endpoint=/, 'the library\'s route, the save rule Add permit\'s route checks');
+    assert.match(add, /b\.key === addingVenue\.blockKey \? \{ \.\.\.b, venueId: v\.id, facilityIds: \[\] \}/);
+    assert.match(add, /onVenueAdded\?\.\(v\)/, 'the host hears of it');
+    assert.match(readCode('app/[orgSlug]/admin/permits/page.tsx'), /onVenueAdded=\{v => setVenues\(vs => \(vs \? withAddedVenue\(vs, v\) : \[v\]\)\)\}/,
+      'the Permits page keeps it: the permit it opens next and the next Add permit offer it');
+  });
+  it('the permit\'s edit form offers no add (ruled for Add permit only), and the events window still does', () => {
+    assert.doesNotMatch(functionBody(code, 'PermitWindow'), /onAddVenue=/);
+    assert.match(readCode('components/admin/kit/club/events/EventWindow.tsx'), /<VenuePicker id="ev-where"[\s\S]*?onAddVenue=\{\(\) => setAddingVenue\(true\)\} \/>/);
+  });
+});
+
 describe('a payee a permit names: merged, never deleted (mig 325, 2026-10-11)', () => {
   it('the club merge carries the permit to the payee kept, name and all, before the payee goes', () => {
     const sql = readSource('supabase/migrations/325_a_payee_merge_carries_its_permits.sql');

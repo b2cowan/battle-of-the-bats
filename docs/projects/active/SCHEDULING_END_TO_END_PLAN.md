@@ -247,9 +247,27 @@ house league gets no drafts (New schedule gives its time in one step); the time 
 **F19 check (2026-11-27, counts only):** production holds no organization with house league (4 orgs); dev holds 19 with
 house league, none without the club's schedule. The older generator is removed.
 
-**Built 2026-11-27 (Session A), committed `ac93c5c91`; walk §582 passed 25 of 25 on 2026-11-27.** Everything above except **S1·2** (Add permit's "＋ Add a venue"): it reuses the
-club events window's place picker and the raised Add venue window, both another session's uncommitted work (Board Ready
-Stage 5 Part 1); it is built once that lands. `/marketing` settled every sentence (final words in the drawing's words sheet,
+**Built 2026-11-27 (Session A), committed `ac93c5c91`; walk §582 passed 25 of 25 on 2026-11-27.** Everything above except **S1·2** (Add permit's "＋ Add a venue"), held until the
+club events window's place picker landed (Board Ready Stage 5 Part 1, `3f2967402`).
+
+**S1·2 built 2026-11-28.** A block's Venue field is the event window's picker (each active venue's name over its address; a
+venue archived since that the block holds shows as chosen), with "＋ Add a venue" at its foot in Add permit only: it raises
+the Venue library's own Add venue window over the permit (the library's route and save rule, the same one Add permit's
+route checks), and the new venue comes back chosen in the block it was asked from, in the library's name order; Cancel
+leaves the block as it was. The Permits page keeps the venue too, so the permit it opens next, the next Add permit and the
+empty year's card know it without a reload. **Departure, said at build:** the permit's edit form (the pencil) has the same
+picker WITHOUT the add, because the ruling names Add permit; offering it there is one prop and an owner call (its other four
+hosts would also have to keep the venue). `/review` (two lenses: one Medium, the page not keeping the venue, fixed; one Low,
+the list re-sorting around the new venue, fixed), the layout check on Add permit and the permit window (361 / 768 / 1,440,
+clean) and `/docs` (Permits › Adding a permit, step 3, and its search words). Walk §592 (Walk A and B).
+
+**Adopted 2026-11-28 with S1·2 (owner: "yes, adopt it"):** a follow-up to S1·3 left staged by a session since closed, unrecorded.
+"Give house league time" is decided BEFORE the click — the season's two reads carry the club's door, only for whoever gives
+time (a new house-league gate field, `giveTime`: an owner or an admin on a plan with the club's schedule), and the links use
+it, falling back to the old address. Permits reached from that door with no permit says why ("House league's time comes from
+a permit…", only on the current year, only while it has none); the Schedules page shows its loading state while it picks,
+never the list it is about to leave. Found on adopting: both routes read the role themselves, which the house-league gate guard
+refuses; they ask the gate's new field instead. Walk §592 (Walk C). `/marketing` settled every sentence (final words in the drawing's words sheet,
 with three changes after it: a rep-only Schedules card, a rep-only permit-door sentence, and the export subtitle "…and 1 that
 started in an earlier year", true of a permit that has ended). `/legal` read the family sentences; `/design` the drawing;
 `/review` (2 important, both fixed: a `league=1` visit left the list's own New schedule opening house-league-only; a stale
