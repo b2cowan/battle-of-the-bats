@@ -3053,6 +3053,78 @@
         "column_default": "now()"
       },
       {
+        "table_name": "club_event_listings",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_event_listings",
+        "pos": 2,
+        "column_name": "event_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_listings",
+        "pos": 3,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_listings",
+        "pos": 4,
+        "column_name": "scope",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_listings",
+        "pos": 5,
+        "column_name": "rep_team_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_listings",
+        "pos": 6,
+        "column_name": "season_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_listings",
+        "pos": 7,
+        "column_name": "division_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_listings",
+        "pos": 8,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "club_events",
         "pos": 1,
         "column_name": "id",
@@ -20324,6 +20396,78 @@
         "column_default": null
       },
       {
+        "table_name": "photo_send_refusals",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "photo_send_refusals",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_send_refusals",
+        "pos": 3,
+        "column_name": "team_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_send_refusals",
+        "pos": 4,
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_send_refusals",
+        "pos": 5,
+        "column_name": "photo_count",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_send_refusals",
+        "pos": 6,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "photo_send_refusals",
+        "pos": 7,
+        "column_name": "seen_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_send_refusals",
+        "pos": 8,
+        "column_name": "seen_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "photo_storage_removals",
         "pos": 1,
         "column_name": "path",
@@ -36951,6 +37095,41 @@
         "constraint_name": "child_match_rejections_rejected_by_fkey"
       },
       {
+        "table_name": "club_event_listings",
+        "column_name": "division_id",
+        "foreign_table": "league_divisions",
+        "foreign_column": "id",
+        "constraint_name": "club_event_listings_division_id_fkey"
+      },
+      {
+        "table_name": "club_event_listings",
+        "column_name": "event_id",
+        "foreign_table": "club_events",
+        "foreign_column": "id",
+        "constraint_name": "club_event_listings_event_id_fkey"
+      },
+      {
+        "table_name": "club_event_listings",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_event_listings_org_id_fkey"
+      },
+      {
+        "table_name": "club_event_listings",
+        "column_name": "rep_team_id",
+        "foreign_table": "rep_teams",
+        "foreign_column": "id",
+        "constraint_name": "club_event_listings_rep_team_id_fkey"
+      },
+      {
+        "table_name": "club_event_listings",
+        "column_name": "season_id",
+        "foreign_table": "league_seasons",
+        "foreign_column": "id",
+        "constraint_name": "club_event_listings_season_id_fkey"
+      },
+      {
         "table_name": "club_events",
         "column_name": "created_by",
         "foreign_table": null,
@@ -40148,6 +40327,34 @@
         "foreign_table": "rep_teams",
         "foreign_column": "id",
         "constraint_name": "photo_placements_team_id_fkey"
+      },
+      {
+        "table_name": "photo_send_refusals",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "photo_send_refusals_org_id_fkey"
+      },
+      {
+        "table_name": "photo_send_refusals",
+        "column_name": "seen_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "photo_send_refusals_seen_by_fkey"
+      },
+      {
+        "table_name": "photo_send_refusals",
+        "column_name": "team_id",
+        "foreign_table": "rep_teams",
+        "foreign_column": "id",
+        "constraint_name": "photo_send_refusals_team_id_fkey"
+      },
+      {
+        "table_name": "photo_send_refusals",
+        "column_name": "user_id",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "photo_send_refusals_user_id_fkey"
       },
       {
         "table_name": "photo_subjects",
@@ -44222,6 +44429,36 @@
         "indexdef": "CREATE UNIQUE INDEX child_match_rejections_pkey ON public.child_match_rejections USING btree (id)"
       },
       {
+        "tablename": "club_event_listings",
+        "indexname": "club_event_listings_division_idx",
+        "indexdef": "CREATE INDEX club_event_listings_division_idx ON public.club_event_listings USING btree (division_id) WHERE (division_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_event_listings",
+        "indexname": "club_event_listings_one",
+        "indexdef": "CREATE UNIQUE INDEX club_event_listings_one ON public.club_event_listings USING btree (event_id, scope, COALESCE(rep_team_id, '00000000-0000-0000-0000-000000000000'::uuid), COALESCE(season_id, '00000000-0000-0000-0000-000000000000'::uuid), COALESCE(division_id, '00000000-0000-0000-0000-000000000000'::uuid))"
+      },
+      {
+        "tablename": "club_event_listings",
+        "indexname": "club_event_listings_org_idx",
+        "indexdef": "CREATE INDEX club_event_listings_org_idx ON public.club_event_listings USING btree (org_id, scope)"
+      },
+      {
+        "tablename": "club_event_listings",
+        "indexname": "club_event_listings_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_event_listings_pkey ON public.club_event_listings USING btree (id)"
+      },
+      {
+        "tablename": "club_event_listings",
+        "indexname": "club_event_listings_season_idx",
+        "indexdef": "CREATE INDEX club_event_listings_season_idx ON public.club_event_listings USING btree (season_id) WHERE (season_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_event_listings",
+        "indexname": "club_event_listings_team_idx",
+        "indexdef": "CREATE INDEX club_event_listings_team_idx ON public.club_event_listings USING btree (rep_team_id) WHERE (rep_team_id IS NOT NULL)"
+      },
+      {
         "tablename": "club_events",
         "indexname": "club_events_org_days_idx",
         "indexdef": "CREATE INDEX club_events_org_days_idx ON public.club_events USING btree (org_id, starts_on, ends_on)"
@@ -47370,6 +47607,36 @@
         "tablename": "photo_placements",
         "indexname": "photo_placements_team_season_idx",
         "indexdef": "CREATE INDEX photo_placements_team_season_idx ON public.photo_placements USING btree (team_id, program_year_id) WHERE (team_id IS NOT NULL)"
+      },
+      {
+        "tablename": "photo_send_refusals",
+        "indexname": "photo_send_refusals_created_idx",
+        "indexdef": "CREATE INDEX photo_send_refusals_created_idx ON public.photo_send_refusals USING btree (created_at)"
+      },
+      {
+        "tablename": "photo_send_refusals",
+        "indexname": "photo_send_refusals_org_idx",
+        "indexdef": "CREATE INDEX photo_send_refusals_org_idx ON public.photo_send_refusals USING btree (org_id, created_at)"
+      },
+      {
+        "tablename": "photo_send_refusals",
+        "indexname": "photo_send_refusals_pkey",
+        "indexdef": "CREATE UNIQUE INDEX photo_send_refusals_pkey ON public.photo_send_refusals USING btree (id)"
+      },
+      {
+        "tablename": "photo_send_refusals",
+        "indexname": "photo_send_refusals_seen_by_idx",
+        "indexdef": "CREATE INDEX photo_send_refusals_seen_by_idx ON public.photo_send_refusals USING btree (seen_by) WHERE (seen_by IS NOT NULL)"
+      },
+      {
+        "tablename": "photo_send_refusals",
+        "indexname": "photo_send_refusals_team_idx",
+        "indexdef": "CREATE INDEX photo_send_refusals_team_idx ON public.photo_send_refusals USING btree (team_id) WHERE (team_id IS NOT NULL)"
+      },
+      {
+        "tablename": "photo_send_refusals",
+        "indexname": "photo_send_refusals_user_idx",
+        "indexdef": "CREATE INDEX photo_send_refusals_user_idx ON public.photo_send_refusals USING btree (user_id) WHERE (user_id IS NOT NULL)"
       },
       {
         "tablename": "photo_storage_removals",
@@ -51325,6 +51592,24 @@
       {
         "kind": "RLS",
         "table_name": "child_match_rejections",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_listings",
+        "detail": "club_event_listings_scope_check",
+        "check_clause": "(scope = ANY (ARRAY['rep'::text, 'season'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_listings",
+        "detail": "club_event_listings_shape",
+        "check_clause": "(((scope = 'rep'::text) AND (season_id IS NULL) AND (division_id IS NULL)) OR ((scope = 'season'::text) AND (rep_team_id IS NULL) AND (season_id IS NOT NULL)))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_event_listings",
         "detail": "ENABLED",
         "check_clause": null
       },
@@ -55303,6 +55588,24 @@
       {
         "kind": "RLS",
         "table_name": "photo_placements",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_send_refusals",
+        "detail": "photo_send_refusals_photo_count_check",
+        "check_clause": "((photo_count >= 1) AND (photo_count <= 20))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_send_refusals",
+        "detail": "photo_send_refusals_seen_shape",
+        "check_clause": "((seen_by IS NULL) OR (seen_at IS NOT NULL))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "photo_send_refusals",
         "detail": "ENABLED",
         "check_clause": null
       },

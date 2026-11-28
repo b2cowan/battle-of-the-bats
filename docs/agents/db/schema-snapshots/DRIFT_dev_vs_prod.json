@@ -1,17 +1,25 @@
 {
   "generated": "2026-11-28",
-  "total": 221,
+  "total": 281,
   "counts": {
-    "tables": 8,
-    "columns": 94,
-    "indexes": 34,
-    "constraints": 43,
-    "rls": 42
+    "tables": 11,
+    "columns": 116,
+    "indexes": 49,
+    "constraints": 58,
+    "rls": 47
   },
   "items": [
     {
       "key": "check:changed:platform_plan_module_entitlements.platform_plan_module_entitlements_module_check",
       "sig": "(module_key = ANY (ARRAY['module_tournaments'::text, 'module_communications'::text, 'module_members'::text, 'module_public_site'::text, 'module_house_league'::text, 'module_accounting'::text, 'module_rep_teams'::text, 'module_families'::text, 'module_sponsorships'::text, 'module_events'::text])) :: (module_key = ANY (ARRAY['module_tournaments'::text, 'module_communications'::text, 'module_members'::text, 'module_public_site'::text, 'module_house_league'::text, 'module_accounting'::text, 'module_rep_teams'::text, 'module_families'::text, 'module_sponsorships'::text]))"
+    },
+    {
+      "key": "check:only-dev:club_event_listings.club_event_listings_scope_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_listings.club_event_listings_shape",
+      "sig": ""
     },
     {
       "key": "check:only-dev:club_events.club_events_about_check",
@@ -43,6 +51,10 @@
     },
     {
       "key": "check:only-dev:club_events.club_events_time_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_schedule_slots.club_schedule_slots_let_go_by_event_len",
       "sig": ""
     },
     {
@@ -107,6 +119,14 @@
     },
     {
       "key": "check:only-dev:photo_placements.photo_placements_taken_off_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:photo_send_refusals.photo_send_refusals_photo_count_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:photo_send_refusals.photo_send_refusals_seen_shape",
       "sig": ""
     },
     {
@@ -178,11 +198,47 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_listings.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_listings.division_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_listings.event_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_listings.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_listings.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_listings.rep_team_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_listings.scope",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_listings.season_id",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_events.about",
       "sig": ""
     },
     {
       "key": "column:only-dev:club_events.all_day",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.cancelled_at",
       "sig": ""
     },
     {
@@ -243,6 +299,26 @@
     },
     {
       "key": "column:only-dev:club_events.updated_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_schedule_slot_events.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_schedule_slot_events.event_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_schedule_slot_events.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_schedule_slot_events.slot_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_schedule_slots.let_go_by_event",
       "sig": ""
     },
     {
@@ -379,6 +455,38 @@
     },
     {
       "key": "column:only-dev:photo_placements.team_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:photo_send_refusals.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:photo_send_refusals.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:photo_send_refusals.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:photo_send_refusals.photo_count",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:photo_send_refusals.seen_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:photo_send_refusals.seen_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:photo_send_refusals.team_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:photo_send_refusals.user_id",
       "sig": ""
     },
     {
@@ -554,6 +662,30 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_event_listings.club_event_listings_division_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_listings.club_event_listings_event_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_listings.club_event_listings_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_listings.club_event_listings_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_listings.club_event_listings_rep_team_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_listings.club_event_listings_season_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_events.club_events_created_by_fkey",
       "sig": ""
     },
@@ -567,6 +699,22 @@
     },
     {
       "key": "constraint:only-dev:club_events.club_events_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_schedule_slot_events.club_schedule_slot_events_event_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_schedule_slot_events.club_schedule_slot_events_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_schedule_slot_events.club_schedule_slot_events_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_schedule_slot_events.club_schedule_slot_events_slot_id_fkey",
       "sig": ""
     },
     {
@@ -639,6 +787,26 @@
     },
     {
       "key": "constraint:only-dev:photo_placements.photo_placements_team_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:photo_send_refusals.photo_send_refusals_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:photo_send_refusals.photo_send_refusals_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:photo_send_refusals.photo_send_refusals_seen_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:photo_send_refusals.photo_send_refusals_team_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:photo_send_refusals.photo_send_refusals_user_id_fkey",
       "sig": ""
     },
     {
@@ -726,6 +894,30 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_event_listings_division_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_listings_one",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_listings_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_listings_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_listings_season_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_listings_team_idx",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:club_events_org_days_idx",
       "sig": ""
     },
@@ -735,6 +927,18 @@
     },
     {
       "key": "index:only-dev:club_events_venue_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_schedule_slot_events_event_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_schedule_slot_events_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_schedule_slot_events_pkey",
       "sig": ""
     },
     {
@@ -787,6 +991,30 @@
     },
     {
       "key": "index:only-dev:photo_placements_team_season_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:photo_send_refusals_created_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:photo_send_refusals_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:photo_send_refusals_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:photo_send_refusals_seen_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:photo_send_refusals_team_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:photo_send_refusals_user_idx",
       "sig": ""
     },
     {
@@ -862,7 +1090,15 @@
       "sig": ""
     },
     {
+      "key": "table:only-dev:club_event_listings",
+      "sig": ""
+    },
+    {
       "key": "table:only-dev:club_events",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_schedule_slot_events",
       "sig": ""
     },
     {
@@ -875,6 +1111,10 @@
     },
     {
       "key": "table:only-dev:photo_placements",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:photo_send_refusals",
       "sig": ""
     },
     {

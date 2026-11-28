@@ -2224,6 +2224,29 @@ the studio and mirrored to the platform audit log.
 <!-- dict:col:club_schedule_slot_events.created_at -->
 **`slot_id`** (PK — one event per slot; FK → `club_schedule_slots.id` ON DELETE CASCADE) / **`event_id`** (FK → `club_events.id` ON DELETE CASCADE; index) / **`org_id`** (FK → `organizations.id` ON DELETE CASCADE; trigger `club_schedule_slot_events_check`: the slot's and the event's own org, else `slot_owner` / `event_owner`) / **`created_at`**. Not moved by a team move (`team-move-coverage` STAYS: a Coaches Portal holds none).
 
+### Where a club event is listed: `club_event_listings`
+<!-- dict:table:club_event_listings -->
+
+**Purpose (Board Ready Stage 5 Part 2 Session 3, mig 565 — plan `docs/projects/active/BOARD_READY_PLAN.md` §5 Stage 5, E11/E12 and Part 2 Session 1 rulings 3, 5 and 13, all A 2026-11-27):** the event window's "Also on these schedules". Each row puts the event as a read-only row on named team schedules: a rep team's Schedule in the coaches portal and a house league team's Schedule on its coach's team page (E12), and their calendar feeds. It decides where the event is **LISTED, never who may see it** — `club_events.shown_to` decides that: a named team's families see only an `everyone` event, on their signed-in schedule; a `staff` event stays with the team's staff. No public read uses it in Part 2 (E11's public season row is Part 3).
+
+**The shape:** `scope = 'rep'` + `rep_team_id` NULL = **every rep team** of the club, read at the time (a team added later has it; an archived team is left out by the readers) · `scope = 'rep'` + `rep_team_id` = that team · `scope = 'season'` + `division_id` NULL = every division of `season_id` · `scope = 'season'` + `division_id` = that division. Nothing listed = no rows. CHECK `club_event_listings_shape`; one row per thing (unique index folding the NULLs).
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` only. Written ONLY by `club_event_listing_set(p_org, p_event, p_rep jsonb, p_seasons jsonb)`, which replaces the event's whole listing under the event's row lock (`p_rep` null = not on rep teams, `[]` = all, `[ids]`; `p_seasons` = `[{seasonId, divisionIds: null|[ids]}]`). Read through `lib/club-events-server.ts` only.
+
+**Gotchas:** (1) trigger `club_event_listings_check`: the event, the team and the season must be the row's org (`listing_owner` / `listing_team` / `listing_season`), the division of that season (`listing_division`) — so a team outside the club is never listed. (2) A rep team, season or division that is deleted takes its rows (CASCADE); an archived one keeps them and the readers drop it. (3) Not moved by a team move (`team-move-coverage` STAYS: a Coaches Portal has no club events).
+
+**`club_event_listings` fields:**
+
+<!-- dict:col:club_event_listings.id -->
+<!-- dict:col:club_event_listings.event_id -->
+<!-- dict:col:club_event_listings.org_id -->
+<!-- dict:col:club_event_listings.scope -->
+<!-- dict:col:club_event_listings.rep_team_id -->
+<!-- dict:col:club_event_listings.season_id -->
+<!-- dict:col:club_event_listings.division_id -->
+<!-- dict:col:club_event_listings.created_at -->
+**`id`** (PK) / **`event_id`** (FK → `club_events.id` ON DELETE CASCADE) / **`org_id`** (FK → `organizations.id` ON DELETE CASCADE) / **`scope`** (`rep` · `season`) / **`rep_team_id`** (FK → `rep_teams.id` ON DELETE CASCADE; NULL with scope `rep` = every rep team) / **`season_id`** (FK → `league_seasons.id` ON DELETE CASCADE; set iff scope `season`) / **`division_id`** (FK → `league_divisions.id` ON DELETE CASCADE; NULL with scope `season` = every division) / **`created_at`**.
+
 **`league_slot_uses` fields:**
 
 <!-- dict:col:league_slot_uses.slot_id -->

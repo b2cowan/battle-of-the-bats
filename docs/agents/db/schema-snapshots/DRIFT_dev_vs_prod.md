@@ -2,22 +2,25 @@
 
 **Generated:** 2026-11-28 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 221 divergence(s)** across dev/prod.
+**⚠️ 281 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 8 | 0 | — |
-| Columns | 94 | 0 | 0 |
-| Indexes | 34 | 0 | 0 |
-| Constraints | 43 | 0 | — |
-| RLS / CHECK | 41 | 0 | 0 (RLS state) |
+| Tables | 11 | 0 | — |
+| Columns | 116 | 0 | 0 |
+| Indexes | 49 | 0 | 0 |
+| Constraints | 58 | 0 | — |
+| RLS / CHECK | 46 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (8)
+### Only in DEV (11)
+- `club_event_listings`
 - `club_events`
+- `club_schedule_slot_events`
 - `league_practice_rules`
 - `photo_answers`
 - `photo_placements`
+- `photo_send_refusals`
 - `photo_storage_removals`
 - `photo_subjects`
 - `photos`
@@ -27,9 +30,18 @@
 _none_
 
 ## Columns
-### Only in DEV (94)
+### Only in DEV (116)
+- `club_event_listings.created_at`
+- `club_event_listings.division_id`
+- `club_event_listings.event_id`
+- `club_event_listings.id`
+- `club_event_listings.org_id`
+- `club_event_listings.rep_team_id`
+- `club_event_listings.scope`
+- `club_event_listings.season_id`
 - `club_events.about`
 - `club_events.all_day`
+- `club_events.cancelled_at`
 - `club_events.created_at`
 - `club_events.created_by`
 - `club_events.end_time`
@@ -45,6 +57,11 @@ _none_
 - `club_events.start_time`
 - `club_events.starts_on`
 - `club_events.updated_at`
+- `club_schedule_slot_events.created_at`
+- `club_schedule_slot_events.event_id`
+- `club_schedule_slot_events.org_id`
+- `club_schedule_slot_events.slot_id`
+- `club_schedule_slots.let_go_by_event`
 - `league_practice_rules.org_id`
 - `league_practice_rules.same_time`
 - `league_practice_rules.season_id`
@@ -79,6 +96,14 @@ _none_
 - `photo_placements.taken_off_at`
 - `photo_placements.taken_off_by`
 - `photo_placements.team_id`
+- `photo_send_refusals.created_at`
+- `photo_send_refusals.id`
+- `photo_send_refusals.org_id`
+- `photo_send_refusals.photo_count`
+- `photo_send_refusals.seen_at`
+- `photo_send_refusals.seen_by`
+- `photo_send_refusals.team_id`
+- `photo_send_refusals.user_id`
 - `photo_storage_removals.created_at`
 - `photo_storage_removals.org_id`
 - `photo_storage_removals.path`
@@ -130,10 +155,19 @@ _none_
 _none_
 
 ## Indexes
-### Only in DEV (34)
+### Only in DEV (49)
+- `club_event_listings_division_idx`
+- `club_event_listings_one`
+- `club_event_listings_org_idx`
+- `club_event_listings_pkey`
+- `club_event_listings_season_idx`
+- `club_event_listings_team_idx`
 - `club_events_org_days_idx`
 - `club_events_pkey`
 - `club_events_venue_idx`
+- `club_schedule_slot_events_event_idx`
+- `club_schedule_slot_events_org_idx`
+- `club_schedule_slot_events_pkey`
 - `league_practice_rules_org_idx`
 - `league_practice_rules_pkey`
 - `photo_answers_league_idx`
@@ -147,6 +181,12 @@ _none_
 - `photo_placements_photo_idx`
 - `photo_placements_pkey`
 - `photo_placements_team_season_idx`
+- `photo_send_refusals_created_idx`
+- `photo_send_refusals_org_idx`
+- `photo_send_refusals_pkey`
+- `photo_send_refusals_seen_by_idx`
+- `photo_send_refusals_team_idx`
+- `photo_send_refusals_user_idx`
 - `photo_storage_removals_created_idx`
 - `photo_storage_removals_org_idx`
 - `photo_storage_removals_pkey`
@@ -173,11 +213,21 @@ _none_
 _none_
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (43)
+### Only in DEV (58)
+- `club_event_listings.club_event_listings_division_id_fkey`
+- `club_event_listings.club_event_listings_event_id_fkey`
+- `club_event_listings.club_event_listings_org_id_fkey`
+- `club_event_listings.club_event_listings_pkey`
+- `club_event_listings.club_event_listings_rep_team_id_fkey`
+- `club_event_listings.club_event_listings_season_id_fkey`
 - `club_events.club_events_created_by_fkey`
 - `club_events.club_events_org_id_fkey`
 - `club_events.club_events_org_venue_id_fkey`
 - `club_events.club_events_pkey`
+- `club_schedule_slot_events.club_schedule_slot_events_event_id_fkey`
+- `club_schedule_slot_events.club_schedule_slot_events_org_id_fkey`
+- `club_schedule_slot_events.club_schedule_slot_events_pkey`
+- `club_schedule_slot_events.club_schedule_slot_events_slot_id_fkey`
 - `league_practice_rules.league_practice_rules_org_id_fkey`
 - `league_practice_rules.league_practice_rules_pkey`
 - `league_practice_rules.league_practice_rules_season_id_fkey`
@@ -196,6 +246,11 @@ _none_
 - `photo_placements.photo_placements_taken_down_by_fkey`
 - `photo_placements.photo_placements_taken_off_by_fkey`
 - `photo_placements.photo_placements_team_id_fkey`
+- `photo_send_refusals.photo_send_refusals_org_id_fkey`
+- `photo_send_refusals.photo_send_refusals_pkey`
+- `photo_send_refusals.photo_send_refusals_seen_by_fkey`
+- `photo_send_refusals.photo_send_refusals_team_id_fkey`
+- `photo_send_refusals.photo_send_refusals_user_id_fkey`
 - `photo_storage_removals.photo_storage_removals_pkey`
 - `photo_subjects.photo_subjects_added_by_fkey`
 - `photo_subjects.photo_subjects_org_id_fkey`
@@ -225,7 +280,9 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (41)
+### CHECK only in DEV (46)
+- `club_event_listings.club_event_listings_scope_check`
+- `club_event_listings.club_event_listings_shape`
 - `club_events.club_events_about_check`
 - `club_events.club_events_days_run_forward`
 - `club_events.club_events_kind_check`
@@ -234,6 +291,7 @@ _none_
 - `club_events.club_events_name_check`
 - `club_events.club_events_shown_to_check`
 - `club_events.club_events_time_shape`
+- `club_schedule_slots.club_schedule_slots_let_go_by_event_len`
 - `league_practice_rules.league_practice_rules_same_time_check`
 - `league_practice_rules.league_practice_rules_version_check`
 - `photo_answers.photo_answers_answer_check`
@@ -250,6 +308,8 @@ _none_
 - `photo_placements.photo_placements_taken_down_shape`
 - `photo_placements.photo_placements_taken_down_source_check`
 - `photo_placements.photo_placements_taken_off_shape`
+- `photo_send_refusals.photo_send_refusals_photo_count_check`
+- `photo_send_refusals.photo_send_refusals_seen_shape`
 - `photo_subjects.photo_subjects_untick_has_when`
 - `photos.photos_decided_has_when`
 - `photos.photos_event_label_check`
