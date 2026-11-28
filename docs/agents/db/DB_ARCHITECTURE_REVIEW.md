@@ -1010,6 +1010,7 @@ Migration N+3 — DROP tournaments.organization_id (after N verified in prod)
 **Tables affected:** organization_members, org_audit_log, org_member_tournament_assignments, pools, rule_items, tournaments, pool_slots (function settings only)
 **Recommendation:** `SET search_path = public, pg_temp` on the seven, plus `league_game_snapshot` (the 2026-11-27 warning). Any later CREATE OR REPLACE of one of them must carry the SET clause.
 **Status:** Addressed — mig 554 applied to dev 2026-11-27; production gets it with the promote, after 552 (MANUAL_PROD_STEPS.json).
+**Follow-up 2026-11-28 (owner: "yes, apply to dev and commit"):** mig 564 pins the four closure and field-part helpers (new on production in the 2026-11-27 morning report), applied to dev. Callers checked first, as above. Dry run, rolled back: all 8,280 grid answers identical, and the five rolled-back field-part and closure checks matched their baseline before and after applying. Cost of losing inlining, per 100,000 calls on dev: `section_range` 30 → 614 ms, `section_mask_legal` 29 → 587 ms, `place_closure_match` (its worst branch) 130 → 4,427 ms, about 44 µs a call; the floor's index rebuilt in 78 ms over 1,770 slots. Accepted: the place helpers run only in a closure press (places × that press's games: 10 × 1,000 would be about 0.4 s). Still without a path, none elevated (6 on dev): create_accounting_transfer, enforce_guardian_cap, league_game_public_state, obs_severity_rank, record_error_event, stamp_rep_tryout_first_offered. Production: with the next promote.
 
 ---
 
