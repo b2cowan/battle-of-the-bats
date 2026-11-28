@@ -368,12 +368,12 @@ if (process.argv.includes('--club-dates-off')) {
 }
 
 // ── Club Tier Stage 7d — `--tournament-games[=finished]`: ADD the club tournament's games, and stop ─────────────
-// Additive, never a reset. `--tournament-games` = 10–12 days out, scheduled; `--tournament-games=finished` = a
-// completed weekend with scores (15U AAA 2nd of 4). Re-running replaces exactly that tournament's games.
+// Additive, never a reset. `--tournament-games` = 10–12 days out, scheduled; `--tournament-games=today` = the same,
+// starting today (game day); `--tournament-games=finished` = a completed weekend with scores (15U AAA 2nd of 4). Re-running replaces exactly that tournament's games.
 const tournamentGamesArg = process.argv.find(a => a === '--tournament-games' || a.startsWith('--tournament-games='));
 if (tournamentGamesArg) {
   head(`Club Tier Stage 7d — the tournament's games for ${ORG_NAME} (added; nothing rebuilt)`);
-  await addTournamentGames(tournamentGamesArg.endsWith('=finished') ? 'finished' : 'upcoming');
+  await addTournamentGames(tournamentGamesArg.endsWith('=finished') ? 'finished' : tournamentGamesArg.endsWith('=today') ? 'today' : 'upcoming');
   head('Done');
   process.exit(0);
 }
@@ -1292,9 +1292,11 @@ async function addTournamentGames(mode = 'upcoming') {
   const org = await one('find org', db.from('organizations').select('id').eq('slug', ORG_SLUG).single());
   const tourn = await one('find tournament', db.from('tournaments').select('id').eq('org_id', org.id).eq('slug', `uat-rep-club-invitational-${Y}`).single());
   const finished = mode === 'finished';
-  const start = finished ? daysFromNow(-5) : daysFromNow(10);
-  const day2 = finished ? daysFromNow(-4) : daysFromNow(11);
-  const end = finished ? daysFromNow(-3) : daysFromNow(12);
+  // `today` (Public tournament pages Part 4's walk): the same weekend starting today, so the Overview is on game day.
+  const lead = finished ? -5 : mode === 'today' ? 0 : 10;
+  const start = daysFromNow(lead);
+  const day2 = daysFromNow(lead + 1);
+  const end = daysFromNow(lead + 2);
   die('tournament dates', (await db.from('tournaments').update({ start_date: start, end_date: end, status: finished ? 'completed' : 'active' }).eq('id', tourn.id)).error);
   const div = await one('find division', db.from('divisions').select('id').eq('tournament_id', tourn.id).eq('name', '15U').single());
   die('publish 15U schedule', (await db.from('divisions').update({ schedule_visibility: 'published' }).eq('id', div.id)).error);

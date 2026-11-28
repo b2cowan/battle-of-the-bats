@@ -112,8 +112,6 @@ describe('every tournament admin page has a topic, or a stated reason it has non
     'data-tools': 'a redirect to Teams (data tools retired)',
     'settings': 'the Settings & access address is a door to its first tab',
     'settings/registration-fields': 'a redirect into Event settings',
-    // Public tournament pages Part 3: its guide is Part 4's /docs pass (PUBLIC_TOURNAMENT_SPONSORS_BUILD_PROMPT.md Part 4, step 4).
-    'sponsors': 'a tournament-only organization’s Sponsors page; its guide arrives with Part 4',
     'settings/subscription/mock-portal': 'a development stand-in for the Stripe portal',
     'preview/[tournamentSlug]': 'the public site in a frame (no chrome)',
     'preview/[tournamentSlug]/[section]': 'the public site in a frame (no chrome)',

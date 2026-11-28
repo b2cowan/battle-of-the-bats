@@ -227,6 +227,33 @@ Remove, which the server refuses with words that name a deal page this organizat
 5. The board line and §9's Sponsors row in the same commit as the work (status wording: commit hashes, never
    "uncommitted").
 
+**Part 4 steps 1–5 built 2026-11-27, `/marketing`, `/simplify`, `/review` and `/docs` run, committed on dev 2026-11-27 (step 0
+is `d3ba26c88`).** **The one name rule:** `placeName` (`lib/club-sponsorships.ts`) now says a finished tournament as
+"{name}, finished" (`tournamentName`, which the "Shows on" picker asks too); `placesSaid` / `onceEach` / `placesNamed` moved
+there from `lib/tournament-sponsors.ts`, so the Sponsors tab's caption, the picker's grey line and a tournament's section say
+places one way: one or two by name, three or more as "N places", a finished tournament second of two (its comma never reads
+as a third place). The words every list shares are `SPONSORSHIPS_WORDS.placeSaid` (until, finished, count, and), which
+`TOURNAMENT_SPONSORS_WORDS.until` reads. **Ruling 8:** the tab's caption is two items with one dot; the window's place row is
+the place's name with its last day on the quiet line beneath (the old title "name · until …" broke the 2026-11-26 list
+standard), built once (`placeRow`); `PlaceTargets.tournaments` carries optional `startDate`/`endDate`, read only by
+`readPlaceTargets` (the picker's read), shown with `formatEventDateRange`. `places.ts` imports the library by relative
+path so the node runner loads it (as `member-summary.ts`; teaching the runner `@/` is its own change). **Ruling 9:** "the
+tournament’s page" in the package switch's read and hint ("At the foot of the tournament’s Overview…"), the deal page's
+Shows on, the deal's delivery hint and the business's offer bullet. **`/marketing` (2026-11-27):** every DRAFT settled; four
+replaced (`finished` adds "if they have one", `staysSolo` "It stays on your Sponsors page.", `noAccess` in the house form,
+`planLocked` "available on Tournament Plus and above"); the unused `pickTarget` deleted. **`/docs`:** the Sponsorships guide
+(`club-sponsorships-t-tournament`, the caption, the package bullet, the control in the roles section), the tournament's
+Public site guide (`public-site-sponsors`, `public-site-sponsors-who`), Manage member's control, and a tournament-only
+organization's page (`tournament-org-sponsors`, now the page's "?" topic; a Sponsors entry in `event-top-strip`). **Walk:**
+ledger §585, https://claude.ai/artifact/2FEGjxq7p2NEzUNjocfEpq (`PUBLIC_TOURNAMENT_SPONSORS_WALK.html`, 46 steps, one call:
+dates in the deal-offer window's tournament list). Fixtures: `seed-club-fixture.mjs --tournament-games=today` (game day,
+added), `scripts/seed-tournament-sponsors-walk.mjs` (`fill` / `unfill` the 21st, `free` the free-plan org, owner
+`uat-sponsors-free-owner@uat-test-org.local` / `UATPassword2026!`). Tests: the Part 4 block of
+`public-tournament-sponsors-section.test.ts`. **Left as found (`/review`, low):** the deal-offer window and a deal's place
+still list tournaments by name alone (the walk's call); a member limited to some tournaments who holds Sponsorships sees
+every tournament's name, and now dates, in the sponsor screens (a broader Sponsorships-scope question); `check:layout` on the
+Sponsors tab and window not run (no dev server during the build).
+
 ## Out of scope (ruled)
 
 Selling sponsorships from the tournament side; sponsors on any tournament page other than the Overview; tiers; team

@@ -64,7 +64,9 @@ export interface PlaceTargets {
   /** `seasonId` (Part 4a): Offer again tells last year's season from this year's by it, never by a name two seasons can share. */
   divisions: { id: string; name: string; seasonId: string; seasonName: string; live: boolean }[];
   teams: { id: string; name: string; divisionName: string; seasonId: string; seasonName: string; live: boolean }[];
-  tournaments: { id: string; name: string; live: boolean }[];
+  /** `startDate`/`endDate` (§7a ruling 8): the "Shows on" picker's grey line, so two years of one event read apart — read
+   *  only by `readPlaceTargets` (the picker's read), never by a read that just names places. */
+  tournaments: { id: string; name: string; live: boolean; startDate?: string | null; endDate?: string | null }[];
 }
 
 export interface PackageItem { id: string; text: string }
@@ -166,8 +168,9 @@ export const homePlacesShowing = (list: readonly Pick<ClubSponsor, 'places'>[], 
 
 /**
  * A PLACE'S NAME, as the Sponsors tab and its "Shows on" pick list say it (Board Ready Stage 6, Part 1; round 1 tab 8):
- * "The club", "U9 division", "U11 Lions", "Spring Classic 2027". A place whose division, team or tournament has gone is
- * deleted with it (mig 525's triggers), so a missing name is only ever a moment's race — said as the kind.
+ * "The club", "U9 division", "U11 Lions", "Spring Classic 2027" — and a finished tournament says so, "Spring Classic 2025,
+ * finished" (Public tournament pages §7a ruling 7). A place whose division, team or tournament has gone is deleted with it
+ * (mig 525's triggers), so a missing name is only ever a moment's race — said as the kind.
  */
 export function placeName(p: Pick<SponsorPlace, 'kind' | 'targetId'>, t: PlaceTargets): string {
   if (p.kind === 'club') return 'The club';
@@ -176,8 +179,34 @@ export function placeName(p: Pick<SponsorPlace, 'kind' | 'targetId'>, t: PlaceTa
     return d ? `${d.name} division` : 'A division';
   }
   if (p.kind === 'team') return t.teams.find(x => x.id === p.targetId)?.name ?? 'A team';
-  return t.tournaments.find(x => x.id === p.targetId)?.name ?? 'A tournament';
+  const x = t.tournaments.find(y => y.id === p.targetId);
+  return x ? tournamentName(x) : 'A tournament';
 }
+
+/** A tournament's name in a list: a finished one says so (§7a ruling 7). `placeName` and the "Shows on" picker ask it. */
+export const tournamentName = (x: { name: string; live: boolean }): string => (x.live ? x.name : W.placeSaid.finished(x.name));
+
+/** One or two places by name ("The club and Spring Classic 2026"), three or more as a count ("4 places") — ruling 8. */
+export function placesSaid(names: readonly string[]): string {
+  if (names.length >= 3) return W.placeSaid.count(names.length);
+  // Two places that read alike (the same division name in two seasons) are counted, never written twice.
+  if (names.length === 2) {
+    if (names[0] === names[1]) return W.placeSaid.count(2);
+    // A finished tournament goes second, so its ", finished" can't read as a third item ("…, finished and U9 division").
+    const [a, b] = names[0].endsWith(FINISHED_TAIL) && !names[1].endsWith(FINISHED_TAIL) ? [names[1], names[0]] : names;
+    return W.placeSaid.and(a, b);
+  }
+  return names[0] ?? '';
+}
+const FINISHED_TAIL = W.placeSaid.finished('');
+
+/** Each place once: a typed place and a deal's on the same target are one place where it shows. */
+export const onceEach = <P extends Pick<SponsorPlace, 'kind' | 'targetId'>>(places: readonly P[]): P[] =>
+  [...new Map(places.map(p => [`${p.kind}:${p.targetId ?? ''}`, p])).values()];
+
+/** Where a list says a sponsor shows: each place once, by name or as a count — the Sponsors tab's caption, the picker's line. */
+export const placesNamed = (places: readonly Pick<SponsorPlace, 'kind' | 'targetId'>[], t: PlaceTargets): string =>
+  placesSaid(onceEach(places).map(p => placeName(p, t)));
 
 /** The latest last day among a sponsor's places (null = one of them has none), for its caption. */
 export function lastDayOf(s: { places: readonly Pick<SponsorPlace, 'endsOn'>[] }): string | null {

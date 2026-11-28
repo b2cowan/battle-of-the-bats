@@ -213,8 +213,8 @@ export async function readPlaceTargets(orgId: string): Promise<PlaceTargets> {
       supabaseAdmin.from('league_divisions').select('id, name, season_id, sort_order').in('season_id', ids).order('sort_order').order('id').range(from, to)),
     fetchAllIn<{ id: string; name: string; season_id: string; division_id: string }>(seasonIds, (ids, from, to) =>
       supabaseAdmin.from('league_teams').select('id, name, season_id, division_id, sort_order').in('season_id', ids).order('sort_order').order('id').range(from, to)),
-    fetchAll<{ id: string; name: string; status: string }>((from, to) =>
-      supabaseAdmin.from('tournaments').select('id, name, status').eq('org_id', orgId).order('start_date', { ascending: false }).order('id').range(from, to)),
+    fetchAll<{ id: string; name: string; status: string; start_date: string | null; end_date: string | null }>((from, to) =>
+      supabaseAdmin.from('tournaments').select('id, name, status, start_date, end_date').eq('org_id', orgId).order('start_date', { ascending: false }).order('id').range(from, to)),
   ]);
   const divBy = new Map(divs.map(x => [x.id, x]));
   const live = (seasonId: string) => !FINISHED.has(seasonBy.get(seasonId)?.status ?? 'completed');
@@ -223,7 +223,7 @@ export async function readPlaceTargets(orgId: string): Promise<PlaceTargets> {
     teams: teams.map(x => ({
       id: x.id, name: x.name, divisionName: divBy.get(x.division_id)?.name ?? '', seasonId: x.season_id, seasonName: seasonBy.get(x.season_id)?.name ?? '', live: live(x.season_id),
     })),
-    tournaments: tours.map(x => ({ id: x.id, name: x.name, live: !isFinished(x.status as EventStatus) })),
+    tournaments: tours.map(x => ({ id: x.id, name: x.name, live: !isFinished(x.status as EventStatus), startDate: x.start_date, endDate: x.end_date })),
   };
 }
 

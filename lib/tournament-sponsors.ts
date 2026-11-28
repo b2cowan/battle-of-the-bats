@@ -5,7 +5,7 @@
  * client-safe; the server builds it (lib/tournament-sponsors-server.ts) so only names, logos, links and where each shows
  * reach a director — never a business's contact details or deals.
  */
-import { lastDayOf, placeName, placeShowing, type ClubSponsor, type PlaceTargets, type SponsorPlace } from './club-sponsorships';
+import { lastDayOf, onceEach, placeName, placesNamed, placesSaid, placeShowing, type ClubSponsor, type PlaceTargets } from './club-sponsorships';
 import { SPONSORSHIPS_WORDS } from './club-sponsorships-words';
 import { formatShortWeekdayDate, formatStoredDate } from './timezone';
 import { TOURNAMENT_SPONSORS_WORDS as W } from './tournament-sponsors-words';
@@ -60,33 +60,11 @@ export function rowCaption(r: Pick<TournamentSponsorRow, 'typed' | 'deal' | 'sho
   return r.showing ? W.until(sponsorDay(last)) : SPONSORSHIPS_WORDS.sponsors.lastDayWas(formatStoredDate(last, { withYear: true }));
 }
 
-/**
- * A place's name where a business shows: "The club" (in a sentence, "your home page"), a division, a team, or a tournament
- * — a finished one says so (§7a ruling 7: "Spring Classic 2025, finished").
- */
-function nameOf(p: Pick<SponsorPlace, 'kind' | 'targetId'>, t: PlaceTargets, sentence: boolean): string {
-  if (p.kind === 'club' && sentence) return W.homePage;
-  const name = placeName(p, t);
-  if (p.kind !== 'tournament') return name;
-  return t.tournaments.find(x => x.id === p.targetId)?.live === false ? W.finishedName(name) : name;
-}
-
-/** One or two places by name ("The club and Spring Classic 2026"), three or more as a count ("4 places") — ruling 8. */
-export function placesSaid(names: readonly string[]): string {
-  if (names.length >= 3) return W.places(names.length);
-  // Two places that read alike (the same division name in two seasons) are counted, never written twice.
-  if (names.length === 2) return names[0] === names[1] ? W.places(2) : W.and(names[0], names[1]);
-  return names[0] ?? '';
-}
-
-/** Each place once: a typed place and a deal's on the same tournament are one place where it shows. */
-const onceEach = <P extends Pick<SponsorPlace, 'kind' | 'targetId'>>(places: readonly P[]): P[] =>
-  [...new Map(places.map(p => [`${p.kind}:${p.targetId ?? ''}`, p])).values()];
-
-/** Where a business shows now, apart from one tournament: the read's "Also on …" (null when nowhere else). */
+/** Where a business shows now, apart from one tournament: the read's "Also on …" (null when nowhere else). In a sentence
+ *  the club is "your home page". */
 export function alsoOnOf(s: Pick<ClubSponsor, 'places'>, t: PlaceTargets, today: string, exceptTournamentId: string | null): string | null {
   const names = onceEach(s.places.filter(p => placeShowing(p, today) && !(p.kind === 'tournament' && p.targetId === exceptTournamentId)))
-    .map(p => nameOf(p, t, true));
+    .map(p => (p.kind === 'club' ? W.homePage : placeName(p, t)));
   return names.length ? placesSaid(names) : null;
 }
 
@@ -94,7 +72,7 @@ export function alsoOnOf(s: Pick<ClubSponsor, 'places'>, t: PlaceTargets, today:
 export function pickerCaption(s: Pick<ClubSponsor, 'places'>, t: PlaceTargets, today: string): string {
   const showing = s.places.filter(p => placeShowing(p, today));
   if (showing.length) {
-    const said = placesSaid(onceEach(showing).map(p => nameOf(p, t, false)));
+    const said = placesNamed(showing, t);
     return said.charAt(0).toUpperCase() + said.slice(1);
   }
   const last = lastDayOf(s);

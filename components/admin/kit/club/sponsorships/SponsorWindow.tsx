@@ -20,7 +20,7 @@ import SponsorLogoField from '@/app/[orgSlug]/admin/public-site/SponsorLogoField
 import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
 import { TOURNAMENT_SPONSORS_WORDS as TW } from '@/lib/tournament-sponsors-words';
 import { formatStoredDate } from '@/lib/timezone';
-import { sponsorHasDeal, type ClubSponsor } from '@/lib/club-sponsorships';
+import { sponsorHasDeal, type ClubSponsor, type SponsorPlace } from '@/lib/club-sponsorships';
 import { send, sponsorshipsApi, type PlaceTargets, type SponsorDeal } from './api';
 import { useSponsorshipsLink } from '../../useAdminKitNav';
 import { placeFromKey, placeKey, placeName, placeOptions } from './places';
@@ -32,6 +32,8 @@ import css from './Sponsorships.module.css';
 
 interface TypedRow { key: number; id?: string; place: string; endsOn: string }
 const day = (d: string) => formatStoredDate(d, { withYear: true });
+/** A place row's quiet line: its last day in the club's own date shape (the tab's caption's), never dotted onto the title. */
+const lastDaySaid = (endsOn: string | null) => (endsOn ? W.placeSaid.until(day(endsOn)) : W.sponsor.noLastDay);
 
 export default function SponsorWindow({ slug, sponsor, targets, deals = [], tournamentsOnly = false, onChanged, onClose }: {
   slug: string;
@@ -79,6 +81,12 @@ export default function SponsorWindow({ slug, sponsor, targets, deals = [], tour
   const dealDoor = (dealId: string | null) => (dealId && sponsorships
     ? <Link className={ck.link} href={`${sponsorships.href}/${dealId}`}>{W.sponsor.dealDoor}</Link>
     : undefined);
+  // One place, one row: the place's name, its last day beneath, and for a deal's place where it is changed.
+  const placeRow = (p: SponsorPlace) => (
+    <ClubRow key={p.id} title={placeName(p, targets)}
+      caption={p.source === 'deal' ? `${lastDaySaid(p.endsOn)}. ${fromDeal(p.dealId)}` : lastDaySaid(p.endsOn)}
+      trail={p.source === 'deal' ? dealDoor(p.dealId) : undefined} />
+  );
   const current = (n = name, l = link, g = logo, r = rows) => JSON.stringify({ name: n, link: l, logo: g, rows: r });
   const dirty = current() !== saved;
   const options = placeOptions(targets, rows.map(r => r.place));
@@ -171,10 +179,7 @@ export default function SponsorWindow({ slug, sponsor, targets, deals = [], tour
 
   const dealRows = dealPlaces.length > 0 && (
     <ClubRowList inset label={W.sponsor.showsOn}>
-      {dealPlaces.map(p => (
-        <ClubRow key={p.id} title={`${placeName(p, targets)} · ${p.endsOn ? W.sponsors.until(day(p.endsOn)) : W.sponsors.noLastDay}`}
-          caption={fromDeal(p.dealId)} trail={dealDoor(p.dealId)} />
-      ))}
+      {dealPlaces.map(placeRow)}
     </ClubRowList>
   );
 
@@ -237,10 +242,7 @@ export default function SponsorWindow({ slug, sponsor, targets, deals = [], tour
       <h3 className={`${css.sectionHeading} ${css.readHeading}`}>{W.sponsor.showsOn}</h3>
       {sponsor.places.length === 0 ? <p className={ck.hint}>{W.sponsors.shownNowhere}</p> : (
         <ClubRowList inset label={W.sponsor.showsOn}>
-          {sponsor.places.map(p => (
-            <ClubRow key={p.id} title={`${placeName(p, targets)} · ${p.endsOn ? W.sponsors.until(day(p.endsOn)) : W.sponsors.noLastDay}`}
-              caption={p.source === 'deal' ? fromDeal(p.dealId) : undefined} trail={p.source === 'deal' ? dealDoor(p.dealId) : undefined} />
-          ))}
+          {sponsor.places.map(placeRow)}
         </ClubRowList>
       )}
       {keeps && <p className={ck.hint}>{W.sponsor.noRemoveDeals}</p>}

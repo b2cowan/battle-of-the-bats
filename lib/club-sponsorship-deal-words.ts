@@ -239,7 +239,7 @@ export const DEAL_WORDS = {
       club: (until: string | null) => `Your home page${until ? `, until ${dayYear(until)}` : ''}`,
       division: (until: string | null) => `Its schedule and standings pages${until ? `, until ${dayYear(until)}` : ''}`,
       team: (until: string | null) => `Your About page${until ? `, until ${dayYear(until)}` : ''}`,
-      tournament: (until: string | null) => `The tournament’s pages${until ? `, until ${dayYear(until)}` : ''}`,
+      tournament: (until: string | null) => `The tournament’s page${until ? `, until ${dayYear(until)}` : ''}`, // §7a ruling 9
     } satisfies Record<SponsorPlaceKind, (until: string | null) => string>,
     targetGone: 'The division or team it was for has been removed', // DRAFT
     amount: 'Amount',
@@ -258,7 +258,7 @@ export const DEAL_WORDS = {
     logoLine: 'Your logo on our website',
     logoHintUp: (where: string) => `Goes up on ${where} by itself when the deal is paid. Tick it to put it up now.`,
     logoWhere: {
-      club: 'your home page', division: 'the division’s pages', team: 'your About page', tournament: 'the tournament’s pages',
+      club: 'your home page', division: 'the division’s pages', team: 'your About page', tournament: 'the tournament’s page',
     } satisfies Record<SponsorPlaceKind, string>,
     tickedBy: (name: string) => `Ticked by ${name}`,
     checklistClosed: 'The checklist opens once the deal is invoiced.', // DRAFT

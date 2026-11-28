@@ -66,7 +66,7 @@ export const SPONSORSHIPS_WORDS = {
       club: 'Every deal is for the whole club.', // /marketing 2026-11-22
       division: 'Each deal picks which division.',
       team: 'Each deal picks which team.', // DRAFT
-      tournament: 'Each deal picks which tournament.', // DRAFT
+      tournament: 'Each deal picks which tournament.', // /marketing 2026-11-27
     } satisfies Record<SponsorPlaceKind, string>,
     showsUntil: 'Shows until',
     showsUntilHint: 'Each deal starts with this last day.',
@@ -77,13 +77,13 @@ export const SPONSORSHIPS_WORDS = {
       club: 'On your home page, from the day the deal is paid until its last day.', // DRAFT (the division line is drawn)
       division: 'On the division’s pages, from the day the deal is paid until its last day.',
       team: 'On your About page, from the day the deal is paid until its last day.', // DRAFT (owner 2026-11-22: About only)
-      tournament: 'On the tournament’s pages, from the day the deal is paid until its last day.', // DRAFT
+      tournament: 'At the foot of the tournament’s Overview, from the day the deal is paid until its last day.', // §7a ruling 9
     } satisfies Record<SponsorPlaceKind, string>,
     logoRead: {
       club: 'Your logo on our website (the home page)',
       division: 'Your logo on our website (the division’s pages)',
       team: 'Your logo on our website (the About page)',
-      tournament: 'Your logo on our website (the tournament’s pages)',
+      tournament: 'Your logo on our website (the tournament’s page)', // §7a ruling 9: one page
     } satisfies Record<SponsorPlaceKind, string>,
     // The row's grey line on Packages (round 1 tab 2: "Logo on the division’s pages · named division · field banner").
     logoCaption: {
@@ -145,6 +145,14 @@ export const SPONSORSHIPS_WORDS = {
     noMatch: 'No sponsor matches that search.', // DRAFT
     atCap: 'Your list holds 100 sponsors. Remove one to add another.', // DRAFT
   },
+  // ── A place said in a list (Public tournament pages §7a rulings 7–8; /marketing 2026-11-27): the Sponsors tab's caption,
+  // its window and "Shows on" picker, and a tournament's Sponsors section all say a place, and a place's last day, these ways.
+  placeSaid: {
+    until: (day: string) => `Until ${day}`,
+    finished: (name: string) => `${name}, finished`,
+    count: (n: number) => `${n} places`,
+    and: (a: string, b: string) => `${a} and ${b}`,
+  },
   sponsor: {
     eyebrow: 'Sponsors',
     addTitle: 'Add a sponsor',
@@ -180,10 +188,9 @@ export const SPONSORSHIPS_WORDS = {
     errHomeFull: 'Your home page shows 20 sponsors at most. Remove one, or give one a last day, first.', // /marketing 2026-11-22
     // Public tournament pages §7a ruling 6: the home's words, for a tournament's strip (both doors refuse the same way).
     errTournamentFull: 'This tournament shows 20 sponsors at most. Remove one, or give one a last day, first.',
-    // DRAFT (§7a ruling 7): the Sponsors tab's pick list already leaves a finished tournament out; this is the server's word.
+    // §7a ruling 7 (/marketing 2026-11-27): the Sponsors tab's pick list already leaves a finished tournament out; this is the server's word.
     errFinished: 'That tournament is finished, so no sponsor can be added to it.',
     errCap: 'Your list holds 100 sponsors. Remove one to add another.', // DRAFT
-    pickTarget: (kind: SponsorPlaceKind) => (kind === 'division' ? 'Pick a division' : kind === 'team' ? 'Pick a team' : 'Pick a tournament'), // DRAFT
   },
 
   // ── Setup ──

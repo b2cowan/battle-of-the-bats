@@ -1,11 +1,13 @@
 /**
- * The Sponsors tab's "Shows on" pick list (Board Ready Stage 6, Part 1; round 1 tab 8). A place's NAME is
- * `placeName` (lib/club-sponsorships.ts), which a tournament's Sponsors section's server read says too.
+ * The Sponsors tab's "Shows on" pick list (Board Ready Stage 6, Part 1; round 1 tab 8). A place's NAME is `placeName`
+ * (lib/club-sponsorships.ts: a finished tournament reads "Spring Classic 2025, finished", §7a ruling 7). Pure, and it
+ * imports the library by relative path so the node test runner can load it (as `member-summary.ts` does).
  */
-import type { SponsorPlaceKind } from '@/lib/club-sponsorships';
+import { tournamentName, type SponsorPlaceKind } from '../../../../../lib/club-sponsorships';
 import type { PlaceTargets } from './api';
+import { formatEventDateRange } from '../../../../../lib/timezone';
 
-export { placeName } from '@/lib/club-sponsorships';
+export { placeName } from '../../../../../lib/club-sponsorships';
 
 /** The pick list's value for a place: `club`, or `division:{id}` and so on. */
 export const placeKey = (p: { kind: SponsorPlaceKind; targetId: string | null }) => (p.kind === 'club' ? 'club' : `${p.kind}:${p.targetId}`);
@@ -26,6 +28,9 @@ export function placeOptions(t: PlaceTargets, keep: readonly string[] = []) {
   return {
     divisions: ok('division', t.divisions).map(d => ({ key: `division:${d.id}`, name: `${d.name} division`, sub: d.seasonName })),
     teams: ok('team', t.teams).map(x => ({ key: `team:${x.id}`, name: x.name, sub: `${x.divisionName} · ${x.seasonName}` })),
-    tournaments: ok('tournament', t.tournaments).map(x => ({ key: `tournament:${x.id}`, name: x.name, sub: '' })),
+    // Ruling 8: its dates on the grey line (two years of one event read apart); ruling 7: a finished one says so.
+    tournaments: ok('tournament', t.tournaments).map(x => ({
+      key: `tournament:${x.id}`, name: tournamentName(x), sub: formatEventDateRange(x.startDate, x.endDate, true) ?? '',
+    })),
   };
 }

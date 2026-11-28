@@ -2,7 +2,7 @@
 /**
  * SPONSORSHIPS › SPONSORS — THE ONE SPONSOR LIST (Board Ready Stage 6, Part 1; round 1 tab 8, asks 1 and 11). Restyled
  * from the shipped list (a logo thumbnail, the name, a caption, the Ended chip, ended rows dimmed): each caption names
- * the places and the last day; a place a deal set wears "Deal". Two bands, Showing and Not showing. The list holds 100;
+ * the places (one or two by name, three or more as a count — Public tournament pages §7a ruling 8) and the last day; a place a deal set wears "Deal". Two bands, Showing and Not showing. The list holds 100;
  * the home strip shows 20, and the foot says how many of them are used.
  *
  * `SponsorsList` is the list itself: a tournament-only organization's Sponsors page (Public tournament pages Part 3, ruling 2)
@@ -15,9 +15,8 @@ import { TabActions } from '../PlaceFrame';
 import ck from '../ClubKit.module.css';
 import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
 import { formatStoredDate } from '@/lib/timezone';
-import { homePlacesShowing, lastDayOf, placeShowing, SPONSOR_LIST_MAX, sponsorHasDeal, sponsorShowing, type ClubSponsor } from '@/lib/club-sponsorships';
+import { homePlacesShowing, lastDayOf, placesNamed, placeShowing, SPONSOR_LIST_MAX, sponsorHasDeal, sponsorShowing, type ClubSponsor } from '@/lib/club-sponsorships';
 import { useSponsorships, type PlaceTargets, type SponsorListRead } from './api';
-import { placeName } from './places';
 import SponsorWindow from './SponsorWindow';
 import SponsorThumb from './SponsorThumb';
 import LoadingState from '@/components/shared/LoadingState';
@@ -32,8 +31,9 @@ function caption(s: ClubSponsor, t: PlaceTargets, today: string, showing: boolea
     const last = lastDayOf(s);
     return last ? W.sponsors.lastDayWas(day(last)) : W.sponsors.shownNowhere;
   }
+  // §7a ruling 8: one or two places by name, three or more as "N places", then the last day — two items, one dot at most.
   const live = s.places.filter(p => placeShowing(p, today));
-  const names = live.map(p => placeName(p, t)).join(' · ');
+  const names = placesNamed(live, t);
   const last = lastDayOf({ places: live });
   return <><span className={css.dot} aria-hidden />{names} · {last ? W.sponsors.until(day(last)) : W.sponsors.noLastDay}</>;
 }

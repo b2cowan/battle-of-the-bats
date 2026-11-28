@@ -11,7 +11,8 @@ export const SPONSOR_LINK_WORDS = {
     if (kind === 'club') return 'Your logo on our website’s home page';
     if (kind === 'division') return place ? `Your logo on the ${place} division’s pages on our website` : 'Your logo on the division’s pages on our website';
     if (kind === 'team') return place ? `Your logo with ${place} on our website’s About page` : 'Your logo on our website’s About page';
-    return place ? `Your logo on ${possessive(place)} pages on our website` : 'Your logo on the tournament’s pages on our website';
+    // §7a ruling 9: a tournament's sponsors show on one page, its Overview.
+    return place ? `Your logo on ${possessive(place)} page on our website` : 'Your logo on the tournament’s page on our website';
   },
   pickProvince: 'Choose…',
   /** The thank-you page once an invoice is out but no logo has come yet. */

@@ -1,0 +1,625 @@
+<title>Tournament Sponsors Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.step a { color: var(--accent); font-weight: 600; }
+.step code { overflow-wrap: anywhere; }
+.signin a { color: var(--accent); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Public tournament pages · Sponsors · Parts 1–4</span>
+    <h1>Sponsors on a tournament</h1>
+    <p class="lead">One purpose: a tournament’s sponsors show at the foot of its Overview, the right people put them there, and the club’s one sponsor list still reads at a dozen tournaments. 8 walks, 46 steps. One owner call.</p>
+    <p class="lead">Written Nov 27, 2026. It runs on this computer (dev data).</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code>, <b>this computer</b>. Every password is <code>UATPassword2026!</code>.</dd>
+      <dt>Club owner</dt><dd><code>uat-club-owner@uat-rep-club.local</code> · Morgan Ellis · UAT Rep Club (Club plan).</dd>
+      <dt>Club admin</dt><dd><code>uat-club-admin@uat-rep-club.local</code> · Dana Kowalski (has the control by default).</dd>
+      <dt>Tournament-only owner</dt><dd><code>uat-owner@uat-test-org.local</code> · UAT Test Org (Tournament Plus).</dd>
+      <dt>Free plan owner</dt><dd><code>uat-sponsors-free-owner@uat-test-org.local</code> · UAT Sponsors Free Org (the free Tournament plan).</dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer</b> at the address above, restarted on this build.</li>
+      <li>I seeded the fixtures on Nov 27: UAT Rep Club Invitational 2026 has eight sponsors (seven showing, Northside Roofing ended yesterday) and is set <b>10 days out</b>; UAT Test Org has four; UAT Sponsors Free Org exists.</li>
+      <li>Some steps say <b>Run</b>: a command for a terminal in the project folder. Ask me and I’ll run it instead.</li>
+      <li>Do the walks in order: walk E uses the business walk B adds.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls</h2>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "tournament-sponsors-p4-v1";
+  var PAGE = "Public tournament pages · Sponsors, Parts 1–4 (owner walk)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "The strip on the Overview",
+  "job": "Anyone · the public page",
+  "forText": "A family on the tournament’s Overview sees its sponsors at the foot of the page, before the event, on game day and after it.",
+  "passes": "Seven tiles at the foot of the Overview in all three moments, on a computer and a phone; the ended sponsor never shows.",
+  "notIn": "The admin preview of a draft event (links off): checked by the build’s tests.",
+  "who": "Anyone. Signed out is fine.",
+  "where": "The public Overview, <code>http://localhost:3000/uat-rep-club/uat-rep-club-invitational-2026</code>.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "On a computer, open <code>http://localhost:3000/uat-rep-club/uat-rep-club-invitational-2026</code>. Scroll to the bottom.",
+    "s": "Under both columns, the last thing above the footer: a <b>Sponsors</b> heading and seven tiles in this order: Bronte Park Pizza, Miller Foods, Oakridge Dental, Ace Sports Supply, Milton Ford, Cedar Ridge Landscaping, Lakeview Insurance. No Northside Roofing. <b>Stop if the strip is missing.</b>"
+   },
+   {
+    "d": "Look at the <b>Ace Sports Supply</b> tile.",
+    "s": "It has no logo, so its tile shows the name as text, the same size as the others."
+   },
+   {
+    "d": "Press the <b>Bronte Park Pizza</b> tile.",
+    "s": "Its website opens in a new tab. Close the tab."
+   },
+   {
+    "d": "Make the window phone-wide (F12, then Ctrl+Shift+M, 390 wide) and scroll to the bottom.",
+    "s": "The strip follows the side column’s last part, two tiles a row. Go back to computer width."
+   },
+   {
+    "d": "Run <code>node --env-file=.env.local scripts/seed-club-fixture.mjs --tournament-games=today</code>, then reload the Overview.",
+    "s": "The Overview is on game day (today’s games show). The seven tiles are still at the foot."
+   },
+   {
+    "d": "Run <code>node --env-file=.env.local scripts/seed-club-fixture.mjs --tournament-games=finished</code>, then reload.",
+    "s": "The finished Overview (results). The same seven tiles are still at the foot: a finished tournament keeps its sponsors."
+   },
+   {
+    "d": "Run <code>node --env-file=.env.local scripts/seed-club-fixture.mjs --tournament-games</code>.",
+    "s": "The tournament is back to 10 days out. (This puts the fixture back.)"
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "The tournament’s Sponsors section",
+  "job": "The owner · UAT Rep Club",
+  "forText": "A director adds, re-dates and takes off this tournament’s sponsors from its Public site page, and changes a business’s name only when it belongs to this tournament alone.",
+  "passes": "The section reads as drawn; a new business can be changed here, a shared one and a deal’s cannot; taking one off keeps the business in the club’s list.",
+  "notIn": "Selling a sponsorship from the tournament side (out of scope).",
+  "who": "The owner.",
+  "where": "The Invitational’s Public site page, its last section.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Sign out, then sign in as <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code>. Open <b>Tournaments</b>, open <b>UAT Rep Club Invitational 2026</b>, then <b>Public site</b> in its sidebar. Scroll to the last section.",
+    "s": "<b>Sponsors</b>, the line “They show at the foot of this tournament’s Overview, in this order.” and a lime <b>+ Add a sponsor</b>. Eight rows: Lakeview Insurance wears <b>Deal</b>, Milton Ford reads “Until” and a date two months out, Northside Roofing is dimmed with <b>Ended</b>. At the foot: “Kept in the club’s Sponsorships, with the club’s other sponsors.” and <b>Sponsorships ›</b>."
+   },
+   {
+    "d": "Press <b>+ Add a sponsor</b>, then open the <b>Business</b> field.",
+    "s": "The window reads <b>Sponsors · UAT Rep Club Invitational 2026</b> over <b>Add a sponsor</b>. The club’s businesses are listed, each with a grey line saying where it shows now."
+   },
+   {
+    "d": "Type <code>Harbour Bakery</code> and choose <b>+ New business “Harbour Bakery”</b>.",
+    "s": "Logo and Link fields appear, then <b>Last day on this tournament</b> with its hint."
+   },
+   {
+    "d": "Leave the last day empty and press <b>Add sponsor</b>.",
+    "s": "The window closes. Harbour Bakery is the last row, reading <b>No last day</b>."
+   },
+   {
+    "d": "Open <b>Harbour Bakery</b>, then press <b>Change this sponsor</b>.",
+    "s": "Name, Logo and Link can be changed here: its only place is this tournament and it has no deal. Under them: the last day, <b>Take it off this tournament</b> and “It stays in the club’s list.”"
+   },
+   {
+    "d": "Press <b>Done</b>, close the window, then open <b>Miller Foods</b> and press <b>Change this sponsor</b>.",
+    "s": "No Name, Logo or Link fields: “The club’s Sponsorships keeps its name, logo and link.” and “Also on your home page.” Only its last day can change here."
+   },
+   {
+    "d": "Close it and open <b>Lakeview Insurance</b>.",
+    "s": "“From the deal · Tournament weekend partner. Change the place or the last day on the deal.” and a <b>Deal</b> link. No <b>Change this sponsor</b>."
+   },
+   {
+    "d": "Close it, open <b>Harbour Bakery</b>, press <b>Change this sponsor</b>, then <b>Take it off this tournament</b>.",
+    "s": "The window closes and Harbour Bakery is gone from the section."
+   },
+   {
+    "d": "Press <b>Sponsorships ›</b> at the foot of the section.",
+    "s": "Sponsorships › Sponsors opens. Harbour Bakery is still in the list, under <b>Not showing</b>: “Not showing anywhere yet”."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "Who puts sponsors on a tournament",
+  "job": "The owner and the admin · UAT Rep Club",
+  "forText": "The control that decides a tournament’s public site decides its sponsors too, one person at a time.",
+  "passes": "The control reads “Manage tournament branding and sponsors”; with it off, the admin can’t open the tournament’s Public site page at all.",
+  "notIn": "A person limited to some tournaments (covered by the build’s tests).",
+  "who": "The owner, then the admin.",
+  "where": "Organization › Members, then the tournament’s Public site page.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Sign out, then sign in as <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code>. Open <b>Organization › Members</b>, then Dana Kowalski’s <b>Manage</b>.",
+    "s": "In the tournament controls, <b>Manage tournament branding and sponsors</b> is on. <b>Stop if it still reads “Manage tournament branding”.</b>"
+   },
+   {
+    "d": "Turn <b>Manage tournament branding and sponsors</b> off for Dana and save.",
+    "s": "Saved."
+   },
+   {
+    "d": "Sign out, then sign in as <code>uat-club-admin@uat-rep-club.local</code> · <code>UATPassword2026!</code>. Open <b>Tournaments</b>, open <b>UAT Rep Club Invitational 2026</b>, then <b>Public site</b> in its sidebar. Scroll to the last section.",
+    "s": "“You don’t have access to manage this tournament’s public site.” No Sponsors section."
+   },
+   {
+    "d": "Sign out, then sign in as <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code>. Turn Dana’s <b>Manage tournament branding and sponsors</b> back on and save.",
+    "s": "Saved. (This puts the fixture back.)"
+   },
+   {
+    "d": "Sign out, then sign in as <code>uat-club-admin@uat-rep-club.local</code> · <code>UATPassword2026!</code>. Open <b>Tournaments</b>, open <b>UAT Rep Club Invitational 2026</b>, then <b>Public site</b> in its sidebar. Scroll to the last section.",
+    "s": "The Sponsors section, with its eight rows and <b>+ Add a sponsor</b>."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "The 21st sponsor",
+  "job": "The owner · UAT Rep Club",
+  "forText": "A tournament shows 20 sponsors at most, and both doors refuse the 21st with the same words.",
+  "passes": "The tournament’s section and the club’s Sponsors tab both refuse the 21st with “This tournament shows 20 sponsors at most. Remove one, or give one a last day, first.”",
+  "notIn": "A paid deal taking it past 20 (it warns and never blocks; no paid deal in the fixture).",
+  "who": "The owner.",
+  "where": "The Invitational’s Public site page, then Sponsorships › Sponsors.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Run <code>node --env-file=.env.local scripts/seed-tournament-sponsors-walk.mjs fill</code>.",
+    "s": "“added 13 \"Walk Sponsor\" businesses; 20 now show (the limit)”."
+   },
+   {
+    "d": "Sign out, then sign in as <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code>. Open <b>Tournaments</b>, open <b>UAT Rep Club Invitational 2026</b>, then <b>Public site</b> in its sidebar. Scroll to the last section. Press <b>+ Add a sponsor</b>, pick <b>Harbour Bakery</b>, then <b>Add sponsor</b>.",
+    "s": "Refused, in the window: “This tournament shows 20 sponsors at most. Remove one, or give one a last day, first.”"
+   },
+   {
+    "d": "Close the window. Open <b>Sponsorships › Sponsors</b>, then <b>Harbour Bakery</b>.",
+    "s": "Its window, “Not showing anywhere yet”."
+   },
+   {
+    "d": "Set <b>Shows on</b> to <b>UAT Rep Club Invitational 2026</b>.",
+    "s": "Refused with the same words. Close the window."
+   },
+   {
+    "d": "Run <code>node --env-file=.env.local scripts/seed-tournament-sponsors-walk.mjs unfill</code>.",
+    "s": "“removed 13 \"Walk Sponsor\" businesses”. (This puts the fixture back.)"
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "The club’s list at a dozen tournaments",
+  "job": "The owner · UAT Rep Club",
+  "forText": "The club’s Sponsors tab still reads when a sponsor shows in many places, and a finished tournament says so.",
+  "passes": "One or two places by name, three or more as a count, then one dot and the last day; “Shows on” gives each tournament its dates; a finished tournament reads “…, finished”.",
+  "notIn": "The deal-offer window’s tournament list (see the owner call).",
+  "who": "The owner.",
+  "where": "Sponsorships › Sponsors.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Sign out, then sign in as <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code>. Open <b>Sponsorships › Sponsors</b> and read <b>Miller Foods</b>’ grey line.",
+    "s": "“The club and UAT Rep Club Invitational 2026 · no last day”. Never three or more names joined by dots. <b>Stop if the places are dotted together.</b>"
+   },
+   {
+    "d": "Open <b>Harbour Bakery</b> and open its <b>Shows on</b> list.",
+    "s": "Under <b>Tournaments</b>, UAT Rep Club Invitational 2026 has its dates on the grey line beneath it (the event’s days in early December)."
+   },
+   {
+    "d": "Choose <b>The club</b>, press <b>Show it somewhere else too</b>, and choose <b>UAT Rep Club Invitational 2026</b>.",
+    "s": "Both places saved, each its own row."
+   },
+   {
+    "d": "Press <b>Show it somewhere else too</b> again and choose any division. Close the window.",
+    "s": "Harbour Bakery’s grey line: “3 places · no last day”."
+   },
+   {
+    "d": "Run <code>node --env-file=.env.local scripts/seed-club-fixture.mjs --tournament-games=finished</code>, then reload the Sponsors tab.",
+    "s": "Miller Foods reads “The club and UAT Rep Club Invitational 2026, finished · no last day” (the finished one second)."
+   },
+   {
+    "d": "Open <b>Miller Foods</b>.",
+    "s": "Under <b>Shows on</b>, a row named <b>UAT Rep Club Invitational 2026, finished</b> with <b>No last day</b> beneath it, and a row for <b>The club</b>."
+   },
+   {
+    "d": "Close it. Open <b>Tournaments</b>, open <b>UAT Rep Club Invitational 2026</b>, then <b>Public site</b> in its sidebar. Scroll to the last section.",
+    "s": "The Sponsors section has no <b>+ Add a sponsor</b>, and reads “This tournament is finished, so no sponsor can be added. The ones here stay on its Overview until their last day, if they have one.”"
+   },
+   {
+    "d": "Run <code>node --env-file=.env.local scripts/seed-club-fixture.mjs --tournament-games</code>.",
+    "s": "The tournament is back to 10 days out. (This puts the fixture back.)"
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "One page in every sentence",
+  "job": "The owner · UAT Rep Club",
+  "forText": "Wherever the product says where a tournament sponsor’s logo goes, it names one page, the tournament’s Overview.",
+  "passes": "The package hint and the deal page say “the tournament’s Overview” / “The tournament’s page”, never “pages”.",
+  "notIn": "The business’s own offer page (same words, checked by the build’s tests).",
+  "who": "The owner.",
+  "where": "Sponsorships › Packages, then a deal.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Sign out, then sign in as <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code>. Open <b>Sponsorships › Packages</b> and open <b>Tournament weekend partner</b>.",
+    "s": "<b>For</b> reads <b>A tournament</b>, with “Each deal picks which tournament.” under it."
+   },
+   {
+    "d": "Look at the <b>Your logo on our website</b> switch.",
+    "s": "Its hint: “At the foot of the tournament’s Overview, from the day the deal is paid until its last day.” Close the window without changing anything."
+   },
+   {
+    "d": "Open <b>Sponsorships › Deals</b>, then Lakeview Insurance’s deal.",
+    "s": "<b>Shows on</b>: UAT Rep Club Invitational 2026, with “The tournament’s page” beneath it."
+   }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "The free plan",
+  "job": "The owner · UAT Sponsors Free Org",
+  "forText": "On the free Tournament plan, the Sponsors section is one lock line.",
+  "passes": "One lock line with the Tournament Plus chip, no list and no Add; no Sponsors page in the sidebar.",
+  "notIn": "Moving the plan up (Plan & billing’s own walk).",
+  "who": "The free plan’s owner.",
+  "where": "Its tournament’s Public site page.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Sign out, then sign in as <code>uat-sponsors-free-owner@uat-test-org.local</code> · <code>UATPassword2026!</code>. Open <b>Free Spring Cup 2027</b>, then <b>Public site</b>.",
+    "s": "The page opens on the free plan. <b>Stop if it doesn’t open.</b>"
+   },
+   {
+    "d": "Scroll to the last section.",
+    "s": "<b>Sponsors</b>, holding one line, “Your sponsors’ logos at the foot of the Overview”, with a <b>Tournament Plus</b> chip. No list, no Add."
+   },
+   {
+    "d": "Look at the sidebar.",
+    "s": "No <b>Sponsors</b> row between Tournaments and Settings &amp; access."
+   }
+  ]
+ },
+ {
+  "id": "H",
+  "title": "A tournament-only organization",
+  "job": "The owner · UAT Test Org",
+  "forText": "An organization that runs only tournaments keeps its sponsors on its own Sponsors page, with only its tournaments to pick.",
+  "passes": "Sponsors sits between Tournaments and Settings & access; “Shows on” lists only tournaments with their dates; a tournament’s section points back to the page.",
+  "notIn": "Deals, packages and invoices (not offered to a tournament-only organization).",
+  "who": "The tournament-only owner.",
+  "where": "The Sponsors page, then a tournament’s Public site page.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Sign out, then sign in as <code>uat-owner@uat-test-org.local</code> · <code>UATPassword2026!</code>. Look at the sidebar.",
+    "s": "<b>Sponsors</b> between Tournaments and Settings &amp; access. <b>Stop if it is missing.</b>"
+   },
+   {
+    "d": "Press <b>Sponsors</b>.",
+    "s": "Four businesses. Summit Physio’s grey line names its two tournaments, then “· no last day”. Maple Lane Bakery is under <b>Not showing</b>. No “Showing N of 20 places on your home page” line."
+   },
+   {
+    "d": "Open <b>Maple Lane Bakery</b>.",
+    "s": "Its place reads <b>UAT Phase 2C Free Classic 2026, finished</b>, its last day beneath it."
+   },
+   {
+    "d": "Close it. Press <b>+ Add a sponsor</b> and open <b>Shows on</b>.",
+    "s": "Only tournaments, not grouped, each with its dates on the grey line (or none for one with no dates). No “The club”, no divisions or teams. Close without saving."
+   },
+   {
+    "d": "Open <b>Tournaments</b>, pick <b>UAT Import Smoke Tournament</b>, then <b>Public site</b>, and scroll to the last section.",
+    "s": "Its Sponsors section lists Northshore Pizza and Summit Physio. The foot: “Kept with your other tournaments’ sponsors.” and <b>Sponsors ›</b>."
+   },
+   {
+    "d": "Press <b>Sponsors ›</b>.",
+    "s": "The Sponsors page opens."
+   }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": 1,
+  "q": "Dates in the deal-offer window’s tournament list",
+  "why": "Ruling 8 gave each tournament its dates in the Sponsors tab’s “Shows on” list, so two years of one event read apart. The deal-offer window (and a deal’s own place) still lists tournaments by name alone, so “Spring Classic” 2026 and 2027 look the same there. Nothing breaks; it is the same gap one window over.",
+  "opts": [
+   [
+    "A",
+    "Give the deal-offer window the same dates, as a small follow-up (recommended)"
+   ],
+   [
+    "B",
+    "Leave it: the Sponsors tab was the ruled place"
+   ]
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        if (s.opts) {
+          var so = el("div", "opts");
+          s.opts.forEach(function (op) {
+            var lb = el("label"), r = el("input"); r.type = "radio"; r.name = "step-" + id; r.id = "opt-" + id + "-" + op[0]; r.checked = state.choice[id] === op[0];
+            r.addEventListener("change", function () { state.choice[id] = op[0]; save(); refresh(); });
+            lb.appendChild(r); lb.appendChild(el("span", null, op[1])); so.appendChild(lb);
+          });
+          body.appendChild(so);
+        }
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // The owner calls sit in their own section, outside the step count; they are drawn once.
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      c.opts.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "radio"; r.name = "call-" + c.id; r.checked = state.choice[c.id] === op[0];
+        r.addEventListener("change", function () { state.choice[c.id] = op[0]; save(); refresh(); });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], hit = c.opts.filter(function (o) { return o[0] === a; })[0];
+      lines.push("  Call " + c.id + " (" + c.q + "): " + (hit ? hit[0] + " — " + hit[1] : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) {
+      lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d.replace(/<br><code>[^<]*<\/code>/g, "")));
+      if (s.opts) { var a = state.choice[sid(w, i)], hit = s.opts.filter(function (o) { return o[0] === a; })[0]; lines.push("      Answer: " + (hit ? hit[1] : "NOT ANSWERED")); }
+    });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary)).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderCalls();
+  render();
+})();
+</script>

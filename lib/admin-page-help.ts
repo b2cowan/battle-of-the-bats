@@ -146,6 +146,8 @@ export const TOURNAMENT_PAGE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   rules: t(['venues-contacts-rules'], 'Rules', 'rules-records'),
   chat: t(['tournament-chat'], 'Chat'),
   branding: t(['public-site-preview'], 'Public site', 'public-site-cards'),
+  // A tournament-only organization's Sponsors page (Public tournament pages Part 3; its guide is Part 4's).
+  sponsors: t(['tournament-org-sponsors'], 'Sponsors'),
   summary: t(['recipe-closeout-tournament'], 'Summary', 'closeout-summary'),
   'settings/event': t(['settings-and-access'], 'Event settings', 'event-settings-cards'),
   'settings/web-address': t(['settings-and-access'], 'Name & address', 'settings-web-address'),

@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  tournamentCardOwnsDetails, tournamentPlacesShowing, TOURNAMENT_STRIP_MAX,
+  placeName, placesNamed, placesSaid, tournamentCardOwnsDetails, tournamentPlacesShowing, TOURNAMENT_STRIP_MAX,
   type ClubSponsor, type PlaceTargets, type SponsorPlace,
 } from '../../lib/club-sponsorships.ts';
-import { alsoOnOf, pickerCaption, placesSaid, rowCaption, sponsorDay } from '../../lib/tournament-sponsors.ts';
+import { alsoOnOf, pickerCaption, rowCaption, sponsorDay } from '../../lib/tournament-sponsors.ts';
+import { placeOptions } from '../../components/admin/kit/club/sponsorships/places.ts';
+import { SPONSORSHIPS_WORDS } from '../../lib/club-sponsorships-words.ts';
+import { DEAL_WORDS } from '../../lib/club-sponsorship-deal-words.ts';
+import { SPONSOR_LINK_WORDS } from '../../lib/sponsor-link-words.ts';
 import { functionBody, readCode, readSource } from './_source-code.ts';
 
 /**
@@ -29,9 +33,9 @@ const TARGETS: PlaceTargets = {
   divisions: [],
   teams: [],
   tournaments: [
-    { id: T, name: 'Spring Classic 2026', live: true },
-    { id: OTHER, name: 'Fall Frenzy 2026', live: true },
-    { id: OLD, name: 'Spring Classic 2025', live: false },
+    { id: T, name: 'Spring Classic 2026', live: true, startDate: '2026-06-12', endDate: '2026-06-14' },
+    { id: OTHER, name: 'Fall Frenzy 2026', live: true, startDate: '2026-10-02', endDate: '2026-10-04' },
+    { id: OLD, name: 'Spring Classic 2025', live: false, startDate: '2025-06-13', endDate: '2025-06-15' },
   ],
 };
 
@@ -228,5 +232,52 @@ describe('the section on the Public site page (drawing tab 3)', () => {
   it('Sponsorships ›, only for someone who opens Sponsorships; no door to a page that isn\'t built', () => {
     assert.match(section, /const sponsorshipsHref = !tournamentOnly && sponsorships \? sponsorships\.href : null;/);
     assert.match(section, /useSponsorshipsLink\(\)/, 'the one answer the rail asks (opensSponsorships)');
+  });
+});
+
+/**
+ * PART 4, STEPS 1–3 — the club's list at a dozen tournaments (ruling 8), "{name}, finished" (ruling 7) and one page (ruling
+ * 9), on the Sponsors tab, its window and its "Shows on" picker (a tournament-only organization's page renders the same).
+ */
+describe('the Sponsors tab at a dozen tournaments (Part 4, rulings 7–9)', () => {
+  it('a place’s name: a finished tournament says so; anything else by its own name', () => {
+    assert.equal(placeName(place('tournament', OLD), TARGETS), 'Spring Classic 2025, finished');
+    assert.equal(placeName(place('tournament', T), TARGETS), 'Spring Classic 2026');
+    assert.equal(placeName(place('club', null), TARGETS), 'The club');
+  });
+  it('the tab’s caption: one or two places by name, three or more counted, then the last day — two items, one dot', () => {
+    assert.equal(placesNamed([place('club', null), place('tournament', T)], TARGETS), 'The club and Spring Classic 2026');
+    assert.equal(placesNamed([place('club', null), place('tournament', T), place('tournament', OTHER), place('tournament', OLD)], TARGETS), '4 places');
+    assert.equal(placesNamed([place('tournament', OLD), place('tournament', OLD, null, 'deal')], TARGETS), 'Spring Classic 2025, finished', 'a typed and a deal place on one tournament are one');
+    assert.equal(placesNamed([place('tournament', OLD), place('club', null)], TARGETS), 'The club and Spring Classic 2025, finished',
+      'a finished tournament goes second, so its comma never reads as a third place');
+    const body = functionBody(readCode('components/admin/kit/club/sponsorships/SponsorsScreen.tsx'), 'caption');
+    assert.match(body, /placesNamed\(live, t\)/);
+    assert.equal((body.match(/ · /g) ?? []).length, 1, 'one dot: the places, then the last day (the 2026-11-26 list standard)');
+  });
+  it('the window’s rows: the place’s name as the title, its last day on the quiet line beneath, never dotted on', () => {
+    const win = readCode('components/admin/kit/club/sponsorships/SponsorWindow.tsx');
+    assert.doesNotMatch(win, /title=\{`[^`]* · /, 'no dot on a row title (the 2026-11-26 list standard)');
+    assert.match(win, /\{dealPlaces\.map\(placeRow\)\}/);
+    assert.match(win, /\{sponsor\.places\.map\(placeRow\)\}/, 'one row recipe for the deal places and the read');
+  });
+  it('"Shows on": each tournament’s dates on its grey line; a finished one, kept only where a row has it, says finished', () => {
+    const opts = placeOptions(TARGETS, [`tournament:${OLD}`]).tournaments;
+    assert.deepEqual(opts.map(o => [o.name, o.sub]), [
+      ['Spring Classic 2026', 'Jun 12–14, 2026'],
+      ['Fall Frenzy 2026', 'Oct 2–4, 2026'],
+      ['Spring Classic 2025, finished', 'Jun 13–15, 2025'],
+    ]);
+    assert.ok(!placeOptions(TARGETS).tournaments.some(o => o.key === `tournament:${OLD}`), 'a finished one is never offered for a new place');
+    assert.equal(placeOptions({ ...TARGETS, tournaments: [{ id: T, name: 'No dates yet', live: true, startDate: null, endDate: null }] }).tournaments[0].sub, '');
+    assert.match(readCode('lib/club-sponsorships-server.ts'), /startDate: x\.start_date, endDate: x\.end_date/);
+  });
+  it('one page: every tournament place says "the tournament’s page", the Overview it shows on (ruling 9)', () => {
+    assert.equal(SPONSORSHIPS_WORDS.pkg.logoRead.tournament, 'Your logo on our website (the tournament’s page)');
+    assert.equal(SPONSORSHIPS_WORDS.pkg.logoHint.tournament, 'At the foot of the tournament’s Overview, from the day the deal is paid until its last day.');
+    assert.equal(DEAL_WORDS.deal.showsOnSub.tournament('2026-06-14'), 'The tournament’s page, until Jun 14, 2026');
+    assert.equal(DEAL_WORDS.deal.logoWhere.tournament, 'the tournament’s page');
+    assert.equal(SPONSOR_LINK_WORDS.logoBullet('tournament', 'Spring Classic 2026'), 'Your logo on Spring Classic 2026’s page on our website');
+    assert.equal(SPONSOR_LINK_WORDS.logoBullet('tournament', null), 'Your logo on the tournament’s page on our website');
   });
 });
