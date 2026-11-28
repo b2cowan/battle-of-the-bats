@@ -72,8 +72,11 @@ export interface RuleReportInput {
   gameOn?: (teamId: string, day: string) => boolean;
 }
 
-const overlaps = (a: GapSlot, b: GapSlot) => a.day === b.day && a.startClock < b.endClock && b.startClock < a.endClock;
+type When = Pick<GapSlot, 'day' | 'startClock' | 'endClock'>;
+const overlaps = (a: When, b: When) => a.day === b.day && a.startClock < b.endClock && b.startClock < a.endClock;
 const byWhen = (a: { day: string; startClock: string }, b: { day: string; startClock: string }) => a.day.localeCompare(b.day) || a.startClock.localeCompare(b.startClock);
+/** One start in one building — where a same-time group stands together (R3, Ask 7 A). The report and a hand move's check. */
+const moment = (s: Pick<GapSlot, 'day' | 'startClock' | 'venueId'>) => `${s.day}|${s.startClock}|${s.venueId}`;
 
 /**
  * EVERY SHARING AND SAME-TIME RULE, KEPT OR NOT, in the rules' order (sharing first). A rule naming fewer than two of the
@@ -85,8 +88,6 @@ export function ruleReport(input: RuleReportInput): RuleKept[] {
   if (!sharing.length && !sameTime.length) return [];
   const checks = ruleChecks(rules);
   const teamById = new Map(teams.map(t => [t.id, t]));
-  /** One start in one building — where a same-time group stands together (R3, Ask 7 A). */
-  const moment = (s: GapSlot) => `${s.day}|${s.startClock}|${s.venueId}`;
   const byTeam = new Map<string, GapSlot[]>();
   for (const s of input.slots) for (const id of s.teamIds) (byTeam.get(id) ?? byTeam.set(id, []).get(id)!).push(s);
   for (const list of byTeam.values()) list.sort(byWhen);
@@ -212,4 +213,109 @@ export function ruleReport(input: RuleReportInput): RuleKept[] {
     if (members.length >= 2) report(r.when === 'never' ? 'never' : 'same', r, members, r.when === 'never' ? apart(members) : same(members));
   }
   return out;
+}
+
+// ── A hand change against the same-time rules (Stage 3, R7 — round 1 drawing, tab 7 "A hand move that breaks a group") ──
+
+/**
+ * A same-time rule a hand change breaks. `same`: `teamId` left a start its group stood at together, and `others` are
+ * the teams still there. `never`: `teamId` now overlaps `others`, which a rule keeps apart from it. `times` is each day
+ * it happens, in order, at the others' start.
+ */
+export interface RuleBreak {
+  when: 'same' | 'never';
+  /** The team the change moved (the one dragged, or the one it swapped with). */
+  teamId: string;
+  others: string[];
+  times: { day: string; startClock: string; weekday: number }[];
+}
+
+type BreakSlot = Pick<GapSlot, 'key' | 'day' | 'week' | 'weekday' | 'startClock' | 'endClock' | 'venueId' | 'teamIds'>;
+
+/**
+ * WHAT A HAND CHANGE BREAKS (R7): the slots as they are, and the edits a move or swap makes (`planMove`'s, or one
+ * week's), read against the same-time rules the way `ruleReport` counts them — together is one start in one building
+ * (R3, Ask 7 A: two sides of one field are two places), apart is never overlapping on a day. Only what the change
+ * breaks: a group already apart, or a pair already overlapping, is the report's, not the move's; a week that loses one
+ * start together but gains another loses nothing. A break warns and never refuses (R7: the one refusal stays a team
+ * twice at once). Pure; the drag's verdict (`dropVerdict`), the which-weeks menu and the notice after the drop ask it.
+ */
+export function rulesBrokenBy(input: {
+  slots: readonly BreakSlot[];
+  edits: readonly { slotKey: string; teamIds: readonly string[] }[];
+  teams: readonly { id: string; groupId: string | null }[];
+  rules: { sameTime?: readonly { teamIds: readonly string[]; groupIds: readonly string[]; when: 'same' | 'never' }[] };
+}): RuleBreak[] {
+  const rules = input.rules.sameTime ?? [];
+  if (!rules.length || !input.edits.length) return [];
+  const edited = new Map(input.edits.map(e => [e.slotKey, e.teamIds]));
+  // The teams the change moves: in an edited slot before or after, not both.
+  const changed = new Set<string>();
+  const weeks = new Set<string>();
+  for (const s of input.slots) {
+    const after = edited.get(s.key);
+    if (!after) continue;
+    weeks.add(s.week);
+    for (const t of after) if (!s.teamIds.includes(t)) changed.add(t);
+    for (const t of s.teamIds) if (!after.includes(t)) changed.add(t);
+  }
+  if (!changed.size) return [];
+  // Each team's slots in each week the change reaches, before it and after it.
+  type Held = Map<string, BreakSlot[]>;
+  const held = (teamsOf: (s: BreakSlot) => readonly string[]): Held => {
+    const m: Held = new Map();
+    for (const s of input.slots) {
+      if (!weeks.has(s.week)) continue;
+      for (const t of teamsOf(s)) { const k = `${s.week}|${t}`; (m.get(k) ?? m.set(k, []).get(k)!).push(s); }
+    }
+    return m;
+  };
+  const before = held(s => s.teamIds), after = held(s => edited.get(s.key) ?? s.teamIds);
+  const out = new Map<string, RuleBreak>();
+  const add = (when: RuleBreak['when'], teamId: string, others: string[], s: BreakSlot) => {
+    const k = `${when}|${teamId}|${others.join(',')}`;
+    const b = out.get(k) ?? out.set(k, { when, teamId, others, times: [] }).get(k)!;
+    if (!b.times.some(t => t.day === s.day && t.startClock === s.startClock)) b.times.push({ day: s.day, startClock: s.startClock, weekday: s.weekday });
+  };
+
+  for (const r of rules) {
+    const members = ruleMembers(r, input.teams).map(t => t.id);
+    if (members.length < 2 || !members.some(id => changed.has(id))) continue;
+    for (const w of weeks) {
+      const inWeek = (m: Held, id: string) => m.get(`${w}|${id}`) ?? [];
+      if (r.when === 'same') {
+        // The starts in the week where every member stood, before and after.
+        const together = (m: Held) => {
+          const [first, ...rest] = members.map(id => new Map(inWeek(m, id).map(s => [moment(s), s])));
+          return new Map([...first].filter(([k]) => rest.every(x => x.has(k))));
+        };
+        const was = together(before), is = together(after);
+        if (is.size >= was.size) continue;
+        for (const [k, s] of was) {
+          if (is.has(k)) continue;
+          const at = (id: string) => inWeek(after, id).some(x => moment(x) === k);
+          const stayers = members.filter(at);
+          for (const id of members) if (!at(id) && changed.has(id)) add('same', id, stayers.length ? stayers : members.filter(x => x !== id), s);
+        }
+      } else {
+        for (const a of members) {
+          if (!changed.has(a)) continue;
+          for (const b of members) {
+            if (b === a) continue;
+            // Each overlap of the two in the week, by its two slots, before and after.
+            const pairs = (m: Held) => {
+              const found = new Map<string, BreakSlot>();
+              for (const x of inWeek(m, a)) for (const y of inWeek(m, b)) if (overlaps(x, y)) found.set(`${x.key}|${y.key}`, y);
+              return found;
+            };
+            const was = pairs(before), is = pairs(after);
+            if (is.size <= was.size) continue;
+            for (const [k, y] of is) if (!was.has(k)) add('never', a, [b], y);
+          }
+        }
+      }
+    }
+  }
+  for (const b of out.values()) b.times.sort(byWhen);
+  return [...out.values()].sort((x, y) => byWhen(x.times[0], y.times[0]));
 }

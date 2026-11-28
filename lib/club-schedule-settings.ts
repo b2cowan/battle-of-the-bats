@@ -289,6 +289,15 @@ export function moveLanding(from: { teamIds: readonly string[]; weight: number }
   return null;
 }
 
+/** The two slots' teams once a team lands (`moveLanding`'s verdict) — one week of `planMove`, and the drag's verdict. */
+export function landingEdits(from: { key: string; teamIds: readonly string[] }, to: { key: string; teamIds: readonly string[] }, teamId: string,
+  landing: NonNullable<ReturnType<typeof moveLanding>>): { slotKey: string; teamIds: string[] }[] {
+  const left = from.teamIds.filter(t => t !== teamId);
+  return landing.kind === 'swap'
+    ? [{ slotKey: from.key, teamIds: [...left, landing.withTeam] }, { slotKey: to.key, teamIds: [teamId] }]
+    : [{ slotKey: from.key, teamIds: left }, { slotKey: to.key, teamIds: [...to.teamIds, teamId] }];
+}
+
 const CLOCK = /^([01]\d|2[0-3]):([0-5]\d)$/;
 export const isClock = (v: unknown): v is string => typeof v === 'string' && CLOCK.test(v);
 

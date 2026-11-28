@@ -280,6 +280,9 @@
   box-shadow: 0 8px 24px rgba(var(--shadow-rgb, 0, 0, 0), 0.14);
 }
 .menuHead { padding: 0.35rem 0.55rem 0.45rem; font-size: var(--type-support); color: var(--text-tertiary); border-bottom: 1px solid var(--home-line); margin-bottom: 0.25rem; }
+/* A same-time rule the move breaks (Club schedules Stage 3, R7): the drag tooltip's sentence, said in the menu for the
+   keyboard path (Swap with…), in the warning ink, inside the head above its rule. */
+.menuWarn { display: block; margin-top: 0.3rem; color: var(--badge-warning-ink); }
 .menuItem {
   display: flex; flex-direction: column; align-items: flex-start; gap: 0.05rem; width: 100%;
   min-height: var(--admin-control-h); padding: 0.4rem 0.55rem; border: 0; border-radius: 6px; background: none;

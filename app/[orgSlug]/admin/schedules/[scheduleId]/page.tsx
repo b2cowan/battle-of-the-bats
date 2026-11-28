@@ -59,9 +59,10 @@ import { permitDoor, type ScheduleOutside } from '@/lib/permit-dates-off-view';
 import { usePermitsLink } from '@/components/admin/kit/useAdminKitNav';
 import type { DateOff } from '@/lib/permit-time';
 import {
-  NO_GROUP, askedSlots, dropLanding, engineSlotsOf, firstCursor, gridColumns, nightsWords, oneWeekdayOf, openingDay, pct, perWeek, placeName, placeRows, scheduleDates, slotPlaceName,
+  NO_GROUP, askedSlots, breakNotice, dropLanding, engineSlotsOf, firstCursor, gridColumns, nightsWords, oneWeekdayOf, openingDay, pct, perWeek, placeName, placeRows, scheduleDates, slotPlaceName,
   slotDays, slotRowKey, slotTime, stepGrid, teamColour, type ScheduleView, type SlotView,
 } from '@/lib/club-schedule-view';
+import { rulesBrokenBy } from '@/lib/club-schedule-rules-kept';
 
 interface PageRead extends ScheduleView {
   replies: { teamId: string; answer: 'looks_good' | 'ask_for_change'; words: string | null; at: string }[];
@@ -141,13 +142,14 @@ export default function SchedulePage() {
   const win = openWin && (openWin.kind === 'settings' || openWin.kind === 'bill' || openWin.kind === 'send')
     && openWin.partId && !parts.some(x => x.id === openWin.partId) ? null : openWin;
   const [pending, setPending] = useState<PendingMove | null>(null);
-  const [notice, setNotice] = useState<{ id: number; text: string; undo?: Before[] } | null>(null);
+  const [notice, setNotice] = useState<{ id: number; text: string; undo?: Before[]; stay?: boolean } | null>(null);
   const [moved, setMoved] = useState<Set<string>>(() => new Set());
   const [busy, setBusy] = useState(false);
   const [refused, setRefused] = useState('');
 
   const noticeSeq = useRef(0);
-  const say = (text: string, undo?: Before[]) => setNotice({ id: ++noticeSeq.current, text, undo });
+  /** `stay`: the notice stays until closed (R7 — a move that breaks a same-time rule says so again after the drop). */
+  const say = (text: string, undo?: Before[], stay = false) => setNotice({ id: ++noticeSeq.current, text, undo, stay });
   // THE BELL'S DOOR (Stage 11d part B, D5): `?answer=<ask id>` opens Answer over the page once it has read, for someone
   // who moves club money; an ask no longer waiting says so; anyone else lands on the page, where the callout is. Read
   // once, then dropped from the address, so a reload doesn't open it again.
@@ -246,7 +248,7 @@ export default function SchedulePage() {
       return { id: part?.id ?? read!.schedule.id, version: part?.version ?? read!.schedule.version, items: list };
     });
   }
-  async function edit(edits: { slotKey: string; teamIds?: string[]; locked?: boolean }[], text: string, opts: { mark?: boolean } = {}) {
+  async function edit(edits: { slotKey: string; teamIds?: string[]; locked?: boolean }[], text: string, opts: { mark?: boolean; stay?: boolean } = {}) {
     if (!read || busy || !edits.length) return;
     const before: Before[] = edits.map(e => slotOfKey(e.slotKey)).filter((x): x is SlotView => !!x).map(x => ({ slotId: x.id, teamIds: x.teamIds, locked: x.locked, movedByHand: x.movedByHand }));
     setBusy(true);
@@ -260,7 +262,7 @@ export default function SchedulePage() {
       }
       if (opts.mark !== false) setMoved(m => new Set([...m, ...edits.filter(e => e.teamIds).map(e => e.slotKey)]));
       await load();
-      say(text, before);
+      say(text, before, opts.stay);
     } catch {
       say(R.notSaved);
     } finally {
@@ -314,7 +316,10 @@ export default function SchedulePage() {
     const where = `${formatShortWeekdayDate(m.to.day).split(',')[0]}, ${formatTime(m.to.startClock)} · ${placeOfSlot(m.to)}`;
     const span = toDays.length > 1 ? `${formatStoredDate(toDays[0], { withYear: false })} – ${formatStoredDate(toDays[toDays.length - 1], { withYear: false })}` : null;
     const why = plan.skipped.length ? ` ${W.skipped(plan.skipped.length, W.skippedWhy[plan.skipped[0].why])}` : '';
-    void edit(plan.edits, `${swapWith ? W.swapped(nameOf(m.teamId), nameOf(swapWith)) : W.moved(nameOf(m.teamId), where, span)}${why}`);
+    // A same-time rule the move breaks, said again after the drop in the notice's held face (R7, Ask 12 A) — read over
+    // every slot on the page, as the drag's tooltip is: a partner may stand on another part's time.
+    const broke = breakNotice(rulesBrokenBy({ slots: shown.slots, edits: plan.edits, teams: shown.teams, rules: shown.schedule.settings.rules }), m.teamId, nameOf);
+    void edit(plan.edits, `${swapWith ? W.swapped(nameOf(m.teamId), nameOf(swapWith)) : W.moved(nameOf(m.teamId), where, span)}${why}${broke ? ` ${broke}` : ''}`, { stay: !!broke });
   }
 
   // ── Tools ──
@@ -885,7 +890,7 @@ export default function SchedulePage() {
       )}
 
       {pending && (
-        <WhichWeeks view={memberView(own, parts, pending.from.partId)} move={pending} sharing={sharing} nameOf={nameOf} placeOf={placeOfSlot} onPick={pickWeeks} onCancel={() => setPending(null)} />
+        <WhichWeeks view={memberView(own, parts, pending.from.partId)} page={v} move={pending} sharing={sharing} nameOf={nameOf} placeOf={placeOfSlot} onPick={pickWeeks} onCancel={() => setPending(null)} />
       )}
       {win?.kind === 'slot' && slotWin && (
         // A part's practice reads in its part's own view: Give it to lists only that part's teams (Phase 8, tab 4 note 4).
@@ -991,7 +996,7 @@ export default function SchedulePage() {
         </KitDialog>
       )}
       {notice && (
-        <NoticePill key={notice.id} message={notice.text} onDone={() => setNotice(null)} news={!notice.undo}
+        <NoticePill key={notice.id} message={notice.text} onDone={() => setNotice(null)} news={!notice.undo} stay={notice.stay}
           action={notice.undo ? { label: W.undo, onAction: () => void undo(notice.undo!) } : undefined} />
       )}
     </div>

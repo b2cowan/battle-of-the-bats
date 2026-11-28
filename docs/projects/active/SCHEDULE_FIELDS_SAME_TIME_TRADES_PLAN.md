@@ -1084,7 +1084,8 @@ No migration expected (the rule is one more entry in the schedule's settings).
 - [x] The report: per rule, wanted against placed, with the first reason for each miss (a member off or on a game day,
       start and finish times, not enough free fields at one start, a share or weekly cap used up, a field kept for
       another group). A new measure beside the existing ones; `lib/club-schedule-gaps.ts` gains the reason. **Built in 3B.**
-- [ ] Hand moves (`planMove`, drag and drop) and the page's re-measure check the rule.
+- [x] Hand moves (`planMove`, drag and drop) and the page's re-measure check the rule. **Built in Session 3C,
+      2026-11-27** (build notes under the build prompt).
 - [x] Tests in `tests/unit/club-schedule-engine.test.ts`: a group placed together every week it can be; unequal shares
       stop at the smaller share and say so; an impossible group refused on entry; a run with no such rule unchanged.
       **Built in 3B**, with the sides case, a run with parts and no rule, "never" kept and outranked, sharing's report,
@@ -1268,6 +1269,48 @@ together; a run with parts and no rule unchanged.
 **Session 3C — hand moves.** `dropVerdict` / `ruleBroken` and `planMove` check the rule (R7, Ask 12 A: the tooltip, and
 the notice after the drop repeats it in the held, wrapping face — the notice pill's held face, a Stage 2 build note);
 the page's re-measure reads it. Tests.
+
+**Session 3C build notes (2026-11-27, built; commit at the owner's word).** What 3D meets:
+- **One check, `rulesBrokenBy`** (`lib/club-schedule-rules-kept.ts`, beside the report so the two read the rule alike):
+  the slots as they stand plus a change's edits (`planMove`'s, or one week's), against the same-time rules — together is
+  one start in one building (a side counts as a place, Ask 7 A), apart is never overlapping on a day. It names only what
+  the change breaks: a group already apart, or a pair already overlapping, is the report's; a week that loses one start
+  together but gains another loses nothing. It never refuses (R7: the one refusal stays a team twice at once). Each
+  break: the team moved (the one dragged, or the one it swapped with), the others, and each day.
+- **The drag's tooltip** (`dropVerdict`, `lib/club-schedule-view.ts`): asked after every hard rule (Ask 10 A: a booking,
+  the per-day limit, a day off, start and finish times, a facility kept for others are said first), amber, it still
+  drops. `teams` is required (the grid sends `view.teams`), so no reader can skip the rule by leaving it out. The one
+  week's edits come from `landingEdits` (`lib/club-schedule-settings.ts`), the same rule `planMove` uses each week, so the
+  tooltip and the drop can't disagree about what a move does. Drawn: "13U AA stays at 9:00 a.m., so they are no longer
+  at the same time".
+- **The notice after the drop** (the page's `pickWeeks`): the moved line, then a sentence per break (`breakNotice`):
+  "It is no longer at the same time as 13U AA that Sunday." · "…that Sunday and 3 more." In the notice's new **held
+  face** (`NoticePill stay`, `components/admin/kit/club/RepKit.tsx`): the white notice, the sentence wrapping, Undo kept,
+  a close button, announced as an alert, and it stays until closed. A move that breaks nothing keeps the shipped fading
+  notice. Its Undo stays as long as the notice does, against the version the page holds when it is pressed (the 8-second
+  Undo works the same way, for a shorter time).
+- **The which-weeks menu** (`WhichWeeks`, the keyboard path's Swap with… and the drop alike) says the tooltip's sentence
+  under its head, in the warning ink, from the first scope that would break the rule (asked only as far as that one), and
+  the menu is described by it for a screen reader. ⚖ One sentence for the menu, not one per choice: "This week only" may
+  break nothing while "Every week" does; the notice after the pick says exactly what the chosen weeks broke.
+- **Every reader reads the whole page** (the tooltip, the menu, the notice): a move on an added part (Phase 8) is still
+  planned on its own part's slots, but its partner may stand on the schedule's own time, so the check reads every slot
+  on the page (`WhichWeeks page={v}`).
+- **The page's re-measure** already followed a move through `scheduleGaps` (3B), so the report's line and the Open slots
+  window count the break with no change here.
+- **⚖ Calls made in the build, for the owner (not drawn):** (1) **a swap that moves the OTHER team out of its group
+  names it** — "13U AA stays at 9:00 a.m., so 9U AA and 13U AA are no longer at the same time"; the notice: "9U AA is no
+  longer at the same time as 13U AA that Sunday." (2) **"Never at the same time" broken by a hand move warns the same
+  way** — tooltip "16U AA practices at 9:00 a.m. too, though a rule keeps them apart"; notice "It is now at the same time
+  as 16U AA that Sunday, though a rule keeps them apart." (the report's own "though a rule keeps them apart"). (3)
+  **Change team in the slot window does not warn**: it is not a move, it gives a slot to another team; the report
+  counts what it leaves. All three are words for 3D's `/marketing` pass (`SAME_TIME_WORDS.tip`, `.after`).
+- **Tests:** `tests/unit/club-schedule-view.test.ts`, "a hand move that breaks a same-time rule…" (13): the drawn
+  tooltip, same start in the same building, another building, side A and side B, the swap's other team, a group already
+  apart, never, the hard rule first, twice-at-once still refused, the drag's edits are the planner's, the notice over
+  three weeks and one, a week that gains a start back, the wiring.
+- **Owed, still: the dictionary line** for `rules.sameTime` (3A's note) — `DATA_DICTIONARY.md` carried another session's
+  uncommitted edits again on 2026-11-27.
 
 **Session 3D — house league, then the stage's close.** The rule in `PracticeTimeWindow.tsx` under "Hand it to the teams"
 (round 2 Ask 6 A), `planPractices` places a linked team at its partner's existing start where it can (a part holds one

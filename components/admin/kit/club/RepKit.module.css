@@ -706,6 +706,13 @@
 .noticeClose:hover { color: var(--danger-light); }
 .noticeClose:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
 @media (max-width: 768px) { .noticeClose { min-height: var(--tap-min, 44px); min-width: var(--tap-min, 44px); } }
+/* The notice's held face (`NoticePill held`, Club schedules Stage 3, R7): the white notice with its sentence wrapping
+   (the error face's wrap), its action and a close button; it stays until closed. A rounded box, not a pill, once it
+   wraps (the drawing's 14px). */
+.savePill.savePillHeld { align-items: flex-start; border-radius: 14px; max-width: min(27rem, calc(100vw - 1.5rem)); }
+.saveStatusWrap { white-space: normal; align-items: flex-start; }
+.saveStatusWrap svg { flex: none; margin-top: 0.15rem; }
+.savePillHeld .noticeClose:hover { color: var(--text-secondary); }
 /* A page carrying the pill leaves it a corner, so the page's last line is never under the word. */
 .savePillPage { padding-bottom: calc(2.25rem + 1.25rem); }
 @media (prefers-reduced-motion: reduce) { .savePill { transition: none; } }

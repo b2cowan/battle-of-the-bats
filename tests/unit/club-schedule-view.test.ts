@@ -14,12 +14,13 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { SCHEDULE_SCREEN_WORDS as SCREEN } from '../../lib/club-schedule-words.ts';
 import {
-  closingNote, dropVerdict, facilityNoun, gridColumns, isStale, openingDay, perWeek, ruleBroken, slotDays, stepGrid, summaryLine,
+  breakNotice, closingNote, dropVerdict, facilityNoun, gridColumns, isStale, openingDay, perWeek, ruleBroken, slotDays, stepGrid, summaryLine,
   viewBillSlots, weekCounts, weekdayDates, weeksOnScreen, type GenerateSummary, type SlotView,
 } from '../../lib/club-schedule-view.ts';
 import { pricedMinutes } from '../../lib/club-schedule-bill.ts';
 import { clubScheduleDocument, scheduleSheets, sheetNameOf, type DocSlot } from '../../lib/club-schedule-document.ts';
-import { defaultRules } from '../../lib/club-schedule-settings.ts';
+import { defaultRules, landingEdits } from '../../lib/club-schedule-settings.ts';
+import { rulesBrokenBy } from '../../lib/club-schedule-rules-kept.ts';
 
 // ── The grid's columns (Ask 27) ───────────────────────────────────────────────────────────────────
 
@@ -120,7 +121,7 @@ const places: Record<string, string> = { lane1: 'Lane 1', lane2: 'Lane 2', f2: '
 const NO_SHARING = { pools: [], poolOf: new Map<string, number>() };
 const verdict = (slots: SlotView[], from: SlotView, to: SlotView, teamId: string, dailyCap: number | null = null) =>
   dropVerdict({ slots, from, to, teamId, sharing: NO_SHARING, settings: { rules: { ...defaultRules(), maxPerDay: dailyCap } },
-    nameOf: id => names[id] ?? id, placeOf: s => places[s.facilityId ?? ''] ?? 'A field' });
+    nameOf: id => names[id] ?? id, placeOf: s => places[s.facilityId ?? ''] ?? 'A field', teams: [] });
 
 describe('a drop reads green, amber or red — the schedule’s one refusal is a team twice at once', () => {
   const tue = slot('tue8', '2027-01-05', '20:00', '21:00', ['t15aa'], { weekday: 2 });
@@ -167,6 +168,113 @@ describe('a drop reads green, amber or red — the schedule’s one refusal is a
     assert.equal(ruleBroken(rules, 't15aa', wedOpen), 'a day off: the coach works nights');
     const late = { ...defaultRules(), windows: [{ teamIds: ['t15aa'], startAfter: null, startBy: null, finishBy: '20:00' }] };
     assert.equal(ruleBroken(late, 't15aa', wedOpen), 'finishes after 8:00 p.m.');
+  });
+});
+
+// ── A hand move that breaks a same-time rule (Club schedules Stage 3, R7 — round 1 drawing tab 7, h-1 and h-2) ──────
+
+describe('a hand move that breaks a same-time rule warns, in the tooltip and again after the drop (R7, Ask 12 A)', () => {
+  const sun = (day: string, week: string) => (key: string, start: string, end: string, teamIds: string[], over: Partial<SlotView> = {}) =>
+    slot(key, day, start, end, teamIds, { weekday: 7, week, ...over });
+  const feb21 = sun('2027-02-21', '2027-02-15');
+  const teams = ['t9', 't13', 't14', 't15aa', 't16aa'].map(id => ({ id, groupId: null }));
+  const together = { teamIds: ['t9', 't13'], groupIds: [], when: 'same' as const };
+  const apart = { teamIds: ['t15aa', 't16aa'], groupIds: [], when: 'never' as const };
+  const rules = { ...defaultRules(), sameTime: [together, apart] };
+  const ruled = (slots: SlotView[], from: SlotView, to: SlotView, teamId: string) =>
+    dropVerdict({ slots, from, to, teamId, sharing: NO_SHARING, settings: { rules }, nameOf: id => names[id] ?? id,
+      placeOf: s => places[s.facilityId ?? ''] ?? 'A field', teams });
+  const t13 = feb21('f1-9', '09:00', '10:30', ['t13'], { facilityId: 'f1' });
+  const t9 = feb21('f2-9', '09:00', '10:30', ['t9'], { facilityId: 'f2' });
+  const late = feb21('f3-1030', '10:30', '12:00', [], { facilityId: 'f3' });
+
+  it('dragging 9U AA off its 9:00 start: amber, "13U AA stays at 9:00 a.m., so they are no longer at the same time" (drawn, the fixture’s 13U AAA)', () => {
+    assert.deepEqual(ruled([t13, t9, late], t9, late, 't9'), { kind: 'warn', reason: '13U AAA stays at 9:00 a.m., so they are no longer at the same time' });
+  });
+  it('another field at the same start in the same building keeps them together: green', () => {
+    const same = feb21('f3-9', '09:00', '10:30', [], { facilityId: 'f3' });
+    assert.deepEqual(ruled([t13, t9, same], t9, same, 't9'), { kind: 'free', reason: 'open' });
+  });
+  it('the same start in another building is apart (R3: one start, one building)', () => {
+    const away = feb21('w-9', '09:00', '10:30', [], { facilityId: 'f6', venueId: 'w' });
+    assert.equal(ruled([t13, t9, away], t9, away, 't9').kind, 'warn');
+  });
+  it('side B beside side A of one field is together (Ask 7 A): moving off side A to another field at 9:00 breaks nothing', () => {
+    const sideA = feb21('f1a-9', '09:00', '10:30', ['t9'], { facilityId: 'f1', sectionMask: 1 });
+    const sideB = feb21('f1b-9', '09:00', '10:30', ['t13'], { facilityId: 'f1', sectionMask: 2 });
+    const f3 = feb21('f3-9', '09:00', '10:30', [], { facilityId: 'f3' });
+    assert.deepEqual(ruled([sideA, sideB, f3], sideA, f3, 't9'), { kind: 'free', reason: 'open' });
+    assert.equal(ruled([sideA, sideB, late], sideA, late, 't9').kind, 'warn');
+  });
+  it('a swap that moves the OTHER team out of its group names it', () => {
+    const t14 = feb21('f3-1030', '10:30', '12:00', ['t14'], { facilityId: 'f3' });
+    // 14U AA is dragged onto 9U AA's 9:00 slot: 9U AA goes to 10:30 and leaves 13U AA.
+    assert.deepEqual(ruled([t13, t9, t14], t14, t9, 't14'),
+      { kind: 'warn', reason: '13U AAA stays at 9:00 a.m., so 9U AA and 13U AAA are no longer at the same time' });
+  });
+  it('a group already apart is the report’s, not the move’s: no warning', () => {
+    const t13Late = feb21('f1-1030', '10:30', '12:00', ['t13'], { facilityId: 'f1' });
+    const open = feb21('f2-1200', '12:00', '13:30', [], { facilityId: 'f2' });
+    assert.deepEqual(ruled([t13Late, t9, open], t9, open, 't9'), { kind: 'free', reason: 'open' });
+  });
+  it('never at the same time: a move onto 16U AA’s time warns, and still drops', () => {
+    const t16 = feb21('f1-9', '09:00', '10:30', ['t16aa'], { facilityId: 'f1' });
+    const t15 = feb21('f2-1030', '10:30', '12:00', ['t15aa'], { facilityId: 'f2' });
+    const open = feb21('f3-9', '09:00', '10:30', [], { facilityId: 'f3' });
+    assert.deepEqual(ruled([t16, t15, open], t15, open, 't15aa'), { kind: 'warn', reason: '16U AA practices at 9:00 a.m. too, though a rule keeps them apart' });
+  });
+  it('the hard rules come first (Ask 10 A): a day off is said over the group', () => {
+    const offRules = { ...rules, daysOff: [{ teamId: 't9', date: null, weekday: 7, note: null }] };
+    const v = dropVerdict({ slots: [t13, t9, late], from: t9, to: late, teamId: 't9', sharing: NO_SHARING, settings: { rules: offRules },
+      nameOf: id => names[id] ?? id, placeOf: () => 'Field 3', teams });
+    assert.deepEqual(v, { kind: 'warn', reason: 'a day off' });
+  });
+  it('a twice-at-once move is still the one refusal, whatever the rule', () => {
+    const elsewhere = feb21('f6-1030', '10:30', '12:00', ['t9'], { facilityId: 'f6' });
+    assert.equal(ruled([t13, t9, late, elsewhere], t9, late, 't9').kind, 'bad');
+  });
+  it('the drag’s one-week edits are the planner’s own (one rule for what a move does)', () => {
+    const swap = landingEdits(t9, { ...late, teamIds: ['t14'] }, 't9', { kind: 'swap', withTeam: 't14' });
+    assert.deepEqual(swap, [{ slotKey: 'f2-9', teamIds: ['t14'] }, { slotKey: 'f3-1030', teamIds: ['t9'] }]);
+    assert.deepEqual(landingEdits(t9, late, 't9', { kind: 'into' }), [{ slotKey: 'f2-9', teamIds: [] }, { slotKey: 'f3-1030', teamIds: ['t9'] }]);
+  });
+
+  it('the notice after the drop: "It is no longer at the same time as 13U AAA that Sunday and 2 more." (h-2)', () => {
+    const weeks = [['2027-02-21', '2027-02-15'], ['2027-02-28', '2027-02-22'], ['2027-03-07', '2027-03-01']];
+    const slots = weeks.flatMap(([d, w]) => {
+      const at = sun(d, w);
+      return [at(`${d}-f1`, '09:00', '10:30', ['t13'], { facilityId: 'f1' }), at(`${d}-f2`, '09:00', '10:30', ['t9'], { facilityId: 'f2' }),
+        at(`${d}-f3`, '10:30', '12:00', [], { facilityId: 'f3' })];
+    });
+    const edits = weeks.flatMap(([d]) => [{ slotKey: `${d}-f2`, teamIds: [] }, { slotKey: `${d}-f3`, teamIds: ['t9'] }]);
+    const breaks = rulesBrokenBy({ slots, edits, teams, rules });
+    assert.equal(breaks.length, 1);
+    assert.deepEqual(breaks[0].times.map(t => t.day), ['2027-02-21', '2027-02-28', '2027-03-07']);
+    assert.equal(breakNotice(breaks, 't9', id => names[id] ?? id), 'It is no longer at the same time as 13U AAA that Sunday and 2 more.');
+    // One week only, and the other team named when it isn't the one dragged.
+    const one = rulesBrokenBy({ slots, edits: edits.slice(0, 2), teams, rules });
+    assert.equal(breakNotice(one, 't9', id => names[id] ?? id), 'It is no longer at the same time as 13U AAA that Sunday.');
+    assert.equal(breakNotice(one, 't14', id => names[id] ?? id), '9U AA is no longer at the same time as 13U AAA that Sunday.');
+    // A week that loses its start together but gains one loses nothing: 13U AA moves to 10:30 along with it.
+    const extra = feb21('extra', '10:30', '12:00', [], { facilityId: 'f1' });
+    const along = [...edits.slice(0, 2), { slotKey: '2027-02-21-f1', teamIds: [] }, { slotKey: 'extra', teamIds: ['t13'] }];
+    assert.deepEqual(rulesBrokenBy({ slots: [...slots, extra], edits: along, teams, rules }), []);
+  });
+  it('a never rule broken after the drop: "It is now at the same time as 16U AA that Sunday, though a rule keeps them apart."', () => {
+    const t16 = feb21('f1-9', '09:00', '10:30', ['t16aa'], { facilityId: 'f1' });
+    const t15 = feb21('f2-1030', '10:30', '12:00', ['t15aa'], { facilityId: 'f2' });
+    const open = feb21('f3-9', '09:00', '10:30', [], { facilityId: 'f3' });
+    const breaks = rulesBrokenBy({ slots: [t16, t15, open], edits: [{ slotKey: t15.key, teamIds: [] }, { slotKey: open.key, teamIds: ['t15aa'] }], teams, rules });
+    assert.equal(breakNotice(breaks, 't15aa', id => names[id] ?? id), 'It is now at the same time as 16U AA that Sunday, though a rule keeps them apart.');
+  });
+  it('the page holds the notice and the which-weeks menu reads the whole page (wiring)', () => {
+    const page = readFileSync(new URL('../../app/[orgSlug]/admin/schedules/[scheduleId]/page.tsx', import.meta.url), 'utf8');
+    assert.match(page, /rulesBrokenBy\(\{ slots: shown\.slots, edits: plan\.edits/);
+    assert.match(page, /\{ stay: !!broke \}/);
+    assert.match(page, /stay=\{notice\.stay\}/);
+    assert.match(page, /<WhichWeeks view=\{memberView\(own, parts, pending\.from\.partId\)\} page=\{v\}/);
+    const grid = readFileSync(new URL('../../components/admin/kit/club/schedules/ScheduleGrid.tsx', import.meta.url), 'utf8');
+    assert.match(grid, /dropVerdict\(\{[^}]*teams: view\.teams \}\)/);
   });
 });
 

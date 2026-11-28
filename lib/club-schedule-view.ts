@@ -16,13 +16,15 @@
 import { addCalendarDays, formatShortWeekdayDate, formatWeekRange, mondayOfDay, utcToZonedInputs } from './timezone';
 import { formatTime, formatTimeRange, joinWithAnd, pluralize, possessive } from './utils';
 import { weekdayCount, weekdayOne, weekdaysShort } from './permit-words';
-import { moveLanding, type PrimeTime, type ScheduleSettings, type slotHolds } from './club-schedule-settings';
+import { landingEdits, moveLanding, type PrimeTime, type ScheduleSettings, type slotHolds } from './club-schedule-settings';
 import { teamColor } from './team-color';
 import { slotPosOf, type Slot } from './club-schedule-engine';
 import { fieldPartName, maskOf, maskProp, maskSuffix, partFactor, partLabel, sectionsOf, sortMasks, WHOLE } from './field-parts';
 import { priceTheBill, type BillSlot } from './club-schedule-bill';
 import { isProgramHolder } from './club-schedule-holders';
 import { slotPlaceWords } from './club-schedule-document';
+import { rulesBrokenBy, type RuleBreak } from './club-schedule-rules-kept';
+import { SAME_TIME_WORDS } from './club-schedule-words';
 import type { ScheduleAsk, ScheduleListRow, ScheduleView, SlotView } from './club-schedule-server';
 
 export type { ScheduleAsk, ScheduleListRow, ScheduleView, SlotView };
@@ -415,6 +417,8 @@ export function dropVerdict(p: {
   nameOf: (teamId: string) => string;
   placeOf: (slot: SlotView) => string;
   groupOf?: (teamId: string) => string | null;
+  /** The schedule's teams with their groups — who a same-time rule names (R7). */
+  teams: readonly { id: string; groupId: string | null }[];
 }): { kind: DropKind; reason: string } {
   const { from, to, teamId } = p;
   if (to.key === from.key || to.teamIds.includes(teamId)) return { kind: 'none', reason: '' };
@@ -452,7 +456,30 @@ export function dropVerdict(p: {
     const back = ruleBroken(p.settings.rules, swapWith, from, p.groupOf);
     if (back) return { kind: 'warn', reason: back };
   }
+  // A same-time rule the move breaks (R7, drawn h-1): below the hard rules above (Ask 10 A), and it still drops.
+  // One week's edits, by the planner's own rule for what a move does (`landingEdits`).
+  const breaks = rulesBrokenBy({ slots: p.slots, edits: landingEdits(from, to, teamId, landing), teams: p.teams, rules: p.settings.rules });
+  if (breaks.length) return { kind: 'warn', reason: breakTip(breaks[0], teamId, p.nameOf) };
   return { kind: 'free', reason: swapWith ? `swaps with ${p.nameOf(swapWith)}` : to.teamIds.length ? `shares with ${joinWithAnd(to.teamIds.map(p.nameOf))}` : 'open' };
+}
+
+/** A break's teams by name: the others, and the team moved — named only when it isn't the one `dragged`. */
+const breakNames = (b: RuleBreak, dragged: string, nameOf: (teamId: string) => string) =>
+  ({ others: b.others.map(nameOf), mover: b.teamId === dragged ? null : nameOf(b.teamId) });
+
+/** [marketing] A broken rule as the drag's tooltip says it (R7, h-1). */
+export function breakTip(b: RuleBreak, dragged: string, nameOf: (teamId: string) => string): string {
+  const { others, mover } = breakNames(b, dragged, nameOf);
+  return SAME_TIME_WORDS.tip(b.when, others, formatTime(b.times[0].startClock), mover);
+}
+
+/** [marketing] A change's broken rules as the notice after it repeats them (R7, h-2; Ask 12 A): a sentence each, or ''. */
+export function breakNotice(breaks: readonly RuleBreak[], dragged: string, nameOf: (teamId: string) => string): string {
+  return breaks.map(b => {
+    const { others, mover } = breakNames(b, dragged, nameOf);
+    const day = new Set(b.times.map(t => t.weekday)).size === 1 ? weekdayOne(b.times[0].weekday) : 'day';
+    return SAME_TIME_WORDS.after(b.when, others, day, b.times.length - 1, mover);
+  }).join(' ');
 }
 
 /** A schedule rule this slot breaks for this team, in words — or null. */

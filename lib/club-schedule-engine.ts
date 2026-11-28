@@ -41,7 +41,7 @@
 import { addCalendarDays, mondayOfDay, zonedWallClockToUtc } from './timezone';
 import { blockDates, blockUnits, clock, weekdayOf, type DateOff, type TimeBlock, type VenueFacilities } from './permit-time';
 import { shareCents } from './club-bill-split';
-import { moveLanding, ruleChecks, ruleMembers, sharesAny, sharingPools, type PrimeTime, type ScheduleSettings, type SharingPool } from './club-schedule-settings';
+import { landingEdits, moveLanding, ruleChecks, ruleMembers, sharesAny, sharingPools, type PrimeTime, type ScheduleSettings, type SharingPool } from './club-schedule-settings';
 import { ruleReport, type RuleKept } from './club-schedule-rules-kept';
 import { WHOLE, maskOf, maskProp, maskRank, maskSuffix, partFactor, partsOverlap, samePlace } from './field-parts';
 
@@ -1924,15 +1924,10 @@ export function planMove(
     const dstTeams = teamsOf(dst.key);
     // Already in the target that week (two teams at once): moving would put it in one slot twice.
     if (dstTeams.includes(move.teamId)) { out.skipped.push({ week: w, why: 'already_there' }); continue; }
-    const srcTeams = teamsOf(src.key).filter(t => t !== move.teamId);
-    const landing = moveLanding({ teamIds: teamsOf(src.key), weight: src.weight }, { teamIds: dstTeams, weight: dst.weight }, move.teamId, move.sharing);
-    if (landing?.kind === 'into') {
-      edits.set(src.key, srcTeams);
-      edits.set(dst.key, [...dstTeams, move.teamId]);
-    } else if (landing?.kind === 'swap') {
-      edits.set(src.key, [...srcTeams, dstTeams[0]]);
-      edits.set(dst.key, [move.teamId]);
-    } else { out.skipped.push({ week: w, why: 'full' }); continue; }
+    const srcTeams = teamsOf(src.key);
+    const landing = moveLanding({ teamIds: srcTeams, weight: src.weight }, { teamIds: dstTeams, weight: dst.weight }, move.teamId, move.sharing);
+    if (!landing) { out.skipped.push({ week: w, why: 'full' }); continue; }
+    for (const e of landingEdits({ key: src.key, teamIds: srcTeams }, { key: dst.key, teamIds: dstTeams }, move.teamId, landing)) edits.set(e.slotKey, e.teamIds);
     out.moved.push(w);
   }
   out.edits = [...edits].map(([slotKey, teamIds]) => ({ slotKey, teamIds }));

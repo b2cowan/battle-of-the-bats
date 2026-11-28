@@ -16,7 +16,7 @@
  *   SendLogWindow— Tools › Send log: every send, kept (one log shape for every club send — Ask 9).
  *   TeamSlotsWindow — By team's row opens that team's slots as a list.
  */
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, Eraser, Lock, LockOpen } from 'lucide-react';
 import KitDialog from '../KitDialog';
 import ck from '../ClubKit.module.css';
@@ -30,7 +30,8 @@ import { planMove, type WeeksScope } from '@/lib/club-schedule-engine';
 import { PART_WORDS, SCHEDULE_SCREEN_WORDS as W, sendLogLine } from '@/lib/club-schedule-words';
 import { HAND_BACK_WORDS as H } from '@/lib/club-hand-back-words';
 import type { SendKind } from '@/lib/club-schedule-send';
-import { dayHead, dropLanding, engineSlotsOf, heldWords, slotTime, type ScheduleAsk, type ScheduleView, type SharingRead, type SlotView } from '@/lib/club-schedule-view';
+import { breakTip, dayHead, dropLanding, engineSlotsOf, heldWords, slotTime, type ScheduleAsk, type ScheduleView, type SharingRead, type SlotView } from '@/lib/club-schedule-view';
+import { rulesBrokenBy } from '@/lib/club-schedule-rules-kept';
 import { Swatch } from './ScheduleParts';
 import sch from './Schedules.module.css';
 
@@ -53,8 +54,11 @@ export function scopeReach(view: ScheduleView, m: Pick<PendingMove, 'from' | 'to
   return { this: reach('this'), later: reach('later'), every: reach('every') };
 }
 
-export function WhichWeeks({ view, move, sharing, nameOf, placeOf, onPick, onCancel }: {
+export function WhichWeeks({ view, page, move, sharing, nameOf, placeOf, onPick, onCancel }: {
   view: ScheduleView;
+  /** The whole page, for the same-time rules (R7): every slot on it — a partner may stand on another part's time, which a
+   *  part's own `view` leaves out. */
+  page: Pick<ScheduleView, 'slots' | 'teams' | 'schedule'>;
   move: PendingMove;
   sharing: SharingRead;
   nameOf: (id: string) => string;
@@ -65,6 +69,16 @@ export function WhichWeeks({ view, move, sharing, nameOf, placeOf, onPick, onCan
   const ref = useRef<HTMLDivElement>(null);
   useDismissable(true, ref, onCancel);
   const reach = useMemo(() => scopeReach(view, move, sharing), [view, move, sharing]);
+  // The drag tooltip's sentence (R7), said here for the keyboard path (Swap with…, drawn h-2): the first scope that breaks,
+  // asked only as far as that one.
+  const warnId = useId();
+  const broke = useMemo(() => {
+    for (const scope of ['this', 'later', 'every'] as const) {
+      const [b] = rulesBrokenBy({ slots: page.slots, edits: reach[scope].plan.edits, teams: page.teams, rules: page.schedule.settings.rules });
+      if (b) return b;
+    }
+    return null;
+  }, [reach, page]);
   const landing = dropLanding(move.from, move.to, move.teamId, sharing);
   const swapWith = landing?.kind === 'swap' ? landing.withTeam : null;
   const from = `${DAY_NAMES[move.from.weekday]} ${formatTime(move.from.startClock)}`;
@@ -91,9 +105,9 @@ export function WhichWeeks({ view, move, sharing, nameOf, placeOf, onPick, onCan
     </button>
   );
   return (
-    <div ref={ref} className={sch.weeksMenu} role="menu" aria-label={head} style={{ left, top }}
+    <div ref={ref} className={sch.weeksMenu} role="menu" aria-label={head} aria-describedby={broke ? warnId : undefined} style={{ left, top }}
       onKeyDown={e => { if (e.key === 'Escape') onCancel(); }}>
-      <div className={sch.menuHead}>{head}</div>
+      <div className={sch.menuHead}>{head}{broke && <span id={warnId} className={sch.menuWarn}>{breakTip(broke, move.teamId, nameOf)}.</span>}</div>
       {item('this', W.thisWeek, reach.this.days)}
       {item('later', W.laterWeeks, reach.later.days)}
       {item('every', W.everyWeekScope, reach.every.days)}

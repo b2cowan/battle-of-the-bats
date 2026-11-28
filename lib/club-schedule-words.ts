@@ -300,6 +300,23 @@ export const SAME_TIME_WORDS = {
   inTwo: (team: string) => `${team} is in two “at the same time” rules. Put the teams in one rule, or take it out of one.`,
   /** Not drawn. */
   togetherAndApart: (a: string, b: string) => `${a} and ${b} are in a rule to be at the same time and a rule never to be. Take them out of one.`,
+  /**
+   * R7, a hand move that breaks a rule — the drag's tooltip, after its day, time and place (h-1, drawn): "13U AA stays at
+   * 9:00 a.m., so they are no longer at the same time". `mover` names the team that moves when it isn't the one dragged
+   * (a swap's other team). Not drawn: that form, and a "never" rule broken.
+   */
+  tip: (when: 'same' | 'never', others: readonly string[], clock: string, mover: string | null) => {
+    const them = joinWithAnd([...others]), one = others.length === 1;
+    return when === 'same'
+      ? `${them} ${one ? 'stays' : 'stay'} at ${clock}, so ${mover ? joinWithAnd([mover, ...others]) : 'they'} are no longer at the same time`
+      : `${them} ${one ? 'practices' : 'practice'} at ${clock} too, though a rule keeps ${mover ? joinWithAnd([mover, ...others]) : 'them'} apart`;
+  },
+  /**
+   * R7, the notice after the drop repeats it (h-2, drawn; Ask 12 A): "It is no longer at the same time as 13U AA that
+   * Sunday." · "…that Sunday and 3 more." `day` is the weekday's name, or "day" when the times are on different weekdays.
+   */
+  after: (when: 'same' | 'never', others: readonly string[], day: string, more: number, mover: string | null) =>
+    `${mover ?? 'It'} is ${when === 'same' ? 'no longer' : 'now'} at the same time as ${joinWithAnd([...others])} that ${day}${more ? ` and ${more} more` : ''}${when === 'never' ? ', though a rule keeps them apart' : ''}.`,
 } as const;
 
 /** "Leaves out the 2 slots 13U AAA's tryout day holds" — what the books already hold. */

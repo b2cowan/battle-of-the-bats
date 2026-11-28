@@ -81,7 +81,7 @@ export default function ScheduleGrid({
   const verdictFor = (fromKey: string, teamId: string, toKey: string) => {
     const from = byKey.get(fromKey), to = byKey.get(toKey);
     if (!from || !to) return { kind: 'none' as DropKind, reason: '' };
-    return dropVerdict({ slots: view.slots, from, to, teamId, sharing, settings: view.schedule.settings, nameOf, placeOf, groupOf });
+    return dropVerdict({ slots: view.slots, from, to, teamId, sharing, settings: view.schedule.settings, nameOf, placeOf, groupOf, teams: view.teams });
   };
   const parse = (id: string | number) => { const [key, teamId] = String(id).split('::'); return { key, teamId }; };
 

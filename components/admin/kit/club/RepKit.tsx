@@ -465,13 +465,18 @@ export function SavePill({ saving, dirty, error, held, onRetry, inline = false }
  *
  * `error`: the notice's error face (Public tournament Stage 9, tab 6: a move the server refused, "Not moved: …"). Red,
  * the Ban mark, no action, a close button, and it STAYS until closed: the reader has to see why nothing moved.
+ *
+ * `stay`: the notice's held face (Club schedules Stage 3, R7 — Ask 12 A: a hand move that breaks a same-time rule moves
+ * another family's practice, so the one warning is said again after the drop). The ordinary white notice, its sentence
+ * WRAPPING, its action kept, and a close button; like the error face it STAYS until closed or its action is taken.
  */
-export function NoticePill({ message, onDone, news = false, inline = false, action, error = false }: {
+export function NoticePill({ message, onDone, news = false, inline = false, action, error = false, stay = false }: {
   message: string; onDone: () => void; news?: boolean;
   /** INSIDE A WINDOW (KitDialog's `status`): pinned by the window to its body's corner, as `SavePill inline` is. */
   inline?: boolean;
   action?: { label: string; onAction: () => void };
   error?: boolean;
+  stay?: boolean;
 }) {
   const [phase, setPhase] = useState<'shown' | 'fading'>('shown');
   const [held, setHeld] = useState(false);
@@ -479,39 +484,44 @@ export function NoticePill({ message, onDone, news = false, inline = false, acti
   useEffect(() => { done.current = onDone; }, [onDone]);
   const hasAction = !!action && !error;
   useEffect(() => {
-    if (held || error) return;
+    if (held || error || stay) return;
     const linger = news || hasAction ? NEWS_LINGER_MS : LINGER_MS;
     const fade = window.setTimeout(() => setPhase('fading'), linger);
     const leave = window.setTimeout(() => done.current(), linger + FADE_MS);
     return () => { window.clearTimeout(fade); window.clearTimeout(leave); };
-  }, [news, hasAction, held, error]);
+  }, [news, hasAction, held, error, stay]);
   const hold = () => { setPhase('shown'); setHeld(true); };
   const release = () => setHeld(false);
+  const base = inline ? `${styles.savePill} ${styles.savePillInline}` : styles.savePill;
+  const close = (
+    <button type="button" className={styles.noticeClose} aria-label="Close" onClick={() => done.current()}>
+      <X size={14} aria-hidden />
+    </button>
+  );
   if (error) {
     return (
-      <div className={inline ? `${styles.savePill} ${styles.savePillInline}` : styles.savePill} data-state="error" role="alert">
+      <div className={base} data-state="error" role="alert">
         <span className={`${styles.saveStatus} ${styles.saveStatusError}`}><Ban size={13} aria-hidden /> {message}</span>
-        <button type="button" className={styles.noticeClose} aria-label="Close" onClick={() => done.current()}>
-          <X size={14} aria-hidden />
-        </button>
+        {close}
       </div>
     );
   }
   return (
     <div
-      className={inline ? `${styles.savePill} ${styles.savePillInline}` : styles.savePill}
-      data-state="saved" data-phase={phase} data-action={hasAction ? '' : undefined} role="status"
+      className={`${base}${stay ? ` ${styles.savePillHeld}` : ''}`}
+      data-state="saved" data-phase={phase} data-action={hasAction || stay ? '' : undefined} role={stay ? 'alert' : 'status'}
       onMouseEnter={hasAction ? hold : undefined}
       onMouseLeave={hasAction ? release : undefined}
       onFocus={hasAction ? hold : undefined}
       onBlur={hasAction ? e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) release(); } : undefined}
     >
-      <span className={`${styles.saveStatus}${news ? ` ${styles.saveStatusNews}` : ''}`}>{news ? <Info size={13} aria-hidden /> : <Check size={13} aria-hidden />} {message}</span>
+      <span className={`${styles.saveStatus}${stay ? ` ${styles.saveStatusWrap}` : ''}${news ? ` ${styles.saveStatusNews}` : ''}`}>{news ? <Info size={13} aria-hidden /> : <Check size={13} aria-hidden />} {message}</span>
       {action && (
         <button type="button" className={styles.noticeAction} onClick={() => { action.onAction(); done.current(); }}>
           {action.label}
         </button>
       )}
+      {stay && close}
     </div>
   );
 }
