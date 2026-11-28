@@ -3,9 +3,8 @@
  * (lib/club-sponsorships.ts: a finished tournament reads "Spring Classic 2025, finished", §7a ruling 7). Pure, and it
  * imports the library by relative path so the node test runner can load it (as `member-summary.ts` does).
  */
-import { tournamentName, type SponsorPlaceKind } from '../../../../../lib/club-sponsorships';
+import { tournamentDates, tournamentName, type SponsorPlaceKind } from '../../../../../lib/club-sponsorships';
 import type { PlaceTargets } from './api';
-import { formatEventDateRange } from '../../../../../lib/timezone';
 
 export { placeName } from '../../../../../lib/club-sponsorships';
 
@@ -30,7 +29,7 @@ export function placeOptions(t: PlaceTargets, keep: readonly string[] = []) {
     teams: ok('team', t.teams).map(x => ({ key: `team:${x.id}`, name: x.name, sub: `${x.divisionName} · ${x.seasonName}` })),
     // Ruling 8: its dates on the grey line (two years of one event read apart); ruling 7: a finished one says so.
     tournaments: ok('tournament', t.tournaments).map(x => ({
-      key: `tournament:${x.id}`, name: tournamentName(x), sub: formatEventDateRange(x.startDate, x.endDate, true) ?? '',
+      key: `tournament:${x.id}`, name: tournamentName(x), sub: tournamentDates(x),
     })),
   };
 }

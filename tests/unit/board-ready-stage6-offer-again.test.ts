@@ -247,6 +247,16 @@ describe('places (rulings 3A, 5A, 6A) and the last day (4A)', () => {
     const none = resolvePlace(deal({ placeKind: 'tournament', targetId: 't-28', targetName: 'Spring Classic 2028' }), 'tournament', { ...TARGETS, tournaments: [TARGETS.tournaments[1]] });
     assert.deepEqual(none, { status: 'wait', why: W.again.waitTournament });
   });
+  it('every deal window’s tournament list carries the dates, so two years of one event read apart (walk §585 call 1)', () => {
+    const dated = { ...TARGETS, tournaments: [{ id: 't-28', name: 'Spring Classic', live: true, startDate: '2028-06-12', endDate: '2028-06-14' }, TARGETS.tournaments[2]] };
+    const t = resolvePlace(deal({ placeKind: 'tournament', targetId: 't-27', targetName: 'Spring Classic' }), 'tournament', dated);
+    assert.equal(t.status, 'pick');
+    if (t.status === 'pick') assert.deepEqual(t.choices.map(c => c.dates), ['Jun 12–14, 2028', ''], 'none without a start date');
+    const dir = 'components/admin/kit/club/sponsorships/';
+    assert.match(read(`${dir}OfferAgainWindow.tsx`), /sub: placeSubLine\(c\.dates, takenWords\(/);
+    assert.match(read(`${dir}OfferDealWindow.tsx`), /dates: tournamentDates\(x\)[\s\S]*sub: placeSubLine\(p\.dates, taken\(p\.id\)\)/);
+    assert.match(read(`${dir}DealScreen.tsx`), /sub: tournamentDates\(x\), live: x\.live[\s\S]*sub: placeSubLine\(x\.sub, /);
+  });
   it('a team waits until the new season has teams, then asks, last year’s division’s teams first, never pre-picked', () => {
     const sharks = deal({ placeKind: 'team', targetId: 'team-sharks-27', targetName: 'U9 Sharks' });
     const waits = resolvePlace(sharks, 'team', TARGETS);

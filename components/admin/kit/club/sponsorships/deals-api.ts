@@ -132,6 +132,10 @@ export function takenWords(holds: readonly DealHold[], kind: SponsorPlaceKind, t
   return h.state === 'offered' || h.state === 'form_received' ? DEAL_WORDS.offer.offeredTo(h.name) : DEAL_WORDS.offer.taken(h.name, HELD_AS[h.state]);
 }
 
+/** A deal picker's grey line: the place's own fact (a tournament's dates, a team's division), then who holds it. */
+// dot-join-ok: a quiet caption beneath a name, two items at most
+export const placeSubLine = (fact: string, held: string): string => [fact, held].filter(Boolean).join(' · ');
+
 /** "U9 division", "U11 Lions", "Spring Classic 2027", "Your home page" — how a deal's place reads in the list and on its page. */
 export function placeLabel(d: Pick<ClubDeal, 'placeKind' | 'targetName'>): string {
   if (d.placeKind === 'club') return DEAL_WORDS.list.theClub;

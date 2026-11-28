@@ -13,7 +13,7 @@
  *   · ask 9 — the GST/HST number is checked for its form (9 digits, RT, 4 digits).
  */
 import { checkEmail, checkLink } from './site-field-checks';
-import { isCalendarDate } from './timezone';
+import { formatEventDateRange, isCalendarDate } from './timezone';
 import { SPONSORSHIPS_WORDS as W } from './club-sponsorships-words';
 import { canUseAdvancedTournamentBranding } from './tournament-branding';
 import type { OrgPlan } from './types';
@@ -185,6 +185,11 @@ export function placeName(p: Pick<SponsorPlace, 'kind' | 'targetId'>, t: PlaceTa
 
 /** A tournament's name in a list: a finished one says so (§7a ruling 7). `placeName` and the "Shows on" picker ask it. */
 export const tournamentName = (x: { name: string; live: boolean }): string => (x.live ? x.name : W.placeSaid.finished(x.name));
+
+/** A tournament's dates, the grey line beneath its name in every list that picks one (§7a ruling 8; walk §585 call 1: the
+ *  deal windows too), so two years of one event read apart. Empty without a start date. Only `readPlaceTargets` reads them. */
+export const tournamentDates = (x: { startDate?: string | null; endDate?: string | null }): string =>
+  formatEventDateRange(x.startDate, x.endDate, true) ?? '';
 
 /** One or two places by name ("The club and Spring Classic 2026"), three or more as a count ("4 places") — ruling 8. */
 export function placesSaid(names: readonly string[]): string {

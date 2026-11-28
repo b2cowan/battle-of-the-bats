@@ -25,7 +25,7 @@ import { DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words';
 import { SPONSORSHIPS_WORDS as W, sponsorshipMoney as money } from '@/lib/club-sponsorships-words';
 import { AGAIN_MAX_ROWS, placeForPress, type AgainGroup, type AgainRow } from '@/lib/club-sponsorship-offer-again';
 import { send, sponsorshipsApi } from './api';
-import { takenWords, useAgain, type AgainRead } from './deals-api';
+import { placeSubLine, takenWords, useAgain, type AgainRead } from './deals-api';
 import css from './Sponsorships.module.css';
 
 const A = D.again;
@@ -126,7 +126,7 @@ function AgainForm({ slug, read, isPhone, onDone, onClose }: {
                 triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
                 placeholder={pick.prompt} value={picks[r.dealId] ?? pick.chosen}
                 onChange={v => { setPicks(p => ({ ...p, [r.dealId]: v })); setTicked(t => ({ ...t, [r.dealId]: true })); }}
-                options={pick.choices.map(c => ({ value: c.id, name: c.label, sub: takenWords(read.holds, r.placeKind, c.id), group: c.group ?? undefined }))} />
+                options={pick.choices.map(c => ({ value: c.id, name: c.label, sub: placeSubLine(c.dates, takenWords(read.holds, r.placeKind, c.id)), group: c.group ?? undefined }))} />
               {pick.lastYear && <span className={ck.hint}>{pick.lastYear}</span>}
             </div>
           )}

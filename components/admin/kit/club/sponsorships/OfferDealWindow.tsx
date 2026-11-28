@@ -26,10 +26,10 @@ import SublinedChoice from '@/components/coaches/SublinedChoice';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import { useOrg } from '@/lib/org-context';
 import { barSentence, DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words';
-import { parsePrice } from '@/lib/club-sponsorships';
+import { parsePrice, tournamentDates } from '@/lib/club-sponsorships';
 import { gstHstRateOn } from '@/lib/gst-hst-rates';
 import { send, sponsorshipsApi } from './api';
-import { takenWords, useDeals, type DealsRead, type OfferPrefill } from './deals-api';
+import { placeSubLine, takenWords, useDeals, type DealsRead, type OfferPrefill } from './deals-api';
 import LoadingState from '@/components/shared/LoadingState';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
 import BusinessPicker, { type PickedBusiness } from './BusinessPicker';
@@ -113,9 +113,9 @@ export default function OfferDealWindow({ slug, read, prefill, onSent, onClose }
   const kind = pkg?.placeKind ?? 'club';
   const places = useMemo(() => {
     const t = read.targets;
-    if (kind === 'division') return t.divisions.filter(x => x.live).map(x => ({ id: x.id, label: `${x.name} division`, group: x.seasonName }));
-    if (kind === 'team') return t.teams.filter(x => x.live).map(x => ({ id: x.id, label: x.name, group: x.divisionName }));
-    if (kind === 'tournament') return t.tournaments.filter(x => x.live).map(x => ({ id: x.id, label: x.name, group: '' }));
+    if (kind === 'division') return t.divisions.filter(x => x.live).map(x => ({ id: x.id, label: `${x.name} division`, dates: '', group: x.seasonName }));
+    if (kind === 'team') return t.teams.filter(x => x.live).map(x => ({ id: x.id, label: x.name, dates: '', group: x.divisionName }));
+    if (kind === 'tournament') return t.tournaments.filter(x => x.live).map(x => ({ id: x.id, label: x.name, dates: tournamentDates(x), group: '' }));
     return [];
   }, [read.targets, kind]);
   const taken = (id: string) => takenWords(read.holds, kind, id);
@@ -234,7 +234,7 @@ export default function OfferDealWindow({ slug, read, prefill, onSent, onClose }
               <SublinedChoice id="offer-target" label={D.offer.showsOn} variant="toolbar"
                 triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
                 placeholder={D.offer.showsOn} value={targetId || null} onChange={setTargetId}
-                options={places.map(p => ({ value: p.id, name: p.label, sub: taken(p.id), group: grouped ? p.group : undefined }))} />
+                options={places.map(p => ({ value: p.id, name: p.label, sub: placeSubLine(p.dates, taken(p.id)), group: grouped ? p.group : undefined }))} />
               {targetId && taken(targetId) && <p className={ck.hint}>{taken(targetId)}. {D.offer.takenRule}</p>}
               {fromOld && prefill?.lastYearPlace && <p className={ck.hint}>{D.again.lastYearPlace(prefill.lastYearPlace)}</p>}
               {!targetId && takenOthers.length > 0 && kind === 'division' && (

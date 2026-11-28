@@ -21,7 +21,7 @@ import { holdingDeals, emailBarFor, reasonHolds, takenOf, type ClubDeal } from '
 import { barSentence, DEAL_WORDS } from './club-sponsorship-deal-words';
 import { fiscalYearOf, previousFiscalYear, type FiscalSetting } from './club-fiscal-year';
 import { normalizeTournamentName } from './tournament-name';
-import { packageFull, type PlaceTargets, type SponsorPlaceKind, type SponsorshipPackage } from './club-sponsorships';
+import { packageFull, tournamentDates, type PlaceTargets, type SponsorPlaceKind, type SponsorshipPackage } from './club-sponsorships';
 
 const A = DEAL_WORDS.again;
 
@@ -36,8 +36,8 @@ export function againYears(today: string, setting: FiscalSetting): { thisYear: Y
   return { thisYear, lastYear: previousFiscalYear(thisYear, setting) };
 }
 
-/** A place choice in a row's picker (asks 3, 5, 6); `group` heads a team's picker (5A). */
-export interface PlaceChoice { id: string; name: string; label: string; group: string | null }
+/** A place choice in a row's picker (asks 3, 5, 6); `group` heads a team's picker (5A); `dates` is a tournament's alone. */
+export interface PlaceChoice { id: string; name: string; label: string; group: string | null; dates: string }
 
 /** How a row's place carries over. `pick` with `chosen` is pre-picked (a single tournament name match) and can go as it is. */
 export type AgainPlace =
@@ -91,7 +91,7 @@ export interface AgainInput {
 }
 
 const norm = (s: string | null | undefined) => normalizeTournamentName(s ?? '');
-const choice = (x: { id: string; name: string }, label = x.name, group: string | null = null): PlaceChoice => ({ id: x.id, name: x.name, label, group });
+const choice = (x: { id: string; name: string }, label = x.name, group: string | null = null, dates = ''): PlaceChoice => ({ id: x.id, name: x.name, label, group, dates });
 
 /** A tournament's name with its year taken off ("Spring Classic 2027" → "spring classic"), for 3A's single-match pre-pick. */
 export function nameWithoutYear(name: string | null | undefined): string {
@@ -160,7 +160,7 @@ export function resolvePlace(d: Pick<ClubDeal, 'placeKind' | 'targetId' | 'targe
   const named = key ? live.filter(x => nameWithoutYear(x.name) === key) : [];
   return {
     status: 'pick', chosen: named.length === 1 ? named[0].id : null, lastYear: oldName ? A.lastYearPlace(oldName) : null, prompt: A.pickTournament,
-    choices: live.map(x => choice(x)),
+    choices: live.map(x => choice(x, x.name, null, tournamentDates(x))),
   };
 }
 

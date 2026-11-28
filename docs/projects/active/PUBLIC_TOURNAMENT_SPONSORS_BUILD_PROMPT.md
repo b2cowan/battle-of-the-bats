@@ -267,6 +267,15 @@ Sponsors tab and window not run (no dev server during the build).
 **Walk §585 PASSED 46 of 46 on 2026-11-27** (owner paste-back, all eight walks, no notes). Parts 1–4 are built and
 walked. Still open: call 1's dates in the deal-offer window and a deal's place list, and the `check:layout` run above.
 
+**Call 1 built on dev 2026-11-28** (owner: "yes, commit it, then build the dates follow-up"). One rule,
+`tournamentDates` (`lib/club-sponsorships.ts`), now feeds the "Shows on" picker and the three deal pickers: Offer a deal
+(and "Offer again…" on one deal, the same window), Change this deal, and the Offer again batch window (a third list the
+call did not name; included because it is where last year's and this year's event sit together). A held place's line
+reads the dates, then who holds it (`placeSubLine`, `deals-api.ts`). Sponsorship help, step 2 of "Offering a deal", says
+so. Sponsorship and help tests, spelling and lint pass; no browser check. Seen, not changed: Change this deal shows a
+finished tournament the deal already sits on by name and dates, without "Shows on"'s ", finished" (ruling 7 named the
+caption and the sponsor window).
+
 ## Out of scope (ruled)
 
 Selling sponsorships from the tournament side; sponsors on any tournament page other than the Overview; tiers; team

@@ -36,12 +36,13 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { daysBetweenDateStrings, formatStoredDate, orgDayKey, tournamentToday } from '@/lib/timezone';
 import { barSentence, DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words';
 import { SPONSORSHIPS_WORDS as W, sponsorshipMoney as money } from '@/lib/club-sponsorships-words';
+import { tournamentDates } from '@/lib/club-sponsorships';
 import { canRecordPayment, canRevise, canWithdraw, checklistOf, checklistOpen, deliveryCount, holdersOf, isOverdue, linkTakesForm, LOGO_ITEM, reasonHasClock } from '@/lib/club-sponsorship-deals';
 import { paymentMethodInSentence } from '@/lib/types';
 import { refundsEndedDeal, invoiceStanding, paymentHow, refundCounts, refundDay, refundedTotal, refundEndsDeal, refundMadeOn, refundToFinish, type DealPayment, type DealRefund } from '@/lib/club-sponsor-invoice';
 import { DealPayments, FinishRefundQuestion, PaymentWindow, RecordPaymentWindow, RefundWindow, VoidPaymentQuestion } from './DealPaymentWindows';
 import { send, sponsorshipsApi } from './api';
-import { placeLabel, useDeal, type DealRead } from './deals-api';
+import { placeLabel, placeSubLine, useDeal, type DealRead } from './deals-api';
 import css from './Sponsorships.module.css';
 
 const day = (d: string) => formatStoredDate(d, { withYear: false });
@@ -569,10 +570,10 @@ function DealEditWindow({ read, busy, onClose, onSave }: {
   // A revised invoice can't turn tax on when the business left its address blank: the rate is its province (owner 2026-11-23).
   const taxBlocked = revising && !d.chargeTax && !read.business?.address;
   const t = read.targets;
-  // A name and the line beneath it: a team's division, a division's season (the portal's two-line dropdown).
+  // A name and the line beneath it: a team's division, a division's season, a tournament's dates (the portal's two-line dropdown).
   const list = d.placeKind === 'division' ? t.divisions.map(x => ({ id: x.id, label: `${x.name} division`, sub: x.seasonName, live: x.live }))
     : d.placeKind === 'team' ? t.teams.map(x => ({ id: x.id, label: x.name, sub: x.divisionName, live: x.live }))
-      : d.placeKind === 'tournament' ? t.tournaments.map(x => ({ id: x.id, label: x.name, sub: '', live: x.live })) : [];
+      : d.placeKind === 'tournament' ? t.tournaments.map(x => ({ id: x.id, label: x.name, sub: tournamentDates(x), live: x.live })) : [];
   const taken = (id: string) => holdersOf(read.holds, d.placeKind, id)[0];
 
   async function save() {
@@ -598,7 +599,7 @@ function DealEditWindow({ read, busy, onClose, onSave }: {
                 ...(list.some(x => x.id === targetId) ? [] : [{ value: targetId, name: placeLabel(d), sub: '', disabled: true }]),
                 ...list.filter(x => x.live || x.id === targetId).map(x => {
                   const h = taken(x.id);
-                  return { value: x.id, name: x.label, sub: [x.sub, h ? D.offer.taken(h.name, '') : ''].filter(Boolean).join(' · ') };
+                  return { value: x.id, name: x.label, sub: placeSubLine(x.sub, h ? D.offer.taken(h.name, '') : '') };
                 }),
               ]} />
             {targetId && taken(targetId) && <p className={ck.hint}>{D.offer.takenRule}</p>}
