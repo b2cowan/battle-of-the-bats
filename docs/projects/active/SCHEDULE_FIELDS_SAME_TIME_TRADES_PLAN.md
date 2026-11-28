@@ -1091,6 +1091,39 @@ No migration expected (the rule is one more entry in the schedule's settings).
       stop at the smaller share and say so; an impossible group refused on entry; a run with no such rule unchanged.
       **Built in 3B**, with the sides case, a run with parts and no rule, "never" kept and outranked, sharing's report,
       a game day's reason on the drafts and on the page, Ask 13's sentence and the back-to-back gap.
+- [x] **Stage 3 BUILT 2026-11-27, on dev.** Commits: 3A `a9c3c78fc`, 3B `d551299ea`, 3C `c8c4cfb35`, 3D `cc1553955` (with
+      its `/simplify` and `/review` fixes; mig 560 applied to dev, prod in MANUAL_PROD_STEPS.json before the promote that
+      ships it), the words pass `fc7a74d45`, the guides `42b23b9c1` (club: "Teams at the same time" + the hand-move
+      paragraph; house league: "Teams at the same time in Practice time" + the cancelled-practice step). Still to run: the
+      Stage 3 walk (at the owner's word, after a dev-server restart) and Stage 4's build prompt.
+
+#### Stage 3 — the owner calls, in one place (made in the build, not drawn; each stands until the owner rules)
+
+Collected 2026-11-27 by the close from the 3A–3D build notes below. Ruling one "as built" changes nothing; ruling one
+otherwise is a change to plan.
+
+| # | Session | The call, as built | Why it was built this way |
+|---|---|---|---|
+| 1 | 3A | A team in a sharing rule can't be in a same-time rule of **either** choice (not only "At the same time") | A sharing pair kept apart by a "never" rule contradicts itself; loosening later is free, tightening later refuses saved schedules |
+| 2 | 3A | A team can be in only **one** "at the same time" rule (A+B and B+C must be one rule of three) | 3B's group step needs each group whole and separate |
+| 3 | 3A | Two teams can't be both together and apart; "never" rules may overlap freely | A contradiction the drafts can't keep |
+| 4 | 3B | A "never" rule never costs a team time: the drafts keep it only when that hands out as much, and the report says when they couldn't | Ask 10 A's rank (the shares come first) |
+| 5 | 3B | A placement the drafts dropped is a line on the **draft card**, not a row in Open slots and short teams | The drafts step has no why window, and a saved schedule keeps no record of a drop (it would need a stored field) |
+| 6 | 3C | A swap that moves the **other** team out of its group names it ("…so 9U AA and 13U AA are no longer at the same time") | The dragged team isn't the one that breaks the rule |
+| 7 | 3C | A hand move that puts a "never" pair together warns the same way (amber, still drops) | R7: warn, never refuse |
+| 8 | 3C | **Change team** in a slot's window doesn't warn | It gives a slot to another team rather than moving one; the report counts what it leaves |
+| 9 | 3C | The which-weeks menu says **one** sentence (from the first choice that breaks the rule), not one per choice | The notice after the pick says exactly what the chosen weeks broke |
+| 10 | 3D | A rule added in a division's Practice time must name one of that division's teams | Otherwise, once saved, it would vanish from that window |
+| 11 | 3D | Together = the same start at the same venue; never = overlapping times (stricter than the drawn hint's "never at the same start"; the words pass made the hints say it) | The club's reading, so both portals keep one rule |
+| 12 | 3D | A division with no practice time yet refuses nothing; the notice says "…has no practices yet" | R6 can't know a time that isn't there |
+| 13 | 3D | A partner's practices are all its live ones, hand-booked included | A hand-booked practice is still where the team is |
+| 14 | 3D | A linked team never changes who goes without in a short week; a rule may move a linked team off its usual part and clock | The equal turns come first; Ask 10 A ranks the rule above the conveniences |
+| 15 | 3D | The division handed out first can't move the other's practices; the rule takes effect for the second when it is handed out | The ruling's "matches the other's practices as they stand" |
+
+**Accepted in review, not fixed (owner's to overrule):** two divisions handed out within the same second each plan on
+the other's old practices (no row is wrong; a rule may be kept less well than the notice said until the next hand-out;
+closing it is a migration change); Start next season doesn't copy the rules (by design); a week's "never" forbids come
+one per try, and a rule's reasons don't model a practices-a-day limit or no back-to-back days (said as the fact left).
 
 #### Stage 3 build prompt (written 2026-11-27 by the Stage 2 close, from what Stage 2's build changed)
 
@@ -1398,8 +1431,9 @@ collected, the bill does not change: R3).
 - **Committed 2026-11-27 with the `/simplify` and `/review` fixes** (owner: "yes, commit it and re-apply 560 to dev");
   mig 560 re-applied to dev the same day with its reload line. Steps 1–3 of the close are done.
 - **Still to run (the close, at the owner's word):** ~~`/simplify` and `/review` on the stage's diff~~ (done), ~~the ONE
-  `/marketing` pass~~ (settled and applied 2026-11-27, "Words for /marketing"; commit at his word), `/docs`, the board
-  line, the Stage 3 walk, Stage 4's build prompt.
+  `/marketing` pass~~ (committed `fc7a74d45` 2026-11-27), ~~`/docs`~~ (committed `42b23b9c1` 2026-11-27), ~~the board
+  line and records~~ (2026-11-27; the owner calls in one place under Stage 3's stage list), the Stage 3 walk, Stage 4's
+  build prompt.
 
 #### Stage 3 close prompt (written 2026-11-27 by Session 3D; owner: "give me the prompt to run the sequence")
 
