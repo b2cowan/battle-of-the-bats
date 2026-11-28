@@ -364,7 +364,7 @@ before committing.
 - [x] Walk written and in the ledger (§588, https://claude.ai/artifact/GwBrSfYpFb6Rv1M86ThHHR, 31 steps; data from
   `scripts/seed-generate-walk.mjs`, built on dev 2026-11-28)
 - [x] Board line and plan record updated (2026-11-28)
-- [ ] Owner's word to commit; committed
+- [x] Owner's word to commit; committed (`16708c640`, 2026-11-28: "yes to both, commit it and restart the server")
 
 ---
 
