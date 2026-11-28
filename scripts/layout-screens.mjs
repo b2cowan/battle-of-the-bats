@@ -247,6 +247,19 @@ async function openGateTeamSheet(page) {
   await page.locator('[role="dialog"][aria-modal="true"]').first().waitFor({ state: 'attached', timeout: 15_000 });
 }
 
+/** A sponsor's window (Sponsorships › Sponsors, and a tournament-only organization's Sponsors page: one list, one window).
+ *  It opens on the sponsor with the most to show where the club fixture has one (Lakeview Insurance: a tournament place
+ *  and a deal, `seed-club-fixture.mjs --tournament-sponsors`), else the list's first row, else (an empty list, as the
+ *  tournament-only fixture org's is on dev) the Add a sponsor window — never the page: a scope that finds no window falls
+ *  back to <body>, so a fallback to the page would pass as a clean window (it did, on the first run, 2026-11-28).
+ *  Opening writes nothing; only the window's Save and Remove do, and neither is pressed. */
+async function openSponsorWindow(page) {
+  const rows = page.locator('li[data-row-list-row] > button[aria-haspopup="dialog"]:visible');
+  const named = rows.filter({ hasText: 'Lakeview Insurance' });
+  const add = page.getByRole('button', { name: 'Add a sponsor', exact: true });
+  await openKitDialogBy(page, await named.count() ? named : await rows.count() ? rows : add);
+}
+
 /** The "?" side panel — the help drawer a work page's header opens (lazy-loaded, portaled to <body>,
  *  sliding in from the right). Waits until the slide has finished, so nothing is measured mid-motion. */
 async function openHelpDrawer(page) {
@@ -1787,6 +1800,10 @@ export const SCREENS = [
   { id: 'admin-sponsorships-deals',    area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/sponsorships` },
   { id: 'admin-sponsorships-packages', area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/sponsorships/packages` },
   { id: 'admin-sponsorships-sponsors', area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/sponsorships/sponsors` },
+  // The sponsor window from that tab, measured alone: its places (the club and a tournament, each with its last day on the
+  // quiet line), its deal and its logo (Public tournament pages Part 4 shipped it without a layout run).
+  { id: 'admin-sponsorships-sponsor-window', area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/sponsorships/sponsors`,
+    interact: openSponsorWindow, scope: '[data-kit-dialog]' },
   { id: 'admin-sponsorships-setup',    area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/sponsorships/setup` },
   { id: 'admin-sponsorships-form',     area: 'families', session: 'repClubOwner', ready: '#form-fixed', path: (c) => `/${c.clubSlug}/admin/sponsorships/setup/form` },
   // Board Ready Stage 5, Part 1: the Events place — its list and the Add an event window. ⚠ HELD until Part 3
@@ -1822,6 +1839,9 @@ export const SCREENS = [
   { id: 'admin-t-branding-look',      area: 'tournaments', session: 'orgOwner', ready: '#section-look', path: (c) => `/${c.tournOrgSlug}/admin/tournaments/branding?section=look&tournamentId=${c.tournamentId}` },
   // A tournament-only organization's Sponsors page (Public tournament pages Part 3): the Sponsors tab's list, tournaments only.
   { id: 'admin-t-sponsors',           area: 'tournaments', session: 'orgOwner', ready: 'input[type="search"]', path: (c) => `/${c.tournOrgSlug}/admin/tournaments/sponsors` },
+  // Its sponsor window, the same window with tournaments only, measured alone.
+  { id: 'admin-t-sponsor-window',     area: 'tournaments', session: 'orgOwner', ready: 'input[type="search"]', path: (c) => `/${c.tournOrgSlug}/admin/tournaments/sponsors`,
+    interact: openSponsorWindow, scope: '[data-kit-dialog]' },
 
   // ── House league (the 2026 Fall season, registration open) ──
   { id: 'admin-house-league',          area: 'house-league', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/house-league` },
