@@ -23,6 +23,7 @@ import frame from '@/components/public/ClubFrame.module.css';
 import kit from '@/components/public/ClubKit.module.css';
 import { friendMaxFor } from '@/lib/league-friends';
 import { getSignedInUser } from '@/lib/two-step-session';
+import { yourSignupPhotos } from '@/lib/club-photo-answers';
 
 /**
  * /family/signup/[registrationId] — "Your sign-up" INSIDE the signed-in app (Signed-in family accounts Stage 4a, Part 6.5;
@@ -65,11 +66,13 @@ export default async function FamilySignupPage({ params }: { params: Promise<{ r
   ]);
   if (!org || !season) notFound();
   const contactEmail = siteContent?.contactEmail ?? null;
-  const [found, pay, signupForm] = await Promise.all([
+  const [found, pay, signupForm, photos] = await Promise.all([
     buildSignupStatus(season, org.name, link.rows, friendMaxFor(org.planId, season.friendRequestsMax)),
     buildLeaguePayView(link.registrationId, contactEmail),
     // Board Ready Stage 4 Part 2: the season's sign-up form as this sign-up stands on it (tab 7).
     familyFormForPage(season, link),
+    // Club Website Stage 3 (3C): the photo answers (never throws; null leaves the block out).
+    yourSignupPhotos(org.id, season.name, link.rows),
   ]);
 
   // Back to the team (one team for these children), or to the family list.
@@ -104,6 +107,7 @@ export default async function FamilySignupPage({ params }: { params: Promise<{ r
           emailShown={link.rows[0]?.guardian_email ? maskEmail(link.rows[0].guardian_email) : null}
           footLine={W.inApp.seeing(mine.children)}
           signupForm={signupForm}
+          photos={photos}
         />
       </PublicPage>
     </div>

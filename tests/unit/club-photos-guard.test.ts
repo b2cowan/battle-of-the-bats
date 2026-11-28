@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
-import { filesUnder, reachableFrom, readSource } from './_source-code.ts';
+import { filesUnder, functionBody, reachableFrom, readCode, readSource } from './_source-code.ts';
 import { clubPhotosOn, photoPolicyInForce, PHOTO_POLICY_VERSION } from '../../lib/club-photos-switch.ts';
 import { servePhoto, PHOTO_RESPONSE_HEADERS } from '../../lib/club-photos-serve.ts';
 import * as W from '../../lib/club-photo-words.ts';
@@ -174,9 +174,70 @@ describe('a coach never learns an answer (the build rule; /legal MUST-FIX 1)', (
     const culprits = COACH_ENTRIES.filter(f => reachableFrom(f).has(ANSWERS));
     assert.fail(`a coach surface reaches the answers: ${culprits.join(', ')}`);
   });
+  // The tryout's answer never reaches the evaluators' scorecards (the tokened scoring page and its route) or the club's
+  // tryout lists (/legal MUST-FIX 1; Session 3C). Only the family's own form writes it, and only through the answers module.
+  const TRYOUT_ENTRIES = SOURCE.filter(f =>
+    f.startsWith('app/tryout-score/') || f.startsWith('app/api/tryout-score/')
+    || /^app\/api\/admin\/rep-teams\/.*\/tryouts\//.test(f) || /^app\/\[orgSlug\]\/admin\/rep-teams\//.test(f)
+    || f.startsWith('components/rep-teams/'));
+  it('no evaluator scorecard, tryout list or tryout screen reaches the answers', () => {
+    assert.ok(TRYOUT_ENTRIES.some(f => f.startsWith('app/tryout-score/')), 'the scorecard page moved: point this guard at it');
+    const culprits = TRYOUT_ENTRIES.filter(f => reachableFrom(f).has(ANSWERS));
+    assert.deepEqual(culprits, [], `a tryout surface reaches the answers: ${culprits.join(', ')}`);
+  });
+  it('the tryout form sends the answer as its own field and the scorecard data never carries it', () => {
+    assert.match(read('components/rep-teams/TryoutRegisterForm.tsx'), /photoAnswer/);
+    for (const f of TRYOUT_ENTRIES.filter(x => x.startsWith('app/tryout-score/') || x.startsWith('app/api/tryout-score/'))) {
+      assert.doesNotMatch(read(f), /photo/i, `${f} mentions photos: the scorecard must never carry the photo answer`);
+    }
+  });
   it('the rule itself never reads an answer, a name or a reason, so a coach screen may ask it for "Held"', () => {
     assert.equal(reachableFrom('lib/club-photos.ts').has(ANSWERS), false);
     assert.doesNotMatch(read('lib/club-photos.ts'), /photo_answers|photo_effective_answer|player_first_name|guardian/);
+  });
+});
+
+describe('the family’s question (Session 3C)', () => {
+  const WRITERS = [
+    'app/api/league/[orgSlug]/[seasonSlug]/register/route.ts',
+    'app/api/rep-teams/[orgSlug]/[teamSlug]/tryouts/[yearId]/register/route.ts',
+    'app/api/league/[orgSlug]/[seasonSlug]/photo-answer/route.ts',
+  ];
+  const answersCode = readCode(ANSWERS);
+  it('a family’s answer is written only through the one family write, which asks "is it asked here" itself (the page is never trusted)', () => {
+    assert.match(functionBody(answersCode, 'appendFamilyPhotoAnswers'), /photoQuestionContact\(/);
+    for (const f of WRITERS) {
+      const code = readCode(f);
+      assert.match(code, /appendFamilyPhotoAnswers\(/, `${f} writes a family’s answer some other way`);
+      assert.doesNotMatch(code, /\bappendPhotoAnswer\b/, `${f} writes through the raw append, which does not ask whether the club asks`);
+    }
+  });
+  it('every page that shows the question reads the same check, which reads the switch', () => {
+    assert.match(functionBody(readCode('lib/club-photos.ts'), 'photoQuestionContact'), /clubPhotosOn\(\)/);
+    for (const f of ['app/[orgSlug]/league/[seasonSlug]/register/page.tsx', 'app/[orgSlug]/teams/[teamSlug]/tryouts/register/page.tsx']) {
+      assert.match(readCode(f), /photoQuestionContact\(/, `${f} shows the question without the check`);
+    }
+    assert.match(functionBody(answersCode, 'yourSignupPhotos'), /photoQuestionContact\(/);
+  });
+  it('Your sign-up’s photo answer has its own path and never takes the teams-made lock (P4, /db trap 4)', () => {
+    const src = readCode('app/api/league/[orgSlug]/[seasonSlug]/photo-answer/route.ts');
+    assert.doesNotMatch(src, /answersOpen|teamsMade/, 'the photo answer must stay changeable after the teams are made');
+    // A family can change its answer at any time while the page works, the season's end included (Privacy 2027-01-11).
+    assert.doesNotMatch(src, /door\.finished|isFinishedLeagueSeason/, 'the photo answer must stay changeable after the season ends');
+    assert.doesNotMatch(read('app/api/league/[orgSlug]/[seasonSlug]/form/answers/route.ts'), /photo/i);
+  });
+  it('a family’s own answer keeps no email (Privacy 2027-01-11: only a written answer keeps one)', () => {
+    assert.match(answersCode, /guardian_email: record\.by === 'club' \?/);
+    assert.match(answersCode, /export type FamilyAnswerRecord = \{ by: 'family' \};/);
+  });
+  it('the saved line names the season and claims nothing the club has not been shown yet (/legal 3C MUST-FIX 3)', () => {
+    const no = W.photoSavedLine('Kestrel Bay', 'Ava', '2027 House League', 'no', 'info@example.test');
+    assert.match(no, /^Saved\. For the 2027 House League,/);
+    assert.doesNotMatch(no, /has been told/);
+  });
+  it('a blank is never written: every writer takes only a Yes or a No', () => {
+    for (const f of WRITERS) assert.match(readCode(f), /photoPickIn\(/, `${f} reads the answer without the one parser`);
+    assert.equal(W.PHOTO_BLANK_COUNTS_AS_NO, 'A blank answer counts as No.');
   });
 });
 

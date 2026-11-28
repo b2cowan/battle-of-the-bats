@@ -12,6 +12,8 @@
  * nothing (that is `lib/club-photo-answers.ts`, which no coach route imports).
  */
 
+import { possessive } from './utils';
+
 /** The question's version. Stored with every answer. */
 export const PHOTO_QUESTION_VERSION = '2026-11-27';
 /** The sender's tick's version. Stored with every photo. */
@@ -59,6 +61,41 @@ export function photoWordsShown(club: string, door: PhotoQuestionDoor): string {
   const parts = [photoQuestionLine(door), photoQuestionBody(club)];
   if (door.kind === 'tryout') parts.push(PHOTO_TRYOUT_NOTE);
   return parts.join('\n\n');
+}
+
+// ── The card's own lines (Session 3C; plan §10, drawing tabs 2–4). Not part of the stored sentence, so no version. ──────
+
+/** Under the house league card: the blank rule, then where to change it (one child or several). */
+export const photoSignupFoot = (children: number): string =>
+  `${PHOTO_BLANK_COUNTS_AS_NO} ${children > 1 ? 'You can change any answer later from Your sign-up.' : 'You can change it later from Your sign-up.'}`;
+
+/** Under the tryout card (R3): a rep family has no Your sign-up page, so the club records a change. */
+export const photoTryoutFoot = (email: string): string =>
+  `${PHOTO_BLANK_COUNTS_AS_NO} To change it later, email ${email} and the club will record the change.`;
+
+/** Your sign-up's Photos block (P4: it stays changeable after the teams are made). */
+export const PHOTO_YOUR_SIGNUP = {
+  heading: 'Photos',
+  // dot-join-ok: the drawn caption under a child's name (tab 4), two items: the answer and when
+  answered: (answer: 'yes' | 'no', on: string): string => `${answer === 'yes' ? 'Yes' : 'No'} · you answered ${on}`,
+  // dot-join-ok: the same two-item caption, for an answer the club recorded from a written one
+  recorded: (answer: 'yes' | 'no', on: string): string => `${answer === 'yes' ? 'Yes' : 'No'} · recorded by the club on ${on}`,
+  blank: 'No answer yet, so it counts as No',
+  answer: 'Answer',
+  window: 'You can change these any time this season.',
+  pickOne: 'Choose Yes or No to save.',
+  failed: 'Your answer wasn’t saved. Please try again.',
+} as const;
+
+/**
+ * The saved line after a change on Your sign-up (plan §10, scoped by /legal's 3C build read MUST-FIX 3): a house league answer
+ * covers that season's photos only — the same child's rep team photos follow the rep answer — so the line names the season.
+ * "and the club has been told" was dropped (nothing tells the club until 3E's Photos screen).
+ */
+export function photoSavedLine(club: string, child: string, season: string, answer: 'yes' | 'no', email: string): string {
+  if (answer === 'yes') return `Saved. For the ${season}, ${club} may show photos that include ${child}.`;
+  return `Saved. For the ${season}, ${possessive(club)} website stops showing photos that include ${child} right away. `
+    + `Posts ${club} already made on its own social media pages are the club’s to take down. To ask for one, email ${email}.`;
 }
 
 /** The coach's tick before a send. */

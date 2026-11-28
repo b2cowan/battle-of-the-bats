@@ -34,6 +34,7 @@ import { answersIn, checkAnswers, onceQuestions, perChildQuestions, signupConsen
 import { checkFileUses, formGoneError, handoversFrom } from '@/lib/club-form-family';
 import { FAMILY_FORM_WORDS as FW_FORM } from '@/lib/club-form-family-words';
 import { previewWriteRefusal } from '@/lib/preview-write-refusal';
+import { appendFamilyPhotoAnswers, photoPickIn, type PhotoAnswer } from '@/lib/club-photo-answers';
 
 export const dynamic = 'force-dynamic';
 
@@ -83,7 +84,7 @@ function str(v: unknown, max?: number): string | null {
   return max ? t.slice(0, max) : t;
 }
 
-type ChildIn = { firstName: string | null; lastName: string | null; dob: string | null; divisionId: string | null; jersey: string | null; position: string | null; notes: string | null; friends: FriendIn[]; answers: AnswerIn[] };
+type ChildIn = { firstName: string | null; lastName: string | null; dob: string | null; divisionId: string | null; jersey: string | null; position: string | null; notes: string | null; friends: FriendIn[]; answers: AnswerIn[]; photo: PhotoAnswer | null };
 
 
 /** A family's reference: eight characters they can read back, to quote to the club (it opens nothing). */
@@ -137,6 +138,7 @@ export const POST = withObservability(async (req: Request,
       firstName: str(c.firstName, 80), lastName: str(c.lastName, 80), dob: str(c.dateOfBirth), divisionId: str(c.divisionId),
       jersey: str(c.jerseyPref, 3), position: str(c.positionPref, 60), notes: str(c.notes, 500), friends: read.friends,
       answers: answersIn(c.answers),
+      photo: photoPickIn(c.photoAnswer),
     };
   });
 
@@ -299,6 +301,19 @@ export const POST = withObservability(async (req: Request,
     });
   }
   const placedKids = results.filter(r => r.id);
+
+  // Club Website Stage 3 (3C, H1): the optional photo answer, one per child placed, written only through the answers module
+  // and on its own path — the sign-up's own answers lock when the teams are made, and this one must not (/db trap 4). The
+  // write asks again whether the club asks (the page's answer is never trusted); a blank is never written, and a failed
+  // write stays blank (counts No).
+  const photoRows = results.flatMap((r, i) => {
+    const photo = kids[i].photo;
+    return r.id && photo
+      ? [{ subject: { leagueRegistrationId: r.id }, answer: photo, door: { kind: 'season' as const, child: kids[i].firstName!, season: season.name } }]
+      : [];
+  });
+  if (photoRows.length > 0) await appendFamilyPhotoAnswers(org.id, org.name, photoRows);
+
   if (placedKids.length === 0) {
     const dup = results.find(r => r.outcome === 'duplicate');
     const failed = results.some(r => r.outcome === 'failed' || r.outcome === 'failed_file');

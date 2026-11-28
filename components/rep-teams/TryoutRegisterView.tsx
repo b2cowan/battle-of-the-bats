@@ -12,7 +12,7 @@ import TryoutRegisterForm from '@/components/rep-teams/TryoutRegisterForm';
  * API, which re-asks the same public rule (a stale form cannot sign up to a season that closed).
  */
 export default function TryoutRegisterView({
-  orgSlug, teamSlug, org, contactEmail, team, season, backHref, privacyPolicyHref,
+  orgSlug, teamSlug, org, contactEmail, team, season, backHref, privacyPolicyHref, photoContact = null,
 }: {
   orgSlug: string;
   teamSlug: string;
@@ -23,6 +23,8 @@ export default function TryoutRegisterView({
   season: { id: string; name: string } | null;
   backHref: string;
   privacyPolicyHref: string | null;
+  /** Club Website Stage 3 (3C): photoQuestionContact's answer, when the photo question is asked. */
+  photoContact?: string | null;
 }) {
   return (
     // A club form in the club page column (club round C2): 640 on the logo edge, never centred. The back link opens the
@@ -87,6 +89,7 @@ export default function TryoutRegisterView({
           yearName={season.name}
           orgName={org.name}
           privacyPolicyHref={privacyPolicyHref}
+          photoContact={photoContact}
         />
       )}
     </PublicPage>

@@ -15,6 +15,8 @@ import { FRIEND_WORDS as FW, type FriendAsked } from '@/lib/league-friends';
 import reg from '@/components/league/register.module.css';
 import { SignupAnswers, SignupRetick } from '@/components/league/YourSignupForm';
 import type { FamilyFormState } from '@/lib/club-form-family';
+import YourSignupPhotos from '@/components/league/YourSignupPhotos';
+import type { YourSignupPhotos as PhotosView } from '@/lib/club-photo-answers';
 
 /**
  * THE FAMILY'S "YOUR SIGN-UP" PAGE (Club Tier Stage 9b-1, Part 5; drawing §5, words HOUSE_LEAGUE_STAGE9B1_COPY.md §9;
@@ -114,6 +116,7 @@ export default function YourSignup({
   footLine = SW.foot,
   wayBack = null,
   signupForm = null,
+  photos = null,
 }: {
   orgSlug: string;
   seasonSlug: string;
@@ -133,6 +136,8 @@ export default function YourSignup({
   footLine?: string;
   /** The emailed page's way back to the app (Stage 4a, Part 6.6, drawing 4.1), once a child on it is on a team. */
   wayBack?: React.ReactNode;
+  /** Club Website Stage 3 (3C, tab 4): the photo answers (`yourSignupPhotos`); null when the club doesn't ask. */
+  photos?: PhotosView | null;
   /** Board Ready Stage 4 Part 2: the season's sign-up form as this sign-up stands on it (null: nothing to show). */
   signupForm?: FamilyFormState | null;
 }) {
@@ -344,6 +349,9 @@ export default function YourSignup({
           {signupForm && (
             <SignupAnswers state={signupForm} orgSlug={orgSlug} seasonSlug={seasonSlug} token={token} club={found.clubName} contact={contactEmail} />
           )}
+
+          {/* Club Website Stage 3 (3C, tab 4, P4): changeable after the teams are made, when the answers above lock. */}
+          {photos && <YourSignupPhotos photos={photos} orgSlug={orgSlug} seasonSlug={seasonSlug} token={token} club={found.clubName} />}
 
           {wayBack}
 

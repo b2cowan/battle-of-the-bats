@@ -13,6 +13,7 @@ import { withObservability } from '@/lib/observability';
 import { clientIpFrom } from '@/lib/rate-limit';
 import { throttlePublicForm, throttlePublicFormRecipient } from '@/lib/public-form-throttle';
 import { previewWriteRefusal } from '@/lib/preview-write-refusal';
+import { appendFamilyPhotoAnswers, photoPickIn } from '@/lib/club-photo-answers';
 
 export const dynamic = 'force-dynamic';
 
@@ -98,6 +99,10 @@ export const POST = withObservability(async (req: Request,
   // receipt is now the only email a tryout ever sends a family.)
   const consentEmailComms     = body.consentEmailComms === true;
   const consentEligibility    = body.consentEligibility === true;
+  // Club Website Stage 3 (3C): the optional photo answer, its own field. It is stored apart from the application (never
+  // on the tryout row, so no scorecard, evaluator or coach read can carry it; /legal MUST-FIX 1), and counts only if the
+  // player is accepted onto this team for this season (R1, in the database).
+  const photoAnswer           = photoPickIn(body.photoAnswer);
   if (!consentDataCollection || !consentEligibility) {
     errors.consent = 'Please confirm the two boxes above before submitting.';
   }
@@ -127,6 +132,13 @@ export const POST = withObservability(async (req: Request,
     consentAt:        new Date().toISOString(),
     consentIp:        clientIpFrom(req),
   });
+
+  if (photoAnswer) { // the write asks whether the club asks the question
+    await appendFamilyPhotoAnswers(org.id, org.name, [{
+      subject: { tryoutRegistrationId: registration.id }, answer: photoAnswer,
+      door: { kind: 'tryout', team: team.name, year: programYear.name },
+    }]);
+  }
 
   void (async () => {
     try {

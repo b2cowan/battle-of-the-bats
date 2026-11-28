@@ -8,6 +8,7 @@ import { orgLinks } from '@/lib/org-links';
 import { clubPageMetadata } from '@/lib/club-page-meta';
 import { teamTryoutPageName } from '../tryout-metadata';
 import PreviewClosedForm from '@/components/public/PreviewClosedForm';
+import { photoQuestionContact } from '@/lib/club-photos';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,6 +33,8 @@ export default async function TeamTryoutRegisterPage({
   // A preview club (Track P): no form, ever. The server refuses the sign-up too (lib/preview-write-refusal.ts).
   if (resolved.org.isPreview) return <PreviewClosedForm clubName={resolved.org.name} homeHref={href()} context={resolved.team.name} />;
   const { org, team, open, contactEmail } = resolved;
+  // Club Website Stage 3 (3C): the optional photo question, only on an open form (the route asks the same again).
+  const photoContact = open ? await photoQuestionContact(org.id) : null;
   return (
     <TryoutRegisterView
       orgSlug={orgSlug}
@@ -42,6 +45,7 @@ export default async function TeamTryoutRegisterPage({
       season={open}
       backHref={href(`/teams/${teamSlug}/tryouts`)}
       privacyPolicyHref={getOrgPrivacyPolicyHref(org)}
+      photoContact={photoContact}
     />
   );
 }

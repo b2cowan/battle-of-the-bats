@@ -64,6 +64,20 @@ export async function orgMayShowPhotos(orgId: string, place: PhotoPlace): Promis
   return place === 'team_page' ? side.repTeams : side.publicSite;
 }
 
+/**
+ * Is the family's photo question asked at this club (Session 3C)? The families' email the question's change lines name when
+ * it is, else null: the switch is on, the plan carries the photo shelf (S1, `module_public_site`), and the club's public
+ * site shows a families' email — a family is never asked for an answer it has no way to change (R3: a rep family changes
+ * it by writing to that address; the saved line on Your sign-up names it). Unlike `orgMayShowPhotos`, a test club is asked:
+ * asking shows nothing, and the build is tried on one. The form's page and the route that writes the answer both ask this.
+ */
+export async function photoQuestionContact(orgId: string): Promise<string | null> {
+  if (!clubPhotosOn()) return null;
+  const [facts, contact] = await Promise.all([effectiveOrgFactsForId(orgId).catch(() => null), clubPublicContact(orgId)]);
+  if (!facts || !contact || !hasModuleEntitlement(facts, 'module_public_site')) return null;
+  return contact;
+}
+
 /** The data half, through the SQL function. A failed read is a no. */
 async function photoMayShowData(photoId: string, place: PhotoPlace): Promise<boolean> {
   const { data, error } = await supabaseAdmin.rpc('photo_may_show', { p_photo_id: photoId, p_place: place });

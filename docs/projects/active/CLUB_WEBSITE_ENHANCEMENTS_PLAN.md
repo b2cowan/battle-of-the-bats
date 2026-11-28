@@ -2013,6 +2013,63 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   `<img>`**). **For 3E:** a club can't yet grant "News and Photos" (no toggle in Manage member or row in the role guide;
   the member API already accepts the key). **For after 3A2 commits:** the switch's day-after test should pass its date to
   `pageVersionInForce(page, today)` (3A2's signature), so one clock decides.
+- 2026-11-27 — **Stage 3 Session 3C built: the family's photo question (Pass 1, behind the switch); committed
+  2026-11-27 (owner: "yes, run /simplify then /review then docs then commit"), after 3B's review fixes in their own commit.** Start conditions held (25 rulings ticked; Milton's answers not in;
+  `GUARDIAN_TIER_ENABLED` absent on production per the 11-22 release record; **no camp sign-ups exist** — mig 556 has
+  events of kind `camp` but no sign-up table — so **the camp card rides with whichever of camps' sign-ups and this
+  stage lands second**; no camp form invented). Built to tabs 2–4: (1) the words' one home gained the card's own lines
+  (`photoSignupFoot`, `photoTryoutFoot`, `PHOTO_YOUR_SIGNUP`, `photoSavedLine`), the versioned question untouched (pin
+  unchanged); (2) `components/public/PhotoQuestionCard.tsx`, the kit's shipped Yes/No (neither picked, "Clear my answer")
+  with the fixed words once at the top; on the house league form after "Documents and agreement", one question per child
+  who will be signed up; the register route writes each placed child's answer through the answers module after
+  placement (fail-closed: a failed row stays blank); (3) Your sign-up's Photos block on both pages (emailed link and the
+  signed-in app; `yourSignupPhotos`) with its own route `photo-answer` — never the teams-made lock (/db trap 4); (4) the
+  tryout form's card after "Before you submit", written into `photo_answers` on the tryout subject, never on the
+  tryout row; (5) help: the "photo release" document suggestion and its search words removed, a staff line about the
+  Photos block added. **Calls made where the spec was silent (said to the owner before building):** "Clear my answer"
+  needs no schema change — it exists only before an answer is saved; a stored answer is changed, never cleared (a No
+  counts the same; /legal: don't build a clear); the question is asked only when `photoQuestionContact` says so (switch
+  on, `module_public_site`, a families' email — never ask for consent the family can't change), test clubs included so
+  it is tried on Kestrel Bay; the club's FULL name in the words (no short name exists; the drawing abbreviated it).
+  **`/marketing` (one pass):** "any answer" (not "either") for several children; the tryout foot names only the email
+  ("…email {email} and the club will record the change."); "recorded by the club on {date}"; help "right away".
+  **`/legal` build read (§9 of `CLUB_WEBSITE_STAGE3_PHOTO_DRAWING_REVIEW.md`), three MUST-FIX, all applied:** a family's
+  own answer keeps NO email (the frozen Privacy keeps one only for a written answer); the answer stays changeable for as
+  long as Your sign-up works, the season's end included (the build had closed it at the season's end — that was this
+  session's own addition, against P4/c1 and the Privacy's "at any time"); the saved line is scoped to the season and no
+  longer says "and the club has been told" ("Saved. For the {season}, {club}'s website stops showing photos that include
+  {child} right away. …") — a house league No does not hold the same child's rep photos. Also applied: no "Clear my
+  answer" in Your sign-up's editor. **Owed to 3E (switch-on gates, from /legal's SHOULDs):** "Record a change" must exist
+  before the switch goes on (the tryout foot promises it); a coach who also holds News and Photos must not see a
+  tryout-form answer before the player is on the roster (else "the coaches and evaluators never see it" is untrue).
+  **Owed to Stage 4:** a house league family whose Your sign-up link has stopped working (30 days after the season)
+  changes its answer by writing to the club, and the Answers view is rep only (R2) — harmless while house league photos
+  have no public place, but Stage 4's news must give the club a way to record it. **Owner/`/legal` questions recorded,
+  not acted on:** the frozen Privacy `2027-01-11` §(What a photo never carries) says "A player's name is never shown with
+  a photo" — /legal suggests "on the club's website" to match the form (a frozen version: a change is the owner's call);
+  /legal's SHOULD to hold the house league card until a place exists contradicts ruled H1, which stands; lawyer's-eye
+  flags: the latest answer wins, so a second guardian with the link can flip a No; the question says "your child" (adult
+  players). **Guards:** `club-photos-guard` 31/31 (adds: no evaluator scorecard, club tryout list or tryout screen
+  reaches the answers; every writer and page asks `photoQuestionContact`; the photo route never takes the lock or the
+  season-end; a family row keeps no email; the saved line names the season). Typecheck clean; the 56 unit files that read
+  the touched files pass (1,712); spelling and dot-join checks clean. Dev: `CLUB_PHOTOS_ENABLED=true` added to
+  `.env.local` (Kestrel Bay: Club plan, families' email set). No migration. Walk owed.
+  **`/simplify`, `/review`, `/docs` (2026-11-27).** /simplify: the "is it asked here" check moved INTO the one family write
+  (`appendFamilyPhotoAnswers` asks `photoQuestionContact` itself and answers 'saved' | 'closed' | 'failed'), so all three
+  routes write through it and none can forget the check (the guard now asserts that structurally, on comment-stripped
+  code); the card split into the one-question `PhotoQuestionField` (Your sign-up's editor uses it, no `bare` mode) and
+  the form card; Your sign-up reads `liveRow` and the answers module's type, reuses the form's Change/Save/Cancel words,
+  skips the read while the switch is off. Skipped: a slimmer opener for the photo route (`openFamilyForm` also reads the
+  form and the teams-made state; a change to shared infrastructure), batching a family's rows into one insert (each child
+  fails on its own today), passing the page's contact into the check. /review (four lenses, nothing above Low): fixed — a
+  `null` body is a 400, not a 500; Save is off while the pick equals the stored answer (else a club-recorded written answer
+  was re-stamped "you answered today"); the block lays its saves over the server's read (a refresh from the page's other
+  editors showed stale rows); the saved line builds the possessive through `possessive()` (the possessive guard). Owner
+  notes, unchanged: a photo write that fails or finds the question closed is silent on the form (fail-closed, the foot
+  says a blank counts as No; a tryout family has no Your sign-up to see it — 3E's Photos screen is where the club sees
+  answers); no per-child cap on Your sign-up's appends (throttled; 3E to decide). /docs: the tryout consent FAQ
+  (`faq-tryout-consent`, rep teams guide) names the optional photo card, kept apart from the application, the list, the
+  export, the scorecards and the evaluators. Guard 31/31; 101 related unit files pass (2,292); full unit run 19,705 pass.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

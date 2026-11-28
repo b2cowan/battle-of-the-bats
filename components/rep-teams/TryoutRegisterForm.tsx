@@ -7,6 +7,8 @@ import { possessive, registrationReference } from '@/lib/utils';
 import styles from './register.module.css';
 import formKit from '@/components/public/ClubForm.module.css';
 import PhoneInput from '@/components/shared/PhoneInput';
+import PhotoQuestionCard, { type PhotoPick } from '@/components/public/PhotoQuestionCard';
+import { photoTryoutFoot } from '@/lib/club-photo-words';
 
 interface Props {
   orgSlug: string;
@@ -17,6 +19,8 @@ interface Props {
   orgName: string;
   /** Privacy-policy URL when the org has one set; null → consent renders without a link. */
   privacyPolicyHref?: string | null;
+  /** Club Website Stage 3 (3C): the families' email when the photo question is asked here, else null (no card). */
+  photoContact?: string | null;
 }
 
 interface FormState {
@@ -44,6 +48,7 @@ export default function TryoutRegisterForm({
   yearName,
   orgName,
   privacyPolicyHref,
+  photoContact = null,
 }: Props) {
   const [form, setForm] = useState<FormState>({
     playerFirstName: '',
@@ -61,6 +66,7 @@ export default function TryoutRegisterForm({
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<SuccessResult | null>(null);
   const [consent, setConsent] = useState({ data: false, email: false, eligibility: false });
+  const [photo, setPhoto] = useState<PhotoPick>(null);
 
   function setConsentField(field: 'data' | 'email' | 'eligibility', value: boolean) {
     const next = { ...consent, [field]: value };
@@ -120,6 +126,8 @@ export default function TryoutRegisterForm({
             consentDataCollection: consent.data,
             consentEmailComms:     consent.email,
             consentEligibility:    consent.eligibility,
+            // Its own field, written only through the answers module; it never reaches a scorecard or a coach (/legal MUST-FIX 1).
+            photoAnswer:           photo ?? undefined, // the card is shown only when asked; the route asks again
           }),
         },
       );
@@ -367,6 +375,13 @@ export default function TryoutRegisterForm({
           </label>
         </div>
       </div>
+
+      {/* ── Club Website Stage 3 (3C, drawing tab 3): its own optional card after the confirmations ── */}
+      {photoContact && (
+        <PhotoQuestionCard club={orgName} idBase="tryout-photo" foot={photoTryoutFoot(photoContact)}
+          questions={[{ key: 'player', value: photo, door: { kind: 'tryout', team: teamName, year: yearName } }]}
+          onChange={(_, v) => setPhoto(v)} />
+      )}
 
       {/* ── Submit ───────────────────────────────────────────────────────── */}
       <div>

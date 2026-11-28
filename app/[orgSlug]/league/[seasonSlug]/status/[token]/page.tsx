@@ -19,6 +19,7 @@ import PublicPage from '@/components/public/PublicPage';
 import kit from '@/components/public/ClubKit.module.css';
 import card from '../EmailMyLinkForm.module.css';
 import { friendMaxFor } from '@/lib/league-friends';
+import { yourSignupPhotos } from '@/lib/club-photo-answers';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,10 +61,12 @@ export default async function YourSignupPage({
   // Board Ready Stage 4 Part 2: the season's sign-up form as this sign-up stands on it (tab 7), read alongside the rest.
   // It never throws (it never breaks the page).
   const signupFormP = link.ok ? familyFormForPage(season, link) : Promise.resolve(null);
+  // Club Website Stage 3 (3C): the photo answers, read alongside (never throws; null leaves the block out).
+  const photosP = link.ok ? yourSignupPhotos(org.id, season.name, link.rows) : Promise.resolve(null);
   const [found, pay] = link.ok
     ? await Promise.all([buildSignupStatus(season, org.name, link.rows, friendMaxFor(org.planId, season.friendRequestsMax)), buildLeaguePayView(link.registrationId, contactEmail)])
     : [null, null];
-  const signupForm = await signupFormP;
+  const [signupForm, photos] = await Promise.all([signupFormP, photosP]);
   // Signed-in family accounts Stage 4a, Part 6.6: the way back to the app, once a child on this sign-up is on a team (tier on only).
   const placed = link.ok ? await placedOnSignup(link.rows, season.status) : [];
 
@@ -92,6 +95,7 @@ export default async function YourSignupPage({
           left={left === '1'}
           wayBack={placed.length > 0 ? <WayBack token={token} kids={placed} /> : null}
           signupForm={signupForm}
+          photos={photos}
         />
       ) : !link.ok && link.ended === 'finished' ? (
         <div className={kit.card}>

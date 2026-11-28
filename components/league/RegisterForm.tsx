@@ -18,6 +18,8 @@ import FriendFields, { FriendCodeRow, friendsToSend, type FriendDraft } from './
 import { FRIEND_WORDS as FW } from '@/lib/league-friends';
 import { answerError, answerName, onceQuestions, perChildQuestions, type AnswerIn, type SignupFormView } from '@/lib/club-form-signup';
 import { FAMILY_FORM_WORDS as QW } from '@/lib/club-form-family-words';
+import PhotoQuestionCard, { type PhotoPick } from '@/components/public/PhotoQuestionCard';
+import { photoSignupFoot } from '@/lib/club-photo-words';
 import { ClubPrivacyLink, DocumentBlock, QuestionField, anyAnswer, anyFile, anyUploading, errorAttrs, firstFileFieldId, toAnswerIn, type AnswerDraft } from './SignupFormFields';
 
 /**
@@ -47,8 +49,10 @@ type Child = {
   more: boolean; friends: FriendDraft[];
   /** The club's per-child questions, by question id. Kept while the block is hidden (a date of birth being corrected). */
   answers: Record<string, AnswerDraft>;
+  /** Club Website Stage 3 (3C): the optional photo answer, neither picked. A blank is never sent (it counts as No). */
+  photo: PhotoPick;
 };
-const blankChild = (key: number): Child => ({ key, firstName: '', lastName: '', dob: '', divisionId: '', jersey: '', position: '', notes: '', more: false, friends: [], answers: {} });
+const blankChild = (key: number): Child => ({ key, firstName: '', lastName: '', dob: '', divisionId: '', jersey: '', position: '', notes: '', more: false, friends: [], answers: {}, photo: null });
 const MAX_CHILDREN = 8;
 
 type Outcome = 'active' | 'pending_review' | 'waitlisted' | 'duplicate' | 'nofit' | 'failed' | 'failed_file';
@@ -86,6 +90,8 @@ interface Props {
   contact: { email: string | null; phone: string | null };
   /** Board Ready Stage 1: friends a family can name per child (0: the question is absent). */
   friendMax: number;
+  /** Club Website Stage 3 (3C): the photo question is asked (the switch, the club's photo shelf, a families' email). */
+  photoQuestion: boolean;
 }
 
 /** The drafts with every choice the form no longer offers taken out (a club removed a choice, or a reload restored an old one). */
@@ -108,7 +114,7 @@ type Kept = {
 };
 
 export default function RegisterForm({
-  orgSlug, orgName, seasonSlug, seasonName, seasonDates, form: firstForm, privacyUrl, askEmailConsent, divisions, season, cutoff, today, contact, friendMax,
+  orgSlug, orgName, seasonSlug, seasonName, seasonDates, form: firstForm, privacyUrl, askEmailConsent, divisions, season, cutoff, today, contact, friendMax, photoQuestion,
 }: Props) {
   const friendKey = useRef(1);
   const orgHref = useOrgHref(orgSlug);
@@ -141,6 +147,8 @@ export default function RegisterForm({
   const health = useMemo(() => new Set(form.questions.filter(q => q.health).map(q => q.id)), [form]);
   const fileQs = useMemo(() => new Set(form.questions.filter(q => q.type === 'file').map(q => q.id)), [form]);
   const forecast = forecastChildren(children.map(c => ({ dob: c.dob, divisionId: c.divisionId })), divisions, season, cutoff, today);
+  // Club Website Stage 3 (3C): the photo question, one per child who will be signed up (none when the club doesn't ask).
+  const photoAsked = photoQuestion ? children.filter((_, i) => forecast[i].kind !== 'nofit') : [];
   const going = forecast.filter(f => f.kind === 'spot' || f.kind === 'waitlist' || f.kind === 'pick' || f.kind === 'needDob').length;
   // Every set of answers on the page: each child's, then the sign-up's own.
   const answerSets = [...children.map(c => c.answers), once];
@@ -268,6 +276,8 @@ export default function RegisterForm({
               friends: friendMax > 0 && shows ? friendsToSend(c.friends) : undefined,
               // The club's questions likewise: kept while hidden, never sent for a child they don't show for.
               answers: shows ? answersOf(c.answers, perChild) : [],
+              // Its own field, written by the route through the answers module; a blank is left out (it counts as No).
+              photoAnswer: c.photo ?? undefined, // the card is shown only when asked; the route asks again
             };
           }),
           once: answersOf(once, onceQs),
@@ -612,6 +622,15 @@ export default function RegisterForm({
             </div>
           )}
         </div>
+      )}
+
+      {/* Club Website Stage 3 (3C, drawing tab 2, H1): its own optional card after Documents and agreement, so an optional
+          answer never sits beside a required tick. One question per child who will be signed up. */}
+      {photoAsked.length > 0 && (
+        <PhotoQuestionCard club={orgName} idBase="signup-photo" foot={photoSignupFoot(photoAsked.length)}
+          questions={photoAsked.map(c => ({ key: String(c.key), value: c.photo,
+            door: { kind: 'season' as const, child: c.firstName.trim() || 'this child', season: seasonName } }))}
+          onChange={(key, v) => setChildren(cs => cs.map(c => (String(c.key) === key ? { ...c, photo: v } : c)))} />
       )}
 
       <div>

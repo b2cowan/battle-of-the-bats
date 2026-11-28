@@ -20,6 +20,7 @@ import { getOrgPrivacyPolicyHref } from '@/lib/privacy-policy';
 import PublicPage from '@/components/public/PublicPage';
 import kit from '@/components/public/ClubKit.module.css';
 import PreviewClosedForm from '@/components/public/PreviewClosedForm';
+import { photoQuestionContact } from '@/lib/club-photos';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,7 +60,7 @@ export default async function RegisterPage({
   // and received, mig 362) and who is waiting. The server decides for real, under the season lock. Read together with the
   // club's contact and (Board Ready Stage 4) the season's sign-up form as a family meets it: the club's questions and the
   // documents families tick (the waiver moved into them), each at the version the page is drawn with.
-  const [rawDivisions, { data: regRows }, siteContent, signupForm] = await Promise.all([
+  const [rawDivisions, { data: regRows }, siteContent, signupForm, photoContact] = await Promise.all([
     getDivisionsForSeason(season.id),
     supabaseAdmin
       .from('league_registrations')
@@ -69,6 +70,8 @@ export default async function RegisterPage({
     // Where a family's questions go (the no-division-fits card): the club's public-site contact, never org.contactEmail.
     getClubSiteContent(org.id),
     registrationOpen ? ensureSeasonForm(season.id).then(signupFormView) : Promise.resolve(null),
+    // Club Website Stage 3 (3C): is the optional photo question asked here? The route asks the same again.
+    registrationOpen ? photoQuestionContact(org.id) : Promise.resolve(null),
   ]);
   const count = (id: string, statuses: string[]) => (regRows ?? []).filter(r => r.division_id === id && statuses.includes(r.status)).length;
   const divisions: FormDivision[] = rawDivisions.map(d => ({
@@ -133,6 +136,7 @@ export default async function RegisterPage({
           today={tournamentToday()}
           contact={{ email: siteContent?.contactEmail ?? null, phone: null }}
           friendMax={friendMaxFor(org.planId, season.friendRequestsMax)}
+          photoQuestion={photoContact !== null}
         />
       )}
     </PublicPage>
