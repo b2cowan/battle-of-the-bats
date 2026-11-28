@@ -1381,6 +1381,8 @@ collected, the bill does not change: R3).
   takes the saved ones) and `changed` when a named partner's practices moved since the window read them.
 - **The window:** the rules under the notice, "+ Add teams at the same time" under them, New schedule's rule row (its
   classes); a line per rule in the existing notice; a rule that can't be saved stops Hand out with an error line and opens.
+  **Moved 2026-11-28** (owner, "build all 5", a design critique of the window): the rules and their door now sit **above**
+  the result, and a good result is a plain line with a check (boxed only when short). Walk §587's wording says so.
 - **⚖ Calls made in the build, for the owner (not drawn):** (1) **a rule added in a division's window must name one of
   its teams** (else, once saved, it would vanish from that window) — amber, "Name at least one U12 team…". (2)
   **Together is the same start at the same venue** (the club's "same building"); **never is overlapping times** (the

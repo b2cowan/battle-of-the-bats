@@ -45,9 +45,12 @@ const newRuleKey = () => `r${++ruleSeq}`;
  * ⚖ A hand-out says what it saw (its slots and teams): when either changed underneath, the server refuses `changed` and
  * the window reads again, so the practices written are the ones the lime counted.
  * ⚖ TEAMS AT THE SAME TIME (Club schedules Stage 3, round 2 Ask 6 A, tab 7): the season's rules under "Hand it to the
- * teams", any division's teams; each rule shown in every division it names; a line per rule in the notice; refused on
+ * teams", any division's teams; each rule shown in every division it names; a line per rule in the result; refused on
  * entry by the same function the server asks (lib/league-practice-rules.ts). Saved by Hand out, with the practices
  * (owner 2026-11-27): Cancel drops what was added. The rules of other divisions ride along unchanged.
+ * ⚖ THE LAYOUT (owner 2026-11-28, "build all 5"): two halves with a divider; the door to more time sits on the first
+ * half's heading; the second half reads settings (the dropdowns, then the rules) and then the answer. A good answer is a
+ * plain line with a check; only a short one is boxed, in amber.
  */
 export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divisionId, divisionName, onClose, onGiveMore, onHandedOut }: {
   orgSlug: string;
@@ -192,7 +195,7 @@ export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divi
   const noTeams = !!read && !empty && read.teams.length === 0;
   const count = plan?.practicesAWeek ?? 0;
 
-  // Stage 3 (note 4): a line per rule in the notice the window already has, worked out as the dropdowns change.
+  // Stage 3 (note 4): a line per rule in the result the window already has, worked out as the settings change.
   const ruleNotes = plan?.kept.map(k => <span key={`rule-${k.index}`}>{RW.kept(k, labelOf, divisionName).join(' ')}</span>) ?? null;
   let result: ReactNode = null;
   if (plan && !empty && !noTeams) {
@@ -209,15 +212,18 @@ export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divi
     } else {
       // The time holds fewer than the pick: the line says so, in amber.
       const fewer = settings && plan.perTeam < settings.practicesAWeek;
-      result = (
-        <div className={`${ck.notice} ${fewer ? ck.noticeWarn : ''} ${p.result}`}>
+      const lines = (
+        <>
           <b>{W.everyTeam(plan.perTeam)}{plan.openAWeek > 0 && <span className={p.desk}> {W.open(plan.openAWeek)}</span>}</b>
           {fewer && <span>{W.notRoomFor(settings.practicesAWeek)}</span>}
           {plan.openAWeek > 0 && <span className={p.phone}>{W.open(plan.openAWeek)}</span>}
           {plan.turns && <span className={p.desk}>{W.turns}</span>}
           {ruleNotes}
-        </div>
+        </>
       );
+      result = fewer
+        ? <div className={`${ck.notice} ${ck.noticeWarn} ${p.result}`}>{lines}</div>
+        : <div className={p.good}><Check size={16} aria-hidden /><div className={p.goodLines}>{lines}</div></div>;
     }
   }
 
@@ -324,7 +330,10 @@ export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divi
       {read && !empty && (
         <>
           <section className={p.section}>
-            <h3 className={p.head}>{W.timeHead(divisionName)}<span className={p.from}>{W.timeFrom}</span></h3>
+            <div className={p.headRow}>
+              <h3 className={p.head}>{W.timeHead(divisionName)}</h3>
+              <button type="button" className={`${ck.link} ${p.headDoor}`} onClick={onGiveMore} disabled={busy}>{W.giveMore(divisionName)}</button>
+            </div>
             <div className={ck.list}>
               {rows.map(r => (
                 <div key={`${r.when}|${r.where}`} className={ck.row}>
@@ -337,7 +346,6 @@ export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divi
                 </div>
               ))}
             </div>
-            <button type="button" className={`${ck.link} ${p.door}`} onClick={onGiveMore} disabled={busy}>{W.giveMore(divisionName)}</button>
           </section>
           <section className={p.section}>
             <h3 className={p.head}>{W.handHead}</h3>
@@ -367,13 +375,13 @@ export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divi
                   </label>
                 </div>
                 {splitFields.length > 0 && <p className={ck.hint}>{W.partsHoldOne(splitFields)}</p>}
-                <div aria-live="polite">{result}</div>
-                {plan && plan.tooShort > 0 && plan.seatsAWeek > 0 && <p className={ck.hint}>{W.tooShort(plan.tooShort)}</p>}
-                {/* Teams at the same time (round 2 tab 7): the rules under the notice, the door under them (note 3). */}
+                {/* Teams at the same time: a setting like the dropdowns, so the rules and their door come before the answer. */}
                 {shownRules.length > 0 && <div className={sch.ruleList}>{shownRules.map(ruleRow)}</div>}
                 {rules.length < MAX_PRACTICE_RULES && (
                   <button type="button" className={`${ck.link} ${p.door}`} disabled={busy} onClick={addRule}>{RW.add}</button>
                 )}
+                <div className={p.answer} aria-live="polite">{result}</div>
+                {plan && plan.tooShort > 0 && plan.seatsAWeek > 0 && <p className={ck.hint}>{W.tooShort(plan.tooShort)}</p>}
               </>
             )}
           </section>

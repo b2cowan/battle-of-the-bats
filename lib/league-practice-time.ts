@@ -685,9 +685,8 @@ function sameTimeStep(p: {
 export const PRACTICE_TIME_WORDS = {
   title: 'Practice time',
   eyebrow: (season: string, division: string) => `${season} · ${division}`,
-  /** "U12's practice time" + the quiet " · from house league's time". */
+  /** "U12's practice time". */
   timeHead: (division: string) => `${possessive(division)} practice time`,
-  timeFrom: ' · from house league’s time',
   giveMore: (division: string) => `+ Give ${division} more time`,
   handHead: 'Hand it to the teams',
   eachPractice: 'Each practice',

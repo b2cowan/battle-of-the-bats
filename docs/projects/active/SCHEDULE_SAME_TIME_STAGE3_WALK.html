@@ -301,8 +301,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "id": "D",
   "title": "House league: the same rule across divisions",
   "job": "League admin · computer width · House league › Practice time",
-  "forText": "In a division’s Practice time the league admin can add Teams at the same time, naming teams of any division. The notice says, per rule, whether it is kept; Cancel drops an unsaved rule; Hand out practices saves it with the practices; the rule shows in every division it names; a rule that names none of this division’s teams, and a rule that can never line up, say so in amber.",
-  "passes": "The notice lines read exactly as quoted, the rule survives a hand-out and shows in the other division, U9 Otters is planned to U12 Hawks’s start once U12 is handed out, and the two amber refusals and the error line read as quoted.",
+  "forText": "In a division’s Practice time the league admin can add Teams at the same time, naming teams of any division. A line under the result says, per rule, whether it is kept; Cancel drops an unsaved rule; Hand out practices saves it with the practices; the rule shows in every division it names; a rule that names none of this division’s teams, and a rule that can never line up, say so in amber.",
+  "passes": "The result lines read exactly as quoted, the rule survives a hand-out and shows in the other division, U9 Otters is planned to U12 Hawks’s start once U12 is handed out, and the two amber refusals and the error line read as quoted.",
   "notIn": "The next-step line after a club send cancels a practice (hand out again, which redoes the whole division): it needs a club send that cancels a practice, which this data does not build. Emails: nothing here sends one; the Tell step is always closed with Not yet.",
   "who": "League admin uat-club-league-admin@uat-rep-club.local, password UATPassword2026!.",
   "where": "http://localhost:3000/uat-rep-club/admin/house-league (season Same time league 2027 › Schedule).",
@@ -311,7 +311,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
     "stop": true,
     "who": "League admin",
     "d": "Sign in as the league admin. Open <b>House league › Same time league 2027 › Schedule<\/b>, choose the division <b>U12<\/b>, and open <b>Tools<\/b> (⋯) › <b>Practice time<\/b>.",
-    "s": "A window <b>Practice time<\/b> over <b>Same time league 2027 · U12<\/b>. Under <b>Hand it to the teams<\/b>: <b>Each practice<\/b> 60 minutes, <b>Teams at once<\/b> 1 per facility, <b>Practices a week<\/b> 1 a week, and the line <b>Every team gets 1 practice a week.<\/b> Under that, <b>+ Add teams at the same time<\/b>. <b>Stop if there is no such season<\/b>: the data was not made."
+    "s": "A window <b>Practice time<\/b> over <b>Same time league 2027 · U12<\/b>. Under <b>Hand it to the teams<\/b>: <b>Each practice<\/b> 60 minutes, <b>Teams at once<\/b> 1 per facility, <b>Practices a week<\/b> 1 a week. Under them, <b>+ Add teams at the same time<\/b>, and under that a plain line with a check mark (no box): <b>Every team gets 1 practice a week.<\/b> <b>Stop if there is no such season<\/b>: the data was not made."
    },
    {
     "who": "League admin",
@@ -326,17 +326,17 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    {
     "who": "League admin",
     "d": "Press the ✓.",
-    "s": "The rule closes into <b>U12 Hawks and U9 Otters at the same time<\/b>. In the notice above it, after “Every team gets 1 practice a week.”, a new line reads <b>U12 Hawks and U9 Otters aren’t at the same time: U9 Otters has no practices yet.<\/b> (U9 has not been handed out, so there is nothing to line up with yet.)"
+    "s": "The rule closes into <b>U12 Hawks and U9 Otters at the same time<\/b>. Below <b>+ Add teams at the same time<\/b>, in the result after “Every team gets 1 practice a week.”, a new line reads <b>U12 Hawks and U9 Otters aren’t at the same time: U9 Otters has no practices yet.<\/b> (U9 has not been handed out, so there is nothing to line up with yet.)"
    },
    {
     "who": "League admin",
     "d": "Press <b>Cancel<\/b>, then open <b>Tools › Practice time<\/b> on U12 again.",
-    "s": "No rule is listed, only <b>+ Add teams at the same time<\/b>: Cancel dropped the unsaved rule, and the notice has no rule line."
+    "s": "No rule is listed, only <b>+ Add teams at the same time<\/b>: Cancel dropped the unsaved rule, and the result has no rule line."
    },
    {
     "who": "League admin",
     "d": "Add the same rule again: <b>+ Add teams at the same time<\/b>, tick <b>U12 Hawks<\/b> then <b>U9 Otters<\/b>, press the ✓.",
-    "s": "The same line <b>U12 Hawks and U9 Otters at the same time<\/b> and the same notice line <b>U12 Hawks and U9 Otters aren’t at the same time: U9 Otters has no practices yet.<\/b>"
+    "s": "The same line <b>U12 Hawks and U9 Otters at the same time<\/b> and the same result line <b>U12 Hawks and U9 Otters aren’t at the same time: U9 Otters has no practices yet.<\/b>"
    },
    {
     "who": "League admin",
@@ -346,12 +346,12 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    {
     "who": "League admin",
     "d": "Open <b>Tools › Practice time<\/b> on U12 again.",
-    "s": "The rule is there, saved: <b>U12 Hawks and U9 Otters at the same time<\/b>, with the same notice line (U9 Otters still has no practices). Close the window with Cancel."
+    "s": "The rule is there, saved: <b>U12 Hawks and U9 Otters at the same time<\/b>, with the same result line (U9 Otters still has no practices). Close the window with Cancel."
    },
    {
     "who": "League admin",
     "d": "Choose the division <b>U9<\/b> and open <b>Tools › Practice time<\/b>.",
-    "s": "The same rule is listed in U9’s window, <b>U12 Hawks and U9 Otters at the same time<\/b>, and the notice reads <b>U12 Hawks and U9 Otters are at the same time every Thursday.<\/b> (U9’s practices are planned to match U12’s as they now stand. Without the rule, U9 Otters would be at 8:00 p.m. every Thursday and U12 Hawks at 6:00 p.m.)"
+    "s": "The same rule is listed in U9’s window, <b>U12 Hawks and U9 Otters at the same time<\/b>, and the result reads <b>U12 Hawks and U9 Otters are at the same time every Thursday.<\/b> (U9’s practices are planned to match U12’s as they now stand. Without the rule, U9 Otters would be at 8:00 p.m. every Thursday and U12 Hawks at 6:00 p.m.)"
    },
    {
     "who": "League admin",
@@ -361,7 +361,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    {
     "who": "League admin",
     "d": "Choose the division <b>U12<\/b> and open <b>Tools › Practice time<\/b> again.",
-    "s": "The notice line has changed from “…has no practices yet” to <b>U12 Hawks and U9 Otters are at the same time every Thursday.<\/b> Close the window with Cancel."
+    "s": "The result line has changed from “…has no practices yet” to <b>U12 Hawks and U9 Otters are at the same time every Thursday.<\/b> Close the window with Cancel."
    },
    {
     "who": "League admin",
@@ -440,7 +440,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
  {
   "id": "12",
   "q": "A division with no practice time yet",
-  "why": "A division with no practice time yet refuses nothing, and the notice says “…has no practices yet”, because there is no time to check against. Walk D step 4 shows the notice."
+  "why": "A division with no practice time yet refuses nothing, and the result says “…has no practices yet”, because there is no time to check against. Walk D step 4 shows the notice."
  },
  {
   "id": "13",

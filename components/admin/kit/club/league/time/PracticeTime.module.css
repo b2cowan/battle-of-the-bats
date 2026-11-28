@@ -1,30 +1,43 @@
 /* Practice time (Club Tier Stage 11b Part 4, frame h1) — the window's own few pieces; rows and fields are the kit's. */
-.section { margin: 0 0 1.25rem; }
-.section:last-child { margin-bottom: 0; }
+/* The two halves (what the division has, then handing it out): a divider and more room between them than inside either. */
+.section { margin: 0; }
+.section:first-of-type { padding-top: 0.35rem; }
+.section + .section { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--home-line); }
 .head {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.75rem;
   font-size: var(--type-body);
   font-weight: 650;
   color: var(--text-primary);
 }
-.from { font-weight: 400; color: var(--text-tertiary); }
+/* The first half's heading, with its door to more time at the other end; the door drops under it on a phone. */
+.headRow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 0.75rem; margin: 0 0 0.6rem; }
+.headRow .head { margin: 0; }
+.headDoor { text-align: left; }
 .door { margin-top: 0.5rem; padding: 0; background: none; border: 0; cursor: pointer; text-align: left; }
 /* Each practice, Teams at once and Practices a week: three across on a desk, two across on a phone (the drawn 390 had
    two fields; the third, ruled 2026-10-27, wraps under them). */
-.grid2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 0.75rem; }
+.grid2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem 0.75rem; margin-bottom: 0.5rem; }
+.grid2 > label { margin: 0; }
 @media (max-width: 640px) {
   .grid2 { grid-template-columns: 1fr 1fr; }
 }
-/* The result: its fact in bold, then the turns. */
+/* The result: its fact in bold, then the turns. Boxed (the kit's notice) when something is short; a good answer is a
+   plain line with a check, so it never reads as one more field. */
+.answer { margin-top: 1rem; }
+.answer:last-child > * { margin-bottom: 0; }
 .result { flex-direction: column; gap: 0.2rem; margin-bottom: 0.5rem; }
-.result b { color: var(--text-primary); font-weight: 650; }
+.good { display: flex; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.5rem; font-size: var(--type-support); line-height: 1.45; color: var(--text-secondary); }
+.good svg { flex-shrink: 0; margin-top: 0.1rem; color: var(--home-olive); }
+.goodLines { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.result b, .good b { color: var(--text-primary); font-weight: 650; }
 /* The drawn short foot and result on a phone (frame h1, 390). */
 .phone { display: none; }
 @media (max-width: 640px) {
   .desk { display: none; }
   .phone { display: inline; }
-  .result .phone { display: block; }
-  .door { min-height: var(--tap-min, 44px); }
+  .result .phone, .good .phone { display: block; }
+  .headRow { flex-direction: column; align-items: flex-start; gap: 0; }
+  .door, .headDoor { min-height: var(--tap-min, 44px); }
 }
 
 /* Tell the families (House League 9d-3, frames c1–c3; the step redrawn 2026-10-31): the opening statement, the list of teams
