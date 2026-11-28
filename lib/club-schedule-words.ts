@@ -1149,9 +1149,10 @@ export const SCHEDULE_SCREEN_WORDS = {
   noBackToBack: 'No back-to-back days for a team',
   removeRule: 'Remove this rule',
   ruleUnfinished: 'Finish this rule, or remove it.',
-  ruleIdle: 'not in use: none of its teams is ticked',
+  /** Its own quiet line under an idle rule's sentence, so it starts a sentence (owner 2026-11-28: no dot). */
+  ruleIdle: 'Not in use: none of its teams is ticked',
   /** A same-time rule is idle under two ticked teams, so one ticked team is not "none" (Stage 3 /marketing pass). */
-  ruleIdleSameTime: 'not in use: it needs two of its teams ticked',
+  ruleIdleSameTime: 'Not in use: it needs two of its teams ticked',
   finishBy: (teams: string, time: string) => `${teams} finish by ${time}`,
   startAfterWords: (teams: string, time: string) => `${teams} start after ${time}`,
   startBetween: (teams: string, after: string, by: string) => `${teams} start after ${after} and finish by ${by}`,

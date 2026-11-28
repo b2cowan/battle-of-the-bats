@@ -1537,7 +1537,7 @@ const orgHelp: HelpPageContent = {
                 <HelpDef term="Never at the same time">No two of them practice at overlapping times, at any venue.</HelpDef>
               </HelpDefs>
               <ul>
-                <li>The rule needs two of its teams ticked. With fewer it reads <em>not in use: it needs two of its teams ticked</em>.</li>
+                <li>The rule needs two of its teams ticked. With fewer it stays in the list in grey, with <em>Not in use: it needs two of its teams ticked</em> under it.</li>
                 <li>A team can&rsquo;t be in a sharing rule and a <strong>Teams at the same time</strong> rule, or in two &ldquo;at the same time&rdquo; rules. Two teams can&rsquo;t be in one rule that puts them together and another that keeps them apart.</li>
                 <li>When a group can never line up, the rule says why in amber (&ldquo;13U A and 11U B can never be at the same time: 11U B is off every Sunday, and all of this schedule&rsquo;s time is on Sundays.&rdquo;), and <strong>Generate drafts</strong> waits until you change the rule or remove it.</li>
                 <li>The drafts try; they never promise. Each draft card says how often the rule held (&ldquo;13U AA and 9U AA at the same time on 8 of 10 Sundays&rdquo;). On the schedule&rsquo;s page the line about open slots adds &ldquo;13U AA and 9U AA weren&rsquo;t at the same time every week.&rdquo;, and <strong>Open slots and short teams</strong> lists each Sunday they were apart with its reason (&ldquo;9U AA is off that day: school trip&rdquo;) and <strong>Change the rules</strong>.</li>

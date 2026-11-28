@@ -173,6 +173,8 @@
 .ruleUnfinished { flex: 1; min-width: 0; font-size: var(--type-body); color: var(--home-amber); overflow-wrap: anywhere; }
 /* A rule naming only unticked teams: kept, read quietly, never sent. */
 .ruleIdle { flex: 1; min-width: 0; font-size: var(--type-body); color: var(--text-tertiary); overflow-wrap: anywhere; }
+/* Why it isn't in use: its own quiet line under the sentence, never joined to it by a dot. */
+.ruleWhy { display: block; margin-top: 0.1rem; font-size: var(--type-support); line-height: 1.4; }
 .ruleTitle { flex: 1; min-width: 0; font-size: var(--type-body); font-weight: 700; color: var(--text-primary); }
 .rulePencil {
   display: inline-flex; align-items: center; justify-content: center; flex: none;

@@ -1741,11 +1741,15 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
     const title = W.ruleKinds[r.kind].title;
     if (openRule !== r.key) {
       // A same-time rule the window refuses reads in amber, "{title}: …" — the half-filled rule's pattern (n-2).
-      // dot-join-ok: the idle rule's quiet caption, two items (its sentence and why it isn't in use), unchanged since 11c
-      const said = !r.whole ? `${title}: ${W.ruleUnfinished}` : r.held ? `${title}: ${r.held.short}` : r.idle ? `${r.words} · ${r.kind === 'sameTime' ? W.ruleIdleSameTime : W.ruleIdle}` : r.words;
+      // An idle rule keeps its sentence as the line and says why it isn't in use on a quiet line under it — two
+      // facts, never one line joined by a dot (TABLE_AND_LIST_STANDARD, owner 2026-11-28: "fix it now with no dot").
+      const idleWhy = r.whole && !r.held && r.idle ? (r.kind === 'sameTime' ? W.ruleIdleSameTime : W.ruleIdle) : null;
+      const said = !r.whole ? `${title}: ${W.ruleUnfinished}` : r.held ? `${title}: ${r.held.short}` : idleWhy ? `${r.words}. ${idleWhy}` : r.words;
       return (
         <div key={r.key} className={sch.ruleLine}>
-          <span className={!r.whole || r.held ? sch.ruleUnfinished : r.idle ? sch.ruleIdle : sch.ruleSentence}>{said}</span>
+          <span className={!r.whole || r.held ? sch.ruleUnfinished : r.idle ? sch.ruleIdle : sch.ruleSentence}>
+            {idleWhy ? <>{r.words}<span className={sch.ruleWhy}>{idleWhy}</span></> : said}
+          </span>
           <button type="button" className={sch.rulePencil} aria-label={W.editRule(said)} onClick={() => setOpenRule(r.key)}>
             <Pencil size={15} aria-hidden />
           </button>

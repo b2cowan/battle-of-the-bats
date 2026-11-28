@@ -243,6 +243,9 @@ describe('10 · New schedule, round two: three questions, rules as sentences, sh
     assert.equal(rules.match(/aria-hidden \/>\{W\.addRule\}/g)?.length, 1, 'one Add a rule');
     // A same-time rule the window refuses (Stage 3, n-2) reads as a half-filled rule does.
     assert.match(code, /className=\{!r\.whole \|\| r\.held \? sch\.ruleUnfinished : r\.idle \? sch\.ruleIdle : sch\.ruleSentence\}/);
+    // An idle rule's reason is its own quiet line under the sentence, never joined to it by a dot (owner 2026-11-28).
+    assert.match(code, /\{r\.words\}<span className=\{sch\.ruleWhy\}>\{idleWhy\}<\/span>/);
+    assert.doesNotMatch(code, /\$\{r\.words\} · /, 'no dotted idle line');
     assert.match(code, /data-escape-owner=\{adding \? '' : undefined\}/, 'the menu answers Escape, never the whole window');
     assert.match(code, /aria-label=\{W\.editRule\(said\)\}/);
     assert.match(code, /aria-label=\{W\.ruleDone\}/, 'the ✓ in the pencil’s spot');
