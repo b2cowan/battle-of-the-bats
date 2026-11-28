@@ -85,10 +85,15 @@ function mapOrganization(row: OrganizationRow): Organization {
 }
 
 export async function getOrganizationBySlugForServer(slug: string): Promise<Organization | null> {
+  return readOrganizationForServer('slug', slug);
+}
+
+/** One read of an organization, by its slug or its id, with its entitlement grants applied. Null when there is none. */
+async function readOrganizationForServer(column: 'slug' | 'id', value: string): Promise<Organization | null> {
   const { data, error } = await supabaseAdmin
     .from('organizations')
     .select('*')
-    .eq('slug', slug)
+    .eq(column, value)
     .maybeSingle<OrganizationRow>();
 
   if (error || !data) return null;
@@ -96,4 +101,9 @@ export async function getOrganizationBySlugForServer(slug: string): Promise<Orga
     tournamentLimit: data.tournament_limit,
     teamLimit: data.team_limit,
   });
+}
+
+/** The same organization read by its id (a sender that holds only a tournament's `org_id`). */
+export async function getOrganizationByIdForServer(id: string): Promise<Organization | null> {
+  return readOrganizationForServer('id', id);
 }

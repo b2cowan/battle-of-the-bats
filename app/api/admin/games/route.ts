@@ -1149,6 +1149,7 @@ export const PATCH = withObservability(async (req: Request) => {
         orgContactEmail: ctx.org.contactEmail ?? null,
         tournamentId: bulkTournamentId,
         affectedTeamIds,
+        org: ctx.org,
       }).catch((e) => console.error('[games] game-day reminder re-sync failed (non-fatal):', e));
 
       // B2.3 — queue the same per-team schedule-change notices the single-game path raises, so a

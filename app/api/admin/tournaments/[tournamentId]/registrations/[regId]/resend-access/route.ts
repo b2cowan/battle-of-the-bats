@@ -6,6 +6,7 @@ import { getAuthContextWithScope, forbidden, scopeGuard, unauthorized } from '@/
 import { hasCapability } from '@/lib/roles';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
+import { tournamentMailFaceFor } from '@/lib/club-email-context';
 import { resolveTrustedAppOrigin } from '@/lib/app-origin';
 
 type RouteParams = { params: Promise<{ tournamentId: string; regId: string }> };
@@ -62,6 +63,8 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
   const joinUrl = `${origin}/coaches/join?registrationId=${encodeURIComponent(regId)}&next=${encodeURIComponent('/coaches/tournaments')}`;
   const loginUrl = `${origin}/auth/login?next=${encodeURIComponent('/coaches/tournaments')}`;
 
+  const face = await tournamentMailFaceFor(tournamentId, ctx.org);
+
   // An invite-only event (the free tournament tier, B3): "Resend the invitation" sends the invitation to claim the team.
   if (runsInviteOnlyEvents(ctx.org.planId)) {
     const division = (team as { divisions?: { name?: string } | { name?: string }[] | null }).divisions;
@@ -73,8 +76,8 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
         teamInvitationHtml({
           teamName: team.name, coachName: team.coach ?? '', divisionName, tournamentName: tournament.name,
           registrationId: regId, coachEmail: email,
-        }),
-        { kind: 'team_invitation', orgId: ctx.org.id, askedBy: ctx.user.id },
+        }, face?.club),
+        { kind: 'team_invitation', orgId: ctx.org.id, askedBy: ctx.user.id, ...face?.sendOpts },
       );
     } catch (err) {
       console.error('[resend-access] invitation send failed:', err);
@@ -93,8 +96,8 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
         tournamentName: tournament.name,
         joinUrl,
         loginUrl,
-      }),
-      { kind: 'coach_access_reminder', orgId: ctx.org.id, askedBy: ctx.user.id },
+      }, face?.club),
+      { kind: 'coach_access_reminder', orgId: ctx.org.id, askedBy: ctx.user.id, ...face?.sendOpts },
     );
   } catch (err) {
     console.error('[resend-access] email send failed:', err);

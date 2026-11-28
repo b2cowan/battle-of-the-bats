@@ -1,7 +1,7 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { escapeHtml, sendEmail } from './email';
-import { systemMailFace } from './club-email-context';
+import { systemMailFace, tournamentMailFace } from './club-email-context';
 import { warmEmailButton, warmEmailDocument, warmEmailHeading, warmEmailParagraph, warmEmailSmall } from './email-envelope-warm';
 import { formatStoredDate } from './timezone';
 import { loadTeamPayFacts } from './team-pay-facts';
@@ -117,10 +117,8 @@ async function sendLeagueReceipt(op: OnlineForEmail): Promise<void> {
 async function sendReceipt(op: OnlineForEmail): Promise<void> {
   const facts = await loadTeamPayFacts(op.team_id!);
   if (!facts) return;
-  const face = await systemMailFace({
-    id: facts.org.id, name: facts.org.name, logoUrl: facts.org.logoUrl ?? null,
-    themePreset: facts.org.themePreset ?? null, themePrimary: facts.org.themePrimary ?? null, themeAccent: facts.org.themeAccent ?? null,
-  });
+  // Public tournament pages, Ask 12 (ask 2): a team's fee email wears the event's page look, not the organization's.
+  const face = await tournamentMailFace(facts.org, facts.tournament);
   const receiptNo = receiptLabel(op.receipt_no ?? '');
   // Board Ready leftover 6: no button at all while the club has the link stopped (a payment begun before the stop still
   // lands, and its receipt must not hand back a live link). The receipt itself is in the email.
@@ -166,10 +164,7 @@ export async function sendRefundEmail(refundId: string, extra?: { lead?: string;
     if (!op?.payer_email || !op.team_id) return;
     const facts = await loadTeamPayFacts(op.team_id);
     if (!facts) return;
-    const face = await systemMailFace({
-      id: facts.org.id, name: facts.org.name, logoUrl: facts.org.logoUrl ?? null,
-      themePreset: facts.org.themePreset ?? null, themePrimary: facts.org.themePrimary ?? null, themeAccent: facts.org.themeAccent ?? null,
-    });
+    const face = await tournamentMailFace(facts.org, facts.tournament);
     const test = !op.livemode;
     const block: RefundBlockInput = {
       refundCents: Math.round(Number(r.amount) * 100), bank: op.rail === 'bank_debit', cardBrand: op.card_brand, cardLast4: op.card_last4,
@@ -239,10 +234,7 @@ export async function sendTeamPayLink(
   if (!payLink) return { error: 'Pay links aren’t set up on this server.' };
   // Owner ruling 5 (2026-10-27): after a lost card dispute the reminders leave the team out; one send asks first.
   if (opts.askIfLost && await teamLostDispute(teamId)) return { error: DISPUTE_WORDS.sendAnywayBody(true), disputeLost: 'ask' };
-  const face = await systemMailFace({
-    id: facts.org.id, name: facts.org.name, logoUrl: facts.org.logoUrl ?? null,
-    themePreset: facts.org.themePreset ?? null, themePrimary: facts.org.themePrimary ?? null, themeAccent: facts.org.themeAccent ?? null,
-  });
+  const face = await tournamentMailFace(facts.org, facts.tournament);
   const owed = (facts.fee.totalFeeAmount ?? 0) - facts.totalPaid;
   const how = ((facts.tournament.settings ?? {}) as { payment_instructions?: string }).payment_instructions?.trim() || null;
   const html = warmEmailDocument([

@@ -28,6 +28,8 @@ import { PLAN_CONFIG } from '@/lib/plan-config';
 import { VERIFICATION_NEXT_STEP } from '@/lib/verification-next-step';
 import { registrationEmailSubject } from '@/lib/registration-email-plan';
 import { INVITATION_EMAIL_WORDS } from '@/lib/invite-only-words';
+import { resolveTournamentLook, type LookOrg, type LookTournament } from '@/lib/tournament-look';
+import { tournamentBandFacts } from '@/lib/email-club-identity';
 
 // Sample "amount due" line (deposit-first), as the acceptance email now shows (J5-063).
 const SAMPLE_FEE_LINE = acceptanceFeeLine({
@@ -356,6 +358,56 @@ const PLAN: Preview[] = [
   },
 ];
 
+// ── A tournament's emails wear its page's look (Public tournament pages, Ask 12; drawing
+// https://claude.ai/artifact/XoAHFvBHaZPk8NtaJaeH7C). The band through the same two calls the send makes
+// (`resolveTournamentLook` → `tournamentBandFacts`), on the accepted email with Pay now: one lime, the dashboard quiet.
+// No logo here (none is uploaded in a preview), so each band shows the tournament's initials.
+const LOOK_ORG = {
+  planId: 'club', subscriptionStatus: 'active', enabledAddons: [],
+  themePreset: 'forest', themePrimary: undefined, themeAccent: undefined, themeFont: 'dm-serif',
+  logoUrl: null, tournamentLookPolicy: 'club_default',
+} as unknown as LookOrg;
+const NO_COLOURS: LookTournament = { themePreset: null, themePrimary: null, themeAccent: null, themeFont: null, logoUrl: null };
+const ORGANIZER = 'Riverside Minor Ball';
+// A sample tournament's own saved colours (the drawing's): data an organizer typed, not our UI's.
+const SAMPLE_PINK = '#E0457B'; /* token-exempt: a sample tournament's saved colour, data not UI */
+const SAMPLE_PINK_SOFT = '#FFD1E0'; /* token-exempt: a sample tournament's saved accent, data not UI */
+const SAMPLE_PALE_GOLD = '#F2D16B'; /* token-exempt: the drawing's pale gold, a tournament's saved colour */
+const LONG_NAME = 'The Greater Toronto Area Fall Invitational Classic for U11 to U15 Girls 2027';
+
+function lookCase(id: string, label: string, trigger: string, org: LookOrg, t: LookTournament, tournamentName = S.tournamentName): Preview {
+  const band = tournamentBandFacts(resolveTournamentLook(org, t), { tournament: tournamentName, organizer: ORGANIZER }, null);
+  return {
+    id, label, trigger,
+    subject: 'Your Team Has Been Accepted — ' + S.teamName,
+    html: acceptanceHtml({
+      teamName: S.teamName, coachName: S.coachName, divisionName: S.divisionName, tournamentName, teamId: S.teamId,
+      contactEmail: S.contactEmail, coachEmail: S.coachEmail, feeLine: SAMPLE_FEE_LINE,
+      paymentInstructions: S.paymentInstructions, payUrl: 'https://dev.fieldlogichq.ca/pay/sample',
+    }, band),
+  };
+}
+
+const TOURNAMENT_LOOK: Preview[] = [
+  lookCase('look-club', 'A club tournament with no colours of its own: the club’s band',
+    'A Club-plan event under “Use the club’s look by default”, nothing saved on the event.', LOOK_ORG, NO_COLOURS),
+  lookCase('look-own', 'A club tournament with its own colours',
+    'The same club, the event saved its own pink: its own colours (or the club’s under “Always the club’s look”).',
+    LOOK_ORG, { ...NO_COLOURS, themePrimary: SAMPLE_PINK, themeAccent: SAMPLE_PINK_SOFT }),
+  lookCase('look-plus-plain', 'Tournament Plus, no colours saved: the page’s navy band',
+    'A Tournament Plus event with nothing saved wears its page’s FieldLogicHQ navy band with its initials (ruled 2026-11-28).',
+    { ...LOOK_ORG, planId: 'tournament_plus' } as LookOrg, NO_COLOURS),
+  lookCase('look-free', 'A free event: the plain card',
+    'The free plan has no tournament branding: no band. The From and the Reply-To are the organizer’s all the same.',
+    { ...LOOK_ORG, planId: 'tournament' } as LookOrg, { ...NO_COLOURS, themePrimary: SAMPLE_PINK }),
+  lookCase('look-pale-gold', 'A pale gold band: the name turns near-black',
+    'An event whose colour is too pale for white words: the fill is kept, the name and initials go near-black, a darker rule.',
+    LOOK_ORG, { ...NO_COLOURS, themePrimary: SAMPLE_PALE_GOLD }),
+  lookCase('look-long-name', 'A long name wraps in full',
+    'A 76-character tournament name: the band grows a line; nothing is cut.', LOOK_ORG,
+    { ...NO_COLOURS, themePrimary: SAMPLE_PINK, themeAccent: SAMPLE_PINK_SOFT }, LONG_NAME),
+];
+
 function EmailCard({ p }: { p: Preview }) {
   return (
     <section id={p.id} style={{ marginBottom: '2.5rem', scrollMarginTop: '1rem' }}>
@@ -379,6 +431,7 @@ export default function CoachEmailPreviewPage() {
   const groups: Array<{ title: string; note: string; items: Preview[] }> = [
     { title: 'Automatic — fired by organizer actions', note: 'These send on their own when the organizer acts (accept, mark paid, publish, complete).', items: AUTOMATIC },
     { title: 'Organizer-initiated', note: 'These only send when the organizer chooses to send them.', items: ORGANIZER_INITIATED },
+    { title: 'A tournament’s look', note: 'Every email to a team wears the event page’s band; here on the accepted email. From “Riverside Minor Ball via FieldLogicHQ”, replies to the tournament’s contact.', items: TOURNAMENT_LOOK },
     { title: 'To the organizer', note: 'Not a coach email: what the organizer receives about a registration.', items: TO_THE_ORGANIZER },
     { title: 'Account emails', note: 'Everyone’s: confirming a new account and resetting a password. They wear the warm envelope.', items: ACCOUNT },
     { title: 'Plan and billing', note: 'To the owner: a plan that ends on its renewal date, its reminder, keeping it, and the plan’s end.', items: PLAN },
@@ -391,7 +444,7 @@ export default function CoachEmailPreviewPage() {
         Every coach-facing email rendered with sample data — for review only (nothing is sent). Dev-only.
       </p>
       <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem 0.75rem', fontSize: '0.82rem', marginBottom: '2rem' }}>
-        {[...AUTOMATIC, ...ORGANIZER_INITIATED, ...TO_THE_ORGANIZER].map(p => (
+        {[...AUTOMATIC, ...ORGANIZER_INITIATED, ...TOURNAMENT_LOOK, ...TO_THE_ORGANIZER].map(p => (
           <a key={p.id} href={'#' + p.id} style={{ color: '#D9F99D', textDecoration: 'none' }}>{p.label}</a>
         ))}
       </nav>

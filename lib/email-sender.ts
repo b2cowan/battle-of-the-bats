@@ -24,6 +24,7 @@ import { isPreviewOrgId } from '@/lib/preview-org-server';
 import { isAddressStopped } from '@/lib/email-address-stops';
 import { insertAtWarmCardEnd, warmUnsubscribeFooterHtml } from '@/lib/email-envelope-warm';
 import { isUndeliverableAddress } from '@/lib/email-undeliverable';
+import { fromHeaderFor } from '@/lib/email-club-identity';
 
 const RESEND_API = 'https://api.resend.com/emails';
 const FROM = process.env.RESEND_FROM ?? 'FieldLogicHQ <hello@fieldlogichq.ca>';
@@ -32,6 +33,9 @@ function htmlToText(html: string): string {
   return html
     // A whole-document email (the warm envelope) has a head with a style block: none of it is words.
     .replace(/<head\b[\s\S]*?<\/head>/i, '')
+    // A tournament band's tile (its initials or logo; the game-day reminder, Public tournament pages Ask 12) is a picture
+    // of the name beside it, not words, as lib/email-plain-text.ts leaves it out. No email of our own carries one.
+    .replace(/<td\b[^>]*\bdata-fl-tile=[^>]*>[\s\S]*?<\/td>/gi, '')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/p>/gi, '\n\n')
     .replace(/<\/div>/gi, '\n')
@@ -83,6 +87,13 @@ export interface SendEmailOptions {
    * emails — no cron required.
    */
   scheduledAt?: string;
+  /**
+   * A tournament's email to a team sent through here (the game-day reminder; Public tournament pages, Ask 12): the
+   * sender name in front of our own address ("{Organizer} via FieldLogicHQ", `tournamentMailFace(...).sendOpts`) and
+   * where a reply goes (null: nowhere). Both absent → FieldLogicHQ's own From and contact, as all our own email sends.
+   */
+  fromName?: string | null;
+  replyTo?: string | null;
 }
 
 export type SendResult = 'sent' | 'suppressed' | 'failed';
@@ -103,6 +114,8 @@ export async function sendMarketingEmail(opts: SendEmailOptions): Promise<SendRe
     skipOptOutCheck = false,
     recipientUserId,
     scheduledAt,
+    fromName,
+    replyTo,
   } = opts;
 
   // ── 0. Preview-club outbound silence ─────────────────────────────────────────
@@ -197,12 +210,14 @@ export async function sendMarketingEmail(opts: SendEmailOptions): Promise<SendRe
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: FROM,
+        from: fromHeaderFor(FROM, fromName),
         to: toName ? `${toName} <${toEmail}>` : toEmail,
         subject,
         html: htmlWithFooter,
         text: htmlToText(htmlWithFooter),
-        reply_to: FIELDLOGICHQ_CONTACT_EMAIL,
+        // Absent → our contact (our own mail). A tournament face's null (the coaches switch off and no public contact) sends
+        // no Reply-To, as sendEmail does: the switched-off contact is never named, and a reply goes to the From address.
+        ...(replyTo === undefined ? { reply_to: FIELDLOGICHQ_CONTACT_EMAIL } : replyTo ? { reply_to: replyTo } : {}),
         // A transactional send carries no footer link and no header; every other one gives the mail client its own button.
         ...(!skipOptOutCheck && unsubscribeUrl ? { headers: oneClickUnsubscribeHeaders(unsubscribeUrl) } : {}),
         ...(scheduledAt ? { scheduled_at: scheduledAt } : {}),

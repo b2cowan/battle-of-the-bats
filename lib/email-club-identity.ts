@@ -14,6 +14,7 @@
  */
 import { clubColourRoles } from './club-colour-roles';
 import { clubInitials } from './club-site';
+import type { TournamentLook } from './tournament-look';
 
 /** The plain facts of a club an email needs. Everything but the name is optional: a club that never chose a colour or a logo gets the defaults. */
 export interface ClubEmailFacts {
@@ -24,10 +25,15 @@ export interface ClubEmailFacts {
   themePreset?: string | null;
   themePrimary?: string | null;
   themeAccent?: string | null;
+  /** Who the foot's "the software {X} uses" names, when the band names something else (a tournament's band names the
+   *  tournament; its foot names the organizer — Public tournament pages, Ask 12, ask 4). Absent → the band's name. */
+  organizerName?: string | null;
 }
 
 export interface ClubBand {
   name: string;
+  /** The name the foot line reads: the organizer's, else the band's own (every club family email). */
+  organizer: string;
   fill: string;
   onFill: string;
   /** The thin rule under the band, or null when it would only repeat the fill (or sit above the email's one lime button). */
@@ -88,7 +94,9 @@ export function isLimeLike(hex: string): boolean {
 /** The band's parts for a club. Never throws: a club with no colours, no logo or an odd name still gets a readable band. */
 export function clubBand(facts: ClubEmailFacts, opts: { storageHost?: string | null } = {}): ClubBand {
   // Invisible formatting characters (right-to-left overrides, zero-width marks) are dropped so a name cannot reorder what is round it.
-  const name = facts.name.replace(/\p{Cf}/gu, '').trim();
+  const clean = (s: string | null | undefined) => (s ?? '').replace(/\p{Cf}/gu, '').trim();
+  const name = clean(facts.name);
+  const organizer = clean(facts.organizerName) || name;
   const roles = clubColourRoles(facts.themePreset, facts.themePrimary, facts.themeAccent);
 
   const size = facts.logoSize;
@@ -108,6 +116,7 @@ export function clubBand(facts: ClubEmailFacts, opts: { storageHost?: string | n
   const accent = roles.accent.toUpperCase() === roles.fill.toUpperCase() || isLimeLike(roles.accent) ? null : roles.accent;
   return {
     name,
+    organizer,
     fill: roles.fill,
     onFill: roles.onFill,
     accent,
@@ -117,6 +126,40 @@ export function clubBand(facts: ClubEmailFacts, opts: { storageHost?: string | n
     logo,
     ink: roles.ink,
   };
+}
+
+/**
+ * A tournament email's band facts (Public tournament pages, Ask 12): the page's own look, already resolved by
+ * `resolveTournamentLook` (lib/tournament-look.ts — the one rule; nothing here re-decides it), named for the TOURNAMENT
+ * (ask 4) with the organizer kept for the foot. A plan without tournament branding (`neutral`, the free plan) gets no band
+ * at all: null, and the email is the plain card (ask 6). Tournament Plus with nothing saved (`plain`) is the page's own
+ * FieldLogicHQ navy band with the event's logo or initials (owner 2026-11-28, ruled A). The logo is the look's — the
+ * tournament's, else the club's — and shows only once its size is known (`logoSize`), else the tournament's initials.
+ */
+export function tournamentBandFacts(
+  look: TournamentLook,
+  names: { tournament: string; organizer: string },
+  logoSize: ClubEmailFacts['logoSize'],
+): ClubEmailFacts | null {
+  if (look.source === 'neutral') return null;
+  return {
+    name: names.tournament,
+    organizerName: names.organizer,
+    logoUrl: look.logoUrl,
+    logoSize,
+    themePreset: look.preset,
+    themePrimary: look.primary,
+    themeAccent: look.accent,
+  };
+}
+
+/**
+ * A From header: a sender name in front of `from`'s own address (the part inside <>, or the whole value when it has
+ * none), or `from` as it is with no name. The one build both senders use (lib/email.ts, lib/email-sender.ts). The name
+ * is already cleaned (`familySenderName`), so it is safe inside the quotes.
+ */
+export function fromHeaderFor(from: string, fromName?: string | null): string {
+  return fromName ? `"${fromName}" <${(from.match(/<([^>]+)>/)?.[1] ?? from).trim()}>` : from;
 }
 
 /** The platform's name that closes every family sender name. It is always present: a club's name is never the whole sender. */

@@ -29,6 +29,7 @@ import type { EmailKind } from '@/lib/email-kinds';
 import { warmEmailDocument } from '@/lib/email-envelope-warm';
 import { familySenderName, type ClubEmailFacts, type FamilyMailFace } from '@/lib/email-club-identity';
 import { accountNoticeFootnoteHtml } from '@/lib/family-mail-footer';
+import type { MailFace } from '@/lib/club-email-context';
 import {
   renderHeadingAndBody,
   fillSubjectTokens,
@@ -167,6 +168,9 @@ export async function renderResolvedEmail(opts: {
   alwaysRenderFromTemplate?: boolean;
   /** A family email's club, footnote and reply line, for a customised template (the builders' own default already wears them). */
   family?: FamilyTemplateFace;
+  /** A tournament email's band alone (Public tournament pages, Ask 12): a customised template wears it, with no family
+   *  footnote. The builder's own default already wears it. Ignored beside `family`. */
+  club?: ClubEmailFacts | null;
   /** Words a template must NOT change, rendered by code after the operator's body when it is customised (the caller's default
    *  already holds them): the purchase email's figures, cancel and refund lines (GST/HST 6.4, /legal 6). */
   fixedHtml?: string;
@@ -188,7 +192,7 @@ export async function renderResolvedEmail(opts: {
     return { subject: fallback.subject, html: fallback.html, source: 'default' };
   }
 
-  const face = familyTemplateParts(opts.family);
+  const face = opts.family ? familyTemplateParts(opts.family) : { club: opts.club ?? undefined };
   // The fixed words go after the operator's body, before a family email's own foot.
   const fixed = opts.fixedHtml ? { footerHtml: [opts.fixedHtml, face.footerHtml].filter(Boolean).join('\n') } : {};
   const html = renderPlatformEmailHtml({
@@ -215,6 +219,18 @@ export async function renderResolvedEmail(opts: {
  * `vars` must use the template's declared token names (see the migration-083 seed's
  * `variables` array), which occasionally differ from the builder's param names.
  */
+/** The face a transactional email wears: a family's, a tournament's, or none — never both. */
+type TransactionalFace =
+  /** A FAMILY email (a registration email, the tryout receipt): the club it wears, why it was sent and where a reply goes. It also names the sender in the inbox. */
+  | { family?: FamilyTemplateFace; tournament?: undefined }
+  /**
+   * A TOURNAMENT email to a team (Public tournament pages, Ask 12): `tournamentMailFace`'s band and its own From and
+   * Reply-To, no family footnote. ⚠ Never re-derive the From from the band: a tournament band is named for the
+   * TOURNAMENT, and the sender is the organizer (`sendOpts`). Null (a face that could not be read) is the plain card with
+   * today's From.
+   */
+  | { tournament?: Pick<MailFace, 'club' | 'sendOpts'> | null; family?: undefined };
+
 export async function sendTransactionalEmail(opts: {
   /** The template's key, which is also the email's kind (lib/email-kinds.ts; Support console Stage 5, Q8). */
   key: EmailKind;
@@ -222,8 +238,6 @@ export async function sendTransactionalEmail(opts: {
   vars: EmailVars;
   defaultSubject: string;
   defaultHtml: string;
-  /** A FAMILY email (a registration email, the tryout receipt): the club it wears, why it was sent and where a reply goes. It also names the sender in the inbox. */
-  family?: FamilyTemplateFace;
   /** The club this email is for, or null for our own mail (required, as on sendEmail: a preview's mail is refused). Also the log's club. */
   orgId: string | null;
   /** The person whose action sent it (logged kinds only; lib/email.ts). */
@@ -237,7 +251,7 @@ export async function sendTransactionalEmail(opts: {
   fixedHtml?: string;
   /** The fixed words carry the email's one button (see renderResolvedEmail). */
   fixedCarriesButton?: boolean;
-}): Promise<SendEmailResult> {
+} & TransactionalFace): Promise<SendEmailResult> {
   const { subject, html } = opts.builtInOnly
     ? { subject: opts.defaultSubject, html: opts.defaultHtml }
     : await renderResolvedEmail({
@@ -245,10 +259,12 @@ export async function sendTransactionalEmail(opts: {
       vars: opts.vars,
       fallback: { subject: opts.defaultSubject, html: opts.defaultHtml },
       family: opts.family,
+      club: opts.tournament?.club,
       fixedHtml: opts.fixedHtml,
       fixedCarriesButton: opts.fixedCarriesButton,
     });
   const log = { kind: opts.key, orgId: opts.orgId, askedBy: opts.askedBy, ...(opts.idempotencyKey ? { idempotencyKey: opts.idempotencyKey } : {}) };
+  if (opts.tournament) return sendEmail(opts.to, subject, html, { ...log, ...opts.tournament.sendOpts });
   if (!opts.family) return sendEmail(opts.to, subject, html, log);
   return sendEmail(opts.to, subject, html, {
     ...log,

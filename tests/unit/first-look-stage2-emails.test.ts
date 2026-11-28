@@ -143,7 +143,8 @@ describe('the two emails and their render paths', () => {
     assert.match(editor, /buildPreviewHtml\(\{ key: templateKey,/);
   });
   it('wrap() IS the warm document, and the plain-text part skips the head', () => {
-    assert.match(email, /export const wrap = \(content: string\) => warmEmailDocument\(content\);/);
+    // Public tournament pages Ask 12: an optional band (a tournament's); with none it is the same plain document.
+    assert.match(email, /export const wrap = \(content: string, club\?: ClubEmailFacts \| null\) => warmEmailDocument\(content, club\);/);
     // S3b lifted the plain-text part out of lib/email.ts into its own module (the club band's tile is left out of it).
     assert.match(email, /import \{ htmlToText \} from '@\/lib\/email-plain-text';/);
     assert.match(readCode('lib/email-plain-text.ts'), /\.replace\(\/<head\\b\[\\s\\S\]\*\?<\\\/head>\/i, ''\)/);

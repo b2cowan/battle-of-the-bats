@@ -8,6 +8,7 @@ import {
   coachEmailBlock, resolveCoachRecipient, acceptanceFeeLine, coachPortalUrl,
 } from '@/lib/email';
 import { sendTransactionalEmail } from '@/lib/platform-email-templates';
+import { tournamentMailFaceFor, type TournamentMailOrg } from '@/lib/club-email-context';
 import { cancelScheduledEmailForRecipient, COACH_GAME_DAY_REMINDER_EMAIL_KEY } from '@/lib/email-sender';
 import { getAuthContextWithScope, forbidden, scopeGuard, unauthorized } from '@/lib/api-auth';
 import { hasCapability } from '@/lib/roles';
@@ -130,8 +131,11 @@ async function releaseTeamSlot(team: TeamRow) {
   await supabaseAdmin.from('pool_slots').update({ team_id: null }).eq('id', team.slot_id);
 }
 
-async function sendStatusEmails(teams: TeamRow[], action: BulkAction, tournament: TournamentRow, divisions: Map<string, DivisionFeeRow>, orgId: string | null, paymentInstructions?: string, coachSettings?: unknown, contactEmail?: string, ourTeams: ReadonlySet<string> = new Set()) {
+async function sendStatusEmails(teams: TeamRow[], action: BulkAction, tournament: TournamentRow, divisions: Map<string, DivisionFeeRow>, orgId: string | null, paymentInstructions?: string, coachSettings?: unknown, contactEmail?: string, ourTeams: ReadonlySet<string> = new Set(), org: TournamentMailOrg | null = null) {
   if (action !== 'accept' && action !== 'reject' && action !== 'mark_paid') return;
+  const face = org ? await tournamentMailFaceFor(tournament.id, org) : null;
+  // The body names the address a reply reaches, when the face has one (owner 2026-11-28: the two must agree).
+  const bodyContact = face?.contact ?? contactEmail;
   const tournamentName = tournament.name;
 
   for (const team of teams) {
@@ -150,7 +154,7 @@ async function sendStatusEmails(teams: TeamRow[], action: BulkAction, tournament
       coachEmail: team.email ?? undefined,
       // Without this, acceptance/rejection emails fall back to the platform inbox as the "contact"
       // (J5-057) — a coach's reply would never reach the organizer.
-      contactEmail,
+      contactEmail: bodyContact,
     };
 
     if (action === 'accept' && team.status !== 'accepted' && !coachEmailBlock(coachSettings, 'acceptance', team)) {
@@ -170,7 +174,8 @@ async function sendStatusEmails(teams: TeamRow[], action: BulkAction, tournament
         to: recipient,
         vars: { coachName: payload.coachName, teamName: payload.teamName, ageGroupName: payload.divisionName, tournamentName: payload.tournamentName, profileUrl: coachPortalUrl({ registrationId: payload.teamId }) },
         defaultSubject: `Your Team Has Been Accepted - ${team.name}`,
-        defaultHtml: acceptanceHtml({ ...payload, paymentInstructions, feeLine, paymentsTracked, payUrl: pay?.url ?? null }),
+        defaultHtml: acceptanceHtml({ ...payload, paymentInstructions, feeLine, paymentsTracked, payUrl: pay?.url ?? null }, face?.club),
+        tournament: face,
         orgId,
       });
       // Board Ready leftover 6: an email that carried the link stamps "Pay link sent" on the record's line.
@@ -183,7 +188,8 @@ async function sendStatusEmails(teams: TeamRow[], action: BulkAction, tournament
           to: recipient,
           vars: { coachName: payload.coachName, teamName: payload.teamName, ageGroupName: payload.divisionName, tournamentName: payload.tournamentName },
           defaultSubject: `Registration Update - ${team.name}`,
-          defaultHtml: rejectionHtml(payload),
+          defaultHtml: rejectionHtml(payload, face?.club),
+          tournament: face,
           orgId,
         });
       }
@@ -196,7 +202,8 @@ async function sendStatusEmails(teams: TeamRow[], action: BulkAction, tournament
         to: recipient,
         vars: { coachName: payload.coachName, teamName: payload.teamName, ageGroupName: payload.divisionName, tournamentName: payload.tournamentName },
         defaultSubject: `Payment Recorded - ${team.name}`,
-        defaultHtml: paymentConfirmationHtml(payload),
+        defaultHtml: paymentConfirmationHtml(payload, face?.club),
+        tournament: face,
         orgId,
       });
     }
@@ -352,7 +359,7 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
   // fallback) so status emails point coaches at the organizer, not the platform inbox (J5-057).
   const statusFallback = tournament.org_id ? (await getOrgOwnerEmail(tournament.org_id)) ?? null : null;
   const statusContact = (await resolveTournamentContactEmail(tournamentId, statusFallback, 'coach')) ?? undefined;
-  await sendStatusEmails(selectedTeams, bulkAction, tournament, divisions, tournament.org_id, paymentInstructions, tournament.settings, statusContact, ourTeams);
+  await sendStatusEmails(selectedTeams, bulkAction, tournament, divisions, tournament.org_id, paymentInstructions, tournament.settings, statusContact, ourTeams, ctx.org);
 
   // A free coach's bell (Free coach header parity, 2026-10-13): the moments the status emails mark, for
   // every coach on the team and outside the host's email switches (A5, A6). Awaited; it never throws.

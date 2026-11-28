@@ -14,12 +14,12 @@ import { STAFF_KIND_COPY, staffKindCopyFor, type StaffKind } from '@/lib/coach-c
 import { INVITATION_EMAIL_WORDS as INVITE } from '@/lib/invite-only-words';
 import {
   WARM_EMAIL, WARM_EMAIL_STYLE, warmPanelStyle,
-  warmEmailButton, warmEmailDocument, warmEmailHeading, warmEmailParagraph, warmEmailSmall,
+  warmEmailButton, warmEmailButtonSecondary, warmEmailDocument, warmEmailHeading, warmEmailParagraph, warmEmailSmall,
 } from '@/lib/email-envelope-warm';
 import { VERIFICATION_NEXT_STEP, type VerificationNextStep } from '@/lib/verification-next-step';
 import { registrationPortalPanelHtml } from './registration-email-plan';
 import { htmlToText } from '@/lib/email-plain-text';
-import type { FamilyMailFace } from '@/lib/email-club-identity';
+import { fromHeaderFor, type ClubEmailFacts, type FamilyMailFace } from '@/lib/email-club-identity';
 import { accountNoticeFootnoteHtml } from '@/lib/family-mail-footer';
 import { isLoggedKind, type EmailKind, type LoggedEmailKind, type UnloggedEmailKind } from '@/lib/email-kinds';
 import { FIELDLOGICHQ_CONTACT_EMAIL } from '@/lib/fieldlogichq-contact';
@@ -35,7 +35,7 @@ const FROM = process.env.RESEND_FROM ?? 'FieldLogicHQ <onboarding@resend.dev>';
  */
 const FROM_ADDRESS = (FROM.match(/<([^>]+)>/)?.[1] ?? FROM).trim();
 function fromHeader(fromName?: string | null): string {
-  return fromName ? `"${fromName}" <${FROM_ADDRESS}>` : FROM;
+  return fromHeaderFor(FROM, fromName);
 }
 /**
  * The owner's own inbox, for alerts TO us (server errors, billing drift, staff changes, registrations with no contact).
@@ -262,7 +262,9 @@ export { coachEmailsPaused, coachEmailEnabled, coachEmailBlock, resolveCoachReci
 
 // The shared envelope: the warm one (lib/email-envelope-warm.ts), for every email. The verification and password-reset
 // emails call it directly; The public face's S3a moved the rest onto it, so this is its name for the builders below.
-export const wrap = (content: string) => warmEmailDocument(content);
+// With a `club` (a tournament's band, Public tournament pages Ask 12: `tournamentMailFace(...).club`) the card wears it;
+// with none it is byte for byte the plain card it always was.
+export const wrap = (content: string, club?: ClubEmailFacts | null) => warmEmailDocument(content, club);
 
 // A reference number or an ID is set as data (P1: the typewriter face is for the wordmark, a plan chip and real data).
 // One place carries the marker, because an email template string cannot hold a comment.
@@ -359,7 +361,7 @@ export function registrationConfirmationHtml(p: RegistrationEmailParams & {
   paymentsTracked?: boolean;
   /** True while the event takes card payments (lib/tournament-online-payments): the email promises the pay link, not "no online payments". */
   online?: boolean;
-}) {
+}, club?: ClubEmailFacts | null) {
   const teamName = escapeEmailHtml(p.teamName);
   const divisionName = escapeEmailHtml(p.divisionName);
   const tournamentName = escapeEmailHtml(p.tournamentName);
@@ -383,7 +385,7 @@ export function registrationConfirmationHtml(p: RegistrationEmailParams & {
     </div>
     <p>Your registration is currently <strong>pending review</strong>.${paymentSentence}</p>
     ${registrationPanelHtml(p)}
-  `);
+  `, club);
 }
 
 export function manualTeamRegistrationHtml(p: {
@@ -396,7 +398,7 @@ export function manualTeamRegistrationHtml(p: {
   contactEmail?: string;
   registrationId?: string;
   coachEmail?: string;
-}) {
+}, club?: ClubEmailFacts | null) {
   const paymentLine = p.paymentsTracked === false ? null
     : p.paymentStatus === 'paid'
       ? 'The organizer has marked your tournament fee as paid.'
@@ -406,19 +408,19 @@ export function manualTeamRegistrationHtml(p: {
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">Team Registered</h2>
     <p>Hi <strong>${greetingName(p.coachName)}</strong>,</p>
-    <p><strong>${p.teamName}</strong> has been registered in the <strong>${p.divisionName}</strong> division for <strong>${p.tournamentName}</strong>.</p>
+    <p><strong>${escapeEmailHtml(p.teamName)}</strong> has been registered in the <strong>${escapeEmailHtml(p.divisionName)}</strong> division for <strong>${escapeEmailHtml(p.tournamentName)}</strong>.</p>
     <div style="${warmPanelStyle('secondary')}">
       <p style="${WARM_EMAIL_STYLE.panelLabel}">Registration Details</p>
       <p style="margin:0;line-height:1.8;color:${WARM_EMAIL.ink};">
-        Team: <strong>${p.teamName}</strong><br>
-        Coach: <strong>${p.coachName || 'Not provided'}</strong><br>
-        Division: <strong>${p.divisionName}</strong><br>
-        Tournament: <strong>${p.tournamentName}</strong>
+        Team: <strong>${escapeEmailHtml(p.teamName)}</strong><br>
+        Coach: <strong>${escapeEmailHtml(p.coachName || 'Not provided')}</strong><br>
+        Division: <strong>${escapeEmailHtml(p.divisionName)}</strong><br>
+        Tournament: <strong>${escapeEmailHtml(p.tournamentName)}</strong>
       </p>
     </div>
     ${paymentLine ? `<p>${paymentLine}</p>` : ''}
     ${coachPortalFooter({ registrationId: p.registrationId })}
-  `);
+  `, club);
 }
 
 /**
@@ -431,7 +433,7 @@ export function manualTeamRegistrationHtml(p: {
 export function teamInvitationHtml(p: {
   teamName: string; coachName: string; divisionName: string; tournamentName: string;
   registrationId: string; coachEmail: string;
-}) {
+}, club?: ClubEmailFacts | null) {
   const teamName = escapeEmailHtml(p.teamName);
   const divisionName = escapeEmailHtml(p.divisionName);
   const tournamentName = escapeEmailHtml(p.tournamentName);
@@ -454,7 +456,7 @@ export function teamInvitationHtml(p: {
       <p style="margin:0 0 1rem;color:${WARM_EMAIL.ink};line-height:1.6;">${INVITE.claimBody}</p>
       ${warmEmailButton(INVITE.button, claimUrl)}
     </div>
-  `);
+  `, club);
 }
 
 export function adminNotificationHtml(p: {
@@ -555,11 +557,11 @@ export function acceptanceHtml(p: {
   paymentsTracked?: boolean;
   /** Club Tier Stage 12a: the team's pay link while the club takes payments online. Absent → today's email exactly. */
   payUrl?: string | null;
-}) {
+}, club?: ClubEmailFacts | null) {
   // Claim-aware portal link: carries the registration (teamId) so the coach lands on this team
   // (or creates an account and it links). dashboardUrl override kept for back-compat.
   const dashboardUrl = p.dashboardUrl ?? coachPortalUrl({ registrationId: p.teamId });
-  const contact = p.contactEmail ?? FIELDLOGICHQ_CONTACT_EMAIL;
+  const contact = escapeEmailHtml(p.contactEmail ?? FIELDLOGICHQ_CONTACT_EMAIL);
   const instructions = p.paymentInstructions?.trim();
   const paymentBody = instructions
     ? escapeHtml(instructions)
@@ -569,10 +571,12 @@ export function acceptanceHtml(p: {
   const online = p.payUrl ? `
       <p style="margin:0 0 0.75rem;color:${WARM_EMAIL.ink};">${instructions ? 'Pay online by card, or pay another way below.' : 'Pay online by card.'}</p>
       ${instructions ? `<p style="${WARM_EMAIL_STYLE.panelLabel}">Other ways to pay</p><p style="margin:0 0 0.75rem;color:${WARM_EMAIL.ink};">${escapeHtml(instructions)}</p>` : ''}` : '';
+  // One lime per email (Public tournament pages, Ask 12, ask 11): with Pay now the dashboard is the quiet second button.
+  const payNow = p.paymentsTracked !== false ? p.payUrl : null;
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">🎉 Team Accepted!</h2>
     <p>Hi <strong>${greetingName(p.coachName)}</strong>,</p>
-    <p>Great news! <strong>${p.teamName}</strong> has been accepted into the <strong>${p.divisionName}</strong> division for <strong>${p.tournamentName}</strong>.</p>
+    <p>Great news! <strong>${escapeEmailHtml(p.teamName)}</strong> has been accepted into the <strong>${escapeEmailHtml(p.divisionName)}</strong> division for <strong>${escapeEmailHtml(p.tournamentName)}</strong>.</p>
     ${p.paymentsTracked === false ? `
     <p style="margin:1.5rem 0;color:${WARM_EMAIL.secondary};font-size:0.85rem;">Questions? Contact <a href="mailto:${contact}" style="color:${WARM_EMAIL.olive};">${contact}</a>.</p>` : `
     <div style="${warmPanelStyle('secondary', { padding: '1.5rem' })}">
@@ -581,12 +585,12 @@ export function acceptanceHtml(p: {
       ${p.payUrl ? online : `<p style="margin:0 0 0.75rem;color:${WARM_EMAIL.ink};">${paymentBody}</p>`}
       <p style="margin:1rem 0 0;color:${WARM_EMAIL.secondary};font-size:0.85rem;">Questions? Contact <a href="mailto:${contact}" style="color:${WARM_EMAIL.olive};">${contact}</a>.</p>
     </div>`}
-    ${p.payUrl && p.paymentsTracked !== false ? warmEmailButton('Pay now', p.payUrl) : ''}
-    ${warmEmailButton('View Your Registration Dashboard', dashboardUrl)}
-  `);
+    ${payNow ? warmEmailButton('Pay now', payNow) : ''}
+    ${(payNow ? warmEmailButtonSecondary : warmEmailButton)('View Your Registration Dashboard', dashboardUrl)}
+  `, club);
 }
 
-export function waitlistConfirmationHtml(p: RegistrationEmailParams) {
+export function waitlistConfirmationHtml(p: RegistrationEmailParams, club?: ClubEmailFacts | null) {
   const teamName = escapeEmailHtml(p.teamName);
   const divisionName = escapeEmailHtml(p.divisionName);
   const tournamentName = escapeEmailHtml(p.tournamentName);
@@ -606,21 +610,21 @@ export function waitlistConfirmationHtml(p: RegistrationEmailParams) {
     </div>
     <p>The <strong>${divisionName}</strong> division is currently full. Your team has been added to the waitlist and you will be notified by email if a spot becomes available.</p>
     ${p.confirmUrl ? registrationPanelHtml(p) : coachPortalFooter({ registrationId: p.registrationId })}
-  `);
+  `, club);
 }
 
 export function rejectionHtml(p: {
   teamName: string; coachName: string; divisionName: string; tournamentName: string;
   contactEmail?: string;
-}) {
-  const contact = p.contactEmail ?? FIELDLOGICHQ_CONTACT_EMAIL;
+}, club?: ClubEmailFacts | null) {
+  const contact = escapeEmailHtml(p.contactEmail ?? FIELDLOGICHQ_CONTACT_EMAIL);
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">Registration Update</h2>
     <p>Hi <strong>${greetingName(p.coachName)}</strong>,</p>
-    <p>Thank you for your interest in <strong>${p.tournamentName}</strong>. Unfortunately, we are unable to accommodate <strong>${p.teamName}</strong> in the <strong>${p.divisionName}</strong> division at this time.</p>
+    <p>Thank you for your interest in <strong>${escapeEmailHtml(p.tournamentName)}</strong>. Unfortunately, we are unable to accommodate <strong>${escapeEmailHtml(p.teamName)}</strong> in the <strong>${escapeEmailHtml(p.divisionName)}</strong> division at this time.</p>
     <p>This may be due to division capacity or eligibility requirements. If you'd like to be considered for another division or a future event, reach out — many organizers run more than one tournament a season.</p>
     ${warmEmailButton('Contact the organizer', `mailto:${contact}`)}
-  `);
+  `, club);
 }
 
 export function paymentConfirmationHtml(p: {
@@ -628,14 +632,14 @@ export function paymentConfirmationHtml(p: {
   contactEmail?: string;
   teamId?: string;
   coachEmail?: string;
-}) {
+}, club?: ClubEmailFacts | null) {
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">Payment Recorded</h2>
     <p>Hi <strong>${greetingName(p.coachName)}</strong>,</p>
-    <p>The tournament organizer has recorded payment for <strong>${p.teamName}</strong>. Your registration for the <strong>${p.divisionName}</strong> division of <strong>${p.tournamentName}</strong> is now marked <strong>paid</strong>.</p>
+    <p>The tournament organizer has recorded payment for <strong>${escapeEmailHtml(p.teamName)}</strong>. Your registration for the <strong>${escapeEmailHtml(p.divisionName)}</strong> division of <strong>${escapeEmailHtml(p.tournamentName)}</strong> is now marked <strong>paid</strong>.</p>
     <p>Stay tuned for schedule announcements — good luck this season!</p>
     ${coachPortalFooter({ registrationId: p.teamId })}
-  `);
+  `, club);
 }
 
 /** "a scorekeeper" / "an admin" — the invite mails said "as a admin". */
@@ -679,7 +683,7 @@ export function announcementHtml(p: {
   contactEmail?: string;
   /** Recipient address — pre-fills the portal claim link (generic tournaments list, no per-team id). */
   coachEmail?: string;
-}) {
+}, club?: ClubEmailFacts | null) {
   const bodyHtml = escapeEmailHtml(p.body)
     .split('\n')
     .map(line => (line.trim() ? `<p style="margin:0 0 0.75rem;line-height:1.7;color:${WARM_EMAIL.ink};">${line}</p>` : ''))
@@ -690,7 +694,7 @@ export function announcementHtml(p: {
     ${bodyHtml}
     ${p.contactEmail ? `<p style="color:${WARM_EMAIL.secondary};font-size:0.85rem;margin-top:1.5rem;">Questions? Contact <a href="mailto:${escapeEmailHtml(p.contactEmail)}" style="color:${WARM_EMAIL.olive};">${escapeEmailHtml(p.contactEmail)}</a></p>` : ''}
     ${coachPortalFooter({})}
-  `);
+  `, club);
 }
 
 export function paymentReminderHtml(p: {
@@ -711,7 +715,7 @@ export function paymentReminderHtml(p: {
   /** Board Ready leftover 6: the club takes cards but has this team's link stopped. No button, and the foot never says
    *  "does not process tournament payments online" (untrue here): it keeps the online foot's sentence. */
   payStopped?: boolean;
-}) {
+}, club?: ClubEmailFacts | null) {
   const instructions = escapeEmailHtml(p.paymentInstructions)
     .split('\n')
     .map(line => line.trim() ? `<p style="margin:0 0 0.75rem;line-height:1.6;">${line}</p>` : '<br>')
@@ -736,7 +740,7 @@ export function paymentReminderHtml(p: {
       ? 'Paid by another way already? Tell the organizer and they’ll update your record.'
       : 'FieldLogicHQ records payment status for the organizer but does not process tournament payments online.'}</p>
     ${coachPortalFooter({ registrationId: p.registrationId })}
-  `);
+  `, club);
 }
 
 export function basicCoachTeamWelcomeHtml(p: {
@@ -804,7 +808,7 @@ export function coachAccessReminderHtml(p: {
    * have no chat at all, and must not promise one.
    */
   mentionsChat?: boolean;
-}) {
+}, club?: ClubEmailFacts | null) {
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">Your Registration Dashboard</h2>
     <p>Hi <strong>${greetingName(p.coachName)}</strong>,</p>
@@ -813,7 +817,7 @@ export function coachAccessReminderHtml(p: {
     ${warmEmailButton('Create Account &amp; View Dashboard', escapeEmailHtml(p.joinUrl))}
     <p style="color:${WARM_EMAIL.secondary};font-size:0.85rem;">Already have an account? <a href="${escapeEmailHtml(p.loginUrl)}" style="color:${WARM_EMAIL.olive};">Sign in instead →</a></p>
     <p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">If you did not register for this tournament, you can ignore this email.</p>
-  `);
+  `, club);
 }
 
 export function tournamentResultsFinalizedHtml(p: {
@@ -826,7 +830,7 @@ export function tournamentResultsFinalizedHtml(p: {
   /** Coach-portal claim footer (Phase 5m) — carries the registration + claim-key email. */
   registrationId?: string;
   coachEmail?: string;
-}) {
+}, club?: ClubEmailFacts | null) {
   // ⚠ NO FIELDLOGICHQ PROMOTION IN HERE (owner 2026-11-28, Ask 12's ask 9; /legal CASL_TOURNAMENT_EMAIL_LOOK.md finding 2).
   // This goes to the organizer's team contacts, whose addresses we hold only as the organizer's service provider. It
   // carried "Keep this team going… Explore the Coaches Portal" and "Running your own tournament? See how FieldLogicHQ
@@ -846,7 +850,7 @@ export function tournamentResultsFinalizedHtml(p: {
     </div>
     <p style="color:${WARM_EMAIL.secondary};font-size:0.88rem;">Thanks for being part of the tournament.</p>
     ${coachPortalFooter({ registrationId: p.registrationId })}
-  `);
+  `, club);
 }
 
 /**
@@ -867,7 +871,7 @@ export function gameDayReminderHtml(p: {
   contactEmail?: string;
   /** False for "Not tracked here" (lib/tournament-payments-tracked): the gate confirms the roster only. */
   paymentsTracked?: boolean;
-}) {
+}, club?: ClubEmailFacts | null) {
   const detailRows = [
     `When: <strong>${escapeEmailHtml(p.firstGameLabel)}</strong>`,
     p.opponentName ? `Opponent: <strong>${escapeEmailHtml(p.opponentName)}</strong>` : null,
@@ -883,7 +887,7 @@ export function gameDayReminderHtml(p: {
     <p style="color:${WARM_EMAIL.ink};font-size:0.9rem;line-height:1.6;">Plan to check in with the organizer when you arrive — they'll confirm your roster${p.paymentsTracked === false ? '' : ' and payment'} at the gate.</p>
     ${warmEmailButton('Open your team in the Coaches Portal', escapeEmailHtml(p.portalUrl))}
     ${p.contactEmail ? `<p style="color:${WARM_EMAIL.secondary};font-size:0.82rem;">Questions? <a href="mailto:${escapeEmailHtml(p.contactEmail)}" style="color:${WARM_EMAIL.olive};">${escapeEmailHtml(p.contactEmail)}</a></p>` : ''}
-  `);
+  `, club);
 }
 
 // ── House League registration emails ──────────────────────────────────────────
@@ -1621,14 +1625,14 @@ export function schedulePublishedHtml(p: {
   contactEmail?: string;
   registrationId?: string;
   coachEmail?: string;
-}) {
-  const divisionList = p.divisions.map(d => `<li style="margin-bottom:0.25rem;">${d}</li>`).join('');
+}, club?: ClubEmailFacts | null) {
+  const divisionList = p.divisions.map(d => `<li style="margin-bottom:0.25rem;">${escapeEmailHtml(d)}</li>`).join('');
   // Published schedules always show real team names (mig 129).
   const nameNote = 'Your team name appears on the public schedule.';
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">Your Schedule is Live!</h2>
     <p>Hi <strong>${greetingName(p.coachName)}</strong>,</p>
-    <p>The schedule for <strong>${p.tournamentName}</strong> has been published. You can now view game times, dates, and locations on the public tournament page.</p>
+    <p>The schedule for <strong>${escapeEmailHtml(p.tournamentName)}</strong> has been published. You can now view game times, dates, and locations on the public tournament page.</p>
     <div style="${warmPanelStyle('secondary')}">
       <p style="${WARM_EMAIL_STYLE.panelLabel}">Published Divisions</p>
       <ul style="margin:0;padding-left:1.25rem;line-height:1.8;color:${WARM_EMAIL.ink};">${divisionList}</ul>
@@ -1636,7 +1640,7 @@ export function schedulePublishedHtml(p: {
     <p style="color:${WARM_EMAIL.secondary};font-size:0.88rem;">${nameNote}</p>
     ${warmEmailButton('View Schedule', p.scheduleUrl)}
     ${coachPortalFooter({ registrationId: p.registrationId })}
-  `);
+  `, club);
 }
 
 export function billingRetentionWarningHtml(p: {

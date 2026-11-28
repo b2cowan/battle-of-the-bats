@@ -90,12 +90,36 @@ dispute emails (`lib/online-dispute-email.ts:25,50`).
    off → public contact or none; family emails unchanged; a face read that fails → the plain card, still sent.
 6. `/simplify` (a second face beside `systemMailFace`), then `/review`.
 
+**Part 1 built on dev 2026-11-28** (steps 1–6 done; `/simplify` and `/review` run, one review fix applied; commit at the
+owner's word — check `git log` for it before Part 2 starts). What Part 2 builds on:
+- `tournamentMailFace(org, tournament)` in `lib/club-email-context.ts`: `org` is an `Organization` (the look rule's
+  fields), `tournament` needs its look fields **plus `logoAspect`, `id`, `name`** (a `Tournament` from `mapTournament`
+  has them all). It returns a `MailFace` (`club` null on a free event; `contact` = the address the Reply-To keeps;
+  `sendOpts` = From + Reply-To). `SystemMailFace` is now `MailFace & { club: ClubEmailFacts }`, built through the same
+  private `mailFace()` — so one type takes either face.
+- The logo: the tournament's own logo is sized by its stored `logo_aspect` (no fetch); the club's logo file by the
+  club's remembered size; any other logo with no stored shape → the initials. There is NO second logo-size memory.
+- `warmEmailButtonSecondary(label, href)` in `lib/email-envelope-warm.ts`, unused until Part 2 step 4.
+- `tournamentBandFacts(look, names, logoSize)` (pure, `lib/email-club-identity.ts`) and `ClubEmailFacts.organizerName`
+  (the foot's name; absent → the band's name).
+- Guard: `tests/unit/tournament-email-look-face.test.ts` (extend it, don't fork it).
+- ⚖ Owner call open from Part 1's `/review` (not blocking Part 2): with "Communication with coaches" on, the fee
+  emails name the tournament's contact to whoever paid, which can be a staff member's own login address
+  (`resolveTournamentContactEmail` prefers the contact member's account email over the typed one). As ruled (ask 7);
+  recommendation: keep. The reply-line words around it are Part 3's.
+
 ## Part 2 — The 14 team emails
 
 1. Each builder in the census takes the face's band (`wrap(content, club)` or the builder's own document call) and each
    send passes `face.sendOpts`. One face read per send or per batch, never per recipient.
 2. **`sendTransactionalEmail`** (bulk accept, bulk decline, results final) takes a tournament face that sets the band and
-   `sendOpts` and adds **no** family footnote; a customised template wears it too.
+   `sendOpts` and adds **no** family footnote; a customised template wears it too. ⚠ Its family path takes the From
+   from `family.face.club.name` (`platform-email-templates.ts` ~253) and the reply from `familyContact`: on a tournament
+   face `club.name` is the TOURNAMENT, so the new option must send with the face's own `sendOpts` (Part 1 built
+   `MailFace` in `club-email-context.ts`, which both faces satisfy, for exactly this), never re-derive From from the band.
+   The same trap in `lib/family-email.ts` (~171) and the builders in `lib/email.ts` that word "Sent by {club}", the pay-to
+   line and "the club" from `face.club.name` (~900, ~1101, ~1174, ~1221; Part 1 `/review`): a tournament face names the
+   organizer from `org.name`, never from the band.
 3. **`sendMarketingEmail`** (the game-day reminder): the face's From name and Reply-To, so its replies reach the
    organizer, not FieldLogicHQ. Do not change what it does for our own marketing.
 4. **One lime per email (ask 11):** in every tournament team email with two lime buttons (the accepted email's Pay now
@@ -112,6 +136,39 @@ dispute emails (`lib/online-dispute-email.ts:25,50`).
 8. **The dev email preview** (`app/dev/email-preview/page.tsx`) gains the drawing's cases (club, own colours, free, pale
    gold, long name) for the walk.
 9. `/simplify`, then `/review`.
+
+**Part 2 built on dev 2026-11-28, committed with Part 1** (steps 1–9 done; `/simplify` applied, `/review` found one HIGH
+and it is fixed; the four calls below ruled and built; check `git log` for the commit). What Part 3 builds on:
+- Every team email in the census takes the band (`builder(p, face?.club)`, `wrap(content, club)`) and its From/Reply-To
+  (`...face?.sendOpts`, or `tournament: face` on `sendTransactionalEmail`, whose `TransactionalFace` union refuses
+  `family` + `tournament` together). `sendMarketingEmail` takes `fromName`/`replyTo` (absent → ours, as before); both senders
+  build From through `fromHeaderFor` (`lib/email-club-identity.ts`).
+- `tournamentMailFaceFor(tournamentId, org?)` (`lib/club-email-context.ts`) for a send that holds only an id. ⚠ It reads
+  the owner from the row's `org_id`: `Tournament.organizationId` is mapped from a column the table does not have, so it
+  is never set (the HIGH `/review` caught — registration and a single game edit's reminders were going out plain). A
+  caller's `org` is worn only when it IS the owner. `getOrganizationByIdForServer` (`lib/server-organizations.ts`).
+- The face is read once per send or batch, and not on a run that sends nothing (schedule publish with both emails off,
+  no results recipients, no announcement recipients, game-day reminders off).
+- Guard: `tests/unit/tournament-email-look-face.test.ts` now renders all 13 builders (16 cases) through the suite's TS
+  loader — band, one lime, the long name, the `/legal` build guard (no plan, price, offer, sign-up wording, only allowed
+  links, the exact unlinked foot) — pins each send site's band + From/Reply-To, and RUNS `tournamentMailFaceFor` against
+  a row shaped like the real table.
+- ⚖ **Part 2's four calls, RULED 2026-11-28 as recommended and built the same day** (owner: "yes to all 4
+  recommendations, fix them now, then commit"):
+  1. **A team's bank-debit emails** (debit started, returned, reversed; `lib/bank-debit-email.ts`, the team branch) wear
+     the event's look through `tournamentMailFace`, as the four card-fee emails do (the census had missed them). A
+     house-league family's keep the club's.
+  2. **Names are escaped** in the five builders that printed them raw (`manualTeamRegistrationHtml`, `acceptanceHtml`,
+     `rejectionHtml`, `paymentConfirmationHtml`, `schedulePublishedHtml`, and the contact address in the accepted and
+     declined emails' mailto): a team name from the public form never reaches an inbox as HTML.
+  3. **The announcement's "Questions? Contact …" honours "Communication with coaches"**: the reply address, else the
+     tournament's coach-facing contact, else none (it printed the raw `contact_email` with the switch off).
+  4. **The body names the address a reply reaches** wherever a team email prints a contact (accepted, declined, the bulk
+     pair, the game-day reminder, the announcement): `face.contact`, else the route's old contact. Left for Part 3's
+     reply line: with no tournament contact AND no public contact, the body still names the owner's address while a
+     reply lands at our sending address.
+  - Noted, no change: scheduled game-day reminders keep the From/Reply-To they were queued with until the next reschedule
+    (as their body contact always did).
 
 ## Part 3 — The reply line, the words, the close
 

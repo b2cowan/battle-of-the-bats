@@ -1,6 +1,7 @@
 import { stampTeamPayLinkSent, teamPayNowLink } from '@/lib/online-payment-receipt';
 import { NextRequest, NextResponse } from 'next/server';
 import { paymentReminderHtml, sendEmail, resolveCoachRecipient } from '@/lib/email';
+import { tournamentMailFaceFor } from '@/lib/club-email-context';
 import { getAuthContextWithScope, forbidden, scopeGuard, unauthorized } from '@/lib/api-auth';
 import { hasCapability } from '@/lib/roles';
 import { hasPlanFeature, requiresTournamentPlusCopy } from '@/lib/plan-features';
@@ -193,6 +194,7 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
   // A free coach's bell (Free coach header parity, 2026-10-13): each reminder that went also waits under
   // Needs attention until the coach marks it Done (owner B4) — "$450.00 is due Jun 1 for …".
   const bellDue = new Map<string, string>();
+  const face = await tournamentMailFaceFor(tournamentId, ctx.org);
 
   for (const team of selectedTeams) {
     const fee = registrationFee(team, tournament, divisions);
@@ -234,8 +236,8 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
         payUrl: pay?.url ?? null,
         paidSome: pay?.paidSome ?? false,
         payStopped: pay?.stopped === true,
-      }),
-      { kind: 'tournament_payment_reminder', orgId: ctx.org.id, askedBy: ctx.user.id },
+      }, face?.club),
+      { kind: 'tournament_payment_reminder', orgId: ctx.org.id, askedBy: ctx.user.id, ...face?.sendOpts },
     );
     // Board Ready leftover 6: an email that carried the link stamps "Pay link sent" on the record's line.
     if (pay?.url && reminded.status === 'sent') await stampTeamPayLinkSent(team.id, pay.version);

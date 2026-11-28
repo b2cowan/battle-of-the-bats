@@ -22,6 +22,7 @@ import { resolveTournamentContactEmail } from './db';
 import { gameDayReminderHtml, resolveCoachRecipient, coachPortalUrl, coachEmailEnabled } from './email';
 import { sendMarketingEmail, cancelScheduledEmailForRecipient, COACH_GAME_DAY_REMINDER_EMAIL_KEY } from './email-sender';
 import { tournamentTracksPayments } from './tournament-payments-tracked';
+import { tournamentMailFaceFor, type TournamentMailOrg } from './club-email-context';
 
 // Empty-slot sentinel some games use instead of NULL for an unassigned team (mirrors publish route).
 const NIL_UUID = '00000000-0000-0000-0000-000000000000';
@@ -37,6 +38,8 @@ interface SyncParams {
    * tournament. Null/undefined re-syncs every accepted team.
    */
   affectedTeamIds?: string[] | null;
+  /** The organization, when the caller holds it whole (saves the face a read); absent → read by the tournament's id. */
+  org?: TournamentMailOrg | null;
 }
 
 export async function syncGameDayRemindersAfterReschedule(params: SyncParams): Promise<{ rescheduled: number }> {
@@ -80,11 +83,15 @@ export async function syncGameDayRemindersAfterReschedule(params: SyncParams): P
 
   const affected = params.affectedTeamIds ? new Set(params.affectedTeamIds) : null;
   const gameDayEnabled = coachEmailEnabled(tournament.settings, 'game_day');
-  const contactEmail = (await resolveTournamentContactEmail(
-    tournamentId,
-    params.orgContactEmail ?? (await getOrgOwnerEmail(orgId)) ?? null,
-    'coach',
-  )) ?? undefined;
+  const [coachContact, face] = await Promise.all([
+    (params.orgContactEmail != null ? Promise.resolve(params.orgContactEmail) : getOrgOwnerEmail(orgId))
+      .then(fallback => resolveTournamentContactEmail(tournamentId, fallback ?? null, 'coach'))
+      .then(c => c ?? undefined),
+    // The organizer's look, From and Reply-To (Ask 12), for the run; a cancel-only run (reminders off) reads none.
+    gameDayEnabled ? tournamentMailFaceFor(tournamentId, params.org) : null,
+  ]);
+  // The body names the address a reply reaches, when the face has one (owner 2026-11-28: the two must agree).
+  const contactEmail = face?.contact ?? coachContact;
   const now = Date.now();
 
   for (const team of teams) {
@@ -128,9 +135,10 @@ export async function syncGameDayRemindersAfterReschedule(params: SyncParams): P
         portalUrl: coachPortalUrl({ registrationId: team.id }),
         contactEmail,
         paymentsTracked: tournamentTracksPayments(tournament.settings),
-      }),
+      }, face?.club),
       scheduledAt: new Date(reminderAtMs).toISOString(),
       skipOptOutCheck: true, // transactional — the organizer's marketing opt-out can't suppress it
+      ...face?.sendOpts,
     });
     rescheduled++;
   }

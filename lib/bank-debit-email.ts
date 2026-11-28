@@ -1,7 +1,7 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { escapeHtml, sendEmail } from './email';
-import { systemMailFace } from './club-email-context';
+import { systemMailFace, tournamentMailFace, type TournamentMailTournament } from './club-email-context';
 import { warmEmailButton, warmEmailDocument, warmEmailParagraph, warmEmailSmall } from './email-envelope-warm';
 import { formatStoredDate } from './timezone';
 import { loadTeamPayFacts } from './team-pay-facts';
@@ -44,6 +44,9 @@ type DebitContext = {
   /** A team's link, to stamp "Pay link sent" when the email carried it (Board Ready leftover 6). A family's link has no
    *  stop and no such line, so it is null there. */
   teamLink: { teamId: string; version: number } | null;
+  /** A team's tournament, with its look (Public tournament pages, Ask 12, owner 2026-11-28: the team's debit emails
+   *  wear the event's page look, as its card-fee emails do). Absent for a house-league family. */
+  tournament?: TournamentMailTournament;
 };
 
 async function debitContext(onlinePaymentId: string): Promise<DebitContext | null> {
@@ -63,6 +66,7 @@ async function debitContext(onlinePaymentId: string): Promise<DebitContext | nul
       // Board Ready leftover 6: no Pay now while the club has the team's link stopped (a link minted here would undo it).
       canPayAgain: !facts.refusal && !facts.linkStopped,
       teamLink: { teamId: facts.teamId, version: facts.linkVersion },
+      tournament: facts.tournament,
       howToPay: tournamentTracksPayments(facts.tournament.settings) ? String((facts.tournament.settings as { payment_instructions?: string } | null)?.payment_instructions ?? '').trim() || null : null,
     };
   }
@@ -97,7 +101,7 @@ async function stampIfCarried(c: DebitContext, status: string): Promise<void> {
 
 /** The body lines, then the closing line (the started email's "Wrong account, or a question?", else the receipt's questions). */
 async function send(c: DebitContext, kind: 'league_bank_debit_started' | 'league_bank_debit_returned' | 'league_bank_debit_reversed', subject: string, lines: string[], closing: 'contact' | 'questions', preheader?: string): Promise<string> {
-  const face = await systemMailFace({
+  const face = c.tournament ? await tournamentMailFace(c.org, c.tournament) : await systemMailFace({
     id: c.org.id, name: c.org.name, logoUrl: c.org.logoUrl ?? null,
     themePreset: c.org.themePreset ?? null, themePrimary: c.org.themePrimary ?? null, themeAccent: c.org.themeAccent ?? null,
   });

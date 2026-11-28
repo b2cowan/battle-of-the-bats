@@ -137,7 +137,8 @@ describe('the route: entry, organizer, account, then the coach', () => {
   });
   it('sends the combined email as built, so a template customised since the check cannot drop the button', () => {
     const combined = route.slice(at(route, "if (coachEmails.includes('registration_with_confirm') && actionLink) {"));
-    assert.match(combined, /^[^}]*sendEmail\(email, subject, html\(signupConfirmUrl\(origin, actionLink\)\), \{ kind: emailKey, orgId: tournament\.org_id \}\)/);
+    // Public tournament pages Ask 12: the event's From and Reply-To ride along.
+    assert.match(combined, /^[^}]*sendEmail\(email, subject, html\(signupConfirmUrl\(origin, actionLink\)\), \{ kind: emailKey, orgId: tournament\.org_id, \.\.\.face\?\.sendOpts \}\)/);
     assert.match(route, /if \(coachEmails\.includes\('registration'\)\) \{\s*emailSends\.push\(sendTransactionalEmail\(\{\s*key: emailKey,/);
     assert.match(route, /if \(coachEmails\.includes\('confirm_only'\) && actionLink\) \{\s*emailSends\.push\(sendSignupVerificationEmail\(\{/);
   });

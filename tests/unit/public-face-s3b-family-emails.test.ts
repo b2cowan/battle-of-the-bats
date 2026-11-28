@@ -204,7 +204,10 @@ describe('S3b — the sender name (copy item 1)', () => {
   it('the transport builds the From header from RESEND_FROM’s address (inside <> if present) and the cleaned name', () => {
     const email = readCode('lib/email.ts');
     assert.match(email, /const FROM_ADDRESS = \(FROM\.match\(\/<\(\[\^>\]\+\)>\/\)\?\.\[1\] \?\? FROM\)\.trim\(\);/, 'the address is parsed once');
-    assert.match(email, /return fromName \? `"\$\{fromName\}" <\$\{FROM_ADDRESS\}>` : FROM;/);
+    // One build for both senders since Public tournament pages Ask 12 (lib/email-club-identity.ts fromHeaderFor).
+    assert.match(email, /return fromHeaderFor\(FROM, fromName\);/);
+    assert.match(readCode('lib/email-club-identity.ts'),
+      /fromName \? `"\$\{fromName\}" <\$\{\(from\.match\(\/<\(\[\^>\]\+\)>\/\)\?\.\[1\] \?\? from\)\.trim\(\)\}>` : from;/);
     assert.match(email, /from: fromHeader\(opts\.fromName\)/, 'one send');
     assert.match(email, /from: fromHeader\(e\.fromName\)/, 'each message of a batch builds its own');
   });
@@ -382,7 +385,8 @@ describe('S3b — the senders thread the club', () => {
     const code = readCode('lib/platform-email-templates.ts');
     // GST/HST 6.4 Part A put a code-rendered fixed block between the operator's body and the family foot (`fixedHtml`): the
     // face is spread first and the fixed block only ADDS to its foot, so a family email keeps its band and foot either way.
-    assert.match(code, /const face = familyTemplateParts\(opts\.family\);/);
+    // Public tournament pages Ask 12: with no family face, a tournament's band alone (no footnote).
+    assert.match(code, /const face = opts\.family \? familyTemplateParts\(opts\.family\) : \{ club: opts\.club \?\? undefined \};/);
     assert.match(code, /footerHtml: \[opts\.fixedHtml, face\.footerHtml\]\.filter\(Boolean\)\.join\('\\n'\)/);
     assert.match(code, /\.\.\.face,\s*\.\.\.fixed,\s*heading: row\.heading,\s*body: bodyWithCta\(row(, [^)]*)?\)/);
   });

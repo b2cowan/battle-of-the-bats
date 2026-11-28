@@ -6,6 +6,7 @@ import { notify } from '@/lib/notify';
 import { notifyTeamCoaches } from '@/lib/team-coach-notices';
 import { TEAM_COACH_WORDS } from '@/lib/team-coach-notice-plan';
 import { tournamentTracksPayments } from '@/lib/tournament-payments-tracked';
+import { tournamentMailFaceFor, type TournamentMailFace, type TournamentMailOrg } from '@/lib/club-email-context';
 
 /**
  * A TEAM'S FEE IS NOW PAID IN FULL — the three things that follow it (the one place).
@@ -16,9 +17,11 @@ import { tournamentTracksPayments } from '@/lib/tournament-payments-tracked';
  * "Not tracked here" records no payment anywhere, the bell included (owner 2026-10-13).
  */
 export async function announceTeamPaid(
-  ctx: { org: { id: string; slug: string }; user: { id: string } },
+  ctx: { org: TournamentMailOrg & { slug: string }; user: { id: string } },
   teamId: string,
   paidTotal: number | null,
+  /** The event's face when the caller already read it for its batch (the Teams edit); absent → read here, once. */
+  knownFace?: TournamentMailFace | null,
 ): Promise<void> {
   const { data: team } = await supabaseAdmin
     .from('teams').select('id, name, coach, email, coach_email, division_id, tournament_id').eq('id', teamId).maybeSingle();
@@ -40,8 +43,12 @@ export async function announceTeamPaid(
   }
 
   if (!coachEmailBlock(settings, 'payment', team)) {
-    const fallback = tournament?.org_id ? (await getOrgOwnerEmail(tournament.org_id)) ?? null : null;
-    const contactEmail = (await resolveTournamentContactEmail(team.tournament_id, fallback, 'coach')) ?? undefined;
+    const [contactEmail, face] = await Promise.all([
+      (tournament?.org_id ? getOrgOwnerEmail(tournament.org_id) : Promise.resolve(undefined))
+        .then(owner => resolveTournamentContactEmail(team.tournament_id, owner ?? null, 'coach'))
+        .then(c => c ?? undefined),
+      knownFace !== undefined ? knownFace : tournamentMailFaceFor(team.tournament_id, ctx.org),
+    ]);
     await sendEmail(resolveCoachRecipient(team), `Payment Recorded — ${team.name}`, paymentConfirmationHtml({
       teamName: team.name,
       coachName: team.coach,
@@ -50,7 +57,7 @@ export async function announceTeamPaid(
       teamId: team.id,
       coachEmail: team.email,
       contactEmail,
-    }), { kind: 'tournament_payment_recorded', orgId: ctx.org.id, askedBy: ctx.user.id });
+    }, face?.club), { kind: 'tournament_payment_recorded', orgId: ctx.org.id, askedBy: ctx.user.id, ...face?.sendOpts });
   }
 
   notify({

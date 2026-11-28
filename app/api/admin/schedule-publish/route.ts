@@ -4,6 +4,7 @@ import { supabaseAdmin, getOrgOwnerEmail } from '@/lib/supabase-admin';
 import { resolveTournamentContactEmail } from '@/lib/db';
 import { schedulePublishedHtml, gameDayReminderHtml, resolveCoachRecipient, coachPortalUrl, coachEmailEnabled, SITE_URL } from '@/lib/email';
 import { sendTransactionalEmail } from '@/lib/platform-email-templates';
+import { tournamentMailFaceFor } from '@/lib/club-email-context';
 import { sendMarketingEmail, cancelScheduledEmailForRecipient, COACH_GAME_DAY_REMINDER_EMAIL_KEY } from '@/lib/email-sender';
 import { hasPlanFeature } from '@/lib/plan-features';
 import type { OrgPlan } from '@/lib/types';
@@ -162,8 +163,16 @@ export const POST = withObservability(async (req: Request) => {
       const scheduleUrl = `${SITE_URL}/${org.slug}/${tournament.slug}/schedule`;
       // Coach-facing schedule-published email respects the "Communication with coaches" toggle and
       // resolves the selected contact member. Off → no contact shown.
-      const scheduleFallback = (await getOrgOwnerEmail(org.id)) ?? org.contactEmail ?? null;
-      const contactEmail = (await resolveTournamentContactEmail(tournamentId, scheduleFallback, 'coach')) ?? undefined;
+      const [coachContact, face] = await Promise.all([
+        getOrgOwnerEmail(org.id)
+          .then(owner => resolveTournamentContactEmail(tournamentId, owner ?? org.contactEmail ?? null, 'coach'))
+          .then(c => c ?? undefined),
+        // Once for both sends below, and none when both are switched off.
+        coachEmailEnabled(tournament.settings, 'schedule') || coachEmailEnabled(tournament.settings, 'game_day')
+          ? tournamentMailFaceFor(tournamentId, org) : null,
+      ]);
+      // The body names the address a reply reaches, when the face has one (owner 2026-11-28: the two must agree).
+      const contactEmail = face?.contact ?? coachContact;
 
       let notified = 0;
       // 5n: the organizer can disable the schedule-published email (or pause all automatic coach
@@ -183,13 +192,14 @@ export const POST = withObservability(async (req: Request) => {
             contactEmail,
             registrationId: team.id,
             coachEmail: team.email ?? undefined,
-          });
+          }, face?.club);
           await sendTransactionalEmail({
             key: 'schedule_published',
             to: recipient,
             vars: { coachName: team.coach || team.name, tournamentName: tournament.name, scheduleUrl },
             defaultSubject: `Schedule Published — ${tournament.name}`,
             defaultHtml: html,
+            tournament: face,
             orgId: org.id,
             askedBy: ctx!.user.id,
           });
@@ -282,9 +292,11 @@ export const POST = withObservability(async (req: Request) => {
                 portalUrl: coachPortalUrl({ registrationId: team.id }),
                 contactEmail,
                 paymentsTracked: tournamentTracksPayments(tournament.settings),
-              }),
+              }, face?.club),
               scheduledAt: new Date(reminderAtMs).toISOString(),
               skipOptOutCheck: true, // transactional — the organizer's marketing opt-out can't suppress it
+              // The organizer's From and Reply-To (Ask 12, step 3): a reply reaches the organizer, not FieldLogicHQ.
+              ...face?.sendOpts,
             });
           }
         }

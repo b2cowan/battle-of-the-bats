@@ -27,7 +27,11 @@ export interface TeamPayFacts {
    *  rule). An automatic email then carries no Pay button. Not a refusal: the pay page and the pay route ignore it. */
   linkStopped: boolean;
   divisionName: string | null;
-  tournament: { id: string; name: string; slug: string; status: string | null; settings: unknown };
+  /** With its own look fields, so a team-fee email wears the event's page look (Public tournament pages, Ask 12, ask 2). */
+  tournament: {
+    id: string; name: string; slug: string; status: string | null; settings: unknown;
+    themePreset: string | null; themePrimary: string | null; themeAccent: string | null; themeFont: string | null; logoUrl: string | null; logoAspect: number | null;
+  };
   org: Organization;
   account: PayoutsAccountFacts | null;
   fee: FeeDetails;
@@ -74,7 +78,7 @@ export async function loadTeamPayFacts(teamId: string): Promise<TeamPayFacts | n
   if (!team) return null;
   const { data: t } = await supabaseAdmin
     .from('tournaments')
-    .select('id, name, slug, status, org_id, settings, fee_schedule_mode, deposit_amount, deposit_due_date, total_fee_amount, total_fee_due_date')
+    .select('id, name, slug, status, org_id, settings, fee_schedule_mode, deposit_amount, deposit_due_date, total_fee_amount, total_fee_due_date, theme_preset, theme_primary, theme_accent, theme_font, logo_url, logo_aspect')
     .eq('id', team.tournament_id as string)
     .maybeSingle();
   if (!t) return null;
@@ -131,7 +135,12 @@ export async function loadTeamPayFacts(teamId: string): Promise<TeamPayFacts | n
     linkVersion: Number(team.link_version ?? 0),
     linkStopped: payLinkStopped((team.pay_link_sent_at as string | null) ?? null, (team.link_replaced_at as string | null) ?? null),
     divisionName: (div?.name as string | undefined) ?? null,
-    tournament: { id: t.id as string, name: t.name as string, slug: t.slug as string, status: (t.status as string | null) ?? null, settings: t.settings },
+    tournament: {
+      id: t.id as string, name: t.name as string, slug: t.slug as string, status: (t.status as string | null) ?? null, settings: t.settings,
+      themePreset: (t.theme_preset as string | null) ?? null, themePrimary: (t.theme_primary as string | null) ?? null,
+      themeAccent: (t.theme_accent as string | null) ?? null, themeFont: (t.theme_font as string | null) ?? null,
+      logoUrl: (t.logo_url as string | null) ?? null, logoAspect: t.logo_aspect != null ? Number(t.logo_aspect) : null,
+    },
     org,
     account,
     fee,

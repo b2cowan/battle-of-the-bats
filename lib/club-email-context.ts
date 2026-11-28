@@ -1,11 +1,14 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { readImageSize } from './org-logo-measure';
-import { getOrgPublicSiteContent } from './db';
+import { getOrgPublicSiteContent, getTournament, resolveTournamentContactEmail } from './db';
+import { getOrganizationByIdForServer } from './server-organizations';
 import {
-  familyReplyPlan, familySenderName, isEmailableLogoUrl, usableContactEmail,
+  familyReplyPlan, familySenderName, isEmailableLogoUrl, tournamentBandFacts, usableContactEmail,
   type ClubEmailFacts, type FamilyMailFace, type FamilyReplyPlan,
 } from './email-club-identity';
+import { resolveTournamentLook, type LookOrg, type LookTournament } from './tournament-look';
+import type { Tournament } from './types';
 
 /**
  * lib/club-email-context.ts — SERVER-ONLY. What a family email needs to know about the club that the pure module
@@ -75,23 +78,26 @@ async function knownLogoSize(orgId: string, logoUrl: string): Promise<{ width: n
   return measured;
 }
 
+/** The club logo's size for an email, or null (the initials): no read at all for a logo an email would never show. Never throws. */
+async function clubLogoSize(orgId: string, logoUrl: string | null | undefined): Promise<ClubEmailFacts['logoSize']> {
+  if (!logoUrl || !isEmailableLogoUrl(logoUrl)) return null;
+  try {
+    return await knownLogoSize(orgId, logoUrl);
+  } catch (err) {
+    console.error('[club-email-context] a logo size could not be read (the email shows the initials):', err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
+
 /**
  * The club's facts for a family email. A club with no usable logo (none, an SVG, a WebP, a stock logo's path, a file
  * that is not ours) costs no read at all.
  */
 export async function clubEmailFacts(org: ClubEmailOrg): Promise<ClubEmailFacts> {
-  let logoSize: ClubEmailFacts['logoSize'] = null;
-  if (org.logoUrl && isEmailableLogoUrl(org.logoUrl)) {
-    try {
-      logoSize = await knownLogoSize(org.id, org.logoUrl);
-    } catch (err) {
-      console.error('[club-email-context] a logo size could not be read (the email shows the initials):', err instanceof Error ? err.message : String(err));
-    }
-  }
   return {
     name: org.name,
     logoUrl: org.logoUrl ?? null,
-    logoSize,
+    logoSize: await clubLogoSize(org.id, org.logoUrl),
     themePreset: org.themePreset ?? null,
     themePrimary: org.themePrimary ?? null,
     themeAccent: org.themeAccent ?? null,
@@ -144,13 +150,30 @@ export async function systemReplyPlan(org: { id: string; name: string }): Promis
   return familyReplyPlan({ kind: 'system', clubName: org.name, clubContact: await clubPublicContact(org.id) });
 }
 
-/** Everything a piece of SYSTEM mail wears for one club: its face, where a reply goes, and the contact address (the decline names it). */
-export type SystemMailFace = FamilyMailFace & {
+/**
+ * Everything a piece of system mail wears: its band (or none, the plain card), where a reply goes, and the address the
+ * email may name for questions. `contact` is always the address the Reply-To keeps: the club's public contact for club
+ * mail, the tournament's contact (or the fall-back below) for tournament mail.
+ */
+export type MailFace = Omit<FamilyMailFace, 'club'> & {
+  club: ClubEmailFacts | null;
   reply: FamilyReplyPlan;
   contact: string | null;
   /** The transport options that go with this face (Reply-To and the sender name), paired once so no sender can forget one. */
   sendOpts: { replyTo: string | null; fromName: string };
 };
+
+/** The face of club system mail: always a band. */
+export type SystemMailFace = MailFace & { club: ClubEmailFacts };
+
+/** The one place a face pairs its reply line, its Reply-To and its From — both faces below build through it. */
+function mailFace<C extends ClubEmailFacts | null>(club: C, orgName: string, contact: string | null): MailFace & { club: C } {
+  const reply = familyReplyPlan({ kind: 'system', clubName: orgName, clubContact: contact });
+  return {
+    club, contact: reply.replyTo, reply, replyLine: reply.line, replyTo: reply.replyTo,
+    sendOpts: { replyTo: reply.replyTo, fromName: familySenderName(orgName) },
+  };
+}
 
 /**
  * The face of a system email, read once for a send or a sweep run. A face that cannot be read is a plainer email, never a
@@ -159,13 +182,87 @@ export type SystemMailFace = FamilyMailFace & {
 export async function systemMailFace(org: ClubEmailOrg): Promise<SystemMailFace | null> {
   try {
     const [club, contact] = await Promise.all([clubEmailFacts(org), clubPublicContact(org.id)]);
-    const reply = familyReplyPlan({ kind: 'system', clubName: org.name, clubContact: contact });
-    return {
-      club, contact, reply, replyLine: reply.line, replyTo: reply.replyTo,
-      sendOpts: { replyTo: reply.replyTo, fromName: familySenderName(club.name) },
-    };
+    return mailFace(club, org.name, contact);
   } catch (err) {
     console.error('[club-email-context] a club face could not be built (the email goes plain):', err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
+
+/** The organization a tournament email reads: the look rule's fields (plan, club layer, colours, logo) and its name. */
+export type TournamentMailOrg = LookOrg & { id: string; name: string };
+/** The tournament a tournament email reads: its own look fields, its logo's stored shape, and its id and name. */
+export type TournamentMailTournament = LookTournament & Pick<Tournament, 'id' | 'name' | 'logoAspect'>;
+
+/** A face whose band may be absent: a free event's emails are the plain card, with the same From and Reply-To. */
+export type TournamentMailFace = MailFace;
+
+/**
+ * Where a reply to a tournament email goes (Ask 12, ask 7): the tournament's contact, with the organizer's "Communication
+ * with coaches" switch applied — when it is off, `resolveTournamentContactEmail` answers null and the reply must NOT reach
+ * that contact, so it falls to the organizer's public contact, or nobody. A contact that cannot be read falls the same
+ * way: the public contact is already public.
+ */
+async function tournamentReplyContact(orgId: string, tournamentId: string): Promise<string | null> {
+  let own: string | null = null;
+  try {
+    own = usableContactEmail(await resolveTournamentContactEmail(tournamentId, null, 'coach'));
+  } catch (err) {
+    console.error('[club-email-context] the tournament contact could not be read (replies go to the public contact):', err instanceof Error ? err.message : String(err));
+  }
+  return own ?? clubPublicContact(orgId);
+}
+
+/**
+ * The face of an email to a TEAM about a tournament (Public tournament pages, Ask 12; drawing
+ * https://claude.ai/artifact/XoAHFvBHaZPk8NtaJaeH7C): the band of the event's public page (`tournamentBandFacts`, over
+ * `resolveTournamentLook`), the tournament named in it and the organizer in the foot; From "{Organizer} via FieldLogicHQ"
+ * (never the tournament's name) and the Reply-To above, on EVERY plan, free included (asks 5–7). Read once per send or
+ * per batch. Never throws: a face that cannot be read is the plain card with today's From, never a missed email.
+ * Staff email never takes this (ask 3).
+ */
+export async function tournamentMailFace(org: TournamentMailOrg, tournament: TournamentMailTournament): Promise<TournamentMailFace | null> {
+  try {
+    const look = resolveTournamentLook(org, tournament);
+    // The tournament's own logo carries its shape, stored at upload (`tournaments.logo_aspect`, the turned file's): the band
+    // scales by the shape alone, so no fetch. The club's logo (a club tournament with none of its own) is the club's own
+    // remembered size, the one its family emails read — also for an event that carries the club's own logo file with no
+    // shape stored. Any other logo with no shape known → the tournament's initials.
+    const ownLogo = !!look.logoUrl && look.logoUrl === tournament.logoUrl;
+    const aspect = tournament.logoAspect;
+    const shape = ownLogo && typeof aspect === 'number' && Number.isFinite(aspect) && aspect > 0 ? { width: aspect, height: 1 } : null;
+    const [logoSize, contact] = await Promise.all([
+      shape ?? (look.logoUrl && look.logoUrl === org.logoUrl ? clubLogoSize(org.id, look.logoUrl) : null),
+      tournamentReplyContact(org.id, tournament.id),
+    ]);
+    return mailFace(tournamentBandFacts(look, { tournament: tournament.name, organizer: org.name }, logoSize), org.name, contact);
+  } catch (err) {
+    console.error('[club-email-context] a tournament face could not be built (the email goes plain):', err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
+
+/**
+ * `tournamentMailFace` for a sender that holds only the tournament's id (every team-email route reads a narrow row with no
+ * look columns): the tournament read once (its look, its logo's shape, its id and name), and its organization when the
+ * caller has none (a route's `ctx.org` is already the whole organization). Read once per send or per batch, never per
+ * recipient. Never throws: anything it cannot read is the plain card with today's From, never a missed email.
+ */
+export async function tournamentMailFaceFor(tournamentId: string, org?: TournamentMailOrg | null): Promise<TournamentMailFace | null> {
+  try {
+    // The owner comes from the row's own `org_id`: `Tournament.organizationId` is mapped from a column the table does not
+    // have (lib/db.ts mapTournament), so it is never set. The caller's organization is used only when it IS the owner, so
+    // a band, a From or a Reply-To never crosses organizations.
+    const [tournament, { data: row }] = await Promise.all([
+      getTournament(tournamentId),
+      supabaseAdmin.from('tournaments').select('org_id').eq('id', tournamentId).maybeSingle<{ org_id: string | null }>(),
+    ]);
+    const ownerId = row?.org_id;
+    if (!tournament || !ownerId) return null;
+    const owner = org?.id === ownerId ? org : await getOrganizationByIdForServer(ownerId);
+    return owner ? await tournamentMailFace(owner, tournament) : null;
+  } catch (err) {
+    console.error('[club-email-context] a tournament face could not be read (the email goes plain):', err instanceof Error ? err.message : String(err));
     return null;
   }
 }

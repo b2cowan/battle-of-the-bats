@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { sendEmail, announcementHtml } from '@/lib/email';
+import { tournamentMailFaceFor } from '@/lib/club-email-context';
+import { resolveTournamentContactEmail } from '@/lib/db';
 import { getAuthContextWithScope, scopeGuard, unauthorized, forbidden, requireTournamentInOrg } from '@/lib/api-auth';
 import { hasCapability } from '@/lib/roles';
 import { canOpenModule } from '@/lib/member-access';
@@ -352,12 +354,17 @@ export const POST = withObservability(async (req: Request) => {
         // Tournament context for the branded email body (name + organizer contact).
         const { data: tournamentRow } = await supabaseAdmin
           .from('tournaments')
-          .select('name, contact_email')
+          .select('name')
           .eq('id', data.tournamentId)
           .maybeSingle();
         const announcementTournamentName = tournamentRow?.name ?? 'your tournament';
-        const announcementContact = tournamentRow?.contact_email ?? undefined;
 
+        const face = recipients.length > 0 ? await tournamentMailFaceFor(data.tournamentId, ctx.org) : null;
+        // The contact the body names honours "Communication with coaches" (owner 2026-11-28): the address a reply reaches,
+        // else the tournament's coach-facing contact, else none. It printed the raw contact_email even with the switch off.
+        const announcementContact = face?.contact
+          ?? (recipients.length > 0 ? await resolveTournamentContactEmail(data.tournamentId, null, 'coach') : null)
+          ?? undefined;
         const results = { success: 0, failed: 0, failedAddresses: [] as string[] };
 
         for (const { email } of recipients) {
@@ -368,7 +375,7 @@ export const POST = withObservability(async (req: Request) => {
               tournamentName: announcementTournamentName,
               contactEmail: announcementContact,
               coachEmail: email,
-            }), { kind: 'tournament_announcement', orgId: ctx.org.id, askedBy: ctx.user.id });
+            }, face?.club), { kind: 'tournament_announcement', orgId: ctx.org.id, askedBy: ctx.user.id, ...face?.sendOpts });
             results.success++;
           } catch (sendErr) {
             console.error(`Failed to send to ${email}:`, sendErr);

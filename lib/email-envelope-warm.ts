@@ -153,8 +153,21 @@ export function warmEmailSmall(html: string): string {
  * cell the link's padding there alone (every other client pads the link, which keeps the whole button tappable).
  */
 export function warmEmailButton(label: string, href: string): string {
+  return emailButton(label, href, `style="background:${W.lime};`);
+}
+
+/**
+ * The quiet second button (Public tournament pages, Ask 12, ask 11: one lime per email): white, the same olive edge,
+ * ink text, the same build as the lime one so it reads as a button everywhere, a step below it.
+ */
+export function warmEmailButtonSecondary(label: string, href: string): string {
+  return emailButton(label, href, `bgcolor="${W.card}" style="background:${W.card};`);
+}
+
+/** Both buttons' one build; `fill` opens the cell's attributes and its style (the cell's colour). */
+function emailButton(label: string, href: string, fill: string): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 18px;border-collapse:separate;">`
-    + `<tr><td style="background:${W.lime};border:1px solid ${W.olive};border-radius:10px;mso-padding-alt:14px 26px;">`
+    + `<tr><td ${fill}border:1px solid ${W.olive};border-radius:10px;mso-padding-alt:14px 26px;">`
     + `<a href="${href}" style="display:inline-block;padding:14px 26px;font-family:${W.font};font-size:16px;line-height:1.2;font-weight:700;color:${W.ink};text-decoration:none;border-radius:10px;">${label}</a>`
     + `</td></tr></table>`;
 }
@@ -230,7 +243,7 @@ function clubEmailBody(inner: string, club: ClubEmailFacts): string {
 <tr><td class="fl-flush" style="background:${W.card};border:1px solid ${W.groundEdge};border-radius:12px;padding:0;font-family:${W.font};color:${W.ink};text-align:left;">
 ${clubBandHtml(band)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:separate;"><tr><td class="fl-pad" style="padding:22px 26px 26px;">
 ${inner}
-${platformLineHtml(band.name)}
+${platformLineHtml(band.organizer)}
 ${WARM_CARD_END}
 </td></tr></table>
 </td></tr>

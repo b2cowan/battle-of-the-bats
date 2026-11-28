@@ -15,6 +15,7 @@ import { resolveTournamentContactEmail } from '@/lib/db';
 import { hasPlanFeature } from '@/lib/plan-features';
 import { SITE_URL, tournamentResultsFinalizedHtml, resolveCoachRecipient, coachEmailsPaused } from '@/lib/email';
 import { sendTransactionalEmail } from '@/lib/platform-email-templates';
+import { tournamentMailFaceFor } from '@/lib/club-email-context';
 import { writePlatformEvent } from '@/lib/platform-events';
 import { ROSTER_WAIVER_TEXT_MAX_LENGTH } from '@/lib/roster-requirements';
 import { isProvinceCode } from '@/lib/canadian-provinces';
@@ -212,8 +213,12 @@ async function sendCompletionResultsNotification(input: {
   const teamsUrl = `${SITE_URL}/${ctx.org.slug}/${tournament.slug}/teams`;
   // Coach-facing results email respects the "Communication with coaches" toggle and resolves
   // the selected contact member. Off → no contact shown.
-  const resultsFallback = (await getOrgOwnerEmail(ctx.org.id)) ?? ctx.org.contactEmail ?? null;
-  const contactEmail = (await resolveTournamentContactEmail(tournament.id, resultsFallback, 'coach')) ?? undefined;
+  const [contactEmail, face] = await Promise.all([
+    getOrgOwnerEmail(ctx.org.id)
+      .then(owner => resolveTournamentContactEmail(tournament.id, owner ?? ctx.org.contactEmail ?? null, 'coach'))
+      .then(c => c ?? undefined),
+    recipients.size > 0 ? tournamentMailFaceFor(tournament.id, ctx.org) : null,
+  ]);
   let sent = 0;
 
   for (const recipient of recipients.values()) {
@@ -234,7 +239,8 @@ async function sendCompletionResultsNotification(input: {
         contactEmail,
         registrationId: recipient.id,
         coachEmail: recipient.email ?? undefined,
-      }),
+      }, face?.club),
+      tournament: face,
       orgId: ctx.org.id,
       askedBy: ctx.user.id,
     });

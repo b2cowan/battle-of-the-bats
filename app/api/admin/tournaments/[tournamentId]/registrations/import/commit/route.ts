@@ -22,6 +22,7 @@ import { writePlatformEvent } from '@/lib/platform-events';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { isPlatformAdminEmail } from '@/lib/platform-auth';
 import { manualTeamRegistrationHtml, sendEmail } from '@/lib/email';
+import { tournamentMailFaceFor, type TournamentMailOrg } from '@/lib/club-email-context';
 import { refreshTournamentChatMembership } from '@/lib/chat-service';
 import {
   authorizeTournamentTeamImport,
@@ -400,6 +401,8 @@ async function applyRows(input: {
 async function sendImportPortalEmails(input: {
   tournamentId: string;
   orgId: string;
+  /** The whole organization, for the email's face (a read saved). */
+  org: TournamentMailOrg;
   askedBy: string;
   createRows: PreparedTournamentTeamCommitRow[];
   createdTargetIds: Map<string, string>;
@@ -420,6 +423,7 @@ async function sendImportPortalEmails(input: {
   const paymentsTracked = tournamentTracksPayments(tournament?.settings);
   const online = await tournamentTakesOnlinePayments(input.tournamentId);
   const contactEmail = tournament?.contact_email ?? undefined;
+  const face = await tournamentMailFaceFor(input.tournamentId, input.org);
 
   let sent = 0;
   for (const { row, teamId } of candidates) {
@@ -439,8 +443,8 @@ async function sendImportPortalEmails(input: {
         contactEmail,
         registrationId: teamId,
         coachEmail: email,
-      }),
-      { kind: 'tournament_team_registered', orgId: input.orgId, askedBy: input.askedBy },
+      }, face?.club),
+      { kind: 'tournament_team_registered', orgId: input.orgId, askedBy: input.askedBy, ...face?.sendOpts },
     ).catch(() => ({ status: 'provider_error' as const }));
     if (result.status === 'sent') sent++;
   }
@@ -522,6 +526,7 @@ export const POST = withObservability(async (req: Request, { params }: RoutePara
       emailsSent = await sendImportPortalEmails({
         tournamentId,
         orgId: auth.ctx.org.id,
+        org: auth.ctx.org,
         askedBy: auth.ctx.user.id,
         createRows: prepared.createRows,
         createdTargetIds,

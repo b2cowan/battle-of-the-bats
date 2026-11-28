@@ -6,6 +6,7 @@ import { isPlatformTemplateCustomised, sendTransactionalEmail } from '@/lib/plat
 import { openRegistrationAccount } from '@/lib/registration-account';
 import { accountDoorRefusal, recordDoorAcceptance } from '@/lib/legal-acceptance';
 import { planCoachRegistrationEmails, registrationEmailSubject } from '@/lib/registration-email-plan';
+import { tournamentMailFaceFor } from '@/lib/club-email-context';
 import { sendSignupVerificationEmail, shouldRequireEmailVerification, signupConfirmUrl } from '@/lib/signup-verification';
 import { registrationPortalPath } from '@/lib/coaches-portal-routes';
 import { resolveTrustedAppOrigin } from '@/lib/app-origin';
@@ -696,6 +697,8 @@ export const POST = withObservability(async (req: NextRequest) => {
     // the confirm panel: asked only where a panel may be placed.
     const customisedCheck = withAccount && confirmationOn ? isPlatformTemplateCustomised(emailKey) : null;
     const onlineCheck = confirmationOn && !isWaitlist ? tournamentTakesOnlinePayments(tournamentId) : null;
+    // Started beside the account step: only the confirmation email wears it (never throws; null → the plain card).
+    const faceRead = confirmationOn ? tournamentMailFaceFor(tournamentId) : null;
 
     const account = withAccount
       ? await openRegistrationAccount({
@@ -724,9 +727,10 @@ export const POST = withObservability(async (req: NextRequest) => {
         paymentsTracked: tournamentTracksPayments(tournament.settings),
         online: await (onlineCheck ?? tournamentTakesOnlinePayments(tournamentId)),
       };
+      const face = await faceRead;
       const html = (confirmUrl?: string) => payment
-        ? registrationConfirmationHtml({ ...confirmation, ...payment, confirmUrl })
-        : waitlistConfirmationHtml({ ...confirmation, confirmUrl });
+        ? registrationConfirmationHtml({ ...confirmation, ...payment, confirmUrl }, face?.club)
+        : waitlistConfirmationHtml({ ...confirmation, confirmUrl }, face?.club);
       const subject = registrationEmailSubject(teamName, isWaitlist);
       if (coachEmails.includes('registration')) {
         emailSends.push(sendTransactionalEmail({
@@ -737,12 +741,13 @@ export const POST = withObservability(async (req: NextRequest) => {
           vars: { coachName: registrantName?.trim() || 'Coach', teamName, ageGroupName: divisionName, tournamentName },
           defaultSubject: subject,
           defaultHtml: html(),
+          tournament: face,
         }));
       }
       if (coachEmails.includes('registration_with_confirm') && actionLink) {
         // Sent as built, never through the template resolver: a template customised since the check above must not
         // swap in words that drop the confirm button.
-        emailSends.push(sendEmail(email, subject, html(signupConfirmUrl(origin, actionLink)), { kind: emailKey, orgId: tournament.org_id }));
+        emailSends.push(sendEmail(email, subject, html(signupConfirmUrl(origin, actionLink)), { kind: emailKey, orgId: tournament.org_id, ...face?.sendOpts }));
       }
     }
     if (coachEmails.includes('confirm_only') && actionLink) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { coachAccessReminderHtml, sendEmail } from '@/lib/email';
+import { tournamentMailFaceFor } from '@/lib/club-email-context';
 import { getAuthContextWithScope, forbidden, scopeGuard, unauthorized } from '@/lib/api-auth';
 import { hasCapability } from '@/lib/roles';
 import { hasPlanFeature } from '@/lib/plan-features';
@@ -201,6 +202,7 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
   const origin = resolveTrustedAppOrigin(req);
   const loginUrl = `${origin}/auth/login?next=${encodeURIComponent('/coaches/tournaments')}`;
 
+  const face = await tournamentMailFaceFor(tournamentId, ctx.org);
   const results = await Promise.allSettled(targets.map(async (team) => {
     const email = (team.email ?? '').trim().toLowerCase();
     const joinUrl = `${origin}/coaches/join?registrationId=${encodeURIComponent(team.teamId)}&next=${encodeURIComponent('/coaches/tournaments')}`;
@@ -218,8 +220,8 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
         // ⚖ While chat is paused (2026-10-18, ruling P5) the reminder keeps working — it is about portal sign-ups — but
         // promises no group chat.
         mentionsChat: !CHAT_PAUSED,
-      }),
-      { kind: 'coach_access_reminder', orgId: ctx.org.id, askedBy: ctx.user.id },
+      }, face?.club),
+      { kind: 'coach_access_reminder', orgId: ctx.org.id, askedBy: ctx.user.id, ...face?.sendOpts },
     );
   }));
 

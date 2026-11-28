@@ -45,6 +45,7 @@ import { hasPlanFeature, requiresTournamentPlusCopy } from '@/lib/plan-features'
 import { writePlatformEvent } from '@/lib/platform-events';
 import { paymentErrorResponse, payTeamDue } from '@/lib/team-payments-server';
 import { announceTeamPaid } from '@/lib/team-payment-notices';
+import { tournamentMailFaceFor } from '@/lib/club-email-context';
 import { notify } from '@/lib/notify';
 import {
   duplicateTournamentTeamMessage,
@@ -381,39 +382,43 @@ export const POST = withObservability(async (req: Request) => {
         }
       }
 
-      // An invite-only event: the email is the invitation to claim the team into a Coaches Portal (B3).
-      if (team.notifyTeam && team.email?.trim() && runsInviteOnlyEvents(ctx.org.planId)) {
-        await sendEmail(
-          team.email.trim(),
-          INVITATION_EMAIL_WORDS.subject(team.name.trim(), tournament?.name ?? 'Tournament'),
-          teamInvitationHtml({
-            teamName: team.name.trim(),
-            coachName: team.coach?.trim() ?? '',
-            divisionName: group.name ?? 'Division',
-            tournamentName: tournament?.name ?? 'Tournament',
-            registrationId: id,
-            coachEmail: team.email.trim(),
-          }),
-          { kind: 'team_invitation', orgId: ctx.org.id, askedBy: ctx.user.id },
-        );
-      } else if (team.notifyTeam && team.email?.trim()) {
-        await sendEmail(
-          team.email.trim(),
-          `Team Registered - ${team.name.trim()}`,
-          manualTeamRegistrationHtml({
-            teamName: team.name.trim(),
-            coachName: team.coach?.trim() ?? '',
-            divisionName: group.name ?? 'Division',
-            tournamentName: tournament?.name ?? 'Tournament',
-            paymentStatus,
-            paymentsTracked: tournamentTracksPayments(tournament?.settings),
-            online: await tournamentTakesOnlinePayments(team.tournamentId),
-            contactEmail: tournament?.contact_email ?? ctx.org.contactEmail ?? undefined,
-            registrationId: id,
-            coachEmail: team.email.trim(),
-          }),
-          { kind: 'tournament_team_registered', orgId: ctx.org.id, askedBy: ctx.user.id },
-        );
+      const to = team.notifyTeam ? team.email?.trim() : '';
+      if (to) {
+        const face = await tournamentMailFaceFor(team.tournamentId, ctx.org);
+        // An invite-only event: the email is the invitation to claim the team into a Coaches Portal (B3).
+        if (runsInviteOnlyEvents(ctx.org.planId)) {
+          await sendEmail(
+            to,
+            INVITATION_EMAIL_WORDS.subject(team.name.trim(), tournament?.name ?? 'Tournament'),
+            teamInvitationHtml({
+              teamName: team.name.trim(),
+              coachName: team.coach?.trim() ?? '',
+              divisionName: group.name ?? 'Division',
+              tournamentName: tournament?.name ?? 'Tournament',
+              registrationId: id,
+              coachEmail: to,
+            }, face?.club),
+            { kind: 'team_invitation', orgId: ctx.org.id, askedBy: ctx.user.id, ...face?.sendOpts },
+          );
+        } else {
+          await sendEmail(
+            to,
+            `Team Registered - ${team.name.trim()}`,
+            manualTeamRegistrationHtml({
+              teamName: team.name.trim(),
+              coachName: team.coach?.trim() ?? '',
+              divisionName: group.name ?? 'Division',
+              tournamentName: tournament?.name ?? 'Tournament',
+              paymentStatus,
+              paymentsTracked: tournamentTracksPayments(tournament?.settings),
+              online: await tournamentTakesOnlinePayments(team.tournamentId),
+              contactEmail: tournament?.contact_email ?? ctx.org.contactEmail ?? undefined,
+              registrationId: id,
+              coachEmail: to,
+            }, face?.club),
+            { kind: 'tournament_team_registered', orgId: ctx.org.id, askedBy: ctx.user.id, ...face?.sendOpts },
+          );
+        }
       }
 
       // Notify org admins of manually-added registration (fire-and-forget)
@@ -646,6 +651,10 @@ export const POST = withObservability(async (req: Request) => {
     // Handle Emails. The registration emails never fire on an invite-only event (the free tournament tier, Part 3): a
     // team still waiting there (R2) is answered on the screen and told by its coach's bell, below.
     const inviteOnlyEmails = runsInviteOnlyEvents(ctx.org.planId);
+    // The event's look, From and Reply-To (Public tournament pages, Ask 12): read once for the batch, and only when an
+    // email goes (most edits here send none). Null → the plain card, still sent.
+    let bulkFace: ReturnType<typeof tournamentMailFaceFor> | undefined;
+    const teamFace = () => (bulkFace ??= bulkTournamentId ? tournamentMailFaceFor(bulkTournamentId, ctx.org) : Promise.resolve(null));
     const ourTeams = await ourTeamIdsAmong(ids);
     for (const item of items) {
       const current = currents.find((c: any) => c.id === item.id);
@@ -682,7 +691,8 @@ export const POST = withObservability(async (req: Request) => {
           });
           // Club Tier Stage 12a: Pay now while the club takes payments online (the team is accepted by now; absent → today's email).
           const pay = paymentsTracked && !willBePaid ? await teamPayNowLink(current.id) : null;
-          const accepted = await sendEmail(recipient, `Your Team Has Been Accepted — ${current.name}`, acceptanceHtml({ ...p, paymentInstructions: bulkPaymentInstructions, feeLine, paymentsTracked, payUrl: pay?.url ?? null }), { kind: 'tournament_registration_accepted', orgId: ctx.org.id, askedBy: ctx.user.id });
+          const face = await teamFace();
+          const accepted = await sendEmail(recipient, `Your Team Has Been Accepted — ${current.name}`, acceptanceHtml({ ...p, contactEmail: face?.contact ?? p.contactEmail, paymentInstructions: bulkPaymentInstructions, feeLine, paymentsTracked, payUrl: pay?.url ?? null }, face?.club), { kind: 'tournament_registration_accepted', orgId: ctx.org.id, askedBy: ctx.user.id, ...face?.sendOpts });
           // Board Ready leftover 6: an email that carried the link stamps "Pay link sent" on the record's line.
           if (pay?.url && accepted.status === 'sent') await stampTeamPayLinkSent(current.id, pay.version);
         }
@@ -700,7 +710,8 @@ export const POST = withObservability(async (req: Request) => {
       if (updates.status === 'rejected' && current.status !== 'rejected') {
         bellDeclined.push(current.id);
         if (!inviteOnlyEmails && !coachEmailBlock(bulkCoachSettings, 'rejection', current)) {
-          await sendEmail(recipient, `Registration Update — ${current.name}`, rejectionHtml(p), { kind: 'tournament_registration_rejected', orgId: ctx.org.id, askedBy: ctx.user.id });
+          const face = await teamFace();
+          await sendEmail(recipient, `Registration Update — ${current.name}`, rejectionHtml({ ...p, contactEmail: face?.contact ?? p.contactEmail }, face?.club), { kind: 'tournament_registration_rejected', orgId: ctx.org.id, askedBy: ctx.user.id, ...face?.sendOpts });
         }
         // 5m: a rejected team is no longer playing — cancel any scheduled game-day reminder.
         if (recipient) await cancelScheduledEmailForRecipient(ctx.org.id, COACH_GAME_DAY_REMINDER_EMAIL_KEY, recipient);
@@ -730,7 +741,7 @@ export const POST = withObservability(async (req: Request) => {
       // the coach's email, the host's bell and the coach's bell, in one place (lib/team-payment-notices.ts).
       const completedFee = paidNow.has(current.id);
       if (completedFee || (updates.payment_status === 'paid' && current.payment_status !== 'paid')) {
-        await announceTeamPaid(ctx, current.id, paidNow.get(current.id) ?? null);
+        await announceTeamPaid(ctx, current.id, paidNow.get(current.id) ?? null, bulkTournamentId ? await teamFace() : undefined);
       }
     }
 
