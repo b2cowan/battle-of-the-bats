@@ -1094,13 +1094,14 @@ No migration expected (the rule is one more entry in the schedule's settings).
 - [x] **Stage 3 BUILT 2026-11-27, on dev.** Commits: 3A `a9c3c78fc`, 3B `d551299ea`, 3C `c8c4cfb35`, 3D `cc1553955` (with
       its `/simplify` and `/review` fixes; mig 560 applied to dev, prod in MANUAL_PROD_STEPS.json before the promote that
       ships it), the words pass `fc7a74d45`, the guides `42b23b9c1` (club: "Teams at the same time" + the hand-move
-      paragraph; house league: "Teams at the same time in Practice time" + the cancelled-practice step). Still to run: the
-      Stage 3 walk (at the owner's word, after a dev-server restart) and Stage 4's build prompt.
+      paragraph; house league: "Teams at the same time in Practice time" + the cancelled-practice step). **Walk §587
+      PASSED 42 of 42, 2026-11-28** (owner paste-back; its left-out items are in the ledger entry). Still to run: Stage 4's
+      build prompt.
 
-#### Stage 3 — the owner calls, in one place (made in the build, not drawn; each stands until the owner rules)
+#### Stage 3 — the owner calls, in one place (made in the build, not drawn; all fifteen ruled "As built")
 
-Collected 2026-11-27 by the close from the 3A–3D build notes below. Ruling one "as built" changes nothing; ruling one
-otherwise is a change to plan.
+Collected 2026-11-27 by the close from the 3A–3D build notes below. **Ruled 2026-11-28: all fifteen as built** (the
+owner's §587 paste-back, calls 1–15 matching the rows below).
 
 | # | Session | The call, as built | Why it was built this way |
 |---|---|---|---|
@@ -1434,8 +1435,8 @@ collected, the bill does not change: R3).
   mig 560 re-applied to dev the same day with its reload line. Steps 1–3 of the close are done.
 - **Still to run (the close, at the owner's word):** ~~`/simplify` and `/review` on the stage's diff~~ (done), ~~the ONE
   `/marketing` pass~~ (committed `fc7a74d45` 2026-11-27), ~~`/docs`~~ (committed `42b23b9c1` 2026-11-27), ~~the board
-  line and records~~ (2026-11-27; the owner calls in one place under Stage 3's stage list), the Stage 3 walk, Stage 4's
-  build prompt.
+  line and records~~ (2026-11-27; the owner calls in one place under Stage 3's stage list), ~~the Stage 3 walk~~ (§587
+  passed 2026-11-28), Stage 4's build prompt.
 
 #### Stage 3 close prompt (written 2026-11-27 by Session 3D; owner: "give me the prompt to run the sequence")
 
