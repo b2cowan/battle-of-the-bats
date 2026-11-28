@@ -171,6 +171,14 @@ const STAYS: Record<string, string> = {
   club_sponsor_offer_stops: 'addresses that asked the club to stop sponsorship offers, insert-only (Board Ready Stage 6 mig 526)',
   club_sponsor_invoice_counters: 'the club’s sponsorship invoice numbers, never reused (Board Ready Stage 6 mig 526)',
   club_sponsor_deal_payments: 'the payments a club recorded on its sponsorship deals, and their General-ledger lines (Board Ready Stage 6 mig 528)',
+  // The club's photo shelf (Club Website Stage 3 mig 559) rides module_public_site, which no Coaches Portal plan carries, so a
+  // coach's org holds none of these rows; and an answer is a family's Yes or No to ONE club's question ("{Club} may show
+  // photos…"), so it must never travel to another org even if a row existed.
+  photos: 'the club’s photo shelf (Club Website Stage 3 mig 559); a Coaches Portal has no public site, so it holds none',
+  photo_subjects: 'who is in a club photo (Club Website Stage 3 mig 559); follows its photo, which stays',
+  photo_placements: 'where a club photo shows on the club’s site (Club Website Stage 3 mig 559); follows its photo, which stays',
+  photo_answers: 'a family’s answer to ONE club’s photo question (Club Website Stage 3 mig 559); consent to one club never moves to another',
+  photo_storage_removals: 'club photo files still to delete; a path, never moved (Club Website Stage 3 mig 559)',
   // ── Org-level setup a Coaches Portal does not use ────────────────────────────────────────────
   org_budget_lines: 'the club-side org budget (a Coaches Portal has none); moved rows that pointed at one are cleared',
   org_fiscal_years: 'the club’s fiscal years (mig 318) — the years its own plan and books are closed by; a team’s money runs on seasons, never fiscal years, so a Coaches Portal has none to move',

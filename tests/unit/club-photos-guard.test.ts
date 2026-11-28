@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
 import { describe, it } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { filesUnder, reachableFrom, readSource } from './_source-code.ts';
 import { clubPhotosOn, photoPolicyInForce, PHOTO_POLICY_VERSION } from '../../lib/club-photos-switch.ts';
 import { servePhoto, PHOTO_RESPONSE_HEADERS } from '../../lib/club-photos-serve.ts';
 import * as W from '../../lib/club-photo-words.ts';
@@ -23,21 +21,16 @@ import { isPublishedVersion, publishedVersions } from '../../lib/legal-documents
  * ══════════════════════════════════════════════════════════════════════════════════════════
  */
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
-
-function walk(dir: string, out: string[] = []): string[] {
-  const abs = join(ROOT, dir);
-  if (!existsSync(abs)) return out;
-  for (const name of readdirSync(abs)) {
-    if (name === 'node_modules' || name.startsWith('.')) continue;
-    const rel = join(dir, name);
-    if (statSync(join(ROOT, rel)).isDirectory()) walk(rel, out);
-    else if (/\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name)) out.push(rel);
-  }
-  return out;
-}
-const SOURCE = [...walk('app'), ...walk('lib'), ...walk('components')].map(p => p.replace(/\\/g, '/'));
+// Every source file is read once (the scans below walk the whole tree several times).
+const texts = new Map<string, string>();
+const read = (p: string): string => {
+  let text = texts.get(p);
+  if (text === undefined) { text = readSource(p); texts.set(p, text); }
+  return text;
+};
+const SOURCE = ['app', 'lib', 'components']
+  .flatMap(dir => [...filesUnder(dir, '.ts'), ...filesUnder(dir, '.tsx')])
+  .filter(f => !/\.test\.tsx?$/.test(f));
 
 const LIVE = { CLUB_PHOTOS_ENABLED: 'true', STRIPE_SECRET_KEY: 'sk_live_x' };
 const TEST = { CLUB_PHOTOS_ENABLED: 'true', STRIPE_SECRET_KEY: 'sk_test_x' };
@@ -81,7 +74,7 @@ describe('the photo switch (Q1)', () => {
   });
   it('the rule reads the switch', () => {
     assert.match(read('lib/club-photos.ts'), /if \(!clubPhotosOn\(\)\) return false;/);
-    assert.match(read('lib/club-photos.ts'), /if \(!isPhotoId\(photoId\) \|\| !clubPhotosOn\(\)\) return null;/);
+    assert.match(read('lib/club-photos.ts'), /if \(!isUuid\(photoId\) \|\| !clubPhotosOn\(\)\) return null;/);
   });
 });
 
@@ -132,12 +125,23 @@ describe('every photo read goes through the one rule', () => {
     }
     assert.doesNotMatch(read('lib/club-photos.ts'), /createSignedUrl|getPublicUrl/);
   });
-  it('only the rule reads the placements, and only the rule calls photo_may_show', () => {
+  it('only the photo modules touch the photo tables, and only the rule calls photo_may_show', () => {
+    // The photo shelf's own server modules (lib/club-photo*.ts, lib/club-photos*.ts) are the only readers and writers; a
+    // screen or route asks them, so nothing reads a storage path or a placement around the rule.
+    const PHOTO_MODULES = /^lib\/club-photos?[-.]|^lib\/club-photos\.ts$/;
     for (const f of SOURCE) {
-      if (RULE_HOME.has(f)) continue;
       const src = read(f);
-      assert.doesNotMatch(src, /from\(['"]photo_placements['"]\)/, `${f} reads photo_placements — ask photoShowingOn`);
-      assert.doesNotMatch(src, /photo_may_show/, `${f} calls photo_may_show — ask lib/club-photos.ts`);
+      if (!PHOTO_MODULES.test(f)) {
+        assert.doesNotMatch(src, /from\(['"]photo(s|_subjects|_placements)['"]\)/, `${f} reads a photo table — ask lib/club-photos.ts`);
+      }
+      if (!RULE_HOME.has(f)) assert.doesNotMatch(src, /photo_may_show/, `${f} calls photo_may_show — ask lib/club-photos.ts`);
+    }
+  });
+  it('no page draws a club photo through the Next image optimizer (it keeps its own copy for hours, past a No)', () => {
+    for (const f of SOURCE) {
+      const src = read(f);
+      if (!/photoSrc\(|\/api\/public\/club-photos/.test(src) || f === 'lib/club-photos.ts') continue;
+      assert.doesNotMatch(src, /from ['"]next\/image['"]/, `${f} shows a club photo and imports next/image — use a plain <img>`);
     }
   });
   it('only the answers module reads or writes photo_answers or photo_effective_answer', () => {
@@ -153,31 +157,9 @@ describe('every photo read goes through the one rule', () => {
   });
 });
 
-// ── No coach route or screen reaches the answers, directly or through another module ─────────────────────────────────────
-const IMPORT_RE = /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g;
-function resolveImport(fromFile: string, spec: string): string | null {
-  let base: string;
-  if (spec.startsWith('@/')) base = spec.slice(2);
-  else if (spec.startsWith('.')) base = relative(ROOT, resolve(ROOT, dirname(fromFile), spec)).replace(/\\/g, '/');
-  else return null;
-  for (const c of [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`]) {
-    const abs = join(ROOT, c);
-    if (existsSync(abs) && statSync(abs).isFile()) return c.replace(/\\/g, '/');
-  }
-  return null;
-}
-function reaches(entry: string, target: string, seen = new Set<string>()): string[] | null {
-  if (entry === target) return [entry];
-  if (seen.has(entry)) return null;
-  seen.add(entry);
-  for (const m of read(entry).matchAll(IMPORT_RE)) {
-    const next = resolveImport(entry, m[1] ?? m[2]);
-    if (!next || !/\.(ts|tsx)$/.test(next)) continue;
-    const path = reaches(next, target, seen);
-    if (path) return [entry, ...path];
-  }
-  return null;
-}
+// ── No coach route or screen reaches the answers, directly or through another module (the shared walker: static imports,
+//    re-exports and import('…'), comments stripped so a comment naming the module is not an import of it) ───────────────
+const ANSWERS = 'lib/club-photo-answers.ts';
 
 describe('a coach never learns an answer (the build rule; /legal MUST-FIX 1)', () => {
   const COACH_ENTRIES = SOURCE.filter(f =>
@@ -188,14 +170,12 @@ describe('a coach never learns an answer (the build rule; /legal MUST-FIX 1)', (
     assert.ok(COACH_ENTRIES.length > 50, `found only ${COACH_ENTRIES.length}`);
   });
   it('no coach route, screen or coach module imports the answers module, even through another module', () => {
-    const seen = new Set<string>();
-    for (const f of COACH_ENTRIES) {
-      const path = reaches(f, 'lib/club-photo-answers.ts', seen);
-      assert.equal(path, null, `a coach surface reaches the answers: ${path?.join(' → ')}`);
-    }
+    if (!reachableFrom(...COACH_ENTRIES).has(ANSWERS)) return;
+    const culprits = COACH_ENTRIES.filter(f => reachableFrom(f).has(ANSWERS));
+    assert.fail(`a coach surface reaches the answers: ${culprits.join(', ')}`);
   });
   it('the rule itself never reads an answer, a name or a reason, so a coach screen may ask it for "Held"', () => {
-    assert.equal(reaches('lib/club-photos.ts', 'lib/club-photo-answers.ts'), null);
+    assert.equal(reachableFrom('lib/club-photos.ts').has(ANSWERS), false);
     assert.doesNotMatch(read('lib/club-photos.ts'), /photo_answers|photo_effective_answer|player_first_name|guardian/);
   });
 });

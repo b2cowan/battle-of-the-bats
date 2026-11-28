@@ -13,8 +13,10 @@ import { PHOTO_QUESTION_VERSION, photoWordsShown, type PhotoQuestionDoor } from 
  *   The callers check that; this module does not know who is asking.
  *
  * Append-only: a change or a withdrawal is a new row; the database refuses an UPDATE. The current answer is the subject's
- * latest row. A roster place's answer is read through `photo_effective_answer` (its club-recorded row, else its source
- * tryout's answer for the same team and season, P3/R1), at query time, never copied.
+ * latest row. A roster place's answer is read through `photo_effective_answer` (the latest row of its own and its source
+ * tryout's, the tryout counting only for the same team and season, P3/R1), at query time, never copied. A club record for
+ * a roster place that came from this season's tryout is stored ON THE TRYOUT by the database (so undoing an acceptance
+ * never loses it) — read a roster place's history through both, never by its own rows alone.
  */
 
 export type PhotoAnswer = 'yes' | 'no';
@@ -24,9 +26,22 @@ export type PhotoAnswerSubject =
   | { tryoutRegistrationId: string }
   | { rosterPlayerId: string };
 
-export type PhotoAnswerRecord =
-  | { by: 'family'; guardianEmail: string | null }
-  | { by: 'club'; userId: string; writtenGuardianName: string; writtenOn: string /* YYYY-MM-DD */; guardianEmail: string | null };
+export type FamilyAnswerRecord = { by: 'family'; guardianEmail: string | null };
+export type ClubAnswerRecord = {
+  by: 'club'; userId: string; writtenGuardianName: string; writtenOn: string /* YYYY-MM-DD */; guardianEmail: string | null;
+};
+export type PhotoAnswerRecord = FamilyAnswerRecord | ClubAnswerRecord;
+
+/** A roster place is answered only by the club, recording what the family wrote (R1, R3); the database refuses a family row. */
+type SubjectAndRecord =
+  | { subject: { leagueRegistrationId: string } | { tryoutRegistrationId: string }; record: PhotoAnswerRecord }
+  | { subject: { rosterPlayerId: string }; record: ClubAnswerRecord };
+
+/** The columns' limits, so a long or blank value is fixed here instead of failing the insert's CHECK. */
+const clip = (v: string | null, max: number): string | null => {
+  const t = v?.trim() ?? '';
+  return t ? t.slice(0, max) : null;
+};
 
 function subjectColumns(subject: PhotoAnswerSubject) {
   return {
@@ -37,15 +52,15 @@ function subjectColumns(subject: PhotoAnswerSubject) {
 }
 
 /** Write one answer as a new row, with the fixed words' version and the exact sentence shown. */
-export async function appendPhotoAnswer(input: {
+export async function appendPhotoAnswer(input: SubjectAndRecord & {
   orgId: string;
-  subject: PhotoAnswerSubject;
   answer: PhotoAnswer;
   club: string;
   door: PhotoQuestionDoor;
-  record: PhotoAnswerRecord;
 }): Promise<{ ok: true } | { ok: false }> {
   const { record } = input;
+  const writtenName = record.by === 'club' ? clip(record.writtenGuardianName, 200) : null;
+  if (record.by === 'club' && !writtenName) return { ok: false }; // a written answer names who wrote it
   const { error } = await supabaseAdmin.from('photo_answers').insert({
     org_id: input.orgId,
     ...subjectColumns(input.subject),
@@ -54,9 +69,9 @@ export async function appendPhotoAnswer(input: {
     words_shown: photoWordsShown(input.club, input.door),
     recorded_by_kind: record.by,
     recorded_by_user_id: record.by === 'club' ? record.userId : null,
-    written_guardian_name: record.by === 'club' ? record.writtenGuardianName : null,
+    written_guardian_name: writtenName,
     written_on: record.by === 'club' ? record.writtenOn : null,
-    guardian_email: record.guardianEmail,
+    guardian_email: clip(record.guardianEmail, 320),
   });
   if (error) {
     console.error('[club-photo-answers] append failed:', error.message);

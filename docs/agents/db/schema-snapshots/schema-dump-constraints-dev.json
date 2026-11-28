@@ -7460,6 +7460,336 @@
     "update_rule": null
   },
   {
+    "table_name": "photo_answers",
+    "constraint_name": "photo_answers_league_registration_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "league_registration_id",
+    "foreign_table": "league_registrations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_answers",
+    "constraint_name": "photo_answers_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_answers",
+    "constraint_name": "photo_answers_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "photo_answers",
+    "constraint_name": "photo_answers_recorded_by_user_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "recorded_by_user_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_answers",
+    "constraint_name": "photo_answers_roster_player_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "roster_player_id",
+    "foreign_table": "rep_roster_players",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_answers",
+    "constraint_name": "photo_answers_tryout_registration_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "tryout_registration_id",
+    "foreign_table": "rep_tryout_registrations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_placements",
+    "constraint_name": "photo_placements_chosen_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "chosen_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_placements",
+    "constraint_name": "photo_placements_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_placements",
+    "constraint_name": "photo_placements_photo_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "photo_id",
+    "foreign_table": "photos",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_placements",
+    "constraint_name": "photo_placements_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "photo_placements",
+    "constraint_name": "photo_placements_program_year_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "program_year_id",
+    "foreign_table": "rep_program_years",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_placements",
+    "constraint_name": "photo_placements_taken_down_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "taken_down_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_placements",
+    "constraint_name": "photo_placements_taken_off_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "taken_off_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_placements",
+    "constraint_name": "photo_placements_team_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "team_id",
+    "foreign_table": "rep_teams",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_storage_removals",
+    "constraint_name": "photo_storage_removals_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "path",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "photo_subjects",
+    "constraint_name": "photo_subjects_added_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "added_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_subjects",
+    "constraint_name": "photo_subjects_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_subjects",
+    "constraint_name": "photo_subjects_photo_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "photo_id",
+    "foreign_table": "photos",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_subjects",
+    "constraint_name": "photo_subjects_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "photo_subjects",
+    "constraint_name": "photo_subjects_roster_player_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "roster_player_id",
+    "foreign_table": "rep_roster_players",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_subjects",
+    "constraint_name": "photo_subjects_unticked_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "unticked_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photos",
+    "constraint_name": "photos_decided_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "decided_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photos",
+    "constraint_name": "photos_no_one_recognizable_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "no_one_recognizable_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photos",
+    "constraint_name": "photos_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photos",
+    "constraint_name": "photos_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "photos",
+    "constraint_name": "photos_program_year_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "program_year_id",
+    "foreign_table": "rep_program_years",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photos",
+    "constraint_name": "photos_removed_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "removed_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photos",
+    "constraint_name": "photos_rep_team_event_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "rep_team_event_id",
+    "foreign_table": "rep_team_events",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photos",
+    "constraint_name": "photos_sent_by_staff_membership_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "sent_by_staff_membership_id",
+    "foreign_table": "rep_team_staff_memberships",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photos",
+    "constraint_name": "photos_sent_by_user_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "sent_by_user_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photos",
+    "constraint_name": "photos_storage_path_key",
+    "constraint_type": "UNIQUE",
+    "column_name": "storage_path",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "photos",
+    "constraint_name": "photos_team_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "team_id",
+    "foreign_table": "rep_teams",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photos",
+    "constraint_name": "photos_tournament_registration_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "tournament_registration_id",
+    "foreign_table": "rep_team_tournament_registrations",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
     "table_name": "pitch_decks",
     "constraint_name": "pitch_decks_persona_key",
     "constraint_type": "UNIQUE",
@@ -7998,6 +8328,36 @@
     "foreign_column": null,
     "delete_rule": null,
     "update_rule": null
+  },
+  {
+    "table_name": "policy_notice_sends",
+    "constraint_name": "policy_notice_sends_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "notice_key",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "policy_notice_sends",
+    "constraint_name": "policy_notice_sends_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "user_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "policy_notice_sends",
+    "constraint_name": "policy_notice_sends_user_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "user_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
   },
   {
     "table_name": "pool_slots",

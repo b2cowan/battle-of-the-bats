@@ -1995,6 +1995,24 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   the guard that the switch's date is a registered version is enforced from the moment 3A2's versions are registered. Not for 3B (recorded for the
   sessions that need it): a live placement on a photo that is passed, removed or re-filed keeps its slot until the app
   takes it down in the same write (3E); HEIC from a phone is refused by the re-save helper (3D decides).
+  **`/simplify` then `/review`, 2026-11-27 (owner: "run /simplify then /review on 3B"), mig 559 re-applied to dev, fixture
+  18/18.** /simplify: the update guards became ALLOW-lists (a later column is frozen by default) with one shared rule for a
+  link going to NULL; the club-side check reads the club once by id with the door's grants (`effectiveOrgFactsForId`), its
+  three reads and the rule's two halves run side by side, once per club per render; the shared `isUuid`, `isPreviewRow`
+  and the test toolkit's `filesUnder` / `reachableFrom` replace copies. Skipped: dropping `photo_placements.place`
+  (derivable today, but Stage 4's news posts may add a place) and the copied `org_id`s (the Answers view reads by club).
+  /review (four lenses; nothing Critical): **fixed** — a recorded No could be lost when a coach undoes and redoes a tryout
+  acceptance (the roster place's rows cascaded and the tryout's older Yes counted again): a club record for a roster
+  place that came from this season's tryout now lands ON THE TRYOUT, and the effective answer is the LATEST row of both
+  sources; a photo that is passed, removed or re-filed now leaves its places by itself (`photos_leave_their_places`, the
+  one-photo slot frees) and a re-file unticks its players; the team-move guard records the five tables as staying (a
+  Coaches Portal has no photo shelf; consent to one club never travels); the answer types forbid a family row on a
+  roster place and clip names and emails; `discardPhotoFile` for an upload whose row failed; a failed file read is
+  logged; an index on the removal queue; the guard now keeps every photo table inside the photo modules and forbids
+  `next/image` for a club photo (its optimizer keeps a copy for hours, past a No — **3C and every later page use a plain
+  `<img>`**). **For 3E:** a club can't yet grant "News and Photos" (no toggle in Manage member or row in the role guide;
+  the member API already accepts the key). **For after 3A2 commits:** the switch's day-after test should pass its date to
+  `pageVersionInForce(page, today)` (3A2's signature), so one clock decides.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

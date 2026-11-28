@@ -1,11 +1,13 @@
 import 'server-only';
+import { cache } from 'react';
 import { supabaseAdmin } from './supabase-admin';
-import { getOrganizationBySlug } from './db';
+import { effectiveOrgFactsForId } from './entitlement-grants';
 import { hasModuleEntitlement } from './module-entitlements';
 import { clubPublicContact } from './club-email-context';
 import { clubPhotosOn } from './club-photos-switch';
+import { isPreviewRow } from './preview-org';
 import { resaveImage, type ResavedImage } from './org-image-resave';
-import { isPhotoId } from './club-photos-serve';
+import { isUuid } from './utils';
 
 /**
  * THE ONE PHOTO RULE, the server half (Club Website Stage 3, Session 3B). A photo shows only when BOTH halves pass:
@@ -37,21 +39,29 @@ export type PhotoPlace = 'team_page' | 'banner';
 
 export const photoStoragePath = (orgId: string, photoId: string): string => `${orgId}/${photoId}.jpg`;
 
+/**
+ * The club's side of the rule, read once per club per render (React `cache`: a page showing several photos pays for it
+ * once; a route handler has no render, so each request reads afresh). Three independent reads, side by side: the plan the
+ * door sees (grants included), the test and preview marks, the public contact email. Any failed read is a no.
+ */
+const clubSide = cache(async (orgId: string): Promise<{ publicSite: boolean; repTeams: boolean }> => {
+  const closed = { publicSite: false, repTeams: false };
+  const [facts, flags, contact] = await Promise.all([
+    effectiveOrgFactsForId(orgId).catch(() => null),
+    supabaseAdmin.from('organizations').select('is_test_organization, is_preview').eq('id', orgId).maybeSingle(),
+    clubPublicContact(orgId),
+  ]);
+  if (!facts || flags.error || !flags.data || contact === null) return closed;
+  if (flags.data.is_test_organization === true || isPreviewRow(flags.data)) return closed;
+  const publicSite = hasModuleEntitlement(facts, 'module_public_site');
+  return { publicSite, repTeams: publicSite && hasModuleEntitlement(facts, 'module_rep_teams') };
+});
+
 /** The server half of the rule, for one club and one kind of place. */
 export async function orgMayShowPhotos(orgId: string, place: PhotoPlace): Promise<boolean> {
   if (!clubPhotosOn()) return false;
-  const { data: row, error } = await supabaseAdmin
-    .from('organizations')
-    .select('slug, is_test_organization, is_preview')
-    .eq('id', orgId)
-    .maybeSingle();
-  if (error || !row) return false;
-  if (row.is_test_organization === true || row.is_preview === true) return false;
-  const org = await getOrganizationBySlug(row.slug as string);
-  if (!org) return false;
-  if (!hasModuleEntitlement(org, 'module_public_site')) return false;
-  if (place === 'team_page' && !hasModuleEntitlement(org, 'module_rep_teams')) return false;
-  return (await clubPublicContact(orgId)) !== null;
+  const side = await clubSide(orgId);
+  return place === 'team_page' ? side.repTeams : side.publicSite;
 }
 
 /** The data half, through the SQL function. A failed read is a no. */
@@ -69,7 +79,7 @@ async function photoMayShowData(photoId: string, place: PhotoPlace): Promise<boo
  * photo's own shape (a team photo shows on a team page, a no-team photo is the banner; the database holds that shape).
  */
 export async function photoToServe(photoId: string): Promise<{ storagePath: string } | null> {
-  if (!isPhotoId(photoId) || !clubPhotosOn()) return null;
+  if (!isUuid(photoId) || !clubPhotosOn()) return null;
   const { data: photo, error } = await supabaseAdmin
     .from('photos')
     .select('org_id, team_id, storage_path')
@@ -77,9 +87,9 @@ export async function photoToServe(photoId: string): Promise<{ storagePath: stri
     .maybeSingle();
   if (error || !photo) return null;
   const place: PhotoPlace = photo.team_id ? 'team_page' : 'banner';
-  if (!(await orgMayShowPhotos(photo.org_id as string, place))) return null;
-  if (!(await photoMayShowData(photoId, place))) return null;
-  return { storagePath: photo.storage_path as string };
+  // The two halves need nothing from each other: ask them side by side.
+  const [clubOk, dataOk] = await Promise.all([orgMayShowPhotos(photo.org_id as string, place), photoMayShowData(photoId, place)]);
+  return clubOk && dataOk ? { storagePath: photo.storage_path as string } : null;
 }
 
 /**
@@ -90,7 +100,6 @@ export async function photoShowingOn(
   orgId: string,
   where: { place: 'banner' } | { place: 'team_page'; teamId: string; programYearId: string },
 ): Promise<string | null> {
-  if (!(await orgMayShowPhotos(orgId, where.place))) return null;
   let query = supabaseAdmin
     .from('photo_placements')
     .select('photo_id')
@@ -99,10 +108,16 @@ export async function photoShowingOn(
     .is('taken_down_at', null)
     .is('taken_off_at', null);
   if (where.place === 'team_page') query = query.eq('team_id', where.teamId).eq('program_year_id', where.programYearId);
-  const { data, error } = await query.maybeSingle();
-  if (error || !data) return null;
+  const [clubOk, { data, error }] = await Promise.all([orgMayShowPhotos(orgId, where.place), query.maybeSingle()]);
+  if (!clubOk || error || !data) return null;
   const photoId = data.photo_id as string;
   return (await photoMayShowData(photoId, where.place)) ? photoId : null;
+}
+
+/** Remove a stored file whose `photos` row was never written (see `savePhotoFile`). */
+export async function discardPhotoFile(storagePath: string): Promise<void> {
+  const { error } = await supabaseAdmin.storage.from(CLUB_PHOTO_BUCKET).remove([storagePath]);
+  if (error) console.error('[club-photos] an unsaved photo file could not be removed:', error.message);
 }
 
 /** The address a page embeds. The route checks the rule again on every request. */
@@ -111,14 +126,19 @@ export const photoSrc = (photoId: string): string => `/api/public/club-photos/${
 /** The private bucket read, for the photo route only (after `photoToServe` passed). */
 export async function readPhotoBytes(storagePath: string): Promise<ArrayBuffer | null> {
   const { data, error } = await supabaseAdmin.storage.from(CLUB_PHOTO_BUCKET).download(storagePath);
-  if (error || !data) return null;
+  if (error || !data) {
+    // A kept photo whose file can't be read is a fault worth seeing; the visitor still gets the one not-found. No path, no name.
+    console.error('[club-photos] a photo file could not be read:', error?.message ?? 'no data');
+    return null;
+  }
   return data.arrayBuffer();
 }
 
 /**
  * Store a picture: re-saved through the one helper (no location data, no original kept, one large web-size JPEG), uploaded
- * with a zero cache time so no layer keeps a copy. The caller writes the `photos` row with the same id; the delete trigger
- * queues the file if the row ever goes.
+ * with a zero cache time so no layer keeps a copy. The caller then writes the `photos` row with the same id; from then on
+ * the row's delete trigger queues the file. ⚠ Until the row exists nothing does: if the row's insert fails, the caller
+ * calls `discardPhotoFile`, and a retry uses a NEW id (the upload never overwrites).
  */
 export async function savePhotoFile(
   orgId: string,

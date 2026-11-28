@@ -18,12 +18,16 @@
 --  11. a game gives the photo its season, whatever the sender passed;
 --  12. a removed or deleted photo queues its file for deletion; a removed photo stays removed;
 --  13. a person's account going (every user FK is SET NULL, which is an UPDATE) passes every guard trigger;
---  14. deleting the team takes its photos, subjects and placements, and queues every file.
+--  14. deleting the team takes its photos, subjects and placements, and queues every file;
+--  12b. a photo that is passed leaves its place at once, so the team's one-photo slot frees for the next choice;
+--  12c. a photo re-filed under no team leaves its team page and its players are unticked, by the club user who ticked;
+--  12d. a team photo with nobody left ticked holds;
+--  12e. undoing and redoing a tryout acceptance never loses a recorded No (the record lives on the tryout).
 do $fixture$
 declare
   v_org uuid; v_team uuid; y1 uuid; y2 uuid; v_child uuid; c_b uuid; c_c uuid; c_d uuid; v_user uuid;
   t_a uuid; t_a_old uuid; r_a uuid; r_b uuid; r_c uuid; r_d uuid;
-  v_p uuid; v_p2 uuid; v_banner uuid; v_game uuid; v_pl uuid; v_s uuid;
+  v_p uuid; v_p2 uuid; v_p3 uuid; v_p4 uuid; r_a2 uuid; v_banner uuid; v_game uuid; v_pl uuid; v_s uuid;
   v_n integer; v_ok integer := 0; v_year uuid;
   W constant text := 'Photos that include {child}, for the {season}';
 begin
@@ -79,6 +83,9 @@ begin
   if photo_may_show(v_p) then raise exception 'CLUB PHOTOS FIXTURE FAIL 2: a blank answer did not hold'; end if;
   update photo_subjects set unticked_at = now(), unticked_by = v_user where id = v_s;
   if not photo_may_show(v_p) then raise exception 'CLUB PHOTOS FIXTURE FAIL 2: the untick did not release'; end if;
+  if not exists (select 1 from photo_subjects where id = v_s and unticked_at is not null and unticked_by is not distinct from v_user) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 2: the untick did not keep who and when';
+  end if;
   begin
     update photo_subjects set unticked_at = null, unticked_by = null where id = v_s;
     raise exception 'CLUB PHOTOS FIXTURE FAIL 2: an untick was undone';
@@ -192,6 +199,15 @@ begin
     values (v_s, v_org, v_team, y2, v_game, now(), '2026-11-27', v_org || '/' || v_s || '.jpg', 1600, 1200);
   select program_year_id into v_year from photos where id = v_s;
   if v_year is distinct from y1 then raise exception 'CLUB PHOTOS FIXTURE FAIL 11: the game did not give the season'; end if;
+  -- what was sent is frozen by an ALLOW-list: a column nobody named (the event's words) can't change, nor can the season move
+  begin
+    update photos set event_label = 'Another game' where id = v_s;
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 11: a sent photo''s event words changed';
+  exception when check_violation then null; end;
+  begin
+    update photos set program_year_id = y2 where id = v_s;
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 11: a photo moved to another season';
+  exception when check_violation then null; end;
   v_ok := v_ok + 1;
 
   -- 12. removal queues the file; a removed photo stays removed; a delete queues too
@@ -207,6 +223,55 @@ begin
   if v_n <> 1 then raise exception 'CLUB PHOTOS FIXTURE FAIL 12: a delete did not queue the file'; end if;
   v_ok := v_ok + 1;
 
+  -- 12b. passing a placed photo takes it down by itself and frees the slot
+  update photos set state = 'passed', decided_at = now(), decided_by = v_user where id = v_p2;
+  if exists (select 1 from photo_placements where photo_id = v_p2 and taken_down_at is null and taken_off_at is null) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 12b: a passed photo kept its place';
+  end if;
+  v_p3 := gen_random_uuid();
+  insert into photos (id, org_id, team_id, program_year_id, sender_tick_at, sender_tick_version, storage_path, width, height, state, decided_at)
+    values (v_p3, v_org, v_team, y2, now(), '2026-11-27', v_org || '/' || v_p3 || '.jpg', 1600, 1200, 'kept', now());
+  insert into photo_subjects (photo_id, roster_player_id) values (v_p3, r_a);
+  insert into photo_placements (photo_id, place) values (v_p3, 'team_page'); -- the freed slot
+  v_ok := v_ok + 1;
+
+  -- 12c. re-filing under no team: off the team page, players unticked by the club user who ticked
+  update photos set team_id = null, program_year_id = null, no_one_recognizable_at = now(), no_one_recognizable_by = v_user,
+    no_one_recognizable_version = '2026-11-27' where id = v_p3;
+  if exists (select 1 from photo_placements where photo_id = v_p3 and taken_down_at is null and taken_off_at is null) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 12c: a re-filed photo stayed on its team page';
+  end if;
+  if exists (select 1 from photo_subjects where photo_id = v_p3 and (unticked_at is null or unticked_by is distinct from v_user)) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 12c: a re-filed photo kept a ticked player';
+  end if;
+  v_ok := v_ok + 1;
+
+  -- 12d. nobody left ticked holds
+  v_p4 := gen_random_uuid();
+  insert into photos (id, org_id, team_id, program_year_id, sender_tick_at, sender_tick_version, storage_path, width, height, state, decided_at)
+    values (v_p4, v_org, v_team, y2, now(), '2026-11-27', v_org || '/' || v_p4 || '.jpg', 1600, 1200, 'kept', now());
+  insert into photo_subjects (photo_id, roster_player_id) values (v_p4, r_a) returning id into v_s;
+  insert into photo_placements (photo_id, place) values (v_p4, 'team_page');
+  if not photo_may_show(v_p4) then raise exception 'CLUB PHOTOS FIXTURE FAIL 12d: the all-yes photo does not show'; end if;
+  update photo_subjects set unticked_at = now(), unticked_by = v_user where id = v_s;
+  if photo_may_show(v_p4) then raise exception 'CLUB PHOTOS FIXTURE FAIL 12d: a team photo with nobody ticked shows'; end if;
+  v_ok := v_ok + 1;
+
+  -- 12e. a recorded No survives an undone and redone acceptance
+  insert into photo_answers (org_id, roster_player_id, answer, words_version, words_shown, recorded_by_kind, recorded_by_user_id,
+    written_guardian_name, written_on)
+    values (v_org, r_a, 'no', '2026-11-27', W, 'club', v_user, 'G A', current_date);
+  if exists (select 1 from photo_answers where roster_player_id = r_a) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 12e: a tryout-sourced place kept a row of its own';
+  end if;
+  delete from rep_roster_players where id = r_a;
+  insert into rep_roster_players (program_year_id, team_id, org_id, player_first_name, child_id, tryout_registration_id)
+    values (y2, v_team, v_org, 'A', v_child, t_a) returning id into r_a2;
+  if photo_effective_answer(r_a2) is distinct from 'no' then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 12e: the re-accepted place reads %, not the recorded No', photo_effective_answer(r_a2);
+  end if;
+  v_ok := v_ok + 1;
+
   -- 13. an account's deletion: the FK SET NULL updates (simulated column by column) pass every guard
   update photo_answers set recorded_by_user_id = null where org_id = v_org and recorded_by_user_id is not null;
   update photo_subjects set added_by = null where org_id = v_org;
@@ -216,7 +281,7 @@ begin
   update photo_placements set taken_off_by = null where org_id = v_org and taken_off_by is not null;
   update photos set decided_by = null, removed_by = null, no_one_recognizable_by = null, sent_by_user_id = null where org_id = v_org;
   begin
-    update photo_answers set answer = 'no', recorded_by_user_id = null where roster_player_id = r_a;
+    update photo_answers set answer = 'yes', recorded_by_user_id = null where tryout_registration_id = t_a;
     raise exception 'CLUB PHOTOS FIXTURE FAIL 13: an answer changed alongside the account going';
   exception when check_violation then null; end;
   v_ok := v_ok + 1;
@@ -233,6 +298,6 @@ begin
   end if;
   v_ok := v_ok + 1;
 
-  raise exception 'CLUB PHOTOS FIXTURE OK: %/14', v_ok;
+  raise exception 'CLUB PHOTOS FIXTURE OK: %/18', v_ok;
 end
 $fixture$;

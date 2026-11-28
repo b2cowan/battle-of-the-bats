@@ -3640,6 +3640,146 @@
     "indexdef": "CREATE UNIQUE INDEX payments_terms_agreements_pkey ON public.payments_terms_agreements USING btree (id)"
   },
   {
+    "tablename": "photo_answers",
+    "indexname": "photo_answers_league_idx",
+    "indexdef": "CREATE INDEX photo_answers_league_idx ON public.photo_answers USING btree (league_registration_id, seq DESC) WHERE (league_registration_id IS NOT NULL)"
+  },
+  {
+    "tablename": "photo_answers",
+    "indexname": "photo_answers_org_idx",
+    "indexdef": "CREATE INDEX photo_answers_org_idx ON public.photo_answers USING btree (org_id)"
+  },
+  {
+    "tablename": "photo_answers",
+    "indexname": "photo_answers_pkey",
+    "indexdef": "CREATE UNIQUE INDEX photo_answers_pkey ON public.photo_answers USING btree (id)"
+  },
+  {
+    "tablename": "photo_answers",
+    "indexname": "photo_answers_roster_idx",
+    "indexdef": "CREATE INDEX photo_answers_roster_idx ON public.photo_answers USING btree (roster_player_id, seq DESC) WHERE (roster_player_id IS NOT NULL)"
+  },
+  {
+    "tablename": "photo_answers",
+    "indexname": "photo_answers_tryout_idx",
+    "indexdef": "CREATE INDEX photo_answers_tryout_idx ON public.photo_answers USING btree (tryout_registration_id, seq DESC) WHERE (tryout_registration_id IS NOT NULL)"
+  },
+  {
+    "tablename": "photo_placements",
+    "indexname": "photo_placements_one_banner",
+    "indexdef": "CREATE UNIQUE INDEX photo_placements_one_banner ON public.photo_placements USING btree (org_id) WHERE ((place = 'banner'::text) AND (taken_down_at IS NULL) AND (taken_off_at IS NULL))"
+  },
+  {
+    "tablename": "photo_placements",
+    "indexname": "photo_placements_one_team_photo",
+    "indexdef": "CREATE UNIQUE INDEX photo_placements_one_team_photo ON public.photo_placements USING btree (team_id, program_year_id) WHERE ((place = 'team_page'::text) AND (taken_down_at IS NULL) AND (taken_off_at IS NULL))"
+  },
+  {
+    "tablename": "photo_placements",
+    "indexname": "photo_placements_org_idx",
+    "indexdef": "CREATE INDEX photo_placements_org_idx ON public.photo_placements USING btree (org_id)"
+  },
+  {
+    "tablename": "photo_placements",
+    "indexname": "photo_placements_photo_idx",
+    "indexdef": "CREATE INDEX photo_placements_photo_idx ON public.photo_placements USING btree (photo_id)"
+  },
+  {
+    "tablename": "photo_placements",
+    "indexname": "photo_placements_pkey",
+    "indexdef": "CREATE UNIQUE INDEX photo_placements_pkey ON public.photo_placements USING btree (id)"
+  },
+  {
+    "tablename": "photo_placements",
+    "indexname": "photo_placements_team_season_idx",
+    "indexdef": "CREATE INDEX photo_placements_team_season_idx ON public.photo_placements USING btree (team_id, program_year_id) WHERE (team_id IS NOT NULL)"
+  },
+  {
+    "tablename": "photo_storage_removals",
+    "indexname": "photo_storage_removals_created_idx",
+    "indexdef": "CREATE INDEX photo_storage_removals_created_idx ON public.photo_storage_removals USING btree (created_at)"
+  },
+  {
+    "tablename": "photo_storage_removals",
+    "indexname": "photo_storage_removals_org_idx",
+    "indexdef": "CREATE INDEX photo_storage_removals_org_idx ON public.photo_storage_removals USING btree (org_id)"
+  },
+  {
+    "tablename": "photo_storage_removals",
+    "indexname": "photo_storage_removals_pkey",
+    "indexdef": "CREATE UNIQUE INDEX photo_storage_removals_pkey ON public.photo_storage_removals USING btree (path)"
+  },
+  {
+    "tablename": "photo_subjects",
+    "indexname": "photo_subjects_one_counted_per_player",
+    "indexdef": "CREATE UNIQUE INDEX photo_subjects_one_counted_per_player ON public.photo_subjects USING btree (photo_id, roster_player_id) WHERE ((roster_player_id IS NOT NULL) AND (unticked_at IS NULL))"
+  },
+  {
+    "tablename": "photo_subjects",
+    "indexname": "photo_subjects_org_idx",
+    "indexdef": "CREATE INDEX photo_subjects_org_idx ON public.photo_subjects USING btree (org_id)"
+  },
+  {
+    "tablename": "photo_subjects",
+    "indexname": "photo_subjects_photo_idx",
+    "indexdef": "CREATE INDEX photo_subjects_photo_idx ON public.photo_subjects USING btree (photo_id)"
+  },
+  {
+    "tablename": "photo_subjects",
+    "indexname": "photo_subjects_pkey",
+    "indexdef": "CREATE UNIQUE INDEX photo_subjects_pkey ON public.photo_subjects USING btree (id)"
+  },
+  {
+    "tablename": "photo_subjects",
+    "indexname": "photo_subjects_roster_idx",
+    "indexdef": "CREATE INDEX photo_subjects_roster_idx ON public.photo_subjects USING btree (roster_player_id) WHERE (roster_player_id IS NOT NULL)"
+  },
+  {
+    "tablename": "photos",
+    "indexname": "photos_clear_idx",
+    "indexdef": "CREATE INDEX photos_clear_idx ON public.photos USING btree (clear_after) WHERE (state <> 'removed'::text)"
+  },
+  {
+    "tablename": "photos",
+    "indexname": "photos_event_idx",
+    "indexdef": "CREATE INDEX photos_event_idx ON public.photos USING btree (rep_team_event_id) WHERE (rep_team_event_id IS NOT NULL)"
+  },
+  {
+    "tablename": "photos",
+    "indexname": "photos_org_state_idx",
+    "indexdef": "CREATE INDEX photos_org_state_idx ON public.photos USING btree (org_id, state, created_at)"
+  },
+  {
+    "tablename": "photos",
+    "indexname": "photos_pkey",
+    "indexdef": "CREATE UNIQUE INDEX photos_pkey ON public.photos USING btree (id)"
+  },
+  {
+    "tablename": "photos",
+    "indexname": "photos_season_idx",
+    "indexdef": "CREATE INDEX photos_season_idx ON public.photos USING btree (program_year_id) WHERE (program_year_id IS NOT NULL)"
+  },
+  {
+    "tablename": "photos",
+    "indexname": "photos_staff_idx",
+    "indexdef": "CREATE INDEX photos_staff_idx ON public.photos USING btree (sent_by_staff_membership_id) WHERE (sent_by_staff_membership_id IS NOT NULL)"
+  },
+  {
+    "tablename": "photos",
+    "indexname": "photos_storage_path_key",
+    "indexdef": "CREATE UNIQUE INDEX photos_storage_path_key ON public.photos USING btree (storage_path)"
+  },
+  {
+    "tablename": "photos",
+    "indexname": "photos_team_season_idx",
+    "indexdef": "CREATE INDEX photos_team_season_idx ON public.photos USING btree (team_id, program_year_id) WHERE (team_id IS NOT NULL)"
+  },
+  {
+    "tablename": "photos",
+    "indexname": "photos_trip_idx",
+    "indexdef": "CREATE INDEX photos_trip_idx ON public.photos USING btree (tournament_registration_id) WHERE (tournament_registration_id IS NOT NULL)"
+  },
+  {
     "tablename": "pitch_decks",
     "indexname": "pitch_decks_persona_key",
     "indexdef": "CREATE UNIQUE INDEX pitch_decks_persona_key ON public.pitch_decks USING btree (persona)"
@@ -4068,6 +4208,11 @@
     "tablename": "platform_users",
     "indexname": "platform_users_pkey",
     "indexdef": "CREATE UNIQUE INDEX platform_users_pkey ON public.platform_users USING btree (id)"
+  },
+  {
+    "tablename": "policy_notice_sends",
+    "indexname": "policy_notice_sends_pkey",
+    "indexdef": "CREATE UNIQUE INDEX policy_notice_sends_pkey ON public.policy_notice_sends USING btree (notice_key, user_id)"
   },
   {
     "tablename": "pool_slots",

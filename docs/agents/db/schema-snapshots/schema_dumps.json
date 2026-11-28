@@ -19964,6 +19964,591 @@
         "column_default": "now()"
       },
       {
+        "table_name": "photo_answers",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 2,
+        "column_name": "seq",
+        "data_type": "bigint",
+        "udt_name": "int8",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 3,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 4,
+        "column_name": "league_registration_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 5,
+        "column_name": "tryout_registration_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 6,
+        "column_name": "roster_player_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 7,
+        "column_name": "answer",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 8,
+        "column_name": "words_version",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 9,
+        "column_name": "words_shown",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 10,
+        "column_name": "recorded_by_kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 11,
+        "column_name": "recorded_by_user_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 12,
+        "column_name": "written_guardian_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 13,
+        "column_name": "written_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 14,
+        "column_name": "guardian_email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 15,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 2,
+        "column_name": "photo_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 3,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 4,
+        "column_name": "place",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 5,
+        "column_name": "team_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 6,
+        "column_name": "program_year_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 7,
+        "column_name": "chosen_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 8,
+        "column_name": "chosen_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 9,
+        "column_name": "taken_down_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 10,
+        "column_name": "taken_down_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 11,
+        "column_name": "taken_down_source",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 12,
+        "column_name": "taken_off_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 13,
+        "column_name": "taken_off_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_storage_removals",
+        "pos": 1,
+        "column_name": "path",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_storage_removals",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_storage_removals",
+        "pos": 3,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "photo_subjects",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "photo_subjects",
+        "pos": 2,
+        "column_name": "photo_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_subjects",
+        "pos": 3,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_subjects",
+        "pos": 4,
+        "column_name": "roster_player_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_subjects",
+        "pos": 5,
+        "column_name": "added_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_subjects",
+        "pos": 6,
+        "column_name": "added_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "photo_subjects",
+        "pos": 7,
+        "column_name": "unticked_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_subjects",
+        "pos": 8,
+        "column_name": "unticked_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "photos",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 3,
+        "column_name": "team_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 4,
+        "column_name": "program_year_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 5,
+        "column_name": "rep_team_event_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 6,
+        "column_name": "tournament_registration_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 7,
+        "column_name": "event_label",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 8,
+        "column_name": "event_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 9,
+        "column_name": "sent_by_user_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 10,
+        "column_name": "sent_by_staff_membership_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 11,
+        "column_name": "sender_tick_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 12,
+        "column_name": "sender_tick_version",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 13,
+        "column_name": "no_one_recognizable_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 14,
+        "column_name": "no_one_recognizable_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 15,
+        "column_name": "no_one_recognizable_version",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 16,
+        "column_name": "storage_path",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 17,
+        "column_name": "width",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 18,
+        "column_name": "height",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 19,
+        "column_name": "state",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": "'waiting'::text"
+      },
+      {
+        "table_name": "photos",
+        "pos": 20,
+        "column_name": "label",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 21,
+        "column_name": "decided_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 22,
+        "column_name": "decided_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 23,
+        "column_name": "removed_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 24,
+        "column_name": "removed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photos",
+        "pos": 25,
+        "column_name": "clear_after",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "(now() + '1 year'::interval)"
+      },
+      {
+        "table_name": "photos",
+        "pos": 26,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "pitch_decks",
         "pos": 1,
         "column_name": "id",
@@ -23004,6 +23589,60 @@
         "udt_name": "timestamptz",
         "is_nullable": "NO",
         "column_default": "now()"
+      },
+      {
+        "table_name": "policy_notice_sends",
+        "pos": 1,
+        "column_name": "notice_key",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "policy_notice_sends",
+        "pos": 2,
+        "column_name": "effective_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "policy_notice_sends",
+        "pos": 3,
+        "column_name": "documents",
+        "data_type": "ARRAY",
+        "udt_name": "_text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "policy_notice_sends",
+        "pos": 4,
+        "column_name": "user_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "policy_notice_sends",
+        "pos": 5,
+        "column_name": "claimed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "policy_notice_sends",
+        "pos": 6,
+        "column_name": "sent_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
       },
       {
         "table_name": "pool_slots",
@@ -39277,6 +39916,195 @@
         "constraint_name": "organization_previews_made_by_fkey"
       },
       {
+        "table_name": "photo_answers",
+        "column_name": "league_registration_id",
+        "foreign_table": "league_registrations",
+        "foreign_column": "id",
+        "constraint_name": "photo_answers_league_registration_id_fkey"
+      },
+      {
+        "table_name": "photo_answers",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "photo_answers_org_id_fkey"
+      },
+      {
+        "table_name": "photo_answers",
+        "column_name": "recorded_by_user_id",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "photo_answers_recorded_by_user_id_fkey"
+      },
+      {
+        "table_name": "photo_answers",
+        "column_name": "roster_player_id",
+        "foreign_table": "rep_roster_players",
+        "foreign_column": "id",
+        "constraint_name": "photo_answers_roster_player_id_fkey"
+      },
+      {
+        "table_name": "photo_answers",
+        "column_name": "tryout_registration_id",
+        "foreign_table": "rep_tryout_registrations",
+        "foreign_column": "id",
+        "constraint_name": "photo_answers_tryout_registration_id_fkey"
+      },
+      {
+        "table_name": "photo_placements",
+        "column_name": "chosen_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "photo_placements_chosen_by_fkey"
+      },
+      {
+        "table_name": "photo_placements",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "photo_placements_org_id_fkey"
+      },
+      {
+        "table_name": "photo_placements",
+        "column_name": "photo_id",
+        "foreign_table": "photos",
+        "foreign_column": "id",
+        "constraint_name": "photo_placements_photo_id_fkey"
+      },
+      {
+        "table_name": "photo_placements",
+        "column_name": "program_year_id",
+        "foreign_table": "rep_program_years",
+        "foreign_column": "id",
+        "constraint_name": "photo_placements_program_year_id_fkey"
+      },
+      {
+        "table_name": "photo_placements",
+        "column_name": "taken_down_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "photo_placements_taken_down_by_fkey"
+      },
+      {
+        "table_name": "photo_placements",
+        "column_name": "taken_off_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "photo_placements_taken_off_by_fkey"
+      },
+      {
+        "table_name": "photo_placements",
+        "column_name": "team_id",
+        "foreign_table": "rep_teams",
+        "foreign_column": "id",
+        "constraint_name": "photo_placements_team_id_fkey"
+      },
+      {
+        "table_name": "photo_subjects",
+        "column_name": "added_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "photo_subjects_added_by_fkey"
+      },
+      {
+        "table_name": "photo_subjects",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "photo_subjects_org_id_fkey"
+      },
+      {
+        "table_name": "photo_subjects",
+        "column_name": "photo_id",
+        "foreign_table": "photos",
+        "foreign_column": "id",
+        "constraint_name": "photo_subjects_photo_id_fkey"
+      },
+      {
+        "table_name": "photo_subjects",
+        "column_name": "roster_player_id",
+        "foreign_table": "rep_roster_players",
+        "foreign_column": "id",
+        "constraint_name": "photo_subjects_roster_player_id_fkey"
+      },
+      {
+        "table_name": "photo_subjects",
+        "column_name": "unticked_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "photo_subjects_unticked_by_fkey"
+      },
+      {
+        "table_name": "photos",
+        "column_name": "decided_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "photos_decided_by_fkey"
+      },
+      {
+        "table_name": "photos",
+        "column_name": "no_one_recognizable_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "photos_no_one_recognizable_by_fkey"
+      },
+      {
+        "table_name": "photos",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "photos_org_id_fkey"
+      },
+      {
+        "table_name": "photos",
+        "column_name": "program_year_id",
+        "foreign_table": "rep_program_years",
+        "foreign_column": "id",
+        "constraint_name": "photos_program_year_id_fkey"
+      },
+      {
+        "table_name": "photos",
+        "column_name": "removed_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "photos_removed_by_fkey"
+      },
+      {
+        "table_name": "photos",
+        "column_name": "rep_team_event_id",
+        "foreign_table": "rep_team_events",
+        "foreign_column": "id",
+        "constraint_name": "photos_rep_team_event_id_fkey"
+      },
+      {
+        "table_name": "photos",
+        "column_name": "sent_by_staff_membership_id",
+        "foreign_table": "rep_team_staff_memberships",
+        "foreign_column": "id",
+        "constraint_name": "photos_sent_by_staff_membership_id_fkey"
+      },
+      {
+        "table_name": "photos",
+        "column_name": "sent_by_user_id",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "photos_sent_by_user_id_fkey"
+      },
+      {
+        "table_name": "photos",
+        "column_name": "team_id",
+        "foreign_table": "rep_teams",
+        "foreign_column": "id",
+        "constraint_name": "photos_team_id_fkey"
+      },
+      {
+        "table_name": "photos",
+        "column_name": "tournament_registration_id",
+        "foreign_table": "rep_team_tournament_registrations",
+        "foreign_column": "id",
+        "constraint_name": "photos_tournament_registration_id_fkey"
+      },
+      {
         "table_name": "platform_account_email_events",
         "column_name": "email_id",
         "foreign_table": "platform_account_emails",
@@ -39366,6 +40194,13 @@
         "foreign_table": null,
         "foreign_column": null,
         "constraint_name": "platform_user_notes_user_id_fkey"
+      },
+      {
+        "table_name": "policy_notice_sends",
+        "column_name": "user_id",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "policy_notice_sends_user_id_fkey"
       },
       {
         "table_name": "pool_slots",
@@ -46307,6 +47142,146 @@
         "indexdef": "CREATE UNIQUE INDEX payments_terms_agreements_pkey ON public.payments_terms_agreements USING btree (id)"
       },
       {
+        "tablename": "photo_answers",
+        "indexname": "photo_answers_league_idx",
+        "indexdef": "CREATE INDEX photo_answers_league_idx ON public.photo_answers USING btree (league_registration_id, seq DESC) WHERE (league_registration_id IS NOT NULL)"
+      },
+      {
+        "tablename": "photo_answers",
+        "indexname": "photo_answers_org_idx",
+        "indexdef": "CREATE INDEX photo_answers_org_idx ON public.photo_answers USING btree (org_id)"
+      },
+      {
+        "tablename": "photo_answers",
+        "indexname": "photo_answers_pkey",
+        "indexdef": "CREATE UNIQUE INDEX photo_answers_pkey ON public.photo_answers USING btree (id)"
+      },
+      {
+        "tablename": "photo_answers",
+        "indexname": "photo_answers_roster_idx",
+        "indexdef": "CREATE INDEX photo_answers_roster_idx ON public.photo_answers USING btree (roster_player_id, seq DESC) WHERE (roster_player_id IS NOT NULL)"
+      },
+      {
+        "tablename": "photo_answers",
+        "indexname": "photo_answers_tryout_idx",
+        "indexdef": "CREATE INDEX photo_answers_tryout_idx ON public.photo_answers USING btree (tryout_registration_id, seq DESC) WHERE (tryout_registration_id IS NOT NULL)"
+      },
+      {
+        "tablename": "photo_placements",
+        "indexname": "photo_placements_one_banner",
+        "indexdef": "CREATE UNIQUE INDEX photo_placements_one_banner ON public.photo_placements USING btree (org_id) WHERE ((place = 'banner'::text) AND (taken_down_at IS NULL) AND (taken_off_at IS NULL))"
+      },
+      {
+        "tablename": "photo_placements",
+        "indexname": "photo_placements_one_team_photo",
+        "indexdef": "CREATE UNIQUE INDEX photo_placements_one_team_photo ON public.photo_placements USING btree (team_id, program_year_id) WHERE ((place = 'team_page'::text) AND (taken_down_at IS NULL) AND (taken_off_at IS NULL))"
+      },
+      {
+        "tablename": "photo_placements",
+        "indexname": "photo_placements_org_idx",
+        "indexdef": "CREATE INDEX photo_placements_org_idx ON public.photo_placements USING btree (org_id)"
+      },
+      {
+        "tablename": "photo_placements",
+        "indexname": "photo_placements_photo_idx",
+        "indexdef": "CREATE INDEX photo_placements_photo_idx ON public.photo_placements USING btree (photo_id)"
+      },
+      {
+        "tablename": "photo_placements",
+        "indexname": "photo_placements_pkey",
+        "indexdef": "CREATE UNIQUE INDEX photo_placements_pkey ON public.photo_placements USING btree (id)"
+      },
+      {
+        "tablename": "photo_placements",
+        "indexname": "photo_placements_team_season_idx",
+        "indexdef": "CREATE INDEX photo_placements_team_season_idx ON public.photo_placements USING btree (team_id, program_year_id) WHERE (team_id IS NOT NULL)"
+      },
+      {
+        "tablename": "photo_storage_removals",
+        "indexname": "photo_storage_removals_created_idx",
+        "indexdef": "CREATE INDEX photo_storage_removals_created_idx ON public.photo_storage_removals USING btree (created_at)"
+      },
+      {
+        "tablename": "photo_storage_removals",
+        "indexname": "photo_storage_removals_org_idx",
+        "indexdef": "CREATE INDEX photo_storage_removals_org_idx ON public.photo_storage_removals USING btree (org_id)"
+      },
+      {
+        "tablename": "photo_storage_removals",
+        "indexname": "photo_storage_removals_pkey",
+        "indexdef": "CREATE UNIQUE INDEX photo_storage_removals_pkey ON public.photo_storage_removals USING btree (path)"
+      },
+      {
+        "tablename": "photo_subjects",
+        "indexname": "photo_subjects_one_counted_per_player",
+        "indexdef": "CREATE UNIQUE INDEX photo_subjects_one_counted_per_player ON public.photo_subjects USING btree (photo_id, roster_player_id) WHERE ((roster_player_id IS NOT NULL) AND (unticked_at IS NULL))"
+      },
+      {
+        "tablename": "photo_subjects",
+        "indexname": "photo_subjects_org_idx",
+        "indexdef": "CREATE INDEX photo_subjects_org_idx ON public.photo_subjects USING btree (org_id)"
+      },
+      {
+        "tablename": "photo_subjects",
+        "indexname": "photo_subjects_photo_idx",
+        "indexdef": "CREATE INDEX photo_subjects_photo_idx ON public.photo_subjects USING btree (photo_id)"
+      },
+      {
+        "tablename": "photo_subjects",
+        "indexname": "photo_subjects_pkey",
+        "indexdef": "CREATE UNIQUE INDEX photo_subjects_pkey ON public.photo_subjects USING btree (id)"
+      },
+      {
+        "tablename": "photo_subjects",
+        "indexname": "photo_subjects_roster_idx",
+        "indexdef": "CREATE INDEX photo_subjects_roster_idx ON public.photo_subjects USING btree (roster_player_id) WHERE (roster_player_id IS NOT NULL)"
+      },
+      {
+        "tablename": "photos",
+        "indexname": "photos_clear_idx",
+        "indexdef": "CREATE INDEX photos_clear_idx ON public.photos USING btree (clear_after) WHERE (state <> 'removed'::text)"
+      },
+      {
+        "tablename": "photos",
+        "indexname": "photos_event_idx",
+        "indexdef": "CREATE INDEX photos_event_idx ON public.photos USING btree (rep_team_event_id) WHERE (rep_team_event_id IS NOT NULL)"
+      },
+      {
+        "tablename": "photos",
+        "indexname": "photos_org_state_idx",
+        "indexdef": "CREATE INDEX photos_org_state_idx ON public.photos USING btree (org_id, state, created_at)"
+      },
+      {
+        "tablename": "photos",
+        "indexname": "photos_pkey",
+        "indexdef": "CREATE UNIQUE INDEX photos_pkey ON public.photos USING btree (id)"
+      },
+      {
+        "tablename": "photos",
+        "indexname": "photos_season_idx",
+        "indexdef": "CREATE INDEX photos_season_idx ON public.photos USING btree (program_year_id) WHERE (program_year_id IS NOT NULL)"
+      },
+      {
+        "tablename": "photos",
+        "indexname": "photos_staff_idx",
+        "indexdef": "CREATE INDEX photos_staff_idx ON public.photos USING btree (sent_by_staff_membership_id) WHERE (sent_by_staff_membership_id IS NOT NULL)"
+      },
+      {
+        "tablename": "photos",
+        "indexname": "photos_storage_path_key",
+        "indexdef": "CREATE UNIQUE INDEX photos_storage_path_key ON public.photos USING btree (storage_path)"
+      },
+      {
+        "tablename": "photos",
+        "indexname": "photos_team_season_idx",
+        "indexdef": "CREATE INDEX photos_team_season_idx ON public.photos USING btree (team_id, program_year_id) WHERE (team_id IS NOT NULL)"
+      },
+      {
+        "tablename": "photos",
+        "indexname": "photos_trip_idx",
+        "indexdef": "CREATE INDEX photos_trip_idx ON public.photos USING btree (tournament_registration_id) WHERE (tournament_registration_id IS NOT NULL)"
+      },
+      {
         "tablename": "pitch_decks",
         "indexname": "pitch_decks_persona_key",
         "indexdef": "CREATE UNIQUE INDEX pitch_decks_persona_key ON public.pitch_decks USING btree (persona)"
@@ -46735,6 +47710,11 @@
         "tablename": "platform_users",
         "indexname": "platform_users_pkey",
         "indexdef": "CREATE UNIQUE INDEX platform_users_pkey ON public.platform_users USING btree (id)"
+      },
+      {
+        "tablename": "policy_notice_sends",
+        "indexname": "policy_notice_sends_pkey",
+        "indexdef": "CREATE UNIQUE INDEX policy_notice_sends_pkey ON public.policy_notice_sends USING btree (notice_key, user_id)"
       },
       {
         "tablename": "pool_slots",
@@ -54027,6 +55007,204 @@
       },
       {
         "kind": "CHECK",
+        "table_name": "photo_answers",
+        "detail": "photo_answers_answer_check",
+        "check_clause": "(answer = ANY (ARRAY['yes'::text, 'no'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_answers",
+        "detail": "photo_answers_club_record_is_written",
+        "check_clause": "((recorded_by_kind = 'family'::text) OR ((written_guardian_name IS NOT NULL) AND (written_on IS NOT NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_answers",
+        "detail": "photo_answers_guardian_email_check",
+        "check_clause": "((guardian_email IS NULL) OR (char_length(guardian_email) <= 320))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_answers",
+        "detail": "photo_answers_one_subject",
+        "check_clause": "(num_nonnulls(league_registration_id, tryout_registration_id, roster_player_id) = 1)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_answers",
+        "detail": "photo_answers_recorded_by_kind_check",
+        "check_clause": "(recorded_by_kind = ANY (ARRAY['family'::text, 'club'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_answers",
+        "detail": "photo_answers_roster_place_is_club_recorded",
+        "check_clause": "((roster_player_id IS NULL) OR (recorded_by_kind = 'club'::text))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_answers",
+        "detail": "photo_answers_words_shown_check",
+        "check_clause": "((char_length(btrim(words_shown)) >= 1) AND (char_length(btrim(words_shown)) <= 4000))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_answers",
+        "detail": "photo_answers_words_version_check",
+        "check_clause": "((char_length(btrim(words_version)) >= 1) AND (char_length(btrim(words_version)) <= 40))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_answers",
+        "detail": "photo_answers_written_guardian_name_check",
+        "check_clause": "((written_guardian_name IS NULL) OR ((char_length(btrim(written_guardian_name)) >= 1) AND (char_length(btrim(written_guardian_name)) <= 200)))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "photo_answers",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_placements",
+        "detail": "photo_placements_place_check",
+        "check_clause": "(place = ANY (ARRAY['team_page'::text, 'banner'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_placements",
+        "detail": "photo_placements_place_shape",
+        "check_clause": "(((place = 'team_page'::text) AND (team_id IS NOT NULL) AND (program_year_id IS NOT NULL)) OR ((place = 'banner'::text) AND (team_id IS NULL) AND (program_year_id IS NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_placements",
+        "detail": "photo_placements_taken_down_shape",
+        "check_clause": "((taken_down_at IS NULL) = (taken_down_source IS NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_placements",
+        "detail": "photo_placements_taken_down_source_check",
+        "check_clause": "((taken_down_source IS NULL) OR (taken_down_source = ANY (ARRAY['club'::text, 'platform'::text])))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_placements",
+        "detail": "photo_placements_taken_off_shape",
+        "check_clause": "((taken_off_by IS NULL) OR (taken_off_at IS NOT NULL))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "photo_placements",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "RLS",
+        "table_name": "photo_storage_removals",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_subjects",
+        "detail": "photo_subjects_untick_has_when",
+        "check_clause": "((unticked_by IS NULL) OR (unticked_at IS NOT NULL))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "photo_subjects",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
+        "detail": "photos_decided_has_when",
+        "check_clause": "((state = ANY (ARRAY['waiting'::text, 'removed'::text])) OR (decided_at IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
+        "detail": "photos_event_label_check",
+        "check_clause": "((event_label IS NULL) OR ((char_length(btrim(event_label)) >= 1) AND (char_length(btrim(event_label)) <= 120)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
+        "detail": "photos_game_and_trip_need_a_team",
+        "check_clause": "((team_id IS NOT NULL) OR ((rep_team_event_id IS NULL) AND (tournament_registration_id IS NULL) AND (sent_by_staff_membership_id IS NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
+        "detail": "photos_height_check",
+        "check_clause": "(height > 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
+        "detail": "photos_label_check",
+        "check_clause": "((label IS NULL) OR (label = ANY (ARRAY['team_photo'::text, 'win'::text, 'tournament_trip'::text, 'club_event'::text])))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
+        "detail": "photos_no_one_recognizable_version_check",
+        "check_clause": "((no_one_recognizable_version IS NULL) OR ((char_length(btrim(no_one_recognizable_version)) >= 1) AND (char_length(btrim(no_one_recognizable_version)) <= 40)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
+        "detail": "photos_no_team_is_unrecognizable",
+        "check_clause": "((team_id IS NOT NULL) OR ((no_one_recognizable_at IS NOT NULL) AND (no_one_recognizable_version IS NOT NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
+        "detail": "photos_removed_has_when",
+        "check_clause": "((state = 'removed'::text) = (removed_at IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
+        "detail": "photos_sender_tick_version_check",
+        "check_clause": "((char_length(btrim(sender_tick_version)) >= 1) AND (char_length(btrim(sender_tick_version)) <= 40))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
+        "detail": "photos_state_check",
+        "check_clause": "(state = ANY (ARRAY['waiting'::text, 'kept'::text, 'passed'::text, 'removed'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
+        "detail": "photos_storage_path_check",
+        "check_clause": "(storage_path ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\\.jpg$'::text)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
+        "detail": "photos_team_and_season_together",
+        "check_clause": "((team_id IS NULL) = (program_year_id IS NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
+        "detail": "photos_width_check",
+        "check_clause": "(width > 0)"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "photos",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
         "table_name": "pitch_decks",
         "detail": "pitch_decks_persona_check",
         "check_clause": "(persona = ANY (ARRAY['tournament'::text, 'coach'::text]))"
@@ -54838,6 +56016,30 @@
       {
         "kind": "RLS",
         "table_name": "platform_users",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "policy_notice_sends",
+        "detail": "policy_notice_sends_documents_check",
+        "check_clause": "((cardinality(documents) >= 1) AND (documents <@ ARRAY['terms'::text, 'privacy'::text, 'data-terms'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "policy_notice_sends",
+        "detail": "policy_notice_sends_key_is_its_date",
+        "check_clause": "(notice_key = ('policies:'::text || to_char((effective_on)::timestamp with time zone, 'YYYY-MM-DD'::text)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "policy_notice_sends",
+        "detail": "policy_notice_sends_notice_key_check",
+        "check_clause": "(notice_key ~ '^policies:\\d{4}-\\d{2}-\\d{2}$'::text)"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "policy_notice_sends",
         "detail": "ENABLED",
         "check_clause": null
       },

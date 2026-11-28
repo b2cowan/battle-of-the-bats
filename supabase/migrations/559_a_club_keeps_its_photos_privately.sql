@@ -34,18 +34,26 @@
 --                           by our staff — Q6); taken off by a coach (who, when). Partial unique indexes: one live team photo
 --                           per team and season (F3), one live banner per club. The placement IS the banner pointer, so
 --                           deleting the photo leaves the home with no banner.
+--   photos_leave_their_places  A photo that is passed, removed or re-filed under no team leaves its live places by itself
+--                           (the one-photo slot frees for the next choice); a re-file unticks its players.
 --   photo_storage_removals  NEW. The queue of storage paths to delete, filled by triggers when a photo row is deleted (a
 --                           cascade never orphans a file) or moves to `removed` (the form-files pattern, mig 518).
 --   club-photos             NEW PRIVATE BUCKET (mig 513's shape). Path {org_id}/{photo_id}.jpg. No storage policies: only the
 --                           server touches it, and NOTHING hands out a signed link to it (Q2: a link made before a No would
 --                           still open after it) — the photo route streams the bytes after the rule passes.
---   photo_effective_answer(roster place)  The roster place's answer: its latest row, else (P3, R1) the latest answer on the
---                           tryout it came from, but only when that tryout was for this same team and season. NULL = blank.
+--   photo_effective_answer(roster place)  The roster place's answer: the LATEST row of its own rows and (P3, R1) the rows on
+--                           the tryout it came from, the tryout counting only when it was for this same team and season.
+--                           NULL = blank. A club record for a tryout-sourced place is written ON THE TRYOUT (the insert
+--                           trigger), so undoing and redoing an acceptance never loses a recorded No.
 --   photo_may_show(photo, place)  THE DATA HALF OF THE ONE RULE: kept, placed (on that place, when given), not taken down, not
 --                           taken off by a coach, and every counted subject's effective answer is Yes (a blank counts as No; a
 --                           NULL subject holds). A team photo with no subjects written yet never shows. The other half (the
 --                           club's contact email, the plan, the switch, not a test or preview club) is lib/club-photos.ts.
 --                           Computed at read time; there is no stored "showable" flag anywhere.
+--
+-- The update guards are ALLOW-LISTS (to_jsonb(NEW) minus the columns that may change must equal OLD's), so a column added
+-- later is frozen by default; photo_kept_or_cleared(old, new) is their one shared rule for a link that may only go to NULL
+-- (the row it pointed at, or a user's account, was deleted — FK SET NULL is an UPDATE).
 --
 -- The "News and Photos" member capability (owner and admin by default) is lib/roles.ts's `news_photos`: members' capability
 -- overrides are a jsonb map, so it needs no schema change.
@@ -54,6 +62,14 @@
 -- ---------------------------------------------------------------
 
 BEGIN;
+
+-- ── One small rule the update guards share: a value may stay as it was, or go to NULL (the row it pointed at, or a
+--    user's account, was deleted — FK SET NULL is an UPDATE), but never become something else. ─────────────────────────
+CREATE OR REPLACE FUNCTION public.photo_kept_or_cleared(p_old anyelement, p_new anyelement) RETURNS boolean
+LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp AS $$
+  SELECT p_new IS NULL OR p_new IS NOT DISTINCT FROM p_old
+$$;
+REVOKE ALL ON FUNCTION public.photo_kept_or_cleared(anyelement, anyelement) FROM PUBLIC, anon, authenticated;
 
 -- ── photo_answers ─────────────────────────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS public.photo_answers (
@@ -95,8 +111,8 @@ CREATE INDEX IF NOT EXISTS photo_answers_roster_idx ON public.photo_answers (ros
 CREATE OR REPLACE FUNCTION public.photo_answers_append_only() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
-  IF NEW.recorded_by_user_id IS NULL AND OLD.recorded_by_user_id IS NOT NULL
-     AND (to_jsonb(NEW) - 'recorded_by_user_id') = (to_jsonb(OLD) - 'recorded_by_user_id') THEN
+  IF (to_jsonb(NEW) - 'recorded_by_user_id') = (to_jsonb(OLD) - 'recorded_by_user_id')
+     AND photo_kept_or_cleared(OLD.recorded_by_user_id, NEW.recorded_by_user_id) THEN
     RETURN NEW;
   END IF;
   RAISE EXCEPTION 'photo_answers is append-only: record a change as a new row' USING ERRCODE = 'check_violation';
@@ -109,8 +125,25 @@ CREATE TRIGGER photo_answers_append_only BEFORE UPDATE ON public.photo_answers
 -- The subject belongs to the answer's club.
 CREATE OR REPLACE FUNCTION public.photo_answers_subject_in_club() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE v_org uuid;
+DECLARE v_org uuid; v_tryout uuid;
 BEGIN
+  -- A roster place that came from THIS team-and-season's tryout keeps its answers ON THAT TRYOUT. Undoing a tryout
+  -- acceptance deletes the roster place (and would cascade a recorded No with it); a re-accept makes a new place from the
+  -- same tryout, which must still read the No, never the tryout's older Yes (/review 2026-11-27). Only the club records
+  -- for a roster place (R1/R3), wherever the row lands.
+  IF NEW.roster_player_id IS NOT NULL THEN
+    IF NEW.recorded_by_kind <> 'club' THEN
+      RAISE EXCEPTION 'photo_answers: a roster place gets an answer only when the club records one' USING ERRCODE = 'check_violation';
+    END IF;
+    SELECT tr.id INTO v_tryout FROM rep_roster_players rp
+      JOIN rep_tryout_registrations tr ON tr.id = rp.tryout_registration_id
+                                       AND tr.team_id = rp.team_id AND tr.program_year_id = rp.program_year_id
+     WHERE rp.id = NEW.roster_player_id;
+    IF v_tryout IS NOT NULL THEN
+      NEW.tryout_registration_id := v_tryout;
+      NEW.roster_player_id := NULL;
+    END IF;
+  END IF;
   IF NEW.league_registration_id IS NOT NULL THEN
     SELECT s.org_id INTO v_org FROM league_registrations r JOIN league_seasons s ON s.id = r.season_id
       WHERE r.id = NEW.league_registration_id;
@@ -184,34 +217,30 @@ BEGIN
   IF NEW.storage_path IS DISTINCT FROM (NEW.org_id::text || '/' || NEW.id::text || '.jpg') THEN
     RAISE EXCEPTION 'photos: the storage path is {org_id}/{photo_id}.jpg' USING ERRCODE = 'check_violation';
   END IF;
-  IF NEW.team_id IS NOT NULL THEN
-    SELECT org_id INTO v_org FROM rep_teams WHERE id = NEW.team_id;
-    IF v_org IS DISTINCT FROM NEW.org_id THEN
-      RAISE EXCEPTION 'photos: the team is not this club''s' USING ERRCODE = 'check_violation';
-    END IF;
-    IF NEW.rep_team_event_id IS NOT NULL THEN
-      SELECT team_id, program_year_id INTO v_team, v_year FROM rep_team_events WHERE id = NEW.rep_team_event_id;
-      IF v_team IS DISTINCT FROM NEW.team_id THEN
-        RAISE EXCEPTION 'photos: the game is not this team''s' USING ERRCODE = 'check_violation';
-      END IF;
-      NEW.program_year_id := v_year; -- the game's season, whatever the sender passed
-    END IF;
-    SELECT team_id INTO v_team FROM rep_program_years WHERE id = NEW.program_year_id;
+  -- A no-team photo carries no game, trip or staff place (CHECK photos_game_and_trip_need_a_team): nothing more to hold.
+  IF NEW.team_id IS NULL THEN RETURN NEW; END IF;
+  SELECT org_id INTO v_org FROM rep_teams WHERE id = NEW.team_id;
+  IF v_org IS DISTINCT FROM NEW.org_id THEN
+    RAISE EXCEPTION 'photos: the team is not this club''s' USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.rep_team_event_id IS NOT NULL THEN
+    SELECT team_id, program_year_id INTO v_team, v_year FROM rep_team_events WHERE id = NEW.rep_team_event_id;
     IF v_team IS DISTINCT FROM NEW.team_id THEN
-      RAISE EXCEPTION 'photos: the season is not this team''s' USING ERRCODE = 'check_violation';
+      RAISE EXCEPTION 'photos: the game is not this team''s' USING ERRCODE = 'check_violation';
     END IF;
-    IF NEW.tournament_registration_id IS NOT NULL THEN
-      SELECT rep_team_id INTO v_team FROM rep_team_tournament_registrations WHERE id = NEW.tournament_registration_id;
-      IF v_team IS DISTINCT FROM NEW.team_id THEN
-        RAISE EXCEPTION 'photos: the tournament entry is not this team''s' USING ERRCODE = 'check_violation';
-      END IF;
-    END IF;
-    IF NEW.sent_by_staff_membership_id IS NOT NULL THEN
-      SELECT team_id INTO v_team FROM rep_team_staff_memberships WHERE id = NEW.sent_by_staff_membership_id;
-      IF v_team IS DISTINCT FROM NEW.team_id THEN
-        RAISE EXCEPTION 'photos: the sender is not on this team''s staff' USING ERRCODE = 'check_violation';
-      END IF;
-    END IF;
+    NEW.program_year_id := v_year; -- the game's season, whatever the sender passed
+  END IF;
+  SELECT team_id INTO v_team FROM rep_program_years WHERE id = NEW.program_year_id;
+  IF v_team IS DISTINCT FROM NEW.team_id THEN
+    RAISE EXCEPTION 'photos: the season is not this team''s' USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.tournament_registration_id IS NOT NULL
+     AND (SELECT rep_team_id FROM rep_team_tournament_registrations WHERE id = NEW.tournament_registration_id) IS DISTINCT FROM NEW.team_id THEN
+    RAISE EXCEPTION 'photos: the tournament entry is not this team''s' USING ERRCODE = 'check_violation';
+  END IF;
+  IF NEW.sent_by_staff_membership_id IS NOT NULL
+     AND (SELECT team_id FROM rep_team_staff_memberships WHERE id = NEW.sent_by_staff_membership_id) IS DISTINCT FROM NEW.team_id THEN
+    RAISE EXCEPTION 'photos: the sender is not on this team''s staff' USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;
 END $$;
@@ -220,20 +249,25 @@ DROP TRIGGER IF EXISTS photos_hold_together ON public.photos;
 CREATE TRIGGER photos_hold_together BEFORE INSERT ON public.photos
   FOR EACH ROW EXECUTE FUNCTION public.photos_hold_together();
 
--- Update: what was sent is frozen. The club may re-file a photo under no team (team and season both to NULL, with its tick);
--- it may never move one to another team or season. The links to a game, a trip or a staff place may only go to NULL.
+-- Update: what was sent is frozen. ALLOW-LIST, so a column added later is frozen by default: the club's decision columns
+-- change freely; the links (team, season, game, trip, sender, staff place) may only go to NULL — the club re-files a photo
+-- under no team (team and season together, with its tick), or the row a link pointed at is deleted. A photo never moves to
+-- another team or season.
 CREATE OR REPLACE FUNCTION public.photos_frozen_at_send() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE
+  c_free constant text[] := ARRAY['state', 'label', 'decided_by', 'decided_at', 'removed_by', 'removed_at', 'clear_after',
+    'no_one_recognizable_at', 'no_one_recognizable_by', 'no_one_recognizable_version'];
+  c_links constant text[] := ARRAY['team_id', 'program_year_id', 'rep_team_event_id', 'tournament_registration_id',
+    'sent_by_user_id', 'sent_by_staff_membership_id'];
 BEGIN
-  IF NEW.org_id IS DISTINCT FROM OLD.org_id OR NEW.storage_path IS DISTINCT FROM OLD.storage_path
-     OR NEW.created_at IS DISTINCT FROM OLD.created_at
-     OR NEW.sender_tick_at IS DISTINCT FROM OLD.sender_tick_at OR NEW.sender_tick_version IS DISTINCT FROM OLD.sender_tick_version
-     OR NEW.width IS DISTINCT FROM OLD.width OR NEW.height IS DISTINCT FROM OLD.height
-     OR (NEW.team_id IS NOT NULL AND NEW.team_id IS DISTINCT FROM OLD.team_id)
-     OR (NEW.program_year_id IS NOT NULL AND NEW.program_year_id IS DISTINCT FROM OLD.program_year_id)
-     OR (NEW.rep_team_event_id IS NOT NULL AND NEW.rep_team_event_id IS DISTINCT FROM OLD.rep_team_event_id)
-     OR (NEW.tournament_registration_id IS NOT NULL AND NEW.tournament_registration_id IS DISTINCT FROM OLD.tournament_registration_id)
-     OR (NEW.sent_by_staff_membership_id IS NOT NULL AND NEW.sent_by_staff_membership_id IS DISTINCT FROM OLD.sent_by_staff_membership_id) THEN
+  IF (to_jsonb(NEW) - c_free - c_links) IS DISTINCT FROM (to_jsonb(OLD) - c_free - c_links)
+     OR NOT (photo_kept_or_cleared(OLD.team_id, NEW.team_id)
+             AND photo_kept_or_cleared(OLD.program_year_id, NEW.program_year_id)
+             AND photo_kept_or_cleared(OLD.rep_team_event_id, NEW.rep_team_event_id)
+             AND photo_kept_or_cleared(OLD.tournament_registration_id, NEW.tournament_registration_id)
+             AND photo_kept_or_cleared(OLD.sent_by_user_id, NEW.sent_by_user_id)
+             AND photo_kept_or_cleared(OLD.sent_by_staff_membership_id, NEW.sent_by_staff_membership_id)) THEN
     RAISE EXCEPTION 'photos: what was sent is frozen' USING ERRCODE = 'check_violation';
   END IF;
   -- Removed is the end: the file is gone.
@@ -288,13 +322,13 @@ BEGIN
     END IF;
     RETURN NEW;
   END IF;
-  -- UPDATE: the only changes are the roster place going to NULL (its deletion), a user going to NULL (their account's
-  -- deletion — FK SET NULL is an UPDATE), and one untick.
-  IF NEW.photo_id IS DISTINCT FROM OLD.photo_id OR NEW.org_id IS DISTINCT FROM OLD.org_id
-     OR (NEW.added_by IS NOT NULL AND NEW.added_by IS DISTINCT FROM OLD.added_by) OR NEW.added_at IS DISTINCT FROM OLD.added_at
-     OR (NEW.roster_player_id IS NOT NULL AND NEW.roster_player_id IS DISTINCT FROM OLD.roster_player_id)
+  -- UPDATE (allow-list): the roster place or a user going to NULL (its deletion — FK SET NULL is an UPDATE), and one untick.
+  IF (to_jsonb(NEW) - ARRAY['roster_player_id', 'added_by', 'unticked_at', 'unticked_by'])
+       IS DISTINCT FROM (to_jsonb(OLD) - ARRAY['roster_player_id', 'added_by', 'unticked_at', 'unticked_by'])
+     OR NOT photo_kept_or_cleared(OLD.roster_player_id, NEW.roster_player_id)
+     OR NOT photo_kept_or_cleared(OLD.added_by, NEW.added_by)
      OR (OLD.unticked_at IS NOT NULL AND (NEW.unticked_at IS DISTINCT FROM OLD.unticked_at
-         OR (NEW.unticked_by IS NOT NULL AND NEW.unticked_by IS DISTINCT FROM OLD.unticked_by))) THEN
+         OR NOT photo_kept_or_cleared(OLD.unticked_by, NEW.unticked_by))) THEN
     RAISE EXCEPTION 'photo_subjects: only an untick may change a subject, once' USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;
@@ -363,16 +397,16 @@ BEGIN
     END IF;
     RETURN NEW;
   END IF;
-  -- UPDATE: a placement is never moved or put back; it is taken down or taken off once (putting back is a new placement).
-  -- A user going to NULL (their account's deletion — FK SET NULL is an UPDATE) is let through.
-  IF NEW.photo_id IS DISTINCT FROM OLD.photo_id OR NEW.org_id IS DISTINCT FROM OLD.org_id OR NEW.place IS DISTINCT FROM OLD.place
-     OR NEW.team_id IS DISTINCT FROM OLD.team_id OR NEW.program_year_id IS DISTINCT FROM OLD.program_year_id
-     OR (NEW.chosen_by IS NOT NULL AND NEW.chosen_by IS DISTINCT FROM OLD.chosen_by) OR NEW.chosen_at IS DISTINCT FROM OLD.chosen_at
+  -- UPDATE (allow-list): a placement is never moved or put back; it is taken down or taken off once (putting back is a new
+  -- placement), and a user going to NULL (their account's deletion — FK SET NULL is an UPDATE) is let through.
+  IF (to_jsonb(NEW) - ARRAY['chosen_by', 'taken_down_by', 'taken_down_at', 'taken_down_source', 'taken_off_by', 'taken_off_at'])
+       IS DISTINCT FROM (to_jsonb(OLD) - ARRAY['chosen_by', 'taken_down_by', 'taken_down_at', 'taken_down_source', 'taken_off_by', 'taken_off_at'])
+     OR NOT photo_kept_or_cleared(OLD.chosen_by, NEW.chosen_by)
      OR (OLD.taken_down_at IS NOT NULL AND (NEW.taken_down_at IS DISTINCT FROM OLD.taken_down_at
-         OR (NEW.taken_down_by IS NOT NULL AND NEW.taken_down_by IS DISTINCT FROM OLD.taken_down_by)
-         OR NEW.taken_down_source IS DISTINCT FROM OLD.taken_down_source))
+         OR NEW.taken_down_source IS DISTINCT FROM OLD.taken_down_source
+         OR NOT photo_kept_or_cleared(OLD.taken_down_by, NEW.taken_down_by)))
      OR (OLD.taken_off_at IS NOT NULL AND (NEW.taken_off_at IS DISTINCT FROM OLD.taken_off_at
-         OR (NEW.taken_off_by IS NOT NULL AND NEW.taken_off_by IS DISTINCT FROM OLD.taken_off_by))) THEN
+         OR NOT photo_kept_or_cleared(OLD.taken_off_by, NEW.taken_off_by))) THEN
     RAISE EXCEPTION 'photo_placements: a placement is only taken down or taken off, once' USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;
@@ -389,23 +423,47 @@ CREATE TABLE IF NOT EXISTS public.photo_storage_removals (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS photo_storage_removals_created_idx ON public.photo_storage_removals (created_at);
+CREATE INDEX IF NOT EXISTS photo_storage_removals_org_idx ON public.photo_storage_removals (org_id);
 
 CREATE OR REPLACE FUNCTION public.photo_row_gone() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
-  IF TG_OP = 'DELETE' THEN
+  -- The path and club are frozen at send, so OLD carries them on a delete and on the move to removed alike.
+  IF TG_OP = 'DELETE' OR (NEW.state = 'removed' AND OLD.state <> 'removed') THEN
     INSERT INTO photo_storage_removals (path, org_id) VALUES (OLD.storage_path, OLD.org_id) ON CONFLICT (path) DO NOTHING;
-    RETURN OLD;
   END IF;
-  IF NEW.state = 'removed' AND OLD.state <> 'removed' THEN
-    INSERT INTO photo_storage_removals (path, org_id) VALUES (NEW.storage_path, NEW.org_id) ON CONFLICT (path) DO NOTHING;
-  END IF;
-  RETURN NEW;
+  RETURN NULL; -- an AFTER trigger: the return is ignored
 END $$;
 REVOKE ALL ON FUNCTION public.photo_row_gone() FROM PUBLIC, anon, authenticated;
 DROP TRIGGER IF EXISTS photo_row_gone ON public.photos;
 CREATE TRIGGER photo_row_gone AFTER DELETE OR UPDATE OF state ON public.photos
   FOR EACH ROW EXECUTE FUNCTION public.photo_row_gone();
+
+-- A photo that stops being kept (passed, removed) or is re-filed under no team leaves its places at once, so its "one
+-- live team photo / banner" slot frees for the next choice (F3) without every app path having to remember; a re-filed
+-- photo's players are unticked by the club user who ticked "nobody can be recognized" (/review 2026-11-27).
+CREATE OR REPLACE FUNCTION public.photos_leave_their_places() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE v_refiled boolean := OLD.team_id IS NOT NULL AND NEW.team_id IS NULL;
+BEGIN
+  IF (OLD.state = 'kept' AND NEW.state <> 'kept') OR v_refiled THEN
+    UPDATE photo_placements
+       SET taken_down_at = now(), taken_down_source = 'club',
+           taken_down_by = CASE WHEN NEW.state = 'removed' THEN NEW.removed_by
+                                WHEN v_refiled THEN NEW.no_one_recognizable_by
+                                ELSE NEW.decided_by END
+     WHERE photo_id = NEW.id AND taken_down_at IS NULL AND taken_off_at IS NULL;
+  END IF;
+  IF v_refiled THEN
+    UPDATE photo_subjects SET unticked_at = now(), unticked_by = NEW.no_one_recognizable_by
+     WHERE photo_id = NEW.id AND unticked_at IS NULL;
+  END IF;
+  RETURN NULL; -- an AFTER trigger
+END $$;
+REVOKE ALL ON FUNCTION public.photos_leave_their_places() FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS photos_leave_their_places ON public.photos;
+CREATE TRIGGER photos_leave_their_places AFTER UPDATE OF state, team_id ON public.photos
+  FOR EACH ROW EXECUTE FUNCTION public.photos_leave_their_places();
 
 -- ── The private bucket (mig 513's shape) ──────────────────────────────────────────────────────────
 -- Every picture is re-saved as one large web-size JPEG without location data (lib/org-image-resave.ts) before upload.
@@ -417,17 +475,20 @@ ON CONFLICT (id) DO NOTHING;
 -- ── The one rule, the data half ───────────────────────────────────────────────────────────────────
 CREATE OR REPLACE FUNCTION public.photo_effective_answer(p_roster_player_id uuid) RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT coalesce(
-    (SELECT a.answer FROM photo_answers a
-      WHERE a.roster_player_id = p_roster_player_id
-      ORDER BY a.seq DESC LIMIT 1),
-    -- P3/R1: the tryout's answer counts only on the roster place of the SAME team and season it was asked for.
-    (SELECT a.answer FROM rep_roster_players rp
-       JOIN rep_tryout_registrations tr ON tr.id = rp.tryout_registration_id
-                                        AND tr.team_id = rp.team_id AND tr.program_year_id = rp.program_year_id
-       JOIN photo_answers a ON a.tryout_registration_id = tr.id
-      WHERE rp.id = p_roster_player_id
-      ORDER BY a.seq DESC LIMIT 1))
+  -- The LATEST row of either source wins (a No recorded after a Yes always hides): the roster place's own rows, and its
+  -- source tryout's rows — P3/R1: the tryout counts only on the roster place of the SAME team and season it was asked for.
+  -- (A tryout-sourced place's club records land on the tryout itself; see photo_answers_subject_in_club.)
+  SELECT answer FROM (
+    SELECT a.answer, a.seq FROM photo_answers a
+     WHERE a.roster_player_id = p_roster_player_id
+    UNION ALL
+    SELECT a.answer, a.seq FROM rep_roster_players rp
+      JOIN rep_tryout_registrations tr ON tr.id = rp.tryout_registration_id
+                                       AND tr.team_id = rp.team_id AND tr.program_year_id = rp.program_year_id
+      JOIN photo_answers a ON a.tryout_registration_id = tr.id
+     WHERE rp.id = p_roster_player_id
+  ) both_sources
+  ORDER BY seq DESC LIMIT 1
 $$;
 REVOKE ALL ON FUNCTION public.photo_effective_answer(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.photo_effective_answer(uuid) TO service_role;
@@ -467,7 +528,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.photo_answers, public.photos, pub
   public.photo_storage_removals TO service_role;
 
 COMMENT ON TABLE public.photo_answers IS
-  'Append-only Yes/No to the photo question (Club Website Stage 3, mig 559) for exactly one subject: a league sign-up, a tryout application or a rep roster place. The current answer is the subject''s highest seq. A change is a new row (UPDATE refused). Roster-place rows are club-recorded written answers (R1/R3). Never keyed to org_children; not family_consents. Server-only; no coach route reads it.';
+  'Append-only Yes/No to the photo question (Club Website Stage 3, mig 559) for exactly one subject: a league sign-up, a tryout application or a rep roster place. The current answer is the subject''s highest seq. A change is a new row (UPDATE refused, except the recorder''s account going to NULL). Roster-place rows are club-recorded written answers (R1/R3). Never keyed to org_children; not family_consents. Server-only; no coach route reads it.';
 COMMENT ON COLUMN public.photo_answers.words_shown IS
   'The exact question sentence the family saw (or the club copied, "Copy the question"), with the club, child and season filled in. Its fixed template and version live in lib/club-photo-words.ts.';
 COMMENT ON TABLE public.photos IS
@@ -485,6 +546,6 @@ COMMENT ON TABLE public.photo_storage_removals IS
 COMMENT ON FUNCTION public.photo_may_show(uuid, text) IS
   'The data half of the one photo rule (mig 559): kept, placed live (on p_place when given), and every counted subject''s effective answer is yes (blank = no, NULL subject holds); a team photo needs its subjects written. The other half is lib/club-photos.ts. Every photo surface calls both.';
 COMMENT ON FUNCTION public.photo_effective_answer(uuid) IS
-  'A roster place''s photo answer: its latest club-recorded row, else the latest answer on its source tryout when that tryout was for the same team and season (P3/R1). NULL = blank (counts as no). Read at query time, never copied.';
+  'A roster place''s photo answer: the latest row (by seq) of its own rows and its source tryout''s rows, the tryout counting only when it was for the same team and season (P3/R1). A club record for a tryout-sourced place lands on the tryout (photo_answers_subject_in_club), so an undone acceptance never drops a recorded No. NULL = blank (counts as no). Read at query time, never copied.';
 
 COMMIT;

@@ -45,6 +45,7 @@ export function photoQuestionLine(door: PhotoQuestionDoor): string {
 /** The tryout card's extra line (/legal MUST-FIX 1): the answer never reaches the evaluators or the coaches. */
 export const PHOTO_TRYOUT_NOTE = 'Your answer has no effect on whether this player makes the team. The coaches and evaluators never see it.';
 
+// dot-join-ok: the ruled card heading (plan §10, drawing tab 2) — a quiet caption of two items, not a list of facts
 export const PHOTO_CARD_HEADING = 'Photos · optional';
 export const PHOTO_BLANK_COUNTS_AS_NO = 'A blank answer counts as No.';
 export const photoChoiceYes = (club: string): string => `Yes, ${club} may show them`;
