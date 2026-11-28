@@ -9,8 +9,23 @@
 /* A figure on the right that stays on a phone (the time window's own hide under 640 px). */
 .figure { flex: none; font-size: var(--type-support); color: var(--text-secondary); white-space: nowrap; }
 
-/* Step 2's questions, three across (tab 1); a fourth, Another number's field, wraps. */
-.questions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 0 0 0.75rem; }
+/* Step 2's first question: games each, a row a choice, the number and why it is offered in their own columns. */
+.each { border: 0; margin: 0 0 0.9rem; padding: 0; min-width: 0; display: flex; flex-direction: column; }
+.each > legend { padding: 0; margin-bottom: 0.25rem; }
+.eachRow {
+  display: grid; grid-template-columns: auto 9rem minmax(0, 1fr); align-items: center; column-gap: 0.6rem;
+  min-height: 40px; color: var(--text-primary);
+}
+label.eachRow { cursor: pointer; }
+.eachRow input[type='radio'] { width: 18px; height: 18px; margin: 0; accent-color: var(--home-olive); cursor: pointer; }
+.eachGames { font-weight: 600; }
+.eachWhy { font-size: var(--type-support); color: var(--text-secondary); }
+/* The last row's label takes the radio's and the number's columns, so "Another number" lines up with the numbers. */
+.eachAnother { grid-column: 1 / 3; display: grid; grid-template-columns: subgrid; align-items: center; align-self: stretch; cursor: pointer; }
+.eachRow .eachNumber { width: 6rem; }
+
+/* Step 2's other two questions, side by side. */
+.questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 0 0 0.75rem; }
 .questions > label { margin-bottom: 0; }
 .hints { display: grid; gap: 0.25rem; }
 .hints p { margin: 0; }
@@ -33,6 +48,7 @@
 .restTables h3 { margin: 0.25rem 0 0; }
 
 @media (max-width: 640px) {
+  .eachRow { min-height: var(--tap-min, 44px); }
   .questions { grid-template-columns: minmax(0, 1fr); }
   .weekGame { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }

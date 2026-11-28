@@ -36,6 +36,8 @@ const tuesdays = (weeks = 13) => weekly([2027, 5, 1], [2027, 7, 24], day => [
 const saturdays = () => weekly([2027, 5, 5], [2027, 7, 28], day => [slot(day, '09:00', '10:30', 'Diamond 3'), slot(day, '10:30', '12:00', 'Diamond 3')]);
 const NAMES = ['Cubs', 'Jays', 'Mets', 'Rays', 'Reds', 'Twins', 'Sox', 'Cards', 'Pirates', 'Giants'];
 const teams = (count: number): GameTeam[] => NAMES.slice(0, count).map((name, i) => ({ id: `t${String(i + 1).padStart(2, '0')}`, name }));
+/** A choice as its row says it: the number, then why. */
+const said = (c: Parameters<typeof W.choiceWhy>[0]) => [W.choiceGames(c), W.choiceWhy(c)];
 const ask = (gamesEach: number, more: Partial<PlanChoice> = {}): PlanChoice => ({ gamesEach, firstWeek: null, weekLimit: 1, ...more });
 
 function perTeam(games: { homeTeamId: string; awayTeamId: string }[], ids: string[]) {
@@ -154,10 +156,10 @@ describe('planGames: the drawn U12 (tab 1)', () => {
     assert.equal(counts.filter(c => c === 2).length, 6);
   });
 
-  it('the dropdown offers once, twice and one a week; it opens on the plan, else all the time holds (S3·3)', () => {
+  it('step 2 offers once, twice and one a week; it opens on the plan, else all the time holds (S3·3)', () => {
     const c = gamesEachChoices({ slots: tuesdays(), teams: six, firstWeek: null, weekLimit: 1 });
     assert.deepEqual(c.choices.map(x => [x.gamesEach, x.kind]), [[5, 'once'], [10, 'twice'], [13, 'week']]);
-    assert.deepEqual(c.choices.map(W.choice), ['5 games, every team once', '10 games, every team twice', '13 games, one a week']);
+    assert.deepEqual(c.choices.map(said), [['5 games', 'Every team once'], ['10 games', 'Every team twice'], ['13 games', 'One a week']]);
     assert.equal(openingGamesEach(null, c.most), 13);
     assert.equal(openingGamesEach(10, c.most), 10);
   });
@@ -176,14 +178,14 @@ describe('planGames: when the time is short (tab 2, S3·4)', () => {
   const six = teams(6);
   it('four Tuesdays: only 4 games, one a week, and what every team once would need', () => {
     const c = gamesEachChoices({ slots: tuesdays(4), teams: six, firstWeek: null, weekLimit: 1 });
-    assert.deepEqual(c.choices.map(W.choice), ['4 games, one a week']);
+    assert.deepEqual(c.choices.map(said), [['4 games', 'One a week']]);
     assert.deepEqual(c.needs, { kind: 'once', gamesEach: 5, slots: 15, why: 'slots' });
     assert.equal(W.needs('once', 15, 'U12', 12), 'Every team once needs 15 game slots. U12’s game time has 12.');
     assert.match(questionLines(summaryOf(planGames({ ...ask(4), slots: tuesdays(4), teams: six })), 6)[1], /^Each team meets 4 of its 5 opponents\.$/);
   });
   it('eight Tuesdays: once fits, twice does not', () => {
     const c = gamesEachChoices({ slots: tuesdays(8), teams: six, firstWeek: null, weekLimit: 1 });
-    assert.deepEqual(c.choices.map(W.choice), ['5 games, every team once', '8 games, one a week']);
+    assert.deepEqual(c.choices.map(said), [['5 games', 'Every team once'], ['8 games', 'One a week']]);
     assert.deepEqual(c.needs, { kind: 'twice', gamesEach: 10, slots: 30, why: 'slots' });
     assert.match(questionLines(summaryOf(planGames({ ...ask(8), slots: tuesdays(8), teams: six })), 6)[1], /once or twice/);
   });
@@ -214,7 +216,7 @@ describe('planGames: a five-team division (U10, S3·5)', () => {
   const five = teams(5);
   it('offers even numbers only; all the time holds is 10 each, 25 games in 26 slots, one team out each Saturday', () => {
     const c = gamesEachChoices({ slots: saturdays(), teams: five, firstWeek: null, weekLimit: 1 });
-    assert.deepEqual(c.choices.map(W.choice), ['4 games, every team once', '8 games, every team twice', '10 games, the most the time holds']);
+    assert.deepEqual(c.choices.map(said), [['4 games', 'Every team once'], ['8 games', 'Every team twice'], ['10 games', 'As many as the game time fits']]);
     const p = planGames({ ...ask(10), slots: saturdays(), teams: five });
     assert.equal(p.games.length, 25);
     assert.equal(p.open.slots, 1);
@@ -229,6 +231,15 @@ describe('planGames: a five-team division (U10, S3·5)', () => {
     assert.deepEqual(planGames({ ...ask(9), slots: saturdays(), teams: five }).block, { kind: 'odd', teams: 5, below: 8, above: 10 });
     assert.equal(W.blockOdd(5), 'With 5 teams, every team plays the same number of games only when the number is even.');
     assert.equal(W.oddHint(8, 10), 'Choose 8 or 10 games each.');
+    // Only numbers the time holds: 3 teams on 8 Saturdays' worth of slots hold 4 each, not 6 (9 games).
+    const three = (gamesEach: number) => planGames({ ...ask(gamesEach), slots: saturdays().filter((_, i) => i % 2 === 0).slice(0, 8), teams: teams(3) }).block;
+    assert.deepEqual(three(5), { kind: 'odd', teams: 3, below: 4, above: 0 });
+    assert.deepEqual(three(15), { kind: 'odd', teams: 3, below: 4, above: 0 });
+    assert.deepEqual(three(1), { kind: 'odd', teams: 3, below: 0, above: 2 });
+    assert.equal(W.oddHint(4, 0), 'Choose 4 games each.');
+    assert.equal(W.oddHint(0, 2), 'Choose 2 games each.');
+    // No room for any: neither side is offered.
+    assert.deepEqual(planGames({ ...ask(3), slots: saturdays().slice(0, 1), teams: teams(3) }).block, { kind: 'odd', teams: 3, below: 0, above: 0 });
   });
 });
 

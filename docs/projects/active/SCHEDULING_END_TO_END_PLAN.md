@@ -157,9 +157,10 @@ carries a NEW / REWORDED / UNCHANGED tag. What follows is the same thing in word
 
 ### 4.1 The league admin
 
-- **Generate games, step 2** (the shipped 640px window): the division on the left and its team count on the right; three
-  dropdowns in a row, *Each team plays*, *First games*, *In one week, a team plays*. *Each team plays* offers every team
-  once, every team twice, one a week for as long as the time lasts, and another number (a number field appears). One line
+- **Generate games, step 2** (the shipped 640px window): the division on the left and its team count on the right;
+  *Each team plays* as a short list of rows (owner 2026-11-28, replacing the dropdown): every team once, every team
+  twice, one a week for as long as the time lasts, each with its number of games, and another number with its field in
+  the row. *First games* and *In one week, a team plays* are dropdowns, side by side. One line
   always says how many slots the choice uses, how many it leaves open and until when, and that a full season leaves none
   for a make-up. A choice that does not fit shows the amber notice at once with today's words, and the lime becomes
   *Give U12 more time*. The lime otherwise reads *Generate drafts*.
@@ -366,7 +367,7 @@ the Rays 6, on every order.
 | S3·2 | The generator shares places out the way it shares start times, and each card says so. By team stays without a places column. Schedules already saved keep what they have until someone uses Start over. |
 | S3·3 | Saving a draft makes its games each the division's plan in Schedule health. Step 2 opens on the plan when the division has one, and otherwise on all the time holds. |
 | S3·4 | The games-each dropdown offers only what fits, including all the time holds, which may be fewer than every team once. A line says what the bigger choice would need, with the door to more time in that sentence. |
-| S3·5 | Every team plays the same number. With an odd number of teams the choices are even numbers; an odd number typed in says why and offers the even numbers either side. |
+| S3·5 | Every team plays the same number. With an odd number of teams the choices are even numbers; an odd number typed in says why and offers the even numbers either side (only ones the game time holds, owner 2026-11-28; with none, more time). |
 | S3·6 | Start over removes every game in the division, after a question that gives the count. Never its practices, teams or game time. In Tools, for the division picked, while it is a draft with games. The server refuses it once the division is published. |
 | S3·7 | "The rest" is everything still to be played: games waiting for a date are moved into the new time, a cancelled game gets a make-up between the same two teams, and raising the plan adds new match-ups. |
 | S3·8 | On a published division those games wait in Changes to send like any change and go out with the next send. No new family email. |

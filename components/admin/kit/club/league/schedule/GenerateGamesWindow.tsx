@@ -351,31 +351,38 @@ export default function GenerateGamesWindow({
     // The lines under the questions are not yet the answer to them: a read is out, or a typed number has no read yet.
     const settling = reading || (another && Number(typed) !== plan?.choice.gamesEach);
     const block = p?.block ?? null;
+    // More time is the way on: too few slots, two games in a day, or an odd number with no even one that fits either side.
+    const needsTime = !!block && (block.kind === 'short' || block.kind === 'crowded' || (block.kind === 'odd' && !block.below && !block.above));
     const giveDoor = <button type="button" className={s.lineDoor} onClick={() => onOpenTime(division.id, choice)}>{W.giveMoreTime(name)}</button>;
     body = <>
       {errorLine}
       {divisionLine}
       {!plan && !planFailed && <LoadingState inline label="Loading the choices…" />}
       {plan && (
-        <div className={g.questions}>
-          <label className={ck.field}>
-            <span className={ck.label}>{W.eachTeamPlays}</span>
-            <select className={ck.select} value={another ? 'another' : String(plan.choice.gamesEach)}
-              onChange={e => {
-                if (e.target.value === 'another') { setTyped(String(plan.choice.gamesEach)); return; }
-                setTyped(null);
-                ask({ gamesEach: Number(e.target.value) });
-              }}>
-              {plan.choices.map(c => <option key={c.gamesEach} value={c.gamesEach}>{W.choice(c)}</option>)}
-              <option value="another">{W.another}</option>
-            </select>
-          </label>
-          {another && (
-            <label className={ck.field}>
-              <span className={ck.label}>{W.gamesEachField}</span>
-              <input className={ck.input} type="number" inputMode="numeric" min={1} max={99} value={typed ?? ''} onChange={e => setTyped(e.target.value)} />
+        <fieldset className={g.each}>
+          <legend className={ck.label}>{W.eachTeamPlays}</legend>
+          {plan.choices.map(c => (
+            <label key={c.gamesEach} className={g.eachRow}>
+              <input type="radio" name="generate-games-each" checked={!another && (choice.gamesEach ?? plan.choice.gamesEach) === c.gamesEach}
+                onChange={() => { setTyped(null); ask({ gamesEach: c.gamesEach }); }} />
+              <span className={g.eachGames}>{W.choiceGames(c)}</span>
+              <span className={g.eachWhy}>{W.choiceWhy(c)}</span>
             </label>
-          )}
+          ))}
+          {/* Another number's field sits in its own row, always there: typing in it picks the row. */}
+          <div className={g.eachRow}>
+            <label className={g.eachAnother}>
+              <input type="radio" name="generate-games-each" checked={another}
+                onChange={() => setTyped(String(choice.gamesEach ?? plan.choice.gamesEach))} />
+              <span>{W.another}</span>
+            </label>
+            <input className={`${ck.input} ${g.eachNumber}`} type="number" inputMode="numeric" min={1} max={99} aria-label={W.gamesEachField}
+              value={typed ?? ''} onChange={e => setTyped(e.target.value)} />
+          </div>
+        </fieldset>
+      )}
+      {plan && (
+        <div className={g.questions}>
           <label className={ck.field}>
             <span className={ck.label}>{W.firstGames}</span>
             <select className={ck.select} value={plan.choice.firstWeek ?? plan.weeks[0]?.monday ?? ''}
@@ -407,7 +414,7 @@ export default function GenerateGamesWindow({
                 : block.kind === 'weeks' ? W.blockWeeks(block.limit, name, block.most)
                   : block.kind === 'crowded' ? W.blockCrowded(block.placed, block.needed)
                     : block.kind === 'teams' ? W.blockTeams(name) : W.blockNone}</b>
-            {' '}{block.kind === 'short' || block.kind === 'crowded' ? W.shortHint(name, plan?.most ?? 0)
+            {' '}{needsTime ? W.shortHint(name, plan?.most ?? 0)
               : block.kind === 'odd' ? W.oddHint(block.below, block.above)
                 : block.kind === 'weeks' ? W.weeksHint : null}
           </span>
@@ -419,7 +426,7 @@ export default function GenerateGamesWindow({
     // One lime: Generate drafts, or Give more time when the choice needs more time; none when nothing can go ahead (b5).
     const lime = planFailed
       ? <button type="button" className="btn btn-lime" onClick={() => void loadPlan(choice)}>{W.tryAgain}</button>
-      : block && (block.kind === 'short' || block.kind === 'crowded')
+      : needsTime
         ? <button type="button" className="btn btn-lime" onClick={() => onOpenTime(division.id, choice)}>{W.giveMoreTime(name)}</button>
         : block ? null
           : <button type="button" className="btn btn-lime" onClick={() => void makeDrafts(0)} disabled={making || !plan || settling}>

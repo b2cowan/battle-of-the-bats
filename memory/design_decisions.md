@@ -7,6 +7,12 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-11-28 — GENERATE GAMES, STEP 2: EACH TEAM PLAYS IS A SHORT LIST OF ROWS, NOT A DROPDOWN (owner, "go ahead", from a screenshot of the open dropdown; sketched in chat)
+
+**Decision:** One row a choice, the number and why it is offered in their own columns ("6 games" / "As many as the game time fits", replacing "6 games, the most the time holds"). The last row is "Another number" with its field always there; typing in it picks the row. First games and the weekly limit stay dropdowns, side by side.
+**Rationale:** a dropdown was being used to compare options: the answer and the reason ran together, nothing showed until opened, and the longest option was wider than the box. Where each option needs a reason and there are only a few, rows; where each is one plain value, a dropdown. The comma itself is not the dot rule’s problem.
+**Applies to:** house league’s Generate games window, step 2.
+
 ### 2026-11-28 — A HOUSE-LEAGUE DIVISION WITH PRACTICES AND NO GAMES: ONE LINE ABOVE THE LIST, NOT THE EMPTY BLOCK (owner, "go ahead and build it", from a screenshot of the Schedule tab; sketched in chat)
 
 **Decision:** In List view, a division with practices and no games reads one line above its practices, "{Division} has no games yet.", with a plain "Generate games" button at the far end for whoever can generate. The "or add games one at a time" sentence goes from the page (Add Event is in the toolbar; Schedule health keeps its sentence). A division with nothing at all keeps the large empty message. Replaces the House League 9d-2 "edge k" block, which was drawn on its own and built stacked above the list.

@@ -83,7 +83,7 @@ export type PlanBlock =
   | { kind: 'teams' }
   /** Games each under one. */
   | { kind: 'none' }
-  /** An odd division and an odd number: the even numbers either side (`below` is 0 when there is none). */
+  /** An odd division and an odd number: the even numbers either side that the time holds (0 when a side has none). */
   | { kind: 'odd'; teams: number; below: number; above: number }
   /** More games than slots: nothing is placed. `lastDay` is the game time's last day ("has 39 by Aug 24"). */
   | { kind: 'short'; needed: number; have: number; lastDay: string | null }
@@ -412,8 +412,16 @@ export function arrange(p: {
 /** The Mondays of the weeks holding these slots, in order. */
 export const weeksOf = (slots: readonly Pick<GameTimeSlot, 'day'>[]) => [...new Set(slots.map(s => mondayOfDay(s.day)))].sort();
 
-/** The even numbers either side of an odd one (0 when there is none below). */
-const evenAround = (g: number) => ({ below: g - 1 >= 2 ? g - 1 : 0, above: g + 1 });
+/**
+ * The even numbers to offer in place of an odd one, only ones the time holds (0: none on that side): the nearest below,
+ * which for a number far too big is some way down, and the next above. An even number never comes back here.
+ */
+function evenAround(p: Parameters<typeof planGames>[0], g: number) {
+  const fits = (gamesEach: number) => !planGames({ ...p, gamesEach, seed: 0 }).block;
+  let below = g - 1;
+  while (below >= 2 && !fits(below)) below -= 2;
+  return { below: below >= 2 ? below : 0, above: fits(g + 1) ? g + 1 : 0 };
+}
 
 /** THE PLAN: a division's games over its game time for one choice and one seed (the header says how). */
 export function planGames(p: PlanChoice & {
@@ -445,7 +453,7 @@ export function planGames(p: PlanChoice & {
   };
   if (ids.length < 2) return { ...empty, block: { kind: 'teams' } };
   if (g < 1) return { ...empty, block: { kind: 'none' } };
-  if (ids.length % 2 === 1 && g % 2 === 1) return { ...empty, block: { kind: 'odd', teams: ids.length, ...evenAround(g) } };
+  if (ids.length % 2 === 1 && g % 2 === 1) return { ...empty, block: { kind: 'odd', teams: ids.length, ...evenAround(p, g) } };
   if (needed > slots.length) {
     return { ...empty, block: { kind: 'short', needed, have: slots.length, lastDay: slots.length ? slots[slots.length - 1].day : null } };
   }
@@ -527,7 +535,7 @@ function describe(games: PlannedGame[], slots: readonly GameTimeSlot[], ids: rea
 
 // ── STEP 2's CHOICES (S3·3, S3·4, S3·5) ───────────────────────────────────────────────────────────────────────────────
 
-/** One games-each choice the dropdown offers: every team once, twice, all the time holds ("one a week" when it is). */
+/** One games-each choice step 2 offers: every team once, twice, all the time holds ("one a week" when it is). */
 export interface GamesEachChoice { gamesEach: number; kind: 'once' | 'twice' | 'all' | 'week' }
 
 /** The most games each the time holds for these questions (the plain arrangement placing them all), 0 for none. */
@@ -545,7 +553,7 @@ export function mostGamesEach(p: Omit<PlanChoice, 'gamesEach'> & { slots: readon
 }
 
 /**
- * The dropdown's choices, fewest first (S3·4: only what fits, all the time holds included even when it is fewer than every
+ * Step 2's games-each choices, fewest first (S3·4: only what fits, all the time holds included even when it is fewer than every
  * team once), and the first of once and twice that does NOT fit, for the line that says what it would need.
  */
 /** What the bigger choice would need (S3·4), and why the time doesn't hold it. */
@@ -769,8 +777,10 @@ export const GENERATE_WORDS = {
   // Step 2: how many, and when (tabs 1 and 2)
   titleQuestions: 'Generate games: how many, and when',
   eachTeamPlays: 'Each team plays',
-  choice: (c: GamesEachChoice) => `${pluralize(c.gamesEach, 'game')}, ${
-    c.kind === 'once' ? 'every team once' : c.kind === 'twice' ? 'every team twice' : c.kind === 'week' ? 'one a week' : 'the most the time holds'}`,
+  /** A choice's row (owner 2026-11-28: rows, not a dropdown): the number, and why it is offered, each in its own column. */
+  choiceGames: (c: GamesEachChoice) => pluralize(c.gamesEach, 'game'),
+  choiceWhy: (c: GamesEachChoice) =>
+    c.kind === 'once' ? 'Every team once' : c.kind === 'twice' ? 'Every team twice' : c.kind === 'week' ? 'One a week' : 'As many as the game time fits',
   another: 'Another number',
   gamesEachField: 'Games each',
   firstGames: 'First games',
@@ -812,7 +822,7 @@ export const GENERATE_WORDS = {
     `That is ${pluralize(n, 'game')}, and ${possessive(division)} game time has ${pluralize(have, 'game slot')}${last ? ` by ${last}` : ''}.`,
   shortHint: (division: string, most: number) => (most > 0 ? `Give ${division} more time, or choose ${pluralize(most, 'game')} or fewer.` : `Give ${division} more time.`),
   blockOdd: (teams: number) => `With ${teams} teams, every team plays the same number of games only when the number is even.`,
-  oddHint: (below: number, above: number) => (below ? `Choose ${below} or ${above} games each.` : `Choose ${above} games each.`),
+  oddHint: (below: number, above: number) => `Choose ${below && above ? `${below} or ${above}` : below || above} games each.`,
   /** [build] the weekly limit holds fewer. */
   blockWeeks: (limit: 1 | 2, division: string, most: number) =>
     `At ${pluralize(limit, 'game')} a week, ${possessive(division)} game time holds ${pluralize(most, 'game')} each.`,
