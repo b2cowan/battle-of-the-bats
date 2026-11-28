@@ -51,6 +51,9 @@
   font-size: 0.9rem;
 }
 .emptyState p { margin: 0.5rem 0 0; }
+/* A division with practices and no games: one line above its list, its button at the far end (under it when it can't fit). */
+.noGamesLine { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1rem; margin-bottom: 0.9rem; }
+.noGamesLine p { margin: 0; font-size: var(--type-support); font-weight: 600; color: var(--text-primary); }
 
 /* ── Season detail header ─────────────────────────────────────────────────── */
 

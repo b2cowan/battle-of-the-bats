@@ -291,7 +291,7 @@ Frames b1–b4, c1–c4, d1–d4, g1/g2 (this-week frame), i, k of the drawings 
 |---|---|---|
 | Permit line | `permitLine` as shipped for the covers case and the date-off case, plus **one new case** when the permit ended before the game: **Outside the club's permit for {facility}: the permit ended {Sep 30, 2026}.** | The shipped line would otherwise say "until Sep 30, 2026" of a booking after it. |
 | Typed place | **A typed place isn't checked for clashes** | |
-| Edge k | **{Division} has no games yet** · **Generate the whole season, or add games one at a time.** · **Generate games** | |
+| Edge k | **{Division} has no games yet.** · **Generate games** | One line above the practices (owner 2026-11-28). The second sentence left the page; Schedule health's issue keeps it. |
 
 ## Stage 9d-2b: Publish schedule, Changes to send, the families' game emails (settled by /marketing 2026-10-28)
 

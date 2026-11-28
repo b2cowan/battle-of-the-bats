@@ -382,7 +382,8 @@ export const SEASON_SCHEDULE_WORDS = {
   /** The coaches schedule's Add: the same button word and drawer title; its items are the event types' own words. */
   addButton: 'Add Event',
   addTitle: 'Add event',
-  /** Edge k: a division with practices and no games. */
+  /** Edge k: a division with practices and no games. The Schedule page says the first as one line above the practices
+   *  (owner 2026-11-28); the hint is Schedule health's alone. */
   noGamesYet: (division: string) => `${division} has no games yet`,
   noGamesHint: 'Generate the whole season, or add games one at a time.',
   generate: 'Generate games',

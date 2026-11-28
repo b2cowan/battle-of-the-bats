@@ -7,6 +7,12 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-11-28 — A HOUSE-LEAGUE DIVISION WITH PRACTICES AND NO GAMES: ONE LINE ABOVE THE LIST, NOT THE EMPTY BLOCK (owner, "go ahead and build it", from a screenshot of the Schedule tab; sketched in chat)
+
+**Decision:** In List view, a division with practices and no games reads one line above its practices, "{Division} has no games yet.", with a plain "Generate games" button at the far end for whoever can generate. The "or add games one at a time" sentence goes from the page (Add Event is in the toolbar; Schedule health keeps its sentence). A division with nothing at all keeps the large empty message. Replaces the House League 9d-2 "edge k" block, which was drawn on its own and built stacked above the list.
+**Rationale:** the page is not empty, so a full empty state pushed the practices half way down the screen. A plain button, so it does not compete with Add Event's lime.
+**Applies to:** house league's season Schedule tab.
+
 ### 2026-11-28 — PRACTICE TIME WINDOW: TWO HALVES WITH A DIVIDER; SETTINGS, THEN THE ANSWER; A GOOD ANSWER IS A PLAIN LINE (owner, "go ahead and build all 5", from a design critique of the shipped window; nothing drawn)
 
 **Decision:** (1) A divider and more room between "U12's practice time" and "Hand it to the teams", and a little more under the title. (2) "+ Give U12 more time" sits at the right end of the first heading (under it on a phone). (3) The heading drops "· from house league's time". (4) A good result is a plain line with an olive check; only a short result is boxed, in amber. (5) The same-time rules and "+ Add teams at the same time" come above the result (this replaces Club schedules Stage 3's "rules under the notice").

@@ -1229,15 +1229,17 @@ export default function SchedulePage() {
       </div>
     );
   } else if (divGames.length === 0 && shownView === 'list') {
-    // Edge k: practices but no games — the division's next step is its games.
+    // Edge k: practices but no games — the division's next step is its games. One line above its practices, never the
+    // empty block: the page is not empty (owner 2026-11-28). Add Event is in the toolbar, so the line names no second way.
     body = (
       <>
-        <div className={styles.emptyState}>
-          <p><strong>{W.noGamesYet(divName)}</strong></p>
-          <p>{W.noGamesHint}</p>
-          {canGenerateHere && <button style={B.primary} onClick={openGenerate}>{W.generate}</button>}
+        <div className={styles.noGamesLine}>
+          <p>{W.noGamesYet(divName)}.</p>
+          {canGenerateHere && <button type="button" className="btn btn-outline" onClick={openGenerate}>{W.generate}</button>}
         </div>
-        {shown.length > 0 && <SeasonListView bookings={shown} today={today} sport={season?.sport ?? null} teamName={teamName} onOpen={openBooking} />}
+        {shown.length === 0
+          ? <p className={styles.hint}>{W.nothingMatches}</p>
+          : <SeasonListView bookings={shown} today={today} sport={season?.sport ?? null} teamName={teamName} onOpen={openBooking} />}
       </>
     );
   } else if (shownView === 'list') {
