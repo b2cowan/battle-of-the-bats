@@ -11,16 +11,20 @@
 - **Generate games asks their questions.** How many games does each team play, which week do games start, and does a team
   play at most once a week. The choices are worked out from the time the division has, so "13 games, one a week" is one
   of them. Today the only choice is every team once or twice.
-- **They choose between three drafts.** Each has a score and a short list of what it does well and what it does not, such
-  as "late games not taken evenly". They can read the chosen draft by team, by week, or as a grid of who plays whom,
-  before anything is saved. Today there is one draft, the same every time.
+- **They choose between three drafts.** Each has a score and a short list of what it does well and what it does not. The
+  schedule's health score now counts whether start times and diamonds are shared fairly, and the generator shares out
+  diamonds as it already shares out times, so a saved season's score can move where either is uneven. They can read the
+  chosen draft by team, by week, or as a grid of who plays whom, before anything is saved. Today there is one draft, the
+  same every time.
 - **They can see the schedule by team.** A By team view on the Schedule tab: each team's games, home and away, how many
   of its opponents it meets, late games, practices and next game. A Team filter shows one team's whole season. Four
   figures sit above the schedule: games, games each, open game slots, practices.
 - **They see each team's practices before handing them out,** and practices are counted afterwards.
 - **When a game has to move, the open times are listed** in the game's own window, with the ones where both teams are
   free first.
-- **They can change their mind.** "Start over" clears a draft. "Generate the rest" fills time that arrives mid-season.
+- **They can change their mind.** "Start over" clears a division that is still a draft, never its practices. "Generate
+  the rest" fills time that arrives mid-season with the games still to be played; on a published division they wait in
+  Changes to send.
 - **They can build outside a permit.** A league that books its own school field adds that time itself and builds the same
   way. On a place the club holds a permit for, they still use only the time the club gave them.
 - **Every division is on one page,** with what is still to do in amber.
@@ -75,6 +79,8 @@ the schedule by team.
 
 ## What is still open
 
-- A go to build. The rulings settled the asks; no stage has started.
+- Stages 1 and 2 are built and walked. Stage 3 (Generate games asks how many games, three scored drafts, Start over and
+  Generate the rest) is built, its reviews done on 28 November, and its walk (§588) is next. Stages 4 onward each need their
+  own go.
 - How Milton's rep teams get their home-game diamonds today, which the home-game item waits on.
-- Four smaller calls listed in the plan (§2.2), each put with its stage's drawing.
+- One smaller call listed in the plan (§2.2), put with the "time of our own" drawing.

@@ -166,7 +166,7 @@ describe('5. the permit line and "See the permit" (9d-2a step 7, frames b4, c3, 
   it('the page opens Stage 10\'s permit window RAISED over the window that asked, which waits underneath', () => {
     const page = readCode(PAGE);
     assert.match(page, /<PermitWindow raised key=\{permitOpen\}/);
-    assert.equal((page.match(/onSeePermit=\{setPermitOpen\}/g) ?? []).length, 2, 'the game window and Generate games both open it');
+    assert.equal((page.match(/onSeePermit=\{setPermitOpen\}/g) ?? []).length, 3, 'the game window, Generate games and Generate the rest (Stage 3) all open it');
   });
 });
 

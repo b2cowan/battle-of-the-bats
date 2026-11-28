@@ -16,10 +16,14 @@
  *     one program's bookings). Each clash costs a third of the 30. A booking at a typed place cannot be checked, so the clash
  *     rating is only claimed for the share of bookings that could be ("2 not checked"), as the tournament's coverage does.
  *     Clashes with the club's OTHER programs are the server's to add (`clashReportForLeagueRows`); they are not in this score.
- *   TWICE IN A DAY (15) — a team on twice in one day, when the rules say no (9d2·4's "twice in a day allowed = no").
- *   HOME AND AWAY (15) — each team's home and away within the tolerance (1): counted over the games the schedule holds, a
+ *   TWICE IN A DAY (10) — a team on twice in one day, when the rules say no (9d2·4's "twice in a day allowed = no").
+ *   HOME AND AWAY (10) — each team's home and away within the tolerance (1): counted over the games the schedule holds, a
  *     postponed one included (it is still that team's home game), a cancelled one not.
  *   BYES (10) — no team with byes two weeks running (the generator's own check, lib/league-game-generator.ts).
+ *   START TIMES (5) and PLACES (5) SHARED OUT (Scheduling end to end S3·1, 2026-11-27) — within a division using two or
+ *     more of either, no team more than one game from its fair share of each (`unevenShares`). Added when drafts of one
+ *     season were found to score alike while one team never played on Diamond 2; twice in a day and home and away gave
+ *     5 each to make room (they were 15, now 10).
  * Why these weights (the drawing's −5/−3/−1 were placeholders): the two that break a family's evening — a game owed and
  * not given, two teams sent to one diamond — carry 60 between them, equally; the three that are fairness, not breakage,
  * carry the rest, byes least because a bye two weeks running is a team waiting, not a night gone wrong. A season with one
@@ -142,7 +146,9 @@ export function sameLeagueHealthRules(a: LeagueHealthRules, b: LeagueHealthRules
     && [...keys].every(k => a.gamesPerTeam[k] === b.gamesPerTeam[k]);
 }
 
-export const LEAGUE_HEALTH_WEIGHTS = { games: 30, clashes: 30, twice: 15, homeAway: 15, byes: 10 } as const;
+// Scheduling end to end S3·1 (owner 2026-11-27): start times and places shared out join the score, 5 each, taken from
+// twice in a day and home and away (15 → 10 each). The two that break an evening keep their 60.
+export const LEAGUE_HEALTH_WEIGHTS = { games: 30, clashes: 30, twice: 10, homeAway: 10, byes: 10, times: 5, places: 5 } as const;
 /** One clash costs this share of the clash weight. */
 const CLASH_COST = 1 / 3;
 
@@ -163,6 +169,11 @@ export type LeagueHealthIssue =
   | { kind: 'byes_back_to_back'; teamId: string; weeks: [string, string] }
   /** A division's teams off by more than the tolerance. */
   | { kind: 'home_away'; divisionId: string; teams: { teamId: string; home: number; away: number }[] }
+  /** A start time (the club's clock, "19:30") or a place a division's teams do not share out (S3·1): the teams off by more
+   *  than one game from their fair share of it, most first. */
+  | { kind: 'times_uneven'; divisionId: string; clock: string; teams: { teamId: string; games: number }[] }
+  | { kind: 'places_uneven'; divisionId: string; venueId: string | null; facilityId: string | null; sectionMask?: number;
+      location: string | null; teams: { teamId: string; games: number }[] }
   /** Bookings at a typed place; `keys` are the page's booking keys, in date order (the door shows the first). */
   | { kind: 'unchecked'; games: number; practices: number; keys: string[] };
 
@@ -341,6 +352,26 @@ export function buildLeagueScheduleHealth(input: {
     const mine = offTeams.filter(t => t.divisionId === d);
     if (mine.length) issues.push({ kind: 'home_away', divisionId: d, teams: mine.map(t => ({ teamId: t.id, home: home.get(t.id)!, away: away.get(t.id)! })) });
   }
+  // ── Start times and places shared out (S3·1): per division, each team's games at each start time and at each place,
+  //    against its fair share of them ──
+  const timesOff = new Set<string>();
+  const placesOff = new Set<string>();
+  for (const d of divisionIds) {
+    const ids = teams.filter(t => t.divisionId === d).map(t => t.id);
+    const mine = onGames.filter(g => g.divisionId === d);
+    for (const s of unevenShares(mine, ids, g => utcToZonedInputs(g.scheduledAt!).time)) {
+      s.teams.forEach(t => timesOff.add(t.teamId));
+      issues.push({ kind: 'times_uneven', divisionId: d, clock: s.key, teams: s.teams });
+    }
+    for (const s of unevenShares(mine, ids, healthPlaceKey)) {
+      s.teams.forEach(t => placesOff.add(t.teamId));
+      const g = s.sample;
+      issues.push({
+        kind: 'places_uneven', divisionId: d, venueId: g.venueId, facilityId: g.facilityId, ...maskProp(g.sectionMask),
+        location: g.venueId ? null : g.location, teams: s.teams,
+      });
+    }
+  }
   if (notChecked) issues.push({ kind: 'unchecked', games: uncheckedGames, practices: uncheckedPractices, keys: unchecked.map(pageKey) });
 
   // ── The score ──
@@ -357,6 +388,8 @@ export function buildLeagueScheduleHealth(input: {
     twice: W.twice * (1 - Math.min(1, new Set(twice.map(w => w.teamId)).size / n)),
     homeAway: W.homeAway * (1 - offTeams.length / n),
     byes: W.byes * (1 - byes.length / n),
+    times: W.times * (1 - timesOff.size / n),
+    places: W.places * (1 - placesOff.size / n),
   };
   const score = Math.max(0, Math.min(100, Math.round(Object.values(breakdown).reduce((a, b) => a + b, 0))));
   const tone: ScheduleHealthTone = score >= 85 ? 'good' : score >= 70 ? 'warning' : 'danger';
@@ -391,9 +424,54 @@ export function buildLeagueScheduleHealth(input: {
   };
 }
 
+/** One place as health tells places apart: the club's venue, facility and part, or the typed place. */
+export const healthPlaceKey = (g: Pick<LeagueHealthGame, 'venueId' | 'facilityId' | 'sectionMask' | 'location'>) =>
+  (g.venueId ? `${g.venueId}|${g.facilityId ?? ''}|${maskOf(g.sectionMask)}` : `typed:${g.location ?? ''}`);
+
+/**
+ * What a division's teams do not share out (S3·1): for each start time or place (`keyOf`) its games use — only when they use
+ * two or more — the teams more than one game from their fair share, a share being the team's games times that key's part of
+ * all the division's games. A team with fewer games (a cancelled one) is measured against its own fewer. Most first.
+ */
+export function unevenShares<G extends LeagueHealthGame>(games: readonly G[], teamIds: readonly string[], keyOf: (g: G) => string):
+  { key: string; sample: G; teams: { teamId: string; games: number }[] }[] {
+  const count = new Map<string, number>(); // `${key}\u0000${teamId}` → games
+  const total = new Map(teamIds.map(t => [t, 0]));
+  const keys = new Map<string, { sample: G; games: number }>();
+  for (const g of games) {
+    const k = keyOf(g);
+    const was = keys.get(k);
+    if (was) was.games++; else keys.set(k, { sample: g, games: 1 });
+    for (const t of [g.homeTeamId, g.awayTeamId]) {
+      if (!total.has(t)) continue;
+      total.set(t, total.get(t)! + 1);
+      count.set(`${k}\u0000${t}`, (count.get(`${k}\u0000${t}`) ?? 0) + 1);
+    }
+  }
+  if (keys.size < 2 || !games.length) return [];
+  const all = games.length;
+  const found: { key: string; sample: G; teams: { teamId: string; games: number }[]; n: number }[] = [];
+  for (const [k, { sample, games: n }] of [...keys].sort((a, b) => a[0].localeCompare(b[0]))) {
+    // More than one game from its share (total × n / all), compared in whole numbers so exactly one game off is never
+    // read as a hair more than one.
+    const off = teamIds
+      .map(t => ({ teamId: t, games: count.get(`${k}\u0000${t}`) ?? 0, total: total.get(t)! }))
+      .filter(x => Math.abs(x.games * all - x.total * n) > all)
+      .sort((a, b) => b.games - a.games);
+    if (off.length) found.push({ key: k, sample, teams: off.map(({ teamId, games: c }) => ({ teamId, games: c })), n });
+  }
+  // With two, one is the other's mirror (a team over on one is as far under on the other): one line says it, the rarer's
+  // ("on Diamond 2: Cubs 0, Rays 6"), never two lines for one unevenness.
+  const said = keys.size === 2 && found.length === 2 ? [found[1].n < found[0].n ? found[1] : found[0]] : found;
+  return said.map(({ key, sample, teams }) => ({ key, sample, teams }));
+}
+
 /** The window's order: what a family would notice first. */
 // A game on a pulled date sits with the postponed ones (the drawing: right after "…still needs a new date"), in push order.
-const ORDER: Record<LeagueHealthIssue['kind'], number> = { short: 0, no_games: 0, postponed: 1, outside_permit: 1, clash: 2, twice_in_a_day: 3, byes_back_to_back: 4, home_away: 5, unchecked: 6 };
+const ORDER: Record<LeagueHealthIssue['kind'], number> = {
+  short: 0, no_games: 0, postponed: 1, outside_permit: 1, clash: 2, twice_in_a_day: 3, byes_back_to_back: 4, home_away: 5,
+  times_uneven: 5, places_uneven: 5, unchecked: 6,
+};
 const orderIssues = (list: LeagueHealthIssue[]) => list.map((x, i) => ({ x, i })).sort((a, b) => ORDER[a.x.kind] - ORDER[b.x.kind] || a.i - b.i).map(e => e.x);
 
 // ── THE WINDOW'S WORDS (copy file "Stage 9d-2a" d; [build] = chosen by the build, not settled by /marketing) ──────────
@@ -403,6 +481,11 @@ function homeAwayWords(home: number, away: number): string {
   if (away === 0) return home === 2 ? 'both games at home' : `all ${pluralize(home, 'game')} at home`;
   if (home === 0) return away === 2 ? 'both away' : `all ${away} away`;
   return `${pluralize(home, 'game')} at home and ${away} away`;
+}
+
+/** "Games not shared evenly at 7:30 p.m.: Mets 6, Cubs 3" (the Stage 3 drawing's card line; no full stop, the card adds none). */
+export function unevenWords(what: string, teams: readonly { teamId: string; games: number }[], team: (id: string) => string): string {
+  return `Games not shared evenly ${what}: ${teams.map(t => `${team(t.teamId)} ${t.games}`).join(', ')}`;
 }
 
 const andJoin = (names: readonly string[]) =>
@@ -492,6 +575,13 @@ export function leagueIssueWords(issue: LeagueHealthIssue, ctx: {
       return { text: GENERATE_WORDS.warnByes(ctx.team(issue.teamId), day(issue.weeks[0]), day(issue.weeks[1])), door: 'showIt', tone: 'warning' };
     case 'home_away':
       return { text: `${issue.teams.map(t => `${ctx.team(t.teamId)} has ${homeAwayWords(t.home, t.away)}`).join('; ')}.`, door: 'teams', tone: 'warning' };
+    // S3·1: By team's start-time columns show the first; By team has no places column (S3·2), so the second has no door.
+    case 'times_uneven':
+      return { text: `${unevenWords(`at ${formatTime(issue.clock)}`, issue.teams, ctx.team)}.`, door: 'teams', tone: 'warning' };
+    case 'places_uneven': {
+      const where = issue.venueId ? ctx.place(issue.venueId, issue.facilityId, issue.sectionMask) : issue.location ?? '';
+      return { text: `${unevenWords(`on ${where}`, issue.teams, ctx.team)}.`, door: 'none', tone: 'warning' };
+    }
     case 'unchecked': {
       const n = issue.games + issue.practices;
       const what = [issue.games ? pluralize(issue.games, 'game') : '', issue.practices ? pluralize(issue.practices, 'practice') : ''].filter(Boolean).join(' and ');

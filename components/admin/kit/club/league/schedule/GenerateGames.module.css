@@ -1,5 +1,6 @@
-/* Generate games (9d-2a step 5, frames c1–c4, k3, k4). Rows are the kit's list rows and House league's time's own
-   (`LeagueTime`); these place the window's few lines of its own. */
+/* Generate games (9d-2a frames c1, k3, k4; Scheduling end to end Stage 3, drawing SCHEDULING_STAGE3_DRAWINGS.html). Rows
+   are the kit's list rows and House league's time's own (`LeagueTime`); the drafts are the club's New schedule's (`sch`);
+   these place the window's few lines of its own. */
 
 /* The division and its team count, one line (c1's "U12 Division · 10 teams"). */
 .division { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
@@ -8,21 +9,30 @@
 /* A figure on the right that stays on a phone (the time window's own hide under 640 px). */
 .figure { flex: none; font-size: var(--type-support); color: var(--text-secondary); white-space: nowrap; }
 
-/* Step 2's choice and its counts. */
-.through { display: flex; align-items: center; gap: 0.75rem; margin: 0.5rem 0 0.75rem; }
-.through > label { flex: 0 0 10rem; margin-bottom: 0; }
+/* Step 2's questions, three across (tab 1); a fourth, Another number's field, wraps. */
+.questions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 0 0 0.75rem; }
+.questions > label { margin-bottom: 0; }
 .hints { display: grid; gap: 0.25rem; }
 .hints p { margin: 0; }
 
-/* The check's facts, its warnings, and the games behind "See the games". */
-.facts { display: grid; gap: 0.25rem; margin-bottom: 0.75rem; }
-.facts p { margin: 0; }
-.warnings { margin: 0 0 1rem; padding-left: 1.1rem; display: grid; gap: 0.5rem; }
-.warnings li { display: grid; gap: 0.15rem; }
-.games { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
-.games li { display: grid; grid-template-columns: 11rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: baseline; font-size: var(--type-support); }
+/* The drafts (tab 3): a ticked line, which a phone leaves to the computer (S3·10: a card shows its score and only what is
+   amber or its own). */
+@media (max-width: 768px) { ul > li.goodLine { display: none; } }
+/* By team's phone rows, which open nothing before the save (c6). */
+.draftRow { display: grid; gap: 0.35rem; padding: 0.75rem 0.9rem; }
+/* By week: the chosen draft's games, a day at a time. */
+.weekList { display: grid; gap: 0.75rem; }
+.weekList section { display: grid; gap: 0.3rem; }
+.weekDay { margin: 0; font-size: var(--type-support); font-weight: 700; color: var(--text-secondary); }
+.weekGame { display: grid; grid-template-columns: 10rem minmax(0, 1fr) minmax(0, 14rem); gap: 0.75rem; align-items: baseline; font-size: var(--type-body); }
+/* Who plays whom scrolls sideways inside its own frame (tab 6). */
+.whoFrame { overflow-x: auto; }
+
+/* Generate the rest, step 1 (tab 5): the two short tables. */
+.restTables { display: grid; gap: 0.75rem; margin-bottom: 0.75rem; }
+.restTables h3 { margin: 0.25rem 0 0; }
 
 @media (max-width: 640px) {
-  .through > label { flex: 1 1 auto; }
-  .games li { grid-template-columns: 1fr; gap: 0; }
+  .questions { grid-template-columns: minmax(0, 1fr); }
+  .weekGame { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }

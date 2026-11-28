@@ -1,38 +1,43 @@
 'use client';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import KitDialog from '../../KitDialog';
+import { AlertTriangle } from 'lucide-react';
+import KitDialog, { DialogCancel } from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
 import { repKit } from '../../RepKit';
 import LoadingState from '@/components/shared/LoadingState';
-import { formatInOrgZone, formatStoredDate, utcToZonedInputs } from '@/lib/timezone';
-import { formatTimeRange } from '@/lib/utils';
 import { permitAfterSave } from '@/lib/permit-words';
+import { formatStoredDate } from '@/lib/timezone';
 import { LEAGUE_TIME_WORDS, rowChanges, type LeagueTime, type LeagueTimeRow } from '@/lib/league-time';
 import {
-  GENERATE_WORDS as W, matchupHints, spanWords, warningWords,
-  type GenerateCheckReply, type GeneratePlanReply, type GenerateSaveReply, type Through,
+  GENERATE_WORDS as W, WEEK_LIMITS, questionLines,
+  type BiggerNeeds, type GenerateDraftsReply, type GeneratePlanReply, type GenerateSaveReply, type PlanChoice, type WeekLimit,
 } from '@/lib/league-game-generator';
+import { DRAFTS_A_PAGE, draftRules } from '@/lib/league-generate-drafts';
+import type { LeagueHealthPractice, LeagueHealthRules } from '@/lib/league-schedule-health';
 import type { LeagueTeam } from '@/lib/types';
 import s from '../time/LeagueTime.module.css';
 import g from './GenerateGames.module.css';
-import { SeePermitDoor } from './useLeagueLine';
 import AskForTime from '../time/AskForTime';
+import GenerateDrafts from './GenerateDrafts';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { NEW_SCHEDULE_ON_A_COMPUTER } from '@/lib/league-time-handoff';
 
 /**
- * GENERATE GAMES (House League Stage 9d-2a step 5; frames c1–c4, k3, k4; ruling 9d2·3 + the owner's amendment, plan
- * HOUSE_LEAGUE_STAGE9_PLAN.md §0h). Two steps and a check, one window:
- *   1 · WHEN AND WHERE is the division's game time, read from House league's time (c1) — never typed here. A division with
- *       none is given some of house league's time not given yet, a whole row at a time (k3; part of a row is House league's
- *       time's job, behind the door); with nothing to give, who can give it is named (k4).
- *   2 · MATCH-UPS: once or twice through (c2); the counts and the hints are the server's plan for each choice.
- *   · THE CHECK (c3): passing, warning (save anyway) or blocking (nothing is saved). A Save goes into the division's draft
- *     (9d-2b): nobody sees the games until Publish schedule.
+ * GENERATE GAMES (House League Stage 9d-2a; Scheduling, end to end, Stage 3 — rulings 3 and 4, asks S3·1 to S3·10 of
+ * 2026-11-27, drawing docs/projects/active/SCHEDULING_STAGE3_DRAWINGS.html). Three steps, one window:
+ *   1 · WHEN AND WHERE is the division's game time, read from House league's time — never typed here. A division with none
+ *       is given some of house league's time not given yet (k3); with nothing to give, who can give it is named (k4).
+ *   2 · HOW MANY, AND WHEN (tabs 1, 2): games each (only what fits, S3·4; even numbers on an odd division, S3·5), the first
+ *       week, and at most how many games a week. The lines under them are the server's plan for the choice. It opens on
+ *       the division's plan when it has one, else on all the time holds (S3·3).
+ *   3 · CHOOSE A DRAFT (tab 3): three drafts that differ, scored, in the 1,024px window (steps 1 and 2 stay at 640px);
+ *       "Three more drafts". The save writes the draft chosen: its key goes to the server, which makes it again and
+ *       refuses when it differs; the window then makes the drafts again and says so (S3·9). Saving goes into the division's
+ *       draft and makes its games each the division's plan (S3·3).
  * Only divisions with no games are offered (9d2·11). A plan without the club's schedule never opens this window (9d2a·B).
  */
-type Level = 'time' | 'matchups' | 'check';
+type Level = 'time' | 'questions' | 'drafts';
 
 export interface GenerateDivision { id: string; name: string; teams: readonly LeagueTeam[] }
 
@@ -43,34 +48,48 @@ function rowsOf(time: LeagueTime, pick: (row: LeagueTimeRow) => boolean) {
     .map(row => ({ key: `${source.scheduleId}|${stretch.key}|${row.key}`, row, dates: source.dates }))));
 }
 /** A POST's answer, read once: whether it was ok, and its body (the reply, or the server's `error` and `code`) when it had one. */
-async function readReply<T>(r: Response | null) {
+export async function readReply<T>(r: Response | null) {
   const data = (r ? await r.json().catch(() => null) : null) as (T & { error?: string; code?: string }) | null;
   return { ok: !!r?.ok, data };
 }
+/** One call to the generate route for a division (Generate games, Generate the rest, Start over); null when it never answered. */
+export function postGenerate(api: string, orgQuery: string, divisionId: string | undefined, body: Record<string, unknown>) {
+  return fetch(`${api}/schedule/generate${orgQuery}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ divisionId, ...body }),
+  }).catch(() => null);
+}
+/** S3·4's line: what the bigger choice needs, in the reason the time doesn't hold it. */
+const needsWords = (n: BiggerNeeds, division: string, have: number) =>
+  (n.why === 'crowded' ? W.needsCrowded(n.kind, n.slots, n.fit)
+    : n.why === 'weeks' ? W.needsWeeks(n.kind, n.limit, division, n.fit) : W.needs(n.kind, n.slots, division, have));
 const slotCount = (row: LeagueTimeRow) => row.parts.reduce((n, p) => n + p.slotIds.length, 0);
+const limitValue = (l: WeekLimit) => (l == null ? 'none' : String(l));
 
 export default function GenerateGamesWindow({
-  seasonName, divisions, divisionId: first, through: firstThrough, time, api, orgQuery, schedulesHref, canAsk, onTimeChanged, onOpenTime, onSeePermit, onSaved, onClose,
+  seasonName, divisions, divisionId: first, choice: firstChoice, time, api, orgQuery, schedulesHref, canAsk, practices, rules, place,
+  onTimeChanged, onOpenTime, onSeePermit, onSaved, onClose,
 }: {
   seasonName: string;
   /** The divisions Generate can take: two teams or more, no games yet. */
   divisions: readonly GenerateDivision[];
   divisionId: string;
-  through?: Through;
+  /** The questions it opens on (back from House league's time); absent = the server's opening choice. */
+  choice?: Partial<PlanChoice>;
   /** House league's time as the page read it; null while it reads. */
   time: LeagueTime | null;
   /** `/api/admin/house-league/seasons/{id}`, and the org's `?orgSlug=`. */
   api: string;
   orgQuery: string;
-  /** The door that gives house league time (`giveHouseLeagueTimeHref`), for an owner or an admin (k4's door); null for a league admin. */
+  /** The door that gives house league time, for an owner or an admin (k4's door); null for a league admin. */
   schedulesHref: string | null;
-  /** Stage 13d (A3): the one gate's `askForTime` — the league admin's "Ask for time" when nothing is given. */
   canAsk: boolean;
-  /** House league's time changed (k3's Give): the page reads it again. */
+  /** The season's practices and rules, as the page's Schedule health reads them: the drafts are read by the same. */
+  practices: readonly LeagueHealthPractice[];
+  rules: LeagueHealthRules;
+  place: (venueId: string, facilityId: string | null, sectionMask?: number) => string;
   onTimeChanged: () => Promise<unknown>;
   /** A door to House league's time on this division's game time; the page opens Generate again when it closes. */
-  onOpenTime: (divisionId: string, through: Through) => void;
-  /** The permit warning's "See the permit" (step 7, c3): the page opens it raised over this window, the check kept. */
+  onOpenTime: (divisionId: string, choice: Partial<PlanChoice>) => void;
   onSeePermit: (permitId: string) => void;
   /** `divisionId` is the division just generated: the page picks it, so its games are what is on screen after the save. */
   onSaved: (said: string, permit: { title: string; sentence: string } | null, divisionId: string) => void;
@@ -79,43 +98,78 @@ export default function GenerateGamesWindow({
   const phone = useIsPhone();
   const [divisionId, setDivisionId] = useState(first);
   const [level, setLevel] = useState<Level>('time');
-  const [through, setThrough] = useState<Through>(firstThrough ?? 1);
+  const [choice, setChoice] = useState<Partial<PlanChoice>>(firstChoice ?? {});
+  const [typed, setTyped] = useState<string | null>(null);
   const [plan, setPlan] = useState<GeneratePlanReply | null>(null);
   const [planFailed, setPlanFailed] = useState(false);
-  const [check, setCheck] = useState<GenerateCheckReply | null>(null);
-  const [checking, setChecking] = useState(false);
-  const [checkFailed, setCheckFailed] = useState(false);
+  const [drafts, setDrafts] = useState<GenerateDraftsReply | null>(null);
+  const [chosen, setChosen] = useState(0);
+  const [making, setMaking] = useState(false);
+  const [draftsFailed, setDraftsFailed] = useState(false);
+  const [remade, setRemade] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [picked, setPicked] = useState<Set<string>>(() => new Set());
-  const [seeGames, setSeeGames] = useState(false);
+  const asked = useRef(0);
+  /** The questions as they stand, for a call made after the render that saw them (the typed number's timer). */
+  const choiceNow = useRef<Partial<PlanChoice>>(firstChoice ?? {});
+  const [reading, setReading] = useState(false);
 
   const division = divisions.find(d => d.id === divisionId) ?? divisions[0];
   const name = division?.name ?? '';
-  const teamName = useCallback((id: string) => division?.teams.find(t => t.id === id)?.name ?? '', [division]);
-  const post = useCallback((body: Record<string, unknown>) => fetch(`${api}/schedule/generate${orgQuery}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ divisionId: division?.id, ...body }),
-  }).catch(() => null), [api, orgQuery, division?.id]);
+  const post = useCallback((body: Record<string, unknown>) => postGenerate(api, orgQuery, division?.id, body), [api, orgQuery, division?.id]);
+  const wire = (c: Partial<PlanChoice>) => ({ gamesEach: c.gamesEach, firstWeek: c.firstWeek, weekLimit: c.weekLimit === null ? 'none' : c.weekLimit });
 
   const gameRows = useMemo(() => (time && division ? rowsOf(time, r => r.use?.divisionId === division.id && r.use.kind === 'games') : []), [time, division]);
   const openRows = useMemo(() => (time ? rowsOf(time, r => !r.use) : []), [time]);
   const otherHolds = !!time && !!division && rowsOf(time, r => !!r.use && r.use.divisionId !== division.id).length > 0;
+  // The drafts' inputs held steady across renders, so each card's health and facts are worked out once per page of drafts.
+  const draftTeams = useMemo(() => division?.teams.map(t => ({ id: t.id, name: t.name })) ?? [], [division]);
+  const draftPractices = useMemo(() => practices.filter(x => x.divisionId === division?.id), [practices, division?.id]);
+  const draftRulesNow = useMemo(() => draftRules(rules, division?.id ?? '', drafts?.choice.gamesEach ?? null), [rules, division?.id, drafts]);
+  const draftMode = useMemo(() => (drafts ? { kind: 'new' as const, plan: drafts.plan } : null), [drafts]);
 
-  const loadPlan = useCallback(async () => {
+  /** Step 2's read for the questions as they stand (the latest answer wins; `reading` while it is out). */
+  const loadPlan = useCallback(async (c: Partial<PlanChoice>) => {
+    const mine = ++asked.current;
     setPlanFailed(false);
-    const { ok, data } = await readReply<GeneratePlanReply>(await post({ step: 'plan' }));
-    if (ok && data) setPlan(data);
-    else {
+    setReading(true);
+    const { ok, data } = await readReply<GeneratePlanReply>(await post({ step: 'plan', ...wire(c) }));
+    if (mine !== asked.current) return;
+    setReading(false);
+    if (ok && data) {
+      setPlan(data);
+      setChoice(data.choice);
+      choiceNow.current = data.choice;
+      // A number no choice offers (the division's plan, or one typed) shows in Another number's field; a number being typed
+      // is left alone (its own read follows).
+      setTyped(t => t ?? (data.choices.some(x => x.gamesEach === data.choice.gamesEach) ? null : String(data.choice.gamesEach)));
+    } else {
       if (data?.error) setError(data.error);
       setPlanFailed(true);
     }
   }, [post]);
-  /** Step 2 reads its plan as it opens (again when the game time changed: `fresh`). */
-  const toMatchups = (fresh = false) => {
+  const toQuestions = (fresh = false) => {
     setError(null);
-    setLevel('matchups');
-    if (fresh || !plan) { setPlan(null); void loadPlan(); }
+    setLevel('questions');
+    if (fresh || !plan) { setPlan(null); void loadPlan(choiceNow.current); }
   };
+  /** One question changed: merged into the questions as they stand NOW (a timer's call never undoes a newer change). */
+  const ask = (next: Partial<PlanChoice>) => {
+    const c = { ...choiceNow.current, ...next };
+    choiceNow.current = c;
+    setChoice(c);
+    void loadPlan(c);
+  };
+  // Another number: read once the typing stops; leaving step 2 drops a read not yet asked.
+  useEffect(() => {
+    if (typed == null || level !== 'questions') return;
+    const n = Number(typed);
+    if (!Number.isInteger(n) || n < 1 || n === choiceNow.current.gamesEach) return;
+    const t = setTimeout(() => ask({ gamesEach: n }), 350);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads on the typed number and the step only
+  }, [typed, level]);
 
   if (!division) {
     return (
@@ -126,10 +180,13 @@ export default function GenerateGamesWindow({
     );
   }
 
-  const chosen = plan ? (through === 2 ? plan.twice : plan.once) : null;
   const pickDivision = (id: string) => {
     setDivisionId(id);
-    setPlan(null); setCheck(null); setPicked(new Set()); setError(null);
+    // A read still out for the division left behind is dropped (its answer is another division's), and so is its state.
+    asked.current += 1;
+    choiceNow.current = {};
+    setPlan(null); setDrafts(null); setPicked(new Set()); setError(null); setChoice({}); setTyped(null);
+    setReading(false); setPlanFailed(false); setDraftsFailed(false); setRemade(false);
   };
   const errorLine = error && <p className={repKit.formError} role="alert">{error}</p>;
 
@@ -146,45 +203,50 @@ export default function GenerateGamesWindow({
     setBusy(false);
     if (!ok) { setError(data?.error ?? LEAGUE_TIME_WORDS.giveFailed); return; }
     setPicked(new Set());
-    toMatchups(true);
+    toQuestions(true);
   }
 
-  async function runCheck() {
-    setChecking(true);
-    setCheckFailed(false);
+  async function makeDrafts(page: number, again = false) {
+    if (!plan) return;
+    setMaking(true);
+    setDraftsFailed(false);
     setError(null);
-    const { ok, data } = await readReply<GenerateCheckReply>(await post({ step: 'check', through }));
-    setChecking(false);
+    const { ok, data } = await readReply<GenerateDraftsReply>(await post({ step: 'drafts', ...wire(plan.choice), page }));
+    setMaking(false);
     if (!ok || !data) {
       if (data?.error) setError(data.error);
-      setCheckFailed(true);
+      setDraftsFailed(true);
       return;
     }
-    setCheck(data);
-    setSeeGames(false);
-    setLevel('check');
+    // S3·9: the choice no longer fits at all — back to step 2, which says why.
+    if (data.plan.block || !data.drafts.length) { setRemade(false); toQuestions(true); return; }
+    setDrafts(data);
+    setChosen(0);
+    setRemade(again);
+    setLevel('drafts');
   }
 
   async function save() {
-    if (!check) return;
+    const d = drafts?.drafts[chosen];
+    if (!drafts || !d) return;
     setBusy(true);
     setError(null);
-    const { ok, data } = await readReply<GenerateSaveReply>(await post({ step: 'save', through, fingerprint: check.fingerprint }));
+    const { ok, data } = await readReply<GenerateSaveReply>(await post({ step: 'save', ...wire(drafts.choice), seed: d.seed, fingerprint: d.fingerprint }));
     setBusy(false);
     if (ok && data) {
       onSaved(W.saved(data.saved), permitAfterSave(data.permitLines, 'game'), division.id);
       return;
     }
+    // S3·9: the time changed under the drafts — make them again on the time the division has now, nothing saved.
+    if (data?.code === 'changed' || data?.code === 'blocked') { void makeDrafts(0, true); return; }
     setError(data?.error ?? W.failed);
-    // The game time moved under the check: step 2 reads the plan again.
-    if (data?.code === 'changed' || data?.code === 'blocked') { setCheck(null); toMatchups(true); setError(data.error ?? W.failed); }
   }
 
-  const back = <button type="button" className="btn btn-outline" onClick={() => { setError(null); setLevel(level === 'check' ? 'matchups' : 'time'); }} disabled={busy}>{W.back}</button>;
-  const cancel = <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>{W.cancel}</button>;
+  const back = (to: Level) => <button type="button" className="btn btn-outline" onClick={() => { setError(null); setLevel(to); }} disabled={busy || making}>{W.back}</button>;
+  const cancel = <DialogCancel>{W.cancel}</DialogCancel>;
   const divisionLine = (
     <div className={g.division}>
-      {divisions.length > 1 ? (
+      {divisions.length > 1 && level === 'time' ? (
         <label className={ck.field}>
           <span className={ck.label}>{W.division}</span>
           <select className={ck.select} value={division.id} onChange={e => pickDivision(e.target.value)} disabled={busy}>
@@ -228,11 +290,11 @@ export default function GenerateGamesWindow({
         </div>
         <p className={`${ck.hint} ${ck.tableNote}`}>{W.slotsInAll(dates, slots)}</p>
         <div className={s.more}>
-          <button type="button" className={s.lineDoor} onClick={() => onOpenTime(division.id, through)}>{W.changeIt}</button>
+          <button type="button" className={s.lineDoor} onClick={() => onOpenTime(division.id, choice)}>{W.changeIt}</button>
         </div>
       </>;
       footerStart = <span>{lengths.size === 1 ? W.eachGame([...lengths][0]) : W.eachGameMixed}</span>;
-      footer = <>{cancel}<button type="button" className="btn btn-lime" onClick={() => toMatchups()}>{W.next}</button></>;
+      footer = <>{cancel}<button type="button" className="btn btn-lime" onClick={() => toQuestions()}>{W.next}</button></>;
     } else if (openRows.length) {
       // k3: none yet — give it some of house league's time not given yet, a row at a time.
       body = <>
@@ -245,16 +307,14 @@ export default function GenerateGamesWindow({
             <label key={key} className={s.choice}>
               <input type="checkbox" checked={picked.has(key)} disabled={busy}
                 onChange={() => setPicked(p => { const n = new Set(p); if (n.has(key)) n.delete(key); else n.add(key); return n; })} />
-              <span className={ck.rowMain}>
-                <span>{row.detail}</span>
-              </span>
+              <span className={ck.rowMain}><span>{row.detail}</span></span>
               <span className={g.figure}>{W.slots(slotCount(row))}</span>
             </label>
           ))}
         </fieldset>
         <p className={`${ck.hint} ${ck.tableNote}`}>
           {W.notOffered}
-          <button type="button" className={s.lineDoor} onClick={() => onOpenTime(division.id, through)}>{W.divideFirst}</button>.
+          <button type="button" className={s.lineDoor} onClick={() => onOpenTime(division.id, choice)}>{W.divideFirst}</button>.
         </p>
       </>;
       footerStart = <span>{W.givenFoot(name)}</span>;
@@ -268,13 +328,11 @@ export default function GenerateGamesWindow({
           {schedulesHref
             ? <><p className={s.emptyNote}>{noneGiven ? LEAGUE_TIME_WORDS.noneGivenClub : LEAGUE_TIME_WORDS.noneLeftClub}</p>
                 <p className={ck.hint}>{noneGiven ? LEAGUE_TIME_WORDS.noneGivenClubHint : W.noneLeftClubHint}</p>
-                {/* S1·8 (W21): New schedule is absent on a phone, so the body says where it opens. */}
                 {phone && <p className={ck.hint}>{NEW_SCHEDULE_ON_A_COMPUTER}</p>}</>
             : <p className={s.emptyNote}>{noneGiven ? LEAGUE_TIME_WORDS.noneGivenLeagueAdmin : W.noneLeftLeagueAdmin}</p>}
-          {/* Stage 13d (A3): nothing given at all — the league admin asks (an owner or an admin gives; no names, C6 A). */}
           {canAsk && noneGiven && <AskForTime api={api} orgQuery={orgQuery} askedAt={time.askedAt ?? null} />}
           {!schedulesHref && otherHolds && (
-            <button type="button" className={s.lineDoor} onClick={() => onOpenTime(division.id, through)}>{W.takeBack}</button>
+            <button type="button" className={s.lineDoor} onClick={() => onOpenTime(division.id, choice)}>{W.takeBack}</button>
           )}
         </div>
       </>;
@@ -284,116 +342,115 @@ export default function GenerateGamesWindow({
             {!phone && <Link href={schedulesHref} className="btn btn-lime">{noneGiven ? LEAGUE_TIME_WORDS.giveSome : LEAGUE_TIME_WORDS.giveMore}</Link>}</>
         : <button type="button" className="btn btn-lime" onClick={onClose}>{W.close}</button>;
     }
-  } else if (level === 'matchups') {
-    // c2: once or twice through; the counts are the server's plan for each choice.
+  } else if (level === 'questions') {
+    // Tabs 1 and 2: the three questions, and what the choice holds.
     eyebrow = W.eyebrow(seasonName, 2);
-    title = W.titleMatchups;
+    title = W.titleQuestions;
+    const p = plan?.plan ?? null;
+    const another = typed != null;
+    // The lines under the questions are not yet the answer to them: a read is out, or a typed number has no read yet.
+    const settling = reading || (another && Number(typed) !== plan?.choice.gamesEach);
+    const block = p?.block ?? null;
+    const giveDoor = <button type="button" className={s.lineDoor} onClick={() => onOpenTime(division.id, choice)}>{W.giveMoreTime(name)}</button>;
     body = <>
       {errorLine}
-      <p className={ck.rowTitle}>{W.everyTeam(name)}</p>
-      <div className={g.through}>
-        <label className={ck.field}>
-          <select className={ck.select} aria-label={W.everyTeam(name)} value={through} disabled={checking}
-            onChange={e => { setThrough(Number(e.target.value) === 2 ? 2 : 1); setCheckFailed(false); }}>
-            <option value={1}>{W.once}</option>
-            <option value={2}>{W.twice}</option>
-          </select>
-        </label>
-        {chosen && <span className={g.figure}>{W.counts(chosen.gamesEach, chosen.needed)}</span>}
-      </div>
-      {!plan && !planFailed && <LoadingState inline label="Loading the match-ups…" />}
-      {chosen && <div className={g.hints}>{matchupHints(division.teams.length, chosen).map(h => <p key={h} className={ck.hint}>{h}</p>)}</div>}
-      {(planFailed || checkFailed) && <p className={ck.hint} role="status">{W.checkFailed}</p>}
+      {divisionLine}
+      {!plan && !planFailed && <LoadingState inline label="Loading the choices…" />}
+      {plan && (
+        <div className={g.questions}>
+          <label className={ck.field}>
+            <span className={ck.label}>{W.eachTeamPlays}</span>
+            <select className={ck.select} value={another ? 'another' : String(plan.choice.gamesEach)}
+              onChange={e => {
+                if (e.target.value === 'another') { setTyped(String(plan.choice.gamesEach)); return; }
+                setTyped(null);
+                ask({ gamesEach: Number(e.target.value) });
+              }}>
+              {plan.choices.map(c => <option key={c.gamesEach} value={c.gamesEach}>{W.choice(c)}</option>)}
+              <option value="another">{W.another}</option>
+            </select>
+          </label>
+          {another && (
+            <label className={ck.field}>
+              <span className={ck.label}>{W.gamesEachField}</span>
+              <input className={ck.input} type="number" inputMode="numeric" min={1} max={99} value={typed ?? ''} onChange={e => setTyped(e.target.value)} />
+            </label>
+          )}
+          <label className={ck.field}>
+            <span className={ck.label}>{W.firstGames}</span>
+            <select className={ck.select} value={plan.choice.firstWeek ?? plan.weeks[0]?.monday ?? ''}
+              onChange={e => ask({ firstWeek: e.target.value === plan.weeks[0]?.monday ? null : e.target.value })}>
+              {plan.weeks.map(w => <option key={w.monday} value={w.monday}>{W.weekOf(w.day)}</option>)}
+            </select>
+          </label>
+          <label className={ck.field}>
+            <span className={ck.label}>{W.inAWeek}</span>
+            <select className={ck.select} value={limitValue(plan.choice.weekLimit)}
+              onChange={e => ask({ weekLimit: e.target.value === 'none' ? null : (Number(e.target.value) as 1 | 2) })}>
+              {WEEK_LIMITS.map(l => <option key={limitValue(l)} value={limitValue(l)}>{W.limit(l)}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
+      {p && !block && (
+        <div className={g.hints}>
+          {questionLines(p, division.teams.length).map(h => <p key={h} className={ck.hint}>{h}</p>)}
+          {plan?.needs && <p className={ck.hint}>{needsWords(plan.needs, name, p.slotCount)} {giveDoor}</p>}
+        </div>
+      )}
+      {block && (
+        <div className={`${ck.notice} ${ck.noticeWarn}`} role="status">
+          <AlertTriangle size={14} aria-hidden />
+          <span>
+            <b>{block.kind === 'short' ? W.blockShort(block.needed, name, block.have, block.lastDay ? formatStoredDate(block.lastDay, { withYear: false }) : null)
+              : block.kind === 'odd' ? W.blockOdd(block.teams)
+                : block.kind === 'weeks' ? W.blockWeeks(block.limit, name, block.most)
+                  : block.kind === 'crowded' ? W.blockCrowded(block.placed, block.needed)
+                    : block.kind === 'teams' ? W.blockTeams(name) : W.blockNone}</b>
+            {' '}{block.kind === 'short' || block.kind === 'crowded' ? W.shortHint(name, plan?.most ?? 0)
+              : block.kind === 'odd' ? W.oddHint(block.below, block.above)
+                : block.kind === 'weeks' ? W.weeksHint : null}
+          </span>
+        </div>
+      )}
+      {(planFailed || draftsFailed) && <p className={ck.hint} role="status">{W.draftsFailed}</p>}
     </>;
-    footerStart = chosen ? (
-      <span>{!chosen.block && chosen.firstDay && chosen.lastDay
-        ? W.stepFoot(chosen.needed, chosen.slotCount, spanWords(chosen.firstDay, chosen.lastDay))
-        : W.stepFootBlocked}</span>
-    ) : null;
-    footer = <>
-      {back}
-      {planFailed
-        ? <button type="button" className="btn btn-lime" onClick={() => void loadPlan()}>{W.tryAgain}</button>
-        : <button type="button" className="btn btn-lime" onClick={() => void runCheck()} disabled={checking || !plan}>
-            {checking ? W.checking : checkFailed ? W.tryAgain : W.check}
-          </button>}
+    footerStart = <span>{block ? W.nothingSaved : W.nothingSavedYet}</span>;
+    // One lime: Generate drafts, or Give more time when the choice needs more time; none when nothing can go ahead (b5).
+    const lime = planFailed
+      ? <button type="button" className="btn btn-lime" onClick={() => void loadPlan(choice)}>{W.tryAgain}</button>
+      : block && (block.kind === 'short' || block.kind === 'crowded')
+        ? <button type="button" className="btn btn-lime" onClick={() => onOpenTime(division.id, choice)}>{W.giveMoreTime(name)}</button>
+        : block ? null
+          : <button type="button" className="btn btn-lime" onClick={() => void makeDrafts(0)} disabled={making || !plan || settling}>
+              {making ? W.makingDrafts : draftsFailed ? W.tryAgain : W.generateDrafts}
+            </button>;
+    footer = <>{back('time')}{lime}</>;
+  } else if (drafts && draftMode) {
+    // Tab 3: the drafts, in the whole window.
+    eyebrow = W.eyebrow(seasonName, 3);
+    title = W.titleDrafts;
+    const d = drafts.drafts[chosen] ?? drafts.drafts[0];
+    const n = d?.games.length ?? 0;
+    body = <>
+      {errorLine}
+      {/* "Three more drafts", or the remake after a refused save, didn't finish: said here, where the drafts are. */}
+      {draftsFailed && !error && <p className={repKit.formError} role="alert">{W.draftsFailed}</p>}
+      <GenerateDrafts
+        divisionId={division.id} divisionName={name} teams={draftTeams}
+        drafts={drafts.drafts} shared={drafts.shared} first={drafts.page * DRAFTS_A_PAGE} more={drafts.more}
+        chosen={chosen} onChoose={setChosen} onMore={() => void makeDrafts(drafts.page + 1)} busy={busy || making}
+        notice={remade ? { lead: W.changedLead(name), rest: W.changedRest(name) } : null}
+        practices={draftPractices} rules={draftRulesNow}
+        mode={draftMode} place={place} onSeePermit={onSeePermit}
+        statement={{ lead: W.saveLead(n, name), rest: W.saveRest(drafts.choice.gamesEach, name) }}
+      />
     </>;
-  } else if (check) {
-    // c3: the check — blocking, warning or passing.
-    eyebrow = W.checkedEyebrow(seasonName);
-    const p = check.plan;
-    const n = p.placed;
-    const facts = [
-      p.firstDay && p.lastDay ? W.span(spanWords(p.firstDay, p.lastDay, true), p.weeks) : null,
-      W.everyTeamPlays(p.gamesEach, p.home.min, p.home.max),
-      p.share ? W.everyTeamGets(p.share.min, p.share.max, p.share) : null,
-      check.health != null ? W.health(check.health) : null,
-    ].filter((x): x is string => !!x);
-    const gamesList = (
-      <>
-        <button type="button" className={s.lineDoor} aria-expanded={seeGames} onClick={() => setSeeGames(v => !v)}>{W.seeGames(n)}</button>
-        {seeGames && (
-          <ol className={g.games}>
-            {check.games.map(x => (
-              <li key={`${x.scheduledAt}|${x.place}`}>
-                <span>{formatInOrgZone(x.scheduledAt, { weekday: 'short', month: 'short', day: 'numeric' })} · {formatTimeRange(utcToZonedInputs(x.scheduledAt).time, utcToZonedInputs(x.endsAt).time)}</span>
-                <span>{teamName(x.homeTeamId)} vs {teamName(x.awayTeamId)}</span>
-                <span className={s.detail}>{x.place}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </>
-    );
-    const saveButton = <button type="button" className="btn btn-lime" onClick={() => void save()} disabled={busy}>{busy ? W.saving : W.save(n)}</button>;
-    if (p.block) {
-      title = W.blockTitle(name);
-      const b = p.block;
-      body = <>
-        {errorLine}
-        <p>{b.kind === 'short'
-          ? W.blockShort(b.needed, name, b.have, b.lastDay ? formatStoredDate(b.lastDay, { withYear: false }) : null)
-          : b.kind === 'crowded' ? W.blockCrowded(b.placed, b.needed) : W.blockTeams(name)}</p>
-        {b.kind !== 'teams' && <p className={ck.hint}>{W.blockHint(name, through === 2)}</p>}
-      </>;
-      footerStart = <span>{W.nothingSaved}</span>;
-      footer = <>{back}{b.kind !== 'teams' && (
-        <button type="button" className="btn btn-lime" onClick={() => onOpenTime(division.id, through)}>{W.giveMoreTime(name)}</button>
-      )}</>;
-    } else if (check.warnings.length) {
-      title = W.warnTitle(n, check.warnings.length);
-      body = <>
-        {errorLine}
-        <ul className={g.warnings}>
-          {check.warnings.map((w, i) => (
-            <li key={i}>
-              <span>{warningWords(w, name, teamName)}</span>
-              {w.kind === 'permit' && w.line && (
-                <span className={s.detail}>{w.line} <SeePermitDoor permitId={w.permitId} onOpen={onSeePermit} /></span>
-              )}
-            </li>
-          ))}
-        </ul>
-        <h3 className={s.stretchTitle}>{W.elsePasses}</h3>
-        <div className={g.facts}>{facts.map(f => <p key={f} className={ck.hint}>{f}</p>)}</div>
-        {gamesList}
-      </>;
-      footerStart = <span>{W.warnFoot} {W.passFoot(n, name)}</span>;
-      footer = <>{back}{saveButton}</>;
-    } else {
-      title = W.ready(n);
-      body = <>
-        {errorLine}
-        <div className={g.facts}>{facts.map(f => <p key={f} className={ck.hint}>{f}</p>)}</div>
-        {gamesList}
-      </>;
-      footerStart = <span>{W.passFoot(n, name)}</span>;
-      footer = <>{back}{saveButton}</>;
-    }
+    footer = <>{back('questions')}<button type="button" className="btn btn-lime" onClick={() => void save()} disabled={busy || making || !d}>{busy ? W.saving : W.save(n)}</button></>;
   }
 
   return (
-    <KitDialog kind="form" size="medium" eyebrow={eyebrow} title={title} onClose={onClose} busy={busy || checking}
+    <KitDialog kind="form" size={level === 'drafts' ? 'xwide' : 'medium'} eyebrow={eyebrow} title={title} onClose={onClose} busy={busy || making}
       levelKey={`${level}:${division.id}`} footer={footer} footerStart={footerStart}>
       {body}
     </KitDialog>

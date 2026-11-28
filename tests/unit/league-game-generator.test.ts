@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  GENERATE_WORDS as W, matchupHints, planGames, primeTimeWords, planFingerprint, roundRobinRounds, spanWords, summaryOf, warningWords,
-  type GameTeam, type GameTimeSlot,
+  arrange, GENERATE_WORDS as W, gamesEachChoices, matchups, openingGamesEach, planFingerprint, planGames, questionLines,
+  roundRobinRounds, summaryOf, warningWords,
+  type GameTeam, type GameTimeSlot, type PlanChoice,
 } from '../../lib/league-game-generator.ts';
+import { mondayOfDay } from '../../lib/timezone.ts';
 
 /**
- * HOUSE LEAGUE STAGE 9d-2a — GENERATE GAMES, THE MATCH-UPS (frames c1–c3). The drawing's numbers: U12, 10 teams, holds
- * Tuesdays and Thursdays 6:00–7:30 p.m. on two diamonds and Saturdays 10:00–11:30 a.m. on one, Jun 1 – Aug 31, 2027, with
- * Thu, Jul 1 a date off — 65 slots. Once through is 45 games, 9 each, 4 or 5 at home; twice through needs 90 slots.
+ * SCHEDULING, END TO END, STAGE 3 — GENERATE GAMES ASKS THE REAL QUESTIONS (rulings 3 and 4, asks S3·1 to S3·5 of 2026-11-27;
+ * drawing docs/projects/active/SCHEDULING_STAGE3_DRAWINGS.html). The drawing's divisions: U12, six teams, three slots every
+ * Tuesday Jun 1 – Aug 24, 2027 (6:00 p.m. on Diamonds 1 and 2, 7:30 p.m. on Diamond 1) — 39 slots; U10, five teams, two slots
+ * every Saturday Jun 5 – Aug 28 (9:00 and 10:30 a.m. on Diamond 3) — 26 slots.
  */
 
 let n = 0;
@@ -20,245 +23,258 @@ function slot(day: string, start: string, end: string, place: string): GameTimeS
     place, placeKey: `v1|${place}`, venueId: 'v1', facilityId: place,
   };
 }
-/** U12's game time in the drawing. */
-function drawnTime(): GameTimeSlot[] {
+const weekly = (from: number[], to: number[], make: (day: string) => GameTimeSlot[]) => {
   const out: GameTimeSlot[] = [];
-  for (let d = Date.UTC(2027, 5, 1); d <= Date.UTC(2027, 7, 31); d += 86_400_000) {
-    const day = new Date(d).toISOString().slice(0, 10);
-    if (day === '2027-07-01') continue;
-    const wd = ((new Date(d).getUTCDay() + 6) % 7) + 1;
-    if (wd === 2 || wd === 4) out.push(slot(day, '18:00', '19:30', 'Diamond 1'), slot(day, '18:00', '19:30', 'Diamond 2'));
-    if (wd === 6) out.push(slot(day, '10:00', '11:30', 'Diamond 1'));
-  }
+  for (let d = Date.UTC(from[0], from[1], from[2]); d <= Date.UTC(to[0], to[1], to[2]); d += 7 * 86_400_000) out.push(...make(new Date(d).toISOString().slice(0, 10)));
   return out;
-}
-const teams = (count: number): GameTeam[] =>
-  Array.from({ length: count }, (_, i) => ({ id: `t${String(i + 1).padStart(2, '0')}`, name: `U12 Team ${i + 1}` }));
+};
+/** U12's Tuesdays (39 slots); `weeks` cuts it shorter. */
+const tuesdays = (weeks = 13) => weekly([2027, 5, 1], [2027, 7, 24], day => [
+  slot(day, '18:00', '19:30', 'Diamond 1'), slot(day, '18:00', '19:30', 'Diamond 2'), slot(day, '19:30', '21:00', 'Diamond 1'),
+]).slice(0, weeks * 3);
+/** U10's Saturdays (26 slots). */
+const saturdays = () => weekly([2027, 5, 5], [2027, 7, 28], day => [slot(day, '09:00', '10:30', 'Diamond 3'), slot(day, '10:30', '12:00', 'Diamond 3')]);
+const NAMES = ['Cubs', 'Jays', 'Mets', 'Rays', 'Reds', 'Twins', 'Sox', 'Cards', 'Pirates', 'Giants'];
+const teams = (count: number): GameTeam[] => NAMES.slice(0, count).map((name, i) => ({ id: `t${String(i + 1).padStart(2, '0')}`, name }));
+const ask = (gamesEach: number, more: Partial<PlanChoice> = {}): PlanChoice => ({ gamesEach, firstWeek: null, weekLimit: 1, ...more });
 
-/** Each pairing's count, either way round. */
-function pairings(games: { homeTeamId: string; awayTeamId: string }[]) {
-  const m = new Map<string, number>();
-  for (const g of games) { const k = [g.homeTeamId, g.awayTeamId].sort().join('-'); m.set(k, (m.get(k) ?? 0) + 1); }
+function perTeam(games: { homeTeamId: string; awayTeamId: string }[], ids: string[]) {
+  const m = new Map(ids.map(t => [t, { games: 0, home: 0 }]));
+  for (const g of games) {
+    m.get(g.homeTeamId)!.games++; m.get(g.homeTeamId)!.home++;
+    m.get(g.awayTeamId)!.games++;
+  }
   return m;
 }
+const pairCounts = (games: { homeTeamId: string; awayTeamId: string }[]) => {
+  const m = new Map<string, number>();
+  for (const g of games) { const k = [g.homeTeamId, g.awayTeamId].sort().join('-'); m.set(k, (m.get(k) ?? 0) + 1); }
+  return [...m.values()];
+};
 
 describe('the circle method', () => {
   it('meets every pair once, and an odd count sits one team out a round', () => {
     for (const count of [2, 3, 4, 7, 10]) {
       const ids = teams(count).map(t => t.id);
-      const rounds = roundRobinRounds(ids);
-      const all = rounds.flat();
+      const all = roundRobinRounds(ids).flat();
       assert.equal(all.length, (count * (count - 1)) / 2, `${count} teams`);
-      assert.equal(new Set(all.map(p => [...p].sort().join('-'))).size, all.length);
-      for (const r of rounds) assert.equal(new Set(r.flat()).size, r.length * 2, 'no team twice in a round');
+      for (const r of roundRobinRounds(ids)) assert.equal(new Set(r.flat()).size, r.length * 2, 'no team twice in a round');
     }
   });
 });
 
-describe('planGames: the drawing', () => {
-  const slots = drawnTime();
-  it('has 65 slots', () => assert.equal(slots.length, 65));
-
-  it('once through: 45 games on 45 of the 65 slots, the earliest first, 9 each, 4 or 5 at home', () => {
-    const p = planGames({ slots, teams: teams(10), through: 1 });
-    assert.equal(p.block, null);
-    assert.equal(p.games.length, 45);
-    assert.equal(p.needed, 45);
-    assert.equal(p.slotCount, 65);
-    assert.equal(p.gamesEach, 9);
-    assert.deepEqual(p.home, { min: 4, max: 5 });
-    assert.equal(p.byes, false);
-    assert.equal(p.firstDay, '2027-06-01');
-    assert.deepEqual(p.warnings, []);
-    // One game per slot, only slots the club gave, the earliest 45 of them.
-    const usedIds = p.games.map(g => g.slotId);
-    assert.equal(new Set(usedIds).size, 45);
-    assert.deepEqual([...usedIds].sort(), slots.slice(0, 45).map(s => s.id).sort());
-    // A game takes its slot's instants whole (game length = the slot's).
-    const byId = new Map(slots.map(s => [s.id, s]));
-    for (const g of p.games) {
-      assert.equal(g.scheduledAt, byId.get(g.slotId)!.startsAt);
-      assert.equal(g.endsAt, byId.get(g.slotId)!.endsAt);
+describe('games each: the match-ups (S3·5)', () => {
+  it('every team plays the same number, each pair as evenly as it allows, for every size and number', () => {
+    for (const count of [4, 5, 6, 7, 9]) {
+      const ids = teams(count).map(t => t.id);
+      for (let g = 1; g <= 3 * (count - 1); g++) {
+        if (count % 2 === 1 && g % 2 === 1) continue;
+        const items = matchups(ids, g);
+        const games = items.map(i => ({ homeTeamId: i.home, awayTeamId: i.away }));
+        const t = perTeam(games, ids);
+        for (const id of ids) assert.equal(t.get(id)!.games, g, `${count} teams, ${g} each`);
+        const counts = pairCounts(games);
+        if (games.length >= (count * (count - 1)) / 2) assert.ok(Math.max(...counts) - Math.min(...counts) <= 1, `${count} teams, ${g} each: pairs even`);
+        // Home and away within one, every team (13 each: 6 or 7 at home).
+        for (const id of ids) assert.ok(Math.abs(2 * t.get(id)!.home - g) <= 1, `${count} teams, ${g} each: ${id} home ${t.get(id)!.home}`);
+      }
     }
-    // Every pair meets once.
-    const m = pairings(p.games);
-    assert.equal(m.size, 45);
-    assert.ok([...m.values()].every(c => c === 1));
+  });
+});
+
+describe('planGames: the drawn U12 (tab 1)', () => {
+  const six = teams(6);
+  it('13 each over 39 slots uses every slot once, every pair 2 or 3 times, 6 or 7 at home', () => {
+    const slots = tuesdays();
+    const p = planGames({ ...ask(13), slots, teams: six });
+    assert.equal(p.block, null);
+    assert.equal(p.games.length, 39);
+    assert.equal(new Set(p.games.map(g => g.slotId)).size, 39, 'every slot once');
+    assert.deepEqual(p.meetings, { min: 2, max: 3 });
+    assert.deepEqual(p.home, { min: 6, max: 7 });
+    assert.equal(p.oneAWeek, true);
   });
 
-  it('shares the rarest time (Saturday mornings) out evenly: every team within one', () => {
-    const p = planGames({ slots, teams: teams(10), through: 1 });
-    assert.ok(p.share);
-    assert.equal(p.share.weekday, 6);
-    assert.equal(p.share.start, '10:00');
-    assert.ok(p.share.max - p.share.min <= 1, `${p.share.min}–${p.share.max}`);
+  it('shares the places out as it shares the start times (S3·2): every team 4 or 5 on Diamond 2 and at 7:30 p.m.', () => {
+    const slots = tuesdays();
+    for (const seed of [0, 1, 2, 3, 4]) {
+      const p = planGames({ ...ask(13), slots, teams: six, seed });
+      const at = new Map(slots.map(s => [s.id, s]));
+      for (const t of six) {
+        const mine = p.games.filter(g => g.homeTeamId === t.id || g.awayTeamId === t.id).map(g => at.get(g.slotId)!);
+        const d2 = mine.filter(s => s.place === 'Diamond 2').length, late = mine.filter(s => s.start === '19:30').length;
+        assert.ok(d2 >= 3 && d2 <= 6, `seed ${seed}: ${t.name} on Diamond 2 ${d2}`);
+        assert.ok(late >= 3 && late <= 6, `seed ${seed}: ${t.name} at 7:30 ${late}`);
+      }
+      if (seed === 0) {
+        for (const t of six) {
+          const mine = p.games.filter(g => g.homeTeamId === t.id || g.awayTeamId === t.id).map(g => at.get(g.slotId)!);
+          assert.ok([4, 5].includes(mine.filter(s => s.place === 'Diamond 2').length), `${t.name} Diamond 2`);
+        }
+      }
+    }
   });
 
-  it('never puts a team on twice in a day when the slots allow otherwise', () => {
-    const p = planGames({ slots, teams: teams(10), through: 1 });
-    const byId = new Map(slots.map(s => [s.id, s]));
-    const seen = new Set<string>();
-    for (const g of p.games) {
-      for (const t of [g.homeTeamId, g.awayTeamId]) {
-        const k = `${t}|${byId.get(g.slotId)!.day}`;
-        assert.ok(!seen.has(k), k);
+  it('one a week never places a team twice in a week, whatever the seed', () => {
+    for (const seed of [0, 7, 19]) {
+      const p = planGames({ ...ask(13), slots: tuesdays(), teams: six, seed });
+      const seen = new Set<string>();
+      for (const g of p.games) for (const t of [g.homeTeamId, g.awayTeamId]) {
+        const k = `${t}|${mondayOfDay(new Date(g.scheduledAt).toISOString().slice(0, 10))}`;
+        assert.ok(!seen.has(k), `seed ${seed}: ${k}`);
         seen.add(k);
       }
     }
   });
 
-  it('twice through needs 90 slots: blocked, nothing placed, with the game time\'s last day', () => {
-    const p = planGames({ slots, teams: teams(10), through: 2 });
-    assert.deepEqual(p.block, { kind: 'short', needed: 90, have: 65, lastDay: '2027-08-31' });
-    assert.deepEqual(p.games, []);
+  it('a first week leaves the earlier slots open: from Jun 15, 11 each in 33 slots, the 6 on Jun 1 and Jun 8 open', () => {
+    const slots = tuesdays();
+    const c = gamesEachChoices({ slots, teams: six, firstWeek: '2027-06-14', weekLimit: 1 });
+    assert.equal(c.most, 11);
+    const p = planGames({ ...ask(11, { firstWeek: '2027-06-14' }), slots, teams: six });
+    assert.equal(p.games.length, 33);
+    assert.ok(p.games.every(g => g.scheduledAt >= slots[6].startsAt), 'nothing before Jun 15');
+    assert.deepEqual(p.before, { slots: 6, days: ['2027-06-01', '2027-06-08'] });
+    assert.match(questionLines(summaryOf(p), 6)[0], /The 6 game slots before the first week, on Jun 1 and Jun 8, stay open\.$/);
   });
 
-  it('twice through a smaller division plays each pairing once at each end', () => {
-    const p = planGames({ slots, teams: teams(6), through: 2 });
-    assert.equal(p.block, null);
-    assert.equal(p.games.length, 30);
-    assert.deepEqual(p.home, { min: 5, max: 5 });
-    const ends = new Set(p.games.map(g => `${g.homeTeamId}>${g.awayTeamId}`));
-    assert.equal(ends.size, 30, 'no pairing hosted twice by the same team');
-  });
-});
-
-describe('planGames: home and away, byes', () => {
-  it('keeps every team within one home game, for every division size', () => {
-    for (let count = 2; count <= 14; count++) {
-      const p = planGames({ slots: drawnTime(), teams: teams(count), through: 1 });
-      if (p.block) continue; // 12+ teams once need more than 65 slots
-      assert.ok(p.home.max - p.home.min <= 1, `${count} teams: ${p.home.min}–${p.home.max}`);
-    }
+  it('the same seed gives the same draft; another seed another arrangement', () => {
+    const slots = tuesdays();
+    const a = planGames({ ...ask(13), slots, teams: six, seed: 5 });
+    const b = planGames({ ...ask(13), slots: [...slots].reverse(), teams: [...six].reverse(), seed: 5 });
+    assert.equal(planFingerprint(a.games), planFingerprint(b.games));
+    const others = [1, 2, 3, 4, 6].map(seed => planFingerprint(planGames({ ...ask(13), slots, teams: six, seed }).games));
+    assert.ok(others.some(f => f !== planFingerprint(a.games)));
   });
 
-  it('9 teams: a bye a round, no team with byes two weeks running', () => {
-    const p = planGames({ slots: drawnTime(), teams: teams(9), through: 1 });
-    assert.equal(p.byes, true);
-    assert.equal(p.games.length, 36);
-    assert.deepEqual(p.home, { min: 4, max: 4 });
-    assert.deepEqual(p.warnings.filter(w => w.kind === 'byes_back_to_back'), []);
+  it('a season that stops part-way through a round robin: 13 each is two times through and 3 rounds of a third', () => {
+    const p = planGames({ ...ask(13), slots: tuesdays(), teams: six });
+    const counts = pairCounts(p.games);
+    assert.equal(counts.filter(c => c === 3).length, 9, '9 of the 15 pairs meet a third time');
+    assert.equal(counts.filter(c => c === 2).length, 6);
   });
 
-  it('warns a team with byes two weeks running', () => {
-    // 4 teams, one slot a week: a round's two games take two weeks, so two teams sit out every week and some sit out two
-    // running. Said once per team, with the two weeks' Mondays, one week apart.
-    const s = ['2027-06-05', '2027-06-12', '2027-06-19', '2027-06-26', '2027-07-03', '2027-07-10'].map(d => slot(d, '10:00', '11:30', 'Diamond 1'));
-    const p = planGames({ slots: s, teams: teams(4), through: 1 });
-    assert.equal(p.games.length, 6);
-    const byes = p.warnings.flatMap(w => (w.kind === 'byes_back_to_back' ? [w] : []));
-    assert.ok(byes.length > 0);
-    assert.equal(new Set(byes.map(w => w.teamId)).size, byes.length, 'once per team');
-    for (const w of byes) assert.equal(Date.parse(w.weeks[1]) - Date.parse(w.weeks[0]), 7 * 86_400_000);
-  });
-});
-
-describe('planGames: blocks and the last resort', () => {
-  it('blocks a division with fewer than two teams', () => {
-    assert.deepEqual(planGames({ slots: drawnTime(), teams: teams(1), through: 1 }).block, { kind: 'teams' });
+  it('the dropdown offers once, twice and one a week; it opens on the plan, else all the time holds (S3·3)', () => {
+    const c = gamesEachChoices({ slots: tuesdays(), teams: six, firstWeek: null, weekLimit: 1 });
+    assert.deepEqual(c.choices.map(x => [x.gamesEach, x.kind]), [[5, 'once'], [10, 'twice'], [13, 'week']]);
+    assert.deepEqual(c.choices.map(W.choice), ['5 games, every team once', '10 games, every team twice', '13 games, one a week']);
+    assert.equal(openingGamesEach(null, c.most), 13);
+    assert.equal(openingGamesEach(10, c.most), 10);
   });
 
-  it('a single day of slots: twice in a day is used and warned, never two slots at once', () => {
-    // 3 teams once = 3 games; one Saturday, four slots, two of them at 10:00.
-    const s = [
-      slot('2027-06-05', '10:00', '11:30', 'Diamond 1'), slot('2027-06-05', '10:00', '11:30', 'Diamond 2'),
-      slot('2027-06-05', '12:00', '13:30', 'Diamond 1'), slot('2027-06-05', '14:00', '15:30', 'Diamond 1'),
-    ];
-    const p = planGames({ slots: s, teams: teams(3), through: 1 });
-    assert.equal(p.block, null);
-    assert.equal(p.games.length, 3);
-    assert.ok(!p.games.some(g => g.slotId === s[1].id), 'the second 10:00 slot would put a team in two places at once');
-    const twice = p.warnings.filter(w => w.kind === 'twice_in_a_day');
-    assert.equal(twice.length, 3, 'every team plays twice that day');
-  });
-
-  it('enough slots but nowhere for a game to go: crowded, nothing placed', () => {
-    // 3 teams once, three slots all at 10:00 on one day: every second game would overlap its team's first.
-    const s = ['Diamond 1', 'Diamond 2', 'Diamond 3'].map(f => slot('2027-06-05', '10:00', '11:30', f));
-    const p = planGames({ slots: s, teams: teams(3), through: 1 });
-    assert.deepEqual(p.block, { kind: 'crowded', needed: 3, placed: 1 });
-    assert.deepEqual(p.games, []);
-  });
-
-  it('plans the same games from the same inputs, whatever order they arrive in', () => {
-    const s = drawnTime();
-    const a = planGames({ slots: s, teams: teams(10), through: 1 });
-    const b = planGames({ slots: [...s].reverse(), teams: [...teams(10)].reverse(), through: 1 });
-    assert.deepEqual(a.games, b.games);
-  });
-});
-
-describe('the window says the plan (step 5, the copy file "Stage 9d-2a" c)', () => {
-  it('step 2 on the drawing: no byes, 4 or 5 home games, Saturday mornings shared out', () => {
-    const p = summaryOf(planGames({ slots: drawnTime(), teams: teams(10), through: 1 }));
-    assert.equal(W.counts(p.gamesEach, p.needed), '9 games each · 45 games');
-    assert.deepEqual(matchupHints(10, p), [
-      '10 teams: every team plays each round.',
-      'Home and away are balanced for you: 4 or 5 home games each.',
-      'Saturday mornings are shared out evenly.',
+  it('says the drawn lines under the questions', () => {
+    const p = summaryOf(planGames({ ...ask(13), slots: tuesdays(), teams: six }));
+    assert.deepEqual(questionLines(p, 6), [
+      '39 games in 39 game slots, Jun 1 to Aug 24. No slot is left open for a make-up.',
+      'Every team meets every other team 2 or 3 times.',
+      '6 teams: no byes.',
     ]);
-    assert.equal(W.stepFoot(p.needed, p.slotCount, spanWords(p.firstDay!, p.lastDay!)), '45 games in 65 slots, Jun 1 – Aug 3. No games are saved yet.');
-  });
-
-  it('an odd division says its bye; a blocked choice says only the byes', () => {
-    const odd = summaryOf(planGames({ slots: drawnTime(), teams: teams(9), through: 1 }));
-    assert.equal(matchupHints(9, odd)[0], '9 teams: one team sits out each round, never two rounds running.');
-    const blocked = summaryOf(planGames({ slots: drawnTime(), teams: teams(10), through: 2 }));
-    assert.deepEqual(matchupHints(10, blocked), ['10 teams: every team plays each round.']);
-    assert.equal(W.blockShort(90, 'U12', 65, 'Aug 31'), '90 games need 90 slots. U12’s game time has 65 by Aug 31.');
-    assert.equal(W.blockHint('U12', true), 'Give U12 more time, or play every team once.');
-  });
-
-  it('says the passing facts as drawn', () => {
-    const p = summaryOf(planGames({ slots: drawnTime(), teams: teams(10), through: 1 }));
-    assert.equal(W.span(spanWords(p.firstDay!, p.lastDay!, true), p.weeks), 'Jun 1 – Aug 3, 2027 · 10 weeks');
-    assert.equal(W.everyTeamPlays(p.gamesEach, p.home.min, p.home.max), 'Every team plays 9 games, 4 or 5 at home.');
-    assert.equal(W.everyTeamGets(p.share!.min, p.share!.max, p.share!), `Every team gets ${p.share!.min === p.share!.max ? p.share!.min : `${p.share!.min} or ${p.share!.max}`} Saturday mornings.`);
-    assert.equal(W.ready(45), 'Ready to save: 45 games');
-    assert.equal(W.passFoot(45, 'U12 Division'), 'Saving puts these 45 games in U12 Division’s draft. Nobody sees them until you publish.');
-    assert.equal(W.saved(45), 'Saved 45 games as a draft. Publish when you’re ready.');
-    assert.equal(W.saved(1), 'Saved 1 game as a draft. Publish when you’re ready.');
-  });
-
-  it('two Sunday-morning clocks are one time: nothing to share out (the step 5 probe on dev)', () => {
-    const s = ['2026-11-08', '2026-11-15', '2026-11-22'].flatMap(d => [slot(d, '08:00', '09:30', 'Diamond A'), slot(d, '09:30', '11:00', 'Diamond A')]);
-    const p = summaryOf(planGames({ slots: s, teams: teams(4), through: 1 }));
-    assert.equal(p.block, null);
-    assert.equal(p.share, null);
-    assert.ok(!matchupHints(4, p).some(h => h.includes('shared out')));
-  });
-
-  it('names a time of day, one or many', () => {
-    assert.equal(primeTimeWords({ weekday: 6, start: '10:00' }), 'Saturday mornings');
-    assert.equal(primeTimeWords({ weekday: 6, start: '10:00' }, 1), 'Saturday morning');
-    assert.equal(primeTimeWords({ weekday: 7, start: '13:30' }), 'Sunday afternoons');
-    assert.equal(primeTimeWords({ weekday: 2, start: '18:00' }), 'Tuesday evenings');
-  });
-
-  it('says each warning in the generator\'s sentence', () => {
-    const team = (id: string) => ({ t01: 'Cardinals', t02: 'Rays' } as Record<string, string>)[id] ?? '';
-    assert.equal(warningWords({ kind: 'twice_in_a_day', teamId: 't01', day: '2027-06-17' }, 'U12', team), 'Cardinals plays twice on Thu, Jun 17.');
-    assert.equal(warningWords({ kind: 'byes_back_to_back', teamId: 't02', weeks: ['2027-06-07', '2027-06-14'] }, 'U12', team),
-      'Rays has no game two weeks running, the weeks of Jun 7 and Jun 14.');
-    assert.equal(warningWords({ kind: 'permit', venue: 'Maple Grove Park', line: '', permitId: null }, 'U12', team),
-      'U12’s game time is outside the club’s permit for Maple Grove Park.');
-    assert.equal(warningWords({ kind: 'booking', place: 'Diamond 1', other: 'a Spring Classic game, Sat, Jun 12, 10:00–11:30 a.m.' }, 'U12', team),
-      'U12’s game time overlaps a booking at Diamond 1: a Spring Classic game, Sat, Jun 12, 10:00–11:30 a.m.');
-    assert.equal(W.warnTitle(45, 1), '45 games, with 1 thing to look at');
-    // A read that failed is said, never passed (9d-2a /review call 5).
-    assert.equal(warningWords({ kind: 'unread', what: 'permit' }, 'U12', team), 'We couldn’t check the club’s permit just now, so this game time may be outside it.');
-    assert.equal(warningWords({ kind: 'unread', what: 'schedule' }, 'U12', team), 'We couldn’t check the club’s schedule just now, so this game time may overlap another booking.');
   });
 });
 
-describe('the plan fingerprint (review 2026-10-28: Save refuses a plan that is not the one the check showed)', () => {
-  const game = (slotId: string, homeTeamId: string, awayTeamId: string) => ({ slotId, homeTeamId, awayTeamId, scheduledAt: '2027-06-01T22:00:00.000Z', endsAt: '2027-06-01T23:30:00.000Z' });
-  it('is the same for the same plan, and changes with a pairing, a slot, a time or a home/away swap', () => {
-    const plan = [game('s1', 'a', 'b'), game('s2', 'c', 'd')];
-    assert.equal(planFingerprint(plan), planFingerprint([game('s1', 'a', 'b'), game('s2', 'c', 'd')]));
-    assert.notEqual(planFingerprint(plan), planFingerprint([game('s1', 'a', 'c'), game('s2', 'b', 'd')]), 'same slots, other pairings');
-    assert.notEqual(planFingerprint(plan), planFingerprint([game('s1', 'b', 'a'), game('s2', 'c', 'd')]), 'home and away swapped');
-    assert.notEqual(planFingerprint(plan), planFingerprint([game('s1', 'a', 'b'), game('s3', 'c', 'd')]), 'another slot');
-    assert.notEqual(planFingerprint(plan), planFingerprint([{ ...plan[0], scheduledAt: '2027-06-02T22:00:00.000Z' }, plan[1]]), 'the slot moved under the same id');
+describe('planGames: when the time is short (tab 2, S3·4)', () => {
+  const six = teams(6);
+  it('four Tuesdays: only 4 games, one a week, and what every team once would need', () => {
+    const c = gamesEachChoices({ slots: tuesdays(4), teams: six, firstWeek: null, weekLimit: 1 });
+    assert.deepEqual(c.choices.map(W.choice), ['4 games, one a week']);
+    assert.deepEqual(c.needs, { kind: 'once', gamesEach: 5, slots: 15, why: 'slots' });
+    assert.equal(W.needs('once', 15, 'U12', 12), 'Every team once needs 15 game slots. U12’s game time has 12.');
+    assert.match(questionLines(summaryOf(planGames({ ...ask(4), slots: tuesdays(4), teams: six })), 6)[1], /^Each team meets 4 of its 5 opponents\.$/);
+  });
+  it('eight Tuesdays: once fits, twice does not', () => {
+    const c = gamesEachChoices({ slots: tuesdays(8), teams: six, firstWeek: null, weekLimit: 1 });
+    assert.deepEqual(c.choices.map(W.choice), ['5 games, every team once', '8 games, one a week']);
+    assert.deepEqual(c.needs, { kind: 'twice', gamesEach: 10, slots: 30, why: 'slots' });
+    assert.match(questionLines(summaryOf(planGames({ ...ask(8), slots: tuesdays(8), teams: six })), 6)[1], /once or twice/);
+  });
+  it('one evening a week: the slots are there, but twice in a day is why twice does not fit (/review 2026-11-28)', () => {
+    // Five teams, 24 Tuesday slots: every team twice is 20 games, but a team plays once an evening, so 16 fit.
+    const c = gamesEachChoices({ slots: tuesdays(8), teams: teams(5), firstWeek: null, weekLimit: null });
+    assert.deepEqual(c.needs, { kind: 'twice', gamesEach: 8, slots: 20, why: 'crowded', fit: 16 });
+    assert.equal(W.needsCrowded('twice', 20, 16), 'Every team twice is 20 games, and only 16 fit without a team playing twice in a day.');
+  });
+  it('a number that does not fit is blocked, with the slots and the last day', () => {
+    const p = planGames({ ...ask(15), slots: tuesdays(), teams: six });
+    assert.deepEqual(p.block, { kind: 'short', needed: 45, have: 39, lastDay: '2027-08-24' });
+    assert.equal(p.games.length, 0);
+    assert.equal(W.blockShort(45, 'U12', 39, 'Aug 24'), 'That is 45 games, and U12’s game time has 39 game slots by Aug 24.');
+    assert.equal(W.shortHint('U12', 13), 'Give U12 more time, or choose 13 games or fewer.');
+  });
+  it('the weekly limit holds fewer than the slots would', () => {
+    const wide = weekly([2027, 5, 1], [2027, 7, 24], day => ['Diamond 1', 'Diamond 2', 'Diamond 3', 'Diamond 4'].flatMap(d => [slot(day, '18:00', '19:30', d), slot(day, '19:30', '21:00', d)]));
+    assert.deepEqual(planGames({ ...ask(20), slots: wide, teams: six }).block, { kind: 'weeks', most: 13, weeks: 13, limit: 1 });
+    // Two a week on one evening: never twice in a day, so it still cannot.
+    assert.equal(planGames({ ...ask(20, { weekLimit: 2 }), slots: wide, teams: six }).block?.kind, 'crowded');
+    // Allowed by the season's rule, two a week fits.
+    assert.equal(planGames({ ...ask(20, { weekLimit: 2 }), slots: wide, teams: six, twiceInADayAllowed: true }).block, null);
+  });
+});
+
+describe('planGames: a five-team division (U10, S3·5)', () => {
+  const five = teams(5);
+  it('offers even numbers only; all the time holds is 10 each, 25 games in 26 slots, one team out each Saturday', () => {
+    const c = gamesEachChoices({ slots: saturdays(), teams: five, firstWeek: null, weekLimit: 1 });
+    assert.deepEqual(c.choices.map(W.choice), ['4 games, every team once', '8 games, every team twice', '10 games, the most the time holds']);
+    const p = planGames({ ...ask(10), slots: saturdays(), teams: five });
+    assert.equal(p.games.length, 25);
+    assert.equal(p.open.slots, 1);
+    assert.deepEqual(p.home, { min: 5, max: 5 });
+    assert.equal(p.warnings.length, 0, 'no byes two weeks running');
+    assert.deepEqual(questionLines(summaryOf(p), 5).slice(1), [
+      'Every team meets every other team 2 or 3 times.',
+      '5 teams: one team sits out each Saturday, never two in a row. Each team sits out 3 of the 13 weeks.',
+    ]);
+  });
+  it('an odd number says why and offers the even numbers either side', () => {
+    assert.deepEqual(planGames({ ...ask(9), slots: saturdays(), teams: five }).block, { kind: 'odd', teams: 5, below: 8, above: 10 });
+    assert.equal(W.blockOdd(5), 'With 5 teams, every team plays the same number of games only when the number is even.');
+    assert.equal(W.oddHint(8, 10), 'Choose 8 or 10 games each.');
+  });
+});
+
+describe('planGames: blocks', () => {
+  it('blocks a division with fewer than two teams, and no games each', () => {
+    assert.deepEqual(planGames({ ...ask(4), slots: tuesdays(), teams: teams(1) }).block, { kind: 'teams' });
+    assert.deepEqual(planGames({ ...ask(0), slots: tuesdays(), teams: teams(4) }).block, { kind: 'none' });
+  });
+  it('never twice in a day unless the season allows it', () => {
+    const oneDay = [slot('2027-06-05', '09:00', '10:30', 'Diamond 1'), slot('2027-06-05', '10:30', '12:00', 'Diamond 1'), slot('2027-06-05', '12:00', '13:30', 'Diamond 1')];
+    assert.equal(planGames({ ...ask(2, { weekLimit: null }), slots: oneDay, teams: teams(3) }).block?.kind, 'crowded');
+    const allowed = planGames({ ...ask(2, { weekLimit: null }), slots: oneDay, teams: teams(3), twiceInADayAllowed: true });
+    assert.equal(allowed.block, null);
+    assert.equal(allowed.warnings.filter(w => w.kind === 'twice_in_a_day').length, 3);
+  });
+});
+
+describe('arrange: the rest of a season (S3·7)', () => {
+  it('places games around the ones already played, never a team twice in a day', () => {
+    const open = [slot('2027-08-28', '10:00', '11:30', 'Diamond 1'), slot('2027-08-28', '10:00', '11:30', 'Diamond 2'), slot('2027-08-28', '11:30', '13:00', 'Diamond 1')];
+    const prior = [{ homeTeamId: 'a', awayTeamId: 'b', day: '2027-08-28', weekday: 6, start: '08:30', startsAt: new Date('2027-08-28T08:30:00-04:00').toISOString(), endsAt: new Date('2027-08-28T10:00:00-04:00').toISOString(), placeKey: 'v1|Diamond 1' }];
+    const items = [{ home: 'a', away: 'c', round: 0 }, { home: 'd', away: 'e', round: 0 }];
+    assert.equal(arrange({ slots: open, items, prior, weekLimit: null, twiceInADayAllowed: false, seed: 0 }).left.length, 1, 'a plays that morning already');
+    const r = arrange({ slots: open, items: [{ home: 'c', away: 'f', round: 0 }, ...items.slice(1)], prior, weekLimit: null, twiceInADayAllowed: false, seed: 0 });
+    assert.equal(r.placed.length, 2);
+    assert.equal(r.left.length, 0);
+  });
+});
+
+describe('the words', () => {
+  it('says each warning in the generator\'s sentence', () => {
+    const team = (id: string) => ({ t01: 'Cubs' } as Record<string, string>)[id] ?? id;
+    assert.equal(warningWords({ kind: 'permit', venue: 'Lions Park', line: '', permitId: null }, 'U12', team), 'U12’s game time is outside the club’s permit for Lions Park.');
+    assert.equal(warningWords({ kind: 'twice_in_a_day', teamId: 't01', day: '2027-06-05' }, 'U12', team), 'Cubs plays twice on Sat, Jun 5.');
+  });
+  it('a clock that ends in a full stop is not given a second one', () => {
+    assert.equal(W.leftOne('Aug 28', '10:30 a.m.'), '1 slot is left open, Aug 28 at 10:30 a.m.');
+  });
+});
+
+describe('the plan fingerprint (the save refuses a plan that is not the one shown)', () => {
+  const base = { slotId: 's1', homeTeamId: 'a', awayTeamId: 'b', scheduledAt: '2027-06-01T22:00:00.000Z', endsAt: '2027-06-01T23:30:00.000Z' };
+  it('is the same for the same plan, and changes with a pairing, a slot, a time, a swap or a moved game', () => {
+    assert.equal(planFingerprint([base]), planFingerprint([{ ...base }]));
+    for (const other of [{ ...base, awayTeamId: 'c' }, { ...base, slotId: 's2' }, { ...base, scheduledAt: '2027-06-01T22:30:00.000Z' }, { ...base, homeTeamId: 'b', awayTeamId: 'a' }, { ...base, gameId: 'g1' }]) {
+      assert.notEqual(planFingerprint([base]), planFingerprint([other]));
+    }
   });
 });

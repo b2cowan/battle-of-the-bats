@@ -77,8 +77,9 @@ describe('Dev House League 2026', () => {
     assert.deepEqual({ have: cards.have, plan: cards.plan, postponed: cards.postponed }, { have: 1, plan: 2, postponed: 1 });
   });
 
-  it('scores 65, Needs work, where the tournament engine says 97', () => {
-    assert.equal(r.score, 65);
+  // 65 until Stage 3 (S3·1) moved 5 from home and away to places and start times: 67, still Needs work.
+  it('scores 67, Needs work, where the tournament engine says 97', () => {
+    assert.equal(r.score, 67);
     assert.equal(r.tone, 'danger');
     assert.equal(r.timedGames, 4);
     assert.equal(r.divisions, 2);
@@ -182,7 +183,8 @@ describe('the season\'s rules, kept (9d-2b Part 6, d3)', () => {
     assert.equal(tight.tiles.homeAway.off, 2);
     assert.equal(loose.tiles.homeAway.off, 0);
     assert.equal(loose.issues.some(i => i.kind === 'home_away'), false);
-    assert.equal(loose.score - tight.score, 5);
+    // Home and away weighs 10 since Stage 3 (S3·1): two teams of six off cost a third of it.
+    assert.equal(loose.score - tight.score, 3);
   });
 });
 

@@ -1,15 +1,16 @@
-# Scheduling, end to end — build prompt, Stages 1 and 2
+# Scheduling, end to end — build prompt, Stages 1 to 3
 
 **Rulings:** the owner ruled all 17 asks "as recommended" on 2026-11-27, and then said to kick off Stages 1 and 2. That
-is the go for these two stages and no others.
+was the go for those two stages. **Stage 3:** "yes, give me the stage 3 prompt" (2026-11-27) is the go for Session C,
+which starts with its drawing and asks; nothing is built until they are ruled. Stages 4 to 8 have no go.
 **Plan of record:** [SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md). Read §2, §2.1, §2.2, §4, the stage you
 are running in §5, and §6 before anything else. **PM brief:** [SCHEDULING_END_TO_END_PM_BRIEF.md](SCHEDULING_END_TO_END_PM_BRIEF.md).
 **Drawings (binding as far as they go):** https://claude.ai/artifact/BJDG47ant8E6a2VLHkfa7G, source
 `SCHEDULING_END_TO_END_WALK.html` beside this file. It is a large page: open only the screens your stage names (search the
 source for `data-draw-show="b"` for Stage 1, and `data-bdraw-show="e"` and `data-bdraw-show="g"` for Stage 2).
 
-Two sessions, each in a fresh chat. **Session A is Stage 1. Session B is Stage 2.** Run A first and start B once A is
-committed: both edit the house league season's Schedule page.
+Three sessions, each in a fresh chat. **Session A is Stage 1. Session B is Stage 2. Session C is Stage 3.** Each starts
+once the one before it is committed (A `ac93c5c91`, B `342998282`): they edit the house league season's Schedule page.
 
 ## What every session here keeps to
 
@@ -116,7 +117,8 @@ stage's record to the plan. Hand off in the owner's language and ask before comm
   session's Venue library work)
 - [x] Walk written and in the ledger (§582, https://claude.ai/artifact/JGMYxmseeVhyu8mUkdLoSt)
 - [x] Board line and plan record updated
-- [ ] Owner's word to commit; committed
+- [x] Owner's word to commit; committed (`ac93c5c91`)
+- [x] Owner walked §582: 25 of 25 (2026-11-27)
 
 ---
 
@@ -215,7 +217,7 @@ Hand off in the owner's language and ask before committing.
   shared stylesheet is in the working copy (it widens to every screen)
 - [x] Walk written and in the ledger (§584, https://claude.ai/artifact/RjapAprKrqTC2QqUvUokMv)
 - [x] Board line and plan record updated
-- [ ] Owner's word to commit; committed
+- [x] Owner's word to commit; committed (`342998282`, 2026-11-27: "yes to all three, remove the leftover then commit")
 
 **Session B's files** (stage these by name; the working copy holds other sessions' work):
 new — `lib/league-team-facts.ts`, `lib/league-by-team-words.ts`, `lib/league-schedule-summary-server.ts`,
@@ -233,6 +235,139 @@ and this file; the close's records — new `docs/projects/active/SCHEDULING_END_
 
 ---
 
+## Session C — Stage 3: Generate games asks the real questions
+
+Plan §5 Stage 3 (rulings 3, 4, 5 and 6), §3.1 (findings G1–G6) and §2.2's owner questions 2, 3 and 4.
+
+### What the person sees and does differently
+
+A league admin who opens Generate games on a division says the season they have in mind: how many games each team plays
+(the choices worked out from the division's game time), the first week, and, if they want it, at most one game a week
+for a team. Instead of one schedule they get three drafts, each with its health score, a ticked list, and each team's
+games the way By team reads them, with "Three more drafts" for another three. They pick one, and what is saved is the
+draft they picked. A division still in draft gets "Start over": after a question, its draft games go and Generate games
+is offered again; it is never offered once the division is published. Mid-season, when the club gives more game time,
+"Generate the rest" places the games the teams are still owed into the new time, as drafts.
+
+Nothing changes for families, coaches or the club's own schedules, and practices are never touched.
+
+### Blocking gate
+
+1. **Publish the Stage 3 drawing** and get its asks ruled. Screen D on tab 3 of the walk page is drawn and binding for the
+   questions and the drafts (search the source for `data-bdraw-show="d"`). Still owed, each beside what ships today:
+   - Generate games' first step with the three questions, on a division of five teams (one sits out each round) and on
+     the drawn six-team U12: the games-each choices the time allows, the first week, one game a week.
+   - What those choices say when the time cannot hold one full round, and when it holds more than one round robin but
+     not two.
+   - The drafts step in the `xwide` window, laid out as the club's New schedule lays out its drafts (the club's cards
+     stack down the left at 1,024px): each card's score, its ticked list, its per-team table (By team's columns, read
+     from Stage 2's facts on the unsaved games), "Three more drafts", and one lime.
+   - Start over: where it sits, its question, what it says it removes. It is absent on a published division, not
+     greyed.
+   - Generate the rest: where it is offered (a division with games whose time has open slots and whose teams are under
+     the plan), its steps and its drafts.
+   - What a phone shows of all this. Open the code first: check what a phone offers of Generate games today.
+   - **Asks to bring:** §2.2 question 2 (Generate's games-each becomes the division's plan in Schedule health, so the
+     score and the draft agree; recommended), question 3 (on a published division, the rest's games wait in Changes to
+     send, or go out in a send of their own), question 4 (Start over removes draft games only and never practices;
+     recommended), and what the save says when the time changed between the drafts and the save.
+2. **If question 3 is ruled as a send of its own,** that is a new email to families: `/legal` reads it before its words
+   are final.
+3. **Give the owner the plain-language summary** above, updated for whatever the drawing changed.
+
+### Before the build starts
+
+**The gate above is closed:** the drawing's ten asks, S3·1 to S3·10, were ruled on 2026-11-27, each A. Read them in the
+plan, §5 Stage 3, before anything below; the drawing (`SCHEDULING_STAGE3_DRAWINGS.html`) is binding. Walk §584 passed
+28 of 28 the same day, so Stage 2's per-team facts, which the draft cards reuse, have no defect to fix first. Give the
+owner the plain-language summary, updated for the rulings, before writing code.
+
+### What to build
+
+1. **The generator** takes games each (cycling the round robin and stopping part-way through a round), a first week and
+   a weekly limit, and still places only into the division's game time. It shares places out the way it shares start
+   times (S3·2). Today's "once" and "twice" are two of its values. Read its header first: the route plans again on the
+   server from its own read before it writes.
+2. **Drafts (S3·1):** many arrangements (which slot, time and place each game gets, as well as the team order), keeping
+   the three best that differ; Schedule health also counts start times and places shared out, and its window names them.
+   Each card's team table comes from Stage 2's facts on the draft's unsaved games (it was built to take them). **The save
+   writes the draft the admin chose:** the draft's key travels from the check to the save; the server makes it again and
+   refuses when the result differs, and the window then makes new drafts (S3·9).
+3. **The drafts step** follows the club's in the `xwide` window; the window stays `medium` for the first steps. The
+   plan's file and line references for the club's drafts are a lead: open them before building on them.
+4. **Start over,** refused by the server once the division is published, not only hidden.
+5. **Generate the rest.**
+6. **One number for games each,** as question 2 is ruled.
+7. **The words and the help:** the "Generate a house league schedule" article's Generate games answer changes with it.
+
+### Tests and checks
+
+- Generator units: 13 each over 39 slots uses every slot once; one a week never places a team twice in a week; a first
+  week leaves the earlier slots open; the same seed gives the same draft; a season that stops part-way through a round;
+  a five-team division.
+- The save writes the chosen draft and refuses one whose time changed. Start over is refused on a published division.
+- `npm run verify:changed` and `npm run typecheck` (shared modules change). If typecheck runs out of memory beside another
+  session's, wait for theirs and run it with `NODE_OPTIONS=--max-old-space-size=7168`.
+- `npm run check:layout -- --only=<the screens touched>`, never `--changed` while another session's shared stylesheet
+  is in the working copy (it widens to every screen). Add a screen for the Generate games window if the list has none.
+- `/dba` only if a draft's seed or the plan is stored.
+- Restart the dev server before the owner's browser pass if files were added. Ask for the restart together with the
+  closing asks: a second restart in the same session was refused without its own yes.
+
+### Not in this session
+
+Practice time's per-team table (Stage 4). Open times when moving a game (Stage 5). Time of its own (Stage 6). The steps
+on the Schedule tab (Stage 7). Any change to By team or the four figures beyond reusing them: Stage 2 is committed and its
+walk is the owner's.
+
+### Close
+
+`/simplify`, then `/review`. `/marketing`. `/docs`. Write the owner's walk as a checkable artifact and add its section to
+the QA ledger. Move the board line and add the stage's record to the plan. Hand off in the owner's language and ask
+before committing.
+
+### Progress (tick as you go)
+
+- [x] Plan, drawings and Stage 2's commit (`342998282`) read; every lead built on opened (2026-11-27; the generator,
+  its server read and save, the club's drafts, Schedule health's score, the Tools menu and the change trigger opened)
+- [x] Stage 3 drawing published, through `/design` (2026-11-27: https://claude.ai/artifact/Vu3usuy1F9y3kn1CmkCHko,
+  source `SCHEDULING_STAGE3_DRAWINGS.html`; ten asks, S3·1 to S3·10). ⚠ Found against the code: drafts made from
+  different team orders are the same schedule with the names swapped, and Schedule health scores all 720 orders of the
+  drawn U12 at 100; today's generator never shares out two places at the same time (twice through, Cubs 0 games on
+  Diamond 2, Rays 6). Asks S3·1 and S3·2 decide both; do not build drafts from team orders alone before they are ruled
+- [x] Asks ruled, with §2.2 questions 2, 3 and 4 (2026-11-27: all ten A)
+- [x] `/legal`, if question 3 makes a new family email (not needed: S3·8 A adds none)
+- [x] The owner has walked §584 A and B, or said to go ahead without (2026-11-27: the whole walk passed, 28 of 28, no
+  notes; no defect in Stage 2's facts to fix first)
+- [x] The generator and its tests (built 2026-11-27: games each, first week, weekly limit, a seed per
+  arrangement, places shared out as start times are; `tests/unit/league-game-generator.test.ts` 22 of 22. Schedule health
+  gained start times and places shared out, weights 30/30/10/10/10/5/5 — twice in a day and home and away gave 5 each, the
+  build's choice, told to the owner in the summary)
+- [x] Drafts, and the seed from the check to the save (48 arrangements scored, three that differ a page; the save makes
+  the seed's draft again and refuses `changed`, the window remakes the drafts with the notice; saving sets the division's
+  games per team)
+- [x] Start over (mig 561 `league_division_start_over`, under the division's schedule lock, refused `published`) —
+  ⚠ mig 561 written 2026-11-27; applying it to dev waits on the owner's yes
+- [x] Generate the rest (mig 561 `league_games_rest_save`; postponed games moved, make-ups for cancelled games whose
+  teams are short, new match-ups for a raised plan; no weekly limit, never twice in a day unless the season allows it)
+- [x] `/simplify`, `/review`, `/dba`, `/marketing`, `/docs` (2026-11-28; what each changed is in the plan's Stage 3 record.
+  `/dba` Finding #58: mig 561 re-applied to dev at the owner's word. Owner rulings the same day: the walk gets its own season,
+  Start over says how many games have scores, the layout check is left. Gates: typecheck clean for this work (other sessions'
+  files had errors); the affected tests 139 of 139; verify:changed's tests 19,744 pass, 3 fail in other sessions' files (the
+  staff presets, house-league-gate-guard on two routes another session staged); its checks after the tests run one by one,
+  this work's red ones fixed (dot joins, the prod-steps record); `check:layout` not run, the Generate games window screen
+  added to its list)
+- [x] Checks run; dev server restarted (2026-11-27: typecheck clean; the affected tests 98 of 98; verify:changed 19,742
+  pass, 2 fail, both in another session's season and time routes (house-league-gate-guard). Mig 561 applied to dev
+  2026-11-27 at the owner's word, snapshots refreshed, the dictionary updated; dev server restarted the same day.
+  check:layout on the Generate games window still owed, in the close)
+- [x] Walk written and in the ledger (§588, https://claude.ai/artifact/GwBrSfYpFb6Rv1M86ThHHR, 31 steps; data from
+  `scripts/seed-generate-walk.mjs`, built on dev 2026-11-28)
+- [x] Board line and plan record updated (2026-11-28)
+- [ ] Owner's word to commit; committed
+
+---
+
 ## To start a session
 
 Paste one of these into a fresh chat.
@@ -242,3 +377,16 @@ Paste one of these into a fresh chat.
 
 > Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run **Session B** (Stage 2: see the schedule by
 > team). Start with its blocking gate. Stop and hand me the drawing and its asks before you write any code.
+
+> Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run **Session C** (Stage 3: Generate games asks
+> the real questions). Its drawing is published and all ten asks are ruled: go to "Before the build starts", give me the
+> summary, then build.
+
+> Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run the **close of Session C** (Stage 3). The build
+> is done on dev and not yet committed; mig 561 is applied to dev. Start at the first unticked line of Session C's Progress
+> and follow its Close: `/simplify`, then `/review`, then `/dba` on mig 561, then `/marketing` on every new sentence
+> (`GENERATE_WORDS` in `lib/league-game-generator.ts` and the two new Schedule health lines), then `/docs`. Run
+> `npm run check:layout -- --only=` the Schedule tab and the Generate games window. Write my walk as a checkable artifact
+> and its section in the QA ledger; move the board line and add Stage 3's record to the plan. The Schedule page has another
+> session's staged lines: commit only ours, and ask me before committing.
+

@@ -43,7 +43,6 @@ export default function ByTeamView({ facts, divisionName, teamName, finished, on
   const columns = byTeamColumns(facts, teamName);
   const startCols = columns.filter(c => c.start);
   const amber = (off: boolean) => off && !finished && css.amber;
-  const lowPairs = new Set(facts.lowPairs);
   /** A cell's words: a dash for an empty or zero figure where the column says so. */
   const said = (c: ByTeamColumn, t: LeagueTeamFacts) => {
     const v = c.value(t);
@@ -109,27 +108,37 @@ export default function ByTeamView({ facts, divisionName, teamName, finished, on
       {phone}
       <details className={css.fold}>
         <summary className={css.foldSummary}><ChevronDown size={14} aria-hidden className={css.foldChevron} />{BY_TEAM_WORDS.whoPlaysWhom}</summary>
-        <div className={cls(repKit.tableFrame, css.foldBody)}>
-          <table className={cls(repKit.table, css.grid)}>
-            <thead>
-              <tr>
-                <th scope="col">{BY_TEAM_WORDS.timesTheyMeet}</th>
-                {facts.teams.map(t => <th key={t.teamId} scope="col">{t.name}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {facts.teams.map(row => (
-                <tr key={row.teamId}>
-                  <td className={css.gridName}>{row.name}</td>
-                  {facts.teams.map(col => col.teamId === row.teamId
-                    ? <td key={col.teamId} className={repKit.dim}>{W.none}</td>
-                    : <td key={col.teamId} className={amber(lowPairs.has(pairKey(row.teamId, col.teamId))) || undefined}>{row.meetings[col.teamId]}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <WhoPlaysWhomTable facts={facts} finished={finished} className={css.foldBody} />
       </details>
     </>
+  );
+}
+
+/** Who plays whom: how often each pair meets, a pair meeting far less than the rest amber. The fold above, and Generate
+ *  games' drafts (Stage 3, the drawing's c7), read the same grid. */
+export function WhoPlaysWhomTable({ facts, finished, className }: { facts: LeagueDivisionFacts; finished: boolean; className?: string }) {
+  const lowPairs = new Set(facts.lowPairs);
+  const amber = (off: boolean) => off && !finished && css.amber;
+  return (
+    <div className={cls(repKit.tableFrame, className)}>
+      <table className={cls(repKit.table, css.grid)}>
+        <thead>
+          <tr>
+            <th scope="col">{BY_TEAM_WORDS.timesTheyMeet}</th>
+            {facts.teams.map(t => <th key={t.teamId} scope="col">{t.name}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {facts.teams.map(row => (
+            <tr key={row.teamId}>
+              <td className={css.gridName}>{row.name}</td>
+              {facts.teams.map(col => col.teamId === row.teamId
+                ? <td key={col.teamId} className={repKit.dim}>{W.none}</td>
+                : <td key={col.teamId} className={amber(lowPairs.has(pairKey(row.teamId, col.teamId))) || undefined}>{row.meetings[col.teamId]}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

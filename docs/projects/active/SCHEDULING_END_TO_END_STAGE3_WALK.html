@@ -1,0 +1,182 @@
+<title>Scheduling Stage 3 Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The Stage 1 and 2 walks’ sheet, reused. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+</style>
+
+
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · §588 · Scheduling end to end · Stage 3 · Generate games asks the real questions · 2026-11-28</span>
+    <h1>Ask for the season you have in mind, and choose between drafts you can read</h1>
+    <p class="lede">Five short walks, 31 steps. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Then copy your answers into the chat.</p>
+  </header>
+
+  <div class="bar"><span class="n" id="count">0 of 31</span><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" class="muted"></span></div>
+
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). If a page shows an error, restart the dev server once.</li>
+      <li><b>Password for every login below:</b> <code>UATPassword2026!</code></li>
+      <li><b>The owner</b> (walks A to D, E2 and E3): <code>uat-club-owner@uat-rep-club.local</code>, club <b>UAT Rep Club</b>. Runs the season.</li>
+      <li><b>The registrar</b> (E1): <code>uat-club-registrar@uat-rep-club.local</code>, same club. Reads the season and cannot change it.</li>
+      <li><b>The data is this walk’s own season, “Generate walk league 2027”</b> (Jul 5 to Aug 29, 2027), built for it: <b>U12</b> has five teams and Tuesday game time and no games; <b>U10</b> has four teams, Thursday game time, six games (Elks vs Wolves postponed, Wolves vs Bears cancelled) and a plan of 6 games each; <b>U8</b> has three games, the first played 5 to 3, and two practices. Nothing else in the club changes.</li>
+      <li><b>Do the walks in order.</b> Each one starts where the one before it left the season.</li>
+      <li><b>“A phone”</b> means the browser window made narrower than 640 pixels, or the page opened on your phone.</li>
+      <li><b>Stop check:</b> signed in as the owner, <code>/uat-rep-club/admin/house-league</code> lists <b>Generate walk league 2027</b>.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · Generate games on a five-team division <span class="cnt">12 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">Signed in as the owner, open House league › <b>Generate walk league 2027</b> › Schedule, pick Division <b>U12</b> and open <b>Tools</b>.</span><span class="see"><b>Generate games</b> in the menu, and neither <b>Generate the rest</b> nor <b>Start U12 over…</b> (U12 has no games).</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Press <b>Generate games</b>.</span><span class="see"><b>Generate games: when and where</b>, <b>Generate walk league 2027 · step 1 of 3</b> above it, U12’s Tuesday game time at Generate Walk Park, and at the foot <b>Each game is 90 minutes, the length of a slot.</b></span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Press <b>Next: how many, and when</b> and open <b>Each team plays</b>.</span><span class="see"><b>4 games, every team once</b>, <b>6 games, the most the time holds</b> (picked) and <b>Another number</b>; beside it <b>First games</b> and <b>In one week, a team plays</b> on <b>1 game at most</b>.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Read the line under the questions about the bigger choice.</span><span class="see"><b>Every team twice is 20 games, and only 16 fit without a team playing twice in a day.</b> with <b>Give U12 more time</b> at its end. (U12 plays one evening a week, so the slots are there but a team can’t use two of them.)</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Pick <b>Another number</b> and type <b>5</b>.</span><span class="see">a notice, <b>With 5 teams, every team plays the same number of games only when the number is even.</b> <b>Choose 4 or 6 games each.</b>, and no <b>Generate drafts</b> button.</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Pick <b>6 games, the most the time holds</b> again.</span><span class="see">the lines <b>15 games in 32 game slots, Jul 6 to Aug 24. 17 slots are left open, Jul 6 to Aug 24.</b>, <b>Every team meets every other team once or twice.</b> and <b>5 teams: one team sits out each Tuesday, never two in a row. Each team sits out 2 of the 8 weeks.</b></span></div>
+    <div class="step" data-id="A7"><input type="checkbox" aria-label="A7 done"><span class="id">A7</span><span class="do">Press <b>Generate drafts</b>.</span><span class="see">the window widens to <b>Generate games: choose a draft</b> (step 3 of 3): three cards down the left, <b>Best overall</b>, <b>Another mix</b> and <b>A third mix</b>, each with a score out of 100 and lines starting <b>Every team plays 6 games</b>, ticked or amber; beside them the chosen draft <b>By team</b>.</span></div>
+    <div class="step" data-id="A8"><input type="checkbox" aria-label="A8 done"><span class="id">A8</span><span class="do">Pick <b>By week</b> in the switch above the draft.</span><span class="see">the first two Tuesdays game by game (time, the two teams, the diamond), then a door, <b>Show the other 6 Tuesdays</b>.</span></div>
+    <div class="step" data-id="A9"><input type="checkbox" aria-label="A9 done"><span class="id">A9</span><span class="do">Pick <b>Who plays whom</b>, then press <b>Another mix</b>’s card.</span><span class="see">a grid of the five teams headed <b>Times they meet</b>, every pair 1 or 2; pressing the card changes the grid to that draft’s.</span></div>
+    <div class="step" data-id="A10"><input type="checkbox" aria-label="A10 done"><span class="id">A10</span><span class="do">Press <b>Three more drafts</b>.</span><span class="see">three new cards, <b>A fourth mix</b>, <b>A fifth mix</b> and <b>A sixth mix</b>.</span></div>
+    <div class="step" data-id="A11"><input type="checkbox" aria-label="A11 done"><span class="id">A11</span><span class="do">Read the sentences under the chosen draft, then press <b>Save 15 games</b>.</span><span class="see">before saving, <b>Saving puts these 15 games in U12’s draft. Nobody sees them until you publish.</b> and <b>It also sets U12’s plan to 6 games each.</b>; after, the notice <b>Saved 15 games as a draft. Publish when you’re ready.</b> on U12’s schedule.</span></div>
+    <div class="step" data-id="A12"><input type="checkbox" aria-label="A12 done"><span class="id">A12</span><span class="do">Open <b>Tools</b> again.</span><span class="see"><b>Start U12 over…</b> now, and no <b>Generate games</b> (every division in the season has games).</span></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · Generate the rest on a draft division <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Pick Division <b>U10</b> and open <b>Tools</b>.</span><span class="see"><b>Generate the rest</b> and <b>Start U10 over…</b>.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Press <b>Generate the rest</b>.</span><span class="see"><b>Generate the rest: U10</b> (step 1 of 2) and <b>U10’s plan is 6 games each. These 8 games are still to be played.</b></span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Read the first table.</span><span class="see">8 rows headed Game, What happened, Was on: <b>Elks vs Wolves</b>, <b>Postponed, waiting for a date</b>, <b>Thu, Jul 15</b>; <b>Wolves vs Bears</b>, <b>Cancelled, no make-up yet</b>, <b>Thu, Jul 22</b>; and six rows <b>A new match-up</b>, <b>No date yet</b>.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Read below it.</span><span class="see"><b>U10’s open game slots</b> (Date, Time, Place, Thursdays on Diamonds 1 and 2), then <b>8 games in 28 open game slots. 20 slots are left open.</b> with <b>Change it in House league’s time</b>.</span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">Press <b>Generate drafts</b>.</span><span class="see"><b>Generate the rest: choose a draft</b> (step 2 of 2), cards that say <b>Every team has 6 games again</b> and <b>Leaves 20 slots open</b>, and under the draft <b>Saving puts these 8 games in U10’s draft. Nobody sees them until you publish.</b></span></div>
+    <div class="step" data-id="B6"><input type="checkbox" aria-label="B6 done"><span class="id">B6</span><span class="do">Press <b>Save 8 games</b>, then open <b>Tools</b>.</span><span class="see">the notice <b>Saved 8 games.</b>; Tools no longer has <b>Generate the rest</b> (every team has its 6), and still has <b>Start U10 over…</b>.</span></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · Generate the rest once families have the schedule <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Still on U10, press <b>Publish schedule</b> and confirm, then open <b>Tools</b>.</span><span class="see">U10 published, and Tools without <b>Start U10 over…</b> (a published schedule isn’t started over).</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Open any U10 game in List and postpone it, keeping the change for the next send (don’t tell families now).</span><span class="see">the game marked postponed, and <b>Changes to send</b> in the header with an amber count.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Open <b>Tools</b> › <b>Generate the rest</b>.</span><span class="see"><b>This game is still to be played.</b> with that game, <b>Postponed, waiting for a date</b>.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Press <b>Generate drafts</b> and read under the draft.</span><span class="see"><b>Saving adds this game to the schedule.</b> and <b>It waits in Changes to send until you send it, with any other changes, in one email per family.</b></span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Press <b>Save 1 game</b>, then open <b>Changes to send</b>. Close it without sending.</span><span class="see">the notice <b>Saved 1 game. It waits in Changes to send.</b>, and the game in Changes to send with its new date. No email went out.</span></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · Start over <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Pick Division <b>U8</b> and open <b>Tools</b> › <b>Start U8 over…</b>.</span><span class="see">a question, <b>Start U8 over?</b>, with <b>This can’t be undone.</b> at its foot.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Read it.</span><span class="see"><b>This removes U8’s 3 games. Nobody has seen them: U8’s schedule isn’t published. 1 of them has a score, which goes too.</b> and <b>Its practices, its teams and its game time stay as they are. Generate games is offered for U8 again straight after.</b></span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Press <b>Remove 3 games</b>.</span><span class="see">the notice <b>Removed U8’s 3 games.</b> and no U8 games on the schedule.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Look for U8’s practices in List.</span><span class="see">Ants’ and Bees’ practices on <b>Mon, Jul 5</b>, still there.</span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Open <b>Tools</b> › <b>Generate games</b>, tick the Wednesday row under <b>Not given yet</b> and press <b>Give U8 this time</b>.</span><span class="see">first <b>U8 has no game time yet. Give it some of house league’s time.</b>; after giving, step 2, <b>Generate games: how many, and when</b>. Cancel there.</span></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · A reader, and a phone <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">At full width, sign in as the registrar, open Generate walk league 2027 › Schedule › <b>U12</b> and open <b>Tools</b>.</span><span class="see">none of <b>Generate games</b>, <b>Generate the rest</b> or <b>Start U12 over…</b>.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Signed in as the owner, make the window a phone, pick <b>U8</b> and open Tools.</span><span class="see">a Tools sheet with <b>Generate games</b> in it, and no <b>Start U8 over…</b> (U8 has no games now).</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Press <b>Generate games</b>, then <b>Next: how many, and when</b>, then <b>Generate drafts</b>.</span><span class="see">the cards stacked above the chosen draft, each showing only its score and what is amber or its own. Close without saving.</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Not in this walk</h2>
+    <ul>
+      <li><b>The game time changing while you choose a draft</b> (the drafts are made again and nothing saves): it needs a second person changing House league’s time mid-choice. The tests cover the refusal and the remake.</li>
+      <li><b>Schedule health’s two new lines</b>, <b>Games not shared evenly at 7:30 p.m.: …</b> and <b>… on Diamond 2: …</b>: they show only on a schedule whose times or places are uneven, which the drafts here avoid. The tests pin both lines.</li>
+      <li><b>The rendered layout check</b> on the Schedule tab and the Generate games window: its saved sign-in has expired and repairing it signs other sessions out (you ruled to leave it, 2026-11-28). The phone steps look at the screens meanwhile; it runs at the release on staging.</li>
+      <li><b>Clean up:</b> when you’re done, say so and the season, its schedule, permit and venue are removed in one step (the fixture’s teardown).</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your answers"></textarea>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "s3walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["§588 Scheduling Stage 3 walk: " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length);
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

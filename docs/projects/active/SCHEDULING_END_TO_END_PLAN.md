@@ -86,12 +86,11 @@ marked †.
 - **Questions that came up while planning** (owner calls, to be put with the stage's drawing):
   1. *A place the club schedules without a permit* (time typed into a club schedule). Ruling 10 says "holds no permit".
      Is time on such a schedule that the club has not given also the club's? (Stage 6.)
-  2. *One number for games each.* Schedule health has its own "Games per team" rule per division. Ruling 3 adds the same
-     number to Generate games. Recommended: Generate's number becomes the division's plan, so the health score and the
-     draft agree. (Stage 3.)
-  3. *Generate the rest on a published division:* do the new games wait in Changes to send like any change, or go out in
-     their own send? (Stage 3.)
-  4. *Start over and practices:* recommended that it removes draft games only and never touches practices. (Stage 3.)
+  2. *One number for games each.* **Ruled 2026-11-27 (S3·3, §5 Stage 3):** saving a draft makes its games each the
+     division's plan in Schedule health.
+  3. *Generate the rest on a published division.* **Ruled 2026-11-27 (S3·8):** the games wait in Changes to send.
+  4. *Start over and practices.* **Ruled 2026-11-27 (S3·6):** every game in a draft division; never its practices,
+     teams or game time.
 
 ## 3. What the walk found
 
@@ -248,7 +247,7 @@ house league gets no drafts (New schedule gives its time in one step); the time 
 **F19 check (2026-11-27, counts only):** production holds no organization with house league (4 orgs); dev holds 19 with
 house league, none without the club's schedule. The older generator is removed.
 
-**Built 2026-11-27 (Session A), walk §582.** Everything above except **S1·2** (Add permit's "＋ Add a venue"): it reuses the
+**Built 2026-11-27 (Session A), committed `ac93c5c91`; walk §582 passed 25 of 25 on 2026-11-27.** Everything above except **S1·2** (Add permit's "＋ Add a venue"): it reuses the
 club events window's place picker and the raised Add venue window, both another session's uncommitted work (Board Ready
 Stage 5 Part 1); it is built once that lands. `/marketing` settled every sentence (final words in the drawing's words sheet,
 with three changes after it: a rep-only Schedules card, a rep-only permit-door sentence, and the export subtitle "…and 1 that
@@ -296,12 +295,12 @@ above that Schedule health keeps its Team detail fold is superseded by S2·3.
 | S2·5 | Families told counts the families the schedule reached, amber when some emails did not send; a Changes to send column joins it. |
 | S2·6 | Open game slots counts the slots from today on that no game holds. Everyone who reads the season sees the figure and can open its list. |
 | S2·7 | On a phone the figures are rows on By team only; computers keep the band on every view. |
-| S2·8 | The Overview's Schedules table sits under Divisions while registration is open, and straight under the figures from the day it closes. |
+| S2·8 | The Overview's Schedules table sits under Divisions while registration is open, and straight under the figures from the day it closes. **Amended (owner 2026-11-27, on the built page: "yes, make the change with your recommended rule"):** it also moves up as soon as any division's schedule is published, whichever comes first, because families are then reading it. Saved drafts alone don't move it. |
 | S2·9 | The Team filter sits beside Show, right of the gap, white at rest and olive once a team is picked; on a phone it joins Show in the Filter sheet. |
 | Byes | (owner 2026-11-27, when the fold went) A Byes column on By team only while a team in the division has a bye, amber on byes two weeks running. The start-time columns supersede prime time; places are dropped. |
 
-**Built 2026-11-27 (Session B), walk §584** (https://claude.ai/artifact/RjapAprKrqTC2QqUvUokMv); commit at the owner's
-word. Everything above. Each team's facts are worked out once, in `lib/league-team-facts.ts`, from a list of games and
+**Built 2026-11-27 (Session B), committed `342998282`; walk §584** (https://claude.ai/artifact/RjapAprKrqTC2QqUvUokMv)
+**passed 28 of 28 on 2026-11-27** (owner paste-back, no notes). Everything above. Each team's facts are worked out once, in `lib/league-team-facts.ts`, from a list of games and
 practices and Schedule health's own result (games, postponed, home and away, byes and which teams are off are read from
 health, never counted twice), so Stage 3's drafts can call it on unsaved games. The four figures use the club schedule's
 joined band from where it lives (`components/admin/kit/club/schedules/ScheduleParts.tsx`); it was not moved. The
@@ -335,11 +334,73 @@ out each team's prime time and places, which nothing read once the fold went (th
 - Generate the rest: a division with games is offered Generate again when its game time has open slots and its teams are
   under the plan.
 
-**Closes** G1–G6, F14. **Owes:** drawings and asks for Start over and Generate the rest, and owner questions 2, 3 and 4
-of §2.2. **Gates:** `/design`, `/marketing`, `/docs`, `/review`; `/dba` only if a draft's seed or the plan is stored.
+**Stage 3 drawing (2026-11-27, ten asks RULED the same day, each A):**
+https://claude.ai/artifact/Vu3usuy1F9y3kn1CmkCHko, source `SCHEDULING_STAGE3_DRAWINGS.html`. ⚠ **The "Drafts" line
+above is replaced by S3·1: drafts are not made from team orders alone.** Run on the drawn U12, a draft from another team
+order is the same schedule with the names swapped, and Schedule health (games on plan, clashes, twice in a day, home and
+away, byes back to back) scores all 720 orders at 100. What differs between arrangements, start times and places, was not
+scored. And `planGames` shares out times but never places: twice through, the Cubs play 0 of 10 games on Diamond 2 and
+the Rays 6, on every order.
+
+| Ask | Ruled 2026-11-27 (all A) |
+|---|---|
+| S3·1 | Schedule health also counts start times shared out and places shared out, and its window names them. The generator tries many arrangements (which slot, time and place each game gets, as well as the team order) and keeps the three best that differ. When all three reach 100, each card says what is its own: the game it opens with. Every season's score can move where its start times or places are uneven. By team stays as ruled. |
+| S3·2 | The generator shares places out the way it shares start times, and each card says so. By team stays without a places column. Schedules already saved keep what they have until someone uses Start over. |
+| S3·3 | Saving a draft makes its games each the division's plan in Schedule health. Step 2 opens on the plan when the division has one, and otherwise on all the time holds. |
+| S3·4 | The games-each dropdown offers only what fits, including all the time holds, which may be fewer than every team once. A line says what the bigger choice would need, with the door to more time in that sentence. |
+| S3·5 | Every team plays the same number. With an odd number of teams the choices are even numbers; an odd number typed in says why and offers the even numbers either side. |
+| S3·6 | Start over removes every game in the division, after a question that gives the count. Never its practices, teams or game time. In Tools, for the division picked, while it is a draft with games. The server refuses it once the division is published. |
+| S3·7 | "The rest" is everything still to be played: games waiting for a date are moved into the new time, a cancelled game gets a make-up between the same two teams, and raising the plan adds new match-ups. |
+| S3·8 | On a published division those games wait in Changes to send like any change and go out with the next send. No new family email. |
+| S3·9 | When the time changed before the save, the window makes the drafts again on the time the division has now and says so above the cards, with nothing saved. When the choice no longer fits, it goes back to step 2 with its notice. |
+| S3·10 | Generate games stays on a phone, and Start over and Generate the rest join it. The drafts stack; a card there shows only its score and what is amber or its own. |
+
+Drawn with no ask of its own (screen notes on tabs 1 and 3): today's separate Check the games step goes, its warnings
+move onto the drafts, and the weekly limit offers 1 game, 2 games or no limit.
+
+**Closes** G1–G6, F14. **Owes:** nothing before the build (S3·3, S3·8 and S3·6 answer §2.2's questions 2, 3 and 4).
+**Gates:** `/design`, `/marketing`, `/docs`, `/review`; `/dba` only if a draft's seed or the plan is stored. No `/legal`
+(S3·8 adds no family email).
 **Tests:** generator units for each choice (13 each over 39 slots uses every slot once; one a week never places a team
 twice in a week; a first week leaves earlier slots open; the same seed gives the same draft). **Done when** a convenor
 can ask for the season they have in mind and choose between drafts they can read.
+
+**Built 2026-11-27 (Session C), closed 2026-11-28; walk §588** (https://claude.ai/artifact/GwBrSfYpFb6Rv1M86ThHHR, 31
+steps on the walk's own season). Everything above, S3·1 to S3·10. The generator (`lib/league-game-generator.ts`) takes games
+each, the first week and the weekly limit, and arranges week by week, sharing start times and places out as S3·2 rules; a
+seed changes the arrangement. Drafts are 48 seeds (24 for the rest) scored by Schedule health, the three best that differ a
+page (`lib/league-generate-drafts.ts`); the save makes the chosen seed's draft again on the server and refuses `changed` when
+its fingerprint differs, and sets the division's `games_per_team` (S3·3). Schedule health counts start times and places
+shared out (weights now 30/30/10/10/10/5/5: twice in a day and home and away gave 5 each, the build's choice). Start over and
+Generate the rest are two service-role functions under the division's schedule lock (mig 561). The words are `GENERATE_WORDS`.
+The close (2026-11-28):
+- `/simplify`: the shared seeded random reused, a mode flag with no second user removed, a draft's slot costs worked out once a
+  week (the drafts for a 12-team division went from about 5 seconds to 1 to 2.5, the same games placed), the choices read only
+  on the step that shows them (the drafts and the save now take the number the admin chose, never a default), one request
+  helper and the kit's Cancel in the three windows, one "meets every other team" wording.
+- `/review` (four lenses): a back-to-back bye said twice on a card; a team that sat out the opening week not given priority the
+  next (byes two weeks running); one game off read as more than one (fixed in whole numbers); with two start times or places,
+  one unevenness said as two lines; a failed remake silent on the drafts step; a late answer able to undo a newer question, and
+  a division change keeping the old one's read; Generate drafts pressable before its read was back; Generate the rest's
+  `changed` read twice out of order, the page's games not read again; Generate the rest hidden for a division whose every game
+  is cancelled, and refused by the server on a division with no games. All fixed.
+- `/dba` (Finding #58): `search_path` pinned to `public, pg_temp`; the rest's save refuses a slot that is not the division's
+  own games use this season, or is named twice. Re-applied to dev 2026-11-28 at the owner's word. A single hand move racing the
+  rest's `taken` check accepted (Stage 5 moves the hand move under the lock).
+- `/marketing`: four sentences fixed that promised what the code doesn't do ("None of these games fit" when only some don't;
+  "start it over" on a published division; "Your choices are kept" before any choice; "They wait" for one game), plus clarity
+  changes; Schedule health's lines read "Games not shared evenly…". The [build] "bigger choice" line now says the real reason
+  (too few slots, twice in a day, or the weekly limit), found on the walk's data.
+- `/docs`: the Generate games answer rewritten for the three questions, "What the check tells you" became "Choose a draft",
+  and a new answer, "Start over, or generate the rest"; Schedule health's issues and what the score counts.
+- **Owner rulings 2026-11-28:** the walk gets a season of its own (`scripts/seed-generate-walk.mjs`, dev only, re-runnable),
+  so U9 Rookie stays as earlier walks left it; Start over still removes every game, and its question says how many have scores
+  ("1 of them has a score, which goes too."); the rendered layout check is left (its sign-in repair signs other sessions out).
+Left as found:
+- The layout check has a Generate games window screen now (`admin-hl-schedule-generate`), not run (above).
+- A team name is a singular subject in the warnings ("Cubs plays twice…"), as Schedule health's home-and-away line already is.
+- The rest's open slots are counted from the moment of each call, so a slot that starts between the drafts and the save makes
+  the save refuse `changed` and remake the drafts.
 
 ### Stage 4 — Practices you can see first
 **Covers.** Ruling 7. The plan's rows already exist (`planPractices`, `lib/league-practice-time.ts:236-307`); the window

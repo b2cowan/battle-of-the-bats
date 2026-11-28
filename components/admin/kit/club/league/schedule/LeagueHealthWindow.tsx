@@ -93,7 +93,7 @@ export default function LeagueHealthWindow({
   // A team's division, for the doors that open By team on it.
   const divisionOfTeam = new Map(shown.teams.map(t => [t.teamId, t.divisionId]));
   const issueDivision = (issue: LeagueHealthIssue): string | null =>
-    issue.kind === 'home_away' ? issue.divisionId : issue.kind === 'short' ? divisionOfTeam.get(issue.teamIds[0]) ?? null : null;
+    issue.kind === 'home_away' || issue.kind === 'times_uneven' ? issue.divisionId : issue.kind === 'short' ? divisionOfTeam.get(issue.teamIds[0]) ?? null : null;
   const doorOf = (x: (typeof said)[number]) => {
     // A door that leaves the window waits while the rules are unsaved: leaving would drop them unasked. Every door
     // leaves it now that By team replaced the fold.

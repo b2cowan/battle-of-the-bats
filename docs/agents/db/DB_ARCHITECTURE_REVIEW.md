@@ -1014,6 +1014,15 @@ Migration N+3 — DROP tournaments.organization_id (after N verified in prod)
 
 ---
 
+### [2026-11-28] — Finding #58: Migration 561 review (Start over, Generate the rest)
+**Severity:** Low
+**Finding:** `league_division_start_over` and `league_games_rest_save` (Scheduling end to end Stage 3) take the division's schedule lock, scope every read and write to org → season → division, and are service-role only; no table or column changes. Three things found: (1) both pinned `search_path` to `public` alone, not `public, pg_temp` as Finding #57 set; (2) the rest's save trusted the payload's slot ids — not checked to be the division's own `games` uses this season, nor distinct within one save (the route builds the payload from the server's own read, so not reachable over HTTP; the same trust as 552's `league_games_generate_save`); (3) the `taken` check holds only against writers that take the lock — a single hand move (the game route's direct update) does not, so the two meeting in the same instant can leave two games on one slot. Also noted for the owner: Start over deletes every game of a draft division, a completed one with its scores too (they cascade), as the single-game delete already does.
+**Tables affected:** league_games, league_slot_uses, league_game_scores, league_game_changes
+**Recommendation:** (1) and (2) fixed in the file: `search_path` is `public, pg_temp`, and the rest's save refuses `changed` when a slot is not the division's `games` use this season or is named twice. (3) accepted: Schedule health names the clash, and moving the hand move under the lock belongs with Stage 5 (Moving a game). Start over and played games is an owner call, recorded in the Stage 3 hand-off.
+**Status:** Addressed (1, 2: re-applied to dev 2026-11-28 at the owner's word; production before the promote that ships Stage 3, MANUAL_PROD_STEPS.json) · Accepted Risk (3). Start over and played games ruled by the owner 2026-11-28: it still removes every game, and its question says how many have scores.
+
+---
+
 ## Trigger checklist — when to re-run `/dba`
 
 - [ ] Before merging any migration that adds a new table

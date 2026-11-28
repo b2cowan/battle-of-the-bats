@@ -1,34 +1,37 @@
 /**
- * league-game-generator.ts — GENERATE GAMES, the match-ups (House League Stage 9d-2a; rulings 9d2·3 + the owner's amendment,
- * plan HOUSE_LEAGUE_STAGE9_PLAN.md §0h; frames c1–c4, drawings TdXm5jmTEJ9qPvR3T5H9qU v4; words HOUSE_LEAGUE_STAGE9D2_11B_COPY.md
- * "Stage 9d-2a"). Client-safe, pure: the window plans as its choice changes, and the route plans AGAIN on the server from its
+ * league-game-generator.ts — GENERATE GAMES, the match-ups (House League Stage 9d-2a, ruling 9d2·3 and its amendment, plan
+ * HOUSE_LEAGUE_STAGE9_PLAN.md §0h; widened by Scheduling, end to end, Stage 3: rulings 3 and 4 of 2026-11-27 and the Stage 3
+ * drawing's asks S3·1 to S3·10, all ruled A the same day — plan SCHEDULING_END_TO_END_PLAN.md §5 Stage 3, drawing
+ * docs/projects/active/SCHEDULING_STAGE3_DRAWINGS.html). Client-safe, pure: the route plans AGAIN on the server from its
  * own read before it writes (it never trusts the client's games).
  *
  * ⚖ MATCH-UPS ONLY (9d2·3, amended): the input is the division's GAME TIME — the house-league slots a league admin gave it in
  * House league's time (`league_slot_uses` kind `games`, lib/league-time-server.ts). The generator never picks a day, a time
- * or a place the club did not allocate. It replaced a generator that took one start date, one clock and one field and put a
- * whole round on it — a second model of the club's time, which the club's schedule forbids.
+ * or a place the club did not allocate.
  *
- * The plan:
- *   1. every team plays every other team once, or twice (the second time with home and away swapped) — the circle method,
- *      so with an odd number of teams one team sits out each round and no team sits out two rounds running;
- *   2. home and away balanced: through once, each pairing goes to the team with fewer home games so far (then the one that
- *      was away last), so every team's home count is within one of every other's; through twice, each pairing is played
- *      once at each end;
- *   3. ONE GAME PER SLOT, in the slots' order: a slot is one facility at one time (game length = the slot's, 9d2·3). The
- *      rounds fill the earliest slots, so time to spare is the season's end left open. Within a round, each slot takes the
- *      game whose teams have had that slot's TIME (weekday and clock) least, so a rarer time — Saturday mornings — is
- *      shared out evenly ("Every team gets 2 Saturday mornings");
- *   4. never a team twice in a day, and never in two slots that overlap. When the slots leave no other way, twice in a day
- *      is used and WARNED (the rule "twice in a day allowed" is no, 9d2·4); an overlap never is.
- * Blocks: fewer than two teams; more games than slots ("90 games need 90 slots"); games that will not fit.
- * Warns here: a team twice in a day, a team with byes two weeks running. The route adds the two the club's records answer:
- * outside the club's permit, and a booking at the place that the club's schedule does not hold.
+ * THE QUESTIONS (ruling 3): games each, the first week, and at most how many games a team plays in one week.
+ *   - GAMES EACH cycles the round robin (the circle method) and stops part-way through a pass: every team plays the same
+ *     number (S3·5), so with an odd number of teams it is even, and each pair meets as evenly as the number allows (13 each
+ *     with 6 teams: every pair 2 or 3 times). An odd division's part-pass is a ring (team i meets i+1 … i+k), each team at
+ *     home in half of it. Today's "once" and "twice" are two of its values (n − 1 and 2(n − 1)).
+ *   - THE FIRST WEEK leaves the earlier slots open. THE WEEKLY LIMIT (1, 2 or none) caps a team's games in one week.
+ *   - Never twice in a day, unless the season's rule allows it (set in Schedule health); never two slots that overlap.
+ * HOME AND AWAY: each pass balanced as before (`balanceEnds`), every other pass swapped (a pair meeting twice meets once at
+ * each end), then evened across the season: a run of games is turned round wherever one team hosts two more than another it
+ * can reach (`evenEnds`), so every team ends within one home game of its away games where the games allow.
+ * THE ARRANGEMENT (S3·1, S3·2): week by week, the earliest unfinished round's games first, teams that sat out last week before
+ * the rest; within a week each game takes the slot whose TIME (the clock, and the weekday and clock) and PLACE its teams have
+ * had least — places are shared out the way start times are. A SEED changes the arrangement: seed 0 is the plain one (teams
+ * by name, no jitter, what the step-2 counts read); any other seed shuffles the team order and the ties. The drafts are many
+ * seeds, each scored by Schedule health, the three best that differ kept (lib/league-generate-drafts.ts).
+ * Blocks: fewer than two teams; no games each; an odd number with an odd division; more games than slots; more games each
+ * than the weekly limit allows; games that will not fit. Warns: a team twice in a day (where allowed), byes two weeks running.
  */
 import { formatStoredDate, mondayOfDay } from './timezone.ts';
-import { pluralize, possessive } from './utils.ts';
+import { formatTime, pluralize, possessive } from './utils.ts';
 import { dayWords } from './calendar-recipe.ts';
 import { weekdayOne } from './permit-words.ts';
+import { seededRandom } from './house-league-draft.ts';
 
 /** One slot of a division's game time, its club day and clock already worked out in the club's zone. */
 export interface GameTimeSlot {
@@ -54,10 +57,14 @@ export interface GameTimeSlot {
 
 export interface GameTeam { id: string; name: string }
 
-/** Once or twice through (frame c2's dropdown). */
-export type Through = 1 | 2;
+/** At most this many games a team plays in one week; null = no limit (the drawing's "1 game at most" opens). */
+export type WeekLimit = 1 | 2 | null;
+export const WEEK_LIMITS: readonly WeekLimit[] = [1, 2, null];
 
-/** One game the plan places: its slot, its teams, its round (1-based, across both times through). */
+/** The three questions (ruling 3). `firstWeek` is a Monday (YYYY-MM-DD); null = the game time's first week. */
+export interface PlanChoice { gamesEach: number; firstWeek: string | null; weekLimit: WeekLimit }
+
+/** One game the plan places: its slot, its teams, its round. `gameId` is a game it moves (Generate the rest). */
 export interface PlannedGame {
   slotId: string;
   homeTeamId: string;
@@ -65,6 +72,7 @@ export interface PlannedGame {
   scheduledAt: string;
   endsAt: string;
   round: number;
+  gameId?: string;
 }
 
 export type PlanWarning =
@@ -73,42 +81,52 @@ export type PlanWarning =
 
 export type PlanBlock =
   | { kind: 'teams' }
-  /** More games than slots: nothing is placed. `lastDay` is the game time's last day ("has 65 by Aug 31"). */
+  /** Games each under one. */
+  | { kind: 'none' }
+  /** An odd division and an odd number: the even numbers either side (`below` is 0 when there is none). */
+  | { kind: 'odd'; teams: number; below: number; above: number }
+  /** More games than slots: nothing is placed. `lastDay` is the game time's last day ("has 39 by Aug 24"). */
   | { kind: 'short'; needed: number; have: number; lastDay: string | null }
+  /** More games each than the weeks allow at the weekly limit. */
+  | { kind: 'weeks'; most: number; weeks: number; limit: 1 | 2 }
   /** Enough slots, but the teams' days leave some games nowhere to go: `placed` of `needed` fit. */
   | { kind: 'crowded'; needed: number; placed: number };
-
-/** The time a slot is (weekday and clock, any facility): what "Saturday mornings" shares out. */
-export interface SlotTime { weekday: number; start: string }
 
 export interface GamePlan {
   /** Empty when blocked. */
   games: PlannedGame[];
   block: PlanBlock | null;
   warnings: PlanWarning[];
-  /** Games the choice makes, and the slots there are. */
+  /** Games the choice makes, and the slots from the first week on. */
   needed: number;
   slotCount: number;
-  /** Games each team plays (every team plays the same number). */
   gamesEach: number;
   /** The fewest and most home games any team has. */
   home: { min: number; max: number };
-  /** One team sits out each round (an odd number of teams). */
-  byes: boolean;
   /** The placed games' first and last club days, and the weeks between them (inclusive). */
   firstDay: string | null;
   lastDay: string | null;
   weeks: number;
-  /**
-   * The rarest time the games use (the thing worth sharing out — "Saturday mornings"): its weekday and earliest clock and the
-   * fewest and most of it any team gets, a time being a weekday and its part of the day. Null when the games use one only.
-   */
-  share: (SlotTime & { min: number; max: number }) | null;
+  /** The game time from the first week on: its first and last day. */
+  span: { first: string; last: string } | null;
+  /** The slots before the first week, which stay open, and their days. */
+  before: { slots: number; days: string[] };
+  /** The slots from the first week on that no game takes. */
+  open: { slots: number; first: { day: string; start: string } | null; last: { day: string; start: string } | null };
+  /** How often each pair meets, and how many opponents each team meets (of `of`). */
+  meetings: { min: number; max: number };
+  opponents: { min: number; max: number; of: number };
+  /** Weeks a team sits out, of the weeks with games; `perWeek` when every week has the same number sitting out; `weekday`
+   *  when every slot is on one weekday (a week is then said as that day: "each Saturday"). Null when nobody sits out. */
+  sitOut: { min: number; max: number; weeks: number; perWeek: number | null; weekday: number | null; backToBack: boolean } | null;
+  /** "One a week": every team plays in every week of the game time from the first week on, once. */
+  oneAWeek: boolean;
 }
 
 const BYE = '__bye';
 const byName = (a: string, b: string) => a.localeCompare(b, 'en-CA', { numeric: true });
-const timeKey = (s: Pick<GameTimeSlot, 'weekday' | 'start'>) => `${s.weekday}|${s.start}`;
+const overlaps = (a: Pick<GameTimeSlot, 'startsAt' | 'endsAt'>, b: Pick<GameTimeSlot, 'startsAt' | 'endsAt'>) =>
+  Date.parse(a.startsAt) < Date.parse(b.endsAt) && Date.parse(b.startsAt) < Date.parse(a.endsAt);
 
 /** The circle method: rounds of [a, b] pairings, every team meeting every other once; a bye's pairing is left out. */
 export function roundRobinRounds(teamIds: readonly string[]): [string, string][][] {
@@ -150,6 +168,79 @@ function balanceEnds(rounds: [string, string][][], teamIds: readonly string[]): 
   return rounds.map(pairs => pairs.map(([a, b]) => (hosts(index.get(a)!, index.get(b)!) ? [a, b] : [b, a]) as [string, string]));
 }
 
+/** A game to place: its two ends, its round (the earliest unfinished round goes first), and the game it moves, if any. */
+export interface PlanItem { home: string; away: string; round: number; gameId?: string }
+
+/**
+ * Every match-up for games each (the header's "games each"): whole passes of the round robin, every other one swapped, then
+ * part of one more. Even teams: the pass's first rounds. Odd teams: a ring, team i meeting the next k round it (k = half the
+ * games left), all in one round so the weeks decide who sits out. Then evened across the season (`evenEnds`).
+ */
+export function matchups(teamIds: readonly string[], gamesEach: number): PlanItem[] {
+  const n = teamIds.length;
+  if (n < 2 || gamesEach < 1) return [];
+  const base = balanceEnds(roundRobinRounds(teamIds), teamIds);
+  const per = n - 1;
+  const passes = Math.floor(gamesEach / per);
+  const rest = gamesEach - passes * per;
+  const items: PlanItem[] = [];
+  let round = 0;
+  const push = (h: string, a: string, swap: boolean) => items.push(swap ? { home: a, away: h, round } : { home: h, away: a, round });
+  for (let p = 0; p < passes; p++) {
+    for (const r of base) { for (const [h, a] of r) push(h, a, p % 2 === 1); round++; }
+  }
+  if (rest) {
+    if (n % 2 === 0) {
+      for (const r of base.slice(0, rest)) { for (const [h, a] of r) push(h, a, passes % 2 === 1); round++; }
+    } else {
+      for (let k = 1; k <= rest / 2; k++) for (let i = 0; i < n; i++) push(teamIds[i], teamIds[(i + k) % n], passes % 2 === 1);
+    }
+  }
+  evenEnds(items, teamIds);
+  return items;
+}
+
+/**
+ * Home and away across the season: while some team hosts at least three more (home minus away) than a team it reaches by a
+ * run of games it hosts, turn that run round (each team on the way keeps its count; the two ends move two each). Every
+ * improvement lowers the sum of squares, so it stops, and where the games connect the teams every team ends within one.
+ */
+function evenEnds(items: PlanItem[], teamIds: readonly string[]): void {
+  const d = new Map(teamIds.map(t => [t, 0]));
+  for (const g of items) { d.set(g.home, d.get(g.home)! + 1); d.set(g.away, d.get(g.away)! - 1); }
+  for (let guard = 0; guard < items.length * teamIds.length; guard++) {
+    let turned = false;
+    const low = Math.min(...d.values());
+    for (const s of [...teamIds].sort((a, b) => d.get(b)! - d.get(a)!)) {
+      if (d.get(s)! - low < 3) break;
+      // Breadth first along the games each team on the way hosts.
+      const via = new Map<string, number>([[s, -1]]);
+      const queue = [s];
+      let end = '';
+      while (queue.length && !end) {
+        const u = queue.shift()!;
+        for (let i = 0; i < items.length && !end; i++) {
+          const g = items[i];
+          if (g.home !== u || via.has(g.away)) continue;
+          via.set(g.away, i);
+          if (d.get(s)! - d.get(g.away)! >= 3) end = g.away; else queue.push(g.away);
+        }
+      }
+      if (!end) continue;
+      for (let at: string = end; at !== s;) {
+        const g = items[via.get(at)!];
+        [g.home, g.away] = [g.away, g.home];
+        at = g.away;
+      }
+      d.set(s, d.get(s)! - 2);
+      d.set(end, d.get(end)! + 2);
+      turned = true;
+      break;
+    }
+    if (!turned) return;
+  }
+}
+
 /** A game as the two team checks read it: its teams and its club day. */
 export interface DatedGame { homeTeamId: string; awayTeamId: string; day: string }
 
@@ -180,175 +271,351 @@ export function byesBackToBack(teamIds: readonly string[], games: readonly Dated
   return out;
 }
 
-const minutesOf = (clock: string) => {
-  const [h, m] = clock.split(':').map(Number);
-  return h * 60 + (m || 0);
-};
-const overlaps = (a: GameTimeSlot, b: GameTimeSlot) => Date.parse(a.startsAt) < Date.parse(b.endsAt) && Date.parse(b.startsAt) < Date.parse(a.endsAt);
+/** A game already on the schedule, as the arrangement counts it (Generate the rest: the season around the new games). */
+export interface PlacedGame { homeTeamId: string; awayTeamId: string; day: string; weekday: number; start: string; startsAt: string; endsAt: string; placeKey: string }
 
-/** THE PLAN: a division's games over its game time (the header says how). */
-export function planGames(p: { slots: readonly GameTimeSlot[]; teams: readonly GameTeam[]; through: Through }): GamePlan {
-  const teams = [...p.teams].sort((a, b) => byName(a.name, b.name) || a.id.localeCompare(b.id));
-  const slots = [...p.slots].sort((a, b) => a.startsAt.localeCompare(b.startsAt) || byName(a.place, b.place) || a.id.localeCompare(b.id));
-  const once = balanceEnds(roundRobinRounds(teams.map(t => t.id)), teams.map(t => t.id));
-  const rounds = p.through === 2 ? [...once, ...once.map(r => r.map(([h, a]) => [a, h] as [string, string]))] : once;
-  const needed = rounds.reduce((n, r) => n + r.length, 0);
-  const gamesEach = teams.length >= 2 ? (teams.length - 1) * p.through : 0;
-  const empty: Omit<GamePlan, 'block'> = {
-    games: [], warnings: [], needed, slotCount: slots.length, gamesEach, home: { min: 0, max: 0 },
-    byes: teams.length % 2 === 1, firstDay: null, lastDay: null, weeks: 0, share: null,
+/** How hard a week's arrangement looks before taking the best it found. */
+const ASSIGN_NODES = 4000;
+
+/**
+ * THE ARRANGEMENT (the header says how): the items into the slots, week by week, around `prior` games, the earliest
+ * unfinished round first. Generate the rest gives every item round 0, so there every item is equal.
+ * The same seed gives the same arrangement (mulberry32, `seededRandom`); seed 0 draws nothing that changes it.
+ */
+export function arrange(p: {
+  slots: readonly GameTimeSlot[];
+  items: readonly PlanItem[];
+  prior?: readonly PlacedGame[];
+  weekLimit: WeekLimit;
+  twiceInADayAllowed: boolean;
+  seed: number;
+}): { placed: { item: PlanItem; slot: GameTimeSlot }[]; left: PlanItem[] } {
+  const rnd = seededRandom(p.seed);
+  const jitter = p.seed ? 1.5 : 0;
+  const weeks = new Map<string, GameTimeSlot[]>();
+  for (const s of [...p.slots].sort((a, b) => a.startsAt.localeCompare(b.startsAt) || byName(a.place, b.place) || a.id.localeCompare(b.id))) {
+    const w = mondayOfDay(s.day);
+    const list = weeks.get(w);
+    if (list) list.push(s); else weeks.set(w, [s]);
+  }
+  const weekKeys = [...weeks.keys()].sort();
+
+  const n = new Map<string, number>();
+  const bump = (k: string) => n.set(k, (n.get(k) ?? 0) + 1);
+  const get = (k: string) => n.get(k) ?? 0;
+  const onDay = new Map<string, Pick<GameTimeSlot, 'startsAt' | 'endsAt'>[]>();
+  const lastWeek = new Map<string, number>();
+  const take = (t: string, s: Pick<PlacedGame, 'day' | 'weekday' | 'start' | 'startsAt' | 'endsAt' | 'placeKey'>, weekIndex: number | null) => {
+    bump(`w|${t}|${mondayOfDay(s.day)}`);
+    bump(`c|${t}|${s.start}`);
+    bump(`wc|${t}|${s.weekday}|${s.start}`);
+    bump(`p|${t}|${s.placeKey}`);
+    const k = `${t}|${s.day}`;
+    onDay.set(k, [...(onDay.get(k) ?? []), s]);
+    if (weekIndex != null) lastWeek.set(t, weekIndex);
   };
-  if (teams.length < 2) return { ...empty, block: { kind: 'teams' } };
+  for (const g of p.prior ?? []) { take(g.homeTeamId, g, null); take(g.awayTeamId, g, null); }
+
+  // The items in order: by round, the ties shuffled by the seed (seed 0 keeps the order made).
+  let pending = p.items.map((item, i) => ({ item, i, r: p.seed ? rnd() : i }))
+    .sort((a, b) => a.item.round - b.item.round || a.r - b.r).map(x => x.item);
+  const placed: { item: PlanItem; slot: GameTimeSlot }[] = [];
+  const teamsOf = (it: PlanItem) => [it.home, it.away];
+  const weekRoom = (t: string, week: string, extra: number) => p.weekLimit == null || get(`w|${t}|${week}`) + extra < p.weekLimit;
+  /** The team has no game that day (or, where twice in a day is allowed, none that overlaps): its placed games and `also`.
+   *  Builds no lists: the arrangement asks this many thousands of times a week. */
+  const freeIn = (t: string, slot: GameTimeSlot, also: readonly { item: PlanItem; slot: GameTimeSlot }[]) => {
+    const clashes = (s: Pick<GameTimeSlot, 'startsAt' | 'endsAt'>) => !p.twiceInADayAllowed || overlaps(s, slot);
+    for (const s of onDay.get(`${t}|${slot.day}`) ?? []) if (clashes(s)) return false;
+    for (const x of also) if (x.slot.day === slot.day && (x.item.home === t || x.item.away === t) && clashes(x.slot)) return false;
+    return true;
+  };
+  const fits = (it: PlanItem, slot: GameTimeSlot, also: readonly { item: PlanItem; slot: GameTimeSlot }[]) =>
+    freeIn(it.home, slot, also) && freeIn(it.away, slot, also);
+  const cost = (it: PlanItem, s: GameTimeSlot) =>
+    teamsOf(it).reduce((c, t) => c + 3 * get(`c|${t}|${s.start}`) + get(`wc|${t}|${s.weekday}|${s.start}`) + 2 * get(`p|${t}|${s.placeKey}`), 0)
+    + rnd() * jitter;
+
+  weekKeys.forEach((week, wi) => {
+    const ws = weeks.get(week)!;
+    if (!pending.length) return;
+    // 1. The week's games: the earliest round's first (and the next round's, so a short round still fills the week), teams
+    //    that sat out last week before the rest, no team past the weekly limit.
+    const low = Math.min(...pending.map(x => x.round));
+    const pool = pending.filter(x => x.round <= low + 1);
+    // Sat out last week: no game in the week before (games already on the schedule count; a team yet to play counts too).
+    const rested = (t: string) => (wi > 0 && get(`w|${t}|${weekKeys[wi - 1]}`) === 0 ? 1 : 0);
+    const order = pool.map((item, i) => ({ item, i, rest: rested(item.home) + rested(item.away) }))
+      .sort((a, b) => a.item.round - b.item.round || b.rest - a.rest || a.i - b.i).map(x => x.item);
+    const chosen: PlanItem[] = [];
+    const inWeek = (t: string) => chosen.filter(c => c.home === t || c.away === t).length;
+    for (const it of order) {
+      if (chosen.length >= ws.length) break;
+      if (teamsOf(it).every(t => weekRoom(t, week, inWeek(t)))) chosen.push(it);
+    }
+    // 2. Each chosen game a slot: the cheapest arrangement found (most constrained game first), a game that fits nowhere
+    //    left for a later week.
+    //    Each game's slots and their costs are worked out once for the week: nothing the walk does changes them (the counts
+    //    move only when the week is placed), so the walk checks only the slots used and the games it has placed.
+    const choices = chosen.map(it => ({
+      it, options: ws.filter(s => fits(it, s, [])).map(s => ({ s, c: cost(it, s) })).sort((a, b) => a.c - b.c),
+    })).sort((a, b) => a.options.length - b.options.length);
+    const byConstraint = choices.map(x => x.it);
+    const clear = (it: PlanItem, slot: GameTimeSlot, list: readonly { item: PlanItem; slot: GameTimeSlot }[]) => {
+      for (const x of list) {
+        if (x.slot.day !== slot.day || (x.item.home !== it.home && x.item.away !== it.home && x.item.home !== it.away && x.item.away !== it.away)) continue;
+        if (!p.twiceInADayAllowed || overlaps(x.slot, slot)) return false;
+      }
+      return true;
+    };
+    let best: { list: { item: PlanItem; slot: GameTimeSlot }[]; cost: number } = { list: [], cost: Infinity };
+    let nodes = 0;
+    const walk = (k: number, used: Set<string>, list: { item: PlanItem; slot: GameTimeSlot }[], c: number) => {
+      if (++nodes > ASSIGN_NODES) return;
+      if (list.length > best.list.length || (list.length === best.list.length && c < best.cost)) best = { list: [...list], cost: c };
+      // Nothing below can beat the best: too few games left to place more, or no more and already as dear (costs only add).
+      const most = list.length + (byConstraint.length - k);
+      if (k === byConstraint.length || most < best.list.length || (most === best.list.length && c >= best.cost)) return;
+      const it = byConstraint[k];
+      for (const o of choices[k].options) {
+        if (used.has(o.s.id) || !clear(it, o.s, list)) continue;
+        used.add(o.s.id);
+        list.push({ item: it, slot: o.s });
+        walk(k + 1, used, list, c + o.c);
+        list.pop();
+        used.delete(o.s.id);
+      }
+      if (list.length + (byConstraint.length - k - 1) >= best.list.length) walk(k + 1, used, list, c);
+    };
+    walk(0, new Set(), [], 0);
+    const week_ = [...best.list];
+    // 3. A slot still empty takes any game still to place that fits it and the weekly limit.
+    for (const s of ws) {
+      if (week_.some(x => x.slot.id === s.id)) continue;
+      const left = pending.filter(it => !week_.some(x => x.item === it));
+      const ok = left.filter(it => teamsOf(it).every(t => weekRoom(t, week, week_.filter(x => teamsOf(x.item).includes(t)).length)) && fits(it, s, week_));
+      if (!ok.length) continue;
+      const lowest = Math.min(...ok.map(it => it.round));
+      const pick = ok.filter(it => it.round === lowest).reduce((a, b) => (cost(b, s) < cost(a, s) ? b : a));
+      week_.push({ item: pick, slot: s });
+    }
+    for (const x of week_) {
+      for (const t of teamsOf(x.item)) take(t, x.slot, wi);
+      placed.push(x);
+    }
+    const done = new Set(week_.map(x => x.item));
+    pending = pending.filter(it => !done.has(it));
+  });
+  return { placed, left: pending };
+}
+
+/** The Mondays of the weeks holding these slots, in order. */
+export const weeksOf = (slots: readonly Pick<GameTimeSlot, 'day'>[]) => [...new Set(slots.map(s => mondayOfDay(s.day)))].sort();
+
+/** The even numbers either side of an odd one (0 when there is none below). */
+const evenAround = (g: number) => ({ below: g - 1 >= 2 ? g - 1 : 0, above: g + 1 });
+
+/** THE PLAN: a division's games over its game time for one choice and one seed (the header says how). */
+export function planGames(p: PlanChoice & {
+  slots: readonly GameTimeSlot[];
+  teams: readonly GameTeam[];
+  /** The season's rule (Schedule health's "A team can play twice in a day"). */
+  twiceInADayAllowed?: boolean;
+  seed?: number;
+}): GamePlan {
+  const seed = p.seed ?? 0;
+  const rnd = seededRandom(seed ^ 0x5bd1e995);
+  const named = [...p.teams].sort((a, b) => byName(a.name, b.name) || a.id.localeCompare(b.id));
+  // Seed 0 keeps the teams by name; another seed shuffles them (the circle then pairs them in another order).
+  const teams = seed ? named.map(t => ({ t, r: rnd() })).sort((a, b) => a.r - b.r).map(x => x.t) : named;
+  const ids = teams.map(t => t.id);
+  const all = [...p.slots].sort((a, b) => a.startsAt.localeCompare(b.startsAt) || a.id.localeCompare(b.id));
+  const firstWeek = p.firstWeek ?? (all[0] ? mondayOfDay(all[0].day) : null);
+  const slots = firstWeek ? all.filter(s => mondayOfDay(s.day) >= firstWeek) : all;
+  const beforeSlots = all.filter(s => !slots.includes(s));
+  const g = Math.floor(p.gamesEach);
+  const needed = ids.length >= 2 && g >= 1 ? (ids.length * g) / 2 : 0;
+  const empty: Omit<GamePlan, 'block'> = {
+    games: [], warnings: [], needed: Number.isInteger(needed) ? needed : Math.ceil(needed), slotCount: slots.length, gamesEach: g,
+    home: { min: 0, max: 0 }, firstDay: null, lastDay: null, weeks: 0,
+    span: slots.length ? { first: slots[0].day, last: slots[slots.length - 1].day } : null,
+    before: { slots: beforeSlots.length, days: [...new Set(beforeSlots.map(s => s.day))] },
+    open: { slots: slots.length, first: null, last: null },
+    meetings: { min: 0, max: 0 }, opponents: { min: 0, max: 0, of: Math.max(0, ids.length - 1) }, sitOut: null, oneAWeek: false,
+  };
+  if (ids.length < 2) return { ...empty, block: { kind: 'teams' } };
+  if (g < 1) return { ...empty, block: { kind: 'none' } };
+  if (ids.length % 2 === 1 && g % 2 === 1) return { ...empty, block: { kind: 'odd', teams: ids.length, ...evenAround(g) } };
   if (needed > slots.length) {
     return { ...empty, block: { kind: 'short', needed, have: slots.length, lastDay: slots.length ? slots[slots.length - 1].day : null } };
   }
+  const weekList = weeksOf(slots);
+  if (p.weekLimit != null && g > weekList.length * p.weekLimit) {
+    const most = weekList.length * p.weekLimit;
+    return { ...empty, block: { kind: 'weeks', most: ids.length % 2 === 1 && most % 2 === 1 ? most - 1 : most, weeks: weekList.length, limit: p.weekLimit } };
+  }
 
-  const used = new Set<string>();
-  const onDay = new Map<string, GameTimeSlot[]>(); // `${teamId}|${day}` → the team's slots that day
-  const timeCount = new Map<string, number>(); // `${teamId}|${weekday}|${start}` → games at that time
-  const games: PlannedGame[] = [];
-  const warnings: PlanWarning[] = [];
-  /** How many slots of each time the game time holds: the rarer a time, the earlier it is shared out in a round. */
-  const slotsOfTime = new Map<string, number>();
-  for (const s of slots) slotsOfTime.set(timeKey(s), (slotsOfTime.get(timeKey(s)) ?? 0) + 1);
-  const shareOf = (pair: readonly string[], slot: GameTimeSlot) =>
-    pair.reduce((n, t) => n + (timeCount.get(`${t}|${timeKey(slot)}`) ?? 0), 0);
-
-  type Pick = { slot: GameTimeSlot; pair: [string, string] };
-  /** A team's slots on a day: the ones placed already, and the round's picks so far. */
-  const dayOf = (picks: readonly Pick[], teamId: string, day: string) => [
-    ...(onDay.get(`${teamId}|${day}`) ?? []),
-    ...picks.filter(p => p.slot.day === day && p.pair.includes(teamId)).map(p => p.slot),
-  ];
-  const free = (picks: readonly Pick[], teamId: string, slot: GameTimeSlot, twice: boolean) => {
-    const mine = dayOf(picks, teamId, slot.day);
-    return twice ? !mine.some(s => overlaps(s, slot)) : mine.length === 0;
-  };
-  const fitsIn = (picks: readonly Pick[], pair: [string, string], slot: GameTimeSlot, twice: boolean) =>
-    free(picks, pair[0], slot, twice) && free(picks, pair[1], slot, twice);
-
-  rounds.forEach((pairs, r) => {
-    // 1. The round's slots: the earliest free ones, each with a game whose teams are free that day; then, only where the
-    //    slots leave no other way, twice in a day (never two slots at once).
-    const first: Pick[] = [];
-    let left = [...pairs];
-    let twiced = false;
-    for (const twice of [false, true]) {
-      for (const slot of slots) {
-        if (!left.length) break;
-        if (used.has(slot.id) || first.some(p => p.slot.id === slot.id)) continue;
-        const pair = left.find(g => fitsIn(first, g, slot, twice));
-        if (!pair) continue;
-        first.push({ slot, pair });
-        left = left.filter(g => g !== pair);
-        if (twice) twiced = true;
-      }
-    }
-    // 2. Share the round's times out: its rarest time first, each to the game whose teams have had it least. Kept only
-    //    when every game still finds a slot that way (and never when step 1 needed twice in a day).
-    let picks = first;
-    if (!twiced) {
-      const bySpread = [...first.map(p => p.slot)].sort((a, b) =>
-        slotsOfTime.get(timeKey(a))! - slotsOfTime.get(timeKey(b))! || a.startsAt.localeCompare(b.startsAt));
-      const shared: Pick[] = [];
-      let rest = first.map(p => p.pair);
-      for (const slot of bySpread) {
-        const fits = rest.filter(g => fitsIn(shared, g, slot, false));
-        if (!fits.length) break;
-        const pair = fits.reduce((best, g) => (shareOf(g, slot) < shareOf(best, slot) ? g : best));
-        shared.push({ slot, pair });
-        rest = rest.filter(g => g !== pair);
-      }
-      if (shared.length === first.length) picks = shared;
-    }
-    for (const { slot, pair } of picks) {
-      used.add(slot.id);
-      for (const t of pair) {
-        const k = `${t}|${slot.day}`;
-        onDay.set(k, [...(onDay.get(k) ?? []), slot]);
-        const tk = `${t}|${timeKey(slot)}`;
-        timeCount.set(tk, (timeCount.get(tk) ?? 0) + 1);
-      }
-      games.push({ slotId: slot.id, homeTeamId: pair[0], awayTeamId: pair[1], scheduledAt: slot.startsAt, endsAt: slot.endsAt, round: r + 1 });
-    }
+  const items = matchups(ids, g);
+  const { placed, left } = arrange({
+    slots, items, weekLimit: p.weekLimit, twiceInADayAllowed: !!p.twiceInADayAllowed, seed,
   });
-  if (games.length < needed) return { ...empty, block: { kind: 'crowded', needed, placed: games.length } };
+  if (left.length) return { ...empty, block: { kind: 'crowded', needed, placed: placed.length } };
 
-  games.sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt) || a.slotId.localeCompare(b.slotId));
+  const games: PlannedGame[] = placed
+    .map(({ item, slot }) => ({ slotId: slot.id, homeTeamId: item.home, awayTeamId: item.away, scheduledAt: slot.startsAt, endsAt: slot.endsAt, round: item.round + 1 }))
+    .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt) || a.slotId.localeCompare(b.slotId));
+  return { ...describe(games, slots, ids, g), block: null, before: empty.before, span: empty.span };
+}
+
+/** What a placed plan says (the step-2 lines and the check's facts). */
+function describe(games: PlannedGame[], slots: readonly GameTimeSlot[], ids: readonly string[], gamesEach: number): Omit<GamePlan, 'block' | 'before' | 'span'> {
   const slotOf = new Map(slots.map(s => [s.id, s]));
-  const days = games.map(g => slotOf.get(g.slotId)!.day);
-  const firstDay = days[0], lastDay = days[days.length - 1];
-  const weeks = Math.round((Date.parse(`${mondayOfDay(lastDay)}T00:00:00Z`) - Date.parse(`${mondayOfDay(firstDay)}T00:00:00Z`)) / (7 * 86_400_000)) + 1;
+  const days = games.map(x => slotOf.get(x.slotId)!.day);
+  const firstDay = days[0] ?? null, lastDay = days[days.length - 1] ?? null;
+  const weeks = firstDay && lastDay
+    ? Math.round((Date.parse(`${mondayOfDay(lastDay)}T00:00:00Z`) - Date.parse(`${mondayOfDay(firstDay)}T00:00:00Z`)) / (7 * 86_400_000)) + 1 : 0;
+  const homeCount = new Map(ids.map(t => [t, 0]));
+  for (const x of games) homeCount.set(x.homeTeamId, (homeCount.get(x.homeTeamId) ?? 0) + 1);
+  const homes = [...homeCount.values()];
 
-  const homeCount = new Map(teams.map(t => [t.id, 0]));
-  for (const g of games) homeCount.set(g.homeTeamId, homeCount.get(g.homeTeamId)! + 1);
-  const homeCounts = [...homeCount.values()];
+  const pk = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+  const pairs = new Map<string, number>();
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) pairs.set(pk(ids[i], ids[j]), 0);
+  for (const x of games) {
+    const k = pk(x.homeTeamId, x.awayTeamId);
+    if (pairs.has(k)) pairs.set(k, pairs.get(k)! + 1);
+  }
+  const meet = [...pairs.values()];
+  const met = ids.map(t => ids.filter(o => o !== t && pairs.get(pk(t, o))! > 0).length);
 
-  const dated = games.map(g => ({ homeTeamId: g.homeTeamId, awayTeamId: g.awayTeamId, day: slotOf.get(g.slotId)!.day }));
-  const teamIds = teams.map(t => t.id);
-  warnings.push(...twiceInADay(teamIds, dated), ...byesBackToBack(teamIds, dated));
-
-  const r = rarestTimeShare(games.map(g => ({ homeTeamId: g.homeTeamId, awayTeamId: g.awayTeamId, ...slotOf.get(g.slotId)! })), teamIds);
-  const share: GamePlan['share'] = r && { weekday: r.time.weekday, start: r.time.start, min: Math.min(...r.counts), max: Math.max(...r.counts) };
-
+  const dated = games.map(x => ({ homeTeamId: x.homeTeamId, awayTeamId: x.awayTeamId, day: slotOf.get(x.slotId)!.day }));
+  const gameWeeks = weeksOf(dated);
+  const played = new Map(ids.map(t => [t, new Set<string>()]));
+  for (const x of dated) for (const t of [x.homeTeamId, x.awayTeamId]) played.get(t)?.add(mondayOfDay(x.day));
+  const out = ids.map(t => gameWeeks.length - played.get(t)!.size);
+  const perWeekList = gameWeeks.map(w => ids.filter(t => !played.get(t)!.has(w)).length);
+  const weekdays = new Set(slots.map(s => s.weekday));
+  const warnings: PlanWarning[] = [...twiceInADay(ids, dated), ...byesBackToBack(ids, dated)];
+  const sitOut = Math.max(0, ...out) > 0 ? {
+    min: Math.min(...out), max: Math.max(...out), weeks: gameWeeks.length,
+    // The same number every week, the last aside (a season that ends part-way through a round: U10's last Saturday).
+    perWeek: new Set(perWeekList.slice(0, -1)).size === 1 && perWeekList[perWeekList.length - 1] >= perWeekList[0] ? perWeekList[0] : null,
+    weekday: weekdays.size === 1 ? [...weekdays][0] : null,
+    backToBack: warnings.some(w => w.kind === 'byes_back_to_back'),
+  } : null;
+  const used = new Set(games.map(x => x.slotId));
+  const open = slots.filter(s => !used.has(s.id));
+  const timeWeeks = weeksOf(slots);
+  const onePerWeek = ids.every(t => {
+    const c = new Map<string, number>();
+    for (const x of dated) if (x.homeTeamId === t || x.awayTeamId === t) c.set(mondayOfDay(x.day), (c.get(mondayOfDay(x.day)) ?? 0) + 1);
+    return timeWeeks.every(w => c.get(w) === 1);
+  });
   return {
-    games, block: null, warnings, needed, slotCount: slots.length, gamesEach,
-    home: { min: Math.min(...homeCounts), max: Math.max(...homeCounts) },
-    byes: teams.length % 2 === 1, firstDay, lastDay, weeks, share,
+    games, warnings, needed: games.length, slotCount: slots.length, gamesEach,
+    home: { min: Math.min(...homes), max: Math.max(...homes) }, firstDay, lastDay, weeks,
+    open: {
+      slots: open.length,
+      first: open[0] ? { day: open[0].day, start: open[0].start } : null,
+      last: open.length ? { day: open[open.length - 1].day, start: open[open.length - 1].start } : null,
+    },
+    meetings: { min: Math.min(...meet), max: Math.max(...meet) },
+    opponents: { min: Math.min(...met), max: Math.max(...met), of: ids.length - 1 },
+    sitOut, oneAWeek: onePerWeek,
   };
+}
+
+// ── STEP 2's CHOICES (S3·3, S3·4, S3·5) ───────────────────────────────────────────────────────────────────────────────
+
+/** One games-each choice the dropdown offers: every team once, twice, all the time holds ("one a week" when it is). */
+export interface GamesEachChoice { gamesEach: number; kind: 'once' | 'twice' | 'all' | 'week' }
+
+/** The most games each the time holds for these questions (the plain arrangement placing them all), 0 for none. */
+export function mostGamesEach(p: Omit<PlanChoice, 'gamesEach'> & { slots: readonly GameTimeSlot[]; teams: readonly GameTeam[]; twiceInADayAllowed?: boolean }): number {
+  const n = p.teams.length;
+  if (n < 2) return 0;
+  const from = p.firstWeek ? p.slots.filter(s => mondayOfDay(s.day) >= p.firstWeek!) : p.slots;
+  let top = Math.floor((2 * from.length) / n);
+  if (p.weekLimit != null) top = Math.min(top, weeksOf(from).length * p.weekLimit);
+  for (let g = top; g >= 1; g--) {
+    if (n % 2 === 1 && g % 2 === 1) continue;
+    if (!planGames({ ...p, gamesEach: g }).block) return g;
+  }
+  return 0;
 }
 
 /**
- * The rarest time a set of games uses, counted as it is SAID — a weekday and its part of the day ("Saturday mornings"), so two
- * Sunday-morning clocks are one time and games that are all Sunday mornings share nothing out (step 5's probe) — and how many of
- * those games each of `teamIds` plays, in that order. null when the games use fewer than two times: there is nothing to share.
+ * The dropdown's choices, fewest first (S3·4: only what fits, all the time holds included even when it is fewer than every
+ * team once), and the first of once and twice that does NOT fit, for the line that says what it would need.
  */
-export function rarestTimeShare(
-  games: { homeTeamId: string; awayTeamId: string; weekday: number; start: string }[], teamIds: string[],
-): { time: SlotTime; counts: number[] } | null {
-  const said = (s: SlotTime) => `${s.weekday}|${partOfDay(s.start)}`;
-  const used = new Map<string, SlotTime & { games: number }>();
-  const perTeam = new Map<string, number>(); // `${teamId}|${said}` → games at that time
-  for (const g of games) {
-    const k = said(g);
-    const was = used.get(k) ?? { weekday: g.weekday, start: g.start, games: 0 };
-    was.games += 1;
-    if (minutesOf(g.start) < minutesOf(was.start)) was.start = g.start;
-    used.set(k, was);
-    for (const t of [g.homeTeamId, g.awayTeamId]) perTeam.set(`${t}|${k}`, (perTeam.get(`${t}|${k}`) ?? 0) + 1);
+/** What the bigger choice would need (S3·4), and why the time doesn't hold it. */
+export type BiggerNeeds = { kind: 'once' | 'twice'; gamesEach: number; slots: number }
+  & ({ why: 'slots' } | { why: 'crowded'; fit: number } | { why: 'weeks'; fit: number; limit: 1 | 2 });
+
+export function gamesEachChoices(p: Omit<PlanChoice, 'gamesEach'> & { slots: readonly GameTimeSlot[]; teams: readonly GameTeam[]; twiceInADayAllowed?: boolean }): {
+  choices: GamesEachChoice[]; most: number; needs: BiggerNeeds | null;
+} {
+  const n = p.teams.length;
+  const most = mostGamesEach(p);
+  const choices: GamesEachChoice[] = [];
+  let needs: BiggerNeeds | null = null;
+  for (const [kind, g] of [['once', n - 1], ['twice', 2 * (n - 1)]] as const) {
+    if (g < 1) continue;
+    if (g <= most && !planGames({ ...p, gamesEach: g }).block) {
+      if (g < most) choices.push({ gamesEach: g, kind });
+    } else if (!needs) {
+      // Why it doesn't fit, so the line says the real reason: too few slots, two games in a day, or the weekly limit.
+      const block = planGames({ ...p, gamesEach: g }).block;
+      needs = block?.kind === 'crowded' ? { kind, gamesEach: g, slots: (n * g) / 2, why: 'crowded', fit: block.placed }
+        : block?.kind === 'weeks' ? { kind, gamesEach: g, slots: (n * g) / 2, why: 'weeks', fit: block.most, limit: block.limit }
+          : { kind, gamesEach: g, slots: (n * g) / 2, why: 'slots' };
+    }
   }
-  if (used.size < 2) return null;
-  const rarest = [...used.values()].sort((a, b) => a.games - b.games || a.weekday - b.weekday || minutesOf(a.start) - minutesOf(b.start))[0];
-  return { time: { weekday: rarest.weekday, start: rarest.start }, counts: teamIds.map(t => perTeam.get(`${t}|${said(rarest)}`) ?? 0) };
+  if (most > 0) {
+    const once = n - 1, twice = 2 * (n - 1);
+    const plan = planGames({ ...p, gamesEach: most });
+    choices.push({ gamesEach: most, kind: most === once ? 'once' : most === twice ? 'twice' : plan.oneAWeek ? 'week' : 'all' });
+  }
+  return { choices, most, needs };
 }
 
-// ── THE WINDOW AND THE ROUTE (9d-2a step 5, frames c1–c4, k3, k4) ────────────────────────────────────────────────────
+/** Where step 2 opens (S3·3): the division's plan when it has one, else all the time holds. */
+export const openingGamesEach = (plan: number | null, most: number) => (plan != null && plan > 0 ? plan : most);
 
-/** The part of a day a clock starts in. */
-export const partOfDay = (clock: string) => (minutesOf(clock) < 12 * 60 ? 'morning' : minutesOf(clock) < 17 * 60 ? 'afternoon' : 'evening');
+// ── THE WINDOW AND THE ROUTE ────────────────────────────────────────────────────────────────────────────────────────────
 
-/** The rarest time, said: "Saturday mornings" (one: "Saturday morning"). */
-export const primeTimeWords = (t: SlotTime, n = 2) =>
-  `${weekdayOne(t.weekday)} ${partOfDay(t.start)}${n === 1 ? '' : 's'}`;
-
-/** A plan as the window reads it (its games stay on the server until the check). */
+/** A plan as the window reads it (its games stay on the server until the drafts). */
 export type PlanSummary = Omit<GamePlan, 'games' | 'warnings'> & { placed: number };
 export function summaryOf(p: GamePlan): PlanSummary {
-  return {
-    block: p.block, needed: p.needed, slotCount: p.slotCount, gamesEach: p.gamesEach, home: p.home, byes: p.byes,
-    firstDay: p.firstDay, lastDay: p.lastDay, weeks: p.weeks, share: p.share, placed: p.games.length,
-  };
+  const rest: Partial<GamePlan> = { ...p };
+  delete rest.games;
+  delete rest.warnings;
+  return { ...(rest as Omit<GamePlan, 'games' | 'warnings'>), placed: p.games.length };
 }
 
-/** Step 2's read (`step: 'plan'`): both choices, so the dropdown's counts and the hints are exact as it changes. */
+/** A week First games offers: its Monday, and the first day in it the game time holds (the drawing's "Week of Jun 1"). */
+export interface FirstWeek { monday: string; day: string }
+export function firstWeeksOf(slots: readonly GameTimeSlot[]): FirstWeek[] {
+  const out = new Map<string, string>();
+  for (const s of [...slots].sort((a, b) => a.day.localeCompare(b.day))) if (!out.has(mondayOfDay(s.day))) out.set(mondayOfDay(s.day), s.day);
+  return [...out].map(([monday, day]) => ({ monday, day }));
+}
+
+/** Step 2's read (`step: 'plan'`): the choices and the chosen plan, from the same read as the drafts. */
 export interface GeneratePlanReply {
-  once: PlanSummary;
-  twice: PlanSummary;
-  /** Every game slot's length in minutes, or null when they differ (the foot then says "the length of its slot"). */
+  choice: PlanChoice;
+  choices: GamesEachChoice[];
+  most: number;
+  needs: BiggerNeeds | null;
+  weeks: FirstWeek[];
+  plan: PlanSummary;
+  /** The division's games per team, set in Schedule health (or by a saved draft); null when none. */
+  divisionPlan: number | null;
+  /** Every game slot's length in minutes, or null when they differ. */
   slotMinutes: number | null;
 }
 
-/** One thing to look at (c3's warning state): the plan's own two, and the two the club's records answer. */
+/** One thing to look at: the plan's own two, and the two the club's records answer. */
 export type GenerateWarning =
   | PlanWarning
   /** `permitId`: the permit the line is about, for "See the permit" (step 7); null when it is about several. */
@@ -357,44 +624,66 @@ export type GenerateWarning =
   /** The club's records could not be read, so the check could not look: it says so rather than reading clean. */
   | { kind: 'unread'; what: 'permit' | 'schedule' };
 
-/** A game as "See the games" lists it. */
-export interface CheckedGame { homeTeamId: string; awayTeamId: string; scheduledAt: string; endsAt: string; place: string }
+/** A draft's game as the window reads it: the slot, the teams, the time and the place (By week, and health's input). */
+export interface DraftGame {
+  slotId: string;
+  homeTeamId: string;
+  awayTeamId: string;
+  scheduledAt: string;
+  endsAt: string;
+  place: string;
+  venueId: string;
+  facilityId: string | null;
+  sectionMask?: number;
+  /** A game it moves (Generate the rest); absent on a new game. */
+  gameId?: string;
+}
 
-/** The check's answer (`step: 'check'`). Blocked: no games, no warnings. */
-export interface GenerateCheckReply {
+/** One draft: its key (the seed), what it is (the fingerprint the save compares), its score, its games and its own warnings. */
+export interface GenerateDraft { seed: number; fingerprint: string; score: number; games: DraftGame[]; warnings: GenerateWarning[] }
+
+/** The drafts step's answer (`step: 'drafts'`). Blocked: no drafts. */
+export interface GenerateDraftsReply {
+  choice: PlanChoice;
   plan: PlanSummary;
-  games: CheckedGame[];
-  warnings: GenerateWarning[];
-  /** The planned games' Schedule health (lib/league-schedule-health.ts), or null when blocked. */
-  health: number | null;
-  /** What the check showed, as one short key (`planFingerprint`): Save sends it back and refuses when the plan it re-works is not that one. */
-  fingerprint: string;
+  drafts: GenerateDraft[];
+  /** Warnings every draft shown has (the club's permit, a booking): one notice above the cards. */
+  shared: GenerateWarning[];
+  /** The page of three (0 first) and whether "Three more drafts" has more to give. */
+  page: number;
+  more: boolean;
 }
 
 /**
  * A plan as one short key — each game's slot, teams and time, in order — so Save can tell whether the plan it re-works is the one
- * the check showed. The slots alone would miss a team renamed, added or removed (the pairings shift) or a slot moved under the
- * same id. Not a secret: a stale-screen guard, so a plain 32-bit hash is enough.
+ * the drafts showed. Not a secret: a stale-screen guard, so a plain 32-bit hash is enough.
  */
-export function planFingerprint(games: readonly Pick<PlannedGame, 'slotId' | 'homeTeamId' | 'awayTeamId' | 'scheduledAt' | 'endsAt'>[]): string {
+export function planFingerprint(games: readonly Pick<PlannedGame, 'slotId' | 'homeTeamId' | 'awayTeamId' | 'scheduledAt' | 'endsAt' | 'gameId'>[]): string {
   let h = 0x811c9dc5;
-  for (const ch of games.map(g => `${g.slotId}|${g.homeTeamId}|${g.awayTeamId}|${g.scheduledAt}|${g.endsAt}`).join(';')) {
+  for (const ch of games.map(g => `${g.slotId}|${g.homeTeamId}|${g.awayTeamId}|${g.scheduledAt}|${g.endsAt}|${g.gameId ?? ''}`).join(';')) {
     h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
   }
   return `${games.length}-${h.toString(16)}`;
 }
 
+// ── Generate the rest’s replies (S3·7) ──
+/** A game still to be played, as step 1 lists it. */
+export interface RestItemView { gameId: string | null; homeTeamId: string; awayTeamId: string; what: 'postponed' | 'cancelled' | 'new'; wasOn: string | null }
+
+/** Step 1's read (`step: 'rest'`). */
+export interface GenerateRestReply {
+  plan: number;
+  items: RestItemView[];
+  open: { slotId: string; startsAt: string; endsAt: string; place: string }[];
+  /** Teams owed a game with nobody left to play it. */
+  unpaired: string[];
+  published: boolean;
+}
+
+export interface RestDraftsReply { plan: number; drafts: GenerateDraft[]; shared: GenerateWarning[]; page: number; more: boolean }
+
 /** Save's answer (`step: 'save'`): the count, and the permit's lines for the games outside it (the shipped after-save). */
 export interface GenerateSaveReply { saved: number; permitLines: string[] }
-
-/** The step-2 hint's sentences, each only when it applies (the copy file's "Step 2 hint"). */
-export function matchupHints(teams: number, plan: PlanSummary): string[] {
-  const out = [teams % 2 === 0 ? GENERATE_WORDS.noByes(teams) : GENERATE_WORDS.byes(teams)];
-  if (plan.block) return out;
-  out.push(GENERATE_WORDS.homeBalanced(plan.home.min, plan.home.max));
-  if (plan.share && plan.share.max - plan.share.min <= 1) out.push(GENERATE_WORDS.shared(primeTimeWords(plan.share)));
-  return out;
-}
 
 /** A warning, said. `team` names a team by id. */
 export function warningWords(w: GenerateWarning, division: string, team: (id: string) => string): string {
@@ -408,33 +697,58 @@ export function warningWords(w: GenerateWarning, division: string, team: (id: st
   }
 }
 
-/** "Jun 1 – Aug 7" (the year once, at the end, when `withYear`). */
+/** A warning's identity, to tell the shared ones from a draft's own. */
+export const warningKey = (w: GenerateWarning) => JSON.stringify(w);
+
+/** "Jun 1 to Aug 24" (the year once, at the end, when `withYear`). */
 export function spanWords(first: string, last: string, withYear = false): string {
   const b = formatStoredDate(last, { withYear });
-  return first === last ? b : `${formatStoredDate(first, { withYear: false })} – ${b}`;
+  return first === last ? b : `${formatStoredDate(first, { withYear: false })} to ${b}`;
+}
+
+const day = (d: string) => formatStoredDate(d, { withYear: false });
+const listAnd = (xs: readonly string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const range = (a: number, b: number) => (a === b ? `${a}` : b - a === 1 ? `${a} or ${b}` : `${a} to ${b}`);
+const timesWord = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
+/** "Every team meets every other team once or twice" — step 2's line and a draft card's, one wording (no full stop). */
+const meetsWords = (min: number, max: number) =>
+  `Every team meets every other team ${min === max ? timesWord(min) : max - min === 1 && max <= 2 ? `${timesWord(min)} or ${timesWord(max)}` : `${range(min, max)} times`}`;
+
+/** Step 2's lines under the questions (the drawing's tab 1 note 5): the slots, how often teams meet, who sits out. */
+export function questionLines(p: PlanSummary, teams: number): string[] {
+  const W = GENERATE_WORDS;
+  if (p.block || !p.span) return [];
+  const out: string[] = [];
+  let slotsLine = W.slotsLine(p.placed, p.slotCount, spanWords(p.span.first, p.span.last));
+  slotsLine += ' ' + (p.open.slots === 0 ? W.leftNone
+    : p.open.slots === 1 && p.open.first ? W.leftOne(day(p.open.first.day), formatTime(p.open.first.start))
+      : W.leftMany(p.open.slots, spanWords(p.open.first!.day, p.open.last!.day)));
+  if (p.before.slots) slotsLine += ' ' + W.before(p.before.slots, p.before.days.length <= 3 ? listAnd(p.before.days.map(day)) : null, p.before.days[0] ? day(p.before.days[p.before.days.length - 1]) : '');
+  out.push(slotsLine);
+  out.push(p.meetings.min === 0 ? W.opponents(range(p.opponents.min, p.opponents.max), p.opponents.of) : W.meets(p.meetings.min, p.meetings.max));
+  out.push(p.sitOut ? W.sitOut(teams, p.sitOut) : W.noByes(teams));
+  return out;
 }
 
 /**
- * Words. Settled: HOUSE_LEAGUE_STAGE9D2_11B_COPY.md "Generate games, step 1", "When there is nothing to give (k4)" and
- * "Stage 9d-2a" c. [build] marks a word the build chose where nothing was settled.
+ * Words. Settled: HOUSE_LEAGUE_STAGE9D2_11B_COPY.md "Generate games, step 1", "When there is nothing to give (k4)"; Stage 3's
+ * drawing (SCHEDULING_STAGE3_DRAWINGS.html) for the questions, the drafts, Start over and Generate the rest, through
+ * /marketing at the stage's close. [build] marks a word the build chose where nothing was drawn.
  */
 export const GENERATE_WORDS = {
-  eyebrow: (season: string, step: 1 | 2) => `${season} · step ${step} of 2`,
-  checkedEyebrow: (season: string) => `${season} · checked`,
+  // dot-join-ok: the window's quiet eyebrow, two items (the season, the step), as every stepped window's
+  eyebrow: (season: string, step: 1 | 2 | 3) => `${season} · step ${step} of 3`,
   titleTime: 'Generate games: when and where',
-  titleMatchups: 'Generate games: match-ups',
   division: 'Division',
   teams: (n: number) => pluralize(n, 'team'),
   // Step 1 (c1)
   gameTime: (division: string) => `${possessive(division)} game time · from house league’s time`,
   gamesAWeek: (n: number) => `${pluralize(n, 'game slot')} a week`,
-  /** [build] the drawn "65 game slots in all", after the source's dates. */
   slotsInAll: (dates: string, n: number) => `${dates} · ${pluralize(n, 'game slot')} in all.`,
   changeIt: 'Change it in House league’s time',
   eachGame: (minutes: number) => `Each game is ${minutes} minutes, the length of a slot.`,
-  /** [build] slots of different lengths. */
   eachGameMixed: 'Each game is the length of its slot.',
-  next: 'Next: match-ups',
+  next: 'Next: how many, and when',
   cancel: 'Cancel',
   back: 'Back',
   close: 'Close',
@@ -444,75 +758,160 @@ export const GENERATE_WORDS = {
   slots: (n: number) => pluralize(n, 'slot'),
   notOffered: 'Time already given to a division isn’t offered. Need only part of it, such as one facility? ',
   divideFirst: 'Divide it in House league’s time first',
-  /** The lime on the give-time step (S1·8, W23) and its footer (W24). */
   giveTime: (division: string) => `Give ${division} this time`,
   givenFoot: (division: string) => `This time goes to ${division} as soon as you give it. The rest stays not given.`,
   giving: 'Giving…',
-  // Nothing to give (k4); the club's own sentences are LEAGUE_TIME_WORDS'. ⚖ 13c C6 = A: no "in Schedules" (a door the
-  // reader of this sentence cannot open).
   noneLeftLeagueAdmin: 'House league has no time left to give. An owner or an admin gives house league its time.',
   takeBack: 'Take time back from another division',
   noneLeftClubHint: 'Give it more from one of the club’s permits, then come back here.',
   nothingSaved: 'Nothing is saved.',
-  // Step 2 (c2)
-  everyTeam: (division: string) => `${division} · every team plays every other team`,
-  once: 'Once',
-  twice: 'Twice',
-  counts: (each: number, total: number) => `${pluralize(each, 'game')} each · ${pluralize(total, 'game')}`,
-  noByes: (teams: number) => `${teams} teams: every team plays each round.`,
-  byes: (teams: number) => `${teams} teams: one team sits out each round, never two rounds running.`,
-  homeBalanced: (a: number, b: number) =>
-    `Home and away are balanced for you: ${a === b ? pluralize(a, 'home game') : `${a} or ${pluralize(b, 'home game')}`} each.`,
-  shared: (prime: string) => `${prime} are shared out evenly.`,
-  stepFoot: (n: number, slots: number, span: string) => `${pluralize(n, 'game')} in ${pluralize(slots, 'slot')}, ${span}. No games are saved yet.`,
-  /** [build] a choice that doesn't fit: no span (the check says why). */
-  stepFootBlocked: 'No games are saved yet.',
-  check: 'Check the games',
-  checking: 'Checking…',
-  checkFailed: 'The check didn’t finish. Your choices are kept.',
+  nothingSavedYet: 'Nothing is saved yet.',
+  // Step 2: how many, and when (tabs 1 and 2)
+  titleQuestions: 'Generate games: how many, and when',
+  eachTeamPlays: 'Each team plays',
+  choice: (c: GamesEachChoice) => `${pluralize(c.gamesEach, 'game')}, ${
+    c.kind === 'once' ? 'every team once' : c.kind === 'twice' ? 'every team twice' : c.kind === 'week' ? 'one a week' : 'the most the time holds'}`,
+  another: 'Another number',
+  gamesEachField: 'Games each',
+  firstGames: 'First games',
+  weekOf: (d: string) => `Week of ${day(d)}`,
+  inAWeek: 'In one week, a team plays',
+  limit: (l: WeekLimit) => (l == null ? 'No limit' : `${pluralize(l, 'game')} at most`),
+  slotsLine: (games: number, slots: number, span: string) => `${pluralize(games, 'game')} in ${pluralize(slots, 'game slot')}, ${span}.`,
+  leftNone: 'No slot is left open for a make-up.',
+  /** Ends once: the clock already ends in "a.m." or "p.m.". */
+  leftOne: (d: string, time: string) => `1 slot is left open, ${d} at ${time}${time.endsWith('.') ? '' : '.'}`,
+  leftMany: (n: number, span: string) => `${n} slots are left open, ${span}.`,
+  /** The slots before the first week: their days when there are three or fewer, else up to the last one's day. */
+  before: (n: number, days: string | null, lastDay: string) =>
+    (n === 1 ? `The game slot before the first week, on ${days ?? lastDay}, stays open.`
+      : days ? `The ${n} game slots before the first week, on ${days}, stay open.` : `The ${n} game slots before the first week, up to ${lastDay}, stay open.`),
+  meets: (min: number, max: number) => `${meetsWords(min, max)}.`,
+  opponents: (met: string, of: number) => `Each team meets ${met} of its ${pluralize(of, 'opponent')}.`,
+  noByes: (teams: number) => `${teams} teams: no byes.`,
+  sitOut: (teams: number, s: NonNullable<GamePlan['sitOut']>) => {
+    const each = s.weekday != null ? weekdayOne(s.weekday) : 'week';
+    const who = s.perWeek === 1 ? `one team sits out each ${each}` : s.perWeek ? `${s.perWeek} teams sit out each ${each}` : 'teams take turns sitting out';
+    return `${teams} teams: ${who}${s.backToBack ? '' : ', never two in a row'}. Each team sits out ${range(s.min, s.max)} of the ${pluralize(s.weeks, 'week')}.`;
+  },
+  /** S3·4: what the bigger choice would need, the door to more time inside the sentence. */
+  /** [build] the time has the slots, but not without a team playing twice in a day. */
+  needsCrowded: (kind: 'once' | 'twice', games: number, fit: number) =>
+    `Every team ${kind} is ${pluralize(games, 'game')}, and only ${fit} fit without a team playing twice in a day.`,
+  /** [build] the weekly limit holds fewer. */
+  needsWeeks: (kind: 'once' | 'twice', limit: 1 | 2, division: string, most: number) =>
+    `Every team ${kind} needs more than ${pluralize(limit, 'game')} a week: at that, ${possessive(division)} game time holds ${pluralize(most, 'game')} each.`,
+  needs: (kind: 'once' | 'twice', slots: number, division: string, have: number) =>
+    `Every team ${kind} needs ${pluralize(slots, 'game slot')}. ${possessive(division)} game time has ${have}.`,
+  generateDrafts: 'Generate drafts',
+  makingDrafts: 'Making drafts…',
+  draftsFailed: 'The drafts didn’t finish. Your choices are kept.',
   tryAgain: 'Try again',
-  // The check, passing (c3)
-  ready: (n: number) => `Ready to save: ${pluralize(n, 'game')}`,
-  span: (span: string, weeks: number) => `${span} · ${pluralize(weeks, 'week')}`,
-  everyTeamPlays: (games: number, a: number, b: number) => `Every team plays ${pluralize(games, 'game')}, ${a === b ? a : `${a} or ${b}`} at home.`,
-  everyTeamGets: (min: number, max: number, t: SlotTime) =>
-    `Every team gets ${min === max ? min : `${min} or ${max}`} ${primeTimeWords(t, max)}.`,
-  health: (score: number) => `Schedule health ${score}.`,
-  seeGames: (n: number) => `See the ${pluralize(n, 'game')}`,
-  /** 9d-2b: only a draft division generates (9d2·11), so a Save goes into the draft. */
-  passFoot: (n: number, division: string) =>
-    `Saving puts ${n === 1 ? 'this game' : `these ${n} games`} in ${possessive(division)} draft. Nobody sees them until you publish.`,
+  // The blocking notices (tab 2)
+  blockShort: (n: number, division: string, have: number, last: string | null) =>
+    `That is ${pluralize(n, 'game')}, and ${possessive(division)} game time has ${pluralize(have, 'game slot')}${last ? ` by ${last}` : ''}.`,
+  shortHint: (division: string, most: number) => (most > 0 ? `Give ${division} more time, or choose ${pluralize(most, 'game')} or fewer.` : `Give ${division} more time.`),
+  blockOdd: (teams: number) => `With ${teams} teams, every team plays the same number of games only when the number is even.`,
+  oddHint: (below: number, above: number) => (below ? `Choose ${below} or ${above} games each.` : `Choose ${above} games each.`),
+  /** [build] the weekly limit holds fewer. */
+  blockWeeks: (limit: 1 | 2, division: string, most: number) =>
+    `At ${pluralize(limit, 'game')} a week, ${possessive(division)} game time holds ${pluralize(most, 'game')} each.`,
+  weeksHint: 'Choose fewer games, or let a team play more games in a week.',
+  blockCrowded: (placed: number, n: number) => `Only ${placed} of the ${n} games fit without a team playing twice in a day.`,
+  blockTeams: (division: string) => `${division} needs at least 2 teams.`,
+  blockNone: 'Choose at least 1 game each.',
+  giveMoreTime: (division: string) => `Give ${division} more time`,
+  // Step 3: the drafts (tab 3)
+  titleDrafts: 'Generate games: choose a draft',
+  draftName: (i: number) => ['Best overall', 'Another mix', 'A third mix', 'A fourth mix', 'A fifth mix', 'A sixth mix'][i] ?? `Mix ${i + 1}`,
+  threeMore: 'Three more drafts',
+  byTeam: 'By team', byWeek: 'By week', whoPlaysWhom: 'Who plays whom', readDraft: 'Read the draft',
+  /** By week's door: "Show the other 11 Tuesdays" when every game day is one weekday, else days. */
+  showDays: (n: number, weekday: number | null) => `Show the other ${weekday != null ? `${n} ${weekdayOne(weekday)}${n === 1 ? '' : 's'}` : pluralize(n, 'day')}`,
+  plays: (g: number, oneAWeek: boolean) => `Every team plays ${pluralize(g, 'game')}${oneAWeek ? ', one a week' : ''}`,
+  atHome: (min: number, max: number) => `${range(min, max)} games at home`,
+  atTime: (min: number, max: number, time: string) => `${range(min, max)} games each at ${time}`,
+  onPlace: (min: number, max: number, place: string) => `${range(min, max)} games each on ${place}`,
+  /** The card's line: step 2's sentence, no full stop. */
+  meetsLine: (min: number, max: number) => meetsWords(min, max),
+  opens: (home: string, away: string) => `Opens with ${home} vs ${away}`,
+  sharedLead: (w: string) => `Every draft has this: ${w}`,
+  changedLead: (division: string) => `${possessive(division)} game time changed while you were choosing.`,
+  changedRest: (division: string) => `These drafts are made again on the time ${division} has now. Nothing is saved yet.`,
+  /** The statement under the chosen draft (c12). */
+  saveLead: (n: number, division: string) =>
+    `Saving puts ${n === 1 ? 'this game' : `these ${n} games`} in ${possessive(division)} draft. Nobody sees ${n === 1 ? 'it' : 'them'} until you publish.`,
+  saveRest: (g: number, division: string) =>
+    `It also sets ${possessive(division)} plan to ${pluralize(g, 'game')} each. On the Schedule tab you can read every week and move a game. While ${division} is a draft, Start over is in Tools.`,
   save: (n: number) => `Save ${pluralize(n, 'game')}`,
   saving: 'Saving…',
   saved: (n: number) => `Saved ${pluralize(n, 'game')} as a draft. Publish when you’re ready.`,
-  // The check, warning
-  warnTitle: (n: number, k: number) => `${pluralize(n, 'game')}, with ${pluralize(k, 'thing')} to look at`,
+  // The warnings
   warnPermit: (division: string, venue: string) => `${possessive(division)} game time is outside the club’s permit for ${venue}.`,
-  /** Ends once: the booking's clock already ends in "a.m." or "p.m.". */
   warnBooking: (division: string, place: string, other: string) =>
     `${possessive(division)} game time overlaps a booking at ${place}: ${other}${other.endsWith('.') ? '' : '.'}`,
-  /** [marketing] drafts: the check could not read the club's records, so it says it did not look (never "passes"). */
   warnPermitUnread: 'We couldn’t check the club’s permit just now, so this game time may be outside it.',
   warnScheduleUnread: 'We couldn’t check the club’s schedule just now, so this game time may overlap another booking.',
-  warnTwice: (team: string, day: string) => `${team} plays twice on ${day}.`,
+  warnTwice: (team: string, d: string) => `${team} plays twice on ${d}.`,
   warnByes: (team: string, a: string, b: string) => `${team} has no game two weeks running, the weeks of ${a} and ${b}.`,
-  elsePasses: 'Everything else passes',
-  warnFoot: 'You can save now and sort it out later.',
-  // The check, blocking
-  blockTitle: (division: string) => `This doesn’t fit ${possessive(division)} time`,
-  blockShort: (n: number, division: string, have: number, last: string | null) =>
-    `${pluralize(n, 'game')} ${n === 1 ? 'needs' : 'need'} ${pluralize(n, 'slot')}. ${possessive(division)} game time has ${have}${last ? ` by ${last}` : ''}.`,
-  /** [build] enough slots, but a team would be in two places at once. */
-  blockCrowded: (placed: number, n: number) => `Only ${placed} of the ${n} games fit without a team playing two games at once.`,
-  /** [build] fewer than two teams (a division like that isn't listed; this is a race). */
-  blockTeams: (division: string) => `${division} needs at least 2 teams.`,
-  blockHint: (division: string, twice: boolean) => `Give ${division} more time${twice ? ', or play every team once' : ''}.`,
-  giveMoreTime: (division: string) => `Give ${division} more time`,
   // Refusals and the division list
-  /** [build] Save found the game time changed since the check. */
-  changed: (division: string) => `${possessive(division)} game time changed while you were looking. Check the games again.`,
-  /** [build] the division got games since the window opened (another tab, another admin). */
-  hasGames: (division: string) => `${division} has games now. Add more one at a time, with Add.`,
+  changed: (division: string) => `${possessive(division)} game time changed while you were choosing. Choose again.`,
+  hasGames: (division: string) => `${division} has games now. Add more one at a time, with Add. While it’s a draft, you can also start it over from Tools.`,
   noneLeft: 'Every division already has games. Add more one at a time, with Add.',
   failed: 'That didn’t save. Try again.',
+  // Start over (tab 4, S3·6)
+  startOver: (division: string) => `Start ${division} over…`,
+  startOverTitle: (division: string) => `Start ${division} over?`,
+  startOverBody: (n: number, division: string) =>
+    `This removes ${possessive(division)} ${pluralize(n, 'game')}. Nobody has seen ${n === 1 ? 'it' : 'them'}: ${possessive(division)} schedule isn’t published.`,
+  startOverHint: (division: string) =>
+    `Its practices, its teams and its game time stay as they are. Generate games is offered for ${division} again straight after.`,
+  /** Owner 2026-11-28 (/dba Finding #58): a played game's score goes with it, so the question says so. */
+  startOverScored: (scored: number, games: number) =>
+    (scored === games ? (games === 1 ? 'It has a score, which goes too.' : 'They all have scores, which go too.')
+      : `${scored} of them ${scored === 1 ? 'has a score, which goes' : 'have scores, which go'} too.`),
+  cantUndo: 'This can’t be undone.',
+  remove: (n: number) => `Remove ${pluralize(n, 'game')}`,
+  removing: 'Removing…',
+  removed: (n: number, division: string) => `Removed ${possessive(division)} ${pluralize(n, 'game')}.`,
+  startOverPublished: (division: string) => `${possessive(division)} schedule is published, so its games are cancelled one at a time, not removed.`,
+  // Generate the rest (tab 5, S3·7, S3·8)
+  rest: 'Generate the rest',
+  // dot-join-ok: the window's quiet eyebrow, two items (the season, the step), as every stepped window's
+  restEyebrow: (season: string, step: 1 | 2) => `${season} · step ${step} of 2`,
+  restTitle: (division: string) => `Generate the rest: ${division}`,
+  restDraftsTitle: 'Generate the rest: choose a draft',
+  restPlan: (division: string, g: number) => `${possessive(division)} plan is ${pluralize(g, 'game')} each.`,
+  restStill: (n: number) => (n === 1 ? 'This game is still to be played.' : `These ${n} games are still to be played.`),
+  restGame: 'Game', restWhat: 'What happened', restWas: 'Was on',
+  restPostponed: 'Postponed, waiting for a date',
+  restCancelled: 'Cancelled, no make-up yet',
+  /** [build] a match-up the raised plan adds. */
+  restNew: 'A new match-up',
+  restNoDate: 'No date yet',
+  restOpenTitle: (division: string) => `${possessive(division)} open game slots`,
+  restDate: 'Date', restTime: 'Time', restPlace: 'Place',
+  restLine: (n: number, slots: number) => `${pluralize(n, 'game')} in ${pluralize(slots, 'open game slot')}.`,
+  restLeft: (n: number) => (n === 0 ? 'No slot is left open.' : n === 1 ? '1 slot is left open.' : `${n} slots are left open.`),
+  /** [build] fewer open slots than games still to play. */
+  restShort: (n: number, slots: number, division: string) =>
+    `${pluralize(n, 'game')} ${n === 1 ? 'is' : 'are'} still to play, and ${possessive(division)} game time has ${pluralize(slots, 'open game slot')} from today.`,
+  /** [build] a team that owes a game with nobody left to play it. */
+  restUnpaired: (team: string) => `A game is owed to ${team}, but no other team is owed one, so it isn’t added.`,
+  /** The arrangement places all of the rest or none of it. */
+  restNone: (division: string) => `These games can’t all go into ${possessive(division)} open game slots without a team playing twice in a day.`,
+  /** [build] the first read of what is still to play failed. */
+  restLoadFailed: 'That didn’t load. Try again.',
+  hasAgain: (g: number) => `Every team has ${pluralize(g, 'game')} again`,
+  gameAt: (match: string, d: string, time: string, place: string) => `${match}, ${d} at ${time}, ${place}`,
+  leaves: (n: number) => (n === 1 ? 'Leaves 1 slot open' : `Leaves ${n} slots open`),
+  restSaveLeadPublished: (n: number) => `Saving adds ${n === 1 ? 'this game' : `these ${n} games`} to the schedule.`,
+  restSaveRestPublished: (n: number) => (n === 1
+    ? 'It waits in Changes to send until you send it, with any other changes, in one email per family.'
+    : 'They wait in Changes to send until you send them, with any other changes, in one email per family.'),
+  restSaveLeadDraft: (n: number, division: string) =>
+    `Saving puts ${n === 1 ? 'this game' : `these ${n} games`} in ${possessive(division)} draft. Nobody sees ${n === 1 ? 'it' : 'them'} until you publish.`,
+  restSaved: (n: number, published: boolean) =>
+    `Saved ${pluralize(n, 'game')}.${published ? (n === 1 ? ' It waits in Changes to send.' : ' They wait in Changes to send.') : ''}`,
+  restChanged: (division: string) => `${possessive(division)} schedule changed while you were choosing. These drafts are made again. Nothing is saved yet.`,
 } as const;

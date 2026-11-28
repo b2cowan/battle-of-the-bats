@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams } from 'next/navigation';
-import { CalendarClock, CalendarDays, CalendarRange, Clock, CloudRain, List, MoreHorizontal, Plus, Users, X, Wand2 } from 'lucide-react';
+import { CalendarClock, CalendarDays, CalendarPlus, CalendarRange, Clock, CloudRain, List, MoreHorizontal, Plus, RotateCcw, Users, X, Wand2 } from 'lucide-react';
 import Link from 'next/link';
 import { useOrg } from '@/lib/org-context';
 import { ORG_TIME_ZONE, mondayOfDay, orgDayKey, utcToZonedInputs, tournamentToday } from '@/lib/timezone';
@@ -59,7 +59,9 @@ import {
   type LeagueHealthIssue, type LeagueHealthRules, type LeagueOutsidePermit,
 } from '@/lib/league-schedule-health';
 import { clubSchedulerOn } from '@/lib/club-schedule-gate';
-import type { Through } from '@/lib/league-game-generator';
+import { GENERATE_WORDS, type PlanChoice } from '@/lib/league-game-generator';
+import GenerateRestWindow from '@/components/admin/kit/club/league/schedule/GenerateRestWindow';
+import StartOverWindow from '@/components/admin/kit/club/league/schedule/StartOverWindow';
 import { useLeagueLine } from '@/components/admin/kit/club/league/schedule/useLeagueLine';
 import cal from '@/components/admin/kit/club/ClubCalendar.module.css';
 import coach from '@/app/[orgSlug]/coaches/coaches.module.css';
@@ -565,8 +567,11 @@ export default function SchedulePage() {
 
   /** Generate games into the club's time (step 5, c1–c4): the division and choice it opens on. A door to House league's
    *  time closes it, and it opens again on the same choice when that window closes (`backToGenerate`). */
-  const [generate, setGenerate] = useState<{ divisionId: string; through: Through } | null>(null);
-  const [backToGenerate, setBackToGenerate] = useState<{ divisionId: string; through: Through } | null>(null);
+  const [generate, setGenerate] = useState<{ divisionId: string; choice?: Partial<PlanChoice> } | null>(null);
+  const [backToGenerate, setBackToGenerate] = useState<{ divisionId: string; choice?: Partial<PlanChoice> } | null>(null);
+  // Scheduling end to end Stage 3: Start over (S3·6) and Generate the rest (S3·7), each for the division picked, from Tools.
+  const [startOverOpen, setStartOverOpen] = useState(false);
+  const [restOpen, setRestOpen] = useState(false);
   // A game's window (step 4, b4): the game it reads, by id — after a write the page reads again and the window reads the
   // fresh row — or Add › A game.
   const [gameWindow, setGameWindow] = useState<{ id: string; redate?: boolean } | 'create' | null>(null);
@@ -807,6 +812,8 @@ export default function SchedulePage() {
   const healthGames = useMemo(() => games.map(leagueHealthGameOf), [games]);
   const healthPractices = useMemo(() => practices.map(leagueHealthPracticeOf), [practices]);
   const healthTeams = useMemo(() => teams.map(t => ({ id: t.id, name: t.name, divisionId: t.divisionId })), [teams]);
+  /** The picked division's games as health reads them: the season Generate the rest's drafts are scored as (Stage 3). */
+  const divHealthGames = useMemo(() => healthGames.filter(x => x.divisionId === selectedDivId), [healthGames, selectedDivId]);
   const rescoreHealth = useCallback((rules: LeagueHealthRules) => buildLeagueScheduleHealth({
     games: healthGames, practices: healthPractices, teams: healthTeams, rules, outsidePermit,
   }), [healthGames, healthPractices, healthTeams, outsidePermit]);
@@ -824,6 +831,16 @@ export default function SchedulePage() {
     const held = new Set(divGames.filter(g => g.status !== 'cancelled' && g.status !== 'postponed' && g.slotUseId).map(g => g.slotUseId!));
     return openGameSlots(gameSlots.filter(s => s.divisionId === selectedDivId), held, nowMs);
   }, [divGames, gameSlots, selectedDivId, nowMs]);
+  /** Generate's divisions (9d2·11, "has any games" until 9d-2b publishes): two teams or more and no games yet. Held steady
+   *  between renders, as Generate the rest's division is: the windows work their drafts out from them (Stage 3). */
+  const generableDivisions = useMemo(() => (!!currentOrg && clubSchedulerOn(currentOrg.planId) && canManage && scheduleRead === 'ok'
+    ? divisions
+      .map(d => ({ id: d.id, name: d.name, teams: teams.filter(t => t.divisionId === d.id) }))
+      .filter(d => d.teams.length >= 2 && !games.some(x => x.divisionId === d.id))
+    : []), [currentOrg, canManage, scheduleRead, divisions, teams, games]);
+  const restDivision = useMemo(() => (selectedDiv
+    ? { id: selectedDiv.id, name: selectedDiv.name, teams: divTeams.map(t => ({ id: t.id, name: t.name })) }
+    : null), [selectedDiv, divTeams]);
   const finished = isFinishedLeagueSeason(season);
   /** Adjust the rules' Save (d3): null when saved (the season reads again, so the score follows), else what to say. */
   const saveHealthRules = async (rules: LeagueHealthRules): Promise<string | null> => {
@@ -1116,17 +1133,13 @@ export default function SchedulePage() {
   // no Generate door at all rather than one that fails; the route refuses the same way.
   const clubTime = !!currentOrg && clubSchedulerOn(currentOrg.planId);
   /** Generate's divisions (9d2·11, "has any games" until 9d-2b publishes): two teams or more and no games yet. */
-  const generable = clubTime && canManage && scheduleRead === 'ok'
-    ? divisions
-      .map(d => ({ id: d.id, name: d.name, teams: teams.filter(t => t.divisionId === d.id) }))
-      .filter(d => d.teams.length >= 2 && !games.some(x => x.divisionId === d.id))
-    : [];
+  const generable = generableDivisions;
   /** Absent, never disabled, when no division can be generated (b3). */
   const canGenerate = generable.length > 0;
   const canGenerateHere = generable.some(d => d.id === selectedDivId);
   const openGenerate = () => {
     const on = generable.find(d => d.id === selectedDivId) ?? generable[0];
-    if (on) setGenerate({ divisionId: on.id, through: 1 });
+    if (on) setGenerate({ divisionId: on.id });
   };
 
   // ⚖ PUBLISH SCHEDULE (9d-2b, e1): the division's games are a draft until it is pressed; only once its teams are
@@ -1135,6 +1148,14 @@ export default function SchedulePage() {
   const divPublishing = selectedDivId ? publishing[selectedDivId] : undefined;
   const divTeamsPublished = !!selectedDiv?.teamsPublishedAt;
   const canPublish = showPublishButton({ canRun: canManage, published: !!divPublishing, teamsPublished: divTeamsPublished, games: divLiveGames });
+  // Start over (S3·6): for the division picked, only while it is a draft with games; absent, never greyed, otherwise. The
+  // server refuses it once the division is published (mig 561).
+  const canStartOver = clubTime && canManage && scheduleRead === 'ok' && !!selectedDiv && divGames.length > 0 && !divPublishing;
+  // Generate the rest (S3·7, the drawing's e1): the division picked has games, open game slots from now, and games still to
+  // play — a team under the plan, or a game waiting for a date. A division whose every game is cancelled has no facts (they
+  // count games still on), and every one of its games is still to play.
+  const canGenerateRest = clubTime && canManage && scheduleRead === 'ok' && !!selectedDiv && divGames.length > 0 && divOpenSlots.length > 0
+    && (!divFacts || divFacts.teams.some(t => t.off.games || t.postponed > 0));
   // Changes to send (f2): the header's button once a published division has a change waiting, its count the amber pill.
   const divHeld = canManage && divPublishing ? divPublishing.held : 0;
   // Close a place (K15): whoever runs the live season, once a division is published; the places gate is the server's too.
@@ -1157,6 +1178,7 @@ export default function SchedulePage() {
   // league exports (the free League plan that could not is gone, owner 2026-11-19).
   const exportMenu = divGames.length === 0 ? null : (
     <ExportMenu formats={['xlsx', 'csv', 'ics']}
+      // dot-join-ok: the export's quiet title, two items (the division, the count of games)
       holds={{ title: `${divName ? `${divName} · ` : ''}${pluralize(exportGames.length, 'game')}` }}
       onExportXLSX={handleExportXLSX} onExportCSV={handleExportCSV} onExportICS={handleExportICS} />
   );
@@ -1182,6 +1204,8 @@ export default function SchedulePage() {
         <CoachToolbarMenuItem icon={<CalendarClock size={15} aria-hidden />} label={PRACTICE_TIME_WORDS.title} onSelect={() => setPracticeTimeOpen(true)} />
       )}
       {canGenerate && <CoachToolbarMenuItem icon={<Wand2 size={15} aria-hidden />} label={W.generate} onSelect={openGenerate} />}
+      {canGenerateRest && <CoachToolbarMenuItem icon={<CalendarPlus size={15} aria-hidden />} label={GENERATE_WORDS.rest} onSelect={() => setRestOpen(true)} />}
+      {canStartOver && <CoachToolbarMenuItem icon={<RotateCcw size={15} aria-hidden />} label={GENERATE_WORDS.startOver(divName)} onSelect={() => setStartOverOpen(true)} />}
     </CoachToolbarMenu>
   );
 
@@ -1358,18 +1382,21 @@ export default function SchedulePage() {
           seasonName={season.name}
           divisions={generable}
           divisionId={generate.divisionId}
-          through={generate.through}
+          choice={generate.choice}
           time={leagueTime}
           /* org-slug-ok: the window adds `orgQuery` (below) to every call it makes */
           api={`/api/admin/house-league/seasons/${seasonId}`}
           orgQuery={orgQuery}
           schedulesHref={buildsSchedules ? giveHouseLeagueTimeHref(orgSlug) : null}
           canAsk={canAsk}
+          practices={healthPractices}
+          rules={healthRules}
+          place={placeName}
           onTimeChanged={loadLeagueTime}
-          onOpenTime={(divisionId, through) => {
+          onOpenTime={(divisionId, choice) => {
             setGenerate(null);
             setBackToPractice(false);
-            setBackToGenerate({ divisionId, through });
+            setBackToGenerate({ divisionId, choice });
             setTimeOn({ divisionId, kind: 'games' });
             setTimeOpen(true);
           }}
@@ -1383,6 +1410,40 @@ export default function SchedulePage() {
             void reload();
           }}
           onClose={() => setGenerate(null)}
+        />
+      )}
+
+      {/* Start over (S3·6): the division picked, a draft with games. */}
+      {startOverOpen && selectedDiv && (
+        <StartOverWindow
+          division={{ id: selectedDiv.id, name: selectedDiv.name }}
+          games={divGames.length}
+          scored={divGames.filter(g => g.homeScore != null || g.awayScore != null).length}
+          /* org-slug-ok: the window adds `orgQuery` (below) to every call it makes */
+          api={`/api/admin/house-league/seasons/${seasonId}`}
+          orgQuery={orgQuery}
+          onDone={said => { setStartOverOpen(false); setNotice(said); void reload(); }}
+          onClose={() => setStartOverOpen(false)}
+        />
+      )}
+
+      {/* Generate the rest (S3·7, S3·8): the division picked, into its open game slots from now. */}
+      {restOpen && restDivision && season && (
+        <GenerateRestWindow
+          seasonName={season.name}
+          division={restDivision}
+          /* org-slug-ok: the window adds `orgQuery` (below) to every call it makes */
+          api={`/api/admin/house-league/seasons/${seasonId}`}
+          orgQuery={orgQuery}
+          practices={healthPractices}
+          rules={healthRules}
+          existing={divHealthGames}
+          place={placeName}
+          onOpenTime={divisionId => { setRestOpen(false); setBackToPractice(false); setTimeOn({ divisionId, kind: 'games' }); setTimeOpen(true); }}
+          onSeePermit={setPermitOpen}
+          onChanged={() => void reload()}
+          onSaved={said => { setRestOpen(false); setNotice(said); void reload(); }}
+          onClose={() => setRestOpen(false)}
         />
       )}
 

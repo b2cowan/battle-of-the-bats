@@ -461,6 +461,17 @@ async function openLeagueAddGame(page) {
   await page.locator('[role="dialog"][aria-modal="true"]').waitFor({ state: 'attached', timeout: 15_000 });
   await page.waitForTimeout(300);
 }
+/** House league's Generate games (Scheduling end to end Stage 3), from Tools. Absent from Tools while no division can be
+ *  generated (b3), so the menu closes again and the entry measures the page, as openLeagueAddGame does. */
+async function openLeagueGenerate(page) {
+  await page.locator('button[aria-haspopup="menu"][aria-label="Tools"]:visible')
+    .or(page.locator('button[aria-haspopup="menu"]:visible', { hasText: 'Tools' })).first().click();
+  const item = page.locator('[role="menu"] [role="menuitem"]:visible', { hasText: 'Generate games' }).first();
+  if (await item.count() === 0) { await page.keyboard.press('Escape'); return; }
+  await item.click();
+  await page.locator('[role="dialog"][aria-modal="true"]').waitFor({ state: 'attached', timeout: 15_000 });
+  await page.waitForTimeout(300);
+}
 /** The RSVP sheet, raised from the first attendance row of the open event sheet (C3): a dialog
  *  over a dialog, scoped so the event sheet beneath its scrim is not reported as covered. */
 async function openRsvpSheet(page) {
@@ -1834,7 +1845,11 @@ export const SCREENS = [
   // Club Tier Stage 6a — the Add Game window: the Venue field on house league's old look, and where its line sits.
   { id: 'admin-hl-schedule-add-game', area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', scope: '[role="dialog"][aria-modal="true"]',
     path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/schedule`, interact: openLeagueAddGame },
-  { id: 'admin-hl-standings',          area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/standings` },
+  // Scheduling end to end Stage 3 — Generate games (Tools), its first step in the medium window. Offered only while a
+  // division has two teams and no games; when the fixture's divisions all have games the entry measures nothing new.
+  { id: 'admin-hl-schedule-generate', area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', scope: '[role="dialog"][aria-modal="true"]',
+    path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/schedule`, interact: openLeagueGenerate },
+  { id: 'admin-hl-standings',         area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/standings` },
   { id: 'admin-hl-teams',              area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/teams` },
 
   // ── Tournaments — the tournament-only frame (uat-plus-org), the Championship pinned by address ──
