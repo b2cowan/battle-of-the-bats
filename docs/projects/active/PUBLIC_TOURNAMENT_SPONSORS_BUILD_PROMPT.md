@@ -267,6 +267,28 @@ Sponsors tab and window not run (no dev server during the build).
 **Walk §585 PASSED 46 of 46 on 2026-11-27** (owner paste-back, all eight walks, no notes). Parts 1–4 are built and
 walked. Still open: call 1's dates in the deal-offer window and a deal's place list, and the `check:layout` run above.
 
+**`check:layout` run 2026-11-28 (report only; no fix, no baseline change).** The sponsor window had no screen entry; two
+added in their own commit `78302a6b7`: `admin-sponsorships-sponsor-window` (the club's tab, opened on Lakeview Insurance)
+and `admin-t-sponsor-window` (a tournament-only org's page), each scoped to the window, opening Add a sponsor when the list
+is empty (the dev tournament-only org has no sponsors, and a scope that finds no window measures the page instead, which
+passed as clean on the first run). The tournament's Sponsors section on its Public site page is measured by
+`admin-t-branding-look-club` / `admin-t-branding-look` (the page, after the network settles), not by an entry of its own.
+**Clean:** `admin-t-sponsors`, `pubt-overview-sponsors`, `admin-t-branding-look` at 361, 768 and 1,440 (9 of 9), with the
+section's uncommitted note-spacing change (`sectionNote`, another session's) in the tree. **Found:** `admin-t-sponsor-window`
+@361 and @768, tap floor: the window's "Show it on another tournament too" (`SponsorWindow.tsx:220`, `css.linkButton`) is
+18px tall against 44. Recommended: a touch-width `min-height: 44px` on that button, as `.archivedToggle .linkButton` and the
+others in `Sponsorships.module.css` have; awaiting the owner's go. **Not run:** `admin-sponsorships-sponsors`,
+`admin-sponsorships-sponsor-window`, `admin-t-branding-look-club` — the `repClubOwner` saved sign-in has expired and its
+repair signs every session out (owner asked first).
+
+**Same day, owner go ("yes to both, fix it and repair the sign-in"):** the add-place button now carries the shared
+`css.touchLink` (44px at touch widths; the CSS file itself untouched, it holds another session's change), committed with
+this note; sign-ins repaired (`auth-setup`, 12 of 12). Re-run of all seven screens: 19 of 21 clean, `admin-t-sponsor-window`
+clean at every width (the fix holds). **New finding:** `admin-sponsorships-sponsor-window` @361 and @768, the "Deal" door on a
+deal's place row (`dealDoor`, `SponsorWindow.tsx:82`, `ck.link`) is 21px tall against 44; given the same `touchLink` (owner:
+"yes, fix the Deal link, commit it all"); both windows re-run clean at 361, 768 and 1,440. **Not measured by any entry:** a club sponsor's window in edit mode (it opens read-only; the add-place
+button, a place's remove and Remove this sponsor show only after Edit, and Edit's toggle calls `persist()`).
+
 **Call 1 built on dev 2026-11-28** (owner: "yes, commit it, then build the dates follow-up"). One rule,
 `tournamentDates` (`lib/club-sponsorships.ts`), now feeds the "Shows on" picker and the three deal pickers: Offer a deal
 (and "Offer again…" on one deal, the same window), Change this deal, and the Offer again batch window (a third list the

@@ -79,7 +79,7 @@ export default function SponsorWindow({ slug, sponsor, targets, deals = [], tour
   // The deal page is Sponsorships': a door only for someone who opens it (never on a tournament-only organization's page).
   const sponsorships = useSponsorshipsLink();
   const dealDoor = (dealId: string | null) => (dealId && sponsorships
-    ? <Link className={ck.link} href={`${sponsorships.href}/${dealId}`}>{W.sponsor.dealDoor}</Link>
+    ? <Link className={`${ck.link} ${css.touchLink}`} href={`${sponsorships.href}/${dealId}`}>{W.sponsor.dealDoor}</Link>
     : undefined);
   // One place, one row: the place's name, its last day beneath, and for a deal's place where it is changed.
   const placeRow = (p: SponsorPlace) => (
@@ -217,7 +217,7 @@ export default function SponsorWindow({ slug, sponsor, targets, deals = [], tour
       {hint && <p className={ck.hint}>{hint}</p>}
       {nextPlace && (
         <div>
-          <button type="button" className={css.linkButton} onClick={addRow}><Plus size={14} aria-hidden />{tournamentsOnly ? TW.showOnAnother : W.sponsor.showElsewhere}</button>
+          <button type="button" className={`${css.linkButton} ${css.touchLink}`} onClick={addRow}><Plus size={14} aria-hidden />{tournamentsOnly ? TW.showOnAnother : W.sponsor.showElsewhere}</button>
         </div>
       )}
       {error && <p className={css.error} role="alert">{error}</p>}
