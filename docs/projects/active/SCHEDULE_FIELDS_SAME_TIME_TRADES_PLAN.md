@@ -1495,13 +1495,16 @@ Migration first. No money moves.
       https://claude.ai/artifact/WybPavKnAkEzyn56YnC6h4, source `SCHEDULE_COACH_TRADES_DRAWINGS.html`; results under the
       build prompt ("Session 4A — what was drawn"). **All 13 asks ruled 2026-11-28 as recommended** (owner: "go with
       recommended"); the build is "Stage 4 build prompt, Sessions 4B–4E" below.
-- [ ] `/dba`, then the migration: a trade record (proposing team, other team, the slots each way, its state) modelled on
-      the hand-back record; dictionary + snapshots as in Stage 2.
+- [x] `/dba`, then the migration: a trade record (proposing team, other team, the slots each way, its state) modelled on
+      the hand-back record; dictionary + snapshots as in Stage 2. **Session 4B, 2026-11-29:** mig 567, applied to dev at
+      the owner's word; see "Session 4B — what was built".
 - [ ] A coach read of the same schedule's other teams: team name, time and field only.
-- [ ] One locked step on accept: moves each team on the slot, moves each team's practice in place, refuses a team twice
+- [x] One locked step on accept: moves each team on the slot, moves each team's practice in place, refuses a team twice
       at once or a field kept for another group (T6), and records the trade so the next Send the changes does not report
-      it as an unsent change.
-- [ ] "Like-for-like" is decided by the bill's own measure (same priced minutes at the same kept rate), not by eye.
+      it as an unsent change. **Session 4B, 2026-11-29** (the field kept for a group is the server's check on the pinned
+      version; the rest re-checked in the step).
+- [x] "Like-for-like" is decided by the bill's own measure (same priced minutes at the same kept rate), not by eye.
+      **Session 4B, 2026-11-29**, with Ask 3 B's length, part and teams.
 - [ ] The notice to the club (the schedule's builders), naming anything T6 lets through.
 - [ ] Permission: T5. Guard that the closed-season rules hold (a trade is an instrument: live season only).
 - [ ] A slot a club event holds is "a field the club keeps for another group" (T6), as House league's is: never traded
@@ -1729,6 +1732,92 @@ next free number). Proposed shape, for `/dba` to settle:
   `lib/club-schedule-rules-kept.ts`; its words assume one moved team — give the club's notice its own sentences). Tests in
   `tests/unit/`: each tradeable rule, the weekly pairing and its left-out week, like for like (a side never for a whole
   field; a shared slot only for a shared slot), the hand-back cases 1–3, and the required money test.
+
+#### Session 4B — what was built (2026-11-29; the owner: "Yes, apply to dev", commits "two commits", 4A's first)
+
+**The database (mig 567, applied to dev 2026-11-29; production in `MANUAL_PROD_STEPS.json` before the promote that
+ships Stage 4's code).** `club_schedules.coach_trades_on` (off everywhere to start); `club_schedule_trades` (one row per
+offer: schedule, offering and asked team, `one`/`weekly`, state, `ended_reason`, the note ≤ 200 blanked at every close,
+`lapses_at` = the first practice's start); `club_schedule_trade_slots` (one row per practice and side per week, with the
+slot SET NULL on delete, the practice as a plain id, the copied times, the teams on the slot, and its figure). The steps:
+`club_schedule_trade_offer`, `_withdraw`, `_decline`, `_accept` (the locked step), `club_schedule_trade_sweep`,
+`club_schedule_trades_set` (the switch), with `club_schedule_trade_row_stands`, `club_schedule_trade_close` and
+`club_trade_arrival`. The two `notifications_*_needs_attention_idx` now carry **`club_schedule_trade_offered`** (4C
+registers that exact kind). Proof: `tests/sql/coach-trades-fixture.sql` 8/8 on dev (rolled back) — off to start; the
+offer and the one-open index; an old version and the wrong team refused; the accept (holders swapped, each practice moved
+in place with its place's words, the arrival keeping its lead, both slots kept as hand moves, version +1,
+changed_since_sent untouched, the note blanked; a weekly trade moving every week); busy, a waiting ask (case 1), a time
+handed back and still paid for (case 3), a leftover practice (fact 2), each writing nothing; case 2's record closed;
+withdraw and decline; the sweep ending a moved practice and a lapse; the switch off ending open trades and keeping
+made ones.
+
+**`/dba` rulings (Finding #59, and the migration's header):** (1) rows per practice and side, not a pairs table, so one
+partial unique index holds a slot to one open trade on either side; (2) **ending when a practice in a trade changes is
+ON READ**, by the sweep, not by amending the seven functions that write slots and practices; the accept re-checks the
+same facts under the lock and ends the trade itself; (3) fact 2 is refused (`leftover`), never deleted or reused; (4) a
+shared slot is in at most one open trade, whichever of its teams offers.
+
+**The server.** `lib/club-schedule-trade-rules.ts` (pure): like for like, every tradeable rule, the pick list, the
+weekly pairing with its left-out weeks, the offer rows, the holder edits and the club notice's own break sentences
+(`tradeBreakLines`, working words). `lib/club-schedule-trade.ts`: `readTradeWorld` (one row read once: each slot's figure
+by `practiceFigures`' arithmetic, unsent changes by Send's own `diffAgainstSent`, hand-backs, open trades, each team's
+other commitments, `keptOut`), `tradeChoices`, `previewTrade`, `offerTrade`, `acceptTrade`, `withdrawTrade`,
+`declineTrade`, `sweepTrades`, `setCoachTrades`. Tests: `tests/unit/club-schedule-trade.test.ts` (36; 39 after `/review`), with the
+**required money test** through Send the changes' own `planChanges` and `changesMoney`: a trade, then the club adding a
+practice for one of the traded teams, bills only that practice; and, with a hand-back record left open, would bill the
+traded-away Sunday too (why case 2 closes it).
+
+**Decided here, for 4C to build on (not owner rulings; say so if one should be):**
+- `ended_reason = 'club_changed'` also covers a coach changing or cancelling their own practice in the trade (the sweep
+  compares state, not who wrote it). The "ended" notice's words must say a practice in it changed, never that the club
+  did it.
+- The step's `practice_changed`, `lapsed` and `switched_off` answers come back with `ended: true`: the trade is closed
+  and its "ended" notice is owed. Every other refusal leaves the trade open.
+- A weekly trade lists a week as left out when either team has a practice that week but the two can't pair
+  (`missing`, or the rule that refused it); a week where neither has one is no week of the trade.
+- `readTradeNote` trims to 200; the step trims again. The note lives only on the trade row.
+
+**Owed by 4C (from 4B's choices):** call `sweepTrades({ orgId, scheduleId })` on every coach read of trades and after
+each club writer route (the hand edit, Save, regenerate, take-off, Send the changes, a club event's hold, a hand-back's
+answer), and `sweepTrades()` from the daily job beside `sweepHandBacks()` (`app/api/platform-admin/dues-reminders/route.ts`),
+each sending the "ended" notices from what it returns. The hand-back and money-ask routes should refuse a practice in an
+open trade (today the accept refuses `waiting_ask` instead, which the asked coach would meet late).
+
+**`/review` (2026-11-29, four lenses: the accept, money and hand-backs, the sweep and states, the pure rules), fixed:**
+(1) the accept re-checks every week "still as offered" before any other refusal, so a changed practice anywhere in a trade
+ends it even behind a week that would refuse (it answered `busy` and left an ended trade open); (2) the receiving team
+already holding the slot it would receive is refused `leftover`, in the step and in the rules (the step raised a
+duplicate holder row); (3) an offer writes its rows in one order, so two crossing offers meet on one slot and one is
+refused, never each waiting on the other; (4) the server's accept goes straight to the step when the switch is off or the
+schedule is no longer final (a pair's own refusal answered first); (5) a weekly trade's left-out week names the day the
+other team practises when one side has none (it named the earlier of two weekdays, a day with no practice); (6) the
+pick list orders by time, not by text; (7) `sweepTrades` takes an org with a schedule. Mig 567 re-applied to dev; the
+fixture gained a "nothing written" check on every refusal, changed_since_sent proved left alone ON as well as off, the
+place's words told apart, case 3 accepted, case 2 not closing another slot's record, the receiving team already a holder,
+the changed practice behind a busy week, and the lapse sweep held to its own club; still 8/8. Unit tests 39 (the clock
+change in March 2027, a Tuesday give for a Thursday take with a week of neither, the exact weeks forward, the holder
+refusal; two money asserts that could not fail dropped).
+
+**`/review` findings left, for 4C and 4E (not defects of 4B's rules):** an `unsent_change` on a slot of an open trade, a
+stale trade's slot refusing a new offer (`in_a_trade`), and a co-team added to a slot all heal only by the sweep 4C runs
+on every coach read and after every club writer (as owed above), so that sweep is not optional; the daily sweep runs every
+club in one transaction (4C's daily job should loop per club); the refusals drop their `eventId`/`teamId`, which 4C's
+words for a weekly trade's failing week will want; a slot's part of the field or permit changing leaves a trade open
+until the accept refuses it `not_like_for_like` (the trade row keeps no part); a part schedule and its root locked in
+opposite orders by an event hold and an accept is the existing writers' pattern; the money test builds the traded state
+by hand, not from `tradeEdits`.
+
+**⚖ Owner question from `/review` (case 2, money):** a time handed back with money back (accepted), given back by the
+club, handed back again (landed) and given back again, then traded away: the accept closes the landed record, which
+uncovers the older accepted one, and the next Send the changes would bill the trading team one practice it no longer
+holds. Rare (four steps on one slot), nothing on production. Two fixes, each changing ruled case 2: **A** (recommended)
+the accept also closes the giving team's older records on that slot, so the bill reads exactly as before the trade; **B**
+refuse that trade (`handed_back`). Not built until ruled.
+
+**Found and NOT fixed (other sessions' work, reported):** `npm run verify:changed` has four failures, none in this work:
+`club_event_addresses` (a table on dev the team-move coverage test doesn't place), `scripts/seed-generate-walk.mjs`
+reading `club_schedules` without the parts rule, and two public-page guards on the new club event page
+(`app/[orgSlug]/events/[eventSlug]/page.tsx`, `components/public/ClubEventScheduleRow.tsx`).
 
 **Session 4C — the coach's side.** Routes under `app/api/coaches/[orgSlug]/teams/[teamId]/…` through
 `resolveClubPractice`, each checking `canManageSchedule`, `clubSchedulerOn` and the switch: the pick list, offer,

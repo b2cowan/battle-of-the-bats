@@ -205,6 +205,8 @@ const STAYS: Record<string, string> = {
   club_schedule_sends: 'a club schedule’s send log; a Coaches Portal holds none',
   club_schedule_hand_backs: 'a team’s hand-back of a club schedule’s practices, and its ask for money back (Club Tier 11d); a Coaches Portal holds none',
   club_schedule_hand_back_slots: 'the slots a club schedule hand-back reached; a Coaches Portal holds none',
+  club_schedule_trades: 'two teams’ trade of practices on a club schedule (Club schedules Stage 4, mig 567); a Coaches Portal holds none',
+  club_schedule_trade_slots: 'the practices a club schedule trade moves; a Coaches Portal holds none',
   // Club Tier Stage 11b (migs 392–393): house league as a holder of the club's time. A Coaches Portal has no club
   // schedule and no house league, so nothing moves.
   club_schedule_slot_programs: 'which club schedule slots house league holds (Club Tier 11b); a Coaches Portal holds none',

@@ -2097,7 +2097,10 @@ the studio and mirrored to the platform audit log.
 **`bill_dismissed_at`** (timestamptz, nullable; **mig 496**, plan `CLUB_SCHEDULE_SEVERAL_PERMITS_PLAN.md` Phase 8, owner ruling 2026-11-17 call C2) / **`bill_dismissed_by`** (FK → `auth.users.id` ON DELETE SET NULL) — a part SENT WITHOUT A BILL that someone with the club's Accounting marked "It's free": Needs attention's "sent without a bill" row no longer shows for it. Written by the schedule PATCH action `dismiss_unbilled` (money readers only, a FINAL part with no bill and no allocation; never bumps `version`). Nothing else reads it and no money depends on it; a bill made later clears the row on its own because the row asks "no bill".
 
 <!-- dict:col:club_schedules.changed_since_sent -->
-**`changed_since_sent`** (boolean, NOT NULL, default false) — gotcha 4; the list's amber "Changed since sent". Cleared by Send the changes.
+**`changed_since_sent`** (boolean, NOT NULL, default false) — gotcha 4; the list's amber "Changed since sent". Cleared by Send the changes. ⚖ A coaches' trade never sets it (mig 567): the trade moves the practices with the holders, so nothing is left unsent.
+
+<!-- dict:col:club_schedules.coach_trades_on -->
+**`coach_trades_on`** (boolean, NOT NULL, default false; **mig 567**, Club schedules Stage 4, plan `SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md`, Ask 11 A) — the club's switch for coaches trading practices on this schedule (T7): off to start on every schedule, existing ones included. Written only by `club_schedule_trades_set` (never moves `version`; off ends every open trade on the schedule as `switched_off`, trades already made stay). Its own column, not a `settings` key: the settings reader drops unknown keys and settings are written only by a save that re-cuts slots. Checked by the offer and the accept steps. See `club_schedule_trades` below.
 
 <!-- dict:col:club_schedules.bill_line_id -->
 <!-- dict:col:club_schedules.bill_permit_id -->
@@ -2389,7 +2392,69 @@ the studio and mirrored to the platform audit log.
 
 <!-- dict:col:club_schedule_hand_back_slots.waiting -->
 <!-- dict:col:club_schedule_hand_back_slots.handed_back -->
-**`waiting`** (boolean) — its ask is unanswered (gotcha 2). **`handed_back`** (boolean) — the slot left the team by this hand-back (gotcha 4); false again once TAKEN BACK (gotcha 8); on a late ask's row, true from Accept — the money it settled (gotcha 9).
+**`waiting`** (boolean) — its ask is unanswered (gotcha 2). **`handed_back`** (boolean) — the slot left the team by this hand-back (gotcha 4); false again once TAKEN BACK (gotcha 8); on a late ask's row, true from Accept — the money it settled (gotcha 9); false too when the team, holding that slot again, TRADES it away (mig 567, case 2 below).
+
+### Coaches' trades: `club_schedule_trades` + `club_schedule_trade_slots`
+<!-- dict:table:club_schedule_trades -->
+<!-- dict:table:club_schedule_trade_slots -->
+
+**Purpose (Club schedules Stage 4, mig 567 — plan `SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md`, "Stage 4 build prompt, Sessions 4B–4E"; §2b T1–T9 and the 13 asks of Session 4A, ruled 2026-11-28):** one rep team's coach offers one of its practices on a final club schedule for another team's practice on the SAME schedule row (Ask 5 A: never across a schedule and its added time), this practice only or every week (Ask 1 A); the other team's coach accepts or declines. On accept both practices move (each in place), the club is told once, and **no money moves** (Stage 5): nothing writes a bill, a correction, a credit or `club_schedule_sends.team_values`. Like for like (Ask 3 B) is decided by the server before the step: the same length, part of the field, number of teams on the slot and, with a bill, the same cents at the bill's kept rate (`lib/club-schedule-trade-rules.ts`).
+
+**Who reads, who writes:** server-only (RLS on, no policies; `service_role` grants). Written only by the steps `club_schedule_trade_offer`, `_withdraw` (the offering team), `_decline` and `_accept` (the asked team), `club_schedule_trade_sweep` and `club_schedule_trades_set`, all through `club_schedule_trade_close` for a closed state; read by `lib/club-schedule-trade.ts`. Who may act is the routes' (T5: the schedule's write capability on the team, the club's scheduler plan, the switch on).
+
+**Gotchas:** (1) **One open trade per slot and per practice** (Ask 9 A; /dba ruling 3): partial unique indexes `club_schedule_trade_slots_one_open_slot` (`slot_id` where `is_open`) and `_one_open_event` (`event_id` where `is_open`). One row per practice and side, not one per pair, so ONE index holds a slot on either side; a shared slot is in at most one open trade whichever of its teams offers. (2) **The accept is one locked step** (schedule → trade → practices → slots, as mig 562's writers): it refuses when the schedule's `version` moved since the server's checks read it, re-checks in SQL each practice still on its slot as sent (`club_schedule_trade_row_stands`), the live season, no waiting money-back ask on either slot (case 1), no time the receiving team handed back and still pays for (case 3: its `landed`/`accepted` `club_schedule_hand_back_slots` rows still `handed_back`), no practice of the receiving team's season already on the slot it receives (fact 2, /dba ruling 2: refused `leftover`, never deleted or reused), both teams free at the other's time across every live `rep_team_events` row of theirs (an event with no end holds 90 minutes), and `club_schedule_assert_no_team_twice`. One pair failing refuses the whole trade. Then it swaps the holders, moves each practice IN PLACE (slot, time, place and the place's words, `arrival_time` keeping its lead via `club_trade_arrival` — cleared rather than wrong when the lead would cross midnight; the attendance answers stay on the row), closes a landed hand-back of the GIVING team's on the slot it gives (case 2: `handed_back` false and the slot's `handed_back_*` cleared, so the bill's measure never adds it back), marks both slots `locked` and `moved_by_hand` (Ask 10 A: a regenerate keeps them), bumps `version` and ⚖ **leaves `changed_since_sent` alone**. (3) **Ending** (Ask 9 A; /dba ruling 1): ON READ, never by the club's writers. `club_schedule_trade_sweep` ends an open trade whose first practice has started (`lapsed`), whose practice no longer stands as copied (`club_changed` — ⚠ also a coach changing or cancelling their own practice; the notice must say "a practice in it changed"), or whose switch is off (`switched_off`). Called on a coach's read, after the club's writes and by the daily job; the accept finds the same facts under the lock and ends the trade itself (returns `ended`). (4) **The note** (≤ 200, the offering coach's) is read live and blanked by every close (CHECK `club_schedule_trades_whole`); never copied into a notice, a push, the club's notice, a family message or an email (the /legal note).
+
+**`club_schedule_trades` fields:**
+
+<!-- dict:col:club_schedule_trades.id -->
+<!-- dict:col:club_schedule_trades.org_id -->
+<!-- dict:col:club_schedule_trades.schedule_id -->
+<!-- dict:col:club_schedule_trades.offering_team_id -->
+<!-- dict:col:club_schedule_trades.asked_team_id -->
+**`id`** / **`org_id`** (FK → `organizations.id` CASCADE) / **`schedule_id`** (FK → `club_schedules.id` CASCADE) / **`offering_team_id`** (FK → `rep_teams.id` CASCADE: the team that offers its practice) / **`asked_team_id`** (FK → `rep_teams.id` CASCADE: the team asked; CHECK the two differ).
+
+<!-- dict:col:club_schedule_trades.cadence -->
+**`cadence`** (CHECK `one|weekly`) — this practice only, or every week (pair k is each team's practice at the chosen weekday and clock 7k days on, to the row's end; weeks that can't pair are left out at the offer).
+
+<!-- dict:col:club_schedule_trades.state -->
+<!-- dict:col:club_schedule_trades.ended_reason -->
+**`state`** (CHECK `open|accepted|declined|withdrawn|ended`, default `open`) and **`ended_reason`** (CHECK `lapsed|club_changed|switched_off`, set only with `ended`) — CHECK `club_schedule_trades_whole` holds each state's columns.
+
+<!-- dict:col:club_schedule_trades.note -->
+**`note`** (text ≤ 200, nullable) — the offering coach's note (gotcha 4); null once closed.
+
+<!-- dict:col:club_schedule_trades.offered_by -->
+<!-- dict:col:club_schedule_trades.offered_at -->
+<!-- dict:col:club_schedule_trades.closed_by -->
+<!-- dict:col:club_schedule_trades.closed_at -->
+<!-- dict:col:club_schedule_trades.lapses_at -->
+**`offered_by`** / **`closed_by`** (FK → `auth.users.id` ON DELETE SET NULL) / **`offered_at`** / **`closed_at`** — who offered and when; who closed it and when (the accepting or declining coach, the withdrawing coach; null for an ending). **`lapses_at`** (timestamptz, NOT NULL) — the start of the trade's first practice (Ask 9 A); partial index `club_schedule_trades_lapses_idx` for the daily sweep.
+
+**`club_schedule_trade_slots` fields:**
+
+<!-- dict:col:club_schedule_trade_slots.id -->
+<!-- dict:col:club_schedule_trade_slots.trade_id -->
+<!-- dict:col:club_schedule_trade_slots.org_id -->
+<!-- dict:col:club_schedule_trade_slots.week -->
+<!-- dict:col:club_schedule_trade_slots.side -->
+<!-- dict:col:club_schedule_trade_slots.team_id -->
+**`id`** / **`trade_id`** (FK CASCADE) / **`org_id`** / **`week`** (smallint ≥ 0; 0 is the chosen pair) / **`side`** (CHECK `offered|asked`; UNIQUE (`trade_id`, `week`, `side`): a pair is one week's two rows) / **`team_id`** (FK → `rep_teams.id` CASCADE: the team whose practice this is — the offering team on `offered`, the asked team on `asked`).
+
+<!-- dict:col:club_schedule_trade_slots.slot_id -->
+<!-- dict:col:club_schedule_trade_slots.event_id -->
+**`slot_id`** (FK → `club_schedule_slots.id` ON DELETE SET NULL — a removed slot ends the trade, the record keeps its time) / **`event_id`** (the practice; NOT a foreign key, as `club_schedule_hand_back_slots.event_id`).
+
+<!-- dict:col:club_schedule_trade_slots.starts_at -->
+<!-- dict:col:club_schedule_trade_slots.ends_at -->
+<!-- dict:col:club_schedule_trade_slots.slot_teams -->
+**`starts_at`** / **`ends_at`** — the slot's time when offered (what "still as sent" compares against). **`slot_teams`** (smallint ≥ 1) — the number of teams on the slot when offered (a shared slot trades only for a shared slot; a change ends the trade).
+
+<!-- dict:col:club_schedule_trade_slots.priced_minutes -->
+<!-- dict:col:club_schedule_trade_slots.cents -->
+**`priced_minutes`** (numeric(10,4) ≥ 0) / **`cents`** (bigint ≥ 0) — the slot's figure for one of its teams when offered (`slotFigure` at the bill's kept rate; 0 cents with no bill). Recorded for the record and Stage 5; nothing bills from them.
+
+<!-- dict:col:club_schedule_trade_slots.is_open -->
+**`is_open`** (boolean, default true) — the trade is open (gotcha 1's indexes); false from any close.
 
 ### `schedule_facility_lanes`
 <!-- dict:table:schedule_facility_lanes -->

@@ -5501,6 +5501,258 @@
         "column_default": null
       },
       {
+        "table_name": "club_schedule_trade_slots",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "pos": 2,
+        "column_name": "trade_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "pos": 3,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "pos": 4,
+        "column_name": "week",
+        "data_type": "smallint",
+        "udt_name": "int2",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "pos": 5,
+        "column_name": "side",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "pos": 6,
+        "column_name": "team_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "pos": 7,
+        "column_name": "slot_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "pos": 8,
+        "column_name": "event_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "pos": 9,
+        "column_name": "starts_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "pos": 10,
+        "column_name": "ends_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "pos": 11,
+        "column_name": "slot_teams",
+        "data_type": "smallint",
+        "udt_name": "int2",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "pos": 12,
+        "column_name": "priced_minutes",
+        "data_type": "numeric",
+        "udt_name": "numeric",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "pos": 13,
+        "column_name": "cents",
+        "data_type": "bigint",
+        "udt_name": "int8",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "pos": 14,
+        "column_name": "is_open",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "true"
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 3,
+        "column_name": "schedule_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 4,
+        "column_name": "offering_team_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 5,
+        "column_name": "asked_team_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 6,
+        "column_name": "cadence",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 7,
+        "column_name": "state",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": "'open'::text"
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 8,
+        "column_name": "ended_reason",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 9,
+        "column_name": "note",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 10,
+        "column_name": "offered_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 11,
+        "column_name": "offered_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 12,
+        "column_name": "closed_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 13,
+        "column_name": "closed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 14,
+        "column_name": "lapses_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
         "table_name": "club_schedules",
         "pos": 1,
         "column_name": "id",
@@ -5796,6 +6048,15 @@
         "udt_name": "uuid",
         "is_nullable": "YES",
         "column_default": null
+      },
+      {
+        "table_name": "club_schedules",
+        "pos": 34,
+        "column_name": "coach_trades_on",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
       },
       {
         "table_name": "club_sponsor_deal_items",
@@ -37669,6 +37930,76 @@
         "constraint_name": "club_schedule_slots_schedule_id_fkey"
       },
       {
+        "table_name": "club_schedule_trade_slots",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_schedule_trade_slots_org_id_fkey"
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "column_name": "slot_id",
+        "foreign_table": "club_schedule_slots",
+        "foreign_column": "id",
+        "constraint_name": "club_schedule_trade_slots_slot_id_fkey"
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "column_name": "team_id",
+        "foreign_table": "rep_teams",
+        "foreign_column": "id",
+        "constraint_name": "club_schedule_trade_slots_team_id_fkey"
+      },
+      {
+        "table_name": "club_schedule_trade_slots",
+        "column_name": "trade_id",
+        "foreign_table": "club_schedule_trades",
+        "foreign_column": "id",
+        "constraint_name": "club_schedule_trade_slots_trade_id_fkey"
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "column_name": "asked_team_id",
+        "foreign_table": "rep_teams",
+        "foreign_column": "id",
+        "constraint_name": "club_schedule_trades_asked_team_id_fkey"
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "column_name": "closed_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_schedule_trades_closed_by_fkey"
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "column_name": "offered_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_schedule_trades_offered_by_fkey"
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "column_name": "offering_team_id",
+        "foreign_table": "rep_teams",
+        "foreign_column": "id",
+        "constraint_name": "club_schedule_trades_offering_team_id_fkey"
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_schedule_trades_org_id_fkey"
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "column_name": "schedule_id",
+        "foreign_table": "club_schedules",
+        "foreign_column": "id",
+        "constraint_name": "club_schedule_trades_schedule_id_fkey"
+      },
+      {
         "table_name": "club_schedules",
         "column_name": "allocation_id",
         "foreign_table": "rep_cost_allocations",
@@ -45019,6 +45350,86 @@
         "indexdef": "CREATE INDEX club_schedule_slots_venue_idx ON public.club_schedule_slots USING btree (org_venue_id)"
       },
       {
+        "tablename": "club_schedule_trade_slots",
+        "indexname": "club_schedule_trade_slots_event_idx",
+        "indexdef": "CREATE INDEX club_schedule_trade_slots_event_idx ON public.club_schedule_trade_slots USING btree (event_id)"
+      },
+      {
+        "tablename": "club_schedule_trade_slots",
+        "indexname": "club_schedule_trade_slots_one_open_event",
+        "indexdef": "CREATE UNIQUE INDEX club_schedule_trade_slots_one_open_event ON public.club_schedule_trade_slots USING btree (event_id) WHERE is_open"
+      },
+      {
+        "tablename": "club_schedule_trade_slots",
+        "indexname": "club_schedule_trade_slots_one_open_slot",
+        "indexdef": "CREATE UNIQUE INDEX club_schedule_trade_slots_one_open_slot ON public.club_schedule_trade_slots USING btree (slot_id) WHERE is_open"
+      },
+      {
+        "tablename": "club_schedule_trade_slots",
+        "indexname": "club_schedule_trade_slots_one_per_side",
+        "indexdef": "CREATE UNIQUE INDEX club_schedule_trade_slots_one_per_side ON public.club_schedule_trade_slots USING btree (trade_id, week, side)"
+      },
+      {
+        "tablename": "club_schedule_trade_slots",
+        "indexname": "club_schedule_trade_slots_org_idx",
+        "indexdef": "CREATE INDEX club_schedule_trade_slots_org_idx ON public.club_schedule_trade_slots USING btree (org_id)"
+      },
+      {
+        "tablename": "club_schedule_trade_slots",
+        "indexname": "club_schedule_trade_slots_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_schedule_trade_slots_pkey ON public.club_schedule_trade_slots USING btree (id)"
+      },
+      {
+        "tablename": "club_schedule_trade_slots",
+        "indexname": "club_schedule_trade_slots_slot_idx",
+        "indexdef": "CREATE INDEX club_schedule_trade_slots_slot_idx ON public.club_schedule_trade_slots USING btree (slot_id) WHERE (slot_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_schedule_trade_slots",
+        "indexname": "club_schedule_trade_slots_team_idx",
+        "indexdef": "CREATE INDEX club_schedule_trade_slots_team_idx ON public.club_schedule_trade_slots USING btree (team_id)"
+      },
+      {
+        "tablename": "club_schedule_trades",
+        "indexname": "club_schedule_trades_asked_idx",
+        "indexdef": "CREATE INDEX club_schedule_trades_asked_idx ON public.club_schedule_trades USING btree (asked_team_id, state)"
+      },
+      {
+        "tablename": "club_schedule_trades",
+        "indexname": "club_schedule_trades_closed_by_idx",
+        "indexdef": "CREATE INDEX club_schedule_trades_closed_by_idx ON public.club_schedule_trades USING btree (closed_by) WHERE (closed_by IS NOT NULL)"
+      },
+      {
+        "tablename": "club_schedule_trades",
+        "indexname": "club_schedule_trades_lapses_idx",
+        "indexdef": "CREATE INDEX club_schedule_trades_lapses_idx ON public.club_schedule_trades USING btree (lapses_at) WHERE (state = 'open'::text)"
+      },
+      {
+        "tablename": "club_schedule_trades",
+        "indexname": "club_schedule_trades_offered_by_idx",
+        "indexdef": "CREATE INDEX club_schedule_trades_offered_by_idx ON public.club_schedule_trades USING btree (offered_by) WHERE (offered_by IS NOT NULL)"
+      },
+      {
+        "tablename": "club_schedule_trades",
+        "indexname": "club_schedule_trades_offering_idx",
+        "indexdef": "CREATE INDEX club_schedule_trades_offering_idx ON public.club_schedule_trades USING btree (offering_team_id, state)"
+      },
+      {
+        "tablename": "club_schedule_trades",
+        "indexname": "club_schedule_trades_org_idx",
+        "indexdef": "CREATE INDEX club_schedule_trades_org_idx ON public.club_schedule_trades USING btree (org_id, state)"
+      },
+      {
+        "tablename": "club_schedule_trades",
+        "indexname": "club_schedule_trades_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_schedule_trades_pkey ON public.club_schedule_trades USING btree (id)"
+      },
+      {
+        "tablename": "club_schedule_trades",
+        "indexname": "club_schedule_trades_schedule_idx",
+        "indexdef": "CREATE INDEX club_schedule_trades_schedule_idx ON public.club_schedule_trades USING btree (schedule_id, state)"
+      },
+      {
         "tablename": "club_schedules",
         "indexname": "club_schedules_allocation_idx",
         "indexdef": "CREATE INDEX club_schedules_allocation_idx ON public.club_schedules USING btree (allocation_id) WHERE (allocation_id IS NOT NULL)"
@@ -46651,7 +47062,7 @@
       {
         "tablename": "notifications",
         "indexname": "notifications_org_needs_attention_idx",
-        "indexdef": "CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
+        "indexdef": "CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
       },
       {
         "tablename": "notifications",
@@ -46661,7 +47072,7 @@
       {
         "tablename": "notifications",
         "indexname": "notifications_user_needs_attention_idx",
-        "indexdef": "CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
+        "indexdef": "CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
       },
       {
         "tablename": "notifications",
@@ -52312,6 +52723,84 @@
       {
         "kind": "RLS",
         "table_name": "club_schedule_slots",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trade_slots",
+        "detail": "club_schedule_trade_slots_figure",
+        "check_clause": "((priced_minutes >= (0)::numeric) AND (cents >= 0))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trade_slots",
+        "detail": "club_schedule_trade_slots_side",
+        "check_clause": "(side = ANY (ARRAY['offered'::text, 'asked'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trade_slots",
+        "detail": "club_schedule_trade_slots_teams",
+        "check_clause": "(slot_teams >= 1)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trade_slots",
+        "detail": "club_schedule_trade_slots_times",
+        "check_clause": "(ends_at > starts_at)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trade_slots",
+        "detail": "club_schedule_trade_slots_week",
+        "check_clause": "(week >= 0)"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_schedule_trade_slots",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trades",
+        "detail": "club_schedule_trades_cadence",
+        "check_clause": "(cadence = ANY (ARRAY['one'::text, 'weekly'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trades",
+        "detail": "club_schedule_trades_ended_reason",
+        "check_clause": "((ended_reason IS NULL) OR (ended_reason = ANY (ARRAY['lapsed'::text, 'club_changed'::text, 'switched_off'::text])))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trades",
+        "detail": "club_schedule_trades_note_len",
+        "check_clause": "((note IS NULL) OR ((char_length(note) >= 1) AND (char_length(note) <= 200)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trades",
+        "detail": "club_schedule_trades_state",
+        "check_clause": "(state = ANY (ARRAY['open'::text, 'accepted'::text, 'declined'::text, 'withdrawn'::text, 'ended'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trades",
+        "detail": "club_schedule_trades_two_teams",
+        "check_clause": "(offering_team_id <> asked_team_id)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trades",
+        "detail": "club_schedule_trades_whole",
+        "check_clause": "(((state = 'open'::text) AND (closed_at IS NULL) AND (ended_reason IS NULL)) OR ((state = ANY (ARRAY['accepted'::text, 'declined'::text, 'withdrawn'::text])) AND (closed_at IS NOT NULL) AND (ended_reason IS NULL) AND (note IS NULL)) OR ((state = 'ended'::text) AND (closed_at IS NOT NULL) AND (ended_reason IS NOT NULL) AND (note IS NULL)))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_schedule_trades",
         "detail": "ENABLED",
         "check_clause": null
       },

@@ -2300,6 +2300,156 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_schedule_trade_slots",
+    "constraint_name": "club_schedule_trade_slots_one_per_side",
+    "constraint_type": "UNIQUE",
+    "column_name": "trade_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_schedule_trade_slots",
+    "constraint_name": "club_schedule_trade_slots_one_per_side",
+    "constraint_type": "UNIQUE",
+    "column_name": "week",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_schedule_trade_slots",
+    "constraint_name": "club_schedule_trade_slots_one_per_side",
+    "constraint_type": "UNIQUE",
+    "column_name": "side",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_schedule_trade_slots",
+    "constraint_name": "club_schedule_trade_slots_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_schedule_trade_slots",
+    "constraint_name": "club_schedule_trade_slots_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_schedule_trade_slots",
+    "constraint_name": "club_schedule_trade_slots_slot_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "slot_id",
+    "foreign_table": "club_schedule_slots",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_schedule_trade_slots",
+    "constraint_name": "club_schedule_trade_slots_team_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "team_id",
+    "foreign_table": "rep_teams",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_schedule_trade_slots",
+    "constraint_name": "club_schedule_trade_slots_trade_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "trade_id",
+    "foreign_table": "club_schedule_trades",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_schedule_trades",
+    "constraint_name": "club_schedule_trades_asked_team_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "asked_team_id",
+    "foreign_table": "rep_teams",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_schedule_trades",
+    "constraint_name": "club_schedule_trades_closed_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "closed_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_schedule_trades",
+    "constraint_name": "club_schedule_trades_offered_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "offered_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_schedule_trades",
+    "constraint_name": "club_schedule_trades_offering_team_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "offering_team_id",
+    "foreign_table": "rep_teams",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_schedule_trades",
+    "constraint_name": "club_schedule_trades_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_schedule_trades",
+    "constraint_name": "club_schedule_trades_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_schedule_trades",
+    "constraint_name": "club_schedule_trades_schedule_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "schedule_id",
+    "foreign_table": "club_schedules",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
     "table_name": "club_schedules",
     "constraint_name": "club_schedules_allocation_id_fkey",
     "constraint_type": "FOREIGN KEY",

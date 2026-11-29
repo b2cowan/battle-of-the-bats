@@ -1023,6 +1023,15 @@ Migration N+3 — DROP tournaments.organization_id (after N verified in prod)
 
 ---
 
+### [2026-11-29] — Finding #59: Migration 567 (coaches trade practices like for like) designed before it was written
+**Severity:** Advisory
+**Finding:** Club schedules Stage 4 Session 4B's proposed shape (plan `SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md`, Session 4B) settled before the migration. Multi-tenant: both new tables carry `org_id` (FK, indexed); every FK is indexed; RLS on, service role only; enums are CHECKs with explicit names; the switch is a NOT NULL column with a default. Four calls: (1) **rows per practice and side, not per pair** — the proposed `club_schedule_trade_pairs` (two slot columns) could not hold "a slot in at most one open trade, on EITHER side" with a partial unique index; one row per practice and side (`club_schedule_trade_slots`, UNIQUE (trade, week, side)) does, with a second index for one open trade per practice. (2) **Ending when a practice in a trade changes: on read** (`club_schedule_trade_sweep`), not by amending the seven functions that write slots and practices — each a large function-only production step and a regression risk, and a writer missed now or added later would leave an open trade standing silently; the end condition is a state comparison, and the accept re-checks it under the lock. (3) **Fact 2 refused (`leftover`)**: the receiving team's own cancelled practice on the slot it receives survived `club_practice_retire` only because its coach worked on it; deleting loses that work, reusing grafts an old date's answers onto a new practice. (4) `coach_trades_on` keeps the plan's name rather than an `is_*` prefix, matching its table (`changed_since_sent`, `locked`).
+**Tables affected:** club_schedules, club_schedule_trades, club_schedule_trade_slots, club_schedule_slot_teams, rep_team_events, club_schedule_hand_back_slots, notifications (indexes)
+**Recommendation:** Built as above (mig 567's header records the rulings). The accept's practice move is ONE update statement so each side reads the other's place words from the statement's starting snapshot. `/review` in Session 4E on the step, the checks and the endings.
+**Status:** Addressed (applied to dev 2026-11-29 at the owner's word; `tests/sql/coach-trades-fixture.sql` 8/8; production before the promote that ships Stage 4's code, MANUAL_PROD_STEPS.json).
+
+---
+
 ## Trigger checklist — when to re-run `/dba`
 
 - [ ] Before merging any migration that adds a new table
