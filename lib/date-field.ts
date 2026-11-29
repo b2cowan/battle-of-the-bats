@@ -154,6 +154,15 @@ export function endFollowingStart(oldStart: string, newStart: string, end: strin
   return minutesToTime(Math.max(0, Math.min(24 * 60 - 1, shifted)));
 }
 
+/**
+ * The earliest an END may be, given its start: one minute past it, so an end list offers only times after the start
+ * (a booking's save refuses an end at or before its start). '' when the start is empty or unreadable — no limit.
+ */
+export function endMinFor(start: string): string {
+  const s = normaliseTime(start);
+  return s ? minutesToTime(Math.min(24 * 60 - 1, timeToMinutes(s) + 1)) : '';
+}
+
 /** The time list's rows: every `stepMinutes` across the day, inside `min`/`max` when given. */
 export function timeSteps(stepMinutes: number, min?: string | null, max?: string | null): string[] {
   const step = Math.max(1, Math.min(240, Math.round(stepMinutes)));

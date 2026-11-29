@@ -24,7 +24,7 @@ import ck from '../ClubKit.module.css';
 import DateInput from '@/components/shared/DateInput';
 import TimeInput from '@/components/shared/TimeInput';
 import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
-import { endFollowingStart } from '@/lib/date-field';
+import { endFollowingStart, endMinFor } from '@/lib/date-field';
 import { addCalendarDays, isCalendarDate } from '@/lib/timezone';
 import {
   EVENT_ABOUT_MAX, EVENT_NAME_MAX, EVENT_SHOWN_TO, OFFERED_EVENT_KINDS, checkEventDraft, draftOf,
@@ -311,6 +311,7 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
               onChange={v => change({ startTime: v, endTime: endFollowingStart(draft.startTime, v, draft.endTime) })} />
             <span className={css.timeTo}>{W.window.to}</span>
             <TimeInput className={ck.input} value={draft.endTime} aria-label={`${W.window.time} ${W.window.to}`} {...aria('endTime')}
+              min={endMinFor(draft.startTime) || undefined}
               onChange={v => change({ endTime: v })} />
           </div>
         )}

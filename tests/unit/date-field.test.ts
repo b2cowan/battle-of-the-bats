@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  addDays, addMonths, dateParts, endFollowingStart, formatFieldDate, inRange, isoDate, longDateLabel, monthGrid, normaliseTime,
+  addDays, addMonths, dateParts, endFollowingStart, endMinFor, formatFieldDate, inRange, isoDate, longDateLabel, monthGrid, normaliseTime,
   parseTypedDate, parseTypedTime, stepMinutesFrom, timeSteps, weekdayIndex,
 } from '../../lib/date-field.ts';
 
@@ -141,5 +141,19 @@ describe('date field — the end follows the start', () => {
   it('stops at the day\'s edges rather than rolling into another day', () => {
     assert.equal(endFollowingStart('20:00', '23:00', '22:00'), '23:59');
     assert.equal(endFollowingStart('12:00', '01:00', '11:00'), '00:00');
+  });
+});
+
+describe('date field — the end list starts after the start', () => {
+  it('offers only times after the start, never the start itself', () => {
+    assert.equal(endMinFor('19:00'), '19:01');
+    assert.deepEqual(timeSteps(15, endMinFor('19:00')).slice(0, 2), ['19:15', '19:30']);
+    assert.equal(endMinFor('19:00:00'), '19:01');
+  });
+
+  it('puts no limit on an empty or unreadable start, and stops at the day\'s edge', () => {
+    assert.equal(endMinFor(''), '');
+    assert.equal(endMinFor('7pm'), '');
+    assert.equal(endMinFor('23:59'), '23:59');
   });
 });
