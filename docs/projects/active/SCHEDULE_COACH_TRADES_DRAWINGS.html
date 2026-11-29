@@ -1,0 +1,936 @@
+<title>Coach Trades Drawings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: the house drawings page. Sticky tab row, one section at a time, each screen at true width (phone 390, coach window 640, club page 1200) on a cool document ground. */
+:root {
+  --doc-bg: #E9ECEF; --doc-card: #F7F8F9; --doc-ink: #1B2127; --doc-dim: #4F5963; --doc-line: #C9D0D6;
+  --doc-accent: #1F5F8B; --doc-new: #0F6B3E; --doc-new-soft: #D6EEE0; --doc-chg: #8A4B00; --doc-chg-soft: #F6E3C8;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  /* The product's warm portal, as it ships. Frames keep these in both themes: a specimen, not the page. */
+  --paper: #F8F4ED; --card: #FFFFFF; --ink: #241E15; --ink-soft: #4A4235; --dim: #615A54;
+  --line: rgba(70,55,30,.12); --line-strong: rgba(70,55,30,.20); --fill: rgba(70,55,30,.08);
+  --olive: #57651E; --olive-soft: rgba(87,101,30,.10); --olive-edge: rgba(87,101,30,.3);
+  --lime: #D9F99D; --amber: #835006; --amber-ink: #6B4105; --amber-soft: rgba(131,80,6,.12); --amber-edge: rgba(131,80,6,.25);
+  --plum: #7B4B6E; --plum-soft: rgba(123,75,110,.13); --red: #B03A22; --good-ink: #2A5222; --good-soft: rgba(42,82,34,.12);
+  --scrim: rgba(36,30,21,.34);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --doc-bg: #14181C; --doc-card: #1D2328; --doc-ink: #E8ECEF; --doc-dim: #9AA5AF; --doc-line: #333C44;
+    --doc-accent: #7DB8E0; --doc-new: #6FD39B; --doc-new-soft: #17301F; --doc-chg: #F0B968; --doc-chg-soft: #3A2A12;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --doc-bg: #14181C; --doc-card: #1D2328; --doc-ink: #E8ECEF; --doc-dim: #9AA5AF; --doc-line: #333C44;
+  --doc-accent: #7DB8E0; --doc-new: #6FD39B; --doc-new-soft: #17301F; --doc-chg: #F0B968; --doc-chg-soft: #3A2A12;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--doc-bg); color: var(--doc-ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.5; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--doc-bg); }
+.wrap { max-width: 1240px; margin: 0 auto; }
+h1 { font-size: 1.35rem; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h3 { font-size: .95rem; margin: 0 0 .2rem; text-wrap: balance; }
+p { margin: 0 0 .6rem; max-width: 72ch; }
+.top { padding: 14px 0 0; }
+.top .sub { color: var(--doc-dim); font-size: .85rem; margin: .15rem 0 .6rem; max-width: 120ch; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--doc-bg); border-bottom: 1px solid var(--doc-line); }
+.tab { font: inherit; font-weight: 600; font-size: .88rem; padding: .55rem .8rem; background: transparent; color: var(--doc-dim); border: 0; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; min-height: 44px; }
+.tab[aria-selected="true"] { color: var(--doc-ink); border-bottom-color: var(--doc-accent); }
+.tab:focus-visible, .mk:focus-visible, .mk2:focus-visible, .copy:focus-visible, .pick input:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: 2px; }
+section.pane { display: none; padding-top: 6px; }
+section.pane.on { display: block; }
+.lede { font-size: .95rem; margin-top: 14px; max-width: 92ch; }
+.stage { margin: 14px 0 26px; }
+.cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem .8rem; margin-bottom: 6px; }
+.cap h3 { margin: 0; }
+.tag { font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; padding: .1rem .45rem; border-radius: 4px; }
+.tag.new { background: var(--doc-new-soft); color: var(--doc-new); }
+.tag.chg { background: var(--doc-chg-soft); color: var(--doc-chg); }
+.tag.same { background: var(--doc-line); color: var(--doc-dim); }
+.scroller { overflow-x: auto; border: 1px solid var(--doc-line); border-radius: 10px; background: var(--doc-card); padding: 14px; }
+.row3 { display: flex; gap: 18px; align-items: flex-start; width: max-content; }
+.flab { font: 700 11px/1.3 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--doc-dim); margin: 0 0 6px; }
+.note { font-size: .86rem; color: var(--doc-dim); margin: 8px 0 0; max-width: 92ch; }
+.note b { color: var(--doc-ink); }
+.card { background: var(--doc-card); border: 1px solid var(--doc-line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.card ul, .ask ul { margin: .3rem 0 .4rem 1.1rem; padding: 0; font-size: .88rem; }
+.card li, .ask li { margin-bottom: .3rem; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 14px; margin-top: 14px; }
+.grid2 > * { min-width: 0; }
+.tblwrap { overflow-x: auto; }
+.own { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.own th, .own td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--doc-line); vertical-align: top; }
+.own th { font: 700 .68rem/1.3 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--doc-dim); }
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+.flow .st { background: var(--doc-card); border: 1px solid var(--doc-line); border-radius: 10px; padding: 10px 12px; font-size: .86rem; }
+.flow .st b { display: block; font-size: .9rem; margin-bottom: .2rem; }
+.flow .st .k { font: 700 .68rem/1.3 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--doc-accent); }
+.asks { display: grid; gap: 12px; margin-top: 14px; }
+.ask { background: var(--doc-card); border: 1px solid var(--doc-line); border-radius: 10px; padding: 12px 14px; }
+.ask .rec { font-size: .86rem; color: var(--doc-new); font-weight: 600; margin: 0 0 .5rem; }
+.ask .why { font-size: .86rem; color: var(--doc-dim); margin: 0 0 .5rem; }
+.pick { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; font-size: .88rem; }
+.pick label { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; cursor: pointer; }
+.paste { display: grid; gap: .5rem; margin-top: 14px; }
+.paste textarea { width: 100%; min-height: 320px; font: 13px/1.5 var(--font-mono); padding: .6rem .7rem; border: 1px solid var(--doc-line); border-radius: 8px; background: var(--doc-bg); color: var(--doc-ink); resize: vertical; }
+.copy { font: 600 .88rem var(--font-ui); padding: .5rem .9rem; border-radius: 8px; border: 1px solid var(--doc-accent); background: var(--doc-accent); color: #fff; cursor: pointer; justify-self: start; min-height: 44px; }
+:root[data-theme="dark"] .copy { color: #0E1418; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .copy { color: #0E1418; } }
+.copied { font-size: .85rem; color: var(--doc-new); }
+/* Numbered markers: each opens its explanation under the drawing. */
+.rel { position: relative; }
+.mk { position: absolute; z-index: 5; width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--doc-accent); color: #fff; font: 700 12px var(--font-ui); cursor: pointer; display: grid; place-items: center; box-shadow: 0 0 0 3px rgba(31,95,139,.25); }
+.mk::after { content: ""; position: absolute; inset: -11px; }
+.expl { display: none; margin-top: 10px; background: var(--doc-card); border: 1px solid var(--doc-accent); border-radius: 10px; padding: 10px 14px; font-size: .88rem; max-width: 92ch; }
+.expl.on { display: block; }
+.legend { display: grid; gap: 8px; margin-top: 10px; }
+.legend .li { display: grid; grid-template-columns: 26px minmax(0,1fr); gap: 8px; font-size: .88rem; align-items: start; padding: 2px; }
+.legend .li .mk2 { width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--doc-accent); color: #fff; font: 700 12px var(--font-ui); display: grid; place-items: center; cursor: pointer; position: relative; }
+.legend .li .mk2::after { content: ""; position: absolute; inset: -11px; }
+.legend .li p { margin: 0; max-width: 90ch; }
+.legend .li.flash { background: var(--doc-chg-soft); border-radius: 6px; }
+
+/* ───────── product frames ───────── */
+.ph { width: 390px; flex: none; background: var(--paper); border: 1px solid var(--line-strong); border-radius: 20px; overflow: hidden; font: 14px/1.45 var(--font-ui); color: var(--ink); position: relative; display: flex; flex-direction: column; }
+.ph svg, .cw svg { flex: none; display: block; }
+.tbar { background: var(--card); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 4px; padding: 4px 8px; min-height: 56px; }
+.tbar .bk { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink-soft); }
+.tbar .nm { flex: 1; min-width: 0; }
+.tbar .nm b { display: block; font-size: 16px; font-weight: 700; }
+.tbar .nm span { display: block; font: 500 11px/1.3 var(--font-mono); color: var(--dim); }
+.pbody { padding: 12px; display: grid; gap: 10px; }
+.bnav { margin-top: auto; height: 72px; background: rgba(248,244,237,.95); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; }
+.bnav span { display: grid; justify-items: center; gap: 3px; font: 700 10px var(--font-ui); color: var(--ink-soft); }
+.bnav span i { width: 46px; height: 30px; border-radius: 15px; display: grid; place-items: center; }
+.bnav span.on { color: var(--olive); }
+.bnav span.on i { background: var(--olive-soft); }
+/* Coach list rows (CoachRowList) */
+.lst { background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.band { background: var(--paper); border-bottom: 1px solid var(--line); padding: .4rem 1rem; font: 700 12px/1.3 var(--font-display); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); }
+.lst .band + .rw { border-top: 0; }
+.rw { padding: .65rem .85rem; min-height: 44px; border-top: 1px solid var(--line); display: grid; gap: .15rem; }
+.rw .l1 { display: flex; align-items: center; gap: .5rem; }
+.rw .l1 .tt { flex: 1; min-width: 0; font-size: 14px; }
+.rw .l1 .tt small { color: var(--dim); font-size: 14px; }
+.rw .l2 { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.rw.pickable { grid-template-columns: 22px minmax(0,1fr) auto; align-items: center; column-gap: .65rem; }
+.rw.pickable.chosen { background: var(--olive-soft); }
+.rw .who { font-size: 14px; font-weight: 600; color: var(--ink); text-align: right; }
+.rdo { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: #fff; display: grid; place-items: center; }
+.chosen .rdo { border-color: var(--olive); }
+.chosen .rdo::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--olive); }
+.qp { font: 700 10px/1.2 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; padding: .15rem .4rem; border-radius: 4px; background: var(--fill); color: var(--ink-soft); white-space: nowrap; }
+.pend { font: 600 12px/1.2 var(--font-ui); letter-spacing: .03em; text-transform: uppercase; padding: .15rem .5rem; border-radius: 4px; background: var(--amber-soft); border: 1px solid var(--amber-edge); color: var(--amber-ink); white-space: nowrap; }
+.ppill { font: 700 12px/1.2 var(--font-ui); letter-spacing: .04em; text-transform: uppercase; padding: .15rem .5rem; border-radius: 4px; background: var(--plum-soft); color: var(--plum); }
+/* The practice page (ScheduleEventSheet, full screen on a phone) */
+.shd { background: var(--card); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 6px; padding: 4px 8px; min-height: 52px; }
+.shd .bk, .shd .ed { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink-soft); }
+.shd .sp { flex: 1; }
+.sbody { background: var(--card); padding: 14px .9rem; display: grid; gap: 10px; flex: 1; }
+.sbody .ttl { font-size: 20px; font-weight: 800; line-height: 1.2; }
+.sbody .when { font-size: 14px; font-variant-numeric: tabular-nums; }
+.where { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--olive); font-weight: 600; border-bottom: 1px solid var(--line); }
+.where span { color: var(--ink-soft); font-weight: 400; }
+.where .chev { margin-left: auto; color: var(--dim); }
+.src { font-size: 12px; color: var(--ink-soft); padding: .5rem .6rem; border-left: 3px solid var(--amber); background: rgba(131,80,6,.10); border-radius: 0 8px 8px 0; display: flex; gap: 6px; align-items: flex-start; }
+.door { display: flex; align-items: center; gap: 12px; min-height: 64px; border-bottom: 1px solid var(--line); color: var(--ink); }
+.door .ic { color: var(--olive); }
+.door .chev { margin-left: auto; color: var(--dim); }
+.door small { display: block; font-size: 12px; color: var(--dim); }
+.sfoot { background: var(--card); border-top: 1px solid var(--line); padding: 6px .9rem 14px; display: grid; gap: 2px; }
+.sfoot .act { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--ink); }
+.sfoot .act.newone { color: var(--ink); }
+.sfoot .rf { font-size: 12px; color: var(--dim); }
+.sfoot .said { font-size: 14px; color: var(--ink-soft); padding: 6px 0; }
+/* Callouts: white with a coloured edge */
+.callout { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: 0 8px 8px 0; padding: .7rem .8rem; display: grid; gap: .5rem; font-size: 14px; }
+.callout.olive { border-left-color: var(--olive); }
+.callout .q { font-size: 13px; color: var(--ink-soft); font-style: italic; border-left: 2px solid var(--line-strong); padding-left: .6rem; }
+.callout .btns { display: flex; gap: 8px; justify-content: flex-end; }
+.btn { font: 600 14px var(--font-ui); min-height: 44px; padding: .45rem .9rem; border-radius: 6px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn.lime { background: var(--lime); border-color: var(--lime); color: var(--ink); font-weight: 700; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--dim); }
+.btn.cw34 { min-height: 34px; }
+/* A window that fills the phone (KitDialog, form kind) */
+.dlg { background: var(--card); display: flex; flex-direction: column; flex: 1; }
+.dlg .dh { display: flex; align-items: center; gap: 4px; padding: 4px 8px; min-height: 52px; border-bottom: 1px solid var(--line); }
+.dlg .dh .bk { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink-soft); }
+.dlg .dh b { font-size: 16px; font-weight: 700; }
+.dlg .db { padding: 12px 1rem; display: grid; gap: 12px; align-content: start; flex: 1; }
+.dlg .db .lead { font-size: 14px; color: var(--ink-soft); }
+.dlg .df { border-top: 1px solid var(--line); padding: .85rem 1rem; display: flex; justify-content: flex-end; gap: 8px; }
+.sub2 { font: 600 12px/1.3 var(--font-ui); color: var(--ink-soft); }
+.rcard { border: 1px solid var(--line); border-radius: 8px; padding: .55rem .7rem; display: grid; grid-template-columns: 22px minmax(0,1fr); column-gap: .6rem; align-items: start; }
+.rcard b { font-size: 14px; font-weight: 600; }
+.rcard small { display: block; font-size: 12px; color: var(--dim); }
+.rcard.chosen { border-color: var(--olive); background: var(--olive-soft); }
+.rcard .rdo { margin-top: 1px; }
+.facts { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+.facts .fr { display: grid; grid-template-columns: 6.2rem minmax(0,1fr); gap: .6rem; padding: .55rem .75rem; border-top: 1px solid var(--line); font-size: 14px; }
+.facts .fr:first-child { border-top: 0; }
+.facts .fr .k { font-size: 12px; color: var(--dim); padding-top: 1px; }
+.facts .fr .v b { font-weight: 600; }
+.facts .fr .v small { display: block; font-size: 12px; color: var(--dim); }
+.ta { border: 1px solid var(--line-strong); border-radius: 6px; min-height: 64px; padding: .5rem .6rem; font-size: 14px; color: var(--dim); background: #fff; }
+.lbl { font-size: 12px; font-weight: 600; color: var(--ink-soft); margin-bottom: 4px; }
+.cap2 { font-size: 12px; color: var(--dim); }
+/* Notifications (NotificationFeedBody) */
+.nl { background: #fff; border: 1px solid var(--olive-edge); border-radius: 10px; overflow: hidden; }
+.nz { padding: .5rem 1.1rem; font: 700 11px/1.3 var(--font-mono); letter-spacing: .07em; color: var(--amber); text-transform: uppercase; background: var(--paper); display: flex; gap: .6rem; }
+.nz span { color: var(--dim); text-transform: none; letter-spacing: 0; font: 500 11px var(--font-ui); }
+.nday { padding: .45rem 1.1rem; font: 700 12px var(--font-display); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); background: var(--paper); border-top: 1px solid var(--line); }
+.nr { display: flex; gap: .8rem; padding: .85rem 1.1rem; border-top: 1px solid var(--line); align-items: flex-start; }
+.nr.un { background: rgba(87,101,30,.06); }
+.nr.act { box-shadow: inset 2px 0 0 var(--amber); }
+.nr .ei { font-size: 1.05rem; width: 1.3rem; text-align: center; }
+.nr .nb { flex: 1; min-width: 0; }
+.nr .nb b { display: block; font-size: .88rem; font-weight: 600; }
+.nr .nb span { display: block; font-size: .8rem; color: var(--ink-soft); }
+.nr .nb time { display: block; font-size: 12px; color: var(--dim); margin-top: 2px; }
+.nr .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--olive); margin-top: 6px; }
+.nr.rd .nb b { font-weight: 500; color: var(--ink-soft); }
+.nr.rd .nb span { color: var(--dim); }
+.sheetwrap { background: var(--scrim); flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
+.sheet { background: var(--card); border-radius: 18px 18px 0 0; padding: 6px 1rem 16px; display: grid; gap: 10px; }
+.sheet .hd { display: flex; align-items: center; justify-content: space-between; }
+.sheet .hd b { font-size: 16px; }
+.sheet .x { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink-soft); }
+.grab { width: 38px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 4px auto 0; }
+/* Club admin, computer */
+.cw { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden; font: 14px/1.45 var(--font-ui); color: var(--ink); }
+.strip { height: 48px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+.strip .back { display: flex; gap: 6px; align-items: center; font-weight: 600; color: var(--ink-soft); }
+.strip .dv { width: 1px; height: 22px; background: var(--line-strong); }
+.strip b { font-size: 16px; }
+.chip { font: 700 10px/1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; padding: .14rem .5rem; border-radius: 999px; }
+.chip.final { background: var(--good-soft); color: var(--good-ink); }
+.slot { background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--tc, var(--olive)); border-radius: 6px; min-height: 44px; padding: .3rem .4rem .32rem .45rem; font-size: 12px; position: relative; }
+.slot b { display: block; font-weight: 700; }
+.slot span { display: block; font-weight: 650; }
+.slot .lk { position: absolute; right: 4px; top: 4px; color: var(--dim); }
+.slot .tr { position: absolute; right: 4px; bottom: 4px; color: var(--olive); }
+.ggrid { display: grid; grid-template-columns: 7rem repeat(4, 1fr); gap: 6px; align-items: stretch; font-size: 12px; }
+.ggrid .gh { font: 700 11px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--dim); padding: 4px 2px; }
+.ggrid .gl { color: var(--ink-soft); font-weight: 600; padding: 6px 2px; }
+.menu { background: #fff; border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 8px 24px rgba(36,30,21,.18); width: 280px; padding: 4px 0; font-size: 14px; }
+.menu div { padding: .5rem .85rem; }
+.menu div small { display: block; font-size: 12px; color: var(--dim); }
+.menu div.hi { background: var(--olive-soft); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+.kd { width: 640px; background: #fff; border: 1px solid var(--olive-edge); border-radius: 12px; }
+.kd .kh { padding: 1.1rem 1.5rem .4rem; display: flex; align-items: flex-start; }
+.kd .kh .tt { flex: 1; }
+.kd .kh .eb { display: block; font: 700 11px/1.3 var(--font-mono); letter-spacing: .09em; text-transform: uppercase; color: var(--ink-soft); }
+.kd .kh .tl { display: block; font-size: 16px; font-weight: 700; color: var(--ink); }
+.kd .kh .x { width: 32px; height: 32px; display: grid; place-items: center; color: var(--ink-soft); }
+.kd .kb { padding: .4rem 1.5rem 1rem; display: grid; gap: 12px; }
+.kd .kf { border-top: 1px solid var(--line); padding: .85rem 1.5rem; display: flex; justify-content: flex-end; gap: 8px; }
+.swrow { display: flex; gap: 12px; align-items: center; padding: .85rem 0; border-bottom: 1px solid var(--line); }
+.swrow .w { flex: 1; }
+.swrow .w b { display: block; font-size: 14px; font-weight: 650; }
+.swrow .w small { display: block; font-size: 12px; color: var(--dim); }
+.swt { width: 2.75rem; height: 1.6rem; border-radius: 999px; background: var(--olive); position: relative; flex: none; }
+.swt::after { content: ""; position: absolute; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; top: .25rem; right: .25rem; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.swt.off { background: var(--line); border: 1px solid var(--line-strong); }
+.swt.off::after { right: auto; left: .25rem; }
+.ktbl { width: 100%; border-collapse: collapse; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.ktbl th { text-align: left; font: 700 12px/1.3 var(--font-display); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); padding: .45rem .75rem; border-bottom: 1px solid var(--line); background: #fff; }
+.ktbl td { padding: .55rem .75rem; border-top: 1px solid var(--line); vertical-align: top; font-variant-numeric: tabular-nums; }
+.ktbl td small { display: block; font-size: 12px; color: var(--dim); }
+.ktbl tr.chosen td { background: var(--olive-soft); }
+/* The notice reader (NotificationMessage): a 5.5rem label column, its own button row */
+.facts.rd55 .fr { grid-template-columns: 5.5rem minmax(0,1fr); }
+.rbtns { display: flex; gap: 8px; align-items: center; }
+/* A question window (nothing typed): a small centred card on a phone (One Window) */
+.scrimfill { flex: 1; background: var(--scrim); display: grid; place-items: center; padding: 12px; }
+.qcard { width: 100%; max-width: 26rem; background: #fff; border: 1px solid var(--olive-edge); border-radius: 12px; }
+.qcard.solo { width: 366px; }
+.qcard .qh { padding: 1rem 1rem .3rem; font-size: 16px; font-weight: 700; }
+.qcard .qb { padding: .3rem 1rem .8rem; display: grid; gap: 10px; }
+.qcard .qb .lead { font-size: 14px; color: var(--ink-soft); }
+.qcard .qf { border-top: 1px solid var(--line); padding: .85rem 1rem; display: flex; justify-content: flex-end; gap: 8px; }
+.qcard .qf.col { flex-direction: column; align-items: stretch; }
+.reason { font-size: 13px; color: var(--red); }
+/* Row type mark, the practice page's "moved" note and waiting sentence */
+.ti { font-size: 10px; color: var(--plum); }
+.ti.g { color: #34662A; }
+.moved { font-size: 12px; color: var(--dim); }
+.said { font-size: 14px; color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 6px; }
+/* The club grid: a row per facility, a column per day, Monday first (ScheduleGrid) */
+.wgrid { display: grid; grid-template-columns: 7.25rem repeat(7, minmax(0,1fr)); gap: 6px; font-size: 12px; }
+.wgrid .gh { font: 700 12px/1.3 var(--font-display); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); padding: 4px 2px; }
+.wgrid .fc { font-weight: 650; color: var(--ink); padding: 6px 2px; }
+.wgrid .fc small { display: block; font-weight: 400; color: var(--dim); }
+.wgrid .cc { color: var(--dim); display: grid; align-content: start; }
+.slot.traded { padding-right: 1.1rem; }
+.slot .tr { right: .3rem; bottom: .32rem; }
+.drawer { width: 380px; background: #fff; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; }
+.ksec { font: 600 12px var(--font-ui); color: var(--ink-soft); }
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h1>Club schedules, Stage 4: coaches trade practices</h1>
+    <p class="sub">Session 4A drawing · 2026-11-28 · phone first (the Coaches Portal), then the club’s side at computer width. Working words until the stage’s one words pass. Tags: <span class="tag new">New</span> <span class="tag chg">Changed</span> <span class="tag same">Unchanged</span>. Blue numbers open a note under the drawing. Example club: UAT Rep Club’s schedule “Winter dome 2026–27”; 13U AA offers, 11U AA answers.</p>
+  </div>
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-t="idea" aria-selected="true">1 · The trade</button>
+    <button class="tab" role="tab" data-t="offer" aria-selected="false">2 · Offer a trade</button>
+    <button class="tab" role="tab" data-t="answer" aria-selected="false">3 · The other coach answers</button>
+    <button class="tab" role="tab" data-t="states" aria-selected="false">4 · States and notices</button>
+    <button class="tab" role="tab" data-t="club" aria-selected="false">5 · The club</button>
+    <button class="tab" role="tab" data-t="desk" aria-selected="false">6 · Computer width</button>
+    <button class="tab" role="tab" data-t="asks" aria-selected="false">7 · Asks</button>
+  </div>
+
+  <!-- ═════════ 1 · THE TRADE ═════════ -->
+  <section class="pane on" id="p-idea">
+    <p class="lede"><b>What a coach does.</b> On a club practice, a coach taps <b>Trade this practice</b>, picks another team’s time on the same schedule, and sends the offer. That team’s coach accepts or declines. On accept, both practices move at once, the club gets one notice, and nothing either team owes changes. The club turns trades on or off for each schedule.</p>
+    <div class="flow">
+      <div class="st"><span class="k">1 · 13U AA’s coach</span><b>Trade this practice</b>A new door at the foot of a club practice, beside Hand back. Tab 2.</div>
+      <div class="st"><span class="k">2 · Picks a time</span><b>Trade for which time?</b>Other teams’ times on this schedule: team, day and time, field. Only times that could trade. Tab 2.</div>
+      <div class="st"><span class="k">3 · Sends</span><b>Offer 11U AA this trade?</b>What each side gives, this week or every week, an optional note. Tab 2.</div>
+      <div class="st"><span class="k">4 · 11U AA’s coach</span><b>Accept or decline</b>A Needs attention notice, then the offer on their practice. Tab 3.</div>
+      <div class="st"><span class="k">5 · On accept</span><b>Both practices move</b>One step, re-checked: neither team in two places, no field the club keeps for another group. Tab 3.</div>
+      <div class="st"><span class="k">6 · The club</span><b>One notice</b>To the schedule’s builders, naming any rule the trade breaks. The traded slot is kept like a hand move. Tab 5.</div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Already ruled (2026-11-25), shown so it can be corrected</h3>
+        <ul>
+          <li><b>T1</b> Two coaches agreeing moves the time; no club approval; one notice to the club.</li>
+          <li><b>T4</b> Coaches may see other teams’ times on the same schedule: team name, time and field only.</li>
+          <li><b>T5</b> Anyone who can hand a practice back today can agree to a like-for-like swap (head coach, assistant and manager by default; not treasurer or helper).</li>
+          <li><b>T6</b> Only two things block: a team in two places at once, and a field the club keeps for another group. A club event’s or house league’s slot is one of those (Board Ready ruling 1). Everything else goes through and is named in the club’s notice.</li>
+          <li><b>T7</b> A switch for each schedule. <b>T8</b> No taking an open slot. <b>T9</b> Swaps before give and take; no money moves in this stage.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What the code does today (opened 2026-11-28)</h3>
+        <ul>
+          <li>A coach sees only their own team’s practices. The one view of another team is the venue clash warning.</li>
+          <li>A coach who moves their <b>own</b> practice tells the team’s families (in the app and by email). A time the <b>club</b> moves tells them nothing.</li>
+          <li>Families’ attendance answers stay when a practice moves to a new day (families change them by hand); the arrival time is not moved with it today.</li>
+          <li>A regenerate keeps a slot marked as moved by hand, so a trade marked that way survives it.</li>
+          <li>The public security page says a coach sees “their own team in the Coaches Portal, and nothing club-wide.” Trades make that untrue where a club turns them on, so the build changes that line.</li>
+          <li>“A field kept for another group” is checked only when the builder places teams, never when a time is changed. The trade adds that check.</li>
+          <li>A schedule keeps no record of hand-backs or edits, only its Send log. Trades get a list of their own (tab 5).</li>
+          <li><b>A finding, not part of the trade:</b> handing back and taking back work even when the club’s plan doesn’t include the scheduler. Ask 13.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 2 · OFFER A TRADE ═════════ -->
+  <section class="pane" id="p-offer">
+    <p class="lede"><b>13U AA’s coach offers a trade, on a phone.</b> The door sits on the practice’s page, where Hand back already is. The coach picks the time first, then sees the whole offer before sending it.</p>
+    <div class="stage">
+      <div class="scroller"><div class="row3">
+        <!-- A: the practice page -->
+        <div>
+          <p class="flab">A · the practice page <span class="tag chg">Changed</span></p>
+          <div class="ph" style="height:780px">
+            <div class="shd">
+              <span class="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></span>
+              <span class="ppill">Practice</span><span class="sp"></span>
+              <span class="ed"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span>
+            </div>
+            <div class="sbody">
+              <div class="ttl">Practice</div>
+              <div class="when">Sun, Jan 10  ·  9:00–10:00 a.m.  ·  Repeats weekly</div>
+              <div class="where"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Milton dome, Field 2 <span>· Uniform: practice</span><span class="chev">›</span></div>
+              <div class="src"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg><span>From <b>Winter dome 2026–27</b> · the club’s schedule</span></div>
+              <div class="lst"><div class="door"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><div>Practice plan<small>No plan yet</small></div><span class="chev">›</span></div>
+              <div class="door"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg></span><div>Attendance<small>9 of 14 answered</small></div><span class="chev">›</span></div></div>
+            </div>
+            <div class="sfoot rel">
+              <div class="act newone"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg>Trade this practice</div>
+              <button class="mk" style="left:200px;top:14px" data-n="1" aria-label="Note 1">1</button>
+              <div class="act"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg>Hand back this practice</div>
+              <div class="rf rel">Only the club can move or remove this practice. You can trade it with another team on this schedule.<button class="mk" style="right:-4px;top:-6px" data-n="2" aria-label="Note 2">2</button></div>
+            </div>
+          </div>
+        </div>
+        <!-- B: pick a time -->
+        <div>
+          <p class="flab">B · pick a time <span class="tag new">New</span></p>
+          <div class="ph" style="height:780px">
+            <div class="dlg">
+              <div class="dh"><span class="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></span><b>Trade for which time?</b></div>
+              <div class="db">
+                <div class="facts"><div class="fr"><span class="k">Your practice</span><span class="v"><b>Sun, Jan 10, 9:00–10:00 a.m.</b><small>Field 2</small></span></div></div>
+                <div class="rel">
+                  <div class="sub2">Times on Winter dome 2026–27 you could trade for</div>
+                  <button class="mk" style="right:0;top:-4px" data-n="3" aria-label="Note 3">3</button>
+                </div>
+                <div class="lst">
+                  <div class="band">January 2027</div>
+                  <div class="rw pickable"><span class="rdo"></span><div><div class="l1"><span class="tt">Sun, Jan 10, 10:00–11:00 a.m.</span></div><div class="l2">Field 1</div></div><span class="who">9U A</span></div>
+                  <div class="rw pickable"><span class="rdo"></span><div><div class="l1"><span class="tt">Tue, Jan 12, 7:00–8:00 p.m.</span></div><div class="l2">Field 3</div></div><span class="who">15U AA</span></div>
+                  <div class="rw pickable chosen rel"><span class="rdo"></span><div><div class="l1"><span class="tt">Sat, Jan 16, 6:00–7:00 p.m.</span></div><div class="l2">Field 1</div></div><span class="who">11U AA</span><button class="mk" style="right:-8px;top:-8px" data-n="4" aria-label="Note 4">4</button></div>
+                  <div class="rw pickable"><span class="rdo"></span><div><div class="l1"><span class="tt">Sun, Jan 17, 8:00–9:00 a.m.</span></div><div class="l2">Field 2, side A</div></div><span class="who">7U A</span></div>
+                  <div class="rw pickable"><span class="rdo"></span><div><div class="l1"><span class="tt">Sat, Jan 23, 6:00–7:00 p.m.</span></div><div class="l2">Field 1</div></div><span class="who">11U AA</span></div>
+                </div>
+                <div class="cap2 rel">Listed: other teams’ practices of the same length, place and price, at a time 13U AA is free and on a field open to 13U AA. 41 other times on this schedule can’t trade.<button class="mk" style="right:-4px;top:-8px" data-n="5" aria-label="Note 5">5</button></div>
+              </div>
+              <div class="df"><span class="btn ghost">Cancel</span><span class="btn">Next</span></div>
+            </div>
+          </div>
+        </div>
+        <!-- C: the offer -->
+        <div>
+          <p class="flab">C · the offer <span class="tag new">New</span></p>
+          <div class="ph" style="height:780px">
+            <div class="dlg">
+              <div class="dh"><span class="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></span><b>Offer 11U AA this trade?</b></div>
+              <div class="db">
+                <div class="facts">
+                  <div class="fr"><span class="k">You give</span><span class="v"><b>Sun, Jan 10, 9:00–10:00 a.m.</b><small>Field 2</small></span></div>
+                  <div class="fr"><span class="k">You get</span><span class="v"><b>Sat, Jan 16, 6:00–7:00 p.m.</b><small>Field 1</small></span></div>
+                </div>
+                <div class="rel" style="display:grid;gap:8px">
+                  <button class="mk" style="right:-6px;top:-8px" data-n="6" aria-label="Note 6">6</button>
+                  <div class="rcard"><span class="rdo"></span><div><b>This practice only</b><small>Sun, Jan 10 for Sat, Jan 16</small></div></div>
+                  <div class="rcard chosen"><span class="rdo"></span><div><b>Every week</b><small>Your Sundays at 9:00 a.m. for 11U AA’s Saturdays at 6:00 p.m., Jan 10 – Mar 14, 9 weeks</small><small>Not Feb 13: 11U AA has no Saturday practice that week.</small></div></div>
+                </div>
+                <div><div class="lbl">A note (optional). 11U AA’s coaches will see this.</div><div class="ta">Sunday mornings clash with our school’s band practice.</div><div class="cap2" style="margin-top:4px">Say why in a few words. Don’t name a child or give health or family details.</div></div>
+                <div class="lead rel">11U AA’s coaches are asked. If one of them says yes, both teams’ practices move at once and the club is told. Nothing either team owes changes. Until they answer, your practices stay as they are.<button class="mk" style="right:-6px;top:-8px" data-n="7" aria-label="Note 7">7</button></div>
+              </div>
+              <div class="df"><span class="btn ghost">Cancel</span><span class="btn lime">Send the offer</span></div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <div class="expl"></div>
+      <div class="legend">
+        <div class="li" id="l-1"><button class="mk2" data-n="1" aria-label="Note 1">1</button><p><b>Trade this practice</b> sits first in the foot, above Hand back, in the same quiet style (no fill, never red). It shows only when the club has trades on for this schedule, the practice is still ahead, and the person can change the team’s schedule (T5). While the practice is in an open offer, it is replaced by the offer’s sentence (tab 4).</p></div>
+        <div class="li" id="l-2"><button class="mk2" data-n="2" aria-label="Note 2">2</button><p><span class="tag chg">Changed</span> The refusal line gains a second sentence while trades are on. With trades off it reads as today: “Only the club can move or remove this practice.” The coach still can’t edit when, where or whether, so the pencil’s time and place fields stay locked.</p></div>
+        <div class="li" id="l-3"><button class="mk2" data-n="3" aria-label="Note 3">3</button><p><b>T4, drawn as a pick list rather than a page.</b> The coach sees other teams’ times only here, and only those that could trade (Ask 2). Facts get columns: day and time on the left, field under it, the team at the row’s end. Never a roster, a coach’s name, a game, an event or a note.</p></div>
+        <div class="li" id="l-4"><button class="mk2" data-n="4" aria-label="Note 4">4</button><p>Rows are grouped under the shipped month bands (Barlow, uppercase), as the Schedule list is. A picked row takes the soft olive used by the radio cards. A time already in another open offer is not listed (Ask 9).</p></div>
+        <div class="li" id="l-5"><button class="mk2" data-n="5" aria-label="Note 5">5</button><p>The caption says what “could trade” means in a coach’s words: same length, the same kind of place and the same price (Ask 3), free (two places at once, Ask 7), and not a field kept for another group (T6). The count of the rest stops a coach wondering why a time they know about is missing. “Side A” appears where a schedule runs on parts of a field (Stage 2).</p></div>
+        <div class="li" id="l-6"><button class="mk2" data-n="6" aria-label="Note 6">6</button><p><b>Ask 1: one practice, or the same swap every week.</b> Drawn with both, as Hand back’s “This practice only / This &amp; future”. Every week pairs the coach’s practice at that weekday and clock with the other team’s, week by week. A week that can’t pair is named here, before sending, and left out.</p></div>
+        <div class="li" id="l-7"><button class="mk2" data-n="7" aria-label="Note 7">7</button><p>The sentence answers the three things a coach worries about: who decides, whether money changes, and what happens meanwhile. “Send the offer” is the window’s one lime. After sending, the window closes and the practice page says “Offer sent to 11U AA. Your practices stay as they are until they answer.” The note is optional, at most 200 characters, and is shown to the other team’s coaches only: never in the club’s notice, the families’ message or any email, and blanked once the offer closes. Its hint follows the privacy policy’s own advice for notes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 3 · THE OTHER COACH ANSWERS ═════════ -->
+  <section class="pane" id="p-answer">
+    <p class="lede"><b>11U AA’s coach answers, on a phone.</b> The offer arrives as a Needs attention notice. Opening it shows the whole offer; the answer is given on 11U AA’s own practice, where the coach can see what they give up. Accept asks once more in a small window, because it moves two teams’ practices.</p>
+    <div class="stage">
+      <div class="scroller"><div class="row3">
+        <!-- A: notifications -->
+        <div>
+          <p class="flab">A · Notifications, a notice opened <span class="tag new">New kind</span></p>
+          <div class="ph" style="height:800px">
+            <div class="tbar"><span class="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></span><div class="nm"><b>Notifications</b></div></div>
+            <div class="sheetwrap">
+              <div style="padding:12px">
+                <div class="nl">
+                  <div class="nz">Needs attention <span>1 · clears when it’s handled</span></div>
+                  <div class="nr un act rel"><span class="ei">🔁</span><div class="nb"><b>13U AA offers to trade practices</b><span>Winter dome 2026–27: their Sundays at 9:00 a.m. for your Saturdays at 6:00 p.m.</span><time>4:12 p.m.</time></div><span class="dot"></span><button class="mk" style="right:8px;top:8px" data-n="1" aria-label="Note 1">1</button></div>
+                  <div class="nday">Yesterday</div>
+                  <div class="nr rd"><span class="ei">🗓️</span><div class="nb"><b>Winter dome 2026–27 was sent</b><span>11U AA has 10 practices, Jan 16 – Mar 27.</span><time>Fri 9:40 a.m.</time></div></div>
+                </div>
+              </div>
+              <div class="sheet rel">
+                <div class="grab"></div>
+                <div class="hd"><b>13U AA offers to trade practices</b><span class="x">✕</span></div>
+                <div class="facts rd55">
+                  <div class="fr"><span class="k">From</span><span class="v"><b>13U AA</b><small>Dana Reid, head coach</small></span></div>
+                  <div class="fr"><span class="k">You give</span><span class="v"><b>Your Saturdays, 6:00–7:00 p.m.</b><small>Field 1, Jan 16 – Mar 20</small></span></div>
+                  <div class="fr"><span class="k">You get</span><span class="v"><b>Their Sundays, 9:00–10:00 a.m.</b><small>Field 2, Jan 10 – Mar 14</small></span></div>
+                  <div class="fr"><span class="k">Practices</span><span class="v">9 each</span></div>
+                  <div class="fr"><span class="k">Their note</span><span class="v">Sunday mornings clash with our school’s band practice.</span></div>
+                  <div class="fr"><span class="k">Answer by</span><span class="v">Sun, Jan 10, 9:00 a.m.</span></div>
+                </div>
+                <button class="mk" style="right:14px;top:60px" data-n="2" aria-label="Note 2">2</button>
+                <div class="rbtns"><span class="btn lime">Open the offer →</span><span class="btn ghost">Close</span><span class="btn ghost" aria-label="Delete"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- B: the receiving practice -->
+        <div>
+          <p class="flab">B · 11U AA’s practice, with the offer <span class="tag new">New</span></p>
+          <div class="ph" style="height:800px">
+            <div class="shd">
+              <span class="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></span>
+              <span class="ppill">Practice</span><span class="pend">Trade offer</span><span class="sp"></span>
+              <span class="ed"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span>
+            </div>
+            <div class="sbody">
+              <div class="ttl">Practice</div>
+              <div class="when">Sat, Jan 16  ·  6:00–7:00 p.m.  ·  Repeats weekly</div>
+              <div class="callout rel">
+                <button class="mk" style="right:-8px;top:-8px" data-n="3" aria-label="Note 3">3</button>
+                <div><b>13U AA offers their Sundays, 9:00–10:00 a.m. on Field 2, for your Saturdays.</b> 9 weeks, Jan 16 – Mar 20, but not Feb 13.</div>
+                <div class="q">Sunday mornings clash with our school’s band practice.</div>
+                <div class="cap2">Offered Nov 28 by Dana Reid. Nothing either team owes changes. It ends unanswered on Sun, Jan 10, 9:00 a.m.</div>
+                <div class="btns"><span class="btn">Decline</span><span class="btn lime">Accept the trade</span></div>
+              </div>
+              <div class="where"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Milton dome, Field 1<span class="chev">›</span></div>
+              <div class="src"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg><span>From <b>Winter dome 2026–27</b> · the club’s schedule</span></div>
+              <div class="lst"><div class="door"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg></span><div>Attendance<small>6 of 12 answered</small></div><span class="chev">›</span></div></div>
+            </div>
+            <div class="sfoot"><div class="rf">Only the club can move or remove this practice. You can trade it with another team on this schedule.</div></div>
+          </div>
+        </div>
+        <!-- C: accept, a question window -->
+        <div>
+          <p class="flab">C · Accept, asked once <span class="tag new">New</span></p>
+          <div class="ph" style="height:800px">
+            <div class="scrimfill">
+              <div class="qcard rel">
+                <div class="qh">Accept the trade?</div>
+                <div class="qb">
+                  <div class="facts">
+                    <div class="fr"><span class="k">Yours</span><span class="v"><b>Move to Sundays, 9:00–10:00 a.m.</b><small>Field 2, Jan 10 – Mar 14</small></span></div>
+                    <div class="fr"><span class="k">13U AA’s</span><span class="v"><b>Move to your Saturdays, 6:00 p.m.</b><small>Field 1</small></span></div>
+                  </div>
+                  <div class="lead rel">The 6 families who answered for Sat, Jan 16 keep their answers and change them if Sunday doesn’t suit. Your families are told the practices moved. Arrival times move with them. Nothing you owe changes.<button class="mk" style="right:-6px;top:-8px" data-n="4" aria-label="Note 4">4</button></div>
+                </div>
+                <div class="qf"><span class="btn ghost">Not yet</span><span class="btn lime">Accept the trade</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- D: the same window refused, and the page after -->
+        <div style="display:grid;gap:18px;width:390px">
+          <div>
+            <p class="flab">D · The same window, when it can’t go ahead <span class="tag new">New</span></p>
+            <div class="qcard solo rel">
+              <div class="qh">Accept the trade?</div>
+              <div class="qb"><div class="lead">Your practices move to Sundays, 9:00–10:00 a.m., Field 2, from Jan 10.</div></div>
+              <div class="qf col"><span class="reason">11U AA has a game on Sun, Jan 31 at 9:30 a.m. Decline it, or ask 13U AA for a trade without that week.</span><span style="display:flex;gap:8px;justify-content:flex-end"><span class="btn ghost">Not yet</span><span class="btn lime" style="opacity:.5">Accept the trade</span></span></div>
+              <button class="mk" style="right:-8px;top:-8px" data-n="5" aria-label="Note 5">5</button>
+            </div>
+          </div>
+          <div class="card" style="background:#fff;border-color:var(--line)">
+            <p class="flab" style="margin:0 0 4px">The other reasons, one sentence each</p>
+            <div class="lst">
+              <div class="rw"><div class="l1"><span class="tt">Field 2 at that time is kept for the 9U teams.</span></div></div>
+              <div class="rw"><div class="l1"><span class="tt">The club changed one of these practices, so the offer has ended.</span></div></div>
+              <div class="rw"><div class="l1"><span class="tt">The club has turned trades off for Winter dome 2026–27.</span></div></div>
+              <div class="rw"><div class="l1"><span class="tt">Sun, Jan 10 has already started.</span></div></div>
+            </div>
+          </div>
+          <div>
+            <p class="flab">E · The practice, after accepting <span class="tag new">New</span></p>
+            <div class="ph">
+              <div class="shd"><span class="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></span><span class="ppill">Practice</span><span class="sp"></span></div>
+              <div class="sbody">
+                <div class="callout olive">Traded. Your practices are now Sundays at 9:00 a.m. 13U AA and the club are told.</div>
+                <div class="ttl">Practice</div>
+                <div class="when">Sun, Jan 17  ·  9:00–10:00 a.m.  ·  Repeats weekly</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <div class="expl"></div>
+      <div class="legend">
+        <div class="li" id="l-1"><button class="mk2" data-n="1" aria-label="Note 1">1</button><p><b>A new notice kind that needs an answer</b>, in the shipped Needs attention zone (amber edge, “clears when it’s handled”). It goes to every coach of 11U AA who can change the team’s schedule, by bell and push (Ask 12). It clears when anyone answers, when the offer is withdrawn, or when it ends. 🔁 is its mark. The push line names teams only; the coach’s name waits for the opened notice.</p></div>
+        <div class="li" id="l-2"><button class="mk2" data-n="2" aria-label="Note 2">2</button><p>The opened notice uses the shipped reader and its facts rows (label left, fact right), as a hand-back ask’s notice does. Its buttons are the reader’s: “Open the offer” (lime) opens 11U AA’s own practice, so the coach sees what they give up before choosing; Close; Delete. No Done: answering the offer is what clears it. The note is read from the offer, never copied into the notice, and is blanked once the offer closes.</p></div>
+        <div class="li" id="l-3"><button class="mk2" data-n="3" aria-label="Note 3">3</button><p>The offer callout: white with an amber edge (the house callout), under the when line and above the place. The amber “Trade offer” pill also shows at the row’s end in the Schedule list (tab 4). Decline is a small question window: “Decline 13U AA’s offer? 13U AA is told. Your practices stay as they are.” · Keep it waiting · Decline.</p></div>
+        <div class="li" id="l-4"><button class="mk2" data-n="4" aria-label="Note 4">4</button><p><b>A question window</b> (nothing typed, so a small centred card on a phone, as One Window rules). <b>Ask 8</b>, drawn on its recommendation: families are told as when a coach moves their own practice. Attendance answers stay when a practice moves to a new day (the product stopped clearing them; families change them by hand), so the window says so rather than promising a re-ask. The arrival time keeps its lead (15 minutes before stays 15 minutes before).</p></div>
+        <div class="li" id="l-5"><button class="mk2" data-n="5" aria-label="Note 5">5</button><p>Accepting re-runs every check in one locked step, because days pass between offer and answer. A refusal is the window’s reason line above its buttons (the shipped reason slot, in red ink), saying what is in the way and what the coach can do. Only the T6 blocks and the offer’s own ending refuse; a broken “same time” rule or a game day go through and are named in the club’s notice. With every week, one week that can’t go ahead refuses the whole offer (Ask 1). On success the window closes and the page says it once (E).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 4 · STATES AND NOTICES ═════════ -->
+  <section class="pane" id="p-states">
+    <p class="lede"><b>Every state, on both teams.</b> A trade is open, accepted, declined, withdrawn or ended. Only an open trade leaves a mark on a practice; an accepted one leaves a quiet line on the practice page. Everything else is a notice.</p>
+    <div class="stage">
+      <div class="scroller"><div class="row3">
+        <div>
+          <p class="flab">13U AA, while the offer is open <span class="tag chg">Changed</span></p>
+          <div class="ph">
+            <div class="tbar"><div class="nm" style="padding-left:8px"><b>Schedule</b><span>13U AA · 2026–27</span></div></div>
+            <div class="pbody">
+              <div class="lst">
+                <div class="band">January 2027</div>
+                <div class="rw rel"><div class="l1"><span class="ti">●</span><span class="tt">Practice <small>· From Winter dome 2026–27</small></span><span class="pend">Trade offered</span></div><div class="l2">Sun, Jan 10 · 9:00 a.m.</div><button class="mk" style="right:6px;top:-6px" data-n="1" aria-label="Note 1">1</button></div>
+                <div class="rw"><div class="l1"><span class="ti g">●</span><span class="tt">vs Oakville A’s</span></div><div class="l2">Wed, Jan 13 · 7:30 p.m.</div></div>
+                <div class="rw"><div class="l1"><span class="ti">●</span><span class="tt">Practice <small>· From Winter dome 2026–27</small></span><span class="pend">Trade offered</span></div><div class="l2">Sun, Jan 17 · 9:00 a.m.</div></div>
+              </div>
+            </div>
+            <p class="flab" style="margin:6px 12px 4px">The practice page, its end</p>
+            <div class="sbody" style="border-top:1px solid var(--line);flex:none">
+              <div class="where" style="border-bottom:0">Milton dome, Field 2<span class="chev">›</span></div>
+              <div class="said rel"><span class="pend" style="justify-self:start">Trade offered</span>You offered 11U AA these Sundays for their Saturdays at 6:00 p.m. on Nov 28. They haven’t answered; the offer ends on Sun, Jan 10, 9:00 a.m.<button class="mk" style="right:-6px;top:0" data-n="2" aria-label="Note 2">2</button></div>
+            </div>
+            <div class="sfoot">
+              <div class="act">Withdraw the offer</div>
+              <div class="rf">Only the club can move or remove this practice.</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="flab">11U AA, after accepting <span class="tag chg">Changed</span></p>
+          <div class="ph">
+            <div class="tbar"><div class="nm" style="padding-left:8px"><b>Schedule</b><span>11U AA · 2026–27</span></div></div>
+            <div class="pbody">
+              <div class="lst">
+                <div class="band">January 2027</div>
+                <div class="rw"><div class="l1"><span class="ti">●</span><span class="tt">Practice <small>· From Winter dome 2026–27</small></span></div><div class="l2">Sun, Jan 10 · 9:00 a.m.</div></div>
+                <div class="rw"><div class="l1"><span class="ti g">●</span><span class="tt">at Burlington Bulls</span></div><div class="l2">Fri, Jan 15 · 8:00 p.m.</div></div>
+                <div class="rw"><div class="l1"><span class="ti">●</span><span class="tt">Practice <small>· From Winter dome 2026–27</small></span></div><div class="l2">Sun, Jan 17 · 9:00 a.m.</div></div>
+              </div>
+            </div>
+            <p class="flab" style="margin:6px 12px 4px">The practice page, its end</p>
+            <div class="sbody" style="border-top:1px solid var(--line);flex:none">
+              <div class="where">Milton dome, Field 2<span class="chev">›</span></div>
+              <div class="moved rel">Traded with 13U AA on Nov 28; it was Sat, Jan 16, 6:00 p.m.<button class="mk" style="right:-6px;top:-8px" data-n="3" aria-label="Note 3">3</button></div>
+            </div>
+            <div class="sfoot">
+              <div class="act">Trade this practice</div>
+              <div class="act">Hand back this practice</div>
+              <div class="rf">Only the club can move or remove this practice. You can trade it with another team on this schedule.</div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <div class="expl"></div>
+      <div class="legend">
+        <div class="li" id="l-1"><button class="mk2" data-n="1" aria-label="Note 1">1</button><p>The amber waiting pill at the row’s end, as “Hand-back asked” is today: <b>Trade offered</b> on the team that offered, <b>Trade offer</b> on the team asked. With every week, each practice in the offer carries it. No pill after the trade: the practice is simply where it now is. The plum mark is the practice type’s icon, drawn as a dot here.</p></div>
+        <div class="li" id="l-2"><button class="mk2" data-n="2" aria-label="Note 2">2</button><p>While open, the offer’s sentence sits at the end of the page’s body under its pill, where a waiting hand-back ask says itself today. The foot keeps one door, <b>Withdraw the offer</b>, and the club’s sentence: a practice in an open offer can’t also be handed back or offered again (Ask 9). Withdraw is a small question window: “Withdraw your offer? 11U AA no longer sees it. Your practices stay as they are.” · Keep it · Withdraw.</p></div>
+        <div class="li" id="l-3"><button class="mk2" data-n="3" aria-label="Note 3">3</button><p>After a trade, a quiet 12px line under the place says where the practice came from, in the slot the page already keeps for “moved” notes, so a coach who wonders “why is our practice on Sunday?” has the answer. The same line shows on 13U AA’s side (“Traded with 11U AA on Nov 28; it was Sun, Jan 10, 9:00 a.m.”).</p></div>
+      </div>
+    </div>
+    <div class="tblwrap card" style="margin-top:6px">
+      <h3>Who is told what <span class="tag new">New</span></h3>
+      <p class="note" style="margin-top:0">Coaches who can change their team’s schedule, by bell and push. Never the person who acted. Working words.</p>
+      <table class="own">
+        <thead><tr><th>When</th><th>Who</th><th>Title</th><th>Line under it</th></tr></thead>
+        <tbody>
+          <tr><td>Offered</td><td>11U AA’s coaches</td><td>13U AA offers to trade practices</td><td>Winter dome 2026–27: their Sundays at 9:00 a.m. for your Saturdays at 6:00 p.m. <i>(Needs attention)</i></td></tr>
+          <tr><td>Offered</td><td>13U AA’s other coaches</td><td>Dana Reid offered 11U AA a trade</td><td>Our Sundays at 9:00 a.m. for their Saturdays at 6:00 p.m.</td></tr>
+          <tr><td>Accepted</td><td>13U AA’s coaches</td><td>11U AA accepted your trade</td><td>Your practices are now Saturdays at 6:00 p.m., from Jan 16.</td></tr>
+          <tr><td>Accepted</td><td>11U AA’s other coaches</td><td>Sam Patel traded practices with 13U AA</td><td>Your practices are now Sundays at 9:00 a.m., from Jan 10.</td></tr>
+          <tr><td>Accepted</td><td>The club</td><td>13U AA and 11U AA traded practices</td><td>Tab 5.</td></tr>
+          <tr><td>Declined</td><td>13U AA’s coaches</td><td>11U AA declined your trade</td><td>Your practices stay as they are.</td></tr>
+          <tr><td>Withdrawn</td><td>11U AA’s coaches</td><td>13U AA withdrew its trade offer</td><td>Nothing changes. <i>(Clears the Needs attention row.)</i></td></tr>
+          <tr><td>Ended</td><td>13U AA’s coaches</td><td>Your trade offer to 11U AA ended</td><td>One reason: “It wasn’t answered before Sun, Jan 10, 9:00 a.m.”, “The club changed one of the practices.” or “The club turned trades off for this schedule.”</td></tr>
+          <tr><td>Accepted</td><td>Each team’s families</td><td>The usual “practice moved” message</td><td>The one a coach’s own move sends, once for the run: their own team’s new day, time and place, and “and every week after, until Mar 14” for a weekly trade. Never the other team, a coach or the note (Ask 8).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═════════ 5 · THE CLUB ═════════ -->
+  <section class="pane" id="p-club">
+    <p class="lede"><b>The club’s side, at computer width.</b> One notice when a trade lands. The traded slots carry a mark on the grid. The switch and the list of trades share one window, reached from Tools, because the schedule’s Settings window re-cuts the slots when saved and a switch must not.</p>
+    <div class="stage">
+      <div class="scroller">
+        <p class="flab">A · The schedule page, the week after the trade <span class="tag chg">Changed</span></p>
+        <div class="cw" style="width:1200px">
+          <div class="strip"><span class="back"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Schedules</span><span class="dv"></span><b>Winter dome 2026–27</b><span class="chip final">Final</span></div>
+          <div style="padding:14px 18px;display:grid;gap:12px">
+            <div class="cap2">From the permit Milton dome › · Fields 1–3 · Jan 10 – Mar 28 · 14 teams · sent Nov 21 by Ann Lee <span class="tag same">Unchanged, as shipped</span></div>
+            <div style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:.85rem;display:grid;gap:10px">
+              <div style="display:flex;align-items:center;gap:10px"><b style="font-size:16px">Read the schedule</b><span style="flex:1"></span><span class="btn cw34">Tools <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span><span class="btn cw34">Export</span></div>
+              <div class="wgrid rel">
+                <div class="gh">Facility</div><div class="gh">Mon, Jan 11</div><div class="gh">Tue, Jan 12</div><div class="gh">Wed, Jan 13</div><div class="gh">Thu, Jan 14</div><div class="gh">Fri, Jan 15</div><div class="gh">Sat, Jan 16</div><div class="gh">Sun, Jan 17</div>
+                <div class="fc">Field 1<small>Milton dome</small></div>
+                <div class="cc">—</div><div class="cc"><div class="slot" style="--tc:#2F7A3E"><b>6:00–7:00 p.m.</b><span>9U A</span></div></div><div class="cc">—</div><div class="cc"><div class="slot" style="--tc:#5A1F8B"><b>7:00–8:00 p.m.</b><span>15U AA</span></div></div><div class="cc">—</div>
+                <div class="cc"><div class="slot traded" style="--tc:#1F6F8B"><b>6:00–7:00 p.m.</b><span>13U AA</span><span class="lk"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span><span class="tr"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg></span></div></div>
+                <div class="cc"><div class="slot" style="--tc:#2F7A3E"><b>10:00–11:00 a.m.</b><span>9U A</span></div></div>
+                <div class="fc">Field 2<small>Milton dome</small></div>
+                <div class="cc">—</div><div class="cc">—</div><div class="cc"><div class="slot" style="--tc:#8B5A1F"><b>6:00–7:00 p.m.</b><span>9U AA</span></div></div><div class="cc">—</div><div class="cc">—</div>
+                <div class="cc"><div class="slot" style="--tc:#8B5A1F"><b>6:00–7:00 p.m.</b><span>9U AA</span></div></div>
+                <div class="cc"><div class="slot traded" style="--tc:#7A2F2F"><b>9:00–10:00 a.m.</b><span>11U AA</span><span class="lk"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span><span class="tr"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg></span></div></div>
+                <button class="mk" style="left:880px;top:58px" data-n="1" aria-label="Note 1">1</button>
+              </div>
+              <div class="cap2">Tooltip on a traded slot: “13U AA, Sat, Jan 16, 6:00–7:00 p.m. Traded with 11U AA on Nov 28; it was 11U AA’s. Locked.”</div>
+            </div>
+          </div>
+        </div>
+        <div class="row3" style="margin-top:18px">
+          <div class="rel">
+            <p class="flab">B · Tools, opened <span class="tag chg">Changed</span></p>
+            <div class="cw" style="width:300px;padding:12px;display:grid;justify-items:end;gap:6px">
+              <span class="btn cw34">Tools <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span>
+              <div class="menu">
+                <div>Add time…</div>
+                <div>Settings…<small>The time, the teams and their shares, the rules</small></div>
+                <div class="hi">Coach trades…<small>On: 1 trade, 1 open offer</small></div>
+                <div>Regenerate the unlocked slots…</div>
+                <div>Lock this week</div>
+                <div>Clear this week…</div>
+                <hr><div>Send log</div>
+                <div>Delete this draft…</div>
+              </div>
+            </div>
+            <button class="mk" style="left:40px;top:150px" data-n="2" aria-label="Note 2">2</button>
+          </div>
+          <div class="rel">
+            <p class="flab">C · Coach trades <span class="tag new">New</span></p>
+            <div class="kd">
+              <div class="kh"><div class="tt"><span class="eb">Winter dome 2026–27</span><span class="tl">Coach trades</span></div><span class="x">✕</span></div>
+              <div class="kb">
+                <div class="swrow rel"><div class="w"><b>Coaches can trade practices</b><small>Two teams’ coaches can swap practices of the same length and place on this schedule. The time moves when both agree, and you’re told each time.</small></div><span class="swt"></span><button class="mk" style="right:52px;top:6px" data-n="3" aria-label="Note 3">3</button></div>
+                <div class="ksec">Trades</div>
+                <table class="ktbl"><thead><tr><th>Teams</th><th>Practices</th><th>Agreed</th></tr></thead><tbody>
+                  <tr><td>13U AA and 11U AA</td><td>9 each<small>Sundays 9:00 a.m. for Saturdays 6:00 p.m.</small></td><td>Nov 28<small>Sam Patel, 11U AA</small></td></tr>
+                </tbody></table>
+                <div class="ksec">Open offers</div>
+                <table class="ktbl"><thead><tr><th>Teams</th><th>Practices</th><th>Offered</th></tr></thead><tbody>
+                  <tr><td>15U AA to 9U A</td><td>1 each<small>Tue, Jan 19 for Sun, Jan 24</small></td><td>Nov 27<small>Ends Tue, Jan 19, 7:00 p.m.</small></td></tr>
+                </tbody></table>
+              </div>
+            </div>
+            <p class="note" style="max-width:640px">Turning the switch off asks once, in a small window: “Turn trades off? 1 open offer ends, and both teams’ coaches are told. Trades already made stay.” Keep them on, or Turn off.</p>
+          </div>
+          <div class="rel">
+            <p class="flab">D · The builders’ bell, the notice opened <span class="tag new">New kind</span></p>
+            <div class="drawer">
+              <div class="nr un"><span class="ei">🔁</span><div class="nb"><b>13U AA and 11U AA traded practices</b><span>Winter dome 2026–27: 9 each, from Sun, Jan 10. Nothing either team owes changes.</span><time>4:31 p.m.</time></div><span class="dot"></span></div>
+              <div style="padding:.6rem 1.1rem 1rem;display:grid;gap:10px;border-top:1px solid var(--line)">
+                <div class="facts rd55">
+                  <div class="fr"><span class="k">13U AA</span><span class="v"><b>Now Saturdays, 6:00–7:00 p.m.</b><small>Field 1, was Sundays at 9:00 a.m.</small></span></div>
+                  <div class="fr"><span class="k">11U AA</span><span class="v"><b>Now Sundays, 9:00–10:00 a.m.</b><small>Field 2, was Saturdays at 6:00 p.m.</small></span></div>
+                  <div class="fr"><span class="k">Agreed by</span><span class="v">Dana Reid (13U AA) and Sam Patel (11U AA)</span></div>
+                </div>
+                <div class="sub2">Rules this trade breaks</div>
+                <div class="facts rd55">
+                  <div class="fr"><span class="k">Same time</span><span class="v">9U AA and 13U AA are no longer at the same time on Saturdays.</span></div>
+                  <div class="fr"><span class="k">Game day</span><span class="v">11U AA now practises on Sun, Feb 7, a game day.</span></div>
+                </div>
+                <div class="rbtns"><span class="btn lime">Open the schedule →</span><span class="btn ghost">Close</span></div>
+              </div>
+            </div>
+            <button class="mk" style="right:-6px;top:30px" data-n="4" aria-label="Note 4">4</button>
+          </div>
+        </div>
+      </div>
+      <div class="expl"></div>
+      <div class="legend">
+        <div class="li" id="l-1"><button class="mk2" data-n="1" aria-label="Note 1">1</button><p><b>Ask 10.</b> A traded slot is locked and marked as moved by hand, so a regenerate keeps it. It carries the shipped lock at the top right and a new two-arrow mark where a waiting hand-back ask’s mark sits (bottom right). The slot window and tooltip say who traded it and when. The schedule stays “Final” without “Changed since sent”: the teams already have the change, so Send the changes has nothing to report.</p></div>
+        <div class="li" id="l-2"><button class="mk2" data-n="2" aria-label="Note 2">2</button><p><b>The switch’s home.</b> A new Tools item, “Coach trades…”, its hint saying where it stands. Not in Settings: that window saves by re-cutting the slots, and its reader drops anything it doesn’t know, so the switch needs its own save.</p></div>
+        <div class="li" id="l-3"><button class="mk2" data-n="3" aria-label="Note 3">3</button><p>The shipped switch row (sponsorships’ SwitchRow), saved at once; the × closes the window, as the Send log’s does. Below it, the one record a schedule keeps of trades: those made, and the offers still open. A row opens nothing in this stage. <b>Ask 11:</b> off to start on every schedule, the ones already final included.</p></div>
+        <div class="li" id="l-4"><button class="mk2" data-n="4" aria-label="Note 4">4</button><p><b>The club’s one notice</b> (T1), to the schedule’s builders, by bell and push. When none of them is still an owner or admin, every owner and admin gets it (Ask 12; today such a notice reaches nobody). “Rules this trade breaks” names what T6 lets through, from the same check a hand move uses: a broken same-time or never-together rule, a game day, back-to-back days, a facility for a group. A like-for-like swap never changes a team’s share, so “over its share” cannot appear in this stage. The section is left out when nothing breaks. The coaches’ note never reaches the club.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 6 · COMPUTER WIDTH ═════════ -->
+  <section class="pane" id="p-desk">
+    <p class="lede"><b>A coach on a computer.</b> The practice opens in the shipped side panel with the same foot. The windows open at 640 px, centred. Only the pick list differs: with room, its facts become columns.</p>
+    <div class="stage">
+      <div class="scroller">
+        <div class="kd rel">
+          <div class="kh"><div class="tt"><span class="eb">13U AA</span><span class="tl">Trade for which time?</span></div><span class="x">✕</span></div>
+          <div class="kb">
+            <div class="cap2">Your practice: <b style="color:var(--ink)">Sun, Jan 10, 9:00–10:00 a.m., Field 2</b></div>
+            <table class="ktbl"><thead><tr><th style="width:28px"></th><th>Day</th><th>Time</th><th>Field</th><th>Team</th></tr></thead><tbody>
+              <tr><td><span class="rdo"></span></td><td>Sun, Jan 10</td><td>10:00–11:00 a.m.</td><td>Field 1</td><td>9U A</td></tr>
+              <tr><td><span class="rdo"></span></td><td>Tue, Jan 12</td><td>7:00–8:00 p.m.</td><td>Field 3</td><td>15U AA</td></tr>
+              <tr class="chosen"><td><span class="rdo" style="border-color:var(--olive)"><span style="width:10px;height:10px;border-radius:50%;background:var(--olive);display:block"></span></span></td><td>Sat, Jan 16</td><td>6:00–7:00 p.m.</td><td>Field 1</td><td>11U AA</td></tr>
+              <tr><td><span class="rdo"></span></td><td>Sun, Jan 17</td><td>8:00–9:00 a.m.</td><td>Field 2, side A</td><td>7U A</td></tr>
+            </tbody></table>
+            <div class="cap2">Listed: other teams’ practices of the same length, place and price, at a time 13U AA is free and on a field open to 13U AA. 41 other times on this schedule can’t trade.</div>
+          </div>
+          <div class="kf"><span class="btn ghost cw34">Cancel</span><span class="btn cw34">Next</span></div>
+          <button class="mk" style="right:120px;top:84px" data-n="1" aria-label="Note 1">1</button>
+        </div>
+      </div>
+      <div class="expl"></div>
+      <div class="legend">
+        <div class="li" id="l-1"><button class="mk2" data-n="1" aria-label="Note 1">1</button><p>A table, because a column answers the coach’s question (which day, which team). Week bands are dropped at this width: the Day column carries the date. The offer, Accept and Decline windows are the phone’s, centred at 640 with 34 px buttons. Notifications open in the shipped drawer.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 7 · ASKS ═════════ -->
+  <section class="pane" id="p-asks">
+    <p class="lede"><b>Thirteen asks.</b> Each starts on my recommendation. Pick an answer for each, then copy the summary at the bottom and paste it back in the chat. Nothing is built until they are ruled and you give a build go.</p>
+    <div class="asks">
+      <div class="ask">
+        <h3>Ask 1 · One practice, or the same swap every week</h3>
+        <ul>
+          <li><b>A · Both choices, as Hand back has them</b> (drawn): this practice only, or every week from here, paired week by week. A week that can’t pair is named before sending and left out; on accept, one week that fails refuses the whole offer.</li>
+          <li><b>B · One practice for one practice only.</b> A weekly conflict means one offer a week.</li>
+        </ul>
+        <p class="rec">Recommend A. Milton Bats’ case is a weekly conflict (a school night, another sport), and nine offers and nine answers for one agreement would bury both coaches in notices. The record holds several practices each way either way.</p>
+        <div class="pick" role="radiogroup" aria-label="Ask 1"><label><input type="radio" name="a1" id="a1a" value="A" checked> A</label><label><input type="radio" name="a1" id="a1b" value="B"> B</label></div>
+      </div>
+      <div class="ask">
+        <h3>Ask 2 · What the pick list shows (T4)</h3>
+        <ul>
+          <li><b>A · Only the times that could trade</b>, with a count of the rest (drawn).</li>
+          <li><b>B · Every other team’s time on the schedule</b>, the ones that could trade marked, the rest greyed with a reason.</li>
+        </ul>
+        <p class="rec">Recommend A. The coach’s question is “what can I swap into?”. B shows other teams’ whole weeks for no use, and its reasons would describe other teams’ schedules.</p>
+        <div class="pick" role="radiogroup" aria-label="Ask 2"><label><input type="radio" name="a2" id="a2a" value="A" checked> A</label><label><input type="radio" name="a2" id="a2b" value="B"> B</label></div>
+      </div>
+      <div class="ask">
+        <h3>Ask 3 · What makes two practices like for like</h3>
+        <p class="why">The bill counts a practice as its minutes × its part of the field ÷ the teams sharing it, priced at its permit’s rate. So a 60-minute practice on side A counts the same as a 30-minute practice on a whole field, and an hour shared with another team counts the same as a half hour alone.</p>
+        <ul>
+          <li><b>A · The bill’s measure:</b> the same counted minutes at the same rate. Each team’s share and bill stay exactly as they were.</li>
+          <li><b>B · A, and the same length and the same kind of place</b> (whole field, side, shared).</li>
+        </ul>
+        <p class="rec">Recommend B. A keeps the money exact, but a coach who trades a full-field hour for half a field for an hour hasn’t traded like for like in any sense a coach uses, and the pick list would offer swaps that look like mistakes. B is A with fewer rows; unequal trades are give and take (Stage 5). A schedule with no bill yet compares minutes and place only.</p>
+        <div class="pick" role="radiogroup" aria-label="Ask 3"><label><input type="radio" name="a3" id="a3b" value="B" checked> B</label><label><input type="radio" name="a3" id="a3a" value="A"> A</label></div>
+      </div>
+      <div class="ask">
+        <h3>Ask 4 · When the club has unsent changes</h3>
+        <ul>
+          <li><b>A · The list shows what the teams were sent.</b> A practice the club has changed and not yet sent can’t be traded, on either side (it isn’t listed; on your own practice the door reads “The club is changing this practice”).</li>
+          <li><b>B · The list shows the club’s current draft.</b></li>
+        </ul>
+        <p class="rec">Recommend A. A coach can only trade what is on their schedule. B would let two coaches swap times neither team has been told about yet.</p>
+        <div class="pick" role="radiogroup" aria-label="Ask 4"><label><input type="radio" name="a4" id="a4a" value="A" checked> A</label><label><input type="radio" name="a4" id="a4b" value="B"> B</label></div>
+      </div>
+      <div class="ask">
+        <h3>Ask 5 · Added time</h3>
+        <p class="why">Time the club adds to a final schedule is billed on its own, with its own rates.</p>
+        <ul>
+          <li><b>A · A practice trades only with another from the same bill</b>: the schedule with the schedule, added time with the same added time.</li>
+          <li><b>B · Across the schedule and its added time.</b></li>
+        </ul>
+        <p class="rec">Recommend A. Across two bills, each team’s total stays the same but each bill’s lines change, and the next Send the changes would correct both: money moving in a stage that moves none.</p>
+        <div class="pick" role="radiogroup" aria-label="Ask 5"><label><input type="radio" name="a5" id="a5a" value="A" checked> A</label><label><input type="radio" name="a5" id="a5b" value="B"> B</label></div>
+      </div>
+      <div class="ask">
+        <h3>Ask 6 · A practice with a waiting money-back ask, or with a hand-back behind it</h3>
+        <p class="why">T6 lists only two blocks. These three cases need your word because two of them would refuse for a reason T6 doesn’t list.</p>
+        <ul>
+          <li><b>A ·</b> (1) A practice in a <b>waiting</b> money-back ask can’t be traded until the coach withdraws the ask (otherwise the ask silently shrinks). (2) A time a team <b>handed back and took back</b> trades normally; the old hand-back is closed so the bill doesn’t count it twice. (3) A trade can’t give a team a time it <b>handed back</b> and is still paying for (“11U AA handed this time back on Dec 3”): it would lose a practice it pays for.</li>
+          <li><b>B · Refuse any practice with a hand-back behind it</b>, in any of the three.</li>
+        </ul>
+        <p class="rec">Recommend A. Case 2 is common (a coach hands back by mistake and takes it back) and shouldn’t block anything. Cases 1 and 3 would move money, which this stage promises not to do. The required test: a trade, then an unrelated club change sent, bills only the club’s change.</p>
+        <div class="pick" role="radiogroup" aria-label="Ask 6"><label><input type="radio" name="a6" id="a6a" value="A" checked> A</label><label><input type="radio" name="a6" id="a6b" value="B"> B</label></div>
+      </div>
+      <div class="ask">
+        <h3>Ask 7 · How far “two places at once” looks (T6)</h3>
+        <ul>
+          <li><b>A · Everything on the team’s schedule</b>: games, tournaments, every practice from any schedule, and the team’s own events. Checked when the list is built and again on accept.</li>
+          <li><b>B · This schedule only</b> (what the database checks today).</li>
+          <li><b>C · A, but the team’s own events</b> (a meeting, a team dinner) warn instead of block.</li>
+        </ul>
+        <p class="rec">Recommend A. A game at 9:30 a.m. is the case T6 exists for, and B misses it. A team’s own event at the same hour is still two places; the coach who made it can move it.</p>
+        <div class="pick" role="radiogroup" aria-label="Ask 7"><label><input type="radio" name="a7" id="a7a" value="A" checked> A</label><label><input type="radio" name="a7" id="a7b" value="B"> B</label><label><input type="radio" name="a7" id="a7c" value="C"> C</label></div>
+      </div>
+      <div class="ask">
+        <h3>Ask 8 · Families</h3>
+        <ul>
+          <li><b>A · Told as when a coach moves their own practice</b> (drawn): the usual “practice moved” message, in the app and by email to connected families, once for the run. Attendance answers stay (families change them by hand); the arrival time keeps its lead. The message names only the family’s own team’s new time and place, and “every week after, until …” for a weekly trade.</li>
+          <li><b>B · Not told</b>, as when the club moves a time. The practice simply moves on their schedule.</li>
+        </ul>
+        <p class="rec">Recommend A. A trade is a move the coaches chose, and a family who planned around Saturday at 6:00 p.m. needs to hear. B leaves families to find it. A new reason to email families goes through <code>/legal</code> before hand-off.</p>
+        <div class="pick" role="radiogroup" aria-label="Ask 8"><label><input type="radio" name="a8" id="a8a" value="A" checked> A</label><label><input type="radio" name="a8" id="a8b" value="B"> B</label></div>
+      </div>
+      <div class="ask">
+        <h3>Ask 9 · When an offer ends, and one offer at a time</h3>
+        <ul>
+          <li><b>A · An offer ends unanswered at the start of its first practice</b>, and also when the club changes one of its practices or turns trades off. A practice can be in only one open offer, on either side.</li>
+          <li><b>B · A, and an offer also ends after 3 days</b> unanswered.</li>
+          <li><b>C · A practice can be in several open offers</b>; the first accepted wins and the others end.</li>
+        </ul>
+        <p class="rec">Recommend A. The practice’s start is the deadline that matters, and it is the one §3 proposed. C invites a coach to fish with five offers and leaves four teams with an offer that vanishes.</p>
+        <div class="pick" role="radiogroup" aria-label="Ask 9"><label><input type="radio" name="a9" id="a9a" value="A" checked> A</label><label><input type="radio" name="a9" id="a9b" value="B"> B</label><label><input type="radio" name="a9" id="a9c" value="C"> C</label></div>
+      </div>
+      <div class="ask">
+        <h3>Ask 10 · After a regenerate</h3>
+        <ul>
+          <li><b>A · A traded slot is kept, as a hand move is</b> (drawn): locked, with the trade mark and its line. The club can unlock it like any locked slot.</li>
+          <li><b>B · Not kept</b>: a regenerate may hand the time out again, and the teams get the new schedule at the next Send.</li>
+        </ul>
+        <p class="rec">Recommend A. Two coaches agreed and the families were told; a regenerate that silently undoes that breaks T1.</p>
+        <div class="pick" role="radiogroup" aria-label="Ask 10"><label><input type="radio" name="a10" id="a10a" value="A" checked> A</label><label><input type="radio" name="a10" id="a10b" value="B"> B</label></div>
+      </div>
+      <div class="ask">
+        <h3>Ask 11 · The switch (T7)</h3>
+        <ul>
+          <li><b>A · Off to start on every schedule</b>, the ones already final included. Turning it off ends open offers and tells both teams’ coaches; trades already made stay.</li>
+          <li><b>B · On for new schedules</b>, off on the ones already made.</li>
+          <li><b>C · On everywhere.</b></li>
+        </ul>
+        <p class="rec">Recommend A. T1 takes the club’s approval out of a move, so the club should be the one to choose it. A club that wants it turns it on in one click. The help article and the schedule’s Tools menu say it exists.</p>
+        <div class="pick" role="radiogroup" aria-label="Ask 11"><label><input type="radio" name="a11" id="a11a" value="A" checked> A</label><label><input type="radio" name="a11" id="a11b" value="B"> B</label><label><input type="radio" name="a11" id="a11c" value="C"> C</label></div>
+      </div>
+      <div class="ask">
+        <h3>Ask 12 · Who hears, and how</h3>
+        <ul>
+          <li><b>A · The club:</b> the schedule’s builders, or every owner and admin when none of them still is one. <b>Coaches:</b> those who can change their team’s schedule. Everyone by bell and push, never email.</li>
+          <li><b>B · A, and the club also by email.</b></li>
+        </ul>
+        <p class="rec">Recommend A. It is how a hand-back reaches the club today, and the club doesn’t act on a trade. The fallback closes today’s gap where such a notice reaches nobody.</p>
+        <div class="pick" role="radiogroup" aria-label="Ask 12"><label><input type="radio" name="a12" id="a12a" value="A" checked> A</label><label><input type="radio" name="a12" id="a12b" value="B"> B</label></div>
+      </div>
+      <div class="ask">
+        <h3>Ask 13 · A finding: hand back works without the scheduler in the club’s plan</h3>
+        <p class="why">Handing back and taking back a club practice don’t check that the club’s plan still includes the scheduler; the review reply does. The trade will check it.</p>
+        <ul>
+          <li><b>A · Close it in Session 4B</b>, beside the trade’s own check.</li>
+          <li><b>B · Leave it</b>: a club off the plan has no schedules a coach could reach.</li>
+        </ul>
+        <p class="rec">Recommend A. It is two lines, and a club that drops the plan can still have sent schedules on its teams’ calendars.</p>
+        <div class="pick" role="radiogroup" aria-label="Ask 13"><label><input type="radio" name="a13" id="a13a" value="A" checked> A</label><label><input type="radio" name="a13" id="a13b" value="B"> B</label></div>
+      </div>
+    </div>
+    <div class="paste">
+      <h3>Your answers, to paste back</h3>
+      <textarea id="answers" readonly aria-label="Your answers"></textarea>
+      <button class="copy" id="copy" type="button">Copy my answers</button>
+      <span class="copied" id="copied" hidden>Copied. Paste it in the chat.</span>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var names = ["idea", "offer", "answer", "states", "club", "desk", "asks"];
+  var tabs = document.querySelectorAll(".tab");
+  function show(name) {
+    tabs.forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.t === name)); });
+    document.querySelectorAll("section.pane").forEach(function (p) { p.classList.toggle("on", p.id === "p-" + name); });
+    try { history.replaceState(null, "", "#" + name); } catch (e) { /* hash only */ }
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (t) { t.addEventListener("click", function () { show(t.dataset.t); }); });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".mk, .mk2") : null;
+    if (!b) return;
+    var stage = b.closest(".stage");
+    if (!stage) return;
+    var li = null;
+    stage.querySelectorAll(".legend .li").forEach(function (x) { if (x.id.split("-")[1] === String(b.dataset.n)) li = x; });
+    if (!li) return;
+    var ex = stage.querySelector(".expl");
+    ex.innerHTML = li.querySelector("p").innerHTML; ex.classList.add("on");
+    stage.querySelectorAll(".li").forEach(function (x) { x.classList.toggle("flash", x === li); });
+    ex.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  var askNames = ["One practice or every week", "What the pick list shows", "Like for like", "Unsent changes", "Added time", "Money-back asks and hand-backs", "Two places at once", "Families", "When an offer ends", "After a regenerate", "The switch", "Who hears", "Hand back without the plan"];
+  var out = document.getElementById("answers");
+  function fill() {
+    var lines = ["Coach trades drawings (Stage 4, Session 4A): my answers"];
+    askNames.forEach(function (label, i) {
+      var picked = document.querySelector("input[name=a" + (i + 1) + "]:checked");
+      lines.push("Ask " + (i + 1) + " (" + label + "): " + (picked ? picked.value : "no answer"));
+    });
+    lines.push("Notes on the drawings: ");
+    out.value = lines.join("\n");
+  }
+  document.querySelectorAll(".pick input").forEach(function (r) { r.addEventListener("change", fill); });
+  fill();
+  document.getElementById("copy").addEventListener("click", function () {
+    var done = function () { document.getElementById("copied").hidden = false; };
+    var fallback = function () { out.removeAttribute("readonly"); out.focus(); out.select(); out.setAttribute("readonly", ""); done(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(out.value).then(done, fallback); } else { fallback(); }
+  });
+  var hh = (location.hash || "").replace("#", "");
+  if (names.indexOf(hh) > -1) show(hh);
+  window.addEventListener("hashchange", function () { var n = (location.hash || "").replace("#", ""); if (names.indexOf(n) > -1) show(n); });
+})();
+</script>

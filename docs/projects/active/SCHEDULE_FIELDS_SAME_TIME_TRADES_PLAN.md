@@ -1095,8 +1095,8 @@ No migration expected (the rule is one more entry in the schedule's settings).
       its `/simplify` and `/review` fixes; mig 560 applied to dev, prod in MANUAL_PROD_STEPS.json before the promote that
       ships it), the words pass `fc7a74d45`, the guides `42b23b9c1` (club: "Teams at the same time" + the hand-move
       paragraph; house league: "Teams at the same time in Practice time" + the cancelled-practice step). **Walk §587
-      PASSED 42 of 42, 2026-11-28** (owner paste-back; its left-out items are in the ledger entry). Still to run: Stage 4's
-      build prompt.
+      PASSED 42 of 42, 2026-11-28** (owner paste-back; its left-out items are in the ledger entry). The close's last step,
+      Stage 4's build prompt, is written under Stage 4 (2026-11-28).
 
 #### Stage 3 — the owner calls, in one place (made in the build, not drawn; all fifteen ruled "As built")
 
@@ -1436,7 +1436,7 @@ collected, the bill does not change: R3).
 - **Still to run (the close, at the owner's word):** ~~`/simplify` and `/review` on the stage's diff~~ (done), ~~the ONE
   `/marketing` pass~~ (committed `fc7a74d45` 2026-11-27), ~~`/docs`~~ (committed `42b23b9c1` 2026-11-27), ~~the board
   line and records~~ (2026-11-27; the owner calls in one place under Stage 3's stage list), ~~the Stage 3 walk~~ (§587
-  passed 2026-11-28), Stage 4's build prompt.
+  passed 2026-11-28), ~~Stage 4's build prompt~~ (written 2026-11-28, under Stage 4).
 
 #### Stage 3 close prompt (written 2026-11-27 by Session 3D; owner: "give me the prompt to run the sequence")
 
@@ -1491,7 +1491,10 @@ lettering, index-coverage and dot-join gates (other sessions' files) — say so,
 ### Stage 4 — Like-for-like swaps between coaches (T1, T4–T7, T9)
 Migration first. No money moves.
 - [ ] Drawing: the coach seeing the schedule's other teams (T4), proposing, the other coach answering, the club's one
-      notice, the per-schedule switch (T7). Phone first: it lives in the coaches portal.
+      notice, the per-schedule switch (T7). Phone first: it lives in the coaches portal. **Drawn 2026-11-28 (Session 4A):**
+      https://claude.ai/artifact/WybPavKnAkEzyn56YnC6h4, source `SCHEDULE_COACH_TRADES_DRAWINGS.html`; results under the
+      build prompt ("Session 4A — what was drawn"). **All 13 asks ruled 2026-11-28 as recommended** (owner: "go with
+      recommended"); the build is "Stage 4 build prompt, Sessions 4B–4E" below.
 - [ ] `/dba`, then the migration: a trade record (proposing team, other team, the slots each way, its state) modelled on
       the hand-back record; dictionary + snapshots as in Stage 2.
 - [ ] A coach read of the same schedule's other teams: team name, time and field only.
@@ -1504,6 +1507,262 @@ Migration first. No money moves.
 - [ ] A slot a club event holds is "a field the club keeps for another group" (T6), as House league's is: never traded
       (Board Ready Stage 5 Part 2, ruling 1, 2026-11-27).
 - [ ] `/legal` check before hand-off: a new notice between coaches and to the club.
+
+#### Stage 4 build prompt (written 2026-11-28 after walk §587 passed; closes the Stage 3 close's step 8)
+
+> Pasted into a fresh chat (`/clear` first): *"Read and follow
+> docs/projects/active/SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md — Stage 4 build prompt"*. **Pasting it is a go for
+> Session 4A (the drawing) only.** No code and no migration until its asks are ruled and the owner gives a build go.
+
+**Start.** `git status` first; other sessions share the working copy (never `git add -A`; commit through a private index,
+`reference_partial_commit_shared_tree.md`; grep a shared file's staged hunks before committing). Commit only at the
+owner's word. Read §2b (T1–T9, ruled: do not reopen them), this stage's list above, §3's two unruled lines that belong
+here (a proposal lapses; families), and Stage 3's calls table. §1 of this plan predates Stages 2 and 3 and club events:
+do not build on it.
+
+**What a rep coach will do (the outcome to draw).** See the other teams' times on the same schedule, propose swapping
+one of theirs for one of another team's, and the other team's coach accepts or declines. On accept both practices move;
+the club gets one notice; no money moves. The club can switch trades off per schedule.
+
+**What the code does today — opened 2026-11-28 (line numbers will drift):**
+1. **The club's move cannot be reused as it is.** `club_schedule_edit_slots` (mig 562, from line 371) changes who holds
+   a slot, bumps the version and sets `changed_since_sent`; it never touches a coach's practice. Practices move only in
+   Send the changes (mig 553, the update from line 123). A trade needs its own locked step that moves holders **and**
+   practices together, bumps the version (so the club's open preview and Undo go stale) and leaves `changed_since_sent`
+   alone. A trade record by itself does not stop Send reporting anything: Send compares practices with holders.
+2. **One practice per team per slot** (unique index, mig 326 line 306). A team with a cancelled or leftover practice on
+   the slot it is receiving (it handed it back earlier) makes an in-place move fail. Send treats that as a reinstate.
+3. ⚠ **Hand-back records can move money after a "no money" trade.** `measureWithHandBacks`
+   (`lib/club-schedule-send.ts`, about line 719) adds a handed-back slot's minutes to a team's measure; a `landed` record
+   is skipped only while the team holds that slot. A team that trades away a slot it handed back and got back can be
+   counted twice; a team that receives one it once handed back can lose the add-back and be credited. Equal price is not
+   enough: the step adjusts those records or refuses. Required test: trade, then an unrelated club change, then Send the
+   changes bills only the club's change.
+4. **A waiting money-back ask shrinks silently** if one of its slots is traded: accepting it counts only the slots the
+   team still holds (mig 330, about line 290).
+5. **A new day deletes the families' attendance answers and reminders** (mig 480 trigger), and `arrival_time` is not in
+   the practice move, so it would keep the old clock. Everything else on the practice row travels with it.
+6. **"A field the club keeps for another group" (T6) is not enforced anywhere on a write.** `keptOut`
+   (`lib/club-schedule-settings.ts`, about line 225) is read by the builder and the reports only. The trade must check it.
+7. **A regenerate keeps** past slots (`pinnedSlots`, `lib/club-schedule-keep.ts`) and locked, hand-moved or event-held
+   ones (`keptAsStored`, `lib/club-schedule-holders.ts` line 83); an unmarked traded slot can be handed out again by the
+   next regenerate.
+8. **Who, today:** hand back needs the schedule permission (`canManageSchedule`); a money ask also needs money write
+   (`app/api/coaches/.../events/[eventId]/hand-back/route.ts`). That is T5's "anyone who can hand a practice back".
+
+**Leads from the helper census (NOT opened; verify before building on each):** coach reads show own slots only; the
+season guard for a hand-back is in the route (`lib/club-practice-route.ts`), and a trade must pass it for both teams at
+accept time; hand-back and take-back routes may not check the club scheduler's plan gate (if so, report it, and gate the
+trade routes); `rulesBrokenBy` (`lib/club-schedule-rules-kept.ts`) can name broken same-time rules but its words assume
+one moved team; there is no "over share" figure (derive it); `practiceFigures` (`lib/club-schedule-coach.ts`) prices a
+practice from unrounded minutes and the kept rate; an unbilled schedule has no rate, and a permit not yet behind a bill
+uses its current price; the builder notice (`tellBuilders`) can reach nobody and sends bell and push only; the other
+coach needs a new notice kind, registered in types, labels, categories, icon and the guard tests (an act-on-it kind also
+needs a needs-attention resolver); the settings reader drops unknown keys and settings are written only by a save that
+re-cuts slots, so the switch may want its own column; added time is a separate schedule row with its own bill and rates;
+store the slot id (set null on delete) plus copied times, as the hand-back record does, so a season roll or a removed
+slot does not orphan a trade; next free migration was 567 (re-check).
+
+**Session 4A — the drawing and the asks. No code.**
+1. Verify the leads the drawing turns on.
+2. Draw it phone first, in the Coaches Portal, from the shipped components (Artifact page, `/design` before hand-off,
+   no dotted lines in cells or lists): the other teams' times (T4: team name, time and field only); proposing; the other
+   coach's notice, answer and refusals; the pending, accepted, declined, withdrawn and lapsed states on both teams'
+   events; the club's one notice with what it names (T6); the switch (T7); the computer width where it differs.
+3. Put these asks with a recommendation each (none is ruled):
+   - What makes two times **like for like**: the same price alone (a longer side can equal a shorter full field), or
+     also the same length and the same count toward a team's share.
+   - Which times the other coach list shows when the club has **unsent changes** (what the teams were sent, or the
+     club's current draft), and whether a slot with an unsent change can be traded.
+   - Whether **added time** counts as the same schedule (across it, the rates may differ).
+   - A slot in a **waiting money-back ask**, and one with **hand-back history** (facts 3 and 4): refusing adds a blocker
+     T6 does not list, so it needs the owner's ruling.
+   - How far **"two places at once"** looks: the team's games, events and other schedules, as well as this schedule
+     family (today's database check covers the family only).
+   - **Families:** whether they are told, and what happens to attendance answers and the arrival time (fact 5).
+   - **Lapse and withdraw:** when an unanswered proposal ends; whether a time can be in two open proposals.
+   - **After a regenerate:** whether a traded time is kept as a hand move is, and how it reads to the club (fact 7).
+   - **The switch:** on or off to start, including on schedules already final; what happens to open proposals when it is
+     turned off.
+   - **Who hears:** the club when no builder is active; bell and push only, or email too.
+4. Run `/legal` on the drawn notices. Words are working words until the stage's one `/marketing` pass.
+5. Publish, update this plan and the board line, and **STOP** for the rulings. Record only what is ruled.
+
+#### Session 4A — what was drawn (2026-11-28; the 13 asks RULED the same day, all as recommended: "go with recommended")
+
+Artifact https://claude.ai/artifact/WybPavKnAkEzyn56YnC6h4 (source `SCHEDULE_COACH_TRADES_DRAWINGS.html`). Tabs: 1 the
+trade · 2 offer a trade (phone: a "Trade this practice" door above Hand back; "Trade for which time?" pick list; "Offer
+11U AA this trade?" with this practice / every week and an optional note) · 3 the other coach answers (a Needs
+attention notice and its reader; the offer callout on their own practice; Accept as a question window; its refusal
+line; the page after) · 4 states and notices (pills, the waiting sentence, the "Traded with" line, who is told what) ·
+5 the club (the grid's traded mark, Tools › "Coach trades…" with the switch and a list of trades and open offers, the
+builders' notice with "Rules this trade breaks") · 6 computer width · 7 the 13 asks with a recommendation each.
+
+**Asks, as ruled (the letter in brackets):** 1 one practice or every week (A, both) · 2 the pick list shows only times that
+could trade (A) · 3 like for like = the bill's measure **and** the same length and kind of place (B) · 4 unsent changes:
+list what the teams were sent; a practice with an unsent club change can't trade (A) · 5 added time trades only within
+its own bill (A) · 6 a waiting money-back ask refuses until withdrawn; a hand-back taken back trades and its record is
+closed; a trade can't give a team a time it handed back and still pays for (A) · 7 two places at once = everything on
+the team's schedule (A) · 8 families told as when a coach moves their own practice (A) · 9 an offer ends at its first
+practice's start, a club change or the switch going off; one open offer per practice (A) · 10 a traded slot is kept as a
+hand move (A) · 11 the switch is off to start everywhere (A) · 12 the club's builders, else every owner and admin; bell
+and push only (A) · 13 close the hand-back plan-gate gap in 4B (A).
+
+**Corrections to the build prompt's facts (opened 2026-11-28):**
+- **Fact 5 was wrong about answers.** Mig 485 dropped mig 480's trigger ("one attendance record", call C1): a new day
+  clears no attendance answers, and the published privacy policy §9 says answers are kept. `arrival_time` is still not
+  in Send's practice move (mig 553), so a trade must move it.
+- **Fact 2:** the index is `(program_year_id, club_schedule_slot_id)`, with no status filter: one practice per team's
+  season per slot, cancelled ones included. The in-place move problem stands.
+- **Fact 7:** `keptAsStored` keeps a slot that is locked or `moved_by_hand`; `pinnedSlots` does not look at those flags.
+  A trade that sets both (as a hand edit does) survives a regenerate.
+- **Leads confirmed:** coaches read only their own team (the venue clash check is the one cross-team read); hand-back and
+  take-back check `canManageSchedule` and the season route, and **neither checks `clubSchedulerOn`** (Ask 13);
+  `tellBuilders` reaches the schedule's creator, sender and finalizer while still owner or admin, else nobody; the
+  settings reader drops unknown keys and settings are written only by a save that re-cuts slots, so the switch takes its
+  own column; added time is its own schedule row and bill; there is no "over share" figure; next free migration 567.
+
+**What `/design` changed (17 findings, all applied before publishing):** the club grid redrawn as shipped (a row per
+facility, a column per day, Monday first; slot times as ranges; the trade mark where the hand-back ask mark sits);
+Accept, Decline, Withdraw and "Turn trades off?" are question windows (small centred cards on a phone); a refusal is the
+window's reason line, not a card; the success sentence is said by the page after the window closes; the open offer's
+sentence sits at the end of the practice page's body, as a waiting hand-back ask's does; the "Traded with" line uses the
+page's moved-note slot; no dotted facts in rows (comma forms, a count over names); month bands; framed door rows; the
+reader's own buttons (Open, Close, Delete); table headings at 12px; the switch window has no foot.
+
+**What `/legal` found (applied to the drawing; the build rules go to 4B–4D):**
+- MUST: the answers fact above (drawing corrected).
+- MUST, a build rule: the public security page (`lib/security-page-words.ts`, the Coach row, also in the Board pack)
+  says a coach sees "their own team … and nothing club-wide". T4 makes it untrue where trades are on; change the row in
+  the build that ships the pick list: "Their own team in the Coaches Portal. Where the club turns on practice trades, the
+  day, time and field of other teams' practices, and nothing else club-wide."
+- The note: hint "Say why in a few words. Don't name a child or give health or family details."; helper "11U AA's
+  coaches will see this."; read live from the offer, never copied into a notice or push; blanked when the offer closes;
+  never in the club's notice, a family message or an email.
+- The family message (if Ask 8 A) names only the family's own team's new time and place, and adds "and every week
+  after, until {date}" for a weekly trade. CASL: the same class as today's coach-move email; nothing new owed.
+- For `/plan`, not legal: `notifyFamiliesOfGameUpdate` also reaches a coach who is a linked parent on the team, so an
+  accept could send that coach both "schedule change" and "accepted". Decided in 4C (the build prompt says so).
+
+~~After the rulings (shape only)~~ — superseded by the build prompt below (2026-11-28).
+
+#### Stage 4 build prompt, Sessions 4B–4E (written 2026-11-28 from the Session 4A rulings)
+
+> **Four sessions, in order**, each pasted into a fresh chat (`/clear` first): *"Read and follow
+> docs/projects/active/SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md — Stage 4 build prompt, Session 4B"* (then 4C, 4D, 4E).
+> **Pasting a session is the build go for that session only.** The drawing is the spec: `SCHEDULE_COACH_TRADES_DRAWINGS.html`
+> (https://claude.ai/artifact/WybPavKnAkEzyn56YnC6h4), with the rulings: §2b T1–T9 and the 13 asks of Session 4A, **all
+> as recommended** (listed in "Session 4A — what was drawn" above, with its `/design` and `/legal` notes). Where the
+> drawing and a ruling disagree, the ruling wins; where a session finds a ruling can't be built as written, it stops and
+> says so rather than choosing.
+
+**Start conditions (every session).** `git status` first: other sessions share the working copy. Never edit a file
+carrying another session's uncommitted changes; commit through a private index (`reference_partial_commit_shared_tree.md`);
+never `git add -A`. The previous session is committed. Each session ends with `npm run verify:changed`, `npm run
+typecheck` (`NODE_OPTIONS=--max-old-space-size=8192`), the focused tests, `/review` offered, a product-owner summary and
+**commit at the owner's word**. Standing limits: **no money moves** (that is Stage 5): a trade never writes a bill, a
+correction, a credit or `club_schedule_sends.team_values`; a slot held by house league, a club event or nobody is never
+traded (T8, Board Ready ruling 1); live season only, and no route or page learns to read a year
+(`tests/unit/coach-history-endpoint-guard.test.ts`); no new plan gate without `/strategy` (the trade uses the scheduler's
+existing gate, `clubSchedulerOn`).
+
+**The rules each session builds to (the rulings, said for the code):**
+- **A trade** is one team's practice(s) for another team's practice(s) on the **same schedule row** (Ask 5 A: a schedule
+  and its added time never mix). **This practice only**, or **every week** (Ask 1 A): pair *k* is (the offered practice
+  + 7k days, the asked practice + 7k days), for each *k* where both teams still hold a live practice at that weekday and
+  clock, from the chosen pair to the end of the schedule. A week that can't pair is named before sending and left out;
+  at accept, one pair that fails a check refuses the whole trade.
+- **Like for like** (Ask 3 B): the two slots of a pair have the same length, the same part of the field (`section_mask`
+  weight; a whole field with a whole field, a side with a side), the same number of teams on the slot, and the same
+  priced cents at the bill's kept rate (`slotFigure` / `keptRateOf`, `lib/club-schedule-bill.ts`; no second way to price
+  a slot). A schedule with no bill compares length, part and teams only.
+- **Tradeable** (Asks 2 A, 4 A, 6 A, 7 A, 9 A, T6, T8): a future, live practice of the team's live season whose practice
+  still matches its slot (what the team was sent: same slot, time and place, and the team still holds it — a practice
+  whose slot has an unsent club change is not tradeable); not in a waiting hand-back ask (case 1: refused until withdrawn);
+  not a time the receiving team handed back and is still counted as paying for (case 3, `measureWithHandBacks`'s
+  `landed`/`accepted` rows); not in another open trade, on either side; both teams free at the other's time across
+  **everything on the team's schedule** (games, tournaments, every practice from any schedule, the team's own events;
+  the pair being traded excepted); neither slot on a facility kept for another group for the receiving team (`keptOut`,
+  `lib/club-schedule-settings.ts`). Case 2 (a time handed back and taken back) trades, and the old hand-back record is
+  closed so the bill never counts it twice.
+- **Who** (T5): `canManageSchedule` on the team, through `resolveClubPractice` (the live-season route), for offer,
+  withdraw, accept and decline; the club's plan (`clubSchedulerOn`) and the schedule's switch on, at every one of them.
+- **Ends** (Ask 9 A): unanswered at the start of the trade's first practice; when the club changes a practice in it (a
+  hand edit, a regenerate, Send the changes, a take-off); when the switch goes off. One open trade per practice.
+- **On accept:** one locked step swaps the holders, moves each team's practice in place (time, place, slot id, and the
+  arrival time keeping its lead; the families' attendance answers stay — mig 485), marks both slots `locked` and
+  `moved_by_hand` (Ask 10 A: a regenerate keeps them), bumps the schedule's version, and **leaves `changed_since_sent`
+  alone**. The required test: a trade, then an unrelated club change sent, bills only the club's change.
+- **Families** (Ask 8 A): each team's connected families get the existing "practice moved" message once for the run, their
+  own team's new day, time and place only, "and every week after, until {date}" for a weekly trade (the `/legal` notes).
+- **Who hears** (Ask 12 A): coaches who can change their team's schedule, by bell and push; the club's builders, else
+  every active owner and admin; never email for these, never the person who acted.
+- **The switch** (Ask 11 A): off to start on every schedule, existing ones included; turning it off ends open trades and
+  tells both teams' coaches; trades already made stay.
+
+**Session 4B — the database and the locked step.** Run `/dba` on the shape first, then migration **567** (re-check the
+next free number). Proposed shape, for `/dba` to settle:
+- `club_schedules.coach_trades_on boolean not null default false` (its own column: the settings reader drops unknown
+  keys and settings are written only by a save that re-cuts slots).
+- `club_schedule_trades`: schedule, offering team, asked team, `cadence` ('one' | 'weekly'), `state` ('open' | 'accepted'
+  | 'declined' | 'withdrawn' | 'ended'), `ended_reason` ('lapsed' | 'club_changed' | 'switched_off'), `note` (≤ 200,
+  blanked when the trade closes), offered by / answered by, offered / closed at, `lapses_at`. Modelled on
+  `club_schedule_hand_backs` (mig 328).
+- `club_schedule_trade_pairs`: the trade, both slot ids (**on delete set null**) and both event ids, the copied start and
+  end of each, a flag for open; a partial unique index so a slot is in at most one open pair (as `club_schedule_hand_back_slots`
+  allows one waiting row per slot).
+- `club_schedule_trade_accept` (and `_offer`, `_withdraw`, `_decline`, `_end`): the accept locks the schedule row, refuses
+  when the schedule version moved since the server's checks read it (the TypeScript checks — like for like, `keptOut`,
+  the rules a trade breaks — run on a read pinned to that version), re-checks in SQL what SQL can (holders, practices
+  matching their slots, the open-pair index, both teams free, `assert_no_team_twice`), and does the swap above. Handle
+  fact 2: the receiving team's own cancelled or leftover practice on the slot it receives blocks the in-place move; the
+  step refuses it with a reason (do not delete or reuse that row without `/dba`'s word).
+- Ending trades when the club changes their practices: amend the club's writers (`club_schedule_edit_slots`, mig 562;
+  Send the changes, mig 553; the regenerate and take-off saves) or end on read — `/dba` decides, with the reason recorded.
+  Lapsing at the first practice: end on read and in the daily job, so the notice goes out.
+- The act-on-it notice kind needs the two `notifications_*_needs_attention_idx` partial indexes rebuilt (latest in mig 542).
+- RLS on, service role only. Applied to **dev at the owner's word**; production in `supabase/migrations/MANUAL_PROD_STEPS.json`
+  before the promote that ships the code; `docs/agents/db/DATA_DICTIONARY.md` and `npm run refresh:snapshots` in the same
+  unit of work. A `.probe/` SQL proof, rolled back, of: accept, each refusal, the one-open-pair index, ending.
+- The server library (`lib/club-schedule-trade.ts` or as `/dba` and the shape suggest): the pick list's candidates, the
+  weekly pairing, like for like, every check above, and what a trade breaks (from `rulesBrokenBy`,
+  `lib/club-schedule-rules-kept.ts`; its words assume one moved team — give the club's notice its own sentences). Tests in
+  `tests/unit/`: each tradeable rule, the weekly pairing and its left-out week, like for like (a side never for a whole
+  field; a shared slot only for a shared slot), the hand-back cases 1–3, and the required money test.
+
+**Session 4C — the coach's side.** Routes under `app/api/coaches/[orgSlug]/teams/[teamId]/…` through
+`resolveClubPractice`, each checking `canManageSchedule`, `clubSchedulerOn` and the switch: the pick list, offer,
+withdraw, accept, decline. **Ask 13 A:** add `clubSchedulerOn` to the hand-back and take-back routes in the same session.
+Screens, from tabs 2–4 and 6 of the drawing, built from the shipped parts (`ScheduleEventSheet.tsx`, `ClubSlotParts.tsx`,
+`ClubSlot.module.css`, `CoachRowList`, `KitDialog` form and question kinds, `NotificationFeedBody`/`NotificationMessage`):
+"Trade this practice" above Hand back (only while the switch is on, the practice is ahead and the coach may change the
+schedule); the refusal line's second sentence while trades are on; "Trade for which time?" (a phone list under month
+bands, a table at 640); "Offer {team} this trade?" with its note hint and helper (the `/legal` words); the offer callout
+on the asked team's practice; Accept, Decline and Withdraw as question windows; the refusal as the window's reason line;
+the page's sentence after; the "Trade offered" / "Trade offer" pills; the waiting sentence at the body's end; the
+"Traded with …" line in the moved-note slot. The notice kinds (offered — act-on-it, with its needs-attention resolver,
+`clearSettled` at every ending, and the exact-list test; offered to the team's other coaches; accepted; declined;
+withdrawn; ended): every registration place the census lists (types, labels, descriptions, category, section, push
+default, icon, the coach preference list, `tests/unit/club-scheduler-guard.test.ts`). The note is read from the trade,
+never copied into a notice or push line. Families: the accept calls `notifyFamiliesOfGameUpdate` once per team with the
+weekly words; **decide here** whether its coach copy is sent beside the trade notice (today it reaches a coach who is
+also a linked parent on the team, opened 2026-11-28, `lib/family-notify.ts` ~line 165), and say so in the summary. The security page's Coach row (`lib/security-page-words.ts`, also in the Board pack)
+changes to the `/legal` wording in this session, because this session ships the pick list. `/ux` at 390 on the new
+windows. `/legal` recheck of the built words before hand-off.
+
+**Session 4D — the club's side.** Tools › "Coach trades…" (with its hint: "On: 1 trade, 1 open offer" / "Off"), the window
+with the shipped `SwitchRow` saved at once, its "Turn trades off?" question, and the Trades and Open offers tables; the
+traded slot's mark (the lock plus the two-arrow mark where the hand-back ask's sits), tooltip and slot-window line;
+the builders' notice with "Rules this trade breaks" (left out when nothing breaks; never the coaches' note), sent through
+`tellBuilders` widened to fall back to every active owner and admin when no builder remains (for a trade only, unless
+`/review` says the hand-back's should follow — then report it). `npm run check:layout --changed` on the schedule page.
+
+**Session 4E — the close.** `/simplify`, `/review` (the locked step, the checks, the endings), one `/marketing` pass
+over every new sentence (they are working words), `/docs` (the scheduler's and the coach's help articles: turning trades
+on, offering, answering, what the club sees), `/legal` recheck if the words pass changed a notice, and the walk (an Owner
+QA Ledger entry and a checkable Artifact, named logins, `UATPassword2026!`; a fixture with two teams on one schedule, a
+weekly pair with one missing week, a game that blocks, a hand-back taken back). Records: this plan, the board line, the
+data dictionary. `/accounting` is not triggered (no money moves); Stage 5 will be.
 
 ### Stage 5 — Give and take, the bill follows (T2, T3)
 Migration only if Stage 4's record needs it.

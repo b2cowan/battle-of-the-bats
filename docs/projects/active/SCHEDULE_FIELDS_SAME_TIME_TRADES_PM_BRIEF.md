@@ -51,7 +51,12 @@ every swap. Milton Bats asked for all three in one demo.
   hand a practice back today can agree a like-for-like swap; a trade that changes what a team owes needs someone with
   that team's money access.
 - **The club's money person:** the paid-in-full case only.
-- **Families:** no change is ruled. Whether a trade tells families is an ask for the coach-trade drawing.
+- **Coaches (only times that could trade):** the pick list shows other teams' practices of the same length, the same
+  kind of field and the same price, at an hour both teams are free (ruled 2026-11-28). A coach can offer one practice or
+  the same swap every week.
+- **Families:** told when a trade moves their team's practice, the same message a coach's own move sends (ruled
+  2026-11-28). Their attendance answers stay.
+- **The club:** trades are off until the club turns them on, schedule by schedule (ruled 2026-11-28).
 
 ## What does not change
 
