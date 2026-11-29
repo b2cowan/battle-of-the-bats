@@ -134,7 +134,7 @@ export function againstWords(next: TeamNextGame, teamName: (id: string) => strin
 }
 
 /** The division's start columns, said: each time, or the three bands past three start times (S2·1). */
-export function startColumnLabels(facts: LeagueDivisionFacts): string[] {
+export function startColumnLabels(facts: Pick<LeagueDivisionFacts, 'startColumns'>): string[] {
   const T = BY_TEAM_WORDS.table;
   return facts.startColumns.kind === 'times' ? facts.startColumns.times.map(T.start) : [T.earliest, T.between, T.latest];
 }

@@ -485,6 +485,18 @@ async function openLeagueGenerate(page) {
   await page.locator('[role="dialog"][aria-modal="true"]').waitFor({ state: 'attached', timeout: 15_000 });
   await page.waitForTimeout(300);
 }
+/** House league's Practice time (Scheduling end to end Stage 4: each team's practices under the result), from Tools, on
+ *  the division the page has picked. Absent from Tools on a season that is not live, so the entry measures the page. */
+async function openLeaguePracticeTime(page) {
+  await page.locator('button[aria-haspopup="menu"][aria-label="Tools"]:visible')
+    .or(page.locator('button[aria-haspopup="menu"]:visible', { hasText: 'Tools' })).first().click();
+  const item = page.locator('[role="menu"] [role="menuitem"]:visible', { hasText: 'Practice time' }).first();
+  if (await item.count() === 0) { await page.keyboard.press('Escape'); return; }
+  await item.click();
+  await page.locator('[role="dialog"][aria-modal="true"]').waitFor({ state: 'attached', timeout: 15_000 });
+  // The window reads its time, then plans: wait for the answer (or its empty line) before measuring.
+  await page.waitForTimeout(1200);
+}
 /** The RSVP sheet, raised from the first attendance row of the open event sheet (C3): a dialog
  *  over a dialog, scoped so the event sheet beneath its scrim is not reported as covered. */
 async function openRsvpSheet(page) {
@@ -1869,6 +1881,10 @@ export const SCREENS = [
   // division has two teams and no games; when the fixture's divisions all have games the entry measures nothing new.
   { id: 'admin-hl-schedule-generate', area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', scope: '[role="dialog"][aria-modal="true"]',
     path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/schedule`, interact: openLeagueGenerate },
+  // Scheduling end to end Stage 4 — Practice time (Tools) with each team's practices under the result: the table in the
+  // medium window, its pinned headings, and the phone's rows.
+  { id: 'admin-hl-practice-time', area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', scope: '[role="dialog"][aria-modal="true"]',
+    path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/schedule`, interact: openLeaguePracticeTime },
   { id: 'admin-hl-standings',         area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/standings` },
   { id: 'admin-hl-teams',              area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/teams` },
 

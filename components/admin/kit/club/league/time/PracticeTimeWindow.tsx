@@ -11,6 +11,8 @@ import {
   type PracticeSettings, type PracticeTimeRead,
 } from '@/lib/league-practice-time';
 import { joinWithAnd } from '@/lib/utils';
+import { practiceFigures } from '@/lib/league-practice-figures';
+import PracticeFiguresTable from './PracticeFiguresTable';
 import { handOutAgainCounts, predictHandOut, PRACTICE_TELL_WORDS as TW } from '@/lib/league-practice-tell';
 import {
   partnersKey, practiceRuleProblems, ruleIsHere, teamLabel, MAX_PRACTICE_RULES, PRACTICE_RULE_WORDS as RW,
@@ -51,6 +53,8 @@ const newRuleKey = () => `r${++ruleSeq}`;
  * ⚖ THE LAYOUT (owner 2026-11-28, "build all 5"): two halves with a divider; the door to more time sits on the first
  * half's heading; the second half reads settings (the dropdowns, then the rules) and then the answer. A good answer is a
  * plain line with a check; only a short one is boxed, in amber.
+ * ⚖ EACH TEAM'S PRACTICES (Scheduling, end to end, Stage 4, ruling 7; S4·1–S4·3, owner 2026-11-29): under the answer, a row
+ * a team (PracticeFiguresTable), read off the same plan the lime hands out, so it changes with every setting and rule.
  */
 export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divisionId, divisionName, onClose, onGiveMore, onHandedOut }: {
   orgSlug: string;
@@ -132,6 +136,8 @@ export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divi
   const plan = useMemo(() => (read && settings
     ? planPractices({ slots: read.slots, teams: read.teams, settings, rules: planRules, partners: read.rules.partners })
     : null), [read, settings, planRules]);
+  /** Scheduling, end to end, Stage 4: each team's practices, read off the plan's rows (lib/league-practice-figures.ts). */
+  const figures = useMemo(() => (read && plan ? practiceFigures({ rows: plan.rows, slots: read.slots, teams: read.teams }) : null), [read, plan]);
 
   /** The lime: straight to the hand-out, or — a told team in the division — the question first (copy section B). */
   function askOrHandOut() {
@@ -382,6 +388,8 @@ export default function PracticeTimeWindow({ orgSlug, seasonId, seasonName, divi
                 )}
                 <div className={p.answer} aria-live="polite">{result}</div>
                 {plan && plan.tooShort > 0 && plan.seatsAWeek > 0 && <p className={ck.hint}>{W.tooShort(plan.tooShort)}</p>}
+                {/* Stage 4: what each team gets, outside the announced block; only while the lime would hand something out. */}
+                {count > 0 && figures && <PracticeFiguresTable figures={figures} />}
               </>
             )}
           </section>

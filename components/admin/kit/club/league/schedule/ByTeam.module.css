@@ -2,7 +2,9 @@
    kit's (RepKit `.tableFrame` / `.table`) and the figures are the club schedule's joined band; these are only what they
    lack. Both forms render and the kit's `deskOnly` / `phoneOnly` decide (no first-paint flash of the wrong one). */
 
-.amber { color: var(--badge-warning-ink); font-weight: 650; }
+/* `table td.amber` (0,1,2) outranks the kit's `.table td` colour (0,1,1), which otherwise took the amber's colour and left
+   only its weight on every desk table this class is used in (By team, Generate drafts, Practice time; /review 2026-11-29). */
+.amber, table td.amber { color: var(--badge-warning-ink); font-weight: 650; }
 
 /* "Games starting at" over the start columns (S2·1): one heading in capitals, the clock under it in its own lowercase
    "p.m." (the clock rule has no carve-out for headings). The kit's `.table th` is (0,1,1); these outrank it. */
@@ -34,10 +36,9 @@ table th.clock {
    computer shows, as small labelled figures that line up from row to row. */
 .rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--home-line); border-radius: 8px; background: var(--card-bg); overflow: hidden; }
 .rows > li + li { border-top: 1px solid var(--home-line); }
-.row {
-  display: grid; gap: 0.25rem; width: 100%; padding: 0.55rem 0.9rem 0.65rem 1.1rem; background: none; border: 0;
-  text-align: left; font: inherit; color: inherit; cursor: pointer;
-}
+/* `.rowStatic`: the same row opening nothing (Practice time's table, Scheduling end to end Stage 4). */
+.row, .rowStatic { display: grid; gap: 0.25rem; width: 100%; padding: 0.55rem 0.9rem 0.65rem 1.1rem; }
+.row { background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .row:hover { background: var(--home-olive-soft); }
 .row:focus-visible { outline: 2px solid var(--home-olive); outline-offset: -2px; }
 .rowHead { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-weight: 700; font-size: var(--type-body); color: var(--text-primary); }

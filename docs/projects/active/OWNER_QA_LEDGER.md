@@ -29292,3 +29292,16 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Owner calls (open):** 1 an event over several days, still on, folds into "Show earlier weeks" (recommend A, as ruled: one row on its first day); 2 a "-2" address tells a visitor an earlier event of that name existed (recommend A, as ruled).
 <!-- /§593 -->
+
+## §594 · Scheduling end to end · Stage 4 · Practices you can see first — **under Practice time's result line, a row for each team of the practices the hand-out is about to give: Practices, a column for each start time (Earliest, In between and Latest past three), Weeks off while a team misses a week, amber on By team's own test, the team's night and place under its name only when the teams differ, and the dates on a quiet line above; it changes with every setting and rule; on a phone each team is a row of figures; no table when nothing would be handed out**
+<!-- §594 -->
+**Walk published 2026-11-29.** [Interactive walk](https://claude.ai/artifact/QHNDex3vCtUgQJrvUDCu1S) (walks A–E, 26 steps; no owner calls) · [repository HTML](SCHEDULING_END_TO_END_STAGE4_WALK.html). No database change. Drawing: https://claude.ai/artifact/2ikX1f4jjRufXWw4HEqYBg (asks S4·1–S4·3 ruled as recommended 2026-11-29). Plan: `SCHEDULING_END_TO_END_PLAN.md` §5 Stage 4. Every figure in the walk was worked out from the window's own read of the walk's season (`.probe/practice-table-walk/figures.ts`).
+
+**Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data). **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (club owner).
+
+**Data:** `node --env-file=.env.local .probe/practice-table-walk/fixture.mjs` makes Practice Table Park (Diamonds 1–6), the permit "Practice table · house league time" (Jun 7 – Sep 5, 2027), a final house-league schedule "Practice table · house league" and the season "Practice table league 2027": U12 (six teams, Thursdays 6:00–9:00 p.m. on Diamond 1), U10 (six teams, Tuesdays on Diamond 4 and Thursdays on Diamond 2), U8 (four teams, Thursdays 6:00–8:00 p.m. on Diamond 3, Jul 15 6:00–7:00 p.m. only), U14 (twelve teams, Wednesdays on Diamonds 5 and 6). Nothing is handed out; every walk ends with Cancel. `--teardown` removes all of it.
+
+**Walks:** A U12, the table follows every setting and a rule (13) · B U10, two nights and two diamonds (3) · C U8, a short Thursday under a good line (3) · D U14, twelve teams and the pinned headings (4) · E on a phone (3).
+
+**Left out:** handing out again part way through a season (the window reads only time still to come; tests pin the count and the caption); a practice longer than every slot (unreachable here; tests); a split field and two parks with a same-named diamond (tests); amber on By team's desk table now coloured (the review's fix; this season has no games); the rendered layout check (its new screen `admin-hl-practice-time` is in the sweep; the sign-in is expired and left as ruled 2026-11-28).
+<!-- /§594 -->

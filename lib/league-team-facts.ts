@@ -132,19 +132,31 @@ const clockOf = (iso: string) => utcToZonedInputs(iso).time;
 const placeKeyOf = (g: Pick<LeagueHealthGame, 'venueId' | 'facilityId' | 'location'>) =>
   (g.venueId ? `${g.venueId}|${g.facilityId ?? ''}` : `typed:${g.location ?? ''}`);
 
-/** Each dated game's start column (S2·1): its time's index while the division has up to three start times, else its band
- *  within its day and place (0 Earliest, 1 In between, 2 Latest). */
-function startColumnsOf(dated: readonly LeagueHealthGame[]): { columns: StartColumns; columnOf: Map<string, number> } {
-  const clock = new Map(dated.map(g => [g.id, clockOf(g.scheduledAt!)]));
+/** One dated thing a start column counts: a game, or a practice about to be handed out (Stage 4). `place` is its place's
+ *  identity, so the bands are counted within each day at each place (a practice's is its slot's, a side of a field its
+ *  own place, as the window's S4·3 has it); `day` is its club day when the caller already knows it (a slot's). */
+export interface StartItem { id: string; scheduledAt: string; place: string; day?: string }
+
+/** Each dated item's start column (S2·1): its time's index while there are up to three start times, else its band within
+ *  its day and place (0 Earliest, 1 In between, 2 Latest). ONE rule for games (By team) and practices (Practice time's
+ *  table, Scheduling end to end Stage 4): the build prompt's "share that rule with games; do not write a second one". */
+export function startColumnsOf(dated: readonly StartItem[]): { columns: StartColumns; columnOf: Map<string, number> } {
+  // One zone conversion per distinct instant (teams at once share a start), not one per item.
+  const clockAt = new Map<string, string>();
+  const clock = new Map(dated.map(g => {
+    let c = clockAt.get(g.scheduledAt);
+    if (c === undefined) clockAt.set(g.scheduledAt, (c = clockOf(g.scheduledAt)));
+    return [g.id, c];
+  }));
   const times = [...new Set(clock.values())].sort();
   const columnOf = new Map<string, number>();
   if (times.length <= START_COLUMN_LIMIT) {
     for (const g of dated) columnOf.set(g.id, times.indexOf(clock.get(g.id)!));
     return { columns: { kind: 'times', times }, columnOf };
   }
-  const groups = new Map<string, LeagueHealthGame[]>();
+  const groups = new Map<string, StartItem[]>();
   for (const g of dated) {
-    const key = `${orgDayKey(g.scheduledAt!)}#${placeKeyOf(g)}`;
+    const key = `${g.day ?? orgDayKey(g.scheduledAt)}#${g.place}`;
     const list = groups.get(key);
     if (list) list.push(g); else groups.set(key, [g]);
   }
@@ -182,7 +194,7 @@ export function leagueDivisionFacts(input: {
     const of = ids.length - 1;
     const games = gamesOf.get(d) ?? [];
     const dated = games.filter(g => isOn(g.status) && !!g.scheduledAt);
-    const { columns, columnOf } = startColumnsOf(dated);
+    const { columns, columnOf } = startColumnsOf(dated.map(g => ({ id: g.id, scheduledAt: g.scheduledAt!, place: placeKeyOf(g) })));
     const width = columns.kind === 'times' ? columns.times.length : 3;
 
     // One pass over the division's games credits each to its two teams.

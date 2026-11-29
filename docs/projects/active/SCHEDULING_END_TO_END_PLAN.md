@@ -111,7 +111,7 @@ lead: open the code before building on it.
 | G8 | The only per-team table is a fold in Schedule health, every division at once: Games, Home–away, Byes, Prime time, Places. | `LeagueHealthWindow.tsx:148-173`; `lib/league-schedule-health.ts:366-395` | O |
 | G9 | Nothing counts opponents or how often two teams meet. | no "opponent" in `lib/league-schedule-health.ts`, `lib/league-game-generator.ts` | O |
 | G10 | No one-team view. Views are List, Week, Month; the filter is Games / Practices. | `schedule/page.tsx:632-635`, `:866-870` | O |
-| G11 | Practices are never counted. The preview before hand-out is one sentence; the plan's rows are computed and not drawn. | `PracticeTimeWindow.tsx:114-137`; `lib/league-practice-time.ts:236-307` | O |
+| G11 | Practices are never counted. The preview before hand-out is one sentence; the plan's rows are computed and not drawn. **Closed by Stage 4 (2026-11-29).** | `PracticeTimeWindow.tsx:206-234` (the result; lines as of 2026-11-29, the old `:114-137` went stale with the 2026-11-28 layout); `lib/league-practice-time.ts:346-429` (`planPractices`; was `:236-307`) | O |
 | G12 | House league's time has no totals: slots used by games against slots open. | `HouseLeagueTimeWindow.tsx:215-231` | L |
 | G13 | No roll-up across divisions. The Overview's Divisions table is Born in, Players, Price, Early bird. | `DivisionsBlock.tsx:62-132` | L |
 | G14 | "Pick one of its open times" with no list of them. | `lib/league-game-place.ts:46`; `lib/league-schedule-words.ts:98-99` | O |
@@ -251,7 +251,8 @@ house league, none without the club's schedule. The older generator is removed.
 **Built 2026-11-27 (Session A), committed `ac93c5c91`; walk §582 passed 25 of 25 on 2026-11-27.** Everything above except **S1·2** (Add permit's "＋ Add a venue"), held until the
 club events window's place picker landed (Board Ready Stage 5 Part 1, `3f2967402`).
 
-**S1·2 built 2026-11-28.** A block's Venue field is the event window's picker (each active venue's name over its address; a
+**S1·2 built 2026-11-28; walk §592 passed 23 of 23 the same day** (it also covers the S1·3 follow-up adopted below; no
+notes). A block's Venue field is the event window's picker (each active venue's name over its address; a
 venue archived since that the block holds shows as chosen), with "＋ Add a venue" at its foot in Add permit only: it raises
 the Venue library's own Add venue window over the permit (the library's route and save rule, the same one Add permit's
 route checks), and the new venue comes back chosen in the block it was asked from, in the library's name order; Cancel
@@ -422,10 +423,48 @@ Left as found:
   the save refuse `changed` and remake the drafts.
 
 ### Stage 4 — Practices you can see first
-**Covers.** Ruling 7. The plan's rows already exist (`planPractices`, `lib/league-practice-time.ts:236-307`); the window
-draws them under its result line (`PracticeTimeWindow.tsx:195-227`).
+**Covers.** Ruling 7. The plan's rows already exist (`planPractices`, `lib/league-practice-time.ts:346-429` as of
+2026-11-29); the window draws them under its result line (`PracticeTimeWindow.tsx:389-392`).
 **Closes** G11, part of G16. **Gates:** `/marketing`, `/docs`, `/review`. **Done when** the admin sees each team's count
 and start times change as the three settings change.
+
+**Drawing and rulings (2026-11-28/29).** Drawing: https://claude.ai/artifact/2ikX1f4jjRufXWw4HEqYBg (source
+`SCHEDULING_STAGE4_DRAWINGS.html`, through `/design`). The owner, 2026-11-29: "I agree with your recommendations", all three:
+- **S4·1 What Practices counts: A.** What this hand-out gives (the practices still to come), with their dates on a quiet
+  caption above the table ("What each team gets, Jun 10 to Sep 2"). On a first hand-out that is the season; mid-season it
+  differs from By team's season count, and the caption says why.
+- **S4·2 Short time: A.** Practices is amber on By team's own test (fewer than the team with the most); a **Weeks off**
+  column joins while any team misses a week of the plan, amber on the same teams. This also shows a short week under a good
+  line (found while drawing: the line describes the usual week, the planner plans a week with less time on its own).
+- **S4·3 The night and the place: A.** A quiet line under the team's name ("Thursdays, Diamond 1"; two a week in two places
+  "Tuesdays, Diamond 4 and Thursdays, Diamond 1": plural by `/marketing` 2026-11-29, as every recurring-day line), only when the teams' nights or places differ; a side of a field is a place.
+  Not Day and Place columns: with three start times they do not fit the 640px window (the owner's "facts get columns" rule,
+  departed from by ruling, for width). The phone carries the same line under the figures.
+- Also drawn and not asked: the table sits after the "too short" hint and outside the announced block; no table when
+  nothing would be handed out (no lime); "Starting at" (not By team's "Games starting at"); Practices first; no chevron; a
+  start time with none is a grey dash; the twelve-team window keeps its column headings pinned; the bands in By team's
+  shipped order, Earliest, In between, Latest (screen F and §4.1 said "Earliest, Latest, In between").
+
+**Built 2026-11-29 (Session D; not yet committed: commit at the owner's yes).** No database change.
+- `lib/league-practice-figures.ts` (`practiceFigures`, `PRACTICE_FIGURES_WORDS`): each team's figures read off the plan's rows,
+  one pass, each slot's facts once; By team's start-column rule shared, not copied (`startColumnsOf` in
+  `lib/league-team-facts.ts`, now exported over a `StartItem`; games behave byte for byte as before). Tests:
+  `tests/unit/league-practice-figures.test.ts` (13).
+- `components/admin/kit/club/league/time/PracticeFiguresTable.tsx`, mounted in `PracticeTimeWindow.tsx` after the "too short"
+  hint, outside `aria-live`, only while the lime shows. One column list feeds the desk table (the kit's `.table`, By team's
+  group heading) and the phone's rows (By team's, as a new `.rowStatic` that opens nothing). Pinned headings: the frame
+  clips instead of scrolling above 720px; below it the frame scrolls sideways as the kit's does.
+- Found by `/review` and fixed here: amber never coloured on a desk kit table (the kit's `.table td` colour outranked
+  `.amber`, leaving only the weight) — By team and Generate drafts had it since Stage 2; `table td.amber` in
+  `ByTeam.module.css` fixes all three. Also: a team given no practice reads an amber 0, not a dash; a team with none no
+  longer makes the others' night-and-place line show; one day's caption reads "What each team gets on Jun 10".
+- `/marketing`: kept every word but the line under the name, now plural ("Thursdays, Diamond 1"); it proposed "Weeks
+  without" for "Weeks off", which the owner ruled on the drawing and which does not fit 640px beside three start times:
+  kept, raised at hand-off. `/docs`: Practice time's article (`house-league-time-t-practice`) and the section's search words.
+- Layout check: screen `admin-hl-practice-time` added to `scripts/layout-screens.mjs`, not yet run (its sign-in expired;
+  left as ruled 2026-11-28). Walk §594.
+- **G16** ("a handed-out practice cannot be adjusted for one team"): nothing here closes it. The table only shows what each
+  team would get; changing one team's practice after hand-out stays a Stage 8 item.
 
 ### Stage 5 — Moving a game
 **Covers.** Ruling 8, in the game's form (`schedule/GameWindow.tsx:330-407`) and in Give it a new date.

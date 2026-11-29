@@ -19,7 +19,10 @@
 - **They can see the schedule by team.** A By team view on the Schedule tab: each team's games, home and away, how many
   of its opponents it meets, late games, practices and next game. A Team filter shows one team's whole season. Four
   figures sit above the schedule: games, games each, open game slots, practices.
-- **They see each team's practices before handing them out,** and practices are counted afterwards.
+- **They see each team's practices before handing them out,** and practices are counted afterwards. Practice time shows a
+  row for each team under its answer: how many practices it gets, how many at each start time, the weeks it misses when
+  time is short (in amber, as By team marks it), and its night and place when teams differ. It changes as each setting
+  changes, so a short week the one-line answer hides is visible before anything goes out.
 - **When a game has to move, the open times are listed** in the game's own window, with the ones where both teams are
   free first.
 - **They can change their mind.** "Start over" clears a division that is still a draft, never its practices. "Generate
@@ -80,7 +83,8 @@ the schedule by team.
 ## What is still open
 
 - Stages 1, 2 and 3 are built and walked. Stage 3 (Generate games asks how many games, three scored drafts, Start over and
-  Generate the rest) passed its walk (§588, 31 of 31) on 28 November. Stage 1's last two pieces, built the same day, have
-  their walk (§592) next. Stages 4 onward each need their own go.
+  Generate the rest) passed its walk (§588, 31 of 31) on 28 November. Stage 1's last two pieces, built the same day,
+  passed theirs (§592, 23 of 23) on 28 November. Stage 4 (each team's practices in Practice time) was drawn, its three
+  asks ruled as recommended, and built on 29 November; its walk is §594. Stages 5 onward each need their own go.
 - How Milton's rep teams get their home-game diamonds today, which the home-game item waits on.
 - One smaller call listed in the plan (§2.2), put with the "time of our own" drawing.

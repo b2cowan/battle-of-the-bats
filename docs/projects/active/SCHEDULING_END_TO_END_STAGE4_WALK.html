@@ -1,0 +1,177 @@
+<title>Scheduling Stage 4 Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The Stage 1 and 2 walks’ sheet, reused. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+</style>
+
+
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · §594 · Scheduling end to end · Stage 4 · Practices you can see first · 2026-11-29</span>
+    <h1>See what each team gets before you hand out practices</h1>
+    <p class="lede">Five short walks, 26 steps. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Then copy your answers into the chat. Nothing in this walk hands out a practice: every walk ends with Cancel.</p>
+  </header>
+
+  <div class="bar"><span class="n" id="count">0 of 26</span><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" class="muted"></span></div>
+
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). If a page shows an error, restart the dev server once.</li>
+      <li><b>Sign in</b> as the owner, <code>uat-club-owner@uat-rep-club.local</code>, password <code>UATPassword2026!</code>, club <b>UAT Rep Club</b>.</li>
+      <li><b>The data is this walk’s own season, “Practice table league 2027”</b>, built for it, with practice time on <b>Practice Table Park</b> and nothing handed out yet: <b>U12</b> has six teams on Thursdays 6:00 to 9:00 p.m. on Diamond 1 (the drawing’s division); <b>U10</b> has six teams on Tuesdays on Diamond 4 and Thursdays on Diamond 2; <b>U8</b> has four teams on Thursdays 6:00 to 8:00 p.m. on Diamond 3, except Thursday, Jul 15, which is 6:00 to 7:00 p.m. only; <b>U14</b> has twelve teams on Wednesdays on Diamonds 5 and 6. Nothing else in the club changes.</li>
+      <li><b>Practice time</b> opens from the Schedule tab: pick the division, then <b>Tools</b> › <b>Practice time</b>. Here it always opens on 60 minutes, 1 per facility, 1 a week, because nothing has been handed out.</li>
+      <li><b>“A phone”</b> means the browser window made narrower than 640 pixels.</li>
+      <li><b>Stop check:</b> <code>/uat-rep-club/admin/house-league</code> lists <b>Practice table league 2027</b>.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · U12: the table follows every setting <span class="cnt">13 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">Open House league › <b>Practice table league 2027</b> › Schedule, pick Division <b>U12</b>, then <b>Tools</b> › <b>Practice time</b>.</span><span class="see">the window’s time, <b>Thu · 6:00–9:00 p.m.</b> at Practice Table Park · Diamond 1, 3 hours a week; under the three fields, the amber box <b>There’s room for 3 of 6 teams each week.</b> The other 3 teams take turns going without, week by week.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Read what is under the amber box.</span><span class="see">a quiet line <b>What each team gets, Jun 10 to Sep 2</b>, then a table: Team, Practices, Weeks off, and <b>Starting at</b> over 6:00 p.m., 7:00 p.m. and 8:00 p.m. Cubs, Jays and Mets have 6 practices and 7 weeks off, both in amber; Rays, Reds and Twins have 7 and 6, not amber. No row has an arrow.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Set <b>Each practice</b> to <b>45 minutes</b>.</span><span class="see">four start times now, so the columns read <b>Earliest</b>, <b>In between</b>, <b>Latest</b>. The box says room for 4 of 6. Cubs 9 (2, 4, 3), Rays 9 (3, 4, 2), Reds and Twins 9 (2, 5, 2); Jays and Mets 8 in amber, with 5 weeks off in amber.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Set <b>Teams at once</b> to <b>2 per facility</b>.</span><span class="see">the box is gone: a line with a check, <b>Every team gets 1 practice a week. 2 slots stay open.</b> The columns are 6:00, 6:45 and 7:30 p.m., Weeks off is gone, every team has 13, and nothing is amber.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Set <b>Each practice</b> to <b>60 minutes</b>.</span><span class="see">screen F’s division as drawn: 13 each; Cubs and Jays 5, 4, 4; Mets and Rays 4, 5, 4; Reds and Twins 4, 4, 5; columns 6:00, 7:00 and 8:00 p.m.; no line under any team’s name.</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Set <b>Each practice</b> to <b>90 minutes</b>.</span><span class="see">the amber box, room for 4 of 6, the other 2 take turns. Columns 6:00 and 7:30 p.m.; Weeks off is back. Cubs, Rays, Reds and Twins 9 with 4 weeks off; Jays and Mets 8 and 5, in amber.</span></div>
+    <div class="step" data-id="A7"><input type="checkbox" aria-label="A7 done"><span class="id">A7</span><span class="do">Set <b>Each practice</b> to <b>120 minutes</b>.</span><span class="see">room for 2 of 6; one column, 6:00 p.m.; Rays and Reds 5 with 8 weeks off; Cubs, Jays, Mets and Twins 4 and 9, in amber.</span></div>
+    <div class="step" data-id="A8"><input type="checkbox" aria-label="A8 done"><span class="id">A8</span><span class="do">Set <b>Each practice</b> back to <b>60 minutes</b>.</span><span class="see">A5’s table again, 13 each, nothing amber.</span></div>
+    <div class="step" data-id="A9"><input type="checkbox" aria-label="A9 done"><span class="id">A9</span><span class="do">Set <b>Practices a week</b> to <b>2 a week</b>.</span><span class="see">an amber box, <b>Every team gets 1 practice a week.</b> There isn’t time for 2 a week. The table is unchanged: 13 each, nothing amber.</span></div>
+    <div class="step" data-id="A10"><input type="checkbox" aria-label="A10 done"><span class="id">A10</span><span class="do">Set <b>Practices a week</b> back to <b>1 a week</b>.</span><span class="see">the line with a check again.</span></div>
+    <div class="step" data-id="A11"><input type="checkbox" aria-label="A11 done"><span class="id">A11</span><span class="do">Press <b>+ Add teams at the same time</b>.</span><span class="see">a new rule opens with its Teams and When fields. The table does not change: a rule with no teams plans nothing.</span></div>
+    <div class="step" data-id="A12"><input type="checkbox" aria-label="A12 done"><span class="id">A12</span><span class="do">In the rule’s <b>Teams</b>, tick <b>U12 Cubs</b> and <b>U12 Rays</b>.</span><span class="see">a line in the result, <b>U12 Cubs and U12 Rays are at the same time every Thursday.</b> In the table Cubs now reads 4, 5, 4, the same as Rays, and Mets moved to 5, 4, 4 beside Jays.</span></div>
+    <div class="step" data-id="A13"><input type="checkbox" aria-label="A13 done"><span class="id">A13</span><span class="do">Press <b>Cancel</b>, then open <b>Tools</b> › <b>Practice time</b> again.</span><span class="see">no rule, and the window back on 60 minutes, 1 per facility, 1 a week with A1’s amber box and A2’s table. Nothing was saved. Press Cancel.</span></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · U10: two nights, two diamonds <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Pick Division <b>U10</b> and open <b>Tools</b> › <b>Practice time</b>.</span><span class="see">two rows of time, <b>Tue · 6:00–8:00 p.m.</b> on Diamond 4 and <b>Thu · 6:00–9:00 p.m.</b> on Diamond 2; room for 5 of 6; <b>What each team gets, Jun 8 to Sep 2</b>; Expos 10 in amber with 3 weeks off, every other team 11 and 2. No line under any name: every team moves between both nights, so the line would say the same for all six.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Set <b>Teams at once</b> to <b>2 per facility</b>.</span><span class="see"><b>Every team gets 1 practice a week. 4 slots stay open.</b> with a check; columns 6:00 and 7:00 p.m. Astros and Braves 6, 7 and Expos and Giants 7, 6, each with <b>Tuesdays, Diamond 4</b> under the name; Pirates and Tigers 13 at 6:00 p.m. and a grey dash at 7:00, with <b>Thursdays, Diamond 2</b> under the name.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Press <b>Cancel</b>.</span><span class="see">the Schedule tab, nothing handed out.</span></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · U8: one short Thursday under a good line <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Pick Division <b>U8</b> and open <b>Tools</b> › <b>Practice time</b>.</span><span class="see">room for 2 of 4; Bears, Cats and Elks 6 with 7 weeks off, in amber; Dogs 7 with 6.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Set <b>Teams at once</b> to <b>2 per facility</b>.</span><span class="see">a line with a check, <b>Every team gets 1 practice a week.</b>, and Weeks off still showing under it: Bears and Cats 13 (6 at 6:00, 7 at 7:00) with a grey dash for weeks off; Dogs and Elks <b>12</b> with <b>1</b> week off, both in amber. They are the two who miss Jul 15, when the club holds only 6:00 to 7:00 p.m.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Press <b>Cancel</b>.</span><span class="see">the Schedule tab, nothing handed out.</span></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · U14: twelve teams in one window <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">At full width, pick Division <b>U14</b> and open <b>Tools</b> › <b>Practice time</b>.</span><span class="see">room for 6 of 12, and twelve rows, Aces to Lynx.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Set <b>Teams at once</b> to <b>2 per facility</b>.</span><span class="see">every team 13, nothing amber; Aces to Flames read <b>Wednesdays, Diamond 5</b> under the name and Gales to Lynx <b>Wednesdays, Diamond 6</b>.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Scroll down inside the window to the last row (on a screen tall enough to show the whole window there is nothing to scroll: tick it and say so in its note).</span><span class="see">the headings (Team, Practices, Starting at and the three times) stay pinned at the top of the window while the rows pass under them, and <b>Hand out practices</b> stays in view at the foot.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Press <b>Cancel</b>.</span><span class="see">the Schedule tab, nothing handed out.</span></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · On a phone <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Make the window a phone, pick <b>U12</b> and open <b>Tools</b> › <b>Practice time</b>.</span><span class="see">the window fills the screen; under the amber box each team is a row of figures, not a table: its name, then Practices, Weeks off, 6:00 p.m., 7:00 p.m. and 8:00 p.m. as small labels over numbers (the fifth wraps to a second line). Cubs, Jays and Mets have their 6 and 7 in amber.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Set <b>Teams at once</b> to <b>2 per facility</b>.</span><span class="see">each row now Practices 13 and its three start times on one line; no Weeks off; <b>Hand out</b> at the foot.</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Press <b>Cancel</b>, and make the window full width again.</span><span class="see">the Schedule tab, nothing handed out.</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Not in this walk</h2>
+    <ul>
+      <li><b>Handing out again part way through a season</b> (the table counts only what is still to come, so mid-season it reads 7 where By team reads 13): the window only ever reads time still to come, and dev has no division part way through its practices. The tests pin the count and the caption’s dates (“Jul 22 to Sep 2”).</li>
+      <li><b>A practice longer than every slot</b> (no table, as there is no lime): the longest practice is 120 minutes and every piece here is longer. The tests hold it.</li>
+      <li><b>A split field</b> (a side is a place under the team’s name) and <b>two parks with a diamond of the same name</b> (the park’s name joins the place): the tests hold both.</li>
+      <li><b>Amber on By team’s computer table now shows in amber:</b> the review found that the kit’s table colour had been taking amber’s colour away, leaving it only bold, on By team, Generate games’ drafts and this table. One fix covers all three. This season has no games to show it; By team’s next walk will.</li>
+      <li><b>The rendered layout check</b> on the Practice time window (a new screen for it is in the sweep): its saved sign-in has expired and repairing it signs other sessions out (you ruled to leave it, 2026-11-28). Walks D and E look at the window meanwhile; it runs at the release on staging.</li>
+      <li><b>Clean up:</b> when you’re done, say so and the season, its schedule, permit and venue are removed in one step (the fixture’s teardown).</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your answers"></textarea>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "s4walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["§594 Scheduling Stage 4 walk: " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length);
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

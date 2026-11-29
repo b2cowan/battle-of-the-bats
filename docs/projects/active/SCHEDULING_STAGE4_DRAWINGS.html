@@ -1,0 +1,656 @@
+<title>Scheduling Stage 4 Drawings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: the house drawings sheet (owner 2026-10-28). Sticky numbered tabs, one section on screen at a time, a View row
+   where a tab compares, product frames at true size in the shipped warm theme with clickable numbered notes. Cool slate
+   chrome so the warm frames read as specimens, not as the page. Controls drawn from the components that ship. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --new: #2D5B86; --re: #7A4E12; --same: #6B7480; --gone: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  /* the product's shipped warm tokens (fixed: a specimen looks the same in either theme) */
+  --p-paper: #F8F4ED; --p-card: #FFFFFF; --p-ink: #241E15; --p-ink2: #4A4235; --p-dim: #615A54;
+  --p-line: rgba(70, 55, 30, 0.12); --p-line2: rgba(70, 55, 30, 0.20); --p-fill: rgba(70, 55, 30, 0.06);
+  --p-olive: #57651E; --p-olive-soft: rgba(87, 101, 30, 0.10); --p-olive-08: rgba(87, 101, 30, 0.08); --p-olive-40: rgba(87, 101, 30, 0.40);
+  --p-lime: #D9F99D; --p-amber: #6B4105; --p-scrim: rgba(36, 30, 21, 0.28);
+  --p-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --p-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.doc { max-width: 1680px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
+.dochead { display: grid; gap: 4px; margin-bottom: 12px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.dochead h1 { margin: 0; font-size: 24px; line-height: 1.2; text-wrap: balance; }
+.dochead p { margin: 0; color: var(--muted); max-width: 92ch; }
+.stabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--rule);
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.stabs::-webkit-scrollbar { display: none; }
+.stabs button { border: 0; background: none; color: var(--muted); cursor: pointer; white-space: nowrap; font: 600 14px/1 var(--doc-font); padding: 14px 12px 12px; border-bottom: 2px solid transparent; }
+.stabs button:hover { color: var(--fg); }
+.stabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.viewrow { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 12px 0 4px; }
+.vgroup { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vgroup > span { font: 600 11px/1 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 2px; }
+.seg button { border: 0; background: none; color: var(--muted); cursor: pointer; font: 600 13px/1 var(--doc-font); padding: 8px 11px; border-radius: 6px; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.lede { margin: 14px 0; max-width: 96ch; }
+.lede b { font-weight: 600; }
+.stage { display: grid; gap: 22px; align-items: start; }
+.fscroll { overflow-x: auto; max-width: 100%; padding-bottom: 6px; }
+.notes { min-width: 0; display: grid; gap: 8px; align-content: start; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.nt { text-align: left; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); border-radius: 10px; padding: 10px 12px; cursor: pointer;
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font: 14px/1.5 var(--doc-font); }
+.nt:hover { border-color: var(--accent); }
+.nt.flash { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
+.nn { grid-row: span 3; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--doc-mono); color: #fff; background: var(--same); }
+.nt.new .nn { background: var(--new); } .nt.re .nn { background: var(--re); } .nt.gone .nn { background: var(--gone); }
+:root[data-theme="dark"] .nn, :root[data-theme="dark"] .pin { color: #14171A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nn, :root:not([data-theme="light"]) .pin { color: #14171A; } }
+.nt b { font-weight: 600; }
+.nt .tx { color: var(--muted); font-size: 13.5px; }
+.tag { justify-self: start; align-self: start; font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--rule); color: var(--same); }
+.nt.new .tag { color: var(--new); border-color: var(--new); } .nt.re .tag { color: var(--re); border-color: var(--re); } .nt.gone .tag { color: var(--gone); border-color: var(--gone); }
+.pin { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 0; cursor: pointer; vertical-align: middle;
+  font: 700 11px/1 var(--doc-mono); color: #fff; background: var(--new); margin: 0 4px; flex: none; }
+.pin.re { background: var(--re); } .pin.same { background: var(--same); } .pin.gone { background: var(--gone); }
+.lbl { font: 600 11px/1.4 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.lbl.after { color: var(--new); } .lbl.before { color: var(--gone); }
+.cap { font-size: 13px; color: var(--muted); margin-top: 6px; max-width: 80ch; }
+.row2 { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+.row2 > div { min-width: 0; }
+
+/* ── the window (KitDialog form, size medium = 640px) ── */
+.ic { width: 15px; height: 15px; flex: none; vertical-align: -3px; }
+.win { background: var(--p-card); border-radius: 12px; border: 1px solid var(--p-line2); font: 14px/1.45 var(--p-sans); color: var(--p-ink); width: 640px; display: flex; flex-direction: column; }
+.win b { font-weight: 650; }
+.whd { display: flex; align-items: flex-start; gap: 12px; padding: 18px 22px 14px; border-bottom: 1px solid var(--p-line); }
+.whd h4 { margin: 0; font: 700 19px/1.25 var(--p-sans); }
+.weye { display: block; font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); margin-bottom: 4px; }
+.whd .x { margin-left: auto; color: var(--p-dim); font-size: 20px; line-height: 1; }
+/* KitDialog: --kit-dialog-side 1.5rem (24px); a medium window is 640px, a wide one 800px */
+.win.wide { width: 800px; }
+.wbd { padding: 14px 24px 18px; min-height: 0; }
+.wft { display: flex; align-items: center; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--p-line); }
+.wft .fs { flex: 1; color: var(--p-ink2); font-size: 13px; min-width: 0; }
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; border: 1px solid var(--p-line2); border-radius: 6px; padding: 0 14px; font: 700 13px/1 var(--p-sans); background: var(--p-card); color: var(--p-ink); white-space: nowrap; }
+.btn.lime { background: var(--p-lime); border-color: transparent; }
+/* the two halves (PracticeTime.module.css .section) */
+.sec + .sec { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--p-line); }
+.sec:first-child { padding-top: 5px; }
+.shead { margin: 0 0 12px; font-size: 14px; font-weight: 650; }
+.headrow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 10px; }
+.headrow .shead { margin: 0; }
+.lk { color: var(--p-olive); font-weight: 650; font-size: 14px; }
+/* the kit list (ClubKit .list / .row) */
+.klist { border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.krow { display: flex; align-items: center; gap: 12px; padding: 9px 14px; border-top: 1px solid var(--p-line); }
+.krow:first-child { border-top: 0; }
+.krow .km { flex: 1; display: grid; gap: 1px; min-width: 0; }
+.krow .kt { font-weight: 650; }
+.krow .kd { font-size: 12.5px; color: var(--p-dim); }
+.krow .kh { font-size: 13px; color: var(--p-ink2); white-space: nowrap; }
+/* fields (ClubKit .field / .select) */
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; margin-bottom: 8px; }
+.fld { display: grid; gap: 4px; min-width: 0; }
+.fld > span:first-child { font-weight: 600; font-size: 13px; color: var(--p-ink2); }
+.sel { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--p-line2); border-radius: 8px; padding: 8px 12px; background: var(--p-card); white-space: nowrap; font-size: 14px; }
+.sel .ic { width: 13px; height: 13px; color: var(--p-ink2); }
+.sel.chg { border-color: var(--p-olive); box-shadow: 0 0 0 2px var(--p-olive-soft); }
+.hint { color: var(--p-ink2); font-size: 13px; margin: 0 0 8px; }
+.door { display: block; color: var(--p-olive); font-weight: 650; font-size: 14px; margin-top: 8px; }
+/* a same-time rule, closed (Schedules .ruleLine) */
+.rule { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--p-line); border-radius: 8px; padding: 8px 12px; font-size: 13.5px; color: var(--p-ink2); }
+.rule .ic { color: var(--p-dim); }
+/* the answer: a good one is a checked line, a short one the amber notice */
+.ans { margin-top: 16px; }
+.good { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.45; color: var(--p-ink2); }
+.good svg { flex: none; margin-top: 2px; width: 16px; height: 16px; color: var(--p-olive); }
+.good > div, .notice { display: grid; gap: 3px; }
+.good b, .notice b { color: var(--p-ink); }
+.notice { border: 1px solid rgba(131, 80, 6, 0.30); background: rgba(131, 80, 6, 0.08); border-radius: 8px; padding: 10px 13px; font-size: 13.5px; }
+/* NEW: each team's practices (the RepKit table, as By team draws it) */
+/* the dates line: a quiet caption (13px, regular, ink2), the table's own <caption> */
+.tcap { margin: 16px 0 6px; font-size: 13px; font-weight: 400; color: var(--p-ink2); text-align: left; caption-side: top; padding: 0; }
+.tw { border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); overflow: hidden; }
+table.kt { width: 100%; border-collapse: collapse; font-size: 14px; }
+/* RepKit .table: 1rem (16px) a side in every cell */
+.kt th { text-align: left; font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); padding: 8px 16px; border-bottom: 1px solid var(--p-line2); white-space: nowrap; background: var(--p-card); }
+.kt td { padding: 7px 16px; border-bottom: 1px solid var(--p-line); white-space: nowrap; }
+.kt td.dash { color: var(--p-dim); }
+.kt .sub { display: block; font-size: 12.5px; font-weight: 400; color: var(--p-dim); }
+.capped .kt thead th { position: sticky; z-index: 1; }
+.capped .kt thead tr:first-child th { top: 0; }
+.capped .kt thead tr:nth-child(2) th { top: 27px; }
+.capped .tw { overflow: visible; }
+.kt tr:last-child td { border-bottom: 0; }
+.kt th[rowspan] { vertical-align: bottom; }
+.kt th.grp { text-align: center; border-bottom: 1px solid var(--p-line); padding-bottom: 4px; }
+.kt th.t2 { text-transform: none; letter-spacing: 0; padding-top: 4px; }
+.kt .num { text-align: right; font-variant-numeric: tabular-nums; }
+.kt .amb { color: var(--p-amber); font-weight: 650; }
+.kt .nm { font-weight: 650; }
+.kt .dim2 { color: var(--p-ink2); }
+.newbox { outline: 2px solid var(--new); outline-offset: 3px; border-radius: 8px; }
+/* a window as tall as a laptop lets it be: the body scrolls, the foot stays */
+.win.capped { height: 760px; }
+.win.capped .wbd { flex: 1; overflow: auto; }
+.ruler { font: 600 10.5px/1 var(--doc-mono); color: var(--gone); letter-spacing: 0.05em; text-transform: uppercase; }
+/* phone (a form fills the phone: 844px, the body scrolls, the foot is pinned) */
+.phw { width: 390px; height: 844px; background: var(--p-card); border: 1px solid var(--p-line2); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; font: 14px/1.45 var(--p-sans); color: var(--p-ink); }
+.phd { display: flex; gap: 8px; align-items: flex-start; padding: 12px 14px 10px; border-bottom: 1px solid var(--p-line); }
+.phd h4 { margin: 0; font: 700 17px/1.25 var(--p-sans); }
+.phd .x { margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; color: var(--p-dim); font-size: 20px; }
+.phb { flex: 1; overflow: auto; padding: 14px 20px; }
+.phb .g3 { grid-template-columns: 1fr 1fr; }
+.phb .headrow { flex-direction: column; align-items: flex-start; gap: 0; }
+.phb .lk, .phb .door { min-height: 44px; display: flex; align-items: center; margin-top: 0; }
+.phb .sel { min-height: 44px; }
+.phf { border-top: 1px solid var(--p-line); padding: 10px 14px 14px; display: grid; gap: 8px; }
+.phf .fs { color: var(--p-ink2); font-size: 13px; }
+.phf .bt { display: flex; gap: 10px; justify-content: flex-end; }
+.phf .btn { min-height: 44px; }
+.trows { border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.trow { padding: 8px 14px 10px; border-top: 1px solid var(--p-line); display: grid; gap: 4px; }
+.trow:first-child { border-top: 0; }
+.trow .hd { font-weight: 700; font-size: 15px; }
+.fg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px 8px; }
+.fg div { display: grid; }
+.fg .l { font: 600 11px/1.25 var(--p-sans); color: var(--p-dim); white-space: nowrap; }
+.fg .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+.fg .v.amb { color: var(--p-amber); }
+.fg .v.dash { color: var(--p-dim); font-weight: 600; }
+.trow .wh { font-size: 12.5px; color: var(--p-ink2); }
+/* asks */
+.asks { display: grid; gap: 12px; max-width: 1000px; }
+.ask { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.ask h3 { margin: 0; font-size: 16px; }
+.ask p { margin: 0; color: var(--muted); }
+.ask p b { color: var(--fg); font-weight: 600; }
+.ask label { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.ask label input { margin-top: 4px; flex: none; accent-color: var(--accent); }
+.ask label b { font-weight: 600; }
+.ask .rc { font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--new); margin-left: 6px; }
+.ask .see { justify-self: start; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 6px; padding: 5px 10px; font: 600 12.5px var(--doc-font); cursor: pointer; }
+.ask textarea { width: 100%; min-height: 52px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--doc-font); padding: 8px 10px; resize: vertical; }
+.copyrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+#out { width: 100%; min-height: 150px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+dialog { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--fg); max-width: 560px; padding: 18px 20px; }
+dialog::backdrop { background: rgba(10, 15, 20, 0.45); }
+dialog h3 { margin: 0 0 6px; font-size: 17px; }
+dialog p { margin: 0 0 10px; color: var(--muted); }
+dialog .close { margin-top: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 8px; padding: 7px 14px; font: 600 13px var(--doc-font); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+</svg>
+
+<div class="doc">
+  <header class="dochead">
+    <span class="eyebrow">Scheduling, end to end · Stage 4 · Practices you can see first · drawings for ruling</span>
+    <h1>Practice time shows each team’s practices before they are handed out</h1>
+    <p>Ruling 7 and screen F of the walk are the starting point. The window has changed since screen F was drawn (two halves, the door to more time on the first heading, a good result as a line with a check), so every window here is drawn from the one that ships. Every number in every table is what the shipped planner gives on that time; none was typed in by hand. Drawing it turned up three things the plan did not settle, and they are the three asks on the last tab. Nothing is built, and every new sentence is a placeholder until /marketing reads it.</p>
+  </header>
+
+  <nav class="stabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-tab="table" aria-selected="true">1 · The table</button>
+    <button type="button" role="tab" data-tab="short" aria-selected="false">2 · When time is short</button>
+    <button type="button" role="tab" data-tab="where" aria-selected="false">3 · Times and places</button>
+    <button type="button" role="tab" data-tab="mid" aria-selected="false">4 · Handing out again</button>
+    <button type="button" role="tab" data-tab="none" aria-selected="false">5 · No table</button>
+    <button type="button" role="tab" data-tab="tall" aria-selected="false">6 · Twelve teams</button>
+    <button type="button" role="tab" data-tab="phone" aria-selected="false">7 · On a phone</button>
+    <button type="button" role="tab" data-tab="asks" aria-selected="false">8 · Asks</button>
+  </nav>
+
+  <!-- 1 · THE TABLE -->
+  <section data-panel="table">
+    <div class="viewrow"><div class="vgroup"><span>View</span><div class="seg" data-grp="t1"><button type="button" aria-pressed="true" data-val="all">Before and after</button><button type="button" aria-pressed="false" data-val="after">Only the new window</button></div></div></div>
+    <p class="lede">Screen F’s division. <b>U12</b> in Summer 2027 has six teams and one piece of practice time: <b>Thursdays, 6:00 to 9:00 p.m., on Lions Park’s Diamond 1</b>, for the 13 Thursdays from Jun 10 to Sep 2. It is set to 60-minute practices, 2 teams at once and 1 a week. Three 60-minute practices with 2 teams each make room for exactly six teams every Thursday.</p>
+    <div class="stage">
+      <div class="row2">
+        <div data-in="t1" data-on="all">
+          <div class="lbl before">Before · the window as it ships<button type="button" class="pin gone" data-goto="a1">1</button></div>
+          <div class="fscroll" data-w="before"></div>
+        </div>
+        <div>
+          <div class="lbl after">After · each team’s practices under the result<button type="button" class="pin" data-goto="a2">2</button><button type="button" class="pin" data-goto="a3">3</button><button type="button" class="pin same" data-goto="a4">4</button></div>
+          <div class="fscroll" data-w="after"></div>
+        </div>
+      </div>
+      <div>
+        <div class="lbl after">After · with a same-time rule: U12 Cubs and U12 Rays<button type="button" class="pin" data-goto="a5">5</button></div>
+        <div class="fscroll" data-w="rule"></div>
+        <p class="cap">Only the second half is drawn from here on: the first half does not change.</p>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt gone" id="a1"><span class="nn">1</span><b>One line before the button</b><span class="tag">Today</span><span class="tx">The plan behind this line already says which team practises when, every week, and none of it is shown. After Hand out, the admin finds out what each team got by opening the schedule. This is finding G11.</span></button>
+        <button type="button" class="nt new" id="a2"><span class="nn">2</span><b>A row for each team</b><span class="tag">New · ruling 7</span><span class="tx">Team, Practices, and under “Starting at” one column for each start time. It is drawn the way By team’s table is drawn, with the same rule for more than three start times (tab 3). Three things differ on purpose. The group heading reads “Starting at”, not By team’s “Games starting at”. Practices comes first, because here it is the answer, where By team puts it after the games’ start columns. A row has no arrow and opens nothing, because these practices do not exist yet. A start time with no practices shows a grey dash, as By team’s does. Teams are in name order. The table changes as soon as any of the three settings or a rule changes. It sits outside the part a screen reader reads aloud, so the reader hears the result line change, not 24 numbers.</span></button>
+        <button type="button" class="nt new" id="a3"><span class="nn">3</span><b>The line above the table gives the dates</b><span class="tag">New · ask 1</span><span class="tx">“What each team gets, Jun 10 to Sep 2.” The table counts the practices this button hands out, which are the ones still to come. On a first hand-out that is the whole season. Tab 4 shows where the two differ, and ask 1 is about that.</span></button>
+        <button type="button" class="nt same" id="a4"><span class="nn">4</span><b>The result line comes first</b><span class="tag">Unchanged</span><span class="tx">The sentence and its check stay where they are, so the answer is still the first thing read after the settings. The table is the detail under it, and it comes after the shipped line about time too short for a practice, so that line stays next to the result it explains. The footer, Cancel and the lime do not change.</span></button>
+        <button type="button" class="nt new" id="a5"><span class="nn">5</span><b>What a rule that was kept looks like</b><span class="tag">New</span><span class="tx">Without a rule, the planner pairs the teams in name order: Cubs with Jays, Mets with Rays, Reds with Twins. The rule moves Rays beside Cubs, and their two rows now read the same: 4, 5, 4. The rule’s line in the result says it in words, and the table shows it. Screen F drew other figures (Cubs 5, 4, 4 and Jays 4, 4, 5); these are what the planner actually gives.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · WHEN TIME IS SHORT -->
+  <section data-panel="short" hidden>
+    <div class="viewrow"><div class="vgroup"><span>Ask 2</span><div class="seg" data-grp="t2"><button type="button" aria-pressed="true" data-val="A">A · Recommended</button><button type="button" aria-pressed="false" data-val="B">B</button><button type="button" aria-pressed="false" data-val="C">C</button></div></div></div>
+    <p class="lede">The same U12 time, in three situations. The switch above shows each of ask 2’s answers on all three. <b>A</b>: a team gets amber when it has fewer practices than the team with the most, which is the same test By team uses after the hand-out. A <b>Weeks off</b> column appears while any team misses a week. <b>B</b>: amber, but no new column. <b>C</b>: no amber in the table, so only the notice above it says the time is short.</p>
+    <div class="stage">
+      <div class="row2">
+        <div>
+          <div class="lbl after">90-minute practices: room for 4 of the 6 each week<button type="button" class="pin" data-goto="b1">1</button></div>
+          <div class="fscroll" data-w="short"></div>
+        </div>
+        <div>
+          <div class="lbl after">Picked 2 a week, and there is time for 1<button type="button" class="pin same" data-goto="b2">2</button></div>
+          <div class="fscroll" data-w="fewer"></div>
+        </div>
+      </div>
+      <div>
+        <div class="lbl after">One short Thursday: the club cut Jul 15 to 6:00–8:00 p.m.<button type="button" class="pin re" data-goto="b3">3</button></div>
+        <div class="fscroll" data-w="shortweek"></div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt new" id="b1"><span class="nn">1</span><b>Who goes without, and how often</b><span class="tag">New · ask 2</span><span class="tx">Each week, two teams miss out, and every team takes its turn. Over 13 Thursdays that gives 52 practices for six teams, which does not divide evenly. Jays and Mets get 8 and the other four get 9. They are not being treated worse: the season simply ends partway through a round. Amber marks them anyway, because By team will mark the same two teams once the practices are handed out, and the admin should see that before pressing the button, not after.</span></button>
+        <button type="button" class="nt same" id="b2"><span class="nn">2</span><b>Fewer than picked</b><span class="tag">Unchanged line</span><span class="tx">The amber notice already says “There isn’t time for 2 a week.” Every team still gets the same number, so nothing in the table is amber in any answer. The table confirms the notice: 13 each, 1 a week.</span></button>
+        <button type="button" class="nt re" id="b3"><span class="nn">3</span><b>The line says every team; the table says otherwise</b><span class="tag">Found while drawing</span><span class="tx">The result line describes a usual week, and the planner deals with a week that has less time on its own. On the short Thursday, two teams miss out. The line still says “Every team gets 1 practice a week” with a check, and Mets and Rays get 12. Today nothing shows this until the families of those two teams are told. The table is the first place it shows. With A, those two rows are amber with 1 week off, beneath a good line. This tab exists to show that case.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · TIMES AND PLACES -->
+  <section data-panel="where" hidden>
+    <div class="viewrow"><div class="vgroup"><span>Ask 3</span><div class="seg" data-grp="t3"><button type="button" aria-pressed="true" data-val="A">A · Recommended</button><button type="button" aria-pressed="false" data-val="B">B</button><button type="button" aria-pressed="false" data-val="C">C</button></div></div></div>
+    <p class="lede">Shapes of time other than one diamond on one night. The start-time columns follow By team’s rule exactly, and the same code will serve both. <b>Ask 3</b> is about the two lower windows. When a division has more than one night or more than one place, “6:00 p.m.” no longer says where a team practises, and some rows look wrong when they are not. <b>A</b> puts a quiet line under the team’s name (“Thursday, Diamond 1”). <b>B</b> adds Day and Place columns, which do not fit the 640-pixel window, so it opens at the wide size (800) while they show. <b>C</b> adds nothing, and the Tell step that follows names each team’s day and place. With A or B, the line or columns appear only when the teams’ nights or places actually differ.</p>
+    <div class="stage">
+      <div>
+        <div class="lbl after">Four start times: 45-minute practices, 8 teams<button type="button" class="pin" data-goto="c1">1</button></div>
+        <div class="fscroll" data-w="bands"></div>
+      </div>
+      <div class="row2">
+        <div>
+          <div class="lbl after">Two nights at two parks: Tue 6:00–8:00 p.m. on Kinsmen Park’s Diamond 4, Thu as before<button type="button" class="pin" data-goto="c2">2</button></div>
+          <div class="fscroll" data-w="two"></div>
+        </div>
+        <div>
+          <div class="lbl after">A split field: Thu 6:00–8:00 p.m., Field 1 in two sides and Field 3<button type="button" class="pin" data-goto="c3">3</button></div>
+          <div class="fscroll" data-w="split"></div>
+        </div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt re" id="c1"><span class="nn">1</span><b>Earliest, In between, Latest</b><span class="tag">Reordered from screen F</span><span class="tx">With four starts (6:00, 6:45, 7:30 and 8:15 p.m.), the columns turn into By team’s three groups, counted within each night at each place. Screen F and the plan list them as “Earliest, Latest, In between”. By team ships them as Earliest, In between, Latest, and this table uses the same order so the two screens match. Cubs: 3 at 6:00, 3 at 6:45, 3 at 7:30 and 4 at 8:15, which reads as 3, 6 and 4.</span></button>
+        <button type="button" class="nt new" id="c2"><span class="nn">2</span><b>Reds and Twins at 6:00, every week</b><span class="tag">New · ask 3</span><span class="tx">The planner fills the earliest night first. Tuesday’s Diamond 4 holds four teams, who take turns at 6:00 and 7:00. Reds and Twins go to Thursday’s Diamond 1, where two teams at once leaves room to spare, so both start at 6:00 every week and 7:00 and 8:00 stay open. Without the night and the place in the row, “13” and a dash look like a mistake. With A, the line under the name says Thursday, Diamond 1. With B the same facts are columns, and they need the wide window. Every name in this table is a facility name, as the window’s own rows name them.</span></button>
+        <button type="button" class="nt new" id="c3"><span class="nn">3</span><b>A side of a field is a place</b><span class="tag">New · ask 3</span><span class="tx">Each side holds one team, so Cubs and Jays take turns on side A, and Mets and Rays on side B. Field 3 is a whole field at 2 teams at once, so Reds and Twins share it at 6:00 every week. The line about sides holding one team each is unchanged. The place names the side, because that is what the club’s schedule calls it. A team with two practices a week in two places reads “Tuesday, Diamond 4 and Thursday, Diamond 1”, two items, the most a quiet line holds.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · HANDING OUT AGAIN -->
+  <section data-panel="mid" hidden>
+    <div class="viewrow"><div class="vgroup"><span>Ask 1</span><div class="seg" data-grp="t4"><button type="button" aria-pressed="true" data-val="A">A · Recommended</button><button type="button" aria-pressed="false" data-val="B">B</button><button type="button" aria-pressed="false" data-val="C">C</button></div></div></div>
+    <p class="lede">The same U12 on Jul 20, 2027. Six Thursdays have been played, seven are still to come, and the families were told in June. The admin opens Practice time again. The window plans only over time still to come, because a practice already played is history and Hand out never rewrites it. So the planner has 7 practices per team to show, while By team on the Schedule tab counts the season and shows 13. <b>A</b>: the table counts what this hand-out gives, and the line above it gives those dates. <b>B</b>: the table counts the season, as By team does, which means the window also has to fetch the practices already played and those added by hand (no database change). <b>C</b>: as A, plus one quiet line under the table giving the season’s figure.</p>
+    <div class="stage">
+      <div class="row2">
+        <div>
+          <div class="lbl after">Practice time, handing out again<button type="button" class="pin" data-goto="d1">1</button><button type="button" class="pin same" data-goto="d3">3</button></div>
+          <div class="fscroll" data-w="mid"></div>
+        </div>
+        <div>
+          <div class="lbl after">By team on the Schedule tab, the same day (Stage 2, as it ships)<button type="button" class="pin same" data-goto="d2">2</button></div>
+          <div class="fscroll" data-w="byteam"></div>
+        </div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt new" id="d1"><span class="nn">1</span><b>Why A</b><span class="tag">New · ask 1</span><span class="tx">The table shows what the button will do. The 6 practices already played cannot change, and neither can a practice added by hand, because Hand out leaves both alone. If they were added in, every row would read 13 whatever the settings, and changing a setting would only move the part still to come. A season figure belongs on By team, which already shows it. The cost of A is that the two screens show different numbers mid-season, and the line above the table is what explains why. C keeps A and gives the season figure in one quiet line.</span></button>
+        <button type="button" class="nt same" id="d2"><span class="nn">2</span><b>By team counts the season</b><span class="tag">Unchanged</span><span class="tx">Every practice that was not cancelled, whether played, still to come or added by hand. Screen F’s note said “the same counts feed Practices on the By team view”. That holds only on a first hand-out with nothing added by hand, so this stage does not repeat it.</span></button>
+        <button type="button" class="nt same" id="d3"><span class="nn">3</span><b>The question before handing out again</b><span class="tag">Unchanged</span><span class="tx">The families were told, so the lime asks first, as it does today, and says how many told teams this hand-out changes. With the same settings it changes none of them. The table does not change that question.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · NO TABLE -->
+  <section data-panel="none" hidden>
+    <p class="lede">Three states with nothing to count. Each stays as it ships, and no table appears.</p>
+    <div class="stage">
+      <div class="row2">
+        <div><div class="lbl">A practice longer than every slot (4 hours)<button type="button" class="pin same" data-goto="e1">1</button></div><div class="fscroll" data-w="toolong"></div></div>
+        <div><div class="lbl">No teams yet<button type="button" class="pin same" data-goto="e1">1</button></div><div class="fscroll" data-w="noteams"></div></div>
+        <div><div class="lbl">No practice time yet<button type="button" class="pin same" data-goto="e1">1</button></div><div class="fscroll" data-w="notime"></div></div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt same" id="e1"><span class="nn">1</span><b>No table when nothing would go out</b><span class="tag">Unchanged</span><span class="tx">The table appears only when the lime appears, which is when at least one practice would be handed out. A table of six zeros under “Each practice is longer than any of U12’s practice time” would repeat the notice in a worse form. On the first two, the table comes back as soon as a setting gives a practice to at least one team.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · TWELVE TEAMS -->
+  <section data-panel="tall" hidden>
+    <p class="lede">A twelve-team division: Tuesdays 6:00 to 9:00 p.m. on Lions Park’s Diamonds 1 and 2, 60-minute practices, 2 at once. The window is drawn at the height a 1440 × 900 laptop gives it, about 760 pixels. Scroll inside the window to see the part below.</p>
+    <div class="stage">
+      <div class="row2">
+        <div>
+          <div class="lbl after">Twelve teams, at the window’s full height<button type="button" class="pin" data-goto="f1">1</button><button type="button" class="pin same" data-goto="f2">2</button></div>
+          <div class="fscroll" data-w="twelve"></div>
+        </div>
+        <div class="notes" style="max-width:520px">
+          <button type="button" class="nt new" id="f1"><span class="nn">1</span><b>Where the answer sits</b><span class="tag">New</span><span class="tx">On opening, the settings, the result line and the first six rows of the table are visible. The other six are a short scroll away inside the window. The result line sits directly under the settings, so changing a dropdown shows its answer without scrolling. The lime stays in the footer the whole time, as every window’s does. The column headings stay pinned at the top of the window while the rows scroll under them (drawn: scroll the window to see it).</span></button>
+          <button type="button" class="nt same" id="f2"><span class="nn">2</span><b>The window still grows and shrinks</b><span class="tag">Unchanged</span><span class="tx">Today the window changes height when a rule is added or a notice appears. The table makes that more noticeable, for example when a 4-hour practice makes it disappear. The shared window has a fixed-height option for forms that refill as they are filled in. It is not used here, because a short division would then get a tall, mostly empty window. If the jump bothers you on the walk, that option is a one-line change.</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · ON A PHONE -->
+  <section data-panel="phone" hidden>
+    <p class="lede">On a phone the window fills the screen, as it does today. The table becomes By team’s phone rows: one block per team, the team name, then its figures as label and number. <b>Open this page on your phone to judge it at true size.</b></p>
+    <div class="stage">
+      <div class="row2">
+        <div><div class="lbl after">U12, the good result<button type="button" class="pin" data-goto="g1">1</button></div><div data-w="phone"></div></div>
+        <div><div class="lbl after">U12 at 90 minutes, ask 2 answered A, scrolled to the rows<button type="button" class="pin" data-goto="g2">2</button></div><div data-w="phoneShort"></div></div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt new" id="g1"><span class="nn">1</span><b>A team is a block of figures</b><span class="tag">New</span><span class="tx">Practices and each start time sit side by side, four to a line, as By team’s phone rows show Games, Home, Away and the start times. A fifth figure (three start times and Weeks off) wraps to a second line, as By team’s do. With ask 3 answered A or B, the night and place go on a line of their own beneath the figures, because a phone has no room for columns. The result line, the settings and the lime are unchanged on the phone (“Hand out”, pinned at the foot).</span></button>
+        <button type="button" class="nt new" id="g2"><span class="nn">2</span><b>Short time on a phone</b><span class="tag">New · ask 2</span><span class="tx">Weeks off joins the line of figures, using the same words as on a computer, and an amber figure is amber here too. This phone is scrolled down past the settings.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · ASKS -->
+  <section data-panel="asks" hidden>
+    <p class="lede">Three asks. The build prompt named the first two. The third came up while drawing tab 3. Your rulings of November 27 are settled and are not asked again. One more thing to note, with nothing to rule: the start-time groups are drawn in By team’s shipped order, Earliest, In between, Latest, and not in the order screen F gave (tab 3, note 1). Pick one option for each ask, add a note if you want, then copy your answers back.</p>
+    <div class="asks">
+      <div class="ask" data-ask="1"><h3>1 · What Practices counts</h3><p>Tab 4. Mid-season the window can plan only the practices still to come, so it shows 7 while By team counts the season and shows 13.</p>
+        <label><input type="radio" name="q1" id="q1a" value="A"><span><b>A.</b> What this hand-out gives: the practices still to come, with their dates on the line above the table (“What each team gets, Jul 22 to Sep 2”). On a first hand-out that is the season.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q1" id="q1b" value="B"><span><b>B.</b> The season, as By team counts it: played, added by hand, and about to be handed out. The window fetches the played and hand-added practices too (no database change). The start-time columns count the season as well.</span></label>
+        <label><input type="radio" name="q1" id="q1c" value="C"><span><b>C.</b> As A, plus one quiet line under the table once the season already has practices: “With the 6 already played, each team has 13 this season.” It needs the same extra fetch as B.</span></label>
+        <button type="button" class="see" data-see="mid">See tab 4</button><textarea id="n1" aria-label="Notes on ask 1"></textarea></div>
+      <div class="ask" data-ask="2"><h3>2 · Short time: which teams are amber, and what the row says</h3><p>Tab 2. When the time is short, the line gives one figure for the week (“room for 4 of 6”), and over a season the teams end up one practice apart. A short week can do the same under a good line.</p>
+        <label><input type="radio" name="q2" id="q2a" value="A"><span><b>A.</b> Practices is amber where By team will put it after the hand-out: on a team with fewer practices than the team with the most. A <b>Weeks off</b> column appears while any team misses a week, and its figure is amber on the same teams.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q2" id="q2b" value="B"><span><b>B.</b> Practices is amber on the same test. No new column.</span></label>
+        <label><input type="radio" name="q2" id="q2c" value="C"><span><b>C.</b> No amber in the table. The amber notice says the time is short, and the short Thursday in tab 2 shows only as 12 against 13. The case for C: with 90-minute practices, Jays and Mets cannot get a ninth, so amber points at something nobody can fix from this window, under a notice that is already amber.</span></label>
+        <button type="button" class="see" data-see="short">See tab 2</button><textarea id="n2" aria-label="Notes on ask 2"></textarea></div>
+      <div class="ask" data-ask="3"><h3>3 · The night and the place</h3><p>Tab 3. With two nights, two parks or a split field, a team’s start-time figures (“13, 0”) do not say where it practises, and the planner gives different teams different nights.</p>
+        <label><input type="radio" name="q3" id="q3a" value="A"><span><b>A.</b> A quiet line under the team’s name: “Thursday, Diamond 1”, or for two a week in two places, “Tuesday, Diamond 4 and Thursday, Diamond 1”. It appears only when the teams’ nights or places differ (a side of a field counts as a place). It fits the 640-pixel window in every case, and on a phone it is the same line.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q3" id="q3b" value="B"><span><b>B.</b> <b>Day</b> and <b>Place</b> columns, which is your usual rule that facts get columns. They appear on the same test as A. With three start times they do not fit 640 pixels, so the window opens at the wide size (800) while they show, and a short week’s Weeks off column on top of that would scroll sideways.</span></label>
+        <label><input type="radio" name="q3" id="q3c" value="C"><span><b>C.</b> Neither. The Tell step that follows Hand out names each team’s day and place.</span></label>
+        <button type="button" class="see" data-see="where">See tab 3</button><textarea id="n3" aria-label="Notes on ask 3"></textarea></div>
+      <div class="ask"><h3>Anything else</h3><textarea id="n4" aria-label="Other notes"></textarea></div>
+      <div class="ask"><h3>About these drawings</h3><p id="designnote">Drawn from the controls that ship: the Practice time window as it is today (two halves, the door on the first heading, the checked line, the amber notice), the kit’s dropdowns, the closed same-time rule row, By team’s table with its “Starting at” heading, and its phone rows. Every table was produced by running the shipped planner on that specimen’s time and settings. The /design check ran before this page reached you and changed these: the window’s side padding and the table’s cell padding now match what ships, so each fit is measured against the real width; a start time with no practices is a grey dash, as By team’s are, not “0”; the dates line is a quiet caption, not a third bold line; the table sits after the shipped “too short” line; the phone rows carry the night-and-place line and the new outline; one name, “Weeks off”, on a computer and on a phone (“Weeks without” did not fit the 640-pixel window beside three start times); the note on tab 1 names where this table differs from By team’s on purpose; the twelve-team window keeps its column headings pinned while the rows scroll. It also removed a “When and where” option from ask 3, because it put two facts in one cell, and moved the Day and Place columns to option B, because they do not fit the window the table lives in.</p></div>
+      <div class="copyrow"><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" style="color:var(--muted)"></span></div>
+      <textarea id="out" readonly aria-label="Your answers, to paste back" hidden></textarea>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgB"></p><button type="button" class="close" id="dlgC">Close</button></dialog>
+
+<script>
+(function () {
+  /* ── The specimens. Every table row is the shipped planner's output (planPractices) on the stated time and settings. ── */
+  var THU = { when: "Thu · 6:00–9:00 p.m.", where: "Lions Park · Diamond 1", hrs: "3 hours a week" };
+  var SIX = [["Cubs", 13, [5, 4, 4]], ["Jays", 13, [5, 4, 4]], ["Mets", 13, [4, 5, 4]], ["Rays", 13, [4, 5, 4]], ["Reds", 13, [4, 4, 5]], ["Twins", 13, [4, 4, 5]]];
+  var CLOCK3 = ["6:00 p.m.", "7:00 p.m.", "8:00 p.m."];
+  var GOOD = { kind: "good", lines: ["<b>Every team gets 1 practice a week.</b>", "Teams take turns at the early and late times, week by week."] };
+  function rows(list) { return list.map(function (r) { return { name: r[0], n: r[1], s: r[2], day: r[3], place: r[4], w: r[5] }; }); }
+  var FIELDS = function (each, atOnce, aWeek, changed) {
+    return [["Each practice", each], ["Teams at once", atOnce], ["Practices a week", aWeek]].map(function (f, i) { return { label: f[0], value: f[1], chg: changed === i }; });
+  };
+  var S = {
+    before: { first: [THU], fields: FIELDS("60 minutes", "2 per facility", "1 a week"), result: GOOD },
+    after: { first: [THU], fields: FIELDS("60 minutes", "2 per facility", "1 a week"), result: GOOD,
+      table: { cap: "What each team gets, Jun 10 to Sep 2", cols: CLOCK3, rows: rows(SIX) }, mark: true },
+    rule: { fields: FIELDS("60 minutes", "2 per facility", "1 a week"), rules: ["U12 Cubs and U12 Rays at the same time"],
+      result: { kind: "good", lines: GOOD.lines.concat(["U12 Cubs and U12 Rays are at the same time every Thursday."]) },
+      table: { cap: "What each team gets, Jun 10 to Sep 2", cols: CLOCK3, rows: rows([["Cubs", 13, [4, 5, 4]], ["Jays", 13, [5, 4, 4]], ["Mets", 13, [5, 4, 4]], ["Rays", 13, [4, 5, 4]], ["Reds", 13, [4, 4, 5]], ["Twins", 13, [4, 4, 5]]]) }, mark: true },
+    short: { fields: FIELDS("90 minutes", "2 per facility", "1 a week", 0),
+      result: { kind: "warn", lines: ["<b>There’s room for 4 of 6 teams each week.</b>", "The other 2 teams take turns going without, week by week."] },
+      table: { cap: "What each team gets, Jun 10 to Sep 2", cols: ["6:00 p.m.", "7:30 p.m."], short: true,
+        rows: rows([["Cubs", 9, [4, 5], 0, 0, 4], ["Jays", 8, [4, 4], 0, 0, 5], ["Mets", 8, [4, 4], 0, 0, 5], ["Rays", 9, [5, 4], 0, 0, 4], ["Reds", 9, [5, 4], 0, 0, 4], ["Twins", 9, [4, 5], 0, 0, 4]]) }, mark: true },
+    fewer: { fields: FIELDS("60 minutes", "2 per facility", "2 a week", 2),
+      result: { kind: "warn", lines: ["<b>Every team gets 1 practice a week.</b>", "There isn’t time for 2 a week."] },
+      table: { cap: "What each team gets, Jun 10 to Sep 2", cols: CLOCK3, rows: rows(SIX) }, mark: true },
+    shortweek: { fields: FIELDS("60 minutes", "2 per facility", "1 a week"), result: GOOD,
+      table: { cap: "What each team gets, Jun 10 to Sep 2", cols: CLOCK3, short: true,
+        rows: rows([["Cubs", 13, [5, 5, 3], 0, 0, 0], ["Jays", 13, [5, 5, 3], 0, 0, 0], ["Mets", 12, [3, 5, 4], 0, 0, 1], ["Rays", 12, [3, 5, 4], 0, 0, 1], ["Reds", 13, [5, 3, 5], 0, 0, 0], ["Twins", 13, [5, 3, 5], 0, 0, 0]]) }, mark: true },
+    bands: { fields: FIELDS("45 minutes", "2 per facility", "1 a week"), result: GOOD,
+      table: { cap: "What each team gets, Jun 10 to Sep 2", cols: ["Earliest", "In between", "Latest"], rows: rows([
+        ["Astros", 13, [3, 6, 4]], ["Cubs", 13, [3, 6, 4]], ["Giants", 13, [4, 6, 3]], ["Jays", 13, [4, 6, 3]], ["Mets", 13, [3, 7, 3]], ["Rays", 13, [3, 7, 3]], ["Reds", 13, [3, 7, 3]], ["Twins", 13, [3, 7, 3]]]) }, mark: true },
+    two: { fields: FIELDS("60 minutes", "2 per facility", "1 a week"),
+      result: { kind: "good", lines: ["<b>Every team gets 1 practice a week.</b> 4 slots stay open.", "Teams take turns at the early and late times, week by week."] },
+      table: { cap: "What each team gets, Jun 8 to Sep 2", cols: ["6:00 p.m.", "7:00 p.m."], where: { day: true, place: true }, rows: rows([
+        ["Cubs", 13, [6, 7], "Tue", "Diamond 4"], ["Jays", 13, [6, 7], "Tue", "Diamond 4"], ["Mets", 13, [7, 6], "Tue", "Diamond 4"], ["Rays", 13, [7, 6], "Tue", "Diamond 4"], ["Reds", 13, [13, 0], "Thu", "Diamond 1"], ["Twins", 13, [13, 0], "Thu", "Diamond 1"]]) }, mark: true },
+    split: { fields: FIELDS("60 minutes", "2 per facility", "1 a week"), split: "Field 1’s sides hold one team each. Teams at once is for whole facilities.",
+      result: { kind: "good", lines: ["<b>Every team gets 1 practice a week.</b> 2 slots stay open.", "Teams take turns at the early and late times, week by week."] },
+      table: { cap: "What each team gets, Jun 10 to Sep 2", cols: ["6:00 p.m.", "7:00 p.m."], where: { place: true, all: "Thu" }, rows: rows([
+        ["Cubs", 13, [6, 7], "", "Field 1 side A"], ["Jays", 13, [7, 6], "", "Field 1 side A"], ["Mets", 13, [6, 7], "", "Field 1 side B"], ["Rays", 13, [7, 6], "", "Field 1 side B"], ["Reds", 13, [13, 0], "", "Field 3"], ["Twins", 13, [13, 0], "", "Field 3"]]) }, mark: true },
+    mid: { fields: FIELDS("60 minutes", "2 per facility", "1 a week"), result: GOOD,
+      table: { cap: "What each team gets, Jul 22 to Sep 2", cols: CLOCK3, season: 13, played: 6,
+        rows: rows([["Cubs", 7, [3, 2, 2]], ["Jays", 7, [3, 2, 2]], ["Mets", 7, [2, 3, 2]], ["Rays", 7, [2, 3, 2]], ["Reds", 7, [2, 2, 3]], ["Twins", 7, [2, 2, 3]]]),
+        seasonRows: rows(SIX) }, mark: true },
+    toolong: { fields: FIELDS("240 minutes", "2 per facility", "1 a week", 0),
+      result: { kind: "warn", lines: ["<b>Each practice is longer than any of U12’s practice time. Pick a shorter practice.</b>"] }, noLime: true },
+    noteams: { first: [THU], noTeams: "U12 has no teams yet.", noLime: true },
+    notime: { empty: true, noLime: true },
+    twelve: { first: [{ when: "Tue · 6:00–9:00 p.m.", where: "Lions Park · Diamond 1 and Diamond 2", hrs: "6 hours a week" }], fields: FIELDS("60 minutes", "2 per facility", "1 a week"), result: GOOD, capped: true,
+      table: { cap: "What each team gets, Jun 8 to Aug 31", cols: CLOCK3, where: { place: true, all: "Tue" }, rows: rows([
+        ["Astros", 13, [5, 4, 4], "", "Diamond 1"], ["Braves", 13, [5, 4, 4], "", "Diamond 1"], ["Cubs", 13, [4, 5, 4], "", "Diamond 1"], ["Expos", 13, [4, 5, 4], "", "Diamond 1"],
+        ["Giants", 13, [4, 4, 5], "", "Diamond 1"], ["Jays", 13, [4, 4, 5], "", "Diamond 1"], ["Mets", 13, [5, 4, 4], "", "Diamond 2"], ["Pirates", 13, [5, 4, 4], "", "Diamond 2"],
+        ["Rays", 13, [4, 5, 4], "", "Diamond 2"], ["Reds", 13, [4, 5, 4], "", "Diamond 2"], ["Tigers", 13, [4, 4, 5], "", "Diamond 2"], ["Twins", 13, [4, 4, 5], "", "Diamond 2"]]) } }
+  };
+  S.phone = { first: [THU], fields: S.after.fields, result: { kind: "good", lines: ["<b>Every team gets 1 practice a week.</b>"] }, table: S.after.table };
+  S.phoneShort = S.short;
+
+  /* ask state: which option each tab's switch shows (ask 2 on tab 2, ask 3 on tab 3, ask 1 on tab 4) */
+  var ask = { 1: "A", 2: "A", 3: "A" };
+  var dn = '<svg class="ic"><use href="#down"/></svg>';
+  function esc(s) { return String(s); }
+  function amberSet(t) {
+    if (!t.short || ask[2] === "C") return {};
+    var most = Math.max.apply(null, t.rows.map(function (r) { return r.n; }));
+    var out = {}; t.rows.forEach(function (r) { if (r.n < most) out[r.name] = true; }); return out;
+  }
+  /* Ask 3: A, a quiet line under the team's name; B, Day and Place columns (the window opens wide while they show);
+     C, neither. A and B appear only when the teams' nights or places differ. */
+  function cols(t) {
+    var c = [];
+    if (t.where && ask[3] === "B") { if (t.where.day) c.push({ k: "day", l: "Day" }); if (t.where.place) c.push({ k: "place", l: "Place" }); }
+    return c;
+  }
+  var DAY = { Tue: "Tuesday", Thu: "Thursday" };
+  function underName(r, t) { return (t.where.day ? DAY[r.day] : DAY[t.where.all]) + ", " + r.place; }
+  function num(v, cls) { return v ? '<td class="num' + (cls || '') + '">' + v + '</td>' : '<td class="num dash">—</td>'; }
+  function tableHtml(t) {
+    var useSeason = t.seasonRows && ask[1] === "B";
+    var list = useSeason ? t.seasonRows : t.rows;
+    var am = amberSet(t);
+    var extra = cols(t);
+    var line = t.where && ask[3] === "A";
+    var off = t.short && ask[2] === "A";
+    var cap = useSeason ? "Each team’s season" : t.cap;
+    var h = '<div class="tw"><table class="kt"><caption class="tcap">' + cap + '</caption><thead><tr><th rowspan="2">Team</th>';
+    extra.forEach(function (c) { h += '<th rowspan="2">' + c.l + '</th>'; });
+    h += '<th rowspan="2" class="num">Practices</th>';
+    if (off) h += '<th rowspan="2" class="num">Weeks off</th>';
+    h += '<th class="grp" colspan="' + t.cols.length + '">Starting at</th></tr><tr>';
+    t.cols.forEach(function (c) { h += '<th class="num t2">' + c + '</th>'; });
+    h += '</tr></thead><tbody>';
+    list.forEach(function (r) {
+      var a = am[r.name] && ask[2] !== "C" ? ' amb' : '';
+      h += '<tr><td class="nm">' + r.name + (line ? '<span class="sub">' + underName(r, t) + '</span>' : '') + '</td>';
+      extra.forEach(function (c) { h += '<td class="dim2">' + r[c.k] + '</td>'; });
+      h += '<td class="num' + a + '">' + r.n + '</td>';
+      if (off) h += num(r.w, a);
+      r.s.forEach(function (v) { h += num(v); });
+      h += '</tr>';
+    });
+    h += '</tbody></table></div>';
+    if (t.seasonRows && ask[1] === "C") h += '<p class="hint" style="margin:8px 0 0">With the ' + t.played + ' already played, each team has ' + t.season + ' this season.</p>';
+    return h;
+  }
+  function firstHalf(s, phone) {
+    var h = '<div class="sec"><div class="headrow"><span class="shead">U12’s practice time</span><span class="lk">+ Give U12 more time</span></div><div class="klist">';
+    s.first.forEach(function (r) { h += '<div class="krow"><div class="km"><span class="kt">' + r.when + '</span><span class="kd">' + r.where + '</span>' + (phone ? '<span class="kd">' + r.hrs + '</span>' : '') + '</div>' + (phone ? '' : '<span class="kh">' + r.hrs + '</span>') + '</div>'; });
+    return h + '</div></div>';
+  }
+  function secondHalf(s) {
+    var h = '<div class="sec"><p class="shead">Hand it to the teams</p>';
+    if (s.noTeams) return h + '<p class="hint">' + s.noTeams + '</p></div>';
+    h += '<div class="g3">';
+    s.fields.forEach(function (f) { h += '<div class="fld"><span>' + f.label + '</span><span class="sel' + (f.chg ? ' chg' : '') + '">' + f.value + dn + '</span></div>'; });
+    h += '</div>';
+    if (s.split) h += '<p class="hint">' + s.split + '</p>';
+    (s.rules || []).forEach(function (r) { h += '<div class="rule"><span>' + r + '</span><svg class="ic"><use href="#pencil"/></svg></div>'; });
+    h += '<span class="door">+ Add teams at the same time</span>';
+    var r = s.result;
+    h += '<div class="ans">' + (r.kind === "good"
+      ? '<div class="good"><svg><use href="#check"/></svg><div>' + r.lines.map(function (l) { return '<span>' + l + '</span>'; }).join("") + '</div></div>'
+      : '<div class="notice">' + r.lines.map(function (l) { return '<span>' + l + '</span>'; }).join("") + '</div>') + '</div>';
+    if (s.table) h += '<div' + (s.mark ? ' class="newbox"' : '') + '>' + tableHtml(s.table) + '</div>';
+    return h + '</div>';
+  }
+  function win(s, key) {
+    var body;
+    if (s.empty) body = '<p style="margin:0 0 6px">U12 has no practice time yet.</p><span class="lk">Give it some of house league’s time.</span>';
+    else body = (s.first ? firstHalf(s) : '') + secondHalf(s);
+    var foot = s.noLime ? '<span class="fs"></span><span class="btn">Close</span>'
+      : '<span class="fs">Next you choose whether to tell the families.</span><span class="btn">Cancel</span><span class="btn lime">Hand out practices</span>';
+    var wide = s.table && s.table.where && ask[3] === "B";
+    var h = '<div class="win' + (s.capped ? ' capped' : '') + (wide ? ' wide' : '') + '">';
+    if (s.first || s.empty) h += '<div class="whd"><div><span class="weye">Summer 2027 · U12</span><h4>Practice time</h4></div><span class="x">×</span></div>';
+    else h += '<div class="whd" style="padding-block:10px;color:var(--p-dim);font-size:12.5px">The first half (U12’s practice time) as in tab 1</div>';
+    return h + '<div class="wbd">' + body + '</div><div class="wft">' + foot + '</div></div>';
+  }
+  function phoneRows(t) {
+    var am = amberSet(t), off = t.short && ask[2] === "A";
+    var fig = function (l, v, a) { return '<div><span class="l">' + l + '</span><span class="v' + (v ? (a ? ' amb' : '') : ' dash') + '">' + (v || "—") + '</span></div>'; };
+    var h = '<p class="tcap">' + t.cap + '</p><div class="trows">';
+    t.rows.forEach(function (r) {
+      var a = am[r.name] && ask[2] !== "C";
+      h += '<div class="trow"><div class="hd">' + r.name + '</div><div class="fg">' + fig("Practices", r.n, a);
+      if (off) h += fig("Weeks off", r.w, a);
+      t.cols.forEach(function (c, i) { h += fig(c, r.s[i]); });
+      h += '</div>' + (t.where && ask[3] !== "C" ? '<span class="wh">' + underName(r, t) + '</span>' : '') + '</div>';
+    });
+    return h + '</div>';
+  }
+  function phone(s, key) {
+    var t = s.table;
+    var body = key === "phoneShort"
+      ? '<div class="notice"><span><b>There’s room for 4 of 6 teams each week.</b></span><span>The other 2 teams take turns going without, week by week.</span></div><div class="newbox">' + phoneRows(t) + '</div>'
+      : firstHalf(s, true) + '<div class="sec"><p class="shead">Hand it to the teams</p><div class="g3">' + s.fields.map(function (f) { return '<div class="fld"><span>' + f.label + '</span><span class="sel">' + f.value + dn + '</span></div>'; }).join("") +
+        '</div><span class="door">+ Add teams at the same time</span><div class="ans"><div class="good"><svg><use href="#check"/></svg><div><span><b>Every team gets 1 practice a week.</b></span></div></div></div><div class="newbox">' + phoneRows(t) + '</div></div>';
+    return '<div class="phw"><div class="phd"><div><span class="weye">Summer 2027 · U12</span><h4>Practice time</h4></div><span class="x">×</span></div><div class="phb">' + body +
+      '</div><div class="phf"><span class="fs">Next you choose whether to tell the families.</span><div class="bt"><span class="btn">Cancel</span><span class="btn lime">Hand out</span></div></div></div>';
+  }
+  function byTeam() {
+    var h = '<div class="tw" style="width:320px;font:14px/1.45 var(--p-sans);color:var(--p-ink)"><table class="kt"><thead><tr><th>Team</th><th class="num">Practices</th></tr></thead><tbody>';
+    ["Cubs", "Jays", "Mets", "Rays", "Reds", "Twins"].forEach(function (n) { h += '<tr><td class="nm">' + n + '</td><td class="num">13</td></tr>'; });
+    return h + '</tbody></table></div><p class="cap">Only the Practices column is drawn. By team’s game columns are left out because they have nothing to do with this. 13 is the 6 played plus the 7 still to come.</p>';
+  }
+  function render() {
+    document.querySelectorAll("[data-w]").forEach(function (el) {
+      var k = el.dataset.w;
+      if (k === "byteam") { el.innerHTML = byTeam(); return; }
+      el.innerHTML = (k === "phone" || k === "phoneShort") ? phone(S[k], k) : win(S[k], k);
+    });
+  }
+  render();
+
+  var KEY = "sched-s4-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+
+  var tabs = document.querySelectorAll(".stabs [data-tab]");
+  function show(name, keep) {
+    if (!document.querySelector('[data-panel="' + name + '"]')) return;
+    tabs.forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === name)); });
+    document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    if (!keep) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
+    put("tab", name);
+  }
+  tabs.forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.tab); window.scrollTo(0, 0); }); });
+  var start = (location.hash || "").slice(1) || get("tab");
+  if (start) show(start, true);
+  window.addEventListener("hashchange", function () { show((location.hash || "").slice(1), true); });
+  document.querySelectorAll("[data-see]").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.see); window.scrollTo(0, 0); }); });
+
+  var SEG_ASK = { t2: 2, t3: 3, t4: 1 };
+  document.querySelectorAll(".seg[data-grp]").forEach(function (seg) {
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      var grp = seg.dataset.grp;
+      if (SEG_ASK[grp]) { ask[SEG_ASK[grp]] = b.dataset.val; render(); return; }
+      document.querySelectorAll('[data-in="' + grp + '"]').forEach(function (el) { el.hidden = el.dataset.on.split(" ").indexOf(b.dataset.val) < 0; });
+    });
+  });
+
+  var dlg = document.getElementById("dlg");
+  document.getElementById("dlgC").addEventListener("click", function () { dlg.close(); });
+  function openNote(n) {
+    document.getElementById("dlgT").textContent = n.querySelector("b").textContent + " · " + n.querySelector(".tag").textContent;
+    document.getElementById("dlgB").textContent = n.querySelector(".tx").textContent;
+    if (dlg.showModal) dlg.showModal();
+  }
+  document.addEventListener("click", function (e) {
+    var pin = e.target.closest("[data-goto]");
+    if (pin) {
+      e.preventDefault(); e.stopPropagation();
+      var n = document.getElementById(pin.dataset.goto); if (!n) return;
+      openNote(n);
+      n.classList.add("flash"); setTimeout(function () { n.classList.remove("flash"); }, 1400);
+      return;
+    }
+    var nt = e.target.closest(".nt");
+    if (nt) openNote(nt);
+  });
+
+  document.querySelectorAll(".asks input[type=radio]").forEach(function (r) {
+    var v = get(r.name); if (v === r.value) r.checked = true;
+    r.addEventListener("change", function () { if (r.checked) put(r.name, r.value); });
+  });
+  ["n1", "n2", "n3", "n4"].forEach(function (id) {
+    var t = document.getElementById(id); if (!t) return; var v = get(id); if (v) t.value = v;
+    t.addEventListener("input", function () { put(id, t.value); });
+  });
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Scheduling Stage 4 drawings: my answers", ""];
+    document.querySelectorAll("[data-ask]").forEach(function (a) {
+      var c = a.querySelector("input:checked");
+      var note = a.querySelector("textarea");
+      lines.push(a.querySelector("h3").textContent + ": " + (c ? c.value : "(not answered)") + (note && note.value.trim() ? " | " + note.value.trim() : ""));
+    });
+    var other = document.getElementById("n4").value.trim();
+    if (other) { lines.push(""); lines.push("Notes: " + other); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

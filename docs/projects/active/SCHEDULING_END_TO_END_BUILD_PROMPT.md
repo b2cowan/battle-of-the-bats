@@ -1,16 +1,18 @@
-# Scheduling, end to end — build prompt, Stages 1 to 3
+# Scheduling, end to end — build prompt, Stages 1 to 4
 
 **Rulings:** the owner ruled all 17 asks "as recommended" on 2026-11-27, and then said to kick off Stages 1 and 2. That
 was the go for those two stages. **Stage 3:** "yes, give me the stage 3 prompt" (2026-11-27) is the go for Session C,
-which starts with its drawing and asks; nothing is built until they are ruled. Stages 4 to 8 have no go.
+which starts with its drawing and asks; nothing is built until they are ruled. **Stage 4:** "give me the stage 4 prompt"
+(2026-11-28) is the go for Session D, on the same terms: its drawing and asks first. Stages 5 to 8 have no go.
 **Plan of record:** [SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md). Read §2, §2.1, §2.2, §4, the stage you
 are running in §5, and §6 before anything else. **PM brief:** [SCHEDULING_END_TO_END_PM_BRIEF.md](SCHEDULING_END_TO_END_PM_BRIEF.md).
 **Drawings (binding as far as they go):** https://claude.ai/artifact/BJDG47ant8E6a2VLHkfa7G, source
 `SCHEDULING_END_TO_END_WALK.html` beside this file. It is a large page: open only the screens your stage names (search the
 source for `data-draw-show="b"` for Stage 1, and `data-bdraw-show="e"` and `data-bdraw-show="g"` for Stage 2).
 
-Three sessions, each in a fresh chat. **Session A is Stage 1. Session B is Stage 2. Session C is Stage 3.** Each starts
-once the one before it is committed (A `ac93c5c91`, B `342998282`): they edit the house league season's Schedule page.
+Four sessions, each in a fresh chat. **Session A is Stage 1. Session B is Stage 2. Session C is Stage 3. Session D is
+Stage 4.** Each starts once the one before it is committed (A `ac93c5c91`, B `342998282`, C `16708c640`): they work in the
+house league season's Schedule tab.
 
 ## What every session here keeps to
 
@@ -368,6 +370,116 @@ before committing.
 
 ---
 
+## Session D — Stage 4: practices you can see first
+
+Plan §5 Stage 4 (ruling 7), §3.1 (findings G11 and G16). Closes G11.
+
+### What the person sees and does differently
+
+A league admin in a division's Practice time window sees, before pressing Hand out practices, what each team is about to
+get: a row for each team with its number of practices and how many are at each start time. It changes as the three
+settings and the same-time rules change. Today they see one result line and learn the rest after the practices are
+handed out. Who can open the window, what Hand out does and what families are told do not change.
+
+### What the code does today (read 2026-11-28; the plan and the drawing are older)
+
+- **The window changed after the drawing.** `components/admin/kit/club/league/time/PracticeTimeWindow.tsx`: two halves
+  with a divider, "+ Give U12 more time" on the first heading's line, same-time rules above the result, and a good result
+  as a line with a check where the drawing has a box (`f50602065`, `cc1553955`; walk §587 passed). Draw from the shipped
+  window, never from screen F's "Before".
+- **The plan's lead holds, its line numbers do not.** `planPractices` (`lib/league-practice-time.ts:346`) runs in the
+  window as the settings change (`:132-134` of the window). The result is built at `:200-228` and rendered at `:383`,
+  inside an `aria-live` block: a table inside that block would be read out on every change.
+- **A planned row is only a slot, a team, a start and an end** (`PlannedPractice`, `:74` of the planner). The team's
+  name comes from the read's teams, the place from the read's slots.
+- ⚠ **The rows cover only times still to come** (the planner's header, `:33-34`). By team counts the season: every
+  practice not cancelled, those already played and those added by hand included. The drawing's note "The same counts
+  feed Practices on the By team view" is true only before anything is played, with none added by hand. The window does
+  not read the practices of a team whose families have not been told, so a season total needs more of the read (lead:
+  open `lib/league-practice-time-server.ts`).
+- **Leads to open:** weeks with different time are planned separately and the "N a week" figures describe the usual
+  week; short weeks take turns. A table summed from the rows may differ from team to team where the line does not.
+- **Stage 2 already has the columns.** Up to three start times, one column each; past three, **Earliest, In between,
+  Latest**, counted within each day at each place (S2·1, `lib/league-team-facts.ts:35`, `startColumnsOf` at `:137`,
+  private and typed to games; headings in `lib/league-by-team-words.ts`). Share that rule with games; do not write a
+  second one. Walk screen F and plan §4.1 say "Earliest, Latest, In between": draw the shipped order and tell the owner.
+- **One window, several doors:** Tools, the Practices figure, a practice's "Change U12's practice time", the Tell step
+  and the way back from giving more time all open it, on a computer and on a phone.
+
+### Blocking gate
+
+1. **Publish the Stage 4 drawing** and get its asks ruled. Screen F on the walk page (search the source for
+   `data-bdraw-show="f"`) is the starting point: one row a team, Practices, a column a start time, and the team going
+   without most in amber when the time is short. Each specimen beside what ships today:
+   - The drawn six-team U12 with a good result, and with a same-time rule on it.
+   - Time short (some teams go without each week), and fewer practices than picked.
+   - Four or more start times; two weekdays or two places; a split field.
+   - Handing out again mid-season, with some practices already played.
+   - No table: a practice longer than every slot, no teams, no time.
+   - A 390px phone (figures as rows). Tell the owner to open the page on their phone.
+   - How tall the window gets with 12 teams, and where the result line and the lime sit then.
+2. **Asks to bring:**
+   - **What the Practices count covers:** the practices about to be handed out (times still to come), or the season, as
+     By team counts it. Recommended, to be argued on the drawing: what is about to be handed out, with the heading saying
+     so, because that is what the button does.
+   - **Short time:** which team or teams read amber, and what the row says beside a result line that gives one figure
+     for the week.
+3. **Give the owner the plain-language summary** above, updated for whatever the drawing changed.
+
+### What to build
+
+1. Each team's figures worked out from the planned rows in one tested function, sharing Stage 2's start-time columns.
+2. The table under the result, as ruled, outside the announced block, and the phone's rows.
+3. The words (`/marketing`) and the Practice time help in `lib/help-content/house-league.tsx` (it holds other sessions'
+   uncommitted lines: commit only ours).
+
+### Tests and checks
+
+- Units: each team's counts sum to the planned rows; they change with each of the three settings and with a rule; a short
+  week; a split field; four start times fold into the three columns as By team folds them.
+- The shipped tests still pass: `league-practice-time`, `league-practice-rules`, `house-league-parts`; By team's own
+  (`league-team-facts`) if the column rule moves.
+- `npm run verify:changed`; `npm run typecheck` if a shared module changes.
+- The layout check has no Practice time window screen: add one and run it with `--only=`, never `--changed` while another
+  session's shared stylesheet is in the working copy. Repairing its sign-in signs other sessions out: ask first.
+- No database change is expected. If the ruled count needs one, stop and say so before writing it (`/dba`).
+- Restart the dev server before the owner's browser pass if files were added.
+
+### Not in this session
+
+Changing one team's practice (G16 beyond what the table shows: read G16 and say at the close what part of it, if any,
+this closed, because the plan says "part of"). Open times when moving a game (Stage 5). Time of its own (Stage 6). The
+steps on the Schedule tab (Stage 7). Coach trades (the club schedules project's Stage 4).
+
+### Close
+
+`/simplify`, then `/review`. `/marketing`. `/docs`. Write the owner's walk as a checkable artifact and add its section to
+the QA ledger, with its own data if no existing fixture shows every state (walk §587's walk D covers this window and must
+still read true). Move the board line, add Stage 4's record to the plan and correct its stale line references there and in
+G11. Hand off in the owner's language and ask before committing.
+
+### Progress (tick as you go)
+
+- [x] Plan, screen F and today's window read; every lead built on opened (2026-11-28: the planner run on every specimen,
+  `.probe/stage4-practice-figures.ts`; the hand-out's delete confirmed in mig 560:158-161, still to come on its slots only)
+- [x] Stage 4 drawing published, through `/design` (2026-11-28): https://claude.ai/artifact/2ikX1f4jjRufXWw4HEqYBg, source
+  `SCHEDULING_STAGE4_DRAWINGS.html` beside this file. Three asks; found while drawing: a short week under a good line
+  (tab 2), and Day and Place columns do not fit the 640px window (tab 3, ask 3)
+- [x] Asks ruled (owner 2026-11-29: "I agree with your recommendations": S4·1 A, S4·2 A, S4·3 A, recorded in plan §5 Stage 4)
+- [x] The team figures and their tests (2026-11-29: `lib/league-practice-figures.ts`, By team's `startColumnsOf` shared;
+  `tests/unit/league-practice-figures.test.ts` 13/13)
+- [x] The table, and the phone (`PracticeFiguresTable.tsx`, By team's phone rows as `.rowStatic`)
+- [x] `/simplify`, `/review`, `/marketing`, `/docs` (2026-11-29; the review found amber never coloured on a desk kit
+  table, By team and Generate drafts included, fixed in ByTeam.module.css; /marketing: plural weekdays, "Weeks off" kept as ruled)
+- [x] Checks run; dev server restarted if needed (no restart needed: the running server started after the new files.
+  `check:layout --only=admin-hl-practice-time` added and NOT run: its sign-in is expired, left as ruled 2026-11-28)
+- [x] Walk written and in the ledger (§594, https://claude.ai/artifact/QHNDex3vCtUgQJrvUDCu1S, data
+  `.probe/practice-table-walk/fixture.mjs`, numbers from the window's own read, `.probe/practice-table-walk/figures.ts`)
+- [x] Board line and plan record updated
+- [ ] Owner's word to commit; committed
+
+---
+
 ## To start a session
 
 Paste one of these into a fresh chat.
@@ -389,4 +501,7 @@ Paste one of these into a fresh chat.
 > `npm run check:layout -- --only=` the Schedule tab and the Generate games window. Write my walk as a checkable artifact
 > and its section in the QA ledger; move the board line and add Stage 3's record to the plan. The Schedule page has another
 > session's staged lines: commit only ours, and ask me before committing.
+
+> Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run **Session D** (Stage 4: practices you can
+> see first). Start with its blocking gate. Stop and hand me the drawing and its asks before you write any code.
 
