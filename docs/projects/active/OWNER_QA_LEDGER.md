@@ -29284,7 +29284,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 ## §593 · Board Ready Stage 5 · Part 3 · Session 2 · The event's own page and the Club event row on the season's schedule — **every event shown to Everyone has a public page at /{club}/events/{name}-{year}, an address that never changes (a rename keeps it; Club staff, deleted or unknown addresses are the club site's page-not-found, identical); Events shows it as Public page with Copy link; Add an event asks who it's shown to and says the name is public; a cancelled event keeps its page under its notice; the link preview is the club's card with the event's name; the sitemap lists coming events; an Everyone event listed on a house league season is a "Club event" row on that season's public schedule, in published divisions only**
 <!-- §593 -->
-**Walk published 2026-11-29.** [Interactive walk](https://claude.ai/artifact/517fRdHMe1WaecTCTgRs2d) (walks A–F, 27 boxes; 2 owner calls) · [repository HTML](BOARD_READY_STAGE5_P3_S2_WALK.html). Database change 568 is on dev (production: 556, 562, 565, then 568, before the promote). Not committed yet (commit at the owner's yes). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Part 3 Session 2 built".
+**Walk published 2026-11-29.** [Interactive walk](https://claude.ai/artifact/517fRdHMe1WaecTCTgRs2d) (walks A–F, 27 boxes; 2 owner calls) · [repository HTML](BOARD_READY_STAGE5_P3_S2_WALK.html). Database change 568 is on dev (production: 556, 562, 565, then 568, before the promote). Committed 2026-11-29 (`4b8d22c3c`). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Part 3 Session 2 built".
 
 **Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data), plus a private window for the signed-out visitor. **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (club owner), `uat-club-registrar@uat-rep-club.local` (registrar).
 
@@ -29294,7 +29294,9 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** the ended page (no Everyone event on dev has ended; the tests hold it), an event over several days on the schedule (tests), a plan without Events (tests), a tournament refused "events" as its address (tests), the club's own web address (UAT Rep Club has none; tests).
 
-**Owner calls (open):** 1 an event over several days, still on, folds into "Show earlier weeks" (recommend A, as ruled: one row on its first day); 2 a "-2" address tells a visitor an earlier event of that name existed (recommend A, as ruled).
+**Owner calls RULED 2026-11-29, both A as recommended** (owner: "A and A"): 1A an event over several days keeps one row on its first day, even once it folds into "Show earlier weeks"; 2A a second event of the same name keeps the readable "-2".
+
+**CLOSED 2026-11-29 on the owner's word** ("I'm done the walk, mark it as closed"), after a paste-back of 27 of 27 ticked (A 6/6, B 6/6, C 5/5, D 2/2, E 5/5, F 3/3; no notes). Recorded closed, not passed: dev reads up to 1:56 p.m. show walk A's picnic never saved again after it was made at 1:48 p.m. (not renamed, cancelled or deleted), so there is no saved change for C1, C3, C5, E4 or F2. The paste-back carried no answer to the two owner calls (this walk's "Copy the summary" leaves them out); both were ruled afterwards, above. The "Left out" items above stay unwalked.
 <!-- /§593 -->
 
 ## §594 · Scheduling end to end · Stage 4 · Practices you can see first — **under Practice time's result line, a row for each team of the practices the hand-out is about to give: Practices, a column for each start time (Earliest, In between and Latest past three), Weeks off while a team misses a week, amber on By team's own test, the team's night and place under its name only when the teams differ, and the dates on a quiet line above; it changes with every setting and rule; on a phone each team is a row of figures; no table when nothing would be handed out**

@@ -1807,7 +1807,7 @@ calls were ruled first (all A; §589 call 1 built in this chat).
 
 **Part 3 Session 2 BUILT on dev 2026-11-29, committed `4b8d22c3c`** (build prompt `BOARD_READY_STAGE5_P3_BUILD_PROMPT.md` Session 2) to rulings 2, 3, 4, 7 and 8 and
 the drawing's tabs 1–4 and 9; owner walk **§593** (https://claude.ai/artifact/517fRdHMe1WaecTCTgRs2d, `BOARD_READY_STAGE5_P3_S2_WALK.html`, 6
-walks, 27 boxes, two owner calls). The owner's four calls before building (2026-11-29, all as recommended): apply 568 to dev; edit only this
+walks, 27 boxes, two owner calls; **closed by the owner 2026-11-29**, both calls ruled A as recommended). The owner's four calls before building (2026-11-29, all as recommended): apply 568 to dev; edit only this
 work's lines in files other sessions hold; a cancelled event row looks as a cancelled game does (greyed with the Cancelled pill; ruling 7 said
 "struck", and a cancelled game is not struck); no event row in a division whose schedule isn't published. What was built:
 - **The address (ruling 2):** migration **568** (`club_event_addresses`): made by a trigger the first time an event is Everyone (insert, or
