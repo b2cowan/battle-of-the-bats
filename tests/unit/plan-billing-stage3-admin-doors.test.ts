@@ -49,7 +49,7 @@ function navFixture(org: Organization, role: OrgRole, access: OrgCoachAccess = n
     }) },
     '@/lib/tournament-context': { useTournament: () => ({ currentTournament: null }) },
     '@/components/sandbox/SandboxProvider': { useIsSandbox: () => false },
-    './club/ClubBriefProvider': { useClubBrief: () => ({ shape, brief: null }) },
+    './club/ClubBriefProvider': { useClubBrief: () => ({ shape, brief: null }), useSitePhotos: () => false },
     '@/lib/use-current-org-coach-access': {
       coachDoorFor,
       useCurrentOrgCoachAccess: (slug: string, enabled: boolean) => {

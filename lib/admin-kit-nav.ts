@@ -140,11 +140,9 @@ function programDef(key: AdminProgramKey, base: string): Omit<KitProgram, 'key'>
       return { label: 'Families', icon: Contact, href: `${base}/families`, pages: [] };
     }
     case 'public-site': {
-      const p = `${base}/public-site`;
-      return {
-        label: 'Public site', icon: Globe, href: p,
-        pages: [{ key: 'public-site', label: 'Site editor', href: p, exact: true }],
-      };
+      // ⚖ One row that never opens (Club Website Stage 3, 3E: Site editor · Photos became the page's tab row, the way Families
+      // has Duplicates — `publicSiteTabs` below). It carries the Photos tab's waiting count (the club brief's `clubPhotos`).
+      return { label: 'Public site', icon: Globe, href: `${base}/public-site`, pages: [] };
     }
     case 'house-league': {
       const h = `${base}/house-league`;
@@ -787,6 +785,20 @@ export function familiesTabFor(pathname: string, base: string): FamiliesTabId | 
 }
 
 /**
+ * ⚖ THE PUBLIC SITE'S TABS (Club Website Stage 3, Session 3E; the Stage 3 drawing's tab 6): Site editor · Photos, the person's
+ * own only. A News and Photos holder without the editor has Photos alone (p2: "the banner, colours and home page stay with
+ * owners and admins").
+ */
+export type PublicSiteTabId = 'editor' | 'photos';
+export function publicSiteTabs(base: string, opens: { editor: boolean; photos: boolean }): PlaceTab[] {
+  const p = `${base}/public-site`;
+  return [
+    ...(opens.editor ? [{ id: 'editor', label: 'Site editor', href: p }] : []),
+    ...(opens.photos ? [{ id: 'photos', label: 'Photos', href: `${p}/photos` }] : []),
+  ];
+}
+
+/**
  * A CHILD'S PAGE (Club Tier Stage 14 S5, drawings tab 5): a page of its own under Families, two segments down — so it is
  * no tab (`familiesTabFor` answers null) and the Families frame draws no title or tab row over it; the page wears its own
  * header, back to the household it was opened from (`from`) or to Families.
@@ -911,6 +923,9 @@ export type ClubPlaceAccess = {
   opensSchedules?: boolean;
   /** The Public site: the plan carries the site AND the capability (the page's `noSite` card and its "not yours"). */
   opensPublicSite?: boolean;
+  /** The Public site's Photos tab (Club Website Stage 3, Session 3E): News and Photos on the plan, the photo switch on — the club
+   *  brief's Photos count is present exactly then (the switch is the server's; `opensClubPhotos` the rest). */
+  opensSitePhotos?: boolean;
   /** Plan & billing: the owner (BillingKit's "not yours"; the route sends a team workspace away). */
   opensBilling?: boolean;
   /** A Tournament-plan organization's Settings & access tabs (`tournamentSettingsTabs`, navigation Phase 2 Part B, E3 + P1),
@@ -931,7 +946,8 @@ const flatPlace = (key: string, title: string, tabs: readonly PlaceTab[], active
 
 export function clubPlaceAt(pathname: string, base: string, {
   canUse, seasonAccess, orgTabs, runsRepTeams, hasPayouts, opensFamilies, opensPermits = false, opensCommunications = false, opensSponsorships = false,
-  opensEvents = false, opensCalendar = false, opensSchedules = false, opensPublicSite = false, opensBilling = false, tournamentSettingsTabs = null,
+  opensEvents = false, opensCalendar = false, opensSchedules = false, opensPublicSite = false, opensSitePhotos = false, opensBilling = false,
+  tournamentSettingsTabs = null,
 }: ClubPlaceAccess): ClubPlaceAt | null {
   // ⚖ A TOURNAMENT-ONLY ORGANIZATION'S SETTINGS & ACCESS IS A PLACE (navigation Phase 2 Part B, E3 + P1, owner 2026-11-09 /
   // 2026-11-10): Members · Payouts · PDF settings · Web address as its tab row, as Organization is a club's. Only the person's
@@ -982,7 +998,15 @@ export function clubPlaceAt(pathname: string, base: string, {
   // ── Phase 3's named screens (round 5): one address each, the page's own gate. ──
   if (pathname === `${base}/calendar`) return opensCalendar ? namedScreen('calendar', 'Calendar') : null;
   if (pathname === `${base}/notifications`) return namedScreen('notifications', 'Notifications');
-  if (pathname === `${base}/public-site`) return opensPublicSite ? namedScreen('public-site', 'Public site') : null;
+  const site = `${base}/public-site`;
+  if (pathname === site || pathname === `${site}/photos`) {
+    // ⚖ Club Website Stage 3, Session 3E: Public site · Photos, a second tab the way Families has Duplicates. While photos are
+    // off (or not this person's), the editor stays the named screen it was; a News and Photos holder without the editor gets
+    // the Photos tab alone (one tab draws no row).
+    if (pathname === site && opensPublicSite && !opensSitePhotos) return namedScreen('public-site', 'Public site');
+    const tabs = publicSiteTabs(base, { editor: opensPublicSite, photos: opensSitePhotos });
+    return flatPlace('public-site', 'Public site', tabs, placeTabFor(tabs, pathname));
+  }
   if (pathname === `${base}/org/billing`) return opensBilling ? namedScreen('billing', PLAN_BILLING_TITLE) : null;
   const schedules = `${base}/schedules`;
   if (isAtOrUnder(pathname, schedules)) {

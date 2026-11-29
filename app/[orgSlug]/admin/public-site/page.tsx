@@ -31,7 +31,8 @@ import { useOrg } from '@/lib/org-context';
 import { hasCapability } from '@/lib/roles';
 import { isClubPlan, hasModuleEntitlement } from '@/lib/module-entitlements';
 import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
-import { useHandNamedPlace } from '@/components/admin/AdminBarPlace';
+import { markTabs, useClubPlaceAt, useHandNamedPlace } from '@/components/admin/AdminBarPlace';
+import { WaitingCount } from '@/components/admin/kit/club/money/MoneyKit';
 import { ClubRow, ClubRowList, EmptyCard, LoadFailed, NoticePill, RepChip, SavePill, repKit } from '@/components/admin/kit/club/RepKit';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
@@ -40,6 +41,8 @@ import { SwitchButton } from '@/components/admin/tournament/SwitchRows';
 import { ReorderList, ReorderRow } from '@/components/admin/tournament/ReorderList';
 import { useSaveQueue } from '@/components/admin/tournament/useSaveQueue';
 import LoadingState from '@/components/shared/LoadingState';
+import { useRouter } from 'next/navigation';
+import { useClubBrief, useSitePhotos } from '@/components/admin/kit/club/ClubBriefProvider';
 import { useCopyToClipboard } from '@/lib/hooks/useCopyToClipboard';
 import { editorSectionRows, normalizeHiddenSections, repGamesLine, normalizeSectionOrder, reorderedSections, type SectionCarries, type SectionFacts, type SiteSectionKey } from '@/lib/club-site-sections';
 import { savedAsHint, looksPersonalEmail, EMAIL_MAX, LINK_MAX, ROLE_ADDRESS_NUDGE } from '@/lib/site-field-checks';
@@ -407,15 +410,31 @@ export default function PublicSitePage() {
   const siteChip = currentOrg
     ? <span className={`${ck.chip} ${currentOrg.isPublic ? ck.chipGood : ck.chipWarn}`}>{currentOrg.isPublic ? W.online : W.offline}</span>
     : null;
-  useHandNamedPlace(siteChip ? { title: W.title, chip: siteChip } : null);
+  // ⚖ A News and Photos holder without the editor opens the page on Photos alone (Club Website Stage 3, 3E; p2): the banner,
+  // colours and home page stay with owners and admins.
+  const photosOpen = useSitePhotos();
+  const { brief, status: briefStatus } = useClubBrief();
+  // The header's chip, and the Photos tab's waiting count while the editor is on screen.
+  const place = useClubPlaceAt();
+  const photosWaiting = brief?.counts.clubPhotos ?? 0;
+  useHandNamedPlace(siteChip ? {
+    title: W.title, chip: siteChip,
+    ...(place?.tabs && photosWaiting > 0 ? { tabs: markTabs(place.tabs, id => (id === 'photos' ? <WaitingCount n={photosWaiting} /> : null)) } : {}),
+  } : null);
+  const sitePhotosOnly = !loading && !!userRole && !hasCapability(userRole, userCapabilities, 'module_public_site') && photosOpen;
+  const router = useRouter();
+  useEffect(() => { if (sitePhotosOnly && orgSlug) router.replace(`/${orgSlug}/admin/public-site/photos`); }, [sitePhotosOnly, orgSlug, router]);
 
-  if (loading) return <LoadingState label={W.loading} />;
+  if (loading || sitePhotosOnly) return <LoadingState label={W.loading} />;
   // The capability AND the plan (Public tournament pages 1a): an owner who types the address on a plan without the site
   // reads that the plan has none, not a page that fails to load (the API refuses without the entitlement).
   const noSite = !!currentOrg && !hasModuleEntitlement(currentOrg, 'module_public_site');
   if (!currentOrg) return <LoadingState label={W.loading} />;
   // The plan's card stays its own (not "not yours": the plan has no site, whoever reads it).
   if (noSite) return <div className={repKit.page}><EmptyCard icon={<Globe size={20} aria-hidden />} title={W.noSiteOnPlan} /></div>;
+  // Someone without the editor may hold Photos: wait for the brief to say before refusing.
+  if (userRole && !hasCapability(userRole, userCapabilities, 'module_public_site') && briefStatus === 'loading'
+    && currentOrg.subscriptionStatus !== 'canceled') return <LoadingState label={W.loading} />;
   // ⚖ Ask 6 = A (Club Tier Stage 13a): the ONE "not yours" screen, in place of the page.
   if (!userRole || !hasCapability(userRole, userCapabilities, 'module_public_site')) return <NotYours page="publicSite" />;
 

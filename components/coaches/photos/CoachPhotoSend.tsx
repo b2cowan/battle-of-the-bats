@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react';
 import QuestionShell, { QuestionCancel } from '@/components/coaches/QuestionShell';
 import {
-  COACH_PHOTO_WORDS as W, PHOTO_NO_GAME, PHOTO_SEND_MAX, PHOTO_SEND_MAX_BYTES, PHOTO_SENDER_TICK, photoEventDate,
+  COACH_PHOTO_WORDS as W, PHOTO_NO_GAME, PHOTO_SEND_MAX, PHOTO_SENDER_TICK, fromText, photoEventDate, type PhotoFromOption,
 } from '@/lib/club-photo-words';
-import type { PhotoFromOption } from '@/lib/club-photos-coach';
+import { fitForSending, pickPhotos, type PickedPhoto as Item } from '@/lib/club-photo-send';
 import { forgetTeamPhotoShelf } from './useTeamPhotoShelf';
 import coach from '@/app/[orgSlug]/coaches/coaches.module.css';
 import css from './CoachPhotos.module.css';
@@ -23,41 +23,9 @@ import css from './CoachPhotos.module.css';
  * "Sending publishes nothing".
  */
 
-/** `key` is the photo's own id, sent with it and kept across Try again: one that arrived but whose answer was lost is
- *  answered "sent" again by the server, never stored twice. */
-type Item = { key: string; file: File; url: string; status: 'ready' | 'unreadable' };
 type Outcome = { kind: 'part'; ok: number } | { kind: 'full' } | { kind: 'error'; text: string } | null;
 
 const NO_GAME_OPTION: PhotoFromOption = { value: 'none', kind: 'none', label: PHOTO_NO_GAME, opponent: null, on: null, endOn: null };
-/** The long side the club keeps (lib/club-photos.ts PHOTO_BOX): drawing larger in the browser only sends bytes it drops. */
-const SEND_EDGE = 2560;
-
-/** The photo drawn at the club's web size (the phone's turn applied by the browser), or the file itself when this browser
- *  can't read it (a HEIC on a computer: the server reads it), when it is already that small, or when the copy isn't smaller. */
-async function fitForSending(file: File): Promise<Blob> {
-  try {
-    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    const scale = Math.min(1, SEND_EDGE / Math.max(bitmap.width, bitmap.height));
-    if (scale === 1 && file.size <= PHOTO_SEND_MAX_BYTES) { bitmap.close(); return file; }
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.88));
-    return blob && blob.size < file.size ? blob : file;
-  } catch {
-    return file;
-  }
-}
-
-/** "vs Whitecliff · Wed, Nov 25" / "Fall Classic · Nov 14–15" / "No game", for the From list. */
-function fromText(o: PhotoFromOption): string {
-  if (o.kind === 'none') return PHOTO_NO_GAME;
-  // dot-join-ok: one choice in a select, two items at most, as tab 5 draws it ("vs Whitecliff · Wed, Nov 25").
-  return [o.kind === 'game' && o.opponent ? `vs ${o.opponent}` : o.label, photoEventDate(o.kind, o.on, o.endOn)].filter(Boolean).join(' · ');
-}
-
 /** The window's sub-line: "U13 Ospreys, Wed, Nov 25". */
 function fromSub(team: string, o: PhotoFromOption | undefined): string {
   const date = o && o.kind !== 'none' ? photoEventDate(o.kind, o.on, o.endOn) : null;
@@ -119,15 +87,9 @@ export function useCoachPhotoSend({
 
   function addFiles(list: FileList | null) {
     if (!list || list.length === 0) return;
-    const picked = [...list];
-    const next: string[] = [];
-    const images = picked.filter(f => !f.type.startsWith('video/'));
-    if (images.length < picked.length) next.push(W.video);
-    const room = Math.max(0, PHOTO_SEND_MAX - items.length);
-    if (images.length > room) next.push(W.tooMany);
-    const added = images.slice(0, room).map(file => ({ key: crypto.randomUUID(), file, url: URL.createObjectURL(file), status: 'ready' as const }));
+    const { added, notes: leftOut } = pickPhotos(list, items.length);
     setItems([...items, ...added]);
-    setNotes(next);
+    setNotes(leftOut);
     setOutcome(null);
     setOpen(true);
   }

@@ -12,11 +12,12 @@
  * nothing (that is `lib/club-photo-answers.ts`, which no coach route imports).
  */
 
-import { pluralize, possessive } from './utils';
+import { joinWithAnd, pluralize, possessive } from './utils';
 import { formatEventDateRange, formatShortWeekdayDate, formatStoredDate } from './timezone';
 
-/** The question's version. Stored with every answer. */
-export const PHOTO_QUESTION_VERSION = '2026-11-27';
+/** The question's version. Stored with every answer. 2026-11-28: the tryout note says "while the team is being picked" (T1),
+ *  and the roster question "Copy the question" sends joined the stored words (A7). */
+export const PHOTO_QUESTION_VERSION = '2026-11-28';
 /** The sender's tick's version. Stored with every photo. */
 export const PHOTO_SENDER_TICK_VERSION = '2026-11-27';
 /** The club's no-team tick's version. Stored with every photo filed under no team. */
@@ -35,7 +36,10 @@ export type PhotoQuestionDoor =
   | { kind: 'season'; child: string; season: string }
   | { kind: 'camp'; child: string; camp: string }
   /** The season's YEAR (2026), never its name: a name reads "for 2026 Season" (owner 2026-11-27, walk §586 Call 1). */
-  | { kind: 'tryout'; team: string; year: number };
+  | { kind: 'tryout'; team: string; year: number }
+  /** A player already on the roster: the question the club copies for a written answer ("Copy the question", A7). The tryout
+   *  line ("if they make the …") isn't true once they have. */
+  | { kind: 'roster'; team: string; year: number };
 
 /** The question line. */
 export function photoQuestionLine(door: PhotoQuestionDoor): string {
@@ -43,11 +47,21 @@ export function photoQuestionLine(door: PhotoQuestionDoor): string {
     case 'season': return `Photos that include ${door.child}, for the ${door.season}`;
     case 'camp': return `Photos that include ${door.child}, at ${door.camp}`;
     case 'tryout': return `Photos that include this player, if they make the ${door.team} for ${door.year}`;
+    case 'roster': return `Photos that include your child, on the ${door.team} for ${door.year}`;
   }
 }
 
 /** The tryout card's extra line (/legal MUST-FIX 1): the answer never reaches the evaluators or the coaches. */
-export const PHOTO_TRYOUT_NOTE = 'Your answer has no effect on whether this player makes the team. The coaches and evaluators never see it.';
+export const PHOTO_TRYOUT_NOTE =
+  'Your answer has no effect on whether this player makes the team. The coaches and evaluators never see it while the team is being picked.';
+
+/** The roster question's own paragraph (/legal §12 MUST-FIX 3, A7): a written reply must be as free as the family's own card,
+ *  where a blank counts as No. */
+export const photoRosterOptional = (club: string): string =>
+  'This is optional. If you don’t reply, or you reply No, photos that include your child won’t be shown. It makes no '
+  + `difference to your child’s place on the team. You can change your answer any time by writing to ${club}.`;
+/** The roster question's last line: what a written reply needs to say. */
+export const PHOTO_ROSTER_REPLY = 'Please reply Yes or No, with your name and your child’s name.';
 
 // dot-join-ok: the ruled card heading (plan §10, drawing tab 2) — a quiet caption of two items, not a list of facts
 export const PHOTO_CARD_HEADING = 'Photos · optional';
@@ -62,6 +76,8 @@ export const PHOTO_CHOICE_NO = 'No, please don’t';
 export function photoWordsShown(club: string, door: PhotoQuestionDoor): string {
   const parts = [photoQuestionLine(door), photoQuestionBody(club)];
   if (door.kind === 'tryout') parts.push(PHOTO_TRYOUT_NOTE);
+  // The roster question's stored words are exactly what "Copy the question" puts on the clipboard.
+  if (door.kind === 'roster') parts.push(photoRosterOptional(club), PHOTO_ROSTER_REPLY);
   return parts.join('\n\n');
 }
 
@@ -135,6 +151,9 @@ export const COACH_PHOTO_CHIP_TONE: Readonly<Record<CoachPhotoChip, 'warn' | 'go
 export const PHOTO_SEND_MAX = 20;
 /** One photo per request, under the request limit with room for its envelope; the browser shrinks a photo before sending. */
 export const PHOTO_SEND_MAX_BYTES = 9.5 * 1024 * 1024;
+/** The long side the club keeps: one large web size, banner-wide on a large screen. The server stores at it (`PHOTO_BOX`)
+ *  and the browser draws to it before sending (lib/club-photo-send.ts). */
+export const PHOTO_EDGE = 2560;
 /** The "From" a send files under when it is no game or tournament; also the photo's stored label (name-free). */
 export const PHOTO_NO_GAME = 'No game';
 
@@ -148,6 +167,31 @@ export function photoEventDate(kind: CoachPhotoEventKind, on: string | null, end
   if (kind === 'tournament') return formatEventDateRange(on, endOn, false);
   return formatStoredDate(on, { withYear: false });
 }
+
+/** One choice of where a send is filed ("From"): a game, a tournament, or no game. */
+export interface PhotoFromOption {
+  /** "game:{id}" | "trip:{tournament team id}" | "none" */
+  value: string;
+  kind: CoachPhotoEventKind;
+  /** Name-free label stored on the photo ("Whitecliff game", "Fall Classic"). */
+  label: string;
+  /** The opponent, for the select ("vs Whitecliff"); null for a tournament. */
+  opponent: string | null;
+  on: string | null;
+  endOn: string | null;
+}
+
+/** "vs Whitecliff · Wed, Nov 25" / "Fall Classic · Nov 14–15" / "No game", for the From list. */
+export function fromText(o: PhotoFromOption): string {
+  if (o.kind === 'none') return PHOTO_NO_GAME;
+  // dot-join-ok: one choice in a select, two items at most, as tab 5 draws it ("vs Whitecliff · Wed, Nov 25").
+  return [o.kind === 'game' && o.opponent ? `vs ${o.opponent}` : o.label, photoEventDate(o.kind, o.on, o.endOn)].filter(Boolean).join(' · ');
+}
+
+/** A photo on the site, named by its place: "The banner" or "U13 Ospreys team photo" (the club's screens, our staff's door
+ *  and the club's Story say it one way). */
+export const placedPhotoName = (place: 'team_page' | 'banner', team: string | null): string =>
+  (place === 'banner' ? 'The banner' : `${team ?? 'Team'} team photo`);
 
 const photos = (n: number) => pluralize(n, 'photo');
 
@@ -236,4 +280,284 @@ export const COACH_PHOTO_WORDS = {
   takenOffToast: 'Taken off the site. The club decides what happens next.',
   // The staff sheet's row (W2)
   grantSentence: (club: string) => `See the team’s photos and send new ones to ${club}. The club chooses what shows.`,
+} as const;
+
+// ── The club's side (Session 3E; the Stage 3 drawing's tabs 3, 6, 7, 9, 10 and the 3E drawing, ruled 2026-11-28) ─────────
+// Dates arrive already written ("Nov 27", "Feb 25, 2027") by the project's date helpers; no clock time is shown anywhere.
+
+/** How an answer on file came (A1, A4): only what the record backs. */
+export type ClubAnswerHow =
+  | { kind: 'tryout_form' }
+  | { kind: 'recorded'; by: string }
+  | { kind: 'changed'; by: string }
+  /** No answer on file: the three lines the record can back (A4). */
+  | { kind: 'left_blank' } | { kind: 'no_tryout' } | { kind: 'call_up' };
+
+export function clubAnswerHowText(how: ClubAnswerHow): string {
+  switch (how.kind) {
+    case 'tryout_form': return 'Tryout form';
+    case 'recorded': return `Recorded by ${how.by}`;
+    case 'changed': return `Changed by ${how.by}`;
+    case 'left_blank': return 'No answer from the tryout';
+    case 'no_tryout': return 'No tryout this season';
+    case 'call_up': return 'Call-up';
+  }
+}
+
+/** A club photo's state as the club's On the site list names it: every photo the club holds that isn't waiting. */
+export type ClubPhotoChip = 'on_site' | 'held' | 'kept' | 'passed';
+export const CLUB_PHOTO_CHIP_WORDS: Readonly<Record<ClubPhotoChip, string>> = {
+  on_site: 'On the site', held: 'Held', kept: 'Kept', passed: 'Passed on',
+};
+
+/** The four labels (W3). */
+export const PHOTO_LABEL_WORDS = {
+  team_photo: 'A team photo', win: 'A win', tournament_trip: 'A tournament trip', club_event: 'A club event',
+} as const;
+export type PhotoLabel = keyof typeof PHOTO_LABEL_WORDS;
+export const isPhotoLabel = (v: unknown): v is PhotoLabel => typeof v === 'string' && Object.hasOwn(PHOTO_LABEL_WORDS, v);
+
+const players = (n: number) => pluralize(n, 'player');
+const count = (n: number) => n.toLocaleString('en-CA');
+
+export const CLUB_PHOTO_WORDS = {
+  // The view switch (the page's own tabs are named in lib/admin-kit-nav.ts)
+  photosTab: 'Photos',
+  viewToLook: 'To look at',
+  viewAnswers: 'Answers',
+  viewOnSite: 'On the site',
+  uploadButton: 'Upload photos',
+  loadFailed: 'Photos couldn’t load. Try again in a moment.',
+  failed: 'That didn’t go through. Try again.',
+  gone: 'Someone else has just dealt with this photo.',
+
+  // To look at
+  lede: (kept: number, limit: number) =>
+    `Your rep coaches send photos from their phones. Nothing shows on your site until you choose it, and a photo shows only while everyone in it has said yes. ${count(kept)} of ${count(limit)} photos kept.`,
+  refused: (n: number) =>
+    `Coaches tried to send ${photos(n)} while your photo storage was full. Delete some under On the site so they can send again.`,
+  full: (limit: number) =>
+    `${count(limit)} of ${count(limit)} photos kept. New photos can’t come in until some are removed. Photos showing on your site are never removed.`,
+  fullHint: 'Photos you passed on can be deleted from On the site.',
+  noEmail: 'Photos can’t show on your site yet. Add an email for families’ questions in the site editor’s About us, so a parent can ask for a photo to come down.',
+  emptyTitle: 'No photos yet.',
+  emptyBody: 'Your rep coaches can send photos from their team in the Coaches Portal, or you can upload your own. Nothing shows on your site until you choose it.',
+  nothingWaiting: 'Nothing to look at. New photos from your coaches show here, oldest first.',
+  bandCoachOff: 'Taken off the site by a coach',
+  bandStaffOff: 'Taken off the site by FieldLogicHQ',
+  bandNoTeam: 'No team',
+  teamPhotoOf: (team: string) => `${team} team photo`,
+  coachOffLine: (who: string, date: string) => `Taken off by ${who} on ${date}. Needs your decision.`,
+  // dot-join-ok: the drawn two-item caption (3E tab 4): the date, then why
+  staffOffLine: (date: string) => `${date} · At a parent’s request`,
+  groupSent: (who: string | null, ago: string) => (who ? `Sent by ${who} ${ago}` : `Sent ${ago}`),
+  groupNoAnswer: (n: number) => `${players(n)} ${n === 1 ? 'has' : 'have'} no answer on file`,
+  noGameTitle: (date: string) => `No game, ${date}`,
+  gameTitle: (label: string, date: string) => `${label}, ${date}`,
+
+  // Our staff's notice (Q6e): names the photo and the date, never the parent or a child.
+  staffNoticeLead: (photo: string) => `A parent or guardian asked FieldLogicHQ to take ${photo} off your website.`,
+  staffNoticeBody: (by: string) =>
+    ` Take it down under On the site. If it’s still on your site after ${by}, FieldLogicHQ will take it off. This covers your website only; posts on your own social media pages are yours to take down.`,
+  staffNoticeMistake: 'If you think this is a mistake, contact FieldLogicHQ support.',
+  noticeTeamPhoto: (team: string) => `the ${possessive(team)} team photo`,
+  noticeBanner: 'your banner',
+  /** Said once, however many have left. */
+  holdLeftTeam: (n: number) => (n === 1 ? 'a player who has left the team still counts' : `${n} players who have left the team still count`),
+  chooseAgainWaits: 'It can go back once everyone in it has said yes.',
+  chooseAgainLeft: 'It can’t go back on the site, because a player counted in it has left the team. You can delete it.',
+
+  // Look at these
+  lookSub: (n: number, of: number, who: string | null, ago: string) =>
+    who ? `Photo ${n} of ${of}, sent by ${who} ${ago}` : `Photo ${n} of ${of}, sent ${ago}`,
+  lookSize: (w: number, h: number, clears: string) => `${w} × ${h} pixels. Clears ${clears} unless it’s on the site.`,
+  passAll: (n: number) => `Pass on all ${n} from this game`,
+  passAllTrip: (n: number) => `Pass on all ${n} from this tournament`,
+  passAllDay: (n: number) => `Pass on all ${n} from this day`,
+  whoLabel: 'Who is in it',
+  whoHint: 'Everyone on the team counts until you untick a player who isn’t in this photo.',
+  whoNoAnswer: 'No answer on file',
+  whoSaidNo: 'Said no',
+  whoMore: (n: number) => `${n} more, all yes`,
+  whoNobody: 'Nobody is on this team’s roster for the season yet. Leave this photo here and choose it once players are added.',
+  cantShow: (holds: string) => `Can’t show yet: ${holds}. Untick them only if they aren’t in this photo. Your name and the time are kept with each untick.`,
+  holdNoAnswer: (name: string) => `${name} has no answer on file`,
+  holdSaidNo: (name: string) => `${name} said no`,
+  recordLink: (first: string) => `Owners and admins: Record ${possessive(first)} written answer`,
+  noTeamLine: 'Nobody in this photo can be recognized, so it follows no team’s answers.',
+  whereLabel: 'Where it shows',
+  keepForLater: 'Keep it for later',
+  // dot-join-ok: a field label and "optional", two items, as the 3E drawing writes it
+  labelLabel: 'Label · optional',
+  passOne: 'Pass on this one',
+  back: 'Back',
+  choose: 'Choose this photo',
+  choosePhone: 'Choose',
+  chosenToast: 'Kept for later. It shows nowhere yet.',
+  passedToast: 'Passed on.',
+  passedAllToast: (n: number) => `Passed on ${photos(n)}.`,
+
+  // Answers
+  teamPill: 'Team',
+  teamAllAnswered: 'All answered',
+  teamNoAnswer: (n: number) => `${n} with no answer`,
+  copyQuestion: 'Copy the question',
+  copied: 'Copied. Paste it into your email or letter to the family.',
+  copyFailed: 'It couldn’t be copied. Try again, or use another browser or device.',
+  season: (year: number) => `${year} season`,
+  teamSeason: (team: string, year: number) => `${team}, ${year} season`,
+  rosterCount: (n: number, callUps: number) =>
+    callUps > 0 ? `${players(n)} and ${pluralize(callUps, 'call-up')}` : players(n),
+  noRoster: 'No players on the roster yet',
+  bandNone: 'No answer on file',
+  bandNo: 'No',
+  bandYes: 'Yes',
+  more: (n: number, band: string) => `and ${n} more with ${band}`,
+  rosterOnly: 'Only players on the roster. Someone who has only applied to a tryout is never listed.',
+  rowHint: 'A row opens that player: Record a written answer when there is none, Record a change when there is one.',
+  newSeason: (year: number) =>
+    `${year} season: no photo answers yet. Answers come in with this season’s tryouts and the ones you record. Until then, photos filed under this season can’t show.`,
+  noTeams: 'No rep team has a season yet, so there are no answers to show.',
+  // dot-join-ok: the drawn two-item caption (A1): the date, then how it came
+  rowCaption: (date: string, how: string) => `${date} · ${how}`,
+  colPlayer: 'Player',
+  colHow: 'How it came',
+  colDate: 'Date',
+
+  // Record a written answer / Record a change (owners and admins)
+  recordTitle: 'Record a written answer',
+  changeTitle: 'Record a change',
+  // dot-join-ok: the drawn two-item window subtitle (3E tab 3): the player, then the team
+  recordSub: (player: string, team: string) => `${player} · ${team}`,
+  noAnswerCallout: (first: string) => `No answer on file, so photos with ${first} in them can’t show.`,
+  recordUse: 'Use this only for an answer a parent or guardian gave the club in writing, to the club’s photo question in its own words.',
+  changeUse: (first: string) => `Use this when ${possessive(first)} parent or guardian writes to the club to change their answer.`,
+  answerFor: (year: number) => `Their answer for the ${year} season`,
+  onFileFor: (year: number) => `On file for the ${year} season`,
+  newAnswer: 'Their new answer',
+  yesLine: (club: string, first: string) => `Yes, ${club} may show photos that include ${first}`,
+  noLine: 'No',
+  whoGave: 'Who gave it',
+  whoGavePlaceholder: 'Their name',
+  whoGaveHint: 'The parent or guardian’s name, as it is on the paper or email.',
+  // dot-join-ok: a field label and "optional", two items, as the 3E drawing writes it
+  email: 'Their email · optional',
+  emailHint: 'If they wrote by email. Leave it blank for a paper answer.',
+  emailBad: 'That email doesn’t look right. Check it, or leave it blank.',
+  dateLabel: 'The date they gave it',
+  dateBad: 'Pick a date that isn’t in the future.',
+  recordTick: (first: string) =>
+    `I have this answer in writing from ${possessive(first)} parent or legal guardian, in reply to the club’s photo question, and the club keeps it.`,
+  recordTickSmall: (first: string) => `It’s recorded with your name and today’s date. A No takes ${possessive(first)} photos off the site at once.`,
+  changeTick: (first: string) =>
+    `I have this change in writing from ${possessive(first)} parent or legal guardian, in reply to the club’s photo question, and the club keeps it.`,
+  changeTickSmall: (who: string, first: string) =>
+    `It shows as “Changed by ${who} at the family’s written request”. A No takes ${possessive(first)} photos off the site at once. Photos a No held back come back only when you choose them again.`,
+  /** The foot's "what's missing" line (A6): the parts still to do, in order, as one sentence. */
+  missing: (parts: readonly string[]) => {
+    if (parts.length === 0) return '';
+    const text = joinWithAnd(parts);
+    return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+  },
+  missingAnswer: 'pick Yes or No',
+  missingName: 'add their name',
+  missingTick: 'tick the box',
+  cancel: 'Cancel',
+  record: 'Record answer',
+  recordChange: 'Record the change',
+  recordedYes: (first: string, year: number) => `Recorded. ${possessive(first)} answer is Yes for the ${year} season.`,
+  recordedNo: (first: string) => `Recorded. Photos with ${first} in them came off your site.`,
+  recordedNoNone: (first: string, year: number) => `Recorded. ${possessive(first)} answer is No for the ${year} season.`,
+  // The read-only window (the News and Photos holder: no form, no parent's name or email)
+  // dot-join-ok: the drawn two-item window subtitle (3E tab 3): the team, then the season
+  holderSub: (team: string, year: number) => `${team} · ${year} season`,
+  onFileNow: 'On file now',
+  earlier: 'Earlier',
+  holderHint: (first: string) => `Owners and admins record answers and changes. To change ${possessive(first)} answer, ask one of them.`,
+  close: 'Close',
+  historyRecorded: (who: string) => `Recorded by ${who} from a written answer`,
+  historyChanged: (who: string) => `Changed by ${who} at the family’s written request`,
+  historyFrom: (name: string, email: string | null) => (email ? `From ${name}, ${email}` : `From ${name}, on paper`),
+
+  // On the site
+  onSiteEmpty: 'No photos kept yet. Photos you choose, and the ones you pass on, are listed here.',
+  rowHintOnSite: 'A row opens the photo.',
+  onTeamPageSince: (date: string) => `On the team page since ${date}`,
+  bannerSince: (date: string) => `Your banner since ${date}`,
+  keptLine: (clears: string) => `Kept, not on the site. Clears ${clears}.`,
+  passedLine: (clears: string) => `Passed on. Clears ${clears}.`,
+  heldAnswerLine: (name: string, clears: string) => `${possessive(name)} answer changed. Clears ${clears}.`,
+  /** Placed but not showing: a row says only that; the window names who holds it, or the one other thing the club can check. */
+  heldRowLine: 'Not showing on your site right now.',
+  heldNoReason: 'Not showing on your site right now. Check that About us has an email for families’ questions.',
+  heldCoachLine: (who: string, clears: string) => `Taken off by ${who}. Clears ${clears}.`,
+  heldStaffLine: (clears: string) => `Taken off by FieldLogicHQ. Clears ${clears}.`,
+  teamPhotoTitle: 'Team photo',
+  withdrawn: (name: string, date: string) => `${possessive(name)} answer changed to No on ${date}.`,
+  withdrawnBody: (n: number, first: string) =>
+    ` ${photos(n)} with ${first} in ${n === 1 ? 'it' : 'them'} came off your site at once. If you posted photos that include ${first} on your own social media pages, take those down too.`,
+  withdrawnSmall: 'Photos held back for this reason clear 90 days later. If the answer changes back first, they come back only when you choose them again.',
+
+  // A photo's own window
+  photoTitle: (label: string) => `${label} photo`,
+  photoSub: (team: string | null, who: string | null, date: string) =>
+    `${team ? `${team}, ` : ''}${who ? `sent by ${who} on ${date}` : `added on ${date}`}`,
+  offSince: (date: string, why: string) =>
+    `Off the site since ${date}: ${why}. It comes back only if you choose it again. If you posted it on your own social media pages, take it down there too.`,
+  whyAnswer: (name: string) => `${possessive(name)} answer changed`,
+  whyTakenDown: 'the club took it down',
+  whyAnAnswer: 'an answer changed',
+  /* A photo our staff told the club about never goes back by the club's hand (owner 2026-11-28): no line offers it. */
+  offSinceTold: (date: string, why: string) =>
+    `Off the site since ${date}: ${why}. It can’t go back on the site, because a parent or guardian asked for it to come down. If you posted it on your own social media pages, take it down there too.`,
+  coachOffTold: (who: string, date: string) =>
+    `Taken off by ${who} on ${date}. It isn’t on the site, and it can’t go back because a parent or guardian asked for it to come down. Keep it in Photos or delete it.`,
+  takeDownToldBody: (team: string | null) =>
+    `It comes off ${team ? `the ${possessive(team)} page` : 'your home page'} at once and stays in Photos. It can’t go back on the site, because a parent or guardian asked for it to come down. It clears 12 months later.`,
+  coachOffWindow: (who: string, date: string) =>
+    `Taken off by ${who} on ${date}. It isn’t on the site. Choose it again to put it back, keep it in Photos, or delete it.`,
+  staffOffWindow: (date: string, urgent: boolean, canKeep: boolean) =>
+    `Taken off by FieldLogicHQ on ${date}, at a parent’s request${urgent ? ', because we were told a child’s safety was at risk' : ''}. It can’t go back on the site. ${canKeep ? 'Keep it or delete it; it’s' : 'It’s'} deleted 90 days after it was taken off. If you think this was a mistake, contact FieldLogicHQ support.`,
+  heldNow: (holds: string) => `Not showing: ${holds}.`,
+  clears: (date: string) => `Clears ${date}.`,
+  chooseAgain: 'Choose it again',
+  keepIt: 'Keep it in Photos',
+  takeDown: 'Take it down',
+  deletePhoto: 'Delete this photo',
+  deleteHint: 'Gone for good, from your site and from Photos. Asks once more before it deletes.',
+  deleteTitle: 'Delete this photo?',
+  deleteBody: 'It’s deleted for good, from your site and from Photos. We keep no backup copy. The coach who sent it sees “Removed”.',
+  deleteConfirm: 'Delete it',
+  deletedToast: 'Deleted.',
+  takeDownTitle: 'Take this photo down?',
+  takeDownBody: (team: string) =>
+    `It comes off the ${possessive(team)} page at once and stays in Photos, where you can choose it again. It clears 12 months later if it isn’t used.`,
+  takeDownBannerTitle: 'Take the banner down?',
+  takeDownBannerBody: 'Your home page goes back to no banner. It stays in Photos, where you can choose it again. It clears 12 months later if it isn’t used.',
+  takenDownToast: 'Taken down. It stays in Photos.',
+  chosenAgainToast: 'Back in its place.',
+  keptToast: 'Kept in Photos.',
+
+  // Upload photos (the club's own)
+  uploadTitle: 'Upload photos',
+  choosePhotos: 'Choose photos',
+  chooseHint: `JPG, PNG, WebP or an iPhone photo, up to ${PHOTO_SEND_MAX} at a time. Location and camera details are taken out.`,
+  fileUnder: 'File them under',
+  fileUnderHint: 'Or pick a rep team and a game or tournament, and they follow that team’s answers.',
+  noTeamOption: 'No team',
+  fromLabel: 'From',
+  noOneSmall: 'A field, the clubhouse, a crowd from behind. Required for photos under no team.',
+  teamUploadSmall: 'They wait in To look at, where you say who is in each one.',
+  upload: (n: number) => (n === 0 ? 'Upload photos' : `Upload ${photos(n)}`),
+  uploading: (i: number, n: number) => `Uploading ${i} of ${n}…`,
+  uploaded: (n: number) => `${photos(n)} added. Nothing is public yet.`,
+  uploadPart: (ok: number, n: number, full: boolean) => {
+    if (ok === 0) return full ? 'No photos were added.' : n === 1 ? 'That photo wasn’t added. Try again.' : 'No photos were added. Try again.';
+    return `${ok} of ${photos(n)} added.${full ? ' The rest didn’t upload.' : ' The rest didn’t upload; try them again.'}`;
+  },
+
+  // The member window (tab 7): one setting folded under Public site, given by an owner or admin like any other.
+  memberRow: 'News and Photos',
+  memberRowLine: 'Choose and take down your site’s photos, and see each player’s photo answer by name. No family contact details.',
+  memberPhotosOnly: (first: string) => `${first} opens the Public site page with only its Photos tab.`,
 } as const;

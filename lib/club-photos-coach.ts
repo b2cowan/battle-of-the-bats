@@ -2,13 +2,13 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { getOrgMemberDisplayNames } from './db';
 import {
-  PHOTOS_PER_CLUB, discardPhotoFile, photoQuestionContact, photosShowingNow, savePhotoFile, type PhotoPlace,
+  PHOTOS_PER_CLUB, countKeptPhotos, discardPhotoFile, photoEventKind, photoQuestionContact, photosShowingNow, restartPhotoClock,
+  savePhotoFile, type PhotoPlace,
 } from './club-photos';
 import {
-  PHOTO_NO_GAME, PHOTO_SEND_MAX, PHOTO_SENDER_TICK_VERSION, type CoachPhotoChip, type CoachPhotoEventKind,
+  PHOTO_NO_GAME, PHOTO_SEND_MAX, PHOTO_SENDER_TICK_VERSION, type CoachPhotoChip, type CoachPhotoEventKind, type PhotoFromOption,
 } from './club-photo-words';
 import { COACH_GAME_EVENT_TYPES } from './coach-tournament-games';
-import { resaveImage } from './org-image-resave';
 import { coachChipFor } from './club-photos-coach-chip';
 import { getActiveTeamMembership } from './coach-membership';
 import { addCalendarDays, orgDayKey, tournamentToday } from './timezone';
@@ -38,7 +38,7 @@ export async function coachPhotoShelf(org: { id: string; name: string }): Promis
 
 // ── What the team has sent ──────────────────────────────────────────────────────────────────────────────────────────
 
-export type { CoachPhotoEventKind };
+export type { CoachPhotoEventKind, PhotoFromOption };
 
 export interface CoachPhoto {
   id: string;
@@ -130,7 +130,7 @@ export async function teamPhotoList(orgId: string, teamId: string, programYearId
     const placement = placementOf.get(p.id) ?? null;
     const chip = coachChipFor(p.state, placement, showing.has(p.id));
     if (chip === 'on_site') onSite += 1;
-    const kind: CoachPhotoEventKind = p.rep_team_event_id ? 'game' : p.tournament_registration_id ? 'tournament' : 'none';
+    const kind = photoEventKind(p);
     const key = p.rep_team_event_id ? `g:${p.rep_team_event_id}`
       : p.tournament_registration_id ? `t:${p.tournament_registration_id}`
       : `n:${p.event_label ?? ''}|${p.event_on ?? ''}`;
@@ -174,17 +174,7 @@ export async function teamPhotosOnSite(orgId: string, teamId: string, programYea
 
 // ── Where a send is filed ("From") ──────────────────────────────────────────────────────────────────────────────────
 
-export interface PhotoFromOption {
-  /** "game:{id}" | "trip:{tournament team id}" | "none" */
-  value: string;
-  kind: CoachPhotoEventKind;
-  /** Name-free label stored on the photo ("Whitecliff game", "Fall Classic"). */
-  label: string;
-  /** The opponent, for the select ("vs Whitecliff"); null for a tournament. */
-  opponent: string | null;
-  on: string | null;
-  endOn: string | null;
-}
+// Where a send is filed: the choices are `PhotoFromOption` (lib/club-photo-words.ts, which the browser half reads too).
 
 /** Held to the label column's 120 characters without splitting an emoji (a pair of UTF-16 units). */
 const clip = (text: string, max: number): string => Array.from(text).slice(0, max).join('');
@@ -281,7 +271,7 @@ export async function photoFromOptions(
 }
 
 /** Resolve a "From" value to what is stored on the photo; null when it is not this team's this season. */
-async function resolveFrom(
+export async function resolveFrom(
   orgId: string, teamId: string, programYearId: string, from: string,
 ): Promise<{ repTeamEventId: string | null; registrationId: string | null; label: string; on: string } | null> {
   const today = tournamentToday();
@@ -315,16 +305,6 @@ async function resolveFrom(
 export type SendPhotoResult =
   | { ok: true; photoId: string }
   | { ok: false; reason: 'full' | 'unreadable' | 'bad_from' | 'failed' };
-
-/** How many photos the club keeps now (S3: removed ones are gone; every other state counts toward 2,000). */
-async function clubPhotoCount(orgId: string): Promise<number | null> {
-  const { count, error } = await supabaseAdmin
-    .from('photos')
-    .select('id', { count: 'exact', head: true })
-    .eq('org_id', orgId)
-    .neq('state', 'removed');
-  return error ? null : (count ?? 0);
-}
 
 /**
  * Record that a coach's send met a full shelf (S4; mig 563), so the club hears it. Best-effort: a failed write never turns
@@ -365,7 +345,7 @@ export async function sendTeamPhoto(input: {
   // Independent reads side by side; the expensive re-save waits until they pass (a full shelf skips it).
   const [already, count, filed, staff] = await Promise.all([
     supabaseAdmin.from('photos').select('org_id, team_id').eq('id', input.clientKey).maybeSingle<{ org_id: string; team_id: string | null }>(),
-    clubPhotoCount(input.orgId),
+    countKeptPhotos(input.orgId).catch(() => null),
     resolveFrom(input.orgId, input.teamId, input.programYearId, input.from),
     // The sender's staff place, through the one membership module (kept on the photo; SET NULL when they leave).
     getActiveTeamMembership(input.orgId, input.teamId, input.userId).catch(() => null),
@@ -423,10 +403,9 @@ export async function sendTeamPhoto(input: {
  */
 export async function takeTeamPhotoOff(orgId: string, teamId: string, photoId: string, userId: string): Promise<boolean> {
   if (!isUuid(photoId)) return false;
-  const now = new Date();
   const { data, error } = await supabaseAdmin
     .from('photo_placements')
-    .update({ taken_off_by: userId, taken_off_at: now.toISOString() })
+    .update({ taken_off_by: userId, taken_off_at: new Date().toISOString() })
     .eq('org_id', orgId)
     .eq('photo_id', photoId)
     .eq('team_id', teamId)
@@ -439,14 +418,7 @@ export async function takeTeamPhotoOff(orgId: string, teamId: string, photoId: s
     throw error;
   }
   if (!data || data.length === 0) return false;
-  const clearAfter = new Date(now);
-  clearAfter.setUTCFullYear(clearAfter.getUTCFullYear() + 1);
-  const { error: clockError } = await supabaseAdmin
-    .from('photos')
-    .update({ clear_after: clearAfter.toISOString() })
-    .eq('id', photoId)
-    .lt('clear_after', clearAfter.toISOString());
-  if (clockError) console.error('[club-photos-coach] the clock could not be moved after a take-off:', clockError.message);
+  await restartPhotoClock(photoId);
   return true;
 }
 
@@ -468,12 +440,4 @@ export async function teamPhotoFile(orgId: string, teamId: string, photoId: stri
     .maybeSingle<{ storage_path: string; state: string }>();
   if (error || !data || data.state === 'removed') return null;
   return { storagePath: data.storage_path };
-}
-
-/** A small copy of a photo for the coach's grid (480 on its long side), made from the stored one as it is served and never
- *  kept: the Photos page shows a season of photos without pulling each full web-size file. Null when it can't be made. */
-export async function photoPreviewBytes(stored: ArrayBuffer | null): Promise<ArrayBuffer | null> {
-  if (!stored) return null;
-  const small = await resaveImage(stored, { maxWidth: 480, maxHeight: 480, format: 'jpeg' });
-  return small.ok ? new Uint8Array(small.bytes).buffer : null;
 }

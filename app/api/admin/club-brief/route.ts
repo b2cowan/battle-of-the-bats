@@ -17,6 +17,9 @@ import type { OrgRole } from '@/lib/types';
 import { canOpenClubSchedules } from '@/lib/club-schedule-gate';
 import { readTimeAsksCard } from '@/lib/league-time-handoff-server';
 import type { TimeAsksCard } from '@/lib/league-time-handoff';
+import { clubPhotosOn } from '@/lib/club-photos-switch';
+import { opensClubPhotos } from '@/lib/club-photos-access';
+import { clubPhotoInboxCount } from '@/lib/club-photos-club';
 
 /**
  * GET /api/admin/club-brief — "this morning": the president's brief on the club hub (Stage 1,
@@ -71,7 +74,7 @@ const ACTING_ROLES = {
   assistantCoaches: ['owner', 'admin'],
 } as const satisfies Record<string, readonly OrgRole[]>;
 
-type ClubBriefCounts = Partial<Record<'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'leagueRegistrations', number>>;
+type ClubBriefCounts = Partial<Record<'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'leagueRegistrations' | 'clubPhotos', number>>;
 type ClubBriefDetail = {
   tryoutApplications?: { teams: number; oldest: { teamId: string; programYearId: string } | null };
   /** `holdingPayout`: waiting requests the club's answer is the one thing between a team and its
@@ -222,6 +225,17 @@ export const GET = withObservability(async (req: Request) => {
     })());
   }
 
+  // ── The Public site's Photos (Club Website Stage 3, Session 3E, W4). `sitePhotos` says this person opens Photos (the photo
+  // switch on, and the one door's own question, lib/club-photos-route.ts), so the rail's Public site row and the Photos tab
+  // appear exactly where the routes answer. The count is what To look at holds: waiting photos, take-offs the club decides,
+  // our staff's notices. A failed count leaves the number ABSENT (no pill), and the tab stays.
+  const sitePhotos = clubPhotosOn() && opensClubPhotos(ctx, org);
+  if (sitePhotos) {
+    reads.push((async () => {
+      try { counts.clubPhotos = await clubPhotoInboxCount(org.id); } catch (e) { console.error('[club-brief] the Photos count failed:', e); }
+    })());
+  }
+
   // ── House league's waiting registrations (Stage 13a, B2): the desk's one number, read once per brief.
   if (canHouseLeague(ctx, org, 'register')) {
     reads.push((async () => {
@@ -246,6 +260,7 @@ export const GET = withObservability(async (req: Request) => {
     asOf: today,
     counts,
     shape,
+    ...(sitePhotos ? { sitePhotos } : {}),
     ...(repTeams && planCarriesModule(org, 'module_rep_teams')
       ? { teams: { active: teamIds.length, groups: new Set(teamRows.map(t => t.group_id).filter(Boolean)).size } }
       : {}),

@@ -1,0 +1,12 @@
+/* The photo take-down window's two small pieces: a photo's 64 x 40 thumbnail and a photo's row. Everything else in the window
+   wears the record window's own classes (record.module.css, console.module.css). */
+.thumb {
+  flex: none; width: 64px; height: 40px; border-radius: 6px; object-fit: cover; display: block;
+  background: var(--home-olive-soft); border: 1px solid var(--home-line-strong);
+}
+.row { display: flex; gap: 0.75rem; align-items: center; min-width: 0; padding: 0.6rem 0.75rem; border-radius: 8px;
+  border: 1px solid var(--home-line-strong); background: var(--card-bg); }
+.text { display: grid; gap: 0.1rem; min-width: 0; }
+.name { font-size: var(--type-body); font-weight: 650; color: var(--text-primary); }
+.sub { font-size: var(--type-support); line-height: 1.4; color: var(--text-tertiary); }
+.sideDoors { display: flex; gap: 0.5rem 1.25rem; flex-wrap: wrap; }

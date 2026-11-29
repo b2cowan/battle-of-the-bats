@@ -243,8 +243,10 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
   // ⚖ The Overview keeps its Tournaments card: the rulings moved Tournaments out of the sidebar and the phone only.
   it('the Overview’s program cards list what the club runs; the sidebar and the phone read the list less the door', () => {
     const hook = readCode('components/admin/kit/useAdminKitNav.ts');
-    assert.match(hook, /const programs = kitPrograms\(\{ base, canUse, order: runOrder\.lead \}\);/);
-    assert.match(hook, /const navPrograms = kitPrograms\(\{ base, canUse, order: order\.lead \}\);/);
+    // The rows also open Public site for a News and Photos holder (Club Website Stage 3, 3E): the one widening, said once.
+    assert.match(hook, /const rowOpens = \(capability: Capability\) => canUse\(capability\) \|\| \(capability === 'module_public_site' && opensSitePhotos\);/);
+    assert.match(hook, /const programs = kitPrograms\(\{ base, canUse: rowOpens, order: runOrder\.lead \}\);/);
+    assert.match(hook, /const navPrograms = kitPrograms\(\{ base, canUse: rowOpens, order: order\.lead \}\);/);
     assert.match(hook, /programs: navPrograms, alsoOnPlan, organization: kitOrgPlace/, 'the sidebar’s places');
     assert.match(readCode(ADMIN_SHEET), /programs: isCanceled \? \[\] : navPrograms, alsoOnPlan,/, 'the phone’s fill');
     assert.match(readCode('components/admin/kit/club/ClubHubKit.tsx'), /const \{ base, programs, alsoOnPlan, quietTournaments, permitsLink \} = useAdminKitNav\(\);/, 'the hub’s cards and its quiet Tournaments line');

@@ -8,7 +8,7 @@
 import { usePathname } from 'next/navigation';
 import { useOrg } from '@/lib/org-context';
 import { useTournament } from '@/lib/tournament-context';
-import { hasCapability } from '@/lib/roles';
+import { hasCapability, type Capability } from '@/lib/roles';
 import { isStandaloneCoachOwner } from '@/lib/coach-billing-access';
 import { isTeamWorkspaceOrg } from '@/lib/team-workspace-kind';
 import { isTournamentOnlyWorkspace } from '@/lib/module-entitlements';
@@ -20,7 +20,7 @@ import { useCurrentOrgCoachAccess, coachDoorFor } from '@/lib/use-current-org-co
 import { kitPrograms, kitOrgLinks, kitBillingLink, adminHelpHref, clubProgramOrder, clubTournamentsDoor, kitPortalDoors, personClubShape, personOnlyProgram, kitCalendarLink, kitSchedulesLink, kitPermitsLink, kitCommunicationsLink, kitSponsorshipsLink, kitTournamentSponsorsLink, kitEventsLink, kitOrgPlace, litClubPlace, clubPlaceGroups, orgTabs, showsOrgBoard, isTournamentEventShell, tournamentSettingsTabs, canOpenPdfSettings, type KitLink, type PlaceTab } from '@/lib/admin-kit-nav';
 import { deskTournamentGroups, kitTournamentGroups } from './kit-tournament-groups';
 import type { TourGroup } from '../admin-nav-config';
-import { useClubBrief } from './club/ClubBriefProvider';
+import { useClubBrief, useSitePhotos } from './club/ClubBriefProvider';
 import { opensCommunications, placeFacts } from '@/lib/club-communications-place';
 import { opensSponsorships, opensTournamentSponsorList } from '@/lib/club-sponsorships-place';
 import { opensEvents } from '@/lib/club-events-place';
@@ -143,6 +143,12 @@ export function useAdminKitNav() {
   // route asks (Club Stage 1, lib/member-access.ts), so the rail can never offer a door the server
   // refuses.
   const canUse = canOpen;
+  // ⚖ The Public site ROW also opens for a News and Photos holder without the editor (Club Website Stage 3, 3E: the Photos tab
+  // alone). Not a second gate: the brief says so exactly where the photo routes open (the server's `clubPhotoRoute`), so the
+  // row is offered where the server answers. Only the rows read it; the club's shape keeps `canUse`.
+  const club = useClubBrief();
+  const opensSitePhotos = useSitePhotos();
+  const rowOpens = (capability: Capability) => canUse(capability) || (capability === 'module_public_site' && opensSitePhotos);
 
   // ⚖ The plan-aware order (Club Tier Stage 1): what the club RUNS leads, what the plan merely
   // carries is the quiet "Also on your plan" group. Read from the morning brief's `shape`, which the
@@ -151,14 +157,13 @@ export function useAdminKitNav() {
   // N10, decided here ONCE so the rail, the phone bar and the Overview cannot disagree.
   // ⚖ E4 + E15 (navigation Phase 1, owner 2026-11-09): a hosted Tournaments leaves the lead for the foot's door — except
   // for the tournament director, whose whole job it is (it stays their row, as house league does for a registrar).
-  const club = useClubBrief();
   const runOrder = clubProgramOrder(personClubShape(club.shape, canUse));
   const order = clubTournamentsDoor(runOrder, personOnlyProgram(canUse) === 'tournaments');
   // Two lists: the Overview's program cards list everything the club RUNS, Tournaments included (the rulings moved it out
   // of the sidebar and the phone, never off the club's front page); the sidebar's places and the phone's fill read `navPrograms`.
-  const programs = kitPrograms({ base, canUse, order: runOrder.lead });
-  const navPrograms = kitPrograms({ base, canUse, order: order.lead });
-  const alsoOnPlan = kitPrograms({ base, canUse, order: order.also });
+  const programs = kitPrograms({ base, canUse: rowOpens, order: runOrder.lead });
+  const navPrograms = kitPrograms({ base, canUse: rowOpens, order: order.lead });
+  const alsoOnPlan = kitPrograms({ base, canUse: rowOpens, order: order.also });
   // The Overview's quiet "Tournaments: none yet" line. Tournaments is never in `alsoOnPlan` (the foot's door is its one place,
   // owner 2026-11-11), so the hub reads this instead: set only for a club that has not hosted one, and only if it can open it.
   const quietTournaments = kitPrograms({ base, canUse, order: runOrder.also.filter(key => key === 'tournaments') })[0] ?? null;

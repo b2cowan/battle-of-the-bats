@@ -297,6 +297,79 @@ table and Record a written answer at 390, and the platform-admin door for Q6 (no
    Help: a rep coach given it sees every team's answers.
 8. **Q6:** the platform-admin door to find a club's photo and take it off, with the 10-day rule written down.
 
+**DRAWN and RULED 2026-11-28** (owner: "Stage 3E asks: all as recommended"): the gate's drawings are
+`CLUB_WEBSITE_STAGE3E_DRAWINGS.html`, https://claude.ai/artifact/Y4BFCvBZm3KuM9kgsHfEyJ, and are the spec beside tabs 3, 6,
+7, 9 and 10 of the Stage 3 page; the 14 rulings (A1–A7, T1, Q6a–Q6f) are in plan §7 and override this list where they
+differ. In short: phone rows "{date} · {how it came}" under the answer bands, no chip, and the computer table drops its
+Answer column; one team at a time by the team pill; "How it came" only from what the record backs (left blank on the tryout
+form, no tryout this season, call-up); an optional email box; neither answer picked; "Copy the question" copies the roster
+question with /legal's optional paragraph, stored with the version; **T1 and Q6f each change an unserved legal text** (the
+tryout note "…while the team is being picked" with a new question version and Privacy :195; Privacy §9's 90 days gains "or
+a parent asked us to take it down"), sha and notice key moved in the same unit and `/legal` reading the words; **Q6 tells
+the club on its Photos screen, never by email** (Privacy :427 stands), two steps on the club record's Access tab (telling
+starts the clock; the take-off opens after the 10th day), the urgent tick, the club can't put it back and our staff can from
+the Story. /legal's read is §12 of the photo review file.
+
+**BUILT on dev 2026-11-28; CLOSED and committed 2026-11-29** (plan Progress, "Session 3E closed"). As first built: (plan Progress, "Session 3E built"): mig 566 written, /db read (no blockers; its lock-order, LEAST and starts-open fixes applied), applied to dev 2026-11-28 at the owner's word (fixture 21/21); /legal build read = §13 of the photo review file (one MUST-FIX is an owner call: the upcoming Privacy :176-178 sentence about who confirms a photo's tick, now that the club's own upload under a team carries it). The walk follows the apply.
+
+## Session 3E close — /simplify, /review, /docs, /marketing, then the commit (owner 2026-11-28: "give me the prompt")
+
+Paste into a fresh chat: *"Read and follow docs/projects/active/CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md — Session 3E close"*.
+
+**What 3E left (read the plan's Progress entry "Session 3E built" first):** the club's side is built on dev and NOT committed;
+mig 566 is applied to dev (fixture `tests/sql/club-photos-fixture.sql` 21/21); `club-photos-guard` 55/55; typecheck clean on the
+3E files. Nothing has been tried in a browser. **Open owner call, ask it first, do not apply it unasked:** /legal §13's MUST-FIX
+(the upcoming Privacy 2027-01-11 :176-178 sentence on who confirms a photo's tick; the recommended words are in §13; an edit
+moves the privacy sha in `lib/legal-documents.ts` and `lib/policy-notice-words.ts` together, and the walk §586 / §590 texts
+are unaffected). Two console choices the helper made are the owner's to keep or change (the urgent button red; the club's full
+name in the window titles).
+
+**The 3E files** (commit ONLY these, through a private index — `reference_partial_commit_shared_tree.md` in auto-memory — never
+`git add -A`; re-check the branch is `dev`):
+- New: `supabase/migrations/566_a_club_looks_at_its_photos.sql`, `lib/club-photos-club.ts`, `lib/club-photos-access.ts`,
+  `lib/club-photos-route.ts`, `lib/club-photos-staff.ts`, `app/api/admin/photos/` (5 routes), `app/[orgSlug]/admin/public-site/
+  photos/page.tsx`, `components/admin/kit/club/photos/` (5 files), `app/api/platform-admin/orgs/[id]/photos/` (2 routes),
+  `app/platform-admin/orgs/[id]/PhotoTakedownWindow.tsx` + its CSS module, and the drawing step's
+  `docs/projects/active/CLUB_WEBSITE_STAGE3E_DRAWINGS.html`.
+- Changed (whole-file ours unless noted): `lib/club-photo-words.ts`, `lib/club-photo-answers.ts`, `lib/club-photos-coach.ts`
+  (two exports), `components/coaches/photos/CoachPhotoSend.tsx` (two exports), `lib/admin-kit-nav.ts`, `lib/admin-page-help.ts`,
+  `components/admin/kit/useAdminKitNav.ts`, `components/admin/AdminBarPlace.tsx`, `components/admin/kit/club/ClubBriefProvider.tsx`,
+  `app/api/admin/club-brief/route.ts`, `app/[orgSlug]/admin/public-site/page.tsx`, `components/admin/kit/club/ManageMemberDialog.tsx`,
+  `app/platform-admin/orgs/[id]/ClubRecord.tsx`, `lib/platform-story.ts`, `lib/legal-documents/privacy/2027-01-11.md`,
+  `lib/legal-documents.ts`, `lib/policy-notice-words.ts`, `tests/unit/club-photos-guard.test.ts`, `tests/sql/club-photos-fixture.sql`.
+- Shared — ONLY this work's hunks: `docs/agents/db/DATA_DICTIONARY.md` (the photo sections), `supabase/migrations/
+  MANUAL_PROD_STEPS.json` (the 566 entry; the 565 entry is ANOTHER session's), the dev snapshots (this change's rows only; filter
+  out other sessions' uncommitted tables as 3C did), `docs/projects/active/CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` (§7's 3E rulings
+  and the two 3E Progress entries), this file, `docs/agents/legal/CLUB_WEBSITE_STAGE3_PHOTO_DRAWING_REVIEW.md` (§12, §13), the
+  board line `club-website` in `docs/agents/strategy/OWNER_BRIEF_PROJECTS.json`. After the commit, `git show --stat HEAD` and
+  grep HEAD for a duplicate of every shared-file hunk (another session's commit can carry yours).
+
+**The close, in this order:**
+1. **`/simplify`** on the 3E diff. Known candidates: the console door imports `staffDeadline` from the club module, which pulls
+   the answers module in (move the 10-day rule to a tiny module both read); `fitForSending`/`fromText` now exported from the
+   coach's send component for the club's upload (a shared photo helper instead?); `clubPhotoDetail` reads twice for Choose it
+   again; the Answers route reads every team's list for the pill's counts (fine at a handful of teams — say so or slim it).
+2. **`/review`** (high-risk: auth, a migration, legal words). Lenses that matter: no coach route reaches `lib/club-photos-club.ts`
+   or the answers (it reads names and reasons); the holder never receives a guardian's name or email; recording is owners and
+   admins only; the photo routes answer one not-found; a No takes photos down and a Yes never brings one back; our staff can't
+   act past the 10 days or twice; the club can't put back what our staff took off; `photo_place`'s F3 replace never pushes a
+   held photo onto a page; the brief's `clubPhotos` count is present exactly where the routes open (the nav reads it).
+3. **`/docs`**: three club articles from tab 11 — "Photos on your club's site", "Recording a family's written answer",
+   "Taking a photo down" — plus a line that a rep coach given News and Photos sees every team's answers; point
+   `lib/admin-page-help.ts`'s `public-site/photos` topic at the new article (it points at the editor's for now). The site
+   editor's banner entry and the fourth article ("Sending photos to your club") are 3D/3F's, check whether 3D wrote it.
+4. **`/marketing`**: one pass over `CLUB_PHOTO_WORDS` in `lib/club-photo-words.ts`, the roster question (A7: "/marketing reads
+   the new words once before the walk" — a change to the question's words is a NEW version and a new pin), and the console
+   window's words. Apply what it finds; no AI-written words.
+5. **The checks again**: `club-photos-guard`, the nav, page-help, role-defaults, legal and policy-notice tests, the fixture on
+   dev, `npm run verify:changed`, typecheck on the touched files.
+6. **Commit at the owner's word**, in two commits if the review's fixes are large (the migration and its records may go in their
+   own). The message says what the club sees, the five calls, mig 566 on dev, and the owner's words.
+7. **Restart the dev server** (new files, shared modules): stop it, clear `.next`, `npm run dev`, check the login page returns
+   200 — then write the walk (Owner QA Ledger, one purpose per walk: the club's pick and Answers; take-down and our staff's door
+   need a placed photo, so the walk's setup places one by hand on dev and says so), with exact logins (`UATPassword2026!`),
+   published as a checkable Artifact.
+
 ## Session 3F — Pass 2: the public places, then the close
 
 **Gate before code:** tab 8 is the spec (the team page on a phone and on the capture's computer geometry, the banner
@@ -317,6 +390,14 @@ band on a phone, the banner field and its chooser).
    2026-11-28) and bucket files with no `photos` row (/legal 3D S3); **the schedule is
    its own migration and is created only on the owner's word in that session** (shared automation, AGENCY_RULES). Until
    it runs, nothing clears; say so in the release notes.
+4b. **A written No for a player who has left, or a past season (owner 2026-11-28, from 3E's /review: "Before switch-on").**
+   Today a written answer is recorded only for a player on a team's working-season roster, so a family whose child left or
+   whose season rolled over has nowhere to have its No recorded, though the upcoming Privacy Policy says a family can change
+   its answer at any time (the club can only take the photos down by hand). Draw the door first, then build it; **the photo
+   switch does not go on without it.**
+4c. **A way to untick after the pick (3E close).** A counted player whose roster place was deleted holds the photo for good:
+   `photo_place` refuses it and no screen unticks once the photo is chosen, though the build rule says it holds "until the
+   club clears it". Draw where the club clears it (the photo's window), then build it.
 5. **The close:** `/simplify`, `/review`, `/legal` (the built words against the frozen versions), `/docs` (the four new
    articles: photos on your club's site, sending photos to your club, recording a family's written answer, taking a
    photo down; the site editor's banner entry), `/marketing` (one pass over the shipped words), `/design` against the

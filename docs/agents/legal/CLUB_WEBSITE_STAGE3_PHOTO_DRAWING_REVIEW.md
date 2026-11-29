@@ -170,3 +170,43 @@ S1 policy words for who sees a team's photos and who takes one off ("the team's 
 - **S2 not taken:** a coach may take off any of the team's PLACED photos, held or showing: a protective, one-way act; refusing
   it because the photo happens to be held right now helps nobody. **S3, S6** are 3F's (the orphan-file sweep; `event_label`
   never public).
+
+## 12. Session 3E drawing read (2026-11-28)
+Read `docs/projects/active/CLUB_WEBSITE_STAGE3E_DRAWINGS.html` (https://claude.ai/artifact/Y4BFCvBZm3KuM9kgsHfEyJ) against Privacy,
+Terms and Data Terms 2027-01-11. Not legal advice; no lawyer gate. No re-verify trigger fired.
+**MUST-FIX, each now drawn:** (1) Privacy :427 "Nobody is emailed about photos: not a family, not a coach and not the club" is
+contradicted by a hand-sent staff email to the club. Two remedies, owner call **Q6e**: A (recommended in the drawing) the
+club is told on its own Photos screen, no email, no policy word changes; B a by-hand exception added to :427 (unserved, edited
+in place with the owner's yes; the sha and the notice key move together). (2) The urgent take-off (Q6c) needs its own club
+line ("because we were told a child's safety was at risk") and a same-day "club told" record. (3) The roster question that
+"Copy the question" copies needs the optional paragraph (no reply or No = not shown; no effect on the child's place; change any
+time by writing to the club) inside the versioned stored words.
+**SHOULD, drawn:** the notice says the website only (social media posts are the club's) and "contact us if a mistake"; the
+take-off opens after the 10th day ("within 10 days"); the reason field says what was asked, never who or why (it is kept for
+good); the change label says "written request"; both ticks say "in reply to the club's photo question"; the email box hints
+"Leave it blank for a paper answer"; staff keep Put it back. Q6c: Terms §11 ("needed to protect children") is enough; the
+Privacy 10-day sentence holds (it does not say "only"). Q6d: acceptable with the mistake line and the staff undo.
+**OK as drawn:** roster-only Answers list; the holder's window without guardian name or email (Q5 condition); staff viewing the
+photo (Data Terms §5, record opens logged); neither answer picked to start; a change to Yes never brings photos back by itself.
+**Owner calls raised:** **Q6f** the 90-day clear-out for a photo our staff took off (adds "or asked us to take it down" to the
+Privacy §9 line, unserved) vs the 12-month clock; **T1** the tryout note's absolute "the coaches and evaluators never see it"
+(and Privacy :195) once a News and Photos coach's player is on the roster: "while the team is being picked" (new question
+version) vs hiding a team's answers from its own staff.
+
+## 13. Session 3E build read (2026-11-28)
+Read the built words (lib/club-photo-words.ts CLUB_PHOTO_WORDS, the roster question, the console window) against Privacy 2027-01-11.
+Not legal advice; no lawyer gate.
+**OK:** T1 at Privacy :195-196 (matches the tryout note; the News and Photos coach parenthesis stands beside it); Q6f written as
+its own §9 sentence ("A photo our staff took off because a parent asked us to take it down is deleted 90 days after it was taken
+off.") is faithful to the ruling and the right drafting, since the first sentence's "the club chooses the photo again" cannot apply;
+the code anchors the 90 days at the take-off. Staff notice, withdrawn callout, delete words, the record and change ticks, the stricter
+no-team tick. The holder receives no guardian name or email (checked in code: the history route passes the recorder flag).
+**Applied:** the staff take-off window now says "it's deleted 90 days after it was taken off" beside "Keep it".
+**MUST-FIX, owner call (not applied):** Privacy :176-178 says only a coach or staff member confirms a photo's tick; the club's own
+upload under a team now carries the same sender's tick. Recommended replacement: "**Photos.** When a club uses it, the coaches and
+staff of a team can send the club photos of their own team, and the club can add its own. Whoever sends or adds a photo confirms
+that they took it or may send it. For a photo filed under a team, they also confirm that the players in it are from that team and
+that anyone else is in the background, not the subject. For a photo filed under no team, they confirm that nobody in it can be
+recognized." (unserved; the sha and the notice key move with it).
+**Applied 2026-11-28** at the owner's word (asked at the Session 3E close: "Apply it (Recommended)"): the recommended
+paragraph is in Privacy 2027-01-11, with its sha moved in the registry and the notice key together. No other word changed.

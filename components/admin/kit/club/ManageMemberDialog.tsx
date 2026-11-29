@@ -46,6 +46,8 @@ import { possessive } from '@/lib/utils';
 import { FAMILIES_LIMITED_ROW } from '@/lib/families-words';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
 import { PLACE } from '@/lib/club-group-email-words';
+import { CLUB_PHOTO_WORDS } from '@/lib/club-photo-words';
+import { useSitePhotos } from './ClubBriefProvider';
 
 /** The tournament fine-grained controls, folded under "Tournaments ›" (specimen 5). */
 const TOURNAMENT_CONTROLS: { cap: Capability; label: string }[] = [
@@ -143,6 +145,9 @@ export default function ManageMemberDialog({
     [role, caps, org],
   );
   const draftOpens = (cap: Capability) => draftAccess.find(a => a.module === cap)?.canOpen ?? false;
+  // News and Photos (Club Website Stage 3, 3E; tab 7): folded under Public site while the club's photos are on — the brief
+  // carries the Photos count exactly then (the photo switch is the server's).
+  const photosOn = useSitePhotos();
 
   // ⚖ A club's coach with a board role waiting (trust close-out 13 P2b): the row is their coaching, which the member routes
   // never edit (S1-03), so the window is the invitation's alone: what was offered, Resend, Cancel. To change the role, the
@@ -514,12 +519,15 @@ export default function ManageMemberDialog({
                     const familiesBarred = a.module === 'module_families' && familiesBarredFor(role, groupIds.length > 0);
                     // Board Ready Stage 6: Sponsorships the same way (the server refuses it too).
                     const sponsorshipsBarred = a.module === 'module_sponsorships' && familiesBarredFor(role, groupIds.length > 0);
+                    const photosOnly = a.module === 'module_public_site' && photosOn && !draftOpens('module_public_site') && capOn('news_photos');
                     const sentence = familiesBarred ? FAMILIES_LIMITED_ROW : sponsorshipsBarred ? SPONSORSHIPS_WORDS.limitedRow
+                      : photosOnly ? CLUB_PHOTO_WORDS.memberPhotosOnly(first)
                       // The Communications switch says what it covers, always, so turning it off never surprises (tab 4, ask 5).
                       : consequence(a.module, saved.get(a.module) ?? false, a.canOpen, first, noun) ?? (a.module === 'module_communications' ? PLACE.switchLine : null);
                     const fold = a.module === 'module_tournaments' && (canChangeAccess || canScopeTournaments) && a.canOpen ? 'tournaments'
                       : a.module === 'module_rep_teams' && canScopeGroups && a.canOpen ? 'rep-teams'
-                      : a.module === 'module_members' && canChangeAccess ? 'members' : null;
+                      : a.module === 'module_members' && canChangeAccess ? 'members'
+                      : a.module === 'module_public_site' && canChangeAccess && photosOn ? 'public-site' : null;
                     return (
                       <AccessRow
                         key={a.module}
@@ -582,6 +590,18 @@ export default function ManageMemberDialog({
                                 <span>{g.name}</span>
                               </label>
                             ))}
+                          </div>
+                        )}
+                        {fold === 'public-site' && (
+                          <div className={styles.foldList}>
+                            <label className={styles.foldRow}>
+                              <span>
+                                {CLUB_PHOTO_WORDS.memberRow}
+                                <span className={ck.hint}>{CLUB_PHOTO_WORDS.memberRowLine}</span>
+                                {capOn('news_photos') !== roleGives('news_photos') && <span className={styles.changedLine}>Changed for {who}</span>}
+                              </span>
+                              <OnOffSelect className={`${ck.select} ${styles.foldSelect}`} on={capOn('news_photos')} onChange={on => setCap('news_photos', on)} label={CLUB_PHOTO_WORDS.memberRow} />
+                            </label>
                           </div>
                         )}
                         {fold === 'members' && draftOpens('module_members') && (

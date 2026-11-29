@@ -42,6 +42,7 @@ import { hasPlanFeature } from '@/lib/plan-features';
 import type { ClubOnlinePayments } from '@/lib/platform-online-payments';
 import type { OrgPlan } from '@/lib/types';
 import OnlinePaymentsTab from './OnlinePaymentsTab';
+import PhotoTakedownWindow, { usePhotoDoor } from './PhotoTakedownWindow';
 import type { EndingSection } from '@/lib/online-payment-endings';
 import type { StaffDeletionRequest } from '@/lib/org-deletion-requests';
 import { wholeDaysUntil } from '@/lib/format-date';
@@ -159,6 +160,7 @@ type Window =
   | { kind: 'endPlanNow' }
   | { kind: 'finishEnding' }
   | { kind: 'delete' }
+  | { kind: 'photos' }
   | { kind: 'closeDeletion'; status: 'answered' | 'withdrawn' }
   | null;
 
@@ -207,6 +209,8 @@ export default function ClubRecord(props: ClubRecordProps) {
   const [editing, setEditing] = useState(false);
   const [win, setWin] = useState<Window>(null);
   const [notice, setNotice] = useState<RecordNotice | null>(null);
+  // Bumped when a photo take-down step is done, so the Access tab asks again whether its door still has something to open.
+  const [photoVersion, setPhotoVersion] = useState(0);
   const doneWithNotice = (message: RecordNotice | null) => { setWin(null); setNotice(message); router.refresh(); };
 
   // Recent (Find's open-empty list) remembers this record in this browser only.
@@ -777,7 +781,8 @@ export default function ClubRecord(props: ClubRecordProps) {
             <AccessTab {...props} onPortal={kind => setWin({ kind })}
               onGive={() => setWin({ kind: 'give' })} onChangeEnd={row => setWin({ kind: 'changeEnd', row })}
               onEndNow={row => setWin({ kind: 'endNow', row })} onRelease={() => setWin({ kind: 'release' })}
-              onCancel={() => setWin({ kind: 'cancel' })} onDelete={() => setWin({ kind: 'delete' })} />
+              onCancel={() => setWin({ kind: 'cancel' })} onDelete={() => setWin({ kind: 'delete' })}
+              onPhotos={() => setWin({ kind: 'photos' })} photoVersion={photoVersion} />
           )}
 
           {tab === 'people' && (
@@ -896,6 +901,10 @@ export default function ClubRecord(props: ClubRecordProps) {
         <DeleteWindow orgId={org.id} orgName={org.name} orgSlug={org.slug} hasStripeCustomer={!!org.stripeCustomerId}
           onDone={() => router.push('/platform-admin/orgs')} onClose={() => setWin(null)} />
       )}
+      {win?.kind === 'photos' && (
+        <PhotoTakedownWindow orgId={org.id} orgName={org.name}
+          onDone={() => { setWin(null); setPhotoVersion(v => v + 1); router.refresh(); }} onClose={() => setWin(null)} />
+      )}
     </div>
   );
 }
@@ -904,9 +913,13 @@ export default function ClubRecord(props: ClubRecordProps) {
 function AccessTab(props: ClubRecordProps & {
   onGive: () => void; onChangeEnd: (row: FreeTimeRow) => void; onEndNow: (row: FreeTimeRow) => void;
   onPortal: (kind: 'portalGive' | 'portalChange' | 'portalEnd') => void;
-  onRelease: () => void; onCancel: () => void; onDelete: () => void;
+  onRelease: () => void; onCancel: () => void; onDelete: () => void; onPhotos: () => void; photoVersion: number;
 }) {
   const { org, can } = props;
+  // Our staff's photo take-down (Club Website Stage 3, 3E): the last rare door, only for a club with a photo on its site
+  // now or a request still open. The door's own read says; it is empty while photos are off.
+  const photos = usePhotoDoor(org.id, can.support, props.photoVersion);
+  const photoDoor = can.support && photos.read?.door === true;
   // Only a portal staff gave free time; any other portal (paying, comped) keeps Stage 4's list, door-less.
   const pft = props.portalFreeTime?.freeTime ? props.portalFreeTime : null;
   // Running free time only: ended free time stays in the Story, not here. Soonest end first.
@@ -1008,10 +1021,11 @@ function AccessTab(props: ClubRecordProps & {
         </div>
       </section>
 
-      {!props.portalReadFailed && (canCancel || can.delete) && (
+      {!props.portalReadFailed && (canCancel || can.delete || photoDoor) && (
         <div className={styles.rareDoors}>
           {canCancel && <button type="button" className={styles.redDoor} onClick={props.onCancel}>Cancel the subscription</button>}
           {can.delete && <button type="button" className={styles.redDoor} onClick={props.onDelete}>Delete the club</button>}
+          {photoDoor && <button type="button" className={styles.redDoor} onClick={props.onPhotos}>Take a photo off the club’s site</button>}
         </div>
       )}
     </div>

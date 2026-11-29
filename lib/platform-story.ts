@@ -18,6 +18,7 @@
  * it finds, so the screen and the server cannot disagree about what may be undone. An undone entry is never edited: the
  * new entry names it (`put_back_of`) and the list marks the old one "Put back at …".
  */
+import { placedPhotoName } from './club-photo-words';
 import { supabaseAdmin } from './supabase-admin';
 import { peopleByIds } from './platform-people-lookup';
 import { consoleClock, consoleDay } from './console-dates';
@@ -320,6 +321,19 @@ export async function buildClubStory(orgId: string, opts: { money?: boolean; lea
     if (r.action === 'release_club_web_address') {
       const address = str(obj(r.old_value)?.address) ?? 'its own web address';
       entries.push({ key, at: r.created_at, kind: 'staff', title: `Own web address released: ${address}`, who, ...whyFields(r, true) });
+      continue;
+    }
+    // Our staff's photo take-down (Club Website Stage 3, 3E, Q6): the values carry the photo's id, its place and its team's
+    // name, never a person. The title says which step; the line under it says which photo.
+    if (r.action === 'photo_takedown_told' || r.action === 'photo_takedown_taken_off' || r.action === 'photo_takedown_put_back') {
+      const v = obj(r.new_value);
+      const team = str(v?.team);
+      const photo = placedPhotoName(str(v?.place) === 'banner' ? 'banner' : 'team_page', team);
+      const title = r.action === 'photo_takedown_told' ? 'Photo take-down: club told'
+        : r.action === 'photo_takedown_taken_off' ? 'Photo taken off the club’s site'
+        : 'Photo put back on the club’s site';
+      const sub = r.action === 'photo_takedown_taken_off' && v?.urgent === true ? `${photo}. It couldn’t wait.` : photo;
+      entries.push({ key, at: r.created_at, kind: 'staff', title, sub, who, ...whyFields(r, true) });
       continue;
     }
     if (r.action === 'cancel_subscription') {

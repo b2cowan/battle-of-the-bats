@@ -25,6 +25,7 @@ import { isTournamentTier } from '@/lib/billing-urls';
 import { canOpenClubSchedules } from '@/lib/club-schedule-gate';
 import { canOpenCalendar, clubPlaceAt, type ClubPlaceAt, type PlaceTab } from '@/lib/admin-kit-nav';
 import { useHouseLeagueAccess } from '@/components/admin/kit/useHouseLeagueSeasons';
+import { useSitePhotos } from '@/components/admin/kit/club/ClubBriefProvider';
 import { useCommunicationsLink, useEventsLink, useSponsorshipsLink, useOrgTabs, usePermitsLink, useTournamentSettingsTabs } from '@/components/admin/kit/useAdminKitNav';
 
 /** What the address says (`ClubPlaceAt`: key, title, way up, facts, tabs, lit tab, label) plus the live parts only a frame has.
@@ -50,6 +51,8 @@ export function useClubPlaceAt(): ClubPlaceAt | null {
   const communicationsLink = useCommunicationsLink();
   const sponsorshipsLink = useSponsorshipsLink();
   const eventsLink = useEventsLink();
+  // The Public site's Photos tab (Club Website Stage 3, 3E): the brief carries its count exactly where the routes open it.
+  const opensSitePhotos = useSitePhotos();
   // A Tournament plan's Settings & access tabs (navigation Phase 2 Part B, E3 + P1): the sidebar's row reads the same list.
   const tournamentSettingsTabs = useTournamentSettingsTabs();
   // A cancelled account has one page and no place (`AdminChrome`'s `suspended`): its bar names the organization and its strip
@@ -77,13 +80,14 @@ export function useClubPlaceAt(): ClubPlaceAt | null {
     opensCalendar: canOpenCalendar({ canUse: canOpen, tournamentTier: isTournamentTier(currentOrg.planId) }),
     opensSchedules: canOpenClubSchedules({ planId: currentOrg.planId, role: userRole }),
     opensPublicSite: canOpen('module_public_site'),
+    opensSitePhotos,
     opensBilling: userRole === 'owner',
     tournamentSettingsTabs,
   });
 }
 
 /** What a record page knows once its data arrives: its name, and the live parts the address could not know. */
-export type NamedPlaceParts = Pick<AdminBarPlace, 'title'> & Partial<Pick<AdminBarPlace, 'back' | 'facts' | 'detail' | 'chip'>>;
+export type NamedPlaceParts = Pick<AdminBarPlace, 'title'> & Partial<Pick<AdminBarPlace, 'back' | 'facts' | 'detail' | 'chip' | 'tabs'>>;
 
 /**
  * A NAMED SCREEN'S HAND-OFF (Phase 3, round 5): a record page (a schedule, a team's History, one past season, a club

@@ -1,0 +1,90 @@
+/* The club's Photos tab (Club Website Stage 3, Session 3E; the Stage 3 drawing's tabs 6, 9, 10 and the 3E drawing). Tokens
+   only. No motion anywhere (the stage's hard limit). Phone rules at 640 and below, the portal's content breakpoint. */
+
+.switchRow { margin: 0 0 1rem; }
+.viewCount { margin-left: 0.4rem; display: inline-flex; }
+@media (max-width: 640px) { .viewCount { display: none; } }
+
+.view { display: flex; flex-direction: column; gap: 0.75rem; }
+.lede { margin: 0; color: var(--text-secondary); line-height: 1.5; max-width: 72ch; }
+.quiet { margin: 0; color: var(--text-tertiary); }
+.hint { margin: 0; font-size: var(--type-support); color: var(--text-tertiary); line-height: 1.45; }
+.calloutSmall { display: block; margin-top: 0.3rem; font-size: var(--type-support); color: var(--text-secondary); }
+.warnLine { display: block; color: var(--warning-strong); font-size: var(--type-support); }
+
+/* A group's caption: "Sent by Riley Shaw 12 days ago" on a computer, "Sent 12 days ago" on a phone (tab 6). */
+.sentBy { display: block; }
+.sentPhone { display: none; }
+@media (max-width: 640px) {
+  .sentBy { display: none; }
+  .sentPhone { display: block; }
+}
+
+/* Thumbnails: one 72×45 for a photo's row, up to three 48×30 minis for a group (the phone drops the minis). */
+.thumb { width: 72px; height: 45px; object-fit: cover; border-radius: 4px; display: block; background: var(--home-line); }
+.mini { width: 48px; height: 30px; object-fit: cover; border-radius: 3px; display: block; background: var(--home-line); }
+.minis { display: inline-flex; gap: 4px; }
+@media (max-width: 640px) {
+  .minis { display: none; }
+  .thumb { width: 56px; height: 35px; }
+}
+
+/* ── Look at these (800 wide; full screen on a phone) ─────────────────────────────────────────────────────────── */
+.lookGrid { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+@media (max-width: 640px) { .lookGrid { grid-template-columns: 1fr; } }
+.lookPicture { display: flex; flex-direction: column; gap: 0.5rem; }
+.lookControls { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.bigPhoto { width: 100%; height: auto; max-height: 60vh; object-fit: contain; border-radius: 6px; display: block; background: var(--home-line); }
+.deskOnly { display: block; }
+@media (max-width: 640px) { .deskOnly { display: none; } }
+
+.tickList { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow-y: auto; border: 1px solid var(--home-line-strong); border-radius: 6px; }
+@media (max-width: 640px) { .tickList { max-height: none; } }
+.tickList li + li { border-top: 1px solid var(--home-line); }
+.tickRow { display: flex; align-items: flex-start; gap: 0.6rem; min-height: 44px; padding: 0.55rem 0.7rem; cursor: pointer; line-height: 1.35; }
+.tickRow input { margin-top: 0.15rem; flex: none; }
+.moreRow { width: 100%; min-height: 44px; padding: 0.55rem 0.7rem; text-align: left; background: none; border: none; color: var(--text-tertiary); cursor: pointer; font: inherit; }
+
+.textButton { align-self: flex-start; background: none; border: none; padding: 0.4rem 0; min-height: 44px; color: var(--home-olive-ink, var(--home-olive)); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.textButton:disabled { opacity: 0.5; cursor: default; }
+
+.labelChips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.labelChip {
+  min-height: 44px; padding: 0 0.85rem; border-radius: 999px; font: inherit; cursor: pointer;
+  background: var(--card-bg); color: var(--text-primary); border: 1px solid var(--home-line-strong);
+}
+.labelChip[aria-pressed='true'] { background: var(--home-olive-soft); color: var(--home-olive-ink, var(--home-olive)); border-color: var(--home-olive); font-weight: 600; }
+
+/* ── A photo's window ─────────────────────────────────────────────────────────────────────────────────────────── */
+.photoBody { display: flex; flex-direction: column; gap: 0.75rem; }
+.photoActions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.rareDoor { margin-top: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--home-line); display: flex; flex-direction: column; gap: 0.3rem; }
+
+/* ── Upload photos ────────────────────────────────────────────────────────────────────────────────────────────── */
+.uploadThumbs { list-style: none; margin: 0 0 0.9rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.5rem; }
+.uploadThumb { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: var(--home-line); border: 1px solid var(--home-line-strong); }
+.uploadThumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.uploadThumb[data-unreadable] { border-style: dashed; }
+.thumbName { position: absolute; left: 0.35rem; right: 0.35rem; bottom: 0.35rem; font-size: var(--type-support); color: var(--text-secondary); overflow-wrap: anywhere; }
+.thumbRemove { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: inline-flex; align-items: flex-start; justify-content: flex-end; padding: 0.3rem; background: none; border: none; cursor: pointer; color: var(--text-primary); }
+.thumbRemove svg { background: var(--card-bg); border-radius: 999px; padding: 2px; border: 1px solid var(--home-line-strong); }
+.tickBox { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.7rem 0.8rem; border: 1px solid var(--home-line-strong); border-radius: 6px; line-height: 1.4; cursor: pointer; margin: 0.25rem 0 0.5rem; }
+.tickBox input { margin-top: 0.2rem; flex: none; }
+.tickBox > span { display: flex; flex-direction: column; gap: 0.25rem; }
+
+/* ── Answers ──────────────────────────────────────────────────────────────────────────────────────────────────── */
+.answersBar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.frameHead { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--home-line); }
+.frameHead span { font-size: var(--type-support); color: var(--text-tertiary); }
+.tableBox { border: 1px solid var(--home-line-strong); border-radius: 8px; background: var(--card-bg); overflow: hidden; }
+.tableHead { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.8rem 1rem; border-bottom: 1px solid var(--home-line); }
+.tableHead span { font-size: var(--type-support); color: var(--text-tertiary); }
+.tableBox > .hint { padding: 0.6rem 1rem; }
+.bandCount { margin-left: 0.5rem; }
+
+.historyList { list-style: none; margin: 0 0 0.9rem; padding: 0; border: 1px solid var(--home-line-strong); border-radius: 6px; }
+.historyList li { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.6rem 0.8rem; }
+.historyList li + li { border-top: 1px solid var(--home-line); }
+.historyList li span { font-size: var(--type-support); color: var(--text-secondary); }
+.historyList li[data-earlier] b { color: var(--text-tertiary); }
+.choices { border: none; margin: 0 0 0.9rem; padding: 0; display: flex; flex-direction: column; }

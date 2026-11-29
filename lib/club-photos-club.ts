@@ -1,0 +1,613 @@
+import 'server-only';
+import { supabaseAdmin } from './supabase-admin';
+import { getOrgMemberDisplayNames } from './db';
+import {
+  PHOTOS_PER_CLUB, countKeptPhotos, discardPhotoFile, photoEventKind, photoTeamNames, photosShowingNow, restartPhotoClock,
+  savePhotoFile, type PhotoPlace,
+} from './club-photos';
+import { clubPublicContact } from './club-email-context';
+import {
+  answersNaming, noAnswerCounts, photoPlacesById, photoSeasonKey, rosterPhotoAnswers, teamPhotoAnswers, type RosterPhotoAnswer,
+} from './club-photo-answers';
+import { resolveFrom } from './club-photos-coach';
+import { staffDeadline } from './club-photo-staff-clock';
+import {
+  PHOTO_NO_ONE_RECOGNIZABLE_VERSION, PHOTO_SENDER_TICK_VERSION, type ClubPhotoChip, type CoachPhotoEventKind, type PhotoLabel,
+} from './club-photo-words';
+import { liveSeasonOf } from './season-live';
+import { chunked, fetchAll, fetchAllIn } from './supabase-paging';
+import { orgDayKey, tournamentToday } from './timezone';
+import { isUuid } from './utils';
+
+/**
+ * THE CLUB'S SIDE OF THE PHOTO SHELF (Club Website Stage 3, Session 3E; the Stage 3 drawing's tabs 6, 9, 10 and the 3E drawing,
+ * ruled 2026-11-28). Every read and write the club's Photos tab makes goes through here or through the answers module: To look
+ * at (the inbox, oldest first), the pick (W1), On the site (every photo the club holds that isn't waiting), a photo's window,
+ * take-down, Choose it again, keep, delete, the club's own upload, and our staff's notice as the club sees it (Q6e).
+ *
+ * Who: owners, admins and the News and Photos holder (Q5). The routes check that (`clubPhotoRoute`,
+ * lib/club-photos-route.ts); this module does not know who asks. Names appear here because the club already holds the
+ * answers (d2) — ⚠ NO COACH ROUTE OR SCREEN IMPORTS THIS MODULE (it reads names and reasons; `tests/unit/club-photos-guard.test.ts`).
+ *
+ * In Pass 1 nothing here PUTS a photo on a page for the first time: "Keep it for later" is the only place (k5). Choose it again,
+ * take-down and our staff's door act on placements, which Session 3F's team photo and banner make.
+ */
+
+// ── Shared reads ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+type PhotoRow = {
+  id: string; team_id: string | null; program_year_id: string | null; rep_team_event_id: string | null;
+  tournament_registration_id: string | null; event_label: string | null; event_on: string | null;
+  sent_by_user_id: string | null; sent_by_staff_membership_id: string | null; width: number; height: number;
+  clear_after: string; created_at: string; state: 'waiting' | 'kept' | 'passed' | 'removed'; label: PhotoLabel | null;
+  decided_at: string | null;
+};
+const PHOTO_COLUMNS = 'id, team_id, program_year_id, rep_team_event_id, tournament_registration_id, event_label, event_on, sent_by_user_id, sent_by_staff_membership_id, width, height, clear_after, created_at, state, label, decided_at';
+
+type PlacementRow = {
+  id: string; photo_id: string; place: PhotoPlace; team_id: string | null; program_year_id: string | null; chosen_at: string;
+  taken_down_at: string | null; taken_down_source: 'club' | 'platform' | 'answer' | null; taken_down_answer_id: string | null;
+  taken_off_at: string | null; taken_off_by: string | null;
+};
+const PLACEMENT_COLUMNS = 'id, photo_id, place, team_id, program_year_id, chosen_at, taken_down_at, taken_down_source, taken_down_answer_id, taken_off_at, taken_off_by';
+
+type RequestRow = {
+  id: string; photo_id: string; placement_id: string; told_at: string; urgent: boolean; taken_off_at: string | null;
+  put_back_at: string | null; club_settled_at: string | null;
+};
+const REQUEST_COLUMNS = 'id, photo_id, placement_id, told_at, urgent, taken_off_at, put_back_at, club_settled_at';
+
+async function names(orgId: string, users: Iterable<string | null>): Promise<Record<string, string>> {
+  const ids = [...new Set([...users].filter((u): u is string => !!u))];
+  return ids.length ? getOrgMemberDisplayNames(orgId, ids) : {};
+}
+
+/** The rep teams a club's photos can be filed under, each with its working (live) season (the team's own year, A14). */
+export interface ClubPhotoTeam { id: string; name: string; programYearId: string; year: number }
+export async function clubPhotoTeams(orgId: string): Promise<ClubPhotoTeam[]> {
+  const [teams, seasons] = await Promise.all([
+    supabaseAdmin.from('rep_teams').select('id, name, is_archived').eq('org_id', orgId),
+    supabaseAdmin.from('rep_program_years').select('id, team_id, year, status, created_at').eq('org_id', orgId).in('status', ['draft', 'active']),
+  ]);
+  if (teams.error) throw teams.error;
+  if (seasons.error) throw seasons.error;
+  const out: ClubPhotoTeam[] = [];
+  for (const t of teams.data ?? []) {
+    if (t.is_archived) continue;
+    const live = liveSeasonOf((seasons.data ?? []).filter(s => s.team_id === t.id)
+      .map(s => ({ id: s.id as string, year: s.year as number, status: s.status as string, createdAt: s.created_at as string })));
+    if (live) out.push({ id: t.id as string, name: (t.name as string) || 'Team', programYearId: live.id, year: live.year });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name, 'en-CA', { numeric: true, sensitivity: 'base' }));
+}
+
+// ── To look at (the inbox) ──────────────────────────────────────────────────────────────────────────────────────────
+
+export interface ClubPhotoItem { id: string; width: number; height: number; sentAt: string; clearAfter: string; sender: string | null }
+export interface ClubPhotoGroup {
+  key: string;
+  teamId: string | null;
+  programYearId: string | null;
+  team: string | null;
+  kind: CoachPhotoEventKind;
+  /** Name-free: "Whitecliff game", "Fall Classic", "No game". */
+  label: string;
+  on: string | null;
+  firstSentAt: string;
+  sender: string | null;
+  /** Players on the team that season with no answer on file (k2: said before opening). */
+  noAnswer: number;
+  photos: ClubPhotoItem[];
+}
+export interface ClubPhotoBand { teamId: string | null; team: string | null; count: number; groups: ClubPhotoGroup[] }
+/** A photo off the site that waits on the club's decision: a coach took it off, or our staff did. */
+export interface ClubPhotoDecision { photoId: string; team: string | null; place: PhotoPlace; who: string | null; on: string }
+/** Our staff's step one, as the club sees it (Q6e): the photo and the day after which our staff take it off. */
+export interface ClubStaffNotice { requestId: string; place: PhotoPlace; team: string | null; deadline: string }
+
+export interface ClubPhotoInbox {
+  kept: number;
+  limit: number;
+  /** Photos coaches tried to send while the shelf was full, not yet seen (mig 563). */
+  refused: number;
+  /** D2: a club that shows no families' email shows no photos. */
+  noEmail: boolean;
+  notices: ClubStaffNotice[];
+  coachOff: ClubPhotoDecision[];
+  staffOff: ClubPhotoDecision[];
+  bands: ClubPhotoBand[];
+  waiting: number;
+}
+
+/** One game, tournament or send day within a team's SEASON: the pick reads that season's roster. */
+const groupKey = (p: PhotoRow) => `${p.team_id ?? 'none'}|${p.program_year_id ?? ''}|${p.rep_team_event_id ? `g:${p.rep_team_event_id}`
+  : p.tournament_registration_id ? `t:${p.tournament_registration_id}` : `n:${p.event_label ?? ''}|${p.event_on ?? ''}`}`;
+
+/** The sidebar's count (W4): everything To look at asks the club to look at. */
+export const inboxCount = (i: Pick<ClubPhotoInbox, 'waiting' | 'coachOff' | 'staffOff' | 'notices'>): number =>
+  i.waiting + i.coachOff.length + i.staffOff.length + i.notices.length;
+
+/** Our staff's requests the club still sees: a notice (told, the photo still up) or a take-off it hasn't settled. */
+async function openRequests(orgId: string): Promise<RequestRow[]> {
+  return fetchAll<RequestRow>((from, to) => supabaseAdmin.from('photo_staff_requests').select(REQUEST_COLUMNS)
+    .eq('org_id', orgId).is('club_settled_at', null).is('put_back_at', null).order('told_at', { ascending: true }).order('id').range(from, to));
+}
+
+/**
+ * What waits on the club besides the waiting photos: a coach's take-off of a photo still kept, our staff's notice while the
+ * photo is still up, and our take-off the club hasn't settled. The sidebar's count and To look at's list both read this one
+ * answer, so the badge can't disagree with the list.
+ */
+async function openDecisions(orgId: string): Promise<{
+  coachOff: Array<{ placement: PlacementRow; photo: PhotoRow }>;
+  staff: Array<{ request: RequestRow; placement: PlacementRow; photo: PhotoRow }>;
+}> {
+  // Every row: a take-off whose photo was later deleted stays unsettled, so a cap would fill with them.
+  const [coachOffRows, requests] = await Promise.all([
+    fetchAll<PlacementRow>((from, to) => supabaseAdmin.from('photo_placements').select(PLACEMENT_COLUMNS).eq('org_id', orgId)
+      .not('taken_off_at', 'is', null).is('taken_down_at', null).order('taken_off_at', { ascending: true }).order('id').range(from, to)),
+    openRequests(orgId),
+  ]);
+  const photoIds = [...new Set([...coachOffRows.map(p => p.photo_id), ...requests.map(r => r.photo_id)])];
+  const [photoRows, requestPlacements] = await Promise.all([
+    fetchAllIn<PhotoRow>(photoIds, (ids, from, to) => supabaseAdmin.from('photos').select(PHOTO_COLUMNS)
+      .eq('org_id', orgId).in('id', ids).neq('state', 'removed').order('id').range(from, to)),
+    fetchAllIn<PlacementRow>(requests.map(r => r.placement_id), (ids, from, to) => supabaseAdmin.from('photo_placements')
+      .select(PLACEMENT_COLUMNS).eq('org_id', orgId).in('id', ids).order('id').range(from, to)),
+  ]);
+  const photoOf = new Map(photoRows.map(p => [p.id, p]));
+  const placementOf = new Map(requestPlacements.map(p => [p.id, p]));
+  return {
+    coachOff: coachOffRows.flatMap(placement => {
+      const photo = photoOf.get(placement.photo_id);
+      return photo?.state === 'kept' ? [{ placement, photo }] : [];
+    }),
+    staff: requests.flatMap(request => {
+      const placement = placementOf.get(request.placement_id);
+      const photo = photoOf.get(request.photo_id);
+      return placement && photo && (request.taken_off_at || isLive(placement)) ? [{ request, placement, photo }] : [];
+    }),
+  };
+}
+
+/** The sidebar count alone, for the club's morning brief: no names, no sizes. */
+export async function clubPhotoInboxCount(orgId: string): Promise<number> {
+  const [waiting, open] = await Promise.all([
+    supabaseAdmin.from('photos').select('id', { count: 'exact', head: true }).eq('org_id', orgId).eq('state', 'waiting'),
+    openDecisions(orgId),
+  ]);
+  if (waiting.error) throw waiting.error;
+  return (waiting.count ?? 0) + open.coachOff.length + open.staff.length;
+}
+
+export async function clubPhotoInbox(orgId: string, viewerId: string): Promise<ClubPhotoInbox> {
+  const [waiting, kept, contact, refusalsRead, open] = await Promise.all([
+    fetchAll<PhotoRow>((from, to) => supabaseAdmin.from('photos').select(PHOTO_COLUMNS).eq('org_id', orgId).eq('state', 'waiting')
+      .order('created_at', { ascending: true }).order('id').range(from, to)),
+    countKeptPhotos(orgId),
+    clubPublicContact(orgId),
+    supabaseAdmin.from('photo_send_refusals').select('id, photo_count').eq('org_id', orgId).is('seen_at', null).limit(500),
+    openDecisions(orgId),
+  ]);
+  if (refusalsRead.error) throw refusalsRead.error;
+
+  // The full-shelf line (mig 563): shown while unseen and the shelf is still full. Once there is room again it has done its
+  // job — the coaches can send — so it is marked seen by whoever looked.
+  let refused = (refusalsRead.data ?? []).reduce((n, r) => n + (r.photo_count as number), 0);
+  if (refused > 0 && kept < PHOTOS_PER_CLUB) {
+    const ids = (refusalsRead.data ?? []).map(r => r.id as string);
+    const { error } = await supabaseAdmin.from('photo_send_refusals').update({ seen_at: new Date().toISOString(), seen_by: viewerId })
+      .in('id', ids).is('seen_at', null);
+    if (error) console.error('[club-photos-club] the full-shelf refusals could not be marked seen:', error.message);
+    refused = 0;
+  }
+
+  const [teams, who, noAnswer] = await Promise.all([
+    photoTeamNames(orgId, [...waiting, ...open.coachOff.map(d => d.photo), ...open.staff.map(d => d.photo)].map(p => p.team_id)),
+    names(orgId, [...waiting.map(p => p.sent_by_user_id), ...open.coachOff.map(d => d.placement.taken_off_by)]),
+    noAnswerCounts(orgId, waiting.flatMap(p => (p.team_id && p.program_year_id ? [{ teamId: p.team_id, programYearId: p.program_year_id }] : []))),
+  ]);
+  const teamOf = (p: PhotoRow) => (p.team_id ? teams.get(p.team_id) ?? null : null);
+
+  // Our staff's requests: a notice while the photo is still up; a take-off waiting on the club's decision.
+  const notices: ClubStaffNotice[] = [];
+  const staffOff: ClubPhotoDecision[] = [];
+  for (const { request, placement, photo } of open.staff) {
+    if (request.taken_off_at) {
+      staffOff.push({ photoId: photo.id, team: teamOf(photo), place: placement.place, who: null, on: orgDayKey(request.taken_off_at) });
+    } else {
+      notices.push({ requestId: request.id, place: placement.place, team: teamOf(photo), deadline: staffDeadline(request.told_at) });
+    }
+  }
+  const coachOff: ClubPhotoDecision[] = open.coachOff.map(({ placement, photo }) => ({
+    photoId: photo.id, team: teamOf(photo), place: placement.place,
+    who: placement.taken_off_by ? who[placement.taken_off_by] ?? null : null, on: orgDayKey(placement.taken_off_at!),
+  }));
+
+  // The groups: one game, tournament or send day within a team, oldest first; the bands follow their oldest group (W4).
+  const groups = new Map<string, ClubPhotoGroup>();
+  for (const p of waiting) {
+    const key = groupKey(p);
+    let g = groups.get(key);
+    if (!g) {
+      g = {
+        key, teamId: p.team_id, programYearId: p.program_year_id, team: teamOf(p), kind: photoEventKind(p),
+        label: p.event_label ?? '', on: p.event_on ?? orgDayKey(p.created_at),
+        firstSentAt: p.created_at, sender: p.sent_by_user_id ? who[p.sent_by_user_id] ?? null : null,
+        noAnswer: p.team_id && p.program_year_id ? noAnswer.get(photoSeasonKey(p.team_id, p.program_year_id)) ?? 0 : 0,
+        photos: [],
+      };
+      groups.set(key, g);
+    }
+    g.photos.push({
+      id: p.id, width: p.width, height: p.height, sentAt: p.created_at, clearAfter: p.clear_after,
+      sender: p.sent_by_user_id ? who[p.sent_by_user_id] ?? null : null,
+    });
+  }
+  const bands = new Map<string, ClubPhotoBand>();
+  for (const g of groups.values()) {
+    const key = g.teamId ?? 'none';
+    let b = bands.get(key);
+    if (!b) { b = { teamId: g.teamId, team: g.team, count: 0, groups: [] }; bands.set(key, b); }
+    b.groups.push(g);
+    b.count += g.photos.length;
+  }
+  return {
+    kept, limit: PHOTOS_PER_CLUB, refused, noEmail: contact === null, notices, coachOff, staffOff,
+    bands: [...bands.values()], waiting: waiting.length,
+  };
+}
+
+/** Who is in a waiting team photo (Look at these): the team's roster that season with each player's answer. */
+export async function clubPhotoPickRoster(orgId: string, teamId: string, programYearId: string): Promise<RosterPhotoAnswer[]> {
+  if (!isUuid(teamId) || !isUuid(programYearId)) return [];
+  return teamPhotoAnswers(orgId, teamId, programYearId);
+}
+
+// ── The pick, and passing on ────────────────────────────────────────────────────────────────────────────────────────
+
+/** Choose a waiting photo (W1): Kept, its label, and for a team photo the whole roster counted but the players unticked. */
+export async function chooseClubPhoto(orgId: string, photoId: string, userId: string, label: PhotoLabel | null, unticked: readonly string[]): Promise<'chosen' | 'gone'> {
+  if (!isUuid(photoId)) return 'gone';
+  const { data, error } = await supabaseAdmin.rpc('photo_choose', {
+    p_org_id: orgId, p_photo_id: photoId, p_user_id: userId, p_label: label, p_unticked: unticked.filter(isUuid),
+  });
+  if (error) throw error;
+  return data === 'chosen' ? 'chosen' : 'gone';
+}
+
+/** Pass on waiting photos (no reason is asked, tab 5). How many were passed. */
+export async function passClubPhotos(orgId: string, photoIds: readonly string[], userId: string): Promise<number> {
+  const ids = [...new Set(photoIds)].filter(isUuid).slice(0, PHOTOS_PER_CLUB);
+  const now = new Date().toISOString();
+  let passed = 0;
+  // In slices: a long list of ids rides in the request's address.
+  for (const slice of chunked(ids)) {
+    const { data, error } = await supabaseAdmin.from('photos')
+      .update({ state: 'passed', decided_by: userId, decided_at: now })
+      .eq('org_id', orgId).eq('state', 'waiting').in('id', slice).select('id');
+    if (error) throw error;
+    passed += data?.length ?? 0;
+  }
+  return passed;
+}
+
+// ── On the site (every photo the club holds that isn't waiting) ─────────────────────────────────────────────────────
+
+/** What a shelf row says under its title. Names only where the club already holds the answer (d2). */
+export type ClubShelfLine =
+  | { kind: 'on_site'; place: PhotoPlace; since: string }
+  | { kind: 'held'; place: PhotoPlace }
+  | { kind: 'held_answer'; name: string; clears: string }
+  | { kind: 'held_coach'; who: string | null; clears: string }
+  | { kind: 'held_staff'; clears: string }
+  | { kind: 'kept'; clears: string }
+  | { kind: 'passed'; clears: string };
+
+export interface ClubShelfRow {
+  id: string; team: string | null; kind: CoachPhotoEventKind; label: string; on: string | null;
+  photoLabel: PhotoLabel | null; chip: ClubPhotoChip; line: ClubShelfLine;
+}
+export interface ClubShelfBand { teamId: string | null; team: string | null; rows: ClubShelfRow[] }
+/** A No that took photos down (d2): the player, the day, how many photos. Kept while any of them is still in Photos. */
+export interface ClubWithdrawn { answerId: string; name: string; first: string; on: string; count: number }
+
+/** Not taken down by anyone and not taken off by a coach: the photo is on its place. */
+const isLive = (p: Pick<PlacementRow, 'taken_down_at' | 'taken_off_at'>): boolean => !p.taken_down_at && !p.taken_off_at;
+
+/** Each photo's latest placement: what its row says. */
+function latestPlacements(rows: readonly PlacementRow[]): Map<string, PlacementRow> {
+  const out = new Map<string, PlacementRow>();
+  for (const p of [...rows].sort((a, b) => b.chosen_at.localeCompare(a.chosen_at))) if (!out.has(p.photo_id)) out.set(p.photo_id, p);
+  return out;
+}
+
+async function placementsOf(orgId: string, photoIds: readonly string[]): Promise<PlacementRow[]> {
+  return fetchAllIn<PlacementRow>(photoIds, (ids, from, to) => supabaseAdmin.from('photo_placements').select(PLACEMENT_COLUMNS)
+    .eq('org_id', orgId).in('photo_id', ids).order('id').range(from, to));
+}
+
+const clearsOn = (clearAfter: string) => orgDayKey(clearAfter);
+
+function shelfLine(
+  photo: PhotoRow, pl: PlacementRow | undefined, showing: boolean, named: Map<string, { name: string }>, who: Record<string, string>,
+): { chip: ClubPhotoChip; line: ClubShelfLine } {
+  const clears = clearsOn(photo.clear_after);
+  if (photo.state === 'passed') return { chip: 'passed', line: { kind: 'passed', clears } };
+  if (pl && isLive(pl)) {
+    return showing
+      ? { chip: 'on_site', line: { kind: 'on_site', place: pl.place, since: orgDayKey(pl.chosen_at) } }
+      : { chip: 'held', line: { kind: 'held', place: pl.place } };
+  }
+  if (pl && !pl.taken_down_at && pl.taken_off_at) {
+    return { chip: 'held', line: { kind: 'held_coach', who: pl.taken_off_by ? who[pl.taken_off_by] ?? null : null, clears } };
+  }
+  if (pl?.taken_down_source === 'answer') {
+    const n = pl.taken_down_answer_id ? named.get(pl.taken_down_answer_id) : undefined;
+    return { chip: 'held', line: n ? { kind: 'held_answer', name: n.name, clears } : { kind: 'kept', clears } };
+  }
+  if (pl?.taken_down_source === 'platform') return { chip: 'held', line: { kind: 'held_staff', clears } };
+  return { chip: 'kept', line: { kind: 'kept', clears } };
+}
+
+export async function clubPhotoShelf(orgId: string): Promise<{ bands: ClubShelfBand[]; withdrawn: ClubWithdrawn[] }> {
+  const photos = await fetchAll<PhotoRow>((from, to) => supabaseAdmin.from('photos').select(PHOTO_COLUMNS).eq('org_id', orgId)
+    .in('state', ['kept', 'passed']).order('created_at', { ascending: false }).order('id').range(from, to));
+  const placements = latestPlacements(await placementsOf(orgId, photos.map(p => p.id)));
+  const live = photos.filter(p => p.state === 'kept').flatMap(p => {
+    const pl = placements.get(p.id);
+    return pl && isLive(pl) ? [{ photoId: p.id, place: pl.place }] : [];
+  });
+  const answerIds = [...placements.values()].filter(p => p.taken_down_source === 'answer' && p.taken_down_answer_id).map(p => p.taken_down_answer_id!);
+  const [showing, named, teams, who] = await Promise.all([
+    photosShowingNow(orgId, live),
+    answersNaming(orgId, answerIds),
+    photoTeamNames(orgId, photos.map(p => p.team_id)),
+    names(orgId, [...placements.values()].map(p => p.taken_off_by)),
+  ]);
+  const bands = new Map<string, ClubShelfBand>();
+  const withdrawn = new Map<string, ClubWithdrawn>();
+  for (const p of photos) {
+    const pl = placements.get(p.id);
+    const { chip, line } = shelfLine(p, pl, showing.has(p.id), named, who);
+    const key = p.team_id ?? 'none';
+    let b = bands.get(key);
+    if (!b) { b = { teamId: p.team_id, team: p.team_id ? teams.get(p.team_id) ?? null : null, rows: [] }; bands.set(key, b); }
+    b.rows.push({
+      id: p.id, team: b.team, kind: photoEventKind(p),
+      label: p.event_label ?? '', on: p.event_on ?? orgDayKey(p.created_at), photoLabel: p.label, chip, line,
+    });
+    if (line.kind === 'held_answer' && pl?.taken_down_answer_id) {
+      const n = named.get(pl.taken_down_answer_id)!;
+      const w = withdrawn.get(pl.taken_down_answer_id) ?? { answerId: pl.taken_down_answer_id, name: n.name, first: n.first, on: n.on, count: 0 };
+      w.count += 1;
+      withdrawn.set(pl.taken_down_answer_id, w);
+    }
+  }
+  // Teams by name, then No team last; the No that is newest first.
+  const ordered = [...bands.values()].sort((a, b) => (a.team === null ? 1 : b.team === null ? -1 : a.team.localeCompare(b.team, 'en-CA', { numeric: true })));
+  return { bands: ordered, withdrawn: [...withdrawn.values()].sort((a, b) => b.on.localeCompare(a.on)) };
+}
+
+// ── One photo's window ──────────────────────────────────────────────────────────────────────────────────────────────
+
+export type ClubPhotoStatus =
+  | { kind: 'waiting' }
+  | { kind: 'on_site'; place: PhotoPlace; since: string }
+  /** Placed, but the rule says no now: who holds it, by name (Q5). */
+  | { kind: 'held'; place: PhotoPlace; since: string }
+  | { kind: 'off_answer'; since: string; name: string | null }
+  | { kind: 'off_coach'; since: string; who: string | null }
+  | { kind: 'off_staff'; since: string; urgent: boolean }
+  | { kind: 'off_club'; since: string }
+  | { kind: 'kept' }
+  | { kind: 'passed' };
+
+export interface ClubPhotoHold { name: string; why: 'no_answer' | 'said_no' | 'left_team' }
+
+export interface ClubPhotoDetail {
+  id: string; teamId: string | null; team: string | null; kind: CoachPhotoEventKind; label: string;
+  on: string | null; photoLabel: PhotoLabel | null; sender: string | null; sentOn: string; width: number; height: number;
+  clears: string; status: ClubPhotoStatus; holds: ClubPhotoHold[];
+  /** Our staff told the club a parent asked for it to come down (and haven't put it back): it can't go back by the club's hand. */
+  told: boolean;
+  /** What the window offers (the server checks each again). */
+  can: { chooseAgain: boolean; takeDown: boolean; keep: boolean; delete: boolean };
+}
+
+/** Does the window offer Choose it again? A kept photo that was placed and came off, by anyone's hand but our staff's (Q6d: a
+ *  photo our staff took off never goes back by the club's hand). The window and the action both ask this. */
+const chooseAgainOpen = (state: PhotoRow['state'], pl: PlacementRow | undefined): boolean =>
+  state === 'kept' && !!pl && !isLive(pl) && !(pl.taken_down_at && pl.taken_down_source === 'platform');
+
+/** Who holds a chosen team photo back now, by name (the counted subjects whose answer isn't Yes; a player who left keeps holding). */
+async function holdsOf(orgId: string, photoId: string): Promise<ClubPhotoHold[]> {
+  const { data, error } = await supabaseAdmin.from('photo_subjects').select('roster_player_id')
+    .eq('photo_id', photoId).eq('org_id', orgId).is('unticked_at', null);
+  if (error) throw error;
+  const ids = (data ?? []).map(s => s.roster_player_id as string | null);
+  const places = await photoPlacesById(orgId, ids.filter((i): i is string => !!i));
+  const answers = await rosterPhotoAnswers(orgId, places);
+  const holds: ClubPhotoHold[] = answers.filter(a => a.answer !== 'yes')
+    .map(a => ({ name: a.name, why: a.answer === 'no' ? 'said_no' as const : 'no_answer' as const }));
+  const gone = ids.length - places.length;
+  for (let i = 0; i < gone; i += 1) holds.push({ name: '', why: 'left_team' });
+  return holds.sort((a, b) => a.name.localeCompare(b.name, 'en-CA', { sensitivity: 'base' }));
+}
+
+export async function clubPhotoDetail(orgId: string, photoId: string): Promise<ClubPhotoDetail | null> {
+  if (!isUuid(photoId)) return null;
+  const { data, error } = await supabaseAdmin.from('photos').select(PHOTO_COLUMNS).eq('org_id', orgId).eq('id', photoId).maybeSingle();
+  if (error) throw error;
+  const photo = data as PhotoRow | null;
+  if (!photo || photo.state === 'removed') return null;
+  const [rows, requests] = await Promise.all([
+    placementsOf(orgId, [photoId]),
+    supabaseAdmin.from('photo_staff_requests').select(REQUEST_COLUMNS).eq('org_id', orgId).eq('photo_id', photoId),
+  ]);
+  if (requests.error) throw requests.error;
+  const pl = latestPlacements(rows).get(photoId);
+  const request = ((requests.data ?? []) as RequestRow[]).find(r => r.placement_id === pl?.id);
+  const [teams, who, showing] = await Promise.all([
+    photoTeamNames(orgId, [photo.team_id]),
+    names(orgId, [photo.sent_by_user_id, pl?.taken_off_by ?? null]),
+    pl && isLive(pl) ? photosShowingNow(orgId, [{ photoId, place: pl.place }]) : Promise.resolve(new Set<string>()),
+  ]);
+  let status: ClubPhotoStatus;
+  if (photo.state === 'waiting') status = { kind: 'waiting' };
+  else if (photo.state === 'passed') status = { kind: 'passed' };
+  else if (!pl) status = { kind: 'kept' };
+  else if (isLive(pl)) {
+    status = showing.has(photoId) ? { kind: 'on_site', place: pl.place, since: orgDayKey(pl.chosen_at) } : { kind: 'held', place: pl.place, since: orgDayKey(pl.chosen_at) };
+  } else if (!pl.taken_down_at) status = { kind: 'off_coach', since: orgDayKey(pl.taken_off_at!), who: pl.taken_off_by ? who[pl.taken_off_by] ?? null : null };
+  else if (pl.taken_down_source === 'platform') status = { kind: 'off_staff', since: orgDayKey(pl.taken_down_at), urgent: request?.urgent === true };
+  else if (pl.taken_down_source === 'answer') {
+    const n = pl.taken_down_answer_id ? (await answersNaming(orgId, [pl.taken_down_answer_id])).get(pl.taken_down_answer_id) : undefined;
+    status = { kind: 'off_answer', since: orgDayKey(pl.taken_down_at), name: n?.name ?? null };
+  } else status = { kind: 'off_club', since: orgDayKey(pl.taken_down_at) };
+
+  // Our staff told the club a parent asked for it to come down: it never goes back by the club's hand.
+  const told = ((requests.data ?? []) as RequestRow[]).some(r => !r.put_back_at);
+  const chooseAgain = !told && chooseAgainOpen(photo.state, pl);
+  // A held photo's window names who holds it; one off the site says it waits while anyone in it isn't Yes.
+  const holds = photo.team_id && (status.kind === 'held' || chooseAgain) ? await holdsOf(orgId, photoId) : [];
+  const staffDown = status.kind === 'off_staff';
+  return {
+    id: photo.id, teamId: photo.team_id, team: photo.team_id ? teams.get(photo.team_id) ?? null : null,
+    kind: photoEventKind(photo), label: photo.event_label ?? '',
+    on: photo.event_on, photoLabel: photo.label, sender: photo.sent_by_user_id ? who[photo.sent_by_user_id] ?? null : null,
+    sentOn: orgDayKey(photo.created_at), width: photo.width, height: photo.height, clears: clearsOn(photo.clear_after), status, holds, told,
+    can: {
+      chooseAgain,
+      takeDown: status.kind === 'on_site' || status.kind === 'held',
+      keep: status.kind === 'off_coach' || (staffDown && !!request && !request.club_settled_at),
+      delete: true,
+    },
+  };
+}
+
+// ── Take-down, Choose it again, keep, delete ────────────────────────────────────────────────────────────────────────
+
+/** The club takes a photo down (D1): off its place at once, kept in Photos; 12 months count from now. False when not live. */
+export async function takeClubPhotoDown(orgId: string, photoId: string, userId: string): Promise<boolean> {
+  if (!isUuid(photoId)) return false;
+  const { data, error } = await supabaseAdmin.from('photo_placements')
+    .update({ taken_down_at: new Date().toISOString(), taken_down_source: 'club', taken_down_by: userId })
+    .eq('org_id', orgId).eq('photo_id', photoId).is('taken_down_at', null).is('taken_off_at', null).select('id');
+  if (error) throw error;
+  if (!data || data.length === 0) return false;
+  await restartPhotoClock(photoId);
+  return true;
+}
+
+/** Choose it again: back on the place it last had (F3: the slot's photo now goes back to Kept). The database refuses a photo
+ *  someone in it hasn't said Yes to ('held'), and one our staff told the club about ('refused'). */
+export async function chooseClubPhotoAgain(orgId: string, photoId: string, userId: string): Promise<'placed' | 'gone' | 'refused' | 'held'> {
+  if (!isUuid(photoId)) return 'gone';
+  const [photoRead, placements] = await Promise.all([
+    supabaseAdmin.from('photos').select('state').eq('org_id', orgId).eq('id', photoId).maybeSingle<{ state: PhotoRow['state'] }>(),
+    placementsOf(orgId, [photoId]),
+  ]);
+  if (photoRead.error) throw photoRead.error;
+  if (!photoRead.data || photoRead.data.state === 'removed') return 'gone';
+  // The database holds the other two refusals (a photo we told the club about, a player who isn't Yes).
+  if (!chooseAgainOpen(photoRead.data.state, latestPlacements(placements).get(photoId))) return 'refused';
+  const { data, error } = await supabaseAdmin.rpc('photo_place', { p_org_id: orgId, p_photo_id: photoId, p_user_id: userId });
+  if (error) throw error;
+  return data === 'placed' ? 'placed' : data === 'held' ? 'held' : data === 'told' ? 'refused' : 'gone';
+}
+
+/** Keep a photo a coach or our staff took off (it leaves To look at, stays in Photos). */
+export async function keepClubPhoto(orgId: string, photoId: string, userId: string): Promise<boolean> {
+  if (!isUuid(photoId)) return false;
+  const now = new Date().toISOString();
+  const [coach, staff] = await Promise.all([
+    supabaseAdmin.from('photo_placements').update({ taken_down_at: now, taken_down_source: 'club', taken_down_by: userId })
+      .eq('org_id', orgId).eq('photo_id', photoId).is('taken_down_at', null).not('taken_off_at', 'is', null).select('id'),
+    supabaseAdmin.from('photo_staff_requests').update({ club_settled_at: now, club_settled_by: userId })
+      .eq('org_id', orgId).eq('photo_id', photoId).not('taken_off_at', 'is', null).is('club_settled_at', null).select('id'),
+  ]);
+  if (coach.error) throw coach.error;
+  if (staff.error) throw staff.error;
+  return (coach.data?.length ?? 0) + (staff.data?.length ?? 0) > 0;
+}
+
+/**
+ * Delete a photo for good (D1): removed, which takes it off every place, queues its file for removal (mig 559's trigger) and
+ * keeps the row so its sender reads "Removed by the club on …". Our staff's request for it is settled with it.
+ */
+export async function deleteClubPhoto(orgId: string, photoId: string, userId: string): Promise<boolean> {
+  if (!isUuid(photoId)) return false;
+  const now = new Date().toISOString();
+  const { data, error } = await supabaseAdmin.from('photos').update({ state: 'removed', removed_by: userId, removed_at: now })
+    .eq('org_id', orgId).eq('id', photoId).neq('state', 'removed').select('id');
+  if (error) throw error;
+  if (!data || data.length === 0) return false;
+  const { error: settleError } = await supabaseAdmin.from('photo_staff_requests').update({ club_settled_at: now, club_settled_by: userId })
+    .eq('org_id', orgId).eq('photo_id', photoId).is('club_settled_at', null).not('taken_off_at', 'is', null);
+  if (settleError) console.error('[club-photos-club] a deleted photo\'s staff request could not be settled:', settleError.message);
+  return true;
+}
+
+// ── The club's own upload ───────────────────────────────────────────────────────────────────────────────────────────
+
+export type ClubUploadResult = { ok: true; photoId: string } | { ok: false; reason: 'full' | 'unreadable' | 'bad_from' | 'bad_team' | 'failed' };
+
+/**
+ * One of the club's own photos onto the shelf. Under NO team it carries the "nobody can be recognized" tick (MUST-FIX 5) and is
+ * Kept at once (nobody is in it, so there is no pick); it is what the banner may use (F2). Under a team it carries the sender's
+ * tick and waits in To look at, where the club says who is in it — it follows that team's answers. Re-saved through the one
+ * helper; one photo per request; the window's own id is the photo's id, so Try again never stores one twice.
+ */
+export async function uploadClubPhoto(input: {
+  orgId: string; userId: string; bytes: ArrayBuffer; clientKey: string;
+  file: { kind: 'none' } | { kind: 'team'; teamId: string; from: string };
+}): Promise<ClubUploadResult> {
+  if (!isUuid(input.clientKey)) return { ok: false, reason: 'failed' };
+  const { data: already, error: alreadyError } = await supabaseAdmin.from('photos').select('org_id').eq('id', input.clientKey).maybeSingle();
+  if (alreadyError) return { ok: false, reason: 'failed' };
+  if (already) return already.org_id === input.orgId ? { ok: true, photoId: input.clientKey } : { ok: false, reason: 'failed' };
+  if ((await countKeptPhotos(input.orgId)) >= PHOTOS_PER_CLUB) return { ok: false, reason: 'full' };
+
+  let filed: { teamId: string; programYearId: string; repTeamEventId: string | null; registrationId: string | null; label: string; on: string } | null = null;
+  if (input.file.kind === 'team') {
+    const team = (await clubPhotoTeams(input.orgId)).find(t => t.id === (input.file as { teamId: string }).teamId);
+    if (!team) return { ok: false, reason: 'bad_team' };
+    const from = await resolveFrom(input.orgId, team.id, team.programYearId, input.file.from);
+    if (!from) return { ok: false, reason: 'bad_from' };
+    filed = { teamId: team.id, programYearId: team.programYearId, ...from };
+  }
+
+  const saved = await savePhotoFile(input.orgId, input.clientKey, input.bytes);
+  if (!saved.ok) return { ok: false, reason: saved.reason === 'upload_failed' ? 'failed' : 'unreadable' };
+  const now = new Date().toISOString();
+  const row = filed
+    ? {
+      team_id: filed.teamId, program_year_id: filed.programYearId, rep_team_event_id: filed.repTeamEventId,
+      tournament_registration_id: filed.registrationId, event_label: filed.label, event_on: filed.on,
+      sender_tick_at: now, sender_tick_version: PHOTO_SENDER_TICK_VERSION, state: 'waiting',
+    }
+    : {
+      event_on: tournamentToday(), no_one_recognizable_at: now, no_one_recognizable_by: input.userId,
+      no_one_recognizable_version: PHOTO_NO_ONE_RECOGNIZABLE_VERSION, state: 'kept', decided_by: input.userId, decided_at: now,
+    };
+  const { error } = await supabaseAdmin.from('photos').insert({
+    id: input.clientKey, org_id: input.orgId, sent_by_user_id: input.userId,
+    storage_path: saved.storagePath, width: saved.width, height: saved.height, ...row,
+  });
+  if (error) {
+    console.error('[club-photos-club] an uploaded photo could not be recorded:', error.message);
+    await discardPhotoFile(saved.storagePath);
+    return { ok: false, reason: 'failed' };
+  }
+  return { ok: true, photoId: input.clientKey };
+}
+
+/** The storage path of any photo the club holds (not removed), for the club's own thumbnails and windows. */
+export async function clubPhotoFile(orgId: string, photoId: string): Promise<{ storagePath: string } | null> {
+  if (!isUuid(photoId)) return null;
+  const { data, error } = await supabaseAdmin.from('photos').select('storage_path, state').eq('org_id', orgId).eq('id', photoId)
+    .maybeSingle<{ storage_path: string; state: string }>();
+  if (error || !data || data.state === 'removed') return null;
+  return { storagePath: data.storage_path };
+}

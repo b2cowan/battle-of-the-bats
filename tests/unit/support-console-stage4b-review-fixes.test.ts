@@ -53,7 +53,7 @@ describe('a failed read is said, never read as "not a free-time portal"', () => 
   it('the portal record holds back its status and its cancel and delete doors', () => {
     assert.match(readCode('app/platform-admin/orgs/[id]/page.tsx'), /\.catch\(\(\) => \{ portalReadFailed = true; return null; \}\)/);
     const record = readCode('app/platform-admin/orgs/[id]/ClubRecord.tsx');
-    assert.match(record, /\{!props\.portalReadFailed && \(canCancel \|\| can\.delete\) && \(/);
+    assert.match(record, /\{!props\.portalReadFailed && \(canCancel \|\| can\.delete \|\| photoDoor\) && \(/);
     assert.match(record, /Status unread/);
   });
 });

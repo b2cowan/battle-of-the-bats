@@ -251,14 +251,18 @@ describe('the answers’ words have one home with a version (P5)', () => {
     // The pin hashes the sentence with its slot named; the type takes a number.
     W.photoQuestionLine({ kind: 'tryout', team: '{team}', year: '{year}' as unknown as number }),
     W.PHOTO_TRYOUT_NOTE,
+    // 3E (A7): the roster question "Copy the question" copies, with /legal's optional paragraph and the reply line.
+    W.photoQuestionLine({ kind: 'roster', team: '{team}', year: '{year}' as unknown as number }),
+    W.photoRosterOptional('{Club}'),
+    W.PHOTO_ROSTER_REPLY,
   ].join('|');
   const PINS: Record<string, [string, string, string]> = {
-    question: [W.PHOTO_QUESTION_VERSION, '2026-11-27', pin(question)],
+    question: [W.PHOTO_QUESTION_VERSION, '2026-11-28', pin(question)],
     senderTick: [W.PHOTO_SENDER_TICK_VERSION, '2026-11-27', pin(W.PHOTO_SENDER_TICK)],
     noOneRecognizable: [W.PHOTO_NO_ONE_RECOGNIZABLE_VERSION, '2026-11-27', pin(W.PHOTO_NO_ONE_RECOGNIZABLE)],
   };
   const EXPECTED: Record<string, string> = {
-    question: '0c55835942cf26d8',
+    question: '93fe3434eebf347b',
     senderTick: 'a1d69ab29bd46f22',
     noOneRecognizable: '486dc7f7976ac795',
   };
@@ -387,5 +391,112 @@ describe('the coach’s send (Session 3D)', () => {
       assert.doesNotMatch(src, /from ['"]next\/image['"]/, `${f} imports next/image`);
       for (const m of src.matchAll(/alt=\{?["'`]([^"'`]*)["'`]/g)) assert.match(m[1], /^(Photo|)$/, `${f}: alt text "${m[1]}"`);
     }
+  });
+});
+
+// ── The club's side (Session 3E) ──────────────────────────────────────────────────────────────────────────────────────
+describe('the club’s side (Session 3E)', () => {
+  const CLUB_ROUTES = [
+    'app/api/admin/photos/route.ts',
+    'app/api/admin/photos/[photoId]/route.ts',
+    'app/api/admin/photos/answers/route.ts',
+    'app/api/admin/photos/roster/route.ts',
+    'app/api/admin/photos/upload/route.ts',
+  ];
+  it('every club photo route passes the one door: the switch, then News and Photos on a plan with the public site', () => {
+    const door = readCode('lib/club-photos-route.ts');
+    assert.match(door, /clubPhotosOn\(\)/);
+    assert.match(door, /opensClubPhotos\(ctx, ctx\.org\)/);
+    for (const f of CLUB_ROUTES) {
+      const src = readCode(f);
+      for (const handler of src.matchAll(/export const (GET|POST) = withObservability\(async \(req[^)]*\)[^{]*\{([\s\S]*?)\n\}, \{ route/g)) {
+        assert.match(handler[2], /await clubPhotoRoute\(req/, `${f} ${handler[1]} skips the door`);
+      }
+    }
+  });
+  it('only owners and admins record a written answer or change (/legal S2), never the holder alone', () => {
+    const access = readCode('lib/club-photos-access.ts');
+    assert.match(access, /\(member\.role === 'owner' \|\| member\.role === 'admin'\) && opensClubPhotos/);
+    assert.match(readCode('app/api/admin/photos/answers/route.ts'), /export const POST[\s\S]*clubPhotoRoute\(req, \{ record: true \}\)/);
+  });
+  it('the holder never receives a parent’s name or email: the history gets them only for someone who records', () => {
+    assert.match(readCode('app/api/admin/photos/answers/route.ts'), /playerPhotoAnswerHistory\(ctx\.org\.id, team\.id, team\.programYearId, player, records\)/);
+    assert.match(functionBody(readCode(ANSWERS), 'playerPhotoAnswerHistory'), /from: withContact && /);
+  });
+  it('the Answers list reads the roster only — a tryout applicant is never listed (the 3C switch-on gate, T1)', () => {
+    const body = functionBody(readCode(ANSWERS), 'photoRoster');
+    assert.match(body, /from\('rep_roster_players'\)/);
+    assert.match(body, /\.in\('status', \['active', 'callup'\]\)/);
+  });
+  it('the T1 words: the tryout note and the upcoming Privacy Policy both say "while the team is being picked"', () => {
+    assert.match(W.PHOTO_TRYOUT_NOTE, /never see it while the team is being picked\.$/);
+    assert.match(readSource('lib/legal-documents/privacy/2027-01-11.md').replace(/\s+/g, ' '), /never see the answer given on the tryout form while the team is being picked/);
+  });
+  it('Q6f: a photo our staff took off clears after 90 days, and the upcoming Privacy Policy says so', () => {
+    assert.match(readSource('lib/legal-documents/privacy/2027-01-11.md').replace(/\s+/g, ' '), /A photo our staff took off because a parent asked us to take it down is deleted \*\*90 days\*\* after it was taken off/);
+    assert.match(read('supabase/migrations/566_a_club_looks_at_its_photos.sql'), /photo_staff_take_off[\s\S]*LEAST\(clear_after, now\(\) \+ interval '90 days'\)/);
+  });
+  it('a recorded No takes the photos it holds down in the database, so a later Yes never brings one back by itself (Q3)', () => {
+    const mig = read('supabase/migrations/566_a_club_looks_at_its_photos.sql');
+    assert.match(mig, /CREATE TRIGGER photo_answers_no_takes_photos_down AFTER INSERT ON public\.photo_answers\s+FOR EACH ROW WHEN \(NEW\.answer = 'no'\)/);
+    assert.match(mig, /taken_down_source = 'answer'/);
+    assert.match(mig, /clear_after = LEAST\(clear_after, now\(\) \+ interval '90 days'\)\s+WHERE id = ANY \(v_down\)/);
+  });
+  it('the club can never put back a photo our staff took off (Q6d)', () => {
+    const club = readCode('lib/club-photos-club.ts');
+    assert.match(club, /const chooseAgainOpen = [\s\S]{0,200}state === 'kept' && !!pl && !isLive\(pl\) && !\(pl\.taken_down_at && pl\.taken_down_source === 'platform'\);/);
+    // The window offers it and the action refuses it by the one answer.
+    assert.match(club, /const chooseAgain = !told && chooseAgainOpen\(photo\.state, pl\);/);
+    assert.match(functionBody(club, 'chooseClubPhotoAgain'), /if \(!chooseAgainOpen\([\s\S]*?\)\) return 'refused';[\s\S]*rpc\('photo_place'/);
+  });
+  it('our staff’s door never reaches the answers, directly or through another module', () => {
+    const doors = SOURCE.filter(f => f === 'lib/club-photos-staff.ts' || f.startsWith('app/api/platform-admin/orgs/[id]/photos/'));
+    assert.ok(doors.length >= 3, 'the module and its two routes');
+    for (const f of doors) assert.equal(reachableFrom(f).has(ANSWERS), false, f + ' reaches the answers');
+  });
+  it('a held photo is never placed, and a photo we told the club about never goes back by the club’s hand (/review 3E)', () => {
+    const mig = read('supabase/migrations/566_a_club_looks_at_its_photos.sql');
+    const place = mig.slice(mig.indexOf('CREATE OR REPLACE FUNCTION public.photo_place('), mig.indexOf('photo_staff_take_off(): step two'));
+    assert.match(place, /IF NOT COALESCE\(p_staff, false\)\s+AND EXISTS \(SELECT 1 FROM photo_staff_requests r WHERE r\.photo_id = p_photo_id AND r\.put_back_at IS NULL\) THEN\s+RETURN 'told';/);
+    assert.match(place, /photo_effective_answer\(s\.roster_player_id\) IS DISTINCT FROM 'yes'\)\)\) THEN\s+RETURN 'held';/);
+    // Both refusals come before anything is written.
+    assert.ok(place.indexOf("RETURN 'held';") < place.indexOf('INSERT INTO photo_placements'), 'refused before the placement');
+    assert.match(place, /WHERE id IN \(SELECT photo_id FROM off\) AND id <> p_photo_id/, 'the replaced photo’s clock restarts');
+    // Only our put-back says it is staff.
+    const callers = SOURCE.filter(f => /p_staff: true/.test(read(f)));
+    assert.deepEqual(callers, ['lib/club-photos-staff.ts']);
+    assert.match(functionBody(readCode('lib/club-photos-staff.ts'), 'putBack'), /p_staff: true/);
+  });
+  it('a failed urgent take-off is undone and said, never read as done', () => {
+    const tell = functionBody(readCode('lib/club-photos-staff.ts'), 'tellClub');
+    assert.match(tell, /if \(offError\) \{[\s\S]*?\.delete\(\)[\s\S]*?\.is\('taken_off_at', null\)[\s\S]*?return refuse\(500/);
+  });
+  it('every pick, untick, take-down and delete keeps who and when', () => {
+    const mig = read('supabase/migrations/566_a_club_looks_at_its_photos.sql');
+    assert.match(mig, /SET unticked_at = now\(\), unticked_by = p_user_id/);
+    assert.match(mig, /decided_by = p_user_id, decided_at = now\(\)/);
+    const club = readCode('lib/club-photos-club.ts');
+    assert.match(functionBody(club, 'takeClubPhotoDown'), /taken_down_at: new Date\(\)\.toISOString\(\), taken_down_source: 'club', taken_down_by: userId/);
+    assert.match(functionBody(club, 'deleteClubPhoto'), /state: 'removed', removed_by: userId, removed_at: now/);
+  });
+  it('the club’s photos stream through the photo route’s one answer (no-store, noindex, one not-found)', () => {
+    const src = readCode('app/api/admin/photos/[photoId]/route.ts');
+    assert.match(src, /servePhoto\(photoId, \{ photoToServe: id => clubPhotoFile\(door\.ctx\.org\.id, id\), readPhoto \}\)/);
+    assert.match(src, /if \(door\.error\) return photoNotFound\(\);/);
+  });
+  it('the club’s screens draw a photo with a plain <img>, never a name in its alt text, and email nobody', () => {
+    for (const f of SOURCE.filter(x => x.startsWith('components/admin/kit/club/photos/') || x === 'lib/club-photos-club.ts')) {
+      const src = read(f);
+      assert.doesNotMatch(src, /from ['"]next\/image['"]/, `${f} imports next/image`);
+      assert.doesNotMatch(src, /sendEmail|resend|nodemailer|lib\/email/i, `${f} reaches an email sender (W4: nobody is emailed about photos)`);
+      for (const m of src.matchAll(/alt=\{?["'`]([^"'`]*)["'`]/g)) assert.equal(m[1], '', `${f}: alt text "${m[1]}"`);
+    }
+  });
+  it('a club upload under no team needs the "nobody can be recognized" tick; under a team, the sender’s tick', () => {
+    const route = readCode('app/api/admin/photos/upload/route.ts');
+    assert.match(route, /form\.get\('tick'\) !== 'yes'/);
+    const body = functionBody(readCode('lib/club-photos-club.ts'), 'uploadClubPhoto');
+    assert.match(body, /no_one_recognizable_version: PHOTO_NO_ONE_RECOGNIZABLE_VERSION/);
+    assert.match(body, /sender_tick_version: PHOTO_SENDER_TICK_VERSION, state: 'waiting'/);
   });
 });

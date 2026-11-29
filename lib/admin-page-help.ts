@@ -124,6 +124,9 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   schedules: org(['club-schedules'], 'Schedules', 'club-schedules-t-list'),
   schedule: org(['club-schedules'], 'Schedule', 'club-schedules-t-page'),
   'public-site': org(['public-site-editor'], 'Public site'),
+  // Club Website Stage 3, 3E: with the photo switch on, the Public site is two tabs (Site editor · Photos).
+  'public-site/editor': org(['public-site-editor'], 'Site editor'),
+  'public-site/photos': org(['club-site-photos', 'club-site-photos-answers', 'club-site-photos-take-down'], 'Photos'),
   billing: org(['club-plan-and-billing'], 'Plan & billing'),
   notifications: org(['notifications-audit'], 'Notifications', 'notifications-audit-t-notifications'),
 };

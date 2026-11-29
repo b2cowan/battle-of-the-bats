@@ -1,0 +1,729 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Club photos, the club’s side (3E)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;650;700&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: sticky numbered tabs, one decision per tab; true-size product frames on a neutral desk, today's capture beside the drawing. */
+:root{
+  --pg:#eef0f2; --pg-card:#fff; --pg-ink:#1a1e24; --pg-soft:#566070; --pg-line:#d6dbe2; --pg-acc:#2f5bd3; --desk:#d9dde3; --pg-rec:#e7edfb; --pg-warn:#9a3412;
+  /* product frames keep the product's own light colours in both page themes */
+  --card:#fff; --paper:#F8F4ED; --ink:#241E15; --sec:#4A4235; --ter:#615A54; --olive:#57651E; --olive-soft:#E6EBCF;
+  --line:rgba(70,55,30,.12); --line2:rgba(70,55,30,.20); --warn:#835006; --bad:#9B2C1F; --lime:#D9F99D; --onlime:#0f1123;
+  --cg:#F6F5F2; --cc:#fff; --ct:#1F1B16; --cd:#6F675B; --cl:#E4E0D8; --club:#1F5E6B; --gold:#C9A227; --onclub:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;color-scheme:dark}}
+:root[data-theme="dark"]{--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--pg);color:var(--pg-ink);font:14px/1.55 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pg);z-index:10}
+.wrap{max-width:2040px;margin:0 auto;padding-block:0 48px}
+header{padding-block:18px 8px}
+h1{font-size:20px;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--pg-soft);max-width:80ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--pg);z-index:9;padding-block:8px;border-bottom:1px solid var(--pg-line)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:600 13px Inter,sans-serif;padding:7px 11px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--pg-acc);border-color:var(--pg-acc);color:var(--pg-card)}
+.viewrow{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:8px;font-size:12px;color:var(--pg-soft)}
+.track{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--pg-line);border-radius:18px;background:var(--pg-card)}
+.track button{border:0;background:none;color:var(--pg-soft);font:600 12px Inter,sans-serif;padding:5px 11px;border-radius:999px;cursor:pointer}
+.track button[aria-pressed="true"]{background:var(--pg-rec);color:var(--pg-ink)}
+section{padding-top:16px}
+h2{font-size:17px;margin:0 0 6px;text-wrap:balance}
+h3.sub{font-size:14px;margin:22px 0 8px;text-wrap:balance}
+.say{max-width:80ch;margin:0 0 12px}
+.say.soft{color:var(--pg-soft)}
+.pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:18px}
+.spec{min-width:0;max-width:100%}
+.cap{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--pg-soft);margin:0 0 6px}
+.cap .tag{font:700 10px 'IBM Plex Mono',monospace;border-radius:4px;padding:1px 5px;margin-left:6px;border:1px solid currentColor;cursor:pointer;background:none;color:inherit;text-transform:uppercase;letter-spacing:.05em}
+.cap .tag.new{color:#1f7a3a}.cap .tag.chg{color:#9a5b00}.cap .tag.same{color:var(--pg-soft)}.cap .tag.code{color:#6b3fb5}
+.desk{background:var(--desk);border-radius:10px;padding:12px;overflow-x:auto;max-width:100%}
+.shot{display:block;max-width:none;border-radius:6px}
+.shotbox{max-height:820px;overflow:auto;border-radius:6px;background:#fff}
+.note{max-width:80ch;background:var(--pg-card);border:1px solid var(--pg-line);border-left:3px solid var(--pg-acc);border-radius:0 8px 8px 0;padding:10px 14px;margin:0 0 14px}
+.note.warn{border-left-color:var(--pg-warn)}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+table.facts{border-collapse:collapse;max-width:1100px;width:100%;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:8px;overflow:hidden;font-size:13px}
+table.facts th,table.facts td{text-align:left;vertical-align:top;padding:7px 10px;border-top:1px solid var(--pg-line)}
+table.facts th{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--pg-soft);border-top:0}
+.tblwrap{overflow-x:auto;max-width:100%;margin-bottom:14px}
+code{font:500 12px 'IBM Plex Mono',monospace}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--pg-acc);outline-offset:1px}
+
+/* ── product: phones ── */
+.phone{width:402px;height:844px;border-radius:24px;border:6px solid #20242b;overflow:hidden;background:var(--cg);display:flex;flex-direction:column;position:relative}
+.phone.short{height:auto;max-height:844px}
+.phone .scr{flex:1;overflow-y:auto}
+
+/* ── product: the public club site (Kestrel Bay, teal and gold, Classic type) ── */
+.pub{width:1280px;background:var(--cg);color:var(--ct);font:15px/1.45 Inter,sans-serif}
+.phone .pub{width:100%}
+.ph-head{background:var(--club);color:var(--onclub);border-bottom:3px solid var(--gold);display:flex;align-items:center;gap:28px;padding:14px 32px}
+.ph-head .lg{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;flex:0 0 auto}
+.ph-head .lg i{width:14px;height:14px;border:2px solid #fff;transform:rotate(45deg);display:block}
+.ph-head b{display:block;font:700 22px/1.1 'Barlow Condensed',sans-serif}
+.ph-head small{display:block;font-size:11.5px;font-weight:600;opacity:.95}
+.ph-head nav{display:flex;gap:22px;font-weight:600}
+.ph-head nav span.on{border-bottom:2px solid var(--onclub);padding-bottom:4px}
+.ph-head .si{margin-left:auto;font-weight:650}
+.phone .ph-head{padding:12px 16px;gap:10px}
+.phone .ph-head nav{display:none}
+.phone .ph-head b{font-size:19px}
+.ptabs{display:none}
+.phone .ptabs{display:flex;gap:18px;background:var(--cc);border-bottom:1px solid var(--cl);padding:0 16px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden}
+.phone .ptabs span{padding:12px 0 10px}
+.phone .ptabs span.on{border-bottom:3px solid var(--club)}
+.pbody{max-width:1120px;margin:0 auto;padding:20px 32px 28px}
+.phone .pbody{padding:16px}
+.pcard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.ph2{font:700 16px Inter,sans-serif;margin:18px 0 10px}
+.tname{display:flex;align-items:center;gap:10px;font:700 26px/1.15 'Barlow Condensed',sans-serif;margin:6px 0 2px}
+.tname i{width:10px;height:10px;border-radius:50%;background:var(--club)}
+.tsub{color:var(--cd);font-size:14px;margin:0 0 6px}
+.prow{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:12px 16px;border-top:1px solid var(--cl);font-size:14px}
+.prow:first-child{border-top:0}
+.prow small{display:block;color:var(--cd);font-size:12.5px}
+.foot{background:var(--club);color:#fff;padding:20px 32px 16px;border-top:3px solid var(--gold);font-size:13px}
+.phone .foot{padding:18px 16px}
+.foot b{font:700 19px 'Barlow Condensed',sans-serif;display:block}
+.foot .mail{font-weight:650;text-decoration:underline;font-size:15px}
+.foot hr{border:0;border-top:1px solid rgba(255,255,255,.35);margin:14px 0 10px}
+.tphoto{position:relative;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.tphoto .cred{font-size:12.5px;color:var(--cd);margin:4px 0 0}
+.ask-link{color:var(--club);text-decoration:underline;font-weight:600}
+
+/* photos are drawn, never real: a scene of a diamond and people as shapes */
+.pic{display:block;width:100%;height:auto;background:#8fb2c9}
+
+/* ── product: the club admin (light, paper ground) ── */
+.adm{display:grid;grid-template-columns:240px 1fr;width:1280px;background:var(--paper);color:var(--sec);font:14px/1.5 Inter,sans-serif;min-height:640px}
+.side{background:var(--card);border-right:1px solid var(--line);padding:14px 0;font-size:14.5px}
+.side .brand{display:flex;gap:8px;align-items:center;padding:0 18px 12px;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink);font-size:13.5px;line-height:1.2}
+.side .brand i{width:26px;height:26px;border-radius:50%;background:var(--club);flex:0 0 auto}
+.side .grp{font:700 11.5px 'Barlow Condensed',sans-serif;letter-spacing:.09em;color:var(--ter);padding:16px 20px 6px;text-transform:uppercase}
+.side .it{display:flex;justify-content:space-between;align-items:center;padding:7px 20px;color:var(--sec)}
+.side .it.on{background:var(--olive-soft);color:var(--olive);font-weight:650}
+.side .ct{font:650 11px Inter,sans-serif;background:var(--olive-soft);color:var(--olive);border-radius:999px;padding:1px 8px}
+.main{min-width:0}
+.top{display:flex;align-items:center;gap:10px;padding:12px 32px;border-bottom:1px solid var(--line);background:var(--card);font:700 17px Inter,sans-serif;color:var(--ink)}
+.ab{padding:20px 32px 28px;max-width:1000px}
+.lede{color:var(--ter);margin:0 0 14px;max-width:70ch}
+.btn{font:650 14px/1.25 Inter,sans-serif;padding:.45rem .9rem;border-radius:6px;min-height:36px;border:1px solid var(--line2);background:var(--card);color:var(--sec);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.lime{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.btn.quiet{border-color:transparent;background:none;color:var(--olive);padding-inline:.4rem}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.phone .btn{min-height:44px}
+.box{border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:14px;overflow:hidden}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.bh b{font:700 16px Inter,sans-serif;color:var(--ink)}
+.bh small{display:block;color:var(--ter);font-size:13px;font-weight:400}
+.band{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--paper);padding:7px 14px;border-top:1px solid var(--line);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec)}
+.band span:last-child{font:500 12.5px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--ter)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px}
+.th{width:96px;position:relative}
+.th svg{display:block;width:96px;height:72px;border-radius:5px}
+.th small{display:block;font-size:11.5px;color:var(--ter);line-height:1.3;margin-top:2px}
+.th .sel{position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:3px;background:rgba(255,255,255,.9);border:1.5px solid rgba(36,30,21,.55)}
+.th .sel.on{background:var(--lime);border-color:var(--onlime)}
+.state{display:flex;gap:8px;align-items:flex-start;padding:8px 14px;border-top:1px solid var(--line);font-size:13.5px}
+.state b{color:var(--ink);font-weight:650}
+.pill{display:inline-block;font:650 11.5px Inter,sans-serif;border-radius:999px;padding:1px 9px;border:1px solid var(--line2);color:var(--sec);background:var(--card);white-space:nowrap}
+.pill.ok{color:#2f6b1f;border-color:rgba(47,107,31,.35);background:rgba(47,107,31,.07)}
+.pill.hold{color:var(--warn);border-color:rgba(131,80,6,.35);background:rgba(131,80,6,.07)}
+.pill.off{color:var(--ter)}
+.callout{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;background:var(--card);padding:10px 14px;margin:0 0 12px;color:var(--ink)}
+.callout.ok{border-left-color:var(--olive)}
+.callout small{display:block;color:var(--ter)}
+
+/* ── product: the coaches portal (warm, grid paper) ── */
+.cp{background:var(--paper);background-image:linear-gradient(rgba(70,55,30,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(70,55,30,.05) 1px,transparent 1px);background-size:24px 24px;color:var(--sec);font:14px/1.45 Inter,sans-serif;min-height:100%}
+.cph{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
+.cph b{font:700 17px Inter,sans-serif;color:var(--ink);display:block}
+.cph small{font:500 11.5px 'IBM Plex Mono',monospace;color:var(--ter)}
+.cpb{padding:14px 16px}
+.kcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.klabel{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ter);margin:16px 0 6px}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line);color:var(--ink)}
+.krow:first-child{border-top:0}
+.krow small{display:block;color:var(--ter);font-size:12.5px}
+.chev{color:var(--ter);font-weight:700}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--paper);font:600 11px Inter,sans-serif;text-align:center;padding:8px 0 14px;color:var(--sec)}
+.tabbar span.on{color:var(--olive)}
+
+/* sheets and windows */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);max-height:92%;display:flex;flex-direction:column}
+.scrim{position:absolute;inset:0;background:rgba(20,16,10,.38)}
+.sh-h{padding:10px 16px 6px;text-align:center}
+.sh-h i{display:block;width:36px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 10px}
+.sh-h b{font:700 17px Inter,sans-serif;color:var(--ink)}
+.sh-b{padding:6px 16px 10px;overflow-y:auto}
+.sh-f{display:flex;gap:8px;padding:10px 16px 18px;border-top:1px solid var(--line)}
+.sh-f .btn{flex:1;justify-content:center}
+.win{width:560px;max-width:100%;background:var(--card);color:var(--sec);border:1px solid #CDD1BC;border-radius:12px;font:14px/1.5 Inter,sans-serif}
+.wh{padding:1.1rem 24px .4rem;font:700 17px/1.25 Inter,sans-serif;color:var(--ink)}
+.wb{padding:.5rem 24px 1rem}
+.wb p{margin:0 0 .65rem}
+.wf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding:.85rem 24px;border-top:1px solid var(--line)}
+.fl{font:650 13.5px Inter,sans-serif;color:var(--ink);margin:12px 0 6px;display:block}
+.hint{font-size:12.5px;color:var(--ter);margin:4px 0 0}
+.ticks{border:1px solid var(--line);border-radius:8px;margin:0 0 .75rem;background:var(--card)}
+.ticks label{display:flex;gap:.65rem;align-items:flex-start;min-height:44px;padding:.6rem .75rem;border-top:1px solid var(--line);cursor:pointer;color:var(--ink)}
+.ticks label:first-child{border-top:0}
+.ticks small{display:block;color:var(--ter);font-size:12.5px}
+input[type=checkbox]{appearance:none;width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;position:relative;cursor:pointer;border:1.5px solid rgba(36,30,21,.5);border-radius:3px;background:rgba(36,30,21,.05)}
+input[type=checkbox]:checked{background:var(--lime);border-color:var(--onlime)}
+input[type=checkbox]:checked::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--onlime);border-width:0 2px 2px 0;transform:rotate(45deg)}
+input[type=radio]{appearance:none;width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;border:1.5px solid rgba(36,30,21,.5);border-radius:50%;background:#fff;cursor:pointer;position:relative}
+input[type=radio]:checked{border-color:var(--olive)}
+input[type=radio]:checked::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--olive)}
+.sel-in{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line2);border-radius:6px;padding:8px 10px;background:#fff;color:var(--ink);min-height:40px}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chipset span{border:1px solid var(--line2);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--sec);background:#fff}
+.chipset span.on{background:var(--olive-soft);border-color:var(--olive);color:var(--olive);font-weight:650}
+
+/* ── public forms (house league sign-up, tryout form) ── */
+.fcard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+.fhead{font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--cd);margin:0 0 10px}
+.fq{font-weight:650;color:var(--ct);margin:0 0 4px}
+.fhelp{font-size:13.5px;color:var(--cd);margin:0 0 10px}
+.radios{display:flex;flex-direction:column;gap:2px;margin:0 0 6px}
+.radios label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 2px;cursor:pointer;color:var(--ct)}
+.radios input[type=radio]:checked{border-color:var(--club)}
+.radios input[type=radio]:checked::after{background:var(--club)}
+.vers{font-size:12px;color:var(--cd)}
+.ghost{opacity:.45}
+.fsub{display:block;width:100%;text-align:center;background:var(--club);color:#fff;font:650 16px Inter,sans-serif;border-radius:8px;padding:12px;margin-top:4px}
+
+
+/* shipped-control stand-ins added after /design: RepChip, page tabs, a product view switch, door rows, switches */
+.chip{display:inline-block;font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;border:1px solid var(--line2);color:var(--sec);background:var(--card);white-space:nowrap}
+.chip.ok{color:#2f6b1f;border-color:rgba(47,107,31,.35);background:rgba(47,107,31,.07)}
+.chip.hold{color:var(--warn);border-color:rgba(131,80,6,.35);background:rgba(131,80,6,.07)}
+.ptabsA{display:flex;gap:24px;border-bottom:1px solid var(--line);background:var(--card);padding:0 32px;font-weight:600}
+.ptabsA span{padding:10px 0 9px}.ptabsA span.on{color:var(--olive);border-bottom:2px solid var(--olive)}
+.vtrack{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line2);border-radius:18px;background:#fff;margin-bottom:14px}
+.vtrack span{font:600 13px Inter,sans-serif;padding:5px 12px;border-radius:999px;color:var(--sec)}
+.vtrack span.on{background:var(--olive-soft);color:var(--olive)}
+.door{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);color:var(--ink)}
+.door .dt{flex:1;min-width:0}.door .dt small{display:block;color:var(--ter);font-size:12.5px}
+.door .chev{margin-left:4px}
+.minis{display:flex;gap:4px}.minis svg{width:48px;height:30px;border-radius:3px;display:block}
+.sw{width:34px;height:20px;border-radius:10px;background:var(--olive);position:relative;flex:0 0 auto}.sw::after{content:'';position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.sw.off{background:rgba(36,30,21,.25)}.sw.off::after{left:3px;right:auto}
+.ic{display:inline-grid;place-items:center;width:22px;color:var(--olive);font-weight:700;flex:0 0 auto}
+.btn.dangerfill{background:#9B2C1F;border-color:#9B2C1F;color:#fff}
+.atable{width:100%;border-collapse:collapse;font-size:14px}
+.atable th{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);text-align:left;padding:8px 14px;border-bottom:1px solid var(--line)}
+.atable td{padding:9px 14px;border-top:1px solid var(--line);color:var(--ink);vertical-align:top}
+.atable td small{display:block;color:var(--ter);font-size:12.5px}
+.atable tr.bandrow td{background:var(--paper);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);padding:6px 14px}
+.thx{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:start end;padding:4px}.thx i{width:22px;height:22px;border-radius:50%;background:rgba(20,16,10,.7);color:#fff;font:700 13px/22px Inter,sans-serif;text-align:center;font-style:normal}
+
+/* markers and the decision page */
+.mk{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;border:0;background:#2f5bd3;color:#fff;font:700 11px Inter,sans-serif;cursor:pointer;margin-left:6px;vertical-align:middle;padding:0 5px;text-transform:none;letter-spacing:0}
+body.differs .same{opacity:.22}
+dialog{border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);border-radius:12px;max-width:min(520px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h3{margin:0 0 6px;font-size:15px}
+dialog p{margin:0 0 8px}
+dialog button{font:600 13px Inter,sans-serif;padding:6px 14px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg);color:var(--pg-ink);cursor:pointer}
+.ask{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;margin-bottom:10px;max-width:900px;scroll-margin-top:120px}
+.ask h3{margin:0 0 4px;font-size:14px}
+.ask .why{margin:0 0 8px;color:var(--pg-soft);font-size:13px}
+.ask ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.ask li{padding:5px 8px;border-radius:6px}
+.ask li.rec{background:var(--pg-rec)}
+.ask.flash{outline:3px solid var(--pg-acc)}
+.ruled{max-width:900px;border:1px dashed var(--pg-line);border-radius:10px;padding:10px 14px;margin-bottom:14px;color:var(--pg-soft)}
+.ruled b{color:var(--pg-ink)}
+.paste{max-width:900px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:10px 14px;margin:10px 0 18px}
+.paste code{flex:1 1 300px;min-width:0;overflow-wrap:anywhere;font-size:12.5px}
+ol.steps{max-width:80ch;padding-left:20px;margin:0 0 14px}
+ol.steps li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* ── Stage 3E additions: drawn from the shipped components named beside each ── */
+/* ClubRowList / ClubRowBand / ClubRow, phone form (RepKit.module.css ≤640): one frame, hairlines, corner chevron */
+.rl{border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+.rlhead{padding:10px 14px 9px;border-bottom:1px solid var(--line)}
+.rlhead b{font:700 16px Inter,sans-serif;color:var(--ink);display:block}
+.rlhead small{color:var(--ter);font-size:13px}
+.rlband{padding:6px 14px;background:var(--paper);border-top:1px solid var(--line);font:700 12.5px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--sec)}
+.rlband:first-child{border-top:0}
+.rlband i{font:600 11px 'IBM Plex Mono',monospace;font-style:normal;text-transform:none;letter-spacing:0;color:var(--ter);margin-left:6px}
+.rlrow{position:relative;min-height:44px;padding:10px 42px 10px 14px;border-top:1px solid var(--line);color:var(--ink)}
+.rlband + .rlrow{border-top:1px solid var(--line)}
+.rlrow b{font-weight:600;display:block}
+.rlrow small{display:block;color:var(--ter);font-size:12.5px;line-height:1.4}
+.rlrow .chev{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:16px}
+.rlrow.quiet{color:var(--ter)}
+.rlrow.pick{display:flex;gap:10px;align-items:center;padding-right:14px}
+.rlrow.pick .dt{flex:1;min-width:0}
+/* the admin top bar on a phone, page tabs in the bar (HubTabBar inBar) */
+.abar{background:var(--card);border-bottom:1px solid var(--line)}
+.abar .r1{display:flex;align-items:center;gap:10px;padding:10px 16px 2px;font:700 17px Inter,sans-serif;color:var(--ink)}
+.abar .r1 .ham{width:44px;height:44px;display:grid;place-items:center;margin-left:-10px;color:var(--sec);font-size:20px}
+.abar .tabsP{display:flex;gap:4px;padding:0 10px}
+.abar .tabsP span{min-height:44px;display:flex;align-items:center;padding:0 .6rem;font:600 14px Inter,sans-serif;color:var(--ter);border-bottom:2px solid transparent}
+.abar .tabsP span.on{color:var(--olive);border-bottom-color:var(--olive)}
+/* ViewSwitch with fill at ≤640: the track takes the row in equal parts, 44px */
+.vtrack.fill{display:flex;width:100%}
+.vtrack.fill span{flex:1;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+/* the olive "what is read" pill (one dropdown pill for a pick-one question) */
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:1px solid var(--olive);border-radius:999px;background:var(--olive-soft);color:var(--olive);font:650 12.5px Inter,sans-serif;white-space:nowrap}
+.pill em{font-style:normal;font-weight:600;color:var(--sec)}
+.pill i{font:600 11px 'IBM Plex Mono',monospace;font-style:normal;color:var(--ter)}
+.tbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+/* KitDialog, form kind, full screen on a phone */
+.kd{display:flex;flex-direction:column;height:100%;background:var(--card);color:var(--sec);font:14px/1.5 Inter,sans-serif}
+.kdh{display:flex;gap:6px;align-items:flex-start;padding:10px 20px 8px 8px;border-bottom:1px solid var(--line)}
+.kdh .back{width:44px;height:44px;display:grid;place-items:center;color:var(--ter);font-size:20px;flex:0 0 auto}
+.kdh .eb{display:block;font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--sec);margin-top:4px}
+.kdh h4{margin:2px 0 0;font:700 17px/1.25 Inter,sans-serif;color:var(--ink)}
+.kdh small{display:block;color:var(--ter);font-size:13px}
+.kdb{flex:1;overflow-y:auto;padding:12px 20px 16px}
+.kdb p{margin:0 0 .65rem}
+.kdf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding:.85rem 20px 1.1rem;border-top:1px solid var(--line)}
+.kdf .say1{flex:1 1 100%;font-size:12.5px;color:var(--ter);margin:0}
+.kdb .radios label{color:var(--ink)}
+.kdb .radios input[type=radio]:checked,.win .radios input[type=radio]:checked{border-color:var(--olive)}
+.kdb .radios input[type=radio]:checked::after,.win .radios input[type=radio]:checked::after{background:var(--olive)}
+.inp{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line2);border-radius:6px;padding:0 10px;background:#fff;color:var(--ink);min-height:44px}
+.inp.ph{color:var(--ter)}
+.btn.off{opacity:.5}
+/* the menu sheet a pill opens on a phone */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:14px 14px 0 0;padding:6px 0 18px;color:var(--ink);font:14px/1.45 Inter,sans-serif}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line2);margin:4px auto 8px}
+.sheet .sht{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--sec);padding:4px 20px 8px}
+.sheet .opt{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 20px;border-top:1px solid var(--line)}
+.sheet .opt.on{background:var(--olive-soft);color:var(--olive);font-weight:650}
+.sheet .opt i{font:400 12.5px Inter,sans-serif;font-style:normal;color:var(--ter)}
+/* a toast, low on the screen */
+.toast{position:absolute;left:16px;right:16px;bottom:20px;background:#2b2620;color:#fff;border-radius:10px;padding:11px 14px;font:600 13.5px/1.4 Inter,sans-serif}
+/* the copied text */
+.clip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;color:var(--ink);font:13.5px/1.55 Inter,sans-serif;white-space:pre-line;max-width:520px}
+.clip .newline{background:rgba(31,122,58,.10);outline:1px dashed rgba(31,122,58,.55);border-radius:3px}
+/* the console (platform admin), drawn from its structure */
+.pa{display:grid;grid-template-columns:220px 1fr;width:1180px;background:var(--paper);color:var(--sec);font:14px/1.5 Inter,sans-serif}
+.pa .rail{background:var(--card);border-right:1px solid var(--line);padding:14px 0}
+.pa .rail .lg{padding:0 18px 12px;font:700 14px Inter,sans-serif;color:var(--ink);border-bottom:1px solid var(--line)}
+.pa .rail .it{padding:7px 18px}
+.pa .rail .it.on{background:var(--olive-soft);color:var(--olive);font-weight:650}
+.pa .rhead{background:var(--card);border-bottom:1px solid var(--line);padding:16px 28px 0}
+.pa .rhead h4{margin:0;font:700 20px Inter,sans-serif;color:var(--ink);display:flex;gap:8px;align-items:center}
+.pa .rhead .cap2{color:var(--ter);font-size:13px;margin:2px 0 10px}
+.pa .rtabs{display:flex;gap:22px}
+.pa .rtabs span{padding:8px 0 9px;font-weight:600;color:var(--ter);border-bottom:2px solid transparent}
+.pa .rtabs span.on{color:var(--olive);border-bottom-color:var(--olive)}
+.pa .rbody{padding:18px 28px 26px;max-width:900px}
+.pa .sec{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:12px 14px;margin-bottom:12px}
+.pa .sec b{color:var(--ink)}
+.rare{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.tk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);margin:10px 0}
+.tk small{display:block;color:var(--ter);font-size:12.5px}
+.ta{border:1px solid var(--line2);border-radius:6px;background:#fff;min-height:64px;padding:8px 10px;color:var(--ink)}
+.refuse{font-size:12.5px;color:var(--warn);flex:1 1 100%;margin:0}
+
+/* the console's rare doors: red text links ending the tab (record.module.css .rareDoors/.redDoor) */
+.rare{display:flex;flex-wrap:wrap;gap:1.25rem;padding-top:.25rem;margin-top:6px;border-top:0}
+.redDoor{color:var(--bad);font-weight:650}
+.tall .btn{min-height:44px}
+.req{color:var(--bad)}
+.kdf .why0{flex:1 1 100%;font-size:12.5px;color:var(--warn);margin:0}
+body.differs .cap .tag.same{opacity:1}
+
+</style>
+
+<!-- Drawn stand-ins for photos. No real photo of anyone is used on this page. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="fig"><circle cx="0" cy="-30" r="7" fill="#e9c9a8"/><rect x="-9" y="-22" width="18" height="24" rx="6" fill="#1F5E6B"/><rect x="-8" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/><rect x="1" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/><path d="M-9 -32 q9 -9 18 0 v-2 h-18z" fill="#C9A227"/></g>
+    <g id="figb"><circle cx="0" cy="-30" r="7" fill="#c99b74"/><rect x="-9" y="-22" width="18" height="24" rx="6" fill="#7a2d2d"/><rect x="-8" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/><rect x="1" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/></g>
+    <g id="adult"><circle cx="0" cy="-40" r="8" fill="#d8b08c"/><rect x="-11" y="-31" width="22" height="31" rx="7" fill="#3c4650"/><rect x="-9" y="0" width="8" height="22" rx="3" fill="#53606b"/><rect x="1" y="0" width="8" height="22" rx="3" fill="#53606b"/></g>
+    <symbol id="p-team" viewBox="0 0 320 200"><rect width="320" height="200" fill="#9cc3dc"/><rect y="118" width="320" height="82" fill="#5f9a48"/><path d="M60 200 L160 132 L260 200z" fill="#c79a63"/><rect x="0" y="108" width="320" height="12" fill="#3d6b33"/>
+      <use href="#fig" x="70" y="150"/><use href="#fig" x="98" y="146"/><use href="#fig" x="126" y="150"/><use href="#fig" x="154" y="146"/><use href="#fig" x="182" y="150"/><use href="#fig" x="210" y="146"/><use href="#fig" x="238" y="150"/>
+      <use href="#fig" x="84" y="178"/><use href="#fig" x="112" y="182"/><use href="#fig" x="140" y="178"/><use href="#fig" x="168" y="182"/><use href="#fig" x="196" y="178"/><use href="#fig" x="224" y="182"/>
+      <rect x="146" y="150" width="28" height="10" rx="3" fill="#C9A227"/></symbol>
+    <symbol id="p-win" viewBox="0 0 320 200"><rect width="320" height="200" fill="#a9cbe0"/><rect y="124" width="320" height="76" fill="#5f9a48"/><rect x="0" y="114" width="320" height="12" fill="#3d6b33"/>
+      <use href="#fig" x="110" y="168"/><use href="#fig" x="140" y="160"/><use href="#fig" x="170" y="166"/><use href="#fig" x="200" y="160"/><use href="#fig" x="230" y="168"/>
+      <path d="M160 112 h20 l-3 16 h-14z" fill="#C9A227"/><rect x="166" y="128" width="8" height="10" fill="#C9A227"/><use href="#adult" x="270" y="176"/></symbol>
+    <symbol id="p-action" viewBox="0 0 320 200"><rect width="320" height="200" fill="#b7d2e3"/><rect y="104" width="320" height="96" fill="#c79a63"/><rect x="0" y="96" width="320" height="10" fill="#3d6b33"/>
+      <use href="#fig" x="150" y="162"/><rect x="158" y="118" width="40" height="5" rx="2" fill="#7a5a2f" transform="rotate(-28 158 118)"/><use href="#figb" x="250" y="150" opacity=".9"/><use href="#figb" x="40" y="128" opacity=".7"/><circle cx="215" cy="92" r="4" fill="#fff"/></symbol>
+    <symbol id="p-bench" viewBox="0 0 320 200"><rect width="320" height="200" fill="#c4d6e2"/><rect y="120" width="320" height="80" fill="#6f8f5a"/><rect x="20" y="118" width="280" height="14" rx="3" fill="#8a6a3f"/>
+      <use href="#fig" x="60" y="140"/><use href="#fig" x="95" y="140"/><use href="#fig" x="130" y="140"/><use href="#fig" x="165" y="140"/><use href="#figb" x="250" y="160" opacity=".85"/></symbol>
+    <symbol id="p-field" viewBox="0 0 320 200"><rect width="320" height="200" fill="#9fc6de"/><circle cx="262" cy="42" r="16" fill="#f4e3a1"/><rect y="104" width="320" height="96" fill="#5f9a48"/><path d="M40 200 L160 120 L280 200z" fill="#c79a63"/><path d="M160 136 l12 10 -12 10 -12 -10z" fill="#fff"/><rect x="0" y="96" width="320" height="10" fill="#3d6b33"/><rect x="250" y="60" width="4" height="40" fill="#555"/><rect x="236" y="56" width="32" height="8" fill="#ddd"/></symbol>
+    <symbol id="p-crowd" viewBox="0 0 320 200"><rect width="320" height="200" fill="#a6c8dc"/><rect y="110" width="320" height="90" fill="#5f9a48"/><rect x="0" y="100" width="320" height="10" fill="#3d6b33"/>
+      <g opacity=".95"><circle cx="40" cy="176" r="12" fill="#5a4636"/><circle cx="80" cy="182" r="13" fill="#2f2a26"/><circle cx="122" cy="178" r="12" fill="#6b5442"/><circle cx="168" cy="184" r="13" fill="#3c312a"/><circle cx="214" cy="178" r="12" fill="#58463a"/><circle cx="258" cy="184" r="13" fill="#2b2622"/><circle cx="296" cy="178" r="12" fill="#6d5644"/></g>
+      <use href="#fig" x="150" y="130" opacity=".55" transform="scale(.8) translate(40 40)"/></symbol>
+    <symbol id="p-broken" viewBox="0 0 320 200"><rect width="320" height="200" fill="#e8e4dc"/><path d="M130 70 h60 v60 h-60z" fill="none" stroke="#a39a8a" stroke-width="4"/><path d="M130 130 l20 -24 14 14 10 -10 16 20" fill="none" stroke="#a39a8a" stroke-width="4"/><path d="M120 60 l80 80" stroke="#9B2C1F" stroke-width="5"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+<header>
+  <h1>Club photos, the club's side: Answers on a phone, and our staff's take-down (Stage 3, Session 3E)</h1>
+  <p>Drawn 2026-11-28 for Kestrel Bay (dev), then read by /design and /legal and corrected. Nothing here is built. Every photo is a drawn stand-in and every name is made up. Blue numbers open a note; a note that belongs to a question for you opens it on the Asks tab. Phones are drawn at true size (390 wide); open this page on your phone to judge text and tap size. The rest of the club's side (the inbox, Look at these, On the site, the member window) is already drawn and ruled on the <b>Stage 3 page</b> (tabs 3, 6, 7, 9 and 10) and is not asked again here.</p>
+</header>
+
+<div class="bar">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="viewrow" id="viewrow">
+    <span id="difrow">View <span class="track" id="dif"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></span></span>
+  </div>
+</div>
+
+<!-- ─────────────── 1 · START HERE ─────────────── -->
+<section data-tab="start" data-label="1 · Start here">
+  <h2>What this page decides</h2>
+  <p class="say">The build prompt asks for three drawings before any code: <b>the Answers list on a phone</b> (tab 2), <b>recording a written answer on a phone</b> (tab 3), and <b>the door our own staff use to take a photo off a club's site</b> when a parent writes to us instead of the club (tab 4; legal Q6, never drawn). Your calls are on tab 5. Each has a recommendation.</p>
+
+  <div class="ruled"><b>Already ruled and drawn to, not asked again:</b> R1 (a tryout answer counts only if the player makes that team; anyone else gets an answer only when an owner or admin records a written one), R2 (rep teams only), R3 (a rep family writes to the club to change its answer), Q5 (owners, admins and News and Photos see names; coaches never do), legal S2 (only owners and admins record), legal M4 (every row can take a recorded change), Q6 A (we pass the request on; our staff take the photo off if the club hasn't acted in 10 days).</div>
+
+  <h3 class="sub">What the code and the approved policies say that changes the drawing</h3>
+  <ol class="steps">
+    <li><b>The product can't tell a returning player from one the coach added.</b> The Stage 3 page drew "Returning player, no tryout" and "Added by the coach" as two lines. The record stores both the same way: a player the club or a coach put on the roster. Drawing them apart would mean guessing, so this page uses only what the record knows: <i>left blank on the tryout form</i>, <i>no tryout this season</i>, or <i>call-up</i> (ask <a href="#" data-ask="A4">A4</a>).</li>
+    <li><b>The approved Privacy Policy promises that a written answer keeps the parent's email</b> ("For an answer given in writing we also keep the parent's or guardian's name and email address and the date they gave it."). The window on the Stage 3 page had no box for it. It's drawn here (ask <a href="#" data-ask="A5">A5</a>).</li>
+    <li><b>A call-up always arrives with no answer.</b> The question names one team ("if they make the U13 Ospreys for 2027"), so a Yes given for the player's own team doesn't carry to the team that borrowed them. A call-up holds back every photo they're in until the club unticks them at the pick or records a written answer for this team. That's correct, and it will be common at tournaments, so the list says "Call-up" rather than leaving the club to wonder.</li>
+    <li><b>Nothing exists yet for our staff's take-down</b> except a marker on the photo saying our staff took it down. Nothing records that a parent wrote to us, so nothing can count the 10 days. Tab 4 draws a two-step door where telling the club <i>is</i> the record the 10 days count from (ask <a href="#" data-ask="Q6b">Q6b</a>).</li>
+    <li><b>The approved Privacy Policy says "Nobody is emailed about photos: not a family, not a coach and not the club."</b> My first drawing had our staff email the club by hand, which would make that untrue. /legal offered a policy change. This page draws the other way instead: our staff's first step puts a notice on the club's own Photos screen, and nobody is emailed (ask <a href="#" data-ask="Q6e">Q6e</a>).</li>
+  </ol>
+  <p class="say"><b>One rule this page holds without asking:</b> the Answers list shows only players on the roster, never someone who has only applied to a tryout. That keeps the tryout form's promise true while the team is being picked, even for a coach the club also gives News and Photos. Once that coach's player is on the roster, the coach would see how the answer came, which /legal says the form's words don't allow for (ask <a href="#" data-ask="T1">T1</a>).</p>
+
+  <h3 class="sub">Who sees what on these screens</h3>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Person</th><th>Answers list</th><th>A player's window</th><th>Our staff's door</th></tr>
+    <tr><td>Club owner or admin</td><td>Every rep team, by name</td><td>The answer, its history, the parent's name and email, and the form to record an answer or a change</td><td>Sees the notice and the result in Photos (tab 4)</td></tr>
+    <tr><td>News and Photos holder</td><td>The same list</td><td>The answer and its history, with no form and no parent's name or email</td><td>Sees the notice and the result in Photos</td></tr>
+    <tr><td>A coach</td><td>Never</td><td>Never</td><td>Never</td></tr>
+    <tr><td>FieldLogicHQ staff</td><td>Not part of this door</td><td>Not part of this door</td><td>The two steps, each with a reason, both on the club's Story</td></tr>
+  </table></div>
+</section>
+
+<!-- ─────────────── 2 · ANSWERS ON A PHONE ─────────────── -->
+<section data-tab="answers" data-label="2 · Answers on a phone" hidden>
+  <h2>Answers on a phone: one team at a time, the answer said once</h2>
+  <p class="say">The computer table from the Stage 3 page, in the product's phone list form: one white frame, hairlines between rows, a band for each answer, and the whole row opens the player with a chevron in the corner. The rows drop the answer chip, because the band above them already says it. Each row's caption gives the date and how the answer came. Names are in alphabetical order within each band.</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · 390 · Public site on a phone <button type="button" class="tag same" data-n="t1">capture</button></p><div class="desk"><div class="shotbox" style="width:390px;max-height:844px"><img class="shot" src="club-website-stage3/today/04-site-editor-look.phone.png" width="390" alt="Today's Public site page on a phone: the site editor, with no Photos tab."></div></div></div>
+
+    <div class="spec"><p class="cap">Proposed · 390 · Public site › Photos › Answers <button type="button" class="tag new" data-n="a0">new</button></p><div class="desk"><div class="phone"><div class="scr" style="background:var(--paper);color:var(--sec);font:14px/1.5 Inter,sans-serif">
+      <div class="abar"><div class="r1"><span class="ham">☰</span>Public site</div><div class="tabsP"><span>Site editor</span><span class="on">Photos</span></div></div>
+      <div style="padding:12px 16px 20px">
+        <div class="vtrack fill"><span>To look at</span><span class="on">Answers</span><span>On the site</span></div>
+        <div class="tbar"><span class="pill"><em>Team</em>U13 Ospreys ▾<button type="button" class="mk" data-n="a2">2</button></span><span class="btn">Copy the question<button type="button" class="mk" data-n="a3">3</button></span></div>
+        <div class="rl">
+          <div class="rlhead"><b>2027 season</b><small>12 players and 1 call-up</small></div>
+          <div class="rlband">No answer on file<i>3</i><button type="button" class="mk" data-n="a1">1</button></div>
+          <div class="rlrow"><b>Kai Morgan</b><small>Call-up<button type="button" class="mk" data-n="a4">4</button></small><span class="chev">›</span></div>
+          <div class="rlrow"><b>Leo Tran</b><small>No tryout this season</small><span class="chev">›</span></div>
+          <div class="rlrow"><b>Sam Okafor</b><small>Left blank on the tryout form</small><span class="chev">›</span></div>
+          <div class="rlband">No<i>1</i></div>
+          <div class="rlrow"><b>Mia Laurent</b><small>Nov 2 · Tryout form</small><span class="chev">›</span></div>
+          <div class="rlband">Yes<i>9</i></div>
+          <div class="rlrow"><b>Ava Chen</b><small>Oct 28 · Tryout form</small><span class="chev">›</span></div>
+          <div class="rlrow"><b>Ella Brooks</b><small>Oct 27 · Tryout form</small><span class="chev">›</span></div>
+          <div class="rlrow"><b>Noah Pierce</b><small>Nov 27 · Recorded by Pat Lee</small><span class="chev">›<button type="button" class="mk" data-n="a5">5</button></span></div>
+          <div class="rlrow"><b>Owen Shah</b><small>Oct 27 · Tryout form</small><span class="chev">›</span></div>
+          <div class="rlrow"><b>Zoe Park</b><small>Nov 20 · Changed by Pat Lee</small><span class="chev">›</span></div>
+          <div class="rlrow quiet">and 4 more with Yes</div>
+        </div>
+        <p class="hint" style="margin-top:8px">Only players on the roster. Someone who has only applied to a tryout is never listed.<button type="button" class="mk" data-n="a6">6</button></p>
+      </div>
+    </div></div></div></div>
+  </div>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · 390 · the team pill opens a menu sheet <button type="button" class="tag new" data-n="a2">new</button></p><div class="desk"><div class="phone"><div class="scr" style="background:var(--paper);position:relative;font:14px/1.5 Inter,sans-serif">
+      <div class="abar same"><div class="r1"><span class="ham">☰</span>Public site</div><div class="tabsP"><span>Site editor</span><span class="on">Photos</span></div></div>
+      <div style="padding:12px 16px" class="same"><div class="vtrack fill"><span>To look at</span><span class="on">Answers</span><span>On the site</span></div><div class="tbar"><span class="pill"><em>Team</em>U13 Ospreys ▾</span><span class="btn">Copy the question</span></div></div>
+      <div class="scrim"></div>
+      <div class="sheet"><div class="grab"></div><div class="sht">Team</div>
+        <div class="opt"><span>U11 Kestrels</span><i>1 with no answer</i></div>
+        <div class="opt on"><span>U13 Ospreys</span><i>3 with no answer</i></div>
+        <div class="opt"><span>U15 Herons</span><i>All answered</i></div>
+        <div class="opt"><span>U17 Falcons</span><i>5 with no answer</i></div>
+      </div>
+    </div></div></div></div>
+
+    <div class="spec" style="max-width:100%"><p class="cap">Proposed · 390 · a new season, at the top of Answers <button type="button" class="tag same" data-n="a7">words ruled</button></p><div class="desk" style="width:414px;max-width:100%"><div class="tall" style="width:390px;max-width:100%;background:var(--paper);padding:12px 16px;border-radius:8px;font:14px/1.5 Inter,sans-serif">
+      <div class="tbar"><span class="pill"><em>Team</em>U13 Ospreys ▾</span><span class="btn">Copy the question</span></div>
+      <div class="callout ok">2028 season: no photo answers yet. Answers come in with this season's tryouts and the ones you record. Until then, photos filed under this season can't show.</div>
+      <div class="rl"><div class="rlhead"><b>2028 season</b><small>No players on the roster yet</small></div></div>
+    </div></div>
+    <p class="say soft" style="max-width:390px;margin-top:8px">The words are the Stage 3 page's (tab 10). The list reads the team's working season. Last season's photos keep last season's answers.</p></div>
+  </div>
+
+  <h3 class="sub">The computer table, with the same change (ask <a href="#" data-ask="A3">A3</a>)</h3>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · computer · the Answer column dropped <button type="button" class="tag chg" data-n="a8">changed</button></p><div class="desk"><div class="box" style="width:760px;margin:0;font:14px/1.5 Inter,sans-serif">
+      <div class="bh"><div><b>U13 Ospreys, 2027 season</b><small>12 players and 1 call-up</small></div><span class="btn">Copy the question</span></div>
+      <table class="atable"><tr><th>Player</th><th>How it came</th><th>Date</th><th></th></tr>
+        <tr class="bandrow"><td colspan="4">No answer on file · 3</td></tr>
+        <tr><td><b style="font-weight:650">Kai Morgan</b></td><td>Call-up</td><td></td><td class="chev">›</td></tr>
+        <tr><td><b style="font-weight:650">Leo Tran</b></td><td>No tryout this season</td><td></td><td class="chev">›</td></tr>
+        <tr class="bandrow"><td colspan="4">No · 1</td></tr>
+        <tr><td><b style="font-weight:650">Mia Laurent</b></td><td>Tryout form</td><td>Nov 2</td><td class="chev">›</td></tr>
+        <tr class="bandrow"><td colspan="4">Yes · 9</td></tr>
+        <tr><td><b style="font-weight:650">Noah Pierce</b></td><td>Recorded by Pat Lee</td><td>Nov 27</td><td class="chev">›</td></tr>
+      </table></div></div></div>
+  </div>
+</section>
+
+<!-- ─────────────── 3 · RECORDING AN ANSWER ─────────────── -->
+<section data-tab="record" data-label="3 · Recording an answer" hidden>
+  <h2>A row opens the player: record a written answer, or a change</h2>
+  <p class="say">On a phone, a row that opens a form opens it full screen. An owner or admin gets the answer on file, its history and the form. A News and Photos holder gets the same window without the form. Neither answer is picked to start, as on the family's own card. The tick carries the words /legal asked for.</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · 390 · Record a written answer (no answer on file) <button type="button" class="tag new" data-n="r0">new</button></p><div class="desk"><div class="phone"><div class="scr"><div class="kd">
+      <div class="kdh"><span class="back">←</span><div><h4>Record a written answer</h4><small>Leo Tran · U13 Ospreys</small></div></div>
+      <div class="kdb">
+        <div class="callout" style="font-size:13.5px">No answer on file, so photos with Leo in them can't show.<small>No tryout this season.</small></div>
+        <p style="margin-bottom:4px">Use this only for an answer a parent or guardian gave the club in writing, to the club's photo question in its own words.</p>
+        <span class="btn quiet" style="padding-left:0">Copy the question</span>
+        <span class="fl">Their answer for the 2027 season<button type="button" class="mk" data-n="r1">1</button></span>
+        <div class="radios"><label><input type="radio" name="l1"> Yes, Kestrel Bay may show photos that include Leo</label><label><input type="radio" name="l1"> No</label></div>
+        <span class="fl">Who gave it</span><div class="inp ph">Their name</div><p class="hint">The parent or guardian's name, as it is on the paper or email.</p>
+        <span class="fl">Their email · optional<button type="button" class="mk" data-n="r2">2</button></span><div class="inp ph">name@example.com</div><p class="hint">If they wrote by email. Leave it blank for a paper answer.</p>
+        <span class="fl">The date they gave it</span><div class="inp">Nov 28, 2026 <span>▾</span></div>
+        <div class="ticks" style="margin-top:14px"><label><input type="checkbox"><span>I have this answer in writing from Leo's parent or legal guardian, in reply to the club's photo question, and the club keeps it.<button type="button" class="mk" data-n="r3">3</button><small>It's recorded with your name and today's date. A No takes Leo's photos off the site at once.</small></span></label></div>
+      </div>
+      <div class="kdf"><p class="why0">Pick Yes or No, add their name and tick the box.</p><span class="btn">Cancel</span><span class="btn lime off">Record answer</span></div>
+    </div></div></div></div></div>
+
+    <div class="spec"><p class="cap">Proposed · 390 · Record a change (filled in) <button type="button" class="tag new" data-n="r4">new</button></p><div class="desk"><div class="phone"><div class="scr"><div class="kd">
+      <div class="kdh"><span class="back">←</span><div><h4>Record a change</h4><small>Mia Laurent · U13 Ospreys</small></div></div>
+      <div class="kdb">
+        <span class="fl" style="margin-top:2px">On file for the 2027 season</span>
+        <div class="rl" style="margin-bottom:12px"><div class="rlrow" style="padding-right:14px;border-top:0"><b>No</b><small>Nov 2 · Tryout form</small></div></div>
+        <p>Use this when Mia's parent or guardian writes to the club to change their answer.</p>
+        <span class="fl">Their new answer</span>
+        <div class="radios"><label><input type="radio" name="l2" checked> Yes, Kestrel Bay may show photos that include Mia</label><label><input type="radio" name="l2"> No</label></div>
+        <span class="fl">Who gave it</span><div class="inp">Claire Laurent</div>
+        <span class="fl">Their email · optional</span><div class="inp">claire.laurent@example.test</div>
+        <span class="fl">The date they gave it</span><div class="inp">Nov 27, 2026 <span>▾</span></div>
+        <div class="ticks" style="margin-top:14px"><label><input type="checkbox" checked><span>I have this change in writing from Mia's parent or legal guardian, in reply to the club's photo question, and the club keeps it.<small>It shows as "Changed by Pat Lee at the family's written request". Photos that Mia's No held back come back only when you choose them again.</small></span></label></div>
+      </div>
+      <div class="kdf"><span class="btn">Cancel</span><span class="btn lime">Record the change</span></div>
+    </div></div></div></div></div>
+
+    <div class="spec"><p class="cap">Proposed · 390 · the same row, opened by a News and Photos holder <button type="button" class="tag new" data-n="r5">differs</button></p><div class="desk"><div class="phone"><div class="scr"><div class="kd">
+      <div class="kdh"><span class="back">←</span><div><h4>Noah Pierce</h4><small>U13 Ospreys · 2027 season</small></div></div>
+      <div class="kdb">
+        <span class="fl" style="margin-top:2px">On file now</span>
+        <div class="rl"><div class="rlrow" style="padding-right:14px;border-top:0"><b>Yes</b><small>Nov 27 · Recorded by Pat Lee from a written answer</small></div><div class="rlrow" style="padding-right:14px"><b style="color:var(--ter);font-weight:600">Earlier</b><small>Oct 26 · Left blank on the tryout form</small></div></div>
+        <p class="hint" style="margin-top:12px">Owners and admins record answers and changes. To change Noah's, ask one of them.<button type="button" class="mk" data-n="r5">5</button></p>
+      </div>
+      <div class="kdf"><span class="btn">Close</span></div>
+    </div></div></div></div></div>
+  </div>
+
+  <h3 class="sub">What "Copy the question" puts on the clipboard, and what saving says</h3>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · the copied text <button type="button" class="tag new" data-n="c1">new words marked</button></p><div class="desk"><div class="clip"><span class="newline">Photos that include your child, on the U13 Ospreys for 2027</span>
+
+Kestrel Bay Softball Association may show photos that include your child, such as team, game and event photos, on its website and on its own social media pages. One Yes covers both, and anyone can see them. On the website a name is never shown with a photo, and photos are never used on posters, sponsor places, share images or downloads. Kestrel Bay Softball Association looks after its own social media posts. Once a photo is public, copies other people save can't be taken back.
+
+<span class="newline">This is optional. If you don't reply, or you reply No, photos that include your child won't be shown. It makes no difference to your child's place on the team. You can change your answer any time by writing to Kestrel Bay Softball Association.
+
+Please reply Yes or No, with your name and your child's name.</span></div>
+      <p class="say soft" style="max-width:520px;margin-top:8px">The middle paragraph is the approved question, word for word. The green parts are new: the question line for a player already on the roster (the tryout line, "if they make the U13 Ospreys", isn't true once they have), the optional paragraph /legal requires (a written reply must be as free as the family's own card, where a blank counts as No), and the reply line. All of it is stored with its version as the words the family answered.</p></div>
+
+    <div class="spec"><p class="cap">Proposed · 390 · after "Record answer" <button type="button" class="tag new" data-n="c2">new words</button></p><div class="desk"><div style="width:390px;max-width:100%;height:330px;position:relative;background:var(--paper);padding:12px 16px;border-radius:8px;font:14px/1.5 Inter,sans-serif;overflow:hidden">
+      <div class="rl">
+        <div class="rlband">No answer on file<i>2</i></div>
+        <div class="rlrow"><b>Kai Morgan</b><small>Call-up</small><span class="chev">›</span></div>
+        <div class="rlrow"><b>Sam Okafor</b><small>Left blank on the tryout form</small><span class="chev">›</span></div>
+        <div class="rlband">No<i>1</i></div>
+        <div class="rlrow"><b>Mia Laurent</b><small>Nov 2 · Tryout form</small><span class="chev">›</span></div>
+        <div class="rlband">Yes<i>10</i></div>
+        <div class="rlrow"><b>Leo Tran</b><small>Nov 28 · Recorded by Pat Lee</small><span class="chev">›</span></div>
+      </div>
+      <div class="toast">Recorded. Leo's answer is Yes for the 2027 season.</div>
+    </div></div>
+    <p class="say soft" style="max-width:390px;margin-top:8px">A recorded No says "Recorded. Photos with Mia in them came off your site." and On the site shows the callout already drawn on the Stage 3 page (tab 9), with the reminder about the club's own social media posts.</p></div>
+  </div>
+</section>
+
+<!-- ─────────────── 4 · OUR STAFF'S TAKE-DOWN ─────────────── -->
+<section data-tab="q6" data-label="4 · Our staff's take-down" hidden>
+  <h2>When a parent writes to us instead of the club (legal Q6)</h2>
+  <p class="say">The approved Privacy Policy says: <i>"If you write to us instead, we pass it to the club, and if the club has not acted within 10 days, our staff take the photo off the club's website."</i> The Terms say we may (§11). Today the console can't do this, and nothing records that we passed a request on, so nothing can count the 10 days. Proposed: <b>one rare door on the club's record, in two steps.</b> Step one tells the club on its own Photos screen, and the 10 days count from that moment. Nobody is emailed, which keeps the Privacy Policy's "nobody is emailed about photos" true. Step two opens after the 10 days and takes the photo off. Each step needs a reason, like every other change in the console, and both show on the club's Story, where our staff can put a take-off back if it was a mistake.</p>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · computer · the club's record › Access, where its rare doors end the tab <button type="button" class="tag new" data-n="q1">one new door</button> · console chrome drawn from its structure</p><div class="desk"><div class="pa">
+      <div class="rail"><div class="lg">FieldLogicHQ console</div><div class="it">Today</div><div class="it on">Clubs &amp; portals</div><div class="it">People</div></div>
+      <div><div class="rhead"><h4>Kestrel Bay Softball Association <span class="chip ok">Club</span></h4><p class="cap2">Owner Pat Lee · created Mar 4, 2026</p>
+        <div class="rtabs"><span>Story</span><span>Money</span><span class="on">Access</span><span>People &amp; tournaments</span></div></div>
+        <div class="rbody">
+          <div class="sec same"><b>Plan and limits</b><br><small style="color:var(--ter)">… unchanged …</small></div>
+          <div class="sec same"><b>Sections and overrides</b><br><small style="color:var(--ter)">… unchanged …</small></div>
+          <div class="rare"><span class="redDoor same">Cancel the subscription</span><span class="redDoor same">Delete the club</span><span class="redDoor">Take a photo off the club's site<button type="button" class="mk" data-n="q1">1</button></span></div>
+          <p class="hint" style="margin-top:10px">The shipped rare doors are red text links that end the tab. The new one goes at the end of the row, and shows only for a club with photos on its site.</p>
+        </div></div>
+    </div></div></div>
+  </div>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · step 1 of 2 (the console's record window, 560) <button type="button" class="tag new" data-n="q2">new</button></p><div class="desk"><div class="win" style="width:560px">
+      <div class="wh">Take a photo off Kestrel Bay's site<br><small style="font:400 13px Inter,sans-serif;color:var(--ter)">Step 1 of 2: tell the club</small></div>
+      <div class="wb">
+        <p>Puts a notice on Kestrel Bay's Photos screen that a parent or guardian asked us to take this photo off its website.</p>
+        <span class="fl">Which photo<button type="button" class="mk" data-n="q6">6</button></span>
+        <div class="rl">
+          <label class="rlrow pick" style="border-top:0"><input type="radio" name="qp" checked><svg viewBox="0 0 320 200" style="width:64px;height:40px;border-radius:4px;flex:0 0 auto"><use href="#p-team"/></svg><span class="dt"><b>U13 Ospreys team photo</b><small>On the team page since Nov 3</small></span></label>
+          <label class="rlrow pick"><input type="radio" name="qp"><svg viewBox="0 0 320 200" style="width:64px;height:40px;border-radius:4px;flex:0 0 auto"><use href="#p-win"/></svg><span class="dt"><b>U15 Herons team photo</b><small>On the team page since Oct 30</small></span></label>
+          <label class="rlrow pick"><input type="radio" name="qp"><svg viewBox="0 0 320 200" style="width:64px;height:40px;border-radius:4px;flex:0 0 auto"><use href="#p-field"/></svg><span class="dt"><b>The banner</b><small>On the home page since Nov 3</small></span></label>
+        </div>
+        <p class="hint">Only photos on the site now. If the parent didn't say which team's page, ask them.</p>
+        <span class="fl">When the parent wrote to us</span><div class="inp" style="min-height:36px">Nov 28, 2026 <span>▾</span></div>
+        <span class="fl">Why <span class="req">*</span><button type="button" class="mk" data-n="q3">3</button></span><div class="ta" style="color:var(--ter)">What was asked, not who. No names, no custody or safety detail.</div>
+        <p class="hint">Kept for good on the club's Story.</p>
+      </div>
+      <div class="wf" style="justify-content:space-between;align-items:center"><span style="font-size:12.5px;color:var(--ter)">The club sees it now. The 10 days count from today.</span><span style="display:flex;gap:8px"><span class="btn">Cancel</span><span class="btn lime">Tell the club</span></span></div>
+    </div></div></div>
+
+    <div class="spec"><p class="cap">Proposed · step 2 of 2, from the 11th day <button type="button" class="tag new" data-n="q2">new</button></p><div class="desk"><div class="win" style="width:560px">
+      <div class="wh">Take a photo off Kestrel Bay's site<br><small style="font:400 13px Inter,sans-serif;color:var(--ter)">Step 2 of 2: take it off</small></div>
+      <div class="wb">
+        <p>Takes the U13 Ospreys' team photo off Kestrel Bay's site. The club can keep it or delete it, but can't put it back on the site.<button type="button" class="mk" data-n="q5">5</button></p>
+        <div class="rl"><div class="rlrow pick" style="border-top:0"><svg viewBox="0 0 320 200" style="width:64px;height:40px;border-radius:4px;flex:0 0 auto"><use href="#p-team"/></svg><span class="dt"><b>U13 Ospreys team photo</b><small>Still on the team page. The club was told on Nov 28 by Robin Hale.</small></span></div></div>
+        <span class="fl">Why <span class="req">*</span></span><div class="ta">The club hasn't acted in 10 days.</div>
+      </div>
+      <div class="wf" style="justify-content:space-between;align-items:center"><span style="font-size:12.5px;color:var(--ter)">Shows on the club's Story.</span><span style="display:flex;gap:8px"><span class="btn">Cancel</span><span class="btn dangerfill">Take it off the site</span></span></div>
+    </div>
+    <p class="cap" style="margin-top:14px">Within the 10 days, the same window's foot</p>
+    <div class="win" style="width:560px"><div class="wf" style="border-top:0;align-items:center"><p class="refuse">You can take it off after Dec 8, 10 days after the club was told.</p><span class="btn">Close</span></div></div>
+    <p class="say soft" style="max-width:560px;margin-top:6px">The take-off button is absent, not dimmed, as the console's record window does for a step that can't happen yet.</p>
+    <p class="cap" style="margin-top:14px">If it can't wait, at step 1 <button type="button" class="tag new" data-n="q4">ask Q6c</button></p>
+    <div class="win" style="width:560px"><div class="wb" style="padding-top:12px"><label class="tk"><input type="checkbox"><span>This can't wait: we were told a child's safety is at risk.<small>Tells the club and takes the photo off now, in one step, under the Terms (§11, "needed to protect children").</small></span></label></div></div>
+    <p class="cap" style="margin-top:14px">If the club already acted</p>
+    <div class="win" style="width:560px"><div class="wb" style="padding-top:12px"><p style="margin:0">Already off the site since Dec 2. The club took it down. Nothing to take off.</p></div><div class="wf"><span class="btn">Close</span></div></div>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · 390 · what the club sees after step 1, Photos › To look at <button type="button" class="tag new" data-n="q7">new</button></p><div class="desk"><div class="phone" style="height:600px"><div class="scr" style="background:var(--paper);font:14px/1.5 Inter,sans-serif;color:var(--sec)">
+      <div class="abar same"><div class="r1"><span class="ham">☰</span>Public site</div><div class="tabsP"><span>Site editor</span><span class="on">Photos</span></div></div>
+      <div style="padding:12px 16px">
+        <div class="vtrack fill same"><span class="on">To look at</span><span>Answers</span><span>On the site</span></div>
+        <div class="callout"><b>A parent or guardian asked FieldLogicHQ to take the U13 Ospreys' team photo off your website.</b> Take it down under On the site. If it's still on your site after Dec 8, FieldLogicHQ will take it off. This covers your website only; posts on your own social media pages are yours to take down.<small>If you think this is a mistake, contact FieldLogicHQ support.</small></div>
+        <div class="rl same">
+          <div class="rlband">U13 Ospreys<i>6</i></div>
+          <div class="rlrow"><b>Whitecliff game, Nov 25</b><small>Sent today</small><span class="chev">›</span></div>
+        </div>
+      </div>
+    </div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · after step 2 <button type="button" class="tag new" data-n="q5">new</button></p><div class="desk"><div class="phone" style="height:600px"><div class="scr" style="background:var(--paper);font:14px/1.5 Inter,sans-serif;color:var(--sec)">
+      <div class="abar same"><div class="r1"><span class="ham">☰</span>Public site</div><div class="tabsP"><span>Site editor</span><span class="on">Photos</span></div></div>
+      <div style="padding:12px 16px">
+        <div class="vtrack fill same"><span class="on">To look at</span><span>Answers</span><span>On the site</span></div>
+        <div class="rl">
+          <div class="rlband">Taken off the site by FieldLogicHQ<i>1</i></div>
+          <div class="rlrow pick" style="padding-right:42px"><svg viewBox="0 0 320 200" style="width:56px;height:35px;border-radius:4px;flex:0 0 auto"><use href="#p-team"/></svg><span class="dt"><b>U13 Ospreys team photo</b><small>Dec 9 · At a parent's request</small></span><span class="chev">›</span></div>
+          <div class="rlband same">U13 Ospreys<i>6</i></div>
+          <div class="rlrow same"><b>Whitecliff game, Nov 25</b><small>Sent today</small><span class="chev">›</span></div>
+        </div>
+        <p class="hint" style="margin-top:10px">The row opens the photo: "Taken off by FieldLogicHQ on Dec 9, at a parent's request. It can't go back on the site. Keep it or delete it. If you think this was a mistake, contact FieldLogicHQ support." On the urgent path: "…because we were told a child's safety was at risk."</p>
+      </div>
+    </div></div></div></div>
+    <div class="spec" style="max-width:520px"><p class="cap">How the two steps are kept</p>
+      <div class="tblwrap"><table class="facts"><tr><th>Step</th><th>What's kept</th></tr>
+        <tr><td>Club told</td><td>The club, the photo, the date the parent wrote, when the club was told, who in our staff, the reason. On the club's Story. The 10 days count from when the club was told.</td></tr>
+        <tr><td>Taken off</td><td>The photo comes off its place, marked as our staff's take-down (that marker already exists). Who, when, the reason. On the club's Story, with Put it back for our staff.</td></tr>
+        <tr><td>Not kept</td><td>The parent's name or email, anywhere in the console. Their message stays in our support inbox, where it arrived. Our reply says the take-down covers that website photo only; to stop other photos, they change their answer with the club.</td></tr>
+      </table></div></div>
+  </div>
+</section>
+
+<!-- ─────────────── 5 · ASKS ─────────────── -->
+<section data-tab="asks" data-label="5 · Asks" hidden>
+  <h2>Your calls</h2>
+  <div class="note"><p><b>Ruled 2026-11-28: all 14 as recommended</b> ("Stage 3E asks: all as recommended"). The shaded choices below are the rulings. Recorded in the plan's §7 and the build prompt's Session 3E.</p></div>
+  <p class="say">The shaded choice is the recommendation, and it starts selected. Tap another choice to change your answer; the line to paste back follows.</p>
+  <div class="paste"><code id="paste"></code><button type="button" class="btn" id="copy" style="font-size:13px">Copy</button></div>
+  <div id="asklist"></div>
+</section>
+</div>
+
+<dialog id="dlg"><h3 id="dt"></h3><p id="dp"></p><form method="dialog" style="display:flex;gap:8px"><button type="button" id="dgo" hidden>Go to the question</button><button>Close</button></form></dialog>
+
+<script>
+const ASKS=[
+ {g:'The Answers list'},
+ {id:'A1',t:'A row on a phone',why:'The band above the rows already says No answer, No or Yes.',o:['A · The name, with the date and how it came on the line under it; no answer chip in the row.','B · The same, plus the answer chip on every row.'],r:0},
+ {id:'A2',t:'Which team the list shows',why:'A club with eight rep teams of thirteen would scroll past a hundred rows.',o:['A · One team at a time, picked with the olive team pill. Its menu says how many players on each team have no answer, and it opens on the team you looked at last.','B · Every rep team stacked down the page.'],r:0},
+ {id:'A3',t:'The computer table’s Answer column',why:'The Stage 3 page drew a band for each answer and also a chip column saying the same thing. The product’s rule is that a status is said once.',o:['A · Drop the column: Player, How it came, Date.','B · Keep it, as the build prompt wrote it.'],r:0},
+ {id:'A4',t:'How it came, for a player with no answer',why:'The record can’t tell a returning player from one a coach added. Both are stored as a player put on the roster by hand.',o:['A · Three lines the record can back: “Left blank on the tryout form”, “No tryout this season”, “Call-up”.','B · Keep “Returning player” and “Added by the coach”. That needs a new record of who added each player, a change outside photos.'],r:0},
+ {g:'Recording an answer'},
+ {id:'A5',t:'The parent’s email in the record window',why:'The approved Privacy Policy says a written answer keeps the parent’s email. A paper form may have none. /legal: an optional box keeps the sentence true.',o:['A · An optional box: kept when there is one.','B · Required: a written answer needs an email.','C · No box. The approved Privacy text would then need changing.'],r:0},
+ {id:'A6',t:'What is picked when the window opens',why:'The Stage 3 page drew Yes already picked. The family’s own card starts with neither picked.',o:['A · Neither. Record answer waits until one is picked, with a line saying what’s missing.','B · Yes picked, as drawn on the Stage 3 page.'],r:0},
+ {id:'A7',t:'The question a rostered player’s family is sent',why:'The tryout line says “if they make the U13 Ospreys”, which isn’t true of a player already on the team. /legal: a written reply must be as free as the family’s own card, so the optional paragraph is required.',o:['A · As drawn on tab 3: a roster question line, the approved paragraph, the optional paragraph and a reply line, stored with the question’s version. /marketing reads the new words once before the walk.','B · Reuse the tryout line as it is, with no optional paragraph.'],r:0},
+ {id:'T1',t:'The tryout form’s “the coaches and evaluators never see it”',why:'/legal: the roster-only list keeps this true while the team is picked. Once the player is on the roster, a coach the club also gives News and Photos sees “Tryout form” and the answer. Changing the words means a new question version and one Privacy line (both still unserved; the 3C walk’s answers are dev only).',o:['A · Say what is true: “The coaches and evaluators never see it while the team is being picked.” In the question’s words and the matching Privacy line, owner-approved, with the version, sha and notice key moved together.','B · Keep the words, and hide the answers of a team from anyone on that team’s staff, even with News and Photos (they then can’t pick their own team’s photos).'],r:0},
+ {g:'Our staff’s take-down (Q6)'},
+ {id:'Q6e',t:'How the club is told',why:'The approved Privacy Policy says “Nobody is emailed about photos: not a family, not a coach and not the club.” Q6 says we “pass it to the club”.',o:['A · On the club’s own Photos screen: a notice at the top of To look at, counted in the sidebar. Nobody is emailed, and no policy word changes.','B · Our staff email the club’s owner by hand, and the Privacy line gains a by-hand exception (owner-approved edit of an unserved text; its sha and the notice key move).'],r:0},
+ {id:'Q6a',t:'Where the door lives',why:'It is rare and consequential, like cancelling a subscription.',o:['A · A red rare door at the end of the club record’s Access tab, shown only when the club has photos on its site.','B · A Photos tab on every club record.'],r:0},
+ {id:'Q6b',t:'How the 10 days are counted',why:'The Privacy Policy promises the 10 days. Something has to record when they start.',o:['A · Two steps: telling the club starts the clock; the take-off opens after the 10th day.','B · One step: staff type the date they told the club when they take the photo off.'],r:0},
+ {id:'Q6c',t:'A request that can’t wait',why:'A parent who says their child is at risk (a custody order, a safety worry) can’t wait 10 days. /legal: the Terms’ “needed to protect children” (§11) is enough, the Privacy 10-day sentence still holds, and the club is told the same day.',o:['A · A tick at step 1, “This can’t wait: we were told a child’s safety is at risk”, tells the club and takes it off at once, with a reason.','B · Always 10 days.'],r:0},
+ {id:'Q6d',t:'After our staff take a photo off',why:'A parent asked for it to come down, through us. We can’t check who wrote, so a mistake must be fixable.',o:['A · The club keeps or deletes it and can’t put it back; its line says to contact us if it’s a mistake; our staff can put it back from the Story.','B · The club can choose it again.'],r:0},
+ {id:'Q6f',t:'How long the club keeps a photo our staff took off',why:'The approved Privacy Policy’s 90-day clear-out covers a photo held by a family’s No. A photo our staff took off would otherwise wait the 12 months of any unused photo. /legal recommends the shorter clock.',o:['A · 90 days, like a No: add “or a parent asked us to take it down” to that Privacy line (owner-approved edit of an unserved text; its sha and the notice key move).','B · The 12 months of any unused photo; the club can delete it sooner. No policy word changes.'],r:0}
+];
+const NOTES={
+ t1:['A real capture','Taken on dev at true size on 2026-11-27 (Kestrel Bay) for the Stage 3 page. Today’s product, not a drawing.'],
+ a0:['The whole screen','Public site gets a second page tab, Photos, in the top bar (the way Families has Families and Duplicates). Inside it, the three-way view switch fills the row on a phone, as the shipped switch does. Answers opens on one team’s list.'],
+ a1:['The answer, said once','The band names the answer and counts the players in it, in the product’s band style (the count right after the words). The row under it doesn’t repeat it.','A1'],
+ a2:['One team at a time','The olive pill names the team. On a phone it opens a menu sheet with each rep team and how many players have no answer, so the club can see where answers are missing without opening every team.','A2'],
+ a3:['Copy the question','Puts the question’s exact words on the clipboard (tab 3), so a parent’s written reply answers the same question the tryout families saw.','A7'],
+ a4:['A call-up','The question names one team, so a call-up’s Yes for their own team doesn’t carry here. Until the club unticks them at the pick or records a written answer for this team, they hold back every photo they are in.'],
+ a5:['The row opens the player','An owner or admin gets the form (tab 3). A News and Photos holder gets the same window without it.'],
+ a6:['Roster only','A tryout applicant is never listed here, even to a coach who also holds News and Photos. The tryout form promises the coaches and evaluators never see the answer. Session 3C handed this on as a condition for turning photos on.','T1'],
+ a7:['Ruled words','From the Stage 3 page, tab 10, unchanged.'],
+ a8:['One column fewer','Same rows, same bands. The chip column repeated the band.','A3'],
+ r0:['Record a written answer','Full screen on a phone, as every form window is. The callout says why it matters (photos with Leo in them can’t show), and its second line says why there is no answer.'],
+ r1:['Neither picked','The family’s own card starts with neither answer picked, and so does this one. Until an answer is picked, a name typed and the tick on, the foot says what’s missing.','A6'],
+ r2:['Their email','The approved Privacy Policy says a written answer keeps the parent’s name and email. Optional, because a paper form may have none.','A5'],
+ r3:['The tick','In writing, from this player’s parent or legal guardian, in reply to the club’s photo question, and the club keeps it (/legal S7 and its 3E read: the record must not claim the family saw words they didn’t).'],
+ r4:['A change','Every row can take a change (legal M4). The answer on file shows at the top. A change to Yes doesn’t bring back photos a No held back; they come back only when the club chooses them again (the Stage 3 rule). A change to No takes photos off at once. The list shows “Changed by Pat Lee”; the window’s history says “at the family’s written request”.'],
+ r5:['The holder’s window','No form, and no parent’s name or email. /legal accepted News and Photos seeing answers on the condition that the holder sees no family contact details.'],
+ c1:['New words','The roster question line, the optional paragraph /legal requires, and the reply line. Stored with the question’s version. /marketing reads them once before the walk.','A7'],
+ c2:['After saving','The row moves to its band, a short message confirms it, and nothing is emailed to anyone.'],
+ q1:['A rare door','A red text link at the end of the Access tab, after Cancel the subscription and Delete the club, as the console draws its rare doors. It shows only for a club with photos on its site.','Q6a'],
+ q2:['Two steps','Telling the club is what the 10 days count from. The take-off opens after the 10th day (the Privacy Policy says “within 10 days”), unless the club already acted.','Q6b'],
+ q3:['The reason','Kept for good on the club’s Story, as every staff change is. So it says what was asked, never who asked or why: no names, no custody or safety detail.'],
+ q4:['A request that can’t wait','A tick takes the photo off at once, with a reason, under the Terms’ “needed to protect children”. The club’s notice says so the same day.','Q6c'],
+ q5:['After our take-off','The photo goes back to the club’s Photos with a band of its own at the top of To look at, the way a coach’s take-off does. The club keeps or deletes it but can’t put it back. Our staff can, from the Story.','Q6d'],
+ q6:['Our staff see the photo','To pick the right one. The Data Terms allow it to investigate a problem, and opening a club’s record is already logged in the console’s Records opened.'],
+ q7:['Telling the club','On the club’s own screen, in the Photos inbox it already watches, counted in the sidebar. No email. It names the photo and the date, never the parent or a child, and says the club’s own social media posts are its own to take down.','Q6e']
+};
+</script>
+
+<script>
+const tabs=document.getElementById('tabs');
+const secs=[...document.querySelectorAll('section[data-tab]')];
+function show(k){secs.forEach(s=>s.hidden=s.dataset.tab!==k);[...tabs.children].forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));document.getElementById('viewrow').hidden=!document.querySelector('section[data-tab="'+k+'"] .same');if(document.getElementById('viewrow').hidden){document.body.classList.remove('differs')}try{localStorage.setItem('s3etab',k)}catch(e){}if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);}
+secs.forEach(s=>{const b=document.createElement('button');b.type='button';b.role='tab';b.dataset.k=s.dataset.tab;b.textContent=s.dataset.label;b.onclick=()=>show(s.dataset.tab);tabs.appendChild(b)});
+let start=(location.hash||'').slice(1);if(!secs.some(s=>s.dataset.tab===start)){try{start=localStorage.getItem('s3etab')||'start'}catch(e){start='start'}}
+if(!secs.some(s=>s.dataset.tab===start))start='start';show(start);
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(secs.some(s=>s.dataset.tab===k))show(k)});
+document.getElementById('dif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));document.body.classList.toggle('differs',b.dataset.v==='diff')});
+/* asks */
+const pick={};const list=document.getElementById('asklist');
+ASKS.forEach(a=>{if(a.g){const h=document.createElement('h3');h.className='sub';h.textContent=a.g;list.appendChild(h);return}
+ pick[a.id]=a.r;const d=document.createElement('div');d.className='ask';d.id='ask-'+a.id;
+ d.innerHTML=`<h3>${a.id} · ${a.t}</h3>${a.why?`<p class="why">${a.why}</p>`:''}<ul>${a.o.map((o,i)=>`<li role="radio" tabindex="0" aria-checked="${i===a.r}" data-i="${i}" class="${i===a.r?'rec':''}" style="cursor:pointer">${o}</li>`).join('')}</ul>`;
+ d.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;choose(a.id,+li.dataset.i,d)});
+ d.addEventListener('keydown',e=>{const li=e.target.closest('li');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose(a.id,+li.dataset.i,d)}});
+ list.appendChild(d)});
+function choose(id,i,d){pick[id]=i;[...d.querySelectorAll('li')].forEach(li=>{const on=+li.dataset.i===i;li.classList.toggle('rec',on);li.setAttribute('aria-checked',on)});paste()}
+function paste(){document.getElementById('paste').textContent='Stage 3E asks: '+ASKS.filter(a=>a.id).map(a=>a.id+' '+'ABC'[pick[a.id]]).join(' · ')}
+paste();
+document.getElementById('copy').onclick=()=>{const t=document.getElementById('paste').textContent;navigator.clipboard?.writeText(t).then(()=>{document.getElementById('copy').textContent='Copied'},()=>selectPaste())||selectPaste()};
+function selectPaste(){const r=document.createRange();r.selectNodeContents(document.getElementById('paste'));const s=getSelection();s.removeAllRanges();s.addRange(r)}
+/* notes */
+const dlg=document.getElementById('dlg'),go=document.getElementById('dgo');let goTo=null;
+function openAsk(id){show('asks');const el=document.getElementById('ask-'+id);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a){e.preventDefault();openAsk(a.dataset.ask);return}
+ const m=e.target.closest('[data-n]');if(!m)return;e.preventDefault();e.stopPropagation();const n=NOTES[m.dataset.n];if(!n)return;
+ document.getElementById('dt').textContent=n[0];document.getElementById('dp').textContent=n[1];goTo=n[2]||null;go.hidden=!goTo;go.textContent=goTo?'Go to '+goTo:'';dlg.showModal()},true);
+go.onclick=()=>{dlg.close();if(goTo)openAsk(goTo)};
+</script>

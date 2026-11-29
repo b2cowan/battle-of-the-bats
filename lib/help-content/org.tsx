@@ -2433,6 +2433,200 @@ const orgHelp: HelpPageContent = {
       ],
     },
     {
+      // Club Website Stage 3, club photos. Written conditionally ("When your site can show photos"), as the family and tryout
+      // lines are: the whole place is behind the photo switch (lib/club-photos-switch.ts). Pass 1 puts no photo on a page for
+      // the first time; Session 3F's articles add the team photo and the banner.
+      id: 'club-site-photos',
+      heading: 'Photos on your club’s site',
+      summary: 'Where your coaches’ photos arrive, how you choose them, and who can see which player’s family said yes.',
+      keywords: [
+        'photos', 'photo', 'club photos', 'pictures', 'to look at', 'choose this photo', 'pass on this one', 'pass on all', 'keep it for later',
+        'who is in it', 'untick', 'on the site', 'held', 'kept', 'passed on', 'upload photos', 'no team', 'news and photos', 'photo storage full',
+        '2,000 photos', 'clears', 'team photo', 'coach photos', 'sent by', 'who can see photo answers',
+      ],
+      searchText: 'photos on your club’s site public site photos tab to look at answers on the site rep coaches send photos from their phones nothing shows until you choose it a photo shows only while everyone in it has said yes 2,000 photos kept storage full new photos can’t come in until some are removed photos showing are never removed choose this photo choose pass on this one pass on all from this game who is in it everyone on the team counts untick a player who isn’t in the photo your name and the time are kept label a team photo a win a tournament trip a club event keep it for later upload photos file them under no team nobody can be recognized jpg png webp iphone location and camera details are taken out up to 20 at a time owners admins news and photos rep coach sees every team’s answers add an email for families’ questions someone else has just dealt with this photo',
+      content: (
+        <>
+          <p>When your site can show photos, <strong>Public site</strong> has a second tab, <strong>Photos</strong>: what your rep coaches send, what your club uploads, and each family&rsquo;s answer. Sending or uploading a photo publishes nothing.</p>
+        </>
+      ),
+      subtopics: [
+        {
+          id: 'club-site-photos-who',
+          title: 'Who can open Photos',
+          content: (
+            <>
+              <HelpDefs>
+                <HelpDef term="Owners and admins">Everything in Photos, including recording a family&rsquo;s written answer or change.</HelpDef>
+                <HelpDef term="Anyone given News and Photos">Looks at, chooses, uploads, takes down and deletes photos, and sees each player&rsquo;s answer by name. They don&rsquo;t record answers and never see a parent&rsquo;s name or email.</HelpDef>
+                <HelpDef term="Coaches">Send their own team&rsquo;s photos from the Coaches Portal. Coaching a team never shows a coach a family&rsquo;s answer.</HelpDef>
+              </HelpDefs>
+              <p>The owner gives <strong>News and Photos</strong> in <strong>Organization &rsaquo; Members</strong>, in the person&rsquo;s window, under <strong>Public site</strong>. A person with it and without the site editor opens Public site with only the Photos tab.</p>
+              <HelpNote variant="warning" title="A rep coach given News and Photos">They see every team&rsquo;s answers, their own team&rsquo;s included.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-photos-look',
+          title: 'Looking at new photos and choosing them',
+          content: (
+            <>
+              <p><strong>To look at</strong> lists waiting photos by team, oldest first: one row for each game, tournament or day, with who sent it and how many players have no answer. Open a row to look at its photos one at a time.</p>
+              <HelpSteps>
+                <li>Under <strong>Who is in it</strong>, everyone on that season&rsquo;s roster is ticked, call-ups included. Untick only a player who isn&rsquo;t in the photo. Your name and the time are kept with each untick.</li>
+                <li>On a computer, read <strong>Can&rsquo;t show yet</strong> if it appears: it names who has no answer or said no. On a phone, each of those players is marked in the list.</li>
+                <li>Pick a label if you want one: <strong>A team photo</strong>, <strong>A win</strong>, <strong>A tournament trip</strong> or <strong>A club event</strong>.</li>
+                <li>Press <strong>Choose this photo</strong> (<strong>Choose</strong> on a phone). It&rsquo;s kept; it shows nowhere yet.</li>
+              </HelpSteps>
+              <p><strong>Pass on this one</strong> sets a photo aside, and on a computer <strong>Pass on all</strong> does the rest of the group. No reason is asked.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-photos-on-site',
+          title: 'On the site: every photo your club holds',
+          content: (
+            <>
+              <p><strong>On the site</strong> lists every photo that isn&rsquo;t waiting, by team, with where it stands and the day it clears. Open one to see it and act on it.</p>
+              <HelpDefs>
+                <HelpDef term="On the site">Showing on your site now.</HelpDef>
+                <HelpDef term="Held">Not showing: someone counted in it doesn&rsquo;t have a yes, it was taken off, or <strong>About us</strong> has no email for families&rsquo; questions.</HelpDef>
+                <HelpDef term="Kept">Yours to use, not on the site.</HelpDef>
+                <HelpDef term="Passed on">Set aside. Delete it to free space.</HelpDef>
+              </HelpDefs>
+              <p>Your club can keep 2,000 photos. When it&rsquo;s full, new photos can&rsquo;t come in until some are deleted; one that is showing is never removed to make room. A photo that isn&rsquo;t on the site clears 12 months after it was sent or last shown.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-photos-upload',
+          title: 'Uploading your own photos',
+          content: (
+            <>
+              <HelpSteps>
+                <li>Press <strong>Upload photos</strong>, then <strong>Choose photos</strong>: JPG, PNG, WebP or an iPhone photo, up to 20 at a time. Location and camera details are taken out.</li>
+                <li>Pick <strong>File them under</strong>: <strong>No team</strong>, or a rep team and its game or tournament.</li>
+                <li>Tick the box, then press <strong>Upload</strong>.</li>
+              </HelpSteps>
+              <p><strong>No team</strong> is only for a photo where nobody can be recognized: a field, the clubhouse, a crowd from behind. It&rsquo;s kept at once. A team photo waits in <strong>To look at</strong>, where you say who is in it.</p>
+              <HelpNote variant="info" title="A families’ email comes first">Photos can&rsquo;t show until <strong>About us</strong> in the site editor has an email for families&rsquo; questions, so a parent can ask for a photo to come down.</HelpNote>
+            </>
+          ),
+        },
+      ],
+      faqs: [
+        {
+          id: 'faq-club-site-photos-coach-held',
+          question: 'What does a coach see when a photo is held?',
+          answerText: 'Only that the club is holding it. A coach never sees the answer, the player or the reason, unless the club also gave that coach News and Photos.',
+          keywords: ['held', 'coach sees', 'why is my photo held', 'privacy'],
+          answer: <p>Only that the club is holding it. A coach never sees the answer, the player or the reason, unless the club also gave that coach <strong>News and Photos</strong>.</p>,
+        },
+      ],
+    },
+    {
+      id: 'club-site-photos-answers',
+      heading: 'Recording a family’s written answer',
+      summary: 'See who has said yes or no for each rep team, copy the question to send a family, and record what they wrote back.',
+      keywords: [
+        'answers', 'photo answer', 'consent', 'photo consent', 'written answer', 'record a written answer', 'record a change', 'copy the question',
+        'no answer on file', 'said no', 'withdraw consent', 'family changed their mind', 'no answer from the tryout', 'call-up', 'new season',
+      ],
+      searchText: 'recording a family’s written answer answers view team pill no answer on file no yes copy the question send to the parent or guardian record a written answer record a change owners and admins only news and photos holder reads only who gave it their email optional paper answer the date they gave it neither answer picked tick in writing in reply to the club’s photo question the club keeps it changed by at the family’s written request a no takes photos off the site at once photos a no held back come back only when you choose them again no answer from the tryout no tryout this season call-up only players on the roster tryout applicant never listed each season is asked again departed player past season',
+      content: (
+        <>
+          <p>A rep family answers on the tryout form, or by writing to your club. <strong>Photos &rsaquo; Answers</strong> lists each player on a team&rsquo;s current roster under <strong>No answer on file</strong>, <strong>No</strong> or <strong>Yes</strong>. A blank counts as No, and each season needs its own answer.</p>
+        </>
+      ),
+      subtopics: [
+        {
+          id: 'club-site-photos-answers-read',
+          title: 'Reading the Answers list',
+          content: (
+            <>
+              <p>Pick a team from the team menu; it also shows how many players on each team have no answer. Under each name is the date and how the answer came, or why there is none.</p>
+              <HelpDefs>
+                <HelpDef term="No answer from the tryout">The player came from a tryout and no answer was given there.</HelpDef>
+                <HelpDef term="No tryout this season">The player joined without this season&rsquo;s tryout form.</HelpDef>
+                <HelpDef term="Call-up">A call-up has had no tryout form for this team.</HelpDef>
+              </HelpDefs>
+              <p>Only roster players are listed. Someone who has only applied to a tryout never is. House league answers aren&rsquo;t listed here.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-photos-answers-record',
+          title: 'Record an answer or a change (owners and admins)',
+          content: (
+            <>
+              <HelpSteps>
+                <li>Press <strong>Copy the question</strong> and send it to the parent or guardian. Use its own words.</li>
+                <li>When they reply in writing, open the player&rsquo;s row.</li>
+                <li>Pick <strong>Yes</strong> or <strong>No</strong>, add their name, their email if they wrote by email, and the date they gave it.</li>
+                <li>Tick that you have it in writing, then press <strong>Record answer</strong> or <strong>Record the change</strong>.</li>
+              </HelpSteps>
+              <p>A <strong>No</strong> takes that player&rsquo;s photos off the site at once. A later <strong>Yes</strong> brings none back by itself: you choose each one again.</p>
+              <HelpNote variant="warning" title="Current rosters only">You can record an answer only for a player on a team&rsquo;s current roster. If a family withdraws after their child has left, or after the season rolled over, take their child&rsquo;s photos down under <strong>On the site</strong>.</HelpNote>
+            </>
+          ),
+        },
+      ],
+    },
+    {
+      id: 'club-site-photos-take-down',
+      heading: 'Taking a photo down',
+      summary: 'Take a photo off your site or delete it, and what happens when a coach, a family’s No or FieldLogicHQ takes one off.',
+      keywords: [
+        'take down', 'take it down', 'remove photo', 'delete photo', 'parent asked', 'taken off', 'choose it again', 'put back', 'keep it in photos',
+        'withdrawn answer', 'taken off by fieldlogichq', '10 days', '90 days', 'social media', 'can’t go back',
+      ],
+      searchText: 'taking a photo down take it down comes off at once stays in photos choose it again delete this photo gone for good no backup copy the coach who sent it sees removed a coach takes a photo off needs your decision keep it in photos a family’s answer changed to no photos came off your site take down posts on your own social media pages clears 90 days later comes back only if you choose it again once everyone in it has said yes a parent or guardian asked fieldlogichq to take it off your website notice on your photos screen 10 days can’t go back on the site child’s safety contact support nobody is emailed',
+      content: (
+        <>
+          <p>Open a photo under <strong>On the site</strong>. <strong>Take it down</strong> removes it from its page at once and keeps it in Photos. <strong>Delete this photo</strong>, at the foot of the window, removes it for good, with no backup copy; the coach who sent it sees <strong>Removed</strong>.</p>
+        </>
+      ),
+      subtopics: [
+        {
+          id: 'club-site-photos-take-down-coach',
+          title: 'When a coach takes a photo off',
+          content: (
+            <>
+              <p>A team&rsquo;s coaches can take their team&rsquo;s photo off the site, and can&rsquo;t put it back. It shows near the top of <strong>To look at</strong> as needing your decision. Open it, then <strong>Choose it again</strong>, <strong>Keep it in Photos</strong>, or delete it. If FieldLogicHQ has told you about the photo, you can only keep it or delete it.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-photos-take-down-no',
+          title: 'When a family’s answer changes to No',
+          content: (
+            <>
+              <p>Every photo that player is counted in comes off your site at once, and <strong>On the site</strong> names the player and the date. If you posted any of those photos on your own social media pages, take them down there too.</p>
+              <ul>
+                <li>The photo is deleted 90 days after the No, unless the answer changes back and you choose it again before then.</li>
+                <li><strong>Choose it again</strong> works only once everyone in the photo has said yes. A photo that counts a player who has left the team can&rsquo;t go back.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-photos-take-down-staff',
+          title: 'When FieldLogicHQ asks you to take one down',
+          content: (
+            <>
+              <p>If a parent or guardian writes to us, a notice at the top of <strong>To look at</strong> names the photo. Nobody is emailed.</p>
+              <ul>
+                <li>You have 10 days to take it down under <strong>On the site</strong>. If it&rsquo;s still up after that, we take it off. We take it off at once if we were told a child&rsquo;s safety is at risk.</li>
+                <li>Once we&rsquo;ve told you about a photo, your club can keep it or delete it, but can&rsquo;t put it back on the site.</li>
+                <li>A photo we take off is deleted 90 days later.</li>
+              </ul>
+              <p>If you think this is a mistake, contact FieldLogicHQ support.</p>
+            </>
+          ),
+        },
+      ],
+    },
+    {
       // Board Ready Stage 5, Part 1. HELD with the place until Part 3 (lib/help-content/held.ts, lib/events-open.ts): written for
       // the day Events opens (ruling 7A), so its "Shown to" words are the window's own.
       id: 'club-events',

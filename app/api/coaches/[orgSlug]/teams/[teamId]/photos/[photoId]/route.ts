@@ -1,8 +1,8 @@
 import { withObservability } from '@/lib/observability';
 import { resolveLiveCoachTeamContext } from '@/lib/coach-route-context';
-import { readPhotoBytes } from '@/lib/club-photos';
+import { photoPreviewBytes, readPhotoBytes } from '@/lib/club-photos';
 import { photoNotFound, servePhoto } from '@/lib/club-photos-serve';
-import { coachPhotoShelf, photoPreviewBytes, teamPhotoFile } from '@/lib/club-photos-coach';
+import { coachPhotoShelf, teamPhotoFile } from '@/lib/club-photos-coach';
 import { canSendPhotos } from '@/lib/coach-capabilities';
 
 /**

@@ -7,6 +7,7 @@ import { clubPublicContact } from './club-email-context';
 import { clubPhotosOn } from './club-photos-switch';
 import { isPreviewRow } from './preview-org';
 import { resaveImage, type ResavedImage } from './org-image-resave';
+import { PHOTO_EDGE, type CoachPhotoEventKind } from './club-photo-words';
 import { isUuid } from './utils';
 
 /**
@@ -30,7 +31,7 @@ import { isUuid } from './utils';
 export const CLUB_PHOTO_BUCKET = 'club-photos';
 
 /** One large web size: the only copy kept (no original, no thumbnails). Banner-wide on a large screen. */
-export const PHOTO_BOX = { maxWidth: 2560, maxHeight: 2560 } as const;
+export const PHOTO_BOX = { maxWidth: PHOTO_EDGE, maxHeight: PHOTO_EDGE } as const;
 
 /** S3: photos a club may keep, on every plan. Full refuses new photos and never removes one (S4). */
 export const PHOTOS_PER_CLUB = 2000;
@@ -162,6 +163,45 @@ export async function readPhotoBytes(storagePath: string): Promise<ArrayBuffer |
   }
   return data.arrayBuffer();
 }
+
+/** A small copy of a photo for a grid or a thumbnail (480 on its long side), made from the stored one as it is served and
+ *  never kept: a season of photos shows without pulling each full web-size file. Null when it can't be made. */
+export async function photoPreviewBytes(stored: ArrayBuffer | null): Promise<ArrayBuffer | null> {
+  if (!stored) return null;
+  const small = await resaveImage(stored, { maxWidth: 480, maxHeight: 480, format: 'jpeg' });
+  return small.ok ? new Uint8Array(small.bytes).buffer : null;
+}
+
+/** How many photos the club keeps now (S3: removed ones are gone; every other state counts toward 2,000). Throws on a
+ *  failed read. */
+export async function countKeptPhotos(orgId: string): Promise<number> {
+  const { count, error } = await supabaseAdmin.from('photos').select('id', { count: 'exact', head: true })
+    .eq('org_id', orgId).neq('state', 'removed');
+  if (error) throw error;
+  return count ?? 0;
+}
+
+/** A photo stopped showing: its 12 months count again from now (never moved earlier). Best-effort. */
+export async function restartPhotoClock(photoId: string): Promise<void> {
+  const until = new Date();
+  until.setUTCFullYear(until.getUTCFullYear() + 1);
+  const { error } = await supabaseAdmin.from('photos').update({ clear_after: until.toISOString() })
+    .eq('id', photoId).lt('clear_after', until.toISOString());
+  if (error) console.error('[club-photos] a photo clock could not be moved:', error.message);
+}
+
+/** Team names by id, for the photo screens' headings. */
+export async function photoTeamNames(orgId: string, teamIds: Iterable<string | null>): Promise<Map<string, string>> {
+  const ids = [...new Set([...teamIds].filter((t): t is string => !!t))];
+  if (ids.length === 0) return new Map();
+  const { data, error } = await supabaseAdmin.from('rep_teams').select('id, name').eq('org_id', orgId).in('id', ids);
+  if (error) throw error;
+  return new Map((data ?? []).map(t => [t.id as string, (t.name as string) || 'Team']));
+}
+
+/** What a stored photo was filed under. */
+export const photoEventKind = (p: { rep_team_event_id: string | null; tournament_registration_id: string | null }): CoachPhotoEventKind =>
+  (p.rep_team_event_id ? 'game' : p.tournament_registration_id ? 'tournament' : 'none');
 
 /**
  * Store a picture: re-saved through the one helper (no location data, no original kept, one large web-size JPEG), uploaded

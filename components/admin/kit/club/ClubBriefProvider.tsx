@@ -26,13 +26,15 @@ import type { ClubTaken } from '@/lib/permit-dates-off-view';
 import { isAdminProgramKey, repTeamsTabs, type AdminProgramKey, type ClubShape } from '@/lib/admin-kit-nav';
 import type { TimeAsksCard } from '@/lib/league-time-handoff';
 
-export type BriefKey = 'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'leagueRegistrations';
+export type BriefKey = 'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'leagueRegistrations' | 'clubPhotos';
 
 export type ClubBrief = {
   asOf: string;
   /** A key is present only where the person can act on it; a present 0 means nothing waits. */
   counts: Partial<Record<BriefKey, number>>;
   shape: ClubShape;
+  /** Present (true) only for someone who opens Public site · Photos while the photo switch is on. */
+  sitePhotos?: boolean;
   /** Present only for someone who can open Rep Teams. */
   teams?: { active: number; groups: number };
   detail: {
@@ -162,6 +164,12 @@ export function useClubBrief(): ClubBriefValue {
   };
 }
 
+/** Does this person open Public site · Photos? The brief says (false until it answers). The sidebar, the phone, the admin
+ *  header, the member window and the two Public site pages all ask here. */
+export function useSitePhotos(): boolean {
+  return useClubBrief().brief?.sitePhotos === true;
+}
+
 /**
  * The waiting count a program or one of its pages carries on the rail and the phone bar. Rep Teams
  * carries its Assistant coaches page's count, Accounting its waiting payment requests — the hub's
@@ -203,6 +211,8 @@ export function briefPlaceCount(brief: ClubBrief | null, placeKey: string): numb
 const PROGRAM_COUNT: Partial<Record<AdminProgramKey, BriefKey>> = {
   accounting: 'paymentRequests',
   'house-league': 'leagueRegistrations',
+  // The Public site's Photos tab (Club Website Stage 3, 3E): photos waiting to be looked at (k1, W4).
+  'public-site': 'clubPhotos',
 };
 
 /** Everything waiting on Families › Duplicates: the parents' proposals plus the children's. */

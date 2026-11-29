@@ -813,6 +813,33 @@ the demos follow the product and are curated with `/demos`, never as a build ste
     owners, admins and News and Photos see which player holds a photo back (legal accepted the widening from "admin
     only" on the finished drawing) · **Q6** a parent who writes to us: forwarded, and our staff take the photo off if the
     club hasn't acted in 10 days.
+- [x] **Stage 3 Session 3E (the club's side) — 14 asks, RULED 2026-11-28: all as recommended** (owner: "Stage 3E asks:
+  all as recommended"). Drawn 2026-11-28 at the build prompt's gate (the Answers list and recording at 390, the Q6 door),
+  read by /design and /legal (§12 of `docs/agents/legal/CLUB_WEBSITE_STAGE3_PHOTO_DRAWING_REVIEW.md`) and corrected before
+  the owner saw it. Page: [CLUB_WEBSITE_STAGE3E_DRAWINGS.html](CLUB_WEBSITE_STAGE3E_DRAWINGS.html),
+  https://claude.ai/artifact/Y4BFCvBZm3KuM9kgsHfEyJ (tab 5). All A:
+  - *The Answers list:* **A1** a phone row is the name with "{date} · {how it came}" under it, no answer chip (the band
+    says it) · **A2** one team at a time, picked with the olive team pill whose menu gives each team's no-answer count,
+    opening on the team looked at last · **A3** the computer table drops its Answer column (Player, How it came, Date) ·
+    **A4** a no-answer player's line is one the record can back: "Left blank on the tryout form", "No tryout this season"
+    or "Call-up" (the roster stores a returning player and a coach's add the same way, `source = admin_manual`).
+  - *Recording:* **A5** an optional email box ("Leave it blank for a paper answer"), keeping Privacy's "name and email"
+    sentence true · **A6** neither answer picked to start; the foot says what's missing · **A7** "Copy the question" copies
+    a roster question line ("Photos that include your child, on the {team} for {year}"), the approved paragraph, the
+    optional paragraph /legal requires ("This is optional. If you don't reply, or you reply No, photos that include your
+    child won't be shown. It makes no difference to your child's place on the team. You can change your answer any time by
+    writing to {Club}.") and a reply line, all stored with the question's version; /marketing reads the new words once
+    before the walk · **T1** the tryout note becomes "The coaches and evaluators never see it while the team is being
+    picked.", in the question's words (a new version) and the matching Privacy line (2027-01-11, unserved), sha and notice
+    key moved together.
+  - *Our staff's take-down (Q6):* **Q6e** the club is told on its own Photos screen (a notice at the top of To look at,
+    counted in the sidebar); nobody is emailed, so Privacy's "Nobody is emailed about photos … not the club" stands
+    unchanged · **Q6a** a red rare door at the end of the club record's Access tab, only for a club with photos on its site
+    · **Q6b** two steps: telling the club starts the clock, the take-off opens after the 10th day · **Q6c** a "This can't
+    wait: we were told a child's safety is at risk" tick tells the club and takes it off at once (Terms §11) · **Q6d** the
+    club keeps or deletes it and can't put it back; its line says to contact us if a mistake; our staff can put it back from
+    the Story · **Q6f** a photo our staff took off clears after 90 days, like a No: the Privacy §9 line gains "or a parent
+    asked us to take it down" (unserved, sha and notice key moved together).
 
 ## Progress
 
@@ -2143,6 +2170,77 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   the head coach turned off, and a role change resets it to the role's preset (as every grant does); the 2,000 limit is
   club-wide (one team can fill it); a count-then-insert can pass 2,000 by a few at once. Rendered check not run (another
   session's shared stylesheet widened it to every screen, and its sign-in sessions had expired).
+- 2026-11-28 — **Session 3E, the drawing step (no code).** Drew the build prompt's gate: the Answers list at 390 (with the
+  team pill's sheet, the new-season line and the computer table without its Answer column), Record a written answer and
+  Record a change at 390, the News and Photos holder's read-only window, the text "Copy the question" copies, and the Q6
+  door in the console (two steps) with the club's two phone states after it. /design ran first (5 must-fix, 9 should-fix,
+  all applied: 44px view switch, red rare-door links, the take-off in red, the refusal as a foot line, the record window's
+  sentence and starred Why, the tinted team pill, date-led captions, alphabetical rows). /legal read it (§12 of the photo
+  review file): its first MUST-FIX found that the approved Privacy 2027-01-11 :427 says nobody, the club included, is
+  emailed about photos, so a hand-sent staff email was replaced by an on-screen notice (Q6e). Found from the code: the
+  roster cannot tell a returning player from a coach's add (A4); a call-up always arrives with no answer (the question
+  names one team); nothing records a parent writing to us (Q6b); the approved Privacy promises the written answer's email
+  (A5). The owner ruled all 14 asks as recommended the same day (§7). For the build: T1 and Q6f each move an unserved
+  legal text (new question version; Privacy :195 and §9), with the sha in the registry and the notice key moved in the
+  same unit; the photo placement already carries `taken_down_source = 'platform'` for Q6, and the "club told" record is new.
+  Generator `.probe/club-website-stage3e/build.cjs`. Nothing committed.
+- 2026-11-28 — **Session 3E built: the club's side (Pass 1, behind the switch); NOT committed; mig 566 applied to dev 2026-11-28 at the owner's word ("apply 566"), twice, fixture 21/21.** Start
+  conditions held (Milton's answers not in; `GUARDIAN_TIER_ENABLED` unset on production per the release record; camp sign-ups
+  were settled in 3C). **Five calls made where the drawing is silent or the code disagreed, said to the owner before code:**
+  (1) Pass 1 can put no photo on a page (k5), so On the site's take-down, Choose it again and our staff's door act on
+  placements 3F makes — proved only with a test placement on dev; (2) kept and passed photos have no home in the three views
+  as drawn, but the drawing's own lines say "clear some under On the site" and "photos you passed on can be deleted from On
+  the site", so **On the site lists every photo the club holds that isn't waiting**, each with its chip (On the site · Held ·
+  Kept · Passed on) and clear date; (3) **a recorded No takes the photos it holds down as a stored fact** (the rule alone
+  would put one back by itself on a later Yes, against approved Privacy §9) — mig 566's trigger, for every writer, with the
+  90-day clock; (4) the club's own upload: under no team it is Kept at once (nobody is in it), under a team it waits in To look
+  at for the pick and carries the sender's tick (mig 566 makes the sender's tick a team photo's only); (5) "needs your
+  decision": a coach's take-off offers Choose it again · Keep it in Photos · Delete, ours Keep it · Delete.
+  **Built:** mig **566** (`photo_placements.taken_down_source` + `answer` and `taken_down_answer_id`; trigger
+  `photo_answers_no_takes_photos_down`; `photos.sender_tick_*` a team photo's; `photo_staff_requests`; `photo_choose`,
+  `photo_place`, `photo_staff_take_off`), the dictionary and the production step; `lib/club-photos-club.ts` (the inbox, the
+  pick, the shelf, a photo's window, take-down, Choose it again, keep, delete, upload), `lib/club-photos-access.ts` (opens
+  Photos = News and Photos on the site's plan; records = owner or admin), `lib/club-photos-route.ts` (the one door: the
+  switch, then that), the answers module's club half (`photoRoster`, `teamPhotoAnswers`, `playerPhotoAnswerHistory` with the
+  guardian's contact only for a recorder, `recordClubPhotoAnswer`, `answersNaming`), five routes under `/api/admin/photos`,
+  the Photos tab (`/public-site/photos`: the view switch, To look at, Look at these, Answers with the team pill and the three
+  windows, On the site, a photo's window with its take-down and delete questions, Upload photos), the Public site's tab row
+  and the sidebar count (the club brief's `clubPhotos`, present only where the routes open), "News and Photos" folded under
+  Public site in the member window, and our staff's door on the club record's Access tab (`lib/club-photos-staff.ts`, two
+  routes, `PhotoTakedownWindow.tsx`, three Story entries; Put it back is in the same window, not on the Story row — the
+  Story's shared put-back route was left alone). **Words:** the question's version moved to **2026-11-28** (T1's note "…while
+  the team is being picked" and A7's roster question with /legal's optional paragraph and the reply line, stored with the
+  answer); upcoming Privacy 2027-01-11 :196 (T1) and §9 (Q6f, written as its own sentence because the "unless the club
+  chooses it again" clause can't apply to a photo the club may never put back), sha moved in the registry and the notice
+  key together. The club's screen words in `CLUB_PHOTO_WORDS`. **Guards:** `club-photos-guard` 55/55 (the door on every club
+  route, recording owners and admins only, no contact for the holder, the roster only, T1 and Q6f texts, the No trigger, Q6d,
+  who and when, the photo route's one answer, plain `<img>` and no email, the upload ticks); nav, page help, role defaults,
+  legal registry and notice tests pass. Typecheck clean on these files.
+
+- 2026-11-29 — **Session 3E closed: /simplify, /review, /docs, /marketing; mig 566 changed and re-applied to dev at the
+  owner's word; fixture 21/21.** **Owner rulings at the close:** (a) /legal §13's MUST-FIX applied (the upcoming Privacy
+  Photos paragraph now covers the club's own upload; sha and notice key moved together); (b) the staff window's urgent
+  button stays red and its titles keep the club's full name; (c) **a held photo is never put on a page** ("Fix, button
+  explains": Choose it again stays, and says "It can go back once everyone in it has said yes."; our put-back is refused the
+  same way); (d) **a photo we told a club about can be kept or deleted, never put back by the club**; (e) a written No for a
+  departed player or a past season is built **before the switch goes on** (build prompt 3F item 4b); (f) the blank line
+  reads **"No answer from the tryout"** (it replaces A4's "Left blank on the tryout form": nothing records whether a tryout
+  asked). **/simplify:** the 10 days in their own module (our staff's door no longer loads the answers, guarded); the
+  no-answer counts read in one pass; the sidebar's count and To look at read one list; the pick and the web-size copy
+  shared by both upload doors; the brief says `sitePhotos` itself; the computer Answers table on the club's table kit.
+  **/review (five lenses), fixed:** photo_place now refuses 'held' and 'told' under the photo's lock and restarts a
+  replaced photo's 12 months; a failed urgent take-off is undone and said (it read as done, with no retry for 10 days);
+  reads past 1,000 rows and past 200 unsettled rows; one inbox group per season; a coach's take-off keeps its actor on our
+  door; passes in slices; the window's handled-elsewhere refusals; the record link opens the player; the upload's From
+  list; a failed team switch; the Photos page and the editor while the brief is out; the Photos tab's count on the editor.
+  The full test run, never run by the build, found five guards to teach the second tab, a browser date box in the staff
+  window and photo_staff_requests unclassified for a team move. **/docs:** three club articles (`club-site-photos`,
+  `-answers`, `-take-down`), the Photos "?" points at them; "Sending photos to your club" was not written by 3D and goes
+  to 3F. **/marketing:** applied; the roster question and the console window unchanged (A7: no new question version).
+  **Left open:** a photo counting a player whose roster place was deleted can never be put back, because no screen unticks
+  after the pick (3F item 4c); the access-change email can say "no longer open Public site" to a News and Photos holder who
+  keeps the Photos tab; the Overview's Public site card shows the waiting count in place of Online/Offline; one hard-coded
+  colour in 3D's coach photo stylesheet; the rendered layout check was not run.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
