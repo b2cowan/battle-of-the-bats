@@ -47,6 +47,7 @@ import {
   ClubPracticeEnd, ClubSourceNote, HandBackAskStatus, HandBackQuestion, HandedBackEnd, LateAskQuestion, TakeBackQuestion, WithdrawAskQuestion,
   notOnWord, type ClubSource,
 } from './ClubSlotParts';
+import { TradeAnswerQuestion, TradeOfferCallout, TradeWaiting, TradeWindow, TradedLine } from './ClubTradeParts';
 import { EVENT_DELETE_TAKES, EVENT_LABELS, SCRIMMAGE_LABEL, eventWord } from '@/lib/coach-schedule-vocab';
 import { GAME_EVENT_TYPES, errorMessage, fmtDate, fmtTime, isLineupEvent, resultColor, shortDate } from '@/lib/coach-schedule-view';
 import {
@@ -248,6 +249,8 @@ export default function ScheduleEventSheet({
   /** Part C: Take back which practices? and Ask the club for money back?, open. */
   const [takingBack, setTakingBack] = useState(false);
   const [askingLater, setAskingLater] = useState(false);
+  /** Club schedules Stage 4: the trade windows — Trade for which time? / the offer, and the three questions. */
+  const [tradeWindow, setTradeWindow] = useState<null | 'offer' | 'accept' | 'decline' | 'withdraw'>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   /** Cancel / Restore's one question, docked in the foot in place of its controls (it tells families). */
@@ -1374,7 +1377,9 @@ export default function ScheduleEventSheet({
         <ClubPracticeEnd canHandBack={ev.status !== 'cancelled' && !!ev.startsAt && Date.parse(ev.startsAt) > nowMs}
           onHandBack={() => setHandingBack(true)}
           // Stage 11d (specimen 2): while an ask waits, what was asked and Withdraw the ask (the team's money access).
-          ask={clubSource.ask ?? null} askInBody={isPhone} onWithdraw={capabilities && canWriteMoney(capabilities) ? () => setWithdrawingAsk(true) : undefined} />
+          ask={clubSource.ask ?? null} askInBody={isPhone} onWithdraw={capabilities && canWriteMoney(capabilities) ? () => setWithdrawingAsk(true) : undefined}
+          // Club schedules Stage 4: Trade this practice above Hand back; Withdraw the offer while it waits (tab 2 A, tab 4).
+          trade={clubSource.trade ?? null} onTrade={() => setTradeWindow('offer')} onWithdrawTrade={() => setTradeWindow('withdraw')} />
       ) : mirroredGame ? (
         /* A mirrored game isn't the coach's to cancel or delete — and it wouldn't stick: the next sync would
            restore it from the organizer's schedule, minus the attendance and lineup a delete would have
@@ -1417,7 +1422,15 @@ export default function ScheduleEventSheet({
   // THE TWO ORDERS — JSX order, never CSS `order` (see the block above), the same at every width.
   // A started non-game's awards sit above its rows — where a started game's sit (owner, 2026-09-25:
   // "why is give awards in a different place in practices vs. games?" — one place on every event).
-  const summary = <>{titleBlock}{whenLine}{closedBlock}{whereBlock}{placeNote}{sourceBlock}{movedBlock}</>;
+  // Club schedules Stage 4 (drawing tabs 3–4): the team asked reads the offer under the when line, above the place; after a
+  // trade, the "Traded with" line sits under the place, in the slot the page keeps for a moved note.
+  const trade = canAddEvents ? clubSource?.trade ?? null : null;
+  const tradeCallout = trade?.open?.side === 'asked'
+    ? <TradeOfferCallout open={trade.open} onAccept={() => setTradeWindow('accept')} onDecline={() => setTradeWindow('decline')} /> : null;
+  const tradedBlock = trade?.traded && !trade.open ? <TradedLine traded={trade.traded} /> : null;
+  const summary = <>{titleBlock}{whenLine}{closedBlock}{tradeCallout}{whereBlock}{placeNote}{tradedBlock}{sourceBlock}{movedBlock}</>;
+  // The offering team's waiting sentence ends the body (tab 4, frame 1), where a waiting hand-back ask says itself.
+  const tradeWaitingBlock = trade?.open?.side === 'offered' ? <TradeWaiting open={trade.open} /> : null;
   // A phone (Stage 11d, owner 2026-10-13): a waiting ask's status ends the body — it is the record's state, not an action —
   // and the pinned foot keeps Withdraw the ask and the club's sentence, Hand back's own weight.
   // (A LATE ask waits on a handed-back practice, whose own end says it — part C — so this is the ticked ask's alone.)
@@ -1427,7 +1440,7 @@ export default function ScheduleEventSheet({
       {summary}
       {scoreBlock}{tagsBlock}{awardsBlock}
       {doorRows}
-      {descriptionBlock}{resourcesBlock}{askStatusBlock}{actionsBlock}
+      {descriptionBlock}{resourcesBlock}{tradeWaitingBlock}{askStatusBlock}{actionsBlock}
     </>
   ) : (
     <>
@@ -1435,7 +1448,7 @@ export default function ScheduleEventSheet({
       {awardsBlock}
       {doorRows}
       {scoreBlock}{tagsBlock}
-      {descriptionBlock}{resourcesBlock}{askStatusBlock}{actionsBlock}
+      {descriptionBlock}{resourcesBlock}{tradeWaitingBlock}{askStatusBlock}{actionsBlock}
     </>
   );
 
@@ -1602,6 +1615,18 @@ export default function ScheduleEventSheet({
       {askingLater && handBack && (
         <LateAskQuestion orgSlug={orgSlug} teamId={teamId} eventId={ev.id} onClose={() => setAskingLater(false)}
           onDone={text => { setAskingLater(false); finishClubMove(text); }} />
+      )}
+      {/* Club schedules Stage 4 — the trade windows, siblings of the sheet's overlay as Hand back's are. Landing closes the
+          sheet and the page says the sentence once; a refusal is the window's reason line, and closing after one reads the
+          season again (the offer is no longer what was asked). */}
+      {tradeWindow === 'offer' && clubSource && (
+        <TradeWindow orgSlug={orgSlug} teamId={teamId} eventId={ev.id} onClose={() => setTradeWindow(null)}
+          onDone={text => { setTradeWindow(null); finishClubMove(text); }} />
+      )}
+      {tradeWindow && tradeWindow !== 'offer' && trade?.open && (
+        <TradeAnswerQuestion kind={tradeWindow} orgSlug={orgSlug} teamId={teamId} eventId={ev.id} open={trade.open} familiesTold={!!familiesSeeSchedule}
+          onClose={refused => { setTradeWindow(null); if (refused) void refresh(); }}
+          onDone={text => { setTradeWindow(null); finishClubMove(text); }} />
       )}
     </>
   );

@@ -2,6 +2,7 @@
 import { use, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { ClubSourceAskView } from '@/components/coaches/ClubSlotParts';
 import type { PracticeHandBack } from '@/lib/club-hand-back-reads';
+import type { TradeMark } from '@/lib/club-schedule-trade-words';
 import { Calendar, CalendarDays, CalendarPlus, CalendarRange, List, Plus, Upload, X } from 'lucide-react';
 import { EVENT_ICONS, EVENT_COLORS } from '@/components/coaches/eventTypeMark';
 import { useRouter } from 'next/navigation';
@@ -200,6 +201,9 @@ export default function CoachesSchedulePage({
   /** Each CLUB practice's schedule, by its slot (Club Tier 11a — `clubSources` on the events read): "From {schedule}",
    *  and the team that handed the slot back. */
   const [clubSources, setClubSources] = useState<Record<string, { scheduleId: string; scheduleName: string; handedBackTeamId: string | null; ask?: ClubSourceAskView | null; handBack?: PracticeHandBack | null; handedBack?: boolean }>>({});
+  /** Each club practice's trade state, by EVENT (Club schedules Stage 4 — `clubTrades` on the events read; only for whoever
+   *  can change the schedule): the door, the open offer it is in, the "Traded with" line. */
+  const [clubTrades, setClubTrades] = useState<Record<string, TradeMark>>({});
   /** The club closed these games' places (Club Website Stage 2, K9; `closureMarks` on the events read). */
   const [closureMarks, setClosureMarks] = useState<Record<string, MarkWords>>({});
   /** The club's events listed on this team (Board Ready Stage 5 Part 2 Session 3, E12; `clubEvents` on the events read), and
@@ -389,6 +393,7 @@ export default function CoachesSchedulePage({
       setTeamTags(data.tags ?? []);
       setTagsByEventId(data.tagsByEventId ?? {});
       setClubSources(data.clubSources ?? {});
+      setClubTrades(data.clubTrades ?? {});
       setClosureMarks(data.closureMarks ?? {});
       setClubEvents(Array.isArray(data.clubEvents) ? data.clubEvents : []);
       setPlaces(Array.isArray(data.places) ? data.places : []);
@@ -781,6 +786,8 @@ export default function CoachesSchedulePage({
     return src ? {
       scheduleName: src.scheduleName, handedBack: !!src.handedBack, ask: src.ask ?? null,
       handBack: src.handBack ?? null, teamName: assignment?.teamName ?? '',
+      // Club schedules Stage 4: the practice's trade state (the pill on its row; the door, callout and lines on its page).
+      trade: clubTrades[e.id] ?? null,
     } : null;
   };
   /** "9 of 13 in · 1 out · 1 maybe", or the red "5 out · at most 8 can play" (Stage 4b, asks 7 and 8). */

@@ -19,6 +19,7 @@ import { formatShortWeekdayDate, tournamentToday, utcToZonedInputs } from './tim
 import { readClubPlaces } from './permit-lookup';
 import { SCHEDULE_NOTICES, clubPlaceWords } from './club-schedule-words';
 import { tellBuilders } from './club-schedule-send';
+import { TRADE_WORDS } from './club-schedule-trade-words';
 import { HAND_BACK_WORDS as W, dayRange, namePractices, type CreditMove, type PracticesNamed } from './club-hand-back-words';
 import {
   askSummaries, billedScheduleRow, commonWeekday, eachCents, handBackRoom, practiceHandBacks, slotStanding,
@@ -126,6 +127,8 @@ export async function askHandBack(p: {
   const found = await practiceSeries(p.org.id, p.teamId, p.event);
   if (!found) return fail(409, 'changed', W.refuse.changed);
   if (found.askedSlots.has(p.event.clubScheduleSlotId)) return fail(409, 'asked', W.refuse.changed);
+  // Club schedules Stage 4: a practice in an open coach trade is withdrawn or answered first.
+  if (found.tradedEvents.has(p.event.id)) return fail(409, 'in_a_trade', TRADE_WORDS.inOffer);
   const practices = scopePractices(found, p.event, scope);
   if (!practices.length) return fail(409, 'changed', W.refuse.changed);
   const [priced, room] = await Promise.all([

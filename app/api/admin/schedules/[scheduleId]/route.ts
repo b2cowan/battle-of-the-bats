@@ -19,6 +19,7 @@ import { slotWeight } from '@/lib/club-schedule-engine';
 import type { KeepChange } from '@/lib/club-schedule-keep';
 import { eventIdOf, isEventHolder, keptAsStored, teamsOnly } from '@/lib/club-schedule-holders';
 import { isUuid } from '@/lib/utils';
+import { sweepAndTell } from '@/lib/club-schedule-trade-coach';
 
 // ---------------------------------------------------------------------------
 // ONE SCHEDULE (Club Tier Stage 11a, part A — hub K4MPu4ni53Ct7yrDcmWJd9 → Stages 10 + 11, specimens 6–10, 14).
@@ -148,6 +149,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     const saved = await saveScheduleStep(orgId, scheduleId, actor, version, {
       settings: req.settings, ...timePayload(req.time), slots: draft.slots,
     });
+    // Coach trades (Stage 4, 4B's owed item 1): an offer whose practice this changed ends now, and its coaches are told.
+    if (saved.ok) await sweepAndTell({ orgId, scheduleId });
     return saved.ok ? NextResponse.json({ version: saved.version }) : saved.response;
   };
 
@@ -190,6 +193,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
       const keep = keepingFor(loaded, time, { kind: 'take_off', permitId }, asked.value.places);
       if (loaded.row.part_of_schedule_id && !time.blocks.length && !keep?.stored.length) {
         const saved = await saveScheduleStep(orgId, scheduleId, actor, version, { ...timePayload(time), slots: [] });
+        if (saved.ok) await sweepAndTell({ orgId, scheduleId });
         return saved.ok ? NextResponse.json({ version: saved.version }) : saved.response;
       }
       // Nothing would stay (no other permit, nothing played to keep): say that, not "give the schedule its time first".
@@ -276,6 +280,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
         if (twice) return schedulerRefusal(409, 'team_twice', twice);
       }
       const saved = await editSlotsStep(orgId, scheduleId, actor, version, edits);
+      // Coach trades: a hand edit of a practice in an open offer ends it (the sweep; 4B's owed item 1).
+      if (saved.ok) await sweepAndTell({ orgId, scheduleId });
       return saved.ok ? NextResponse.json({ version: saved.version }) : saved.response;
     }
 

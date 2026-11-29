@@ -72,6 +72,9 @@ export const FACT_LABELS = {
   practices: 'Practices',
   gives: 'Gives',
   takesBack: 'Takes back',
+  // Club schedules Stage 4: a coach trade's offer (drawing tab 3 A)
+  youGive: 'You give',
+  youGet: 'You get',
   // Stage 3, the list notices (drawing tabs 4 and 5; owner rulings 2026-11-15 for the undrawn kinds)
   divisions: 'Divisions',
   games: 'Games',

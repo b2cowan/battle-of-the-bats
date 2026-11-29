@@ -3597,6 +3597,14 @@ export type NotificationEventType =
   | 'club_hand_back_lapsed'      // every practice in an unanswered ask started: it closed, nothing changed
   //   To the team's people with money WRITE access (part C, Ask 13):
   | 'club_hand_back_unasked'     // someone without money access handed back billed time: ask for it from the practice
+  // Club schedules Stage 4 (mig 567) — coaches trade practices like for like. To the coaches who can change each team's
+  // schedule, by bell and push, never the person who acted (Ask 12 A). TS-union only.
+  | 'club_schedule_trade_offered'   // another team offers to trade practices: answer it (the asked team; act-on-it)
+  | 'club_schedule_trade_sent'      // a coach of your team offered another team a trade (the offering team's other coaches)
+  | 'club_schedule_trade_accepted'  // a trade was accepted: your practices moved (both teams, but the one who accepted)
+  | 'club_schedule_trade_declined'  // the asked team declined your offer
+  | 'club_schedule_trade_withdrawn' // the offering team withdrew its offer
+  | 'club_schedule_trade_ended'     // an offer ended unanswered: it lapsed, a practice in it changed, or trades were turned off
   // Free coach header parity (owner 2026-10-13, B1) — a FREE coach's own notices about their team in another
   // club's tournament. Filed under the HOST club (`org_id` is NOT NULL) but never read by any club's bell:
   // `TEAM_COACH_EVENTS` (lib/notification-labels.ts) is excluded from every org-scoped read and is the only

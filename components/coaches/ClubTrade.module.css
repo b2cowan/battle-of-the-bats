@@ -1,0 +1,83 @@
+/* COACH TRADES ON A COACH'S SCHEDULE (Club schedules Stage 4, Session 4C; drawing SCHEDULE_COACH_TRADES_DRAWINGS.html tabs
+   2–4, 6). The offer callout, the "Traded with" line, the pick list (a list under month bands on a phone, a table in the
+   640 window) and the offer's facts. Hand back's own shapes (ClubSlot.module.css) are reused for the doors, the choices and
+   the waiting sentence; only what Hand back has no shape for lives here.
+   ⚠ TOKENS ONLY — the coaches portal's own. */
+
+/* The offer callout (tab 3 B): the house callout, white with an amber edge, under the when line and above the place. */
+.callout {
+  margin: 0.6rem 0 0.4rem; padding: 0.7rem 0.85rem;
+  background: var(--card-bg); border: 1px solid var(--home-line); border-left: 3px solid rgb(var(--warning-rgb)); border-radius: 8px;
+}
+.calloutLine { margin: 0; font-size: var(--type-body); line-height: 1.5; color: var(--text-primary); }
+.calloutLine b { font-weight: 650; }
+/* The offering coach's note, read live from the offer (/legal): a quote with a left rule. */
+.quote {
+  margin: 0.45rem 0 0; padding-left: 0.65rem; border-left: 2px solid var(--home-line-strong, var(--home-line));
+  font-size: var(--type-body); font-style: italic; line-height: 1.45; color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.calloutSub { margin: 0.45rem 0 0; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
+.calloutActions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.6rem; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .calloutActions > button { min-height: var(--tap-min, 44px); flex: 1; }
+}
+
+/* The "Traded with …" line, in the moved-note slot under the place (tab 4, frame 2): quiet. */
+.traded { margin: 0.35rem 0 0; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
+
+/* A door that can't be used yet (Ask 4 A: "The club is changing this practice"): Hand back's shape, dimmed. */
+.doorOff { opacity: 0.55; cursor: default; }
+.doorOff:hover { text-decoration: none; }
+
+/* ── The pick list (tab 2 B; tab 6) ── */
+.yours { margin: 0 0 0.75rem; font-size: var(--type-body); color: var(--text-secondary); }
+.yours b { color: var(--text-primary); font-weight: 650; }
+.sub { margin: 0 0 0.4rem; font-size: var(--type-body); font-weight: 650; color: var(--text-primary); }
+.band {
+  margin: 0.6rem 0 0.3rem; font-family: var(--font-display, inherit); font-size: var(--type-label); font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary);
+}
+.band:first-child { margin-top: 0; }
+.pick {
+  display: flex; align-items: center; gap: 0.6rem;
+  min-height: var(--tap-min, 44px); padding: 0.5rem 0.7rem; margin-top: -1px;
+  border: 1px solid var(--home-line); background: var(--card-bg); cursor: pointer;
+}
+.pickGroup > .pick:first-child { border-top-left-radius: 8px; border-top-right-radius: 8px; margin-top: 0; }
+.pickGroup > .pick:last-child { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+/* The chosen row's olive edge sits over its neighbours' hairlines (/ux 2026-11-29: the next row's top border hid it). */
+.pick[data-on] { background: var(--home-olive-soft); border-color: var(--home-olive); position: relative; z-index: 1; }
+.pick input { accent-color: var(--home-olive); margin: 0; }
+.pickMain { flex: 1; min-width: 0; }
+.pickMain b { display: block; font-size: var(--type-body); font-weight: 600; color: var(--text-primary); }
+.pickMain small { display: block; margin-top: 0.1rem; font-size: var(--type-support); color: var(--text-tertiary); }
+.pickTeam { font-size: var(--type-body); font-weight: 700; color: var(--text-primary); white-space: nowrap; }
+.caption { margin: 0.75rem 0 0; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
+
+/* With room (the 640 window), the facts become columns (tab 6): a table; the month bands go, the Day column carries the date. */
+.pickTable { display: none; width: 100%; border-collapse: collapse; font-size: var(--type-body); }
+.pickTable th {
+  padding: 0.4rem 0.6rem; text-align: left; font-size: var(--type-support); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-tertiary); border-bottom: 1px solid var(--home-line);
+}
+.pickTable td { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--home-line); color: var(--text-primary); }
+.pickTable tr[data-on] td { background: var(--home-olive-soft); }
+.pickTable tbody tr { cursor: pointer; }
+.pickTable td:first-child, .pickTable th:first-child { width: 28px; padding-right: 0; }
+.pickTable input { accent-color: var(--home-olive); margin: 0; }
+.teamCell { font-weight: 700; }
+@media (min-width: 641px) {
+  .pickTable { display: table; }
+  .pickList { display: none; }
+}
+
+/* ── The offer (tab 2 C) ── */
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1rem; margin: 0 0 0.85rem; }
+.facts dt { font-size: var(--type-support); font-weight: 650; color: var(--text-tertiary); }
+.facts dd { margin: 0; font-size: var(--type-body); font-weight: 650; color: var(--text-primary); }
+.facts dd small { display: block; margin-top: 0.1rem; font-size: var(--type-support); font-weight: 400; line-height: 1.45; color: var(--text-secondary); }
+.cardHint { display: block; margin-top: 0.1rem; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
+.noteField { margin-top: 0.85rem; }
+.noteHint { margin: 0.25rem 0 0; font-size: var(--type-support); color: var(--text-tertiary); }
+.lead { margin: 0.85rem 0 0; font-size: var(--type-body); line-height: 1.5; color: var(--text-secondary); }

@@ -35,7 +35,7 @@
  *                     the club. Both are the portal's question windows (nothing lime, nothing red).
  */
 import { useEffect, useState } from 'react';
-import { ClipboardList, DollarSign, LogIn, Undo2 } from 'lucide-react';
+import { ArrowLeftRight, ClipboardList, DollarSign, LogIn, Undo2 } from 'lucide-react';
 import QuestionShell, { QuestionCancel, QuestionReason } from './QuestionShell';
 import LoadingState from '@/components/shared/LoadingState';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
@@ -46,13 +46,15 @@ import { STATE_WORDS } from '@/lib/calendar-recipe';
 import type { ClubSourceAsk } from '@/lib/club-schedule-coach';
 import type { AskOffer, LateAskOffer, TakeBackChoices } from '@/lib/club-hand-back';
 import type { PracticeHandBack } from '@/lib/club-hand-back-reads';
+import { TRADE_WORDS, type TradeMark } from '@/lib/club-schedule-trade-words';
+import t from './ClubTrade.module.css';
 
 /** A waiting ask on the practice (Stage 11d): its live figure and the practices it still reaches. */
 export type ClubSourceAskView = ClubSourceAsk;
 
 /** The club practice's source, as the page reads it from `clubSources`. Part C: `handBack` — the hand-back that took
- *  this (cancelled) practice, for its end. */
-export interface ClubSource { scheduleName: string; handedBack: boolean; ask?: ClubSourceAskView | null; handBack?: PracticeHandBack | null; teamName?: string }
+ *  this (cancelled) practice, for its end. Club schedules Stage 4: `trade` — its trade state (`clubTrades`, by event). */
+export interface ClubSource { scheduleName: string; handedBack: boolean; ask?: ClubSourceAskView | null; handBack?: PracticeHandBack | null; teamName?: string; trade?: TradeMark | null }
 
 export function ClubSourceNote({ source }: { source: ClubSource }) {
   return (
@@ -125,7 +127,7 @@ export function HandBackAskStatus({ ask, inBody = false }: { ask: ClubSourceAskV
   );
 }
 
-export function ClubPracticeEnd({ canHandBack, onHandBack, ask = null, askInBody = false, onWithdraw }: {
+export function ClubPracticeEnd({ canHandBack, onHandBack, ask = null, askInBody = false, onWithdraw, trade = null, onTrade, onWithdrawTrade }: {
   canHandBack: boolean;
   onHandBack: () => void;
   /** Stage 11d: the waiting ask this practice is in — Withdraw the ask replaces Hand back while it waits. */
@@ -134,9 +136,36 @@ export function ClubPracticeEnd({ canHandBack, onHandBack, ask = null, askInBody
   askInBody?: boolean;
   /** Absent for a coach who can't use the team's money: the ask reads without Withdraw. */
   onWithdraw?: () => void;
+  /** Club schedules Stage 4 (drawing tab 2 A, tab 4): the practice's trade state, for whoever can change the schedule. */
+  trade?: TradeMark | null;
+  onTrade?: () => void;
+  onWithdrawTrade?: () => void;
 }) {
+  const open = trade?.open ?? null;
+  // While an offer is open (tab 4 note 2): the offering team keeps one door, Withdraw the offer; the team asked answers on
+  // the offer's callout; neither can hand it back or offer it again (Ask 9). The club's sentence drops its second half.
+  if (open) {
+    return (
+      <div className={own.end}>
+        {open.side === 'offered' && onWithdrawTrade && (
+          <button type="button" className={own.handBack} onClick={onWithdrawTrade}>
+            <Undo2 size={14} aria-hidden /> {TRADE_WORDS.withdrawDoor}
+          </button>
+        )}
+        <p className={styles.formHint}>{SCHEDULE_WORDS.onlyTheClub}</p>
+      </div>
+    );
+  }
+  const door = !ask && onTrade ? trade?.door ?? null : null;
+  // Ask 4 A: the club changed this practice and hasn't sent it — it can't trade until the change is sent.
+  const changing = door === 'changing';
   return (
     <div className={own.end}>
+      {door && (
+        <button type="button" className={changing ? `${own.handBack} ${t.doorOff}` : own.handBack} onClick={onTrade} disabled={changing}>
+          <ArrowLeftRight size={14} aria-hidden /> {changing ? TRADE_WORDS.changingDoor : TRADE_WORDS.door}
+        </button>
+      )}
       {ask ? (
         <>
           {!askInBody && <HandBackAskStatus ask={ask} />}
@@ -151,7 +180,8 @@ export function ClubPracticeEnd({ canHandBack, onHandBack, ask = null, askInBody
           <Undo2 size={14} aria-hidden /> {SCHEDULE_WORDS.handBackDoor}
         </button>
       )}
-      <p className={styles.formHint}>{SCHEDULE_WORDS.onlyTheClub}</p>
+      {/* Tab 2 note 2: while trades are on (and this practice could trade), the club's sentence gains its second sentence. */}
+      <p className={styles.formHint}>{SCHEDULE_WORDS.onlyTheClub}{door === 'trade' ? ` ${TRADE_WORDS.canTrade}` : ''}</p>
     </div>
   );
 }

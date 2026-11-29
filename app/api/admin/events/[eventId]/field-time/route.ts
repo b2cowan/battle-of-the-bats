@@ -5,6 +5,7 @@ import { requireEvents } from '@/lib/club-events-auth';
 import { readEventFieldTime, setEventFieldTime } from '@/lib/club-events-server';
 import { FIELD_TIME_WORDS as F, parseSlotIds } from '@/lib/club-event-field-time';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
+import { sweepAndTell } from '@/lib/club-schedule-trade-coach';
 
 /**
  * ONE EVENT'S FIELD TIME, WHILE EDITING (Board Ready Stage 5 Part 2, Session 2; ruling 4). Anyone who opens Events.
@@ -33,7 +34,9 @@ export const PUT = withObservability(async (req: Request, { params }: Params) =>
   const next = new Set([...now.map(h => h.slotId), ...take]);
   for (const id of letGo) next.delete(id);
   const out = await setEventFieldTime(orgId, eventId, [...next]);
-  if (out.ok) return NextResponse.json({ ok: true });
+  // Coach trades (Club schedules Stage 4, 4B's owed item 1): the sweep after a club event's hold. The hold takes only open
+  // slots (mig 562), so it should end nothing; swept anyway so no club writer of a schedule's slots is left out.
+  if (out.ok) { await sweepAndTell({ orgId }); return NextResponse.json({ ok: true }); }
   if (out.code === 'not_found') return NextResponse.json({ error: W.say.notFound, code: 'not_found' }, { status: 404 });
   return NextResponse.json({ error: out.code === 'cancelled' ? F.cancelled : F.taken, code: out.code, ...(out.slotId ? { slotId: out.slotId } : {}) }, { status: 409 });
 }, { route: '/api/admin/events/[eventId]/field-time' });

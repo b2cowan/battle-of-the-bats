@@ -2,7 +2,7 @@ import 'server-only';
 import { hasPlanFeature } from './plan-features';
 import { effectiveOrgFactsForId } from './entitlement-grants';
 import { supabaseAdmin } from './supabase-admin';
-import { resolvePersonNamer } from './db';
+import { resolveCoachUserIdentities, resolvePersonNamer } from './db';
 import { clubMoneyLinks } from './club-money-notify';
 import { moneySectionHref } from './coach-money-links';
 import { requestWaitsOnClub } from './club-money-figures';
@@ -170,6 +170,36 @@ const handBackAsked: Resolver = async rows => {
       // Lapsed: the daily sweep closed it (no Sunday still to come) and deleted its request.
       out.set(r.id, { by: null, at: hb.closed_at, link: null, door: { kind: 'askClosed', team, at: hb.closed_at }, words: () => ({ outcome: W.askClosed, then: W.askClosedThen }) });
     }
+  }
+  return out;
+};
+
+/** Another team offers to trade practices (Club schedules Stage 4; to the asked team's coaches) — waits while the trade
+ *  is open. Accepted, declined and withdrawn say who; an ended one says why. The note is never read here. */
+const tradeOffered: Resolver = async rows => {
+  const out = new Map<string, Verdict>();
+  const ids = uniq(rows.map(r => meta(r, 'tradeId')));
+  if (!ids.length) return out;
+  type TR = { id: string; state: string; ended_reason: string | null; closed_by: string | null; closed_at: string | null };
+  const trades = new Map((await rowsIn<TR>('club_schedule_trades', 'id, state, ended_reason, closed_by, closed_at', 'id', ids)).map(t => [t.id, t]));
+  // A withdrawal is the OTHER team's act, so its coach is named by name only — never by the email the shared namer falls
+  // back to (/legal; /review 2026-11-29).
+  const withdrawers = [...trades.values()].filter(t => t.state === 'withdrawn' && t.closed_by).map(t => t.closed_by!);
+  const orgs = withdrawers.length ? uniq(rows.map(r => r.org_id)) : [];
+  const named = new Map(await Promise.all(orgs.map(async org => [org, await resolveCoachUserIdentities(org, [...new Set(withdrawers)])] as const)));
+  for (const r of rows) {
+    const id = meta(r, 'tradeId');
+    if (!id) continue;
+    const t = trades.get(id);
+    if (!t) { out.set(r.id, said(W.tradeGone, { link: null })); continue; }
+    if (t.state === 'open') { out.set(r.id, 'waiting'); continue; }
+    if (t.state === 'accepted') out.set(r.id, { by: t.closed_by, at: t.closed_at, words: (who, you) => ({ outcome: W.accepted(who, you) }) });
+    else if (t.state === 'declined') out.set(r.id, { by: t.closed_by, at: t.closed_at, words: (who, you) => ({ outcome: W.declined(who, you) }) });
+    else if (t.state === 'withdrawn') {
+      const name = t.closed_by ? named.get(r.org_id)?.get(t.closed_by)?.displayName ?? null : null;
+      out.set(r.id, { by: t.closed_by, at: t.closed_at, words: (_, you) => ({ outcome: W.withdrawn(name, you) }) });
+    }
+    else out.set(r.id, { by: null, at: t.closed_at, words: () => ({ outcome: W.tradeEnded[t.ended_reason ?? 'lapsed'] ?? W.tradeEnded.lapsed }) });
   }
   return out;
 };
@@ -880,6 +910,7 @@ export const NEEDS_ATTENTION_END: Record<NeedsAttentionKind, Resolver> = {
   team_money_sent: moneySent,
   team_request_holding_payout: holdingPayout,
   club_schedule_review: scheduleReview,
+  club_schedule_trade_offered: tradeOffered,
   team_move_requested: teamMove,
   assistant_coach_approval_requested: assistantApproval,
   team_coach_payment_reminder: paymentReminder,

@@ -100,6 +100,13 @@ export const NOTIFICATION_EVENT_LABELS: Record<NotificationEventType, string> = 
   club_hand_back_answered:           'The club answered your hand-back',
   club_hand_back_lapsed:             'A hand-back ask closed',
   club_hand_back_unasked:            'Practices handed back without asking for money',
+  // Club schedules Stage 4 — coaches trade practices (mig 567). Working words until the stage's /marketing pass.
+  club_schedule_trade_offered:       'Another team offers to trade practices',
+  club_schedule_trade_sent:          'Your team offered a trade',
+  club_schedule_trade_accepted:      'A trade was accepted',
+  club_schedule_trade_declined:      'A trade offer was declined',
+  club_schedule_trade_withdrawn:     'A trade offer was withdrawn',
+  club_schedule_trade_ended:         'A trade offer ended',
   // Free coach header parity (2026-10-13) — a free coach's own notices (TEAM_COACH_EVENTS below).
   team_coach_registered:             'Your team’s registration',
   team_coach_accepted:               'Your team was accepted',
@@ -189,6 +196,12 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   club_hand_back_answered:           'Your club accepted or declined your hand-back: what it did to what your team owes, or why it said no.',
   club_hand_back_lapsed:             'Your hand-back ask closed before the club answered: none of its practices was still to come (most often they had started). Nothing changed.',
   club_hand_back_unasked:            'A coach on your team without money access handed back time the club billed: you can ask the club for the money from the practice.',
+  club_schedule_trade_offered:       'Another team on your club’s schedule offers to trade practices with yours. Accept or decline it on your practice.',
+  club_schedule_trade_sent:          'Another coach of your team offered a team on the club’s schedule a trade of practices.',
+  club_schedule_trade_accepted:      'A trade of practices between your team and another was accepted: both teams’ practices moved. Nothing either team owes changes.',
+  club_schedule_trade_declined:      'The team your team offered a trade to declined it. Your practices stay as they are.',
+  club_schedule_trade_withdrawn:     'The team that offered yours a trade withdrew it. Nothing changes.',
+  club_schedule_trade_ended:         'A trade offer ended before it was accepted: it wasn’t answered in time, a practice in it changed, or the club turned trades off.',
   team_coach_registered:             'Your team’s registration reached a tournament’s organizer, or went on its waitlist.',
   team_coach_accepted:               'A tournament’s organizer accepted your team.',
   team_coach_declined:               'A tournament’s organizer declined your team.',
@@ -368,6 +381,13 @@ export const PUSH_DEFAULT_ON_EVENTS: ReadonlySet<NotificationEventType> = new Se
   'club_hand_back_answered',
   'club_hand_back_lapsed',
   'club_hand_back_unasked',
+  // A coach trade (Stage 4, Ask 12 A: bell and push): rare, and each waits on, or answers, the other team.
+  'club_schedule_trade_offered',
+  'club_schedule_trade_sent',
+  'club_schedule_trade_accepted',
+  'club_schedule_trade_declined',
+  'club_schedule_trade_withdrawn',
+  'club_schedule_trade_ended',
 ]);
 
 /**
@@ -494,6 +514,13 @@ export const NOTIFICATION_CATEGORY = {
   club_hand_back_lapsed:              'know',
   // Part C (Ask 13): money nobody asked for waits on the team's money people.
   club_hand_back_unasked:             'act',
+  // A coach trade (Stage 4): the offer waits on the asked team's answer; the rest is news.
+  club_schedule_trade_offered:        'act',
+  club_schedule_trade_sent:           'know',
+  club_schedule_trade_accepted:       'know',
+  club_schedule_trade_declined:       'know',
+  club_schedule_trade_withdrawn:      'know',
+  club_schedule_trade_ended:          'know',
   club_money_received:                'know',
   club_money_undone:                  'know',
   club_request_approved:              'know',

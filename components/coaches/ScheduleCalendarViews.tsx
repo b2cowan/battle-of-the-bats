@@ -1,6 +1,8 @@
 'use client';
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import { HandBackAskedPill, MoneyAskedPill, notOnWord } from './ClubSlotParts';
+import { TradePill } from './ClubTradeParts';
+import type { TradeMark } from '@/lib/club-schedule-trade-words';
 import Link from 'next/link';
 import { Calendar, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Plus, TriangleAlert, Trophy } from 'lucide-react';
 import { EVENT_ICONS, EVENT_COLORS } from '@/components/coaches/eventTypeMark';
@@ -61,7 +63,7 @@ export interface ScheduleRowDecor {
    * whether this team handed its slot back (a struck-through row reading "Handed back", never hidden — C9). Absent: a
    * page that doesn't read club sources (an admin's read of a team).
    */
-  clubSourceOf?: (e: RepTeamEvent) => { scheduleName: string; handedBack: boolean; ask?: { id: string } | null } | null;
+  clubSourceOf?: (e: RepTeamEvent) => { scheduleName: string; handedBack: boolean; ask?: { id: string } | null; trade?: Pick<TradeMark, 'open'> | null } | null;
   /**
    * Who is coming (Signed-in family accounts Stage 4b, Part 4; drawing tab 1): "9 of 13 in · 1 out · 1 maybe" on the list row's
    * second line, or the red "5 out · at most 8 can play". Null = the row says nothing new. Absent: a page without family
@@ -277,7 +279,7 @@ function TournamentGameChip({ game, dayKey, listRow }: { game: CoachScheduleTour
   );
 }
 
-function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRecord, gameDayHref, listRow, clubSource, headcount, placeClosed }: { event: RepTeamEvent; onClick: () => void; dayKey?: string; mismatch?: boolean; awardCount?: number; moved?: boolean; placeClosed?: boolean; bookRecord?: string | null; gameDayHref?: string | null; listRow?: boolean; clubSource?: { scheduleName: string; handedBack: boolean; ask?: { id: string; late?: boolean } | null } | null; headcount?: { words: string; short: boolean } | null }) {
+function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRecord, gameDayHref, listRow, clubSource, headcount, placeClosed }: { event: RepTeamEvent; onClick: () => void; dayKey?: string; mismatch?: boolean; awardCount?: number; moved?: boolean; placeClosed?: boolean; bookRecord?: string | null; gameDayHref?: string | null; listRow?: boolean; clubSource?: { scheduleName: string; handedBack: boolean; ask?: { id: string; late?: boolean } | null; trade?: Pick<TradeMark, 'open'> | null } | null; headcount?: { words: string; short: boolean } | null }) {
   const color = EVENT_COLORS[event.eventType];
   const Icon = EVENT_ICONS[event.eventType];
   const cancelled = event.status === 'cancelled';
@@ -336,6 +338,9 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
           amber waiting badge; families see the practice as usual. Part C: a LATE ask waits on a practice already handed
           back — the amber Money asked, at the row's end, beside the struck title's Handed back. */}
       {clubSource?.ask && !cancelled && <HandBackAskedPill />}
+      {/* Club schedules Stage 4 (drawing tab 4, note 1): the practice is in an open trade — the same amber waiting pill,
+          "Trade offered" on the team that offered, "Trade offer" on the team asked. No pill once it is traded. */}
+      {clubSource?.trade?.open && !cancelled && <TradePill side={clubSource.trade.open.side} />}
       {clubSource?.ask?.late && cancelled && <MoneyAskedPill />}
       {cancelled ? (
         // One spelling, styled as a chip (C9). The list row says it beside the title instead (Ask 14).

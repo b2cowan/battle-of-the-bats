@@ -57,6 +57,9 @@ every swap. Milton Bats asked for all three in one demo.
 - **Families:** told when a trade moves their team's practice, the same message a coach's own move sends (ruled
   2026-11-28). Their attendance answers stay.
 - **The club:** trades are off until the club turns them on, schedule by schedule (ruled 2026-11-28).
+- **Built so far (2026-11-29, on dev):** the trade's record and its one locked swap (Session 4B), and the coach's whole
+  side (Session 4C): offer, answer, withdraw, the coaches' notices and the families' one message. The club's switch and
+  notice come next (Session 4D); the coach's side ships only with them.
 
 ## What does not change
 

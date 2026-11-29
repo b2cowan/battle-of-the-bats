@@ -25,7 +25,7 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 import { partFactor } from './field-parts.ts';
-import { utcToZonedInputs } from './timezone.ts';
+import { addCalendarDays, utcToZonedInputs } from './timezone.ts';
 import type { RuleBreak } from './club-schedule-rules-kept.ts';
 
 export type TradeCadence = 'one' | 'weekly';
@@ -139,6 +139,14 @@ export function sideRefusal(w: TradeWorld, p: TradePractice): TradeRefusal | nul
   return null;
 }
 
+/** The practice page's door: "Trade this practice"; "The club is changing this practice" (Ask 4 A) for an upcoming
+ *  practice with an unsent club change — also one that moved the team off its slot, or took the slot off, which reads as
+ *  `not_as_sent` or `not_a_practice` before it reads as unsent (/review 2026-11-29: the door never showed); else none. */
+export function tradeDoor(w: TradeWorld, p: TradePractice): 'trade' | 'changing' | null {
+  if (sideRefusal(w, p) === null) return 'trade';
+  return p.status === 'scheduled' && Date.parse(p.startsAt) > w.nowMs && w.unsentSlotIds.has(p.slotId) ? 'changing' : null;
+}
+
 /** Can `teamId` take `slot`, giving up `pair` (the two practices of this pair, which move)? */
 function receiveRefusal(w: TradeWorld, teamId: string, slot: TradeSlot, pair: readonly string[]): TradeRefusal | null {
   // Case 3: a landed record counts while the team doesn't hold the slot, an accepted one always (measureWithHandBacks).
@@ -153,15 +161,29 @@ function receiveRefusal(w: TradeWorld, teamId: string, slot: TradeSlot, pair: re
   return null;
 }
 
+/** Why one pair can't trade, with WHO and WHEN (Session 4C, the /review lead from 4B: a weekly trade's failing week is named
+ *  in the accept's reason line): the team the refusal is about, and the start of the time it is about — for a side
+ *  refusal the practice itself, for a receiving refusal the time that team would receive. */
+export interface PairWhy { code: TradeRefusal; teamId: string | null; atMs: number | null }
+
+export function pairWhy(w: TradeWorld, give: TradePractice, take: TradePractice): PairWhy | null {
+  if (give.teamId === take.teamId) return { code: 'same_team', teamId: give.teamId, atMs: null };
+  for (const p of [give, take]) {
+    const r = sideRefusal(w, p);
+    if (r) return { code: r, teamId: p.teamId, atMs: Date.parse(p.startsAt) };
+  }
+  const x = w.slots.get(give.slotId)!, y = w.slots.get(take.slotId)!;
+  if (!likeForLike(x, y, w.billed)) return { code: 'not_like_for_like', teamId: null, atMs: x.startMs };
+  const pair = [give.id, take.id];
+  const g = receiveRefusal(w, give.teamId, y, pair);
+  if (g) return { code: g, teamId: give.teamId, atMs: y.startMs };
+  const t = receiveRefusal(w, take.teamId, x, pair);
+  return t ? { code: t, teamId: take.teamId, atMs: x.startMs } : null;
+}
+
 /** ONE PAIR: `give` (the offering team's practice) for `take` (the asked team's). Null when it can trade. */
 export function pairRefusal(w: TradeWorld, give: TradePractice, take: TradePractice): TradeRefusal | null {
-  if (give.teamId === take.teamId) return 'same_team';
-  const r = sideRefusal(w, give) ?? sideRefusal(w, take);
-  if (r) return r;
-  const x = w.slots.get(give.slotId)!, y = w.slots.get(take.slotId)!;
-  if (!likeForLike(x, y, w.billed)) return 'not_like_for_like';
-  const pair = [give.id, take.id];
-  return receiveRefusal(w, give.teamId, y, pair) ?? receiveRefusal(w, take.teamId, x, pair);
+  return pairWhy(w, give, take)?.code ?? null;
 }
 
 /** THE PICK LIST (Ask 2 A: only times that could trade): every other team's practice on the row that `give` could trade
@@ -173,15 +195,12 @@ export function tradeCandidates(w: TradeWorld, give: TradePractice): TradePracti
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt) || a.id.localeCompare(b.id));
 }
 
+/** Why the system ended an open trade (mig 567's `ended_reason`). */
+export type TradeEndReason = 'lapsed' | 'club_changed' | 'switched_off';
+
 export interface TradePair { week: number; give: TradePractice; take: TradePractice }
 /** A week the weekly trade leaves out: no practice that week for one side (`missing`), or the pair can't trade. */
 export interface TradeWeekLeftOut { week: number; day: string; reason: TradeRefusal | 'missing' }
-
-function addDays(day: string, n: number): string {
-  const d = new Date(`${day}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10); // utc-intentional: a calendar-day step from a noon anchor
-}
 
 /**
  * THE WEEKS OF A TRADE (Ask 1 A). `one`: the chosen pair. `weekly`: pair k is each team's live practice on the row at the
@@ -209,7 +228,7 @@ export function tradeWeeks(w: TradeWorld, give: TradePractice, take: TradePracti
   // Pairs already taken: no practice is in two weeks of one trade.
   const used = new Set([give.id, take.id]);
   for (let k = 1; ; k++) {
-    const gDay = addDays(g0.date, 7 * k), tDay = addDays(t0.date, 7 * k);
+    const gDay = addCalendarDays(g0.date, 7 * k), tDay = addCalendarDays(t0.date, 7 * k);
     if (gDay > lastDay && tDay > lastDay) break;
     const g = onDay(give.teamId, gDay, g0.time), t = onDay(take.teamId, tDay, t0.time);
     if (!g && !t) continue;
@@ -222,6 +241,16 @@ export function tradeWeeks(w: TradeWorld, give: TradePractice, take: TradePracti
     pairs.push({ week: k, give: g, take: t });
   }
   return { ok: true, pairs, leftOut };
+}
+
+/** The club days a weekly trade leaves out between its first week and its last, counted from one side's first day
+ *  (`weeks`: the week numbers it does move, 0 the first). */
+export function skippedDays(firstDay: string, weeks: readonly number[]): string[] {
+  const moved = new Set(weeks);
+  const last = Math.max(0, ...moved);
+  const out: string[] = [];
+  for (let k = 1; k < last; k++) if (!moved.has(k)) out.push(addCalendarDays(firstDay, 7 * k));
+  return out;
 }
 
 /** The rows the offer records (mig 567 `club_schedule_trade_offer` p_rows): each pair's two practices, with each slot's

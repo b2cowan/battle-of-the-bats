@@ -13,6 +13,7 @@
 
 import { fmt } from './coach-money-summary';
 import { possessive } from './utils';
+import type { TradeEndReason } from './club-schedule-trade-rules';
 
 export const NEEDS_ATTENTION_HINT = 'clears when it’s handled';
 
@@ -40,6 +41,16 @@ export const SETTLED_WORDS = {
   askedLater: (who: string | null, you: boolean, cents: number) =>
     you ? `You asked the club for ${money(cents)} back` : `${who ?? 'The team'} asked the club for ${money(cents)} back`,
   tookBack: 'The team took the practices back.',
+
+  // Another team offers to trade practices (club_schedule_trade_offered, Club schedules Stage 4). Accepted, declined and
+  // withdrawn say who, as the ask's do; an ended offer says why — ⚠ never that the club changed it ('club_changed' also
+  // covers a coach's own edit). Working words until the stage's /marketing pass.
+  tradeEnded: {
+    lapsed: 'The offer ended unanswered',
+    club_changed: 'The offer ended: a practice in it changed',
+    switched_off: 'The offer ended: the club turned trades off',
+  } satisfies Record<TradeEndReason, string> as Record<string, string>,
+  tradeGone: 'The offer is no longer there.',
 
   // Coach filed a payment request (team_request_filed)
   approved: (who: string | null, you: boolean) => did('approved', 'Approved', who, you),

@@ -6,6 +6,7 @@ import { canMoveClubMoney } from '@/lib/member-access';
 import { isUuid } from '@/lib/utils';
 import { acceptAsk, answerView, declineAsk } from '@/lib/club-hand-back';
 import { HAND_BACK_WORDS, acceptedNotice } from '@/lib/club-hand-back-words';
+import { sweepAndTell } from '@/lib/club-schedule-trade-coach';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -49,11 +50,14 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   if (body.action === 'accept') {
     const out = await acceptAsk(r.ctx, id);
     if (!out.ok) return moveRefused(out);
+    // Coach trades (Club schedules Stage 4, 4B's owed item 1): accepting hands the practices back, so the sweep follows.
+    await sweepAndTell({ orgId: r.ctx.org.id, scheduleId: r.view.scheduleId });
     return NextResponse.json({ ok: true, notice: acceptedNotice(out), creditCents: out.creditCents, payCents: out.payCents });
   }
   if (body.action === 'decline') {
     const out = await declineAsk(r.ctx, id, body.reason);
     if (!out.ok) return moveRefused(out);
+    await sweepAndTell({ orgId: r.ctx.org.id, scheduleId: r.view.scheduleId });
     return NextResponse.json({ ok: true, notice: out.late ? HAND_BACK_WORDS.declinedLate(out.teamName) : HAND_BACK_WORDS.declined(out.teamName, out.what) });
   }
   return NextResponse.json({ error: 'action must be accept or decline', code: 'bad_action' }, { status: 400 });

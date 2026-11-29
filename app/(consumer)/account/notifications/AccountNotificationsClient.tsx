@@ -48,7 +48,12 @@ export type NotificationCard = {
 /** The club scheduler's notices to a club team's staff who see the schedule (Club Tier 11a) — "Your club" lists them:
  *  a schedule sent for review, a final one, and its changes. The bill it made is the money holder's alone (owner
  *  2026-11-14, Q-B): the send never tells staff without Money, so they are not offered a switch that can do nothing. */
-const CLUB_SCHEDULE_EVENTS: NotificationEventType[] = ['club_schedule_review', 'club_schedule_final', 'club_schedule_changes', 'club_guardians_asked', 'club_payment_handed_off'];
+const CLUB_SCHEDULE_EVENTS: NotificationEventType[] = [
+  'club_schedule_review', 'club_schedule_final', 'club_schedule_changes', 'club_guardians_asked', 'club_payment_handed_off',
+  // Coach trades (Club schedules Stage 4): to whoever can change the team's schedule.
+  'club_schedule_trade_offered', 'club_schedule_trade_sent', 'club_schedule_trade_accepted', 'club_schedule_trade_declined',
+  'club_schedule_trade_withdrawn', 'club_schedule_trade_ended',
+];
 const CLUB_BILL_EVENTS: NotificationEventType[] = ['club_bill_arrived'];
 
 /** The five notices a club sends a team's money people (Stage 3a) — "Your club" lists them. */

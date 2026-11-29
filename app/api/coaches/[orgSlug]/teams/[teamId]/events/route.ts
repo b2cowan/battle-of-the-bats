@@ -39,6 +39,8 @@ import { clubSourcesFor } from '@/lib/club-schedule-coach';
 import { readListedEvents } from '@/lib/club-events-server';
 import { withoutClubMoney } from '@/lib/club-hand-back-money';
 import { scheduleHeadcounts } from '@/lib/family-availability-coach';
+import { clubSchedulerOn } from '@/lib/club-schedule-gate';
+import { coachTradeMarks } from '@/lib/club-schedule-trade-coach';
 
 async function resolveCoachContext(orgSlug: string, teamId: string) {
   const ctx = await getAuthContext({ orgSlug, requireOrgSlug: true });
@@ -136,6 +138,13 @@ export const GET = withObservability(async (req: Request,
     // (a Club staff event stays with the team's staff). Empty while the club's plan doesn't carry Events (the hold included).
     readListedEvents(ctx.org.id, { kind: 'rep', teamId }, 'staff', { fromDay: from?.slice(0, 10), toDay: to?.slice(0, 10) }),
   ])]);
+  // Club schedules Stage 4 (Session 4C): each club practice's trade state — the door, the open offer, the "Traded with"
+  // line — for whoever can change the team's schedule (T5), on the live season, where the club's plan carries the
+  // scheduler. The read sweeps first (ending is on read). Omitted otherwise: the page is then exactly as before.
+  const clubTrades = canManageSchedule(capabilities) && programYear.status === 'active' && clubSchedulerOn(ctx.org.planId)
+    // A trade read failing never costs the coach their schedule: the page shows no trade doors until the next read.
+    ? await coachTradeMarks({ orgId: ctx.org.id, teamId, userId: ctx.user.id, events, sources: clubSources }).catch(e => { console.error('[events] the trade read failed (the schedule went):', e); return null; })
+    : null;
   const lineupStatusByEvent = lineupReadiness?.statusByEvent ?? null;
   // D11: beside the badge, how many innings still need a decision — a Ready lineup may carry open
   // innings the coach means to fill at the field, and the hub's chip says so ("Ready · 3 open").
@@ -169,6 +178,7 @@ export const GET = withObservability(async (req: Request,
     clubEvents,
     // Omitted while families can't answer on this team: every coach screen is then exactly as before.
     ...(familyHeadcounts ? { familyHeadcounts } : {}),
+    ...(clubTrades && Object.keys(clubTrades).length ? { clubTrades } : {}),
     ...(lineupStatusByEvent ? { lineupStatusByEvent } : {}),
     ...(lineupOpenInningsByEvent ? { lineupOpenInningsByEvent } : {}),
     ...(lineupInningsByEvent ? { lineupInningsByEvent } : {}),

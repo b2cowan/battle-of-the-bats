@@ -267,6 +267,16 @@ describe('one club send (Ask 9): a claim before any email, emails only from the 
     assert.equal(NOTIFICATION_CATEGORY.club_schedule_review, 'act', 'a review waits on the coach\'s answer');
     assert.equal(NOTIFICATION_CATEGORY.club_schedule_final, 'know');
   });
+  it('the coach trade notices are registered too (Club schedules Stage 4, Session 4C): bell and push (Ask 12 A)', () => {
+    for (const evt of ['club_schedule_trade_offered', 'club_schedule_trade_sent', 'club_schedule_trade_accepted', 'club_schedule_trade_declined',
+      'club_schedule_trade_withdrawn', 'club_schedule_trade_ended'] as const) {
+      assert.ok(NOTIFICATION_EVENT_LABELS[evt], evt);
+      assert.ok(NOTIFICATION_EVENT_DESCRIPTIONS[evt], evt);
+      assert.ok(EVENT_ICONS[evt], evt);
+      assert.ok(PUSH_DEFAULT_ON_EVENTS.has(evt), evt);
+      assert.equal(NOTIFICATION_CATEGORY[evt], evt === 'club_schedule_trade_offered' ? 'act' : 'know', evt);
+    }
+  });
 });
 
 describe('the money: one step, build questions A and B (ruled 2026-10-11)', () => {

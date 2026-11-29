@@ -4,6 +4,7 @@ import { loadSchedule, repTeamsRefusal, resolveScheduler, schedulerRefusal } fro
 import { previewSend, sendSchedule, type SendKind } from '@/lib/club-schedule-send';
 import { SCHEDULE_REFUSALS as R } from '@/lib/club-schedule-words';
 import { carriesMoney } from '@/lib/club-schedule-money-audience';
+import { sweepAndTell } from '@/lib/club-schedule-trade-coach';
 
 // ---------------------------------------------------------------------------
 // SEND A SCHEDULE (Club Tier Stage 11a, part A — Asks 7, 9, 14, 23, 24; the reminders' pattern; hub specimens 9, 10, 14).
@@ -92,5 +93,8 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   if (closed) return closed;
   const out = await sendSchedule(r, loaded, kind, body);
   if (!out.ok) return out.response;
+  // Coach trades (Stage 4, 4B's owed item 1): Send the changes moves practices — an open offer on one ends now. The whole
+  // club, because the changes also send the schedule's added parts (each its own schedule row).
+  await sweepAndTell({ orgId: r.ctx.org.id });
   return NextResponse.json(out);
 }, { route: '/api/admin/schedules/[scheduleId]/send' });

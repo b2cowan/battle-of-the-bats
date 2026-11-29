@@ -46,7 +46,7 @@ interface EventFacts {
   status: string;
 }
 
-function describe(event: EventFacts, teamName: string, kind: FamilyGameUpdateKind): { title: string; body: string } {
+function describe(event: EventFacts, teamName: string, kind: FamilyGameUpdateKind, untilWords?: string): { title: string; body: string } {
   const opponent = event.opponent ? `${event.homeAway === 'away' ? 'at' : 'vs'} ${event.opponent}` : event.name;
   const when = formatInOrgZone(event.startsAt, {
     weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
@@ -69,7 +69,7 @@ function describe(event: EventFacts, teamName: string, kind: FamilyGameUpdateKin
   }
   return {
     title: `${teamName} — schedule change`,
-    body: endSentence(`${opponent} is now ${when}${event.location ? ` at ${event.location}` : ''}`),
+    body: endSentence(`${opponent} is now ${when}${event.location ? ` at ${event.location}` : ''}${untilWords ? `, and every week after, until ${untilWords}` : ''}`),
   };
 }
 
@@ -84,6 +84,12 @@ export async function notifyFamiliesOfGameUpdate(params: {
   kind: FamilyGameUpdateKind;
   /** The coach who made the change — never notified about their own action. */
   actorUserId?: string;
+  /** A weekly coach trade (Club schedules Stage 4, Ask 8 A, the /legal note): the run's last day, said as "and every week
+   *  after, until Mar 14" — one message for the run, never one per week. */
+  untilWords?: string;
+  /** People already told of this move by its own notice (a coach trade's): no bell here as well (Session 4C's decision —
+   *  a coach who is also a linked parent on the team got the coach copy beside the trade notice). Email is untouched. */
+  skipBellUserIds?: readonly string[];
 }): Promise<void> {
   try {
     const { data: eventRow } = await supabaseAdmin
@@ -137,7 +143,7 @@ export async function notifyFamiliesOfGameUpdate(params: {
     );
     if (links.length === 0) return;
 
-    const described = describe(event, team.name, params.kind);
+    const described = describe(event, team.name, params.kind, params.untilWords);
     const title = described.title;
     // One attendance record, call C1: a new day clears nothing, so the notice never asks families to answer again.
     const body = described.body;
@@ -147,7 +153,7 @@ export async function notifyFamiliesOfGameUpdate(params: {
     // (A parent with two children on the team has two links: one bell, not two.)
     const userIds = [...new Set(links
       .map(l => l.user_id)
-      .filter((id): id is string => !!id && id !== params.actorUserId))];
+      .filter((id): id is string => !!id && id !== params.actorUserId && !params.skipBellUserIds?.includes(id)))];
 
     // A COACH's copy opens their own Schedule, not the family app (coach-notifications review R4,
     // owner-approved D6 2026-09-03). Coaches are followed to their own team automatically, so

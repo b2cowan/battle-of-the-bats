@@ -15,6 +15,7 @@ import { readClubPlaces } from './permit-lookup';
 import { tellBuilders } from './club-schedule-send';
 import { practiceHandBacks, waitingAsksOfTeam, type PracticeHandBack } from './club-hand-back-reads';
 import { dayRange } from './club-hand-back-words';
+import { TRADE_WORDS } from './club-schedule-trade-words';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -241,6 +242,10 @@ export interface PracticeSeries {
   series: ClubPractice[];
   /** Slots of the schedule already in a WAITING ask (Stage 11d): their ask answers for them — never handed back twice. */
   askedSlots: Set<string>;
+  /** The team's practices in an OPEN coach trade (Club schedules Stage 4, Session 4C): left out of the series, and a hand
+   *  back or a money ask on one is refused — the offer is withdrawn or answered first (the asked coach would otherwise
+   *  meet it late, as the accept's `waiting_ask`). */
+  tradedEvents: Set<string>;
 }
 
 /** The team's practices from the same club schedule at the same place in the week (weekday, start, facility) that
@@ -254,7 +259,7 @@ export async function practiceSeries(orgId: string, teamId: string, event: RepTe
   const scheduleId = slot.schedule_id as string;
   const scheduleName = (slot.club_schedules as { name?: string } | null)?.name ?? '';
   const slotIds = (await fetchAll<{ id: string }>((a, b) => supabaseAdmin.from('club_schedule_slots').select('id').eq('org_id', orgId).eq('schedule_id', scheduleId).order('id').range(a, b))).map(s => s.id);
-  const [practices, waiting] = await Promise.all([
+  const [practices, waiting, traded] = await Promise.all([
     fetchAllIn<ClubPractice>(slotIds, (c, a, b) => supabaseAdmin.from('rep_team_events')
       .select('id, starts_at, ends_at, status, club_schedule_slot_id, org_venue_id, org_venue_facility_id, section_mask')
       .eq('org_id', orgId).eq('team_id', teamId).in('club_schedule_slot_id', c).neq('status', 'cancelled').order('id').range(a, b)),
@@ -262,8 +267,12 @@ export async function practiceSeries(orgId: string, teamId: string, event: RepTe
     fetchAll<{ slot_id: string }>((a, b) => supabaseAdmin.from('club_schedule_hand_back_slots')
       .select('slot_id, club_schedule_hand_backs!inner ( schedule_id )').eq('org_id', orgId).eq('waiting', true)
       .eq('club_schedule_hand_backs.schedule_id', scheduleId).order('id').range(a, b)),
+    // The team's practices in an open coach trade (Stage 4) — by the team (`club_schedule_trade_slots_team_idx`).
+    fetchAll<{ event_id: string }>((a, b) => supabaseAdmin.from('club_schedule_trade_slots')
+      .select('event_id').eq('org_id', orgId).eq('team_id', teamId).eq('is_open', true).order('id').range(a, b)),
   ]);
   const askedSlots = new Set(waiting.map(w => w.slot_id));
+  const tradedEvents = new Set(traded.map(t => t.event_id));
   // The weekly place with its part (Stage 2): side A's Sundays are one series, side B's another. The practice's own part is
   // its slot's (a club practice is always on its slot's part, mig 546).
   const placeKey = (p: { starts_at: string; org_venue_id: string | null; org_venue_facility_id: string | null; section_mask?: number | null }) => {
@@ -273,8 +282,8 @@ export async function practiceSeries(orgId: string, teamId: string, event: RepTe
   const mine = placeKey({ starts_at: event.startsAt, org_venue_id: event.orgVenueId ?? null, org_venue_facility_id: event.orgVenueFacilityId ?? null, section_mask: (slot.section_mask as number | null) ?? null });
   const nowIso = new Date().toISOString();
   return {
-    scheduleId, scheduleName, askedSlots,
-    series: practices.filter(p => placeKey(p) === mine && p.starts_at >= nowIso && !askedSlots.has(p.club_schedule_slot_id))
+    scheduleId, scheduleName, askedSlots, tradedEvents,
+    series: practices.filter(p => placeKey(p) === mine && p.starts_at >= nowIso && !askedSlots.has(p.club_schedule_slot_id) && !tradedEvents.has(p.id))
       .sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
   };
 }
@@ -341,6 +350,7 @@ export async function handBack(p: {
   const found = await practiceSeries(p.orgId, p.teamId, p.event);
   if (!found) return { ok: false, status: 409, code: 'not_the_clubs', error: R.handBackNothing };
   if (found.askedSlots.has(p.event.clubScheduleSlotId)) return { ok: false, status: 409, code: 'asked', error: R.handBackAsked };
+  if (found.tradedEvents.has(p.event.id)) return { ok: false, status: 409, code: 'in_a_trade', error: TRADE_WORDS.inOffer };
   const practices = scopePractices(found, p.event, scope);
   if (!practices.length) return { ok: false, status: 409, code: 'not_the_clubs', error: R.handBackNothing };
   const priced = await practiceFigures(p.orgId, found.scheduleId, practices);

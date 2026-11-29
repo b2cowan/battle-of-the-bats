@@ -6,6 +6,9 @@ import { clubSourcesFor, handBack, handBackChoices, practiceSeries } from '@/lib
 import { askHandBack, askOffer, tellMoneyOfUnasked, withdrawAsk } from '@/lib/club-hand-back';
 import { HAND_BACK_WORDS } from '@/lib/club-hand-back-words';
 import { SCHEDULE_REFUSALS as R } from '@/lib/club-schedule-words';
+import { clubSchedulerOn } from '@/lib/club-schedule-gate';
+import { TRADE_WORDS } from '@/lib/club-schedule-trade-words';
+import { sweepAndTell } from '@/lib/club-schedule-trade-coach';
 
 // ---------------------------------------------------------------------------
 // HAND BACK A CLUB PRACTICE (Club Tier Stage 11a, part A — Ask 17; hub specimen 11) — AND ASK FOR MONEY BACK (Stage 11d,
@@ -39,10 +42,15 @@ async function resolve(orgSlug: string, teamId: string, eventId: string) {
   return { ok: true as const, ctx: r.ctx, team: r.team, event: r.event, canMoney: canWriteMoney(r.capabilities) };
 }
 
+/** Club schedules Stage 4, Ask 13 A: handing time back needs the club's plan to carry the scheduler, as a trade does.
+ *  Withdrawing a waiting money ask (DELETE) is money, not the schedule, and stays open. */
+const noScheduler = () => NextResponse.json({ error: TRADE_WORDS.noScheduler, code: 'no_scheduler' }, { status: 409 });
+
 export const GET = withObservability(async (_req: Request, { params }: Params) => {
   const { orgSlug, teamId, eventId } = await params;
   const r = await resolve(orgSlug, teamId, eventId);
   if (!r.ok) return r.error;
+  if (!clubSchedulerOn(r.ctx.org.planId)) return noScheduler();
   const found = await practiceSeries(r.ctx.org.id, teamId, r.event);
   if (!found) return NextResponse.json({ error: R.handBackNothing, code: 'not_the_clubs' }, { status: 409 });
   const choices = handBackChoices(found, r.event);
@@ -56,6 +64,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   const { orgSlug, teamId, eventId } = await params;
   const r = await resolve(orgSlug, teamId, eventId);
   if (!r.ok) return r.error;
+  if (!clubSchedulerOn(r.ctx.org.planId)) return noScheduler();
   const body = await req.json().catch(() => ({})) as Record<string, unknown>;
   if (body.askMoney === true) {
     if (!r.canMoney) return NextResponse.json({ error: HAND_BACK_WORDS.refuse.noMoney, code: 'no_money' }, { status: 403 });
@@ -69,6 +78,8 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
     orgId: r.ctx.org.id, orgSlug: r.ctx.org.slug, teamId, teamName: r.team.name, actorUserId: r.ctx.user.id, event: r.event, scope: body.scope,
   });
   if (!out.ok) return NextResponse.json({ error: out.error, code: out.code }, { status: out.status });
+  // Coach trades (Stage 4): another team's offer on a shared slot this changed ends now.
+  await sweepAndTell({ orgId: r.ctx.org.id });
   // Stage 11d part C (Ask 13): a coach who couldn't see the tick handed back time the club billed — the team's money
   // people are told, and ask for it from the practice. Never when the coach could see the tick.
   if (!r.canMoney) {

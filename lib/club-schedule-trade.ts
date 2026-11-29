@@ -7,10 +7,11 @@ import { keptRateOf, slotFigure } from './club-schedule-bill';
 import { ruleChecks } from './club-schedule-settings';
 import { rulesBrokenBy, type RuleBreak } from './club-schedule-rules-kept';
 import { teamsOnly } from './club-schedule-holders';
+import { clearSettled } from './needs-attention';
 import { liveSlots, loadSchedule, readBillTerms, readClubTeams, schedulePrices, type ClubTeam, type LoadedSchedule } from './club-schedule-server';
 import {
-  busyOf, offerRows, pairRefusal, tradeCandidates, tradeEdits, tradeWeeks, unsentSlotIds,
-  type TeamBusy, type TradeCadence, type TradeHandBack, type TradePair, type TradePractice, type TradeRefusal, type TradeSlot,
+  busyOf, offerRows, pairWhy, tradeCandidates, tradeEdits, tradeWeeks, unsentSlotIds,
+  type TeamBusy, type TradeCadence, type TradeEndReason, type TradeHandBack, type TradePair, type TradePractice, type TradeRefusal, type TradeSlot,
   type TradeWeekLeftOut, type TradeWorld,
 } from './club-schedule-trade-rules';
 
@@ -33,7 +34,9 @@ import {
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
-export type TradeResult<T> = ({ ok: true } & T) | { ok: false; code: TradeRefusal | TradeStepCode; ended?: boolean };
+/** `teamId` / `atMs`: who and which time a pair's refusal is about (an accept's reason line names a weekly trade's failing
+ *  week — Session 4C). */
+export type TradeResult<T> = ({ ok: true } & T) | { ok: false; code: TradeRefusal | TradeStepCode; ended?: boolean; teamId?: string | null; atMs?: number | null };
 
 /** The step's own refusals (mig 567), beside the rules'. `ended`: the step closed the trade, so its notice is owed. */
 export type TradeStepCode =
@@ -162,7 +165,7 @@ export async function readTradeWorld(orgId: string, scheduleId: string, opts: { 
 }
 
 /** The schedule a club practice's slot is on (null: not a club practice). */
-async function scheduleOfPractice(orgId: string, eventId: string): Promise<string | null> {
+export async function scheduleOfPractice(orgId: string, eventId: string): Promise<string | null> {
   const { data, error } = await supabaseAdmin.from('rep_team_events').select('club_schedule_slot_id, club_schedule_slots ( schedule_id )')
     .eq('id', eventId).eq('org_id', orgId).maybeSingle();
   if (error) throw error;
@@ -224,10 +227,14 @@ const isUniqueViolation = (e: unknown) => (e as { code?: string } | null)?.code 
 const isTeamTwice = (e: unknown) => /team_twice:/.test(String((e as { message?: string } | null)?.message ?? ''));
 
 /** OFFER (T1, Ask 1 A): records the trade on the version the checks read. The asked team's coaches are told (4C). */
-export async function offerTrade(p: { orgId: string; teamId: string; actorUserId: string; giveEventId: string; takeEventId: string; cadence: unknown; note: unknown }):
-  Promise<TradeResult<{ tradeId: string; scheduleId: string; askedTeamId: string; pairs: TradePair[]; leftOut: TradeWeekLeftOut[]; lapsesAt: string }>> {
+export async function offerTrade(p: { orgId: string; teamId: string; actorUserId: string; giveEventId: string; takeEventId: string; cadence: unknown; note: unknown;
+  /** The weeks the coach was shown (the giving team's days): a weekly offer that would now hold others is refused. */
+  shownDays?: unknown }):
+  Promise<TradeResult<{ tradeId: string; scheduleId: string; askedTeamId: string; pairs: TradePair[]; leftOut: TradeWeekLeftOut[]; lapsesAt: string; room: TradeRoom }>> {
   const pv = await previewTrade(p.orgId, p.teamId, p.giveEventId, p.takeEventId, p.cadence);
   if (!pv.ok) return pv;
+  if (pv.cadence === 'weekly' && Array.isArray(p.shownDays)
+    && p.shownDays.join() !== pv.pairs.map(x => utcToZonedInputs(x.give.startsAt).date).join()) return { ok: false, code: 'changed' };
   const scheduleId = pv.room.loaded.row.id;
   const askedTeamId = pv.pairs[0].take.teamId;
   const { data, error } = await supabaseAdmin.rpc('club_schedule_trade_offer', {
@@ -241,7 +248,7 @@ export async function offerTrade(p: { orgId: string; teamId: string; actorUserId
   }
   const r = data as { ok: boolean; code?: TradeStepCode | TradeRefusal; tradeId?: string; lapsesAt?: string };
   if (!r.ok) return { ok: false, code: r.code ?? 'changed' };
-  return { ok: true, tradeId: r.tradeId!, scheduleId, askedTeamId, pairs: pv.pairs, leftOut: pv.leftOut, lapsesAt: r.lapsesAt! };
+  return { ok: true, tradeId: r.tradeId!, scheduleId, askedTeamId, pairs: pv.pairs, leftOut: pv.leftOut, lapsesAt: r.lapsesAt!, room: pv.room };
 }
 
 interface TradeRow { id: string; schedule_id: string; offering_team_id: string; asked_team_id: string; cadence: TradeCadence; state: string }
@@ -281,9 +288,9 @@ export async function acceptTrade(p: { orgId: string; teamId: string; actorUserI
     const give = room.world.practices.find(x => x.id === rows.find(r => r.week === week && r.side === 'offered')?.event_id);
     const take = room.world.practices.find(x => x.id === rows.find(r => r.week === week && r.side === 'asked')?.event_id);
     if (!give || !take) { toStep = true; continue; }
-    const refusal = pairRefusal(room.world, give, take);
-    if (refusal && STEP_DECIDES.has(refusal)) { toStep = true; continue; }
-    if (refusal) return { ok: false, code: refusal };
+    const why = pairWhy(room.world, give, take);
+    if (why && STEP_DECIDES.has(why.code)) { toStep = true; continue; }
+    if (why) return { ok: false, code: why.code, teamId: why.teamId, atMs: why.atMs };
     pairs.push({ give, take });
   }
   const breaks = toStep ? [] : tradeBreaks(room, pairs);
@@ -295,6 +302,8 @@ export async function acceptTrade(p: { orgId: string; teamId: string; actorUserI
     throw rpcError;
   }
   const r = data as { ok: boolean; code?: TradeStepCode | TradeRefusal; ended?: boolean; version?: number; moved?: TradeMove[] };
+  // The asked team's "offers to trade" notice clears on the spot at every ending (accepted, or ended by the step).
+  if (r.ok || r.ended) await clearSettled({ orgIds: [p.orgId], kinds: ['club_schedule_trade_offered'] });
   if (!r.ok) return { ok: false, code: r.code ?? 'changed', ended: !!r.ended };
   return { ok: true, scheduleId: t.schedule_id, offeringTeamId: t.offering_team_id, cadence: t.cadence, version: r.version!, moved: r.moved ?? [], breaks };
 }
@@ -304,6 +313,7 @@ export async function withdrawTrade(p: { orgId: string; teamId: string; actorUse
   const { data, error } = await supabaseAdmin.rpc('club_schedule_trade_withdraw', { p_org: p.orgId, p_team: p.teamId, p_actor: p.actorUserId, p_trade: p.tradeId });
   if (error) throw error;
   const r = data as { ok: boolean; code?: TradeStepCode; scheduleId?: string; askedTeamId?: string };
+  if (r.ok) await clearSettled({ orgIds: [p.orgId], kinds: ['club_schedule_trade_offered'] });
   return r.ok ? { ok: true, scheduleId: r.scheduleId!, askedTeamId: r.askedTeamId! } : { ok: false, code: r.code ?? 'not_found' };
 }
 
@@ -311,11 +321,12 @@ export async function declineTrade(p: { orgId: string; teamId: string; actorUser
   const { data, error } = await supabaseAdmin.rpc('club_schedule_trade_decline', { p_org: p.orgId, p_team: p.teamId, p_actor: p.actorUserId, p_trade: p.tradeId });
   if (error) throw error;
   const r = data as { ok: boolean; code?: TradeStepCode; scheduleId?: string; offeringTeamId?: string };
+  if (r.ok) await clearSettled({ orgIds: [p.orgId], kinds: ['club_schedule_trade_offered'] });
   return r.ok ? { ok: true, scheduleId: r.scheduleId!, offeringTeamId: r.offeringTeamId! } : { ok: false, code: r.code ?? 'not_found' };
 }
 
 /** A trade the sweep or the switch ended — what its notice needs (Session 4C). */
-export interface EndedTrade { tradeId: string; orgId?: string; scheduleId?: string; offeringTeamId: string; askedTeamId: string; reason: 'lapsed' | 'club_changed' | 'switched_off' }
+export interface EndedTrade { tradeId: string; orgId?: string; scheduleId?: string; offeringTeamId: string; askedTeamId: string; reason: TradeEndReason }
 
 /**
  * THE SWEEP (/dba ruling 1, mig 567): ends every open trade that no longer stands — lapsed at its first practice's start,
@@ -325,7 +336,9 @@ export interface EndedTrade { tradeId: string; orgId?: string; scheduleId?: stri
 export async function sweepTrades(scope: { orgId: string; scheduleId?: string } | Record<string, never> = {}): Promise<EndedTrade[]> {
   const { data, error } = await supabaseAdmin.rpc('club_schedule_trade_sweep', { p_org: scope.orgId ?? null, p_schedule: scope.scheduleId ?? null });
   if (error) throw error;
-  return (data as EndedTrade[] | null) ?? [];
+  const ended = (data as EndedTrade[] | null) ?? [];
+  if (ended.length) await clearSettled({ orgIds: ended.map(e => e.orgId), kinds: ['club_schedule_trade_offered'] });
+  return ended;
 }
 
 /** THE SWITCH (T7, Ask 11 A): off ends the schedule's open trades (returned, for the notices); trades made stay. */
@@ -333,5 +346,6 @@ export async function setCoachTrades(p: { orgId: string; scheduleId: string; act
   const { data, error } = await supabaseAdmin.rpc('club_schedule_trades_set', { p_org: p.orgId, p_schedule: p.scheduleId, p_actor: p.actorUserId, p_on: p.on });
   if (error) throw error;
   const r = data as { ok: boolean; code?: TradeStepCode; on?: boolean; ended?: EndedTrade[] };
+  if (r.ok && r.ended?.length) await clearSettled({ orgIds: [p.orgId], kinds: ['club_schedule_trade_offered'] });
   return r.ok ? { ok: true, on: !!r.on, ended: r.ended ?? [] } : { ok: false, code: r.code ?? 'not_found' };
 }

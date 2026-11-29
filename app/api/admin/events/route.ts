@@ -7,6 +7,7 @@ import { FIELD_TIME_WORDS as F, parseSlotIds } from '@/lib/club-event-field-time
 import type { ClubEventDraft } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { tournamentToday } from '@/lib/timezone';
+import { sweepAndTell } from '@/lib/club-schedule-trade-coach';
 
 /**
  * THE CLUB'S EVENTS (Board Ready Stage 5, Part 1; mig 556). Anyone who opens Events (`requireEvents`).
@@ -64,6 +65,8 @@ export const POST = withObservability(async (req: Request) => {
       await deleteClubEvent(gate.ctx.org.id, saved.event.id);
       return NextResponse.json({ error: F.taken, code: 'taken', fieldErrors: { fieldTime: F.taken } }, { status: 409 });
     }
+    // Coach trades (Club schedules Stage 4): the sweep after a club event's hold (open slots only, so it should end nothing).
+    await sweepAndTell({ orgId: gate.ctx.org.id });
   }
   return NextResponse.json({ event: saved.event }, { status: 201 });
 }, { route: '/api/admin/events' });

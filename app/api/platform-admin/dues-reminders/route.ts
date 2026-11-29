@@ -5,6 +5,7 @@ import { withObservability } from '@/lib/observability';
 import { scheduledCall } from '@/lib/cron-auth';
 import { runDuesRemindersSweep } from '@/lib/dues-reminders';
 import { sweepHandBacks } from '@/lib/club-hand-back';
+import { sweepTradesDaily } from '@/lib/club-schedule-trade-coach';
 
 /**
  * Dues reminders — platform-wide daily sweep trigger. Runs BOTH proximity waves (30-day and
@@ -84,8 +85,23 @@ export const POST = withObservability(async (req: Request) => {
     }
   }
 
+  /* Club schedules Stage 4 (4B's owed item 2) — COACH TRADES, BESIDE THE HAND-BACK SWEEP. An offer nobody answered before its
+     first practice ends (lapsed), as does one whose practice changed or whose schedule's trades were turned off, and the
+     offering team's coaches are told — on the day, even when nobody opens a schedule. One club per call (never every club
+     in one transaction), safe to run any time; the same guard as the hand-back sweep; its failure never fails the dues. */
+  let trades: Awaited<ReturnType<typeof sweepTradesDaily>> | { error: string } | null = null;
+  if (!dryRun && !orgId && !teamId) {
+    try {
+      trades = await sweepTradesDaily();
+      await writePlatformAuditLog(actor, null, 'club_schedule_trade_sweep', 'result', null, trades);
+    } catch (e) {
+      console.error('[dues-reminders] the trade sweep failed (the dues sweep went):', e);
+      trades = { error: e instanceof Error ? e.message : 'failed' };
+    }
+  }
+
   return NextResponse.json(
-    { ok: result.errors.length === 0 && result.emailsFailed === 0, ...result, handBacks },
+    { ok: result.errors.length === 0 && result.emailsFailed === 0, ...result, handBacks, trades },
     { status: result.errors.length > 0 ? 207 : 200 },
   );
 }, { route: '/api/platform-admin/dues-reminders' });
