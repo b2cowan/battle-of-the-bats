@@ -1,26 +1,30 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-11-28 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-11-29 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 281 divergence(s)** across dev/prod.
+**⚠️ 410 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 11 | 0 | — |
-| Columns | 116 | 0 | 0 |
-| Indexes | 49 | 0 | 0 |
-| Constraints | 58 | 0 | — |
-| RLS / CHECK | 46 | 0 | 0 (RLS state) |
+| Tables | 15 | 0 | — |
+| Columns | 167 | 0 | 0 |
+| Indexes | 73 | 0 | 2 |
+| Constraints | 81 | 0 | — |
+| RLS / CHECK | 71 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (11)
+### Only in DEV (15)
+- `club_event_addresses`
 - `club_event_listings`
 - `club_events`
 - `club_schedule_slot_events`
+- `club_schedule_trade_slots`
+- `club_schedule_trades`
 - `league_practice_rules`
 - `photo_answers`
 - `photo_placements`
 - `photo_send_refusals`
+- `photo_staff_requests`
 - `photo_storage_removals`
 - `photo_subjects`
 - `photos`
@@ -30,7 +34,11 @@
 _none_
 
 ## Columns
-### Only in DEV (116)
+### Only in DEV (167)
+- `club_event_addresses.created_at`
+- `club_event_addresses.event_id`
+- `club_event_addresses.org_id`
+- `club_event_addresses.slug`
 - `club_event_listings.created_at`
 - `club_event_listings.division_id`
 - `club_event_listings.event_id`
@@ -62,6 +70,35 @@ _none_
 - `club_schedule_slot_events.org_id`
 - `club_schedule_slot_events.slot_id`
 - `club_schedule_slots.let_go_by_event`
+- `club_schedule_trade_slots.cents`
+- `club_schedule_trade_slots.ends_at`
+- `club_schedule_trade_slots.event_id`
+- `club_schedule_trade_slots.id`
+- `club_schedule_trade_slots.is_open`
+- `club_schedule_trade_slots.org_id`
+- `club_schedule_trade_slots.priced_minutes`
+- `club_schedule_trade_slots.side`
+- `club_schedule_trade_slots.slot_id`
+- `club_schedule_trade_slots.slot_teams`
+- `club_schedule_trade_slots.starts_at`
+- `club_schedule_trade_slots.team_id`
+- `club_schedule_trade_slots.trade_id`
+- `club_schedule_trade_slots.week`
+- `club_schedule_trades.asked_team_id`
+- `club_schedule_trades.cadence`
+- `club_schedule_trades.closed_at`
+- `club_schedule_trades.closed_by`
+- `club_schedule_trades.ended_reason`
+- `club_schedule_trades.id`
+- `club_schedule_trades.lapses_at`
+- `club_schedule_trades.note`
+- `club_schedule_trades.offered_at`
+- `club_schedule_trades.offered_by`
+- `club_schedule_trades.offering_team_id`
+- `club_schedule_trades.org_id`
+- `club_schedule_trades.schedule_id`
+- `club_schedule_trades.state`
+- `club_schedules.coach_trades_on`
 - `league_practice_rules.org_id`
 - `league_practice_rules.same_time`
 - `league_practice_rules.season_id`
@@ -90,6 +127,7 @@ _none_
 - `photo_placements.photo_id`
 - `photo_placements.place`
 - `photo_placements.program_year_id`
+- `photo_placements.taken_down_answer_id`
 - `photo_placements.taken_down_at`
 - `photo_placements.taken_down_by`
 - `photo_placements.taken_down_source`
@@ -104,6 +142,23 @@ _none_
 - `photo_send_refusals.seen_by`
 - `photo_send_refusals.team_id`
 - `photo_send_refusals.user_id`
+- `photo_staff_requests.club_settled_at`
+- `photo_staff_requests.club_settled_by`
+- `photo_staff_requests.id`
+- `photo_staff_requests.org_id`
+- `photo_staff_requests.parent_wrote_on`
+- `photo_staff_requests.photo_id`
+- `photo_staff_requests.placement_id`
+- `photo_staff_requests.put_back_at`
+- `photo_staff_requests.put_back_by_email`
+- `photo_staff_requests.put_back_reason`
+- `photo_staff_requests.taken_off_at`
+- `photo_staff_requests.taken_off_by_email`
+- `photo_staff_requests.taken_off_reason`
+- `photo_staff_requests.told_at`
+- `photo_staff_requests.told_by_email`
+- `photo_staff_requests.told_reason`
+- `photo_staff_requests.urgent`
 - `photo_storage_removals.created_at`
 - `photo_storage_removals.org_id`
 - `photo_storage_removals.path`
@@ -155,7 +210,9 @@ _none_
 _none_
 
 ## Indexes
-### Only in DEV (49)
+### Only in DEV (73)
+- `club_event_addresses_one_per_event`
+- `club_event_addresses_pkey`
 - `club_event_listings_division_idx`
 - `club_event_listings_one`
 - `club_event_listings_org_idx`
@@ -168,6 +225,22 @@ _none_
 - `club_schedule_slot_events_event_idx`
 - `club_schedule_slot_events_org_idx`
 - `club_schedule_slot_events_pkey`
+- `club_schedule_trade_slots_event_idx`
+- `club_schedule_trade_slots_one_open_event`
+- `club_schedule_trade_slots_one_open_slot`
+- `club_schedule_trade_slots_one_per_side`
+- `club_schedule_trade_slots_org_idx`
+- `club_schedule_trade_slots_pkey`
+- `club_schedule_trade_slots_slot_idx`
+- `club_schedule_trade_slots_team_idx`
+- `club_schedule_trades_asked_idx`
+- `club_schedule_trades_closed_by_idx`
+- `club_schedule_trades_lapses_idx`
+- `club_schedule_trades_offered_by_idx`
+- `club_schedule_trades_offering_idx`
+- `club_schedule_trades_org_idx`
+- `club_schedule_trades_pkey`
+- `club_schedule_trades_schedule_idx`
 - `league_practice_rules_org_idx`
 - `league_practice_rules_pkey`
 - `photo_answers_league_idx`
@@ -175,6 +248,7 @@ _none_
 - `photo_answers_pkey`
 - `photo_answers_roster_idx`
 - `photo_answers_tryout_idx`
+- `photo_placements_answer_idx`
 - `photo_placements_one_banner`
 - `photo_placements_one_team_photo`
 - `photo_placements_org_idx`
@@ -187,6 +261,11 @@ _none_
 - `photo_send_refusals_seen_by_idx`
 - `photo_send_refusals_team_idx`
 - `photo_send_refusals_user_idx`
+- `photo_staff_requests_org_idx`
+- `photo_staff_requests_photo_idx`
+- `photo_staff_requests_pkey`
+- `photo_staff_requests_placement_id_key`
+- `photo_staff_requests_settled_by_idx`
 - `photo_storage_removals_created_idx`
 - `photo_storage_removals_org_idx`
 - `photo_storage_removals_pkey`
@@ -209,11 +288,19 @@ _none_
 ### Only in PROD (0)
 _none_
 
-### Definition changed (0)
-_none_
+### Definition changed (2)
+- `notifications_org_needs_attention_idx`
+  - dev: `CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
+  - prod: `CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
+- `notifications_user_needs_attention_idx`
+  - dev: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
+  - prod: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (58)
+### Only in DEV (81)
+- `club_event_addresses.club_event_addresses_event_id_fkey`
+- `club_event_addresses.club_event_addresses_org_id_fkey`
+- `club_event_addresses.club_event_addresses_pkey`
 - `club_event_listings.club_event_listings_division_id_fkey`
 - `club_event_listings.club_event_listings_event_id_fkey`
 - `club_event_listings.club_event_listings_org_id_fkey`
@@ -228,6 +315,19 @@ _none_
 - `club_schedule_slot_events.club_schedule_slot_events_org_id_fkey`
 - `club_schedule_slot_events.club_schedule_slot_events_pkey`
 - `club_schedule_slot_events.club_schedule_slot_events_slot_id_fkey`
+- `club_schedule_trade_slots.club_schedule_trade_slots_one_per_side`
+- `club_schedule_trade_slots.club_schedule_trade_slots_org_id_fkey`
+- `club_schedule_trade_slots.club_schedule_trade_slots_pkey`
+- `club_schedule_trade_slots.club_schedule_trade_slots_slot_id_fkey`
+- `club_schedule_trade_slots.club_schedule_trade_slots_team_id_fkey`
+- `club_schedule_trade_slots.club_schedule_trade_slots_trade_id_fkey`
+- `club_schedule_trades.club_schedule_trades_asked_team_id_fkey`
+- `club_schedule_trades.club_schedule_trades_closed_by_fkey`
+- `club_schedule_trades.club_schedule_trades_offered_by_fkey`
+- `club_schedule_trades.club_schedule_trades_offering_team_id_fkey`
+- `club_schedule_trades.club_schedule_trades_org_id_fkey`
+- `club_schedule_trades.club_schedule_trades_pkey`
+- `club_schedule_trades.club_schedule_trades_schedule_id_fkey`
 - `league_practice_rules.league_practice_rules_org_id_fkey`
 - `league_practice_rules.league_practice_rules_pkey`
 - `league_practice_rules.league_practice_rules_season_id_fkey`
@@ -243,6 +343,7 @@ _none_
 - `photo_placements.photo_placements_photo_id_fkey`
 - `photo_placements.photo_placements_pkey`
 - `photo_placements.photo_placements_program_year_id_fkey`
+- `photo_placements.photo_placements_taken_down_answer_id_fkey`
 - `photo_placements.photo_placements_taken_down_by_fkey`
 - `photo_placements.photo_placements_taken_off_by_fkey`
 - `photo_placements.photo_placements_team_id_fkey`
@@ -251,6 +352,12 @@ _none_
 - `photo_send_refusals.photo_send_refusals_seen_by_fkey`
 - `photo_send_refusals.photo_send_refusals_team_id_fkey`
 - `photo_send_refusals.photo_send_refusals_user_id_fkey`
+- `photo_staff_requests.photo_staff_requests_club_settled_by_fkey`
+- `photo_staff_requests.photo_staff_requests_org_id_fkey`
+- `photo_staff_requests.photo_staff_requests_photo_id_fkey`
+- `photo_staff_requests.photo_staff_requests_pkey`
+- `photo_staff_requests.photo_staff_requests_placement_id_fkey`
+- `photo_staff_requests.photo_staff_requests_placement_id_key`
 - `photo_storage_removals.photo_storage_removals_pkey`
 - `photo_subjects.photo_subjects_added_by_fkey`
 - `photo_subjects.photo_subjects_org_id_fkey`
@@ -280,7 +387,8 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (46)
+### CHECK only in DEV (71)
+- `club_event_addresses.club_event_addresses_slug_shape`
 - `club_event_listings.club_event_listings_scope_check`
 - `club_event_listings.club_event_listings_shape`
 - `club_events.club_events_about_check`
@@ -292,6 +400,17 @@ _none_
 - `club_events.club_events_shown_to_check`
 - `club_events.club_events_time_shape`
 - `club_schedule_slots.club_schedule_slots_let_go_by_event_len`
+- `club_schedule_trade_slots.club_schedule_trade_slots_figure`
+- `club_schedule_trade_slots.club_schedule_trade_slots_side`
+- `club_schedule_trade_slots.club_schedule_trade_slots_teams`
+- `club_schedule_trade_slots.club_schedule_trade_slots_times`
+- `club_schedule_trade_slots.club_schedule_trade_slots_week`
+- `club_schedule_trades.club_schedule_trades_cadence`
+- `club_schedule_trades.club_schedule_trades_ended_reason`
+- `club_schedule_trades.club_schedule_trades_note_len`
+- `club_schedule_trades.club_schedule_trades_state`
+- `club_schedule_trades.club_schedule_trades_two_teams`
+- `club_schedule_trades.club_schedule_trades_whole`
 - `league_practice_rules.league_practice_rules_same_time_check`
 - `league_practice_rules.league_practice_rules_version_check`
 - `photo_answers.photo_answers_answer_check`
@@ -303,6 +422,7 @@ _none_
 - `photo_answers.photo_answers_words_shown_check`
 - `photo_answers.photo_answers_words_version_check`
 - `photo_answers.photo_answers_written_guardian_name_check`
+- `photo_placements.photo_placements_answer_shape`
 - `photo_placements.photo_placements_place_check`
 - `photo_placements.photo_placements_place_shape`
 - `photo_placements.photo_placements_taken_down_shape`
@@ -310,6 +430,16 @@ _none_
 - `photo_placements.photo_placements_taken_off_shape`
 - `photo_send_refusals.photo_send_refusals_photo_count_check`
 - `photo_send_refusals.photo_send_refusals_seen_shape`
+- `photo_staff_requests.photo_staff_requests_put_back_by_email_check`
+- `photo_staff_requests.photo_staff_requests_put_back_reason_check`
+- `photo_staff_requests.photo_staff_requests_put_back_shape`
+- `photo_staff_requests.photo_staff_requests_settled_shape`
+- `photo_staff_requests.photo_staff_requests_taken_off_by_email_check`
+- `photo_staff_requests.photo_staff_requests_taken_off_reason_check`
+- `photo_staff_requests.photo_staff_requests_taken_off_shape`
+- `photo_staff_requests.photo_staff_requests_told_by_email_check`
+- `photo_staff_requests.photo_staff_requests_told_reason_check`
+- `photo_staff_requests.photo_staff_requests_urgent_is_taken_off`
 - `photo_subjects.photo_subjects_untick_has_when`
 - `photos.photos_decided_has_when`
 - `photos.photos_event_label_check`
@@ -319,10 +449,12 @@ _none_
 - `photos.photos_no_one_recognizable_version_check`
 - `photos.photos_no_team_is_unrecognizable`
 - `photos.photos_removed_has_when`
+- `photos.photos_sender_tick_together`
 - `photos.photos_sender_tick_version_check`
 - `photos.photos_state_check`
 - `photos.photos_storage_path_check`
 - `photos.photos_team_and_season_together`
+- `photos.photos_team_photo_has_sender_tick`
 - `photos.photos_width_check`
 - `policy_notice_sends.policy_notice_sends_documents_check`
 - `policy_notice_sends.policy_notice_sends_key_is_its_date`

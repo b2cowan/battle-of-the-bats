@@ -7655,7 +7655,7 @@ is read as stopped after the grace period (gotcha 4).
 3. **`state`** `waiting | kept | passed | removed`. `removed` keeps the row (the coach's "Removed by the club on {date}" chip) and queues the FILE in `photo_storage_removals`; a removed photo never comes back (trigger `photos_frozen_at_send`). **Leaving `kept`, or a re-file under no team, takes the photo's live placements down at once** (AFTER trigger `photos_leave_their_places`, `taken_down_source = 'club'`, by the deciding user), freeing the one-photo slot; a re-file also unticks its subjects.
 4. **Team + season together or neither** (CHECK `photos_team_and_season_together`); no team ⇒ the `no_one_recognizable_*` tick (CHECK `photos_no_team_is_unrecognizable`, /legal MUST-FIX 5) and no game or trip. **Season:** a game's season when a game is given (BEFORE INSERT trigger `photos_hold_together` takes it from `rep_team_events`), else the team's working year at send (the app passes it). **Frozen after insert by an ALLOW-list** (trigger `photos_frozen_at_send`, so a column added later is frozen by default): free are `state`, `label`, `decided_*`, `removed_*`, `clear_after`, `no_one_recognizable_*`; the links (team, season, game, trip, sender, staff place) may only go to NULL (a re-file under no team, or the row they point at deleted).
 5. **`storage_path`** must equal `{org_id}/{id}.jpg` (the trigger checks; never the phone's file name). No child named in any label, caption or file name.
-6. **`clear_after`** is the 12-month clock (12 months after sent or last shown, whichever is later; a photo on a page never clears). The 90-day clock after a No is worked out by the clear-out (Session 3F) from `photo_answers`, not stored twice.
+6. **`clear_after`** is the 12-month clock (12 months after sent or last shown, whichever is later; a photo on a page never clears). The two 90-day clocks are stored in it too (mig 566): a recorded No that takes a photo down, and our staff’s take-off, bring `clear_after` forward to 90 days from then (never later than it already was); putting a photo on a page moves it to at least 12 months. The clear-out (Session 3F) reads this one column.
 7. **Service role only.** 2,000 photos per club (S3) is the app's count of rows not `removed`.
 
 <!-- dict:col:photos.id -->
@@ -7686,6 +7686,8 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:photos.created_at -->
 **`id`** (uuid PK) / **`org_id`** (FK CASCADE) / **`team_id`** (FK → `rep_teams` CASCADE) + **`program_year_id`** (FK → `rep_program_years` CASCADE) / **`rep_team_event_id`** (FK → `rep_team_events` SET NULL) / **`tournament_registration_id`** (FK → `rep_team_tournament_registrations` SET NULL) / **`event_label`** (name-free, ≤120) + **`event_on`** (kept on the photo) / **`sent_by_user_id`** (FK → `auth.users` SET NULL) + **`sent_by_staff_membership_id`** (FK → `rep_team_staff_memberships` SET NULL) / **`sender_tick_at`** + **`sender_tick_version`** (the sender's tick, `lib/club-photo-words.ts`) / **`no_one_recognizable_at`**, **`_by`**, **`_version`** (the club's no-team tick) / **`storage_path`** (UNIQUE) / **`width`**, **`height`** (the stored size) / **`state`** / **`label`** (`team_photo | win | tournament_trip | club_event`, W3) / **`decided_by`** + **`decided_at`** (who kept or passed it; every user column here, `removed_by` and `no_one_recognizable_by` too, is FK → `auth.users` SET NULL, required unless waiting/removed) / **`removed_by`** + **`removed_at`** (set exactly when removed) / **`clear_after`** (DEFAULT now() + 12 months) / **`created_at`** (sent at).
 
+**Mig 566 (Session 3E):** `sender_tick_at` / `sender_tick_version` are **nullable**, required together (CHECK `photos_sender_tick_together`) and required for a **team** photo (CHECK `photos_team_photo_has_sender_tick`). A club's own upload under **no team** carries the "nobody can be recognized" tick instead and is `kept` at once (no pick: nobody is in it); a club upload under a team carries the sender's tick and waits for the pick like a coach's. Written by `lib/club-photos-club.ts` (`uploadClubPhoto`).
+
 ## `photo_subjects`
 <!-- dict:table:photo_subjects -->
 
@@ -7713,7 +7715,7 @@ is read as stopped after the grace period (gotcha 4).
 
 **Gotchas (read first):**
 1. **One live team photo per team and season** (F3) and **one live banner per club**: partial unique indexes over rows with neither `taken_down_at` nor `taken_off_at`. Choosing another means taking the old one down first (it goes back to Kept); a photo that is passed, removed or re-filed under no team leaves its place by itself (`photos_leave_their_places`).
-2. **A placement is never moved or put back** (trigger `photo_placements_guard`): it is taken down once (`taken_down_source` `club` or `platform` — our staff after 10 days unanswered, Q6) or taken off by a coach once, and the user columns (`chosen_by`, `taken_down_by`, `taken_off_by`) may only go to NULL (an account's deletion) ("Taken off by {name}", which lands in the club's Photos as needs your decision). Putting it back is a new row.
+2. **A placement is never moved or put back** (trigger `photo_placements_guard`): it is taken down once (`taken_down_source` `club`, `platform` — our staff after 10 days unanswered, Q6 — or, from mig 566, `answer`, a recorded No) or taken off by a coach once, and the user columns (`chosen_by`, `taken_down_by`, `taken_off_by`) may only go to NULL (an account's deletion) ("Taken off by {name}", which lands in the club's Photos as needs your decision). Putting it back is a new row.
 3. Only a `kept` photo is placed. `photo_may_show` also requires the placement's shape to match the photo's (a photo re-filed under no team never shows on the team page it left). Service role only.
 
 <!-- dict:col:photo_placements.id -->
@@ -7729,7 +7731,41 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:photo_placements.taken_down_source -->
 <!-- dict:col:photo_placements.taken_off_by -->
 <!-- dict:col:photo_placements.taken_off_at -->
+<!-- dict:col:photo_placements.taken_down_answer_id -->
 **`id`** / **`photo_id`** (FK CASCADE) / **`org_id`** (copied) / **`place`** (`team_page | banner`) / **`team_id`** + **`program_year_id`** (team page only, copied from the photo; FKs CASCADE) / **`chosen_by`** + **`chosen_at`** / **`taken_down_by`** + **`taken_down_at`** + **`taken_down_source`** (`club | platform`) / **`taken_off_by`** + **`taken_off_at`** (a team's coach).
+
+**Mig 566 (Session 3E):** `taken_down_source` gains **`answer`**: a **No** recorded for a player (a club record on a roster place, or one stored on the place's source tryout) takes down every live placement of a photo the player is counted in, **in the database** (AFTER INSERT trigger `photo_answers_no_takes_photos_down` on `photo_answers`), so a later Yes never brings one back by itself (approved Privacy 2027-01-11 §9; the rule alone would have re-shown it). **`taken_down_answer_id`** (uuid, nullable, FK → `photo_answers` SET NULL; CHECK `photo_placements_answer_shape`: only with `answer`) names that No, so the club's withdrawn-answer callout names the player and the day. The trigger also moves the photo's `clear_after` to at most now + 90 days (Q3). A coach's take-off the club settles ("Keep it in Photos") is that placement taken down with `club`. Our staff's take-off (`platform`) is written only by `photo_staff_take_off` (below).
+
+## `photo_staff_requests`
+<!-- dict:table:photo_staff_requests -->
+
+**Purpose:** **Our staff's take-down of a club photo** (Q6, ruled Q6a–Q6f; Club Website Stage 3 Session 3E, **mig 566**): a parent wrote to FieldLogicHQ, not the club. Step one **tells the club on its own Photos screen** (a notice at the top of To look at, counted in the sidebar; **never an email** — Privacy :427), and the 10 days count from `told_at`; step two (after the 10th day) or the urgent tick at step one ("a child's safety is at risk", Terms §11) takes the placement down as `platform` through `photo_staff_take_off`, which also moves the photo's `clear_after` to at most 90 days (Q6f). The club then keeps or deletes the photo (`club_settled_*`) and can't put it back (Q6d); our staff can (`put_back_*`, through `photo_place`). Read by `lib/club-photos-club.ts` (the club's notice and band) and `lib/club-photos-staff.ts` (the console's door); every step is also a `platform_audit_log` row on the club's Story.
+
+**Gotchas (read first):**
+1. **Never the parent's name or email**, anywhere (3E tab 4 "Not kept"); the reasons say what was asked, never who or why, and are kept for good.
+2. **A record** (trigger `photo_staff_requests_guard`): what was told is frozen; the take-off (with `urgent`), the put-back and the club's settling are each written once. `urgent` needs `taken_off_at` (CHECK), so the urgent path inserts, then takes off. **One request per placement** (`placement_id` UNIQUE); a put-back makes a new placement, so a later request is a new row.
+3. The placement must be this club's photo's (INSERT check). Service role only; RLS on, no policies.
+
+<!-- dict:col:photo_staff_requests.id -->
+<!-- dict:col:photo_staff_requests.org_id -->
+<!-- dict:col:photo_staff_requests.photo_id -->
+<!-- dict:col:photo_staff_requests.placement_id -->
+<!-- dict:col:photo_staff_requests.parent_wrote_on -->
+<!-- dict:col:photo_staff_requests.told_at -->
+<!-- dict:col:photo_staff_requests.told_by_email -->
+<!-- dict:col:photo_staff_requests.told_reason -->
+<!-- dict:col:photo_staff_requests.urgent -->
+<!-- dict:col:photo_staff_requests.taken_off_at -->
+<!-- dict:col:photo_staff_requests.taken_off_by_email -->
+<!-- dict:col:photo_staff_requests.taken_off_reason -->
+<!-- dict:col:photo_staff_requests.put_back_at -->
+<!-- dict:col:photo_staff_requests.put_back_by_email -->
+<!-- dict:col:photo_staff_requests.put_back_reason -->
+<!-- dict:col:photo_staff_requests.club_settled_at -->
+<!-- dict:col:photo_staff_requests.club_settled_by -->
+**`id`** / **`org_id`** (FK CASCADE) / **`photo_id`** (FK CASCADE) / **`placement_id`** (FK CASCADE, UNIQUE) / **`parent_wrote_on`** (date) / **`told_at`** + **`told_by_email`** (our staff) + **`told_reason`** (1–1000) / **`urgent`** (bool) / **`taken_off_at`** + **`taken_off_by_email`** + **`taken_off_reason`** (together) / **`put_back_at`** + **`put_back_by_email`** + **`put_back_reason`** (together, only after a take-off) / **`club_settled_at`** + **`club_settled_by`** (FK → `auth.users` SET NULL: the club kept or deleted the photo, so it leaves To look at).
+
+**Functions (mig 566, service role only):** **`photo_choose(org, photo, user, label, unticked[])`** — the club's pick (W1): a waiting photo becomes `kept` with its label, and for a team photo the whole roster that season (`active` and `callup`) is written to `photo_subjects`, the unticked players marked unticked by the chooser, in one transaction; `gone` when no longer waiting. **`photo_place(org, photo, user, staff = false)`** — the ONE door onto a page: puts a kept photo on its one place (team page for its team and season, or the banner), taking the slot's current photo down (`club`, F3, and that photo's `clear_after` moves to at least now + 12 months) and settling this photo's own placements still waiting on the club, under an advisory lock per slot; the placed photo's `clear_after` moves to at least now + 12 months. It answers `placed`; `gone` (not this club's, or not kept); `told` (a `photo_staff_requests` row not yet put back names this photo: only `staff = true`, our put-back, passes — owner 2026-11-28, a photo we told the club about never goes back by the club's hand); `held` (a team photo with no counted player, or one whose answer isn't Yes: a held photo is never placed, or a later Yes would show it by itself). **`photo_staff_take_off(request, user, email, reason, urgent)`** — above.
 
 ## `photo_storage_removals`
 <!-- dict:table:photo_storage_removals -->

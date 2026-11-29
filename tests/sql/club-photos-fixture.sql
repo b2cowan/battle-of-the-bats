@@ -25,12 +25,14 @@
 --  12c. a photo re-filed under no team leaves its team page and its players are unticked, by the club user who ticked;
 --  12d. a team photo with nobody left ticked holds;
 --  12e. undoing and redoing a tryout acceptance never loses a recorded No (the record lives on the tryout).
+--  16. the club's pick (mig 566 photo_choose, W1): the whole roster is counted, the unticked player keeps who and when, once only;
+--  17. our staff's take-down (mig 566, Q6): a request starts open, the urgent take-off is the platform's, 90 days, once only.
 do $fixture$
 declare
   v_org uuid; v_team uuid; y1 uuid; y2 uuid; v_child uuid; c_b uuid; c_c uuid; c_d uuid; v_user uuid;
   t_a uuid; t_a_old uuid; r_a uuid; r_b uuid; r_c uuid; r_d uuid;
   v_p uuid; v_p2 uuid; v_p3 uuid; v_p4 uuid; r_a2 uuid; v_banner uuid; v_game uuid; v_pl uuid; v_s uuid;
-  v_n integer; v_ok integer := 0; v_year uuid;
+  v_n integer; v_ok integer := 0; v_year uuid; v_w uuid; v_req uuid; v_d uuid;
   W constant text := 'Photos that include {child}, for the {season}';
 begin
   insert into organizations(name, slug, plan_id) values ('CHECK photos', 'check-photos-' || substr(md5(random()::text), 1, 10), 'club')
@@ -94,14 +96,31 @@ begin
   exception when check_violation then null; end;
   v_ok := v_ok + 1;
 
-  -- 3. a withdrawal hides at once; a club-recorded yes on the roster place then beats the tryout's no
+  -- 3. a withdrawal hides at once AND takes the photo down (mig 566: it never comes back by itself); a club-recorded yes on
+  --    the roster place then beats the tryout's no, but the photo shows again only once the club chooses it again
   insert into photo_answers (org_id, tryout_registration_id, answer, words_version, words_shown, recorded_by_kind, guardian_email)
     values (v_org, t_a, 'no', '2026-11-27', W, 'family', 'a@example.invalid');
   if photo_may_show(v_p) then raise exception 'CLUB PHOTOS FIXTURE FAIL 3: a withdrawal did not hide'; end if;
+  if not exists (select 1 from photo_placements where id = v_pl and taken_down_source = 'answer' and taken_down_answer_id is not null) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 3: a No did not take the photo down as a record (mig 566)';
+  end if;
+  if (select clear_after from photos where id = v_p) > now() + interval '91 days' then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 3: a No did not start the 90-day clock';
+  end if;
+  if photo_place(v_org, v_p, v_user) is distinct from 'held' then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 3: chosen again while the No stands';
+  end if;
+  if exists (select 1 from photo_placements where photo_id = v_p and taken_down_at is null and taken_off_at is null)
+     or (select clear_after from photos where id = v_p) > now() + interval '91 days' then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 3: a refused choose left a placement or moved the 90-day clock';
+  end if;
   insert into photo_answers (org_id, roster_player_id, answer, words_version, words_shown, recorded_by_kind, recorded_by_user_id,
     written_guardian_name, written_on)
     values (v_org, r_a, 'yes', '2026-11-27', W, 'club', v_user, 'G A', current_date);
-  if not photo_may_show(v_p) then raise exception 'CLUB PHOTOS FIXTURE FAIL 3: the recorded change did not count'; end if;
+  if photo_effective_answer(r_a) is distinct from 'yes' then raise exception 'CLUB PHOTOS FIXTURE FAIL 3: the recorded change did not count'; end if;
+  if photo_may_show(v_p) then raise exception 'CLUB PHOTOS FIXTURE FAIL 3: a Yes brought a photo back by itself'; end if;
+  if photo_place(v_org, v_p, v_user) is distinct from 'placed' then raise exception 'CLUB PHOTOS FIXTURE FAIL 3: choosing it again failed'; end if;
+  if not photo_may_show(v_p) then raise exception 'CLUB PHOTOS FIXTURE FAIL 3: chosen again with every Yes, it does not show'; end if;
   insert into photo_answers (org_id, roster_player_id, answer, words_version, words_shown, recorded_by_kind, recorded_by_user_id,
     written_guardian_name, written_on)
     values (v_org, r_a, 'no', '2026-11-27', W, 'club', v_user, 'G A', current_date);
@@ -114,6 +133,9 @@ begin
       values (v_org, r_a, 'yes', '2026-11-27', W, 'family');
     raise exception 'CLUB PHOTOS FIXTURE FAIL 3: a family answered on a roster place';
   exception when check_violation then null; end;
+  -- The later steps read a live placement: choose it again (every answer is Yes once more), and follow the new placement.
+  if photo_place(v_org, v_p, v_user) is distinct from 'placed' then raise exception 'CLUB PHOTOS FIXTURE FAIL 3: choosing it again failed'; end if;
+  select id into v_pl from photo_placements where photo_id = v_p and taken_down_at is null and taken_off_at is null;
   v_ok := v_ok + 1;
 
   -- 4. a new season starts with no answers
@@ -292,6 +314,67 @@ begin
   exception when check_violation then null; end;
   v_ok := v_ok + 1;
 
+  -- 16. the club's pick
+  v_w := gen_random_uuid();
+  insert into photos (id, org_id, team_id, program_year_id, sender_tick_at, sender_tick_version, storage_path, width, height)
+    values (v_w, v_org, v_team, y2, now(), '2026-11-27', v_org || '/' || v_w || '.jpg', 1600, 1200);
+  if photo_choose(v_org, v_w, v_user, 'win', array[r_c]) is distinct from 'chosen' then raise exception 'CLUB PHOTOS FIXTURE FAIL 16: the pick failed'; end if;
+  if (select count(*) from photo_subjects where photo_id = v_w) <>
+     (select count(*) from rep_roster_players where team_id = v_team and program_year_id = y2 and status in ('active', 'callup')) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 16: the whole roster was not counted';
+  end if;
+  if not exists (select 1 from photo_subjects where photo_id = v_w and roster_player_id = r_c and unticked_at is not null and unticked_by is not distinct from v_user) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 16: the untick did not keep who and when';
+  end if;
+  if (select state || ':' || label from photos where id = v_w) <> 'kept:win' then raise exception 'CLUB PHOTOS FIXTURE FAIL 16: not kept with its label'; end if;
+  if photo_choose(v_org, v_w, v_user, null, null) is distinct from 'gone' then raise exception 'CLUB PHOTOS FIXTURE FAIL 16: chosen twice'; end if;
+  v_ok := v_ok + 1;
+
+  -- 17. a held photo is never placed; a replaced photo's clock restarts; our staff's take-down (the urgent path)
+  if photo_place(v_org, v_w, v_user) is distinct from 'held' then raise exception 'CLUB PHOTOS FIXTURE FAIL 17: placed with a counted No or blank'; end if;
+  insert into photo_answers (org_id, roster_player_id, answer, words_version, words_shown, recorded_by_kind, recorded_by_user_id,
+    written_guardian_name, written_on)
+    values (v_org, r_a2, 'yes', '2026-11-27', W, 'club', v_user, 'G A', current_date),
+           (v_org, r_d, 'yes', '2026-11-27', W, 'club', v_user, 'G D', current_date);
+  v_d := gen_random_uuid();
+  insert into photos (id, org_id, team_id, program_year_id, sender_tick_at, sender_tick_version, storage_path, width, height, state, decided_at)
+    values (v_d, v_org, v_team, y2, now(), '2026-11-27', v_org || '/' || v_d || '.jpg', 1600, 1200, 'kept', now());
+  insert into photo_subjects (photo_id, roster_player_id) values (v_d, r_d);
+  if photo_place(v_org, v_d, v_user) is distinct from 'placed' then raise exception 'CLUB PHOTOS FIXTURE FAIL 17: could not place the older photo'; end if;
+  update photos set clear_after = now() - interval '1 day' where id = v_d;
+  if photo_place(v_org, v_w, v_user) is distinct from 'placed' then raise exception 'CLUB PHOTOS FIXTURE FAIL 17: could not place the test photo'; end if;
+  if (select clear_after from photos where id = v_d) < now() + interval '11 months' then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 17: the replaced photo''s 12 months did not restart';
+  end if;
+  select id into v_pl from photo_placements where photo_id = v_w and taken_down_at is null and taken_off_at is null;
+  if v_pl is null then raise exception 'CLUB PHOTOS FIXTURE FAIL 17: no live placement to test'; end if;
+  begin
+    insert into photo_staff_requests (org_id, photo_id, placement_id, parent_wrote_on, told_by_email, told_reason, taken_off_at, taken_off_by_email, taken_off_reason)
+      values (v_org, v_w, v_pl, current_date, 'staff@example.invalid', 'A parent asked', now(), 'staff@example.invalid', 'x');
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 17: a request started taken off';
+  exception when check_violation then null; end;
+  insert into photo_staff_requests (org_id, photo_id, placement_id, parent_wrote_on, told_by_email, told_reason)
+    values (v_org, v_w, v_pl, current_date, 'staff@example.invalid', 'A parent asked for the team photo to come down') returning id into v_req;
+  if photo_place(v_org, v_w, v_user) is distinct from 'told' then raise exception 'CLUB PHOTOS FIXTURE FAIL 17: the club re-placed a photo we told it about'; end if;
+  if photo_staff_take_off(v_req, v_user, 'staff@example.invalid', 'It could not wait', true) is distinct from 'taken_off' then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 17: the take-off failed';
+  end if;
+  if not exists (select 1 from photo_placements where id = v_pl and taken_down_source = 'platform') then raise exception 'CLUB PHOTOS FIXTURE FAIL 17: not the platform''s take-down'; end if;
+  if photo_may_show(v_w) then raise exception 'CLUB PHOTOS FIXTURE FAIL 17: still showing'; end if;
+  if (select clear_after from photos where id = v_w) > now() + interval '91 days' then raise exception 'CLUB PHOTOS FIXTURE FAIL 17: no 90-day clock (Q6f)'; end if;
+  if not (select urgent from photo_staff_requests where id = v_req) then raise exception 'CLUB PHOTOS FIXTURE FAIL 17: urgent not kept'; end if;
+  if photo_staff_take_off(v_req, v_user, 'staff@example.invalid', 'again', false) is distinct from 'gone' then raise exception 'CLUB PHOTOS FIXTURE FAIL 17: taken off twice'; end if;
+  update photo_staff_requests set club_settled_at = now(), club_settled_by = v_user where id = v_req;
+  begin
+    update photo_staff_requests set club_settled_at = now() + interval '1 hour' where id = v_req;
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 17: the club settled it twice';
+  exception when check_violation then null; end;
+  if photo_place(v_org, v_w, v_user) is distinct from 'told' then raise exception 'CLUB PHOTOS FIXTURE FAIL 17: the club put back what our staff took off'; end if;
+  if photo_place(v_org, v_w, v_user, true) is distinct from 'placed' then raise exception 'CLUB PHOTOS FIXTURE FAIL 17: our put-back failed'; end if;
+  update photo_staff_requests set put_back_at = now(), put_back_by_email = 'staff@example.invalid', put_back_reason = 'A mistake' where id = v_req;
+  if photo_place(v_org, v_w, v_user) is distinct from 'placed' then raise exception 'CLUB PHOTOS FIXTURE FAIL 17: after our put-back the club is not free'; end if;
+  v_ok := v_ok + 1;
+
   -- 13. an account's deletion: the FK SET NULL updates (simulated column by column) pass every guard
   update photo_answers set recorded_by_user_id = null where org_id = v_org and recorded_by_user_id is not null;
   update photo_subjects set added_by = null where org_id = v_org;
@@ -302,6 +385,8 @@ begin
   update photos set decided_by = null, removed_by = null, no_one_recognizable_by = null, sent_by_user_id = null where org_id = v_org;
   update photo_send_refusals set user_id = null where org_id = v_org;
   update photo_send_refusals set seen_by = null where org_id = v_org;
+  update photo_staff_requests set club_settled_by = null where org_id = v_org;
+  update photo_placements set taken_down_answer_id = null where org_id = v_org and taken_down_answer_id is not null;
   begin
     update photo_answers set answer = 'yes', recorded_by_user_id = null where tryout_registration_id = t_a;
     raise exception 'CLUB PHOTOS FIXTURE FAIL 13: an answer changed alongside the account going';
@@ -323,6 +408,6 @@ begin
   end if;
   v_ok := v_ok + 1;
 
-  raise exception 'CLUB PHOTOS FIXTURE OK: %/19', v_ok;
+  raise exception 'CLUB PHOTOS FIXTURE OK: %/21', v_ok;
 end
 $fixture$;

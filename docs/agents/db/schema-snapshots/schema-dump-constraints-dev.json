@@ -7901,6 +7901,16 @@
   },
   {
     "table_name": "photo_placements",
+    "constraint_name": "photo_placements_taken_down_answer_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "taken_down_answer_id",
+    "foreign_table": "photo_answers",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_placements",
     "constraint_name": "photo_placements_taken_down_by_fkey",
     "constraint_type": "FOREIGN KEY",
     "column_name": "taken_down_by",
@@ -7978,6 +7988,66 @@
     "foreign_column": null,
     "delete_rule": "SET NULL",
     "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_staff_requests",
+    "constraint_name": "photo_staff_requests_club_settled_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "club_settled_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_staff_requests",
+    "constraint_name": "photo_staff_requests_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_staff_requests",
+    "constraint_name": "photo_staff_requests_photo_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "photo_id",
+    "foreign_table": "photos",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_staff_requests",
+    "constraint_name": "photo_staff_requests_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "photo_staff_requests",
+    "constraint_name": "photo_staff_requests_placement_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "placement_id",
+    "foreign_table": "photo_placements",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_staff_requests",
+    "constraint_name": "photo_staff_requests_placement_id_key",
+    "constraint_type": "UNIQUE",
+    "column_name": "placement_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
   },
   {
     "table_name": "photo_storage_removals",

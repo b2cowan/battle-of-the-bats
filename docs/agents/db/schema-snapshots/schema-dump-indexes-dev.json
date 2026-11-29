@@ -3811,6 +3811,11 @@
   },
   {
     "tablename": "photo_placements",
+    "indexname": "photo_placements_answer_idx",
+    "indexdef": "CREATE INDEX photo_placements_answer_idx ON public.photo_placements USING btree (taken_down_answer_id) WHERE (taken_down_answer_id IS NOT NULL)"
+  },
+  {
+    "tablename": "photo_placements",
     "indexname": "photo_placements_one_banner",
     "indexdef": "CREATE UNIQUE INDEX photo_placements_one_banner ON public.photo_placements USING btree (org_id) WHERE ((place = 'banner'::text) AND (taken_down_at IS NULL) AND (taken_off_at IS NULL))"
   },
@@ -3868,6 +3873,31 @@
     "tablename": "photo_send_refusals",
     "indexname": "photo_send_refusals_user_idx",
     "indexdef": "CREATE INDEX photo_send_refusals_user_idx ON public.photo_send_refusals USING btree (user_id) WHERE (user_id IS NOT NULL)"
+  },
+  {
+    "tablename": "photo_staff_requests",
+    "indexname": "photo_staff_requests_org_idx",
+    "indexdef": "CREATE INDEX photo_staff_requests_org_idx ON public.photo_staff_requests USING btree (org_id, told_at)"
+  },
+  {
+    "tablename": "photo_staff_requests",
+    "indexname": "photo_staff_requests_photo_idx",
+    "indexdef": "CREATE INDEX photo_staff_requests_photo_idx ON public.photo_staff_requests USING btree (photo_id)"
+  },
+  {
+    "tablename": "photo_staff_requests",
+    "indexname": "photo_staff_requests_pkey",
+    "indexdef": "CREATE UNIQUE INDEX photo_staff_requests_pkey ON public.photo_staff_requests USING btree (id)"
+  },
+  {
+    "tablename": "photo_staff_requests",
+    "indexname": "photo_staff_requests_placement_id_key",
+    "indexdef": "CREATE UNIQUE INDEX photo_staff_requests_placement_id_key ON public.photo_staff_requests USING btree (placement_id)"
+  },
+  {
+    "tablename": "photo_staff_requests",
+    "indexname": "photo_staff_requests_settled_by_idx",
+    "indexdef": "CREATE INDEX photo_staff_requests_settled_by_idx ON public.photo_staff_requests USING btree (club_settled_by) WHERE (club_settled_by IS NOT NULL)"
   },
   {
     "tablename": "photo_storage_removals",

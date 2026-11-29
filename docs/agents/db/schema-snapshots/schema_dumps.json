@@ -20693,6 +20693,15 @@
         "column_default": null
       },
       {
+        "table_name": "photo_placements",
+        "pos": 14,
+        "column_name": "taken_down_answer_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "photo_send_refusals",
         "pos": 1,
         "column_name": "id",
@@ -20759,6 +20768,159 @@
         "table_name": "photo_send_refusals",
         "pos": 8,
         "column_name": "seen_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 3,
+        "column_name": "photo_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 4,
+        "column_name": "placement_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 5,
+        "column_name": "parent_wrote_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 6,
+        "column_name": "told_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 7,
+        "column_name": "told_by_email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 8,
+        "column_name": "told_reason",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 9,
+        "column_name": "urgent",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 10,
+        "column_name": "taken_off_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 11,
+        "column_name": "taken_off_by_email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 12,
+        "column_name": "taken_off_reason",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 13,
+        "column_name": "put_back_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 14,
+        "column_name": "put_back_by_email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 15,
+        "column_name": "put_back_reason",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 16,
+        "column_name": "club_settled_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "pos": 17,
+        "column_name": "club_settled_by",
         "data_type": "uuid",
         "udt_name": "uuid",
         "is_nullable": "YES",
@@ -20959,7 +21121,7 @@
         "column_name": "sender_tick_at",
         "data_type": "timestamp with time zone",
         "udt_name": "timestamptz",
-        "is_nullable": "NO",
+        "is_nullable": "YES",
         "column_default": null
       },
       {
@@ -20968,7 +21130,7 @@
         "column_name": "sender_tick_version",
         "data_type": "text",
         "udt_name": "text",
-        "is_nullable": "NO",
+        "is_nullable": "YES",
         "column_default": null
       },
       {
@@ -40690,6 +40852,13 @@
       },
       {
         "table_name": "photo_placements",
+        "column_name": "taken_down_answer_id",
+        "foreign_table": "photo_answers",
+        "foreign_column": "id",
+        "constraint_name": "photo_placements_taken_down_answer_id_fkey"
+      },
+      {
+        "table_name": "photo_placements",
         "column_name": "taken_down_by",
         "foreign_table": null,
         "foreign_column": null,
@@ -40736,6 +40905,34 @@
         "foreign_table": null,
         "foreign_column": null,
         "constraint_name": "photo_send_refusals_user_id_fkey"
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "column_name": "club_settled_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "photo_staff_requests_club_settled_by_fkey"
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "photo_staff_requests_org_id_fkey"
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "column_name": "photo_id",
+        "foreign_table": "photos",
+        "foreign_column": "id",
+        "constraint_name": "photo_staff_requests_photo_id_fkey"
+      },
+      {
+        "table_name": "photo_staff_requests",
+        "column_name": "placement_id",
+        "foreign_table": "photo_placements",
+        "foreign_column": "id",
+        "constraint_name": "photo_staff_requests_placement_id_fkey"
       },
       {
         "table_name": "photo_subjects",
@@ -48051,6 +48248,11 @@
       },
       {
         "tablename": "photo_placements",
+        "indexname": "photo_placements_answer_idx",
+        "indexdef": "CREATE INDEX photo_placements_answer_idx ON public.photo_placements USING btree (taken_down_answer_id) WHERE (taken_down_answer_id IS NOT NULL)"
+      },
+      {
+        "tablename": "photo_placements",
         "indexname": "photo_placements_one_banner",
         "indexdef": "CREATE UNIQUE INDEX photo_placements_one_banner ON public.photo_placements USING btree (org_id) WHERE ((place = 'banner'::text) AND (taken_down_at IS NULL) AND (taken_off_at IS NULL))"
       },
@@ -48108,6 +48310,31 @@
         "tablename": "photo_send_refusals",
         "indexname": "photo_send_refusals_user_idx",
         "indexdef": "CREATE INDEX photo_send_refusals_user_idx ON public.photo_send_refusals USING btree (user_id) WHERE (user_id IS NOT NULL)"
+      },
+      {
+        "tablename": "photo_staff_requests",
+        "indexname": "photo_staff_requests_org_idx",
+        "indexdef": "CREATE INDEX photo_staff_requests_org_idx ON public.photo_staff_requests USING btree (org_id, told_at)"
+      },
+      {
+        "tablename": "photo_staff_requests",
+        "indexname": "photo_staff_requests_photo_idx",
+        "indexdef": "CREATE INDEX photo_staff_requests_photo_idx ON public.photo_staff_requests USING btree (photo_id)"
+      },
+      {
+        "tablename": "photo_staff_requests",
+        "indexname": "photo_staff_requests_pkey",
+        "indexdef": "CREATE UNIQUE INDEX photo_staff_requests_pkey ON public.photo_staff_requests USING btree (id)"
+      },
+      {
+        "tablename": "photo_staff_requests",
+        "indexname": "photo_staff_requests_placement_id_key",
+        "indexdef": "CREATE UNIQUE INDEX photo_staff_requests_placement_id_key ON public.photo_staff_requests USING btree (placement_id)"
+      },
+      {
+        "tablename": "photo_staff_requests",
+        "indexname": "photo_staff_requests_settled_by_idx",
+        "indexdef": "CREATE INDEX photo_staff_requests_settled_by_idx ON public.photo_staff_requests USING btree (club_settled_by) WHERE (club_settled_by IS NOT NULL)"
       },
       {
         "tablename": "photo_storage_removals",
@@ -56119,6 +56346,12 @@
       {
         "kind": "CHECK",
         "table_name": "photo_placements",
+        "detail": "photo_placements_answer_shape",
+        "check_clause": "((taken_down_answer_id IS NULL) OR (taken_down_source = 'answer'::text))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_placements",
         "detail": "photo_placements_place_check",
         "check_clause": "(place = ANY (ARRAY['team_page'::text, 'banner'::text]))"
       },
@@ -56138,7 +56371,7 @@
         "kind": "CHECK",
         "table_name": "photo_placements",
         "detail": "photo_placements_taken_down_source_check",
-        "check_clause": "((taken_down_source IS NULL) OR (taken_down_source = ANY (ARRAY['club'::text, 'platform'::text])))"
+        "check_clause": "((taken_down_source IS NULL) OR (taken_down_source = ANY (ARRAY['club'::text, 'platform'::text, 'answer'::text])))"
       },
       {
         "kind": "CHECK",
@@ -56167,6 +56400,72 @@
       {
         "kind": "RLS",
         "table_name": "photo_send_refusals",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_staff_requests",
+        "detail": "photo_staff_requests_put_back_by_email_check",
+        "check_clause": "((put_back_by_email IS NULL) OR ((char_length(btrim(put_back_by_email)) >= 1) AND (char_length(btrim(put_back_by_email)) <= 320)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_staff_requests",
+        "detail": "photo_staff_requests_put_back_reason_check",
+        "check_clause": "((put_back_reason IS NULL) OR ((char_length(btrim(put_back_reason)) >= 1) AND (char_length(btrim(put_back_reason)) <= 1000)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_staff_requests",
+        "detail": "photo_staff_requests_put_back_shape",
+        "check_clause": "(((put_back_at IS NULL) = (put_back_by_email IS NULL)) AND ((put_back_at IS NULL) = (put_back_reason IS NULL)) AND ((put_back_at IS NULL) OR (taken_off_at IS NOT NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_staff_requests",
+        "detail": "photo_staff_requests_settled_shape",
+        "check_clause": "((club_settled_by IS NULL) OR (club_settled_at IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_staff_requests",
+        "detail": "photo_staff_requests_taken_off_by_email_check",
+        "check_clause": "((taken_off_by_email IS NULL) OR ((char_length(btrim(taken_off_by_email)) >= 1) AND (char_length(btrim(taken_off_by_email)) <= 320)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_staff_requests",
+        "detail": "photo_staff_requests_taken_off_reason_check",
+        "check_clause": "((taken_off_reason IS NULL) OR ((char_length(btrim(taken_off_reason)) >= 1) AND (char_length(btrim(taken_off_reason)) <= 1000)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_staff_requests",
+        "detail": "photo_staff_requests_taken_off_shape",
+        "check_clause": "(((taken_off_at IS NULL) = (taken_off_by_email IS NULL)) AND ((taken_off_at IS NULL) = (taken_off_reason IS NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_staff_requests",
+        "detail": "photo_staff_requests_told_by_email_check",
+        "check_clause": "((char_length(btrim(told_by_email)) >= 1) AND (char_length(btrim(told_by_email)) <= 320))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_staff_requests",
+        "detail": "photo_staff_requests_told_reason_check",
+        "check_clause": "((char_length(btrim(told_reason)) >= 1) AND (char_length(btrim(told_reason)) <= 1000))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_staff_requests",
+        "detail": "photo_staff_requests_urgent_is_taken_off",
+        "check_clause": "((NOT urgent) OR (taken_off_at IS NOT NULL))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "photo_staff_requests",
         "detail": "ENABLED",
         "check_clause": null
       },
@@ -56239,6 +56538,12 @@
       {
         "kind": "CHECK",
         "table_name": "photos",
+        "detail": "photos_sender_tick_together",
+        "check_clause": "((sender_tick_at IS NULL) = (sender_tick_version IS NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
         "detail": "photos_sender_tick_version_check",
         "check_clause": "((char_length(btrim(sender_tick_version)) >= 1) AND (char_length(btrim(sender_tick_version)) <= 40))"
       },
@@ -56259,6 +56564,12 @@
         "table_name": "photos",
         "detail": "photos_team_and_season_together",
         "check_clause": "((team_id IS NULL) = (program_year_id IS NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photos",
+        "detail": "photos_team_photo_has_sender_tick",
+        "check_clause": "((team_id IS NULL) OR ((sender_tick_at IS NOT NULL) AND (sender_tick_version IS NOT NULL)))"
       },
       {
         "kind": "CHECK",
