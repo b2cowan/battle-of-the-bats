@@ -445,7 +445,8 @@ and start times change as the three settings change.
   start time with none is a grey dash; the twelve-team window keeps its column headings pinned; the bands in By team's
   shipped order, Earliest, In between, Latest (screen F and §4.1 said "Earliest, Latest, In between").
 
-**Built 2026-11-29 (Session D; not yet committed: commit at the owner's yes).** No database change.
+**Built 2026-11-29 (Session D), committed `6f7c0ce3c` the same day; walk §594 passed 26 of 26 on 2026-11-29, no notes.**
+No database change.
 - `lib/league-practice-figures.ts` (`practiceFigures`, `PRACTICE_FIGURES_WORDS`): each team's figures read off the plan's rows,
   one pass, each slot's facts once; By team's start-column rule shared, not copied (`startColumnsOf` in
   `lib/league-team-facts.ts`, now exported over a `StartItem`; games behave byte for byte as before). Tests:
@@ -460,7 +461,7 @@ and start times change as the three settings change.
   longer makes the others' night-and-place line show; one day's caption reads "What each team gets on Jun 10".
 - `/marketing`: kept every word but the line under the name, now plural ("Thursdays, Diamond 1"); it proposed "Weeks
   without" for "Weeks off", which the owner ruled on the drawing and which does not fit 640px beside three start times:
-  kept, raised at hand-off. `/docs`: Practice time's article (`house-league-time-t-practice`) and the section's search words.
+  kept, raised at hand-off; **ruled 2026-11-29: "keep Weeks off"** (owner). Do not re-ask. `/docs`: Practice time's article (`house-league-time-t-practice`) and the section's search words.
 - Layout check: screen `admin-hl-practice-time` added to `scripts/layout-screens.mjs`, not yet run (its sign-in expired;
   left as ruled 2026-11-28). Walk §594.
 - **G16** ("a handed-out practice cannot be adjusted for one team"): nothing here closes it. The table only shows what each

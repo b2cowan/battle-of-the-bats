@@ -474,9 +474,10 @@ G11. Hand off in the owner's language and ask before committing.
 - [x] Checks run; dev server restarted if needed (no restart needed: the running server started after the new files.
   `check:layout --only=admin-hl-practice-time` added and NOT run: its sign-in is expired, left as ruled 2026-11-28)
 - [x] Walk written and in the ledger (§594, https://claude.ai/artifact/QHNDex3vCtUgQJrvUDCu1S, data
-  `.probe/practice-table-walk/fixture.mjs`, numbers from the window's own read, `.probe/practice-table-walk/figures.ts`)
+  `.probe/practice-table-walk/fixture.mjs`, numbers from the window's own read, `.probe/practice-table-walk/figures.ts`);
+  passed 26 of 26 on 2026-11-29, no notes
 - [x] Board line and plan record updated
-- [ ] Owner's word to commit; committed
+- [x] Owner's word to commit (2026-11-29: "yes, commit it"); committed `6f7c0ce3c`
 
 ---
 

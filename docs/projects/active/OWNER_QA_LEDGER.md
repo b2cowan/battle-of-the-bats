@@ -29280,6 +29280,8 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Walks:** A add a venue from Add permit (13) · B a club with no venue yet (5) · C Give house league time goes straight there (5).
 
 **Left out:** the door for a club with permits (no dev club with a house league season and no time is in that state; the tests pin each address); a registrar or league admin on the season's Overview (they never get the door; the tests pin that the season's reads tell them nothing about the club's permits).
+
+**✅ PASSED 2026-11-28, 23 of 23** (owner paste-back; A 13/13, B 5/5, C 5/5; no notes came back). No owner calls in this walk. The "Left out" items above stay unwalked.
 <!-- /§592 -->
 
 ## §593 · Board Ready Stage 5 · Part 3 · Session 2 · The event's own page and the Club event row on the season's schedule — **every event shown to Everyone has a public page at /{club}/events/{name}-{year}, an address that never changes (a rename keeps it; Club staff, deleted or unknown addresses are the club site's page-not-found, identical); Events shows it as Public page with Copy link; Add an event asks who it's shown to and says the name is public; a cancelled event keeps its page under its notice; the link preview is the club's card with the event's name; the sitemap lists coming events; an Everyone event listed on a house league season is a "Club event" row on that season's public schedule, in published divisions only**
@@ -29310,6 +29312,8 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Walks:** A U12, the table follows every setting and a rule (13) · B U10, two nights and two diamonds (3) · C U8, a short Thursday under a good line (3) · D U14, twelve teams and the pinned headings (4) · E on a phone (3).
 
 **Left out:** handing out again part way through a season (the window reads only time still to come; tests pin the count and the caption); a practice longer than every slot (unreachable here; tests); a split field and two parks with a same-named diamond (tests); amber on By team's desk table now coloured (the review's fix; this season has no games); the rendered layout check (its new screen `admin-hl-practice-time` is in the sweep; the sign-in is expired and left as ruled 2026-11-28).
+
+**✅ PASSED 2026-11-29, 26 of 26** (owner paste-back; A 13/13, B 3/3, C 3/3, D 4/4, E 3/3; no notes came back). Committed 2026-11-29 (`6f7c0ce3c`). No owner calls in this walk. The "Left out" items above stay unwalked.
 <!-- /§594 -->
 
 ## §595 · Club website · Stage 3 · Session 3E · The club's side of photos — **a Photos tab on the Public site (To look at · Answers · On the site) where owners, admins and a News and Photos holder choose or pass what coaches sent, read each player's photo answer, upload the club's own photos and take photos down; owners and admins record a written answer or a change; our staff take a photo off a club's site in two steps from the club record, or at once when a child's safety is at risk, and the club may keep or delete it but never put it back; all behind the photo switch, off on production**
