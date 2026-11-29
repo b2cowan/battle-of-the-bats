@@ -4,6 +4,7 @@ import { Image as ImageIcon } from 'lucide-react';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
 import CoachPageSection from '@/components/coaches/CoachPageSection';
 import CoachChip from '@/components/coaches/kit/CoachChip';
+import CoachEmptyState from '@/components/coaches/CoachEmptyState';
 import CoachLoadError from '@/components/coaches/CoachLoadError';
 import { CoachRow, CoachRowList, CoachRowListFoot } from '@/components/coaches/CoachRowList';
 import QuestionShell, { QuestionCancel } from '@/components/coaches/QuestionShell';
@@ -101,8 +102,20 @@ export default function CoachTeamPhotos({ orgSlug, teamId, teamName, teamBase }:
   const club = state?.open ? state.club : '';
   const sender = useCoachPhotoSend({ orgSlug, teamId, teamName, club, onSent: () => { void load(true); } });
 
+  // The send button's home, once something has been sent: the header on a computer, a full-width block under it on a phone
+  // (the tournament record's pattern). With nothing sent, the empty card holds the only one.
+  const hasSent = !!state?.open && state.canSend && state.groups.length > 0;
+
   // No help door yet: the coach's article ("Sending photos to your club") is Session 3F's.
-  const header = <CoachPageHeader icon={ImageIcon} title={W.pageTitle} backTo={{ href: teamBase, label: 'Overview' }} />;
+  const header = (
+    <CoachPageHeader
+      icon={ImageIcon}
+      title={W.pageTitle}
+      backTo={{ href: teamBase, label: 'Overview' }}
+      actions={hasSent ? <button type="button" className={coach.btnPrimary} onClick={sender.pick}>{W.sendButton}</button> : undefined}
+      actionsPhoneHidden
+    />
+  );
 
   if (failed) return <div className={coach.page}>{header}<CoachLoadError message={W.loadFailed} onRetry={() => { setFailed(false); setState(null); void load(); }} /></div>;
   if (!state) return <div className={coach.loadingState}>Loading photos…</div>;
@@ -134,13 +147,22 @@ export default function CoachTeamPhotos({ orgSlug, teamId, teamName, teamBase }:
   return (
     <div className={coach.page}>
       {header}
-      <div className={css.sendBlock}>
-        <button type="button" className={`${coach.btnPrimary} ${css.sendButton}`} onClick={sender.pick}>{W.sendButton}</button>
-        <p className={coach.formHint}>{state.groups.length === 0 ? W.empty(club) : W.sendHint(club)}</p>
-      </div>
+      {hasSent && (
+        <div className={css.sendBlock}>
+          <button type="button" className={`${coach.btnPrimary} ${css.sendButton}`} onClick={sender.pick}>{W.sendButton}</button>
+          <p className={coach.formHint}>{W.sendHint(club)}</p>
+        </div>
+      )}
       {note && <p className={coach.formHint} role="status">{note}</p>}
 
-      {state.groups.length > 0 && (
+      {!hasSent ? (
+        <CoachEmptyState
+          icon={<ImageIcon size={20} aria-hidden />}
+          headline={W.emptyHeadline}
+          description={W.emptyBody(club)}
+          primaryAction={{ label: W.sendButton, onClick: sender.pick }}
+        />
+      ) : (
         <CoachPageSection title={W.sentLabel}>
         <CoachRowList label={W.sentLabel}>
           {state.groups.map(g => {

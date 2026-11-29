@@ -1,0 +1,531 @@
+<title>Coach Photo Send Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Club Website · Stage 3 · Session 3D · The coach’s send</span>
+    <h1>Sending photos to the club from the Coaches Portal</h1>
+    <p class="lead">A rep coach now sends the team’s photos to the club from the team home, from a game that has been played, and from a tournament. The team’s Photos page lists everything sent and what became of each photo. The staff sheet’s <b>Send photos to the club</b> switch decides who sees the team’s photos and who sends them. The club sees nothing yet: choosing what shows comes in 3E.</p>
+    <p class="lead">Six walks, 41 steps, <b>in order</b>. Written Nov 28, 2026. Everything runs on Kestrel Bay on this computer. The photo switch is on for this computer only, and stays off on the live site. Nothing about photos is emailed.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000</code> on this computer, with the dev server running. <b>Not the staging site.</b> Walk F uses your iPhone on the same Wi-Fi, at <code>http://10.15.198.122:3000</code>.</dd>
+      <dt>Head coach</dt><dd><code>rep.coach@kestrel-bay.example.test</code> · password <code>UATPassword2026!</code>, head coach of Kestrel Bay U13 Ospreys. Walks A, B, C, E, F, and the head coach’s half of D.</dd>
+      <dt>Assistant coach</dt><dd><code>rep.assistant@kestrel-bay.example.test</code> · password <code>UATPassword2026!</code> (Sam Diaz, an assistant on the same team, made for this walk). Walk D, in a <b>private window</b>.</dd>
+      <dt>The team home</dt><dd><code>http://localhost:3000/kestrel-bay/coaches/teams/781e5064-a890-48a6-8878-7060db5105d6</code></dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <ul class="plain">
+      <li>Have <b>four ordinary photos</b> on this computer (any JPG or PNG, your Pictures folder is fine). They stay on this computer’s test data only.</li>
+      <li>Two files I put here for walk C:
+        <pre>c:\Users\b2cow\Documents\tournament-website\.probe\club-photos-3d\iphone-style-sample.heic   (an iPhone-format photo: sand dunes under a blue sky)
+c:\Users\b2cow\Documents\tournament-website\.probe\club-photos-3d\not-a-photo.jpg            (a few words saved with a .jpg name)</pre></li>
+      <li><b>Walk it by Thu, Dec 4.</b> “Picked for you” chooses the latest game in the past 7 days, and the team’s latest is vs Cedar Bluff on Fri, Nov 27. After Dec 4 it picks “No game” instead.</li>
+      <li>“Nov 28” in the steps means the day you walk it, and “today” is that day.</li>
+      <li>If a page never loads, tell me.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Your calls (not walk steps)</h2>
+    <p class="lead">Three points the /review raised and did not change, because each is a ruling, not a bug.</p>
+    <ul class="plain">
+      <li><b>Call 1, who can turn the switch back on.</b> <b>Send photos to the club</b> is a standard switch, so a staff member the head coach lets manage staff can turn it back on for a helper the head coach switched off, and changing someone’s role resets it to that role’s start (on), as every switch does. <b>A (recommended):</b> keep it with the other standard switches; the head coach chose whom to trust with the staff page. <b>B:</b> only a head coach may turn it back on once a head coach turned it off.</li>
+      <li><b>Call 2, one team can fill the club’s storage.</b> The 2,000 photos are per club (your S3), so one team sending a lot leaves less for the others. <b>A (recommended):</b> keep it per club; the club sees the count and clears what it passed on (3E). <b>B:</b> also cap each team.</li>
+      <li><b>Call 3, two sends at the same moment can pass 2,000 by a few.</b> <b>A (recommended):</b> accept it; a full shelf still refuses the next send. <b>B:</b> make the database hold the line exactly.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "club-website-stage3-3d-coach-send-walk-v1";
+  var PAGE = "Club Website Stage 3 · Session 3D · The coach’s send";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "The Photos page and the first send",
+  "job": "Head coach · computer width",
+  "forText": "The team home has a Photos row, the team’s Photos page sends photos to the club, and the sent photos are listed with what became of them.",
+  "passes": "The window opens with the latest game picked, a removed photo leaves, Send waits for the tick, and the sent photos are listed under their game as Awaiting the club.",
+  "notIn": "A photo on the site, held, taken off, passed on or removed: no photo can be chosen until 3E, and Kestrel is a test club, whose photos never show on a site. The part failure when the signal drops (a dropped connection is hard to make on purpose; the window keeps what arrived and Try again sends the rest). A full club shelf (2,000 photos).",
+  "who": "rep.coach@kestrel-bay.example.test, password UATPassword2026!",
+  "where": "http://localhost:3000/kestrel-bay/coaches/teams/781e5064-a890-48a6-8878-7060db5105d6",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Sign in as <code>rep.coach@kestrel-bay.example.test</code> and open the team home address.",
+    "s": "Under <b>Your team at a glance</b>, below the cards, a slim row <b>Photos</b> with <b>None on the site</b> at its right and an arrow. <b>Stop if there is no Photos row.</b>"
+   },
+   {
+    "d": "Press the <b>Photos</b> row.",
+    "s": "The top bar reads <b>← Overview</b> then <b>Photos</b>, with no second title on the page. A card says <b>No photos sent yet</b> and <b>Photos you send go to Kestrel Bay Softball Association, which chooses what shows on its site.</b>, with a normal-size lime <b>Send photos to the club</b>."
+   },
+   {
+    "d": "Press <b>Send photos to the club</b>.",
+    "s": "Your computer’s file picker opens straight away."
+   },
+   {
+    "d": "Pick <b>three</b> of your photos and press <b>Open</b>.",
+    "s": "A window: <b>Send to the club</b> over <b>Photos from the Cedar Bluff game</b>, then <b>Kestrel Bay U13 Ospreys, Fri, Nov 27</b>. Your three photos as tiles, each with an <b>✕</b> in its corner; <b>+ Add more photos</b>; <b>Up to 20 at a time. Location and camera details are taken out when they arrive.</b>; <b>From</b> showing <b>vs Cedar Bluff · Fri, Nov 27</b> with <b>Picked for you. Change it to another game, a tournament, or “No game”.</b>; the tick box, not ticked. At the foot: <b>Sending publishes nothing. Kestrel Bay Softball Association chooses what shows.</b>, <b>Cancel</b>, and a greyed-out <b>Send 3 photos</b>."
+   },
+   {
+    "d": "Press <b>✕</b> on one photo.",
+    "s": "Two tiles, and the button reads <b>Send 2 photos</b> (still greyed out)."
+   },
+   {
+    "d": "Open <b>From</b> and pick <b>vs Whitecliff · Wed, Nov 25</b>.",
+    "s": "The list ran newest game first and ended with <b>No game</b>. The window now reads <b>Photos from the Whitecliff game</b> and <b>Kestrel Bay U13 Ospreys, Wed, Nov 25</b>."
+   },
+   {
+    "d": "Tick <b>I took these or may send them. The players in them are from this team; anyone else is in the background, not the subject.</b>",
+    "s": "<b>Send 2 photos</b> can be pressed."
+   },
+   {
+    "stop": true,
+    "d": "Press <b>Send 2 photos</b>.",
+    "s": "The window closes and a dark line at the bottom reads <b>2 photos sent to Kestrel Bay Softball Association. Nothing is public yet.</b> The card is gone: <b>Send photos to the club</b> is now at the top right, and the page reads <b>Sending publishes nothing. Kestrel Bay Softball Association chooses what shows on its site.</b> Below that, <b>Sent to the club</b> with one row: <b>Whitecliff game, Wed, Nov 25</b>, <b>2 photos sent today</b>, and an amber <b>Awaiting the club</b> chip; under the list, <b>Photos that aren’t on the site are cleared 12 months after they were sent or last shown.</b> <b>Stop if the send is refused.</b>"
+   },
+   {
+    "d": "Press the <b>Whitecliff game, Wed, Nov 25</b> row.",
+    "s": "A window titled <b>Whitecliff game, Wed, Nov 25</b> with <b>Kestrel Bay U13 Ospreys</b> above it, and your two photos as tiles, each with <b>Awaiting the club</b> and <b>Sent today</b>."
+   },
+   {
+    "d": "Press one of the photos.",
+    "s": "That photo large, the right way up, with <b>Awaiting the club</b> and <b>Sent today</b> under it, and no <b>Take it off the site</b> button (it isn’t on the site)."
+   },
+   {
+    "d": "Press the back arrow, then close the window.",
+    "s": "The back arrow returns to the two tiles; closing leaves the Photos page as it was."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "From a game, and from no game",
+  "job": "Head coach · computer width · carries on from A",
+  "forText": "A played game has a Photos row that opens straight into the file picker with that game filled in, and a send can be filed under no game.",
+  "passes": "The game’s row sends under that game, a practice has no row, No game files under today, and the list shows each group newest first.",
+  "notIn": "A tournament’s Send photos: the U13 Ospreys have no tournament entry on this computer (a build check holds the button’s place and its phone line). A game that hasn’t been played yet (no row; the server refuses one too).",
+  "who": "rep.coach@kestrel-bay.example.test, password UATPassword2026!",
+  "where": "The team’s Schedule, and the Photos page.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Open <b>Schedule</b> and open the game <b>vs Cedar Bluff</b> on <b>Fri, Nov 27</b>.",
+    "s": "In <b>On this event</b>, the last row is <b>Photos</b>, with <b>Send photos from this game to the club</b>. <b>Stop if there is no Photos row.</b>"
+   },
+   {
+    "d": "Press <b>Photos</b>.",
+    "s": "The file picker opens straight away."
+   },
+   {
+    "d": "Pick <b>one</b> photo and press <b>Open</b>.",
+    "s": "The send window, over the game: <b>Photos from the Cedar Bluff game</b>, <b>Kestrel Bay U13 Ospreys, Fri, Nov 27</b>, and <b>From</b> on <b>vs Cedar Bluff · Fri, Nov 27</b>."
+   },
+   {
+    "d": "Tick the box and press <b>Send 1 photo</b>.",
+    "s": "<b>1 photo sent to Kestrel Bay Softball Association. Nothing is public yet.</b> The game stays open behind it."
+   },
+   {
+    "d": "Close the game and open any <b>practice</b>.",
+    "s": "No <b>Photos</b> row in <b>On this event</b>."
+   },
+   {
+    "d": "Go to <b>Overview</b>, press the <b>Photos</b> row, press <b>Send photos to the club</b>, pick one photo, and change <b>From</b> to <b>No game</b>.",
+    "s": "The window reads <b>Photos from your team</b> over <b>Kestrel Bay U13 Ospreys</b>."
+   },
+   {
+    "d": "Tick the box and press <b>Send 1 photo</b>.",
+    "s": "Three rows, newest first: <b>No game, Nov 28</b> · <b>1 photo sent today</b>; <b>Cedar Bluff game, Fri, Nov 27</b> · <b>1 photo sent today</b>; <b>Whitecliff game, Wed, Nov 25</b> · <b>2 photos sent today</b>. Each says <b>Awaiting the club</b>."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "An iPhone photo, and a file that isn’t a photo",
+  "job": "Head coach · computer width · carries on from B",
+  "forText": "An iPhone-format photo arrives as an ordinary picture the right way up, and a file that isn’t a picture is refused by name without stopping the window.",
+  "passes": "The iPhone photo shows on the Photos page, and the not-a-photo file gets its line and is never sent.",
+  "notIn": "A video (the file picker offers pictures only; the window refuses one with Videos can’t be sent here.). A real iPhone straight from the phone (walk F).",
+  "who": "rep.coach@kestrel-bay.example.test, password UATPassword2026!",
+  "where": "The Photos page, and the two files under “Before you start”.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Press <b>Send photos to the club</b> and pick <code>iphone-style-sample.heic</code> from the folder under “Before you start”. (If the picker hides it, set its file-type list to <b>All files</b>.)",
+    "s": "The send window with one tile, empty (this browser can’t draw an iPhone photo; the server can). <b>From</b> is on <b>vs Cedar Bluff · Fri, Nov 27</b>. <b>Stop if the window doesn’t open.</b>"
+   },
+   {
+    "d": "Tick the box and press <b>Send 1 photo</b>.",
+    "s": "<b>1 photo sent to Kestrel Bay Softball Association. Nothing is public yet.</b> The Cedar Bluff row now reads <b>2 photos sent today</b>."
+   },
+   {
+    "d": "Open the <b>Cedar Bluff game, Fri, Nov 27</b> row.",
+    "s": "Two tiles. One shows sand dunes under a blue sky, the right way up."
+   },
+   {
+    "d": "Close it, press <b>Send photos to the club</b>, and pick <code>not-a-photo.jpg</code>.",
+    "s": "The send window with one empty tile."
+   },
+   {
+    "d": "Tick the box and press <b>Send 1 photo</b>.",
+    "s": "The window stays open with <b>not-a-photo.jpg can’t be read, so it won’t be sent. Send it as a JPG, PNG, WebP or iPhone photo.</b> above a dashed tile showing the file’s name, and a greyed-out <b>Send 0 photos</b>."
+   },
+   {
+    "d": "Press <b>Cancel</b>.",
+    "s": "The window closes and the list is unchanged: still three rows."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "The staff switch decides seeing and sending",
+  "job": "Head coach and an assistant · computer width",
+  "forText": "The staff sheet’s Send photos to the club switch, on for every kind of staff, decides who sees the team’s photos as well as who sends them (your ruling of Nov 28).",
+  "passes": "With the switch on, the assistant sees and sends like the head coach; with it off, the Photos row, the page’s photos and the game’s row are all gone for them, and the page says how to get it back.",
+  "notIn": "A staff member other than the head coach changing the switch (Call 1). A brand-new invite (it starts with the switch on, as this assistant did).",
+  "who": "Head coach: rep.coach@kestrel-bay.example.test. Assistant: rep.assistant@kestrel-bay.example.test, in a private window. Password UATPassword2026! for both.",
+  "where": "The team’s Staff page (head coach), and the team home address (assistant).",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Head coach",
+    "d": "Open <b>Staff</b> and open the assistant’s row (Sam Diaz, or <code>rep.assistant@kestrel-bay.example.test</code>).",
+    "s": "Under <b>Standard access</b>, after the other switches, <b>Send photos to the club</b>, switched on, with <b>See the team’s photos and send new ones to Kestrel Bay Softball Association. The club chooses what shows.</b> <b>Stop if there is no such switch.</b>"
+   },
+   {
+    "who": "Assistant",
+    "d": "In a private window, sign in as <code>rep.assistant@kestrel-bay.example.test</code> and open the team home address.",
+    "s": "The <b>Photos</b> row under <b>Your team at a glance</b>, with <b>None on the site</b>."
+   },
+   {
+    "who": "Assistant",
+    "d": "Press <b>Photos</b>.",
+    "s": "The same three rows the head coach sees, and the lime <b>Send photos to the club</b> at the top right."
+   },
+   {
+    "who": "Head coach",
+    "d": "Switch <b>Send photos to the club</b> off.",
+    "s": "<b>✓ Saved</b> at the top of the sheet."
+   },
+   {
+    "who": "Assistant",
+    "d": "Reload the Photos page.",
+    "s": "<b>Photos aren’t turned on for you. The head coach can turn on “Send photos to the club” from the Staff page.</b> No rows and no button."
+   },
+   {
+    "who": "Assistant",
+    "d": "Open <b>Overview</b> and reload it.",
+    "s": "No <b>Photos</b> row under <b>Your team at a glance</b>."
+   },
+   {
+    "who": "Assistant",
+    "d": "Open <b>Schedule</b>, reload it, and open the game <b>vs Cedar Bluff</b> on <b>Fri, Nov 27</b>.",
+    "s": "No <b>Photos</b> row in <b>On this event</b>."
+   },
+   {
+    "who": "Head coach",
+    "d": "Switch <b>Send photos to the club</b> back on.",
+    "s": "<b>✓ Saved</b>."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "On a phone",
+  "job": "Head coach · a window about 390 wide",
+  "forText": "The Photos row, the Photos page and the send window on a phone.",
+  "passes": "The row sits at the end of the phone’s glance rows, nothing scrolls sideways, and the send window fills the screen with comfortable taps.",
+  "notIn": "A real phone’s photo library (walk F).",
+  "who": "rep.coach@kestrel-bay.example.test, password UATPassword2026!",
+  "where": "The team home address, in a window about 390 wide (or your browser’s phone view).",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Open the team home address at phone width.",
+    "s": "At the end of the <b>Your team at a glance</b> rows, <b>Photos</b> with <b>None on the site</b>. <b>Stop if it is missing.</b>"
+   },
+   {
+    "d": "Tap <b>Photos</b>.",
+    "s": "The top bar shows a back arrow and <b>Photos</b>. The lime <b>Send photos to the club</b> runs across the width above the three rows, and nothing scrolls sideways."
+   },
+   {
+    "d": "Tap <b>Send photos to the club</b> and pick two photos.",
+    "s": "The send window fills the screen with ← at the top left, the two tiles with their <b>✕</b> in the corner, and <b>Cancel</b> and <b>Send 2 photos</b> at the bottom."
+   },
+   {
+    "d": "Tap <b>Cancel</b>.",
+    "s": "The window closes and nothing was sent: still three rows."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "A photo from your iPhone",
+  "job": "Head coach · your iPhone on this computer’s Wi-Fi",
+  "forText": "A real photo from an iPhone’s library goes to the club the right way up, sized for the web.",
+  "passes": "The iPhone’s own picker opens, the photo shows in its tile, it sends, and it arrives the right way up.",
+  "notIn": "An Android phone (the same window).",
+  "who": "rep.coach@kestrel-bay.example.test, password UATPassword2026!, on your iPhone.",
+  "where": "Your iPhone on the same Wi-Fi as this computer, at http://10.15.198.122:3000",
+  "steps": [
+   {
+    "stop": true,
+    "d": "On your iPhone, open <code>http://10.15.198.122:3000/auth/login</code> and sign in as <code>rep.coach@kestrel-bay.example.test</code>.",
+    "s": "You are signed in. <b>Stop if the page won’t load</b> (the iPhone may be on another network)."
+   },
+   {
+    "d": "Open <code>http://10.15.198.122:3000/kestrel-bay/coaches/teams/781e5064-a890-48a6-8878-7060db5105d6</code>, tap <b>Photos</b>, then <b>Send photos to the club</b>.",
+    "s": "The iPhone’s own choice: <b>Photo Library</b>, <b>Take Photo</b> or <b>Choose File</b>."
+   },
+   {
+    "d": "Tap <b>Photo Library</b> and choose one photo.",
+    "s": "The send window with your photo showing in its tile, and <b>From</b> on <b>vs Cedar Bluff · Fri, Nov 27</b>."
+   },
+   {
+    "d": "Tick the box and tap <b>Send 1 photo</b>.",
+    "s": "<b>1 photo sent to Kestrel Bay Softball Association. Nothing is public yet.</b> The Cedar Bluff row now reads <b>3 photos sent today</b>."
+   },
+   {
+    "d": "Open the Cedar Bluff row and tap the photo you just sent.",
+    "s": "Your photo, the right way up, fitted to the screen."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary)).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    render();
+  });
+  render();
+})();
+</script>

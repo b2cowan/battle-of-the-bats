@@ -65,6 +65,8 @@ describe('1. the strip names the page (E6, C4, C8)', () => {
     assert.deepEqual(back('/development/sessions/s1'), { href: `${BASE}/development?section=sessions`, label: 'Skills & goals', here: 'Session' });
     assert.deepEqual(back('/tournaments/r1'), { href: `${BASE}/tournaments`, label: 'Tournaments', here: 'Tournament' });
     assert.deepEqual(back('/tryouts/history'), { href: `${BASE}/tryouts`, label: 'Tryouts', here: 'Tryout history' });
+    // A page with no sidebar row must be listed here, or the strip and the phone's bar cannot name it.
+    assert.deepEqual(back('/photos'), { href: BASE, label: 'Overview', here: 'Photos' });
     assert.equal(back('/roster/p1/development/handout')?.label, 'Player');
     assert.equal(back('/roster/p1/development/handout')?.here, 'Handout');
     assert.deepEqual(back('/history/development/practices/e1', 'from=season-end&year=2025'), { href: `${BASE}/season-end?year=2025`, label: "Season's End", here: 'Practice' });

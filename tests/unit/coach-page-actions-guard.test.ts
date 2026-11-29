@@ -413,11 +413,17 @@ const SITES: Site[] = [
     },
   },
   {
-    // The team's Photos page (Club Website Stage 3, Session 3D; drawing tab 5): "← Photos", the way up to the Overview whose
-    // "Photos" row opens it. No action: its one act, the lime "Send photos to the club", is the page's first block, full
-    // width as drawn, and is absent for a coach whose switch is off.
+    // The team's Photos page (Club Website Stage 3, Session 3D; drawing tab 5): one level down from the Overview whose
+    // "Photos" row opens it. ⚖ Owner 2026-11-29 (the full-width button stretched across a computer): the one act, the lime
+    // "Send photos to the club", is the header's on a computer once something has been sent. On a phone the header row
+    // drops it and the page draws it full width under the header, as drawn. With nothing sent, the empty card holds the
+    // only one. Absent for a coach whose switch is off.
     file: 'components/coaches/photos/CoachTeamPhotos.tsx', occurrence: 0,
-    screen: 'The team’s Photos page', variant: 'standard', helpHost: 'masthead', actions: null,
+    screen: 'The team’s Photos page', variant: 'standard', helpHost: 'masthead',
+    actions: {
+      from: 'inline', slot: 'action', holds: 'Send photos to the club, once something has been sent',
+      phoneHidden: 'true', phoneInTitleRow: null,
+    },
   },
   {
     // Preview development handout (Phase 3, mockup screen 6) — ONE component draws the page. The way

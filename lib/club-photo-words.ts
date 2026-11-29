@@ -211,7 +211,8 @@ export const COACH_PHOTO_WORDS = {
   sendHint: (club: string) => `Sending publishes nothing. ${club} chooses what shows on its site.`,
   sentLabel: 'Sent to the club',
   clearFoot: 'Photos that aren’t on the site are cleared 12 months after they were sent or last shown.',
-  empty: (club: string) => `Nothing sent yet. Photos you send go to ${club}, which chooses what shows on its site.`,
+  emptyHeadline: 'No photos sent yet',
+  emptyBody: (club: string) => `Photos you send go to ${club}, which chooses what shows on its site.`,
   sendingOff: 'Photos aren’t turned on for you. The head coach can turn on “Send photos to the club” from the Staff page.',
   loadFailed: 'Photos couldn’t load. Try again in a moment.',
   // A group's line

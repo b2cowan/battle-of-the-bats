@@ -47,7 +47,9 @@
   position: fixed; left: 50%; bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
   z-index: 60; max-width: min(380px, calc(100vw - 2rem));
   padding: 0.7rem 1rem; border-radius: 8px;
-  background: var(--pitch-black); color: var(--paper, #fff); font-size: var(--type-body);
+  /* The portal's ink and paper, swapped, in both themes (Warm turns --pitch-black into cream). The fallbacks are for a
+     host outside the portal's marker. */
+  background: var(--home-ink, var(--pitch-black)); color: var(--home-paper, var(--white-fixed)); font-size: var(--type-body);
 }
 
 /* ── The glance row on a computer: one slim row under the board's cards (the phone's is inside its frame of rows) ── */
@@ -56,7 +58,11 @@
 
 /* ── The team's Photos page ──────────────────────────────────────────────────────────────────────────────────────── */
 .sendBlock { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.25rem; }
-.sendBlock .sendButton { width: 100%; justify-content: center; min-height: 44px; }
+/* The full-width button is a phone's; a computer's sits in the page's header, and only the line stays here. */
+.sendBlock .sendButton { display: none; }
+@media (max-width: 640px) {
+  .sendBlock .sendButton { display: flex; width: 100%; justify-content: center; min-height: 44px; }
+}
 .sendBlock p { margin: 0; }
 .clearFoot { margin-top: 0.75rem; }
 .groupGrid {

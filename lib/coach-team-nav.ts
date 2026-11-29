@@ -172,6 +172,8 @@ export function coachDrillBack(
   // ⚖ The game page (the bench console) is one level down from the Schedule (navigation Phase 5, F7, owner 2026-11-12): back
   // to this game on the schedule, as the console's own arrow went (it was removed with this entry: one way back per screen).
   if (a === 'game' && b && seg.length === 2) return { href: `${teamBase}/schedule?event=${encodeURIComponent(b)}`, label: 'Schedule', here: 'Game' };
+  // The team's Photos page has no sidebar row: it is one level down from the Overview, whose "Photos" row opens it.
+  if (a === 'photos' && seg.length === 1) return { href: teamBase, label: 'Overview', here: 'Photos' };
   return null;
 }
 
