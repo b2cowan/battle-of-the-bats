@@ -114,7 +114,7 @@ describe('the face, case by case (the page\'s own look rule)', () => {
 describe('the server face: From, Reply-To and the switch (lib/club-email-context.ts)', () => {
   const code = readCode('lib/club-email-context.ts');
   const face = code.slice(code.indexOf('export async function tournamentMailFace'));
-  const reply = code.slice(code.indexOf('async function tournamentReplyContact'), code.indexOf('export async function tournamentMailFace'));
+  const reply = code.slice(code.indexOf('async function tournamentReplyContact'), code.indexOf('export async function tournamentMailFace('));
   const pair = code.slice(code.indexOf('function mailFace<'), code.indexOf('export async function systemMailFace'));
 
   it('From "{Organizer} via FieldLogicHQ" and the Reply-To, on every plan, free included (asks 5–7)', () => {
@@ -125,7 +125,9 @@ describe('the server face: From, Reply-To and the switch (lib/club-email-context
   });
 
   it('the reply goes to the tournament\'s contact with the coaches switch applied, else the public contact, else nobody', () => {
-    assert.match(reply, /resolveTournamentContactEmail\(tournamentId, null, 'coach'\)/, 'no fallback inside: a switched-off contact answers null');
+    // The owner is the fallback INSIDE the switch (the settings page's "Defaults to the owner"; Part 3 ruling 2026-11-29):
+    // a switched-off contact still answers null, owner included. Run case by case below.
+    assert.match(reply, /own = target\.coachesOn \? target\.whenOn : null;/, 'the switch off: never the contact, never the owner');
     assert.match(reply, /return own \?\? clubPublicContact\(orgId\);/);
     assert.match(pair, /familyReplyPlan\(\{ kind: 'system', clubName: orgName, clubContact: contact \}\)/);
     assert.match(pair, /contact: reply\.replyTo/, 'the reply line names the address the Reply-To keeps');
@@ -368,10 +370,10 @@ describe('tournamentMailFaceFor, run (the face by a tournament id, with the tabl
   const faceLoad = billingTestLoader({
     './db': {
       getTournament: async (id: string) => (id === 't-1' ? T : null),
-      resolveTournamentContactEmail: async () => 'tournament@riverdale.example',
+      readTournamentContactChain: async () => ({ showToCoaches: true, showOnPublic: true, memberEmail: null, typedEmail: 'tournament@riverdale.example' }),
       getOrgPublicSiteContent: async () => ({ contactEmail: 'hello@riverdale.example' }),
     },
-    './supabase-admin': { supabaseAdmin: { from: () => ({ select: () => ({ eq: (_c: string, id: string) => ({
+    './supabase-admin': { getOrgOwnerEmail: async () => 'owner@riverdale.example', supabaseAdmin: { from: () => ({ select: () => ({ eq: (_c: string, id: string) => ({
       maybeSingle: async () => ({ data: id === 't-1' ? { org_id: 'org-owner' } : null }),
     }) }) }) } },
     './server-organizations': { getOrganizationByIdForServer: async (id: string) => { orgReads.push(id); return id === 'org-owner' ? OWNER : null; } },
@@ -398,6 +400,92 @@ describe('tournamentMailFaceFor, run (the face by a tournament id, with the tabl
   });
   it('no such tournament → null (the plain card), never a throw', async () => {
     assert.equal(await tournamentMailFaceFor('t-missing'), null);
+  });
+});
+
+describe('where a reply goes, case by case (Part 3: the settings line says exactly this; owner 2026-11-29 "follow the page")', () => {
+  // The chain as lib/db.ts readTournamentContactChain reads it; the owner read as lib/supabase-admin.ts has it.
+  const state = {
+    showToCoaches: true, memberEmail: null as string | null, typedEmail: null as string | null,
+    owner: 'owner@riverdale.example' as string | undefined | Error, publicContact: null as string | null, ownerReads: 0,
+  };
+  const OWNER = { ...club, id: 'org-owner', name: ORGANIZER } as LookOrg & { id: string; name: string };
+  const T = { ...pink, id: 't-1', name: 'Winter Warmup 2027', logoAspect: null };
+  const replyLoad = billingTestLoader({
+    './db': {
+      getTournament: async () => T,
+      readTournamentContactChain: async () => ({ showToCoaches: state.showToCoaches, showOnPublic: true, memberEmail: state.memberEmail, typedEmail: state.typedEmail }),
+      getOrgPublicSiteContent: async () => ({ contactEmail: state.publicContact }),
+    },
+    './supabase-admin': { supabaseAdmin: {}, getOrgOwnerEmail: async () => {
+      state.ownerReads += 1;
+      if (state.owner instanceof Error) throw state.owner;
+      return state.owner;
+    } },
+    './server-organizations': { getOrganizationByIdForServer: async () => OWNER },
+    './org-logo-measure': { readImageSize: async () => null },
+  });
+  const { tournamentMailFace } = replyLoad('lib/club-email-context.ts') as typeof import('../../lib/club-email-context.ts');
+  const replyFor = async (s: Partial<typeof state>) => {
+    Object.assign(state, { showToCoaches: true, memberEmail: null, typedEmail: null, owner: 'owner@riverdale.example', publicContact: null, ownerReads: 0 }, s);
+    const face = await tournamentMailFace(OWNER, T);
+    assert.equal(face!.contact, face!.sendOpts.replyTo, 'the body\'s contact is the Reply-To, always');
+    return face!.sendOpts.replyTo;
+  };
+
+  it('switch on, a contact member chosen: that member, before an older typed address; the owner is not read', async () => {
+    assert.equal(await replyFor({ memberEmail: 'volunteer@riverdale.example', typedEmail: 'old@riverdale.example', publicContact: 'hello@riverdale.example' }), 'volunteer@riverdale.example');
+    assert.equal(state.ownerReads, 0);
+  });
+  it('switch on, no member: an older typed address, before the owner', async () => {
+    assert.equal(await replyFor({ typedEmail: 'old@riverdale.example' }), 'old@riverdale.example');
+  });
+  it('switch on, nothing chosen: the owner, as the page\'s "Defaults to the owner" says — public contact or not', async () => {
+    assert.equal(await replyFor({}), 'owner@riverdale.example');
+    assert.equal(await replyFor({ publicContact: 'hello@riverdale.example' }), 'owner@riverdale.example');
+  });
+  it('a typed address that is not an address ("n/a", blank) is skipped: the owner, not the public contact', async () => {
+    assert.equal(await replyFor({ typedEmail: 'n/a', publicContact: 'hello@riverdale.example' }), 'owner@riverdale.example');
+    assert.equal(await replyFor({ typedEmail: '   ' }), 'owner@riverdale.example');
+  });
+  it('a failed owner read never displaces a chosen member; with nothing else it falls to the public contact', async () => {
+    assert.equal(await replyFor({ memberEmail: 'volunteer@riverdale.example', owner: new Error('auth down') }), 'volunteer@riverdale.example');
+    assert.equal(await replyFor({ owner: new Error('auth down'), publicContact: 'hello@riverdale.example' }), 'hello@riverdale.example');
+    assert.equal(await replyFor({ owner: undefined }), null, 'no active owner and nothing else: no one');
+  });
+  it('switch off: the public contact, never the tournament\'s contact or the owner', async () => {
+    assert.equal(await replyFor({ showToCoaches: false, memberEmail: 'volunteer@riverdale.example', publicContact: 'hello@riverdale.example' }), 'hello@riverdale.example');
+  });
+  it('switch off, no public contact: no one (no Reply-To)', async () => {
+    assert.equal(await replyFor({ showToCoaches: false }), null);
+  });
+  it('a free event: the same Reply-To (no band, the owner still the reply)', async () => {
+    Object.assign(state, { showToCoaches: true, memberEmail: null, typedEmail: null, owner: 'owner@riverdale.example', publicContact: null });
+    const face = await tournamentMailFace({ ...OWNER, planId: 'tournament' } as typeof OWNER, T);
+    assert.equal(face!.club, null);
+    assert.equal(face!.sendOpts.replyTo, 'owner@riverdale.example');
+  });
+});
+
+describe('no contact → the accepted and declined emails name none, never our support address (Part 3, owner 2026-11-29)', () => {
+  const none = { ...SAMPLE, contactEmail: undefined };
+  it('accepted, payments tracked or not: no "Questions?" line (absent, empty or blank)', () => {
+    for (const html of [E.acceptanceHtml(none), E.acceptanceHtml({ ...none, paymentsTracked: false }), E.acceptanceHtml({ ...SAMPLE, contactEmail: '' }), E.acceptanceHtml({ ...SAMPLE, contactEmail: '  ' })]) {
+      assert.doesNotMatch(html, /Questions\? Contact/);
+      assert.doesNotMatch(html, /support@fieldlogichq/);
+    }
+  });
+  it('declined: no "Contact the organizer" button, and no "reach out" with nobody to reach (/marketing)', () => {
+    for (const html of [E.rejectionHtml(none), E.rejectionHtml({ ...SAMPLE, contactEmail: ' ' })]) {
+      assert.doesNotMatch(html, /Contact the organizer/);
+      assert.doesNotMatch(html, /mailto:/);
+      assert.doesNotMatch(html, /reach out/);
+      assert.match(html, /so another division or a future event may still be an option\./);
+    }
+  });
+  it('with a contact, both still name it', () => {
+    assert.match(E.acceptanceHtml(SAMPLE), /Questions\? Contact <a href="mailto:tournament@riverdale\.example"/);
+    assert.match(E.rejectionHtml(SAMPLE), /href="mailto:tournament@riverdale\.example"/);
   });
 });
 
@@ -478,5 +566,51 @@ describe('the template path and the marketing sender send with the face\'s own F
       '"Riverdale Minor Ball via FieldLogicHQ" <hello@fieldlogichq.ca>');
     assert.equal(fromHeaderFor('FieldLogicHQ <hello@fieldlogichq.ca>', null), 'FieldLogicHQ <hello@fieldlogichq.ca>');
     assert.match(m, /replyTo === undefined \? \{ reply_to: FIELDLOGICHQ_CONTACT_EMAIL \} : replyTo \? \{ reply_to: replyTo \} : \{\}/);
+  });
+});
+
+describe('the event settings\' reply line says what the Reply-To does (Part 3 step 1)', () => {
+  const { EVENT_SETTINGS_WORDS: SW } = load('lib/event-settings-words.ts') as typeof import('../../lib/event-settings-words.ts');
+  const base = { coachesOn: true, to: 'owner@riverdale.example' as string | null, shown: 'owner@riverdale.example' as string | null, legacy: null as string | null, publicContact: 'hello@riverdale.example' as string | null, noun: 'club', canSetPublic: true };
+  it('on, replies reach the contact shown: the ruled words (ask 6)', () => {
+    assert.equal(SW.replyLine(base), 'Replies to your tournament’s emails come here.');
+    assert.equal(SW.replyLine({ ...base, to: 'Owner@Riverdale.example' }), 'Replies to your tournament’s emails come here.', 'case aside');
+  });
+  it('on, an older address saved on the event: that address, named', () => {
+    assert.equal(SW.replyLine({ ...base, to: 'old@riverdale.example', legacy: 'old@riverdale.example' }), 'Replies to your tournament’s emails go to old@riverdale.example, an address saved on this event earlier.');
+  });
+  it('on, replies reach someone the dropdown does not show (a member who left, a second owner): named, never "here"', () => {
+    assert.equal(SW.replyLine({ ...base, to: 'left@riverdale.example' }), 'Replies to your tournament’s emails go to left@riverdale.example.');
+    assert.equal(SW.replyLine({ ...base, shown: null }), 'Replies to your tournament’s emails go to owner@riverdale.example.');
+  });
+  it('on, no usable address: where the email falls — the public contact, else no one', () => {
+    assert.equal(SW.replyLine({ ...base, to: null }), 'Replies to your tournament’s emails go to hello@riverdale.example, your club’s public contact.');
+    assert.equal(SW.replyLine({ ...base, to: null, publicContact: null }), 'Replies to your tournament’s emails won’t reach you. Or add a public contact on your site.');
+  });
+  it('off: the public contact, named (club, league, organization)', () => {
+    assert.equal(SW.replyLine({ ...base, coachesOn: false }), 'Replies to your tournament’s emails go to hello@riverdale.example, your club’s public contact.');
+    assert.match(SW.replyLine({ ...base, coachesOn: false, noun: 'league' }), /your league’s public contact\.$/);
+  });
+  it('off, none: no one; the site only where the plan has one', () => {
+    const none = { ...base, coachesOn: false, publicContact: null };
+    assert.match(SW.replyLine(none), /won’t reach you\. Turn on “Communication with coaches” to send them to the contact above\. Or add a public contact on your site\.$/);
+    assert.doesNotMatch(SW.replyLine({ ...none, canSetPublic: false, noun: 'organization' }), /your site/);
+  });
+  it('only "won’t reach you" takes the warn tone (/design 2026-11-29)', () => {
+    assert.equal(SW.replyReachesNoOne(base), false);
+    assert.equal(SW.replyReachesNoOne({ ...base, coachesOn: false }), false, 'the public contact receives them');
+    assert.equal(SW.replyReachesNoOne({ ...base, coachesOn: false, publicContact: null }), true);
+    assert.equal(SW.replyReachesNoOne({ ...base, to: null, publicContact: null }), true);
+    const page = readCode('app/[orgSlug]/admin/tournaments/settings/event/page.tsx');
+    assert.match(page, /W\.replyReachesNoOne\(\{[^}]*\}\) \? es\.hintWarn : ck\.hint/);
+  });
+  it('the page reads the emails\' own chain, shows no line on a failed read, and follows the switch live', () => {
+    const route = readCode('app/api/admin/tournament-branding/route.ts');
+    assert.match(route, /tournamentContactTarget\(ctx\.org\.id, tournamentId\)/, 'the same chain the Reply-To reads');
+    assert.match(route, /if \(site\.error\) throw/, 'a failed public-contact read is not "none"');
+    assert.match(route, /\.\.\.\(reply \? \{ reply \} : \{\}\),/, 'no facts → no key → no line');
+    const page = readCode('app/[orgSlug]/admin/tournaments/settings/event/page.tsx');
+    assert.match(page, /W\.replyLine\(\{\s*coachesOn: contactShowToCoaches,\s*to,/);
+    assert.match(page, /defaultContactMemberId === replyFacts\.loadedMemberId\s*\? replyFacts\.whenOn/);
   });
 });

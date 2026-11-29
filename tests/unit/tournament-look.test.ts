@@ -453,7 +453,8 @@ describe('Part 3: the Branding page and its route (source guards)', () => {
   it('the read carries the band\'s facts only when the Branding page asks (with=look), and no switch', () => {
     assert.doesNotMatch(route, /isPublicFrameOn|frameOn/);
     assert.match(route, /const band = advanced && url\.searchParams\.get\('with'\) === 'look'\s*\? await publicFrameBandFacts\(/);
-    assert.match(route, /\s+band,\s*\}\);/);
+    // The band is in the answer; Event settings' reply facts (with=reply, Ask 12 Part 3) may follow it.
+    assert.match(route, /\s+band,\s*(?:\.\.\.\(reply \? \{ reply \} : \{\}\),\s*)?\}\);/);
     assert.doesNotMatch(page, /frameOn/);
   });
 

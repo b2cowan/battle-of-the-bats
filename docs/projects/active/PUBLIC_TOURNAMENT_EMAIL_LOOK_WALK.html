@@ -1,0 +1,175 @@
+<title>Tournament Email Look Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The Scheduling Stage 4 walk's sheet, reused. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+</style>
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · §596 · Public tournament pages · Ask 12 · A tournament’s emails wear its page’s look · 2026-11-29</span>
+    <h1>A tournament’s emails look like its page, and replies reach the right person</h1>
+    <p class="lede">Five short walks, 38 steps. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Then copy your answers into the chat. Walks B to D send real emails to the walk inbox.</p>
+  </header>
+
+  <div class="bar"><span class="n" id="count">0 of 38</span><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" class="muted"></span></div>
+
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). Real sending is switched on for this walk; emails to test addresses (<code>.local</code>, <code>.test</code>) are still held back.</li>
+      <li><b>The inbox:</b> <code>fieldlogichq@gmail.com</code> in Gmail. The walk’s teams use <code>fieldlogichq+club@gmail.com</code>, <code>fieldlogichq+plus@gmail.com</code> and <code>fieldlogichq+free@gmail.com</code>, which all arrive there. An email can take a minute.</li>
+      <li><b>The events are this walk’s own</b>, each starting 2026-12-20 with a <b>U13</b> division, no teams, the owner as the contact and “Communication with coaches” on: <b>Email Look Club Cup 2026</b> (UAT Rep Club, Club plan, its own pink colours), <b>Email Look Plus Classic 2026</b> (UAT Test Org, Tournament Plus, no colours), <b>Email Look Free Open 2026</b> (UAT Sponsors Free Org, the free plan).</li>
+      <li><b>Logins</b>, password <code>UATPassword2026!</code> for all: <code>uat-club-owner@uat-rep-club.local</code> (Morgan Ellis, walk B) · <code>uat-owner@uat-test-org.local</code> (UAT Org Owner, walk C) · <code>uat-sponsors-free-owner@uat-test-org.local</code> (Free Plan Owner, walk D).</li>
+      <li><b>“Press Reply”</b> means open Gmail’s reply box, read who it is addressed to, then discard it. Never send it.</li>
+      <li><b>“A phone”</b> means the browser window made narrower than 640 pixels.</li>
+      <li><b>Stop check:</b> <code>/uat-rep-club/email-look-club-cup</code> opens the event’s public page with a pink band.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · The email preview: every look, and the two emails with no contact <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">Open <code>http://localhost:3000/dev/email-preview</code> and scroll to <b>A tournament’s look</b>.</span><span class="see">eight emails. The first six are the accepted email in six looks: the club’s green band, the event’s own pink, the navy band, a free event’s plain card with no band, pale gold, and a long name. Each banded one shows “Battle of the Bats 2026” with its initials in a tile.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Read <b>A pale gold band: the name turns near-black</b>.</span><span class="see">a pale gold band whose name and initials tile are near-black, over a darker olive line, never white words on the gold.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Read <b>A long name wraps in full</b>.</span><span class="see">the whole name, “The Greater Toronto Area Fall Invitational Classic for U11 to U15 Girls 2027”, on more than one line; no “…” anywhere.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Read <b>No contact at all: the accepted email names none</b>.</span><span class="see">the Payment panel ends with the instructions, with no <b>Questions? Contact</b> line, and one lime button, <b>View Your Registration Dashboard</b>.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Read <b>No contact at all: the declined email has no button</b>.</span><span class="see">it ends “Many organizers run more than one tournament a season, so another division or a future event may still be an option.”, then the foot “Sent through FieldLogicHQ, the software Riverside Minor Ball uses.” with no button and no “reach out”.</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Make the window a phone and look at the long-name and declined emails again.</span><span class="see">both fit the width with no sideways scroll; the long name wraps to three lines in its band.</span></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · A club event: its own colours, and the reply line <span class="cnt">13 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Sign in as <code>uat-club-owner@uat-rep-club.local</code>, open <b>Tournaments</b>, choose <b>Email Look Club Cup 2026</b>, then <b>Event settings</b> and open the <b>Contact</b> card.</span><span class="see"><b>Contact member</b> reads <b>Morgan Ellis (owner)</b>; under it, in grey, <b>Replies to your tournament’s emails come here.</b></span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Turn <b>Communication with coaches</b> off.</span><span class="see">the line changes at once to <b>Replies to your tournament’s emails go to info@uat-rep-club.local, your club’s public contact.</b>, still grey.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Turn <b>Communication with coaches</b> back on.</span><span class="see">the line is <b>Replies to your tournament’s emails come here.</b> again, and the corner note says <b>Saved</b>.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Open <b>Registrations</b>, press <b>Add team</b>, and add <b>Walk Lightning U13</b> in U13, coach <b>Walk Coach</b>, email <code>fieldlogichq+club@gmail.com</code>, with <b>Notify team that they have been registered in this tournament</b> ticked; press <b>Save team</b>.</span><span class="see">the team in the list, accepted.</span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">In Gmail, open <b>Team Registered - Walk Lightning U13</b>.</span><span class="see">from <b>UAT Rep Club via FieldLogicHQ</b>; a pink band with the event’s initials in a tile and <b>Email Look Club Cup 2026</b>; at the foot <b>Sent through FieldLogicHQ, the software UAT Rep Club uses.</b>, not a link.</span></div>
+    <div class="step" data-id="B6"><input type="checkbox" aria-label="B6 done"><span class="id">B6</span><span class="do">Press Reply.</span><span class="see">the reply is addressed to <b>uat-club-owner@uat-rep-club.local</b> (the owner), not to FieldLogicHQ.</span></div>
+    <div class="step" data-id="B7"><input type="checkbox" aria-label="B7 done"><span class="id">B7</span><span class="do">Back in Registrations, open the team’s row and press <b>Reject</b>.</span><span class="see">the window <b>Reject “Walk Lightning U13”?</b> with <b>An email will go to fieldlogichq+club@gmail.com.</b></span></div>
+    <div class="step" data-id="B8"><input type="checkbox" aria-label="B8 done"><span class="id">B8</span><span class="do">Press <b>Reject</b> in the window, then open <b>Registration Update — Walk Lightning U13</b> in Gmail.</span><span class="see">the pink band; “…reach out — many organizers run more than one tournament a season.” and one lime button, <b>Contact the organizer</b>.</span></div>
+    <div class="step" data-id="B9"><input type="checkbox" aria-label="B9 done"><span class="id">B9</span><span class="do">Hover <b>Contact the organizer</b>.</span><span class="see">it writes to <b>uat-club-owner@uat-rep-club.local</b>, the same address a reply reaches.</span></div>
+    <div class="step" data-id="B10"><input type="checkbox" aria-label="B10 done"><span class="id">B10</span><span class="do">Open the team’s row again and press <b>Accept</b>, then <b>Accept</b> in the window.</span><span class="see">the team accepted again.</span></div>
+    <div class="step" data-id="B11"><input type="checkbox" aria-label="B11 done"><span class="id">B11</span><span class="do">Open <b>Your Team Has Been Accepted — Walk Lightning U13</b>.</span><span class="see">the pink band; <b>Questions? Contact uat-club-owner@uat-rep-club.local.</b>; one lime button.</span></div>
+    <div class="step" data-id="B12"><input type="checkbox" aria-label="B12 done"><span class="id">B12</span><span class="do">In Gmail, <b>Settings › See all settings › Images</b>, choose <b>Ask before displaying external images</b> and save.</span><span class="see">Gmail’s settings saved.</span></div>
+    <div class="step" data-id="B13"><input type="checkbox" aria-label="B13 done"><span class="id">B13</span><span class="do">Reopen the accepted email.</span><span class="see">the band, its colour, the initials tile, the event’s name and both buttons all still show: none of them is a picture.</span></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · A Tournament Plus event: the navy band, and replies that don’t reach you <span class="cnt">11 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Sign out, sign in as <code>uat-owner@uat-test-org.local</code>, choose <b>Email Look Plus Classic 2026</b>, then <b>Event settings</b> and open <b>Contact</b>.</span><span class="see"><b>UAT Org Owner (owner)</b>; under it <b>Replies to your tournament’s emails come here.</b></span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Turn <b>Communication with coaches</b> off.</span><span class="see">in amber, <b>Replies to your tournament’s emails won’t reach you. Turn on “Communication with coaches” to send them to the contact above.</b> No sentence about a public contact (this plan has no public site to set one on).</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Open <b>Registrations</b>, press <b>Add team</b>, and add <b>Walk Navy U13</b> in U13, coach <b>Walk Coach</b>, email <code>fieldlogichq+plus@gmail.com</code>, with the notify box ticked; press <b>Save team</b>.</span><span class="see">the team in the list, accepted.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Open <b>Team Registered - Walk Navy U13</b> in Gmail.</span><span class="see">from <b>UAT Test Org via FieldLogicHQ</b>; a navy band with a white initials tile and <b>Email Look Plus Classic 2026</b>; the foot <b>Sent through FieldLogicHQ, the software UAT Test Org uses.</b></span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Press Reply.</span><span class="see">the reply is addressed to FieldLogicHQ’s sending address, <b>hello@fieldlogichq.ca</b>: no one at UAT Test Org would get it, as the settings line said.</span></div>
+    <div class="step" data-id="C6"><input type="checkbox" aria-label="C6 done"><span class="id">C6</span><span class="do">Open the team’s row and press <b>Reject</b>, then <b>Reject</b> in the window.</span><span class="see">the team rejected.</span></div>
+    <div class="step" data-id="C7"><input type="checkbox" aria-label="C7 done"><span class="id">C7</span><span class="do">Open <b>Registration Update — Walk Navy U13</b>.</span><span class="see">the navy band; it ends “…so another division or a future event may still be an option.”; no <b>Contact the organizer</b> button, and no FieldLogicHQ support address anywhere.</span></div>
+    <div class="step" data-id="C8"><input type="checkbox" aria-label="C8 done"><span class="id">C8</span><span class="do">Open the team’s row and press <b>Accept</b>, then <b>Accept</b> in the window.</span><span class="see">the team accepted.</span></div>
+    <div class="step" data-id="C9"><input type="checkbox" aria-label="C9 done"><span class="id">C9</span><span class="do">Open <b>Your Team Has Been Accepted — Walk Navy U13</b>.</span><span class="see">the navy band, no <b>Questions? Contact</b> line, one lime button.</span></div>
+    <div class="step" data-id="C10"><input type="checkbox" aria-label="C10 done"><span class="id">C10</span><span class="do">Back in <b>Event settings › Contact</b>, turn <b>Communication with coaches</b> on.</span><span class="see">the line is grey again: <b>Replies to your tournament’s emails come here.</b></span></div>
+    <div class="step" data-id="C11"><input type="checkbox" aria-label="C11 done"><span class="id">C11</span><span class="do">Make the window a phone and look at the Contact card.</span><span class="see">the dropdown, the reply line and the two switches stack in one column, nothing cut off.</span></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · A free event: the plain card, the same sender and replies <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Sign out, sign in as <code>uat-sponsors-free-owner@uat-test-org.local</code>, choose <b>Email Look Free Open 2026</b>, then <b>Event settings</b> and open <b>Contact</b>.</span><span class="see"><b>Free Plan Owner (owner)</b>; under it <b>Replies to your tournament’s emails come here.</b></span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Open <b>Registrations</b>, press <b>Add team</b>, and add <b>Walk Plain U13</b> in U13 with email <code>fieldlogichq+free@gmail.com</code> and <b>Email the coach an invitation to claim this team</b> ticked; press <b>Add team</b>.</span><span class="see">the team in the list.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Open <b>Claim Walk Plain U13 for Email Look Free Open 2026</b> in Gmail.</span><span class="see">from <b>UAT Sponsors Free Org via FieldLogicHQ</b>; the plain card, with no coloured band at the top.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Press Reply.</span><span class="see">addressed to <b>uat-sponsors-free-owner@uat-test-org.local</b>: the free plan gets the organizer’s sender and replies too.</span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Open <b>Communication</b>, press <b>New message</b>, title it <b>Walk check</b>, write <b>Parking is in lot B.</b>, tick <b>Email the teams</b>, and press the send button.</span><span class="see">the message listed, emailed to 1.</span></div>
+    <div class="step" data-id="D6"><input type="checkbox" aria-label="D6 done"><span class="id">D6</span><span class="do">Open <b>Walk check</b> in Gmail.</span><span class="see">the plain card with “Parking is in lot B.” and <b>Questions? Contact uat-sponsors-free-owner@uat-test-org.local</b>.</span></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · Put things back <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">In Gmail, set <b>Images</b> back to <b>Always display external images</b> and save.</span><span class="see">Gmail’s settings saved.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Tell Claude the walk is done.</span><span class="see">Claude turns dev’s real sending back off and restarts the dev server (or keeps it on, if you say so).</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px;"></textarea>
+    <textarea id="out" hidden aria-label="Your answers"></textarea>
+  </section>
+</div>
+<script>
+(function () {
+  var KEY = "w596-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["§596 Tournament email look walk: " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length);
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

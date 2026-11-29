@@ -187,6 +187,34 @@ and it is fixed; the four calls below ruled and built; check `git log` for the c
 4. The board line, the plan's §9 row and the ledger entry in the same commit as the work (commit hashes, never
    "uncommitted").
 
+**Part 3 built on dev 2026-11-29, in the commit that carries this note** (steps 1–4 done). What it did:
+- ⚖ **Two owner rulings (2026-11-29, both as recommended):** (1) **replies follow the settings page.** The case Part 2 left
+  was wider than one corner: with no contact member picked, the dropdown shows "{Owner} (owner)" and says "Defaults to the
+  owner", yet the Reply-To skipped the owner (public contact, else our sending address) while accepted, declined and
+  game-day bodies printed the owner (18 of 71 dev events). Now the Reply-To and `face.contact` are the chosen member, else
+  the legacy typed address, else the owner, each shape-checked, with the switch applied (off → the public contact, else
+  none). (2) **No contact → none printed:** the accepted and declined emails no longer fall back to FieldLogicHQ support
+  (the declined one drops its button and its "reach out", /marketing's words).
+- One chain for the emails and the page: `readTournamentContactChain` (`lib/db.ts`, which `resolveTournamentContactEmail`
+  now composes unchanged) and `tournamentContactTarget` (`lib/club-email-context.ts`; the owner read only when needed, a
+  failed owner read never displaces a chosen contact).
+- The settings line (`EVENT_SETTINGS_WORDS.replyLine`, /marketing's words): the branding GET's `with=reply` returns the
+  address the emails would use, the public contact and the legacy address, or nothing on any failed read (no line rather
+  than a wrong one); the line names the address whenever it isn't the one the dropdown shows; "won't reach anyone" in the
+  warn tone (/design). "Hidden everywhere" warning reworded.
+- `/review` (4 lenses): 5 fixes applied (above). `/legal` re-read: `CASL_TOURNAMENT_EMAIL_LOOK.md` finding 6, no trigger
+  fired. `/docs`: the tournaments guide (`team-emails-look-and-replies`, the contact paragraph, `faq-public-contact`; it
+  pointed at a Contacts page that no longer exists). `/design`: the eight preview emails match the drawing.
+- Walk §596: https://claude.ai/artifact/S18Aehdizp9V6bwdbDidNG; fixture `scripts/seed-tournament-email-look-walk.mjs`;
+  the dev preview gained the two no-contact emails.
+- ⚖ Three calls from the hand-off, RULED 2026-11-29 as recommended (owner: "go with your recommendations on the three"):
+  (1) a contact member who has left the organization stays the contact and keeps receiving replies: its own fix, routed to
+  `/plan`, not built here; (2) the line says "won't reach you", never "won't reach anyone", because such replies land at
+  FieldLogicHQ's sending address (which forwards to our inbox; the drawing called it a mailbox nobody reads) — the club
+  family emails' own "won't reach anyone" line is not this work's; (3) the drawing's accepted email shows a Coaches Portal
+  line the builder has not had since before this work: the drawing is wrong, no line added.
+- Open, the owner's call when: one privacy-policy sentence for the next version (`/legal` finding 6).
+
 ## Out of scope (ruled or seen)
 
 - The club's family emails (unchanged byte for byte), the house-league payment receipt, every staff email.

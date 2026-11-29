@@ -10,6 +10,8 @@ import type { PublicPageKey } from '@/lib/types';
 import { withObservability } from '@/lib/observability';
 import { publicFrameBandFacts } from '@/lib/public-frame-server';
 import { TOURNAMENT_TYPE_LOOKS } from '@/lib/tournament-look';
+import { tournamentContactTarget } from '@/lib/club-email-context';
+import { usableContactEmail } from '@/lib/email-club-identity';
 
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 const VALID_PRESETS = new Set(Object.keys(PRESETS));
@@ -47,7 +49,7 @@ export const GET = withObservability(async (req: Request) => {
 
   const { data, error } = await supabaseAdmin
     .from('tournaments')
-    .select('logo_url, theme_preset, theme_primary, theme_accent, theme_font, require_score_finalization, status, start_date, end_date, champions_crowned_at')
+    .select('logo_url, theme_preset, theme_primary, theme_accent, theme_font, require_score_finalization, status, start_date, end_date, champions_crowned_at, contact_email')
     .eq('id', tournamentId)
     .eq('org_id', ctx.org.id)
     .single();
@@ -75,6 +77,26 @@ export const GET = withObservability(async (req: Request) => {
     ).catch(() => null)
     : null;
 
+  // Event settings' Contact card says where a reply to the tournament's emails goes (Ask 12, Part 3): the address the
+  // emails' Reply-To would use with the coaches switch on (the same chain, read the same way), the organizer's public
+  // contact (where it falls when the switch is off) and the legacy typed address (named when it is the one replies reach).
+  // Only that page asks (`with=reply`). A read that fails answers no facts at all, so the page shows no line rather than
+  // a wrong one (never "won't reach you" because a read failed).
+  let reply: { whenOn: string | null; publicContact: string | null; savedContact: string | null } | undefined;
+  if (url.searchParams.get('with') === 'reply') {
+    try {
+      // The public contact is read here rather than through the shared read, which answers a failure as "none".
+      const [target, site] = await Promise.all([
+        tournamentContactTarget(ctx.org.id, tournamentId),
+        supabaseAdmin.from('org_public_site_content').select('contact_email').eq('org_id', ctx.org.id).maybeSingle<{ contact_email: string | null }>(),
+      ]);
+      if (site.error) throw new Error(site.error.message);
+      reply = { whenOn: target.whenOn, publicContact: usableContactEmail(site.data?.contact_email), savedContact: usableContactEmail(data.contact_email) };
+    } catch (err) {
+      console.error('[tournament-branding] the reply facts could not be read (no reply line):', err instanceof Error ? err.message : String(err));
+    }
+  }
+
   return NextResponse.json({
     logoUrl:                  data.logo_url,
     themePreset:              data.theme_preset,
@@ -85,6 +107,7 @@ export const GET = withObservability(async (req: Request) => {
     publicHiddenPages:        normalizeHiddenPublicPages(pageData?.public_hidden_pages),
     coachNamesShowOnPublic:   pageData?.coach_names_show_on_public === true,
     band,
+    ...(reply ? { reply } : {}),
   });
 }, { route: '/api/admin/tournament-branding' });
 

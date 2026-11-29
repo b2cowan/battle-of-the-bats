@@ -16,6 +16,7 @@
  * Pure, so a plain Node unit test reads it.
  */
 import type { FeeScope } from './types.ts';
+import { possessive } from './utils.ts';
 
 /** Game timing's and the tie-breakers' scope — and the Fee model's first three choices: one copy of the words. */
 const SCOPE_OPTIONS = {
@@ -38,6 +39,33 @@ export const EVENT_SETTINGS_WORDS = {
   },
   /** Under Public contact (A72: the control is a switch now; "the org owner" spelled as the dropdown says it). */
   publicContactLine: 'Who coaches and visitors reach with questions. Defaults to the owner. The switches set where it shows.',
+  /**
+   * Under the contact: where a reply to the tournament's emails goes (Public tournament pages Ask 12, Part 3; ask 6's
+   * ruled words for the switch on; the rest /marketing's, 2026-11-29). `to` is the address the emails' Reply-To uses
+   * with the switch on (lib/club-email-context.ts tournamentContactTarget: the chosen member, an older address saved on
+   * the event, the owner, each shape-checked); `shown` is the address the dropdown shows. When they differ (a member who
+   * has left, two owners, an older address) the line names `to` rather than say "here". Off → the organization's public
+   * contact, else no one; on with no usable address, the public contact too (the email falls there). `canSetPublic`: only
+   * a plan with the public site has a place to set one.
+   */
+  replyLine(p: { coachesOn: boolean; to: string | null; shown: string | null; legacy: string | null; publicContact: string | null; noun: string; canSetPublic: boolean }): string {
+    const same = (a: string | null, b: string | null) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+    const site = p.canSetPublic ? ' Or add a public contact on your site.' : '';
+    if (p.coachesOn && p.to) {
+      if (same(p.to, p.shown)) return 'Replies to your tournament’s emails come here.';
+      if (same(p.to, p.legacy)) return `Replies to your tournament’s emails go to ${p.to}, an address saved on this event earlier.`;
+      return `Replies to your tournament’s emails go to ${p.to}.`;
+    }
+    if (p.publicContact) return `Replies to your tournament’s emails go to ${p.publicContact}, your ${possessive(p.noun)} public contact.`;
+    if (p.coachesOn) return `Replies to your tournament’s emails won’t reach you.${site}`;
+    return `Replies to your tournament’s emails won’t reach you. Turn on “Communication with coaches” to send them to the contact above.${site}`;
+  },
+  /** Whether the reply line above says replies won't reach the organizer (the warn tone, /design 2026-11-29; the words "won't reach you", owner 2026-11-29: they land at our sending address, never "anyone"). */
+  replyReachesNoOne(p: { coachesOn: boolean; to: string | null; publicContact: string | null }): boolean {
+    return !(p.coachesOn && p.to) && !p.publicContact;
+  },
+  /** Both switches off (the reply line beside it says where replies go). */
+  contactHiddenEverywhere: 'This contact isn’t shown to coaches or on your public site.',
   /** Under Automatic coach emails while it is off: the six dim and keep their own settings. */
   coachEmailsOff: 'None of the emails below send while this is off. Each keeps its own setting for when you turn it back on.',
   /** Post-event results' caption (was "When enabled, …"). */

@@ -6,7 +6,9 @@ Priority: Stage 7 closed 2026-11-01; Stage 1a (look ownership) drawn and ruled 2
 **Stage 6 implementation:** committed `295ebce8a` on dev 2026-10-31 (all parts combined). Owner walk §435 passed 2026-11-01.
 Plan: `PUBLIC_TOURNAMENT_SITE_REVIEW_PLAN.md`. Mockups: the review hub (Claude Artifact).
 
-## Tournament emails wear the page's look (drawn and ruled 2026-11-28; build prompt written, nothing built)
+## Tournament emails wear the page's look (drawn and ruled 2026-11-28; built: Parts 1–2 committed 2ccdb39a1, Part 3 2026-11-29; walk §596 next)
+
+**Since the build (2026-11-29):** a coach's reply reaches the contact the event's settings show (the owner unless another member is picked), and a line under that contact tells the organizer where replies go, in amber when they won’t reach the organizer. With no contact at all, the accepted and declined emails name none rather than FieldLogicHQ support.
 
 **What changes:** a coach opening an email about a tournament sees the same coloured band the tournament's page wears
 (the club's colours, or the event's own where the club allows; the plain card on a free event), the event's name and

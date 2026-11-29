@@ -406,6 +406,25 @@ const TOURNAMENT_LOOK: Preview[] = [
   lookCase('look-long-name', 'A long name wraps in full',
     'A 76-character tournament name: the band grows a line; nothing is cut.', LOOK_ORG,
     { ...NO_COLOURS, themePrimary: SAMPLE_PINK, themeAccent: SAMPLE_PINK_SOFT }, LONG_NAME),
+  // Part 3 (owner 2026-11-29): with "Communication with coaches" off and no public contact, the two emails that always
+  // named someone name no one, never our support address.
+  {
+    id: 'look-no-contact-accepted', label: 'No contact at all: the accepted email names none',
+    trigger: '“Communication with coaches” off and no public contact: no “Questions?” line, and a reply reaches no one.',
+    subject: 'Your Team Has Been Accepted — ' + S.teamName,
+    html: acceptanceHtml({
+      teamName: S.teamName, coachName: S.coachName, divisionName: S.divisionName, tournamentName: S.tournamentName, teamId: S.teamId,
+      coachEmail: S.coachEmail, feeLine: SAMPLE_FEE_LINE, paymentInstructions: S.paymentInstructions,
+    }, tournamentBandFacts(resolveTournamentLook(LOOK_ORG, NO_COLOURS), { tournament: S.tournamentName, organizer: ORGANIZER }, null)),
+  },
+  {
+    id: 'look-no-contact-declined', label: 'No contact at all: the declined email has no button',
+    trigger: 'The same: no “Contact the organizer” button, and no “reach out” with nobody to reach.',
+    subject: 'Registration Update — ' + S.teamName,
+    html: rejectionHtml({
+      teamName: S.teamName, coachName: S.coachName, divisionName: S.divisionName, tournamentName: S.tournamentName,
+    }, tournamentBandFacts(resolveTournamentLook(LOOK_ORG, NO_COLOURS), { tournament: S.tournamentName, organizer: ORGANIZER }, null)),
+  },
 ];
 
 function EmailCard({ p }: { p: Preview }) {

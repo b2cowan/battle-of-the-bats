@@ -7,6 +7,20 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-11-29 — THE CONTACT CARD SAYS WHERE REPLIES GO; "WON'T REACH YOU" IN THE WARN TONE (Public tournament pages Ask 12, Part 3; /design on the build)
+**Decision:** Under Event settings → Contact's "Contact member", one line says where replies to the tournament's emails go,
+live with "Communication with coaches": the kit's quiet hint (`ck.hint`) while replies reach someone ("…come here", or
+the address named when it isn't the one the dropdown shows, or the public contact), and the page's warn tone
+(`--warning-light`, a margin-less `.hintWarn` in the `.field` column) when they won't reach the organizer ("…won't reach
+you.", owner 2026-11-29: never "anyone", since such replies land at FieldLogicHQ's sending address). Never `--danger-light`
+(red here means money owed or something gone). The built emails passed /design against the drawing at 375 and 1280 px,
+including the two no-contact emails (the declined email ends on its foot with no button: honest, needs nothing).
+**Rationale:** the sentence that describes a broken outcome must not wear the same grey as the happy one.
+**Applies to:** the tournament Event settings Contact card.
+**Seen, not changed:** the drawing's accepted email shows a "See your team's schedule, status and updates in your
+Coaches Portal" line the builder has not had since before this work: RULED 2026-11-29 the drawing is wrong, no line
+added. A free event's plain card has no foot line, as drawing tab 4 shows.
+
 ### 2026-11-28 — GENERATE GAMES, STEP 2: EACH TEAM PLAYS IS A SHORT LIST OF ROWS, NOT A DROPDOWN (owner, "go ahead", from a screenshot of the open dropdown; sketched in chat)
 
 **Decision:** One row a choice, the number and why it is offered in their own columns ("6 games" / "As many as the game time fits", replacing "6 games, the most the time holds"). The last row is "Another number" with its field always there; typing in it picks the row. First games and the weekly limit stay dropdowns, side by side.

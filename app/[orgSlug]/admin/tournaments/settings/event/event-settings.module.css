@@ -41,6 +41,9 @@
 .note { margin: 0 0 0.85rem; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
 .note strong, .strong { color: var(--text-secondary); font-weight: 650; }
 .warn { margin: 0 0 0.85rem; font-size: var(--type-support); line-height: 1.45; color: var(--warning-light); }
+/* The Contact card's reply line when replies reach no one (Ask 12 Part 3, /design 2026-11-29): the warn tone, no margin,
+   because it sits in a .field column that spaces its own children. */
+.hintWarn { margin: 0; font-size: var(--type-support); line-height: 1.45; color: var(--warning-light); }
 .sent { margin: 0 0 0.85rem; font-size: var(--type-support); line-height: 1.45; color: var(--success-light); }
 .good { margin: 0; font-size: var(--type-support); line-height: 1.45; color: var(--success-light); }
 .bad { margin: 0; font-size: var(--type-support); line-height: 1.45; color: var(--danger-light); }

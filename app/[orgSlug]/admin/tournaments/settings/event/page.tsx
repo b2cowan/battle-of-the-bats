@@ -47,6 +47,7 @@ import { formatStoredDate, tournamentToday } from '@/lib/timezone';
 import { EVENT_SETTINGS_WORDS as W } from '@/lib/event-settings-words';
 import { WEB_ADDRESS_WORDS as WA } from '@/lib/web-address-words';
 import { useClubPublicOrigin } from '@/lib/use-club-public-origin';
+import { hasModuleEntitlement, isClubPlan } from '@/lib/module-entitlements';
 import { getWebAddressHref, isTournamentTier } from '@/lib/billing-urls';
 import { premiumPortalHome, premiumWithoutOrgPages } from '@/lib/premium-org-pages';
 import { useCurrentOrgCoachAccess } from '@/lib/use-current-org-coach-access';
@@ -190,6 +191,10 @@ export default function TournamentEventSettingsPage() {
   const [directoryProvince, setDirectoryProvince] = useState('');
   const [orgMembers, setOrgMembers] = useState<OrgMemberOption[]>([]);
   const [ownerMember, setOwnerMember] = useState<OrgMemberOption | null>(null);
+  // Where a reply to the tournament's emails goes (Ask 12, Part 3), read with the branding (`with=reply`): the address the
+  // emails use with the coaches switch on for the contact member as loaded, the public contact, an older address saved on
+  // the event, and that member. Null until read, or when a read failed: no line rather than a wrong one.
+  const [replyFacts, setReplyFacts] = useState<{ whenOn: string | null; publicContact: string | null; savedContact: string | null; loadedMemberId: string | null } | null>(null);
 
   // Saved-state snapshot (for dirty tracking and auto-save slug/status guards)
   const [saved, setSaved] = useState({
@@ -283,7 +288,7 @@ export default function TournamentEventSettingsPage() {
 
     Promise.all([
       fetch(`/api/admin/tournaments${orgQuery}`).then(r => r.ok ? r.json() : []),
-      fetch(`/api/admin/tournament-branding?tournamentId=${encodeURIComponent(tournamentId)}${orgParam}`).then(r => r.ok ? r.json() : {}),
+      fetch(`/api/admin/tournament-branding?tournamentId=${encodeURIComponent(tournamentId)}${orgParam}&with=reply`).then(r => r.ok ? r.json() : {}),
       fetch(`/api/admin/members${orgQuery}`).then(r => r.ok ? r.json() : []),
       fetch(`/api/admin/divisions?tournamentId=${encodeURIComponent(tournamentId)}${orgParam}`).then(r => r.ok ? r.json() : null).catch(() => null),
     ]).then(([tournaments, branding, members, divisions]) => {
@@ -428,6 +433,9 @@ export default function TournamentEventSettingsPage() {
           rosterMinPlayers: rosterMin, rosterMaxPlayers: rosterMax,
         }));
       }
+      const rf = (branding as { reply?: { whenOn: string | null; publicContact: string | null; savedContact: string | null } }).reply;
+      const loadedMemberId = t?.default_contact_member_id ?? null;
+      setReplyFacts(rf ? { ...rf, loadedMemberId } : null);
       const policyMode = scorePolicyModeFromValue((branding as { requireScoreFinalization?: boolean | null }).requireScoreFinalization);
       setScorePolicyMode(policyMode);
       setSaved(s => ({ ...s, scorePolicyMode: policyMode }));
@@ -1416,6 +1424,24 @@ export default function TournamentEventSettingsPage() {
                 <span className={ck.hint}>Selected contact: <strong className={es.strong}>{selected.email}</strong></span>
               ) : null;
             })()}
+            {replyFacts && currentOrg && (() => {
+              const chosen = defaultContactMemberId ? orgMembers.find(m => m.id === defaultContactMemberId) ?? null : null;
+              // The server's answer for the member as loaded; a member picked since is the one picked (the page saves it).
+              const to = defaultContactMemberId === replyFacts.loadedMemberId
+                ? replyFacts.whenOn
+                : chosen?.email ?? replyFacts.savedContact ?? ownerMember?.email ?? null;
+              return (
+              <span className={W.replyReachesNoOne({ coachesOn: contactShowToCoaches, to, publicContact: replyFacts.publicContact }) ? es.hintWarn : ck.hint}>{W.replyLine({
+                coachesOn: contactShowToCoaches,
+                to,
+                shown: defaultContactMemberId ? chosen?.email ?? null : ownerMember?.email ?? null,
+                legacy: replyFacts.savedContact,
+                publicContact: replyFacts.publicContact,
+                noun: isClubPlan(currentOrg.planId) ? 'club' : currentOrg.planId === 'league' ? 'league' : 'organization',
+                canSetPublic: hasModuleEntitlement(currentOrg, 'module_public_site'),
+              })}</span>
+              );
+            })()}
           </label>
 
           {/* Per-audience visibility (migration 120) */}
@@ -1437,7 +1463,7 @@ export default function TournamentEventSettingsPage() {
           </div>
           {!contactShowToCoaches && !contactShowOnPublic && (
             <p className={es.warn}>
-              This contact email is hidden everywhere. Coaches won&apos;t see a reply-to address and no contact appears publicly.
+              {W.contactHiddenEverywhere}
             </p>
           )}
 

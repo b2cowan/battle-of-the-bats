@@ -1857,29 +1857,53 @@ export async function resolveTournamentContactEmail(
   orgFallbackEmail: string | null,
   audience: 'public' | 'coach',
 ): Promise<string | null> {
-  const { data: t } = await supabaseAdmin
+  const t = await readTournamentContactChain(tournamentId);
+  if (!t) return orgFallbackEmail ?? null;
+  // Hidden from this audience → suppress entirely (including the org fallback).
+  const visible = audience === 'public' ? t.showOnPublic : t.showToCoaches;
+  if (!visible) return null;
+  return t.memberEmail || t.typedEmail || orgFallbackEmail || null;
+}
+
+/**
+ * The raw links of a tournament's contact, read once: the two audience switches, the chosen contact member's login
+ * email, and the legacy typed `contact_email`. Null when there is no such tournament. `resolveTournamentContactEmail`
+ * composes them as it always has; the tournament emails' Reply-To (lib/club-email-context.ts) composes the same links
+ * with each one shape-checked, so the event settings' reply line and the emails read one chain. `strict` throws on a
+ * read error instead of answering "no tournament".
+ */
+export async function readTournamentContactChain(tournamentId: string, { strict = false } = {}): Promise<{
+  showToCoaches: boolean; showOnPublic: boolean; memberEmail: string | null; typedEmail: string | null;
+} | null> {
+  const { data: t, error } = await supabaseAdmin
     .from('tournaments')
     .select('default_contact_member_id, contact_email, contact_show_on_public, contact_show_to_coaches')
     .eq('id', tournamentId)
-    .single();
-  if (!t) return orgFallbackEmail ?? null;
-  // Hidden from this audience → suppress entirely (including the org fallback).
-  const visible = audience === 'public' ? t.contact_show_on_public !== false : t.contact_show_to_coaches !== false;
-  if (!visible) return null;
+    .maybeSingle();
+  if (error && strict) throw new Error(`Couldn't read the tournament's contact: ${error.message}`);
+  if (!t) return null;
 
   let memberEmail: string | null = null;
   if (t.default_contact_member_id) {
-    const { data: member } = await supabaseAdmin
+    const { data: member, error: memberError } = await supabaseAdmin
       .from('organization_members')
       .select('user_id')
       .eq('id', t.default_contact_member_id)
-      .single();
+      .maybeSingle();
+    if (memberError && strict) throw new Error(`Couldn't read the tournament's contact member: ${memberError.message}`);
     if (member?.user_id) {
-      const { data: user } = await supabaseAdmin.auth.admin.getUserById(member.user_id);
+      const { data: user, error: userError } = await supabaseAdmin.auth.admin.getUserById(member.user_id);
+      if (userError && strict) throw new Error(`Couldn't read the contact member's email: ${userError.message}`);
       memberEmail = user?.user?.email ?? null;
     }
   }
-  return memberEmail || t.contact_email || orgFallbackEmail || null;
+  return {
+    // Absent (legacy rows) means visible, matching the column default.
+    showToCoaches: t.contact_show_to_coaches !== false,
+    showOnPublic: t.contact_show_on_public !== false,
+    memberEmail,
+    typedEmail: t.contact_email ?? null,
+  };
 }
 
 function mapArchive(r: any): TournamentArchive {

@@ -561,7 +561,11 @@ export function acceptanceHtml(p: {
   // Claim-aware portal link: carries the registration (teamId) so the coach lands on this team
   // (or creates an account and it links). dashboardUrl override kept for back-compat.
   const dashboardUrl = p.dashboardUrl ?? coachPortalUrl({ registrationId: p.teamId });
-  const contact = escapeEmailHtml(p.contactEmail ?? FIELDLOGICHQ_CONTACT_EMAIL);
+  // No contact (the organizer shows none to coaches and has no public contact) → no "Questions?" line: never our own
+  // support address, which would have coaches write to us about someone else's tournament (owner, Part 3, 2026-11-29).
+  const questions = p.contactEmail?.trim()
+    ? `Questions? Contact <a href="mailto:${escapeEmailHtml(p.contactEmail.trim())}" style="color:${WARM_EMAIL.olive};">${escapeEmailHtml(p.contactEmail.trim())}</a>.`
+    : '';
   const instructions = p.paymentInstructions?.trim();
   const paymentBody = instructions
     ? escapeHtml(instructions)
@@ -577,13 +581,13 @@ export function acceptanceHtml(p: {
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">🎉 Team Accepted!</h2>
     <p>Hi <strong>${greetingName(p.coachName)}</strong>,</p>
     <p>Great news! <strong>${escapeEmailHtml(p.teamName)}</strong> has been accepted into the <strong>${escapeEmailHtml(p.divisionName)}</strong> division for <strong>${escapeEmailHtml(p.tournamentName)}</strong>.</p>
-    ${p.paymentsTracked === false ? `
-    <p style="margin:1.5rem 0;color:${WARM_EMAIL.secondary};font-size:0.85rem;">Questions? Contact <a href="mailto:${contact}" style="color:${WARM_EMAIL.olive};">${contact}</a>.</p>` : `
+    ${p.paymentsTracked === false ? (questions ? `
+    <p style="margin:1.5rem 0;color:${WARM_EMAIL.secondary};font-size:0.85rem;">${questions}</p>` : '') : `
     <div style="${warmPanelStyle('secondary', { padding: '1.5rem' })}">
       <p style="${WARM_EMAIL_STYLE.panelLabel}">Payment</p>
       ${p.feeLine ? `<p style="margin:0 0 0.75rem;color:${WARM_EMAIL.ink};font-size:0.98rem;"><strong>Amount due:</strong> ${p.feeLine}</p>` : ''}
       ${p.payUrl ? online : `<p style="margin:0 0 0.75rem;color:${WARM_EMAIL.ink};">${paymentBody}</p>`}
-      <p style="margin:1rem 0 0;color:${WARM_EMAIL.secondary};font-size:0.85rem;">Questions? Contact <a href="mailto:${contact}" style="color:${WARM_EMAIL.olive};">${contact}</a>.</p>
+      ${questions ? `<p style="margin:1rem 0 0;color:${WARM_EMAIL.secondary};font-size:0.85rem;">${questions}</p>` : ''}
     </div>`}
     ${payNow ? warmEmailButton('Pay now', payNow) : ''}
     ${(payNow ? warmEmailButtonSecondary : warmEmailButton)('View Your Registration Dashboard', dashboardUrl)}
@@ -617,13 +621,17 @@ export function rejectionHtml(p: {
   teamName: string; coachName: string; divisionName: string; tournamentName: string;
   contactEmail?: string;
 }, club?: ClubEmailFacts | null) {
-  const contact = escapeEmailHtml(p.contactEmail ?? FIELDLOGICHQ_CONTACT_EMAIL);
+  // No contact → no "Contact the organizer" button (never our own support address; owner, Part 3, 2026-11-29).
+  const contact = p.contactEmail?.trim() ? escapeEmailHtml(p.contactEmail.trim()) : null;
   return wrap(`
     <h2 style="color:${WARM_EMAIL.ink};font-size:1.4rem;margin:0 0 1rem;">Registration Update</h2>
     <p>Hi <strong>${greetingName(p.coachName)}</strong>,</p>
     <p>Thank you for your interest in <strong>${escapeEmailHtml(p.tournamentName)}</strong>. Unfortunately, we are unable to accommodate <strong>${escapeEmailHtml(p.teamName)}</strong> in the <strong>${escapeEmailHtml(p.divisionName)}</strong> division at this time.</p>
-    <p>This may be due to division capacity or eligibility requirements. If you'd like to be considered for another division or a future event, reach out — many organizers run more than one tournament a season.</p>
-    ${warmEmailButton('Contact the organizer', `mailto:${contact}`)}
+    <p>${contact
+    ? "This may be due to division capacity or eligibility requirements. If you'd like to be considered for another division or a future event, reach out — many organizers run more than one tournament a season."
+    // Nobody to reach out to (/marketing 2026-11-29): the request goes, the hope stays.
+    : 'This may be due to division capacity or eligibility requirements. Many organizers run more than one tournament a season, so another division or a future event may still be an option.'}</p>
+    ${contact ? warmEmailButton('Contact the organizer', `mailto:${contact}`) : ''}
   `, club);
 }
 

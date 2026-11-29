@@ -1,7 +1,7 @@
 import 'server-only';
-import { supabaseAdmin } from './supabase-admin';
+import { getOrgOwnerEmail, supabaseAdmin } from './supabase-admin';
 import { readImageSize } from './org-logo-measure';
-import { getOrgPublicSiteContent, getTournament, resolveTournamentContactEmail } from './db';
+import { getOrgPublicSiteContent, getTournament, readTournamentContactChain } from './db';
 import { getOrganizationByIdForServer } from './server-organizations';
 import {
   familyReplyPlan, familySenderName, isEmailableLogoUrl, tournamentBandFacts, usableContactEmail,
@@ -198,15 +198,36 @@ export type TournamentMailTournament = LookTournament & Pick<Tournament, 'id' | 
 export type TournamentMailFace = MailFace;
 
 /**
- * Where a reply to a tournament email goes (Ask 12, ask 7): the tournament's contact, with the organizer's "Communication
- * with coaches" switch applied — when it is off, `resolveTournamentContactEmail` answers null and the reply must NOT reach
- * that contact, so it falls to the organizer's public contact, or nobody. A contact that cannot be read falls the same
- * way: the public contact is already public.
+ * The tournament's contact as its settings page shows it, each link shape-checked (Ask 12, ask 6; owner Part 3 ruling
+ * 2026-11-29: "follow the page", so the body and the Reply-To name one address): the chosen member's login email, else the
+ * legacy typed contact, else the organization's owner (the page's "Defaults to the owner"; read only when it is needed,
+ * and a failed owner read never displaces a chosen contact). `coachesOn` is the "Communication with coaches" switch, as
+ * saved. Throws when the tournament's contact cannot be read: the settings line then shows nothing rather than a guess.
+ */
+export async function tournamentContactTarget(orgId: string, tournamentId: string): Promise<{ coachesOn: boolean; whenOn: string | null }> {
+  const chain = await readTournamentContactChain(tournamentId, { strict: true });
+  if (!chain) throw new Error('no such tournament');
+  let whenOn = usableContactEmail(chain.memberEmail) ?? usableContactEmail(chain.typedEmail);
+  if (!whenOn) {
+    try {
+      whenOn = usableContactEmail(await getOrgOwnerEmail(orgId));
+    } catch (err) {
+      console.error('[club-email-context] the owner could not be read (replies go to the public contact):', err instanceof Error ? err.message : String(err));
+    }
+  }
+  return { coachesOn: chain.showToCoaches, whenOn };
+}
+
+/**
+ * Where a reply to a tournament email goes: the contact above while "Communication with coaches" is on; when it is off
+ * the reply must NOT reach that contact, so it falls to the organizer's public contact, or nobody. A contact that cannot
+ * be read falls the same way: the public contact is already public.
  */
 async function tournamentReplyContact(orgId: string, tournamentId: string): Promise<string | null> {
   let own: string | null = null;
   try {
-    own = usableContactEmail(await resolveTournamentContactEmail(tournamentId, null, 'coach'));
+    const target = await tournamentContactTarget(orgId, tournamentId);
+    own = target.coachesOn ? target.whenOn : null;
   } catch (err) {
     console.error('[club-email-context] the tournament contact could not be read (replies go to the public contact):', err instanceof Error ? err.message : String(err));
   }
