@@ -29277,3 +29277,18 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** the door for a club with permits (no dev club with a house league season and no time is in that state; the tests pin each address); a registrar or league admin on the season's Overview (they never get the door; the tests pin that the season's reads tell them nothing about the club's permits).
 <!-- /§592 -->
+
+## §593 · Board Ready Stage 5 · Part 3 · Session 2 · The event's own page and the Club event row on the season's schedule — **every event shown to Everyone has a public page at /{club}/events/{name}-{year}, an address that never changes (a rename keeps it; Club staff, deleted or unknown addresses are the club site's page-not-found, identical); Events shows it as Public page with Copy link; Add an event asks who it's shown to and says the name is public; a cancelled event keeps its page under its notice; the link preview is the club's card with the event's name; the sitemap lists coming events; an Everyone event listed on a house league season is a "Club event" row on that season's public schedule, in published divisions only**
+<!-- §593 -->
+**Walk published 2026-11-29.** [Interactive walk](https://claude.ai/artifact/517fRdHMe1WaecTCTgRs2d) (walks A–F, 27 boxes; 2 owner calls) · [repository HTML](BOARD_READY_STAGE5_P3_S2_WALK.html). Database change 568 is on dev (production: 556, 562, 565, then 568, before the promote). Not committed yet (commit at the owner's yes). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Part 3 Session 2 built".
+
+**Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data), plus a private window for the signed-out visitor. **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (club owner), `uat-club-registrar@uat-rep-club.local` (registrar).
+
+**Data:** existing fixtures; walk A adds "Walk family picnic" (Sat, Dec 12, 2026, Kinsmen Park, listed on 2026 Fall House League) and walk F deletes it.
+
+**Walks:** A the address in Events (6) · B the page anyone can open (6) · C an address that never changes (5) · D the link preview and search (2) · E the season's public schedule (5) · F who sees it and the clear-up (3).
+
+**Left out:** the ended page (no Everyone event on dev has ended; the tests hold it), an event over several days on the schedule (tests), a plan without Events (tests), a tournament refused "events" as its address (tests), the club's own web address (UAT Rep Club has none; tests).
+
+**Owner calls (open):** 1 an event over several days, still on, folds into "Show earlier weeks" (recommend A, as ruled: one row on its first day); 2 a "-2" address tells a visitor an earlier event of that name existed (recommend A, as ruled).
+<!-- /§593 -->

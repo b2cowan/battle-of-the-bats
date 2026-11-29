@@ -199,10 +199,23 @@ describe('E12 — who it reaches', () => {
     assert.match(MIG, /alter table public\.club_event_listings enable row level security;\nrevoke all on public\.club_event_listings from anon, authenticated;/);
     assert.match(MIG, /revoke all on function public\.club_event_listing_set\(uuid, uuid, jsonb, jsonb\) from public, anon, authenticated;/);
   });
-  it('nothing public reads a listing (E11\'s public row is Part 3\'s); only the club\'s events lib reads the table', () => {
+  it('only the public reads named here reach a club event (Part 3 rewrote "nothing public"); only the club\'s events lib reads the table', () => {
     const publicFiles = [...walk('app/[orgSlug]').filter(f => !/\/(admin|coaches)\//.test(f)), ...walk('app/api').filter(f => /\/api\/(public|site|league|tournaments)\//.test(f))]
       .filter(f => /\.(ts|tsx)$/.test(f));
+    // No public file reads the events lib itself, or the table: each comes through the one public door
+    // (lib/club-event-public-server.ts), which asks the club's page rule and the 'public' audience.
     for (const f of publicFiles) assert.doesNotMatch(read(f), /readListedEvents|club_event_listings|club-events-server/, f);
+    // Part 3 Session 2: exactly these public files come through that door — the event's own page, its card and the house
+    // league season schedule's row (E11). A new public reader is a decision: name it here.
+    const doorUsers = publicFiles.filter(f => /club-event-public-server/.test(read(f))).sort();
+    assert.deepEqual(doorUsers, [
+      'app/[orgSlug]/events/[eventSlug]/opengraph-image.tsx',
+      'app/[orgSlug]/events/[eventSlug]/page.tsx',
+      'app/[orgSlug]/league/[seasonSlug]/schedule/page.tsx',
+    ]);
+    const door = code('lib/club-event-public-server.ts');
+    assert.match(door, /readListedEvents\(org\.id, \{ kind: 'league', seasonId, divisionId \}, 'public'\)/, 'the season row is the families\' read, public audience');
+    assert.match(door, /if \(publicClubRefusal\(org, 'events'\)\) return \[\];/, 'the season row asks the club\'s page rule first');
     for (const f of ['lib/public-team-schedule.ts', 'lib/club-games-read.ts', 'lib/league-game-changes-server.ts', 'lib/team-two-pages-server.ts', 'lib/family-view.ts']) {
       assert.doesNotMatch(read(f), /readListedEvents|club_event_listings/, f);
     }

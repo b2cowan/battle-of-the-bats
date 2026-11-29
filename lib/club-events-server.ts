@@ -9,7 +9,7 @@ import 'server-only';
  * writes the Audit log (ask 14).
  */
 import { supabaseAdmin } from './supabase-admin';
-import { fetchAll } from './supabase-paging';
+import { fetchAll, fetchAllIn } from './supabase-paging';
 import { isUuid } from './utils';
 import { checkEventDraft, clockOf, type ClubEvent, type ClubEventDraft, type ClubEventKind, type EventFieldErrors } from './club-events';
 import { EVENTS_WORDS as W } from './club-events-words';
@@ -20,6 +20,9 @@ import { effectiveOrgFactsById } from './entitlement-grants';
 import { isLiveLeagueSeasonStatus } from './family-link-reach';
 import { getActiveRepProgramYear } from './db';
 import { orgDayKey } from './timezone';
+import { eventPagePath, isEventSlug, publicEventState } from './club-event-public';
+import { publicClubRefusal } from './public-club-access';
+import type { Organization } from './types';
 
 type Row = {
   id: string; name: string; kind: ClubEventKind; starts_on: string; ends_on: string; all_day: boolean;
@@ -437,4 +440,59 @@ export async function readListedEvents(orgId: string, team: ListedTeam, audience
       location: e.location, locationAddress: e.locationAddress, shownTo: e.shownTo, about: e.about, cancelled: !!e.cancelledAt,
       clubName: gate.clubName,
     }));
+}
+
+// ── Part 3: the event's public address (mig 568) and the public reads ───────────────────────────────────────────────────
+// Board Ready Stage 5 Part 3 Session 2 (Session 1 rulings 2–4 and 7). The address is made by the database the first time an
+// event is Everyone and never changed; it decides nothing about who may see the event. Every public read below asks the
+// club's page rule (`publicClubRefusal(…, 'events')`: the site, the plan's Events, the hold) and `eventReaches(…, 'public')`
+// itself, every time.
+
+/** Each event's public page inside the club's site (`/events/{slug}`), by event id. A Club staff event never Everyone has none.
+ *  No gate of its own: a caller has asked Events first (the admin's `requireEvents`, the season row's page rule). */
+export async function readEventPagePaths(orgId: string, eventIds: readonly string[]): Promise<Map<string, string>> {
+  const rows = await fetchAllIn<{ event_id: string; slug: string }>(eventIds.filter(isUuid), (chunk, a, b) => supabaseAdmin
+    .from('club_event_addresses').select('event_id, slug').eq('org_id', orgId).in('event_id', chunk).order('slug').range(a, b));
+  return new Map(rows.map(r => [r.event_id, eventPagePath(r.slug)]));
+}
+
+/**
+ * THE EVENT PAGE'S READ (ruling 3): the event at this address, when the club's page rule opens its events and it is an
+ * Everyone event (`eventReaches`, 'public'). Null for every address that shows nothing — a Club staff event, a deleted one,
+ * an unknown one, a plan without Events, the hold — so the page answers all five with the same page-not-found and an
+ * address tells no one a staff event exists. `org` is the club as the page door read it (grants applied). Nothing about
+ * who signed up is read.
+ */
+export async function readPublicEvent(org: Organization, slug: string): Promise<ClubEvent | null> {
+  if (publicClubRefusal(org, 'events') || !isEventSlug(slug)) return null;
+  const { data, error } = await supabaseAdmin.from('club_event_addresses').select(`event:club_events!inner(${COLUMNS})`)
+    // The event is the address's club's own too: the tenant wall on both rows, never assumed from the trigger.
+    .eq('org_id', org.id).eq('event.org_id', org.id).eq('slug', slug).maybeSingle();
+  if (error) throw error;
+  const row = (data as { event?: Row | Row[] | null } | null)?.event;
+  const event = Array.isArray(row) ? row[0] : row;
+  return event && eventReaches({ shownTo: event.shown_to }, 'public') ? mapRow(event) : null;
+}
+
+/**
+ * The sitemap's events (ruling 4): for each club given, the address of every Everyone event still coming and not cancelled.
+ * The caller has asked each club's page rule (`publicClubRefusal(…, 'events')`); the database narrows the rows and the page's
+ * own rules (`eventReaches`, `publicEventState`) decide each, so the sitemap and the page cannot disagree.
+ */
+export async function readSearchableEventAddresses(orgIds: readonly string[], today: string): Promise<Map<string, string[]>> {
+  type Hit = { org_id: string; slug: string; event: { org_id: string; shown_to: ClubEvent['shownTo']; ends_on: string; cancelled_at: string | null } };
+  const rows = await fetchAllIn<Hit>(orgIds.filter(isUuid), (chunk, a, b) => supabaseAdmin.from('club_event_addresses')
+    .select('org_id, slug, event:club_events!inner(org_id, shown_to, ends_on, cancelled_at)').in('org_id', chunk)
+    .eq('event.shown_to', 'everyone').is('event.cancelled_at', null).gte('event.ends_on', today)
+    .order('org_id').order('slug').range(a, b));
+  const out = new Map<string, string[]>();
+  for (const r of rows) {
+    // The event is the address's club's own (the tenant wall on both rows).
+    if (r.event.org_id !== r.org_id) continue;
+    const e = { shownTo: r.event.shown_to, endsOn: r.event.ends_on, cancelledAt: r.event.cancelled_at };
+    if (!eventReaches(e, 'public') || publicEventState(e, today) !== 'coming') continue;
+    const slugs = out.get(r.org_id);
+    if (slugs) slugs.push(r.slug); else out.set(r.org_id, [r.slug]);
+  }
+  return out;
 }

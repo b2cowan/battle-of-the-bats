@@ -25,6 +25,12 @@
 > - **Session 4:** Part 3's own policy version dated after 2027-01-11 (not Club website Stage 3's), in force before the flip; recount
 >   production's Everyone events and stop on any.
 > - Walks §589 and §591's seven calls were ruled A first; §589 call 1 was built in Session 1's chat.
+>
+> **Session 2 BUILT on dev 2026-11-29** (walk §593, https://claude.ai/artifact/517fRdHMe1WaecTCTgRs2d; plan § "Part 3 Session 2 built").
+> Migration **568** (the address store) on dev; the production order is now **556, 562, 565, 568**. What Session 3 inherits: the event
+> page (`ClubEventPageView`) has no sign-up box yet (its Full and Closed frames are Session 3's), the public door is
+> `lib/club-event-public-server.ts` (the listing test names every public file that may use it), and the Open now row (E5) is still
+> to build with the sign-up.
 
 ## What a club gets
 

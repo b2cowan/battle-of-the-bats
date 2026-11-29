@@ -1802,6 +1802,43 @@ Shown to (recommended as a required choice rather than `/legal`'s first option, 
 clean-up for event sign-ups before the first is taken; Part 3's own policy version dated after 2027-01-11. Walk §589 and §591's seven owner
 calls were ruled first (all A; §589 call 1 built in this chat).
 
+**Part 3 Session 2 BUILT on dev 2026-11-29** (build prompt `BOARD_READY_STAGE5_P3_BUILD_PROMPT.md` Session 2) to rulings 2, 3, 4, 7 and 8 and
+the drawing's tabs 1–4 and 9; owner walk **§593** (https://claude.ai/artifact/517fRdHMe1WaecTCTgRs2d, `BOARD_READY_STAGE5_P3_S2_WALK.html`, 6
+walks, 27 boxes, two owner calls). The owner's four calls before building (2026-11-29, all as recommended): apply 568 to dev; edit only this
+work's lines in files other sessions hold; a cancelled event row looks as a cancelled game does (greyed with the Cancelled pill; ruling 7 said
+"struck", and a cancelled game is not struck); no event row in a division whose schedule isn't published. What was built:
+- **The address (ruling 2):** migration **568** (`club_event_addresses`): made by a trigger the first time an event is Everyone (insert, or
+  Shown to changed), `{name}-{year}` with "-2" for a second, never changed; a deleted event's row stays as `gone-{hash}` so the address is
+  never reissued and its words don't outlive it (/legal SHOULD, owner "yes, both, re-apply"); the words spell out ß/æ/œ and drop every
+  accent (NFKD). Applied to dev, re-applied after `/legal` and `/review`. Production step in `MANUAL_PROD_STEPS.json`: **556, 562, 565, then
+  568, before the promote**. "events" is a club-site section (`ORG_PUBLIC_SECTIONS`, the club's own host's list). Tournament create, clone and
+  a changed address refuse every section word ("Your club's site already uses this public link. Choose a different one."); a tournament
+  keeps saving an unchanged address (none holds a section word on dev or production, counted 2026-11-29).
+- **The page (ruling 3):** `/{club}/events/{slug}` in the club's frame, no tab lit: the day over the time, the name, About, the place with
+  Directions, "Questions? Email the club at …". Cancelled keeps the page under "Cancelled. {club} cancelled this event."; from the day after
+  the last day only "This event has ended" with one door home. A Club staff, deleted or unknown address, a plan without Events and the hold
+  are the club site's page-not-found, identical, as is `/{club}/events` itself (no list until News). Full and Closed come with Session 3's
+  sign-up. One public door, `lib/club-event-public-server.ts`: the club's page rule (`publicClubRefusal(…, 'events')`, which carries the
+  hold) and `eventReaches(…, 'public')` (a new audience, Everyone only; Part 5's link-only events join it).
+- **Share and search (ruling 4):** the shipped club card with the event's name over "Sat, Jun 26, 2027 · {club}"; the preview line "{day} at
+  {place}"; coming events in the sitemap and indexed, cancelled, ended and not-found pages not; the card is on Club website 3F's guard list.
+- **The admin (rulings 2, 8, /legal):** the event page's Public page fact with Copy link (the club's own web address while handed out),
+  "None. A Club staff event isn't on your public site." otherwise; Shown to opens with neither picked; Name's helper.
+- **E11 (ruling 7):** the public season schedule lists an Everyone event listed on the division as one "Club event" row on its first day,
+  among the games by time, opening its page; a week holding only an event gets its heading. **Said out loud:** the season page reads games
+  through the house league's own public rule (`publicSeasonGames`), not the club home's games read, so the row joins beside it through the
+  families' listing read with the public audience, never a copy.
+- **Reviews:** `/legal` (`docs/agents/legal/BOARD_READY_STAGE5_P3_S2_BUILD_RECHECK.md`: every condition holds, one SHOULD applied); one
+  `/marketing` pass (the tournament refusal reworded to the field's own words); `/simplify` (one public door, the shared public-link rule,
+  fewer reads); `/review` (four lenses; fixed: an unchanged tournament address refused on every settings save, the sitemap failing whole on
+  an events error, the event row's club checked as well as the address's, a preview club's card words, focus on a missing Shown to,
+  `/{club}/events` outside the club's frame). The 390 render (`.probe/ux-390-stage5p3.mjs`): no sideways scroll, every new tap target 44.
+  Probe `.probe/stage5-p3-address-steps.sql` (10/10, rolled back). Tests: `tests/unit/board-ready-stage5-p3-public.test.ts`; the listing
+  test rewritten to "only the public reads named here".
+- **Left as they stand:** the rendered layout check could not run (its saved sign-ins expired; the repair signs everyone out); an event over
+  several days sits on its first day, so it can fold into "Show earlier weeks" while it is still on (walk call 1); a "-2" address tells a
+  visitor an earlier event of that name existed (walk call 2).
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·

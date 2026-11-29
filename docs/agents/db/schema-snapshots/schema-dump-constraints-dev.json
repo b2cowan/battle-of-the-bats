@@ -1140,6 +1140,46 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_event_addresses",
+    "constraint_name": "club_event_addresses_event_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "event_id",
+    "foreign_table": "club_events",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_addresses",
+    "constraint_name": "club_event_addresses_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_addresses",
+    "constraint_name": "club_event_addresses_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "org_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_event_addresses",
+    "constraint_name": "club_event_addresses_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "slug",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
     "table_name": "club_event_listings",
     "constraint_name": "club_event_listings_division_id_fkey",
     "constraint_type": "FOREIGN KEY",

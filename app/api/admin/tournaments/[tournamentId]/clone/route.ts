@@ -9,7 +9,8 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
 import { slotsInUseRefusal } from '@/lib/tournament-status-words';
 import { hasFiniteSlots, readSlotHolders, visibleHolder } from '@/lib/tournament-slot';
-import { nameTakenRefusal, sameTournamentName } from '@/lib/tournament-name';
+import { nameTakenRefusal, sameTournamentName, SECTION_WORD_REFUSAL } from '@/lib/tournament-name';
+import { isClubSectionWord } from '@/lib/consumer-routes';
 import { tournamentToday } from '@/lib/timezone';
 
 type RouteParams = { params: Promise<{ tournamentId: string }> };
@@ -213,6 +214,7 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
 
   if (!name) return json({ error: 'Tournament name is required.' }, 400);
   if (!slug || !SLUG_RE.test(slug)) return json({ error: 'Tournament URL must contain lowercase letters, numbers, and hyphens.' }, 400);
+  if (isClubSectionWord(slug)) return json({ error: SECTION_WORD_REFUSAL }, 409);
   if (!Number.isInteger(year) || year < 2000 || year > 2100) return json({ error: 'Choose a valid tournament year.' }, 400);
   if (startDate === undefined || endDate === undefined) return json({ error: 'Tournament dates must use YYYY-MM-DD format.' }, 400);
   if (startDate && endDate && endDate < startDate) return json({ error: 'End date cannot be before start date.' }, 400);

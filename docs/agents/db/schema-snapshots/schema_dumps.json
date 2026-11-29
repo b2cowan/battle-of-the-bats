@@ -3053,6 +3053,42 @@
         "column_default": "now()"
       },
       {
+        "table_name": "club_event_addresses",
+        "pos": 1,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_addresses",
+        "pos": 2,
+        "column_name": "slug",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_addresses",
+        "pos": 3,
+        "column_name": "event_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_addresses",
+        "pos": 4,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "club_event_listings",
         "pos": 1,
         "column_name": "id",
@@ -37356,6 +37392,20 @@
         "constraint_name": "child_match_rejections_rejected_by_fkey"
       },
       {
+        "table_name": "club_event_addresses",
+        "column_name": "event_id",
+        "foreign_table": "club_events",
+        "foreign_column": "id",
+        "constraint_name": "club_event_addresses_event_id_fkey"
+      },
+      {
+        "table_name": "club_event_addresses",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_event_addresses_org_id_fkey"
+      },
+      {
         "table_name": "club_event_listings",
         "column_name": "division_id",
         "foreign_table": "league_divisions",
@@ -44760,6 +44810,16 @@
         "indexdef": "CREATE UNIQUE INDEX child_match_rejections_pkey ON public.child_match_rejections USING btree (id)"
       },
       {
+        "tablename": "club_event_addresses",
+        "indexname": "club_event_addresses_one_per_event",
+        "indexdef": "CREATE UNIQUE INDEX club_event_addresses_one_per_event ON public.club_event_addresses USING btree (event_id) WHERE (event_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_event_addresses",
+        "indexname": "club_event_addresses_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_event_addresses_pkey ON public.club_event_addresses USING btree (org_id, slug)"
+      },
+      {
         "tablename": "club_event_listings",
         "indexname": "club_event_listings_division_idx",
         "indexdef": "CREATE INDEX club_event_listings_division_idx ON public.club_event_listings USING btree (division_id) WHERE (division_id IS NOT NULL)"
@@ -52003,6 +52063,18 @@
       {
         "kind": "RLS",
         "table_name": "child_match_rejections",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_addresses",
+        "detail": "club_event_addresses_slug_shape",
+        "check_clause": "((slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text) AND (length(slug) <= 100))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_event_addresses",
         "detail": "ENABLED",
         "check_clause": null
       },

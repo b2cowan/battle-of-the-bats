@@ -9,7 +9,8 @@ import { copyLibraryVenue, copyPastVenue, createTournamentVenue } from '@/lib/to
 import { FACILITY_TYPES, type FacilityType } from '@/lib/types';
 import { hasFiniteSlots, readSlotHolders, visibleHolder } from '@/lib/tournament-slot';
 import { slotsInUseRefusal } from '@/lib/tournament-status-words';
-import { nameTakenRefusal, sameTournamentName } from '@/lib/tournament-name';
+import { nameTakenRefusal, sameTournamentName, SECTION_WORD_REFUSAL } from '@/lib/tournament-name';
+import { isClubSectionWord } from '@/lib/consumer-routes';
 import { runsInviteOnlyEvents } from '@/lib/invite-only-event';
 
 type DivisionAgeConfig = {
@@ -198,6 +199,7 @@ export const POST = withObservability(async (req: Request) => {
     if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
       return Response.json({ error: 'Tournament URL must contain lowercase letters, numbers, and hyphens.' }, { status: 400 });
     }
+    if (isClubSectionWord(slug)) return Response.json({ error: SECTION_WORD_REFUSAL }, { status: 409 });
 
     if (endDate && !startDate) {
       return Response.json({ error: 'Choose a start date before setting an end date.' }, { status: 400 });

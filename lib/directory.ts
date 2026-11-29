@@ -7,7 +7,8 @@ import { provinceName, isProvinceCode } from '@/lib/canadian-provinces';
 import { tournamentToday } from '@/lib/timezone';
 import { isOrgHomeRealDestination } from '@/lib/module-entitlements';
 import type { Organization } from '@/lib/types';
-import { clubTeamsAddress } from '@/lib/public-club-access';
+import { clubTeamsAddress, publicClubRefusal, type PublicClubAccessOrg } from '@/lib/public-club-access';
+import { readSearchableEventAddresses } from '@/lib/club-events-server';
 import { readTryoutsForClubs } from '@/lib/club-tryouts';
 import { clubSitemapPaths } from '@/lib/club-share';
 import { isListedTryout } from '@/lib/tryout-season';
@@ -516,21 +517,28 @@ export async function getClubPageSitemapEntries(): Promise<{ href: string }[]> {
   ).limit(SCAN_CEILING);
   if (error) throw error;
   const factsById = await effectiveOrgFacts((orgRows ?? []) as DoorRow[]);
-  const clubs = (orgRows ?? []).filter(o => {
-    try {
-      const f = factsById.get(o.id)!;
-      return clubTeamsAddress({
-        isPublic: o.is_public === true,
-        planId: f.planId,
-        subscriptionStatus: f.subscriptionStatus,
-        enabledAddons: f.enabledAddons,
-        accountKind: o.account_kind,
-      } as Parameters<typeof clubTeamsAddress>[0]) === 'teams-page';
-    } catch {
-      return false;
-    }
-  });
-  if (!clubs.length) return [];
+  const accessOf = (o: NonNullable<typeof orgRows>[number]): PublicClubAccessOrg => {
+    const f = factsById.get(o.id)!;
+    return {
+      isPublic: o.is_public === true,
+      planId: f.planId,
+      subscriptionStatus: f.subscriptionStatus,
+      enabledAddons: f.enabledAddons,
+      accountKind: o.account_kind,
+    } as PublicClubAccessOrg;
+  };
+  const asks = (o: NonNullable<typeof orgRows>[number], rule: (a: PublicClubAccessOrg) => boolean) => {
+    try { return rule(accessOf(o)); } catch { return false; }
+  };
+  const clubs = (orgRows ?? []).filter(o => asks(o, a => clubTeamsAddress(a) === 'teams-page'));
+  // Board Ready Stage 5 Part 3 ruling 4: each coming Everyone event's page, for every club whose page rule opens its events
+  // (the plan's Events, the hold included) — the event page's own question, so the sitemap and the page cannot disagree.
+  const eventClubs = (orgRows ?? []).filter(o => asks(o, a => publicClubRefusal(a, 'events') === null));
+  if (!clubs.length && !eventClubs.length) return [];
+  const today = tournamentToday();
+  // Independent of the teams read below: started first, awaited with the tryouts.
+  // A failed events read lists no events and never takes the club's other pages out of the sitemap with it.
+  const eventsRead = readSearchableEventAddresses(eventClubs.map(o => o.id), today).catch(() => new Map<string, string[]>());
 
   // In slices (an `.in()` list is a URL), each read to its end (the database answers at most 1000 rows at a time).
   const teamRows: { org_id: string; slug: string; name: string }[] = [];
@@ -550,19 +558,19 @@ export async function getClubPageSitemapEntries(): Promise<{ href: string }[]> {
     }
   }
 
-  const today = tournamentToday();
-  const tryoutsByClub = await readTryoutsForClubs(clubs.map(o => o.id), today);
+  const [tryoutsByClub, eventsByClub] = await Promise.all([readTryoutsForClubs(clubs.map(o => o.id), today), eventsRead]);
   const teamsByClub = new Map<string, { slug: string; name: string }[]>();
   for (const t of teamRows) teamsByClub.set(t.org_id, [...(teamsByClub.get(t.org_id) ?? []), t]);
-  return clubs.flatMap(o => {
+  // Each read holds only the clubs it was asked for, so one pass over both lists asks each its own.
+  const listed = new Map([...clubs, ...eventClubs].map(o => [o.id, o]));
+  return [...listed.values()].flatMap(o => {
     const tryouts = tryoutsByClub.get(o.id) ?? [];
     return clubSitemapPaths({
       orgSlug: o.slug,
-      teamSlugs: (teamsByClub.get(o.id) ?? [])
-        .sort((a, b) => a.name.localeCompare(b.name, 'en-CA', { numeric: true }))
-        .map(t => t.slug),
+      teamSlugs: (teamsByClub.get(o.id) ?? []).sort((a, b) => a.name.localeCompare(b.name, 'en-CA', { numeric: true })).map(t => t.slug),
       openTryoutSlugs: tryouts.filter(t => t.standing.state === 'open').map(t => t.slug),
       tryoutsPage: tryouts.some(t => isListedTryout(t.standing, today)),
+      eventSlugs: eventsByClub.get(o.id) ?? [],
     });
   }).map(href => ({ href }));
 }

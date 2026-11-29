@@ -64,7 +64,10 @@ const ORG_OPERATOR_SECTIONS = ['admin', 'check-in', 'coaches', 'official', 'scor
 
 /** Fan-facing org pages — the org's own public site. */
 const ORG_PUBLIC_SECTIONS = [
-  'about', 'archives', 'league', 'news', 'register', 'results', 'rules', 'schedule', 'standings', 'teams', 'tournaments',
+  'about', 'archives',
+  // A club event's own page (Board Ready Stage 5 Part 3, ruling 2): /{org}/events/{name}-{year}, the club's frame, no tab lit.
+  'events',
+  'league', 'news', 'register', 'results', 'rules', 'schedule', 'standings', 'teams', 'tournaments',
   'tryouts',
   // A business's sponsorship link (Board Ready Stage 6 Part 2): /{org}/sponsorship/{token}, the club's frame, no-index.
   'sponsorship',
@@ -73,6 +76,16 @@ const ORG_PUBLIC_SECTIONS = [
 const ORG_OPERATOR_SECTION_SET = new Set<string>(ORG_OPERATOR_SECTIONS);
 const ORG_PUBLIC_SECTION_SET = new Set<string>(ORG_PUBLIC_SECTIONS);
 const ORG_STATIC_SECTIONS = new Set<string>([...ORG_OPERATOR_SECTIONS, ...ORG_PUBLIC_SECTIONS]);
+
+/**
+ * Is this word one of the club's own sections (Board Ready Stage 5 Part 3, ruling 2: "a tournament can no longer take any
+ * section word as its name")? Next resolves these before `[tournamentSlug]`, so a tournament at `/{org}/events` (or teams,
+ * news, admin …) could never be reached. Every tournament address write asks it: create, clone, a changed address and the
+ * address check.
+ */
+export function isClubSectionWord(slug: string): boolean {
+  return ORG_STATIC_SECTIONS.has(slug.trim().toLowerCase());
+}
 
 /**
  * Segment a pathname and apply the "could this even be an org route?" guard, ONCE. Returns null for

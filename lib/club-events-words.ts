@@ -73,6 +73,12 @@ export const EVENTS_WORDS = {
     // copy (Close a place's hint says so), so it is never quoted here (walk §589 call 1, ruled A 2026-11-28, /legal).
     closed: (place: string | null, when: string) => `${place ? `${place} is` : 'Every place is'} closed ${when}.`,
     closedStays: 'The event stays as it is until you change it.',
+    // Part 3 Session 2 (drawing tab 1, ruling 2): the event's public address, with Copy link.
+    publicPage: 'Public page',
+    copyLink: 'Copy link',
+    copied: 'Copied',
+    publicPageHint: 'Anyone with the link can open it, even before your site lists it.',
+    publicPageNone: 'None. A Club staff event isn’t on your public site.',
     /** (not drawn) An address to an event that is not this club's, or was deleted. */
     gone: 'This event isn’t here any more.',
     goneBack: 'Back to Events',
@@ -81,6 +87,8 @@ export const EVENTS_WORDS = {
     addTitle: 'Add an event',
     eyebrow: 'Event',
     name: 'Name',
+    // Part 3 Session 1 ruling 4 (/legal MUST-FIX): the name is public (the page, its card, the sitemap and the address).
+    nameHint: 'This name is public. Don’t use a child’s name.',
     kind: 'Kind',
     day: 'Day',
     firstDay: 'First day',

@@ -20,7 +20,7 @@ import type { Organization } from './types';
  */
 
 /** Which kind of club page is asking. `teams` covers the team page, its calendar and every tryout address. */
-export type PublicClubPage = 'home' | 'teams' | 'league' | 'tournaments' | 'archives' | 'about' | 'sponsorship';
+export type PublicClubPage = 'home' | 'teams' | 'league' | 'tournaments' | 'archives' | 'about' | 'sponsorship' | 'events';
 
 /**
  * What each page needs the plan to carry. The home needs nothing beyond the switch: a tournament-only org without the
@@ -38,6 +38,9 @@ const PAGE_MODULE: Record<PublicClubPage, Capability | null> = {
   // A business's sponsorship link (Board Ready Stage 6 Part 2): the plan's Sponsorships, never the public site's switch —
   // it is a bearer link to one deal's offer and invoice, like a pay link, not a page of the club's site.
   sponsorship: 'module_sponsorships',
+  // A club event's own page (Board Ready Stage 5 Part 3): the plan's Events, which carries the release hold
+  // (planCarriesModule, lib/events-open.ts), so a held or unbought Events is the club's page-not-found.
+  events: 'module_events',
 };
 
 export type PublicClubAccessOrg = Pick<Organization,

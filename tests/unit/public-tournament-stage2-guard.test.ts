@@ -41,7 +41,10 @@ const FRAME_ONLY_USERS = ['components/public/TournamentOverview.tsx', 'component
   'app/[orgSlug]/league/[seasonSlug]/schedule/page.tsx', 'app/[orgSlug]/archives/[archiveId]/page.tsx',
   // Club Website Stage 1 (G8 · A): the club home's games part draws the stacked game row and the heading row, drawn only
   // by ClubSiteHome inside the club frame.
-  'components/public/ClubGamesPart.tsx'];
+  'components/public/ClubGamesPart.tsx',
+  // Board Ready Stage 5 Part 3 (E11): a club event's row on the house league Schedule wears the games' Cancelled pill; it is
+  // drawn only by that Schedule, inside the club frame.
+  'components/public/ClubEventScheduleRow.tsx'];
 
 describe('the shared parts render only inside the new frame', () => {
   it('no page or component outside the guarded frame bodies imports them', () => {

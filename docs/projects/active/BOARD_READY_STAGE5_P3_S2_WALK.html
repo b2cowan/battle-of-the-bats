@@ -1,0 +1,538 @@
+<title>Walk §593 · The event’s own page and the season row</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.step a { color: var(--accent); font-weight: 600; }
+.step code { overflow-wrap: anywhere; }
+.signin a { color: var(--accent); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Board Ready Stage 5 · Part 3 · Session 2 · walk §593</span>
+    <h1>The event’s own page, and the Club event row on the season’s schedule</h1>
+    <p class="lead">One purpose: every event shown to Everyone has a public page at an address that never changes, and an event listed on a house league season shows on that season’s public schedule, while a Club staff event shows nowhere. 6 walks, 27 steps. 2 owner calls.</p>
+    <p class="lead">Written Nov 29, 2026. It runs on this computer (dev data). Events is held on production and on staging until Part 3 Session 4, so it shows only here.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code>, <b>this computer</b>. Every password is <code>UATPassword2026!</code>.</dd>
+      <dt>Owner</dt><dd><code>uat-club-owner@uat-rep-club.local</code> · UAT Rep Club (Club plan).</dd>
+      <dt>Registrar</dt><dd><code>uat-club-registrar@uat-rep-club.local</code> (Events on by default).</dd>
+      <dt>Visitor</dt><dd>Nobody: a private (incognito) window of the same browser.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer</b> at the address above (restarted after this build).</li>
+      <li>UAT Rep Club has <b>Year-end banquet</b> (Everyone, Sat, Jun 26, 2027, Lions Park), <b>AGM 2027</b> (Club staff) and <b>Walk opening day</b> (Everyone, cancelled).</li>
+      <li><b>2026 Fall House League</b> runs Oct 28, 2026 to Jan 5, 2027; its <b>R1 Walk</b> schedule is published, <b>U9 Rookie</b>’s is not.</li>
+      <li>Do the walks in order: walk A makes the picnic, walk F deletes it. Nothing here sends an email.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls</h2>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "stage5-p3-s2-public-page-v1";
+  var PAGE = "Board Ready Stage 5 Part 3 Session 2 · The event’s own page and the season row (walk §593)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "The event’s address, in Events",
+  "job": "The owner · UAT Rep Club",
+  "forText": "Every event shown to Everyone has a public page; the event’s page in Events gives its address with Copy link, and the Add window asks who it is shown to.",
+  "passes": "Public page with the address and Copy link on an Everyone event, “None…” on a Club staff one; Shown to opens with nothing picked; the Name helper; the new event gets its own address.",
+  "notIn": "The address on the club’s own web address (UAT Rep Club has none; the tests hold it).",
+  "who": "The owner.",
+  "where": "Events.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Sign in as <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code>. Open <b>Events</b> and press <b>Year-end banquet</b>.",
+    "s": "Its card ends with <b>Public page</b>: <b>localhost:3000/uat-rep-club/events/year-end-banquet-2027</b>, a <b>Copy link</b> button, and under them “Anyone with the link can open it, even before your site lists it.” <b>Stop if Public page is missing.</b>"
+   },
+   {
+    "d": "Press <b>Copy link</b>.",
+    "s": "The button reads <b>Copied</b> for a moment."
+   },
+   {
+    "d": "Go back to <b>Events</b> and press <b>AGM 2027</b> (a Club staff event).",
+    "s": "Its <b>Public page</b> reads “None. A Club staff event isn’t on your public site.” and has no button."
+   },
+   {
+    "d": "Go back to <b>Events</b> and press <b>+ Add an event</b>.",
+    "s": "Under <b>Name</b>: “This name is public. Don’t use a child’s name.” <b>Shown to</b> has neither Everyone nor Club staff picked."
+   },
+   {
+    "d": "Type <b>Walk family picnic</b> in Name. Day <b>Sat, Dec 12, 2026</b>. Time <b>6:00 p.m.</b> Where <b>Kinsmen Park</b>. Leave Shown to empty and press <b>Add event</b>.",
+    "s": "Nothing is added. Under Shown to: “Choose who it’s shown to.” and the window moves to it."
+   },
+   {
+    "stop": true,
+    "d": "Pick <b>Everyone</b>. In <b>ALSO ON THESE SCHEDULES</b> tick <b>2026 Fall House League</b> (Divisions <b>All</b>). Press <b>Add event</b>.",
+    "s": "The event’s page with <b>Event added.</b> Public page reads <b>localhost:3000/uat-rep-club/events/walk-family-picnic-2026</b>; Listed on <b>2026 Fall House League, all divisions</b>. <b>Stop if the address is different.</b>"
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "The page anyone can open",
+  "job": "A visitor, signed out",
+  "forText": "The event’s address opens one page in the club’s frame; a cancelled event says so; an address that shows nothing is the club site’s page-not-found.",
+  "passes": "When, the name, the place with Directions and the club’s contact line; no tab lit; nothing about who is coming; the same not-found page for every address that shows nothing.",
+  "notIn": "The ended page (no Everyone event on dev has ended; the tests hold “This event has ended” from the day after the last day).",
+  "who": "Nobody signed in: a private (incognito) window.",
+  "where": "The club’s public site.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Open a private window and go to <code>http://localhost:3000/uat-rep-club/events/year-end-banquet-2027</code>.",
+    "s": "UAT Rep Club’s bar and tabs, no tab underlined. <b>Sat, Jun 26, 2027</b> over <b>6:00–10:00 p.m.</b>, then <b>Year-end banquet</b>, then <b>Lions Park</b> / 41 Lions Park Dr with Directions, then “Questions? Email the club at info@uat-rep-club.local” with Copy. No list of people."
+   },
+   {
+    "d": "Press <b>Directions</b> (the arrow).",
+    "s": "A map opens in a new tab at 41 Lions Park Dr."
+   },
+   {
+    "d": "Narrow the window to phone width (drag its edge, or use the browser’s device view).",
+    "s": "The same page, stacked: Directions is the arrow alone, nothing runs off the side."
+   },
+   {
+    "d": "Go to <code>http://localhost:3000/uat-rep-club/events/walk-opening-day-2026</code>.",
+    "s": "At the top, a card with a red edge: “Cancelled. UAT Rep Club cancelled this event.” The event’s day, name and place stay under it."
+   },
+   {
+    "d": "Go to <code>http://localhost:3000/uat-rep-club/events/no-such-event-2027</code>.",
+    "s": "<b>We couldn’t find that page</b>, “The link may be old, or the page may have moved.”, and <b>UAT Rep Club home</b>, inside the club’s bar."
+   },
+   {
+    "d": "Go to <code>http://localhost:3000/uat-rep-club/events</code>.",
+    "s": "The same <b>We couldn’t find that page</b> page."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "An address that never changes",
+  "job": "The owner, then the visitor",
+  "forText": "A rename keeps the address; switching to Club staff makes it the page-not-found; switching back brings the same address back.",
+  "passes": "The address survives the rename; a Club staff event’s address looks exactly like an unknown one.",
+  "notIn": "",
+  "who": "The owner (signed-in window) and the visitor (private window).",
+  "where": "Events › Walk family picnic; the private window.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Signed in as the owner, on <b>Walk family picnic</b>, press the pencil and change Name to <b>Walk summer picnic</b>. Press <b>Done editing</b>.",
+    "s": "The page reads <b>Walk summer picnic</b>; Public page still <b>…/events/walk-family-picnic-2026</b>."
+   },
+   {
+    "d": "In the private window go to <code>http://localhost:3000/uat-rep-club/events/walk-family-picnic-2026</code>.",
+    "s": "The page reads <b>Walk summer picnic</b>, Sat, Dec 12, 2026, 6:00 p.m., Kinsmen Park."
+   },
+   {
+    "d": "Owner: press the pencil, pick Shown to <b>Club staff</b>, press <b>Done editing</b>.",
+    "s": "Public page reads “None. A Club staff event isn’t on your public site.”"
+   },
+   {
+    "d": "Private window: reload the picnic’s address.",
+    "s": "The same <b>We couldn’t find that page</b> page as B5, word for word."
+   },
+   {
+    "d": "Owner: press the pencil, pick Shown to <b>Everyone</b>, press <b>Done editing</b>.",
+    "s": "Public page is <b>…/events/walk-family-picnic-2026</b> again (no “-2”)."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "The link preview and search",
+  "job": "Anyone",
+  "forText": "A shared link previews as the club’s card with the event’s name, and the sitemap lists only coming Everyone events.",
+  "passes": "The card shows the club’s colours, the event’s name and the day with the club; the sitemap lists the banquet and the picnic, never the cancelled event.",
+  "notIn": "How a real chat app shows it (the tests hold the page’s title and preview line: “Sat, Jun 26, 2027 at Lions Park”).",
+  "who": "The private window.",
+  "where": "Two addresses.",
+  "steps": [
+   {
+    "d": "Go to <code>http://localhost:3000/uat-rep-club/events/year-end-banquet-2027/opengraph-image</code>.",
+    "s": "A wide card in UAT Rep Club’s colours with its logo, <b>Year-end banquet</b>, and under it <b>Sat, Jun 26, 2027 · UAT Rep Club</b>. No photo."
+   },
+   {
+    "d": "Go to <code>http://localhost:3000/sitemap.xml</code> and search the page for <b>/events/</b>.",
+    "s": "It lists <b>…/events/year-end-banquet-2027</b>, <b>…/events/spring-weekend-2027</b> and <b>…/events/walk-family-picnic-2026</b>, and no <b>walk-opening-day-2026</b> (cancelled)."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "The season’s public schedule",
+  "job": "The visitor, then the owner",
+  "forText": "An Everyone event listed on a house league season is one row in its week on that season’s public schedule, in the tabs it is listed on, only once the division’s schedule is published.",
+  "passes": "A “Club event” row among the games by its time, opening the event’s page; none in a division still a draft; a cancelled event stays, greyed, with the Cancelled pill.",
+  "notIn": "An event over several days (the tests hold one row on the first day reading the run).",
+  "who": "The private window; the owner for the cancel.",
+  "where": "2026 Fall House League › Schedule.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Private window: go to <code>http://localhost:3000/uat-rep-club/league/2026-fall-house-league/schedule</code> and press the <b>R1 Walk</b> tab.",
+    "s": "In the week <b>Dec 7 – 13, 2026</b> (open <b>Show earlier weeks</b> if it is folded), a row: <b>6:00 p.m.</b> over <b>Sat, Dec 12</b>, then <b>Club event</b> / <b>Walk summer picnic</b> / <b>Kinsmen Park</b>, and a <b>›</b> at the right. <b>Stop if there is no row.</b>"
+   },
+   {
+    "d": "Press the row.",
+    "s": "The picnic’s own page opens."
+   },
+   {
+    "d": "Go back and press the <b>U9 Rookie</b> tab.",
+    "s": "Its “schedule is coming” note and no picnic row (that division’s schedule isn’t published)."
+   },
+   {
+    "d": "Owner: on <b>Walk summer picnic</b> press <b>Cancel this event</b>, then <b>Cancel the event</b>.",
+    "s": "The page says <b>Cancelled</b>."
+   },
+   {
+    "d": "Private window: reload the schedule on the <b>R1 Walk</b> tab.",
+    "s": "The picnic row stays, greyed, with a red <b>Cancelled</b> pill, as a cancelled game looks."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "Who sees it, and the clear-up",
+  "job": "The registrar · the owner",
+  "forText": "Anyone who opens Events reads the Public page; a deleted event’s address shows nothing.",
+  "passes": "The registrar sees the same fact; after delete, the picnic’s address is the page-not-found.",
+  "notIn": "A plan without Events (none on dev has an Everyone event; the tests hold that its addresses are page-not-found), and a tournament refused the address “events” (the tests hold every door).",
+  "who": "The registrar, then the owner.",
+  "where": "Events.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Sign out, then sign in as <code>uat-club-registrar@uat-rep-club.local</code> · <code>UATPassword2026!</code>. Open <b>Events › Year-end banquet</b>.",
+    "s": "The same <b>Public page</b> line with <b>Copy link</b>."
+   },
+   {
+    "d": "Sign out, then sign in as <code>uat-club-owner@uat-rep-club.local</code> · <code>UATPassword2026!</code>. Open <b>Events › Walk summer picnic</b>, press <b>Delete this event</b>, then <b>Delete the event</b>.",
+    "s": "<b>Event deleted.</b> on the list."
+   },
+   {
+    "d": "Private window: go to <code>http://localhost:3000/uat-rep-club/events/walk-family-picnic-2026</code>.",
+    "s": "<b>We couldn’t find that page</b>."
+   }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": 1,
+  "q": "An event over several days, still on, in “Show earlier weeks”",
+  "why": "Ruling 7 puts a several-day event on one row on its first day, reading the run. So a camp weekend Fri–Sun, viewed on Monday of the next week, sits in last week, folded behind “Show earlier weeks” while the season schedule opens on this week. As built, it follows the ruling.",
+  "opts": [
+   [
+    "A",
+    "Keep it as ruled (recommended): one row on the first day"
+   ],
+   [
+    "B",
+    "Also show it in each later week it is still running"
+   ]
+  ]
+ },
+ {
+  "id": 2,
+  "q": "What a “-2” in an address tells a visitor",
+  "why": "Ruling 2: a second event of the same name that year gets “-2”, and a deleted event’s address is never reused. So “…/agm-2027-2” tells anyone an earlier “AGM” existed that year (public, deleted, or once public and now Club staff). It never shows that event or anything in it. /review raised it; the fix would be a short random ending instead of “-2”.",
+  "opts": [
+   [
+    "A",
+    "Keep “-2” as ruled (recommended): a readable address, and the name was public once anyway"
+   ],
+   [
+    "B",
+    "A short random ending (“agm-2027-k4p”) for a second of a name"
+   ]
+  ]
+ }
+];
+
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        if (s.opts) {
+          var so = el("div", "opts");
+          s.opts.forEach(function (op) {
+            var lb = el("label"), r = el("input"); r.type = "radio"; r.name = "step-" + id; r.id = "opt-" + id + "-" + op[0]; r.checked = state.choice[id] === op[0];
+            r.addEventListener("change", function () { state.choice[id] = op[0]; save(); refresh(); });
+            lb.appendChild(r); lb.appendChild(el("span", null, op[1])); so.appendChild(lb);
+          });
+          body.appendChild(so);
+        }
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // The owner calls sit in their own section, outside the step count; they are drawn once.
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      c.opts.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "radio"; r.name = "call-" + c.id; r.checked = state.choice[c.id] === op[0];
+        r.addEventListener("change", function () { state.choice[c.id] = op[0]; save(); refresh(); });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], hit = c.opts.filter(function (o) { return o[0] === a; })[0];
+      lines.push("  Call " + c.id + " (" + c.q + "): " + (hit ? hit[0] + " — " + hit[1] : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) {
+      lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d.replace(/<br><code>[^<]*<\/code>/g, "")));
+      if (s.opts) { var a = state.choice[sid(w, i)], hit = s.opts.filter(function (o) { return o[0] === a; })[0]; lines.push("      Answer: " + (hit ? hit[1] : "NOT ANSWERED")); }
+    });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary)).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderCalls();
+  render();
+})();
+</script>

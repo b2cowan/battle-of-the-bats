@@ -570,6 +570,16 @@
     "indexdef": "CREATE UNIQUE INDEX child_match_rejections_pkey ON public.child_match_rejections USING btree (id)"
   },
   {
+    "tablename": "club_event_addresses",
+    "indexname": "club_event_addresses_one_per_event",
+    "indexdef": "CREATE UNIQUE INDEX club_event_addresses_one_per_event ON public.club_event_addresses USING btree (event_id) WHERE (event_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_addresses",
+    "indexname": "club_event_addresses_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_addresses_pkey ON public.club_event_addresses USING btree (org_id, slug)"
+  },
+  {
     "tablename": "club_event_listings",
     "indexname": "club_event_listings_division_idx",
     "indexdef": "CREATE INDEX club_event_listings_division_idx ON public.club_event_listings USING btree (division_id) WHERE (division_id IS NOT NULL)"

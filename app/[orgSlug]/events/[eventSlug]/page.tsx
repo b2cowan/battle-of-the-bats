@@ -1,0 +1,62 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { forwardToOwnAddress } from '@/lib/club-forward';
+import { requirePublicClubPage } from '@/lib/public-club-page';
+import { clubPageMetadata, getClubSiteContent } from '@/lib/club-page-meta';
+import { orgLinks } from '@/lib/org-links';
+import { tournamentToday } from '@/lib/timezone';
+import { readClubEventPage } from '@/lib/club-event-public-server';
+import { PUBLIC_EVENT_WORDS, eventIsSearchable, eventPreviewLine, publicEventState } from '@/lib/club-event-public';
+import { eventCard, shareCardPath } from '@/lib/club-share';
+import ClubEventPageView, { ClubEventEndedView } from '@/components/public/ClubEventPageView';
+
+export const dynamic = 'force-dynamic';
+
+type Params = { params: Promise<{ orgSlug: string; eventSlug: string }> };
+
+/**
+ * The tab, the link preview and search (Session 1 ruling 4): a coming event names itself ("Year-end banquet · Riverdale Minor
+ * Ball"), its line is the day and the place (never About) and its card is the event's; it is indexed. Cancelled keeps the
+ * event's card and is not indexed. Ended is the club's card under "This event has ended", not indexed. Every address that
+ * shows nothing reads the same as any other: the club's name, the card route's neutral card, not indexed.
+ */
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { orgSlug, eventSlug } = await params;
+  const found = await readClubEventPage(orgSlug, eventSlug).catch(() => null);
+  const state = found ? publicEventState(found.event, tournamentToday()) : null;
+  const meta = await clubPageMetadata(orgSlug, () => {
+    if (!found || !state) return { name: null, card: { path: shareCardPath.event(orgSlug, eventSlug, null), alt: '' } };
+    if (state === 'ended') return PUBLIC_EVENT_WORDS.endedTitle;
+    const e = found.event;
+    return {
+      name: e.name,
+      description: eventPreviewLine(e),
+      // A preview club's card is the neutral one (the card route), so its words name nothing either.
+      card: { path: shareCardPath.event(orgSlug, eventSlug, e), alt: found.org.isPreview ? '' : eventCard(found.org.name, e).alt },
+    };
+  }, { path: `/events/${eventSlug}` });
+  return state && eventIsSearchable(state) ? meta : { ...meta, robots: { index: false, follow: false } };
+}
+
+/**
+ * /{club}/events/{name}-{year} — A CLUB EVENT'S OWN PAGE (Board Ready Stage 5 Part 3 Session 2; Session 1 rulings 2 and 3).
+ * The shareable link every Everyone event has, so an event works before the club site lists it. The club's page rule first
+ * (`requirePublicClubPage(…, 'events')`: the site switch, the plan's Events and the release hold), then the event's public
+ * read (an Everyone event only). Anything else is the club site's page-not-found, the same for all five reasons.
+ */
+export default async function ClubEventPage({ params }: Params) {
+  const { orgSlug, eventSlug } = await params;
+  await forwardToOwnAddress(orgSlug, `/events/${eventSlug}`);
+  await requirePublicClubPage(orgSlug, 'events');
+  const found = await readClubEventPage(orgSlug, eventSlug);
+  if (!found) notFound();
+  const { org, event } = found;
+  const state = publicEventState(event, tournamentToday());
+  if (state === 'ended') {
+    const href = await orgLinks(orgSlug);
+    return <ClubEventEndedView clubName={org.name} homeHref={href()} />;
+  }
+  // The club's public-site contact (Admin › Public site, "Families' questions go to"), as every club page reads it.
+  const site = await getClubSiteContent(org.id);
+  return <ClubEventPageView event={event} state={state} clubName={org.name} contactEmail={site?.contactEmail ?? null} />;
+}

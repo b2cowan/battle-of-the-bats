@@ -221,6 +221,8 @@ const CLUB_PAGES: { route: string; component: string; branches: number; form?: t
   { route: `${CLUB}/archives/[archiveId]/page.tsx`, component: `${CLUB}/archives/[archiveId]/page.tsx`, branches: 1 },
   // The business's sponsorship page (Board Ready Stage 6 Part 2): one form a business reads from its link, no login.
   { route: `${CLUB}/sponsorship/[token]/page.tsx`, component: `${CLUB}/sponsorship/[token]/page.tsx`, branches: 1, form: true },
+  // A club event's own page (Board Ready Stage 5 Part 3 Session 2): the page (coming, cancelled) and the ended page.
+  { route: `${CLUB}/events/[eventSlug]/page.tsx`, component: 'components/public/ClubEventPageView.tsx', branches: 2 },
 ];
 
 /** Routes under the club's address that are not a club public page, each with its reason. (The admin, the coaches
@@ -233,6 +235,7 @@ const CLUB_ROUTE_EXCEPTIONS: Record<string, string> = {
   [`${CLUB}/rules/page.tsx`]: 'a shortcut to the club\'s running tournament',
   [`${CLUB}/schedule/page.tsx`]: 'a shortcut to the club\'s running tournament',
   [`${CLUB}/standings/page.tsx`]: 'a shortcut to the club\'s running tournament',
+  [`${CLUB}/events/page.tsx`]: 'no list of events until News (Board Ready Stage 5 Part 3): the club site’s page-not-found, it draws nothing',
   [`${CLUB}/official/page.tsx`]: 'a redirect to the scorekeeper',
   [`${CLUB}/official/score/page.tsx`]: 'a redirect to the scorekeeper',
   [`${CLUB}/scorekeeper/page.tsx`]: 'the scorekeeper\'s tool, not a page a family reads',
@@ -251,6 +254,8 @@ const CLUB_SHEETS = [
   `${CLUB}/tournaments/ClubTournaments.module.css`,
   'components/public/ClubAbout.module.css',
   'components/public/SponsorDeal.module.css',
+  'components/public/ClubEventPage.module.css',
+  'components/public/ClubEventScheduleRow.module.css',
 ];
 
 describe('Public page layout standard, club round — every club public page is one page on one column', () => {

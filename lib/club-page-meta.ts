@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { getOrganizationBySlugForServer } from './server-organizations';
 import { getLeagueSeasonBySlug, getOrgPublicSiteContent, getRepProgramYears, getRepTeamBySlug } from './db';
 import { clubPageTitle } from './club-site';
-import { homeCard, shareCardPath } from './club-share';
+import { homeCard, shareCardPath, type ShareCardText } from './club-share';
 import { hasModuleEntitlement } from './module-entitlements';
 import { isPublicClubSiteOpen } from './public-club-access';
 import { clubHosts } from './club-host';
@@ -32,6 +32,13 @@ export const getClubBySlug = cache(getOrganizationBySlugForServer);
 /** The club's public-site content (tagline, contact, social links), once per request. A failed read costs the footer
  *  its contact and links, never the page. */
 export const getClubSiteContent = cache((orgId: string) => getOrgPublicSiteContent(orgId).catch(() => null));
+
+/** The club's own card (Stage 4b-2b): its name over its tagline; a plan without the public site shows the name only. The home's
+ *  card, every page that names none of its own, and an ended event's (Board Ready Stage 5 Part 3) say the same. */
+export async function clubHomeCard(club: Organization): Promise<ShareCardText> {
+  const site = hasModuleEntitlement(club, 'module_public_site') ? await getClubSiteContent(club.id) : null;
+  return homeCard({ clubName: club.name, tagline: site?.tagline ?? null });
+}
 
 /** A club's rep team by slug, once per request (the team and tryout pages' titles and bodies). */
 export const getClubTeam = cache(getRepTeamBySlug);
@@ -81,10 +88,7 @@ export async function clubPageMetadata(
   // A page that names no card of its own shares the club's (Stage 4b-2b): the same image it would inherit, said aloud.
   const card = meta.card ?? {
     path: shareCardPath.home(orgSlug),
-    alt: homeCard({
-      clubName: club.name,
-      tagline: hasModuleEntitlement(club, 'module_public_site') ? (await getClubSiteContent(club.id))?.tagline ?? null : null,
-    }).alt,
+    alt: (await clubHomeCard(club)).alt,
   };
   // The club's own web address (Club Tier Stage 4e). Two things differ from today, and only when it is in play:
   //  - the preview card's address is spelled for the host the visitor is on (`/opengraph-image`, not `/{club}/opengraph-image`),

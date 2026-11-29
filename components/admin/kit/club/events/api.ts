@@ -48,6 +48,8 @@ export type EventRead = {
   fieldTime?: HeldLine[]; closed?: string | null;
   /** Session 3: the page's Listed on lines ([] = nothing listed). */
   listedOn?: string[];
+  /** Part 3: the event's page inside the club's site, `/events/{slug}` (null: a Club staff event that was never Everyone). */
+  publicPath?: string | null;
 };
 
 /** One event's read. `missing` = not this club's, or deleted. */

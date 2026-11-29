@@ -34,6 +34,10 @@ export function slugForName(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
+/** The server's refusal for an address that is one of the club site's own sections ("events", "teams", "news" …): a
+ *  tournament there could never be reached (Board Ready Stage 5 Part 3 ruling 2; the rule is `isClubSectionWord`). */
+export const SECTION_WORD_REFUSAL = 'Your club’s site already uses this public link. Choose a different one.';
+
 /** The server's refusal for a name another live event holds — the same words at every door. */
 export function nameTakenRefusal(name: string): string {
   return `A tournament named "${name}" already exists. Choose a different name.`;

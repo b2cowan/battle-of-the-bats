@@ -37,8 +37,9 @@ export type TeamClubEvent = {
   clubName: string;
 };
 
-/** Who reads a team's schedule: its staff (coaches, managers) or its families. */
-export type TeamScheduleAudience = 'staff' | 'families';
+/** Who reads: a team's staff (coaches, managers), its families, or the public (a season's public schedule and the event's
+ *  own page, Board Ready Stage 5 Part 3: an Everyone event only, as families). */
+export type TeamScheduleAudience = 'staff' | 'families' | 'public';
 
 /**
  * Does this event reach this reader? THE one rule every listing read asks (round 3 ask 43: an "Only people with the link"

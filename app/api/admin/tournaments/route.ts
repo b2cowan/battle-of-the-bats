@@ -28,6 +28,8 @@ import { activationMissing } from '@/lib/tournament-activation';
 import { notifyTeamCoaches } from '@/lib/team-coach-notices';
 import { TEAM_COACH_WORDS } from '@/lib/team-coach-notice-plan';
 import { tournamentLengthOrderRefusal } from '@/lib/tournament-overlap-guard';
+import { isClubSectionWord } from '@/lib/consumer-routes';
+import { SECTION_WORD_REFUSAL } from '@/lib/tournament-name';
 
 function isDateValue(value: unknown): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -516,6 +518,10 @@ export const POST = withObservability(async (req: Request) => {
 
     // ── check-slug ────────────────────────────────────────────────────────────
     else if (action === 'check-slug' && data?.slug) {
+      // A section of the club's site is never free (Board Ready Stage 5 Part 3 ruling 2).
+      if (isClubSectionWord(String(data.slug))) {
+        return new Response(JSON.stringify({ available: false }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
       let slugQuery = supabase
         .from('tournaments')
         .select('*', { count: 'exact', head: true })
@@ -564,6 +570,12 @@ export const POST = withObservability(async (req: Request) => {
         const slug = String(data.slug).trim().toLowerCase();
         if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
           return Response.json({ error: 'Tournament URL must contain lowercase letters, numbers, and hyphens.' }, { status: 400 });
+        }
+        // A changed address only: the settings page re-sends the stored one on every save, and a tournament made before the
+        // rule keeps saving (none existed when it was added, 2026-11-29, on either database).
+        if (isClubSectionWord(slug)) {
+          const { data: stored } = await supabase.from('tournaments').select('slug').eq('id', id).eq('org_id', ctx.org.id).maybeSingle();
+          if (stored?.slug !== slug) return Response.json({ error: SECTION_WORD_REFUSAL }, { status: 409 });
         }
         const { count } = await supabase
           .from('tournaments')

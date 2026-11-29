@@ -1,0 +1,54 @@
+/* A club event's row on a house league season's public schedule (Board Ready Stage 5 Part 3, E11; drawing tab 9). It stands in
+   the games' list (PublicParts .gameList) and keeps the game row's shape at each width (PublicSchedule.module.css .wideForm):
+   on a phone the words on the left and the time on the right, as a game not played yet; from 1,024 px the 104 · rest · 104
+   grid, the time and its day left, the name centred where the teams are, the pill right. A row with a page ends in the club
+   kit's chevron (ClubKit .row::after). */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 6px;
+  align-items: center;
+  min-height: 60px;
+  padding: 8px 12px;
+  color: var(--club-text);
+  text-decoration: none;
+}
+.door { padding-right: 36px; }
+.door::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border: solid var(--club-dim);
+  border-width: 2px 2px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+a.row:hover .name { text-decoration: underline; }
+a.row:focus-visible { outline: 2px solid var(--club-edge); outline-offset: 2px; }
+
+.what { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.type { color: var(--club-dim); font: 400 0.875rem/1.25 var(--club-text-face); }
+.name { min-width: 0; overflow-wrap: anywhere; font: 600 1rem/1.35 var(--club-text-face); }
+.place { color: var(--club-dim); font: 400 0.875rem/1.35 var(--club-text-face); overflow-wrap: anywhere; }
+
+.when { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; text-align: right; white-space: nowrap; }
+.day { color: var(--club-dim); font: 400 0.875rem/1.25 var(--club-text-face); }
+
+/* Phone: the Cancelled pill under the words. */
+.state { grid-column: 1 / -1; grid-row: 2; display: flex; }
+
+/* Cancelled, as a cancelled game: the name and the time in the dim ink. */
+.row[data-state='cancelled'] .name,
+.row[data-state='cancelled'] .when > span { color: var(--club-dim); }
+
+@media (min-width: 1024px) {
+  .row { grid-template-columns: 104px minmax(0, 1fr) 104px; gap: 8px 12px; padding-block: 10px; padding-left: 14px; }
+  .row:not(.door) { padding-right: 14px; }
+  .when { grid-column: 1; align-items: flex-start; text-align: left; }
+  .what { grid-column: 2; align-items: center; text-align: center; }
+  .state { grid-column: 3; grid-row: 1; justify-content: flex-end; }
+}

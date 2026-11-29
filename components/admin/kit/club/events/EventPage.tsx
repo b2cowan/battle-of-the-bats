@@ -11,11 +11,15 @@
  * Delete — it asks (Keep it · Cancel the event), then the bar and the page say Cancelled, its field time is open again, and
  * "Put it back" undoes it without the field time. Nobody is emailed.
  * Part 2 Session 3 (drawing tab 5, ruling 13): a Listed on fact, a line per part ("2027 House League, all divisions").
+ * Part 3 Session 2 (drawing tab 1, ruling 2): a Public page fact, the event's address with Copy link; a Club staff event reads
+ * "None. A Club staff event isn't on your public site." (one that once was Everyone keeps its address, which shows nothing).
  */
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Ban, Pencil } from 'lucide-react';
+import { Ban, Copy, Pencil } from 'lucide-react';
+import { useCopyToClipboard } from '@/lib/hooks/useCopyToClipboard';
+import { publicHref, useClubPublicOrigin } from '@/lib/use-club-public-origin';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { ClubSection, PageLoading, RecordAction, RecordDelete } from '../RepKit';
 import PageNotice, { useNotice } from '../PageNotice';
@@ -131,6 +135,8 @@ export default function EventPage({ eventId }: { eventId: string }) {
               <dd>{data!.listedOn!.map(line => <span key={line} className={css.factLine}>{line}</span>)}</dd>
             </>
           )}
+          <dt>{W.page.publicPage}</dt>
+          <dd><PublicPageFact slug={slug} path={e.shownTo === 'everyone' ? data?.publicPath ?? null : null} /></dd>
         </dl>
         {data?.closed && <p className={css.closedLine}>{data.closed} {W.page.closedStays}</p>}
         {e.about && (
@@ -178,5 +184,26 @@ export default function EventPage({ eventId }: { eventId: string }) {
         </KitDialog>
       )}
     </div>
+  );
+}
+
+/** The Public page fact (drawing tab 1): the address as the club's families type it — on the club's own web address while it
+ *  is handed out (`useClubPublicOrigin`, the one rule every admin Copy link of a public page uses) — Copy link beside it. */
+function PublicPageFact({ slug, path }: { slug: string; path: string | null }) {
+  const origin = useClubPublicOrigin(slug);
+  const { copied, copy } = useCopyToClipboard();
+  if (!path) return <>{W.page.publicPageNone}</>;
+  const link = publicHref(origin, slug, path);
+  return (
+    <>
+      <span className={css.publicLink}>
+        <span className={css.publicAddress}>{link.replace(/^https?:\/\/(www\.)?/, '')}</span>
+        <button type="button" className={`btn btn-ghost ${css.copyLink}`} onClick={() => void copy(link)}>
+          <Copy size={14} aria-hidden /> {copied ? W.page.copied : W.page.copyLink}
+        </button>
+        <span className="sr-only" aria-live="polite">{copied ? W.page.copied : ''}</span>
+      </span>
+      <span className={css.factSub}>{W.page.publicPageHint}</span>
+    </>
   );
 }

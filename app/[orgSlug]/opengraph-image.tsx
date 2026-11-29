@@ -1,7 +1,5 @@
 import { resolvePublicClub } from '@/lib/public-club-page';
-import { getClubSiteContent } from '@/lib/club-page-meta';
-import { homeCard } from '@/lib/club-share';
-import { hasModuleEntitlement } from '@/lib/module-entitlements';
+import { clubHomeCard } from '@/lib/club-page-meta';
 import { clubShareCard, neutralShareCard, SHARE_CARD_SIZE, SHARE_CARD_TYPE } from '@/lib/club-share-card-image';
 
 /**
@@ -21,6 +19,5 @@ export default async function Image({ params }: { params: Promise<{ orgSlug: str
   // A preview club (Track P) shares no card of its own: a pasted link must not show the club's name and logo as theirs.
   if (!org || org.isPreview) return neutralShareCard();
   // A club on a plan without the public site shows its name only (the org layout's rule for its description).
-  const site = hasModuleEntitlement(org, 'module_public_site') ? await getClubSiteContent(org.id) : null;
-  return clubShareCard(org, homeCard({ clubName: org.name, tagline: site?.tagline ?? null }));
+  return clubShareCard(org, await clubHomeCard(org));
 }

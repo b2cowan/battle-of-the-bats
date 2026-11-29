@@ -1,0 +1,43 @@
+import 'server-only';
+/**
+ * THE PUBLIC READS OF A CLUB'S EVENTS (Board Ready Stage 5 Part 3 Session 2). The only door a public page has to a club event:
+ * the event's own page (its body, its metadata and its preview card) and the house league season schedule's row (E11). Each
+ * asks the club's page rule (`publicClubRefusal(…, 'events')`: the site switch, the plan's Events, the release hold) and an
+ * Everyone event only (`eventReaches(…, 'public')`), in the events lib's own reads.
+ * tests/unit/board-ready-stage5-p2-listing.test.ts names the public files that may come here and holds that nothing else does.
+ */
+import { cache } from 'react';
+import { getClubBySlug } from './club-page-meta';
+import { publicClubRefusal } from './public-club-access';
+import { readEventPagePaths, readListedEvents, readPublicEvent } from './club-events-server';
+import type { ClubEvent } from './club-events';
+import type { TeamClubEvent } from './club-event-team-row';
+import type { Organization } from './types';
+
+/**
+ * The event at a public address, with its club — or null for every address that shows nothing (no club, a closed site, no
+ * Events or the hold, a Club staff event, a deleted or unknown one). Once per request: the page, its title and its card ask
+ * it, on the club read the layout already made (`getClubBySlug`, cached).
+ */
+export const readClubEventPage = cache(async (orgSlug: string, eventSlug: string):
+  Promise<{ org: Organization; event: ClubEvent } | null> => {
+  const org = await getClubBySlug(orgSlug);
+  if (!org || publicClubRefusal(org, 'events')) return null;
+  const event = await readPublicEvent(org, eventSlug);
+  return event ? { org, event } : null;
+});
+
+/** A season schedule's event row: the event as a team schedule lists it, and its page inside the club's site (null without one). */
+export type SeasonEventRow = { event: TeamClubEvent; pagePath: string | null };
+
+/**
+ * E11 (ruling 7): the Everyone events listed on this house league season's division, for its public schedule — the families'
+ * listing read itself (`readListedEvents`, the 'public' audience), never a copy; each with its page. A club whose page rule
+ * shuts its events (no Events, the hold) lists none.
+ */
+export async function readSeasonEventRows(org: Organization, seasonId: string, divisionId: string | null): Promise<SeasonEventRow[]> {
+  if (publicClubRefusal(org, 'events')) return [];
+  const events = await readListedEvents(org.id, { kind: 'league', seasonId, divisionId }, 'public');
+  const pages = await readEventPagePaths(org.id, events.map(e => e.id));
+  return events.map(event => ({ event, pagePath: pages.get(event.id) ?? null }));
+}

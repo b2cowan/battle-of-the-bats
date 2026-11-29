@@ -20,6 +20,7 @@ import { organizationShutdownAreas, shortOrganizationShutdownAreas } from '../..
 import { heldHelpSectionIds } from '../../lib/help-content/held.ts';
 import type { OrgPlan } from '../../lib/types.ts';
 import { clubNavFor, RUNS_BOTH } from './_club-people.ts';
+import { publicClubRefusal, type PublicClubAccessOrg } from '../../lib/public-club-access.ts';
 
 const read = (p: string) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '');
@@ -66,6 +67,13 @@ describe('while held, no customer can reach Events', { skip: EVENTS_OPEN || even
       assert.equal(hasModuleEntitlement(orgOn(p), 'module_events'), false, p);
     }
   });
+  it("Part 3: an event's public page is the club site's page-not-found on every club plan", () => {
+    for (const p of CLUB_PLANS) {
+      const club = { ...orgOn(p), isPublic: true, accountKind: 'organization' } as unknown as PublicClubAccessOrg;
+      assert.equal(publicClubRefusal(club, 'events'), 'not-in-plan', p);
+      assert.equal(publicClubRefusal(club, 'home'), null, `${p}: the rest of the site stays up`);
+    }
+  });
   it('nobody opens the place, so the routes, the layout and the nav refuse it', () => {
     for (const role of ['owner', 'admin', 'league_admin', 'league_registrar'] as const) {
       assert.equal(opensEvents({ role, capabilities: null }, orgOn('club')), false, role);
@@ -103,6 +111,17 @@ describe('every entry point asks the one question (source holds, in either state
     const routes = walk('app/api/admin/events').filter(f => f.endsWith('route.ts'));
     assert.ok(routes.length >= 3, `${routes.length} routes`);
     for (const r of routes) assert.match(code(r), /requireEvents\(req\)/, r);
+  });
+  it('Part 3: every public read of an event asks the plan (the page rule, then the events lib), so a held Events is page-not-found', () => {
+    assert.match(code('lib/public-club-access.ts'), /events: 'module_events',/, 'the event page needs the plan\'s Events');
+    const door = code('lib/club-event-public-server.ts');
+    assert.match(door, /if \(!org \|\| publicClubRefusal\(org, 'events'\)\) return null;/);
+    assert.match(door, /if \(publicClubRefusal\(org, 'events'\)\) return \[\];/);
+    const lib = code('lib/club-events-server.ts');
+    const pub = lib.slice(lib.indexOf('export async function readPublicEvent'), lib.indexOf('export async function readSearchableEventAddresses'));
+    assert.match(pub, /if \(publicClubRefusal\(org, 'events'\) \|\| !isEventSlug\(slug\)\) return null;/, 'the events lib asks the page rule itself');
+    assert.match(code('lib/directory.ts'), /publicClubRefusal\(a, 'events'\) === null/, 'the sitemap asks the event page\'s own rule');
+    assert.match(code('app/[orgSlug]/events/[eventSlug]/page.tsx'), /await requirePublicClubPage\(orgSlug, 'events'\);/);
   });
   it('the help hub link, the role guide and the cancellation lists ask the switch', () => {
     assert.match(code('app/[orgSlug]/admin/help/page.tsx'), /hasModuleEntitlement\(currentOrg, 'module_events'\)/);

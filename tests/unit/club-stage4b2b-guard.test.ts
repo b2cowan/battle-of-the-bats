@@ -25,7 +25,9 @@ const TEAM_PAGE = `${ORG}/teams/[teamSlug]/page.tsx`;
 const HOME = `${ORG}/page.tsx`;
 const VIEW = 'components/rep-teams/TryoutLandingView.tsx';
 const READS = 'lib/club-tryouts.ts';
-const CARDS = [`${ORG}/opengraph-image.tsx`, `${ORG}/teams/[teamSlug]/opengraph-image.tsx`, `${ORG}/teams/[teamSlug]/tryouts/opengraph-image.tsx`];
+const CARDS = [`${ORG}/opengraph-image.tsx`, `${ORG}/teams/[teamSlug]/opengraph-image.tsx`, `${ORG}/teams/[teamSlug]/tryouts/opengraph-image.tsx`,
+  // Board Ready Stage 5 Part 3 ruling 4 (agreed with Club website 3F: this guard names the event's card): a club event's card.
+  `${ORG}/events/[eventSlug]/opengraph-image.tsx`];
 
 describe('1 · one rule decides a team’s tryout state; every surface reads it', () => {
   it('the rule lives in lib/tryout-season.ts and the reads build it there', () => {
@@ -89,7 +91,8 @@ describe('3 · a shared link’s card: the one question first, and never a playe
   for (const f of CARDS) {
     it(f, () => {
       const code = readCode(f);
-      assert.match(code, /\b(resolvePublicClub|resolvePublicTryout)\(/, 'asks the one question');
+      // A club event's card asks it through the one public door (readClubEventPage → resolvePublicClub(…, 'events')).
+      assert.match(code, /\b(resolvePublicClub|resolvePublicTryout|readClubEventPage)\(/, 'asks the one question');
       assert.match(code, /return neutralShareCard\(\)/, 'a refused club draws the neutral card');
       assert.doesNotMatch(code, /roster|registration|player|athlete|getRepTryoutRegistrations|getPlayers/i, 'no player can reach a card');
     });

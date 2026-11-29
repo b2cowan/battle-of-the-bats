@@ -1,0 +1,68 @@
+import Link from 'next/link';
+import kit from './ClubKit.module.css';
+import parts from './PublicParts.module.css';
+import styles from './ClubEventPage.module.css';
+import PublicPage from './PublicPage';
+import DirectionsLink from './DirectionsLink';
+import TryoutQuestionsLine from './TryoutQuestionsLine';
+import { COPY_CLUB_EMAIL } from './ClubContactCard';
+import { eventDayLine, eventTimeLine, type ClubEvent } from '@/lib/club-events';
+import { PUBLIC_EVENT_WORDS as W, type PublicEventState } from '@/lib/club-event-public';
+import { directionsHref } from '@/lib/family-schedule-format';
+
+/**
+ * A CLUB EVENT'S PUBLIC PAGE (Board Ready Stage 5 Part 3 Session 2; Session 1 ruling 3; drawing tabs 2 and 3, built to the club
+ * website drawing's tab 4, E4). In the club's frame with no tab lit (until News exists): the day and the time over the name,
+ * the club's About, the place with Directions, then "Questions? Email the club at …". Never on it: who is coming, a child, an
+ * instructor or staff. No share, add-to-calendar or follow button (none exist on a club page); "Sponsored by" is E8's.
+ *
+ *   · coming    — the page (the sign-up box joins it in Session 3; an event without one, the AGM, is this page as it is).
+ *   · cancelled — the page stays, under "Cancelled. {club} cancelled this event.", with no sign-up, so a family with the
+ *                 link learns it.
+ *   · ended     — from the day after the last day: nothing of the event, one door to the club home.
+ * Every address that shows nothing (a Club staff event, a deleted one, an unknown one, no Events, the hold) never reaches
+ * this: the page answers it with the club site's shipped page-not-found.
+ */
+export default function ClubEventPageView({ event: e, state, clubName, contactEmail }: {
+  event: ClubEvent;
+  state: Exclude<PublicEventState, 'ended'>;
+  clubName: string;
+  contactEmail: string | null;
+}) {
+  const directions = directionsHref(e.locationAddress);
+  return (
+    <PublicPage frame="club">
+      {state === 'cancelled' && <p className={`${kit.list} ${kit.edge} ${styles.cancelled}`} role="status">{W.cancelled(clubName)}</p>}
+      <div className={kit.nameBlock}>
+        <p className={styles.when}>{eventDayLine(e)}<span>{eventTimeLine(e)}</span></p>
+        <h1 className={kit.pageName}>{e.name}</h1>
+      </div>
+      {e.about && <p className={`${kit.body} ${parts.prose} ${styles.about}`}>{e.about}</p>}
+      <div className={`${kit.list} ${styles.place}`}>
+        <div className={styles.placeWhat}>
+          <span className={styles.placeName}>{e.location}</span>
+          {e.locationAddress && <span className={styles.placeAddress}>{e.locationAddress}</span>}
+        </div>
+        {directions && <DirectionsLink href={directions} name={W.directionsTo(e.location)} />}
+      </div>
+      <TryoutQuestionsLine email={contactEmail} lead="Questions? Email the club at" copyLabel={COPY_CLUB_EMAIL} />
+    </PublicPage>
+  );
+}
+
+/** The ended page (drawing tab 3, "AS DRAWN" from the club website drawing's tab 4): nothing of the event, one door. */
+export function ClubEventEndedView({ clubName, homeHref }: { clubName: string; homeHref: string }) {
+  return (
+    <PublicPage frame="club">
+      <div className={kit.nameBlock}>
+        <h1 className={kit.pageName}>{W.endedTitle}</h1>
+        <p className={`${kit.body} ${parts.prose}`} style={{ margin: 0 }}>{W.endedLine(clubName)}</p>
+      </div>
+      <div className={kit.list}>
+        <Link href={homeHref} className={kit.row}>
+          <span className={kit.rowMain}><span className={kit.rowName}>{W.home(clubName)}</span></span>
+        </Link>
+      </div>
+    </PublicPage>
+  );
+}

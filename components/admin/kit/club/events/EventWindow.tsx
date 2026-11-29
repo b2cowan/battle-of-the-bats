@@ -41,7 +41,9 @@ import css from './Events.module.css';
 
 const BLANK: ClubEventDraft = {
   name: '', kind: 'banquet', startsOn: '', endsOn: '', severalDays: false, allDay: false, startTime: '', endTime: '',
-  venueId: '', shownTo: 'everyone', about: '',
+  // Part 3 Session 1 ruling 8: Shown to opens with neither picked, and Add event asks "Choose who it's shown to." (never a
+  // default: an unchosen Everyone would publish, a Club staff default would fail quietly).
+  venueId: '', shownTo: '', about: '',
 };
 
 export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded, onSaved, onClose }: {
@@ -218,8 +220,11 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
       <div className={css.twoCol}>
         <div className={ck.field}>
           <label className={ck.label} htmlFor="ev-name">{W.window.name} <span className={ck.required} aria-hidden>*</span></label>
-          <input id="ev-name" className={ck.input} maxLength={EVENT_NAME_MAX} value={draft.name} required {...aria('name')}
+          <input id="ev-name" className={ck.input} maxLength={EVENT_NAME_MAX} value={draft.name} required
+            aria-describedby={err('name') ? 'ev-name-hint ev-name-err' : 'ev-name-hint'} aria-invalid={err('name') ? true : undefined}
             onChange={e => change({ name: e.target.value })} />
+          {/* Part 3 ruling 4 (/legal): the name is public — its page, its card, the sitemap and its address. */}
+          <p className={ck.hint} id="ev-name-hint">{W.window.nameHint}</p>
           {errLine('name')}
         </div>
         <div className={ck.field}>
@@ -272,7 +277,7 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
         <legend className={css.sectionHead}>{W.window.shownTo}</legend>
         {EVENT_SHOWN_TO.map(s => (
           <label key={s} className={`${css.choiceRow}${draft.shownTo === s ? ` ${css.choiceRowPicked}` : ''}`}>
-            <input type="radio" name="ev-shown-to" checked={draft.shownTo === s} onChange={() => change({ shownTo: s })} />
+            <input type="radio" name="ev-shown-to" checked={draft.shownTo === s} onChange={() => change({ shownTo: s })} {...aria('shownTo')} />
             <span>
               <span className={css.choiceName}>{W.shownTo[s]}</span>
               <span className={ck.hint}>{W.shownToHint[s]}</span>

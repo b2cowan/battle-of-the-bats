@@ -2227,6 +2227,23 @@ the studio and mirrored to the platform audit log.
 <!-- dict:col:club_schedule_slot_events.created_at -->
 **`slot_id`** (PK — one event per slot; FK → `club_schedule_slots.id` ON DELETE CASCADE) / **`event_id`** (FK → `club_events.id` ON DELETE CASCADE; index) / **`org_id`** (FK → `organizations.id` ON DELETE CASCADE; trigger `club_schedule_slot_events_check`: the slot's and the event's own org, else `slot_owner` / `event_owner`) / **`created_at`**. Not moved by a team move (`team-move-coverage` STAYS: a Coaches Portal holds none).
 
+### A club event's public address: `club_event_addresses`
+<!-- dict:table:club_event_addresses -->
+
+**Purpose (Board Ready Stage 5 Part 3 Session 2, mig 568 — plan `docs/projects/active/BOARD_READY_PLAN.md` §5 Stage 5, Part 3 Session 1 ruling 2, ruled A 2026-11-28):** the event's public page address, `/{club}/events/{slug}` (on the club's own web address `/events/{slug}`). `slug` = the name and the first day's year (`year-end-banquet-2027`; a second of that name that year `-2`, then `-3`). Made the first time the event is `everyone` (when it is added, for most) and **never changed** by a rename or a new day, so a link already sent keeps working.
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` only. Written ONLY by the trigger `club_events_address_on_everyone` (after insert, or update of `shown_to`, on `club_events`), under a per-club advisory lock; the words come from `club_event_slug_base(name, starts_on)` (ß æ œ ø ł đ þ spelled out, every other accent off by NFKD, lower case, runs of anything else one hyphen, at most 80 characters, then `-{year}`; a name with nothing left reads `event`). Read through `lib/club-events-server.ts` only.
+
+**Gotchas:** (1) **The address decides nothing about who may see the event.** The public read asks `club_events.shown_to`, the club's plan (the free-time door) and the Events hold on every visit; a `staff` event that once was `everyone` keeps its row, and its address shows the club site's page-not-found. (2) A `staff` event has **no** row until it is first `everyone`, so its name never sits in a link (/legal). (3) A deleted event's row STAYS with `event_id` NULL (ON DELETE SET NULL) and its `slug` becomes `gone-{md5 of the old slug}` (trigger `club_event_addresses_forget_on_delete`): the event's name does not outlive it (/legal), and the "-2" loop checks the hash, so the address is never given out again. (4) The migration backfilled every `everyone` event that had none, oldest first.
+
+**`club_event_addresses` fields:**
+
+<!-- dict:col:club_event_addresses.org_id -->
+<!-- dict:col:club_event_addresses.slug -->
+<!-- dict:col:club_event_addresses.event_id -->
+<!-- dict:col:club_event_addresses.created_at -->
+**`org_id`** (PK part; FK → `organizations.id` ON DELETE CASCADE) / **`slug`** (PK part; CHECK `club_event_addresses_slug_shape`: lower-case words and digits joined by single hyphens, at most 100; `gone-{hash}` once the event was deleted) / **`event_id`** (FK → `club_events.id` ON DELETE SET NULL; unique while set — one address per event; NULL = the event was deleted) / **`created_at`**.
+
 ### Where a club event is listed: `club_event_listings`
 <!-- dict:table:club_event_listings -->
 
