@@ -1722,6 +1722,7 @@ both feeds, the house league coach page and the families' schedule read the tabl
   Events screens can't be swept while held).
 - **Walk §591's three owner calls RULED 2026-11-28, all A, as built** (asked at the start of Part 3 Session 1): 1A Open in Events opens a new
   tab; 2A a Club staff event's About stays in the coach feed; 3A "Rep teams · All" is read live.
+- **Walk §591 PASSED 2026-11-29, 33 of 33** (owner paste-back; no notes).
 
 **Part 3 build prompt written 2026-11-28** (owner: "give me the prompt for part 3"): `BOARD_READY_STAGE5_P3_BUILD_PROMPT.md`, four
 sessions (Session 1 draws what is open and gets it ruled; Session 2 the public event page and E11's public season row; Session 3

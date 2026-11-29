@@ -29252,7 +29252,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 ## §591 · Board Ready Stage 5 · Part 2 · Session 3 · Also on these schedules, and the club event on a team’s schedule — **the event window lists the event on house league seasons running that day and on rep teams (each pick greyed until its row is ticked, ticking sets All), the footer and the event page say where it is listed; a named rep team’s coaches read it as a read-only row in List, Week and Month with a sheet that changes nothing; a team it doesn’t name reads nothing; a house league coach whose division it names reads it on the team page; Cancel strikes the coach’s row; Close a place lists the event in Not changed here; a Tournament plan sees none of it**
 <!-- §591 -->
-**Walk published 2026-11-28.** [Interactive walk](https://claude.ai/artifact/G15y2yxeuxCeRnoazQ7xqC) (walks A–G, 33 boxes; 3 owner calls) · [repository HTML](BOARD_READY_STAGE5_P2_S3_WALK.html). Database change 565 is on dev (production: 556, then 562, then 565, before the promote). Not committed yet (commit at the owner's yes).
+**Walk published 2026-11-28.** [Interactive walk](https://claude.ai/artifact/G15y2yxeuxCeRnoazQ7xqC) (walks A–G, 33 boxes; 3 owner calls) · [repository HTML](BOARD_READY_STAGE5_P2_S3_WALK.html). Database change 565 is on dev (production: 556, then 562, then 565, before the promote). Committed 2026-11-28 (`55c70436f`, `e18e77c47`).
 
 **Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data). **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (club owner), `uat-club-coach-13aaa@uat-rep-club.local` (13U AAA), `uat-club-coach-15aaa@uat-rep-club.local` (15U AAA), `uat-hl-coach-reds@uat-rep-club.local` (Reds, U9 Rookie, 2026 Fall House League), `uat-club-registrar@uat-rep-club.local`, `uat-owner@uat-test-org.local` (no Events).
 
@@ -29262,7 +29262,9 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** a family's signed-in schedule (no family account on these teams; tests hold Everyone only), the coaches' calendar feeds in a calendar app (tests hold the titles), a diamond's closure meeting an event's field time (tests hold it).
 
-**Owner calls RULED 2026-11-28, all three A as recommended, as built** (asked at the start of Part 3 Session 1; the walk's boxes are not yet reported): 1A Close a place's "Open in Events" opens a new tab; 2A a Club staff event's About stays in the coach's calendar feed; 3A "Rep teams · All" is read live (every running rep team).
+**Owner calls RULED 2026-11-28, all three A as recommended, as built** (asked at the start of Part 3 Session 1): 1A Close a place's "Open in Events" opens a new tab; 2A a Club staff event's About stays in the coach's calendar feed; 3A "Rep teams · All" is read live (every running rep team).
+
+**✅ PASSED 2026-11-29, 33 of 33** (owner paste-back; A 9/9, B 6/6, C 3/3, D 4/4, E 3/3, F 4/4, G 4/4; no notes came back). The "Left out" items above stay unwalked.
 <!-- /§591 -->
 
 ## §592 · Scheduling end to end · Stage 1 · The last two pieces — **Add permit's Venue field is the club event window's picker (each venue's name over its address) with "＋ Add a venue" at its foot, which opens the Venue library's Add venue window over the permit and comes back with the new venue chosen in its block; Cancel leaves the block as it was; the Permits page keeps the venue without a reload; the pencil's form has the same list without the add. "Give house league time" goes straight to where the time starts (Permits with a note saying why, when the club has no permit), never through the Schedules list**
