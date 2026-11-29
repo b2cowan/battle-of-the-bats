@@ -1,8 +1,4 @@
 /* A club event's read-only sheet in the coaches portal (Board Ready Stage 5 Part 2 Session 3; drawing tab 6). */
-.typeWord {
-  display: inline-flex; align-items: center; padding: 0.1rem 0.45rem; border-radius: 999px;
-  border: 1px solid var(--border-2); font-size: var(--type-support); color: var(--text-secondary);
-}
 .struck { text-decoration: line-through; }
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 1rem; margin: 0.25rem 0 0.9rem; }
 .facts dt { font-size: var(--type-support); color: var(--text-tertiary); }

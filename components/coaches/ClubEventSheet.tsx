@@ -2,9 +2,10 @@
 /**
  * A CLUB EVENT'S READ-ONLY SHEET in the coaches portal (Board Ready Stage 5, Part 2 Session 3; E12; Session 1 drawing tab 6;
  * rulings 4, 5 and 11, A 2026-11-27). Opened from the club event's row in List, Week or Month (and a phone's day rows).
- *   · Head: the "Club event" type word and the ×; the title is the event's name.
- *   · The amber source note "From Riverdale Minor Ball · a club event" (the club practice sheet's construction, never a
- *     bare "From the club", P11-03).
+ *   · Head: the "Club event" type word (the window's plain eyebrow, no pill, so it lines up with the title) and the ×; the
+ *     title is the event's name.
+ *   · The amber source note "From Riverdale Minor Ball" (the club practice sheet's construction, never a bare "From the
+ *     club", P11-03; it no longer repeats "a club event" under that eyebrow, owner 2026-11-29).
  *   · When, Where, Shown to (with what it means for the team's families), About it.
  *   · It ends, above a rule, "Only the club can change this event." No pencil, no hand back and no "Ask the club" door (F2).
  * /legal: the event's when, where and the club's lines only; nothing about who is coming or who signed up.
@@ -26,13 +27,13 @@ export default function ClubEventSheet({ event, onClose }: { event: TeamClubEven
   const several = event.endsOn !== event.startsOn && !event.allDay;
   return (
     <QuestionShell kind="question" open onClose={onClose} ariaLabel={event.name}
-      eyebrow={<span className={own.typeWord}>{W.type}</span>}
+      eyebrow={W.type}
       title={event.cancelled ? <span className={own.struck}>{event.name}</span> : event.name}
       subtitle={event.cancelled ? <span className={styles.eventChipCancelled}>{W.cancelled}</span> : undefined}
       footerStart={<p className={own.end}>{W.onlyTheClub}</p>}>
       <div className={`${styles.infoBanner} ${styles.sourceNote}`}>
         <CalendarDays size={13} aria-hidden style={{ flexShrink: 0 }} />
-        <span>{W.source(event.clubName)}</span>
+        <span>{W.from(event.clubName)}</span>
       </div>
       <dl className={own.facts}>
         <dt>{W.when}</dt>

@@ -5,8 +5,9 @@
  *
  * Rulings (plan BOARD_READY_PLAN.md §5 Stage 5; E12 2026-11-25; Part 2 Session 1 rulings 4, 5 and 11, A 2026-11-27):
  *   · 4 — the club practice row's construction: "Rep year-end banquet · From Riverdale Minor Ball" (the suffix in grey); the
- *     type word is "Club event"; the sheet reads "From Riverdale Minor Ball · a club event" and ends "Only the club can change
- *     this event." (never a bare "From the club": to a coach that already means money, P11-03).
+ *     type word is "Club event"; the sheet reads "From Riverdale Minor Ball" (was "… · a club event"; shortened, owner
+ *     2026-11-29) and ends "Only the club can change this event." (never a bare "From the club": to a coach that already
+ *     means money, P11-03).
  *   · 5 — the same row in List, Week and Month and on a phone, with its own grey mark; a read-only sheet with no door; a house
  *     league coach sees it when the event lists the team's division; both coaches' feeds carry it ("13U AAA · Rep year-end
  *     banquet"); a named team's families see an Everyone event on their signed-in schedule, and a Club staff event never
@@ -52,10 +53,8 @@ export function eventReaches(e: Pick<TeamClubEvent, 'shownTo'>, audience: TeamSc
 export const CLUB_EVENT_ROW_WORDS = {
   /** The type word (ruling 4). */
   type: 'Club event',
-  /** The row's grey suffix after the name: "· From Riverdale Minor Ball". */
+  /** The row's grey suffix after the name ("· From Riverdale Minor Ball"), and the sheet's source note. */
   from: (club: string) => `From ${club}`,
-  // dot-join-ok: the sheet's source note, drawn and ruled (ruling 4: "From Riverdale Minor Ball · a club event").
-  source: (club: string) => `From ${club} · a club event`,
   /** The sheet's last line, above a rule; no door (ruling 5, F2). */
   onlyTheClub: 'Only the club can change this event.',
   cancelled: 'Cancelled',

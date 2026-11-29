@@ -88,6 +88,8 @@
 /* A pill near the right edge hangs its panel from its RIGHT edge, so it opens on the screen —
    `useDetailsOutsideClick` measures and sets `data-align` (/design 2026-10-01). */
 .multiSelectPanel[data-align='end'] { left: auto; right: 0; }
+/* …and one with more room above than below opens upward (the same hook, `data-side`). */
+.multiSelectPanel[data-side='up'] { top: auto; bottom: calc(100% + 4px); }
 /* ⚠ `body`, NOT `support` — a role correction the type ladder forced into the open (P3,
    2026-08-28). This row is a thing you READ AND CLICK (SingleSelectDropdown renders it as a
    <button>, the multi variant as a <label>), which makes it an interactive list item, the same

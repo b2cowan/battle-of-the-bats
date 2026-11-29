@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { placePanel, type Edges } from '@/lib/panel-fit';
 
 /**
  * Close a `<details>` disclosure when a click lands outside it — the ONE behaviour the native
@@ -10,24 +11,41 @@ import { useEffect, useRef } from 'react';
  * close, a pointer-event tweak) gets applied to one pill and silently not the other. Every
  * `<details>`-based pill takes its ref from here.
  *
- * ⚠ AND ITS PANEL OPENS WHERE IT FITS (/design 2026-10-01, owner "go ahead"). A pill's panel hangs
- * from the pill's LEFT edge, so a pill near the right of a phone — both Ledgers' Date pill — opened
- * its panel ~200px past the screen's edge, where nothing scrolls to reach it. When the panel would
- * run past the right edge and fits leftward, it hangs from the pill's RIGHT edge instead
- * (`data-align="end"` on the `[data-pill="panel"]` child; FilterPill.module.css draws it). Measured
- * on mount, on resize, on open and whenever its row changes, so a pill that already fits never moves,
- * and the layout sweep — which measures a closed panel too — sees where it will open. One home, so
+ * ⚠ AND ITS PANEL OPENS WHERE IT FITS (/design 2026-10-01, owner "go ahead"; up and down, and inside a
+ * window, owner 2026-11-29). A pill's panel hangs below the pill from its LEFT edge, so a pill near the
+ * right of a phone — both Ledgers' Date pill — opened its panel past the screen's edge, and one near a
+ * window's foot opened it where the window cut it off. `placePanel` (lib/panel-fit.ts) answers which
+ * edge (`data-align="end"`), which side (`data-side="up"`) and, where neither side holds it, how tall;
+ * FilterPill.module.css draws the two attributes on the `[data-pill="panel"]` child. Measured on mount,
+ * on resize, on open and whenever its row changes, so a pill that already fits never moves, and the
+ * layout sweep — which measures a closed panel too — sees which edge it will open from. One home, so
  * every pill gets it.
- * ⚠ It measures against the WINDOW. A host whose pills sit in a narrower box that clips (the practice
- * plan's docked library) anchors its own panels, and its rules name `[data-align]` so they always win
- * (/review 2026-10-01). A panel wider than either side of the pill keeps the default left anchor.
+ * ⚠ It measures against what can be SEEN: the screen, narrowed by every ancestor that clips. A host
+ * that still anchors its own panels (the practice plan's docked library) names `[data-align]` so its
+ * rules always win (/review 2026-10-01). A panel wider than either side keeps the default left anchor.
  */
-const EDGE = 8;
+function visibleBox(el: HTMLElement): Edges {
+  const root = document.documentElement;
+  const box = { left: 0, top: 0, right: root.clientWidth, bottom: root.clientHeight };
+  for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+    const { overflowX, overflowY, position } = getComputedStyle(a);
+    if (a.clientWidth && (overflowX !== 'visible' || overflowY !== 'visible')) {
+      const r = a.getBoundingClientRect();
+      const left = r.left + a.clientLeft;
+      const top = r.top + a.clientTop;
+      if (overflowX !== 'visible') { box.left = Math.max(box.left, left); box.right = Math.min(box.right, left + a.clientWidth); }
+      if (overflowY !== 'visible') { box.top = Math.max(box.top, top); box.bottom = Math.min(box.bottom, top + a.clientHeight); }
+    }
+    if (position === 'fixed') break; // nothing above a fixed box clips it
+  }
+  return box;
+}
 
 /**
  * `enabled` — ask only where the answer is used (`useIsPhone`'s own rule): a pill drawn as a ROW of the
  * Ledgers' phone Filter sheet is not a `<details>`, so it opens no document listener and fits no panel.
- * Fixed for the life of a pill: an element is either in the strip or in the sheet.
+ * ⚠ It must be false while the pill draws no `<details>` (a greyed pill), and turn true when it does: the
+ * effects attach to the element that is there when they run.
  */
 export default function useDetailsOutsideClick(enabled = true) {
   const ref = useRef<HTMLDetailsElement>(null);
@@ -51,11 +69,20 @@ export default function useDetailsOutsideClick(enabled = true) {
     const panel = details?.querySelector<HTMLElement>(':scope > [data-pill="panel"]');
     if (!details || !panel) return;
     const fit = () => {
-      const pill = details.getBoundingClientRect();
-      const width = Math.max(panel.offsetWidth, parseFloat(getComputedStyle(panel).minWidth) || 0);
-      const room = document.documentElement.clientWidth - EDGE;
-      if (pill.left + width > room && pill.right - width >= EDGE) panel.dataset.align = 'end';
+      // Measured at the stylesheet's own height, so the cap of the last fit is lifted first — and the list's scroll,
+      // which lifting it can move, is put back.
+      const scrolled = panel.scrollTop;
+      panel.style.maxHeight = '';
+      const spot = placePanel(details.getBoundingClientRect(), visibleBox(details), {
+        width: Math.max(panel.offsetWidth, parseFloat(getComputedStyle(panel).minWidth) || 0),
+        height: details.open ? panel.offsetHeight : 0,
+      });
+      if (spot.end) panel.dataset.align = 'end';
       else delete panel.dataset.align;
+      if (spot.up) panel.dataset.side = 'up';
+      else delete panel.dataset.side;
+      if (spot.maxHeight !== null) panel.style.maxHeight = `${spot.maxHeight}px`;
+      panel.scrollTop = scrolled;
     };
     // ⚠ A pill MOVES without changing size: its row fills in after the page's data arrives (the coach
     // Ledger's Item pill is added BEFORE Date, pushing it 72px right) and a sibling's value grows. So the
@@ -65,17 +92,18 @@ export default function useDetailsOutsideClick(enabled = true) {
     let row: HTMLElement | null = details.parentElement;
     while (row && getComputedStyle(row).display === 'contents') row = row.parentElement;
     fit();
-    details.addEventListener('toggle', fit);
     window.addEventListener('resize', fit);
     const ro = new ResizeObserver(fit);
     ro.observe(details);
     const mo = new MutationObserver(fit);
+    // ⚠ The open is watched on the ATTRIBUTE, never the `toggle` event: this runs before the browser draws the panel,
+    // while `toggle` could arrive after, so a panel that opens upward flashed below first (owner, 2026-11-29).
+    mo.observe(details, { attributeFilter: ['open'] });
     if (row) {
       ro.observe(row);
       mo.observe(row, { childList: true, subtree: true, characterData: true });
     }
     return () => {
-      details.removeEventListener('toggle', fit);
       window.removeEventListener('resize', fit);
       ro.disconnect();
       mo.disconnect();

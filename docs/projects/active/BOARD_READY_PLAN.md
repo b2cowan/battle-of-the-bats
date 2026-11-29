@@ -1586,6 +1586,8 @@ as recommended") — 1A · 2A · 3A · 4A · 5A · 6A · 7A · 8A · 9A · 10A �
 4. **The coaches' row words:** the club practice row's construction. The row reads "Rep year-end banquet · From
    Riverdale Minor Ball" (the suffix in grey), and the type word is "Club event". The sheet reads "From Riverdale Minor
    Ball · a club event" and ends "Only the club can change this event." This replaces E12's "From the club · Club event".
+   **Amended by the owner 2026-11-29:** the sheet's note reads "From Riverdale Minor Ball" (the type word above the title
+   already says "Club event"), and the type word is plain, with no pill, so it lines up with the title.
 5. **What the coach sees, everywhere:** the same row in List, Week and Month and on a phone, with its own grey mark.
    - It opens a read-only sheet ending "Only the club can change this event.", with no door. This replaces E12's "Ask the
      club" (F2).

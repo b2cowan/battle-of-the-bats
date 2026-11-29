@@ -83,7 +83,9 @@ export default function MultiSelectDropdown({
     : selected.size > 0;
   const atRest = restQuiet && !narrowed;
   const group = useFilterGroupMember(label, narrowed, () => onChange(new Set(restSelection ?? [])));
-  const ref = useDetailsOutsideClick(group?.mode !== 'row');
+  // ⚠ A greyed pill draws no `<details>`, so the hook waits for it: enabled once at mount, it found nothing to attach to,
+  // and a pick that started greyed never closed on an outside click or moved to fit (the event window, 2026-11-29).
+  const ref = useDetailsOutsideClick(group?.mode !== 'row' && !disabled);
 
   /* One wording for the pill and the phone sheet's row: the choices by name, up to three (Filter Counts D2/D3). */
   const summary = filterSummary(options, selected, allLabel);

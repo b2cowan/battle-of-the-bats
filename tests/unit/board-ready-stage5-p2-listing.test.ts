@@ -108,7 +108,6 @@ describe('Rulings 4, 5, 11 — the row, the sheet, the feeds', () => {
   it('the words: the practice row\'s construction, never a bare "From the club"', () => {
     assert.equal(CW.type, 'Club event');
     assert.equal(CW.from('Riverdale Minor Ball'), 'From Riverdale Minor Ball');
-    assert.equal(CW.source('Riverdale Minor Ball'), 'From Riverdale Minor Ball · a club event');
     assert.equal(CW.onlyTheClub, 'Only the club can change this event.');
     assert.equal(CW.cancelled, 'Cancelled');
     for (const v of Object.values(CW)) if (typeof v === 'string') assert.doesNotMatch(v, /From the club/);
