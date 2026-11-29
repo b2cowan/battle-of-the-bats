@@ -89,6 +89,7 @@ import FindTheTime, { draftDaysSaid, findFiltersFrom, findRowKey, useFreeTime, t
 import LoadingState from '@/components/shared/LoadingState';
 import DateInput from '@/components/shared/DateInput';
 import TimeInput from '@/components/shared/TimeInput';
+import { endMinFor } from '@/lib/date-field';
 
 // ── The inputs New schedule reads (`GET /api/admin/schedules?new=1`) ─────────────────────────────
 
@@ -1116,7 +1117,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
         </label>
         <label className={ck.field} htmlFor={`ns-re-${i}`}>
           <span className={ck.label}>{W.until}<span className={repKit.req} aria-hidden>*</span></span>
-          <TimeInput id={`ns-re-${i}`} step={300} className={ck.input} value={r.end} onChange={v => setRow(r.key, { end: v })} />
+          <TimeInput id={`ns-re-${i}`} step={300} className={ck.input} value={r.end} min={endMinFor(r.start) || undefined} onChange={v => setRow(r.key, { end: v })} />
         </label>
         <button type="button" className={sch.remove} aria-label={W.removeHours(i + 1)} disabled={draft.rows.length === 1}
           onClick={() => dropFrom('rows', r.key)}>

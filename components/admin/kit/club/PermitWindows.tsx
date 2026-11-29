@@ -70,6 +70,7 @@ import fy from './money/FiscalYear.module.css';
 import LoadingState from '@/components/shared/LoadingState';
 import DateInput from '@/components/shared/DateInput';
 import TimeInput from '@/components/shared/TimeInput';
+import { endMinFor } from '@/lib/date-field';
 
 let nextKey = 0;
 const newKey = (p: string) => `${p}-${++nextKey}`;
@@ -426,7 +427,7 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
               </label>
               <label className={ck.field} htmlFor={`${idPrefix}-b${i}-until`}>
                 <span className={ck.label}>Until<span className={repKit.req} aria-hidden>*</span></span>
-                <TimeInput id={`${idPrefix}-b${i}-until`} step={300} className={ck.input} value={b.endTime} onChange={v => setBlock(b.key, { endTime: v })} />
+                <TimeInput id={`${idPrefix}-b${i}-until`} step={300} className={ck.input} value={b.endTime} min={endMinFor(b.startTime) || undefined} onChange={v => setBlock(b.key, { endTime: v })} />
               </label>
               {/* A permit holds at least one block (S1·9): the last one has no X. */}
               {draft.blocks.length > 1 && (
