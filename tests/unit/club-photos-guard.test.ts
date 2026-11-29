@@ -500,3 +500,34 @@ describe('the club’s side (Session 3E)', () => {
     assert.match(body, /sender_tick_version: PHOTO_SENDER_TICK_VERSION, state: 'waiting'/);
   });
 });
+
+// Added after 3E shipped to dev with a read of a column that does not exist (the tryout row's date): every source scan
+// passed, because none of them asked the database. This one asks the dev snapshot.
+describe('every photo read names a column the table has', () => {
+  const columns = JSON.parse(readSource('docs/agents/db/schema-snapshots/schema-dump-columns-dev.json')) as Array<{ table_name: string; column_name: string }>;
+  const has = new Set(columns.map(c => c.table_name + '.' + c.column_name));
+  const tables = new Set(columns.map(c => c.table_name));
+  const files = SOURCE.filter(f => /^lib\/club-photo[^/]*\.ts$/.test(f)
+    || /^app\/api\/(admin|platform-admin\/orgs\/\[id\]|coaches\/\[orgSlug\]\/teams\/\[teamId\])\/photos\//.test(f));
+  it('in each select list, including a list held in a constant of the same file', () => {
+    const missing: string[] = [];
+    let seen = 0;
+    for (const f of files) {
+      const src = read(f);
+      const constants = new Map([...src.matchAll(/const (\w+) = '([^']*)'/g)].map(m => [m[1], m[2]]));
+      for (const m of src.matchAll(/\.from\('([a-z_0-9]+)'\)\s*\.select\(\s*(?:'([^']*)'|([A-Z_]+))/g)) {
+        const [, table, literal, name] = m;
+        if (!tables.has(table)) continue;
+        const list = literal ?? constants.get(name);
+        assert.ok(list !== undefined, f + ': the select list ' + name + ' of ' + table + ' could not be read');
+        // Embedded reads (table(col, …)) name another table's columns: left out.
+        for (const column of list.replace(/[\w!:]+\([^()]*\)/g, '').split(',').map(c => c.trim()).filter(c => /^[a-z_0-9]+$/.test(c))) {
+          seen += 1;
+          if (!has.has(table + '.' + column)) missing.push(f + ': ' + table + '.' + column);
+        }
+      }
+    }
+    assert.ok(seen > 100, 'only ' + seen + ' columns found: the scan has stopped seeing the reads');
+    assert.deepEqual(missing, []);
+  });
+});

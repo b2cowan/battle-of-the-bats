@@ -2241,6 +2241,13 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   after the pick (3F item 4c); the access-change email can say "no longer open Public site" to a News and Photos holder who
   keeps the Photos tab; the Overview's Public site card shows the waiting count in place of Online/Offline; one hard-coded
   colour in 3D's coach photo stylesheet; the rendered layout check was not run.
+- 2026-11-29 — **Session 3E walk published (Owner QA Ledger §595, https://claude.ai/artifact/SUZu6Sf6DpqGLS3zdxAZ4Z); a fault in the commit found and fixed.**
+  Preparing the walk's data showed that `answersForPlaces` read `rep_tryout_registrations.created_at`, which does not exist
+  (the column is `submitted_at`): Answers, To look at, Look at these and recording failed for any team with a tryout-sourced
+  player. /review and every source scan passed it. Fixed; `club-photos-guard` now holds each photo select list to the dev
+  snapshot (proved to fail with the fault put back), and every 3E route was called on dev as each walk account. Found for 3F:
+  a no-team photo's window line starts in lower case ("sent by …"); the delete question says "The coach who sent it sees
+  “Removed”." for the club's own upload too; the show rule does not read the club site's Online/Offline setting.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

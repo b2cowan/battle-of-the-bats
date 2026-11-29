@@ -1,0 +1,625 @@
+<title>Club Photos Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Club Website · Stage 3 · Session 3E · walk §595</span>
+    <h1>The club’s side of photos</h1>
+    <p class="lead">A club now has a <b>Photos</b> tab on its Public site: it looks at what coaches sent and chooses or passes, reads each player’s photo answer and records a written one, takes photos down and uploads its own. Our staff can take a photo off a club’s site when a parent writes to us.</p>
+    <p class="lead">Six walks, 50 steps, <b>in order</b>. Walk F deletes a photo and goes last. Two owner calls at the foot. Written Nov 29, 2026. It runs on this computer on two made-up clubs. The photo switch is on for this computer only and stays off on the live site. Nothing about photos is emailed.</p>
+    <p class="note"><b>No photo can be placed on a page yet (that is Session 3F).</b> Where a walk needs a photo “on the site”, a setup script put it there by hand. The screens then call it on the site, but <b>no page of the club’s public website shows it yet</b>.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code>, <b>this computer</b>, not the staging site. Every password is <code>UATPassword2026!</code>.</dd>
+      <dt>Heron owner</dt><dd><code>heron-owner@photo-walk.example.test</code> (Morgan Reid), owner of Heron Creek Softball Club. Walks A, B, C and the last step of D, in your normal window.</dd>
+      <dt>Photos holder</dt><dd><code>heron-registrar@photo-walk.example.test</code> (Dana Cole), Heron Creek’s league registrar, given News and Photos. Walk D, in a <b>private window</b>.</dd>
+      <dt>Otter owner</dt><dd><code>otter-owner@photo-walk.example.test</code> (Jamie Boyd), owner of Otter Bay Softball Club. Walks E and F, in your normal window.</dd>
+      <dt>Platform staff</dt><dd><code>uat-platform@fieldlogichq.ca</code> at <code>http://localhost:3000/platform-admin/login</code>. Walk F, in a <b>new private window</b> (close Dana’s first). It asks for a 6-digit code: in a terminal in the project folder run the line below and type the number it prints.
+        <pre>node .probe/club-photos-3e/staff-code.cjs</pre></dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The setup has run today.</b> It makes the two clubs and their photos, and ends with <b>READY</b>. Running it again puts both clubs back to the start (use that to walk a part again).
+        <pre>node .probe/club-photos-3e/setup.cjs</pre></li>
+      <li><b>The app is running on this computer</b>, restarted since the 3E build.</li>
+      <li>One picture to upload in walk C, made by the setup:
+        <pre>c:\Users\b2cow\Documents\tournament-website\.probe\club-photos-3e\walk-field.jpg</pre></li>
+      <li>Every picture has its name drawn on it (“Walk photo A1”).</li>
+      <li>“Today” in a step is the day the setup ran and you walk it.</li>
+      <li><b>Not built yet, so in no walk (Session 3F):</b> placing a photo on a page; recording a No for a player who has left; unticking a player after a photo is chosen; the coach’s help article about sending photos.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Your calls (not walk steps)</h2>
+    <p class="lead">Tick one box for each.</p>
+    <div class="card">
+      <h3>Call 1</h3>
+      <p><b>The Overview’s Public site card drops Online / Offline while photos wait</b></p>
+      <p>While anything waits, the card shows the number <b>where Online or Offline normally sits</b> (walk A, step 1), as the other program cards show their counts. The Overview then no longer says whether the site is live.</p>
+      <div class="opts">
+        <label><input type="checkbox" data-call="1" value="A"> <span>A. Show both, Online or Offline and the number (recommended)</span></label>
+        <label><input type="checkbox" data-call="1" value="B"> <span>B. Keep it as built: the number while photos wait</span></label>
+        <label><input type="checkbox" data-call="1" value="C"> <span>C. Always Online or Offline; the sidebar already carries the number</span></label>
+        <label><input type="checkbox" data-call="1" value="D"> <span>D. Something else (say in the notes)</span></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Call 2</h3>
+      <p><b>The access email can say someone “can no longer open Public site” when they still can</b></p>
+      <p>News and Photos is on by default for owners and admins. If the owner turns <b>Public site</b> off for an admin, News and Photos stays on, so the admin still opens Public site with its Photos tab. The Manage window says that correctly, but the email they get says <b>You can no longer open Public site.</b> (Read from the code; no step sends it.)</p>
+      <div class="opts">
+        <label><input type="checkbox" data-call="2" value="A"> <span>A. Fix in 3F: the email says the site editor is gone and Photos stays (recommended)</span></label>
+        <label><input type="checkbox" data-call="2" value="B"> <span>B. Turning Public site off also turns News and Photos off</span></label>
+        <label><input type="checkbox" data-call="2" value="C"> <span>C. Leave it as it is</span></label>
+        <label><input type="checkbox" data-call="2" value="D"> <span>D. Something else (say in the notes)</span></label>
+      </div>
+    </div>
+    <label for="notes-calls"><h3>Notes on the calls</h3></label>
+    <textarea id="notes-calls" placeholder="Anything you want to say about a call"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "club-website-stage3-3e-club-photos-walk-v1";
+  var PAGE = "Club Website Stage 3 · Session 3E · The club’s side of photos (§595)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "Choose or pass on what the coaches sent",
+  "job": "Heron owner · computer width",
+  "forText": "The club sees how much is waiting, opens one game’s photos, says who is in each, and chooses or passes.",
+  "passes": "The waiting count shows, the groups are listed oldest first with their warnings, unticking a player changes what holds the photo back, and each photo leaves the list once chosen or passed.",
+  "notIn": "The same window on a phone (full screen, a shorter Choose button, the players who hold the photo back listed first). The four labels. Two people dealing with the same photo. Unticking a player after a photo is chosen (3F). A photo cannot be placed on a page (3F), so Keep it for later is the only choice.",
+  "who": "Morgan Reid, heron-owner@photo-walk.example.test, password UATPassword2026!",
+  "where": "Start at http://localhost:3000/heron-creek-walk/admin",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Sign in as the Heron owner and open <code>http://localhost:3000/heron-creek-walk/admin</code>.",
+    "s": "Under <b>Your programs</b>, the <b>Public site</b> card has a small <b>5</b> beside its name, where Online or Offline normally sits. The <b>Public site</b> row in the sidebar shows <b>5</b> too. <b>Stop if there is no 5</b> (run the setup again)."
+   },
+   {
+    "d": "Open <code>http://localhost:3000/heron-creek-walk/admin/public-site/photos</code>.",
+    "s": "<b>Public site</b> with two tabs, <b>Site editor</b> and <b>Photos</b> (5). A switch: <b>To look at</b> (5), <b>Answers</b>, <b>On the site</b>. An <b>Upload photos</b> button. A line beginning <b>Your rep coaches send photos from their phones.</b> and ending <b>7 of 2,000 photos kept.</b> Then <b>U13 Herons</b> (4) with the row <b>Cedar Point game, Nov 21</b>: small pictures, <b>Sent by Robin Hale</b> and how long ago, and <b>3 players have no answer on file</b>. Under it <b>U15 Herons</b> (1) with <b>No game, Nov 27</b> and <b>1 player has no answer on file</b>."
+   },
+   {
+    "d": "Press the <b>Cedar Point game, Nov 21</b> row.",
+    "s": "A window <b>U13 Herons, Cedar Point game, Nov 21</b>, <b>Photo 1 of 4, sent by Robin Hale</b> and how long ago. The picture <b>Walk photo A1</b>, its size and the date it clears, and <b>Pass on all 4 from this game</b>. <b>Who is in it</b>: the team, all ticked, in a list that scrolls; <b>No answer on file</b> under Clara Dube, Devi Rao and Jack Pruitt, <b>Said no</b> under Ella Fox. In amber: <b>Can’t show yet: Clara Dube has no answer on file, Devi Rao has no answer on file, Ella Fox said no and Jack Pruitt has no answer on file. Untick them only if they aren’t in this photo. Your name and the time are kept with each untick.</b> with <b>Owners and admins: Record Clara’s written answer</b>. <b>Where it shows</b>: <b>Keep it for later</b>, picked. <b>Label · optional</b> with four choices. At the foot <b>Pass on this one</b>, <b>Back</b>, <b>Choose this photo</b>."
+   },
+   {
+    "d": "Untick <b>Ella Fox</b>.",
+    "s": "The amber sentence now reads <b>Can’t show yet: Clara Dube has no answer on file, Devi Rao has no answer on file and Jack Pruitt has no answer on file.</b> followed by the same two sentences."
+   },
+   {
+    "d": "Press <b>Choose this photo</b>.",
+    "s": "The window stays and moves to <b>Photo 2 of 4</b>, picture <b>Walk photo A2</b>, with everyone ticked again, Ella Fox included. (No confirmation line yet: it comes when the last photo of the group is dealt with.)"
+   },
+   {
+    "d": "Press <b>Pass on this one</b>.",
+    "s": "<b>Photo 3 of 4</b>, picture <b>Walk photo A3</b>, and the link under it now reads <b>Pass on all 2 from this game</b>."
+   },
+   {
+    "d": "Press <b>Pass on all 2 from this game</b>.",
+    "s": "The window closes and a dark line reads <b>Passed on 2 photos.</b> The U13 Herons group is gone; only <b>U15 Herons</b>, <b>No game, Nov 27</b> is left. The count beside To look at and in the sidebar is <b>1</b>."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "Record a family’s written answer, and a change",
+  "job": "Heron owner · computer width, then one phone step",
+  "forText": "The club reads each player’s photo answer, records one a parent gave in writing, and records a change to one.",
+  "passes": "Both records save only once an answer, a name and the tick are there, the player moves to the right band with who recorded it, and the list reads cleanly on a phone.",
+  "notIn": "Recording a No that takes a photo off the site at once (walk E shows a photo already held by a No). The email box and the date refusals. A No for a player who has left the team (3F).",
+  "who": "Morgan Reid, heron-owner@photo-walk.example.test, password UATPassword2026!",
+  "where": "http://localhost:3000/heron-creek-walk/admin/public-site/photos, on To look at.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "On <b>To look at</b>, press the <b>U15 Herons</b> row <b>No game, Nov 27</b>.",
+    "s": "A window <b>U15 Herons, No game, Nov 27</b>, <b>Photo 1 of 1</b>. In amber <b>Can’t show yet: Noor Haddad has no answer on file.</b> with <b>Owners and admins: Record Noor’s written answer</b>. <b>Stop if that link is missing</b> (run the setup again)."
+   },
+   {
+    "d": "Press <b>Owners and admins: Record Noor’s written answer</b>.",
+    "s": "The page is now on <b>Answers</b>, with a window <b>Record a written answer</b>, <b>Noor Haddad · U15 Herons</b>. In amber <b>No answer on file, so photos with Noor in them can’t show.</b> and <b>No tryout this season.</b> Then <b>Copy the question</b>; <b>Their answer for the 2026 season</b> with neither <b>Yes, Heron Creek Softball Club may show photos that include Noor</b> nor <b>No</b> picked; <b>Who gave it</b>; <b>Their email · optional</b>; <b>The date they gave it</b> (today); a tick box. At the foot <b>Pick Yes or No, add their name and tick the box.</b> and a greyed-out <b>Record answer</b>."
+   },
+   {
+    "d": "Press <b>Copy the question</b>.",
+    "s": "Under it: <b>Copied. Paste it into your email or letter to the family.</b> (If you paste it somewhere, it starts <b>Photos that include your child, on the U15 Herons for 2026</b> and ends <b>Please reply Yes or No, with your name and your child’s name.</b>)"
+   },
+   {
+    "d": "Fill in the form: pick <b>Yes</b>, type <code>Samira Haddad</code> in <b>Who gave it</b>, and tick the box.",
+    "s": "The box reads <b>I have this answer in writing from Noor’s parent or legal guardian, in reply to the club’s photo question, and the club keeps it.</b> with <b>It’s recorded with your name and today’s date. A No takes Noor’s photos off the site at once.</b> under it. The line at the foot is gone and <b>Record answer</b> can be pressed."
+   },
+   {
+    "d": "Press <b>Record answer</b>.",
+    "s": "The window closes and a dark line reads <b>Recorded. Noor’s answer is Yes for the 2026 season.</b> In the <b>U15 Herons, 2026 season</b> table, Noor Haddad is under <b>Yes</b> with <b>Recorded by Morgan Reid</b> and today’s date."
+   },
+   {
+    "d": "Press <b>Liam Park</b>.",
+    "s": "A window <b>Record a change</b>, <b>Liam Park · U15 Herons</b>. <b>On file for the 2026 season</b>: <b>Yes</b>, <b>Nov 12 · Recorded by Morgan Reid</b>, <b>From Jin Park, jin.park@example.test</b>. <b>Use this when Liam’s parent or guardian writes to the club to change their answer.</b> <b>Their new answer</b>, neither picked, and a greyed-out <b>Record the change</b>."
+   },
+   {
+    "d": "Fill in the form: pick <b>No</b>, type <code>Jin Park</code> in <b>Who gave it</b>, and tick the box.",
+    "s": "The box reads <b>I have this change in writing from Liam’s parent or legal guardian, in reply to the club’s photo question, and the club keeps it.</b> with <b>It shows as “Changed by you at the family’s written request”. A No takes Liam’s photos off the site at once. Photos a No held back come back only when you choose them again.</b> <b>Record the change</b> can be pressed."
+   },
+   {
+    "d": "Press <b>Record the change</b>.",
+    "s": "<b>Recorded. Liam’s answer is No for the 2026 season.</b> Liam Park is under <b>No</b> with <b>Changed by Morgan Reid</b> and today’s date."
+   },
+   {
+    "d": "Narrow the window to about 390 wide (or use the browser’s phone view), and in the <b>Team</b> pill (it reads U15 Herons) pick <b>U13 Herons</b>.",
+    "s": "The list of teams said <b>3 with no answer</b> for U13 Herons and <b>All answered</b> for U15 Herons. Then <b>2026 season</b>, <b>10 players and 1 call-up</b>. <b>No answer on file</b> (3): Clara Dube <b>No tryout this season</b>, Devi Rao <b>No answer from the tryout</b>, Jack Pruitt <b>Call-up</b>. <b>No</b> (1): Ella Fox <b>Nov 20 · Changed by Morgan Reid</b>. <b>Yes</b> (7): five rows, then <b>and 2 more with Yes</b>. Wren Alder, who only applied to a tryout, is not listed. Nothing scrolls sideways."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "What the club holds, and its own upload",
+  "job": "Heron owner · computer width",
+  "forText": "On the site lists every photo the club holds that isn’t waiting, and the club adds a photo of its own that needs no pick.",
+  "passes": "Kept and passed photos are listed with when they clear, and a photo with nobody in it uploads only after the tick and is kept at once.",
+  "notIn": "An upload filed under a team (it waits in To look at for the same pick as walk A). A full shelf (2,000 photos). A photo’s own window, take-down and delete (walks E and F).",
+  "who": "Morgan Reid, heron-owner@photo-walk.example.test, password UATPassword2026!",
+  "where": "http://localhost:3000/heron-creek-walk/admin/public-site/photos, window back to computer width.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Press <b>On the site</b>.",
+    "s": "Photos by team. Under <b>U15 Herons</b>: <b>A win</b> with a <b>Kept</b> chip and <b>Kept, not on the site. Clears</b> a date a year out; and <b>No game, Nov 20</b> with <b>Passed on</b> and <b>Passed on. Clears</b> a date. (After walk A, a U13 Herons group too: one Kept, three Passed on.) At the foot <b>A row opens the photo.</b> <b>Stop if there is no “A win” row</b> (run the setup again)."
+   },
+   {
+    "d": "Press <b>Upload photos</b>.",
+    "s": "A window <b>Upload photos</b>: <b>Choose photos</b>; <b>JPG, PNG, WebP or an iPhone photo, up to 20 at a time. Location and camera details are taken out.</b>; <b>File them under</b> on <b>No team</b>, with <b>Or pick a rep team and a game or tournament, and they follow that team’s answers.</b>; the tick <b>Nobody in these photos can be recognized: no player, no other child, no adult.</b> with <b>A field, the clubhouse, a crowd from behind. Required for photos under no team.</b> At the foot <b>Cancel</b> and a greyed-out <b>Upload photos</b>."
+   },
+   {
+    "d": "Press <b>Choose photos</b> and pick <code>walk-field.jpg</code> (the folder is under “Before you start”).",
+    "s": "One small picture with an <b>✕</b> in its corner. The button reads <b>Upload 1 photo</b> and is still greyed out."
+   },
+   {
+    "d": "Tick the box.",
+    "s": "<b>Upload 1 photo</b> can be pressed."
+   },
+   {
+    "d": "Press <b>Upload 1 photo</b>.",
+    "s": "The window closes, a dark line reads <b>1 photo added. Nothing is public yet.</b>, and a <b>No team</b> group is at the foot of the list with <b>No game,</b> today’s date, <b>Kept, not on the site.</b> and a <b>Kept</b> chip."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "What a News and Photos holder sees",
+  "job": "A league registrar given News and Photos · then the owner",
+  "forText": "Someone given News and Photos, who is not an owner or admin, opens the club’s photos and reads answers, but cannot record one and never sees a parent’s name or email.",
+  "passes": "Public site opens on Photos alone, a player’s window has the answer and its history with no form, and the member window says the same thing.",
+  "notIn": "The holder choosing, passing or taking down a photo (the same windows as the owner’s). Changing anyone’s access.",
+  "who": "Dana Cole, heron-registrar@photo-walk.example.test, in a private window; Morgan Reid (owner) for the last step. Password UATPassword2026!",
+  "where": "Dana: http://localhost:3000/heron-creek-walk/admin/public-site. Owner, last step: open http://localhost:3000/heron-creek-walk/admin/org/members and press Manage beside Dana Cole.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Dana · private window",
+    "d": "Signed in as Dana, open <code>http://localhost:3000/heron-creek-walk/admin/public-site</code>.",
+    "s": "It lands on the photos (the address ends <code>/public-site/photos</code>): <b>Public site</b> with no <b>Site editor</b> tab, the switch <b>To look at</b>, <b>Answers</b>, <b>On the site</b>, and <b>Upload photos</b>. <b>Stop if you get the site editor or a screen refusing you.</b>"
+   },
+   {
+    "who": "Dana · private window",
+    "d": "Press <b>Answers</b>.",
+    "s": "<b>U13 Herons, 2026 season</b> as a table: <b>Player</b>, <b>How it came</b>, <b>Date</b>."
+   },
+   {
+    "who": "Dana · private window",
+    "d": "Press <b>Ella Fox</b>.",
+    "s": "A window <b>Ella Fox</b>, <b>U13 Herons · 2026 season</b>. <b>On file now</b>: <b>No</b>, <b>Nov 20 · Changed by Morgan Reid at the family’s written request</b>; <b>Earlier</b>, <b>Oct 18 · Tryout form</b>. Then <b>Owners and admins record answers and changes. To change Ella’s answer, ask one of them.</b> Only <b>Close</b>: no form, and no parent’s name or email."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "In Dana Cole’s Manage window, press the words <b>Public site</b>.",
+    "s": "Under <b>What Dana can open</b>, Public site reads <b>Off</b> with <b>Dana opens the Public site page with only its Photos tab.</b> Opened, it holds <b>News and Photos</b>, <b>On</b>, <b>Choose and take down your site’s photos, and see each player’s photo answer by name. No family contact details.</b> and <b>Changed for Dana</b>. (Close with <b>Cancel</b>.)"
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "The club takes a photo down, and a photo a No holds",
+  "job": "Otter owner · computer width, then two phone steps",
+  "forText": "The club takes a photo off its site at once and can put it back, while a photo held by a family’s No cannot be put back. The setup script placed these photos “on the site” by hand, because the product cannot place one yet; no page of the public website shows them.",
+  "passes": "A taken-down photo stops opening at its own address and can be chosen again; the held one says why it came off and refuses to go back.",
+  "notIn": "Where a photo appears on the public website (3F). Taking the banner down. A coach taking a photo off and the club deciding (the U15 row is one, left as it is). Deleting a photo (walk F).",
+  "who": "Jamie Boyd, otter-owner@photo-walk.example.test, password UATPassword2026! (sign the Heron owner out first).",
+  "where": "http://localhost:3000/otter-bay-walk/admin/public-site/photos. Photo 1’s own address: http://localhost:3000/api/public/club-photos/5940b000-0000-4000-8000-000000002001 . To look at already carries our staff’s notice about the U17 photo, for walk F: leave it (its date is past because the setup dated the request 11 days ago).",
+  "steps": [
+   {
+    "stop": true,
+    "d": "On the Otter Bay Photos page, press <b>On the site</b>.",
+    "s": "An amber note <b>Mia Ford’s answer changed to No on Nov 25.</b> <b>1 photo with Mia in it came off your site at once. If you posted photos that include Mia on your own social media pages, take those down too.</b> Then: U11 Otters <b>Team photo</b>, <b>On the team page since</b> today, <b>On the site</b>; U13 Otters <b>Mia Ford’s answer changed.</b> with a clear date, <b>Held</b>; U15 Otters <b>Taken off by Sam Quinn.</b>, <b>Held</b>; U17 Otters <b>On the site</b>; No team <b>A club event</b>, <b>Your banner since</b> today, <b>On the site</b>. <b>Stop if the rows differ</b> (run the setup again)."
+   },
+   {
+    "d": "Open photo 1’s own address in a second tab: <code>http://localhost:3000/api/public/club-photos/5940b000-0000-4000-8000-000000002001</code>",
+    "s": "The picture <b>Walk photo 1</b>."
+   },
+   {
+    "d": "Back in the first tab, press the <b>U11 Otters</b> row.",
+    "s": "A window <b>U11 Otters team photo</b>, <b>U11 Otters, sent by Sam Quinn on</b> a date about three weeks back; the picture; <b>On the team page since</b> today; <b>Take it down</b>; at the bottom <b>Delete this photo</b> with <b>Gone for good, from your site and from Photos. Asks once more before it deletes.</b> No Choose it again."
+   },
+   {
+    "d": "Press <b>Take it down</b>.",
+    "s": "A question <b>Take this photo down?</b>: <b>It comes off the U11 Otters’ page at once and stays in Photos, where you can choose it again. It clears 12 months later if it isn’t used.</b> with <b>Cancel</b> and <b>Take it down</b>."
+   },
+   {
+    "d": "Press <b>Take it down</b> in the question.",
+    "s": "Both windows close, a dark line reads <b>Taken down. It stays in Photos.</b>, and the U11 row reads <b>Kept, not on the site.</b> with a <b>Kept</b> chip."
+   },
+   {
+    "d": "Reload the second tab (photo 1’s address).",
+    "s": "The picture is gone: just <b>Not found</b>."
+   },
+   {
+    "d": "In the first tab, press the <b>U11 Otters</b> row.",
+    "s": "<b>Off the site since</b> today<b>: the club took it down. It comes back only if you choose it again. If you posted it on your own social media pages, take it down there too.</b> with a <b>Clears</b> date, and <b>Choose it again</b>."
+   },
+   {
+    "d": "Press <b>Choose it again</b>.",
+    "s": "The window closes, <b>Back in its place.</b>, and the U11 row reads <b>On the team page since</b> today, <b>On the site</b>."
+   },
+   {
+    "d": "Narrow the window to about 390 wide and tap the <b>U13 Otters</b> row.",
+    "s": "The window fills the screen: <b>U13 Otters team photo</b>; <b>Off the site since</b> today<b>: Mia Ford’s answer changed. It comes back only if you choose it again.</b> …; a <b>Clears</b> date about 90 days out; <b>Choose it again</b> with <b>It can go back once everyone in it has said yes.</b> under it; <b>Delete this photo</b> at the bottom. Nothing scrolls sideways."
+   },
+   {
+    "d": "Tap <b>Choose it again</b>.",
+    "s": "The window stays and a red box says <b>It can go back once everyone in it has said yes.</b> The photo does not go back. (Close the window: the row is still <b>Held</b>.)"
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "Our staff take a photo off (deletes a photo; last)",
+  "job": "Platform staff and the Otter owner · computer width",
+  "forText": "A parent wrote to us, not the club. Our staff tell the club and take the photo off after 10 days, or at once when a child’s safety is at risk; the club is told on its own screen, may keep or delete the photo, and cannot put it back. The setup script wrote the request for the U17 photo, dated 11 days ago, because the product can only date one today.",
+  "passes": "Step 2 is offered only after the 10 days, the urgent tick takes the photo off at once, the club reads the notice, and a photo our staff took off offers Keep and Delete only.",
+  "notIn": "Our staff putting a photo back (the link in the same window). The entries on the club’s Story. The club taking down a photo we have told it about (the banner is left on the site at the end). Waiting the real 10 days.",
+  "who": "Platform staff: uat-platform@fieldlogichq.ca in a new private window, with the code from the terminal. Otter owner in the normal window. Password UATPassword2026! for both.",
+  "where": "Staff: http://localhost:3000/platform-admin/orgs/5940b000-0000-4000-8000-000000000001?tab=access (Otter Bay’s record, Access tab). Owner: http://localhost:3000/otter-bay-walk/admin/public-site/photos. Walk E’s step 8 must have put photo 1 back (or run the setup again).",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Staff · private window",
+    "d": "On Otter Bay’s Access tab, press the red <b>Take a photo off the club’s site</b> at the bottom.",
+    "s": "A window <b>Take a photo off Otter Bay Softball Club’s site</b>, <b>Step 2 of 2: take it off</b>. <b>Takes the U17 Otters’ team photo off Otter Bay Softball Club’s site. The club can keep it or delete it, but can’t put it back on the site.</b> The photo <b>U17 Otters team photo</b>, <b>Still on the team page. The club was told on</b> a date 11 days back <b>by uat-platform@fieldlogichq.ca.</b> <b>Why</b> already reads <b>The club hasn’t acted in 10 days.</b> At the foot <b>Shows on the club’s Story.</b>, <b>Cancel</b> and a red <b>Take it off the site</b>. <b>Stop if the red link is missing or the window opens on something else</b> (run the setup again)."
+   },
+   {
+    "who": "Staff · private window",
+    "d": "Press <b>Take it off the site</b>.",
+    "s": "The window closes."
+   },
+   {
+    "stop": true,
+    "who": "Staff · private window",
+    "d": "Press <b>Take a photo off the club’s site</b> again.",
+    "s": "<b>Step 1 of 2: tell the club</b>. <b>Which photo</b>: <b>U11 Otters team photo</b> and <b>The banner</b>, each with since when. <b>When the parent wrote to us</b> (today), an empty <b>Why</b>, the tick <b>This can’t wait: we were told a child’s safety is at risk.</b>, the foot <b>The club sees it now. The 10 days count from today.</b> and a greyed-out <b>Tell the club</b>. <b>Stop if U11 Otters is not offered</b> (walk E’s step 8 didn’t happen)."
+   },
+   {
+    "who": "Staff · private window",
+    "d": "Fill in the form: pick <b>The banner</b> and type <code>Walk: asked for the banner to come down.</code> in <b>Why</b>.",
+    "s": "<b>Tell the club</b> can be pressed."
+   },
+   {
+    "who": "Staff · private window",
+    "d": "Press <b>Tell the club</b>.",
+    "s": "The window closes."
+   },
+   {
+    "who": "Staff · private window",
+    "d": "Press <b>Take a photo off the club’s site</b> again.",
+    "s": "<b>Step 2 of 2: take it off</b> for <b>The banner</b>, <b>Still on the home page. The club was told on</b> today. No Why box and no red button: the foot reads <b>You can take it off after</b> a date 10 days from today<b>, 10 days after the club was told.</b> and there is only <b>Close</b>."
+   },
+   {
+    "who": "Staff · private window",
+    "d": "Press <b>Tell the club about another photo</b>.",
+    "s": "<b>Step 1 of 2: tell the club</b> again, with one photo: <b>U11 Otters team photo</b>."
+   },
+   {
+    "who": "Staff · private window",
+    "d": "Fill in the form: type <code>Walk: told a child’s safety is at risk.</code> in <b>Why</b> and tick <b>This can’t wait: we were told a child’s safety is at risk.</b>",
+    "s": "The button turns red and reads <b>Tell the club and take it off</b>; the foot reads <b>The club sees it now and the photo comes off at once.</b>"
+   },
+   {
+    "who": "Staff · private window",
+    "d": "Press <b>Tell the club and take it off</b>.",
+    "s": "The window closes."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Reload the Otter Bay Photos page, at computer width.",
+    "s": "On <b>To look at</b>, an amber notice: <b>A parent or guardian asked FieldLogicHQ to take your banner off your website.</b> <b>Take it down under On the site. If it’s still on your site after</b> a date 10 days out<b>, FieldLogicHQ will take it off. This covers your website only; posts on your own social media pages are yours to take down.</b> and <b>If you think this is a mistake, contact FieldLogicHQ support.</b> A group <b>Taken off the site by FieldLogicHQ</b> (2): <b>U17 Otters team photo</b> and <b>U11 Otters team photo</b>, each with today and <b>At a parent’s request</b>. Below it the coach’s take-off of the U15 photo."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>U11 Otters team photo</b>.",
+    "s": "<b>Taken off by FieldLogicHQ on</b> today<b>, at a parent’s request, because we were told a child’s safety was at risk. It can’t go back on the site. Keep it or delete it; it’s deleted 90 days after it was taken off. If you think this was a mistake, contact FieldLogicHQ support.</b> Buttons <b>Keep it in Photos</b> and <b>Delete this photo</b>. No Choose it again."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Keep it in Photos</b>.",
+    "s": "The window closes, <b>Kept in Photos.</b>, and the U11 row leaves To look at."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>U17 Otters team photo</b>.",
+    "s": "<b>Taken off by FieldLogicHQ on</b> today<b>, at a parent’s request. It can’t go back on the site.</b> … with no line about a child’s safety, <b>Keep it in Photos</b>, <b>Delete this photo</b>, and no Choose it again."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Delete this photo</b>.",
+    "s": "A question <b>Delete this photo?</b>: <b>It’s deleted for good, from your site and from Photos. We keep no backup copy. The coach who sent it sees “Removed”.</b> with <b>Cancel</b> and a red <b>Delete it</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Delete it</b>.",
+    "s": "<b>Deleted.</b> The U17 row is gone, and so is the <b>Taken off the site by FieldLogicHQ</b> group. The banner notice is still there."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Owner calls (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Call " + id + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>

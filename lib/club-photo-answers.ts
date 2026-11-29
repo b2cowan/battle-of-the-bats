@@ -282,15 +282,15 @@ async function answersForPlaces(orgId: string, places: readonly { id: string }[]
   if (placeError) throw new Error(`rep_roster_players: ${placeError.message}`);
   const tryoutIds = [...new Set((placeRows ?? []).map(p => p.tryout_registration_id as string | null).filter((t): t is string => !!t))];
   const { data: tryouts, error: tryoutError } = tryoutIds.length
-    ? await supabaseAdmin.from('rep_tryout_registrations').select('id, team_id, program_year_id, created_at').eq('org_id', orgId).in('id', tryoutIds)
+    ? await supabaseAdmin.from('rep_tryout_registrations').select('id, team_id, program_year_id, submitted_at').eq('org_id', orgId).in('id', tryoutIds)
     : { data: [], error: null };
   if (tryoutError) throw new Error(`rep_tryout_registrations: ${tryoutError.message}`);
-  const tryoutOf = new Map((tryouts ?? []).map(t => [t.id as string, t as { id: string; team_id: string; program_year_id: string; created_at: string }]));
+  const tryoutOf = new Map((tryouts ?? []).map(t => [t.id as string, t as { id: string; team_id: string; program_year_id: string; submitted_at: string }]));
   const placeOfTryout = new Map<string, string>();
   for (const p of placeRows ?? []) {
     const t = p.tryout_registration_id ? tryoutOf.get(p.tryout_registration_id as string) : undefined;
     if (t && t.team_id === p.team_id && t.program_year_id === p.program_year_id) {
-      fromTryout.set(p.id as string, { tryoutId: t.id, on: orgDayKey(t.created_at) });
+      fromTryout.set(p.id as string, { tryoutId: t.id, on: orgDayKey(t.submitted_at) });
       placeOfTryout.set(t.id, p.id as string);
     }
   }
