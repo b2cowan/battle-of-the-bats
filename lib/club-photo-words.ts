@@ -24,6 +24,14 @@ export const PHOTO_SENDER_TICK_VERSION = '2026-11-27';
 /** The club's no-team tick's version. Stored with every photo filed under no team. */
 export const PHOTO_NO_ONE_RECOGNIZABLE_VERSION = '2026-11-27';
 
+/** A written No's version (3F-2, 4b; /legal MUST-FIX 1, L1 A 2026-11-30). It is not a reply to the photo question, so the stored
+ *  words are the sentence the club confirmed (the tick), with this version: Privacy 2027-01-11 §5 "the sentence the club confirmed". */
+export const PHOTO_WRITTEN_NO_VERSION = 'written-no 2026-11-30';
+/** The written No's tick, stored as the words of each answer row it writes. */
+export function photoWrittenNoTick(first: string): string {
+  return `I have it in writing from ${possessive(first)} parent or legal guardian that the club should not show photos that include ${first}, and the club keeps it.`;
+}
+
 /** The fixed paragraph above the choices. */
 export function photoQuestionBody(club: string): string {
   return `${club} may show photos that include your child, such as team, game and event photos, on its website and on its own `
@@ -531,6 +539,48 @@ export const CLUB_PHOTO_WORDS = {
   historyChanged: (who: string) => `Changed by ${who} at the family’s written request`,
   historyFrom: (name: string, email: string | null) => (email ? `From ${name}, ${email}` : `From ${name}, on paper`),
 
+  // A written No for a player not on the list (3F-2, 4b; the 3F-2 drawing's tabs 2–3, ruled 2026-11-30)
+  writtenNoDoor: 'Record a written No for a player not listed here',
+  writtenNoDoorLine: 'A player who has left a team, or who played in an earlier season',
+  writtenNoTitle: 'Record a written No',
+  writtenNoSub: 'For a player who has left a team, or who played in an earlier season',
+  writtenNoBack: 'Find a player',
+  writtenNoSearch: 'Search players',
+  writtenNoEmpty: 'Type a name. Every player on a rep team roster your club has had is here, in any season.',
+  writtenNoNoMatch: 'No player by that name. Check the spelling, or try the family name.',
+  writtenNoLoading: 'Loading the players…',
+  writtenNoFound: (n: number) => players(n),
+  writtenNoSeasonLine: (team: string, year: number, left: boolean) => `${team}, ${year} season${left ? ' (left the team)' : ''}`,
+  writtenNoMoreSeasons: (n: number) => `and ${n} more`,
+  writtenNoPlayer: 'Player',
+  writtenNoTeams: (n: number, club: string) => `${pluralize(n, 'team')} with ${club}`,
+  change: 'Change',
+  writtenNoCovers: 'What this No covers',
+  writtenNoPhotos: (n: number, onSite: number) => (n === 0
+    ? 'In no photos'
+    : onSite === 0
+      ? `In ${photos(n)}, not on your site`
+      : `In ${photos(n)}, ${onSite === n && n === 1 ? 'on your site' : `${onSite} of them on your site`}`),
+  writtenNoStays: (n: number, date: string) => (n === 1
+    ? `It stays in Photos until ${date}, unless you delete it.`
+    : `They stay in Photos until ${date} at the latest, unless you delete them.`),
+  writtenNoOnFile: (answer: 'yes' | 'no' | null, from: string | null) =>
+    answer === null ? 'No answer on file' : `${answer === 'yes' ? 'Yes' : 'No'} on file, from ${from ?? 'a written answer'}`,
+  writtenNoFromTryout: 'the tryout form',
+  writtenNoFromWritten: 'a written answer',
+  writtenNoCallout: (first: string) => `Photos with ${first} in them come off your site at once, and they never go back up by themselves.`,
+  writtenNoCalloutSmall: 'A new season starts with no answer, as every season does.',
+  writtenNoUse: 'Use this only for a request a parent or guardian made to the club in writing.',
+  writtenNoEmailHint: 'If they wrote by email. Leave it blank for a paper request.',
+  writtenNoTickSmall: 'It’s recorded on each team and season above, with your name and today’s date.',
+  writtenNoRecord: 'Record the No',
+  writtenNoDone: (n: number, first: string) => (n === 0
+    ? `Recorded. ${possessive(first)} answer is No on each team and season listed.`
+    : `Recorded. ${photos(n)} with ${first} in ${n === 1 ? 'it' : 'them'} came off your site. Posts on your own social media pages are yours to take down.`),
+  writtenNoAllNo: 'A Yes is given for one team and season, by the family or on that team’s Answers.',
+  /** The pick's link for a player who has left (3F-2 tab 3): it opens the window on them. */
+  recordNoLink: (first: string) => `Record ${possessive(first)} written No`,
+
   // On the site
   onSiteEmpty: 'No photos kept yet. Photos you choose, and the ones you pass on, are listed here.',
   rowHintOnSite: 'A row opens the photo.',
@@ -583,6 +633,35 @@ export const CLUB_PHOTO_WORDS = {
   keepIt: 'Keep it in Photos',
   takeDown: 'Take it down',
   deletePhoto: 'Delete this photo',
+
+  // Who holds a chosen photo back, and the untick after the pick (3F-2, 4c; the 3F-2 drawing's tabs 4–5, ruled 2026-11-30)
+  holdingLabel: 'Holding it back',
+  holdWhySaidNo: 'Said no',
+  holdWhyNoAnswer: 'No answer on file',
+  holdWhyLeft: 'Left the team',
+  holdWhyGone: 'No longer on the roster',
+  // dot-join-ok: the drawn two-item caption (3F-2 tab 4): the reason, then that the player has left the team
+  holdWhyAndLeft: (reason: string) => `${reason} · Left the team`,
+  /** A player whose roster place was deleted before the photo kept who it counted (mig 572): no name to give. */
+  holdGoneNameless: 'A player no longer on the roster',
+  heldListed: 'Not showing. The players below hold it back.',
+  chooseAgainNobody: 'It can go back once nobody is holding it back.',
+  placeNobody: 'It can go on the team page once nobody is holding it back.',
+  untickDoor: 'Untick a player who isn’t in it',
+  untickTitle: 'Who isn’t in this photo?',
+  untickIntro: 'Untick a player only if they aren’t in this photo. Everyone else stays counted.',
+  untickKept: 'Your name and the time are kept with each untick.',
+  untickFinal: 'An untick can’t be undone.',
+  untickWarnSaidNo: (first: string) =>
+    `${possessive(first)} family said no. Untick ${first} only if ${first} isn’t in this photo. If ${first} is in it, unticking lets the photo go back on your site against the family’s answer.`,
+  untickWarnNoAnswer: (first: string) =>
+    `${first} has no answer on file. Untick ${first} only if ${first} isn’t in this photo. If ${first} is in it, unticking would let the photo go back on your site without the family’s yes.`,
+  untickWarnGone: (first: string) =>
+    `${first} is no longer on the roster, so there is no answer on file. Untick ${first} only if ${first} isn’t in this photo. If ${first} is in it, unticking would let the photo go back on your site without the family’s yes.`,
+  untickWarnNameless: 'This player is no longer on the roster, so there is no answer on file. Untick them only if they aren’t in this photo. If they are in it, unticking would let the photo go back on your site without the family’s yes.',
+  untickButton: (n: number) => (n === 0 ? 'Untick' : `Untick ${players(n)}`),
+  untickDone: (n: number) => `${players(n)} unticked.`,
+  untickRefused: 'Our staff took this photo off at a parent’s request, so nobody in it can be unticked.',
   deleteHint: 'Gone for good, from your site and from Photos. Asks once more before it deletes.',
   deleteTitle: 'Delete this photo?',
   deleteBody: (fromCoach: boolean) =>

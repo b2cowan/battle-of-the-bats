@@ -1,11 +1,11 @@
 {
-  "generated": "2026-11-29",
-  "total": 476,
+  "generated": "2026-11-30",
+  "total": 479,
   "counts": {
     "tables": 17,
-    "columns": 195,
-    "indexes": 84,
-    "constraints": 91,
+    "columns": 196,
+    "indexes": 85,
+    "constraints": 92,
     "rls": 89
   },
   "items": [
@@ -994,6 +994,10 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:photo_subjects.child_id",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:photo_subjects.id",
       "sig": ""
     },
@@ -1434,6 +1438,10 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:photo_subjects.photo_subjects_child_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:photo_subjects.photo_subjects_org_id_fkey",
       "sig": ""
     },
@@ -1783,6 +1791,10 @@
     },
     {
       "key": "index:only-dev:photo_storage_removals_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:photo_subjects_child_idx",
       "sig": ""
     },
     {

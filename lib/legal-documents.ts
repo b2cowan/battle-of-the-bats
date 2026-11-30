@@ -99,7 +99,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       { version: '2026-11-23', sha256: '013c2bca8c15ce6f3fb7507449412ee75c41e46e4dbf40e068e74c8abf6b4423' },
       { version: '2026-11-24', sha256: '4799eb1df81bf71c26aad6416161c39b4ef106de800a118da6f045df1457f3d5' },
       { version: '2026-11-28', sha256: '6953b37f794439f3e97f54a030fb83326ef5fa006132c2b7ac63d0669f77b379' },
-      { version: '2027-01-11', sha256: '2729104895baf87babc66c555b4da8667086768b8886412577db5e2de26423ab' }, // UPCOMING, provisional (above)
+      { version: '2027-01-11', sha256: '2eddd4ab4194fb36b67d853631af52d53f5655e271a00d788afca5a6ba50592e' }, // UPCOMING, provisional (above)
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -137,7 +137,7 @@ export const DATA_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-23', sha256: '23d88e4ae12c751b9513dffb7d31f01953ca3923998afb9f1d096af24e4af358' },
   { version: '2026-11-24', sha256: '6f3ca5d077558a46ee3cf257370bc4c0ec6e4f10794f7aa709af794e92b35c2d' },
   { version: '2026-11-28', sha256: 'b19c83f15ee4cfafe14250164a6be8c994cca3569920a3f81747e0611b42387d' },
-  { version: '2027-01-11', sha256: '4d5edbffb75098fc5cebc7d15e974c6c7e348af9ad8b64751569dd1c0fdccc80' }, // UPCOMING, provisional (the Terms')
+  { version: '2027-01-11', sha256: '9dac62953001782cd831265efcec8176fd1295681ff57fc2a54a578c5caef84c' }, // UPCOMING, provisional (the Terms')
 ];
 export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-24', sha256: '3fe278cb35e129f806c10a3cfca96fcde3bc87e35612e4cf9f1701cd3d20d951' },

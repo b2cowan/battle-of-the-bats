@@ -1,15 +1,15 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-11-29 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-11-30 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 476 divergence(s)** across dev/prod.
+**⚠️ 479 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 17 | 0 | — |
-| Columns | 195 | 0 | 0 |
-| Indexes | 82 | 0 | 2 |
-| Constraints | 91 | 0 | — |
+| Columns | 196 | 0 | 0 |
+| Indexes | 83 | 0 | 2 |
+| Constraints | 92 | 0 | — |
 | RLS / CHECK | 84 | 0 | 0 (RLS state) |
 
 ## Tables
@@ -36,7 +36,7 @@
 _none_
 
 ## Columns
-### Only in DEV (195)
+### Only in DEV (196)
 - `club_event_addresses.created_at`
 - `club_event_addresses.event_id`
 - `club_event_addresses.org_id`
@@ -194,6 +194,7 @@ _none_
 - `photo_storage_removals.path`
 - `photo_subjects.added_at`
 - `photo_subjects.added_by`
+- `photo_subjects.child_id`
 - `photo_subjects.id`
 - `photo_subjects.org_id`
 - `photo_subjects.photo_id`
@@ -240,7 +241,7 @@ _none_
 _none_
 
 ## Indexes
-### Only in DEV (82)
+### Only in DEV (83)
 - `club_event_addresses_one_per_event`
 - `club_event_addresses_pkey`
 - `club_event_listings_division_idx`
@@ -308,6 +309,7 @@ _none_
 - `photo_storage_removals_created_idx`
 - `photo_storage_removals_org_idx`
 - `photo_storage_removals_pkey`
+- `photo_subjects_child_idx`
 - `photo_subjects_one_counted_per_player`
 - `photo_subjects_org_idx`
 - `photo_subjects_photo_idx`
@@ -336,7 +338,7 @@ _none_
   - prod: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (91)
+### Only in DEV (92)
 - `club_event_addresses.club_event_addresses_event_id_fkey`
 - `club_event_addresses.club_event_addresses_org_id_fkey`
 - `club_event_addresses.club_event_addresses_pkey`
@@ -409,6 +411,7 @@ _none_
 - `photo_staff_requests.photo_staff_requests_placement_id_key`
 - `photo_storage_removals.photo_storage_removals_pkey`
 - `photo_subjects.photo_subjects_added_by_fkey`
+- `photo_subjects.photo_subjects_child_id_fkey`
 - `photo_subjects.photo_subjects_org_id_fkey`
 - `photo_subjects.photo_subjects_photo_id_fkey`
 - `photo_subjects.photo_subjects_pkey`

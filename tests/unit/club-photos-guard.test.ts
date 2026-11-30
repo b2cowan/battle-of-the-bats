@@ -404,6 +404,7 @@ describe('the club’s side (Session 3E)', () => {
     'app/api/admin/photos/answers/route.ts',
     'app/api/admin/photos/roster/route.ts',
     'app/api/admin/photos/upload/route.ts',
+    'app/api/admin/photos/written-no/route.ts',
   ];
   it('every club photo route passes the one door: the switch, then News and Photos on a plan with the public site', () => {
     const door = readCode('lib/club-photos-route.ts');
@@ -518,6 +519,80 @@ describe('the club’s side (Session 3E)', () => {
 });
 
 // ── Session 3F: the public places, and the leak half (tab 11 guards 3, 4, 5, 11) ──────────────────────────────────────────
+describe('3F-2: a written No for a player who has left or a past season, and the untick after the pick', () => {
+  const MIG = 'supabase/migrations/572_a_written_no_reaches_every_season_and_a_photo_remembers_who_it_counted.sql';
+  const NO_ROUTE = 'app/api/admin/photos/written-no/route.ts';
+  const fn = (mig: string, name: string) => mig.slice(mig.indexOf(`CREATE OR REPLACE FUNCTION public.${name}(`), mig.indexOf(`REVOKE ALL ON FUNCTION public.${name}(`));
+
+  it('only owners and admins reach the written No: every handler asks the door with record, and the door shows only to them', () => {
+    const src = readCode(NO_ROUTE);
+    const handlers = [...src.matchAll(/export const (GET|POST) = withObservability\(async \(req[^)]*\)[^{]*\{([\s\S]*?)\n\}, \{ route/g)];
+    assert.equal(handlers.length, 2);
+    for (const h of handlers) assert.match(h[2], /^\s*const door = await clubPhotoRoute\(req, \{ record: true \}\);/, `${h[1]} skips the record door`);
+    assert.match(readCode('components/admin/kit/club/photos/ClubPhotoAnswers.tsx'), /\{read\.records && \(\s*<div className=\{css\.writtenNoDoor\}>/);
+  });
+  it('no coach route or screen reaches either door, directly or through another module', () => {
+    const coach = SOURCE.filter(f =>
+      f.startsWith('app/api/coaches/') || f.startsWith('app/coaches/') || f.startsWith('components/coaches/')
+      || /^lib\/coach[-_]/.test(f) || /^app\/\[orgSlug\]\/teams\//.test(f));
+    const reached = reachableFrom(...coach);
+    for (const f of [NO_ROUTE, 'components/admin/kit/club/photos/WrittenNoWindow.tsx', 'lib/club-photos-club.ts']) {
+      assert.equal(reached.has(f), false, `a coach surface reaches ${f}`);
+    }
+  });
+  it('a No for a departed player takes the photo down and holds it: every place of the child, any status, one transaction', () => {
+    const mig = read(MIG);
+    const body = fn(mig, 'photo_record_written_no');
+    // Every rep roster place of the child: no status, team or season filter (B2 A).
+    assert.match(body, /FROM rep_roster_players rp\s+WHERE rp\.org_id = p_org_id AND rp\.child_id = p_child_id;/);
+    assert.doesNotMatch(body, /status/);
+    // A club No on each, through the one table, so mig 566's trigger takes each place's photos down (and holds them).
+    assert.match(body, /INSERT INTO photo_answers \([\s\S]*?\)\s+VALUES \(p_org_id, v_place, 'no',[\s\S]*?'club'/);
+    // The photos are locked first, in the one order.
+    assert.ok(body.indexOf('ORDER BY id FOR UPDATE') < body.indexOf('INSERT INTO photo_answers'), 'locks before the inserts');
+    // The caller stores the confirmed sentence with its own version (/legal MUST-FIX 1).
+    const record = functionBody(readCode(ANSWERS), 'recordWrittenNo');
+    assert.match(record, /rpc\('photo_record_written_no'/);
+    assert.match(record, /p_words_version: PHOTO_WRITTEN_NO_VERSION, p_words_shown: photoWrittenNoTick\(child\.first\)/);
+    assert.match(record, /input\.writtenOn > tournamentToday\(\)\) return \{ ok: false, reason: 'bad_date' \}/);
+    // The Answers list still reads the working roster only (T1): the one other reader of left and past places is this door.
+    assert.match(read('tests/sql/club-photos-fixture.sql'), /18\. a written No for a child reaches every team and season/);
+  });
+  it('an untick never re-opens a staff take-down, and never places anything', () => {
+    const body = fn(read(MIG), 'photo_untick');
+    assert.ok(body.indexOf("r.put_back_at IS NULL) THEN RETURN -2") > 0, 'refuses a photo our staff told the club about');
+    assert.ok(body.indexOf('RETURN -2') < body.indexOf('UPDATE photo_subjects'), 'refused before anything is written');
+    assert.doesNotMatch(body, /photo_placements|photo_place\(/);
+    assert.match(body, /SET unticked_at = now\(\), unticked_by = p_user_id/);
+    const club = readCode('lib/club-photos-club.ts');
+    const untick = club.slice(club.indexOf('export async function untickClubPhoto('), club.indexOf('export interface ClubWrittenNoPlace'));
+    assert.match(untick, /rpc\('photo_untick'/);
+    assert.doesNotMatch(untick, /placeKeptPhoto|photo_place/);
+    assert.match(club, /const untick = !told && holds\.some\(h => h\.subjectId !== null\);/);
+    assert.match(read('tests/sql/club-photos-fixture.sql'), /an untick was taken on a photo our staff told the club about/);
+  });
+  it('the untick goes through the one door, for the same people as the pick (C4 A)', () => {
+    const src = readCode('app/api/admin/photos/[photoId]/route.ts');
+    const post = src.slice(src.indexOf('export const POST'));
+    assert.match(post, /const door = await clubPhotoRoute\(req\);[\s\S]*case 'untick':[\s\S]*untickClubPhoto\(orgId, photoId, subjects, userId\)/);
+  });
+  it('a photo remembers who it counted, and a deleted child leaves nothing behind (C3 A; /legal)', () => {
+    const mig = read(MIG);
+    assert.match(mig, /ADD COLUMN IF NOT EXISTS child_id uuid REFERENCES public\.org_children\(id\) ON DELETE SET NULL/);
+    assert.match(fn(mig, 'photo_subjects_guard'), /NEW\.child_id := r_child;/);
+  });
+  it('the written No’s tick has its own version, and the upcoming policies say what it keeps (L1 A)', () => {
+    assert.match(W.PHOTO_WRITTEN_NO_VERSION, /^written-no \d{4}-\d{2}-\d{2}$/);
+    assert.equal(W.photoWrittenNoTick('Leo'),
+      'I have it in writing from Leo’s parent or legal guardian that the club should not show photos that include Leo, and the club keeps it.');
+    const privacy = readSource('lib/legal-documents/privacy/2027-01-11.md').replace(/\s+/g, ' ');
+    assert.match(privacy, /or, for an answer the club records from a family's writing, the sentence the club confirmed, and its version/);
+    assert.match(privacy, /a written request not to show photos/);
+    assert.match(privacy, /the family says yes again or the club says that player isn't in it, and the club chooses the photo again/);
+    assert.match(readSource('lib/legal-documents/data-terms/2027-01-11.md').replace(/\s+/g, ' '), /the family says yes again or you say that player isn't in it, and you choose it again/);
+  });
+});
+
 describe('the public places (Session 3F)', () => {
   const TEAM_PAGE = 'app/[orgSlug]/teams/[teamSlug]/page.tsx';
   it('the team photo is the live season’s, asked of the one rule, absent when it may not show, never named', () => {

@@ -8191,6 +8191,16 @@
   },
   {
     "table_name": "photo_subjects",
+    "constraint_name": "photo_subjects_child_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "child_id",
+    "foreign_table": "org_children",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "photo_subjects",
     "constraint_name": "photo_subjects_org_id_fkey",
     "constraint_type": "FOREIGN KEY",
     "column_name": "org_id",

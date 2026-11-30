@@ -4,21 +4,24 @@
  * and full screen on a phone, with Where it shows: the team's photo or Keep it for later), a photo's own window (Put it on the
  * team page, Choose it again, Keep it in Photos and Take it down in its foot, Delete this
  * photo at the body's end — each asking first where the drawing does), and Upload photos (the club's own: under a team, or under no team with the tick).
+ * 3F-2 (4c): a photo's window lists who holds it back, by name and why, and "Untick a player who isn't in it" raises Who isn't in
+ * this photo? over it — only those players, all ticked, an amber line under each one unticked, "An untick can't be undone." in
+ * its foot. Never on a photo our staff took off (the server refuses it too). The same people as the pick (C4 A).
  */
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import KitDialog, { DialogCancel } from '../KitDialog';
-import { Callout, ClubRow, ClubRowBand, ClubRowList, RecordDelete } from '../RepKit';
+import { Callout, ClubRow, ClubRowBand, ClubRowList, NoticePill, RecordDelete } from '../RepKit';
 import { PhotoFromList, PhotoFromRow, usePhotoFrom, type PhotoFromKit } from '@/components/shared/photos/PhotoFrom';
 import LoadingState from '@/components/shared/LoadingState';
 import ck from '../ClubKit.module.css';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import {
   CLUB_PHOTO_WORDS as W, COACH_PHOTO_WORDS as C, PHOTO_LABEL_WORDS, PHOTO_NO_ONE_RECOGNIZABLE, PHOTO_SEND_MAX, PHOTO_SENDER_TICK,
-  PHOTO_FROM_WORDS as F, photoCantShowText, photoNotShowingText, type PhotoLabel,
+  PHOTO_FROM_WORDS as F, photoCantShowText, type PhotoLabel,
 } from '@/lib/club-photo-words';
 import { fitForSending, pickPhotos, type PickedPhoto } from '@/lib/club-photo-send';
-import type { ClubPhotoDetail, ClubPhotoGroup, ClubPhotoTeam } from '@/lib/club-photos-club';
+import type { ClubPhotoDetail, ClubPhotoGroup, ClubPhotoHold, ClubPhotoTeam } from '@/lib/club-photos-club';
 import type { RosterPhotoAnswer } from '@/lib/club-photo-answers';
 import { agoText, day, dayWithYear, groupTitle, photoImg, photosApi, postJson, shelfTitle } from './club-photos-client';
 import css from './ClubPhotos.module.css';
@@ -37,6 +40,8 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
   const [skipped, setSkipped] = useState(false);
   const [roster, setRoster] = useState<RosterPhotoAnswer[] | null>(null);
   const [rosterFailed, setRosterFailed] = useState(false);
+  /** The photo's season is the team's working season (Answers lists only that one); else the link records a written No. */
+  const [working, setWorking] = useState(true);
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   const [label, setLabel] = useState<PhotoLabel | null>(null);
   /** k5: where the pick puts it. The team's photo is offered only while nobody ticked holds it back. */
@@ -51,7 +56,7 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
     let live = true;
     fetch(photosApi(orgSlug, '/roster', { teamId: group.teamId, programYearId: group.programYearId }), { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d: { roster: RosterPhotoAnswer[]; teamPhotoNow?: boolean }) => { if (live) { setRoster(d.roster); setTeamPhotoNow(d.teamPhotoNow === true); } })
+      .then((d: { roster: RosterPhotoAnswer[]; teamPhotoNow?: boolean; working?: boolean }) => { if (live) { setRoster(d.roster); setTeamPhotoNow(d.teamPhotoNow === true); setWorking(d.working !== false); } })
       .catch(() => { if (live) setRosterFailed(true); });
     return () => { live = false; };
   }, [orgSlug, group.teamId, group.programYearId]);
@@ -161,7 +166,7 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
                     {records && firstBlank && (
                       <button type="button" className={css.textButton}
                         onClick={() => { if (done.size > 0) onChanged(); onRecordAnswers({ teamId: group.teamId!, playerId: firstBlank.id }); }}>
-                        {W.recordLink(firstBlank.first)}
+                        {working ? W.recordLink(firstBlank.first) : W.recordNoLink(firstBlank.first)}
                       </button>
                     )}
                   </Callout>
@@ -209,9 +214,13 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
 }) {
   const [detail, setDetail] = useState<ClubPhotoDetail | null>(null);
   const [failed, setFailed] = useState(false);
-  const [asking, setAsking] = useState<'take_down' | 'delete' | null>(null);
+  const [asking, setAsking] = useState<'take_down' | 'delete' | 'untick' | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** After an untick: the window's own word (above its foot), the details read again, and the page behind told on close. */
+  const [said, setSaid] = useState<string | null>(null);
+  const [reads, setReads] = useState(0);
+  const unticked = useRef(false);
 
   useEffect(() => {
     let live = true;
@@ -220,7 +229,8 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
       .then((d: ClubPhotoDetail) => { if (live) setDetail(d); })
       .catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, [orgSlug, photoId]);
+  }, [orgSlug, photoId, reads]);
+  const close = () => { if (unticked.current) onChanged(); onClose(); };
 
   const act = async (action: 'place' | 'take_down' | 'choose_again' | 'keep' | 'delete', message: string) => {
     setBusy(true); setError(null);
@@ -232,9 +242,10 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
     } catch { setError(W.failed); setAsking(null); } finally { setBusy(false); }
   };
 
-  /** Why Put it on the team page or Choose it again waits, or can never happen: a player who left holds the photo for good. */
+  /** Why Put it on the team page or Choose it again waits, or can never happen: a player with no name kept (a roster place deleted
+   *  before the photo kept who it counted) holds the photo for good. Otherwise the list above says who, and the untick clears them. */
   const left = !!detail?.holds.some(h => h.why === 'left_team');
-  const waits = detail?.can.place ? (left ? W.placeLeft : W.teamPhotoWaits) : left ? W.chooseAgainLeft : W.chooseAgainWaits;
+  const waits = detail?.can.place ? (left ? W.placeLeft : W.placeNobody) : left ? W.chooseAgainLeft : W.chooseAgainNobody;
   const title = detail
     ? (detail.photoLabel === 'team_photo' && detail.team ? W.teamPhotoOf(detail.team) : W.photoTitle(shelfTitle(detail)))
     : W.photoTitleBare;
@@ -248,7 +259,8 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
   const waiting = (!!can?.chooseAgain || !!can?.place) && !!detail?.holds.length;
   return (
     <>
-      <KitDialog kind="form" title={title} onClose={onClose} busy={busy}
+      <KitDialog kind="form" title={title} onClose={close} busy={busy}
+        status={said ? <NoticePill inline message={said} onDone={() => setSaid(null)} /> : undefined}
         identity={detail ? W.photoSub(detail.team, detail.sender, day(detail.sentOn)) : undefined}
         footerStart={error ? <span role="alert">{error}</span> : waiting ? <span>{waits}</span> : undefined}
         footer={can && acts > 0 ? (
@@ -269,12 +281,12 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
             <img src={photoImg(orgSlug, detail.id, false)} alt="" width={detail.width} height={detail.height} className={css.bigPhoto} />
             {s.kind === 'on_site' && <p className={ck.hint}>{s.place === 'banner' ? W.bannerSince(day(s.since)) : W.onTeamPageSince(day(s.since))}</p>}
             {s.kind === 'held' && (
-              <Callout tone="warn">{detail.holds.length ? photoNotShowingText(detail.holds) : W.heldNoReason}</Callout>
+              <Callout tone="warn">{detail.holds.length ? W.heldListed : W.heldNoReason}</Callout>
             )}
             {(s.kind === 'off_answer' || s.kind === 'off_club') && (
               <Callout tone="warn">
                 {(detail.told ? W.offSinceTold : W.offSince)(day(s.since),
-                  s.kind === 'off_club' ? W.whyTakenDown : s.name ? W.whyAnswer(s.name) : W.whyAnAnswer)}
+                  s.kind === 'off_club' ? W.whyTakenDown : s.name && detail.holds.length === 0 ? W.whyAnswer(s.name) : W.whyAnAnswer)}
                 <span className={css.calloutSmall}>{W.clears(dayWithYear(detail.clears))}</span>
               </Callout>
             )}
@@ -283,6 +295,23 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
             {s.kind === 'kept' && <p className={ck.hint}>{W.keptLine(dayWithYear(detail.clears))}</p>}
             {s.kind === 'passed' && <p className={ck.hint}>{W.passedLine(dayWithYear(detail.clears))}</p>}
             {s.kind === 'waiting' && <p className={ck.hint}>{W.lookSize(detail.width, detail.height, dayWithYear(detail.clears))}</p>}
+
+            {detail.holds.length > 0 && (
+              <div>
+                <span className={ck.label}>{W.holdingLabel}</span>
+                <ul className={`${css.historyList} ${css.holdList}`}>
+                  {detail.holds.map((h, i) => (
+                    <li key={h.subjectId ?? `nameless-${i}`}>
+                      <b>{h.name || W.holdGoneNameless}</b>
+                      {holdWhy(h) && <span className={css.holdWhy}>{holdWhy(h)}</span>}
+                    </li>
+                  ))}
+                </ul>
+                {detail.can.untick && (
+                  <button type="button" className={css.textButton} disabled={busy} onClick={() => setAsking('untick')}>{W.untickDoor}</button>
+                )}
+              </div>
+            )}
 
             {detail.can.delete && (
               <div className={css.rareDoor}>
@@ -304,6 +333,11 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
           <p>{detail.told ? W.takeDownToldBody(banner ? null : detail.team) : banner ? W.takeDownBannerBody : W.takeDownBody(detail.team ?? '')}</p>
         </KitDialog>
       )}
+      {asking === 'untick' && detail && (
+        <UntickWindow orgSlug={orgSlug} photoId={photoId} title={title} holds={detail.holds.filter(h => h.subjectId !== null)}
+          onClose={() => setAsking(null)}
+          onDone={n => { unticked.current = true; setAsking(null); setSaid(W.untickDone(n)); setReads(r => r + 1); }} />
+      )}
       {asking === 'delete' && (
         <KitDialog kind="question" raised title={W.deleteTitle} onClose={() => setAsking(null)} busy={busy}
           footer={(
@@ -316,6 +350,78 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
         </KitDialog>
       )}
     </>
+  );
+}
+
+/** A holding player's why, in the warning colour: one reason, and "Left the team" beside it when they were marked so. */
+function holdWhy(h: ClubPhotoHold): string {
+  if (h.why === 'left_team') return '';
+  if (h.why === 'gone') return W.holdWhyGone;
+  const reason = h.why === 'said_no' ? W.holdWhySaidNo : W.holdWhyNoAnswer;
+  return h.left ? W.holdWhyAndLeft(reason) : reason;
+}
+
+/** What unticking this player would mean if they ARE in the photo (/legal 3F-2: a line for every reason a player holds it). */
+function untickWarning(h: ClubPhotoHold): string {
+  if (h.why === 'said_no') return W.untickWarnSaidNo(h.first);
+  if (h.why === 'gone') return W.untickWarnGone(h.first);
+  return W.untickWarnNoAnswer(h.first);
+}
+
+/**
+ * Who isn't in this photo? (3F-2, 4c; the 3F-2 drawing's tab 5): a form raised over the photo's window. Only the players holding
+ * it back, all ticked (ticked = counted, as at the pick); an amber line under each one unticked; "An untick can't be undone." in
+ * the foot. It places nothing: Choose it again stays a separate step.
+ */
+function UntickWindow({ orgSlug, photoId, title, holds, onClose, onDone }: {
+  orgSlug: string; photoId: string; title: string; holds: readonly ClubPhotoHold[];
+  onClose: () => void; onDone: (n: number) => void;
+}) {
+  const [off, setOff] = useState<ReadonlySet<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const flip = (id: string) => setOff(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const send = async () => {
+    if (off.size === 0) return;
+    setBusy(true); setError(null);
+    try {
+      const r = await postJson(photosApi(orgSlug, `/${photoId}`), { action: 'untick', subjects: [...off] });
+      if (r.ok) { onDone(Number(r.data.unticked ?? off.size)); return; }
+      setError(r.status === 403 ? W.untickRefused : r.status === 409 ? W.gone : W.failed);
+    } catch { setError(W.failed); } finally { setBusy(false); }
+  };
+  return (
+    <KitDialog kind="form" raised title={W.untickTitle} identity={title} onClose={onClose} busy={busy} dirty={off.size > 0}
+      footerStart={<span>{W.untickFinal}</span>}
+      footer={(
+        <>
+          <DialogCancel>{W.cancel}</DialogCancel>
+          <button type="button" className="btn btn-lime" disabled={busy || off.size === 0} onClick={() => void send()}>{W.untickButton(off.size)}</button>
+        </>
+      )}>
+      <p>{W.untickIntro}</p>
+      <ul className={css.tickList}>
+        {holds.map(h => {
+          const id = h.subjectId!;
+          const isOff = off.has(id);
+          return (
+            <li key={id}>
+              <label className={css.tickRow}>
+                <input type="checkbox" checked={!isOff} onChange={() => flip(id)} />
+                <span>
+                  {h.name}
+                  {isOff
+                    ? <span className={css.untickWarn}>{untickWarning(h)}</span>
+                    : <span className={css.warnLine}>{holdWhy(h)}</span>}
+                </span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      <p className={ck.hint}>{W.untickKept}</p>
+      {error && <Callout tone="bad" role="alert">{error}</Callout>}
+    </KitDialog>
   );
 }
 

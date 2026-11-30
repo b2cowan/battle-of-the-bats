@@ -376,7 +376,7 @@ name in the window titles).
 > 4d, 4e, 4f, 4g, plus the pick's "Where it shows" (the pick put nothing on a page) and Put it on the team page. Three owner
 > calls the same day: a held team photo's choice is greyed with a reason; an old banner keeps showing (phones too) until
 > replaced or removed; switch off = exactly today. **Still owed:** 4b and 4c (draw, then build), the schedule (owner's word),
-> the close (item 5), the walks.
+> the close (item 5), the walks. **4b and 4c built on dev 2026-11-30 (Session 3F-2 below).**
 
 **Gate before code:** tab 8 is the spec (the team page on a phone and on the capture's computer geometry, the banner
 band on a phone, the banner field and its chooser).
@@ -423,6 +423,125 @@ band on a phone, the banner field and its chooser).
 - No AI-written words; no photo or caption sent to an AI service (the Data Terms); no face detection anywhere.
 - No child named in any public place, alt text, file name, label or caption. Names appear only on the club's private
   screens, and never on a coach's.
+## Session 3F-2 — items 4b and 4c: draw, rule, then build (owner 2026-11-30: "give me the prompts")
+
+Paste into a fresh chat: *"Read and follow docs/projects/active/CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md — Session 3F-2"*.
+
+> **2026-11-30: drawn, ruled (all nine A, plan §7) and built on dev the same day; mig 572 applied to dev** (plan Progress, same
+> date; drawing [CLUB_WEBSITE_STAGE3F2_DRAWINGS.html](CLUB_WEBSITE_STAGE3F2_DRAWINGS.html)). C4 A overruled this prompt's "only
+> owners and admins reach either door": the untick is for the same people as the pick; the written No stays owners and admins.
+> The drawing's tab 3 claim about the pick's link was corrected in the build (the dead end is a photo from a rolled-over season).
+> Owed: the commit at the owner's word, then the close below.
+
+**Where 3F stands:** part 1 is committed (`15db723c0`, 2026-11-30; plan Progress, same date). Read items 4b and 4c above,
+the 3E Progress entries, `docs/projects/active/CLUB_WEBSITE_STAGE3E_DRAWINGS.html` (the house layout the photo windows were
+drawn in), and from the code: how a written answer is recorded today (`lib/club-photo-answers.ts`, the Answers route and
+its record window: working-season roster only), how a hold is computed and refused (`photo_place`, mig 566;
+`clubPhotoDetail` in `lib/club-photos-club.ts`), and the pick's untick (`ClubPhotoWindows.tsx`, Look at these). Delegate
+the broad reading; open the lines a conclusion turns on yourself.
+
+**Step 1: draw both, before code.** One Artifact, house layout, whole screen before/after, true size, phone and computer;
+`/design` on it before it goes to the owner. Each open question as an ask with options and a recommendation. Then **stop
+for the owner's rulings**. Questions the drawing must answer, at least:
+- **4b, a written No for a player who has left or a past season.** Where the door lives (the Answers screen, or a player
+  found by name across past rosters); who can use it (owners and admins, like recording today); what one No covers (every
+  photo the player is counted in, any team, any season); what it does to a photo on a page now (it comes down at once, as a
+  roster No does) and to the 90-day clock; whether a Yes is offered there too (a Yes never brings a photo back); how the
+  record reads afterwards. The photo switch does not go on without 4b.
+- **4c, untick after the pick.** In the photo's own window: who can be unticked (a player counted in it), what the club is
+  saying by doing it ("not in this photo", the same promise as at the pick), and what it can never do: undo a No by
+  unticking a player who is in the photo is the risk, so the words carry it and `/legal` reads it. A player who left
+  (roster place deleted) holds the photo for good today; unticking is how the club clears that. A photo our staff took off
+  stays off whatever is unticked (owner 2026-11-29).
+
+**Step 2: build what the owner ruled.** If it needs a migration: the next free number, applied to dev only, the data
+dictionary and the dev snapshots in the same unit (this change's rows only), and a `MANUAL_PROD_STEPS.json` entry ordered
+after mig 566. Guard tests in `club-photos-guard` (a No for a departed player takes the photo down and holds it; an untick
+never re-opens a staff take-down; only owners and admins reach either door; no coach route reaches them), the SQL fixture
+on dev, `npm run verify:changed`, typecheck with `NODE_OPTIONS=--max-old-space-size=8192`.
+
+**Step 3: records and the commit.** Plan Progress, this file's 3F note, the board line `club-website`. Commit only at the
+owner's word, through a private index (`reference_partial_commit_shared_tree.md`); only this work's lines of shared files.
+The close (below) runs after this, not inside it.
+
+## Session 3F close — /simplify, /review, /legal, /docs, /marketing, /design, the walks (owner 2026-11-30: "give me the prompts")
+
+Paste into a fresh chat, after 3F-2 is committed: *"Read and follow docs/projects/active/CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md — Session 3F close"*.
+
+**The diff under review** is all of 3F: `15db723c0` plus 3F-2's commit(s) (`git log --grep "3F"`). Nothing has been tried
+in a browser yet. `CLUB_PHOTOS_ENABLED` is on in dev's `.env.local`.
+
+**In this order:**
+1. **`/simplify`** on the 3F diff. Places to look (unconfirmed, from the part-1 session): whether the banner chooser's list
+   and its preview door ask "may this be the banner" in one place; that every way onto a page (`chooseClubPhoto`'s `where`,
+   `placeClubPhoto`, `chooseClubPhotoAgain`) still ends in the one `placeKeptPhoto` → `photo_place` call; whether the
+   sweep's steps repeat their batching.
+2. **`/review`** (high-risk: public pages, a storage door, a deletion job). Lenses: the two halves of the photo rule
+   (`photo_may_show` in SQL and `orgMayShowPhotos` in TS) agree, including the new Online/Offline and cancelled-club reading;
+   the banner door can only ever place a no-team photo with the tick (mig 559's guard) and its preview answers not-found for
+   anything else; the old banner's retirement deletes only the club's own old banner files; the team page never prints a
+   name, and its photo's absence leaves no gap or grey box; the sweep never deletes a photo on a page, and deletes the file
+   only through the removal queue; its scan on a very large backlog (10k+ expired photos still placed) may re-read the same
+   rows; say whether that needs a cursor now; the access email's lines match who really opens Photos. **3F-2 (mig 572):**
+   the written No is one transaction over every place the child ever had (no status filter), photos locked first in id
+   order, and its photo count matches what came off; the untick writes nothing on a photo with a staff request not put
+   back and never places anything; `photo_subjects_guard`'s child_id allowances cannot be met by an unset setting
+   (re-applied twice on dev for exactly that); `org_children_join`'s re-creation is 485's body plus the one step; the
+   Answers door and the written-no route are owners and admins only, the untick the pick's people (C4).
+3. **`/legal`**: the built words against the frozen policy versions: the take-down line under a team photo, the banner's
+   "nobody can be recognized" tick, alt "Team photo", the access email, and the sweep against Privacy §9 (12 months; 90 days
+   after a No; refusals at 90 days; a staff take-down at 90 days); plus 4b/4c's words. Apply MUST-FIXes or record them as
+   owner questions.
+4. **`/docs`**: check which of the four articles exist (3E wrote three club articles; "Sending photos to your club" may be
+   3D's or missing), then add or update: the team photo (choosing it, Put it on the team page, the take-down line families
+   see), the site editor's banner entry (Choose from Photos, Upload, on phones), 4b and 4c.
+5. **`/marketing`**: one pass over every word 3F added: `PUBLIC_PHOTO_WORDS` and the pick/place words in
+   `lib/club-photo-words.ts`, the banner words in `lib/public-site-words.ts`, and the access email's two lines in
+   `lib/member-access.ts`. **Owner call to put to him:** keep or drop the second email line, "You can now open Photos, under
+   Public site." (for someone given Photos in the same change; he ruled only the "still open" line). No AI-written words.
+6. **`/design`** against the drawing: tab 8 (team page on a phone and a computer, the banner band, the banner field and
+   chooser) and the 3F-2 drawing.
+7. **The checks again**: `club-photos-guard`, `club-photos-sweep`, member-access, the hub card guard, `npm run
+   verify:changed`, typecheck. **Two guards fail on part 1's code and are this close's to fix** (found in 3F-2, plan
+   Progress 2026-11-30): `plan-reader-door-guard` (`lib/club-photos.ts` reads the plan around the door) and
+   `public-page-layout-guard` (the home's banner and column). The SQL fixture `tests/sql/club-photos-fixture.sql` should
+   still say 23/23 on dev. Commit the close's fixes at the owner's word (private index).
+8. **Restart the dev server** (new files since the last restart): stop it, clear `.next`, `npm run dev`, check the
+   platform-admin login returns 200. Then write the walk(s), one purpose each: **the public places** (a team photo chosen
+   and on the team page, phone and computer; Put it on the team page from a kept photo; the banner from Photos and
+   uploaded, on a phone; Offline hides them) and **4b/4c**. Exact logins (`UATPassword2026!`), the Owner QA Ledger, a
+   checkable Artifact. Setup that needs a "yes" answer recorded is done by the walk's own steps, never by hand on dev unless
+   the walk says so.
+9. **Demos** follow the product through `/demos` (drawn or licensed pictures of fields and crowds from behind, never a real
+   club's photos, never a child), at the owner's go.
+
+## Session 3F schedule — the clear-out runs every night (shared automation: only on the owner's word in THAT session)
+
+Paste into a fresh chat: *"Read and follow docs/projects/active/CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md — Session 3F schedule"*.
+Pasting this prompt is the owner asking for this change; confirm the time once with him before applying, and change
+nothing else in shared automation.
+
+**What exists:** the sweep route `POST /api/platform-admin/club-photos-sweep` (`lib/club-photos-sweep.ts`, committed
+`15db723c0`): photos past their clock with no live placement are deleted (12 months after sent or last shown; 90 days after
+a No or a staff take-down), refusal records after 90 days, the file removal queue drained, stray bucket files older than 24
+hours with no row. It accepts the scheduler's `x-cron-secret` and its receipt, or a person with `run_jobs`; it writes a
+counts-only audit entry. **No schedule exists, so nothing clears.**
+
+1. **Run it once by hand on dev first** (`run_jobs`, platform admin) and read the counts in the audit entry; it should clear
+   nothing a walk still needs. Say what it cleared.
+2. **The migration**, the next free number, modeled on mig 516 (`516_waiting_family_files_are_swept_every_six_hours.sql`):
+   a header saying it is WATCHED AUTOMATION with the owner's words and date, what one run does, that it adds no tables (so
+   the drift gate cannot see production missing it), and that on production it is created only after the 3F code is
+   serving (until then the tick is a harmless 404). `cron.schedule('club-photos-sweep', '<nightly, a minute clear of the
+   other jobs>', $job$ set statement_timeout = '60s'; select public.app_cron_http_tick('club_photos_sweep',
+   '/api/platform-admin/club-photos-sweep'); $job$)`. pg_cron runs in UTC: say the Toronto time in the header.
+3. **Apply to dev only.** A `MANUAL_PROD_STEPS.json` entry ordered after mig 566 and after the 3F code reaches production;
+   the data dictionary's scheduled-jobs list if it keeps one; `npm run check:automation` shows the change.
+4. **Records:** the build prompt's Release order step 2 (the schedule exists on dev, production waits for the code), plan
+   Progress, the board line.
+5. **Its own commit**, at the owner's word, whose message says the behaviour change: "photos past their clock are now
+   deleted every night" (never "rename" or "chore").
+
 - No player photo in posters, share images, previews, downloads, emails or push. Nothing is emailed about photos to
   anyone (W4, W5, legal CASL note); statuses live on the screen of the person they are for.
 - Every picture re-saved through the one helper without location data; no original kept beyond one large web size; no

@@ -1,6 +1,8 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
-import { PHOTO_QUESTION_VERSION, photoWordsShown, type PhotoQuestionDoor } from './club-photo-words';
+import {
+  PHOTO_QUESTION_VERSION, PHOTO_WRITTEN_NO_VERSION, photoWordsShown, photoWrittenNoTick, type PhotoQuestionDoor,
+} from './club-photo-words';
 import { photoQuestionContact } from './club-photos';
 import { clubPhotosOn } from './club-photos-switch';
 import { liveRow, type FamilyRow } from './club-form-family';
@@ -194,6 +196,8 @@ export interface PhotoRosterPlace {
   name: string;
   first: string;
   callUp: boolean;
+  /** Marked as having left the team (inactive): a photo's subjects keep holding, and the window says so (3F-2). */
+  left: boolean;
 }
 
 type PlaceRow = { id: string; player_first_name: string; player_last_name: string | null; status: string };
@@ -210,7 +214,7 @@ const nameOf = (p: Pick<PlaceRow, 'player_first_name' | 'player_last_name'>) =>
 
 /** Roster rows as the photo screens read them, alphabetical (the drawing's order). */
 const asPlaces = (rows: readonly PlaceRow[]): PhotoRosterPlace[] => rows
-  .map(p => ({ id: p.id, name: nameOf(p), first: cleanNamePart(p.player_first_name), callUp: p.status === 'callup' }))
+  .map(p => ({ id: p.id, name: nameOf(p), first: cleanNamePart(p.player_first_name), callUp: p.status === 'callup', left: p.status === 'inactive' }))
   .sort((a, b) => a.name.localeCompare(b.name, 'en-CA', { sensitivity: 'base' }));
 
 /** The team's roster that season, call-ups included. */
@@ -394,6 +398,145 @@ export async function playerPhotoAnswerHistory(
     history.unshift({ answer: null, on: tryout.on, how: { kind: 'left_blank' }, from: null });
   }
   return { place, history: history.reverse() };
+}
+
+// ── A written No for a player not on the list (3F-2, 4b; ruled 2026-11-30 B1–B4 A) ────────────────────────────────────
+// ⚠ THE ONE PLACE a left or past roster place is read for answers. `photoRoster` stays the working roster only (the Answers
+//   list, R2/T1); these read every rep roster place of a child, any team, any season, any status, by the Stage 14 child
+//   (`rep_roster_players.child_id`). Owners and admins only (the route asks `clubPhotoRoute(req, { record: true })`).
+
+/** One child found by name: their places, newest season first. */
+export interface WrittenNoMatch {
+  childId: string;
+  name: string;
+  seasons: { team: string; year: number; left: boolean }[];
+}
+
+type ChildPlaceRow = {
+  id: string; child_id: string; team_id: string; program_year_id: string; status: string;
+  player_first_name: string; player_last_name: string | null;
+};
+const CHILD_PLACE_COLUMNS = 'id, child_id, team_id, program_year_id, status, player_first_name, player_last_name';
+
+/** A typed name made safe for a PostgREST filter: letters (any script), spaces, hyphens and apostrophes only. */
+const nameTerms = (q: string): string[] => q.normalize('NFC').replace(/[^\p{L}\p{M}' -]/gu, ' ').toLowerCase().split(/\s+/).filter(t => t.length > 0).slice(0, 4);
+
+async function teamsAndYears(orgId: string, places: readonly ChildPlaceRow[]): Promise<{ team: Map<string, string>; year: Map<string, number> }> {
+  const teamIds = [...new Set(places.map(p => p.team_id))];
+  const yearIds = [...new Set(places.map(p => p.program_year_id))];
+  const [teams, years] = await Promise.all([
+    teamIds.length ? supabaseAdmin.from('rep_teams').select('id, name').eq('org_id', orgId).in('id', teamIds) : Promise.resolve({ data: [], error: null }),
+    yearIds.length ? supabaseAdmin.from('rep_program_years').select('id, year').eq('org_id', orgId).in('id', yearIds) : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (teams.error) throw new Error(`rep_teams: ${teams.error.message}`);
+  if (years.error) throw new Error(`rep_program_years: ${years.error.message}`);
+  return {
+    team: new Map((teams.data ?? []).map(t => [t.id as string, (t.name as string) || 'Team'])),
+    year: new Map((years.data ?? []).map(y => [y.id as string, y.year as number])),
+  };
+}
+
+/** Players found by name across every rep roster the club has had (step 1). At most 20 children. */
+export async function searchWrittenNoPlayers(orgId: string, q: string): Promise<WrittenNoMatch[]> {
+  const terms = nameTerms(q);
+  if (terms.length === 0) return [];
+  const first = terms[0];
+  const { data, error } = await supabaseAdmin.from('rep_roster_players').select(CHILD_PLACE_COLUMNS)
+    .eq('org_id', orgId).not('child_id', 'is', null)
+    .or(`player_first_name.ilike.%${first}%,player_last_name.ilike.%${first}%`)
+    .order('id').limit(400);
+  if (error) throw new Error(`rep_roster_players: ${error.message}`);
+  const rows = ((data ?? []) as ChildPlaceRow[]).filter(r => {
+    const full = `${r.player_first_name} ${r.player_last_name ?? ''}`.toLowerCase();
+    return terms.every(t => full.includes(t));
+  });
+  const { team, year } = await teamsAndYears(orgId, rows);
+  const byChild = new Map<string, { rows: ChildPlaceRow[] }>();
+  for (const r of rows) (byChild.get(r.child_id) ?? byChild.set(r.child_id, { rows: [] }).get(r.child_id)!).rows.push(r);
+  const out: WrittenNoMatch[] = [];
+  for (const [childId, { rows: list }] of byChild) {
+    const seasons = list.map(r => ({ team: team.get(r.team_id) ?? 'Team', year: year.get(r.program_year_id) ?? 0, left: r.status === 'inactive' }))
+      .sort((a, b) => b.year - a.year || a.team.localeCompare(b.team, 'en-CA', { numeric: true }));
+    const newest = [...list].sort((a, b) => (year.get(b.program_year_id) ?? 0) - (year.get(a.program_year_id) ?? 0))[0];
+    out.push({ childId, name: nameOf(newest), seasons });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name, 'en-CA', { sensitivity: 'base' })).slice(0, 20);
+}
+
+/** The child a roster place is one season of (the pick's link for a past season's photo). Null when not this club's. */
+export async function childOfPlace(orgId: string, placeId: string): Promise<string | null> {
+  if (!isUuid(placeId)) return null;
+  const { data, error } = await supabaseAdmin.from('rep_roster_players').select('child_id').eq('org_id', orgId).eq('id', placeId).maybeSingle();
+  if (error) throw new Error(`rep_roster_players: ${error.message}`);
+  return (data?.child_id as string | null | undefined) ?? null;
+}
+
+/** One of the child's places, with its answer now and its history (newest first), for step 2 and the reopened window. */
+export interface WrittenNoPlace {
+  id: string; teamId: string; programYearId: string; team: string; year: number; left: boolean;
+  answer: PhotoAnswer | null; how: ClubAnswerHow;
+  history: { answer: PhotoAnswer; on: string; how: ClubAnswerHow }[];
+}
+
+/** A child's every rep roster place with this club and what each has on file. Null when the child has none here. */
+export async function writtenNoPlaces(orgId: string, childId: string): Promise<{ name: string; first: string; places: WrittenNoPlace[] } | null> {
+  if (!isUuid(childId)) return null;
+  const { data, error } = await supabaseAdmin.from('rep_roster_players').select(CHILD_PLACE_COLUMNS)
+    .eq('org_id', orgId).eq('child_id', childId);
+  if (error) throw new Error(`rep_roster_players: ${error.message}`);
+  const rows = (data ?? []) as ChildPlaceRow[];
+  if (rows.length === 0) return null;
+  const [{ team, year }, { rows: answers, fromTryout }] = await Promise.all([teamsAndYears(orgId, rows), answersForPlaces(orgId, rows)]);
+  const names = await recorderNames(orgId, answers.values());
+  const places = rows.map(r => {
+    const list = answers.get(r.id) ?? [];
+    const latest = list[0];
+    const history = list.map((a, i) => ({ answer: a.answer, on: answerDay(a), how: howOf(a, i < list.length - 1, names) }));
+    return {
+      id: r.id, teamId: r.team_id, programYearId: r.program_year_id, team: team.get(r.team_id) ?? 'Team',
+      year: year.get(r.program_year_id) ?? 0, left: r.status === 'inactive',
+      answer: latest?.answer ?? null,
+      how: latest ? howOf(latest, list.length > 1, names) : blankHow({ callUp: r.status === 'callup' }, fromTryout.has(r.id)),
+      history,
+    };
+  }).sort((a, b) => b.year - a.year || a.team.localeCompare(b.team, 'en-CA', { numeric: true }));
+  const newest = [...rows].sort((a, b) => (year.get(b.program_year_id) ?? 0) - (year.get(a.program_year_id) ?? 0))[0];
+  return { name: nameOf(newest), first: cleanNamePart(newest.player_first_name), places };
+}
+
+/**
+ * THE CLUB RECORDS A WRITTEN NO FOR A CHILD (4b; B2 A: every team and season the child has had with the club, the working season
+ * included; owners and admins only — the route checks). One transaction (`photo_record_written_no`, mig 572) writes a club No on
+ * each place not already No; mig 566's trigger takes every photo it reaches off the site at once. The stored words are the tick
+ * the club confirmed, with its own version (/legal 3F-2 MUST-FIX 1). `tookOff` counts the photos taken off a page. Nothing is
+ * emailed to anyone.
+ */
+export async function recordWrittenNo(input: {
+  orgId: string; childId: string; userId: string; guardianName: string; guardianEmail: string | null; writtenOn: string;
+}): Promise<{ ok: true; first: string; tookOff: number } | { ok: false; reason: 'not_found' | 'bad_email' | 'bad_date' | 'bad_name' | 'failed' }> {
+  const name = clip(input.guardianName, 200);
+  if (!name) return { ok: false, reason: 'bad_name' };
+  const email = input.guardianEmail?.trim() || null;
+  if (email && (!isValidEmail(email) || email.length > 320)) return { ok: false, reason: 'bad_email' };
+  if (!isCalendarDate(input.writtenOn) || input.writtenOn > tournamentToday()) return { ok: false, reason: 'bad_date' };
+  const child = await writtenNoPlaces(input.orgId, input.childId);
+  if (!child) return { ok: false, reason: 'not_found' };
+  const { data, error } = await supabaseAdmin.rpc('photo_record_written_no', {
+    p_org_id: input.orgId, p_child_id: input.childId, p_user_id: input.userId, p_guardian_name: name,
+    p_guardian_email: email, p_written_on: input.writtenOn,
+    p_words_version: PHOTO_WRITTEN_NO_VERSION, p_words_shown: photoWrittenNoTick(child.first),
+  });
+  if (error) {
+    console.error('[club-photo-answers] the written No failed:', error.message);
+    return { ok: false, reason: 'failed' };
+  }
+  if (!data) return { ok: false, reason: 'not_found' };
+  const ids = ((data as { answer_ids?: unknown }).answer_ids as string[] | undefined) ?? [];
+  if (ids.length === 0) return { ok: true, first: child.first, tookOff: 0 };
+  const { data: down, error: countError } = await supabaseAdmin.from('photo_placements').select('photo_id')
+    .eq('org_id', input.orgId).in('taken_down_answer_id', ids);
+  if (countError) console.error('[club-photo-answers] the take-down count could not be read:', countError.message);
+  return { ok: true, first: child.first, tookOff: new Set((down ?? []).map(d => d.photo_id as string)).size };
 }
 
 /**

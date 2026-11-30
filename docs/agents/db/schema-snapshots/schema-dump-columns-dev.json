@@ -21276,6 +21276,15 @@
     "ordinal_position": 8
   },
   {
+    "table_name": "photo_subjects",
+    "column_name": "child_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 9
+  },
+  {
     "table_name": "photos",
     "column_name": "id",
     "data_type": "uuid",

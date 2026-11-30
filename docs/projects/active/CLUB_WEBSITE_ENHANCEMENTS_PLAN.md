@@ -841,6 +841,24 @@ the demos follow the product and are curated with `/demos`, never as a build ste
     the Story · **Q6f** a photo our staff took off clears after 90 days, like a No: the Privacy §9 line gains "or a parent
     asked us to take it down" (unserved, sha and notice key moved together).
 
+- [x] **Stage 3 Session 3F-2 (items 4b and 4c) — 9 asks, RULED 2026-11-30: all as recommended** (owner: "Stage 3F-2 asks:
+  B1 A · B2 A · B3 A · B4 A · C1 A · C2 A · C3 A · C4 A · L1 A"). Drawn 2026-11-30 at the build prompt's gate, read by /design
+  (twelve fixes) and /legal (two MUST-FIX, three SHOULD) and corrected before the owner saw it. Page:
+  [CLUB_WEBSITE_STAGE3F2_DRAWINGS.html](CLUB_WEBSITE_STAGE3F2_DRAWINGS.html), https://claude.ai/artifact/C4fCoGv7minNchaujb3Ee1
+  (tab 7). All A:
+  - *4b, a written No for a player who has left or a past season:* **B1** one door row under the Answers list, "Record a
+    written No for a player not listed here", owners and admins only, opening a search across every rep roster the club has
+    had · **B2** one No covers every team and season the player has had with the club, the working season included · **B3**
+    No only (a Yes stays on the family's card or that team's Answers) · **B4** the clocks as the policy says: a photo the No
+    takes off clears 90 days later, the others keep their 12 months.
+  - *4c, the untick after the pick:* **C1** a quiet "Untick a player who isn't in it" under the photo window's new "Holding it
+    back" list raises "Who isn't in this photo?" · **C2** it lists only the players holding the photo back · **C3** the photo
+    keeps who it counted, so a player whose roster place was deleted is named ("No longer on the roster") and unticked by name
+    · **C4** the same people as the pick: owners, admins and the News and Photos holder (the build prompt's "owners and admins
+    only" for this door was overruled).
+  - *The policy words:* **L1** the upcoming Privacy Policy §5 and §9 and the Data Terms change before they are served, as
+    /legal worded them (the sentence the club confirmed for a written request; "if they gave one" for the email; "or the club
+    says that player isn't in it" beside a family's yes again). Registry sha and notice key moved together.
 ## Progress
 
 - 2026-11-24 — Logged. Roadmap rows added and shown on the Milton deck (slide 13) and the public roadmap drawing; the
@@ -2351,6 +2369,40 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
 - [x] What does a club with nothing open and no games see on the home today, on a phone? Teams, House league (a "past
   seasons" door if none is live), Tournaments (finished in the last 30 days), About, sponsors. Item 1; Kestrel `today/`.
 - [x] Re-check every ◦ item in §2 that the stage being drawn leans on. Item 7.
+- 2026-11-30 — **Session 3F-2: items 4b and 4c drawn, ruled (all nine A) and built on dev; mig 572 applied to dev
+  2026-11-30; the commit waits on the owner's word.** Start conditions held (Milton's answers not in; `GUARDIAN_TIER_ENABLED` carried as unset
+  on production from the 3E record). **Found from the code and said before building:** an answer belongs to one team place,
+  and only the screen kept a left or past place out (the database already took a No on any place); "a player who has left the
+  team" in the code meant only a *deleted* roster place (a removed call-up, an undone tryout acceptance), whose photo forgot
+  who it counted; the 90-day clock is about a photo *taken off* the site (Privacy §9); an untick is final; the pick lets the
+  News and Photos holder untick, which the prompt's "owners and admins only" for 4c would have contradicted (C4).
+  **⚠ One claim in the drawing was wrong and is corrected in the build:** tab 3 said the pick's "Record Leo's written answer"
+  link dead-ends for a player who has left. It can't: the pick lists only players on the roster now. The real dead end is a
+  photo still waiting from a season that has rolled over (Answers lists the working season only); for that photo the link
+  reads "Record {first}'s written No" and opens the new window on that player, and Answers opens it too when the player isn't
+  on its list. **Built:** mig 572 (`photo_subjects.child_id`, FK `org_children` SET NULL, filled by the guard and backfilled;
+  `photo_untick`; `photo_record_written_no`, one transaction over every place of the child, photos locked first in id order);
+  the Answers door and `WrittenNoWindow` (search, picked row with Change, what the No covers with photo counts, the record, the
+  reopened history; owners and admins only, route `/api/admin/photos/written-no`); the photo window's "Holding it back" list
+  (named, with why; "Left the team" beside the reason; the nameless line for a place deleted before 572) and "Who isn't in
+  this photo?" (raised form, amber line per unticked player in /legal's words, "An untick can't be undone." in the foot, the
+  window's own pill after); the foot's "once nobody is holding it back". **L1:** Privacy 2027-01-11 §5 and §9 and Data Terms
+  2027-01-11 changed in place; registry sha and notice key moved. **Found by the full test run:** a child join must carry every table
+  with a foreign key to `org_children`, so 572 also re-creates `org_children_join` (from 485, one added step: the absorbed
+  child's photo subjects follow the kept child, under two transaction-local settings the guard reads); the fixture then caught
+  the guard letting a swap through on an unknown (an unset setting), fixed by making each allowance a strict yes or no; 572
+  re-applied to dev twice. **Checks:** `tests/sql/club-photos-fixture.sql` 23/23 on dev (new 18, 19, the join included);
+  the four child-join fixtures pass (12/12, 15, 13/13, 4/4); `club-photos-guard` gains seven 3F-2 tests; the full unit run
+  20,418 of 20,428 before the join fix, its one 3F-2 failure then fixed (261/261 on the files it touches); typecheck clean;
+  lint clean on the new code (three older warnings in the photo screens left). **Failing, not from 3F-2 (left for their
+  owners):** from 3F part 1 (`15db723c0`), the plan-reader door guard (`lib/club-photos.ts` reads the plan around the door) and
+  the public page layout guard (the home's banner and column) — owed to the 3F close; another session's
+  `scripts/seed-generate-walk.mjs` (schedule parts); and the admin/public lettering, index-coverage, CSS-selector, dot-join and
+  schema-parity gates, each naming other work in the tree. Data dictionary, snapshots and
+  `MANUAL_PROD_STEPS.json` (572 after 566). **Owed:** the commit (owner's word), then the 3F close (`/simplify`, `/review`,
+  `/legal` on the built words, `/docs` for 4b/4c, `/marketing` on the new words, `/design` against the 3F-2 drawing) and the
+  walks; nothing tried in a browser yet.
+
 - [x] Is the prospect seed's allow-list the only thing holding it to two clubs, and what does it write that a real
   club's sign-up would collide with? **No, four guards; nothing collides, because it runs on dev only.** Item 5.
 

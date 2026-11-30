@@ -6,6 +6,10 @@
  * came · Date on a computer (A3). A row opens the player: an owner or admin gets Record a written answer or Record a change
  * (the tick in §10's words; a No takes photos off at once), a News and Photos holder the same answer and history with no form
  * and no parent's name or email (/legal). The roster only: a tryout applicant is never listed (the 3C gate, T1).
+ *
+ * Under the list, for owners and admins only, one door: Record a written No for a player not listed here (3F-2, 4b) — a player
+ * who has left a team, or who played in an earlier season. The pick's link for a photo from a season that has rolled over lands
+ * there too, on that player, because this list is the working season only.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
@@ -23,6 +27,7 @@ import { CLUB_PHOTO_WORDS as W, clubAnswerHowText } from '@/lib/club-photo-words
 import type { ClubPhotoTeam } from '@/lib/club-photos-club';
 import type { PhotoAnswerHistoryEntry, PhotoRosterPlace, RosterPhotoAnswer } from '@/lib/club-photo-answers';
 import { day, photosApi, postJson } from './club-photos-client';
+import WrittenNoWindow from './WrittenNoWindow';
 import css from './ClubPhotos.module.css';
 
 type AnswersRead = {
@@ -60,6 +65,8 @@ export default function ClubPhotoAnswers({ orgSlug, openOn, onChanged }: {
   const [open, setOpen] = useState<{ team: ClubPhotoTeam; player: RosterPhotoAnswer } | null>(null);
   const [unfolded, setUnfolded] = useState<ReadonlySet<Band>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
+  /** The written No (4b): open, and on which roster place when the pick's link opened it. */
+  const [writtenNo, setWrittenNo] = useState<{ place: string | null } | null>(null);
   const begin = useLatestRead();
 
   const load = useCallback(async (id: string | null) => {
@@ -75,6 +82,8 @@ export default function ClubPhotoAnswers({ orgSlug, openOn, onChanged }: {
       if (want && data.team?.id === want.teamId) {
         const player = data.answers?.find(a => a.id === want.playerId);
         if (player) setOpen({ team: data.team, player });
+        // Not on the working season's list: a photo from a season that has rolled over. Its player's written No.
+        else if (data.records) setWrittenNo({ place: want.playerId });
         asked.current = null;
       }
     } catch {
@@ -179,12 +188,23 @@ export default function ClubPhotoAnswers({ orgSlug, openOn, onChanged }: {
         </div>
       )}
       <p className={css.hint}>{W.rosterOnly}</p>
+      {read.records && (
+        <div className={css.writtenNoDoor}>
+          <ClubRowList label={W.writtenNoTitle}>
+            <ClubRow as="button" aria-haspopup="dialog" chevron title={W.writtenNoDoor} caption={W.writtenNoDoorLine} onClick={() => setWrittenNo({ place: null })} />
+          </ClubRowList>
+        </div>
+      )}
 
       {open && (
         <PlayerWindow orgSlug={orgSlug} team={open.team} records={read.records} club={read.club ?? ''} player={open.player}
           onClose={() => setOpen(null)}
           onRecorded={message => { setOpen(null); setToast(message); void load(open.team.id); onChanged(); }}
           onCopy={copyQuestion} />
+      )}
+      {writtenNo && (
+        <WrittenNoWindow orgSlug={orgSlug} openOnPlace={writtenNo.place} onClose={() => setWrittenNo(null)}
+          onRecorded={message => { setWrittenNo(null); setToast(message); void load(team.id); onChanged(); }} />
       )}
       {toast && <NoticePill message={toast} onDone={() => setToast(null)} />}
     </div>

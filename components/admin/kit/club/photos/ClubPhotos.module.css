@@ -90,3 +90,27 @@
 .historyList li span { font-size: var(--type-support); color: var(--text-secondary); }
 .historyList li[data-earlier] b { color: var(--text-tertiary); }
 .choices { border: none; margin: 0 0 0.9rem; padding: 0; display: flex; flex-direction: column; }
+
+/* ── A written No for a player not on the list (3F-2, 4b) ─────────────────────────────────────────────────────── */
+.writtenNoList { margin-top: 0.75rem; }
+.writtenNoDoor { margin-top: 0.75rem; max-width: 40rem; }
+.captionLine { display: block; }
+/* The picked player: one button, as the photo From picker's picked row (PhotoFrom.module.css .pick), Change in olive. */
+.pickField { display: flex; flex-direction: column; gap: 0.35rem; margin: 0 0 1rem; }
+.pickRow {
+  display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.5rem;
+  padding: 0.6rem 0.75rem; text-align: left; font: inherit; line-height: 1.4;
+  background: var(--card-bg); border: 1px solid var(--home-line-strong, var(--border-2)); border-radius: 8px;
+}
+.pickDoor { cursor: pointer; }
+.pickDoor:hover { background: var(--home-olive-soft); }
+.pickDoor:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+.pickWords { display: flex; flex: 1 1 auto; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.pickTitle { font-size: var(--type-body); font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+.pickLine { font-size: var(--type-support); color: var(--text-tertiary); overflow-wrap: anywhere; }
+.pickChange { flex: none; font-size: var(--type-support); font-weight: 600; color: var(--home-olive-ink, var(--home-olive)); }
+
+/* ── Who holds a chosen photo back, and the untick (3F-2, 4c) ─────────────────────────────────────────────────── */
+.holdList { margin-bottom: 0.15rem; }
+.holdList li span.holdWhy { color: var(--warning-strong); }
+.untickWarn { display: block; margin-top: 0.2rem; font-size: var(--type-support); line-height: 1.4; color: var(--warning-strong); }

@@ -21278,6 +21278,15 @@
         "column_default": null
       },
       {
+        "table_name": "photo_subjects",
+        "pos": 9,
+        "column_name": "child_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "photos",
         "pos": 1,
         "column_name": "id",
@@ -41237,6 +41246,13 @@
       },
       {
         "table_name": "photo_subjects",
+        "column_name": "child_id",
+        "foreign_table": "org_children",
+        "foreign_column": "id",
+        "constraint_name": "photo_subjects_child_id_fkey"
+      },
+      {
+        "table_name": "photo_subjects",
         "column_name": "org_id",
         "foreign_table": "organizations",
         "foreign_column": "id",
@@ -48689,6 +48705,11 @@
         "tablename": "photo_storage_removals",
         "indexname": "photo_storage_removals_pkey",
         "indexdef": "CREATE UNIQUE INDEX photo_storage_removals_pkey ON public.photo_storage_removals USING btree (path)"
+      },
+      {
+        "tablename": "photo_subjects",
+        "indexname": "photo_subjects_child_idx",
+        "indexdef": "CREATE INDEX photo_subjects_child_idx ON public.photo_subjects USING btree (child_id) WHERE (child_id IS NOT NULL)"
       },
       {
         "tablename": "photo_subjects",

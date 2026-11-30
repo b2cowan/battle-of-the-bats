@@ -7,7 +7,8 @@ import {
 } from './club-photos';
 import { clubPublicContact } from './club-email-context';
 import {
-  answersNaming, noAnswerCounts, photoPlacesById, photoSeasonKey, rosterPhotoAnswers, teamPhotoAnswers, type RosterPhotoAnswer,
+  answersNaming, noAnswerCounts, photoPlacesById, photoSeasonKey, rosterPhotoAnswers, teamPhotoAnswers, writtenNoPlaces,
+  type RosterPhotoAnswer, type WrittenNoPlace,
 } from './club-photo-answers';
 import { resolveFrom } from './club-photos-coach';
 import { staffDeadline } from './club-photo-staff-clock';
@@ -15,6 +16,7 @@ import {
   PHOTO_NO_ONE_RECOGNIZABLE_VERSION, PHOTO_SENDER_TICK_VERSION, type ClubPhotoChip, type CoachPhotoEventKind, type PhotoLabel,
 } from './club-photo-words';
 import { liveSeasonOf } from './season-live';
+import { cleanNamePart, playerName } from './coach-roster-name';
 import { chunked, fetchAll, fetchAllIn } from './supabase-paging';
 import { orgDayKey, tournamentToday } from './timezone';
 import { isUuid } from './utils';
@@ -439,7 +441,16 @@ export type ClubPhotoStatus =
   | { kind: 'kept' }
   | { kind: 'passed' };
 
-export interface ClubPhotoHold { name: string; why: 'no_answer' | 'said_no' | 'left_team' }
+/**
+ * One player holding a chosen photo back (3F-2 tab 4). `why`: 'said_no', 'no_answer', 'gone' (the roster place was deleted;
+ * named from the child the photo kept, mig 572) or 'left_team' (that, with no child kept: no name, never unticked here).
+ * `left`: the player was marked as having left the team (their answer still counts). `subjectId` is what the untick sends;
+ * null for the nameless line. Names reach owners, admins and the News and Photos holder only (Q5); never a coach.
+ */
+export interface ClubPhotoHold {
+  subjectId: string | null; name: string; first: string; left: boolean;
+  why: 'no_answer' | 'said_no' | 'gone' | 'left_team';
+}
 
 export interface ClubPhotoDetail {
   id: string; teamId: string | null; team: string | null; kind: CoachPhotoEventKind; label: string;
@@ -451,7 +462,7 @@ export interface ClubPhotoDetail {
   fromCoach: boolean;
   /** What the window offers (the server checks each again). `place`: a kept team photo never yet on a page goes on its team's
    *  page (F3); it waits, with `holds`, while anyone counted in it isn't Yes. */
-  can: { place: boolean; chooseAgain: boolean; takeDown: boolean; keep: boolean; delete: boolean };
+  can: { place: boolean; chooseAgain: boolean; takeDown: boolean; keep: boolean; delete: boolean; untick: boolean };
 }
 
 /** Does the window offer Put it on the team page? A kept team photo that has never been on a page. */
@@ -463,19 +474,47 @@ const placeOpen = (photo: Pick<PhotoRow, 'state' | 'team_id'>, pl: PlacementRow 
 const chooseAgainOpen = (state: PhotoRow['state'], pl: PlacementRow | undefined): boolean =>
   state === 'kept' && !!pl && !isLive(pl) && !(pl.taken_down_at && pl.taken_down_source === 'platform');
 
-/** Who holds a chosen team photo back now, by name (the counted subjects whose answer isn't Yes; a player who left keeps holding). */
+/**
+ * Who holds a chosen team photo back now, by name (the counted subjects whose answer isn't Yes). A player who left the team
+ * (marked inactive) keeps their answer and is named with it; a player whose roster place was deleted is named from the child
+ * the photo kept (mig 572, C3 A) and can never say yes here, so only an untick clears them; one with no child kept (deleted
+ * before 572, or the child deleted since) is the nameless line, and holds the photo for good.
+ */
 async function holdsOf(orgId: string, photoId: string): Promise<ClubPhotoHold[]> {
-  const { data, error } = await supabaseAdmin.from('photo_subjects').select('roster_player_id')
+  const { data, error } = await supabaseAdmin.from('photo_subjects').select('id, roster_player_id, child_id')
     .eq('photo_id', photoId).eq('org_id', orgId).is('unticked_at', null);
   if (error) throw error;
-  const ids = (data ?? []).map(s => s.roster_player_id as string | null);
-  const places = await photoPlacesById(orgId, ids.filter((i): i is string => !!i));
+  const subjects = (data ?? []) as Array<{ id: string; roster_player_id: string | null; child_id: string | null }>;
+  const subjectOfPlace = new Map(subjects.filter(s => s.roster_player_id).map(s => [s.roster_player_id!, s.id]));
+  const places = await photoPlacesById(orgId, [...subjectOfPlace.keys()]);
   const answers = await rosterPhotoAnswers(orgId, places);
-  const holds: ClubPhotoHold[] = answers.filter(a => a.answer !== 'yes')
-    .map(a => ({ name: a.name, why: a.answer === 'no' ? 'said_no' as const : 'no_answer' as const }));
-  const gone = ids.length - places.length;
-  for (let i = 0; i < gone; i += 1) holds.push({ name: '', why: 'left_team' });
-  return holds.sort((a, b) => a.name.localeCompare(b.name, 'en-CA', { sensitivity: 'base' }));
+  const holds: ClubPhotoHold[] = answers.filter(a => a.answer !== 'yes').map(a => ({
+    subjectId: subjectOfPlace.get(a.id) ?? null, name: a.name, first: a.first, left: a.left,
+    why: a.answer === 'no' ? 'said_no' as const : 'no_answer' as const,
+  }));
+  // A subject whose place is gone (or not this club's any more): named from its kept child where there is one.
+  const placeIds = new Set(places.map(p => p.id));
+  const gone = subjects.filter(s => !s.roster_player_id || !placeIds.has(s.roster_player_id));
+  const childIds = [...new Set(gone.map(s => s.child_id).filter((c): c is string => !!c))];
+  const children = new Map<string, { name: string; first: string }>();
+  if (childIds.length) {
+    const read = await supabaseAdmin.from('org_children').select('id, first_name, last_name').eq('org_id', orgId).in('id', childIds);
+    if (read.error) throw read.error;
+    for (const c of read.data ?? []) {
+      children.set(c.id as string, {
+        name: playerName({ playerFirstName: c.first_name as string, playerLastName: (c.last_name as string | null) ?? '' }),
+        first: cleanNamePart(c.first_name as string),
+      });
+    }
+  }
+  for (const s of gone) {
+    const child = s.child_id ? children.get(s.child_id) : undefined;
+    holds.push(child
+      ? { subjectId: s.id, name: child.name, first: child.first, left: false, why: 'gone' }
+      : { subjectId: null, name: '', first: '', left: false, why: 'left_team' });
+  }
+  // Named first, alphabetically; the nameless line last.
+  return holds.sort((a, b) => (a.name === '' ? 1 : b.name === '' ? -1 : a.name.localeCompare(b.name, 'en-CA', { sensitivity: 'base' })));
 }
 
 export async function clubPhotoDetail(orgId: string, photoId: string): Promise<ClubPhotoDetail | null> {
@@ -515,6 +554,10 @@ export async function clubPhotoDetail(orgId: string, photoId: string): Promise<C
   const place = !told && placeOpen(photo, pl);
   // A held photo's window names who holds it; one that can go (back) on the site says it waits while anyone in it isn't Yes.
   const holds = photo.team_id && (status.kind === 'held' || chooseAgain || place) ? await holdsOf(orgId, photoId) : [];
+  // The untick after the pick (4c): offered where the window lists who holds it back, never on a photo our staff told the
+  // club about (it can't go back by the club's hand whatever is unticked; photo_untick refuses it too), and only for a named
+  // player (the nameless line has nobody to untick by name, C3 A).
+  const untick = !told && holds.some(h => h.subjectId !== null);
   const staffDown = status.kind === 'off_staff';
   return {
     id: photo.id, teamId: photo.team_id, team: photo.team_id ? teams.get(photo.team_id) ?? null : null,
@@ -528,7 +571,54 @@ export async function clubPhotoDetail(orgId: string, photoId: string): Promise<C
       takeDown: status.kind === 'on_site' || status.kind === 'held',
       keep: status.kind === 'off_coach' || (staffDown && !!request && !request.club_settled_at),
       delete: true,
+      untick,
     },
+  };
+}
+
+/**
+ * The untick after the pick (3F-2, 4c; C4 A: owners, admins and the News and Photos holder, as at the pick — the route checks).
+ * `photo_untick` (mig 572) unticks only subjects of this photo still counted, keeps who and when, and refuses a photo our staff
+ * told the club about. It places nothing: Choose it again is a separate step through `photo_place`.
+ */
+export async function untickClubPhoto(orgId: string, photoId: string, subjectIds: readonly string[], userId: string): Promise<number | 'gone' | 'refused'> {
+  const ids = [...new Set(subjectIds)].filter(isUuid);
+  if (!isUuid(photoId) || ids.length === 0) return 'gone';
+  const { data, error } = await supabaseAdmin.rpc('photo_untick', { p_org_id: orgId, p_photo_id: photoId, p_subject_ids: ids, p_user_id: userId });
+  if (error) throw error;
+  const n = typeof data === 'number' ? data : -1;
+  return n === -2 ? 'refused' : n < 0 ? 'gone' : n;
+}
+
+/** A written No's step 2 (3F-2 tab 3): each of the child's places with how many photos count them, and how many are on the
+ *  site now; for photos not on the site, the last day one clears (B4 A: they keep their 12 months). Owners and admins only. */
+export interface ClubWrittenNoPlace extends WrittenNoPlace { photos: number; onSite: number; clearsLast: string | null }
+export async function clubWrittenNoPlayer(orgId: string, childId: string): Promise<{ name: string; first: string; places: ClubWrittenNoPlace[] } | null> {
+  const child = await writtenNoPlaces(orgId, childId);
+  if (!child) return null;
+  const subjects = await fetchAllIn<{ photo_id: string; roster_player_id: string }>(child.places.map(p => p.id),
+    (ids, from, to) => supabaseAdmin.from('photo_subjects').select('photo_id, roster_player_id').eq('org_id', orgId)
+      .in('roster_player_id', ids).is('unticked_at', null).order('id').range(from, to));
+  const photoIds = [...new Set(subjects.map(s => s.photo_id))];
+  const photos = photoIds.length
+    ? await fetchAllIn<{ id: string; state: PhotoRow['state']; clear_after: string }>(photoIds, (ids, from, to) =>
+      supabaseAdmin.from('photos').select('id, state, clear_after').eq('org_id', orgId).in('id', ids).neq('state', 'removed').order('id').range(from, to))
+    : [];
+  const kept = new Map(photos.map(p => [p.id, p]));
+  const placements = latestPlacements(await placementsOf(orgId, [...kept.keys()]));
+  const live = [...kept.values()].flatMap(p => {
+    const pl = placements.get(p.id);
+    return p.state === 'kept' && pl && isLive(pl) ? [{ photoId: p.id, place: pl.place }] : [];
+  });
+  const showing = await photosShowingNow(orgId, live);
+  return {
+    name: child.name, first: child.first,
+    places: child.places.map(place => {
+      const ids = [...new Set(subjects.filter(s => s.roster_player_id === place.id).map(s => s.photo_id))].filter(id => kept.has(id));
+      const off = ids.filter(id => !showing.has(id));
+      const last = off.map(id => kept.get(id)!.clear_after).sort().pop();
+      return { ...place, photos: ids.length, onSite: ids.length - off.length, clearsLast: last ? clearsOn(last) : null };
+    }),
   };
 }
 

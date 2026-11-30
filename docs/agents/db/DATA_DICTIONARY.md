@@ -7740,7 +7740,17 @@ is read as stopped after the grace period (gotcha 4).
 1. **`roster_player_id` is SET NULL on delete, and a NULL counted subject HOLDS the photo** until the club unticks it — a removed player can never release a photo.
 2. **An untick is final and keeps who and when** (trigger `photo_subjects_guard`, an allow-list: the only changes are the roster place, `added_by` or `unticked_by` going to NULL — their deletion — and one untick). A re-tick is a new row; one counted row per player per photo (partial unique index).
 3. A no-team photo has no subjects (the trigger refuses one). Service role only.
+4. **`child_id` (mig 572) outlives the roster place, never the child.** The guard writes it from the place on INSERT (whatever the
+   writer passed) and lets it be set to the place's own child (572's backfill) or go to NULL (the child's deletion,
+   `ON DELETE SET NULL`, /legal 3F-2). When the place is deleted (a call-up removed, a tryout acceptance undone) the subject still
+   HOLDS exactly as gotcha 1 says, but the club's photo window can name who ("Kai Morgan, no longer on the roster") and untick them
+   (3F-2 C3 A). A subject with neither place nor child is the nameless line, held for good. Never shown to a coach.
+   `org_children_join` (re-created in 572) moves an absorbed child's subjects to the kept child; the guard allows that move
+   only under the join's two transaction-local settings (`app.child_join_absorb`, `app.child_join_keep`).
+5. **The untick after the pick** is `photo_untick(org, photo, subject_ids[], user)` (mig 572): only this photo's still-counted
+   subjects, who and when kept, refused (`-2`) on a photo with a `photo_staff_requests` row not yet put back; it places nothing.
 
+<!-- dict:col:photo_subjects.child_id -->
 <!-- dict:col:photo_subjects.id -->
 <!-- dict:col:photo_subjects.photo_id -->
 <!-- dict:col:photo_subjects.org_id -->
@@ -7749,7 +7759,7 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:photo_subjects.added_at -->
 <!-- dict:col:photo_subjects.unticked_by -->
 <!-- dict:col:photo_subjects.unticked_at -->
-**`id`** / **`photo_id`** (FK CASCADE) / **`org_id`** (copied from the photo by the trigger) / **`roster_player_id`** (FK → `rep_roster_players` SET NULL) / **`added_by`** + **`added_at`** (the pick) / **`unticked_by`** + **`unticked_at`** (the untick).
+**`id`** / **`photo_id`** (FK CASCADE) / **`org_id`** (copied from the photo by the trigger) / **`roster_player_id`** (FK → `rep_roster_players` SET NULL) / **`added_by`** + **`added_at`** (the pick) / **`unticked_by`** + **`unticked_at`** (the untick) / **`child_id`** (uuid, nullable, FK → `org_children` SET NULL, partial index; **mig 572**: the child this subject counted, kept when the place is deleted — gotcha 4).
 
 ## `photo_placements`
 <!-- dict:table:photo_placements -->
@@ -7808,7 +7818,7 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:photo_staff_requests.club_settled_by -->
 **`id`** / **`org_id`** (FK CASCADE) / **`photo_id`** (FK CASCADE) / **`placement_id`** (FK CASCADE, UNIQUE) / **`parent_wrote_on`** (date) / **`told_at`** + **`told_by_email`** (our staff) + **`told_reason`** (1–1000) / **`urgent`** (bool) / **`taken_off_at`** + **`taken_off_by_email`** + **`taken_off_reason`** (together) / **`put_back_at`** + **`put_back_by_email`** + **`put_back_reason`** (together, only after a take-off) / **`club_settled_at`** + **`club_settled_by`** (FK → `auth.users` SET NULL: the club kept or deleted the photo, so it leaves To look at).
 
-**Functions (mig 566, service role only):** **`photo_choose(org, photo, user, label, unticked[])`** — the club's pick (W1): a waiting photo becomes `kept` with its label, and for a team photo the whole roster that season (`active` and `callup`) is written to `photo_subjects`, the unticked players marked unticked by the chooser, in one transaction; `gone` when no longer waiting. **`photo_place(org, photo, user, staff = false)`** — the ONE door onto a page: puts a kept photo on its one place (team page for its team and season, or the banner), taking the slot's current photo down (`club`, F3, and that photo's `clear_after` moves to at least now + 12 months) and settling this photo's own placements still waiting on the club, under an advisory lock per slot; the placed photo's `clear_after` moves to at least now + 12 months. It answers `placed`; `gone` (not this club's, or not kept); `told` (a `photo_staff_requests` row not yet put back names this photo: only `staff = true`, our put-back, passes — owner 2026-11-28, a photo we told the club about never goes back by the club's hand); `held` (a team photo with no counted player, or one whose answer isn't Yes: a held photo is never placed, or a later Yes would show it by itself). **`photo_staff_take_off(request, user, email, reason, urgent)`** — above.
+**Functions (mig 566, service role only):** **`photo_choose(org, photo, user, label, unticked[])`** — the club's pick (W1): a waiting photo becomes `kept` with its label, and for a team photo the whole roster that season (`active` and `callup`) is written to `photo_subjects`, the unticked players marked unticked by the chooser, in one transaction; `gone` when no longer waiting. **`photo_place(org, photo, user, staff = false)`** — the ONE door onto a page: puts a kept photo on its one place (team page for its team and season, or the banner), taking the slot's current photo down (`club`, F3, and that photo's `clear_after` moves to at least now + 12 months) and settling this photo's own placements still waiting on the club, under an advisory lock per slot; the placed photo's `clear_after` moves to at least now + 12 months. It answers `placed`; `gone` (not this club's, or not kept); `told` (a `photo_staff_requests` row not yet put back names this photo: only `staff = true`, our put-back, passes — owner 2026-11-28, a photo we told the club about never goes back by the club's hand); `held` (a team photo with no counted player, or one whose answer isn't Yes: a held photo is never placed, or a later Yes would show it by itself). **`photo_staff_take_off(request, user, email, reason, urgent)`** — above. **Mig 572 (3F-2):** **`photo_untick`** — `photo_subjects` gotcha 5. **`photo_record_written_no(org, child, user, guardian_name, guardian_email, written_on, words_version, words_shown)`** — one written No for a child (4b, B2 A): a club `no` row in `photo_answers` on EVERY `rep_roster_players` row of the child with the club (any team, season or status), skipping a place already No, in one transaction after locking every photo those places are counted in (id order); the 566 trigger takes their photos down. Answers `{places, answer_ids}`, or NULL when the child has no place here. Its rows carry `words_version` `written-no <date>` and the sentence the club confirmed (Privacy 2027-01-11 §5, as changed 2026-11-30).
 
 ## `photo_storage_removals`
 <!-- dict:table:photo_storage_removals -->

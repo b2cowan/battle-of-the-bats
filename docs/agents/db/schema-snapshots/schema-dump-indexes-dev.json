@@ -3961,6 +3961,11 @@
   },
   {
     "tablename": "photo_subjects",
+    "indexname": "photo_subjects_child_idx",
+    "indexdef": "CREATE INDEX photo_subjects_child_idx ON public.photo_subjects USING btree (child_id) WHERE (child_id IS NOT NULL)"
+  },
+  {
+    "tablename": "photo_subjects",
     "indexname": "photo_subjects_one_counted_per_player",
     "indexdef": "CREATE UNIQUE INDEX photo_subjects_one_counted_per_player ON public.photo_subjects USING btree (photo_id, roster_player_id) WHERE ((roster_player_id IS NOT NULL) AND (unticked_at IS NULL))"
   },

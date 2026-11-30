@@ -5,6 +5,7 @@ import { photoPreviewBytes, readPhotoBytes } from '@/lib/club-photos';
 import { photoNotFound, servePhoto } from '@/lib/club-photos-serve';
 import {
   chooseClubPhoto, chooseClubPhotoAgain, clubPhotoDetail, clubPhotoFile, deleteClubPhoto, keepClubPhoto, placeClubPhoto, takeClubPhotoDown,
+  untickClubPhoto,
 } from '@/lib/club-photos-club';
 import { isPhotoLabel } from '@/lib/club-photo-words';
 
@@ -15,7 +16,9 @@ import { isPhotoLabel } from '@/lib/club-photo-words';
  *                    `no-store`, `noindex`, one "not found" for missing and not allowed). `?size=preview` answers a 480 copy
  *                    made as it is served, never kept. `?detail=1` answers the photo's window instead (JSON).
  * POST { action }  — choose (W1: `label`, `unticked` player ids, `where`: 'team_page' or 'later'), place (a kept team photo's
- *                    first placing), take_down, choose_again, keep, delete. Each keeps who and when.
+ *                    first placing), take_down, choose_again, keep, delete, untick (3F-2 4c: `subjects`, the counted players the
+ *                    club says aren't in it; the same people as the pick, C4 A; refused on a photo our staff told the club
+ *                    about). Each keeps who and when.
  */
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +44,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   const door = await clubPhotoRoute(req);
   if (door.error) return door.error;
   const { ctx } = door;
-  const body = await req.json().catch(() => null) as { action?: unknown; label?: unknown; unticked?: unknown; where?: unknown } | null;
+  const body = await req.json().catch(() => null) as { action?: unknown; label?: unknown; unticked?: unknown; where?: unknown; subjects?: unknown } | null;
   const orgId = ctx.org.id;
   const userId = ctx.user.id;
   const gone = () => NextResponse.json({ error: 'gone', code: 'gone' }, { status: 409 });
@@ -65,6 +68,12 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
       return (await takeClubPhotoDown(orgId, photoId, userId)) ? NextResponse.json({ ok: true }) : gone();
     case 'keep':
       return (await keepClubPhoto(orgId, photoId, userId)) ? NextResponse.json({ ok: true }) : gone();
+    case 'untick': {
+      const subjects = Array.isArray(body.subjects) ? body.subjects.filter((x): x is string => typeof x === 'string') : [];
+      const done = await untickClubPhoto(orgId, photoId, subjects, userId);
+      if (done === 'refused') return NextResponse.json({ error: 'refused', code: 'refused' }, { status: 403 });
+      return done === 'gone' ? gone() : NextResponse.json({ ok: true, unticked: done });
+    }
     case 'delete':
       return (await deleteClubPhoto(orgId, photoId, userId)) ? NextResponse.json({ ok: true }) : gone();
     default:
