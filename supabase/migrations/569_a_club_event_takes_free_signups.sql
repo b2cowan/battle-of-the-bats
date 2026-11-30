@@ -9,7 +9,8 @@
 -- division, no documents. Spots count people and are checked on the press, inside the event's row lock.
 --
 --   club_events               NEW columns: signups_on (the "Take sign-ups on the event's page" tick), signup_spots (blank =
---                             no limit; counts people), signup_closes_on ("Sign up by"; blank = closes when the event starts),
+--                             no limit; counts people), signup_closes_on ("Sign up by"; blank = closes when the event starts, an all-day one at
+--                             the end of its first day),
 --                             signups_removed_count / signups_removed_at (the count the club keeps after the clean-up).
 --                             Sign-ups only for an Everyone event; Club staff refused while anyone is coming; spots never
 --                             below the people coming.
@@ -57,7 +58,7 @@ comment on column public.club_events.signups_on is
 comment on column public.club_events.signup_spots is
   'How many PEOPLE may sign up, or null for no limit (ruling 5). Checked on the press inside the event''s row lock; never below the people coming.';
 comment on column public.club_events.signup_closes_on is
-  'The last day to sign up ("Sign up by"), or null to close when the event starts. On or before the first day.';
+  'The last day to sign up ("Sign up by"), or null to close when the event starts (an all-day event: at the end of its first day). On or before the first day.';
 comment on column public.club_events.signups_removed_count is
   'People coming when the clean-up removed the event''s sign-ups (ruling 6: "the club keeps the count"); added up if it ran more than once.';
 comment on column public.club_events.signups_removed_at is
@@ -255,13 +256,23 @@ returns timestamptz language sql stable set search_path = public, pg_temp as $$
   select ((e.starts_on + coalesce(e.start_time, time '00:00'))::timestamp at time zone 'America/Toronto')
 $$;
 
--- When sign-ups close: the end of the "Sign up by" day, or when the event starts; never after it starts.
+-- The family's last moment: when the event starts, or the end of an ALL-DAY event's first day (3B question 2, ruled A
+-- 2026-11-29: "Sign up by {first day}" means what it says; and the close's ruling 2026-11-30: "Can't come anymore" stays that
+-- day too, so someone who signs up on it can still come off). Sign-ups close no later, and "Can't come anymore" ends then.
+create or replace function public.club_event_family_until(e public.club_events)
+returns timestamptz language sql stable set search_path = public, pg_temp as $$
+  select case when e.all_day then ((e.starts_on + 1)::timestamp at time zone 'America/Toronto')
+              else club_event_starts_at(e) end
+$$;
+
+-- When sign-ups close: the end of the "Sign up by" day, or the family's last moment; never after it.
 create or replace function public.club_event_signups_close_at(e public.club_events)
 returns timestamptz language sql stable set search_path = public, pg_temp as $$
-  select least(club_event_starts_at(e),
-               coalesce(((e.signup_closes_on + 1)::timestamp at time zone 'America/Toronto'), club_event_starts_at(e)))
+  select least(club_event_family_until(e),
+               coalesce(((e.signup_closes_on + 1)::timestamp at time zone 'America/Toronto'), club_event_family_until(e)))
 $$;
 revoke all on function public.club_event_starts_at(public.club_events) from public, anon, authenticated;
+revoke all on function public.club_event_family_until(public.club_events) from public, anon, authenticated;
 revoke all on function public.club_event_signups_close_at(public.club_events) from public, anon, authenticated;
 
 -- ─── 6 · Signing up ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -400,7 +411,8 @@ begin
 end $$;
 
 -- ─── 8 · A sign-up ends ─────────────────────────────────────────────────────────────────────────────────────────────
--- 'family' ("Can't come anymore", from the link until the event starts; p_version = the link's): everyone off, the answers
+-- 'family' ("Can't come anymore", from the link until the event starts, or the end of an all-day event's first day;
+-- p_version = the link's): everyone off, the answers
 -- removed at once, the names and contact kept for the club's list until the clean-up.
 -- 'club' ("Take off the list", p_version null): the people, the contact and the answers removed at once; the bare row stays
 -- so the family's link reads "{club} took this sign-up off the list."
@@ -422,7 +434,7 @@ begin
     raise exception using errcode = 'ES003', message = 'club_event_signup_gone';
   end if;
   if p_by = 'family' then
-    if now() >= club_event_starts_at(v_event) then
+    if now() >= club_event_family_until(v_event) then
       raise exception using errcode = 'ES004', message = 'club_event_started';
     end if;
     update club_event_signup_people set coming = false, updated_at = now() where signup_id = p_signup and coming;

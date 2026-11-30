@@ -5,6 +5,9 @@
  * (Ask 4 / Ask B, plan §6) shows the same list — nothing typed for it — on a tournament's Overview. Two readers, one
  * list: the club home (which already holds the league seasons and tryouts it reads for its other sections) and the
  * host card (`loadHostClubOpenNow`, which reads only these two things and asks the access question first).
+ * Board Ready Stage 5 Part 3 Session 3B (club website E5, drawing tab 2): a club event whose sign-up is open is one more kind
+ * of row, "Sign up by {day}" like the house league's, nearest closing day first inside the shipped cap. It leaves the moment
+ * the sign-up closes, fills or the event is cancelled (the caller passes only open ones: `readOpenNowEvents`).
  */
 import { clubTeamBands, orderOpenNow } from './club-site-home';
 import { registrationDay } from './house-league-season';
@@ -13,6 +16,9 @@ import { homeTryoutsRowSub, isListedTryout, openNowTryouts, sharedSeasonYear, tr
 import { formatStoredDate } from './timezone';
 import type { ClubTryoutTeam } from './club-tryouts';
 import type { LeagueSeason, RepTeamGroup } from './types';
+
+/** An event whose sign-up is open now (the public door's `readOpenNowEvents`): its page and its "Sign up by" day. */
+export interface OpenNowEvent { id: string; name: string; path: string; byDay: string }
 
 export interface ClubOpenNowRow {
   key: string;
@@ -33,6 +39,7 @@ export function clubOpenNowRows(
   tryouts: { teams: ClubTryoutTeam[]; groups: RepTeamGroup[] },
   today: string,
   href: (path: string) => string,
+  events: readonly OpenNowEvent[] = [],
 ): ClubOpenNowRow[] {
   const thisYear = today.slice(0, 4);
   const day = (value: string) => formatStoredDate(value, { withYear: !value.startsWith(thisYear) });
@@ -73,6 +80,8 @@ export function clubOpenNowRows(
         deadline,
       };
     }),
+    // No spots and no price on the home: those are on the event's page (club website drawing, E5).
+    ...events.map(e => ({ key: `event-${e.id}`, href: href(e.path), title: e.name, sub: `Sign up by ${day(e.byDay)}`, deadline: e.byDay })),
     ...tryoutRows,
   ]);
 }

@@ -9,6 +9,7 @@ import { COPY_CLUB_EMAIL } from './ClubContactCard';
 import { eventDayLine, eventTimeLine, type ClubEvent } from '@/lib/club-events';
 import { PUBLIC_EVENT_WORDS as W, type PublicEventState } from '@/lib/club-event-public';
 import { directionsHref } from '@/lib/family-schedule-format';
+import { EVENT_SIGNUP_WORDS as SW, type SignupBox } from '@/lib/club-event-signup';
 
 /**
  * A CLUB EVENT'S PUBLIC PAGE (Board Ready Stage 5 Part 3 Session 2; Session 1 ruling 3; drawing tabs 2 and 3, built to the club
@@ -16,20 +17,29 @@ import { directionsHref } from '@/lib/family-schedule-format';
  * the club's About, the place with Directions, then "Questions? Email the club at …". Never on it: who is coming, a child, an
  * instructor or staff. No share, add-to-calendar or follow button (none exist on a club page); "Sponsored by" is E8's.
  *
- *   · coming    — the page (the sign-up box joins it in Session 3; an event without one, the AGM, is this page as it is).
+ *   · coming    — the page, with the sign-up box when the event takes sign-ups (Session 3B; drawing tabs 2 and 3): open is
+ *                 the spots left (when set), "Sign up by …" and Sign up; full ("This event is full.") and closed ("Sign-ups
+ *                 closed on …") swap it for one sentence over the club's questions line, which then sits in the box. An
+ *                 event without one, the AGM, is this page as it is. The spot count is the press's moment (ruling 5).
  *   · cancelled — the page stays, under "Cancelled. {club} cancelled this event.", with no sign-up, so a family with the
  *                 link learns it.
  *   · ended     — from the day after the last day: nothing of the event, one door to the club home.
  * Every address that shows nothing (a Club staff event, a deleted one, an unknown one, no Events, the hold) never reaches
  * this: the page answers it with the club site's shipped page-not-found.
  */
-export default function ClubEventPageView({ event: e, state, clubName, contactEmail }: {
+export default function ClubEventPageView({ event: e, state, clubName, contactEmail, box, signUpHref }: {
   event: ClubEvent;
   state: Exclude<PublicEventState, 'ended'>;
   clubName: string;
   contactEmail: string | null;
+  /** The sign-up box, counted now (a cancelled event's is always none). */
+  box: SignupBox;
+  signUpHref: string;
 }) {
   const directions = directionsHref(e.locationAddress);
+  const questions = <TryoutQuestionsLine email={contactEmail} lead="Questions? Email the club at" copyLabel={COPY_CLUB_EMAIL} />;
+  // Full and closed carry the questions line inside the box (drawing tab 3); open and no box keep it under the page.
+  const shut = box.kind === 'full' || box.kind === 'closed';
   return (
     <PublicPage frame="club">
       {state === 'cancelled' && <p className={`${kit.list} ${kit.edge} ${styles.cancelled}`} role="status">{W.cancelled(clubName)}</p>}
@@ -45,7 +55,21 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
         </div>
         {directions && <DirectionsLink href={directions} name={W.directionsTo(e.location)} />}
       </div>
-      <TryoutQuestionsLine email={contactEmail} lead="Questions? Email the club at" copyLabel={COPY_CLUB_EMAIL} />
+      {box.kind === 'open' && (
+        <div className={styles.box}>
+          {box.spotsLeft != null && <p className={styles.boxBig}>{SW.box.spotsLeft(box.spotsLeft)}</p>}
+          <p className={box.spotsLeft != null ? styles.boxLine : styles.boxBig}>{SW.box.by(box.byDay, box.byTime)}</p>
+          {/* The club kit's filled button: the shared .btn-primary wrote near-black words on the club's colour here (/ux). */}
+          <Link href={signUpHref} className={`${kit.btn} ${kit.btnPrimary} ${styles.boxGo}`}>{SW.box.signUp}</Link>
+        </div>
+      )}
+      {shut && (
+        <div className={styles.box}>
+          <p className={styles.boxBig}>{box.kind === 'full' ? SW.box.full : box.onDay ? SW.box.closedOn(box.onDay) : SW.box.closed}</p>
+          {questions}
+        </div>
+      )}
+      {!shut && questions}
     </PublicPage>
   );
 }

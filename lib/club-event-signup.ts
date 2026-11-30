@@ -7,7 +7,8 @@
  *
  *   · ruling 5 — each person: first name, last name (a child's first letter is enough), Adult or Child; the club's own
  *     questions; a contact name and email. Nothing else is ever asked: no phone, no date of birth, no division.
- *   · ruling 5 — sign-ups close at the end of "Sign up by", or when the event starts; a cancelled event takes none. Spots
+ *   · ruling 5 — sign-ups close at the end of "Sign up by", or when the event starts (an all-day event: at the end of its
+ *     first day); a cancelled event takes none. Spots
  *     count people and are checked again on the press (the database, mig 569 `club_event_signup_place`).
  *   · ruling 5 — the link stops 30 days after the event. ruling 6 — the sign-up is removed 90 days after the event's last
  *     day, 30 after a cancel (mig 569 `club_event_signup_sweep`; these dates only SAY it).
@@ -31,19 +32,51 @@ export function eventStartsAt(e: Pick<ClubEvent, 'startsOn' | 'allDay' | 'startT
   return zonedWallClockToUtc(e.startsOn, e.allDay ? '00:00' : (e.startTime ?? '00:00')) ?? `${e.startsOn}T00:00:00.000Z`;
 }
 
-/** When sign-ups close: the end of the "Sign up by" day, or when the event starts; never after it starts. */
+/** The family's last moment: when the event starts, or the end of an ALL-DAY event's first day (3B question 2, and the
+ *  close's ruling 2026-11-30). Sign-ups close no later, and "Can't come anymore" ends then. */
+export function familyActsUntil(e: Pick<ClubEvent, 'startsOn' | 'allDay' | 'startTime'>): string {
+  return e.allDay ? (zonedWallClockToUtc(addCalendarDays(e.startsOn, 1), '00:00') ?? eventStartsAt(e)) : eventStartsAt(e);
+}
+
+/** May a family still say Can't come anymore? (Mig 569 `club_event_signup_end` refuses at the same moment.) */
+export const familyCanEnd = (e: Pick<ClubEvent, 'startsOn' | 'allDay' | 'startTime' | 'cancelledAt'>, now = new Date().toISOString()): boolean =>
+  !e.cancelledAt && now < familyActsUntil(e);
+
+/** When sign-ups close: the end of the "Sign up by" day, or the family's last moment; never after it. An all-day event so
+ *  takes sign-ups through the end of its first day, and "Sign up by {day}" means it. */
 export function signupClosesAt(e: SignupEvent): string {
-  const start = eventStartsAt(e);
-  if (!e.signup.closesOn) return start;
-  const endOfDay = zonedWallClockToUtc(addCalendarDays(e.signup.closesOn, 1), '00:00') ?? start;
-  return endOfDay < start ? endOfDay : start;
+  const latest = familyActsUntil(e);
+  if (!e.signup.closesOn) return latest;
+  const endOfDay = zonedWallClockToUtc(addCalendarDays(e.signup.closesOn, 1), '00:00') ?? latest;
+  return endOfDay < latest ? endOfDay : latest;
 }
 
 /** The day the box names: "Sign up by {day}." and "Sign-ups closed on {day}." — the closing day, or the first day. */
 export const signupByDay = (e: SignupEvent): string => e.signup.closesOn ?? e.startsOn;
 
+/** The time the box names beside the day (3B question 2, ruled A): whenever the sign-up closes at a timed event's start (no
+ *  "Sign up by" day, or that day IS the first day), so "Sign up by 6:00 p.m. Sat, Jun 26." says when it really closes. */
+export const signupByTime = (e: SignupEvent): string | null =>
+  (!e.allDay && e.startTime && (!e.signup.closesOn || e.signup.closesOn >= e.startsOn) ? e.startTime : null);
+
 /** The day the family's link stops opening their sign-up (ruling 5: 30 days after the event). */
 export const signupLinkLastDay = (e: Pick<ClubEvent, 'endsOn'>): string => addCalendarDays(e.endsOn, 30);
+export const signupLinkWorks = (e: Pick<ClubEvent, 'endsOn'>, today: string): boolean => today <= signupLinkLastDay(e);
+
+/** Does a cancel or put-back of this event still email the people signed up? Never once it has ended (/legal). The route's
+ *  rule and the question's. */
+export const eventStillEmails = (e: Pick<ClubEvent, 'endsOn'>, today: string): boolean => today <= e.endsOn;
+
+/** Why "Send the link again" is refused, or null: the button and the route's one rule. A cancelled event never says "You're
+ *  signed up" again (its families got the cancel notice, which carries the link). */
+export function signupSendAgainRefusal(e: Pick<ClubEvent, 'endsOn' | 'cancelledAt'>, state: string, today: string): 'gone' | 'cancelled' | 'link_stopped' | null {
+  if (state !== 'coming') return 'gone';
+  if (e.cancelledAt) return 'cancelled';
+  return signupLinkWorks(e, today) ? null : 'link_stopped';
+}
+
+/** Spots left, or null with no limit: the public box's figure and the club's. */
+export const signupSpotsLeft = (spots: number | null, coming: number): number | null => (spots == null ? null : Math.max(0, spots - coming));
 
 /** The day the clean-up removes the event's sign-ups (ruling 6): 90 days after the last day, or 30 after a cancel. */
 export function signupsRemovedOn(e: Pick<ClubEvent, 'endsOn' | 'cancelledAt'>): string {
@@ -60,7 +93,7 @@ export function signupsRemovedOn(e: Pick<ClubEvent, 'endsOn' | 'cancelledAt'>): 
  */
 export type SignupBox =
   | { kind: 'none' }
-  | { kind: 'open'; spotsLeft: number | null; byDay: string }
+  | { kind: 'open'; spotsLeft: number | null; byDay: string; byTime: string | null }
   | { kind: 'full' }
   | { kind: 'closed'; onDay: string | null };
 
@@ -68,15 +101,21 @@ export function signupBox(e: SignupEvent, peopleComing: number, now: string, eve
   if (e.shownTo !== 'everyone' || e.cancelledAt) return { kind: 'none' };
   if (!e.signup.on) return everSignedUp ? { kind: 'closed', onDay: null } : { kind: 'none' };
   if (now >= signupClosesAt(e)) return { kind: 'closed', onDay: signupByDay(e) };
-  const spotsLeft = e.signup.spots == null ? null : Math.max(0, e.signup.spots - peopleComing);
+  const spotsLeft = signupSpotsLeft(e.signup.spots, peopleComing);
   if (spotsLeft === 0) return { kind: 'full' };
-  return { kind: 'open', spotsLeft, byDay: signupByDay(e) };
+  return { kind: 'open', spotsLeft, byDay: signupByDay(e), byTime: signupByTime(e) };
 }
 
 /** May a family still change their answers (and is the club "taking sign-ups"): the tick on, not cancelled, before the
  *  closing time. A full event still takes changes. The database asks the same inside its lock. */
 export const signupTakesChanges = (e: SignupEvent, now = new Date().toISOString()): boolean =>
   e.shownTo === 'everyone' && !e.cancelledAt && e.signup.on && now < signupClosesAt(e);
+
+/** The small print under a sign-up email's button offers only what the page still does: change answers while the sign-up is
+ *  open, "can't come" until the family's last moment, after that only a look. */
+export const signupEmailSmall = (e: SignupEvent, now = new Date().toISOString()): string =>
+  (signupTakesChanges(e, now) ? EVENT_SIGNUP_WORDS.email.small
+    : now < familyActsUntil(e) ? EVENT_SIGNUP_WORDS.email.smallClosed : EVENT_SIGNUP_WORDS.email.smallStarted);
 
 /** One answer's place, as the form, Your sign-up and the server's errors all key it (`person` = their position, 1-based). */
 export const answerKey = (person: number | null, questionId: string) => (person == null ? `q.${questionId}` : `p${person}.${questionId}`);
@@ -133,10 +172,13 @@ const day = (d: string) => formatShortWeekdayDate(d);
 const count = (n: number) => n.toLocaleString('en-CA');
 
 /** Every word the family reads (drawing tabs 2, 3, 5, 6; `/marketing` on the undrawn ones, marked). */
+/** The emails' small print once answers can't be changed. */
+const SMALL_CLOSED = 'Open it to see your sign-up or to say you can’t come. Anyone with this link can open your sign-up, so keep it to yourself.';
+
 export const EVENT_SIGNUP_WORDS = {
   box: {
     spotsLeft: (n: number) => `${count(n)} ${n === 1 ? 'spot' : 'spots'} left`,
-    by: (d: string) => `Sign up by ${day(d)}.`,
+    by: (d: string, time: string | null = null) => `Sign up by ${time ? `${formatTime(time)} ` : ''}${day(d)}.`,
     signUp: 'Sign up',
     full: 'This event is full.',
     closedOn: (d: string) => `Sign-ups closed on ${day(d)}.`,
@@ -185,9 +227,29 @@ export const EVENT_SIGNUP_WORDS = {
     body: (event: string, when: string, where: string) => endSentence(`You’re signed up for ${event} on ${when}${where ? `, ${where}` : ''}`),
     button: 'Your sign-up',
     small: 'Open it to change your answers or to say you can’t come. Anyone with this link can open your sign-up, so keep it to yourself.',
+    /** Once answers can't be changed (Send the link again after sign-ups close; the put-back notice says the same). */
+    smallClosed: SMALL_CLOSED,
+    /** Once "Can't come anymore" has gone too. */
+    smallStarted: 'Open it to see your sign-up. Anyone with this link can open your sign-up, so keep it to yourself.',
     reference: (ref: string) => `Reference ${ref}.`,
     /** Completes the house account notice's "Sent by {club} because …" (the drawing's footer, in the one footer's words). */
     because: 'you signed up for this event',
+  },
+  /** Ruling 11: the cancel and put-back notices, one fixed email to each sign-up still coming — no names, no message from
+   *  the club, the Your sign-up link only. (not drawn: the drawing's model is the confirmation, tab 5) */
+  notice: {
+    cancelled: {
+      subject: (event: string) => `Cancelled: ${event}`,
+      heading: (event: string) => `${event} is cancelled`,
+      body: (club: string, event: string, when: string) => `${club} has cancelled ${event} (${when}). There’s nothing you need to do.`,
+      small: 'Anyone with this link can open your sign-up, so keep it to yourself.',
+    },
+    back_on: {
+      subject: (event: string) => `Back on: ${event}`,
+      heading: (event: string) => `${event} is back on`,
+      body: (club: string, event: string, when: string) => `${club} has put ${event} back on (${when}). You’re still signed up.`,
+      small: SMALL_CLOSED,
+    },
   },
   mine: {
     title: 'Your sign-up',

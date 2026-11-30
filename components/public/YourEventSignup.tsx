@@ -7,7 +7,7 @@ import kit from './ClubKit.module.css';
 import ClubEventSignupForm, { type PersonDraft } from './ClubEventSignupForm';
 import TryoutQuestionsLine from './TryoutQuestionsLine';
 import { COPY_CLUB_EMAIL } from './ClubContactCard';
-import type { AnswerDraft } from '@/components/league/SignupFormFields';
+import { ClubPrivacyLink, type AnswerDraft } from '@/components/league/SignupFormFields';
 import { EVENT_SIGNUP_WORDS as SW, answerDisplay, answerKey } from '@/lib/club-event-signup';
 import { joinWithAnd } from '@/lib/utils';
 import { PUBLIC_EVENT_WORDS } from '@/lib/club-event-public';
@@ -27,13 +27,15 @@ export default function YourEventSignup(p: {
   mine: MySignup; questions: SignupQuestion[]; stamp: string;
   /** Change your answers is offered (the sign-up is open). */
   canChange: boolean;
-  /** Can't come anymore is offered (the event hasn't started, nor been cancelled). */
+  /** Can't come anymore is offered (before the event starts, or through an all-day event's first day; never once cancelled). */
   canEnd: boolean;
   cancelled: boolean;
   /** The sign-up page, while it takes sign-ups (Sign up again); null otherwise. */
   signUpHref: string | null;
   eventHref: string;
   apiUrl: string;
+  /** 3B question 5 (ruled A): the club's privacy policy, at the page's foot when the club has one (the form's own line). */
+  privacyHref: string | null;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<'view' | 'change' | 'ask'>('view');
@@ -96,7 +98,7 @@ export default function YourEventSignup(p: {
           postUrl={p.apiUrl} privacyHref={null} spotsLeft={null} initialPeople={initialPeople} initialAnswers={initialAnswers}
           keptKeys={Object.keys(m.answers).filter(k => m.answers[k].hidden)}
           onDone={() => { setMode('view'); setNote(SW.mine.saved); router.refresh(); }} />
-        <button type="button" className="btn btn-outline" onClick={() => setMode('view')}>{YS.cancel}</button>
+        <button type="button" className={`btn btn-outline ${css.cancelChange}`} onClick={() => setMode('view')}>{YS.cancel}</button>
       </>
     );
   }
@@ -157,6 +159,7 @@ export default function YourEventSignup(p: {
       ) : null}
       {!coming && p.signUpHref && <Link href={p.signUpHref} className="btn btn-outline">{SW.mine.again}</Link>}
       <p className={css.small}>{SW.mine.linkLine}</p>
+      <ClubPrivacyLink club={p.clubName} privacyUrl={p.privacyHref} />
     </>
   );
 }

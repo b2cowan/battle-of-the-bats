@@ -29391,3 +29391,18 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** the failed-read notice and the figure's "Couldn't be read" (no way to force it by hand; tests hold the flag); the new line "None of U10's open times works for this game." (tests); both sides of a split field as one row (tests); a game outside the club's permit from Schedule health (the no-date line stands in for it). The rendered layout check ran 2026-11-30 and passed on the game form and Add game at 361, 768 and 1440.
 <!-- /§598 -->
+
+## §599 · Board Ready Stage 5 · Part 3 · Session 3 · The free sign-up for a club event — **an event that takes sign-ups has a Sign up box on its page (full and closed say so) and an Open now row on the club home; a family signs up with no account and gets one email with their own link, where they change answers or say Can't come anymore (through an all-day event's first day); the club reads Who's coming, opens each sign-up, sends the link again, takes one off the list and exports it; health answers open only for someone who also opens Registrations, and a health file is written to the Audit log; cancelling or putting back an event emails each sign-up still coming once, never for an ended event**
+<!-- §599 -->
+**Walk written 2026-11-30.** [Walk it here](https://claude.ai/artifact/21aqJrXuybnNG6T788aMnE) · [repository HTML](BOARD_READY_STAGE5_P3_S3_WALK.html) (walks A–E, 43 steps; one owner call). Published 2026-11-30, once the owner had old pages deleted (the account had reached its limit of 1,000 artifacts). Database change 569 on dev (production: 556, 562, 565, 568, then 569, before the promote). Not committed when written. Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Part 3 Session 3B CLOSED".
+
+**Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data). **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (club owner), `uat-club-registrar@uat-rep-club.local` (registrar), `uat-club-treasurer@uat-rep-club.local` (Avery Chen, given Events during walk D), and a private window.
+
+**Data:** `node --env-file=.env.local --import ./tests/ts-resolver.mjs .probe/stage5-p3-s3b-fixture.mjs` makes "Walk spring supper", "Walk full dinner", "Walk closed raffle", "Walk park day" (all day, on the day it is run), "Walk past social" and, on uat-test-org (a plan without Events), "Walk plan check". Dates count from the day it is run and every link changes with a re-run, so the page is rebuilt if the events are remade (made 2026-11-30).
+
+**Walks:** A a family signs up (9) · B an all-day event on the day (3) · C who's coming (11) · D who may read health answers (6) · E cancel, put back and the edges (14).
+
+**Left out:** the throttles and the hidden bot field, the 90- and 30-day clean-up, a put-back after the sign-ups were removed, an all-day event the day after (tests and the database check).
+
+**Open owner call:** 1 a family's own page after the club removes a choice (recommended: show it, marked "(no longer offered)").
+<!-- /§599 -->

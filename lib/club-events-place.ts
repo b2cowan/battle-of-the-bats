@@ -12,6 +12,9 @@
  * holds neither (a name, a day, a venue, a few lines), and the league admin and the registrar, who hold it by default, can
  * carry a team limit: a refusal here would have made every save of such a member's access refuse (build-time call
  * 2026-11-27, said to the owner). A tournament-only organization has no club side.
+ * ⚠ Part 3 Session 3B (2026-11-29): Who's coming puts the sign-ups' contact names and emails here, so "an event holds
+ * neither" no longer holds. Left as built (a house league registration's contacts already reach a team-limited registrar)
+ * and put to /legal and the owner at the close; health answers are walled apart (`readsEventHealth`).
  */
 import { canOpenModule, type MemberAccessInput } from './member-access';
 import { isTournamentOnlyWorkspace, type EntitlementOrg } from './module-entitlements';
@@ -19,4 +22,14 @@ import { isTournamentOnlyWorkspace, type EntitlementOrg } from './module-entitle
 /** May this person open the Events place (its list, each event, and adding a venue from the event window)? */
 export function opensEvents(member: MemberAccessInput, org: EntitlementOrg): boolean {
   return !isTournamentOnlyWorkspace(org) && canOpenModule(member, org, 'module_events');
+}
+
+/**
+ * May this person read an event sign-up's HEALTH answers (Part 3 Session 3B; ruling 5, /legal MUST-FIX)? Only someone who
+ * opens Events AND Registrations (house league's read, the shipped "opens Registrations"), because the published Data Terms
+ * §12 say a club's health answers are readable only by the people who can open its registrations. Everyone else who opens
+ * Events reads "A health answer. People who open Registrations can read it."
+ */
+export function readsEventHealth(member: MemberAccessInput, org: EntitlementOrg): boolean {
+  return opensEvents(member, org) && canOpenModule(member, org, 'module_house_league');
 }

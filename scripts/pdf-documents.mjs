@@ -423,6 +423,21 @@ export async function buildDocuments() {
     ),
   });
 
+  const EVENT_SIGNUP_HEADERS = ['Name', 'Adult or Child', 'Sign-up', 'Signed Up'];
+  doc({
+    id: 'club-event-sign-ups',
+    label: 'A club event’s sign-ups',
+    // Board Ready Stage 5 Part 3 Session 3B: the Who's coming card draws it; the event's page reaches it through the card.
+    screens: ['components/admin/kit/club/events/WhosComing.tsx', 'components/admin/kit/club/events/EventPage.tsx', 'app/[orgSlug]/admin/events/[eventId]/page.tsx'],
+    headings: EVENT_SIGNUP_HEADERS,
+    render: (name, settings) => downloadPDF(
+      name, 'Who’s coming', `Spring Supper ${SEASON}  ·  120 people`, EVENT_SIGNUP_HEADERS,
+      // One row per person coming, three to a sign-up (two adults and a child), under the contact's name.
+      Array.from({ length: 120 }, (_, i) => [full(i), i % 3 === 2 ? 'Child' : 'Adult', full(i - (i % 3)), 'Apr 8']),
+      settings, { identity: ORG },
+    ),
+  });
+
   const REP_ROSTER_HEADERS = ['#', 'Player', 'Primary', 'Secondary'];
   const repRow = (i) => [String(i + 2), full(i), POS[i % 9], POS[(i + 4) % 9]];
   doc({

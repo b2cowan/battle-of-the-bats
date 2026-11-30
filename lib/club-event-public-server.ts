@@ -9,7 +9,9 @@ import 'server-only';
 import { cache } from 'react';
 import { getClubBySlug } from './club-page-meta';
 import { publicClubRefusal } from './public-club-access';
-import { readEventPagePaths, readListedEvents, readPublicEvent } from './club-events-server';
+import { readEventPagePaths, readListedEvents, readPublicEvent, readSignupEvents } from './club-events-server';
+import { eventPagePath } from './club-event-public';
+import type { OpenNowEvent } from './club-open-now';
 import type { ClubEvent } from './club-events';
 import { openEventSignup, readEventSignupForm, readSignupBox, type OpenedSignup } from './club-event-signup-server';
 import type { SignupBox } from './club-event-signup';
@@ -29,6 +31,24 @@ export const readClubEventPage = cache(async (orgSlug: string, eventSlug: string
   const event = await readPublicEvent(org, eventSlug);
   return event ? { org, event } : null;
 });
+
+/** The event page's sign-up box (Session 3B; drawing tabs 2 and 3), counted at this request (ruling 5): for the event this
+ *  door already read, so a Club staff event, the hold and a plan without Events never get a box. */
+export const readEventPageBox = (event: ClubEvent): Promise<SignupBox> => readSignupBox(event);
+
+/**
+ * Open now's events (Session 3B; club website E5): the club's Everyone events whose sign-up box is OPEN at this request —
+ * the event page's own box, so the row leaves the moment the page says full, closed or cancelled. A club whose page rule
+ * shuts its events (no Events, the hold) lists none. Read by the club home and the tournament host card (lib/club-home-data.ts).
+ */
+export async function readOpenNowEvents(org: Organization, today: string): Promise<OpenNowEvent[]> {
+  const events = await readSignupEvents(org, today);
+  const boxes = await Promise.all(events.map(({ event }) => readSignupBox(event)));
+  return events.flatMap(({ event, slug }, i) => {
+    const box = boxes[i];
+    return box.kind === 'open' ? [{ id: event.id, name: event.name, path: eventPagePath(slug), byDay: box.byDay }] : [];
+  });
+}
 
 /** A season schedule's event row: the event as a team schedule lists it, and its page inside the club's site (null without one). */
 export type SeasonEventRow = { event: TeamClubEvent; pagePath: string | null };

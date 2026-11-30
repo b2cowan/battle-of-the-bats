@@ -47,10 +47,12 @@ export default function EventsScreen() {
   const comingCount = coming.reduce((n, m) => n + m.events.length, 0);
   const href = (e: ClubEvent) => `/${slug}/admin/events/${e.id}`;
   const row = (e: ClubEvent) => (
-    <ClubRow key={e.id} as="link" href={href(e)} lead={eventRowWhen(e)} leadWide leadOwnLine title={e.name} caption={e.location}
-      // Part 2 ruling 11: a cancelled event keeps its row, "Cancelled" in the trail before the Club staff chip.
+    <ClubRow key={e.id} as="link" href={href(e)} lead={eventRowWhen(e)} leadWide leadOwnLine caption={e.location}
+      // Part 2 ruling 11: a cancelled event keeps its row, dimmed with its name struck (the called-off row, standard §11 C9),
+      // and the grey "Cancelled" chip in the trail before the Club staff chip.
+      muted={!!e.cancelledAt} title={e.cancelledAt ? <span className={css.struck}>{e.name}</span> : e.name}
       trail={e.cancelledAt || e.shownTo === 'staff'
-        ? <>{e.cancelledAt && <span className={css.trailWord}>{W.page.cancelled}</span>}{e.shownTo === 'staff' && <RepChip>{W.staffChip}</RepChip>}</>
+        ? <>{e.cancelledAt && <RepChip>{W.page.cancelled}</RepChip>}{e.shownTo === 'staff' && <RepChip>{W.staffChip}</RepChip>}</>
         : undefined} chevron />
   );
   const months = (list: EventMonth[], label: string) => (

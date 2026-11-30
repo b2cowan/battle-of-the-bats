@@ -51,14 +51,16 @@
 .pickerSub { display: block; font-size: var(--type-support); color: var(--text-tertiary); font-weight: 400; }
 
 /* One event's card: facts as label and value, the second line quiet under the first. */
-.facts { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 0.65rem 1rem; margin: 0; }
+/* Baseline: the label is a step smaller than its value, so top-aligned it rode high on every row. */
+.facts { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-items: baseline; gap: 0.65rem 1rem; margin: 0; }
 .facts dt { color: var(--text-secondary); font-size: var(--type-support); }
 .facts dd { margin: 0; color: var(--text-primary); min-width: 0; overflow-wrap: anywhere; }
 .factSub { display: block; font-size: var(--type-support); color: var(--text-tertiary); }
 /* Part 3 (drawing tab 1): the Public page fact, the address with Copy link beside it (under it when it wraps). */
-.publicLink { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
-.publicAddress { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
-.copyLink { display: inline-flex; align-items: center; gap: 0.35rem; min-height: var(--tap-min, 44px); }
+.publicLink { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.publicAddress { min-width: 0; overflow-wrap: anywhere; }
+/* The kit's button at its own height; the pull keeps it from stretching the address's line. */
+.copyLink { flex: none; margin-block: -0.25rem; }
 .about { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--home-line); }
 .aboutQ { margin: 0 0 0.25rem; font-size: var(--type-support); color: var(--home-dim, var(--text-tertiary)); }
 .aboutA { margin: 0; color: var(--text-primary); white-space: pre-line; overflow-wrap: anywhere; }
@@ -87,17 +89,14 @@
 .fieldNotice { margin: 0 0 0.35rem; font-size: var(--type-support); color: var(--text-secondary); }
 /* The footer's quiet line, left of the buttons (KitDialog's footerStart). */
 .footLine { font-size: var(--type-support); color: var(--text-secondary); }
-/* The event page: a cancelled event's notice, and ruling 12's amber line. */
-.notice { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin: 0 0 0.9rem; padding: 0.6rem 0.75rem;
-  border: 1px solid var(--home-line); border-radius: 8px; background: var(--home-card); color: var(--text-secondary); }
-.noticeDoor { background: none; border: 0; padding: 0; color: var(--home-olive); font-weight: 700; cursor: pointer; font: inherit; }
-.noticeDoor:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+/* The event page: ruling 12's amber line (a cancelled event's notice is the kit's Callout). */
 .closedLine { margin: 0.9rem 0 0; font-size: var(--type-support); color: var(--home-amber); }
 /* Cancel above Delete, each the kit's record door on its own line. */
 .recordDoors { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
 .factLine { display: block; }
 .factLine + .factLine { margin-top: 0.35rem; }
-.trailWord { font-size: var(--type-support); color: var(--text-secondary); margin-right: 0.5rem; }
+/* The list's cancelled row: its name struck (the row's dimming is the kit's `muted`). */
+.struck { text-decoration: line-through; }
 /* Part 2 Session 3 (drawing tab 5, ruling 13): Also on these schedules — one column of tick rows, each a tick and a name with
    the shipped multi-pick beside it; the footer's lines stacked, never joined. */
 .listingBlock { grid-template-columns: minmax(0, 1fr); }
@@ -117,8 +116,14 @@
   /* The Where list's rows (the shared picker's .option sets no phone floor): a venue with no address and ＋ Add a venue too. */
   .pickerOption { min-height: var(--tap-min, 44px); }
   .fieldRow { min-height: var(--tap-min, 44px); align-items: center; }
-  .noticeDoor { min-height: var(--tap-min, 44px); }
   .listingTick { min-height: var(--tap-min, 44px); }
+  /* A card's own door (Edit questions): a full tap on a phone (it drew at 20px; /ux 390, Part 3 Session 3). */
+  .bodyEnd .goneLink { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+  /* Copy link is its symbol alone, a full tap, beside the address (which wraps rather than pushing it under). */
+  .publicLink { flex-wrap: nowrap; }
+  .publicAddress { flex: 1; }
+  .copyLink:global(.btn) { width: var(--tap-min, 44px); min-height: var(--tap-min, 44px); margin-block: 0; padding: 0; }
+  .copyWord { display: none; }
 }
 @media (max-width: 640px) {
   .deskOnly { display: none; }

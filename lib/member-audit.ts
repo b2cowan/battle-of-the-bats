@@ -175,7 +175,8 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
     case FILE_OPENED_ACTION:
       return 'Opened a file a family attached';
     case HEALTH_EXPORT_ACTION:
-      return 'Exported registrations with health answers';
+      // Board Ready Stage 5 Part 3 Session 3B: the same log line for an event's sign-ups (`{ eventId }`).
+      return p.eventId ? 'Exported an event’s sign-ups with health answers' : 'Exported registrations with health answers';
     case PRIVACY_LINK_AUDIT_ACTION:
       return p.change === 'removed' ? 'Privacy policy link removed'
         : p.change === 'added' ? 'Privacy policy link added' : 'Privacy policy link changed';

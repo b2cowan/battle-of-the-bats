@@ -1895,6 +1895,72 @@ the end of 3B.
   with the event; the Events access sentence ("…and see who has signed up"). **Outside this work, to check:** on a club's own web address
   the installed app may keep an offline copy of a house league family's sign-up page.
 
+**Part 3 Session 3B's five questions, RULED 2026-11-29, all A as recommended** (owner: "all A, as recommended"), asked before building:
+1. **Club staff while people are signed up:** the rule stays (refused while anyone is coming); the words say so: "{n} people are signed
+   up, so this event stays Everyone. Cancel the event, or take the sign-ups off the list first."
+2. **When a sign-up closes:** an all-day event takes sign-ups through the end of its first day, so "Sign up by {day}" means what it says.
+   **Widened and ruled with it:** an event with a start time still closes at its start, and its line names the time ("Sign up by
+   6:00 p.m. Sat, Jun 26."). The database rule changes with it (569 re-applied on dev at this yes; production order unchanged).
+3. **A lost link:** "Send the link again" on a sign-up's window (club side): the same confirmation email to the same address with the
+   same link, sent only at the club's press.
+4. **"Only add people you can sign up…":** left out, as drawn.
+5. **Your sign-up gains the privacy policy link** in its small print. **Said out loud after the ruling:** the question said "as the house
+   league family page has it", but that page has none; the line is the one the sign-up form (and the house league's form) already
+   carries, the club's own privacy link when the club has set one (`/legal`'s ask: "the same line").
+
+**Part 3 Session 3B BUILT on dev 2026-11-29** (build prompt, "Session 3B"), to rulings 5, 6 and 11, Session 3 call 2 and the five
+questions above. **Migration:** none new; **569 re-applied on dev a third time** at question 2's yes (an all-day event takes sign-ups
+through the end of its first day); `.probe/stage5-p3-signup-steps.sql` **25/25** (rolled back; its "past closing" step now uses the
+club's day, since the server's date runs ahead after 7 p.m.). Production order unchanged: **556, 562, 565, 568, then 569**. Built:
+- **The event page's Sign up box** (drawing tabs 2 and 3), through the one public door: open is the spots left (when set), "Sign up by …"
+  ("Sign up by 6:00 p.m. Sat, Jun 26." when it closes at a timed event's start) and Sign up; full and closed are one sentence with the
+  questions line inside the box. **Said out loud:** the prompt put "ruling 6's line above the button" on the box; the drawing has it
+  only above the sign-up form's button (shipped in 3A), so it stays there.
+- **Open now** (E5): an event whose box is open is a row, "Sign up by {day}", nearest closing day first inside the shipped cap, on the
+  club home and the tournament host card (one loader); it leaves when the box is full, closed or cancelled. A failed read costs only
+  those rows.
+- **Who's coming** (tab 7): the figures band (rows on a phone), the table (the names line is first names, adults then children; up to
+  three non-health answer columns, repeats counted), "Can't come anymore (n)" folded, the clean-up line once the event has passed or was
+  cancelled (tab 8), Export (Excel, CSV, PDF, "Excel with contact details", and "Excel with contact details and health answers" only for
+  someone who also opens Registrations, logged first and refused when the line can't be written). **Said out loud:** the drawing's
+  first row reads "Priya Shah (adult)" and the others first names; first names throughout, full names in the window and the files.
+- **A sign-up's window:** each person, the contact, the answers (a health answer only for Events AND Registrations; anyone else reads
+  "A health answer. People who open Registrations can read it."), **Send the link again** (the same link, at most three an hour, only
+  while the link opens) and **Take off the list** (asks first; no email).
+- **Cancel and Put it back (ruling 11):** the cancel asks with the count, the press that changes the event emails each sign-up still
+  coming one fixed notice (Your sign-up link only, no names), and the page says "Sent to 84. 2 couldn't be sent."; Put it back asks
+  first when it emails, and after the clean-up says Session 3 call 2's words and emails no one. Two new family email kinds.
+- **Carried from 3A:** Delete says the sign-ups go with it; the Events access sentence ends "…and see who has signed up"; the club's
+  activity log names an event's health export ("Exported an event's sign-ups with health answers", the event's name).
+- **Tests:** `tests/unit/board-ready-stage5-p3-signup-club.test.ts` (19); the Part 1 wall "Events sends no email and writes nothing to
+  the Audit log" rewritten to name its three exceptions (the cancel route, Send the link again, the logged health export); the listing
+  test names the one lib that reads Open now through the door.
+- **Said out loud, for the close:** (1) Events admits a member limited to some rep team groups on the reasoning "an event holds no one's
+  contact details" (`lib/club-events-place.ts`); Who's coming makes that untrue. Left as built (a house league registration's contacts
+  already reach such a member) and put to `/legal` and the owner. (2) The Events help note "because an event holds no one's contact
+  details" (`lib/help-content/org.tsx`) is now untrue: Session 4's `/docs`.
+- **Report, not fixed (outside this work):** on a club's own web address the installed app DOES keep an offline copy of a house league
+  family's sign-up page (`/league/{season}/status/{token}`): `public/sw.js` checks the private section one place too late there (no org
+  segment on that address), and `/league` isn't on its never-cache list. Our own address is covered (the whole `league` section).
+  Event sign-ups are covered on both (3A).
+
+**Part 3 Session 3B CLOSED on dev 2026-11-30** (build prompt, "Session 3B close"); walk **§599** (`BOARD_READY_STAGE5_P3_S3_WALK.html`, one walk for all of Session 3: 5 walks, 43 steps, one owner call). **Four calls RULED 2026-11-30, all as recommended** (asked during the close):
+1. **An all-day event's "Can't come anymore"** stays through the end of its first day, as sign-ups do (it ended at midnight, so someone signing up that day was offered a button that wasn't there). This widens ruling 5's "until the event starts" for all-day events only; a timed event still ends at its start. **569 re-applied on dev a fourth time** (`club_event_family_until`; probe 24/24, rolled back).
+2. **Club staff while people are signed up** now reads "{n} people are signed up, so this event stays Everyone. Take the sign-ups off the list first." (cancelling never unblocked the switch; 3B question 1's words are replaced).
+3. **A member limited to some team groups** who opens Events sees who signed up, as built.
+4. The dev server restart: yes.
+
+**Fixed at the close:**
+- `/marketing` (one pass): "No one is signed up."; spots are said to open only when there are some; the cancel email says there's nothing to do, the put-back one "You're still signed up."; no email offers a change that has closed; Delete says no email is sent; the "Sign up by" hint; a failed health export says nothing was exported. Three of its findings were bugs: the cancel, put-back and delete questions said nobody is emailed before the count had loaded; "Send the link again" on a cancelled event said "You're signed up"; the figure could read closing on a date not yet reached.
+- `/legal` (`docs/agents/legal/BOARD_READY_STAGE5_P3_S3B_BUILD_RECHECK.md`): the health wall holds on every door. MUST-FIX, fixed: cancelling or putting back an event that has ended emails nobody.
+- `/simplify` (four angles): one home for each rule (spots left, link works, send-again refusal, still emails), one email builder, one cancel call; fewer reads on the club home. A choice the club removed now stays on the club's list and files, marked "(no longer offered)" (it vanished). Left: the exports are built on each render; the PDF count's thousands separator keeps its own line.
+- `/review` (four lenses): **the cancel and put-back notices go through the batch sender** (one request per sign-up would have met the email provider's per-second limit partway through a real list, with no way to reach the rest); "Sign up by" names the start time when the closing day is the first day of a timed event; no email offers "can't come" once it's gone; the removal line no longer sits beside newer sign-ups; the cancelled figure never names a day it didn't close on; the CSV's headings are formula-safe.
+- `/ux` at 390 and the rendered probe (`.probe/ux-390-stage5p3-s3.mjs`, every check passing, no page errors): the event page's **Sign up** button wrote near-black words on the club's colour (now the club kit's button); "Edit questions" and Change your answers' Cancel are full taps; the window's answers are spaced pair from pair.
+
+**Left as they stand:** the Export menu's rows are 33px tall on a phone (the shared menu, every export in the product); a cancel whose response is lost reads as failed, and a second press sends nothing; "three an hour" for Send the link again counts per server instance, and cancel/put-back has no limit of its own; the files hold the list as the page last read it; an event whose only sign-ups are "Can't come anymore" can still become Club staff, their names kept until the clean-up with no card showing them. **Not fixed, outside this work:** the offline copy of a house league family's sign-up page on a club's own web address (`/legal` recommends its own small change; owner's call).
+**Owed to Session 4:** the help note that says an event holds no one's contact details, and the delete topic; the policy text naming the cancel, put-back and resent-link emails.
+**Gate:** typecheck clean; the Events suites pass; the full test run and `verify:changed` fail only on other sessions' files (checked 2026-11-30: a committed seed script, `lib/club-photos.ts`, the team page's layout test, admin lettering ratchets, schema parity, index coverage, CSS selectors, dot joins, the stray `.probe-edit-g7.cjs`).
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·

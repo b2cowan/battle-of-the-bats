@@ -14,19 +14,23 @@ import 'server-only';
  *   · Session 3 call 1 — the bot check is the throttles plus a hidden trap field (the routes), no outside service.
  */
 import { supabaseAdmin } from './supabase-admin';
-import { fetchAll } from './supabase-paging';
+import { fetchAll, fetchAllIn } from './supabase-paging';
 import { escapeHtml } from './email';
 import { sendTransactionalEmail } from './platform-email-templates';
 import { readClubEmailOrg, systemMailFace } from './club-email-context';
 import { warmEmailButton, warmEmailDocument, warmEmailHeading, warmEmailParagraph, warmEmailSmall } from './email-envelope-warm';
-import { emptySignupFormView, eventFormId, signupFormView } from './club-form-server';
+import { familySenderName } from './email-club-identity';
+import { sendFamilyServiceBatch } from './family-email';
+import { emptySignupFormView, eventFormId, readChoices, signupFormView } from './club-form-server';
+import { answerCellText } from './club-form-staff-words';
 import { accountNoticeFootnoteHtml } from './family-mail-footer';
 import { checkAnswers, type AnswerOut, type SignupFormView, type SignupQuestion } from './club-form-signup';
 import { eventSignupPath, eventSignupToken, payLinkSecret, readEventSignupToken } from './club-event-signup-link';
 import {
-  EVENT_SIGNUP_WORDS as SW, answerKey, checkSignupPeople, signupBox, SIGNUP_PEOPLE_MAX, signupLinkLastDay, type SignupBox, type SignupDraftErrors,
+  EVENT_SIGNUP_WORDS as SW, answerDisplay, answerKey, checkSignupPeople, signupBox, SIGNUP_PEOPLE_MAX, eventStillEmails, familyActsUntil, signupClosesAt, signupEmailSmall, signupLinkWorks, signupSendAgainRefusal, type SignupBox, type SignupDraftErrors,
 } from './club-event-signup';
 import { eventDayLine } from './club-events';
+import { EVENTS_WORDS } from './club-events-words';
 import type { ClubEvent } from './club-events';
 import { tournamentToday } from './timezone';
 import { formatTime } from './utils';
@@ -34,6 +38,7 @@ import { randomBytes } from 'crypto';
 import { canonicalAppOrigin } from './app-origin';
 
 type Org = { id: string; name: string; slug: string };
+const CW = EVENTS_WORDS.whosComing.say;
 
 /** People coming on an event (mig 569 `club_event_people_coming`): the one count spots, the box and the club read. */
 export async function readPeopleComing(eventId: string): Promise<number> {
@@ -53,6 +58,8 @@ export async function readSignupBox(event: ClubEvent, now = new Date().toISOStri
   if (event.shownTo !== 'everyone' || event.cancelledAt) return { kind: 'none' };
   // Unticked, the box only says whether anyone ever signed up; ticked, it counts the people.
   if (!event.signup.on) return signupBox(event, 0, now, await anySignup(event.id));
+  // With no limit, or once closed, the count changes nothing: the club home asks this for every event on Open now.
+  if (event.signup.spots == null || now >= signupClosesAt(event)) return signupBox(event, 0, now);
   return signupBox(event, await readPeopleComing(event.id), now);
 }
 
@@ -156,33 +163,42 @@ function emailWhen(e: ClubEvent): string {
 }
 
 /**
- * THE CONFIRMATION (drawing tab 5): an account notice like the house league's, in the club's band, from "{club} via
- * FieldLogicHQ", replying to the club. It names no one and carries ONLY the Your sign-up link (ruling 5). No secret, no link,
- * no email: a link-less confirmation would promise what it can't give.
+ * THE CONFIRMATION (drawing tab 5). No secret, no link, no email: a link-less confirmation would promise what it can't give.
+ * Send the link again sends this too, so its small print offers only what the page still does (`signupEmailSmall`).
  */
 async function sendSignupConfirmation(org: Org, event: ClubEvent, m: { to: string; ref: string; token: string | null; eventSlug: string }): Promise<boolean> {
   if (!m.token) return false;
-  const clubOrg = await readClubEmailOrg(org.id);
-  const face = await systemMailFace(clubOrg);
-  const href = `${canonicalAppOrigin().replace(/\/$/, '')}${eventSignupPath(org.slug, m.eventSlug, m.token)}`;
+  const face = await systemMailFace(await readClubEmailOrg(org.id));
   const where = [event.location, event.locationAddress].filter(Boolean).join(', ');
-  const html = warmEmailDocument([
-    warmEmailHeading(escapeHtml(SW.done.title)),
-    warmEmailParagraph(escapeHtml(SW.email.body(event.name, emailWhen(event), where))),
-    warmEmailButton(SW.email.button, href),
-    warmEmailSmall(escapeHtml(SW.email.small)),
-    warmEmailSmall(escapeHtml(SW.email.reference(m.ref))),
-    accountNoticeFootnoteHtml({ clubName: org.name, reason: SW.email.because, replyLine: face?.replyLine ?? null }),
-  ].join('\n'), face?.club ?? null);
+  const subject = SW.email.subject(event.name);
   const sent = await sendTransactionalEmail({
     key: 'club_event_signup', orgId: org.id, to: m.to,
     vars: { eventName: event.name },
-    defaultSubject: SW.email.subject(event.name),
-    defaultHtml: html,
+    defaultSubject: subject,
+    defaultHtml: signupMailHtml(org, face, { ...m, token: m.token }, {
+      heading: SW.done.title, body: SW.email.body(event.name, emailWhen(event), where), small: signupEmailSmall(event),
+    }),
     family: face ? { face, reason: SW.email.because } : undefined,
     builtInOnly: true,
   });
   return !!sent && sent.status !== 'provider_error';
+}
+
+/**
+ * Every email about one sign-up: an account notice like the house league's, in the club's band. It names no one and carries
+ * ONLY the Your sign-up link (rulings 5 and 11). Built only: a customised template could add a name.
+ */
+function signupMailHtml(org: Org, face: Awaited<ReturnType<typeof systemMailFace>>,
+  m: { ref: string; token: string; eventSlug: string }, w: { heading: string; body: string; small: string }): string {
+  const href = `${canonicalAppOrigin().replace(/\/$/, '')}${eventSignupPath(org.slug, m.eventSlug, m.token)}`;
+  return warmEmailDocument([
+    warmEmailHeading(escapeHtml(w.heading)),
+    warmEmailParagraph(escapeHtml(w.body)),
+    warmEmailButton(SW.email.button, href),
+    warmEmailSmall(escapeHtml(w.small)),
+    warmEmailSmall(escapeHtml(SW.email.reference(m.ref))),
+    accountNoticeFootnoteHtml({ clubName: org.name, reason: SW.email.because, replyLine: face?.replyLine ?? null }),
+  ].join('\n'), face?.club ?? null);
 }
 
 // ─── Your sign-up ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -209,7 +225,7 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
   const secret = payLinkSecret();
   const read = secret ? readEventSignupToken(token, secret) : null;
   if (!read) return { ok: false };
-  if (today > signupLinkLastDay(at.event)) return { ok: false };
+  if (!signupLinkWorks(at.event, today)) return { ok: false };
   const { data, error } = await supabaseAdmin.from('club_event_signups')
     .select('id, org_id, event_id, submission_id, ref, link_version, state').eq('id', read.signupId).maybeSingle();
   if (error) throw error;
@@ -345,4 +361,198 @@ export async function runEventSignupSweep(): Promise<number> {
   const { data, error } = await supabaseAdmin.rpc('club_event_signup_sweep');
   if (error) throw error;
   return Number(data ?? 0);
+}
+
+// ─── The club's side (Session 3B; drawing tab 7, rulings 5, 6 and 11) ─────────────────────────────────────────────────────
+// For anyone who opens Events (the routes ask `requireEvents`). Health answers never ride the list: they open only for
+// someone who also opens Registrations (the published Data Terms §12), read apart (`readSignupHealth`), and an export of
+// them is logged first and refused when it can't be (the route).
+
+export type ClubSignupPerson = { position: number; firstName: string; lastName: string; child: boolean; coming: boolean };
+export type ClubSignup = {
+  id: string; ref: string; state: 'coming' | 'not_coming';
+  contactName: string; contactEmail: string;
+  createdAt: string; endedAt: string | null;
+  people: ClubSignupPerson[];
+  /** The club's own answers that aren't about health, in words, keyed as the form keys them (`answerKey`). */
+  answers: Record<string, string>;
+};
+export type WhosComing = {
+  coming: number;
+  questions: Pick<SignupQuestion, 'id' | 'label' | 'asked' | 'health'>[];
+  /** Coming and Can't come anymore; a sign-up the club took off the list keeps no names, so it isn't here. */
+  signups: ClubSignup[];
+  /** The clean-up's record once it ran (ruling 6: the club keeps the count). */
+  removed: { count: number; on: string } | null;
+  health: { asked: boolean; readable: boolean };
+};
+
+type ClubSignupRow = {
+  id: string; ref: string; state: 'coming' | 'not_coming' | 'taken_off'; contact_name: string | null; contact_email: string | null;
+  submission_id: string | null; created_at: string; ended_at: string | null; link_version: number;
+};
+type PersonRow = { id: string; signup_id: string; position: number; first_name: string; last_name: string; is_child: boolean; coming: boolean };
+const SIGNUP_COLUMNS = 'id, ref, state, contact_name, contact_email, submission_id, created_at, ended_at, link_version';
+const PERSON_COLUMNS = 'id, signup_id, position, first_name, last_name, is_child, coming';
+
+const readEventSignupRows = (eventId: string, signupId: string | null = null) => fetchAll<ClubSignupRow>((a, b) => {
+  const all = supabaseAdmin.from('club_event_signups').select(SIGNUP_COLUMNS).eq('event_id', eventId);
+  return (signupId ? all.eq('id', signupId) : all).order('created_at').order('id').range(a, b);
+});
+
+/** The club's view of its questions' choices: one it has since removed stays on the answers that chose it, so the list and
+ *  the files never lose an answer (house league's rule and words, `answerCellText`). */
+async function readAllChoices(questionIds: readonly string[]) {
+  const rows = await fetchAllIn<{ id: string; choices: unknown }>([...questionIds], (chunk, a, b) => supabaseAdmin
+    .from('club_form_questions').select('id, choices').in('id', chunk).order('id').range(a, b));
+  return new Map(rows.map(r => [r.id, readChoices(r.choices)]));
+}
+
+/** The answers of these sign-ups to the club's live questions of one kind (health or not), in words, by sign-up. */
+async function readSignupAnswers(signups: readonly ClubSignupRow[], people: readonly PersonRow[], questions: readonly SignupQuestion[], health: boolean):
+  Promise<Map<string, Record<string, string>>> {
+  const asked = new Map(questions.filter(q => q.health === health).map(q => [q.id, q]));
+  const out = new Map<string, Record<string, string>>();
+  const bySubmission = new Map(signups.filter(s => s.submission_id).map(s => [s.submission_id!, s.id]));
+  if (!asked.size || !bySubmission.size) return out;
+  const [rows, choices] = await Promise.all([
+    fetchAllIn<AnswerRow & { submission_id: string }>([...bySubmission.keys()], (chunk, a, b) => supabaseAdmin
+      .from('club_form_answers').select('submission_id, question_id, subject_id, value_text, value_choice_ids, value_bool, value_date')
+      .in('submission_id', chunk).in('question_id', [...asked.keys()]).order('id').range(a, b)),
+    readAllChoices([...asked.values()].filter(q => q.type === 'one_choice' || q.type === 'many_choices').map(q => q.id)),
+  ]);
+  const positionOf = new Map(people.map(p => [p.id, p.position]));
+  for (const a of rows) {
+    const signupId = bySubmission.get(a.submission_id);
+    const q = asked.get(a.question_id);
+    if (!signupId || !q) continue;
+    const person = a.subject_id ? positionOf.get(a.subject_id) ?? null : null;
+    if (a.subject_id && person == null) continue;
+    const words = a.value_choice_ids
+      ? answerCellText({ type: q.type, text: null, bool: null, date: null, file: false,
+        choices: a.value_choice_ids.map(id => choices.get(q.id)?.find(c => c.id === id) ?? { label: null, offered: false }) })
+      : answerDisplay(q, answerValue(a));
+    if (!words) continue;
+    const mine = out.get(signupId) ?? {};
+    mine[answerKey(person, q.id)] = words;
+    out.set(signupId, mine);
+  }
+  return out;
+}
+
+/** Who's coming (drawing tab 7): the people coming, the club's questions, and every sign-up that still has names. */
+export async function readWhosComing(event: ClubEvent, healthReadable: boolean): Promise<WhosComing> {
+  const [rows, form, coming, people] = await Promise.all([
+    readEventSignupRows(event.id), readEventSignupForm(event.id), readPeopleComing(event.id),
+    fetchAll<PersonRow>((a, b) => supabaseAdmin.from('club_event_signup_people')
+      .select(PERSON_COLUMNS).eq('event_id', event.id).order('signup_id').order('position').range(a, b)),
+  ]);
+  const kept = rows.filter((r): r is ClubSignupRow & { state: 'coming' | 'not_coming' } => r.state !== 'taken_off' && !!r.contact_email);
+  const peopleOf = new Map<string, ClubSignupPerson[]>();
+  for (const p of people) {
+    const mine = peopleOf.get(p.signup_id) ?? [];
+    mine.push({ position: p.position, firstName: p.first_name, lastName: p.last_name, child: p.is_child, coming: p.coming });
+    peopleOf.set(p.signup_id, mine);
+  }
+  const answers = await readSignupAnswers(kept, people, form.questions, false);
+  return {
+    coming,
+    questions: form.questions.map(q => ({ id: q.id, label: q.label, asked: q.asked, health: q.health })),
+    signups: kept.map(r => ({
+      id: r.id, ref: r.ref, state: r.state, contactName: r.contact_name ?? '', contactEmail: r.contact_email ?? '',
+      createdAt: r.created_at, endedAt: r.ended_at,
+      people: peopleOf.get(r.id) ?? [],
+      answers: answers.get(r.id) ?? {},
+    })),
+    removed: event.signup.removedAt ? { count: event.signup.removedCount ?? 0, on: event.signup.removedAt } : null,
+    health: { asked: form.questions.some(q => q.health), readable: healthReadable },
+  };
+}
+
+/**
+ * The health answers, ONLY for someone who also opens Registrations (the caller asks; the published Data Terms §12): one
+ * sign-up's (its window) or every sign-up's (the export, which the route logs first). In words, keyed as the form keys them.
+ */
+export async function readSignupHealth(event: ClubEvent, signupId: string | null): Promise<Record<string, Record<string, string>>> {
+  const [rows, form] = await Promise.all([readEventSignupRows(event.id, signupId), readEventSignupForm(event.id)]);
+  const kept = rows.filter(r => r.state !== 'taken_off');
+  if (!kept.length || !form.questions.some(q => q.health)) return {};
+  const people = await fetchAllIn<PersonRow>(kept.map(r => r.id), (chunk, a, b) => supabaseAdmin.from('club_event_signup_people')
+    .select(PERSON_COLUMNS).in('signup_id', chunk).order('id').range(a, b));
+  return Object.fromEntries(await readSignupAnswers(kept, people, form.questions, true));
+}
+
+export type ClubSignupAct = { ok: true } | { ok: false; status: number; error: string };
+
+/** Take off the list (ruling 5, drawing tab 7): the people and answers go at once; the family's page says the club took it
+ *  off. No email is sent. */
+export async function takeSignupOff(orgId: string, eventId: string, signupId: string): Promise<ClubSignupAct> {
+  const { data, error: readError } = await supabaseAdmin.from('club_event_signups').select('id')
+    .eq('id', signupId).eq('org_id', orgId).eq('event_id', eventId).maybeSingle();
+  if (readError) throw readError;
+  if (!data) return { ok: false, status: 404, error: CW.gone };
+  const { error } = await supabaseAdmin.rpc('club_event_signup_end', { p_org: orgId, p_signup: signupId, p_version: null, p_by: 'club' });
+  if (error?.code === 'ES003') return { ok: false, status: 404, error: CW.gone };
+  if (error) throw error;
+  return { ok: true };
+}
+
+/** Send the link again (3B question 3, ruled A): the same confirmation to the same address with the same link, at the
+ *  club's press only, while the link still opens the sign-up. */
+export async function sendLinkAgain(org: Org, event: ClubEvent, signupId: string, today = tournamentToday()): Promise<ClubSignupAct> {
+  const { data, error } = await supabaseAdmin.from('club_event_signups').select(SIGNUP_COLUMNS)
+    .eq('id', signupId).eq('org_id', org.id).eq('event_id', event.id).maybeSingle();
+  if (error) throw error;
+  const row = data as ClubSignupRow | null;
+  if (!row || !row.contact_email) return { ok: false, status: 404, error: CW.gone };
+  const refused = signupSendAgainRefusal(event, row.state, today);
+  if (refused === 'gone') return { ok: false, status: 404, error: CW.gone };
+  if (refused) return { ok: false, status: 409, error: refused === 'cancelled' ? CW.cancelledNothing : CW.linkStopped };
+  const slug = await eventAddress(org.id, event.id);
+  const token = eventSignupToken(row.id, row.link_version);
+  if (!slug || !token) return { ok: false, status: 503, error: CW.notSent };
+  const sent = await sendSignupConfirmation(org, event, { to: row.contact_email, ref: row.ref, token, eventSlug: slug }).catch(() => false);
+  return sent ? { ok: true } : { ok: false, status: 503, error: CW.notSent };
+}
+
+async function eventAddress(orgId: string, eventId: string): Promise<string | null> {
+  const { data, error } = await supabaseAdmin.from('club_event_addresses').select('slug').eq('org_id', orgId).eq('event_id', eventId).maybeSingle();
+  if (error) throw error;
+  return (data?.slug as string | undefined) ?? null;
+}
+
+export type NoticeResult = { sent: number; failed: number };
+
+/**
+ * The cancel and put-back notices (ruling 11): one fixed email to each sign-up still coming, about their own sign-up — no
+ * names, no message from the club, the Your sign-up link only — sent at the club's press, never by itself. The club reads
+ * what went and what couldn't ("Sent to 84. 2 couldn't be sent."). Never for an event that has ended (/legal): tidying up
+ * last month's banquet emails no one.
+ */
+export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancelled' | 'back_on', today = tournamentToday()): Promise<NoticeResult> {
+  if (!eventStillEmails(event, today)) return { sent: 0, failed: 0 };
+  const rows = (await readEventSignupRows(event.id)).filter(r => r.state === 'coming' && r.contact_email);
+  if (!rows.length) return { sent: 0, failed: 0 };
+  const [slug, face] = await Promise.all([eventAddress(org.id, event.id), readClubEmailOrg(org.id).then(systemMailFace)]);
+  const N = SW.notice[kind];
+  // Once "Can't come anymore" has gone, the put-back notice offers only a look.
+  const small = kind === 'back_on' && new Date().toISOString() >= familyActsUntil(event) ? SW.email.smallStarted : N.small;
+  const words = { heading: N.heading(event.name), body: N.body(org.name, event.name, emailWhen(event)), small };
+  const subject = N.subject(event.name);
+  const messages = rows.flatMap(r => {
+    const token = slug ? eventSignupToken(r.id, r.link_version) : null;
+    return token && slug
+      ? [{ to: r.contact_email!, subject, html: signupMailHtml(org, face, { ref: r.ref, token, eventSlug: slug }, words) }]
+      : [];
+  });
+  // The provider's batch door (a hundred to a request): one request each would meet its per-second limit partway through a
+  // real list, and a cancelled event has no second press to reach the rest.
+  const done = await sendFamilyServiceBatch({
+    kind: kind === 'cancelled' ? 'club_event_cancelled' : 'club_event_back_on', orgId: org.id, messages,
+    fromName: face ? familySenderName(face.club.name) : null, replyTo: face?.replyTo ?? null,
+  });
+  const sent = done.filter(d => d.status !== 'provider_error').length;
+  const result: NoticeResult = { sent, failed: rows.length - sent };
+  if (result.failed) console.error('[event-signup] notices not sent', { eventId: event.id, kind, failed: result.failed });
+  return result;
 }

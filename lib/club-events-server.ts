@@ -48,7 +48,7 @@ const signupColumns = (s: CheckedEventDraft['signup']) => ({ signups_on: s.on, s
 
 /** The database's two refusals of a save that would strand the people coming (mig 569 `club_events_signups_guard`), worded. */
 function signupRefusal(error: { code?: string; details?: string | null }): EventFieldErrors | null {
-  if (error.code === 'ES010') return { shownTo: W.check.peopleSignedUp };
+  if (error.code === 'ES010') return { shownTo: W.check.peopleSignedUp(Number(error.details) || 0) };
   if (error.code === 'ES011') return { signupSpots: W.check.spotsBelow(Number(error.details) || 0) };
   return null;
 }
@@ -255,17 +255,20 @@ export async function setEventFieldTime(orgId: string, eventId: string, slotIds:
 
 /**
  * Cancel an event, or put it back (Part 2 ruling 11). Cancelling lets go of its field time (mig 562's trigger, which names the
- * event on each slot); putting it back brings none of it back. Nobody is emailed. The event as it now stands, or null when it
- * isn't this club's. A second press changes nothing (a cancelled event keeps the first cancel's time).
+ * event on each slot); putting it back brings none of it back. The event as it now stands and whether THIS press changed it,
+ * or null when it isn't this club's. A second press changes nothing (a cancelled event keeps the first cancel's time), so
+ * the route emails the sign-ups (Part 3 ruling 11) only on the press that changed it.
  */
-export async function setEventCancelled(orgId: string, id: string, cancelled: boolean): Promise<ClubEvent | null> {
+export async function setEventCancelled(orgId: string, id: string, cancelled: boolean): Promise<{ event: ClubEvent; changed: boolean } | null> {
   if (!isUuid(id)) return null;
   const q = supabaseAdmin.from('club_events')
     .update({ cancelled_at: cancelled ? new Date().toISOString() : null, updated_at: new Date().toISOString() })
     .eq('org_id', orgId).eq('id', id);
   const { data, error } = await (cancelled ? q.is('cancelled_at', null) : q.not('cancelled_at', 'is', null)).select(COLUMNS).maybeSingle();
   if (error) throw error;
-  return data ? mapRow(data as Row) : readClubEvent(orgId, id);
+  if (data) return { event: mapRow(data as Row), changed: true };
+  const event = await readClubEvent(orgId, id);
+  return event ? { event, changed: false } : null;
 }
 
 /**
@@ -515,4 +518,21 @@ export async function readSearchableEventAddresses(orgIds: readonly string[], to
     if (slugs) slugs.push(r.slug); else out.set(r.org_id, [r.slug]);
   }
   return out;
+}
+
+/**
+ * Open now's events (Session 3B; club website E5, drawing tab 2): every Everyone event of this club that takes sign-ups, isn't
+ * cancelled and hasn't started its first day, with its address. The caller asks the club's page rule first and decides each
+ * by its sign-up box (open only), so the row and the event page's box cannot disagree. Nothing about who signed up is read.
+ */
+export async function readSignupEvents(org: Organization, today: string): Promise<{ event: ClubEvent; slug: string }[]> {
+  if (publicClubRefusal(org, 'events')) return [];
+  const rows = await fetchAll<{ slug: string; event: Row | Row[] }>((a, b) => supabaseAdmin.from('club_event_addresses')
+    .select(`slug, event:club_events!inner(${COLUMNS}, org_id)`).eq('org_id', org.id).eq('event.org_id', org.id)
+    .eq('event.shown_to', 'everyone').eq('event.signups_on', true).is('event.cancelled_at', null).gte('event.starts_on', today)
+    .order('slug').range(a, b));
+  return rows.flatMap(r => {
+    const event = Array.isArray(r.event) ? r.event[0] : r.event;
+    return event && eventReaches({ shownTo: event.shown_to }, 'public') ? [{ event: mapRow(event), slug: r.slug }] : [];
+  });
 }

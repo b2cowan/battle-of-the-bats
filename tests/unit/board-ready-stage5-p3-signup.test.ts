@@ -29,7 +29,7 @@ const before = '2027-06-01T12:00:00.000Z';
 
 describe('ruling 5: the event page\'s box, counted live', () => {
   it('open with spots left and its closing day; full; closed after "Sign up by"', () => {
-    assert.deepEqual(signupBox(event(), 86, before), { kind: 'open', spotsLeft: 34, byDay: '2027-06-19' });
+    assert.deepEqual(signupBox(event(), 86, before), { kind: 'open', spotsLeft: 34, byDay: '2027-06-19', byTime: null });
     assert.deepEqual(signupBox(event(), 120, before), { kind: 'full' });
     // Sign up by Sat, Jun 19 closes at the END of that day in Toronto (Jun 20, 04:00 UTC in summer).
     assert.equal(signupClosesAt(event()), '2027-06-20T04:00:00.000Z');
@@ -42,11 +42,19 @@ describe('ruling 5: the event page\'s box, counted live', () => {
   });
   it('no spots set: no count; no closing day: it closes when the event starts and says the event\'s day', () => {
     const e = event({}, { spots: null, closesOn: null });
-    assert.deepEqual(signupBox(e, 500, before), { kind: 'open', spotsLeft: null, byDay: '2027-06-26' });
+    // 3B question 2: a timed event's line names the time it really closes.
+    assert.deepEqual(signupBox(e, 500, before), { kind: 'open', spotsLeft: null, byDay: '2027-06-26', byTime: '18:00' });
+    assert.equal(SW.box.by('2027-06-26', '18:00'), 'Sign up by 6:00 p.m. Sat, Jun 26.');
     assert.equal(signupByDay(e), '2027-06-26');
     assert.equal(signupClosesAt(e), '2027-06-26T22:00:00.000Z', '6:00 p.m. Toronto');
-    // An All day event closes at the start of its first day.
-    assert.equal(signupClosesAt(event({ allDay: true, startTime: null, endTime: null }, { closesOn: null })), '2027-06-26T04:00:00.000Z');
+    // 3B question 2 (ruled A): an All day event takes sign-ups through the END of its first day, and names no time.
+    const allDay = event({ allDay: true, startTime: null, endTime: null }, { closesOn: null });
+    assert.equal(signupClosesAt(allDay), '2027-06-27T04:00:00.000Z');
+    assert.deepEqual(signupBox(allDay, 0, '2027-06-26T15:00:00.000Z'), { kind: 'open', spotsLeft: 120, byDay: '2027-06-26', byTime: null });
+    // With its own "Sign up by" day, an All day event closes at the end of that day.
+    assert.equal(signupClosesAt(event({ allDay: true, startTime: null, endTime: null })), '2027-06-20T04:00:00.000Z');
+    // And the database holds the same rule.
+    assert.match(code('supabase/migrations/569_a_club_event_takes_free_signups.sql'), /case when e\.all_day then \(\(e\.starts_on \+ 1\)::timestamp at time zone 'America\/Toronto'\)/);
   });
   it('no box: a Club staff event, a cancelled one, an event with no sign-up; closed early by the club only once someone signed up', () => {
     assert.equal(signupBox(event({ shownTo: 'staff' }), 0, before).kind, 'none');
@@ -132,7 +140,7 @@ describe('ruling 5: no account — the signed link is the only key', () => {
     assert.match(strip(code('app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/route.ts')), /openEventSignup\(token, \{ orgId: found\.org\.id, event: found\.event \}\)/);
     // The link opens ONE sign-up of THIS club's THIS event at its version, until 30 days after the event.
     const door = strip(code('lib/club-event-signup-server.ts'));
-    assert.match(door, /if \(today > signupLinkLastDay\(at\.event\)\) return \{ ok: false \};/);
+    assert.match(door, /if \(!signupLinkWorks\(at\.event, today\)\) return \{ ok: false \};/);
     assert.match(door, /row\.org_id !== at\.orgId \|\| row\.event_id !== at\.event\.id \|\| row\.link_version !== read\.version/);
   });
   it('the bot check is the throttles and the hidden trap field (Session 3 call 1), no outside service', () => {
@@ -163,7 +171,7 @@ describe('ruling 5 and the database: spots on the press, an ended sign-up refuse
     assert.match(mig, /or now\(\) >= club_event_signups_close_at\(v_event\) then\s+raise exception using errcode = 'ES001'/);
     assert.match(mig, /errcode = 'ES002', message = 'club_event_full'/);
     assert.match(mig, /v_s\.link_version <> p_version or v_s\.state <> 'coming' then\s+raise exception using errcode = 'ES003'/);
-    assert.match(mig, /if now\(\) >= club_event_starts_at\(v_event\) then\s+raise exception using errcode = 'ES004'/);
+    assert.match(mig, /if now\(\) >= club_event_family_until\(v_event\) then\s+raise exception using errcode = 'ES004'/);
   });
   it('a Club staff event takes no sign-ups, and Club staff is refused while anyone is coming', () => {
     assert.match(mig, /add constraint club_events_signups_everyone check \(not signups_on or shown_to = 'everyone'\)/);

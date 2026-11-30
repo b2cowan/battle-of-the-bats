@@ -18,6 +18,7 @@ import css from './Events.module.css';
 export default function EventQuestionsScreen({ eventId }: { eventId: string }) {
   const { currentOrg, loading } = useOrg();
   const Q = W.questions;
+  // dot-join-ok: the browser tab's "page · place" title, the house form (the event page's).
   usePageTitle(`${Q.title} · ${W.place}`);
   if (loading || !currentOrg) return <PageLoading label={FORM_WORDS.loading} />;
   const fixedCard = (

@@ -5,8 +5,8 @@ import { requirePublicClubPage } from '@/lib/public-club-page';
 import { clubPageMetadata, getClubSiteContent } from '@/lib/club-page-meta';
 import { orgLinks } from '@/lib/org-links';
 import { tournamentToday } from '@/lib/timezone';
-import { readClubEventPage } from '@/lib/club-event-public-server';
-import { PUBLIC_EVENT_WORDS, eventIsSearchable, eventPreviewLine, publicEventState } from '@/lib/club-event-public';
+import { readClubEventPage, readEventPageBox } from '@/lib/club-event-public-server';
+import { PUBLIC_EVENT_WORDS, eventIsSearchable, eventPagePath, eventPreviewLine, publicEventState } from '@/lib/club-event-public';
 import { eventCard, shareCardPath } from '@/lib/club-share';
 import ClubEventPageView, { ClubEventEndedView } from '@/components/public/ClubEventPageView';
 
@@ -52,11 +52,13 @@ export default async function ClubEventPage({ params }: Params) {
   if (!found) notFound();
   const { org, event } = found;
   const state = publicEventState(event, tournamentToday());
-  if (state === 'ended') {
-    const href = await orgLinks(orgSlug);
-    return <ClubEventEndedView clubName={org.name} homeHref={href()} />;
-  }
-  // The club's public-site contact (Admin › Public site, "Families' questions go to"), as every club page reads it.
-  const site = await getClubSiteContent(org.id);
-  return <ClubEventPageView event={event} state={state} clubName={org.name} contactEmail={site?.contactEmail ?? null} />;
+  const href = await orgLinks(orgSlug);
+  if (state === 'ended') return <ClubEventEndedView clubName={org.name} homeHref={href()} />;
+  // The club's public-site contact (Admin › Public site, "Families' questions go to"), as every club page reads it; the
+  // sign-up box counted now (Session 3B).
+  const [site, box] = await Promise.all([getClubSiteContent(org.id), readEventPageBox(event)]);
+  return (
+    <ClubEventPageView event={event} state={state} clubName={org.name} contactEmail={site?.contactEmail ?? null}
+      box={box} signUpHref={href(`${eventPagePath(eventSlug)}/sign-up`)} />
+  );
 }

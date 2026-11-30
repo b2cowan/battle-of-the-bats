@@ -113,10 +113,12 @@ describe('the band says Finished once the champion is crowned (owner, 2026-10-28
 describe('the host card\'s Open now list (Ask 4 / Ask B)', () => {
   it('is the club home\'s own list, and its read asks the access question itself', () => {
     const data = readCode('lib/club-home-data.ts');
-    assert.match(data, /const openNow = clubOpenNowRows\(publicLeagueSeasons, clubTryouts, today, href\);/);
+    // Board Ready Stage 5 Part 3 Session 3B (E5): both readers pass the same events read, so the card still shows the home's list.
+    assert.match(data, /const openNow = clubOpenNowRows\(publicLeagueSeasons, clubTryouts, today, href, await eventsRead\);/);
+    assert.match(data, /const eventsRead = openNowEvents\(org, today\);/);
     const body = data.slice(data.indexOf('export async function loadHostClubOpenNow'));
     assert.match(body, /if \(!isPublicClubSiteOpen\(org\) \|\| !hasModuleEntitlement\(org, 'module_public_site'\)\) return null;/);
-    assert.match(body, /clubOpenNowRows\(leagueSeasons\.filter\(isPublicLeagueSeason\), tryouts, today, href\)/);
+    assert.match(body, /openNowEvents\(org, today\),[\s\S]*?clubOpenNowRows\(leagueSeasons\.filter\(isPublicLeagueSeason\), tryouts, today, href, events\)/);
   });
 });
 

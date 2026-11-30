@@ -181,9 +181,18 @@ describe('the list over time (Part 1 ask 13) and how it says an event (asks 1, 2
 
 describe('the walls the rulings put round Events (asks 4, 9, 10, 14; /legal)', () => {
   const files = [...walk('lib').filter(f => /club-events/.test(f)), ...walk('app/api/admin/events'), ...walk('components/admin/kit/club/events')];
-  it('sends no email and writes nothing to the Audit log', () => {
+  it('sends no email and writes nothing to the Audit log, but for the three doors Part 3 named', () => {
+    // Part 3 Session 3B: ruling 11 (the cancel and put-back notices to the people signed up, at the club's press), 3B
+    // question 3 (Send the link again) and ruling 5 (the health export, logged first). Nothing else in Events emails or logs.
+    const named = new Map([
+      ['app/api/admin/events/[eventId]/cancel/route.ts', /sendEventNotices\(/],
+      ['app/api/admin/events/[eventId]/signups/[signupId]/route.ts', /sendLinkAgain\(/],
+      ['app/api/admin/events/[eventId]/signups/health/route.ts', /writeOrgAuditFirst\(ctx\.org\.id, ctx\.user\.id, null, HEALTH_EXPORT_ACTION, \{ eventId: event\.id \}\)/],
+    ]);
     for (const f of files) {
-      assert.doesNotMatch(code(f), /sendEmail|sendClubEmail|resend|writeOrgAudit|org_audit_log/i, f);
+      const said = named.get(f);
+      if (said) { assert.match(code(f), said, f); continue; }
+      assert.doesNotMatch(code(f), /sendEmail|sendClubEmail|resend|writeOrgAudit|org_audit_log|sendEventNotices|sendLinkAgain|sendSignupConfirmation/i, f);
     }
   });
   it('nothing public reads club_events in Part 1 (a Club staff event never reaches a public page)', () => {

@@ -309,7 +309,113 @@ The sign-up page is reachable only by its address until then.
    put-back emails, Put it back after the 30 days, Open now) plus the Sign up box once §593 is walked, then 3B's close with `/ux`,
    the probe and the one walk for all of Session 3.
 
+### Session 3B (written 2026-11-29 at the owner's word: "give me the prompt for the next step")
+
+Run in a fresh `/clear` chat: *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P3_BUILD_PROMPT.md`, Session 3B."*
+
+**Start conditions (check again).**
+- 3A is committed `0988d0925` (records `f1c6dfbcc`). Walk §593 is closed, so the event page is free to edit. Before a dev-server
+  restart, ask whether the owner is in the middle of another walk.
+- Migration 569 is on dev; the next free number looked like **570**. Production order: **556, 562, 565, 568, 569**, then this
+  session's if it needs one.
+- Other sessions held uncommitted lines in `components/admin/kit/club/events/` (the event page, the window, the list, the styles and
+  others) on 2026-11-29. Read `git status` first; change only this work's lines and commit them through a private index.
+
+**Read first:** `BOARD_READY_PLAN.md` §5 Stage 5: "Part 3 Session 3A BUILT" (the five questions, what is carried), "Part 3's calls"
+rulings 5, 6 and 11, and "Part 3 Session 3's calls" 2 and 3. The drawing `BOARD_READY_STAGE5_P3_DRAWINGS.html`, tabs 3 (Full and
+Closed), 5 (the sign-up), 7 (the club's side) and 8 (the clean-up); `CLUB_WEBSITE_EVENTS_DRAWINGS.html` for the Open now row (E4, E5).
+`docs/agents/legal/BOARD_READY_STAGE5_P3_S3A_BUILD_RECHECK.md`.
+
+**Order:**
+1. **Ask the owner the five questions before building** (plain words, each standing alone), and record the answers in the plan as ruled:
+   1. Switching to Club staff while people are signed up says "Close the sign-up first", but closing it doesn't help. Recommended:
+      reword to say people are signed up.
+   2. An all-day event with no earlier closing day closes as its first day begins, while the page says "Sign up by" that day.
+      Recommended: keep sign-ups open through the first day.
+   3. A family that loses the confirmation has no way back. Recommended: "Send the link again" on the sign-up's window.
+   4. A line above the names, "Only add people you can sign up…" (in the review, not the ruled drawing). Recommended: leave it as drawn.
+   5. The family's own sign-up page has no privacy policy link. Recommended: add it.
+2. The plain-language UX summary (blocking).
+3. A migration only if the build needs one: number checked again, dev only at the owner's yes; dictionary, snapshots, the production
+   step in order after 569.
+4. Build:
+   - The **Sign up** box on the public event page, with its Full and Closed frames and ruling 6's line above the button, through the one
+     public door (`lib/club-event-public-server.ts`; a new public file that reads events goes on the listing test's named list).
+   - The **Open now** row on the club home (the shipped two-row cap).
+   - **Who's coming** for anyone who opens Events: figures, the table, Export, and the clean-up line once the event has passed.
+   - A sign-up's window with **Take off the list** (the people are cleared at once).
+   - **Health answers only for someone who also opens Registrations**, on screen and in the export, as the published Data Terms promise.
+     This must hold before Events opens. Follow the shipped rule on logging a health export.
+   - The cancel question with the count, the **cancel and put-back emails** with what was sent and what couldn't be (ruling 11), and Put
+     it back's words after the 30 days (Session 3 call 2).
+   - The outcomes of the five questions.
+   - Carried from 3A: the Delete question says the sign-ups go with the event; the Events access sentence gains "…and see who has signed up".
+5. Guards and tests.
+6. **Report, don't fix** (outside this work): on a club's own web address, check whether the installed app keeps an offline copy of a
+   house league family's sign-up page.
+
+**Close (for all of Session 3, 3A included):** `/legal` re-check, one `/marketing` pass, `/simplify` then `/review`, `/ux` at 390 on
+3A's screens as well as 3B's, a rendered probe, then **one** walk ("Closing each build session" below). Records in the same commit.
+Commit at the owner's yes; no Co-Authored-By footer. Hand back the hashes, the walk number and the prompt for Session 4.
+
+**3B BUILT on dev 2026-11-29, NOT committed** (the five questions ruled A; what was built, said out loud and reported is in
+`BOARD_READY_PLAN.md` §5 Stage 5, "Part 3 Session 3B BUILT"). 569 re-applied on dev (probe 25/25). Typecheck clean; the 3B suites and
+every Events guard pass (`board-ready-stage5-p3-signup-club` 19/19); spelling, dictionary, org-slug and dot-join checks clean on its
+files. Failing in the full run and NOT this work's (other sessions' uncommitted files, checked 2026-11-29): `league-game-patch`,
+`club-stage6a-guard`, `club-schedule-parts-guard` (a committed seed script), the admin old-look/type ratchets, schema parity and index
+coverage (photos), CSS selectors (`sourceList`), the stray `.probe-edit-g7.cjs`.
+
+### Session 3B close (written 2026-11-29)
+
+**DONE on dev 2026-11-30** (four calls ruled, all as recommended; walk **§599**). What it fixed and left is in `BOARD_READY_PLAN.md` §5
+Stage 5, "Part 3 Session 3B CLOSED".
+
+Run in a fresh `/clear` chat: *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P3_BUILD_PROMPT.md`, Session 3B close."*
+
+1. **Read first:** the plan's "Part 3 Session 3B BUILT" block and `git status`. Before any dev-server restart, ask the owner whether he is
+   in the middle of another walk.
+2. **`/legal` re-check** of all of Session 3 against `BOARD_READY_STAGE5_P3_S3A_BUILD_RECHECK.md`; record beside it
+   (`BOARD_READY_STAGE5_P3_S3B_BUILD_RECHECK.md`). Put to it: (a) Who's coming now holds contact names and emails, and Events still
+   admits a member limited to some rep team groups (`lib/club-events-place.ts`'s header; house league registrations already reach one);
+   (b) the plain Excel/CSV/PDF carry no contact or health, "Excel with contact details" carries the email, the health file is logged
+   first and refused when the line can't be written; the window's one-sign-up health read is not logged (as house league's record);
+   (c) the cancel and put-back notices (fixed words, the Your sign-up link only, no names; most likely not a CEM), Send the link again
+   (same link, three an hour); (d) the Your sign-up privacy link; (e) the help note that says an event holds no contact details is now
+   untrue (Session 4's `/docs`); (f) the house league offline-copy report (`public/sw.js`, own web address) — an owner question, not
+   built here.
+3. **One `/marketing` pass** on every "(not drawn)" word added in 3B (`lib/club-events-words.ts` `whosComing`, `page.putBack*`,
+   `noticesFailed`, `deleteBodySignups`, `closesOnHint`; `lib/club-event-signup.ts` `notice`), and the two notice emails.
+4. **`/simplify`, then `/review`** (the token-tiered funnel) on 3A's and 3B's files.
+5. **`/ux` at 390** on 3A's screens and 3B's (the event page's box in every frame, the sign-up form, Your sign-up, the event's admin page
+   with Who's coming, the window, the cancel and put-back questions), and **a rendered probe**. Restart the dev server first (new files).
+6. **One walk** for all of Session 3 ("Closing each build session" below), checkable Artifact, the next free § number.
+7. **Records in the same commit:** the plan's 3B block gains the hash and the walk; the board line (`OWNER_BRIEF_PROJECTS.json`, Board
+   Ready); the prompts index row if it lists this prompt. **Commit at the owner's yes**, explicit paths through a private index for the
+   shared files (`EventPage.tsx`, `Events.module.css` untouched by 3B, `BOARD_READY_PLAN.md`, this prompt, `MANUAL_PROD_STEPS.json`,
+   `DATA_DICTIONARY.md`, the board). 3B's own files: `lib/club-event-signup.ts`, `-signup-server.ts`, `-public-server.ts`,
+   `lib/club-events-server.ts`, `-words.ts`, `-place.ts`, `lib/club-event-whos-coming.ts`, `lib/club-open-now.ts`, `lib/club-home-data.ts`,
+   `lib/email-kinds.ts`, `lib/member-audit.ts`, `components/admin/kit/club/events/WhosComing.tsx` + `.module.css`,
+   `EventQuestionsScreen.tsx` (a dot-join note), `components/admin/kit/club/member-summary.ts`, `components/public/ClubEventPageView.tsx`,
+   `ClubEventPage.module.css`, `YourEventSignup.tsx`, the event page and Your sign-up pages, the cancel route, the three `signups` routes,
+   `app/api/admin/members/audit/route.ts`, the 569 migration, the probe, the tests (`-p3-signup-club` new; `-p3-signup`, `-events`,
+   `-p2-listing`, `public-tournament-stage2-guard`, `club-stage4b2b-guard`). Re-check each with `git diff` first.
+8. Hand back the hashes, the walk number and the prompt for Session 4.
+
 ## Session 4: opening Events
+
+Run in a fresh `/clear` chat: *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P3_BUILD_PROMPT.md`, Session 4."*
+
+**Start conditions added 2026-11-30 (after Session 3; check again).** Read the plan's "Part 3 Session 3B CLOSED" block and `/legal`'s
+`BOARD_READY_STAGE5_P3_S3B_BUILD_RECHECK.md`.
+- Walk **§599** may still be open; its one call (a family's own page after the club removes a choice) is unruled.
+- Production order is **556, 562, 565, 568, then 569** (569 re-applied on dev 2026-11-30), and any later one this part adds.
+- `/docs` also: the Events note that says an event holds no one's contact details is untrue (`lib/help-content/org.tsx`): say that a
+  member limited to some teams sees the names and contact emails of the people signed up, and that health answers open only for someone
+  who also opens Registrations; the delete topic says sign-ups go too and no email is sent; "Can't come anymore" runs through an all-day
+  event's first day.
+- The policy text names the cancel, put-back and resent-link emails, who reads a sign-up's contact, and that a health answer never shows
+  on the family's link page; the retention sentence only after the clean-up has run on production.
+- Owner questions still open: the offline copy of a house league family's sign-up page on a club's own web address (outside this part).
 
 1. `/legal`'s policy text, as ruled in ask 9 (with Club website Stage 3's version or its own), frozen and published before
    the flip; the notice rules for a new version apply.

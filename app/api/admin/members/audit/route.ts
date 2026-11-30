@@ -3,6 +3,7 @@ import type { User } from '@supabase/supabase-js';
 import { getAuthContextWithRole, unauthorized, forbidden } from '@/lib/api-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
+import { readEventNames } from '@/lib/club-events-server';
 import { getUserDisplayName } from '@/lib/user-display';
 import { auditChangeSentence, AUDIT_LOG_ACTIONS, isFormAuditAction, isPayLinkAuditAction } from '@/lib/member-audit';
 
@@ -188,6 +189,9 @@ async function nameFormRows(
       regs.set(r.id as string, { name: `${r.player_first_name ?? ''} ${r.player_last_name ?? ''}`.trim() || 'Unnamed child', seasonId: r.season_id as string });
     }
   }
+  // Board Ready Stage 5 Part 3 Session 3B: an event's health export names the event ("Deleted event" once it's gone).
+  const eventIds = payloads.map(p => idOf(p.eventId)).filter((id): id is string => !!id);
+  const eventName = await readEventNames(orgId, eventIds);
   const seasonIds = [...new Set([...payloads.map(p => idOf(p.seasonId)), ...[...regs.values()].map(r => r.seasonId)].filter((id): id is string => !!id))];
   const seasonName = new Map<string, string>();
   if (seasonIds.length > 0) {
@@ -203,6 +207,8 @@ async function nameFormRows(
       // A registration is named only under a season of THIS organization.
       return r && seasonName.has(r.seasonId) ? `${r.name}, ${seasonName.get(r.seasonId)}` : 'Deleted registration';
     }
+    const eventId = idOf(p.eventId);
+    if (eventId) return eventName.get(eventId)?.name ?? 'Deleted event';
     return seasonName.get(idOf(p.seasonId) ?? '') ?? 'Deleted season';
   };
 }

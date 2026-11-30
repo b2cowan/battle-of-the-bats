@@ -14,23 +14,28 @@
  * Part 3 Session 2 (drawing tab 1, ruling 2): a Public page fact, the event's address with Copy link; a Club staff event reads
  * "None. A Club staff event isn't on your public site." (one that once was Everyone keeps its address, which shows nothing).
  * Part 3 Session 3 (drawing tab 7, ruling 5): the Sign-up card under it, with Edit questions.
+ * Part 3 Session 3B (drawing tab 7, rulings 5, 6 and 11): Who's coming under the Sign-up card. Cancel asks with the count of
+ * people signed up and emails each sign-up still coming; Put it back asks first when it emails, or says the clean-up already
+ * removed the sign-ups (Session 3 call 2); either says "Sent to 84. 2 couldn't be sent." Delete says the sign-ups go with it.
  */
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Ban, Copy, Pencil } from 'lucide-react';
+import { Ban, Check, Copy, Pencil } from 'lucide-react';
 import { useCopyToClipboard } from '@/lib/hooks/useCopyToClipboard';
 import { publicHref, useClubPublicOrigin } from '@/lib/use-club-public-origin';
 import KitDialog, { DialogCancel } from '../KitDialog';
-import { ClubSection, PageLoading, RecordAction, RecordDelete } from '../RepKit';
+import { Callout, ClubSection, PageLoading, RecordAction, RecordDelete } from '../RepKit';
 import PageNotice, { useNotice } from '../PageNotice';
 import { useHandNamedPlace } from '@/components/admin/AdminBarPlace';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { eventDayLine, eventHeadLine, eventTimeLine, type ClubEvent } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { LISTING_WORDS as L } from '@/lib/club-event-listing';
-import { signupTakesChanges } from '@/lib/club-event-signup';
-import { eventsApi, sendEvent, useClubEvent, withVenue, type EventRead } from './api';
+import { eventStillEmails, signupByDay, signupTakesChanges } from '@/lib/club-event-signup';
+import { formatStoredDate, tournamentToday } from '@/lib/timezone';
+import WhosComingCard, { useWhosComing } from './WhosComing';
+import { eventsApi, sendCancel, sendEvent, useClubEvent, withVenue, type EventRead } from './api';
 import EventWindow from './EventWindow';
 import css from './Events.module.css';
 
@@ -47,6 +52,9 @@ export default function EventPage({ eventId }: { eventId: string }) {
   const [freed, setFreed] = useState(false);
   const [notice, setNotice] = useNotice();
   const e = data?.event ?? null;
+  // Part 3 Session 3B: Who's coming, and its counts for the cancel, put-back and delete questions.
+  const who = useWhosComing(slug, eventId, e?.shownTo === 'everyone');
+  const [putBackAsking, setPutBackAsking] = useState(false);
 
   // The bar's quiet line beside the name, on a desk and under it on a phone (one line for both; the drawing's phone drops the
   // year, which the bar's single `detail` can't, so both keep it).
@@ -90,28 +98,46 @@ export default function EventPage({ eventId }: { eventId: string }) {
   const fields = [...new Set(fieldTime.map(t => t.field))];
   const fieldOf = fields.length === 1 ? fields[0] : null;
 
-  /** Cancel, or put it back (ruling 11): one press, then the page reads again (its field time went with a cancel). */
+  // Part 3 Session 3B: the people coming (the cancel's count), whether any sign-up still has names (Delete's words), and
+  // whether the clean-up removed the sign-ups after this cancel (Put it back's words, Session 3 call 2).
+  const peopleComing = who.data?.coming ?? 0;
+  // Not read yet, or the read failed: the questions never claim nobody is emailed, or that no sign-up goes.
+  const uncounted = e.shownTo === 'everyone' && !who.data;
+  const anySignups = (who.data?.signups.length ?? 0) > 0 || peopleComing > 0 || (uncounted && e.signup.on);
+  // The club's day. An event that has ended emails no one (the route's own rule), so no question says it will.
+  const today = tournamentToday();
+  const mayEmail = eventStillEmails(e, today) && (peopleComing > 0 || uncounted);
+  const removedAfterCancel = !!(e.cancelledAt && e.signup.removedAt && e.signup.removedAt >= e.cancelledAt);
+
+  /** Cancel, or put it back (ruling 11): one press, then the page reads again (its field time went with a cancel). The
+   *  press that changes it emails each sign-up still coming, and the page says what went. */
   async function setCancelled(cancelled: boolean) {
     if (busy) return;
     setBusy(true); setCancelError(null);
-    const r = await sendEvent(eventsApi(slug, `/${eventId}/cancel`), 'POST', { cancelled });
+    const r = await sendCancel(slug, eventId, cancelled);
     setBusy(false);
     if (!r.ok) { setCancelError(r.error); return; }
-    setCancelAsking(false);
+    setCancelAsking(false); setPutBackAsking(false);
     setFreed(cancelled && fieldTime.length > 0);
-    // A cancel is said by the page's own notice (with Put it back); only Put it back gets the toast (/ux 390, 2026-11-28).
-    if (!cancelled) setNotice({ tone: 'good', text: W.toast.putBack });
-    await reload();
+    const sent = r.notices ? W.page.sentTo(r.notices.sent, r.notices.failed) : null;
+    if (r.noticesFailed) setNotice({ tone: 'bad', text: W.page.noticesFailed });
+    // A cancel is said by the page's own notice (with Put it back); only Put it back gets the toast (/ux 390, 2026-11-28),
+    // and either says what was sent.
+    else if (!cancelled) setNotice({ tone: 'good', text: sent ? `${W.toast.putBack} ${sent}` : W.toast.putBack });
+    else if (sent) setNotice({ tone: r.notices!.failed ? 'bad' : 'good', text: sent });
+    await Promise.all([reload(), who.reload()]);
   }
+  /** Put it back asks first when it emails the people signed up, or when the clean-up already removed them. */
+  const putBack = () => (mayEmail || removedAfterCancel ? setPutBackAsking(true) : void setCancelled(false));
 
   return (
     <div className={css.screen}>
       {notice && <PageNotice notice={notice} />}
       {e.cancelledAt && (
-        <p className={css.notice} role="status">
-          <span>{W.page.cancelledNotice(freed)}</span>
-          <button type="button" className={css.noticeDoor} disabled={busy} onClick={() => void setCancelled(false)}>{W.page.putBack}</button>
-        </p>
+        <Callout role="status" flush
+          action={<button type="button" className="btn btn-outline" disabled={busy} onClick={putBack}>{W.page.putBack}</button>}>
+          {W.page.cancelledNotice(freed)}
+        </Callout>
       )}
       {cancelError && !cancelAsking && <p className={css.fieldError} role="alert">{cancelError}</p>}
       <ClubSection title={W.cardTitle[e.kind]}
@@ -148,7 +174,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
           </div>
         )}
         <div className={`${css.bodyEnd} ${css.recordDoors}`}>
-          {!e.cancelledAt && <RecordAction icon={<Ban size={13} aria-hidden />} onClick={() => setCancelAsking(true)}>{W.page.cancel}</RecordAction>}
+          {!e.cancelledAt && <RecordAction icon={<Ban size={13} aria-hidden />} onClick={() => { void who.reload(); setCancelAsking(true); }}>{W.page.cancel}</RecordAction>}
           <RecordDelete onClick={() => setAsking(true)}>{W.page.delete}</RecordDelete>
         </div>
       </ClubSection>
@@ -156,6 +182,10 @@ export default function EventPage({ eventId }: { eventId: string }) {
       {/* Part 3 Session 3 (drawing tab 7, ruling 5): the free sign-up's settings and its questions' names. */}
       {e.shownTo === 'everyone' && (e.signup.on || (data?.signupQuestions?.length ?? 0) > 0) && (
         <SignupCard slug={slug} eventId={eventId} event={e} questions={data?.signupQuestions ?? []} onEdit={() => setEditing(true)} />
+      )}
+      {e.shownTo === 'everyone' && (e.signup.on || anySignups || !!e.signup.removedAt) && (
+        <WhosComingCard slug={slug} event={e} data={who.data} error={who.error} today={today}
+          onChanged={() => void who.reload()} onSaid={text => setNotice({ tone: 'good', text })} />
       )}
 
       {editing && (
@@ -173,7 +203,23 @@ export default function EventPage({ eventId }: { eventId: string }) {
             </>
           )}>
           <p className={css.askMeta}>{eventDayLine(e)}</p>
-          <p className={css.askBody}>{fieldTime.length && !fieldOf ? W.page.cancelBodySeveral : W.page.cancelBody(fieldOf)}</p>
+          <p className={css.askBody}>{fieldTime.length && !fieldOf ? W.page.cancelBodySeveral(mayEmail) : W.page.cancelBody(fieldOf, mayEmail)}</p>
+          {mayEmail && <p className={css.askBody}>{uncounted ? W.page.cancelSignupsUncounted : W.page.cancelSignups(peopleComing)}</p>}
+          {cancelError && <p className={css.fieldError} role="alert">{cancelError}</p>}
+        </KitDialog>
+      )}
+      {putBackAsking && (
+        <KitDialog kind="question" busy={busy} onClose={() => { setPutBackAsking(false); setCancelError(null); }} title={W.page.putBackAsk(e.name)}
+          footer={(
+            <>
+              <DialogCancel>{W.page.keep}</DialogCancel>
+              <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void setCancelled(false)}>{W.page.putBackGo}</button>
+            </>
+          )}>
+          <p className={css.askMeta}>{eventDayLine(e)}</p>
+          <p className={css.askBody}>{removedAfterCancel && e.signup.removedAt
+            ? W.page.putBackRemoved(formatStoredDate(e.signup.removedAt, { withYear: false }))
+            : uncounted ? W.page.putBackUncounted : W.page.putBackBody(peopleComing)}</p>
           {cancelError && <p className={css.fieldError} role="alert">{cancelError}</p>}
         </KitDialog>
       )}
@@ -186,7 +232,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
             </>
           )}>
           <p className={css.askMeta}>{eventDayLine(e)}</p>
-          <p className={css.askBody}>{W.page.deleteBody}</p>
+          <p className={css.askBody}>{anySignups ? W.page.deleteBodySignups : W.page.deleteBody}</p>
           {deleteError && <p className={css.fieldError} role="alert">{deleteError}</p>}
         </KitDialog>
       )}
@@ -216,7 +262,8 @@ function SignupCard({ slug, eventId, event: e, questions, onEdit }: {
       actions={<button type="button" className={css.editButton} aria-label={W.page.edit} onClick={onEdit}><Pencil size={15} aria-hidden /></button>}>
       <dl className={css.facts}>
         <dt>{S.taking}</dt>
-        <dd>{!open ? S.closed : e.signup.closesOn ? S.until(eventDayLine({ startsOn: e.signup.closesOn, endsOn: e.signup.closesOn })) : S.untilStart}</dd>
+        {/* 3B question 2: an all-day event with no "Sign up by" takes sign-ups through its first day. */}
+        <dd>{!open ? S.closed : e.signup.closesOn || e.allDay ? S.until(eventDayLine({ startsOn: signupByDay(e), endsOn: signupByDay(e) })) : S.untilStart}</dd>
         <dt>{S.spots}</dt>
         <dd>{e.signup.spots == null ? S.noLimit : e.signup.spots.toLocaleString('en-CA')}</dd>
         <dt>{S.perPerson}</dt>
@@ -242,8 +289,10 @@ function PublicPageFact({ slug, path }: { slug: string; path: string | null }) {
     <>
       <span className={css.publicLink}>
         <span className={css.publicAddress}>{link.replace(/^https?:\/\/(www\.)?/, '')}</span>
-        <button type="button" className={`btn btn-ghost ${css.copyLink}`} onClick={() => void copy(link)}>
-          <Copy size={14} aria-hidden /> {copied ? W.page.copied : W.page.copyLink}
+        {/* A phone's secondary actions are their symbols alone (2026-10-20); a desk keeps the words. */}
+        <button type="button" className={`btn btn-outline ${css.copyLink}`} onClick={() => void copy(link)} aria-label={copied ? W.page.copied : W.page.copyLink}>
+          {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
+          <span className={css.copyWord}>{copied ? W.page.copied : W.page.copyLink}</span>
         </button>
         <span className="sr-only" aria-live="polite">{copied ? W.page.copied : ''}</span>
       </span>

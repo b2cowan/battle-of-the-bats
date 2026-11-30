@@ -15,7 +15,8 @@ import { clubTeamsAddress, isPublicClubSiteOpen } from '@/lib/public-club-access
 import { clubHomeTournaments, tournamentHomeStatus } from '@/lib/club-site-home';
 import { liveLeagueSeasons } from '@/lib/house-league-season';
 import { withEarlyBird } from '@/lib/league-early-bird';
-import { clubOpenNowRows, type ClubOpenNowRow } from '@/lib/club-open-now';
+import { clubOpenNowRows, type ClubOpenNowRow, type OpenNowEvent } from '@/lib/club-open-now';
+import { readOpenNowEvents } from '@/lib/club-event-public-server';
 import { isSectionShown } from '@/lib/club-site-sections';
 import { siteSectionCarries } from '@/lib/public-site-editor-facts';
 import { clubAboutPageShows } from '@/lib/club-about';
@@ -75,6 +76,7 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
   const sponsorList = publicSponsorsFor(org.id, org.planId).catch(() => ({ home: [], about: [] }));
   // The games part (Club Website Stage 1): the one games read, all or nothing (G11) — a failure is the part's own line
   // ("Games can't be shown right now."), never the page's. It asks its own site and plan questions inside.
+  const eventsRead = openNowEvents(org, today);
   const gamesRead = readClubGames(org).catch(error => {
     console.error('[club-home] games read failed', { orgSlug, error });
     return null;
@@ -111,9 +113,10 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
     today,
   };
 
-  // Open now: every open house-league registration, then the tryouts, nearest deadline first — the one list the
-  // tournament Overview's host card shows too (lib/club-open-now.ts).
-  const openNow = clubOpenNowRows(publicLeagueSeasons, clubTryouts, today, href);
+  // Open now: every open house-league registration, the events taking sign-ups (Board Ready Stage 5 Part 3 Session 3B,
+  // through the events' one public door) and the tryouts, nearest deadline first — the one list the tournament Overview's
+  // host card shows too (lib/club-open-now.ts). A failed events read costs Open now its event rows, never the page.
+  const openNow = clubOpenNowRows(publicLeagueSeasons, clubTryouts, today, href, await eventsRead);
 
   // The club's order and show/hide from its editor (Stage 4c-1, mig 343); a section the plan does not carry never shows.
   const sectionPrefs = { order: siteContent?.homeSectionOrder, hidden: siteContent?.homeSectionsHidden };
@@ -169,11 +172,21 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
 export async function loadHostClubOpenNow(org: Organization, href: (path: string) => string): Promise<ClubOpenNowRow[] | null> {
   if (!isPublicClubSiteOpen(org) || !hasModuleEntitlement(org, 'module_public_site')) return null;
   const today = tournamentToday();
-  const [leagueSeasons, tryouts] = await Promise.all([
+  const [leagueSeasons, tryouts, events] = await Promise.all([
     hasModuleEntitlement(org, 'module_house_league') ? getLeagueSeasons(org.id).catch(() => []) : Promise.resolve([]),
     clubTeamsAddress(org) === 'teams-page'
       ? readClubTryouts(org.id, today).catch(() => ({ teams: [], groups: [] }))
       : Promise.resolve({ teams: [], groups: [] }),
+    openNowEvents(org, today),
   ]);
-  return clubOpenNowRows(leagueSeasons.filter(isPublicLeagueSeason), tryouts, today, href);
+  return clubOpenNowRows(leagueSeasons.filter(isPublicLeagueSeason), tryouts, today, href, events);
+}
+
+/** Open now's event rows through the events' one public door (it asks the club's page rule itself); a failed read costs
+ *  only these rows. */
+function openNowEvents(org: Organization, today: string): Promise<OpenNowEvent[]> {
+  return readOpenNowEvents(org, today).catch(error => {
+    console.error('[club-home] open-now events read failed', { orgId: org.id, error });
+    return [];
+  });
 }

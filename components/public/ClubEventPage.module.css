@@ -38,3 +38,23 @@ p.cancelled {
   font: 600 1rem/1.4 var(--club-text-face);
   color: var(--club-text);
 }
+
+/* The sign-up box (Session 3B; drawing tabs 2 and 3, the drawing's .cbox): the club kit's card, its big line over the
+   "Sign up by" line and the filled Sign up, which spans the box on a phone. Full and closed hold one sentence and the
+   questions line. The card's own frame is restated here rather than joined to ClubKit's .card, whose padding would race this
+   one (two modules' order is not fixed). */
+.box {
+  display: grid;
+  gap: 10px;
+  padding: 16px 20px;
+  border: 1px solid var(--club-line);
+  border-radius: 8px;
+  background: var(--club-card);
+}
+.boxBig { margin: 0; font: 600 1rem/1.4 var(--club-text-face); color: var(--club-text); }
+.boxLine { margin: 0; font: 400 0.875rem/1.4 var(--club-text-face); color: var(--club-soft); }
+.boxGo { justify-self: start; min-height: 44px; padding: 0 22px; font-size: 1rem; }
+@media (max-width: 600px) {
+  .box { padding: 14px 16px; }
+  .boxGo { justify-self: stretch; }
+}

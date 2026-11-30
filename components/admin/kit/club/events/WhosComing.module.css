@@ -1,0 +1,32 @@
+/* Who's coming (Board Ready Stage 5 Part 3 Session 3B; drawing tab 7). The figures band, the table and the window's facts are
+   the shipped kit's (JoinedBand, repKit.table, Events' .facts); only what is the card's own is here. */
+
+.band { margin-bottom: 1rem; }
+
+/* A phone figure row's value, and the phone sign-up row's count: read as a figure, not a note. */
+.figure { font-size: var(--type-body); font-weight: 650; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+.empty { margin: 0; color: var(--text-secondary); }
+
+/* The names under a sign-up's contact (drawing tab 7): one quiet line. */
+.names { display: block; margin-top: 2px; font-size: var(--type-support); color: var(--text-tertiary); }
+.nowrap { white-space: nowrap; }
+.answer { color: var(--text-secondary); font-size: var(--type-support); }
+
+/* "Can't come anymore (n)", folded under the list. */
+.fold { margin-top: 0.85rem; }
+.foldButton {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: var(--tap-min, 44px); padding: 0;
+  background: none; border: 0; font: inherit; font-size: var(--type-support); font-weight: 650; color: var(--text-secondary); cursor: pointer;
+}
+.foldButton svg { transition: transform 120ms ease; }
+.foldOpen { transform: rotate(90deg); }
+
+.note { margin: 0.85rem 0 0; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
+
+/* The window's answers, under the people and the contact: the same facts list, each question and whose it is. */
+.answers { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--home-line); }
+.pair { display: contents; }
+/* A phone stacks each question over its answer: the space goes between pairs, so an answer can't read as the next one's. */
+@media (max-width: 640px) { .answers .pair + .pair dt { margin-top: 0.6rem; } }
+.hidden { color: var(--text-tertiary); }

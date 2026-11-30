@@ -165,6 +165,9 @@ export const EMAIL_KINDS = {
   league_signup:                        { klass: 'family', label: 'League sign-up' },
   // Board Ready Stage 5 Part 3 (ruling 5): a club event's free sign-up confirmation, the Your sign-up link only.
   club_event_signup:                    { klass: 'family', label: 'Club event sign-up' },
+  // Session 3B (ruling 11): the notice each sign-up still coming gets when the club cancels the event, or puts it back.
+  club_event_cancelled:                 { klass: 'family', label: 'Club event cancelled' },
+  club_event_back_on:                   { klass: 'family', label: 'Club event back on' },
   league_waitlist_promoted:             { klass: 'family', label: 'Waitlist spot opened' },
   league_registration_approved:         { klass: 'family', label: 'League registration accepted' },
   league_registration_waitlisted:       { klass: 'family', label: 'League waitlist' },

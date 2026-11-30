@@ -1,0 +1,354 @@
+'use client';
+/**
+ * WHO'S COMING (Board Ready Stage 5 Part 3 Session 3B; ruling 5 and 6, drawing tabs 7 and 8). The card under the Sign-up card
+ * on an event's page, for anyone who opens Events:
+ *   · the figures — Coming (people), Spots left (when spots are set), Sign-ups close — a joined band at a desk, rows on a
+ *     phone (the portal's phone rule);
+ *   · the sign-ups — a table at a desk (Sign-up with the names under it, People, Signed up, up to three of the club's own
+ *     answers that aren't about health), one row each on a phone ("2 people, Apr 9"); each opens its window;
+ *   · Export — the house league's menu: Excel, CSV and PDF without contacts or health, "Excel with contact details", and
+ *     "Excel with contact details and health answers" only for someone who also opens Registrations (logged, refused when
+ *     the line can't be written: the route);
+ *   · "Can't come anymore (n)" folded under the list; the clean-up's line once the event has passed or was cancelled.
+ * A sign-up's window shows each person, the contact and the answers, a health answer only for someone who opens
+ * Registrations; Send the link again (3B question 3) and Take off the list, which asks first and sends no email.
+ */
+import { useCallback, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
+import ExportMenu from '@/components/admin/ExportMenu';
+import { useIsPhone } from '@/lib/hooks/useIsPhone';
+import { useOrg } from '@/lib/org-context';
+import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
+import {
+  downloadXLSX, generateCSV, downloadCSVBlob, buildFilename, serializeRows, serializeHeaders,
+  downloadPDF, fetchResolvedPdfSettings, DEFAULT_PDF_SETTINGS, type ExportColumnDef,
+} from '@/lib/export';
+import { formulaSafeRow } from '@/lib/export/formula-safe';
+import { STAFF_FORM_WORDS } from '@/lib/club-form-staff-words';
+import { formatShortWeekdayDate, formatStoredDate, orgDayKey, tournamentToday } from '@/lib/timezone';
+import { EVENTS_WORDS } from '@/lib/club-events-words';
+import { answerKey, signupByDay, signupClosesAt, signupSendAgainRefusal, signupSpotsLeft, signupsRemovedOn, signupTakesChanges } from '@/lib/club-event-signup';
+import { answerCell, answerColumns, comingPeople, exportPersonRows, namesLine } from '@/lib/club-event-whos-coming';
+import type { ClubEvent } from '@/lib/club-events';
+import type { ClubSignup, WhosComing as WhosComingData } from '@/lib/club-event-signup-server';
+import KitDialog, { DialogCancel } from '../KitDialog';
+import { ClubRow, ClubRowList, ClubSection, repKit, useDeferredLoad } from '../RepKit';
+import { JoinedBand } from '../schedules/ScheduleParts';
+import { eventsApi } from './api';
+import css from './Events.module.css';
+import wc from './WhosComing.module.css';
+
+const W = EVENTS_WORDS.whosComing;
+/** "Apr 8", of a day or of a moment (read on the club's day). */
+const day = (value: string) => formatStoredDate(value, { withYear: false });
+const count = (n: number) => n.toLocaleString('en-CA');
+
+/** The health door (the route refuses anyone but Events and Registrations): one sign-up's, or every sign-up's for the file. */
+const fetchHealth = (slug: string, eventId: string, signupId?: string) => moneyFetch<{ health: Record<string, Record<string, string>> }>(
+  `${eventsApi(slug, `/${eventId}/signups/health`)}${signupId ? `&signup=${signupId}` : ''}`);
+
+/** The card's read, and the event page's count for its cancel, put-back and delete questions. */
+export function useWhosComing(slug: string, eventId: string, on: boolean) {
+  const [data, setData] = useState<WhosComingData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const reload = useCallback(async () => {
+    if (!slug || !on) return;
+    try {
+      const r = await moneyFetch<{ whosComing: WhosComingData }>(eventsApi(slug, `/${eventId}/signups`));
+      if (!r.ok) { setError(EVENTS_WORDS.list.loadFailed); return; }
+      setError(null);
+      setData(r.data.whosComing);
+    } catch {
+      setError(EVENTS_WORDS.list.loadFailed);
+    }
+  }, [slug, eventId, on]);
+  useDeferredLoad(on && !!slug, reload);
+  return { data, error, reload };
+}
+
+export default function WhosComingCard({ slug, event: e, data, error, today, onChanged, onSaid }: {
+  slug: string; event: ClubEvent; data: WhosComingData | null; error: string | null;
+  /** The club's day, for the clean-up line. */
+  today: string;
+  onChanged: () => void;
+  onSaid: (text: string) => void;
+}) {
+  const isPhone = useIsPhone();
+  const { currentOrg } = useOrg();
+  const [open, setOpen] = useState<ClubSignup | null>(null);
+  const [foldOpen, setFoldOpen] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  if (error && !data) return <ClubSection title={W.title}><p className={css.loadFailed} role="alert">{error}</p></ClubSection>;
+  if (!data) return null;
+
+  const coming = data.signups.filter(s => s.state === 'coming');
+  const notComing = data.signups.filter(s => s.state === 'not_coming');
+  const cols = answerColumns(data.questions);
+  const taking = signupTakesChanges(e);
+  // Stopped by something other than its closing time (the tick taken off, or cancelled before it): the figure names no day it
+  // didn't close on.
+  const closesAt = Date.parse(signupClosesAt(e));
+  const closedEarly = !taking && (!e.signup.on || Date.now() < closesAt || (!!e.cancelledAt && Date.parse(e.cancelledAt) < closesAt));
+  const tiles = [
+    { key: 'coming', label: W.coming, value: count(data.coming) },
+    ...(e.signup.spots != null ? [{ key: 'left', label: W.spotsLeft, value: count(signupSpotsLeft(e.signup.spots, data.coming)!) }] : []),
+    closedEarly ? { key: 'closes', label: W.closedEarlyLabel, value: W.closedEarly }
+      : { key: 'closes', label: taking ? W.closes : W.closedFigure, value: day(signupByDay(e)) },
+  ];
+  const passed = today > e.endsOn;
+  // The removal's record only while nothing newer is on the list: sign-ups taken after a put-back have their own date.
+  const removed = data.signups.length === 0 ? data.removed : null;
+  const cleanUp = removed
+    ? W.removed(removed.count, day(removed.on))
+    : (passed || e.cancelledAt) && data.signups.length > 0 ? W.removeOn(formatShortWeekdayDate(signupsRemovedOn(e)), !!e.cancelledAt) : null;
+
+  const exportOrg = currentOrg?.slug;
+  const rows = exportPersonRows(data, day);
+  async function exportWithHealth() {
+    setExportError(null);
+    const r = await fetchHealth(slug, e.id).catch(() => null);
+    if (!r?.ok) { const failed = STAFF_FORM_WORDS.healthExportFailed; setExportError(r ? refusalText(r.data, failed) : failed); return; }
+    await exportEventXlsx(e.name, exportOrg, data!, exportPersonRows(data!, day, r.data.health), true, true);
+  }
+
+  return (
+    <ClubSection title={W.title}
+      actions={(
+        <ExportMenu
+          formats={['xlsx', 'csv', 'pdf']}
+          onExportXLSX={() => exportEventXlsx(e.name, exportOrg, data, rows, false, false)}
+          onExportCSV={() => exportEventCsv(exportOrg, data, rows)}
+          onExportPDF={() => exportEventPdf(e.name, exportOrg, currentOrg?.name, slug, rows)}
+          pdfFeatureKey="league_exports"
+          hasSensitiveOption
+          sensitiveOptionLabel="Excel with contact details"
+          onExportXLSXWithSensitive={() => exportEventXlsx(e.name, exportOrg, data, rows, true, false)}
+          // Only for someone who also opens Registrations, and only when the form asks a health question.
+          extraSensitiveOption={data.health.asked && data.health.readable ? {
+            label: STAFF_FORM_WORDS.healthExport, hint: STAFF_FORM_WORDS.healthExportHint, onExport: exportWithHealth,
+          } : undefined}
+          planId={currentOrg?.planId}
+          disabled={rows.length === 0}
+        />
+      )}>
+      {exportError && <p className={css.fieldError} role="alert">{exportError}</p>}
+      <div className={`${repKit.deskOnly} ${wc.band}`}><JoinedBand across label={W.title} tiles={tiles} /></div>
+      <div className={`${repKit.phoneOnly} ${wc.band}`}>
+        <ClubRowList label={W.title}>
+          {tiles.map(t => <ClubRow key={t.key} title={t.label} trail={<span className={wc.figure}>{t.value}</span>} />)}
+        </ClubRowList>
+      </div>
+
+      {coming.length === 0 ? (removed ? null : <p className={wc.empty}>{W.empty}</p>) : isPhone ? (
+        <ClubRowList label={W.title}>
+          {coming.map(s => (
+            <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog"
+              title={s.contactName} caption={W.phoneSub(comingPeople(s).length, day(s.createdAt))}
+              trail={<span className={wc.figure}>{count(comingPeople(s).length)}</span>} chevron />
+          ))}
+        </ClubRowList>
+      ) : (
+        <div className={repKit.tableFrame}>
+          <table className={repKit.table}>
+            <thead>
+              <tr>
+                <th scope="col">{W.cols.signup}</th>
+                <th scope="col" className={repKit.num} style={{ width: '1%' }}>{W.cols.people}</th>
+                <th scope="col" style={{ width: '1%' }}>{W.cols.signedUp}</th>
+                {cols.map(q => <th key={q.id} scope="col">{q.label}</th>)}
+                <th scope="col" className={repKit.go}><span className={repKit.srOnly}>Open</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {coming.map(s => (
+                <tr key={s.id} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; setOpen(s); }}>
+                  <td>
+                    <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog"
+                      onClick={ev => { ev.stopPropagation(); setOpen(s); }}>{s.contactName}</button>
+                    <span className={wc.names}>{namesLine(comingPeople(s))}</span>
+                  </td>
+                  <td className={repKit.num}>{count(comingPeople(s).length)}</td>
+                  <td className={wc.nowrap}>{day(s.createdAt)}</td>
+                  {cols.map(q => <td key={q.id} className={wc.answer}>{answerCell(q, s)}</td>)}
+                  <td className={repKit.go}><span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {notComing.length > 0 && (
+        <div className={wc.fold}>
+          <button type="button" className={wc.foldButton} aria-expanded={foldOpen} onClick={() => setFoldOpen(o => !o)}>
+            <ChevronRight size={14} aria-hidden className={foldOpen ? wc.foldOpen : undefined} /> {W.cantCome(notComing.length)}
+          </button>
+          {foldOpen && (
+            <ClubRowList label={W.cantCome(notComing.length)}>
+              {notComing.map(s => (
+                <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog" title={s.contactName}
+                  caption={`${namesLine(s.people)}${s.endedAt ? `. ${W.cantComeSince(day(s.endedAt))}` : ''}`} chevron />
+              ))}
+            </ClubRowList>
+          )}
+        </div>
+      )}
+      {data.health.asked && <p className={wc.note}>{data.health.readable ? W.healthNote : W.healthNoteClosed}</p>}
+      {cleanUp && <p className={wc.note}>{cleanUp}</p>}
+
+      {open && (
+        <SignupWindow slug={slug} event={e} signup={open} data={data} onClose={() => setOpen(null)}
+          onDone={text => { setOpen(null); onSaid(text); onChanged(); }} />
+      )}
+    </ClubSection>
+  );
+}
+
+/** A sign-up's window (drawing tab 7): each person, the contact, the answers; Send the link again and Take off the list. */
+function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
+  slug: string; event: ClubEvent; signup: ClubSignup; data: WhosComingData; onClose: () => void; onDone: (text: string) => void;
+}) {
+  const WW = W.window;
+  const [health, setHealth] = useState<Record<string, string> | null>(null);
+  const [healthFailed, setHealthFailed] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const readHealth = useCallback(async () => {
+    // A "Can't come anymore" sign-up shows no answers (they went when it ended).
+    if (s.state !== 'coming' || !data.health.asked || !data.health.readable) return;
+    const r = await fetchHealth(slug, e.id, s.id).catch(() => null);
+    if (!r?.ok) { setHealthFailed(true); return; }
+    setHealth(r.data.health[s.id] ?? {});
+  }, [data.health, e.id, slug, s.id, s.state]);
+  useDeferredLoad(true, readHealth);
+
+  async function act(what: 'take_off' | 'send_again') {
+    if (busy) return;
+    setBusy(true); setError(null);
+    try {
+      const r = await moneyFetch<{ ok?: true; error?: string }>(eventsApi(slug, `/${e.id}/signups/${s.id}`), jsonInit('POST', { act: what }));
+      if (r.ok) { onDone(what === 'send_again' ? W.say.sentAgain(s.contactEmail) : W.say.tookOff); return; }
+      setError(refusalText(r.data, EVENTS_WORDS.say.failed));
+    } catch {
+      setError(EVENTS_WORDS.say.failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const answerOf = (q: WhosComingData['questions'][number], person: number | null): string => {
+    const key = answerKey(person, q.id);
+    if (!q.health) return s.answers[key] ?? WW.noAnswer;
+    if (!data.health.readable) return WW.healthHidden;
+    if (healthFailed) return W.say.healthFailed;
+    return health == null ? WW.healthLoading : health[key] ?? WW.noAnswer;
+  };
+  const per = data.questions.filter(q => q.asked === 'per_subject');
+  const once = data.questions.filter(q => q.asked === 'once');
+  const canSendAgain = !signupSendAgainRefusal(e, s.state, tournamentToday());
+
+  if (asking) {
+    return (
+      <KitDialog kind="question" busy={busy} onClose={() => { setAsking(false); setError(null); }} title={WW.takeOffAsk(s.contactName)}
+        footer={(
+          <>
+            <DialogCancel>{WW.keep}</DialogCancel>
+            <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void act('take_off')}>{WW.takeOffGo}</button>
+          </>
+        )}>
+        <p className={css.askMeta}>{namesLine(s.people)}</p>
+        <p className={css.askBody}>{WW.takeOffBody(s.state === 'coming' && e.signup.spots != null)}</p>
+        {error && <p className={css.fieldError} role="alert">{error}</p>}
+      </KitDialog>
+    );
+  }
+  return (
+    <KitDialog kind="form" record size="medium" eyebrow={WW.eyebrow} title={s.contactName} onClose={onClose} busy={busy}
+      footerStart={error ? <p className={css.fieldError} role="alert">{error}</p> : canSendAgain ? <p className={css.factSub}>{WW.sendAgainHint(s.contactEmail)}</p> : undefined}
+      footer={(
+        <>
+          <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setAsking(true)}>{WW.takeOff}</button>
+          {canSendAgain
+            ? <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void act('send_again')}>{WW.sendAgain}</button>
+            : <DialogCancel>{WW.close}</DialogCancel>}
+        </>
+      )}>
+      <dl className={css.facts}>
+        <dt>{WW.people}</dt>
+        <dd>{s.people.map(p => (
+          <span key={p.position} className={css.factLine}>
+            {p.firstName} {p.lastName}
+            <span className={css.factSub}>{p.child ? WW.child : WW.adult}{!p.coming || s.state !== 'coming' ? `, ${WW.notComing.toLowerCase()}` : ''}</span>
+          </span>
+        ))}</dd>
+        <dt>{WW.contact}</dt>
+        <dd>{s.contactName}<span className={css.factSub}>{s.contactEmail}</span></dd>
+        <dt>{WW.signedUp}</dt>
+        <dd>{formatShortWeekdayDate(orgDayKey(s.createdAt))}</dd>
+        <dt>{WW.reference}</dt>
+        <dd>{s.ref}</dd>
+      </dl>
+      {s.state === 'coming' && (per.length > 0 || once.length > 0) && (
+        <dl className={`${css.facts} ${wc.answers}`}>
+          {[...comingPeople(s).flatMap(p => per.map(q => ({ q, person: p.position as number | null, who: p.firstName }))),
+            ...once.map(q => ({ q, person: null as number | null, who: WW.forSignup as string }))].map(a => (
+            <div key={`${a.person ?? 'once'}.${a.q.id}`} className={wc.pair}>
+              <dt>{a.q.label}<span className={css.factSub}>{a.who}</span></dt>
+              <dd className={a.q.health && !data.health.readable ? wc.hidden : undefined}>{answerOf(a.q, a.person)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </KitDialog>
+  );
+}
+
+// ─── The files (house league's menu; a health answer only in the logged opt-in file) ──────────────────────────────────────
+
+function fileCols(data: WhosComingData, withHealth: boolean): ExportColumnDef[] {
+  return [
+    { label: 'First Name', key: 'firstName', format: 'text' },
+    { label: 'Last Name', key: 'lastName', format: 'text' },
+    { label: 'Adult or Child', key: 'adultOrChild', format: 'text' },
+    { label: 'Sign-up', key: 'signup', format: 'text' },
+    { label: 'Contact Email', key: 'contactEmail', format: 'text', sensitive: true },
+    { label: 'Signed Up', key: 'signedUp', format: 'text' },
+    { label: 'Reference', key: 'reference', format: 'text' },
+    // A health column is sensitive, and is in no file but the one that asked for health answers.
+    ...data.questions.filter(q => withHealth || !q.health)
+      .map(q => ({ label: q.label, key: `a:${q.id}`, format: 'text' as const, ...(q.health ? { sensitive: true } : {}) })),
+  ];
+}
+
+async function exportEventXlsx(eventName: string, org: string | undefined, data: WhosComingData, rows: Record<string, string>[], withContacts: boolean, withHealth: boolean) {
+  if (!rows.length) return;
+  const cols = fileCols(data, withHealth);
+  const dataset = withHealth ? 'event-sign-ups-with-health-answers' : withContacts ? 'event-sign-ups-with-contacts' : 'event-sign-ups';
+  await downloadXLSX(buildFilename({ org, dataset, scope: eventName }, 'xlsx'),
+    serializeHeaders(cols, withContacts), serializeRows(rows, cols, withContacts), 'Sign-ups');
+}
+
+function exportEventCsv(org: string | undefined, data: WhosComingData, rows: Record<string, string>[]) {
+  const cols = fileCols(data, false);
+  // Every cell formula-safe: the names and answers come from a public form (lib/export/formula-safe.ts).
+  downloadCSVBlob(buildFilename({ org, dataset: 'event-sign-ups' }, 'csv'),
+    generateCSV(formulaSafeRow(serializeHeaders(cols)), serializeRows(rows, cols).map(formulaSafeRow)));
+}
+
+/** The list on paper: names, Adult or Child, the sign-up and its day. No contact, no answer (it gets left on a table). */
+async function exportEventPdf(eventName: string, org: string | undefined, orgName: string | undefined, slug: string, rows: Record<string, string>[]) {
+  if (!rows.length) return;
+  const settings = { ...DEFAULT_PDF_SETTINGS, ...((await fetchResolvedPdfSettings(`/api/admin/org/pdf-settings?orgSlug=${encodeURIComponent(slug)}&resolve=1`)) ?? {}) };
+  const cols: ExportColumnDef[] = [
+    { label: 'Name', key: 'name', format: 'text' },
+    { label: 'Adult or Child', key: 'adultOrChild', format: 'text' },
+    { label: 'Sign-up', key: 'signup', format: 'text' },
+    { label: 'Signed Up', key: 'signedUp', format: 'text' },
+  ];
+  const pdfRows = rows.map(r => [`${r.firstName} ${r.lastName}`, r.adultOrChild, r.signup, r.signedUp]);
+  await downloadPDF(buildFilename({ org, dataset: 'event-sign-ups', scope: eventName }, 'pdf'), W.title,
+    // dot-join-ok: a PDF's quiet subtitle, two items (the registrations file's own form).
+    [eventName, `${count(rows.length)} ${rows.length === 1 ? 'person' : 'people'}`].join('  ·  '),
+    serializeHeaders(cols), pdfRows, settings, { identity: orgName });
+}

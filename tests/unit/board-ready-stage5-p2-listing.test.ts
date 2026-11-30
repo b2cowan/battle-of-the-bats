@@ -217,7 +217,14 @@ describe('E12 — who it reaches', () => {
       'app/api/public/events/[orgSlug]/[eventSlug]/sign-up/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/route.ts',
     ]);
+    // Part 3 Session 3B (E5): the club home's Open now and the tournament host card read the events through the door too, from
+    // the one loader both share. Exactly these libs, and the door decides each row by the event page's own box.
+    const libDoorUsers = walk('lib').filter(f => /\.ts$/.test(f) && f !== 'lib/club-event-public-server.ts' && /from '(@\/lib|\.)\/club-event-public-server'/.test(code(f))).sort();
+    assert.deepEqual(libDoorUsers, ['lib/club-home-data.ts']);
     const door = code('lib/club-event-public-server.ts');
+    assert.match(door, /return box\.kind === 'open' \? \[/, 'an Open now row is an OPEN sign-up box only: full, closed and cancelled leave it');
+    assert.match(code('lib/club-events-server.ts'), /export async function readSignupEvents\(org: Organization, today: string\)[^]*?if \(publicClubRefusal\(org, 'events'\)\) return \[\];[^]*?eventReaches\(\{ shownTo: event\.shown_to \}, 'public'\)/,
+      'Open now\'s read asks the page rule and the public audience itself');
     assert.match(door, /readListedEvents\(org\.id, \{ kind: 'league', seasonId, divisionId \}, 'public'\)/, 'the season row is the families\' read, public audience');
     assert.match(door, /if \(publicClubRefusal\(org, 'events'\)\) return \[\];/, 'the season row asks the club\'s page rule first');
     for (const f of ['lib/public-team-schedule.ts', 'lib/club-games-read.ts', 'lib/league-game-changes-server.ts', 'lib/team-two-pages-server.ts', 'lib/family-view.ts']) {

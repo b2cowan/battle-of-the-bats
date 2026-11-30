@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { forwardToOwnAddress } from '@/lib/club-forward';
 import { clubPageMetadata, getClubSiteContent } from '@/lib/club-page-meta';
 import { orgLinks } from '@/lib/org-links';
+import { getOrgPrivacyPolicyHref } from '@/lib/privacy-policy';
 import { readEventSignupMine } from '@/lib/club-event-public-server';
-import { EVENT_SIGNUP_WORDS as SW, eventStartsAt, signupTakesChanges, signupWhenLine } from '@/lib/club-event-signup';
+import { EVENT_SIGNUP_WORDS as SW, familyCanEnd, signupTakesChanges, signupWhenLine } from '@/lib/club-event-signup';
 import { eventPagePath } from '@/lib/club-event-public';
 import PublicPage from '@/components/public/PublicPage';
 import kit from '@/components/public/ClubKit.module.css';
@@ -45,17 +46,17 @@ export default async function YourEventSignupPage({ params }: Params) {
   const { org, event, mine, box, form } = found;
   const href = await orgLinks(orgSlug);
   const site = await getClubSiteContent(org.id);
-  const started = new Date().toISOString() >= eventStartsAt(event);
   return (
     <PublicPage frame="club" width="form">
       <YourEventSignup
         clubName={org.name} eventName={event.name} whenShort={signupWhenLine(event)} contactEmail={site?.contactEmail ?? null}
         mine={mine.signup} questions={form.questions} stamp={form.stamp}
         canChange={signupTakesChanges(event)}
-        canEnd={!started && !event.cancelledAt}
+        canEnd={familyCanEnd(event)}
         cancelled={!!event.cancelledAt}
         signUpHref={box.kind === 'open' ? href(`${eventPagePath(eventSlug)}/sign-up`) : null}
         eventHref={href(eventPagePath(eventSlug))}
+        privacyHref={getOrgPrivacyPolicyHref(org)}
         apiUrl={`/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/your-sign-up/${encodeURIComponent(token)}`}
       />
     </PublicPage>

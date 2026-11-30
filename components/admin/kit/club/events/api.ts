@@ -79,7 +79,7 @@ export function useClubEvent(eventId: string) {
 
 export type EventSent = { ok: true; event: ClubEvent | null; letGo: string | null } | { ok: false; status: number; error: string; fieldErrors: EventFieldErrors };
 
-export async function sendEvent(url: string, method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', body?: ClubEventDraft | (ClubEventDraft & { slotIds: string[]; listing: EventListing }) | { take: string[] } | { letGo: string[] } | { cancelled: boolean }, signal?: AbortSignal): Promise<EventSent> {
+export async function sendEvent(url: string, method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', body?: ClubEventDraft | (ClubEventDraft & { slotIds: string[]; listing: EventListing }) | { take: string[] } | { letGo: string[] }, signal?: AbortSignal): Promise<EventSent> {
   try {
     const init = body === undefined ? { method } : jsonInit(method, body);
     const r = await moneyFetch<{ event?: ClubEvent; fieldErrors?: EventFieldErrors; letGo?: string | null }>(url, { ...init, signal });
@@ -88,6 +88,19 @@ export async function sendEvent(url: string, method: 'POST' | 'PATCH' | 'PUT' | 
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e;
     return { ok: false, status: 0, error: W.say.failed, fieldErrors: {} };
+  }
+}
+
+/** Cancel, or put it back (ruling 11): what was emailed (`notices`, null when nobody was to be told), or that the emails
+ *  didn't go; or the refusal's words. */
+export async function sendCancel(slug: string, eventId: string, cancelled: boolean):
+  Promise<{ ok: true; notices: { sent: number; failed: number } | null; noticesFailed: boolean } | { ok: false; error: string }> {
+  try {
+    const r = await moneyFetch<{ notices?: { sent: number; failed: number } | null; noticesFailed?: boolean }>(
+      eventsApi(slug, `/${eventId}/cancel`), jsonInit('POST', { cancelled }));
+    return r.ok ? { ok: true, notices: r.data.notices ?? null, noticesFailed: !!r.data.noticesFailed } : { ok: false, error: refusalText(r.data, W.say.failed) };
+  } catch {
+    return { ok: false, error: W.say.failed };
   }
 }
 

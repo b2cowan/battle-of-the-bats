@@ -1,0 +1,35 @@
+import { NextResponse } from 'next/server';
+import { withObservability, captureAndJson } from '@/lib/observability';
+import { isUuid } from '@/lib/utils';
+import { requireEvents } from '@/lib/club-events-auth';
+import { readsEventHealth } from '@/lib/club-events-place';
+import { readClubEvent } from '@/lib/club-events-server';
+import { readWhosComing } from '@/lib/club-event-signup-server';
+import { EVENTS_WORDS as W } from '@/lib/club-events-words';
+
+/**
+ * WHO'S COMING (Board Ready Stage 5 Part 3 Session 3B; ruling 5, drawing tab 7). Anyone who opens Events.
+ * GET — the people coming, the club's questions, and every sign-up that still has names (coming and Can't come anymore),
+ *       with the contact, the people and the club's own answers that aren't about health. A health answer is NEVER here:
+ *       `health.readable` says whether this person may open them (Events and Registrations), through `./health`.
+ */
+export const dynamic = 'force-dynamic';
+
+type Params = { params: Promise<{ eventId: string }> };
+
+export const GET = withObservability(async (req: Request, { params }: Params) => {
+  const gate = await requireEvents(req);
+  if ('failure' in gate) return gate.failure;
+  const { eventId } = await params;
+  const notFound = () => NextResponse.json({ error: W.say.notFound, code: 'not_found' }, { status: 404 });
+  if (!isUuid(eventId)) return notFound();
+  try {
+    const { ctx } = gate;
+    const event = await readClubEvent(ctx.org.id, eventId);
+    if (!event) return notFound();
+    const whosComing = await readWhosComing(event, readsEventHealth({ role: ctx.role, capabilities: ctx.capabilities }, ctx.org));
+    return NextResponse.json({ whosComing }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch (err) {
+    return captureAndJson(err, { error: W.list.loadFailed, code: 'load_failed' }, 500);
+  }
+}, { route: '/api/admin/events/[eventId]/signups' });

@@ -8,6 +8,9 @@
  * and the empty state, which ruling 7 wrote for the day Events opens (Part 3).
  */
 import type { ClubEventKind, ClubEventShownTo } from './club-events';
+import { possessive } from './utils';
+
+const count = (n: number) => n.toLocaleString('en-CA');
 
 export const EVENTS_WORDS = {
   place: 'Events',
@@ -51,6 +54,8 @@ export const EVENTS_WORDS = {
     // /marketing 2026-11-27: quoted, so any name reads as a name (the house form, club-form-words' "Delete “{label}”?").
     deleteAsk: (name: string) => `Delete “${name}”?`,
     deleteBody: 'It comes off your events list for good.',
+    // Carried from 3A (/legal): an event with sign-ups says they go with it (mig 569 removes them at once).
+    deleteBodySignups: 'It comes off your events list for good, and its sign-ups go with it. No email is sent.', // (not drawn)
     keep: 'Keep it',
     deleteGo: 'Delete the event',
     // Part 2 (Session 1 drawing, tab 7; ruling 11): Cancel beside Delete.
@@ -59,10 +64,25 @@ export const EVENTS_WORDS = {
     cancel: 'Cancel this event',
     cancelAsk: (name: string) => `Cancel “${name}”?`,
     /** The ask's body: what stays, what opens up (the field time's words only when it holds some). */
-    cancelBody: (field: string | null) =>
-      `It stays on your events list and calendar marked Cancelled${field ? `, and its field time on ${field} opens up` : ''}. Nobody is emailed.`,
+    // "Nobody is emailed." only while nobody is signed up: ruling 11 (Part 3) emails each sign-up still coming.
+    cancelBody: (field: string | null, emailed = false) =>
+      `It stays on your events list and calendar marked Cancelled${field ? `, and its field time on ${field} opens up` : ''}.${emailed ? '' : ' Nobody is emailed.'}`,
     /** (not drawn) The ask when the event holds time on several fields. */
-    cancelBodySeveral: 'It stays on your events list and calendar marked Cancelled, and its field time opens up. Nobody is emailed.',
+    cancelBodySeveral: (emailed = false) => `It stays on your events list and calendar marked Cancelled, and its field time opens up.${emailed ? '' : ' Nobody is emailed.'}`,
+    /** Ruling 11 (drawn in ask 11): the cancel's count, when people are signed up. */
+    cancelSignups: (n: number) => `${count(n)} ${n === 1 ? 'person is' : 'people are'} signed up. Each sign-up gets one email that it’s cancelled.`,
+    /** Ruling 11: what went, after a cancel or a put-back that emailed ("Sent to 84. 2 couldn’t be sent."). */
+    sentTo: (sent: number, failed: number) => `Sent to ${count(sent)}.${failed ? ` ${count(failed)} couldn’t be sent.` : ''}`,
+    /** Ruling 11: Put it back asks first when it emails, or when the clean-up already removed the sign-ups. (not drawn) */
+    putBackAsk: (name: string) => `Put “${name}” back?`,
+    putBackBody: (n: number) => `${count(n)} ${n === 1 ? 'person is' : 'people are'} signed up. Each sign-up gets one email that it’s back on.`, // (not drawn)
+    /** While the count isn't read yet (or couldn't be): the cancel and put-back questions still say who is emailed. */
+    cancelSignupsUncounted: 'Anyone signed up gets one email that it’s cancelled.', // (not drawn)
+    putBackUncounted: 'Anyone signed up gets one email that it’s back on.', // (not drawn)
+    /** Session 3 call 2 (ruled 2026-11-29), word for word. */
+    putBackRemoved: (day: string) => `The sign-ups were removed on ${day}. Putting it back brings back the event only.`,
+    putBackGo: 'Put it back',
+    noticesFailed: 'The emails to the people signed up didn’t go. Tell them another way.', // (not drawn)
     cancelGo: 'Cancel the event',
     cancelled: 'Cancelled',
     /** The notice on a cancelled event's page, with its door. */
@@ -115,7 +135,8 @@ export const EVENTS_WORDS = {
     spots: 'Spots',
     spotsHint: 'Leave blank for no limit. Counts people.',
     closesOn: 'Sign up by',
-    closesOnHint: 'Leave blank to close when the event starts.',
+    // 3B question 2 (ruled A): an all-day event takes sign-ups through its first day.
+    closesOnHint: 'Leave blank to close when the event starts. An all-day event takes sign-ups through its first day.', // (not drawn)
     signupHint: 'Each person is asked for a name and whether they’re an adult or a child. Add your own questions on the event’s page after you add it.',
     /** The footer's line beside Add event while the tick is on. */
     taking: (spots: number | null) => (spots == null ? 'Taking sign-ups' : `Taking sign-ups, ${spots.toLocaleString('en-CA')} ${spots === 1 ? 'spot' : 'spots'}`),
@@ -144,6 +165,65 @@ export const EVENTS_WORDS = {
     health: 'health',
     editQuestions: 'Edit questions',
   },
+  /** Part 3 Session 3B (drawing tab 7, rulings 5 and 6): Who's coming, its export, and a sign-up's window. */
+  whosComing: {
+    title: 'Who’s coming',
+    coming: 'Coming',
+    spotsLeft: 'Spots left',
+    closes: 'Sign-ups close',
+    closedFigure: 'Sign-ups closed', // (not drawn) the figure's label once the closing time has passed
+    /** The same figure when sign-ups stopped before that time (cancelled, or the tick taken off): no day to name. */
+    closedEarlyLabel: 'Sign-ups', // (not drawn)
+    closedEarly: 'Closed', // (not drawn)
+    cols: { signup: 'Sign-up', people: 'People', signedUp: 'Signed up' },
+    /** The names line under the contact (drawing tab 7): first names, adults then children. */
+    names: (adults: readonly string[], children: readonly string[]) => [
+      adults.length ? `${adults.join(', ')} (${adults.length === 1 ? 'adult' : 'adults'})` : '',
+      children.length ? `${children.join(', ')} (${children.length === 1 ? 'child' : 'children'})` : '',
+    ].filter(Boolean).join(', '),
+    /** The phone's row line: "2 people, Apr 9". */
+    phoneSub: (n: number, day: string) => `${count(n)} ${n === 1 ? 'person' : 'people'}, ${day}`,
+    cantCome: (n: number) => `Can’t come anymore (${count(n)})`,
+    cantComeSince: (day: string) => `Said so on ${day}`, // (not drawn)
+    empty: 'No one is signed up.', // (not drawn)
+    healthNote: 'Health answers aren’t in this list. They open from each sign-up, and only the export that says so carries them.',
+    healthNoteClosed: 'Health answers aren’t in this list. People who also open Registrations can read them.', // (not drawn)
+    /** Ruling 6 (drawing tab 8), once the event has passed (or was cancelled: its clock is 30 days). */
+    removeOn: (day: string, cancelled: boolean) => `Sign-ups are removed on ${day}, ${cancelled ? '30 days after the cancel' : '90 days after the event'}. Export them before then if you need them.`,
+    removed: (n: number, day: string) => `${count(n)} ${n === 1 ? 'person' : 'people'} signed up. Their sign-ups were removed on ${day}.`,
+    window: {
+      eyebrow: 'Sign-up', // (not drawn)
+      people: 'People', // (not drawn)
+      adult: 'Adult',
+      child: 'Child',
+      notComing: 'Not coming', // (not drawn) a person who came off in Change your answers
+      contact: 'Contact', // (not drawn)
+      reference: 'Reference', // (not drawn)
+      signedUp: 'Signed up',
+      answers: 'Answers', // (not drawn)
+      forSignup: 'For the sign-up', // (not drawn) the Once per sign-up answers' heading
+      noAnswer: 'No answer', // (not drawn)
+      healthHidden: 'A health answer. People who open Registrations can read it.',
+      healthLoading: 'Loading the health answers…', // (not drawn)
+      sendAgain: 'Send the link again',
+      sendAgainHint: (email: string) => `The same sign-up link, to ${email}.`, // (not drawn)
+      takeOff: 'Take off the list',
+      takeOffAsk: (name: string) => `Take ${possessive(name)} sign-up off the list?`, // (not drawn)
+      takeOffBody: (opensSpots: boolean) => `Their names and answers are removed now${opensSpots ? ' and their spots open up' : ''}. No email is sent; their sign-up link says you took it off the list.`, // (not drawn)
+      keep: 'Keep it',
+      takeOffGo: 'Take it off the list', // (not drawn)
+      close: 'Close',
+    },
+    say: {
+      gone: 'This sign-up isn’t here any more.', // (not drawn)
+      linkStopped: 'This sign-up’s link stopped working 30 days after the event, so there’s nothing to send.', // (not drawn)
+      cancelledNothing: 'This event is cancelled, so the sign-up email isn’t sent again.', // (not drawn)
+      notSent: 'The email didn’t go. Try again.', // (not drawn)
+      sentAgain: (email: string) => `Sent the sign-up link again to ${email}.`, // (not drawn)
+      tookOff: 'Taken off the list.', // (not drawn)
+      healthFailed: 'The health answers didn’t load. Try again.', // (not drawn)
+    },
+  },
   toast: { added: 'Event added.', deleted: 'Event deleted.', cancelled: 'Event cancelled.', putBack: 'Event put back.' },
   check: {
     name: 'Name the event.', // (not drawn)
@@ -164,7 +244,9 @@ export const EVENTS_WORDS = {
     spots: 'Enter a number of spots from 1 to 5,000, or leave it blank.', // (not drawn)
     closesOn: 'Choose a day, or leave it blank.', // (not drawn)
     closesOnAfter: 'Sign up by needs to be on or before the event’s first day.', // (not drawn)
-    peopleSignedUp: 'People are signed up. Close the sign-up first.',
+    // 3B question 1 (ruled A 2026-11-29): the rule stays; the words say why, with the count. Cancelling doesn't unblock the
+    // switch (mig 569), so since 2026-11-30 (ruled) the words name only what does.
+    peopleSignedUp: (n: number) => `${count(n)} ${n === 1 ? 'person is' : 'people are'} signed up, so this event stays Everyone. Take the sign-ups off the list first.`,
     spotsBelow: (n: number) => `${n.toLocaleString('en-CA')} ${n === 1 ? 'person is' : 'people are'} signed up already. Spots can’t go below ${n.toLocaleString('en-CA')}.`,
   },
   say: {

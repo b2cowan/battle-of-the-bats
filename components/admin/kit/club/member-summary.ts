@@ -97,9 +97,10 @@ const GAINS: Partial<Record<Capability, (org: string) => string>> = {
   // answer for — so the grant says the offer rule, every time. The last clause is /legal's re-check wording (owner ruled
   // 2026-11-22, walk §560 call C1): the four reasons Part 2's offer window allows, never a stricter rule than the law.
   module_sponsorships: org => `every sponsor’s contact details and the ${possessive(org)} sponsorship deals and payments, and can send offers in the ${possessive(org)} name. Give this only to someone who will send an offer only to a business that has paid the ${org} in the last two years, asked about sponsoring in the last six months, or gave or published its address for business use`,
-  // Board Ready Stage 5 Part 1: the club's own events (none holds contact details, money or email). /legal 2026-11-27: the grant
-  // also lets them add a venue to the club-wide Venue library from the event window, so it says so.
-  module_events: org => `the ${possessive(org)} events, and can add, change and delete them and add a venue to the Venue library`,
+  // Board Ready Stage 5 Part 1: the club's own events. /legal 2026-11-27: the grant also lets them add a venue to the club-wide
+  // Venue library from the event window, so it says so. Part 3 Session 3B (carried from 3A, /legal): an event's sign-ups hold
+  // families' names and contact emails, which they now see.
+  module_events: org => `the ${possessive(org)} events, and can add, change and delete them, add a venue to the Venue library and see who has signed up`,
 };
 
 /**

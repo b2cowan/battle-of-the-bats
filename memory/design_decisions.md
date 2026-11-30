@@ -18,6 +18,15 @@ held a pinned row (the 2026-10-09 rule: a pinned row must earn its height). Depa
 which drew the act in the body.
 **Applies to:** `components/admin/kit/club/photos/ClubPhotoWindows.tsx` (`PhotoWindow`).
 
+### 2026-11-29 — THE EVENT PAGE'S FACTS SIT ON ONE BASELINE; ITS COPY LINK IS THE PORTAL'S SECONDARY BUTTON (owner: "yes, make those changes")
+**Decision:** On a club event's page, a fact's label aligns to its value's first baseline (the label is a step smaller, so
+top-aligned it rode high). "Copy link" is `btn btn-outline` at the admin's control height, kept from stretching its row;
+at 768 and below it is the copy symbol alone (44px, a tick once copied) beside the address. The address takes the other
+values' weight.
+**Rationale:** The 44px phone floor applied at every width pushed the address well below its label; the grey `btn-ghost`
+is not the portal's secondary button; a bold address competed with the card's title.
+**Applies to:** the club admin event page (both its cards share the facts layout).
+
 ### 2026-11-29 — THE CONTACT CARD SAYS WHERE REPLIES GO; "WON'T REACH YOU" IN THE WARN TONE (Public tournament pages Ask 12, Part 3; /design on the build)
 **Decision:** Under Event settings → Contact's "Contact member", one line says where replies to the tournament's emails go,
 live with "Communication with coaches": the kit's quiet hint (`ck.hint`) while replies reach someone ("…come here", or
@@ -31,6 +40,18 @@ including the two no-contact emails (the declined email ends on its foot with no
 **Seen, not changed:** the drawing's accepted email shows a "See your team's schedule, status and updates in your
 Coaches Portal" line the builder has not had since before this work: RULED 2026-11-29 the drawing is wrong, no line
 added. A free event's plain card has no foot line, as drawing tab 4 shows.
+
+### 2026-11-29 — A CANCELLED CLUB EVENT'S NOTICE IS THE SHARED CALLOUT (owner, "yes, make the change", from a screenshot of the cancelled event's page)
+
+**Decision:** The notice is the kit's Callout: white with an olive edge, "Put it back" an outline button at its right end (under the words on a phone). Same words and behaviour. The button replaces the text link on drawing tab 7.
+**Rationale:** The page's own one-off style had lost the drawn olive edge and read as an empty content card. Olive because the club cancelled on purpose and nothing is wrong. A notice's one action sits at the right end (owner, 2026-10-12, §294).
+**Applies to:** the club admin event page.
+
+### 2026-11-29 — A CANCELLED CLUB EVENT'S ROW ON THE EVENTS LIST IS THE CALLED-OFF ROW (owner, "yes, go ahead", from walk §589 step E4)
+
+**Decision:** The row is dimmed, the name struck through, "Cancelled" the grey chip before "Club staff". Upcoming and past alike.
+**Rationale:** Cancel was ruled "struck through" on the Events list and the calendar (Part 2 ask 11); the build gave the list only a plain grey word. Other club lists already draw a cancelled booking this way (standard §11 C9).
+**Applies to:** the club admin Events list.
 
 ### 2026-11-28 — GENERATE GAMES, STEP 2: EACH TEAM PLAYS IS A SHORT LIST OF ROWS, NOT A DROPDOWN (owner, "go ahead", from a screenshot of the open dropdown; sketched in chat)
 

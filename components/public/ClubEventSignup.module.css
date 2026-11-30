@@ -80,6 +80,8 @@
 }
 .doors { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .doors :global(.btn) { min-height: 44px; }
+/* Change your answers' lone Cancel keeps the form's width and a full tap (it drew at 41px; /ux 390). */
+.cancelChange { min-height: 44px; }
 .small { margin: 0; font: 400 0.875rem/1.5 var(--club-text-face); color: var(--club-soft); }
 .ask { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
 .askTitle { margin: 0; font: 700 1.0625rem/1.3 var(--club-text-face); color: var(--club-text); }
