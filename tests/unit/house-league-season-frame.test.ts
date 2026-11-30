@@ -151,10 +151,11 @@ describe('2 · the frame is wired', () => {
     assert.doesNotMatch(readCode('lib/db.ts'), /insertLeagueEmailLog|from\('league_email_log'\)\.insert/);
     assert.doesNotMatch(readCode('lib/house-league-money-words.ts'), /REGS_EMAIL_WORDS|guardian\(s\)|Sent to \$\{pluralize\(sent, 'guardian'\)\}/);
     // The old log is read in one place only: the season history's "Earlier emails" (lib/families-emails-log.ts, via
-    // lib/db.ts's reader) — besides the season delete's own count.
+    // lib/db.ts's reader) — besides the season delete's own count, and the account check's list of the links that block an
+    // account delete (lib/member-account-keep.ts names the table; it counts a sender, never reads an email).
     const readers = filesUnder('app', '.ts').concat(filesUnder('app', '.tsx'), filesUnder('lib', '.ts'), filesUnder('components', '.tsx'))
       .filter(f => /league_email_log|getLeagueEmailLog/.test(readCode(f)));
-    assert.deepEqual(readers.sort(), ['lib/db.ts', 'lib/families-emails-log.ts']);
+    assert.deepEqual(readers.sort(), ['lib/db.ts', 'lib/families-emails-log.ts', 'lib/member-account-keep.ts']);
   });
   it('the season screens decide their controls through the gate, never a role list', () => {
     for (const f of [

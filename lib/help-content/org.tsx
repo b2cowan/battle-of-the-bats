@@ -324,13 +324,13 @@ const orgHelp: HelpPageContent = {
         {
           id: 'faq-member-removal-account',
           question: 'What happens to someone’s sign-in when I remove them from the club?',
-          answerText: 'Removing a member takes them out of your club. Their account is kept, so they can still sign in, when they belong to another organization, have a free Coaches Portal team, or are a connected parent in any club. Otherwise the account is permanently deleted and they need a new invitation to come back. The removal window says which applies before you confirm. A pending invitation is cancelled instead, in Manage: the person can no longer join with it and is not emailed, and their own account is not affected.',
+          answerText: 'Removing a member takes them out of your club. Their account is kept, so they can still sign in, when they belong to another organization, have a free Coaches Portal team, are a connected parent in any club, or are named on records as the person who did the work (such as a money entry, an uploaded document or a sent league email). When the account is kept, removing them doesn’t end any coaching: also take them off the team’s staff in Rep teams. Otherwise the account is permanently deleted and they need a new invitation to come back. The removal window says which applies before you confirm. A pending invitation is cancelled instead, in Manage: the person can no longer join with it and is not emailed, and their own account is not affected.',
           keywords: ['remove member', 'removing a member', 'delete account', 'account kept', 'sign in', 'parent', 'family connection', 'new invitation', 'another organization'],
           answer: (
             <>
               <p>Pressing <strong>Remove</strong> on a member opens a window that says what happens to their account before you confirm.</p>
               <ul>
-                <li><strong>The account is kept</strong> when the person belongs to another organization, has a free Coaches Portal team, or is a connected parent (a family connection to a child&rsquo;s team, in any club). They lose access to your club only, and a connected parent can still sign in to see their family.</li>
+                <li><strong>The account is kept</strong> when the person belongs to another organization, has a free Coaches Portal team, is a connected parent (a family connection to a child&rsquo;s team, in any club), or is named on records as the person who did the work (such as a money entry, an uploaded document or a sent league email), so those records keep showing who it was. They lose access to your club only, and a connected parent can still sign in to see their family. Removing them doesn&rsquo;t end any coaching: if they&rsquo;re on a team&rsquo;s staff, also take them off it in <strong>Rep teams</strong>.</li>
                 <li><strong>The account is deleted</strong> when it has no other use. They would need a new invitation to come back.</li>
               </ul>
               <p>If the window can&rsquo;t check, it says so and removes nothing; close it and try again.</p>

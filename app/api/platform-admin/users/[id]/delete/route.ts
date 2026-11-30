@@ -8,6 +8,7 @@ import {
 } from '@/lib/basic-coach-teams';
 import { withObservability } from '@/lib/observability';
 import { personAuditValue, personForAction, readReason, reasonRequired } from '@/lib/platform-person-action';
+import { accountHasRecords } from '@/lib/member-account-keep-server';
 
 /**
  * GET — free-coach deletion impact for the delete-confirmation window (informed consent). Unlike the
@@ -45,6 +46,25 @@ export const DELETE = withObservability(async (req: NextRequest,
   }
   const reason = readReason(body);
   if (!reason) return reasonRequired();
+
+  // Records naming this person block the delete in the database. Asked BEFORE the team cleanup below: that cleanup is
+  // permanent, and used to run and then leave the account standing when the delete failed.
+  let hasRecords: boolean;
+  try {
+    hasRecords = await accountHasRecords(id);
+  } catch (e) {
+    console.error('[platform-admin] delete-user refused: the record check failed', e);
+    return NextResponse.json(
+      { error: 'We couldn’t check this person’s records just now, so nothing was deleted. Try again.' },
+      { status: 503 },
+    );
+  }
+  if (hasRecords) {
+    return NextResponse.json(
+      { error: 'This person can’t be deleted: records such as money entries, documents or sent emails carry their name. Nothing was deleted.' },
+      { status: 409 },
+    );
+  }
 
   // J5-012: before deleting the auth user (which CASCADE-strips their basic_coach_team_users rows),
   // delete any Basic coach team they were the SOLE active member of — otherwise it becomes an

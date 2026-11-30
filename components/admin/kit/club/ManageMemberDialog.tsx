@@ -739,7 +739,13 @@ export default function ManageMemberDialog({
                 <p>This permanently deletes their account. They would need a new invitation to come back.</p>
               )}
               {impact.coachingAssignmentCount > 0 && (
-                <p>They hold {impact.coachingAssignmentCount} coaching assignment{impact.coachingAssignmentCount === 1 ? '' : 's'}, which {impact.coachingAssignmentCount === 1 ? 'is' : 'are'} lost.</p>
+                // Coaching goes only with the account: a kept account keeps its team staff places (review 2026-11-30).
+                <p>
+                  They hold {impact.coachingAssignmentCount} coaching assignment{impact.coachingAssignmentCount === 1 ? '' : 's'}
+                  {impact.accountKept
+                    ? '. Removing them here doesn’t end coaching. To end it on one of your teams, take them off that team’s staff in Rep teams.'
+                    : `, which ${impact.coachingAssignmentCount === 1 ? 'is' : 'are'} lost.`}
+                </p>
               )}
               {(impact.tournamentCount > 0 || impact.divisionCount > 0) && (
                 <p>

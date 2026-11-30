@@ -190,7 +190,8 @@ export const DELETE = withObservability(async (req: Request, { params }: Params)
   // Off-org presence = (a) membership in another organization, (b) an active free (Basic) Coaches
   // Portal (org-less, so invisible to (a) — a free-only coach once fell through to hard-delete), or
   // (c) a family connection: a parent signs in to see their child, and deleting the account orphaned
-  // the link (F-A5-10). One helper decides, shared with GET's wording (lib/member-account-keep.ts).
+  // the link (F-A5-10). Records naming them as who did it keep the account too: the database refuses that
+  // delete. One helper decides, shared with GET's wording (lib/member-account-keep.ts).
   // A count that fails to come back refuses the removal — it never reads as zero and deletes.
   let keep: Awaited<ReturnType<typeof readAccountKeepFacts>>;
   try {

@@ -1,10 +1,27 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { countActiveBasicCoachTeamMembershipsForUser } from './basic-coach-teams';
-import { accountKeptReason, isInvitationToOwnAccount, type AccountKeepFacts, type AccountKeptReason } from './member-account-keep';
+import {
+  ACCOUNT_GUARDED_LINKS, ACCOUNT_RECORD_LINKS, accountKeptReason, isInvitationToOwnAccount,
+  type AccountKeepFacts, type AccountKeptReason,
+} from './member-account-keep';
 
 /** The family-link statuses that no longer connect anyone (outside the live index, mig 445). */
 const ENDED_FAMILY_LINK_STATUSES = ['declined', 'revoked'] as const;
+
+/** Does any record that blocks an account's deletion name this one (5)? A read that can't answer THROWS. */
+export async function accountHasRecords(userId: string): Promise<boolean> {
+  const found = await Promise.all([...ACCOUNT_RECORD_LINKS, ...ACCOUNT_GUARDED_LINKS].map(async ([table, column]) => {
+    const { count, error } = await supabaseAdmin
+      .from(table)
+      .select(column, { count: 'exact', head: true })
+      .eq(column, userId);
+    if (error) throw error;
+    if (count == null) throw new Error(`account-keep record count unavailable: ${table}.${column}`);
+    return count > 0;
+  }));
+  return found.includes(true);
+}
 
 /**
  * The facts `accountKeptReason` decides on, for a member of `orgId` (lib/member-account-keep.ts holds the rule). Read by the
@@ -50,5 +67,7 @@ export async function readAccountKeepFacts(userId: string, orgId: string | null)
     familyLinkCount: familyLinks.count,
     invitedOwnAccount: thisRow.data ? isInvitationToOwnAccount(thisRow.data, authUser.data.user?.invited_at) : false,
   };
+  // Records are read only when nothing else keeps the account: that is the one case where the answer decides anything.
+  if (accountKeptReason(facts) === null) facts.hasRecords = await accountHasRecords(userId);
   return { ...facts, reason: accountKeptReason(facts) };
 }

@@ -2086,7 +2086,7 @@ const platformAdminHelp: HelpPageContent = {
       heading: 'How to delete a user',
       summary: 'Permanently remove a user account from FieldLogicHQ, including their auth record.',
       keywords: ['delete user', 'delete this person', 'remove user', 'gdpr', 'data deletion', 'user removal', 'account delete', 'person record', 'type their email'],
-      searchText: 'how do i delete a user delete this person remove user account permanently gdpr data deletion right to erasure people person record account tab end of the tab type their email to confirm why required free coaching teams they run alone are deleted too super admin only cannot be taken back',
+      searchText: 'how do i delete a user delete this person remove user account permanently gdpr data deletion right to erasure people person record account tab end of the tab type their email to confirm why required free coaching teams they run alone are deleted too super admin only cannot be taken back cannot be deleted records carry their name nothing was deleted',
       links: [
         { label: 'People', href: '/platform-admin/customer-users' },
         { label: 'Clubs & portals', href: '/platform-admin/orgs' },
@@ -2103,6 +2103,7 @@ const platformAdminHelp: HelpPageContent = {
             <li>The window shows how many free coaching teams they run alone, and says it cannot be taken back. Type their email to confirm and type the reason in <strong>Why</strong>.</li>
             <li>Click <strong>Delete this person</strong>. You return to People.</li>
           </HelpSteps>
+          <p>Some accounts can&rsquo;t be deleted: records such as money entries, documents or sent emails carry the person&rsquo;s name. The window then says so, and nothing is deleted, their free coaching teams included. For an erasure request, take it to the owner.</p>
           <p>The deletion is audit-logged with your reason. If you do not see <strong>Delete this person</strong>, your role is not Super admin &mdash; hand the request to one.</p>
         </>
       ),
