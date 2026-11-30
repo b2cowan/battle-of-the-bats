@@ -95,7 +95,7 @@
 
 /* ── A written No for a player not on the list (3F-2, 4b) ─────────────────────────────────────────────────────── */
 .writtenNoList { margin-top: 0.75rem; }
-.writtenNoDoor { margin-top: 0.75rem; max-width: 40rem; }
+.writtenNoDoor { margin-top: 0.75rem; }
 .captionLine { display: block; }
 /* The picked player: one button, as the photo From picker's picked row (PhotoFrom.module.css .pick), Change in olive. */
 .pickField { display: flex; flex-direction: column; gap: 0.35rem; margin: 0 0 1rem; }
