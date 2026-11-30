@@ -13,6 +13,10 @@
  * back's OWN glyph in its corner (`slotAskGlyph`) — the ring alone already means "moved, not yet sent", and a status is
  * never colour only. Its name says "hand-back asked" and which team asked (a shared slot asked by one of its teams).
  *
+ * ⚖ A TRADED SLOT (Club schedules Stage 4, Session 4D; trades drawing tab 5 A, note 1): the lock (a trade locks the slot)
+ * and a quiet two-arrow mark in the ask glyph's corner; its name and the mark's hover say who it was traded with and when.
+ * A waiting ask's glyph wins the corner when a slot is both.
+ *
  * ⚖ THE TIMELINE'S BEHAVIOUR (Ask 13): drag a team onto an open slot (a move) or onto another team's (a swap). The
  * dashed preview reads green where the slot is free, amber where a booking or a rule would be broken (it still drops),
  * red only for the schedule's own rule — a team twice at once — which says why and springs back. A drop hands the page
@@ -21,11 +25,12 @@
  */
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { DndContext, DragOverlay, PointerSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragMoveEvent, type DragStartEvent } from '@dnd-kit/core';
-import { AlertTriangle, Lock, Undo2 } from 'lucide-react';
+import { AlertTriangle, ArrowRightLeft, Lock, Undo2 } from 'lucide-react';
 import { dayHeading } from '@/lib/calendar-recipe';
 import { SCHEDULE_SCREEN_WORDS as W } from '@/lib/club-schedule-words';
 import { isEventHolder } from '@/lib/club-schedule-holders';
 import { HAND_BACK_WORDS as H } from '@/lib/club-hand-back-words';
+import { CLUB_TRADE_WORDS as CT } from '@/lib/club-schedule-trade-words';
 import { joinWithAnd } from '@/lib/utils';
 import { cellKey, dropVerdict, heldWords, slotPlaceName, slotRowKey, slotTime, slotsByCell, type DropKind, type PlaceRow, type ScheduleAsk, type ScheduleView, type SharingRead, type SlotView } from '@/lib/club-schedule-view';
 import sch from './Schedules.module.css';
@@ -190,6 +195,8 @@ function SlotChip({ s, canDrag, dimmed, moved, ask, over, dragging, nameOf, colo
   const handed = open && !s.letGoBy && s.handedBack?.teamId ? nameOf(s.handedBack.teamId) : null;
   // A shared slot (Stage 11c): its names stacked and its edge in each team's colour, in equal parts.
   const shared = s.teamIds.length > 1;
+  // A waiting ask's glyph wins the corner (it waits on someone); the slot window still says both.
+  const traded = !ask && s.traded ? s.traded : null;
   const who = s.teamIds.length ? joinWithAnd(s.teamIds.map(nameOf))
     : held ? heldWords(s.heldBy!)
     : handed ? W.handedBackSlot(handed)
@@ -201,9 +208,11 @@ function SlotChip({ s, canDrag, dimmed, moved, ask, over, dragging, nameOf, colo
   const overCls = over === 'free' ? sch.slotOver : over === 'warn' ? sch.slotOverWarn : over === 'bad' ? sch.slotOverBad : '';
   const cls = [
     sch.slot, open ? sch.slotOpen : '', held ? sch.slotHeld : '', shared ? sch.slotShared : '', s.clash ? sch.slotClash : '', moved ? sch.slotMoved : '', s.unsent ? sch.slotUnsent : '',
-    ask ? sch.slotAsked : '', handed ? sch.slotHanded : '', event ? sch.slotEvent : '', dragging ? sch.slotDragging : '', overCls,
+    ask ? sch.slotAsked : '', traded ? sch.slotTraded : '', handed ? sch.slotHanded : '', event ? sch.slotEvent : '', dragging ? sch.slotDragging : '', overCls,
   ].filter(Boolean).join(' ');
-  const label = `${slotTime(s)}, ${placeOf(s)}: ${who}${shared ? `, ${W.slotShared}` : ''}${s.locked ? ', locked' : ''}${s.clash ? ', clashes with a booking' : ''}${ask ? `, ${H.pill.toLowerCase()} by ${ask.teamName}` : ''}`;
+  // Stage 4, Session 4D (tab 5 A): "13U AA, Sat, Jan 16, 6:00–7:00 p.m. Traded with 11U AA on Nov 28; it was 11U AA's. Locked."
+  const tradeLine = traded ? CT.slotLine(nameOf(traded.fromTeamId), traded.at) : null;
+  const label = `${slotTime(s)}, ${placeOf(s)}: ${who}${shared ? `, ${W.slotShared}` : ''}${s.locked ? ', locked' : ''}${s.clash ? ', clashes with a booking' : ''}${ask ? `, ${H.pill.toLowerCase()} by ${ask.teamName}` : ''}${tradeLine ? `. ${tradeLine}` : ''}`;
   return (
     <button
       ref={el => { dropRef(el); drag.setNodeRef(el); }}
@@ -227,6 +236,7 @@ function SlotChip({ s, canDrag, dimmed, moved, ask, over, dragging, nameOf, colo
         ? <span className={sch.slotWho}>{s.teamIds.map(t => <span key={t} className={sch.slotName}>{nameOf(t)}</span>)}</span>
         : <span className={sch.slotWho}>{who}</span>}
       {ask && <Undo2 size={12} className={sch.slotAskGlyph} aria-hidden />}
+      {traded && <span className={sch.slotTradeGlyph} title={tradeLine ?? undefined} aria-hidden><ArrowRightLeft size={12} /></span>}
     </button>
   );
 }

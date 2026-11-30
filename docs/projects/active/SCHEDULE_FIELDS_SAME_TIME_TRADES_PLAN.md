@@ -1506,12 +1506,14 @@ Migration first. No money moves.
       version; the rest re-checked in the step).
 - [x] "Like-for-like" is decided by the bill's own measure (same priced minutes at the same kept rate), not by eye.
       **Session 4B, 2026-11-29**, with Ask 3 B's length, part and teams.
-- [ ] The notice to the club (the schedule's builders), naming anything T6 lets through.
+- [x] The notice to the club (the schedule's builders), naming anything T6 lets through. **Session 4D, 2026-11-29**
+      (ruled that day: the rules it lists are the same-time rules; see "Session 4D — what was built").
 - [x] Permission: T5. Guard that the closed-season rules hold (a trade is an instrument: live season only). **Session 4C,
       2026-11-29** (`resolveClubPractice`, `canManageSchedule`, `clubSchedulerOn`; no year read).
 - [ ] A slot a club event holds is "a field the club keeps for another group" (T6), as House league's is: never traded
       (Board Ready Stage 5 Part 2, ruling 1, 2026-11-27).
-- [ ] `/legal` check before hand-off: a new notice between coaches and to the club.
+- [x] `/legal` check before hand-off: a new notice between coaches and to the club. **Session 4D, 2026-11-29** (the
+      club's notice; the coaches' notices were rechecked in Session 4C).
 
 #### Stage 4 build prompt (written 2026-11-28 after walk §587 passed; closes the Stage 3 close's step 8)
 
@@ -1971,6 +1973,94 @@ Nothing in the code changed. Item 7 above (the audit entry's reason) is not buil
 **Left for 4D and 4E.** 4D: the club's notice (and `tellBuilders` widened), the switch window, the slot's mark. 4E: the
 words pass over every sentence above, `/review`, `/docs`, the walk. Case 2 (the owner question above) is still unruled and
 not built.
+
+#### Session 4D — what was built (2026-11-29, on dev; committed 2026-11-29 after `/simplify` and `/review`)
+
+**What the club sees.** On a schedule's page, **Tools › Coach trades…** with its hint ("On: 1 trade, 1 open offer" / "On" /
+"Off"). The window carries the shipped switch row, **Coaches can trade practices**, saved at once; turning it off asks
+**Turn trades off?** (open offers end and both teams' coaches are told; trades made stay). Under it, **Trades** (newest
+first, who agreed each) and **Open offers** (soonest to end first). A traded time wears the lock and a quiet two-arrow
+mark on the grid, its label and tooltip say whom it was traded with, when and whose it was, and the slot window has a
+**Traded** row. When two coaches agree a trade the club gets one notice, **{team} and {team} traded practices**: opened,
+each team's new time and the time it was, who offered and who accepted (names only), and the rules the trade breaks (left
+out when none does). The coaches' note is never read on the club's side.
+
+**Server.** `app/api/admin/schedules/[scheduleId]/trades/route.ts` (GET sweeps, then lists; PATCH `{ on }`), through the
+scheduler's gate and the Rep Teams door (asked of the schedule and every added part); an added part's address reads its
+schedule's family. The schedule read returns the
+Tools hint and each slot's traded mark (an accepted trade, the receiving team still holding the slot; final schedules
+only). The coach route's accept calls `tellClubOfTrade` after the coaches' and families' notices, in its own try. The new
+kind `club_schedule_traded` is registered in types, labels, description, the Schedules section, push default, category
+(know), icon and the scheduler guard; the facts gain **Breaks**. `tellBuilders` takes, for a trade only, a fallback to
+every active owner and admin and a Rep Teams filter. Added time made on a schedule with trades on takes the setting. No
+money moves, no year is read, no migration.
+
+**Rulings (owner, 2026-11-29, all as recommended).** (1) The club's notice is emailed only if the member turns it on (off
+by default), the coaches' rule. (2) "Rules this trade breaks" lists the same-time rules only (the check a hand move uses);
+the drawing's "Game day" row was the drawing's error. (3) One switch for the page: it sets the schedule and every added
+part; time added later takes the setting. (4) The opened notice uses the shared fact vocabulary (Now, From, Answered by,
+Breaks), not the drawing's team-name labels.
+
+**Decided here (Session 4D, not owner rulings; say so if one should be).** The Tools hint reads "Off" whatever was made; a
+waiting ask's mark wins the slot's corner over the trade mark (the slot window shows both); the Tools item is
+computer-only, like every Tools item on this page; the switch can be turned on before Finalize, with the line "Coaches can
+offer trades once this schedule is final."; the person who accepted is never told, even if an admin.
+
+**`/ux` (three fixes applied):** Try again on a failed read; the not-final line; the notice reaches only people who can
+open Rep Teams. **`/legal`** (`docs/agents/legal/COACH_TRADES_4D_BUILT_REVIEW.md`): no MUST; SHOULD applied (the switch's
+hint ends "and the club is told each time"); nothing published changes.
+
+**Release condition: ship 4C and 4D together, mig 567 first.** "And the club is told" is true only with 4D's notice, and
+4D shows and switches what 4C built.
+
+**`/simplify` (2026-11-29; quality only, no behaviour or word change).** One words helper for a slot's day and time; the
+trades route and the schedule route share one read of the family's schedule (`loadFamilyRoot`); the added-time inherit
+moved beside the switch (`inheritCoachTrades`); the traded marks are one read by schedule (checked against the earlier
+shape on dev, read-only); the notice reads the owners and admins once.
+
+**`/review` (2026-11-29, high-risk, four lenses; no critical or high; the owner: "yes, fix 1–8").** All eight fixed:
+1. The Rep Teams door is asked of every added part, not only the schedule (`familyRepTeamsRefusal`); where it refuses,
+   the Tools item is left off.
+2. The person who accepted is dropped before the builders' fallback is chosen, so a coach who is the one builder left no
+   longer leaves the club unheard.
+3. A switch that fails partway still tells the coaches of every offer it ended; added time deleted meanwhile is skipped.
+4. After a failed save the window re-reads the switch, and the page re-reads the Tools hint.
+5. The page reads On when any of its rows is on, so Off then On repairs added time that differs. The inherit logs a
+   refusal.
+6. The one-practice notice names both days, the earlier first; a weekly notice starts from the earlier day. No new
+   information: the opened notice already shows both times, so `/legal` was not re-run.
+7. "Trades are on / off for this schedule." shows in the window, not behind it.
+8. Each of the window's two faces names its level, so the keyboard stays inside when one replaces the other (not tried in
+   a browser).
+
+Re-check of the fixes only: the changed parts reread, no second reviewer.
+
+**Checks.** Typecheck clean; `tests/unit/club-schedule-trade-club.test.ts` (new) with the scheduler, screens, trade,
+trade-coach, needs-attention, notification-facts, security-page, table-recipe and coach-history guards and 15 other tests
+that read these files; `lint:focused` clean (one older warning in `lib/types.ts`); `check:spelling` clean. The dev server
+was restarted at hand-off (the platform admin sign-in page answers 200; no Supabase `EACCES`). **The schedule page's layout
+check is owed to 4E:** the club owner's test sign-in had expired and the owner chose to skip the repair, which signs every
+session out. After the `/review` fixes: typecheck clean; 1,261 of 1,262 schedule, notification and window tests pass (the
+one failure is the parts guard on another project's `scripts/seed-generate-walk.mjs`); lint, spelling, org-context and
+org-slug checks clean for this work.
+
+**Found and not built.**
+1. The hand-back and review-reply notices to the club still reach nobody once their builders leave, and their builders path
+   doesn't check Rep Teams access. Recommended: the same fallback and filter, as their own small change.
+2. Added time made at the same moment the switch is turned can miss the setting. The page then reads On if any row is on,
+   and Off then On repairs it. One locked step for the whole page would need a database change.
+3. Minor, from `/review`, no fix recommended now: the "Turn trades off?" offer count dates from when the window opened;
+   the Tools hint can count an expired offer until the next read; a traded mark can return if the club moves that time away
+   and later gives it back; the club notice does not check the plan carries Rep Teams (not established that a trade can
+   happen without it); the "note is never read" test does not cover the shared trade read (no leak found).
+4. Case 2, the money question under Session 4B, is still unruled (recommended: A).
+5. Session 4C's "Found and not built" list is still open.
+
+**Left for 4E (beyond its prompt above).** The words pass also covers 4D's sentences (the club's notice, the window, the
+Tools hint, the traded slot's line, the notice's preference label and description). The schedule page's layout check. The
+walk covers what no browser has seen: the window and its two faces (the keyboard, the pill inside the window), the grid
+mark, the opened notice, and an admin kept out of Rep Teams on a schedule whose added time holds rep teams. `/review` of
+Stage 4 starts from 4D's findings above rather than finding them again.
 
 ### Stage 5 — Give and take, the bill follows (T2, T3)
 Migration only if Stage 4's record needs it.

@@ -11,6 +11,7 @@ import {
 } from '@/lib/club-schedule-server';
 import { permitIssuers } from '@/lib/permit-server';
 import { sendSchedule } from '@/lib/club-schedule-send';
+import { inheritCoachTrades } from '@/lib/club-schedule-trade-coach';
 import { HOUSE_LEAGUE } from '@/lib/club-schedule-holders';
 import { PART_WORDS, SCHEDULE_REFUSALS as R } from '@/lib/club-schedule-words';
 
@@ -147,6 +148,8 @@ export const POST = withObservability(async (req: Request) => {
     ...timePayload(asked.value.time), slots: draft.slots,
   });
   if (!saved.ok) return saved.response;
+  // Stage 4, Session 4D: added time takes its schedule's coach trades setting (one switch for the page).
+  if (part?.ok && label) await inheritCoachTrades({ orgId, parentId: part.parent.row.id, partId: saved.id, actorUserId: r.ctx.user.id });
   if (whole) {
     // Finalized through the one send path: no team to tell, no bill (11b·A), and the time is house league's at once. A
     // refusal leaves the draft, which the schedule's page can still send; the window lands there either way.

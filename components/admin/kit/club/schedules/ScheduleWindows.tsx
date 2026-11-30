@@ -11,8 +11,9 @@
  *                  slot (Stage 11c) says so beside its teams; Change team names them all and offers only its sharing
  *                  rule's teams while it has room (the slot's room, `slotHolds` — the rule the routes ask too). A Sunday in
  *                  a waiting ask (Stage 11d part B, D1) reads "Hand-back asked": which team asked (a shared slot asked by
- *                  one of its teams), when, the figure, and Answer for someone who moves club money.
- *   SwapWindow   — Swap with…: a slot this week; the question after it asks which weeks.
+ *                  one of its teams), when, the figure, and Answer for someone who moves club money. A slot two coaches
+ *                  traded (Club schedules Stage 4, Session 4D) reads "Traded": with whom and when, and whose it was.
+ *   SwapWindow  — Swap with…: a slot this week; the question after it asks which weeks.
  *   SendLogWindow— Tools › Send log: every send, kept (one log shape for every club send — Ask 9).
  *   TeamSlotsWindow — By team's row opens that team's slots as a list.
  */
@@ -31,6 +32,7 @@ import Link from 'next/link';
 import { planMove, type WeeksScope } from '@/lib/club-schedule-engine';
 import { PART_WORDS, SCHEDULE_SCREEN_WORDS as W, sendLogLine } from '@/lib/club-schedule-words';
 import { HAND_BACK_WORDS as H } from '@/lib/club-hand-back-words';
+import { CLUB_TRADE_WORDS as CT } from '@/lib/club-schedule-trade-words';
 import type { SendKind } from '@/lib/club-schedule-send';
 import { breakTip, dayHead, dropLanding, engineSlotsOf, heldWords, slotTime, type ScheduleAsk, type ScheduleView, type SharingRead, type SlotView } from '@/lib/club-schedule-view';
 import { rulesBrokenBy } from '@/lib/club-schedule-rules-kept';
@@ -234,6 +236,8 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
             </dd>
           </>
         )}
+        {/* Stage 4, Session 4D (tab 5 A, note 1): two coaches traded it, and the team it went to still holds it. */}
+        {slot.traded && <><dt>{CT.slotTraded}</dt><dd>{CT.slotLine(nameOf(slot.traded.fromTeamId), slot.traded.at)}</dd></>}
         <dt>{W.slotPrime}</dt><dd>{slot.prime ? W.yes : W.no}</dd>
       </dl>
       {canChange && !held && (

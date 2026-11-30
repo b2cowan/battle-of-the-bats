@@ -63,6 +63,8 @@ import {
   slotDays, slotRowKey, slotTime, stepGrid, teamColour, type ScheduleView, type SlotView,
 } from '@/lib/club-schedule-view';
 import { rulesBrokenBy } from '@/lib/club-schedule-rules-kept';
+import { CLUB_TRADE_WORDS as CT } from '@/lib/club-schedule-trade-words';
+import CoachTradesWindow from '@/components/admin/kit/club/schedules/CoachTradesWindow';
 
 interface PageRead extends ScheduleView {
   replies: { teamId: string; answer: 'looks_good' | 'ask_for_change'; words: string | null; at: string }[];
@@ -70,6 +72,9 @@ interface PageRead extends ScheduleView {
   changes: { teams: { teamId: string; teamName: string; lines: string[]; groups: ChangeGroup[] }[] };
   /** Its added parts (Phase 8), oldest first — the page reads the family as one (`familyShown`). */
   parts?: PartRead[];
+  /** Club schedules Stage 4, Session 4D: Tools › "Coach trades…"'s hint (null: it couldn't be read; false: this member
+   *  can't open the rep teams in its added time, so the item is left off). */
+  coachTrades?: { on: boolean; made: number; open: number } | false | null;
 }
 
 const NO_PARTS: PartRead[] = [];
@@ -92,6 +97,7 @@ type Win =
   /** `keep`: what the window held when Bill it… was pressed (owner 2026-11-17, walk §538 call C1) — it comes back as it was. */
   | { kind: 'send'; start: 'draft' | 'final' | 'changes' | 'bill'; bill?: object; partId?: string; keep?: SendKeep }
   | { kind: 'log' }
+  | { kind: 'trades' }
   | { kind: 'team'; teamId: string }
   | { kind: 'clearWeek' }
   | { kind: 'delete' }
@@ -546,6 +552,8 @@ export default function SchedulePage() {
       {canChange && final && <CoachToolbarMenuItem label={W.toolAddTime} hint={W.toolAddTimeHint} onSelect={() => setWin({ kind: 'settings', addTime: true })} />}
       {canChange && freeParts.map(x => <CoachToolbarMenuItem key={x.id} label={P.toolBillFree(x.label)} hint={P.toolBillFreeHint} onSelect={() => setWin({ kind: 'bill', partId: x.id })} />)}
       {canChange && <CoachToolbarMenuItem label={W.toolSettings} hint={W.toolSettingsHint} onSelect={() => setWin(parts.length ? { kind: 'which', then: 'settings' } : { kind: 'settings' })} />}
+      {/* Stage 4, Session 4D (tab 5 B): the switch's home — not Settings, whose save re-cuts the slots. */}
+      {canChange && read?.coachTrades !== false && <CoachToolbarMenuItem label={CT.tool} hint={read?.coachTrades ? CT.hint(read.coachTrades.on, read.coachTrades.made, read.coachTrades.open) : undefined} onSelect={() => setWin({ kind: 'trades' })} />}
       {canChange && <CoachToolbarMenuItem label={W.toolRegenerate} onSelect={() => setWin(parts.length ? { kind: 'which', then: 'regenerate' } : { kind: 'settings', regenerate: true })} />}
       {canChange && lens === 'grid' && <CoachToolbarMenuItem label={unlockMode ? W.toolUnlockWeek(weekScope) : W.toolLockWeek(weekScope)} onSelect={unlockMode ? unlockWeek : lockWeek} />}
       {canChange && lens === 'grid' && <CoachToolbarMenuItem label={W.toolClearWeek(weekScope)} onSelect={() => setWin({ kind: 'clearWeek' })} />}
@@ -970,6 +978,10 @@ export default function SchedulePage() {
           onBillPart={own.canMoney ? (partId, keep) => setWin({ kind: 'bill', partId, back: 'send', keep }) : undefined} />
       )}
       {win?.kind === 'log' && <SendLogWindow view={own} log={own.sendLog} nameOf={nameOf} onClose={() => setWin(null)} />}
+      {win?.kind === 'trades' && (
+        <CoachTradesWindow q={q} scheduleId={own.schedule.id} scheduleName={own.schedule.name} final={final} onClose={() => setWin(null)}
+          onChanged={() => void load()} />
+      )}
       {/* The one Answer window (Stage 11d, Ask 4) — the same from every door: Payment requests, the bell, this page. */}
       {win?.kind === 'answer' && (
         <AnswerWindow q={q} handBackId={win.id} onClose={() => setWin(null)} onDone={text => { setWin(null); say(text); void load(); }} />

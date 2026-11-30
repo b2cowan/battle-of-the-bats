@@ -75,6 +75,9 @@ export const FACT_LABELS = {
   // Club schedules Stage 4: a coach trade's offer (drawing tab 3 A)
   youGive: 'You give',
   youGet: 'You get',
+  // Session 4D: the club's notice of a trade, "Rules this trade breaks" (drawing tab 5 D; owner 2026-11-29: the shared
+  // vocabulary, not the drawing's team-name labels)
+  breaks: 'Breaks',
   // Stage 3, the list notices (drawing tabs 4 and 5; owner rulings 2026-11-15 for the undrawn kinds)
   divisions: 'Divisions',
   games: 'Games',

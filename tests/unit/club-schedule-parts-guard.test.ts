@@ -61,7 +61,9 @@ describe('every list of schedules decides what an added part is', () => {
 
   it('a part\'s address opens the family\'s page, and the page reads the parts', () => {
     const route = readSource('app/api/admin/schedules/[scheduleId]/route.ts');
-    assert.match(route, /first\?\.row\.part_of_schedule_id \? await loadSchedule\(r\.ctx\.org\.id, first\.row\.part_of_schedule_id\)/);
+    assert.match(route, /const loaded = await loadFamilyRoot\(r\.ctx\.org\.id, asked\)/);
+    assert.match(readSource('app/api/admin/schedules/[scheduleId]/trades/route.ts'), /const loaded = await loadFamilyRoot\(r\.ctx\.org\.id, asked\)/);
+    assert.match(readSource('lib/club-schedule-server.ts'), /first\?\.row\.part_of_schedule_id \? loadSchedule\(orgId, first\.row\.part_of_schedule_id\) : first/);
     assert.match(route, /parts: family\.parts/);
   });
 

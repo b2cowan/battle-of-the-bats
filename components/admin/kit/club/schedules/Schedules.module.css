@@ -487,8 +487,12 @@ details.chGroup[open] .chToggle > span + span { display: inline; }
 /* A Sunday in a waiting ask (Stage 11d part B, /design D1): the same amber ring — it waits on someone — AND Hand back's own
    glyph in the chip's corner (`slotAskGlyph`, its own class), so it never reads as a moved slot: a status is never colour
    only. The chip stays the team's. */
-.slotAsked { padding-right: 1.1rem; }
-.slotAskGlyph { position: absolute; right: 0.3rem; bottom: 0.32rem; color: var(--home-amber); }
+.slotAsked, .slotTraded { padding-right: 1.1rem; }
+.slotAskGlyph, .slotTradeGlyph { position: absolute; right: 0.3rem; bottom: 0.32rem; }
+.slotAskGlyph { color: var(--home-amber); }
+/* A slot two coaches traded (Club schedules Stage 4, Session 4D; drawing tab 5 A note 1): the shipped lock at the top right
+   (a trade locks the slot) and a two-arrow mark where a waiting ask's glyph sits — quiet, not amber: it waits on no one. */
+.slotTradeGlyph { color: var(--text-secondary); }
 .slotOpen .slotWho, .slotHanded .slotWho { color: var(--text-tertiary); font-weight: 500; }
 /* A shared slot (Stage 11c, specimen 2): the names stacked, the edge in each team's colour — two halves, or equal parts
    for three or four (`--edge`, a gradient of the teams' own colours, set on the chip). No "Shared" mark (/design D4):

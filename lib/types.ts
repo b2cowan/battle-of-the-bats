@@ -3588,6 +3588,8 @@ export type NotificationEventType =
   | 'club_schedule_reply'        // a team answered the review round
   | 'club_schedule_handed_back'  // a team handed a club practice back
   | 'club_schedule_taken_back'   // Stage 11d part C (Ask 11): a team took back practices it had handed back
+  | 'club_schedule_traded'       // Club schedules Stage 4, Session 4D: two teams' coaches traded practices (T1, Ask 12 A:
+                                 // the builders, else every owner and admin; bell and push, email only if turned on)
   // Club Tier Stage 11d (mig 328) — a hand-back that asks for money back. TS-union only (no DB CHECK on event_type).
   //   To the schedule's builders and the club's money movers:
   | 'club_hand_back_asked'       // a team asks to hand back practices, with money back: Answer it

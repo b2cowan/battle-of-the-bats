@@ -3,7 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { clearSettled } from '@/lib/needs-attention';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import {
-  draftToSave, editSlotsStep, familyOthers, familyTeamTwice, keepingFor, loadSchedule, readParts, requestOnStored, timeWithoutPermit, pricePermitOf, readBill, readClubTeams, readName, readRequestPrices, readScheduleRequest,
+  draftToSave, editSlotsStep, familyOthers, familyRepTeamsRefusal, familyTeamTwice, keepingFor, loadFamilyRoot, loadSchedule, readParts, requestOnStored, timeWithoutPermit, pricePermitOf, readBill, readClubTeams, readName, readRequestPrices, readScheduleRequest,
   repTeamsRefusal, resolveScheduler, roomChecker, saveScheduleStep, schedulePermitIds, schedulePrices, scheduleView, savedForHouseLeague, schedulerRefusal, timePayload,
   type ScheduleRequest, type ServerKeeping,
 } from '@/lib/club-schedule-server';
@@ -19,7 +19,7 @@ import { slotWeight } from '@/lib/club-schedule-engine';
 import type { KeepChange } from '@/lib/club-schedule-keep';
 import { eventIdOf, isEventHolder, keptAsStored, teamsOnly } from '@/lib/club-schedule-holders';
 import { isUuid } from '@/lib/utils';
-import { sweepAndTell } from '@/lib/club-schedule-trade-coach';
+import { familyScheduleIds, sweepAndTell, tradeHint } from '@/lib/club-schedule-trade-coach';
 
 // ---------------------------------------------------------------------------
 // ONE SCHEDULE (Club Tier Stage 11a, part A — hub K4MPu4ni53Ct7yrDcmWJd9 → Stages 10 + 11, specimens 6–10, 14).
@@ -72,9 +72,7 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
   const r = await resolveScheduler(req);
   if ('error' in r) return r.error;
   const { scheduleId: asked } = await params;
-  const first = await loadSchedule(r.ctx.org.id, asked);
-  // A part's link (a practice's "From …", a bell) opens the family's page: the schedule it was added to.
-  const loaded = first?.row.part_of_schedule_id ? await loadSchedule(r.ctx.org.id, first.row.part_of_schedule_id) : first;
+  const loaded = await loadFamilyRoot(r.ctx.org.id, asked);
   if (!loaded) return schedulerRefusal(404, 'not_found', R.notFound);
   const scheduleId = loaded.row.id;
   const closed = repTeamsRefusal(r, loaded);
@@ -100,16 +98,21 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
   }
   // Its added parts first: their slot ids are the family's, which neither view reads as a booking (Phase 8).
   const family = await readParts(r.ctx.org.id, loaded, { houseLeague: r.houseLeague, canMoney: r.canMoney, repTeams: r.repTeams, events: r.events, changesOf: part => changesSummary(r, part) });
-  const [view, replies, log, changes] = await Promise.all([
+  const [view, replies, log, changes, coachTrades] = await Promise.all([
     scheduleView(r.ctx.org.id, loaded, r.canMoney, { houseLeague: r.houseLeague, familySlotIds: family.familySlotIds, events: r.events }),
     scheduleReplies(r.ctx.org.id, scheduleId),
     familySendLog(r.ctx.org.id, scheduleId),
     loaded.row.changed_since_sent ? changesSummary(r, loaded) : Promise.resolve({ teams: [] }),
+    // Stage 4, Session 4D: Tools › "Coach trades…"'s hint, for the schedule and its added time. `false`: an added part
+    // holds rep teams this member can't open, so the item is left off. A failed read costs the hint, never the page.
+    familyScheduleIds(r.ctx.org.id, scheduleId)
+      .then(async ids => ((await familyRepTeamsRefusal(r, loaded, ids.slice(1))) ? false as const : tradeHint(r.ctx.org.id, ids)))
+      .catch(e => { console.error('[admin/schedules] the coach trades hint could not be read:', e); return null; }),
   ]);
   // The send log's money (what a correction billed, what a team is owed back, the bill it made) reads only to a money
   // reader, as the page's bill does.
   const shownLog = r.canMoney ? log : log.map(s => ({ ...s, billed: {}, owedBack: {}, settled: {}, allocationId: null }));
-  return NextResponse.json({ ...view, replies, sendLog: shownLog, changes, parts: family.parts });
+  return NextResponse.json({ ...view, replies, sendLog: shownLog, changes, parts: family.parts, coachTrades });
 }, { route: '/api/admin/schedules/[scheduleId]' });
 
 export const PATCH = withObservability(async (req: Request, { params }: Params) => {

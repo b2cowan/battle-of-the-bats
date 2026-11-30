@@ -67,6 +67,8 @@ export const EVENT_ICONS: Record<string, string> = {
   club_schedule_reply:               '💬',
   club_schedule_handed_back:         '↩️',
   club_schedule_taken_back:          '↪️',
+  // The club's notice of a coach trade (Stage 4, Session 4D; drawing tab 5 D).
+  club_schedule_traded:              '🔁',
   // A hand-back that asks for money back (Stage 11d).
   club_hand_back_asked:              '💸',
   club_hand_back_withdrawn:          '↩️',

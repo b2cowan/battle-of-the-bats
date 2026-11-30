@@ -6,7 +6,7 @@ import { clubSchedulerOn } from '@/lib/club-schedule-gate';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { utcToZonedInputs } from '@/lib/timezone';
 import { acceptTrade, declineTrade, offerTrade, previewTrade, withdrawTrade } from '@/lib/club-schedule-trade';
-import { refusedAccept, tellAccepted, tellAnswered, tellOffered, tradePickList } from '@/lib/club-schedule-trade-coach';
+import { refusedAccept, tellAccepted, tellAnswered, tellClubOfTrade, tellOffered, tradePickList } from '@/lib/club-schedule-trade-coach';
 import { TRADE_WORDS, tradeRefusalWords, type TradeWeeklyChoice } from '@/lib/club-schedule-trade-words';
 
 // ---------------------------------------------------------------------------
@@ -104,6 +104,9 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   const out = await acceptTrade(p);
   if (!out.ok) return refuse(out.code, await refusedAccept(r.ctx.org.id, tradeId, r.ctx.user.id, out));
   await tellAccepted({ org: r.ctx.org, tradeId, actorUserId: r.ctx.user.id, moved: out.moved });
+  // Session 4D: the club's one notice, with the rules the trade breaks — after the coaches' and the families', each in its
+  // own try, so neither the trade nor their notices can fail with it. 4C's "and the club is told" is true only with this.
+  await tellClubOfTrade({ org: r.ctx.org, tradeId, actorUserId: r.ctx.user.id, breaks: out.breaks });
   return NextResponse.json({ ok: true });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/trade' });
 

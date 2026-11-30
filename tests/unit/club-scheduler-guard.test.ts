@@ -7,7 +7,7 @@ import { hasPlanFeature, requiresPlanCopy, requiresTournamentPlusCopy } from '..
 import { CLUB_OWNED_API_FIELDS, CLUB_SLOT_REFUSALS } from '../../lib/club-slot-event.ts';
 import { SCHEDULE_WORDS } from '../../lib/club-schedule-words.ts';
 import {
-  NOTIFICATION_CATEGORY, NOTIFICATION_EVENT_DESCRIPTIONS, NOTIFICATION_EVENT_LABELS, PUSH_DEFAULT_ON_EVENTS,
+  NOTIFICATION_CATEGORY, NOTIFICATION_EVENT_DESCRIPTIONS, NOTIFICATION_EVENT_LABELS, NOTIFICATION_SECTIONS, PUSH_DEFAULT_ON_EVENTS,
 } from '../../lib/notification-labels.ts';
 import { EVENT_ICONS } from '../../lib/notification-view.ts';
 
@@ -276,6 +276,18 @@ describe('one club send (Ask 9): a claim before any email, emails only from the 
       assert.ok(PUSH_DEFAULT_ON_EVENTS.has(evt), evt);
       assert.equal(NOTIFICATION_CATEGORY[evt], evt === 'club_schedule_trade_offered' ? 'act' : 'know', evt);
     }
+  });
+  it('the club\'s trade notice is registered (Session 4D): bell and push, on the club\'s Schedules card, for owners and admins', () => {
+    const evt = 'club_schedule_traded' as const;
+    assert.ok(NOTIFICATION_EVENT_LABELS[evt]);
+    assert.ok(NOTIFICATION_EVENT_DESCRIPTIONS[evt]);
+    assert.ok(EVENT_ICONS[evt]);
+    assert.ok(PUSH_DEFAULT_ON_EVENTS.has(evt));
+    assert.equal(NOTIFICATION_CATEGORY[evt], 'know');
+    const section = NOTIFICATION_SECTIONS.find(s => s.eventTypes.includes(evt));
+    assert.ok(section, 'it has a row on the preference card');
+    assert.equal(section!.label, 'Schedules');
+    assert.deepEqual(section!.roles, ['owner', 'admin']);
   });
 });
 

@@ -109,6 +109,19 @@ export function repTeamsRefusal(s: SchedulerCtx, loaded: LoadedSchedule): Respon
   return touchesRepTeams(loaded) ? refusal(403, 'rep_teams_closed', R.repTeamsClosed) : null;
 }
 
+/** The same door for what covers a schedule AND its added time at once (Coach trades, Session 4D /review): each part holds
+ *  its own teams, so each is asked — one taken off too, whose trades are still listed. `partIds`: the family without the
+ *  schedule itself. A member who opens Rep Teams reads nothing. */
+export async function familyRepTeamsRefusal(s: SchedulerCtx, parent: LoadedSchedule, partIds: readonly string[]): Promise<Response | null> {
+  if (s.repTeams) return null;
+  const parts = await Promise.all(partIds.map(id => loadSchedule(s.ctx.org.id, id)));
+  for (const x of [parent, ...parts]) {
+    const closed = x ? repTeamsRefusal(s, x) : null;
+    if (closed) return closed;
+  }
+  return null;
+}
+
 /** Whether a schedule hands time to rep teams (its ticked teams or its slots) — an added part is its own schedule with its own
  *  teams, so the family's reads and sends ask it of each part, not only of the schedule they started from. */
 export const touchesRepTeams = (loaded: LoadedSchedule) =>
@@ -351,6 +364,13 @@ export async function loadSchedule(orgId: string, scheduleId: string): Promise<L
       letGoBy: s.let_go_by_event ?? null,
     })),
   };
+}
+
+/** The schedule a page is for: an added part's address (a practice's "From …", a bell) opens the family's page, the
+ *  schedule it was added to (Phase 8). */
+export async function loadFamilyRoot(orgId: string, asked: string): Promise<LoadedSchedule | null> {
+  const first = await loadSchedule(orgId, asked);
+  return first?.row.part_of_schedule_id ? loadSchedule(orgId, first.row.part_of_schedule_id) : first;
 }
 
 /** The prices of a schedule's time: each facility's share and an hour of a full field (null without one).
@@ -835,6 +855,9 @@ export function schedulePricing(row: Pick<ScheduleRow, 'bill_price_mode'>, price
   };
 }
 
+/** A traded slot: the team it was, and when the trade was accepted. */
+export interface TradedMark { fromTeamId: string; at: string }
+
 export interface SlotView {
   id: string; key: string; venueId: string; facilityId: string | null;
   /** The field's part it stands on (Club schedules Stage 2; 0 or absent = the whole field). Its words come from the field's split. */
@@ -861,6 +884,10 @@ export interface SlotView {
    *  that part is still to be sent (the grid's soft olive). Never set on a schedule's own view. */
   partId?: string | null;
   unsent?: boolean;
+  /** Club schedules Stage 4, Session 4D: two coaches traded this slot and the team it went to still holds it — the grid's
+   *  two-arrow mark, its label and the slot window's line ("Traded with 11U AA on Nov 28; it was 11U AA's."). Absent: not
+   *  traded. */
+  traded?: TradedMark | null;
 }
 
 /** A club event Give it to may offer (Board Ready Stage 5 Part 2). */
@@ -1098,6 +1125,32 @@ async function houseLeagueSlots(orgId: string, slotIds: readonly string[]): Prom
   return out;
 }
 
+/**
+ * THE TRADED SLOTS (Club schedules Stage 4, Session 4D; drawing tab 5 A, note 1): each slot an accepted coach trade gave to a
+ * team that still holds it, with the team it was and when. A slot the club has since given to someone else is no longer the
+ * trade's, so it carries no mark. The latest trade wins. A failed read costs the marks, never the page.
+ */
+async function tradedSlots(orgId: string, scheduleId: string, stored: readonly Pick<StoredSlot, 'id' | 'teamIds'>[]): Promise<Map<string, TradedMark>> {
+  const out = new Map<string, TradedMark>();
+  if (!stored.length) return out;
+  type Row = { slot_id: string | null; side: 'offered' | 'asked'; team_id: string; club_schedule_trades: { offering_team_id: string; asked_team_id: string; closed_at: string | null } | null };
+  const rows = await fetchAll<Row>((a, b) => supabaseAdmin.from('club_schedule_trade_slots')
+    .select('slot_id, side, team_id, club_schedule_trades!inner ( offering_team_id, asked_team_id, closed_at, state, schedule_id )')
+    .eq('org_id', orgId).eq('club_schedule_trades.schedule_id', scheduleId).eq('club_schedule_trades.state', 'accepted').order('id').range(a, b))
+    .catch(e => { console.error('[club-schedule-server] the traded slots could not be read for the schedule page:', e); return [] as Row[]; });
+  const holders = new Map(stored.map(s => [s.id, s.teamIds]));
+  for (const r of rows) {
+    const t = r.club_schedule_trades;
+    if (!r.slot_id || !t?.closed_at) continue;
+    // The row is the giving team's practice on the slot; the slot went to the trade's other team.
+    const to = r.side === 'offered' ? t.asked_team_id : t.offering_team_id;
+    if (!holders.get(r.slot_id)?.includes(to)) continue;
+    const had = out.get(r.slot_id);
+    if (!had || t.closed_at > had.at) out.set(r.slot_id, { fromTeamId: r.team_id, at: t.closed_at });
+  }
+  return out;
+}
+
 /** Each rule member's game days (Stage 3, `ScheduleView.gameDays`): the ticked teams a sharing or same-time rule names
  *  (a group's rule read every ticked team's games, `readRuleGameDays`; only its members' are kept). */
 function ruleGameDays(rules: readonly { teamIds: readonly string[]; groupIds: readonly string[] }[], ticked: readonly ClubTeam[], games: ReadonlyMap<string, ReadonlySet<string>>): Record<string, string[]> {
@@ -1153,12 +1206,14 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
   const pricing = canMoney ? schedulePricing(row, ctx.prices, billSlots, permitId) : null;
   const held = heldSlots(slots, ctx.pool, ctx.mineSince);
   const placeIdsHere = [...new Set([...loaded.time.blocks.map(b => b.venueId), ...stored.map(s => s.venueId)])];
-  const [houseLeagueOf, eventNameOf, givable] = await Promise.all([
+  const [houseLeagueOf, eventNameOf, givable, tradedOf] = await Promise.all([
     houseLeagueSlots(orgId, stored.filter(s => s.teamIds.some(isProgramHolder)).map(s => s.id)),
     // Board Ready Stage 5 Part 2: the events holding slots here are named whoever reads (the slot is theirs either way);
     // Give it to's events only for a reader who opens Events.
     readEventNames(orgId, stored.flatMap(s => s.teamIds.filter(isEventHolder).map(h => eventIdOf(h)!))),
     opts.events ? readGivableEvents(orgId, placeIdsHere, row.starts_on, row.ends_on) : Promise.resolve([]),
+    // Stage 4, Session 4D: a trade is made only on a final schedule (the locked step), so only one reads its marks.
+    tradedSlots(orgId, row.id, row.state === 'final' ? stored : []),
   ]);
   const teamById = new Map(teams.map(t => [t.id, t]));
   const ticked = loaded.settings.teamIds.map(id => teamById.get(id)).filter((t): t is ClubTeam => !!t);
@@ -1209,6 +1264,7 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
         clash: !!h && s.teamIds.length > 0,
         houseLeague: s.teamIds.some(isProgramHolder) ? houseLeagueOf.get(s.id) ?? { use: null, division: null, practiceTeams: [], games: null } : null,
         letGoBy: s.teamIds.length ? null : s.letGoBy ?? null,
+        traded: tradedOf.get(s.id) ?? null,
       };
     }),
     fairness: {

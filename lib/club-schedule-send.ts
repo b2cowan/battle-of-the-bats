@@ -10,6 +10,9 @@ import { notify } from './notify';
 import { houseLeagueRunnerUserIds } from './notify-recipients';
 import { clearSettled } from './needs-attention';
 import { isScheduleBuilder } from './club-schedule-gate';
+import type { NoticeFacts } from './notification-facts';
+import { hasCapability } from './roles';
+import type { OrgRole } from './types';
 import { escapeHtml, sendEmail, wrap, SITE_URL } from './email';
 import { WARM_EMAIL } from './email-envelope-warm';
 import { joinWithAnd } from './utils';
@@ -1487,26 +1490,38 @@ async function tellTeams(sctx: SchedulerCtx, scheduleName: string, kind: SendKin
   }
 }
 
-/** Tell the people who built the schedule (its maker and its last sender) — a reply or a hand-back. */
+/** Tell the people who built the schedule (its maker and its last sender) — a reply, a hand-back or a coach trade.
+ *  `everyAdminIfNone` (Club schedules Stage 4, Session 4D — Ask 12 A, for a trade only): when none of them still builds the
+ *  club's schedules, every active owner and admin is told instead of nobody. `facts`: the opened notice's rows. */
 export async function tellBuilders(p: {
   orgId: string; orgSlug: string; scheduleId: string; actorUserId: string | null;
-  eventType: 'club_schedule_reply' | 'club_schedule_handed_back' | 'club_schedule_taken_back'; title: string; body: string;
+  eventType: 'club_schedule_reply' | 'club_schedule_handed_back' | 'club_schedule_taken_back' | 'club_schedule_traded'; title: string; body: string;
+  facts?: NoticeFacts; everyAdminIfNone?: boolean;
+  /** Only someone who can open Rep Teams (/ux, Session 4D): the notice names teams and coaches, and the schedule's page
+   *  refuses a member the owner kept out of Rep Teams (`repTeamsRefusal`) — a bell they can't open is a dead end. */
+  opensRepTeams?: boolean;
 }): Promise<void> {
   try {
     const { data, error } = await supabaseAdmin.from('club_schedules').select('created_by, sent_by, finalized_by').eq('id', p.scheduleId).maybeSingle();
     if (error) throw error;
-    const named = [...new Set([data?.created_by, data?.sent_by, data?.finalized_by].filter((x): x is string => !!x))];
-    if (!named.length) return;
-    // Only someone who still builds the club's schedules — an admin removed or demoted since is told nothing (/review).
-    const { data: members, error: mErr } = await supabaseAdmin.from('organization_members').select('user_id, role')
-      .eq('organization_id', p.orgId).eq('status', 'active').in('user_id', named);
+    const named = new Set([data?.created_by, data?.sent_by, data?.finalized_by].filter((x): x is string => !!x));
+    if (!named.size && !p.everyAdminIfNone) return;
+    const { data: members, error: mErr } = await supabaseAdmin.from('organization_members').select('user_id, role, capabilities')
+      .eq('organization_id', p.orgId).eq('status', 'active').in('role', ['owner', 'admin']);
     if (mErr) throw mErr;
-    const userIds = (members ?? []).filter(m => isScheduleBuilder(m.role as string)).map(m => m.user_id as string);
+    type Member = { user_id: string; role: OrgRole; capabilities: Record<string, boolean> | null };
+    // Only someone who still builds the club's schedules — an admin removed or demoted since is told nothing (/review).
+    const admins = ((members ?? []) as Member[])
+      .filter(m => isScheduleBuilder(m.role) && (!p.opensRepTeams || hasCapability(m.role, m.capabilities, 'module_rep_teams')));
+    // With the fallback, whoever acted is no builder to stop at: they are never told (`excludeUserIds` below), so a
+    // coach who is the one builder left would leave the whole club unheard (/review, Session 4D).
+    const builders = admins.filter(m => named.has(m.user_id) && !(p.everyAdminIfNone && m.user_id === p.actorUserId));
+    const userIds = (builders.length || !p.everyAdminIfNone ? builders : admins).map(m => m.user_id);
     if (!userIds.length) return;
     await notify({
       orgId: p.orgId, eventType: p.eventType, title: p.title, body: p.body, userIds,
       excludeUserIds: p.actorUserId ? [p.actorUserId] : [], link: `/${p.orgSlug}/admin/schedules/${p.scheduleId}`,
-      metadata: { scheduleId: p.scheduleId },
+      metadata: { scheduleId: p.scheduleId, ...(p.facts ? { facts: p.facts } : {}) },
     });
   } catch (e) {
     console.error('[club-schedule-send] the builders\' notice failed (the act landed):', e);

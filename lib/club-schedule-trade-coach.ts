@@ -9,12 +9,15 @@ import { notify } from './notify';
 import { readClubPlaces, type ClubPlaces } from './permit-lookup';
 import { clubFieldWords } from './club-schedule-words';
 import { notifyFamiliesOfGameUpdate } from './family-notify';
-import { utcToZonedInputs } from './timezone';
+import { formatShortWeekdayDate, utcToZonedInputs } from './timezone';
 import { joinWithAnd } from './utils';
-import { readTradeWorld, scheduleOfPractice, sweepTrades, tradeChoices, type TradeMove, type TradeResult, type TradeRoom } from './club-schedule-trade';
-import { skippedDays, tradeDoor, type TradeCadence, type TradeEndReason, type TradeSlot } from './club-schedule-trade-rules';
+import { maskOf } from './field-parts';
+import { tellBuilders } from './club-schedule-send';
+import type { RuleBreak } from './club-schedule-rules-kept';
+import { readTradeWorld, scheduleOfPractice, setCoachTrades, sweepTrades, tradeChoices, type TradeMove, type TradeResult, type TradeRoom } from './club-schedule-trade';
+import { skippedDays, tradeBreakLines, tradeDoor, type TradeCadence, type TradeEndReason, type TradeSlot } from './club-schedule-trade-rules';
 import {
-  TRADE_NOTICES, tradeUntil, type TradeMark, type TradeNoticeFacts, type TradeOpenMark, type TradePickView, type TradeTime,
+  TRADE_NOTICES, tradeUntil, type ClubTradeRow, type ClubTradesView, type TradeMark, type TradeNoticeFacts, type TradeOpenMark, type TradePickView, type TradeTime,
   type tradeRefusalWords,
 } from './club-schedule-trade-words';
 import type { NotificationEventType, RepTeamEvent } from './types';
@@ -37,6 +40,9 @@ import type { NotificationEventType, RepTeamEvent } from './types';
  *     job's, ONE CLUB PER CALL (4B's /review: not every club in one transaction).
  *   · Families (Ask 8 A): the existing "practice moved" message once per team for the run, and — Session 4C's decision —
  *     no coach copy to anyone the trade's own notice already reached (one move, one bell).
+ *   · `tellClubOfTrade` (Session 4D) — the club's one notice when a trade lands, with the rules it breaks; and the club's
+ *     side of the switch and its tables (`clubTradesView`, `setScheduleTrades`, `tradeHint`), across a schedule and its
+ *     added time (owner 2026-11-29: one switch for the page).
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
@@ -184,6 +190,46 @@ export async function tellAccepted(p: { org: Org; tradeId: string; actorUserId: 
     }
   } catch (e) {
     console.error('[club-schedule-trade] the accept\'s notices failed (the trade landed):', e);
+  }
+}
+
+/**
+ * THE CLUB'S ONE NOTICE (Session 4D; T1, T6, Ask 12 A; drawing tab 5 D): the schedule's builders, else every active owner
+ * and admin (`tellBuilders`' `everyAdminIfNone`, for a trade only), by bell and push — email only if they turn it on (owner
+ * 2026-11-29). Each team's new time and the time it was, who offered and who accepted (names only), and the same-time
+ * rules it breaks (`breaks`, from the accept's pinned read). NEVER the coaches' note. Best-effort, in its own try: called
+ * after the coaches' and families' notices, it can never fail the trade or either of them.
+ */
+export async function tellClubOfTrade(p: { org: Org; tradeId: string; actorUserId: string; breaks: readonly RuleBreak[] }): Promise<void> {
+  try {
+    const read = await readTrade(p.org.id, p.tradeId);
+    if (!read) return;
+    const { trade: t, rows, schedule } = read;
+    const slotIds = [...new Set(rows.map(r => r.slot_id).filter((x): x is string => !!x))];
+    const ruleTeams = p.breaks.flatMap(b => [b.teamId, ...b.others]);
+    const [names, nameOf, places, slots] = await Promise.all([
+      teamNames([t.offering_team_id, t.asked_team_id, ...ruleTeams]),
+      coachNames(p.org.id, [t.offered_by, p.actorUserId]),
+      readClubPlaces(p.org.id),
+      fetchAllIn<{ id: string; org_venue_id: string; facility_id: string | null; section_mask: number | null }>(slotIds, (c, a, b) => supabaseAdmin
+        .from('club_schedule_slots').select('id, org_venue_id, facility_id, section_mask').eq('org_id', p.org.id).in('id', c).order('id').range(a, b)),
+    ]);
+    const slotOf = new Map(slots.map(s => [s.id, s]));
+    const placeOf = (id: string | null) => {
+      const s = id ? slotOf.get(id) : undefined;
+      return s ? tradePlace(places, { venueId: s.org_venue_id, facilityId: s.facility_id, sectionMask: maskOf(s.section_mask) }) : '';
+    };
+    const f = noticeFacts(t, rows, schedule, names, placeOf);
+    const words = TRADE_NOTICES.club({
+      ...f, offeredBy: nameOf(t.offered_by), acceptedBy: nameOf(p.actorUserId),
+      breakLines: tradeBreakLines(p.breaks, id => names.get(id) ?? 'A team', formatShortWeekdayDate),
+    });
+    await tellBuilders({
+      orgId: p.org.id, orgSlug: p.org.slug, scheduleId: t.schedule_id, actorUserId: p.actorUserId, eventType: 'club_schedule_traded',
+      title: words.title, body: words.body, facts: words.facts, everyAdminIfNone: true, opensRepTeams: true,
+    });
+  } catch (e) {
+    console.error('[club-schedule-trade] the club\'s notice failed (the trade landed):', e);
   }
 }
 
@@ -403,4 +449,116 @@ export async function tradePickList(orgId: string, teamId: string, eventId: stri
       give: at(r.give.slotId), rows,
     },
   };
+}
+
+// ── The club's side (Session 4D; drawing tab 5 B and C) ────────────────────────────────────────────────────────────
+
+/** The schedule and its added parts (Phase 8): the rows one page — and its one switch — covers (owner 2026-11-29). */
+export async function familyScheduleIds(orgId: string, scheduleId: string): Promise<string[]> {
+  // parts-ok: by the schedule they were added to — the switch covers every part, as the page shows them.
+  const { data, error } = await supabaseAdmin.from('club_schedules').select('id').eq('org_id', orgId).eq('part_of_schedule_id', scheduleId).order('id');
+  if (error) throw error;
+  return [scheduleId, ...(data ?? []).map(r => r.id as string)];
+}
+
+/** The switch as stored (off to start): on when ANY of these rows is on. A page whose added time differs from its
+ *  schedule reads On, so turning it off sets every row (/review, Session 4D). */
+async function coachTradesOn(orgId: string, scheduleIds: readonly string[]): Promise<boolean> {
+  // parts-ok: by id — each row's own switch, a schedule's or an added part's.
+  const rows = await fetchAllIn<{ coach_trades_on: boolean | null }>([...scheduleIds], (c, a, b) => supabaseAdmin
+    .from('club_schedules').select('coach_trades_on').eq('org_id', orgId).in('id', c).order('id').range(a, b));
+  return rows.some(r => !!r.coach_trades_on);
+}
+
+/**
+ * ADDED TIME TAKES THE SCHEDULE'S SETTING (owner 2026-11-29: one switch for the page), so it never reads "On" over a part
+ * where coaches can't trade. Best-effort: the part is made; the switch in Tools › "Coach trades…" sets every part again.
+ */
+export async function inheritCoachTrades(p: { orgId: string; parentId: string; partId: string; actorUserId: string }): Promise<void> {
+  try {
+    if (await coachTradesOn(p.orgId, [p.parentId])) {
+      const r = await setCoachTrades({ orgId: p.orgId, scheduleId: p.partId, actorUserId: p.actorUserId, on: true });
+      if (!r.ok) console.error('[club-schedule-trade] the added time could not take its schedule\'s coach trades setting:', p.partId, r.code);
+    }
+  } catch (e) {
+    console.error('[club-schedule-trade] the added time could not take its schedule\'s coach trades setting:', e);
+  }
+}
+
+/** THE TOOLS HINT (tab 5 B): the page's switch, and how many trades and open offers the page has. */
+export async function tradeHint(orgId: string, ids: readonly string[]): Promise<{ on: boolean; made: number; open: number }> {
+  const [on, trades] = await Promise.all([
+    coachTradesOn(orgId, ids),
+    fetchAllIn<{ state: string }>([...ids], (c, a, b) => supabaseAdmin.from('club_schedule_trades').select('state')
+      .eq('org_id', orgId).in('schedule_id', c).in('state', ['open', 'accepted']).order('id').range(a, b)),
+  ]);
+  return {
+    on,
+    made: trades.filter(t => t.state === 'accepted').length, open: trades.filter(t => t.state === 'open').length,
+  };
+}
+
+/**
+ * "COACH TRADES…" (tab 5 C): the switch, the trades made (newest first) and the offers still open (soonest to end first),
+ * across the schedule and its added time. Each row: the two teams, how many practices each, the first pair's times, when,
+ * and who (names only). ⚖ Never the coaches' note: it is not read here. The route's GET sweeps first (a read of trades).
+ */
+export async function clubTradesView(orgId: string, ids: readonly string[]): Promise<ClubTradesView> {
+  const [on, trades] = await Promise.all([
+    coachTradesOn(orgId, ids),
+    fetchAllIn<{ id: string;offering_team_id: string; asked_team_id: string; cadence: TradeCadence; state: string; offered_by: string | null; closed_by: string | null; offered_at: string; closed_at: string | null; lapses_at: string }>([...ids], (c, a, b) => supabaseAdmin
+      .from('club_schedule_trades').select('id, offering_team_id, asked_team_id, cadence, state, offered_by, closed_by, offered_at, closed_at, lapses_at')
+      .eq('org_id', orgId).in('schedule_id', c).in('state', ['open', 'accepted']).order('id').range(a, b)),
+  ]);
+  const [rows, names, nameOf] = await Promise.all([
+    fetchAllIn<{ trade_id: string; week: number; side: 'offered' | 'asked'; starts_at: string }>(trades.map(t => t.id), (c, a, b) => supabaseAdmin
+      .from('club_schedule_trade_slots').select('trade_id, week, side, starts_at').eq('org_id', orgId).in('trade_id', c).order('id').range(a, b)),
+    teamNames(trades.flatMap(t => [t.offering_team_id, t.asked_team_id])),
+    coachNames(orgId, trades.map(t => t.closed_by)),
+  ]);
+  const rowsOf = new Map<string, typeof rows>();
+  for (const r of rows) (rowsOf.get(r.trade_id) ?? rowsOf.set(r.trade_id, []).get(r.trade_id)!).push(r);
+  const toRow = (t: (typeof trades)[number]): ClubTradeRow | null => {
+    const mine = (rowsOf.get(t.id) ?? []).sort((a, b) => a.week - b.week);
+    const give = mine.find(r => r.side === 'offered'), take = mine.find(r => r.side === 'asked');
+    if (!give || !take) return null;
+    const open = t.state === 'open';
+    return {
+      tradeId: t.id, offeringTeam: names.get(t.offering_team_id) ?? 'A team', askedTeam: names.get(t.asked_team_id) ?? 'A team', cadence: t.cadence,
+      count: mine.filter(r => r.side === 'offered').length,
+      giveStartsAt: give.starts_at, takeStartsAt: take.starts_at,
+      at: open ? t.offered_at : t.closed_at ?? t.offered_at, by: open ? null : nameOf(t.closed_by), lapsesAt: open ? t.lapses_at : null,
+    };
+  };
+  const all = trades.map(toRow).filter((r): r is ClubTradeRow => !!r);
+  return {
+    on,
+    made: all.filter(r => !r.lapsesAt).sort((a, b) => b.at.localeCompare(a.at)),
+    open: all.filter(r => !!r.lapsesAt).sort((a, b) => a.lapsesAt!.localeCompare(b.lapsesAt!)),
+  };
+}
+
+/**
+ * THE SWITCH, FROM THE CLUB (T7, Ask 11 A): sets the schedule and every added part at once (owner 2026-11-29). Off ends
+ * their open offers, and both teams' coaches of each are told (`tellEnded` — never the person who switched). Trades made
+ * stay. The notices are best-effort: the switch has landed.
+ */
+export async function setScheduleTrades(p: { orgId: string; ids: readonly string[]; actorUserId: string; on: boolean }): Promise<TradeResult<object>> {
+  const ended: string[] = [];
+  try {
+    for (const [i, scheduleId] of p.ids.entries()) {
+      const r = await setCoachTrades({ orgId: p.orgId, scheduleId, actorUserId: p.actorUserId, on: p.on });
+      if (!r.ok) {
+        // Added time deleted since the ids were read is nothing to switch; the schedule itself gone is a refusal.
+        if (i > 0 && r.code === 'not_found') continue;
+        return r;
+      }
+      ended.push(...r.ended.map(e => e.tradeId));
+    }
+  } finally {
+    // What has ended has ended, even when a later row fails: switching again can't end it a second time, so its
+    // coaches are told now or never (/review, Session 4D). `tellEnded` never throws.
+    await tellEnded(ended, [p.actorUserId]);
+  }
+  return { ok: true };
 }

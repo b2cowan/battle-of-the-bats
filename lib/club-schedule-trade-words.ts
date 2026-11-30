@@ -14,7 +14,7 @@
  */
 import { endSentence, formatTime, formatTimeRange, joinWithAnd, pluralize, possessive } from './utils';
 import { formatShortWeekdayDate, utcToZonedInputs } from './timezone';
-import { FACT_LABELS, factRow, noticeFacts, type NoticeFacts } from './notification-facts';
+import { FACT_LABELS, factLine, factRow, noticeFacts, type NoticeFacts } from './notification-facts';
 import { dayRange, shortDay } from './club-hand-back-words';
 import { weekdayOne, weekdayPlural } from './permit-words';
 import { weekdayOf } from './permit-time';
@@ -79,6 +79,8 @@ export const tradeRange = (t: { startsAt: string; endsAt: string }) => formatTim
 export const tradeWhen = (t: { startsAt: string; endsAt: string }) => `${tradeDay(t.startsAt)}, ${tradeRange(t)}`;
 /** "Sundays" */
 export const tradeWeekdays = (iso: string) => weekdayPlural(weekdayOf(zoned(iso).date));
+/** A time as its day and hours, or for a weekly run its weekday and hours ("Saturdays, 6:00–7:00 p.m."). */
+const slotWhen = (t: { startsAt: string; endsAt: string }, weekly: boolean) => (weekly ? `${tradeWeekdays(t.startsAt)}, ${tradeRange(t)}` : tradeWhen(t));
 const oneWeekday = (iso: string) => weekdayOne(weekdayOf(zoned(iso).date));
 /** "Jan 10, Jan 17 and Jan 24" */
 const dayList = (days: readonly string[]) => joinWithAnd(days.map(shortDay));
@@ -183,7 +185,7 @@ export const TRADE_WORDS = {
   acceptYours: 'Yours',
   acceptTheirs: (teamName: string) => possessive(teamName),
   acceptYoursLine: (o: TradeOpenMark) =>
-    o.cadence === 'one' ? `Move to ${tradeWhen(o.theirs)}` : `Move to ${tradeWeekdays(o.theirs.startsAt)}, ${tradeRange(o.theirs)}`,
+    `Move to ${slotWhen(o.theirs, o.cadence !== 'one')}`,
   acceptYoursDetail: (o: TradeOpenMark) =>
     o.cadence === 'one' ? o.theirs.place : `${o.theirs.place}, ${dayRange(o.theirDays)}${o.theirNotDays.length ? `, but not ${dayList(o.theirNotDays)}` : ''}`,
   acceptTheirsLine: (o: TradeOpenMark) =>
@@ -307,4 +309,97 @@ export const TRADE_NOTICES = {
       : p.reason === 'club_changed' ? 'One of the practices in it changed.'
       : p.lapsesAt ? endSentence(`It wasn’t answered before ${tradeDay(p.lapsesAt)}, ${tradeClock(p.lapsesAt)}`) : 'It wasn’t answered in time.',
   }),
+  /**
+   * THE CLUB'S ONE NOTICE (Session 4D; drawing tab 5 D, T1, T6): to the schedule's builders, else every owner and admin.
+   * Each team's new time and the time it was, who offered and who accepted (names only, never an email address), and the
+   * same-time rules the trade breaks — the row left out when none breaks (owner 2026-11-29: the check a hand move uses).
+   * ⚖ Never the coaches' note (/legal). Rows from the shared vocabulary (owner 2026-11-29), not the drawing's team labels.
+   */
+  club: (f: TradeNoticeFacts & { offeredBy: string | null; acceptedBy: string | null; breakLines: readonly string[] }): NoticeWords => {
+    const weekly = f.cadence === 'weekly' && f.giveDays.length > 1;
+    // The earlier of the two days first: a weekly trade starts from it, and one practice each names both when they differ.
+    const [first, last] = [f.give.startsAt, f.take.startsAt].sort((a, b) => Date.parse(a) - Date.parse(b)).map(tradeDay);
+    const each = weekly ? `${f.giveDays.length} each, from ${first}` : `one practice each, on ${first === last ? first : `${first} and ${last}`}`;
+    const line = (team: string, to: TradeTime, from: TradeTime) => factLine(team, slotWhen(to, weekly), `${to.place ? `${to.place}, ` : ''}was ${theirClock(from, weekly)}`);
+    return {
+      title: `${f.offeringTeam} and ${f.askedTeam} traded practices`,
+      body: `${f.scheduleName}: ${each}. Nothing either team owes changes.`,
+      facts: noticeFacts([
+        // The offering team now has the asked team's time, and the asked team the offering team's.
+        factRow(FACT_LABELS.now, null, { list: { lines: [line(f.offeringTeam, f.take, f.give), line(f.askedTeam, f.give, f.take)], noun: { one: 'team', many: 'teams' } } }),
+        factRow(FACT_LABELS.from, f.offeredBy ?? f.offeringTeam, { detail: f.offeredBy ? f.offeringTeam : null }),
+        factRow(FACT_LABELS.answeredBy, f.acceptedBy ?? f.askedTeam, { detail: f.acceptedBy ? f.askedTeam : null }),
+        factRow(FACT_LABELS.breaks, null, { list: { lines: [...f.breakLines], noun: { one: 'rule', many: 'rules' } } }),
+      ]),
+    };
+  },
+} as const;
+
+// ── The club's side (Session 4D; drawing tab 5 B and C) ──────────────────────────────────────────────────────────────
+
+/** One row of the club's Trades or Open offers table. Names only; never the coaches' note. */
+export interface ClubTradeRow {
+  tradeId: string;
+  offeringTeam: string;
+  askedTeam: string;
+  cadence: TradeCadence;
+  /** How many practices each team gives. */
+  count: number;
+  /** The first week's two times: the offering team's, and the asked team's. */
+  giveStartsAt: string;
+  takeStartsAt: string;
+  /** Made: when it was accepted, and by whom. Open: when it was offered, and when it ends. */
+  at: string;
+  by: string | null;
+  lapsesAt: string | null;
+}
+
+/** "Coach trades…" (the trades route's GET): the switch and the two tables, across the schedule and its added time. */
+export interface ClubTradesView { on: boolean; made: ClubTradeRow[]; open: ClubTradeRow[] }
+
+export const CLUB_TRADE_WORDS = {
+  tool: 'Coach trades…',
+  /** The Tools hint (tab 5 B): "On: 1 trade, 1 open offer", "On", "Off". */
+  hint: (on: boolean, made: number, open: number) => {
+    if (!on) return 'Off';
+    const parts = [made ? pluralize(made, 'trade') : '', open ? pluralize(open, 'open offer') : ''].filter(Boolean);
+    return parts.length ? `On: ${parts.join(', ')}` : 'On';
+  },
+  title: 'Coach trades',
+  switchName: 'Coaches can trade practices',
+  switchHint: 'Two teams’ coaches can swap practices of the same length and place on this schedule. The time moves when both agree, and the club is told each time.',
+  /** /ux: the switch is on before the schedule is final, when no coach can offer yet. */
+  notFinal: 'Coaches can offer trades once this schedule is final.',
+  made: 'Trades',
+  open: 'Open offers',
+  colTeams: 'Teams', colPractices: 'Practices', colAgreed: 'Agreed', colOffered: 'Offered',
+  madeTeams: (r: ClubTradeRow) => `${r.offeringTeam} and ${r.askedTeam}`,
+  openTeams: (r: ClubTradeRow) => `${r.offeringTeam} to ${r.askedTeam}`,
+  each: (n: number) => `${n} each`,
+  /** "Sundays 9:00 a.m. for Saturdays 6:00 p.m." / "Tue, Jan 19 for Sun, Jan 24". */
+  which: (r: ClubTradeRow) => (r.cadence === 'weekly' && r.count > 1
+    ? `${tradeWeekdays(r.giveStartsAt)} ${tradeClock(r.giveStartsAt)} for ${tradeWeekdays(r.takeStartsAt)} ${tradeClock(r.takeStartsAt)}`
+    : TRADE_WORDS.oneHint(r.giveStartsAt, r.takeStartsAt)),
+  day: (iso: string) => onDay(iso),
+  agreedBy: (r: ClubTradeRow) => (r.by ? `${r.by}, ${r.askedTeam}` : r.askedTeam),
+  ends: (iso: string) => `Ends ${tradeDay(iso)}, ${tradeClock(iso)}`,
+  noneMade: 'No trades yet.',
+  noneOpen: 'No open offers.',
+  loading: 'Reading the trades…',
+  failed: 'The trades couldn’t be read. Try again.',
+  saveFailed: 'That didn’t save. Try again.',
+  turnedOn: 'Trades are on for this schedule.',
+  turnedOff: 'Trades are off for this schedule.',
+  // ── "Turn trades off?" (tab 5 C's note) ──
+  offTitle: 'Turn trades off?',
+  offBody: (open: number) => (open
+    ? `${pluralize(open, 'open offer')} ${open === 1 ? 'ends' : 'end'}, and both teams’ coaches are told. Trades already made stay.`
+    : 'Coaches can no longer offer trades on this schedule. Trades already made stay.'),
+  offKeep: 'Keep them on',
+  offGo: 'Turn off',
+  // ── The traded slot (tab 5 A, note 1) ──
+  /** The slot window's row heading and the grid label's clause. */
+  slotTraded: 'Traded',
+  /** "Traded with 11U AA on Nov 28; it was 11U AA's." */
+  slotLine: (fromTeam: string, at: string) => `Traded with ${fromTeam} on ${onDay(at)}; it was ${possessive(fromTeam)}.`,
 } as const;

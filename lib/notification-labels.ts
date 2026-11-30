@@ -94,6 +94,8 @@ export const NOTIFICATION_EVENT_LABELS: Record<NotificationEventType, string> = 
   club_schedule_reply:               'A team replied to a schedule',
   club_schedule_handed_back:         'A team handed back club time',
   club_schedule_taken_back:          'A team took back club time',
+  // Club schedules Stage 4, Session 4D — the club's one notice of a coach trade. Working words until the /marketing pass.
+  club_schedule_traded:              'Two teams traded practices',
   // Club Tier Stage 11d — a hand-back that asks for money back (mig 328). Words are /marketing's drafts.
   club_hand_back_asked:              'A team asks for money back for time it hands back',
   club_hand_back_withdrawn:          'A team withdrew a hand-back',
@@ -191,6 +193,7 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   club_schedule_reply:               'A team answered a schedule you sent for review.',
   club_schedule_handed_back:         'A team handed back a practice from a schedule you built: the time is open for another team.',
   club_schedule_taken_back:          'A team took back practices it had handed back on a schedule you built: the time is the team’s again.',
+  club_schedule_traded:              'Two teams’ coaches traded practices on one of the club’s schedules: both teams’ practices moved. Nothing either team owes changes.',
   club_hand_back_asked:              'A team asks to hand back club practices with money back. The practices stay the team’s until someone who holds the club’s Accounting answers.',
   club_hand_back_withdrawn:          'A team withdrew a hand-back ask nobody had answered: its practices stay the team’s.',
   club_hand_back_answered:           'Your club accepted or declined your hand-back: what it did to what your team owes, or why it said no.',
@@ -277,7 +280,7 @@ export const NOTIFICATION_SECTIONS: NotificationSection[] = [
     label: 'Schedules',
     module: 'module_rep_teams',
     roles: ['owner', 'admin'],
-    eventTypes: ['club_schedule_reply', 'club_schedule_handed_back', 'club_schedule_taken_back'],
+    eventTypes: ['club_schedule_reply', 'club_schedule_handed_back', 'club_schedule_taken_back', 'club_schedule_traded'],
   },
   // Notification Settings Phase 1 (D3): the 5 DEAD event types — 'score_disputed',
   // 'registration_deadline_approaching', 'waitlist_opened', 'roster_change_requested',
@@ -375,6 +378,8 @@ export const PUSH_DEFAULT_ON_EVENTS: ReadonlySet<NotificationEventType> = new Se
   'club_schedule_reply',
   'club_schedule_handed_back',
   'club_schedule_taken_back',
+  // The club's one notice of a coach trade (Stage 4, Session 4D; Ask 12 A: bell and push).
+  'club_schedule_traded',
   // A hand-back that asks for money back: each is rare and each waits on, or answers, the other side.
   'club_hand_back_asked',
   'club_hand_back_withdrawn',
@@ -507,6 +512,7 @@ export const NOTIFICATION_CATEGORY = {
   club_schedule_reply:                'know',
   club_schedule_handed_back:          'know',
   club_schedule_taken_back:           'know',
+  club_schedule_traded:               'know',
   // A hand-back's ask waits on the club's answer; the rest is news.
   club_hand_back_asked:               'act',
   club_hand_back_withdrawn:           'know',

@@ -57,9 +57,16 @@ every swap. Milton Bats asked for all three in one demo.
 - **Families:** told when a trade moves their team's practice, the same message a coach's own move sends (ruled
   2026-11-28). Their attendance answers stay.
 - **The club:** trades are off until the club turns them on, schedule by schedule (ruled 2026-11-28).
-- **Built so far (2026-11-29, on dev):** the trade's record and its one locked swap (Session 4B), and the coach's whole
-  side (Session 4C): offer, answer, withdraw, the coaches' notices and the families' one message. The club's switch and
-  notice come next (Session 4D); the coach's side ships only with them.
+- **The club's view:** a "Coach trades…" window in the schedule's Tools menu holds the switch, the trades made and the
+  offers still open. One switch covers a schedule and its added time. A traded time is marked on the grid and says whom it
+  was traded with. The club gets one notice per trade, naming any same-time rule the trade breaks, by bell and push (email
+  only for someone who turns it on); it goes to the schedule's builders, or to every owner and admin who can open Rep Teams
+  when no builder but the coach who accepted is left (ruled and built 2026-11-29). An admin who can't open the rep teams
+  on the schedule or its added time sees no trades there.
+- **Built so far (2026-11-29, on dev):** the trade's record and its one locked swap (Session 4B), the coach's whole side
+  (Session 4C: offer, answer, withdraw, the coaches' notices and the families' one message) and the club's side
+  (Session 4D). Next: one pass over the wording, the help articles and the walk (Session 4E). The coach's side and the
+  club's side go to clubs together.
 
 ## What does not change
 
