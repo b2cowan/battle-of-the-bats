@@ -89,6 +89,23 @@ from ~17% of tokens to ~8% while Opus did the reading itself.
   open the cited lines yourself — "argue from what the code does" applies to helpers too.
 - Don't run the same search yourself while a delegated one is in flight.
 
+# Every new artifact comes with 5 cleanup candidates (owner 2026-11-30)
+
+The account holds at most 1,000 artifacts, and walks and drawings create new ones constantly. **Whenever you create a
+NEW artifact** (a republish of an existing one does not count), the same reply that hands it over also lists the
+**first 5 entries under "Queue"** in `docs/agents/ops/ARTIFACT_CLEANUP_QUEUE.md` (oldest first), each with its link,
+a **delete** or **keep** recommendation and a one-line reason. A helper that creates one says so, and the main session
+makes the offer — once per reply, covering 5, however many artifacts that reply created.
+
+- **Check before recommending delete:** the work is finished, and no live document, plan, ledger or memory note links
+  to it. Search the repo and memory for both the short id and the long uuid form (the short id is its base58). Say
+  when there is no saved copy. A link found only in an archive or a closed ledger entry does not block deletion.
+- **Never delete without the owner's yes** to the named items. Each delete still asks the owner to confirm.
+- **Record the answer in the queue file:** remove a deleted entry; move a kept one to "Kept" with the reason, so it is
+  not offered again. No answer = it stays in the queue and is offered next time.
+- **Don't re-list the whole account for this.** When fewer than 5 entries remain in the queue, have a helper refill it
+  with the next oldest, leaving out everything under "Kept".
+
 # Post-edit review
 
 After completing a **substantive** code change (new logic, API/DB/auth/shared-module edits, anything beyond copy/CSS/docs/config tweaks), proactively offer to run `/review` — the token-tiered adversarial funnel in `.claude/commands/review.md` — before treating the work as done. Offer once per logical chunk of work; don't nag on trivial diffs, and skip the offer if the user has already asked for a review or said to skip it. `/review` runs the deterministic gate first, so it's cheap on clean diffs.
