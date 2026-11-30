@@ -1842,6 +1842,59 @@ work's lines in files other sessions hold; a cancelled event row looks as a canc
   several days sits on its first day, so it can fold into "Show earlier weeks" while it is still on (walk call 1); a "-2" address tells a
   visitor an earlier event of that name existed (walk call 2).
 
+**Part 3 Session 3's calls, RULED 2026-11-29, all as recommended** (owner: "agree with your recommendations, go ahead"), asked before
+building because the code disagreed with the rulings or the prompt:
+1. **The bot check:** nothing in the product has one (the house league sign-up is throttled only). Ruling 5's "bot-checked" is the
+   shipped throttles (per address and per recipient) **plus a hidden trap field**; no outside service (Cloudflare's or another
+   challenge would be a new provider seeing every visitor, so policy text and `/legal`).
+2. **Put it back after the 30 days:** Put it back keeps working at any time (as shipped). After the 30 days the sign-ups are already
+   removed, so its question says "The sign-ups were removed on {date}. Putting it back brings back the event only." and no email goes.
+3. **Session 3 is two chats:** **3A** the database change, the club's Sign-up settings and questions, the public form, the
+   confirmation and its email, Your sign-up, and the clean-up; **3B** Who's coming, Export, a sign-up's window, the cancel and put-back
+   emails, and Open now. One commit each, one walk at the end.
+4. **Files other sessions hold** (the admin event page, the event window, the email file): edit only this work's lines; commit them
+   apart from the other sessions' lines.
+5. **Migration 569 on dev** (`569_a_club_event_takes_free_signups.sql`): applied 2026-11-29; `.probe/stage5-p3-signup-steps.sql`
+   20/20 (rolled back). Production order: **556, 562, 565, 568, then 569**, before the promote (`MANUAL_PROD_STEPS.json`).
+6. Walk §593: until the owner says it is done or paused, no dev-server restart and no edit to the public event page.
+
+**Said out loud (3A, for the walk):** an event's form takes **no file question** (a no-account form would store a family's file with
+nothing to remove it by but rows, and ruling 5 says "questions only"); the database refuses one. A person comes off in Change your
+answers but never comes back on there (that is a new sign-up, which counts against spots).
+
+**Part 3 Session 3A BUILT on dev and closed 2026-11-29, committed in this commit** (build prompt, "Session 3A close"). Built: migration
+**569** (the sign-up's settings, sign-ups and people, the event form, the clean-up), the event window's Sign-up section, the event page's
+Sign-up card, Edit questions, the public sign-up page, "You're signed up", the confirmation email, Your sign-up (Change your answers, Can't
+come anymore) and the clean-up in the six-hourly job. **Not in it:** the event page's **Sign up** box (the sign-up page is reachable only
+by its address until it goes in; walk §593 closed 2026-11-29, so it can go in with 3B). **Not run** (they need the dev-server restart the
+walk forbade when the prompt was written): `/ux` at 390 and the rendered probe; they run with 3B's close. **No walk for 3A**: one walk at
+the end of 3B.
+- **569 re-applied on dev twice at the owner's word:** first so Change your answers also closes when the club unticks the sign-up
+  ("RE-APPLIED" note, probe 21/21); then after `/review` ("Yes, fix and re-apply", probe **24/24**): a change keeps an archived question's
+  answers (it erased them, health ones included), re-reads the sign-up under the event's lock, never takes the last person off, and
+  ending a sign-up takes the event's lock first (no deadlock). Production order unchanged: **556, 562, 565, 568, then 569**.
+- **`/legal`** (`docs/agents/legal/BOARD_READY_STAGE5_P3_S3A_BUILD_RECHECK.md`): the five points fine; three MUST-FIXes found and fixed
+  (health answers reached the no-sign-in page; the family's private link wasn't redacted from stored errors; the installed app kept an
+  offline copy of the page), plus an honest line when the confirmation doesn't send.
+- **`/marketing`** (one pass, the "(not drawn)" words), **`/simplify`** (four angles; skipped: the admin form routes' repeated gate, the
+  editor's variant object, the shared question field's season props, one signed-link helper for the four link kinds), **`/review`** (four
+  lenses). Also fixed: Change your answers never takes everyone off (drawing tab 6); a choice the club removed no longer blocks every
+  save, and stays on the answer unless the family picks another; the per-address email limit is spent only by a sign-up about to be
+  placed; the card says Closed after the closing time; the editor says "people" and "sign-up" on an event's form; an unticked sign-up
+  never sends a refused Spots figure.
+- **Open for the owner (nothing built; each a 3B question):**
+  1. "People are signed up. Close the sign-up first." (drawn, tab 7) is shown when switching to Club staff, but closing the sign-up
+     doesn't help: it is refused while anyone is signed up. Reword, or let a closed sign-up switch.
+  2. An all-day event with no earlier closing day closes as its first day begins, while the box says "Sign up by {that day}". Name the
+     day before, or keep sign-ups open through the first day.
+  3. A lost link: nothing resends or resets it (`/legal`; recommend "Send the link again" on the sign-up's window).
+  4. "Only add people you can sign up…" above the people was in the drawing review, not the ruled drawing (`/legal`; recommend as drawn).
+  5. Your sign-up has no privacy-policy link (`/legal`; recommend adding it).
+- **Carried to 3B:** health answers readable only by those who also open Registrations (**must hold before Events opens**; the questions
+  page already says so); Take off the list (until then a club can't remove a bogus sign-up); the Delete question doesn't say sign-ups go
+  with the event; the Events access sentence ("…and see who has signed up"). **Outside this work, to check:** on a club's own web address
+  the installed app may keep an offline copy of a house league family's sign-up page.
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·

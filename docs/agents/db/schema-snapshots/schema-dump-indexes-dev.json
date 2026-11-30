@@ -610,6 +610,51 @@
     "indexdef": "CREATE INDEX club_event_listings_team_idx ON public.club_event_listings USING btree (rep_team_id) WHERE (rep_team_id IS NOT NULL)"
   },
   {
+    "tablename": "club_event_signup_people",
+    "indexname": "club_event_signup_people_event_idx",
+    "indexdef": "CREATE INDEX club_event_signup_people_event_idx ON public.club_event_signup_people USING btree (event_id) WHERE coming"
+  },
+  {
+    "tablename": "club_event_signup_people",
+    "indexname": "club_event_signup_people_org_idx",
+    "indexdef": "CREATE INDEX club_event_signup_people_org_idx ON public.club_event_signup_people USING btree (org_id)"
+  },
+  {
+    "tablename": "club_event_signup_people",
+    "indexname": "club_event_signup_people_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_signup_people_pkey ON public.club_event_signup_people USING btree (id)"
+  },
+  {
+    "tablename": "club_event_signup_people",
+    "indexname": "club_event_signup_people_position_uniq",
+    "indexdef": "CREATE UNIQUE INDEX club_event_signup_people_position_uniq ON public.club_event_signup_people USING btree (signup_id, \"position\")"
+  },
+  {
+    "tablename": "club_event_signups",
+    "indexname": "club_event_signups_event_idx",
+    "indexdef": "CREATE INDEX club_event_signups_event_idx ON public.club_event_signups USING btree (event_id, created_at)"
+  },
+  {
+    "tablename": "club_event_signups",
+    "indexname": "club_event_signups_org_idx",
+    "indexdef": "CREATE INDEX club_event_signups_org_idx ON public.club_event_signups USING btree (org_id)"
+  },
+  {
+    "tablename": "club_event_signups",
+    "indexname": "club_event_signups_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_signups_pkey ON public.club_event_signups USING btree (id)"
+  },
+  {
+    "tablename": "club_event_signups",
+    "indexname": "club_event_signups_ref_uniq",
+    "indexdef": "CREATE UNIQUE INDEX club_event_signups_ref_uniq ON public.club_event_signups USING btree (event_id, ref)"
+  },
+  {
+    "tablename": "club_event_signups",
+    "indexname": "club_event_signups_submission_idx",
+    "indexdef": "CREATE INDEX club_event_signups_submission_idx ON public.club_event_signups USING btree (submission_id) WHERE (submission_id IS NOT NULL)"
+  },
+  {
     "tablename": "club_events",
     "indexname": "club_events_org_days_idx",
     "indexdef": "CREATE INDEX club_events_org_days_idx ON public.club_events USING btree (org_id, starts_on, ends_on)"

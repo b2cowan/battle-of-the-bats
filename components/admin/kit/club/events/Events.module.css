@@ -36,6 +36,13 @@
 .choiceRow input { margin-top: 0.2rem; }
 .choiceRow > span { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
 .choiceName { color: var(--text-primary); font-weight: 600; }
+/* Sign-up (Part 3 drawing tab 7): one column the window's width, not the two cards of "Shown to"; the tick's hint sits
+   under its name, the box level with the name. */
+/* Both overrides carry two classes, so they win over .choices and .tick whatever order the stylesheets load in. */
+.choices.signupBlock { grid-template-columns: minmax(0, 1fr); }
+.tick.tickWithHint { align-items: flex-start; align-self: stretch; }
+.tickWithHint input { margin-top: 0.2rem; }
+.tickWithHint > span { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
 
 /* The Where picker's button wears the field's look (PayeeCombobox's input); the list's second line is the address. */
 .pickerButton { display: flex; align-items: center; width: 100%; text-align: left; cursor: pointer; }
@@ -129,3 +136,6 @@
   .facts dd + dt { margin-top: 0.6rem; }
   .editButton { width: var(--tap-min, 44px); height: var(--tap-min, 44px); }
 }
+
+/* Part 3 Session 3: the questions page's locked card (what every sign-up asks), the sponsorship form's list. */
+.fixedList { margin: 0 0 0.75rem; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; list-style: none; font-size: var(--type-support); line-height: 1.5; color: var(--text-secondary); }

@@ -1,0 +1,33 @@
+'use client';
+/**
+ * ONE EVENT'S SIGN-UP QUESTIONS (Board Ready Stage 5 Part 3 Session 3; ruling 5; drawing tab 7's "Edit questions"). Stage 4's
+ * form editor given the event's shape: "For each person" or "Once per sign-up", Health allowed with the shipped health line,
+ * no draft board, no File question and no documents (ruling 6: no waiver in Part 3). Its locked card is what every sign-up
+ * asks and the club can't remove: each person's name and Adult or Child, and a contact name and email.
+ * The bar names it ("← Event │ Sign-up questions", `clubPlaceAt`).
+ */
+import { useOrg } from '@/lib/org-context';
+import { usePageTitle } from '@/lib/usePageTitle';
+import { ClubSection, PageLoading, RepChip } from '../RepKit';
+import SignupFormScreen from '../league/form/SignupFormScreen';
+import ck from '../ClubKit.module.css';
+import { FORM_WORDS } from '@/lib/club-form-words';
+import { EVENTS_WORDS as W } from '@/lib/club-events-words';
+import css from './Events.module.css';
+
+export default function EventQuestionsScreen({ eventId }: { eventId: string }) {
+  const { currentOrg, loading } = useOrg();
+  const Q = W.questions;
+  usePageTitle(`${Q.title} · ${W.place}`);
+  if (loading || !currentOrg) return <PageLoading label={FORM_WORDS.loading} />;
+  const fixedCard = (
+    <ClubSection id="form-fixed" title={<>{Q.fixedTitle} <RepChip>{FORM_WORDS.fixedChip}</RepChip></>} meta={FORM_WORDS.fixedSum}>
+      <ul className={css.fixedList}>{Q.fixed.map(x => <li key={x}>{x}</li>)}</ul>
+      <p className={ck.hint}>{Q.fixedHint}</p>
+    </ClubSection>
+  );
+  return (
+    <SignupFormScreen orgSlug={currentOrg.slug} planId={currentOrg.planId}
+      event={{ eventId, fixedCard, refusedTitle: W.say.noPlace, lede: Q.lede, noQuestionsLine: Q.noQuestionsLine }} />
+  );
+}

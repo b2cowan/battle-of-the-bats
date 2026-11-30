@@ -993,6 +993,9 @@ export function clubPlaceAt(pathname: string, base: string, {
     if (!opensEvents) return null;
     const eventId = eventsEventId(pathname, base);
     if (eventId) return namedScreen(`event:${eventId}`, 'Event', { back: { href: ev, label: 'Events' } });
+    // Part 3 Session 3: one event's sign-up questions, one level under its page ("← Event │ Sign-up questions").
+    const asked = /^([^/]+)\/questions$/.exec(pathname.startsWith(`${ev}/`) ? pathname.slice(ev.length + 1) : '');
+    if (asked) return namedScreen(`event-questions:${asked[1]}`, 'Sign-up questions', { back: { href: `${ev}/${asked[1]}`, label: 'Event' } });
     return pathname === ev ? flatPlace(EVENTS_SEGMENT, 'Events', [{ id: EVENTS_SEGMENT, label: 'Events', href: ev }], EVENTS_SEGMENT) : null;
   }
   // ── Phase 3's named screens (round 5): one address each, the page's own gate. ──

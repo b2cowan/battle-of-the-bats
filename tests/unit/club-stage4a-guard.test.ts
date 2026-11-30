@@ -41,7 +41,7 @@ const CLUB_APIS = [
 
 /** The one question, and the resolvers built on it. (The shortcut helper does NOT ask it — by design, it forwards to a
  *  tournament — so it can't stand in for it: only the seven shortcut pages, by name, may use it instead.) */
-const ASKS = /\b(requirePublicClubPage|resolvePublicClub|publicClubRefusal|resolvePublicTryout|resolvePublicLeagueContext)\(/;
+const ASKS = /\b(requirePublicClubPage|resolvePublicClub|publicClubRefusal|resolvePublicTryout|resolvePublicLeagueContext|readEventSignupMine)\(/;
 
 /** Six since Stage 4b-2a: `/teams` became the club's Teams page (Ask 9A) — pinned in §4 below. */
 const SHORTCUTS = ['news', 'rules', 'schedule', 'standings', 'register', 'results'];
@@ -61,6 +61,10 @@ describe('1 · every public club page and route asks the one question', () => {
   it('the resolvers are built on the one question', () => {
     assert.match(readCode('lib/public-tryout.ts'), /resolvePublicClub\(orgSlug, 'teams'\)/);
     assert.match(readCode('lib/public-league.ts'), /resolvePublicClub\(orgSlug, 'league'\)/);
+    // A family's event sign-up (Board Ready Stage 5 Part 3) reads through the event page's own door, which asks the rule; a
+    // refusal reads "This link no longer works" there rather than a not-found.
+    assert.match(readCode('lib/club-event-public-server.ts'), /export const readClubEventPage[\s\S]*?publicClubRefusal\(org, 'events'\)/);
+    assert.match(readCode('lib/club-event-public-server.ts'), /export async function readEventSignupMine[\s\S]*?await readClubEventPage\(orgSlug, eventSlug\)/);
   });
   it('the team page and its tryouts ask for the rep-teams page; tournaments and archives for theirs', () => {
     assert.match(readCode(`${ORG}/teams/[teamSlug]/page.tsx`), /requirePublicClubPage\(orgSlug, 'teams'\)/);

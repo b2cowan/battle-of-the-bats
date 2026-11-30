@@ -1,0 +1,162 @@
+'use client';
+
+import { Fragment, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import kit from './ClubKit.module.css';
+import ClubEventSignupForm, { type PersonDraft } from './ClubEventSignupForm';
+import TryoutQuestionsLine from './TryoutQuestionsLine';
+import { COPY_CLUB_EMAIL } from './ClubContactCard';
+import type { AnswerDraft } from '@/components/league/SignupFormFields';
+import { EVENT_SIGNUP_WORDS as SW, answerDisplay, answerKey } from '@/lib/club-event-signup';
+import { joinWithAnd } from '@/lib/utils';
+import { PUBLIC_EVENT_WORDS } from '@/lib/club-event-public';
+import { YOUR_SIGNUP_FORM_WORDS as YS } from '@/lib/club-form-family-words';
+import { onceQuestions, perChildQuestions, type SignupQuestion } from '@/lib/club-form-signup';
+import type { MySignup } from '@/lib/club-event-signup-server';
+import css from './ClubEventSignup.module.css';
+
+/**
+ * YOUR SIGN-UP (Board Ready Stage 5 Part 3 Session 3; ruling 5; drawing tab 6). First names only, ever. Each person's card with
+ * Coming or Not coming and their answers; Change your answers while the sign-up is open; Can't come anymore until the event
+ * starts, which asks once in place and ends the whole sign-up at once. A cancelled event and an event that has started read as
+ * they are, without the doors. The club taking it off the list leaves only that sentence and the club's contact.
+ */
+export default function YourEventSignup(p: {
+  clubName: string; eventName: string; whenShort: string; contactEmail: string | null;
+  mine: MySignup; questions: SignupQuestion[]; stamp: string;
+  /** Change your answers is offered (the sign-up is open). */
+  canChange: boolean;
+  /** Can't come anymore is offered (the event hasn't started, nor been cancelled). */
+  canEnd: boolean;
+  cancelled: boolean;
+  /** The sign-up page, while it takes sign-ups (Sign up again); null otherwise. */
+  signUpHref: string | null;
+  eventHref: string;
+  apiUrl: string;
+}) {
+  const router = useRouter();
+  const [mode, setMode] = useState<'view' | 'change' | 'ask'>('view');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [note, setNote] = useState('');
+  const m = p.mine;
+  const perPerson = perChildQuestions(p);
+  const once = onceQuestions(p);
+  const back = <Link href={p.eventHref} className={css.back}>← {SW.form.back(p.eventName)}</Link>;
+  const head = (
+    <>
+      {back}
+      <div className={kit.nameBlock}>
+        <h1 className={kit.pageName}>{SW.mine.title}</h1>
+        <p className={css.meta}>{p.eventName}<br />{p.whenShort}</p>
+      </div>
+    </>
+  );
+
+  if (m.state === 'taken_off') {
+    return (
+      <>
+        {head}
+        <p className={`${kit.list} ${css.state}`} role="status">{SW.mine.takenOff(p.clubName)}</p>
+        <TryoutQuestionsLine email={p.contactEmail} lead="Questions? Email the club at" copyLabel={COPY_CLUB_EMAIL} />
+      </>
+    );
+  }
+
+  const coming = m.state === 'coming';
+  const names = joinWithAnd(m.people.filter(x => x.coming).map(x => x.firstName));
+
+  const end = async () => {
+    setBusy(true); setError('');
+    try {
+      const res = await fetch(p.apiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'cant_come' }) });
+      const data = await res.json().catch(() => ({})) as { error?: string };
+      if (!res.ok) { setError(data.error ?? SW.form.failed); return; }
+      setMode('view');
+      router.refresh();
+    } catch {
+      setError(SW.form.failed);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (mode === 'change' && coming) {
+    const initialPeople: PersonDraft[] = m.people.filter(x => x.coming).map(x => ({
+      key: x.position, position: x.position, firstName: x.firstName, lastName: '', child: x.child, coming: true,
+    }));
+    const initialAnswers: Record<string, AnswerDraft> = {};
+    // A hidden health answer starts blank: it is kept unless the family types a new one or clears it.
+    for (const [k, a] of Object.entries(m.answers)) if (!a.hidden) initialAnswers[k] = { ...a };
+    return (
+      <>
+        {head}
+        <ClubEventSignupForm mode="change" clubName={p.clubName} questions={p.questions} stamp={p.stamp}
+          postUrl={p.apiUrl} privacyHref={null} spotsLeft={null} initialPeople={initialPeople} initialAnswers={initialAnswers}
+          keptKeys={Object.keys(m.answers).filter(k => m.answers[k].hidden)}
+          onDone={() => { setMode('view'); setNote(SW.mine.saved); router.refresh(); }} />
+        <button type="button" className="btn btn-outline" onClick={() => setMode('view')}>{YS.cancel}</button>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {head}
+      {p.cancelled && <p className={`${kit.list} ${kit.edge} ${css.state}`} role="status">{PUBLIC_EVENT_WORDS.cancelled(p.clubName)}</p>}
+      {!coming && <p className={`${kit.list} ${css.state}`} role="status">{SW.mine.ended(p.clubName)}</p>}
+      <p className={css.small}>{SW.mine.reference(m.ref)}</p>
+      {note && <p className={css.small} role="status">{note}</p>}
+      <div className={css.people}>
+        {m.people.map(x => (
+          <div key={x.position} className={`${kit.card} ${css.person}`}>
+            <div className={css.personHead}>
+              <p className={css.personName}>{x.firstName}</p>
+              <span className={`${kit.chip} ${x.coming && coming ? kit.chipOk : kit.chipNeutral}`}>{x.coming && coming ? SW.mine.coming : SW.mine.notComing}</span>
+            </div>
+            {x.coming && coming && (
+              <dl className={css.facts}>
+                <dt>{SW.form.adultOrChild}</dt><dd>{x.child ? SW.form.child : SW.form.adult}</dd>
+                {perPerson.map(q => {
+                  const shown = answerDisplay(q, m.answers[answerKey(x.position, q.id)]);
+                  return shown ? <Fragment key={q.id}><dt>{q.label}</dt><dd>{shown}</dd></Fragment> : null;
+                })}
+              </dl>
+            )}
+          </div>
+        ))}
+        {coming && once.some(q => m.answers[answerKey(null, q.id)]) && (
+          <div className={`${kit.card} ${css.person}`}>
+            <p className={css.personName}>{SW.mine.onceTitle}</p>
+            <dl className={css.facts}>
+              {once.map(q => {
+                const shown = answerDisplay(q, m.answers[answerKey(null, q.id)]);
+                return shown ? <Fragment key={q.id}><dt>{q.label}</dt><dd>{shown}</dd></Fragment> : null;
+              })}
+            </dl>
+          </div>
+        )}
+      </div>
+
+      {mode === 'ask' ? (
+        <div className={`${kit.card} ${css.ask}`} role="group" aria-labelledby="cant-come-ask">
+          <p id="cant-come-ask" className={css.askTitle}>{SW.mine.askTitle(names)}</p>
+          <p className={css.small}>{SW.mine.askBody(p.clubName)}</p>
+          {error && <p className={css.boxLine} role="alert">{error}</p>}
+          <div className={css.doors}>
+            <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setMode('view')}>{SW.mine.keep}</button>
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void end()}>{SW.mine.takeOff}</button>
+          </div>
+        </div>
+      ) : coming && !p.cancelled && (p.canChange || p.canEnd) ? (
+        <div className={css.doors}>
+          {p.canChange && <button type="button" className="btn btn-link" onClick={() => setMode('change')}>{SW.mine.change}</button>}
+          {p.canEnd && <button type="button" className="btn btn-outline" onClick={() => setMode('ask')}>{SW.mine.cantCome}</button>}
+        </div>
+      ) : null}
+      {!coming && p.signUpHref && <Link href={p.signUpHref} className="btn btn-outline">{SW.mine.again}</Link>}
+      <p className={css.small}>{SW.mine.linkLine}</p>
+    </>
+  );
+}

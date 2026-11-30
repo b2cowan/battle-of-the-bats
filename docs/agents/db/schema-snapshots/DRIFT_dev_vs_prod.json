@@ -1,14 +1,30 @@
 {
   "generated": "2026-11-29",
-  "total": 410,
+  "total": 476,
   "counts": {
-    "tables": 15,
-    "columns": 167,
-    "indexes": 75,
-    "constraints": 81,
-    "rls": 72
+    "tables": 17,
+    "columns": 195,
+    "indexes": 84,
+    "constraints": 91,
+    "rls": 89
   },
   "items": [
+    {
+      "key": "check:changed:club_form_answers.club_form_answers_subject_table_check",
+      "sig": "((subject_table IS NULL) OR (subject_table = ANY (ARRAY['league_registrations'::text, 'club_sponsor_deals'::text, 'club_event_signup_people'::text]))) :: ((subject_table IS NULL) OR (subject_table = ANY (ARRAY['league_registrations'::text, 'club_sponsor_deals'::text])))"
+    },
+    {
+      "key": "check:changed:club_forms.club_forms_owner_kind",
+      "sig": "(((owner_table = 'league_seasons'::text) AND (subject_kind = 'child_signup'::text)) OR ((owner_table = 'organizations'::text) AND (subject_kind = 'business'::text) AND (owner_id = org_id)) OR ((owner_table = 'club_events'::text) AND (subject_kind = 'event_person'::text))) :: (((owner_table = 'league_seasons'::text) AND (subject_kind = 'child_signup'::text)) OR ((owner_table = 'organizations'::text) AND (subject_kind = 'business'::text) AND (owner_id = org_id)))"
+    },
+    {
+      "key": "check:changed:club_forms.club_forms_owner_table_check",
+      "sig": "(owner_table = ANY (ARRAY['league_seasons'::text, 'organizations'::text, 'club_events'::text])) :: (owner_table = ANY (ARRAY['league_seasons'::text, 'organizations'::text]))"
+    },
+    {
+      "key": "check:changed:club_forms.club_forms_subject_kind_check",
+      "sig": "(subject_kind = ANY (ARRAY['child_signup'::text, 'business'::text, 'event_person'::text])) :: (subject_kind = ANY (ARRAY['child_signup'::text, 'business'::text]))"
+    },
     {
       "key": "check:changed:platform_plan_module_entitlements.platform_plan_module_entitlements_module_check",
       "sig": "(module_key = ANY (ARRAY['module_tournaments'::text, 'module_communications'::text, 'module_members'::text, 'module_public_site'::text, 'module_house_league'::text, 'module_accounting'::text, 'module_rep_teams'::text, 'module_families'::text, 'module_sponsorships'::text, 'module_events'::text])) :: (module_key = ANY (ARRAY['module_tournaments'::text, 'module_communications'::text, 'module_members'::text, 'module_public_site'::text, 'module_house_league'::text, 'module_accounting'::text, 'module_rep_teams'::text, 'module_families'::text, 'module_sponsorships'::text]))"
@@ -23,6 +39,42 @@
     },
     {
       "key": "check:only-dev:club_event_listings.club_event_listings_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_signup_people.club_event_signup_people_first_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_signup_people.club_event_signup_people_last_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_signup_people.club_event_signup_people_position_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_signups.club_event_signups_contact_email_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_signups.club_event_signups_contact_kept",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_signups.club_event_signups_contact_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_signups.club_event_signups_ended",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_signups.club_event_signups_ref_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_signups.club_event_signups_state_check",
       "sig": ""
     },
     {
@@ -51,6 +103,22 @@
     },
     {
       "key": "check:only-dev:club_events.club_events_shown_to_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_events.club_events_signup_closes_by_start",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_events.club_events_signup_spots_range",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_events.club_events_signups_everyone",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_events.club_events_signups_removed_count_range",
       "sig": ""
     },
     {
@@ -346,6 +414,98 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_signup_people.coming",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signup_people.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signup_people.event_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signup_people.first_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signup_people.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signup_people.is_child",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signup_people.last_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signup_people.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signup_people.position",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signup_people.signup_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signup_people.updated_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signups.contact_email",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signups.contact_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signups.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signups.ended_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signups.event_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signups.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signups.link_version",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signups.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signups.ref",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signups.state",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signups.submission_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signups.updated_at",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_events.about",
       "sig": ""
     },
@@ -403,6 +563,26 @@
     },
     {
       "key": "column:only-dev:club_events.shown_to",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.signup_closes_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.signup_spots",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.signups_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.signups_removed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.signups_removed_count",
       "sig": ""
     },
     {
@@ -1002,6 +1182,46 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_event_signup_people.club_event_signup_people_event_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_signup_people.club_event_signup_people_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_signup_people.club_event_signup_people_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_signup_people.club_event_signup_people_position_uniq",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_signup_people.club_event_signup_people_signup_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_signups.club_event_signups_event_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_signups.club_event_signups_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_signups.club_event_signups_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_signups.club_event_signups_ref_uniq",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_signups.club_event_signups_submission_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_events.club_events_created_by_fkey",
       "sig": ""
     },
@@ -1330,6 +1550,42 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_event_signup_people_event_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_signup_people_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_signup_people_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_signup_people_position_uniq",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_signups_event_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_signups_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_signups_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_signups_ref_uniq",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_signups_submission_idx",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:club_events_org_days_idx",
       "sig": ""
     },
@@ -1595,6 +1851,14 @@
     },
     {
       "key": "table:only-dev:club_event_listings",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_event_signup_people",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_event_signups",
       "sig": ""
     },
     {

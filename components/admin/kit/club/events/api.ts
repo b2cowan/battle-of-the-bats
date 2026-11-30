@@ -50,6 +50,8 @@ export type EventRead = {
   listedOn?: string[];
   /** Part 3: the event's page inside the club's site, `/events/{slug}` (null: a Club staff event that was never Everyone). */
   publicPath?: string | null;
+  /** Part 3 Session 3: the Sign-up card's question names (never an answer). */
+  signupQuestions?: { label: string; asked: 'per_subject' | 'once'; health: boolean }[];
 };
 
 /** One event's read. `missing` = not this club's, or deleted. */

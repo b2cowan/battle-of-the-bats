@@ -116,9 +116,11 @@ describe('ruling 3: the page\'s states, and one page-not-found for every address
     assert.equal(publicClubRefusal(club('tournament'), 'events'), 'not-in-plan');
     assert.equal(publicClubRefusal(club('club', false), 'events'), 'site-closed');
   });
-  it('the page shows no one: no sign-ups, roster, child, instructor or staff', () => {
+  it('the page shows no one: no roster, child, instructor or staff, and never who signed up', () => {
+    // Session 3 rewrote this deliberately: the page carries the sign-up's box (a count, computed live), never a person.
     for (const f of ['components/public/ClubEventPageView.tsx', PAGE, 'lib/club-event-public-server.ts']) {
-      assert.doesNotMatch(code(f), /roster|registration|player|athlete|instructor|coach|signups?\b/i, f);
+      assert.doesNotMatch(code(f), /roster|registration|player|athlete|instructor|coach/i, f);
+      assert.doesNotMatch(code(f), /club_event_signup_people|first_name|last_name|contact_name|contact_email|readPeople\b/, f);
     }
   });
 });
@@ -172,7 +174,7 @@ describe('ruling 8 and the /legal helper: the event window', () => {
   it('Shown to opens with neither picked, and Add event asks for it', () => {
     assert.match(code('components/admin/kit/club/events/EventWindow.tsx'), /venueId: '', shownTo: '', about: '',/);
     const checked = checkEventDraft({ name: 'Banquet', kind: 'banquet', startsOn: '2027-06-26', endsOn: '', severalDays: false, allDay: true,
-      startTime: '', endTime: '', venueId: 'v', shownTo: '', about: '' });
+      startTime: '', endTime: '', venueId: 'v', shownTo: '', about: '', signupsOn: false, signupSpots: '', signupClosesOn: '' });
     assert.ok(!checked.ok && checked.errors.shownTo === 'Choose who it’s shown to.');
   });
   it('the Name helper says the name is public', () => {

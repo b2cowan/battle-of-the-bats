@@ -13,6 +13,7 @@
  * Part 2 Session 3 (drawing tab 5, ruling 13): a Listed on fact, a line per part ("2027 House League, all divisions").
  * Part 3 Session 2 (drawing tab 1, ruling 2): a Public page fact, the event's address with Copy link; a Club staff event reads
  * "None. A Club staff event isn't on your public site." (one that once was Everyone keeps its address, which shows nothing).
+ * Part 3 Session 3 (drawing tab 7, ruling 5): the Sign-up card under it, with Edit questions.
  */
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -25,10 +26,11 @@ import { ClubSection, PageLoading, RecordAction, RecordDelete } from '../RepKit'
 import PageNotice, { useNotice } from '../PageNotice';
 import { useHandNamedPlace } from '@/components/admin/AdminBarPlace';
 import { usePageTitle } from '@/lib/usePageTitle';
-import { eventDayLine, eventHeadLine, eventTimeLine } from '@/lib/club-events';
+import { eventDayLine, eventHeadLine, eventTimeLine, type ClubEvent } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { LISTING_WORDS as L } from '@/lib/club-event-listing';
-import { eventsApi, sendEvent, useClubEvent, withVenue } from './api';
+import { signupTakesChanges } from '@/lib/club-event-signup';
+import { eventsApi, sendEvent, useClubEvent, withVenue, type EventRead } from './api';
 import EventWindow from './EventWindow';
 import css from './Events.module.css';
 
@@ -151,6 +153,11 @@ export default function EventPage({ eventId }: { eventId: string }) {
         </div>
       </ClubSection>
 
+      {/* Part 3 Session 3 (drawing tab 7, ruling 5): the free sign-up's settings and its questions' names. */}
+      {e.shownTo === 'everyone' && (e.signup.on || (data?.signupQuestions?.length ?? 0) > 0) && (
+        <SignupCard slug={slug} eventId={eventId} event={e} questions={data?.signupQuestions ?? []} onEdit={() => setEditing(true)} />
+      )}
+
       {editing && (
         <EventWindow slug={slug} event={e} venues={data?.venues ?? []}
           onVenueAdded={v => setData(d => (d ? { ...d, venues: withVenue(d.venues, v) } : d))}
@@ -184,6 +191,43 @@ export default function EventPage({ eventId }: { eventId: string }) {
         </KitDialog>
       )}
     </div>
+  );
+}
+
+/**
+ * The Sign-up card (Part 3 Session 3, drawing tab 7): Taking sign-ups (until when, or Closed), Spots, the club's questions by
+ * how they are asked (a health one marked), and the door to Edit questions. The pencil opens the event's window, where the
+ * tick, Spots and Sign up by live. Never an answer, a name or an email here (Who's coming is 3B's).
+ */
+function SignupCard({ slug, eventId, event: e, questions, onEdit }: {
+  slug: string; eventId: string; event: ClubEvent; questions: NonNullable<EventRead['signupQuestions']>; onEdit: () => void;
+}) {
+  const S = W.signupCard;
+  const [now] = useState(() => new Date().toISOString());
+  const open = signupTakesChanges(e, now);
+  const named = (asked: 'per_subject' | 'once') => {
+    const qs = questions.filter(q => q.asked === asked);
+    return qs.length ? qs.map(q => (q.health ? `${q.label} (${S.health})` : q.label)) : null;
+  };
+  const per = named('per_subject');
+  const once = named('once');
+  return (
+    <ClubSection title={S.title}
+      actions={<button type="button" className={css.editButton} aria-label={W.page.edit} onClick={onEdit}><Pencil size={15} aria-hidden /></button>}>
+      <dl className={css.facts}>
+        <dt>{S.taking}</dt>
+        <dd>{!open ? S.closed : e.signup.closesOn ? S.until(eventDayLine({ startsOn: e.signup.closesOn, endsOn: e.signup.closesOn })) : S.untilStart}</dd>
+        <dt>{S.spots}</dt>
+        <dd>{e.signup.spots == null ? S.noLimit : e.signup.spots.toLocaleString('en-CA')}</dd>
+        <dt>{S.perPerson}</dt>
+        <dd>{per ? per.map(l => <span key={l} className={css.factLine}>{l}</span>) : S.none}</dd>
+        <dt>{S.once}</dt>
+        <dd>{once ? once.map(l => <span key={l} className={css.factLine}>{l}</span>) : S.none}</dd>
+      </dl>
+      <div className={css.bodyEnd}>
+        <Link className={css.goneLink} href={`/${slug}/admin/events/${eventId}/questions`}>{S.editQuestions}</Link>
+      </div>
+    </ClubSection>
   );
 }
 

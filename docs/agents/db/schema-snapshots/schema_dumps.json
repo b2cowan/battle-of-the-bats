@@ -3161,6 +3161,213 @@
         "column_default": "now()"
       },
       {
+        "table_name": "club_event_signup_people",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_event_signup_people",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signup_people",
+        "pos": 3,
+        "column_name": "event_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signup_people",
+        "pos": 4,
+        "column_name": "signup_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signup_people",
+        "pos": 5,
+        "column_name": "first_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signup_people",
+        "pos": 6,
+        "column_name": "last_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signup_people",
+        "pos": 7,
+        "column_name": "is_child",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signup_people",
+        "pos": 8,
+        "column_name": "coming",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "true"
+      },
+      {
+        "table_name": "club_event_signup_people",
+        "pos": 9,
+        "column_name": "position",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signup_people",
+        "pos": 10,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_event_signup_people",
+        "pos": 11,
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_event_signups",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_event_signups",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signups",
+        "pos": 3,
+        "column_name": "event_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signups",
+        "pos": 4,
+        "column_name": "submission_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signups",
+        "pos": 5,
+        "column_name": "ref",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signups",
+        "pos": 6,
+        "column_name": "contact_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signups",
+        "pos": 7,
+        "column_name": "contact_email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signups",
+        "pos": 8,
+        "column_name": "link_version",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
+        "table_name": "club_event_signups",
+        "pos": 9,
+        "column_name": "state",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": "'coming'::text"
+      },
+      {
+        "table_name": "club_event_signups",
+        "pos": 10,
+        "column_name": "ended_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signups",
+        "pos": 11,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_event_signups",
+        "pos": 12,
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "club_events",
         "pos": 1,
         "column_name": "id",
@@ -3317,6 +3524,51 @@
         "table_name": "club_events",
         "pos": 18,
         "column_name": "cancelled_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 19,
+        "column_name": "signups_on",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "club_events",
+        "pos": 20,
+        "column_name": "signup_spots",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 21,
+        "column_name": "signup_closes_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 22,
+        "column_name": "signups_removed_count",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 23,
+        "column_name": "signups_removed_at",
         "data_type": "timestamp with time zone",
         "udt_name": "timestamptz",
         "is_nullable": "YES",
@@ -37603,6 +37855,48 @@
         "constraint_name": "club_event_listings_season_id_fkey"
       },
       {
+        "table_name": "club_event_signup_people",
+        "column_name": "event_id",
+        "foreign_table": "club_events",
+        "foreign_column": "id",
+        "constraint_name": "club_event_signup_people_event_id_fkey"
+      },
+      {
+        "table_name": "club_event_signup_people",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_event_signup_people_org_id_fkey"
+      },
+      {
+        "table_name": "club_event_signup_people",
+        "column_name": "signup_id",
+        "foreign_table": "club_event_signups",
+        "foreign_column": "id",
+        "constraint_name": "club_event_signup_people_signup_id_fkey"
+      },
+      {
+        "table_name": "club_event_signups",
+        "column_name": "event_id",
+        "foreign_table": "club_events",
+        "foreign_column": "id",
+        "constraint_name": "club_event_signups_event_id_fkey"
+      },
+      {
+        "table_name": "club_event_signups",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_event_signups_org_id_fkey"
+      },
+      {
+        "table_name": "club_event_signups",
+        "column_name": "submission_id",
+        "foreign_table": "club_form_submissions",
+        "foreign_column": "id",
+        "constraint_name": "club_event_signups_submission_id_fkey"
+      },
+      {
         "table_name": "club_events",
         "column_name": "created_by",
         "foreign_table": null,
@@ -45047,6 +45341,51 @@
         "indexdef": "CREATE INDEX club_event_listings_team_idx ON public.club_event_listings USING btree (rep_team_id) WHERE (rep_team_id IS NOT NULL)"
       },
       {
+        "tablename": "club_event_signup_people",
+        "indexname": "club_event_signup_people_event_idx",
+        "indexdef": "CREATE INDEX club_event_signup_people_event_idx ON public.club_event_signup_people USING btree (event_id) WHERE coming"
+      },
+      {
+        "tablename": "club_event_signup_people",
+        "indexname": "club_event_signup_people_org_idx",
+        "indexdef": "CREATE INDEX club_event_signup_people_org_idx ON public.club_event_signup_people USING btree (org_id)"
+      },
+      {
+        "tablename": "club_event_signup_people",
+        "indexname": "club_event_signup_people_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_event_signup_people_pkey ON public.club_event_signup_people USING btree (id)"
+      },
+      {
+        "tablename": "club_event_signup_people",
+        "indexname": "club_event_signup_people_position_uniq",
+        "indexdef": "CREATE UNIQUE INDEX club_event_signup_people_position_uniq ON public.club_event_signup_people USING btree (signup_id, \"position\")"
+      },
+      {
+        "tablename": "club_event_signups",
+        "indexname": "club_event_signups_event_idx",
+        "indexdef": "CREATE INDEX club_event_signups_event_idx ON public.club_event_signups USING btree (event_id, created_at)"
+      },
+      {
+        "tablename": "club_event_signups",
+        "indexname": "club_event_signups_org_idx",
+        "indexdef": "CREATE INDEX club_event_signups_org_idx ON public.club_event_signups USING btree (org_id)"
+      },
+      {
+        "tablename": "club_event_signups",
+        "indexname": "club_event_signups_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_event_signups_pkey ON public.club_event_signups USING btree (id)"
+      },
+      {
+        "tablename": "club_event_signups",
+        "indexname": "club_event_signups_ref_uniq",
+        "indexdef": "CREATE UNIQUE INDEX club_event_signups_ref_uniq ON public.club_event_signups USING btree (event_id, ref)"
+      },
+      {
+        "tablename": "club_event_signups",
+        "indexname": "club_event_signups_submission_idx",
+        "indexdef": "CREATE INDEX club_event_signups_submission_idx ON public.club_event_signups USING btree (submission_id) WHERE (submission_id IS NOT NULL)"
+      },
+      {
         "tablename": "club_events",
         "indexname": "club_events_org_days_idx",
         "indexdef": "CREATE INDEX club_events_org_days_idx ON public.club_events USING btree (org_id, starts_on, ends_on)"
@@ -52325,6 +52664,72 @@
       },
       {
         "kind": "CHECK",
+        "table_name": "club_event_signup_people",
+        "detail": "club_event_signup_people_first_name_check",
+        "check_clause": "((char_length(btrim(first_name)) >= 1) AND (char_length(btrim(first_name)) <= 60))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_signup_people",
+        "detail": "club_event_signup_people_last_name_check",
+        "check_clause": "((char_length(btrim(last_name)) >= 1) AND (char_length(btrim(last_name)) <= 60))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_signup_people",
+        "detail": "club_event_signup_people_position_check",
+        "check_clause": "((\"position\" >= 1) AND (\"position\" <= 50))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_event_signup_people",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_signups",
+        "detail": "club_event_signups_contact_email_check",
+        "check_clause": "((contact_email IS NULL) OR ((char_length(contact_email) >= 3) AND (char_length(contact_email) <= 254)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_signups",
+        "detail": "club_event_signups_contact_kept",
+        "check_clause": "(((state = 'taken_off'::text) = (contact_email IS NULL)) AND ((contact_email IS NULL) = (contact_name IS NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_signups",
+        "detail": "club_event_signups_contact_name_check",
+        "check_clause": "((contact_name IS NULL) OR ((char_length(btrim(contact_name)) >= 1) AND (char_length(btrim(contact_name)) <= 100)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_signups",
+        "detail": "club_event_signups_ended",
+        "check_clause": "((state = 'coming'::text) = (ended_at IS NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_signups",
+        "detail": "club_event_signups_ref_check",
+        "check_clause": "(ref ~ '^[A-Z0-9]{6,12}$'::text)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_signups",
+        "detail": "club_event_signups_state_check",
+        "check_clause": "(state = ANY (ARRAY['coming'::text, 'not_coming'::text, 'taken_off'::text]))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_event_signups",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
         "table_name": "club_events",
         "detail": "club_events_about_check",
         "check_clause": "((about IS NULL) OR ((char_length(btrim(about)) >= 1) AND (char_length(btrim(about)) <= 2000)))"
@@ -52364,6 +52769,30 @@
         "table_name": "club_events",
         "detail": "club_events_shown_to_check",
         "check_clause": "(shown_to = ANY (ARRAY['everyone'::text, 'staff'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_signup_closes_by_start",
+        "check_clause": "((signup_closes_on IS NULL) OR (signup_closes_on <= starts_on))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_signup_spots_range",
+        "check_clause": "((signup_spots IS NULL) OR ((signup_spots >= 1) AND (signup_spots <= 5000)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_signups_everyone",
+        "check_clause": "((NOT signups_on) OR (shown_to = 'everyone'::text))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_signups_removed_count_range",
+        "check_clause": "((signups_removed_count IS NULL) OR (signups_removed_count >= 0))"
       },
       {
         "kind": "CHECK",
@@ -52417,7 +52846,7 @@
         "kind": "CHECK",
         "table_name": "club_form_answers",
         "detail": "club_form_answers_subject_table_check",
-        "check_clause": "((subject_table IS NULL) OR (subject_table = ANY (ARRAY['league_registrations'::text, 'club_sponsor_deals'::text])))"
+        "check_clause": "((subject_table IS NULL) OR (subject_table = ANY (ARRAY['league_registrations'::text, 'club_sponsor_deals'::text, 'club_event_signup_people'::text])))"
       },
       {
         "kind": "CHECK",
@@ -52669,19 +53098,19 @@
         "kind": "CHECK",
         "table_name": "club_forms",
         "detail": "club_forms_owner_kind",
-        "check_clause": "(((owner_table = 'league_seasons'::text) AND (subject_kind = 'child_signup'::text)) OR ((owner_table = 'organizations'::text) AND (subject_kind = 'business'::text) AND (owner_id = org_id)))"
+        "check_clause": "(((owner_table = 'league_seasons'::text) AND (subject_kind = 'child_signup'::text)) OR ((owner_table = 'organizations'::text) AND (subject_kind = 'business'::text) AND (owner_id = org_id)) OR ((owner_table = 'club_events'::text) AND (subject_kind = 'event_person'::text)))"
       },
       {
         "kind": "CHECK",
         "table_name": "club_forms",
         "detail": "club_forms_owner_table_check",
-        "check_clause": "(owner_table = ANY (ARRAY['league_seasons'::text, 'organizations'::text]))"
+        "check_clause": "(owner_table = ANY (ARRAY['league_seasons'::text, 'organizations'::text, 'club_events'::text]))"
       },
       {
         "kind": "CHECK",
         "table_name": "club_forms",
         "detail": "club_forms_subject_kind_check",
-        "check_clause": "(subject_kind = ANY (ARRAY['child_signup'::text, 'business'::text]))"
+        "check_clause": "(subject_kind = ANY (ARRAY['child_signup'::text, 'business'::text, 'event_person'::text]))"
       },
       {
         "kind": "RLS",

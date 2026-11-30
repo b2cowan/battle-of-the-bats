@@ -16,7 +16,7 @@ import { PLAN_CONFIG } from '../../lib/plan-config.ts';
 import { shortOrganizationShutdownAreas } from '../../lib/billing-cancellation-policy.ts';
 import { clubPlaceAt, clubSheetGroups, eventsEventId, litClubPlace } from '../../lib/admin-kit-nav.ts';
 import {
-  checkEventDraft, eventDayLine, eventHeadLine, eventRowWhen, eventTimeLine, groupEvents, isPastEvent, OFFERED_EVENT_KINDS,
+  checkEventDraft, eventDayLine, eventHeadLine, eventRowWhen, eventTimeLine, groupEvents, isPastEvent, NO_SIGNUP, OFFERED_EVENT_KINDS,
   type ClubEvent, type ClubEventDraft,
 } from '../../lib/club-events.ts';
 import { EVENTS_WORDS as W } from '../../lib/club-events-words.ts';
@@ -36,11 +36,12 @@ const orgOn = (planId: OrgPlan): EntitlementOrg => ({ planId, subscriptionStatus
 const DRAFT: ClubEventDraft = {
   name: 'Year-end banquet', kind: 'banquet', startsOn: '2027-06-26', endsOn: '', severalDays: false, allDay: false,
   startTime: '18:00', endTime: '22:00', venueId: '00000000-0000-4000-8000-000000000001', shownTo: 'everyone', about: '',
+  signupsOn: false, signupSpots: '', signupClosesOn: '',
 };
 const event = (over: Partial<ClubEvent> = {}): ClubEvent => ({
   id: 'e1', name: 'Year-end banquet', kind: 'banquet', startsOn: '2027-06-26', endsOn: '2027-06-26', allDay: false,
   startTime: '18:00', endTime: '22:00', venueId: 'v1', location: 'Riverdale Legion Hall', locationAddress: '120 Main St, Riverdale',
-  shownTo: 'everyone', about: null, cancelledAt: null, ...over,
+  shownTo: 'everyone', about: null, cancelledAt: null, signup: NO_SIGNUP, ...over,
 });
 
 describe('who opens Events (round 1 ask 1, Part 1 ask 11)', () => {

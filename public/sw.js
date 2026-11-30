@@ -46,7 +46,7 @@
 //      with its ?paid= / ?left=1 returns) joined the never-cache rule; the bump drops every copy already stored.
 // v14: Board Ready Stage 6 Part 2 (2026-11-23) — a business's sponsorship page (/{org}/sponsorship/{token}, with its invoice
 //      address and amounts) joined the never-cache rule; the bump drops every copy already stored.
-const CACHE_VERSION = 'v14';
+const CACHE_VERSION = 'v15';
 const SHELL_CACHE = 'flhq-shell-' + CACHE_VERSION; // precache + content-hashed static
 const PAGES_CACHE = 'flhq-pages-' + CACHE_VERSION; // last-good public tournament pages
 const DATA_CACHE  = 'flhq-data-'  + CACHE_VERSION; // last-good anonymous public API JSON
@@ -105,6 +105,9 @@ function isNeverCache(pathname) {
   // A business's sponsorship page (/{org}/sponsorship/{token}; /sponsorship/{token} on a club's own address): a bearer link whose
   // page carries the business's invoice address and amounts — never a stored copy on a shared device (/review 2026-11-23).
   if ((seg.length >= 3 && seg[1] === 'sponsorship') || (seg.length >= 2 && seg[0] === 'sponsorship')) return true;
+  // A family's event sign-up (/{org}/events/{event}/your-sign-up/{token}; /events/… on a club's own address): a bearer link
+  // whose page names the people signed up — never a stored copy on a shared device. The event page itself is still kept.
+  if ((seg[1] === 'events' && seg[3] === 'your-sign-up') || (seg[0] === 'events' && seg[2] === 'your-sign-up')) return true;
   return false;
 }
 

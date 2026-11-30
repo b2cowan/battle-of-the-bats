@@ -23,6 +23,11 @@ export const ASKED_WORDS: ReadonlyArray<{ value: QuestionAsked; label: string }>
   { value: 'once', label: 'Once per sign-up' },
 ];
 export const askedLabel = (a: QuestionAsked) => ASKED_WORDS.find(x => x.value === a)?.label ?? 'For each child';
+/** The Asked choices for a form's shape: an event sign-up asks "For each person" (Board Ready Stage 5 Part 3 ruling 5). */
+export const askedWordsFor = (subject: 'child' | 'person' | undefined): ReadonlyArray<{ value: QuestionAsked; label: string }> =>
+  subject === 'person' ? [{ value: 'per_subject', label: 'For each person' }, { value: 'once', label: 'Once per sign-up' }] : ASKED_WORDS;
+export const askedLabelFor = (a: QuestionAsked, subject: 'child' | 'person' | undefined) =>
+  askedWordsFor(subject).find(x => x.value === a)?.label ?? askedLabel(a);
 
 export const FORM_WORDS = {
   // ── The Registration block's fact (drawing tab 1) ──
@@ -86,11 +91,13 @@ export const FORM_WORDS = {
   boardFact: 'Draft board',
   retiredChoices: (labels: readonly string[]) => `No longer offered: ${labels.join(' · ')}. Answers that chose ${labels.length === 1 ? 'it' : 'them'} stay as given.`,
   healthOn: 'Its answers stay out of list columns, the draft board and emails, and out of exports unless asked for. Ask only what a coach needs to keep a child safe.',
+  /** An event's form has no draft board and asks adults too. */
+  healthOnEvent: 'Its answers stay out of lists and emails. Ask only what you need to keep people safe.', // (not drawn)
   healthAsk: 'Does this ask about health?',
   healthTurnOn: 'Turn on',
   healthCard: 'Don’t ask for a health card number or a photo of one.',
-  lockedWhy: (n: number, asked: QuestionAsked) =>
-    `${asked === 'once' ? pluralize(n, 'sign-up') : pluralize(n, 'child', 'children')} answered, so the type and who it asks about stay as they are. To ask it differently, archive it and add a new question.`,
+  lockedWhy: (n: number, asked: QuestionAsked, subject?: 'child' | 'person') =>
+    `${asked === 'once' ? pluralize(n, 'sign-up') : subject === 'person' ? pluralize(n, 'person', 'people') : pluralize(n, 'child', 'children')} answered, so the type and who it asks about stay as they are. To ask it differently, archive it and add a new question.`,
   notAskedFoot: (n: number) => `${pluralize(n, 'sign-up')} so far will read “Not asked”.`,
   questionHeld: 'Write the question to save it.',
   choicesHeld: 'Give it at least one choice to save it.',
@@ -100,7 +107,8 @@ export const FORM_WORDS = {
   notShown: 'Not shown',
   answers: 'Answers',
   answersNone: 'None yet',
-  answersCount: (n: number, asked: QuestionAsked) => (asked === 'once' ? pluralize(n, 'sign-up') : pluralize(n, 'child', 'children')),
+  answersCount: (n: number, asked: QuestionAsked, subject?: 'child' | 'person') =>
+    (asked === 'once' ? pluralize(n, 'sign-up') : subject === 'person' ? pluralize(n, 'person', 'people') : pluralize(n, 'child', 'children')),
   // The sponsorship form (Board Ready Stage 6, ask 8): one business answers it.
   answersCountBusiness: (n: number) => pluralize(n, 'business', 'businesses'),
   archive: 'Archive this question',
@@ -108,6 +116,13 @@ export const FORM_WORDS = {
   archiveAsk: (label: string) => ({
     title: `Archive “${label}”?`,
     body: 'It leaves the sign-up page. Answers already given stay on each registration and in the export, under “No longer asked”.',
+    action: 'Archive',
+  }),
+  // An event's form (Board Ready Stage 5 Part 3): no registrations, no export of its own yet.
+  archiveNoteEvent: 'Answers already given stay with each sign-up.', // (not drawn)
+  archiveAskEvent: (label: string) => ({
+    title: `Archive “${label}”?`,
+    body: 'It leaves the sign-up page. Answers already given stay with each sign-up.', // (not drawn)
     action: 'Archive',
   }),
   delete: 'Delete this question',

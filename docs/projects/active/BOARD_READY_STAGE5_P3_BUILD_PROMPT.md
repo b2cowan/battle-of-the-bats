@@ -209,6 +209,19 @@ Open on 2026-11-28 (nothing found that settles them; check again):
 
 ## Session 3: the free sign-up
 
+### Start conditions added 2026-11-29 (after Session 2; check again)
+
+- **Walk §593 (Session 2) may still be open** (Session 3 can start before it is walked). Its two calls are
+  (1) an event over several days folds into "Show earlier weeks" from the Monday after its first day, and (2) "-2" on a
+  second same-name address; neither touches the sign-up. While the owner may be walking it: **do not restart the dev
+  server, reseed or edit the event page until the owner says the walk is done or paused** (the UX summary and the migration
+  come first and touch neither); anything the walk turns up is fixed in this chat before the sign-up box goes on the page.
+- **Migrations:** 566 (club photos, another session's, uncommitted), 567 (coach trades) and 568 (the address) are taken; the
+  next free number looked like **569**. Production order after this session: 556, 562, 565, 568, then this one.
+- The sign-up box goes on the shipped page (`components/public/ClubEventPageView.tsx`) through the one public door
+  (`lib/club-event-public-server.ts`); a new public file that reads events must be added to the listing test's named list
+  (`tests/unit/board-ready-stage5-p2-listing.test.ts`), never a second door.
+
 ### Facts read from the code (re-check)
 
 - **Stage 4's forms:** the editor (with "For each person"), the form store and `club_form_ticks`; the house league sign-up is
@@ -226,6 +239,75 @@ Open on 2026-11-28 (nothing found that settles them; check again):
    who's coming, the retention sweep for event forms, the Open now row.
 4. Guards and tests: no account, the email's one link, spots computed live, an ended sign-up refuses, the sweep removes an
    event form's answers on time, a Club staff event has no public sign-up.
+
+### Session 3A close (written 2026-11-29 at the owner's word: "get me a prompt to apply 569, run the closing reviews, and commit")
+
+Run in a fresh `/clear` chat: *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P3_BUILD_PROMPT.md`, Session 3A close."*
+
+**DONE 2026-11-29.** What it found, fixed and left for 3B (five owner questions, the carried items) is in `BOARD_READY_PLAN.md` §5
+Stage 5, "Part 3 Session 3A BUILT". 3B starts there. Walk §593 is closed, so the Sign up box goes in with 3B.
+
+**Where 3A stands (built on dev 2026-11-29, NOT committed).** Session 3's six calls are ruled and recorded in `BOARD_READY_PLAN.md`
+§5 Stage 5, "Part 3 Session 3's calls" (read that block first; it includes the "Said out loud" lines). Built: migration 569 (applied
+to dev; `.probe/stage5-p3-signup-steps.sql` 20/20, rolled back), the window's Sign-up section, the event page's Sign-up card, Edit
+questions (`/admin/events/{id}/questions`, Stage 4's editor with the event shape), the public sign-up page and its two routes,
+"You're signed up", the confirmation email, Your sign-up (Change your answers, Can't come anymore), the clean-up in the six-hourly
+job. Tests: `tests/unit/board-ready-stage5-p3-signup.test.ts` 18/18; the touched suites 441/441; typecheck clean; spelling clean.
+
+**✅ Walk §593 was closed by the owner on 2026-11-29, so the hold in this paragraph is over:** the dev server and the event page are free. Its two calls are ruled A (keep as built).
+
+**⚠ Walk §593 is being walked by the owner (2026-11-29).** Until he says it is done or paused: **do not restart the dev server,
+reseed, or edit the public event page** (`components/public/ClubEventPageView.tsx`, `app/[orgSlug]/events/[eventSlug]/page.tsx`).
+So the event page's **Sign up box is NOT built** and is not in this commit; it goes in with 3B (or a short chat after the walk).
+The sign-up page is reachable only by its address until then.
+
+**Order:**
+1. **Re-apply 569 on dev (owner's yes given, 2026-11-29).** One change first: `club_event_signup_change` must refuse when the club
+   unticked the sign-up — add `or not v_event.signups_on` to its ES001 check (Change your answers "closes when the sign-up does",
+   drawing tab 6). The route already enforces it (`your-sign-up/[token]/route.ts` PATCH reads the box); the database must too.
+   Re-apply the whole file (`node scripts/apply-migration-api.mjs supabase/migrations/569_a_club_event_takes_free_signups.sql`),
+   add a probe step for it to `.probe/stage5-p3-signup-steps.sql`, re-run it (expect 21/21), and update the 569 note in
+   `MANUAL_PROD_STEPS.json` ("RE-APPLIED TO DEV 2026-11-29 …"). Snapshots refresh by the hook.
+2. **The closing reviews that need no browser,** in this order, applying what each finds (or recording it as an owner question):
+   - `/legal` re-check of the sign-up form, its email, Your sign-up and the clean-up, against
+     `docs/agents/legal/BOARD_READY_STAGE5_P3_DRAWING_REVIEW.md` and `BOARD_READY_STAGE5_P3_S2_BUILD_RECHECK.md`; write its record
+     beside them (`BOARD_READY_STAGE5_P3_S3A_BUILD_RECHECK.md`). Points to put to it: no File question on an event form; the
+     confirmation uses the house account-notice footer ("Sent by {club} because you signed up for this event") rather than the
+     drawing's sentence; the bot trap answers 200 and keeps nothing; health answers are kept but not yet readable by anyone (the
+     Registrations gate on reading them is 3B's); Can't come anymore removes the answers at once and keeps the names and contact
+     until the clean-up.
+   - One `/marketing` pass on every word marked "(not drawn)" in `lib/club-event-signup.ts` and `lib/club-events-words.ts`
+     (`check`, `signupCard`, `questions`, `window.signup*`), and the email.
+   - `/simplify`, then `/review` (the token-tiered funnel), on 3A's files only.
+3. **Not run in this chat (they need the restart the walk forbids):** `/ux` at 390 and the rendered probe. Say so in the commit
+   and the plan; they run with 3B's close. Write **no walk** for 3A: the ruling is one walk at the end of 3B.
+4. **Records, in the same commit:** the plan's Session 3 block gains "3A committed `<hash>`" with what was built and what was left
+   (the box, `/ux`, the walk); the board line in `docs/agents/strategy/OWNER_BRIEF_PROJECTS.json` (Board Ready) and the prompts
+   index row, if the project's index lists this prompt.
+5. **Commit at the owner's yes.** `npm run verify:changed`, then `NODE_OPTIONS=--max-old-space-size=8192 npm run typecheck`
+   (a `.next/dev/types` parse error is the running dev server mid-write: re-run). Stage explicit paths only.
+   - **Only this session's lines** in the three shared files other sessions hold uncommitted: `components/admin/kit/club/events/EventWindow.tsx`
+     (the BLANK draft's sign-up fields, `signupLine`, the footer's third line, the Sign-up fieldset after Shown to),
+     `EventPage.tsx` (the header line, the imports of `ClubEvent`/`EventRead`, the `SignupCard` mount and the `SignupCard` function)
+     and `Events.module.css` (the appended `.fixedList`). Use a private index (memory: "Partial commit out of shared files").
+   - Every other 3A file holds only this session's lines (checked 2026-11-29): the migration, the probe, `lib/club-event-signup.ts`,
+     `lib/club-event-signup-link.ts`, `lib/club-event-signup-server.ts`, `lib/club-event-public-server.ts`, `lib/club-events.ts`,
+     `lib/club-events-server.ts`, `lib/club-events-words.ts`, `lib/club-form.ts`, `lib/club-form-words.ts`, `lib/club-form-server.ts`,
+     `lib/admin-kit-nav.ts`, `lib/email-kinds.ts`, `components/public/ClubEventSignupForm.tsx`, `ClubEventSignupScreen.tsx`,
+     `YourEventSignup.tsx`, `ClubEventSignup.module.css`, `components/admin/kit/club/events/EventQuestionsScreen.tsx` and `api.ts`,
+     `components/admin/kit/club/league/form/SignupFormScreen.tsx` and `QuestionWindow.tsx`, `app/[orgSlug]/events/[eventSlug]/sign-up/page.tsx`,
+     `app/[orgSlug]/events/[eventSlug]/your-sign-up/[token]/page.tsx`, `app/[orgSlug]/admin/events/[eventId]/questions/page.tsx`,
+     `app/api/admin/events/[eventId]/form/**` (three routes), `app/api/admin/events/[eventId]/route.ts`,
+     `app/api/public/events/[orgSlug]/[eventSlug]/**` (two routes), `app/api/platform-admin/club-form-files-sweep/route.ts`, the tests
+     (`board-ready-stage5-p3-signup`, `-events`, `-p3-public`, `-p2-listing`), `MANUAL_PROD_STEPS.json` (the 569 entry), the
+     dictionary (club_events' five columns, the two new tables, club_forms' and club_form_answers' widening), the plan.
+     **Re-check each with `git diff` before staging**: another session may have touched one since.
+   - The schema snapshots: stage only if their diff is 569's alone; otherwise leave them and say so.
+   - Message names 3A and what it does, the migration and its production order (556, 562, 565, 568, then 569), what was not run,
+     and the owner's words. No Co-Authored-By footer. `git show --stat HEAD` after.
+6. Hand back the hash, and the next step: 3B (Who's coming, Export, a sign-up's window with Take off the list, the cancel and
+   put-back emails, Put it back after the 30 days, Open now) plus the Sign up box once §593 is walked, then 3B's close with `/ux`,
+   the probe and the one walk for all of Session 3.
 
 ## Session 4: opening Events
 

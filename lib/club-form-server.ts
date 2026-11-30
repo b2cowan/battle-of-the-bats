@@ -246,6 +246,9 @@ function signupStamp(questions: readonly SignupQuestion[], documents: readonly P
   return fingerprintOf(`${qs.join('\n')}#${documents.map(x => `${x.id}:${x.versionId}`).join('\n')}`).slice(0, 16);
 }
 
+/** The view of a form not made yet: the same stamp the form has once it exists with nothing on it. */
+export const emptySignupFormView = (): SignupFormView => ({ questions: [], documents: [], stamp: signupStamp([], []) });
+
 /** True when a form has nothing of its own yet: no live question, no live document (the empty form's copy, Start next
  *  season's line). */
 export function formIsEmpty(form: Pick<ClubForm, 'questions' | 'documents'>): boolean {
@@ -359,6 +362,26 @@ export async function ensureSponsorshipForm(orgId: string): Promise<string> {
   const id = await sponsorshipFormId(orgId);
   if (!id) throw new Error('ensureSponsorshipForm: no form');
   return id;
+}
+
+/**
+ * A club event's ONE free sign-up form (Board Ready Stage 5 Part 3 ruling 5; mig 569 `club_form_for_event`): For each person
+ * or Once per sign-up, Health allowed, no draft board, no file and no documents. Made on first need; the event must be the
+ * club's own (the function refuses another's). Deleted with the event.
+ */
+export async function ensureEventForm(orgId: string, eventId: string): Promise<string> {
+  const { data, error } = await supabaseAdmin.rpc('club_form_for_event', { p_org: orgId, p_event: eventId });
+  if (error) throw error;
+  if (typeof data !== 'string') throw new Error('ensureEventForm: no form');
+  return data;
+}
+
+/** The event's form if it has one (a read never makes one). */
+export async function eventFormId(eventId: string): Promise<string | null> {
+  const { data, error } = await supabaseAdmin.from('club_forms').select('id')
+    .eq('owner_table', 'club_events').eq('owner_id', eventId).maybeSingle();
+  if (error) throw error;
+  return (data?.id as string | undefined) ?? null;
 }
 
 /** How many live questions the club's sponsorship form has (the Deals checklist's third step), 0 before it is made. */

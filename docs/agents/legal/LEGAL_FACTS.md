@@ -61,6 +61,7 @@ registered with ServiceOntario 2026-11-06** (renewal date still to be read off t
   go 2026-11-18) runs on dev only; production gets it after the code: until it runs there, nothing is deleted on production and
   the privacy policy must not say so.** Topic:
   `CASL_MEMBER_INVITE_EMAILS.md`; draft `drafts/PRIVACY_POLICY.md` §9 (0.3, conditional).
+- **About anyone signed up for a club's event, with no account (Board Ready Stage 5 Part 3 Session 3A, built on dev 2026-11-29; held from production with Events):** each person's first and last name and Adult or Child, one contact's name and email, the club's own answers (some marked health; no files, no documents). The family's only key is a signed link (30 days past the event). The whole sign-up is removed 90 days after the event's last day, 30 after a cancel, at once on delete or take-off. A health answer is never shown on the family's link page. Topic: `BOARD_READY_STAGE5_P3_S3A_BUILD_RECHECK.md`; no published policy says any of this yet (Session 4's version).
 - **About a child, written by a parent on a club's sign-up form (Board Ready Stage 4 Part 2, built on dev 2026-11-20; dev only):** the club's own questions
   (some marked health) and an optional PDF or photo per file question, up to 8 MB, typed from its bytes, in a private bucket under the club's id. A file is
   stored "waiting" before the sign-up exists and deleted within 12 hours if never attached (the sweep's 6-hourly schedule, mig 516, is not applied: until it

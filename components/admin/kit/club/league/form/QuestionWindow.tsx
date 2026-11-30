@@ -24,7 +24,7 @@ import {
   FORM_LIMITS, asksForTyping, canBeRequired, canDeleteQuestion, hasChoices, isAnswered, linesToChoices, looksLikeHealth, offeredChoices,
   SEASON_FORM_SHAPE, type FormQuestion, type FormShape, type QuestionAsked, type QuestionType,
 } from '@/lib/club-form';
-import { ASKED_WORDS, FORM_WORDS as W, QUESTION_TYPE_WORDS, askedLabel, typeLabel } from '@/lib/club-form-words';
+import { FORM_WORDS as W, QUESTION_TYPE_WORDS, askedLabelFor, askedWordsFor, typeLabel } from '@/lib/club-form-words';
 import f from './SignupForm.module.css';
 import SwitchRow from '@/components/admin/kit/club/sponsorships/SwitchRow';
 
@@ -168,7 +168,7 @@ export default function QuestionWindow({
         {answered ? (
           <>
             <div className={ck.field}><span className={ck.label}>{W.type}</span><span className={repKit.readonlyValue}>{typeLabel(question!.type)}</span></div>
-            {shape.perSubject && <div className={ck.field}><span className={ck.label}>{W.asked}</span><span className={repKit.readonlyValue}>{askedLabel(question!.asked)}</span></div>}
+            {shape.perSubject && <div className={ck.field}><span className={ck.label}>{W.asked}</span><span className={repKit.readonlyValue}>{askedLabelFor(question!.asked, shape.subject)}</span></div>}
           </>
         ) : (
           <>
@@ -176,21 +176,21 @@ export default function QuestionWindow({
               <span className={ck.label}>{W.type}</span>
               <select id="cq-type" className={ck.select} value={draft.type}
                 onChange={e => { const type = e.target.value as QuestionType; change({ type, required: canBeRequired(type) && draft.required }); }}>
-                {QUESTION_TYPE_WORDS.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                {QUESTION_TYPE_WORDS.filter(t => shape.files !== false || t.value !== 'file').map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
               </select>
             </label>
             {shape.perSubject && (
               <label className={ck.field} htmlFor="cq-asked">
                 <span className={ck.label}>{W.asked}</span>
                 <select id="cq-asked" className={ck.select} value={draft.asked} onChange={e => change({ asked: e.target.value as QuestionAsked })}>
-                  {ASKED_WORDS.map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
+                  {askedWordsFor(shape.subject).map(a => <option key={a.value} value={a.value}>{a.label}</option>)}
                 </select>
               </label>
             )}
           </>
         )}
       </div>
-      {answered && <p className={ck.hint}>{W.lockedWhy(question!.answers, question!.asked)}</p>}
+      {answered && <p className={ck.hint}>{W.lockedWhy(question!.answers, question!.asked, shape.subject)}</p>}
       {asksForTyping(draft.type) && <p className={ck.hint}>{W.healthCard}</p>}
       {hasChoices(draft.type) && (
         <label className={ck.field} htmlFor="cq-choices">
@@ -212,7 +212,7 @@ export default function QuestionWindow({
         )}
       </div>
       {shape.healthSwitch && draft.health ? (
-        <p className={f.nudge}>{W.healthOn}</p>
+        <p className={f.nudge}>{shape.subject === 'person' ? W.healthOnEvent : W.healthOn}</p>
       ) : suggestHealth ? (
         <div className={`${f.nudge} ${f.nudgeRow}`}>
           <span>{W.healthAsk}</span>
@@ -246,7 +246,7 @@ export default function QuestionWindow({
   const q = question!;
   const offered = offeredChoices(q);
   const retired = q.choices.filter(c => !c.offered);
-  const ask = asking === 'delete' ? W.deleteAsk(q.label) : W.archiveAsk(q.label);
+  const ask = asking === 'delete' ? W.deleteAsk(q.label) : shape.subject === 'person' ? W.archiveAskEvent(q.label) : W.archiveAsk(q.label);
   return (
     <>
       <KitDialog
@@ -254,7 +254,7 @@ export default function QuestionWindow({
         size="medium"
         title={editing ? (draft.label.trim() || q.label) : q.label}
         ariaLabel={q.label}
-        identity={shape.perSubject ? `${typeLabel(q.type)} · ${askedLabel(q.asked).toLowerCase()}` : typeLabel(q.type)}
+        identity={shape.perSubject ? `${typeLabel(q.type)} · ${askedLabelFor(q.asked, shape.subject).toLowerCase()}` : typeLabel(q.type)}
         status={editing ? <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={held} onRetry={() => void handleSave()} /> : undefined}
         edit={canEdit && !q.archivedAt ? { editing, onToggle: () => void toggleEdit(), label: W.edit(q.label) } : undefined}
         onClose={() => void leave(onClose)}
@@ -277,11 +277,11 @@ export default function QuestionWindow({
               </dd></div>
             )}
             {q.helpText && <div><dt>{W.helpText}</dt><dd>{q.helpText}</dd></div>}
-            {shape.perSubject && <div><dt>{W.asked}</dt><dd>{askedLabel(q.asked)}</dd></div>}
+            {shape.perSubject && <div><dt>{W.asked}</dt><dd>{askedLabelFor(q.asked, shape.subject)}</dd></div>}
             <div><dt>{W.required}</dt><dd>{q.required ? W.yes : W.no}</dd></div>
             {q.health && <div><dt>{W.health}</dt><dd>{W.yes}</dd></div>}
             {shape.boardSwitch && <div><dt>{W.boardFact}</dt><dd>{q.onBoard ? W.shown : W.notShown}</dd></div>}
-            <div><dt>{W.answers}</dt><dd>{q.answers > 0 ? (shape.perSubject ? W.answersCount(q.answers, q.asked) : W.answersCountBusiness(q.answers)) : W.answersNone}</dd></div>
+            <div><dt>{W.answers}</dt><dd>{q.answers > 0 ? (shape.perSubject ? W.answersCount(q.answers, q.asked, shape.subject) : W.answersCountBusiness(q.answers)) : W.answersNone}</dd></div>
           </dl>
         )}
         {canEdit && !q.archivedAt && (
@@ -296,7 +296,7 @@ export default function QuestionWindow({
                 </RecordDelete>
               )}
             </div>
-            <p className={ck.hint}>{canDeleteQuestion(q) ? W.deleteNote : W.archiveNote}</p>
+            <p className={ck.hint}>{canDeleteQuestion(q) ? W.deleteNote : shape.subject === 'person' ? W.archiveNoteEvent : W.archiveNote}</p>
           </RecordSection>
         )}
       </KitDialog>

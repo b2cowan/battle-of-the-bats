@@ -2244,6 +2244,49 @@ the studio and mirrored to the platform audit log.
 <!-- dict:col:club_event_addresses.created_at -->
 **`org_id`** (PK part; FK → `organizations.id` ON DELETE CASCADE) / **`slug`** (PK part; CHECK `club_event_addresses_slug_shape`: lower-case words and digits joined by single hyphens, at most 100; `gone-{hash}` once the event was deleted) / **`event_id`** (FK → `club_events.id` ON DELETE SET NULL; unique while set — one address per event; NULL = the event was deleted) / **`created_at`**.
 
+### A club event's free sign-ups: `club_event_signups`
+<!-- dict:table:club_event_signups -->
+
+**Purpose (Board Ready Stage 5 Part 3 Session 3, mig 569 — plan `docs/projects/active/BOARD_READY_PLAN.md` §5 Stage 5, Part 3 Session 1 rulings 5, 6 and 11, all A 2026-11-28):** one row per sign-up a family made on an Everyone event's page, with no account: its reference ("Your reference", opens nothing), the contact (name and email, where the Your sign-up link goes; **never passed to the club's email lists**, /legal), the link's version, and its state. Its people are `club_event_signup_people`; its answers are `club_form_answers` on its `submission_id` (Once per sign-up) and on each person (For each person).
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` only. Written only by the functions `club_event_signup_place` (the public form: locks the event, refuses ES001 closed — off, Club staff, cancelled, past `club_event_signups_close_at` — and ES002 full with the spots left in DETAIL), `club_event_signup_change` (Change your answers, from the link while open; a person can come off, never the last one, ES005; archived questions' answers are kept), `club_event_signup_end` (`family`: Can't come anymore, until the event starts, ES004 after; `club`: Take off the list) and `club_event_signup_sweep` (the clean-up). The family's link is signed, never stored (its version is `link_version`).
+
+**Gotchas:** (1) **States:** `coming`; `not_coming` (the family ended it: people off, answers and submission removed at once, the names and contact kept for the club's "Can't come anymore" fold until the clean-up); `taken_off` (the club: people, contact and answers removed at once; the bare row stays so the link reads "{club} took this sign-up off the list."). CHECKs `club_event_signups_contact_kept` and `club_event_signups_ended`. (2) **The clean-up (ruling 6, /legal MUST CHANGE):** `club_event_signup_sweep()` removes every sign-up of an event 90 days after its `ends_on` and 30 days after a `cancelled_at` not put back, once that day has begun in America/Toronto, keeping the count on `club_events.signups_removed_count`. It runs in the shipped six-hourly `club-form-files-sweep` job. Deleting the event removes them at once (CASCADE; `club_event_signup_gone` deletes the submission, so every answer goes). (3) **Spots count people** (`club_event_people_coming(event)`: people `coming` on sign-ups `coming`).
+
+**`club_event_signups` fields:**
+
+<!-- dict:col:club_event_signups.id -->
+<!-- dict:col:club_event_signups.org_id -->
+<!-- dict:col:club_event_signups.event_id -->
+<!-- dict:col:club_event_signups.submission_id -->
+<!-- dict:col:club_event_signups.ref -->
+<!-- dict:col:club_event_signups.contact_name -->
+<!-- dict:col:club_event_signups.contact_email -->
+<!-- dict:col:club_event_signups.link_version -->
+<!-- dict:col:club_event_signups.state -->
+<!-- dict:col:club_event_signups.ended_at -->
+<!-- dict:col:club_event_signups.created_at -->
+<!-- dict:col:club_event_signups.updated_at -->
+**`id`** (PK) / **`org_id`** (FK → `organizations.id` CASCADE) / **`event_id`** (FK → `club_events.id` CASCADE) / **`submission_id`** (FK → `club_form_submissions.id` SET NULL; the answers' anchor; null once ended) / **`ref`** (6–12 capitals and digits; unique per event) / **`contact_name`** (1–100) / **`contact_email`** (lower case; both null iff `taken_off`) / **`link_version`** (int, default 0; a link of another version is refused, ES003) / **`state`** (`coming | not_coming | taken_off`) / **`ended_at`** (null iff `coming`) / **`created_at`** ("Signed up") / **`updated_at`**.
+
+### The people on a club event's sign-up: `club_event_signup_people`
+<!-- dict:table:club_event_signup_people -->
+
+**Purpose (mig 569, ruling 5):** one person on a sign-up: first and last name (for a child the first letter is enough, /legal), Adult or Child. **No date of birth, no division.** Spots count the rows `coming` on a sign-up `coming`. The family's Your sign-up shows first names only. Server-only (RLS on, no policies, `service_role` only); written only by the sign-up functions above.
+
+<!-- dict:col:club_event_signup_people.id -->
+<!-- dict:col:club_event_signup_people.org_id -->
+<!-- dict:col:club_event_signup_people.event_id -->
+<!-- dict:col:club_event_signup_people.signup_id -->
+<!-- dict:col:club_event_signup_people.first_name -->
+<!-- dict:col:club_event_signup_people.last_name -->
+<!-- dict:col:club_event_signup_people.is_child -->
+<!-- dict:col:club_event_signup_people.coming -->
+<!-- dict:col:club_event_signup_people.position -->
+<!-- dict:col:club_event_signup_people.created_at -->
+<!-- dict:col:club_event_signup_people.updated_at -->
+**`id`** (PK) / **`org_id`** (FK CASCADE) / **`event_id`** (FK → `club_events.id` CASCADE; the spots count's index) / **`signup_id`** (FK → `club_event_signups.id` CASCADE) / **`first_name`** / **`last_name`** (1–60 each) / **`is_child`** (bool) / **`coming`** (bool, default true; a person taken off in Change your answers, or everyone on Can't come anymore) / **`position`** (1–50, unique per sign-up; the form's "Person 1", and what an answer names) / **`created_at`** / **`updated_at`**.
+
 ### Where a club event is listed: `club_event_listings`
 <!-- dict:table:club_event_listings -->
 
@@ -7436,7 +7479,7 @@ is read as stopped after the grace period (gotcha 4).
 ## `club_forms`
 <!-- dict:table:club_forms -->
 
-**Purpose:** **The club's sign-up form** (Board Ready Stage 4, **mig 513**; plan `docs/projects/active/BOARD_READY_PLAN.md` §5 Stage 4, 20 owner rulings 2026-11-20). ONE FORM PER OWNER: a house-league season now (`owner_table = 'league_seasons'`); a camp, a sponsorship package and a tryout later. It holds the club's own questions (`club_form_questions`) and the documents families tick (`club_form_documents`). Server-side code: `lib/club-form.ts` (pure rules), `lib/club-form-server.ts` (reads and writes).
+**Purpose:** **The club's sign-up form** (Board Ready Stage 4, **mig 513**; plan `docs/projects/active/BOARD_READY_PLAN.md` §5 Stage 4, 20 owner rulings 2026-11-20). ONE FORM PER OWNER: a house-league season now (`owner_table = 'league_seasons'`), the club's sponsorship form (`organizations`, mig 525), and **a club event's free sign-up** (`club_events` with `subject_kind = 'event_person'`, **mig 569**: made on first need by `club_form_for_event(org, event)`; deleted with the event by `club_form_owner_gone`; no file question and nothing on the draft board, trigger `club_form_questions_event_shape`, ES020; no documents in Part 3); a camp, a sponsorship package and a tryout later. It holds the club's own questions (`club_form_questions`) and the documents families tick (`club_form_documents`). Server-side code: `lib/club-form.ts` (pure rules), `lib/club-form-server.ts` (reads and writes).
 
 **Gotchas (read first):**
 1. **The data model never says "house league".** The owner is a table name + id, the way `family_consents` names its source (`source_table`/`source_id`); a new owner kind widens the CHECK. A tick or an answer points at its SUBJECT the same way (`subject_table`/`subject_id`, a registration today).
@@ -7570,7 +7613,7 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_form_answers.submission_id -->
 <!-- dict:col:club_form_answers.subject_table -->
 <!-- dict:col:club_form_answers.subject_id -->
-**`id`** / **`org_id`** / **`form_id`** (CASCADE) / **`question_id`** (no cascade, gotcha 2 of `club_form_questions`) / **`submission_id`** (CASCADE) / **`subject_table`** (CHECK `league_registrations | club_sponsor_deals` — the deal subject since mig 526: a business's answers and ticks are about its deal) + **`subject_id`** (both or neither; deleting the registration deletes the answer through the trigger `club_form_subject_gone`).
+**`id`** / **`org_id`** / **`form_id`** (CASCADE) / **`question_id`** (no cascade, gotcha 2 of `club_form_questions`) / **`submission_id`** (CASCADE) / **`subject_table`** (CHECK `league_registrations | club_sponsor_deals | club_event_signup_people` — the deal subject since mig 526: a business's answers and ticks are about its deal; a person on an event sign-up since **mig 569** (a For each person answer; deleting the person deletes it, trigger `club_event_signup_person_gone`; a Once per sign-up answer has no subject and hangs on the sign-up's submission)) + **`subject_id`** (both or neither; deleting the registration deletes the answer through the trigger `club_form_subject_gone`).
 <!-- dict:col:club_form_answers.value_text -->
 <!-- dict:col:club_form_answers.value_choice_ids -->
 <!-- dict:col:club_form_answers.value_bool -->
@@ -7887,7 +7930,12 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_events.created_at -->
 <!-- dict:col:club_events.updated_at -->
 <!-- dict:col:club_events.cancelled_at -->
-**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`name`** (text, 1–100) / **`kind`** (CHECK `banquet | agm | other | champs_day | clinic | camp`) / **`starts_on`** (date, the first day) / **`ends_on`** (date, the last day, inclusive; CHECK `>= starts_on`) / **`all_day`** (bool, default false) / **`start_time`** / **`end_time`** (time, nullable; see gotcha 2) / **`org_venue_id`** (FK → `org_venues` SET NULL) / **`location`** (text, NOT NULL, the venue's name as chosen) / **`location_address`** (text, nullable, its address as chosen) / **`shown_to`** (CHECK `everyone | staff`, default `everyone`; "Our families" and "Only people with the link" join with later parts) / **`about`** (text, nullable, 1–2000; the window's helper says no child's name or health details) / **`created_by`** (FK → auth.users, SET NULL) / **`created_at` / `updated_at`**. / **`cancelled_at`** (timestamptz, nullable; **mig 562**, Part 2 ruling 11) — when the club cancelled it: it stays on the Events list and the calendar, struck through, and lets go of its field time (the trigger above); "Put it back" sets it null and brings no field time back. Nobody is emailed.
+<!-- dict:col:club_events.signups_on -->
+<!-- dict:col:club_events.signup_spots -->
+<!-- dict:col:club_events.signup_closes_on -->
+<!-- dict:col:club_events.signups_removed_count -->
+<!-- dict:col:club_events.signups_removed_at -->
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`name`** (text, 1–100) / **`kind`** (CHECK `banquet | agm | other | champs_day | clinic | camp`) / **`starts_on`** (date, the first day) / **`ends_on`** (date, the last day, inclusive; CHECK `>= starts_on`) / **`all_day`** (bool, default false) / **`start_time`** / **`end_time`** (time, nullable; see gotcha 2) / **`org_venue_id`** (FK → `org_venues` SET NULL) / **`location`** (text, NOT NULL, the venue's name as chosen) / **`location_address`** (text, nullable, its address as chosen) / **`shown_to`** (CHECK `everyone | staff`, default `everyone`; "Our families" and "Only people with the link" join with later parts) / **`about`** (text, nullable, 1–2000; the window's helper says no child's name or health details) / **`created_by`** (FK → auth.users, SET NULL) / **`created_at` / `updated_at`**. / **`cancelled_at`** (timestamptz, nullable; **mig 562**, Part 2 ruling 11) — when the club cancelled it: it stays on the Events list and the calendar, struck through, and lets go of its field time (the trigger above); "Put it back" sets it null and brings no field time back. Nobody is emailed. (Part 3 ruling 11 narrows that to an event without sign-ups: a cancel or Put it back emails each sign-up's contact once, at the club's press.) / **`signups_on`** (bool, default false; **mig 569**, Part 3 ruling 5) — "Take sign-ups on the event's page": the event takes free sign-ups; CHECK `club_events_signups_everyone` (only an `everyone` event); off closes the sign-up and keeps who's coming; going to `staff` turns it off and is refused (ES010, trigger `club_events_signups_guard`) while anyone is coming / **`signup_spots`** (int, nullable, 1–5000; mig 569) — how many PEOPLE may sign up, null = no limit; checked on the press inside the event's row lock (`club_event_signup_place`); never below the people coming (ES011) / **`signup_closes_on`** (date, nullable; mig 569) — "Sign up by", the last day (sign-ups close at its end in America/Toronto); null = when the event starts (`club_event_signups_close_at`); CHECK on or before `starts_on` / **`signups_removed_count`** (int, nullable; mig 569, ruling 6) — the people coming when the clean-up removed the sign-ups ("the club keeps the count"), added up if it ran twice / **`signups_removed_at`** (timestamptz, nullable; mig 569) — when `club_event_signup_sweep` last removed them.
 
 ## `club_sponsors`
 <!-- dict:table:club_sponsors -->

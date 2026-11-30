@@ -2,20 +2,22 @@
 
 **Generated:** 2026-11-29 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 410 divergence(s)** across dev/prod.
+**⚠️ 476 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 15 | 0 | — |
-| Columns | 167 | 0 | 0 |
-| Indexes | 73 | 0 | 2 |
-| Constraints | 81 | 0 | — |
-| RLS / CHECK | 71 | 0 | 0 (RLS state) |
+| Tables | 17 | 0 | — |
+| Columns | 195 | 0 | 0 |
+| Indexes | 82 | 0 | 2 |
+| Constraints | 91 | 0 | — |
+| RLS / CHECK | 84 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (15)
+### Only in DEV (17)
 - `club_event_addresses`
 - `club_event_listings`
+- `club_event_signup_people`
+- `club_event_signups`
 - `club_events`
 - `club_schedule_slot_events`
 - `club_schedule_trade_slots`
@@ -34,7 +36,7 @@
 _none_
 
 ## Columns
-### Only in DEV (167)
+### Only in DEV (195)
 - `club_event_addresses.created_at`
 - `club_event_addresses.event_id`
 - `club_event_addresses.org_id`
@@ -47,6 +49,29 @@ _none_
 - `club_event_listings.rep_team_id`
 - `club_event_listings.scope`
 - `club_event_listings.season_id`
+- `club_event_signup_people.coming`
+- `club_event_signup_people.created_at`
+- `club_event_signup_people.event_id`
+- `club_event_signup_people.first_name`
+- `club_event_signup_people.id`
+- `club_event_signup_people.is_child`
+- `club_event_signup_people.last_name`
+- `club_event_signup_people.org_id`
+- `club_event_signup_people.position`
+- `club_event_signup_people.signup_id`
+- `club_event_signup_people.updated_at`
+- `club_event_signups.contact_email`
+- `club_event_signups.contact_name`
+- `club_event_signups.created_at`
+- `club_event_signups.ended_at`
+- `club_event_signups.event_id`
+- `club_event_signups.id`
+- `club_event_signups.link_version`
+- `club_event_signups.org_id`
+- `club_event_signups.ref`
+- `club_event_signups.state`
+- `club_event_signups.submission_id`
+- `club_event_signups.updated_at`
 - `club_events.about`
 - `club_events.all_day`
 - `club_events.cancelled_at`
@@ -62,6 +87,11 @@ _none_
 - `club_events.org_id`
 - `club_events.org_venue_id`
 - `club_events.shown_to`
+- `club_events.signup_closes_on`
+- `club_events.signup_spots`
+- `club_events.signups_on`
+- `club_events.signups_removed_at`
+- `club_events.signups_removed_count`
 - `club_events.start_time`
 - `club_events.starts_on`
 - `club_events.updated_at`
@@ -210,7 +240,7 @@ _none_
 _none_
 
 ## Indexes
-### Only in DEV (73)
+### Only in DEV (82)
 - `club_event_addresses_one_per_event`
 - `club_event_addresses_pkey`
 - `club_event_listings_division_idx`
@@ -219,6 +249,15 @@ _none_
 - `club_event_listings_pkey`
 - `club_event_listings_season_idx`
 - `club_event_listings_team_idx`
+- `club_event_signup_people_event_idx`
+- `club_event_signup_people_org_idx`
+- `club_event_signup_people_pkey`
+- `club_event_signup_people_position_uniq`
+- `club_event_signups_event_idx`
+- `club_event_signups_org_idx`
+- `club_event_signups_pkey`
+- `club_event_signups_ref_uniq`
+- `club_event_signups_submission_idx`
 - `club_events_org_days_idx`
 - `club_events_pkey`
 - `club_events_venue_idx`
@@ -297,7 +336,7 @@ _none_
   - prod: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (81)
+### Only in DEV (91)
 - `club_event_addresses.club_event_addresses_event_id_fkey`
 - `club_event_addresses.club_event_addresses_org_id_fkey`
 - `club_event_addresses.club_event_addresses_pkey`
@@ -307,6 +346,16 @@ _none_
 - `club_event_listings.club_event_listings_pkey`
 - `club_event_listings.club_event_listings_rep_team_id_fkey`
 - `club_event_listings.club_event_listings_season_id_fkey`
+- `club_event_signup_people.club_event_signup_people_event_id_fkey`
+- `club_event_signup_people.club_event_signup_people_org_id_fkey`
+- `club_event_signup_people.club_event_signup_people_pkey`
+- `club_event_signup_people.club_event_signup_people_position_uniq`
+- `club_event_signup_people.club_event_signup_people_signup_id_fkey`
+- `club_event_signups.club_event_signups_event_id_fkey`
+- `club_event_signups.club_event_signups_org_id_fkey`
+- `club_event_signups.club_event_signups_pkey`
+- `club_event_signups.club_event_signups_ref_uniq`
+- `club_event_signups.club_event_signups_submission_id_fkey`
 - `club_events.club_events_created_by_fkey`
 - `club_events.club_events_org_id_fkey`
 - `club_events.club_events_org_venue_id_fkey`
@@ -387,10 +436,19 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (71)
+### CHECK only in DEV (84)
 - `club_event_addresses.club_event_addresses_slug_shape`
 - `club_event_listings.club_event_listings_scope_check`
 - `club_event_listings.club_event_listings_shape`
+- `club_event_signup_people.club_event_signup_people_first_name_check`
+- `club_event_signup_people.club_event_signup_people_last_name_check`
+- `club_event_signup_people.club_event_signup_people_position_check`
+- `club_event_signups.club_event_signups_contact_email_check`
+- `club_event_signups.club_event_signups_contact_kept`
+- `club_event_signups.club_event_signups_contact_name_check`
+- `club_event_signups.club_event_signups_ended`
+- `club_event_signups.club_event_signups_ref_check`
+- `club_event_signups.club_event_signups_state_check`
 - `club_events.club_events_about_check`
 - `club_events.club_events_days_run_forward`
 - `club_events.club_events_kind_check`
@@ -398,6 +456,10 @@ _none_
 - `club_events.club_events_location_check`
 - `club_events.club_events_name_check`
 - `club_events.club_events_shown_to_check`
+- `club_events.club_events_signup_closes_by_start`
+- `club_events.club_events_signup_spots_range`
+- `club_events.club_events_signups_everyone`
+- `club_events.club_events_signups_removed_count_range`
 - `club_events.club_events_time_shape`
 - `club_schedule_slots.club_schedule_slots_let_go_by_event_len`
 - `club_schedule_trade_slots.club_schedule_trade_slots_figure`

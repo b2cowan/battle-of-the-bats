@@ -11,7 +11,7 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { isUuid } from './utils';
-import { checkEventDraft, clockOf, type ClubEvent, type ClubEventDraft, type ClubEventKind, type EventFieldErrors } from './club-events';
+import { checkEventDraft, clockOf, type CheckedEventDraft, type ClubEvent, type ClubEventDraft, type ClubEventKind, type EventFieldErrors } from './club-events';
 import { EVENTS_WORDS as W } from './club-events-words';
 import { NO_LISTING, listingFactLines, listingWithin, type EventListing, type ListingOptions } from './club-event-listing';
 import { eventReaches, type TeamClubEvent, type TeamScheduleAudience } from './club-event-team-row';
@@ -28,14 +28,30 @@ type Row = {
   id: string; name: string; kind: ClubEventKind; starts_on: string; ends_on: string; all_day: boolean;
   start_time: string | null; end_time: string | null; org_venue_id: string | null; location: string;
   location_address: string | null; shown_to: 'everyone' | 'staff'; about: string | null; cancelled_at: string | null;
+  signups_on: boolean; signup_spots: number | null; signup_closes_on: string | null;
+  signups_removed_count: number | null; signups_removed_at: string | null;
 };
-const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at';
+const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, signups_removed_count, signups_removed_at';
 
 const mapRow = (r: Row): ClubEvent => ({
   id: r.id, name: r.name, kind: r.kind, startsOn: r.starts_on, endsOn: r.ends_on, allDay: r.all_day,
   startTime: clockOf(r.start_time), endTime: clockOf(r.end_time), venueId: r.org_venue_id, location: r.location,
   locationAddress: r.location_address, shownTo: r.shown_to, about: r.about, cancelledAt: r.cancelled_at ?? null,
+  signup: {
+    on: r.signups_on === true, spots: r.signup_spots ?? null, closesOn: r.signup_closes_on ?? null,
+    removedCount: r.signups_removed_count ?? null, removedAt: r.signups_removed_at ?? null,
+  },
 });
+
+/** The sign-up settings a save writes (Part 3 ruling 5). */
+const signupColumns = (s: CheckedEventDraft['signup']) => ({ signups_on: s.on, signup_spots: s.spots, signup_closes_on: s.closesOn });
+
+/** The database's two refusals of a save that would strand the people coming (mig 569 `club_events_signups_guard`), worded. */
+function signupRefusal(error: { code?: string; details?: string | null }): EventFieldErrors | null {
+  if (error.code === 'ES010') return { shownTo: W.check.peopleSignedUp };
+  if (error.code === 'ES011') return { signupSpots: W.check.spotsBelow(Number(error.details) || 0) };
+  return null;
+}
 
 /** Every one of the club's events (the list groups them; a club keeps tens, not thousands). */
 export async function readClubEvents(orgId: string): Promise<ClubEvent[]> {
@@ -80,7 +96,7 @@ export async function addClubEvent(orgId: string, userId: string | null, draft: 
   const { data, error } = await supabaseAdmin.from('club_events').insert({
     org_id: orgId, name: v.name, kind: v.kind, starts_on: v.startsOn, ends_on: v.endsOn, all_day: v.allDay,
     start_time: v.startTime, end_time: v.endTime, org_venue_id: venue.id, location: venue.name, location_address: venue.address,
-    shown_to: v.shownTo, about: v.about, created_by: userId,
+    shown_to: v.shownTo, about: v.about, created_by: userId, ...signupColumns(v.signup),
   }).select(COLUMNS).single();
   if (error) throw error;
   return { ok: true, event: mapRow(data as Row) };
@@ -116,9 +132,13 @@ export async function changeClubEvent(orgId: string, id: string, draft: ClubEven
   }
   const { data, error } = await supabaseAdmin.from('club_events').update({
     name: v.name, kind: v.kind, starts_on: v.startsOn, ends_on: v.endsOn, all_day: v.allDay, start_time: v.startTime,
-    end_time: v.endTime, ...where, shown_to: v.shownTo, about: v.about, updated_at: new Date().toISOString(),
+    end_time: v.endTime, ...where, shown_to: v.shownTo, about: v.about, ...signupColumns(v.signup), updated_at: new Date().toISOString(),
   }).eq('org_id', orgId).eq('id', id).select(COLUMNS).maybeSingle();
-  if (error) throw error;
+  if (error) {
+    const refused = signupRefusal(error);
+    if (refused) return { ok: false, errors: refused };
+    throw error;
+  }
   return data ? { ok: true, event: mapRow(data as Row) } : { ok: false, notFound: true };
 }
 

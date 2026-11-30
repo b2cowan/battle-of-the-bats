@@ -36,9 +36,9 @@ import { useSaveQueue } from '@/components/admin/tournament/useSaveQueue';
 import LoadingState from '@/components/shared/LoadingState';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { getBillingHref } from '@/lib/billing-urls';
-import { BUSINESS_FORM_SHAPE, isLiveDocument, isLiveQuestion, SEASON_FORM_SHAPE, type FormDocument, type FormQuestion, type QuestionAsked } from '@/lib/club-form';
+import { BUSINESS_FORM_SHAPE, EVENT_FORM_SHAPE, isLiveDocument, isLiveQuestion, SEASON_FORM_SHAPE, type FormDocument, type FormQuestion, type QuestionAsked } from '@/lib/club-form';
 import {
-  ASKED_WORDS, FORM_WORDS as W, typeLabel, documentCaption, fixedFields, foldedLine, questionCaption, questionsSummary,
+  askedWordsFor, FORM_WORDS as W, typeLabel, documentCaption, fixedFields, foldedLine, questionCaption, questionsSummary,
 } from '@/lib/club-form-words';
 import type { OrgPlan } from '@/lib/types';
 import QuestionWindow from './QuestionWindow';
@@ -60,14 +60,19 @@ export type FormRead = {
 
 /** The club's sponsorship form (Board Ready Stage 6): its locked card, drawn by the caller. */
 export type SponsorshipFormProps = { fixedCard: React.ReactNode; refusedTitle: string; lede: string; noQuestionsLine: string };
+/** A club event's free sign-up (Board Ready Stage 5 Part 3 ruling 5): its own API and shape, and no documents in Part 3. */
+export type EventFormProps = SponsorshipFormProps & { eventId: string };
 
-export default function SignupFormScreen({ orgSlug, seasonId = '', planId, sponsorship }: {
-  orgSlug: string; seasonId?: string; planId: OrgPlan | undefined; sponsorship?: SponsorshipFormProps;
+export default function SignupFormScreen({ orgSlug, seasonId = '', planId, sponsorship: sponsorshipForm, event }: {
+  orgSlug: string; seasonId?: string; planId: OrgPlan | undefined; sponsorship?: SponsorshipFormProps; event?: EventFormProps;
 }) {
+  // The caller-drawn variants share the card, the titles and the lede; only the event's form leaves out documents.
+  const sponsorship = sponsorshipForm ?? event;
   const orgQuery = `?orgSlug=${encodeURIComponent(orgSlug)}`;
   // org-slug-ok: every call below appends `orgQuery` (?orgSlug=…) to apiBase, as the season's address does.
-  const apiBase = sponsorship ? '/api/admin/sponsorships/form' : `/api/admin/house-league/seasons/${encodeURIComponent(seasonId)}/form`;
-  const shape = sponsorship ? BUSINESS_FORM_SHAPE : SEASON_FORM_SHAPE;
+  const apiBase = event ? `/api/admin/events/${encodeURIComponent(event.eventId)}/form`
+    : sponsorship ? '/api/admin/sponsorships/form' : `/api/admin/house-league/seasons/${encodeURIComponent(seasonId)}/form`;
+  const shape = event ? EVENT_FORM_SHAPE : sponsorship ? BUSINESS_FORM_SHAPE : SEASON_FORM_SHAPE;
   const isPhone = useIsPhone();
   const [read, setRead] = useState<FormRead | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -186,7 +191,7 @@ export default function SignupFormScreen({ orgSlug, seasonId = '', planId, spons
   const bandList = (asked: QuestionAsked) => {
     const qs = band(asked);
     if (qs.length === 0) return null;
-    const label = ASKED_WORDS.find(a => a.value === asked)!.label;
+    const label = askedWordsFor(shape.subject).find(a => a.value === asked)!.label;
     return (
       <>
         {/* One business answers the sponsorship form: one list, no bands. */}
@@ -281,8 +286,8 @@ export default function SignupFormScreen({ orgSlug, seasonId = '', planId, spons
         )}
       </ClubSection>
 
-      {/* ── Documents to read (drawing tab 3; on every plan) ── */}
-      <ClubSection id="form-documents" title={W.documentsTitle}
+      {/* ── Documents to read (drawing tab 3; on every plan). Not on an event's form (Part 3 ruling 6: no waiver). ── */}
+      {!event && <ClubSection id="form-documents" title={W.documentsTitle}
         actions={canEdit ? addButton(W.addDocument, () => setOpenD('new')) : undefined}>
         {liveDocuments.length === 0 ? (
           <div className={f.empty}>
@@ -310,7 +315,7 @@ export default function SignupFormScreen({ orgSlug, seasonId = '', planId, spons
           </div>
         )}
         {liveDocuments.length > 0 && <p className={f.foot}>{questionsOnPlan ? W.documentsFoot : W.documentsEveryPlan}</p>}
-      </ClubSection>
+      </ClubSection>}
 
       <SavePill saving={orderSaving} dirty={false} error={orderError} held={null} onRetry={retryOrder} />
 

@@ -16,18 +16,28 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
-export type FormOwnerTable = 'league_seasons' | 'organizations';
-export type FormSubjectKind = 'child_signup' | 'business';
+export type FormOwnerTable = 'league_seasons' | 'organizations' | 'club_events';
+export type FormSubjectKind = 'child_signup' | 'business' | 'event_person';
 
 /**
  * WHAT A FORM'S EDITOR OFFERS, by who answers it (Board Ready Stage 6, ask 8). A season's sign-up asks about each child or
  * once per family, can mark health and can show on the draft board; the club's sponsorship form is answered by one
  * business, so it has none of the three ("no 'for each child' groups and no Health switch").
  */
-export type FormShape = { perSubject: boolean; healthSwitch: boolean; boardSwitch: boolean };
-export const SEASON_FORM_SHAPE: FormShape = { perSubject: true, healthSwitch: true, boardSwitch: true };
-export const BUSINESS_FORM_SHAPE: FormShape = { perSubject: false, healthSwitch: false, boardSwitch: false };
-export const formShape = (kind: FormSubjectKind): FormShape => (kind === 'business' ? BUSINESS_FORM_SHAPE : SEASON_FORM_SHAPE);
+export type FormShape = {
+  perSubject: boolean; healthSwitch: boolean; boardSwitch: boolean;
+  /** Who "For each …" names (a season asks about each child; an event sign-up about each person). */
+  subject?: 'child' | 'person';
+  /** False: no File question (an event's no-account sign-up stores no file; mig 569 refuses one, ES020). */
+  files?: boolean;
+};
+export const SEASON_FORM_SHAPE: FormShape = { perSubject: true, healthSwitch: true, boardSwitch: true, subject: 'child', files: true };
+export const BUSINESS_FORM_SHAPE: FormShape = { perSubject: false, healthSwitch: false, boardSwitch: false, files: true };
+/** A club event's free sign-up (Board Ready Stage 5 Part 3 ruling 5): For each person or Once per sign-up, Health allowed
+ *  with the shipped health line, no draft board, no file and no documents. */
+export const EVENT_FORM_SHAPE: FormShape = { perSubject: true, healthSwitch: true, boardSwitch: false, subject: 'person', files: false };
+export const formShape = (kind: FormSubjectKind): FormShape =>
+  kind === 'business' ? BUSINESS_FORM_SHAPE : kind === 'event_person' ? EVENT_FORM_SHAPE : SEASON_FORM_SHAPE;
 
 export type QuestionType = 'short_answer' | 'long_answer' | 'one_choice' | 'many_choices' | 'yes_no' | 'date' | 'file';
 export const QUESTION_TYPE_VALUES: readonly QuestionType[] = [
@@ -218,7 +228,7 @@ export type QuestionWrite = {
  * (ruling 7); "Asked" is absent on a form with one kind of answerer (`perSubject` false, a sponsor's link).
  */
 export function readQuestionInput(
-  body: Record<string, unknown>, existing: FormQuestion | null, newId: () => string, opts: { perSubject: boolean; healthSwitch: boolean; boardSwitch?: boolean },
+  body: Record<string, unknown>, existing: FormQuestion | null, newId: () => string, opts: { perSubject: boolean; healthSwitch: boolean; boardSwitch?: boolean; files?: boolean },
 ): { write: QuestionWrite } | { error: string } {
   const str = (v: unknown) => (typeof v === 'string' ? v.trim() : null);
   const label = 'label' in body ? str(body.label) : existing?.label ?? null;
@@ -228,7 +238,7 @@ export function readQuestionInput(
   if (help && help.length > FORM_LIMITS.help) return { error: `Keep the help text under ${FORM_LIMITS.help} characters.` };
 
   const type = ('type' in body ? body.type : existing?.type ?? 'short_answer') as QuestionType;
-  if (!QUESTION_TYPE_VALUES.includes(type)) return { error: 'Choose a type.' };
+  if (!QUESTION_TYPE_VALUES.includes(type) || (type === 'file' && opts.files === false)) return { error: 'Choose a type.' };
   const asked = (opts.perSubject ? ('asked' in body ? body.asked : existing?.asked ?? 'per_subject') : 'once') as QuestionAsked;
   if (asked !== 'per_subject' && asked !== 'once') return { error: 'Choose who it asks about.' };
   if (existing && isAnswered(existing)) {

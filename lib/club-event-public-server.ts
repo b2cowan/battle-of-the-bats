@@ -11,6 +11,9 @@ import { getClubBySlug } from './club-page-meta';
 import { publicClubRefusal } from './public-club-access';
 import { readEventPagePaths, readListedEvents, readPublicEvent } from './club-events-server';
 import type { ClubEvent } from './club-events';
+import { openEventSignup, readEventSignupForm, readSignupBox, type OpenedSignup } from './club-event-signup-server';
+import type { SignupBox } from './club-event-signup';
+import type { SignupFormView } from './club-form-signup';
 import type { TeamClubEvent } from './club-event-team-row';
 import type { Organization } from './types';
 
@@ -40,4 +43,31 @@ export async function readSeasonEventRows(org: Organization, seasonId: string, d
   const events = await readListedEvents(org.id, { kind: 'league', seasonId, divisionId }, 'public');
   const pages = await readEventPagePaths(org.id, events.map(e => e.id));
   return events.map(event => ({ event, pagePath: pages.get(event.id) ?? null }));
+}
+
+/**
+ * The sign-up page (Part 3 Session 3, ruling 5): the event page's own read first (so every address that shows nothing shows
+ * nothing here too), then the box counted now and the club's questions as a family meets them.
+ */
+export async function readEventSignupPage(orgSlug: string, eventSlug: string):
+  Promise<{ org: Organization; event: ClubEvent; box: SignupBox; form: SignupFormView } | null> {
+  const found = await readClubEventPage(orgSlug, eventSlug);
+  if (!found) return null;
+  const [box, form] = await Promise.all([readSignupBox(found.event), readEventSignupForm(found.event.id)]);
+  return { ...found, box, form };
+}
+
+/**
+ * A family's Your sign-up (ruling 5): the event's public read, then the family's link through its one door. A link that opens
+ * nothing — and an address that shows nothing — read the same: "This link no longer works."
+ */
+export async function readEventSignupMine(orgSlug: string, eventSlug: string, token: string):
+  Promise<{ org: Organization; event: ClubEvent; mine: OpenedSignup; box: SignupBox; form: SignupFormView } | null> {
+  const found = await readClubEventPage(orgSlug, eventSlug);
+  if (!found) return null;
+  const mine = await openEventSignup(token, { orgId: found.org.id, event: found.event });
+  if (!mine.ok) return { ...found, mine, box: { kind: 'none' }, form: { questions: [], documents: [], stamp: '' } };
+  // The box is read only for "Sign up again", which a sign-up still coming never shows.
+  const box: SignupBox = mine.signup.state === 'coming' ? { kind: 'none' } : await readSignupBox(found.event);
+  return { ...found, mine, box, form: mine.form };
 }

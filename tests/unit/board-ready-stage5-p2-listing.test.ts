@@ -210,7 +210,12 @@ describe('E12 — who it reaches', () => {
     assert.deepEqual(doorUsers, [
       'app/[orgSlug]/events/[eventSlug]/opengraph-image.tsx',
       'app/[orgSlug]/events/[eventSlug]/page.tsx',
+      // Part 3 Session 3: the free sign-up's page and its family's Your sign-up, and their two routes.
+      'app/[orgSlug]/events/[eventSlug]/sign-up/page.tsx',
+      'app/[orgSlug]/events/[eventSlug]/your-sign-up/[token]/page.tsx',
       'app/[orgSlug]/league/[seasonSlug]/schedule/page.tsx',
+      'app/api/public/events/[orgSlug]/[eventSlug]/sign-up/route.ts',
+      'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/route.ts',
     ]);
     const door = code('lib/club-event-public-server.ts');
     assert.match(door, /readListedEvents\(org\.id, \{ kind: 'league', seasonId, divisionId \}, 'public'\)/, 'the season row is the families\' read, public audience');

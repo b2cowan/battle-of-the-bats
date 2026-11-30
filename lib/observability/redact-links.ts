@@ -22,6 +22,7 @@ const PATHS: ReadonlyArray<{ before: string; as: 'token' | 'slug' }> = [
   { before: path('sponsorship'), as: 'token' },                              // a business's deal page, and its API
   { before: path('pay') + `(?:(?:team|league)${SEP})?`, as: 'token' },        // a team's pay page, and the two pay APIs
   { before: path('league', ANY_SEGMENT, 'status'), as: 'token' },             // a family's sign-up page
+  { before: path('your-sign-up'), as: 'token' },                              // a family's event sign-up, and its API
   { before: path('family', 'claim'), as: 'token' },                           // a second adult's invitation, and its API
   { before: path('tryout-score'), as: 'token' },                              // a scorer with no account, and its API
   { before: path('calendar', 'coach'), as: 'token' },                         // the three calendar feeds

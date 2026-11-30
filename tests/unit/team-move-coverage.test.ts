@@ -167,6 +167,8 @@ const STAYS: Record<string, string> = {
   club_events: 'the club’s own events — a banquet, an AGM — the club’s, never a team’s (Board Ready Stage 5 mig 556)',
   club_event_listings: 'which team schedules a club event is listed on (Board Ready Stage 5 Part 2, mig 565); a Coaches Portal has no club events',
   club_event_addresses: 'a club event\'s public page address (Board Ready Stage 5 Part 3, mig 568); a Coaches Portal has no club events',
+  club_event_signups: 'a family\'s sign-up for a club event (Board Ready Stage 5 Part 3, mig 569); a Coaches Portal has no club events',
+  club_event_signup_people: 'the people on a club event sign-up (Board Ready Stage 5 Part 3, mig 569); a Coaches Portal has no club events',
   club_sponsor_deals: 'a deal the club offered a business, its invoice and its link (Board Ready Stage 6 mig 526)',
   club_sponsor_deal_items: 'a club deal’s delivery checklist ticks (Board Ready Stage 6 mig 526)',
   club_sponsor_offers: 'the club’s CASL record of every offer it emailed, insert-only (Board Ready Stage 6 mig 526)',

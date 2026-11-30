@@ -108,6 +108,41 @@ export const EVENTS_WORDS = {
     cancel: 'Cancel',
     addGo: 'Add event',
     doneEditing: 'Done editing',
+    // Part 3 Session 3 (drawing tab 7, ruling 5): the Sign-up section, after Shown to, only for Everyone.
+    signupSection: 'Sign-up',
+    signupTick: 'Take sign-ups on the event’s page',
+    signupTickHint: 'Free. Families sign up with no account and get a link to their sign-up.',
+    spots: 'Spots',
+    spotsHint: 'Leave blank for no limit. Counts people.',
+    closesOn: 'Sign up by',
+    closesOnHint: 'Leave blank to close when the event starts.',
+    signupHint: 'Each person is asked for a name and whether they’re an adult or a child. Add your own questions on the event’s page after you add it.',
+    /** The footer's line beside Add event while the tick is on. */
+    taking: (spots: number | null) => (spots == null ? 'Taking sign-ups' : `Taking sign-ups, ${spots.toLocaleString('en-CA')} ${spots === 1 ? 'spot' : 'spots'}`),
+  },
+  /** Part 3 Session 3 (ruling 5): Edit questions' page, Stage 4's editor with the event's shape. (not drawn) */
+  questions: {
+    title: 'Sign-up questions',
+    fixedTitle: 'Every sign-up asks',
+    fixed: ['Each person’s first and last name', 'Adult or child', 'A contact name and email'],
+    fixedHint: 'Families get a link to their sign-up at that email. Nothing else is asked unless you add it here.',
+    lede: 'Ask for each person, or once per sign-up. Health answers are limited to people who also open Registrations.',
+    noQuestionsLine: 'No questions of your own yet. Add one, like a meal choice or a T-shirt size.',
+  },
+  /** Part 3 Session 3 (drawing tab 7): the event page's Sign-up card. */
+  signupCard: {
+    title: 'Sign-up',
+    taking: 'Taking sign-ups',
+    until: (day: string) => `Until ${day}`,
+    untilStart: 'Until the event starts', // (not drawn)
+    closed: 'Closed', // (not drawn) the tick is off, the event is cancelled, or the closing time has passed
+    spots: 'Spots',
+    noLimit: 'No limit', // (not drawn)
+    perPerson: 'For each person',
+    once: 'Once per sign-up',
+    none: 'None', // (not drawn)
+    health: 'health',
+    editQuestions: 'Edit questions',
   },
   toast: { added: 'Event added.', deleted: 'Event deleted.', cancelled: 'Event cancelled.', putBack: 'Event put back.' },
   check: {
@@ -125,6 +160,12 @@ export const EVENTS_WORDS = {
     venueGone: 'That venue isn’t in your Venue library any more. Choose another.', // (not drawn)
     shownTo: 'Choose who it’s shown to.', // (not drawn)
     aboutLong: 'Keep this to 2,000 characters.', // (not drawn)
+    // Part 3 Session 3 (drawing tab 7's notes, ruling 5).
+    spots: 'Enter a number of spots from 1 to 5,000, or leave it blank.', // (not drawn)
+    closesOn: 'Choose a day, or leave it blank.', // (not drawn)
+    closesOnAfter: 'Sign up by needs to be on or before the event’s first day.', // (not drawn)
+    peopleSignedUp: 'People are signed up. Close the sign-up first.',
+    spotsBelow: (n: number) => `${n.toLocaleString('en-CA')} ${n === 1 ? 'person is' : 'people are'} signed up already. Spots can’t go below ${n.toLocaleString('en-CA')}.`,
   },
   say: {
     noPlace: 'Events isn’t one of your pages. The club’s owner can give you access.', // (not drawn; the "not yours" screen's words, /marketing)

@@ -5,6 +5,7 @@ import { withObservability } from '@/lib/observability';
 import { scheduledCall } from '@/lib/cron-auth';
 import { sweepWaitingFiles } from '@/lib/club-form-family';
 import { clearStorageRemovals, runRetentionSweep, REMOVALS_PER_ROUND } from '@/lib/club-form-staff';
+import { runEventSignupSweep } from '@/lib/club-event-signup-server';
 
 /**
  * FAMILY FILES THAT NEVER JOINED A SIGN-UP, DELETED (Board Ready Stage 4 Part 2; ruling 9: "a file never attached to a
@@ -17,6 +18,9 @@ import { clearStorageRemovals, runRetentionSweep, REMOVALS_PER_ROUND } from '@/l
  *     after its last day when it never is (mig 518 `club_form_retention_sweep`; the record then reads "Removed {date}");
  *   - every stored file whose row went — a deleted registration, a season-delete cascade, a question delete, a replaced
  *     file whose delete failed, the files the clock just removed — is deleted from storage (mig 518's removal list; F7).
+ *   - Board Ready Stage 5 Part 3 ruling 6 (mig 569 `club_event_signup_sweep`): a club event's free sign-ups (the people, the
+ *     contact and every answer) are removed 90 days after the event's last day and 30 days after a cancel not put back; the
+ *     event keeps the count. Its own part, so a failure elsewhere never keeps a sign-up past its day.
  * Until the schedule runs, nothing is removed by the clock: the Privacy Policy carries no retention sentence until then.
  *
  * Callers: the pg_cron scheduler (via x-cron-secret; the schedule is its own migration, created only on the owner's yes)
@@ -64,8 +68,15 @@ export const POST = withObservability(async (req: Request) => {
     console.error('[club-form-files-sweep] stored files were not deleted:', (e as { code?: string })?.code ?? 'no code');
     error = error ?? (e instanceof Error ? e.message : 'storage removal failed');
   }
+  let signups = 0;
+  try {
+    signups = await runEventSignupSweep();
+  } catch (e) {
+    console.error('[club-form-files-sweep] the event sign-up clean-up failed:', (e as { code?: string })?.code ?? 'no code');
+    error = error ?? (e instanceof Error ? e.message : 'event sign-up clean-up failed');
+  }
   // Counts only: never a path, a name or a club.
-  await writePlatformAuditLog(actor, null, 'club_form_files_sweep', 'result', null, { removed, failed, retained, cleared, error });
+  await writePlatformAuditLog(actor, null, 'club_form_files_sweep', 'result', null, { removed, failed, retained, cleared, signups, error });
   const ok = !error && failed === 0;
-  return NextResponse.json({ ok, removed, failed, retained, cleared, error }, { status: ok ? 200 : 207 });
+  return NextResponse.json({ ok, removed, failed, retained, cleared, signups, error }, { status: ok ? 200 : 207 });
 }, { route: '/api/platform-admin/club-form-files-sweep' });

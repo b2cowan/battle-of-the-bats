@@ -44,6 +44,8 @@ const BLANK: ClubEventDraft = {
   // Part 3 Session 1 ruling 8: Shown to opens with neither picked, and Add event asks "Choose who it's shown to." (never a
   // default: an unchosen Everyone would publish, a Club staff default would fail quietly).
   venueId: '', shownTo: '', about: '',
+  // Part 3 ruling 5: the Sign-up section starts unticked.
+  signupsOn: false, signupSpots: '', signupClosesOn: '',
 };
 
 export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded, onSaved, onClose }: {
@@ -154,6 +156,9 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the read is what changes; its ask is read with it
   }, [creating, listingRead]);
   const listedLine = creating && listingOptions ? listingFootLine(listing, listingOptions) : null;
+  // Part 3 (drawing tab 7): "Taking sign-ups, 120 spots" beside Add event while the tick is on.
+  const signupLine = creating && draft.shownTo === 'everyone' && draft.signupsOn
+    ? W.window.taking(/^\d+$/.test(draft.signupSpots) ? Number(draft.signupSpots) : null) : null;
 
   async function changeListing(next: EventListing) {
     setListingError(null);
@@ -287,6 +292,45 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
         {errLine('shownTo')}
       </fieldset>
 
+      {/* Part 3 ruling 5 (drawing tab 7): the free sign-up, after Shown to, only for an Everyone event. */}
+      {draft.shownTo === 'everyone' && (
+        <fieldset className={`${css.choices} ${css.signupBlock}`}>
+          <legend className={css.sectionHead}>{W.window.signupSection}</legend>
+          <label className={`${css.tick} ${css.tickWithHint}`}>
+            <input type="checkbox" checked={draft.signupsOn} onChange={e => {
+              const kept = event ? draftOf(event) : BLANK;
+              change(e.target.checked ? { signupsOn: true } : { signupsOn: false, signupSpots: kept.signupSpots, signupClosesOn: kept.signupClosesOn });
+            }} />
+            <span>
+              <span className={css.choiceName}>{W.window.signupTick}</span>
+              <span className={ck.hint}>{W.window.signupTickHint}</span>
+            </span>
+          </label>
+          {draft.signupsOn && (
+            <>
+              <div className={css.twoCol}>
+                <div className={ck.field}>
+                  <label className={ck.label} htmlFor="ev-spots">{W.window.spots}</label>
+                  <input id="ev-spots" className={ck.input} inputMode="numeric" value={draft.signupSpots}
+                    aria-describedby={err('signupSpots') ? 'ev-spots-hint ev-signupSpots-err' : 'ev-spots-hint'} aria-invalid={err('signupSpots') ? true : undefined}
+                    onChange={e => change({ signupSpots: e.target.value.replace(/[^\d]/g, '') })} />
+                  <p className={ck.hint} id="ev-spots-hint">{W.window.spotsHint}</p>
+                  {errLine('signupSpots')}
+                </div>
+                <div className={ck.field}>
+                  <label className={ck.label} htmlFor="ev-closes">{W.window.closesOn}</label>
+                  <DateInput id="ev-closes" className={ck.input} value={draft.signupClosesOn} max={draft.startsOn || undefined}
+                    {...aria('signupClosesOn')} onChange={v => change({ signupClosesOn: v })} />
+                  <p className={ck.hint}>{W.window.closesOnHint}</p>
+                  {errLine('signupClosesOn')}
+                </div>
+              </div>
+              <p className={ck.hint}>{W.window.signupHint}</p>
+            </>
+          )}
+        </fieldset>
+      )}
+
       <ListingBlock options={listingOptions} listing={listing} failed={listingFailed} busy={listingBusy} error={listingError}
         onChange={next => void changeListing(next)} />
 
@@ -342,11 +386,13 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
         onClose={() => void leave()}
         edit={creating ? undefined : { editing: true, label: W.window.doneEditing, disabled: saving, onToggle: () => void leave() }}
         status={creating ? undefined : <SavePill inline saving={saving} dirty={dirty} error={saveError || null} held={blocked} onRetry={() => void handleSave()} />}
-        footerStart={creating && (takes || listedLine) ? (
-          // Up to two quiet lines, each saying one thing, never joined (ruling 13): what it takes, then where it is listed.
+        footerStart={creating && (takes || listedLine || signupLine) ? (
+          // Up to two quiet lines, each saying one thing, never joined (ruling 13): what it takes, then where it is listed;
+          // the sign-up's line (Part 3, drawing tab 7) only while there is room for it.
           <span className={css.footLines}>
             {takes && <span className={css.footLine}>{takes}</span>}
             {listedLine && <span className={css.footLine}>{listedLine}</span>}
+            {signupLine && !(takes && listedLine) && <span className={css.footLine}>{signupLine}</span>}
           </span>
         ) : undefined}
         footer={creating ? (

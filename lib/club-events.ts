@@ -13,6 +13,8 @@
  *     past midnight.
  *   · Part 1 ask 13 — coming events by month; an event is past the DAY AFTER its last day (club zone) and is listed under its
  *     first day's month; past months newest first.
+ *   · Part 3 ruling 5 (mig 569) — an Everyone event may take free sign-ups: the tick, optional Spots (people) and an optional
+ *     Sign up by day (on or before the first day; blank closes when the event starts). Club staff takes none.
  */
 import { formatTimeRange } from './utils';
 import { formatEventDateRange, formatMonthYear, formatShortWeekdayDate } from './timezone';
@@ -26,6 +28,8 @@ export type ClubEventShownTo = 'everyone' | 'staff';
 export const EVENT_SHOWN_TO = ['everyone', 'staff'] as const satisfies readonly ClubEventShownTo[];
 
 export const EVENT_NAME_MAX = 100;
+/** The most spots an event offers (mig 569's CHECK). */
+export const EVENT_SPOTS_MAX = 5000;
 export const EVENT_ABOUT_MAX = 2000;
 
 export type ClubEvent = {
@@ -49,7 +53,24 @@ export type ClubEvent = {
   about: string | null;
   /** When the club cancelled it (Part 2 ruling 11, mig 562): it stays listed, struck through. Null = on. */
   cancelledAt: string | null;
+  /** Its free sign-up (Part 3 ruling 5, mig 569). */
+  signup: EventSignupSettings;
 };
+
+/** An event's sign-up settings, as stored. */
+export type EventSignupSettings = {
+  /** "Take sign-ups on the event's page" (Everyone events only). Off closes the sign-up and keeps who's coming. */
+  on: boolean;
+  /** People, or null for no limit. */
+  spots: number | null;
+  /** "Sign up by" (YYYY-MM-DD), or null to close when the event starts. */
+  closesOn: string | null;
+  /** People coming when the clean-up removed the sign-ups (ruling 6), and when; null before. */
+  removedCount: number | null;
+  removedAt: string | null;
+};
+
+export const NO_SIGNUP: EventSignupSettings = { on: false, spots: null, closesOn: null, removedCount: null, removedAt: null };
 
 /** What the window sends: every field as typed. The server proves it (`checkEventDraft`) and fills the venue's words. */
 export type ClubEventDraft = {
@@ -65,13 +86,21 @@ export type ClubEventDraft = {
   venueId: string;
   shownTo: string;
   about: string;
+  /** The Sign-up section (Everyone only). Spots and Sign up by as typed; blank is no limit / when the event starts. */
+  signupsOn: boolean;
+  signupSpots: string;
+  signupClosesOn: string;
 };
 
-export type EventField = 'name' | 'kind' | 'startsOn' | 'endsOn' | 'startTime' | 'endTime' | 'venueId' | 'shownTo' | 'about' | 'fieldTime';
+export type EventField = 'name' | 'kind' | 'startsOn' | 'endsOn' | 'startTime' | 'endTime' | 'venueId' | 'shownTo' | 'about' | 'fieldTime'
+  | 'signupSpots' | 'signupClosesOn';
 export type EventFieldErrors = Partial<Record<EventField, string>>;
 
 /** The proved shape, before the server adds the venue's words. */
-export type CheckedEventDraft = Omit<ClubEvent, 'id' | 'location' | 'locationAddress' | 'venueId' | 'cancelledAt'> & { venueId: string };
+export type CheckedEventDraft = Omit<ClubEvent, 'id' | 'location' | 'locationAddress' | 'venueId' | 'cancelledAt' | 'signup'> & {
+  venueId: string;
+  signup: Pick<EventSignupSettings, 'on' | 'spots' | 'closesOn'>;
+};
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -132,10 +161,26 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
   const about = str(draft.about).trim();
   if (about.length > EVENT_ABOUT_MAX) errors.about = W.check.aboutLong;
 
+  // Club staff takes no sign-ups; the database refuses Club staff while anyone is coming (ES010), which the route words.
+  const signupsOn = draft.signupsOn === true && shownTo === 'everyone';
+  const spotsText = str(draft.signupSpots).trim();
+  const spots = spotsText ? Number(spotsText) : null;
+  const spotsOk = spots != null && Number.isInteger(spots) && spots >= 1 && spots <= EVENT_SPOTS_MAX;
+  if (signupsOn && spotsText && !spotsOk) errors.signupSpots = W.check.spots;
+  const closesOn = str(draft.signupClosesOn).trim() || null;
+  if (signupsOn && closesOn) {
+    if (!isRealDay(closesOn)) errors.signupClosesOn = W.check.closesOn;
+    else if (isRealDay(startsOn) && closesOn > startsOn) errors.signupClosesOn = W.check.closesOnAfter;
+  }
+
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
     ok: true,
-    value: { name, kind, startsOn, endsOn, allDay, startTime, endTime, venueId, shownTo, about: about || null },
+    value: {
+      name, kind, startsOn, endsOn, allDay, startTime, endTime, venueId, shownTo, about: about || null,
+      // Settings are kept while the tick is off (unticking closes the sign-up; ticking again opens it as it was).
+      signup: { on: signupsOn, spots: spotsOk ? spots : null, closesOn: closesOn && isRealDay(closesOn) && !(isRealDay(startsOn) && closesOn > startsOn) ? closesOn : null },
+    },
   };
 }
 
@@ -145,6 +190,7 @@ export function draftOf(e: ClubEvent): ClubEventDraft {
     name: e.name, kind: e.kind, startsOn: e.startsOn, endsOn: e.endsOn, severalDays: e.endsOn !== e.startsOn,
     allDay: e.allDay, startTime: e.startTime ?? '', endTime: e.endTime ?? '', venueId: e.venueId ?? '',
     shownTo: e.shownTo, about: e.about ?? '',
+    signupsOn: e.signup.on, signupSpots: e.signup.spots == null ? '' : String(e.signup.spots), signupClosesOn: e.signup.closesOn ?? '',
   };
 }
 

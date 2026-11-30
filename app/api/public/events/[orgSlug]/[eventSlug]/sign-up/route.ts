@@ -1,0 +1,40 @@
+import { NextResponse } from 'next/server';
+import { withObservability } from '@/lib/observability';
+import { throttlePublicForm, throttlePublicFormRecipient } from '@/lib/public-form-throttle';
+import { readClubEventPage } from '@/lib/club-event-public-server';
+import { placeEventSignup } from '@/lib/club-event-signup-server';
+
+export const dynamic = 'force-dynamic';
+
+type Params = { params: Promise<{ orgSlug: string; eventSlug: string }> };
+
+/**
+ * POST /api/public/events/{club}/{event}/sign-up — A FAMILY SIGNS UP for a club event (Board Ready Stage 5 Part 3 Session 3;
+ * ruling 5). No account. Body: { people: [{ firstName, lastName, child }], contact: { name, email }, answers:
+ * [{ questionId, person | null, text | choiceIds | bool | date }], stamp, website }.
+ *   · Throttled per address first, then per recipient once the sign-up is proved (the shipped public-form limits). Session 3 call 1: the bot check is
+ *     those limits plus the hidden `website` field — filled, the request answers 200 and nothing is kept (a bot learns
+ *     nothing), the early-access form's rule. No outside service.
+ *   · The event comes only through the one public door (the club's page rule, then an Everyone event): every other address
+ *     is a 404, the same for each reason.
+ *   · Closed and full are the database's answers inside the event's row lock (409 with the family's words).
+ * Answers: 200 { ref, firstNames, email, token, emailSent }; 400 { errors }; 409 { error } (closed, full, form_changed); 404.
+ */
+export const POST = withObservability(async (req: Request, { params }: Params) => {
+  const throttled = throttlePublicForm(req);
+  if (throttled) return throttled;
+  const { orgSlug, eventSlug } = await params;
+  const body = await req.json().catch(() => null) as Record<string, unknown> | null;
+  if (!body) return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+  if (typeof body.website === 'string' && body.website.trim()) return NextResponse.json({ ok: true });
+
+  const found = await readClubEventPage(orgSlug, eventSlug);
+  if (!found) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+
+  const placed = await placeEventSignup(found.org, found.event, eventSlug, body, email => throttlePublicFormRecipient(email));
+  if (placed.ok === 'limited') return placed.response;
+  if (!placed.ok) {
+    return NextResponse.json({ error: placed.error, errors: placed.errors, spotsLeft: placed.spotsLeft, form: placed.form }, { status: placed.status });
+  }
+  return NextResponse.json({ ok: true, ref: placed.ref, firstNames: placed.firstNames, email: placed.email, token: placed.token, emailSent: placed.emailSent });
+}, { route: '/api/public/events/[orgSlug]/[eventSlug]/sign-up' });
