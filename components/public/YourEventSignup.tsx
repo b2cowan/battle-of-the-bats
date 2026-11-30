@@ -45,6 +45,8 @@ export default function YourEventSignup(p: {
   const m = p.mine;
   const perPerson = perChildQuestions(p);
   const once = onceQuestions(p);
+  // An answer naming a choice the club has since removed still reads, marked (walk §599's call, ruled A).
+  const answerShown = (q: SignupQuestion, key: string) => m.removedChoices[key]?.words ?? answerDisplay(q, m.answers[key]);
   const back = <Link href={p.eventHref} className={css.back}>← {SW.form.back(p.eventName)}</Link>;
   const head = (
     <>
@@ -97,6 +99,7 @@ export default function YourEventSignup(p: {
         <ClubEventSignupForm mode="change" clubName={p.clubName} questions={p.questions} stamp={p.stamp}
           postUrl={p.apiUrl} privacyHref={null} spotsLeft={null} initialPeople={initialPeople} initialAnswers={initialAnswers}
           keptKeys={Object.keys(m.answers).filter(k => m.answers[k].hidden)}
+          removedChoices={m.removedChoices}
           onDone={() => { setMode('view'); setNote(SW.mine.saved); router.refresh(); }} />
         <button type="button" className={`btn btn-outline ${css.cancelChange}`} onClick={() => setMode('view')}>{YS.cancel}</button>
       </>
@@ -121,19 +124,19 @@ export default function YourEventSignup(p: {
               <dl className={css.facts}>
                 <dt>{SW.form.adultOrChild}</dt><dd>{x.child ? SW.form.child : SW.form.adult}</dd>
                 {perPerson.map(q => {
-                  const shown = answerDisplay(q, m.answers[answerKey(x.position, q.id)]);
+                  const shown = answerShown(q, answerKey(x.position, q.id));
                   return shown ? <Fragment key={q.id}><dt>{q.label}</dt><dd>{shown}</dd></Fragment> : null;
                 })}
               </dl>
             )}
           </div>
         ))}
-        {coming && once.some(q => m.answers[answerKey(null, q.id)]) && (
+        {coming && once.some(q => answerShown(q, answerKey(null, q.id))) && (
           <div className={`${kit.card} ${css.person}`}>
             <p className={css.personName}>{SW.mine.onceTitle}</p>
             <dl className={css.facts}>
               {once.map(q => {
-                const shown = answerDisplay(q, m.answers[answerKey(null, q.id)]);
+                const shown = answerShown(q, answerKey(null, q.id));
                 return shown ? <Fragment key={q.id}><dt>{q.label}</dt><dd>{shown}</dd></Fragment> : null;
               })}
             </dl>

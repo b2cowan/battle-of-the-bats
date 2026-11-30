@@ -210,6 +210,10 @@ export type MySignup = {
   /** The answers, keyed as the form keys them (`answerKey`). A health answer's words never reach this page, which needs no
    *  sign-in (/legal, as house league): it is only `hidden` ("Answered"), kept unless the family replaces or clears it. */
   answers: Record<string, { hidden?: true; text?: string; choiceIds?: string[]; bool?: boolean; date?: string }>;
+  /** The answers naming a choice the club has since removed, keyed the same way (walk §599's call, ruled A 2026-11-30):
+   *  the whole answer in the club's own words, and each removed choice on its own ("Pasta (no longer offered)"). For
+   *  reading only: the form is never given a removed choice. */
+  removedChoices: Record<string, { words: string; gone: string[] }>;
 };
 /** `form` rides beside the sign-up so the page doesn't read the club's questions twice. */
 export type OpenedSignup = { ok: true; signup: MySignup; form: SignupFormView } | { ok: false };
@@ -240,6 +244,7 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
   const questionOf = new Map(form.questions.map(q => [q.id, q]));
   const positionOf = new Map(people.map(p => [p.id, p.position]));
   const byKey: MySignup['answers'] = {};
+  const removed: { key: string; questionId: string; stored: string[]; gone: string[] }[] = [];
   for (const a of answers) {
     const person = a.subject_id ? positionOf.get(a.subject_id) ?? null : null;
     if (a.subject_id && person == null) continue;
@@ -248,13 +253,24 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
     if (!q) continue;
     if (q.health) { byKey[answerKey(person, q.id)] = { hidden: true }; continue; }
     const value = answerValue(a);
-    // A choice the club no longer offers isn't sent: the form couldn't untick it, and every save would be refused.
+    // A choice the club no longer offers isn't sent to the form: it couldn't untick it, and every save would be refused.
     if (value.choiceIds) {
       const offered = value.choiceIds.filter(id => q.choices.some(c => c.id === id));
       if (offered.length) byKey[answerKey(person, q.id)] = { ...value, choiceIds: offered };
+      const gone = value.choiceIds.filter(id => !offered.includes(id));
+      if (gone.length) removed.push({ key: answerKey(person, q.id), questionId: q.id, stored: value.choiceIds, gone });
       continue;
     }
     byKey[answerKey(person, q.id)] = value;
+  }
+  const removedChoices: MySignup['removedChoices'] = {};
+  if (removed.length) {
+    const choices = await readAllChoices([...new Set(removed.map(r => r.questionId))]);
+    for (const r of removed) {
+      const say = (ids: string[]) => choiceWords(questionOf.get(r.questionId)!.type, ids, choices.get(r.questionId));
+      const words = say(r.stored);
+      if (words) removedChoices[r.key] = { words, gone: r.gone.map(id => say([id])).filter(Boolean) };
+    }
   }
   return {
     ok: true,
@@ -264,6 +280,7 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
       // First names only, ever (ruling 5, /legal): the last name never leaves the server on the family's page.
       people: people.map(p => ({ position: p.position, firstName: p.first_name, child: p.is_child, coming: p.coming })),
       answers: byKey,
+      removedChoices,
     },
   };
 }
@@ -408,6 +425,11 @@ async function readAllChoices(questionIds: readonly string[]) {
   return new Map(rows.map(r => [r.id, readChoices(r.choices)]));
 }
 
+/** A choice answer in words, a removed choice marked: one wording for the club's list and files and the family's page. */
+const choiceWords = (type: SignupQuestion['type'], ids: readonly string[], choices: ReturnType<typeof readChoices> = []) =>
+  answerCellText({ type, text: null, bool: null, date: null, file: false,
+    choices: ids.map(id => choices.find(c => c.id === id) ?? { label: null, offered: false }) });
+
 /** The answers of these sign-ups to the club's live questions of one kind (health or not), in words, by sign-up. */
 async function readSignupAnswers(signups: readonly ClubSignupRow[], people: readonly PersonRow[], questions: readonly SignupQuestion[], health: boolean):
   Promise<Map<string, Record<string, string>>> {
@@ -429,8 +451,7 @@ async function readSignupAnswers(signups: readonly ClubSignupRow[], people: read
     const person = a.subject_id ? positionOf.get(a.subject_id) ?? null : null;
     if (a.subject_id && person == null) continue;
     const words = a.value_choice_ids
-      ? answerCellText({ type: q.type, text: null, bool: null, date: null, file: false,
-        choices: a.value_choice_ids.map(id => choices.get(q.id)?.find(c => c.id === id) ?? { label: null, offered: false }) })
+      ? choiceWords(q.type, a.value_choice_ids, choices.get(q.id))
       : answerDisplay(q, answerValue(a));
     if (!words) continue;
     const mine = out.get(signupId) ?? {};

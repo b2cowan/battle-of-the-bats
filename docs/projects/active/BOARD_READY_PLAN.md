@@ -1964,7 +1964,11 @@ club's day, since the server's date runs ahead after 7 p.m.). Production order u
 test run has 13 failures, the same 13 its parent `6c52d54b3` has.
 
 **Walk §599 PASSED 2026-11-30, 43 of 43** (no notes). Its one call **RULED A 2026-11-30**: after the club removes a
-choice, the family's own page shows it too, marked "(no longer offered)". Not built yet.
+choice, the family's own page shows it too, marked "(no longer offered)". **Built and committed on dev 2026-11-30** (owner:
+"build it now"): the family's page reads such an answer in the club's own words (one wording for both). Added at the
+owner's word ("add that line"): under that question in Change your answers, "Pasta (no longer offered) stays unless you
+pick another." ("change your picks" on a question that takes several), shown only while a save would keep it; the form
+still lists only the choices offered. Checked on the walk's data at phone width, 95 Events tests, type check, lint.
 
 **Part 3 Session 4 (opening Events) BUILT on dev 2026-11-30** (build prompt "Session 4"). The session found Events could not open
 on production that day, and the owner re-ruled the opening. **Rulings, 2026-11-30, all as recommended:**

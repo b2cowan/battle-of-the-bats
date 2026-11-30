@@ -207,7 +207,8 @@ describe('the close\'s fixes: no question or email says what isn\'t so', () => {
   it('an answer whose choice the club removed stays on the club\'s list and files, marked', () => {
     const server = strip(code('lib/club-event-signup-server.ts'));
     assert.match(server, /readAllChoices\(/);
-    assert.match(server, /answerCellText\(\{ type: q\.type,/);
+    assert.match(server, /\? choiceWords\(q\.type, a\.value_choice_ids,/);
+    assert.match(server, /const choiceWords = [\s\S]{0,120}answerCellText\(\{ type,/);
   });
   it('a health export that fails says nothing was exported', () => {
     assert.match(strip(code('app/api/admin/events/[eventId]/signups/health/route.ts')), /signup === null \? STAFF_FORM_WORDS\.healthExportFailed : W\.whosComing\.say\.healthFailed/);

@@ -33,6 +33,8 @@ export type SignupFormProps = {
   initialAnswers?: Record<string, AnswerDraft>;
   /** Change your answers: the places holding a health answer the page was never sent. */
   keptKeys?: readonly string[];
+  /** Change your answers: the answers naming a choice the club has since removed, which the form can't show. */
+  removedChoices?: Record<string, { gone: string[] }>;
   onDone: (result: Record<string, unknown>) => void;
 };
 
@@ -136,6 +138,16 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
     </div>
   );
 
+  // Said only while it is true: the server keeps the stored answer when what comes back is exactly what the form was given.
+  const choiceKeptLine = (k: string, q: SignupQuestion) => {
+    const gone = p.removedChoices?.[k]?.gone;
+    if (!gone?.length) return null;
+    const was = p.initialAnswers?.[k]?.choiceIds ?? [];
+    const now = answers[k]?.choiceIds?.filter(Boolean) ?? [];
+    if (now.length !== was.length || !was.every(id => now.includes(id))) return null;
+    return <p className={formKit.hint} style={{ marginTop: '-0.5rem' }}>{SW.mine.choiceKept(gone, q.type === 'many_choices')}</p>;
+  };
+
   const keptLine = (k: string, q: SignupQuestion) =>
     p.keptKeys?.includes(k) && !cleared.has(k) && !toAnswerIn(q.id, answers[k]) ? (
       <p className={reg.removeAsk} style={{ marginTop: '-0.5rem' }}>
@@ -193,6 +205,7 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
                   error={answerErr(answerKey(at, q.id))}
                   onChange={next => setAnswers(a => ({ ...a, [answerKey(at, q.id)]: next }))} />
                 {keptLine(answerKey(at, q.id), q)}
+                {choiceKeptLine(answerKey(at, q.id), q)}
               </Fragment>
             ))}
           </section>
@@ -225,6 +238,7 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
                 who={SW.form.healthWhoOnce} errorName={q.label} error={answerErr(answerKey(null, q.id))}
                 onChange={next => setAnswers(a => ({ ...a, [answerKey(null, q.id)]: next }))} />
               {keptLine(answerKey(null, q.id), q)}
+              {choiceKeptLine(answerKey(null, q.id), q)}
             </Fragment>
           ))}
         </section>

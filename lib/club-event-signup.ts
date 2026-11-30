@@ -17,7 +17,7 @@
 import { addCalendarDays, formatShortWeekdayDate, orgDayKey, zonedWallClockToUtc } from './timezone';
 import type { ClubEvent } from './club-events';
 import type { SignupQuestion } from './club-form-signup';
-import { endSentence, formatTime } from './utils';
+import { endSentence, formatTime, joinWithAnd } from './utils';
 import { isValidEmail } from './auth-errors';
 
 type SignupEvent = Pick<ClubEvent, 'startsOn' | 'endsOn' | 'allDay' | 'startTime' | 'cancelledAt' | 'shownTo' | 'signup'>;
@@ -270,6 +270,10 @@ export const EVENT_SIGNUP_WORDS = {
     saved: 'Your changes are saved.', // (not drawn)
     keepOne: 'At least one person stays on here. To take everyone off, use Can’t come anymore.', // (not drawn)
     comingTick: 'Coming', // (not drawn) the per-person tick in Change your answers
+    /** Change your answers, under a question whose stored answer names a choice the club has removed (owner 2026-11-30):
+     *  the form can't show it, and the change keeps it unless the family picks differently. `gone` is each one, marked. */
+    choiceKept: (gone: readonly string[], many: boolean) =>
+      `${joinWithAnd([...gone])} ${gone.length > 1 ? 'stay' : 'stays'} unless you ${many ? 'change your picks' : 'pick another'}.`,
     noLonger: 'This link no longer works.',
     /** The page's title for a link that opens nothing (the house league's own words). */
     noLongerTitle: 'This link no longer works',

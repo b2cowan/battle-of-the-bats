@@ -240,6 +240,21 @@ describe('/review 3A', () => {
     assert.match(server, /value\.choiceIds\.filter\(id => q\.choices\.some\(c => c\.id === id\)\)/);
     assert.match(server, /formId \? signupFormView\(formId\) : emptySignupFormView\(\)/);
   });
+  it('walk §599\'s call: the family still reads a removed choice, marked, in the club\'s own words', () => {
+    assert.match(server, /if \(gone\.length\) removed\.push\(/);
+    assert.equal(server.match(/choiceWords\(/g)?.length, 2, 'the family\'s page and the club\'s list and files word it once');
+    const page = strip(code('components/public/YourEventSignup.tsx'));
+    assert.match(page, /m\.removedChoices\[key\]\?\.words \?\? answerDisplay\(q, m\.answers\[key\]\)/);
+    assert.equal(page.match(/answerDisplay\(/g)?.length, 1, 'every answer on the page reads through the one door');
+  });
+  it('Change your answers says a removed choice stays, only while the change would keep it', () => {
+    assert.equal(SW.mine.choiceKept(['Pasta (no longer offered)'], false), 'Pasta (no longer offered) stays unless you pick another.');
+    assert.equal(SW.mine.choiceKept(['Pasta (no longer offered)', 'Soup (no longer offered)'], true),
+      'Pasta (no longer offered) and Soup (no longer offered) stay unless you change your picks.');
+    const form = strip(code('components/public/ClubEventSignupForm.tsx'));
+    assert.match(form, /now\.length !== was\.length \|\| !was\.every\(id => now\.includes\(id\)\)\) return null;/);
+    assert.equal(form.match(/\{choiceKeptLine\(/g)?.length, 2, 'under a person\'s question and a once-per-sign-up one');
+  });
   it('the database keeps archived answers, keeps one person, and re-reads the sign-up under the event\'s lock', () => {
     const mig = code('supabase/migrations/569_a_club_event_takes_free_signups.sql');
     assert.match(mig, /q\.id = a\.question_id and q\.archived_at is null;/);
