@@ -109,6 +109,10 @@ const LEFT_OUT: Record<TradeLeftOutReason, string> = {
   season_closed: 'that week can’t trade',
   not_a_practice: 'that week can’t trade',
   same_team: 'that week can’t trade',
+  // Stage 5 (Session 5B; working words for 5C): a week of an uneven run that would change what the team owes, for a coach
+  // without the team's money access; a kind the club's switch doesn't allow.
+  needs_money_access: 'that week would change what your team owes',
+  kind_off: 'that week can’t trade',
 };
 
 export const TRADE_WORDS = {
@@ -407,4 +411,20 @@ export const CLUB_TRADE_WORDS = {
   slotTraded: 'Traded',
   /** "Traded with 11U AA on Nov 28; it was 11U AA's." */
   slotLine: (fromTeam: string, at: string) => `Traded with ${fromTeam} on ${onDay(at)}; it was ${possessive(fromTeam)}.`,
+} as const;
+
+/**
+ * THE MONEY A GIVE OR AN UNEVEN TRADE MOVES, IN THE BOOKS (Stage 5, Session 5B): what the locked step writes on the club's
+ * books — the billed team's new bill, the credited team's credit and, if it had paid, the club's request to pay it back.
+ * The bill is named without a middle dot (the 5B–5E build prompt). Working words until Stage 5's /marketing pass (5E).
+ */
+export const TRADE_MONEY_WORDS = {
+  /** The billed team's new bill: "Winter dome 2026–27, traded time 2027-01-05" (the date as Send's corrections name theirs). */
+  billName: (schedule: string, today: string) => `${schedule}, traded time ${today}`,
+  /** The credit's reason on the credited team's payments. */
+  creditReason: (kind: 'give' | 'uneven', otherTeam: string) =>
+    kind === 'give' ? `Practice given to ${otherTeam}` : `Practice traded with ${otherTeam}`,
+  /** The request the club records paying, when the credited team had already paid (drawing tab 3: "Practice given: …"). */
+  requestName: (kind: 'give' | 'uneven', schedule: string) =>
+    kind === 'give' ? `Practice given: ${schedule}` : `Practice traded: ${schedule}`,
 } as const;

@@ -223,7 +223,8 @@ describe('the Stage 4 close’s /review fixes (Session 4E, owner 2026-11-29: "fi
   it('the accept reads every week for an ending before any week refuses', () => {
     const body = functionBody(trade, 'acceptTrade');
     assert.match(body, /if \(why && STEP_DECIDES\.has\(why\.code\)\) \{ toStep = true; break; \}\s*checked\.push\(\{ give, take, why \}\);/);
-    assert.match(body, /if \(!toStep\) for \(const \{ give, take, why \} of checked\) \{\s*if \(why\) return/);
+    // Stage 5 (Session 5B): the weeks the step is sent are read from `checked` after every refusal has had its turn.
+    assert.match(body, /if \(!toStep\) for \(const \{ why \} of checked\) if \(why\) return/);
   });
   it('each team’s other commitments are read to the club day’s end, not to midnight UTC', () => {
     const body = functionBody(trade, 'readTradeWorld');

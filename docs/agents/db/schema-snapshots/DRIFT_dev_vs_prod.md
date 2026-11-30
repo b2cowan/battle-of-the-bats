@@ -2,15 +2,15 @@
 
 **Generated:** 2026-11-30 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 479 divergence(s)** across dev/prod.
+**⚠️ 492 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 17 | 0 | — |
-| Columns | 196 | 0 | 0 |
-| Indexes | 83 | 0 | 2 |
-| Constraints | 92 | 0 | — |
-| RLS / CHECK | 84 | 0 | 0 (RLS state) |
+| Columns | 201 | 0 | 0 |
+| Indexes | 84 | 0 | 2 |
+| Constraints | 93 | 0 | — |
+| RLS / CHECK | 89 | 0 | 0 (RLS state) |
 
 ## Tables
 ### Only in DEV (17)
@@ -36,7 +36,7 @@
 _none_
 
 ## Columns
-### Only in DEV (196)
+### Only in DEV (201)
 - `club_event_addresses.created_at`
 - `club_event_addresses.event_id`
 - `club_event_addresses.org_id`
@@ -114,12 +114,15 @@ _none_
 - `club_schedule_trade_slots.team_id`
 - `club_schedule_trade_slots.trade_id`
 - `club_schedule_trade_slots.week`
+- `club_schedule_trades.asked_pays_cents`
 - `club_schedule_trades.asked_team_id`
+- `club_schedule_trades.billed_at_offer`
 - `club_schedule_trades.cadence`
 - `club_schedule_trades.closed_at`
 - `club_schedule_trades.closed_by`
 - `club_schedule_trades.ended_reason`
 - `club_schedule_trades.id`
+- `club_schedule_trades.kind`
 - `club_schedule_trades.lapses_at`
 - `club_schedule_trades.note`
 - `club_schedule_trades.offered_at`
@@ -127,7 +130,9 @@ _none_
 - `club_schedule_trades.offering_team_id`
 - `club_schedule_trades.org_id`
 - `club_schedule_trades.schedule_id`
+- `club_schedule_trades.send_id`
 - `club_schedule_trades.state`
+- `club_schedules.coach_gives_on`
 - `club_schedules.coach_trades_on`
 - `league_practice_rules.org_id`
 - `league_practice_rules.same_time`
@@ -241,7 +246,7 @@ _none_
 _none_
 
 ## Indexes
-### Only in DEV (83)
+### Only in DEV (84)
 - `club_event_addresses_one_per_event`
 - `club_event_addresses_pkey`
 - `club_event_listings_division_idx`
@@ -281,6 +286,7 @@ _none_
 - `club_schedule_trades_org_idx`
 - `club_schedule_trades_pkey`
 - `club_schedule_trades_schedule_idx`
+- `club_schedule_trades_send_idx`
 - `league_practice_rules_org_idx`
 - `league_practice_rules_pkey`
 - `photo_answers_league_idx`
@@ -331,14 +337,14 @@ _none_
 
 ### Definition changed (2)
 - `notifications_org_needs_attention_idx`
-  - dev: `CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
+  - dev: `CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
   - prod: `CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 - `notifications_user_needs_attention_idx`
-  - dev: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
+  - dev: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
   - prod: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (92)
+### Only in DEV (93)
 - `club_event_addresses.club_event_addresses_event_id_fkey`
 - `club_event_addresses.club_event_addresses_org_id_fkey`
 - `club_event_addresses.club_event_addresses_pkey`
@@ -379,6 +385,7 @@ _none_
 - `club_schedule_trades.club_schedule_trades_org_id_fkey`
 - `club_schedule_trades.club_schedule_trades_pkey`
 - `club_schedule_trades.club_schedule_trades_schedule_id_fkey`
+- `club_schedule_trades.club_schedule_trades_send_id_fkey`
 - `league_practice_rules.league_practice_rules_org_id_fkey`
 - `league_practice_rules.league_practice_rules_pkey`
 - `league_practice_rules.league_practice_rules_season_id_fkey`
@@ -439,7 +446,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (84)
+### CHECK only in DEV (89)
 - `club_event_addresses.club_event_addresses_slug_shape`
 - `club_event_listings.club_event_listings_scope_check`
 - `club_event_listings.club_event_listings_shape`
@@ -464,6 +471,7 @@ _none_
 - `club_events.club_events_signups_everyone`
 - `club_events.club_events_signups_removed_count_range`
 - `club_events.club_events_time_shape`
+- `club_schedule_sends.club_schedule_sends_trade_landed`
 - `club_schedule_slots.club_schedule_slots_let_go_by_event_len`
 - `club_schedule_trade_slots.club_schedule_trade_slots_figure`
 - `club_schedule_trade_slots.club_schedule_trade_slots_side`
@@ -472,9 +480,13 @@ _none_
 - `club_schedule_trade_slots.club_schedule_trade_slots_week`
 - `club_schedule_trades.club_schedule_trades_cadence`
 - `club_schedule_trades.club_schedule_trades_ended_reason`
+- `club_schedule_trades.club_schedule_trades_kind`
+- `club_schedule_trades.club_schedule_trades_like_free`
 - `club_schedule_trades.club_schedule_trades_note_len`
+- `club_schedule_trades.club_schedule_trades_send_accepted`
 - `club_schedule_trades.club_schedule_trades_state`
 - `club_schedule_trades.club_schedule_trades_two_teams`
+- `club_schedule_trades.club_schedule_trades_unbilled_free`
 - `club_schedule_trades.club_schedule_trades_whole`
 - `league_practice_rules.league_practice_rules_same_time_check`
 - `league_practice_rules.league_practice_rules_version_check`

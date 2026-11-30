@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-11-27 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-11-30 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-11-27
+# DB Schema Reference — 2026-11-30
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -124,6 +124,10 @@ registration_id (uuid) → league_registrations.id NOT NULL, org_id (uuid) → o
 ### league_practice_emails
 id (uuid), org_id (uuid) → organizations.id NOT NULL, season_id (uuid) → league_seasons.id NOT NULL, division_id (uuid) → league_divisions.id, notice_id (uuid) → league_season_notices.id NOT NULL, guardian_email NOT NULL, registration_ids NOT NULL, team_ids NOT NULL, status, created_at, updated_at
 - Indexes: league_practice_emails_division_idx, league_practice_emails_notice_id_guardian_email_key, league_practice_emails_notice_idx, league_practice_emails_open_idx, league_practice_emails_org_idx, league_practice_emails_season_idx
+
+### league_practice_rules
+season_id (uuid) → league_seasons.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, same_time (jsonb), version (integer), updated_by (uuid), updated_at
+- Indexes: league_practice_rules_org_idx
 
 ### league_practice_tells
 id (uuid), org_id (uuid) → organizations.id NOT NULL, season_id (uuid) → league_seasons.id NOT NULL, division_id (uuid) → league_divisions.id, team_id (uuid) → league_teams.id NOT NULL, notice_id (uuid) → league_season_notices.id NOT NULL, kind NOT NULL, snapshot (jsonb) NOT NULL, told_before (jsonb), created_at
@@ -603,7 +607,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, type NOT NULL, value, ex
 - Indexes: idx_org_overrides_org, idx_org_overrides_org_active, org_overrides_one_plan_grant_at_a_time
 
 ### org_public_site_content
-id (uuid), org_id (uuid) → organizations.id NOT NULL, tagline, description, contact_email, social_instagram, social_facebook, social_x, social_website, show_upcoming_tournaments (boolean), show_archives_link (boolean), created_at, updated_at, home_section_order, home_sections_hidden, contacts (jsonb), documents (jsonb), questions (jsonb), sponsors (jsonb), mailing_address
+id (uuid), org_id (uuid) → organizations.id NOT NULL, tagline, description, contact_email, social_instagram, social_facebook, social_x, social_website, show_upcoming_tournaments (boolean), show_archives_link (boolean), created_at, updated_at, home_section_order, home_sections_hidden, contacts (jsonb), documents (jsonb), questions (jsonb), mailing_address
 - Indexes: org_public_site_content_org_id_key
 
 ### organization_members
@@ -838,6 +842,26 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, surface NOT NULL, ref_id
 id (uuid), child_a_id (uuid) → org_children.id NOT NULL, child_b_id (uuid) → org_children.id NOT NULL, door NOT NULL, rejected_by (uuid), rejected_at
 - Indexes: child_match_rejections_child_b_idx, child_match_rejections_pair_uniq
 
+### club_event_addresses
+org_id (uuid) → organizations.id NOT NULL, slug NOT NULL, event_id (uuid) → club_events.id, created_at
+- Indexes: club_event_addresses_one_per_event
+
+### club_event_listings
+id (uuid), event_id (uuid) → club_events.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, scope NOT NULL, rep_team_id (uuid) → rep_teams.id, season_id (uuid) → league_seasons.id, division_id (uuid) → league_divisions.id, created_at
+- Indexes: club_event_listings_division_idx, club_event_listings_one, club_event_listings_org_idx, club_event_listings_season_idx, club_event_listings_team_idx
+
+### club_event_signup_people
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, signup_id (uuid) → club_event_signups.id NOT NULL, first_name NOT NULL, last_name NOT NULL, is_child (boolean) NOT NULL, coming (boolean), position (integer) NOT NULL, created_at, updated_at
+- Indexes: club_event_signup_people_event_idx, club_event_signup_people_org_idx, club_event_signup_people_position_uniq
+
+### club_event_signups
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, submission_id (uuid) → club_form_submissions.id, ref NOT NULL, contact_name, contact_email, link_version (integer), state, ended_at, created_at, updated_at
+- Indexes: club_event_signups_event_idx, club_event_signups_org_idx, club_event_signups_ref_uniq, club_event_signups_submission_idx
+
+### club_events
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, kind NOT NULL, starts_on NOT NULL, ends_on NOT NULL, all_day (boolean), start_time (time without time zone), end_time (time without time zone), org_venue_id (uuid) → org_venues.id, location NOT NULL, location_address, shown_to, about, created_by (uuid), created_at, updated_at, cancelled_at, signups_on (boolean), signup_spots (integer), signup_closes_on, signups_removed_count (integer), signups_removed_at
+- Indexes: club_events_org_days_idx, club_events_venue_idx
+
 ### club_form_answer_clears
 id (uuid), org_id (uuid) → organizations.id NOT NULL, form_id (uuid) → club_forms.id NOT NULL, question_id (uuid) → club_form_questions.id NOT NULL, submission_id (uuid) → club_form_submissions.id, subject_table, subject_id (uuid), cleared_at
 - Indexes: club_form_answer_clears_form_idx, club_form_answer_clears_org_idx, club_form_answer_clears_subject_idx, club_form_answer_clears_subject_uniq, club_form_answer_clears_submission_idx, club_form_answer_clears_submission_uniq
@@ -910,6 +934,10 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, schedule_id (uuid) → c
 id (uuid), org_id (uuid) → organizations.id NOT NULL, schedule_id (uuid) → club_schedules.id NOT NULL, kind NOT NULL, sent_at, sent_by (uuid), team_ids, people_count (integer), failed_count (integer), bookings_email, reply_by, changes (jsonb), team_values (jsonb), billed (jsonb), owed_back (jsonb), allocation_id (uuid) → rep_cost_allocations.id, landed_at, settled (jsonb), league_slot_ids
 - Indexes: club_schedule_sends_allocation_idx, club_schedule_sends_org_idx, club_schedule_sends_schedule_idx, club_schedule_sends_sent_by_idx
 
+### club_schedule_slot_events
+slot_id (uuid) → club_schedule_slots.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, created_at
+- Indexes: club_schedule_slot_events_event_idx, club_schedule_slot_events_org_idx
+
 ### club_schedule_slot_programs
 slot_id (uuid) → club_schedule_slots.id NOT NULL, program NOT NULL, org_id (uuid) → organizations.id NOT NULL, created_at
 - Indexes: club_schedule_slot_programs_org_idx
@@ -919,11 +947,19 @@ slot_id (uuid) → club_schedule_slots.id NOT NULL, team_id (uuid) → rep_teams
 - Indexes: club_schedule_slot_teams_org_idx, club_schedule_slot_teams_team_idx
 
 ### club_schedule_slots
-id (uuid), org_id (uuid) → organizations.id NOT NULL, schedule_id (uuid) → club_schedules.id NOT NULL, block_id (uuid) → org_time_blocks.id, org_venue_id (uuid) → org_venues.id NOT NULL, facility_id (uuid) → org_venue_facilities.id, starts_at NOT NULL, ends_at NOT NULL, locked (boolean), moved_by_hand (boolean), handed_back_at, handed_back_by (uuid), handed_back_team_id (uuid) → rep_teams.id, removed_at, created_at, updated_at, family_id (uuid) NOT NULL, section_mask
+id (uuid), org_id (uuid) → organizations.id NOT NULL, schedule_id (uuid) → club_schedules.id NOT NULL, block_id (uuid) → org_time_blocks.id, org_venue_id (uuid) → org_venues.id NOT NULL, facility_id (uuid) → org_venue_facilities.id, starts_at NOT NULL, ends_at NOT NULL, locked (boolean), moved_by_hand (boolean), handed_back_at, handed_back_by (uuid), handed_back_team_id (uuid) → rep_teams.id, removed_at, created_at, updated_at, family_id (uuid) NOT NULL, section_mask, let_go_by_event
 - Indexes: club_schedule_slots_block_idx, club_schedule_slots_facility_idx, club_schedule_slots_family_place_overlap, club_schedule_slots_handed_back_by_idx, club_schedule_slots_handed_back_team_idx, club_schedule_slots_org_idx, club_schedule_slots_schedule_idx, club_schedule_slots_venue_idx
 
+### club_schedule_trade_slots
+id (uuid), trade_id (uuid) → club_schedule_trades.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, week NOT NULL, side NOT NULL, team_id (uuid) → rep_teams.id NOT NULL, slot_id (uuid) → club_schedule_slots.id, event_id (uuid) NOT NULL, starts_at NOT NULL, ends_at NOT NULL, slot_teams NOT NULL, priced_minutes (numeric) NOT NULL, cents (bigint) NOT NULL, is_open (boolean)
+- Indexes: club_schedule_trade_slots_event_idx, club_schedule_trade_slots_one_open_event, club_schedule_trade_slots_one_open_slot, club_schedule_trade_slots_one_per_side, club_schedule_trade_slots_org_idx, club_schedule_trade_slots_slot_idx, club_schedule_trade_slots_team_idx
+
+### club_schedule_trades
+id (uuid), org_id (uuid) → organizations.id NOT NULL, schedule_id (uuid) → club_schedules.id NOT NULL, offering_team_id (uuid) → rep_teams.id NOT NULL, asked_team_id (uuid) → rep_teams.id NOT NULL, cadence NOT NULL, state, ended_reason, note, offered_by (uuid), offered_at, closed_by (uuid), closed_at, lapses_at NOT NULL, kind, asked_pays_cents (bigint), billed_at_offer (boolean), send_id (uuid) → club_schedule_sends.id
+- Indexes: club_schedule_trades_asked_idx, club_schedule_trades_closed_by_idx, club_schedule_trades_lapses_idx, club_schedule_trades_offered_by_idx, club_schedule_trades_offering_idx, club_schedule_trades_org_idx, club_schedule_trades_schedule_idx, club_schedule_trades_send_idx
+
 ### club_schedules
-id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, state, starts_on NOT NULL, ends_on NOT NULL, settings (jsonb), version (integer), started_from_permit_id (uuid) → org_permits.id, started_from_schedule_id (uuid) → club_schedules.id, reply_by, sent_at, sent_by (uuid), finalized_at, finalized_by (uuid), changed_since_sent (boolean), bill_line_id (uuid) → org_budget_lines.id, bill_permit_id (uuid) → org_permits.id, bill_amount (numeric), bill_plan, bill_first_due, bill_dates, bill_scale (numeric), allocation_id (uuid) → rep_cost_allocations.id, created_by (uuid), updated_by (uuid), created_at, updated_at, bill_price_mode, part_of_schedule_id (uuid) → club_schedules.id, part_label, bill_dismissed_at, bill_dismissed_by (uuid)
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, state, starts_on NOT NULL, ends_on NOT NULL, settings (jsonb), version (integer), started_from_permit_id (uuid) → org_permits.id, started_from_schedule_id (uuid) → club_schedules.id, reply_by, sent_at, sent_by (uuid), finalized_at, finalized_by (uuid), changed_since_sent (boolean), bill_line_id (uuid) → org_budget_lines.id, bill_permit_id (uuid) → org_permits.id, bill_amount (numeric), bill_plan, bill_first_due, bill_dates, bill_scale (numeric), allocation_id (uuid) → rep_cost_allocations.id, created_by (uuid), updated_by (uuid), created_at, updated_at, bill_price_mode, part_of_schedule_id (uuid) → club_schedules.id, part_label, bill_dismissed_at, bill_dismissed_by (uuid), coach_trades_on (boolean), coach_gives_on (boolean)
 - Indexes: club_schedules_allocation_idx, club_schedules_bill_line_idx, club_schedules_bill_permit_idx, club_schedules_created_by_idx, club_schedules_finalized_by_idx, club_schedules_from_schedule_idx, club_schedules_org_idx, club_schedules_part_label_once, club_schedules_part_of_idx, club_schedules_permit_idx, club_schedules_sent_by_idx, club_schedules_updated_by_idx
 
 ### club_sponsor_deal_items
@@ -1189,12 +1225,43 @@ org_id (uuid) NOT NULL, org_slug NOT NULL, org_name NOT NULL, meeting_at NOT NUL
 id (uuid), org_id (uuid) NOT NULL, org_name NOT NULL, user_id (uuid), user_email NOT NULL, terms_version NOT NULL, box_text NOT NULL, action NOT NULL, agreed_at
 - Indexes: payments_terms_agreements_org_idx
 
+### photo_answers
+id (uuid), seq (bigint) NOT NULL, org_id (uuid) → organizations.id NOT NULL, league_registration_id (uuid) → league_registrations.id, tryout_registration_id (uuid) → rep_tryout_registrations.id, roster_player_id (uuid) → rep_roster_players.id, answer NOT NULL, words_version NOT NULL, words_shown NOT NULL, recorded_by_kind NOT NULL, recorded_by_user_id (uuid), written_guardian_name, written_on, guardian_email, created_at
+- Indexes: photo_answers_league_idx, photo_answers_org_idx, photo_answers_roster_idx, photo_answers_tryout_idx
+
+### photo_placements
+id (uuid), photo_id (uuid) → photos.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, place NOT NULL, team_id (uuid) → rep_teams.id, program_year_id (uuid) → rep_program_years.id, chosen_by (uuid), chosen_at, taken_down_by (uuid), taken_down_at, taken_down_source, taken_off_by (uuid), taken_off_at, taken_down_answer_id (uuid) → photo_answers.id
+- Indexes: photo_placements_answer_idx, photo_placements_one_banner, photo_placements_one_team_photo, photo_placements_org_idx, photo_placements_photo_idx, photo_placements_team_season_idx
+
+### photo_send_refusals
+id (uuid), org_id (uuid) → organizations.id NOT NULL, team_id (uuid) → rep_teams.id, user_id (uuid), photo_count (integer) NOT NULL, created_at, seen_at, seen_by (uuid)
+- Indexes: photo_send_refusals_created_idx, photo_send_refusals_org_idx, photo_send_refusals_seen_by_idx, photo_send_refusals_team_idx, photo_send_refusals_user_idx
+
+### photo_staff_requests
+id (uuid), org_id (uuid) → organizations.id NOT NULL, photo_id (uuid) → photos.id NOT NULL, placement_id (uuid) → photo_placements.id NOT NULL, parent_wrote_on NOT NULL, told_at, told_by_email NOT NULL, told_reason NOT NULL, urgent (boolean), taken_off_at, taken_off_by_email, taken_off_reason, put_back_at, put_back_by_email, put_back_reason, club_settled_at, club_settled_by (uuid)
+- Indexes: photo_staff_requests_org_idx, photo_staff_requests_photo_idx, photo_staff_requests_placement_id_key, photo_staff_requests_settled_by_idx
+
+### photo_storage_removals
+path NOT NULL, org_id (uuid) NOT NULL, created_at
+- Indexes: photo_storage_removals_created_idx, photo_storage_removals_org_idx
+
+### photo_subjects
+id (uuid), photo_id (uuid) → photos.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, roster_player_id (uuid) → rep_roster_players.id, added_by (uuid), added_at, unticked_by (uuid), unticked_at, child_id (uuid) → org_children.id
+- Indexes: photo_subjects_child_idx, photo_subjects_one_counted_per_player, photo_subjects_org_idx, photo_subjects_photo_idx, photo_subjects_roster_idx
+
+### photos
+id (uuid), org_id (uuid) → organizations.id NOT NULL, team_id (uuid) → rep_teams.id, program_year_id (uuid) → rep_program_years.id, rep_team_event_id (uuid) → rep_team_events.id, tournament_registration_id (uuid) → rep_team_tournament_registrations.id, event_label, event_on, sent_by_user_id (uuid), sent_by_staff_membership_id (uuid) → rep_team_staff_memberships.id, sender_tick_at, sender_tick_version, no_one_recognizable_at, no_one_recognizable_by (uuid), no_one_recognizable_version, storage_path NOT NULL, width (integer) NOT NULL, height (integer) NOT NULL, state, label, decided_by (uuid), decided_at, removed_by (uuid), removed_at, clear_after, created_at
+- Indexes: photos_clear_idx, photos_event_idx, photos_org_state_idx, photos_season_idx, photos_staff_idx, photos_storage_path_key, photos_team_season_idx, photos_trip_idx
+
 ### pitch_decks
 id (uuid), persona, name NOT NULL, purpose, slide_ids (jsonb) NOT NULL, share_slug, created_at, updated_at, updated_by
 - Indexes: pitch_decks_persona_key, pitch_decks_share_slug_key
 
 ### pitch_page_pulls
 persona NOT NULL, slide_ids (jsonb) NOT NULL, updated_at, updated_by
+
+### policy_notice_sends
+notice_key NOT NULL, effective_on NOT NULL, documents NOT NULL, user_id (uuid) NOT NULL, claimed_at, sent_at
 
 ### preview_claim_records
 id (bigint) NOT NULL, kind NOT NULL, org_id (uuid) NOT NULL, org_name NOT NULL, user_id (uuid), user_email, box_text, claim_code, start_plan, at
@@ -1278,10 +1345,10 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **315 tables** across 10 modules.
+Total: **332 tables** across 10 modules.
 
 - Tournament: 17 tables
-- League: 25 tables
+- League: 26 tables
 - Rep Teams: 77 tables
 - Standalone Team Workspace: 6 tables
 - Accounting: 9 tables
@@ -1289,4 +1356,4 @@ Total: **315 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 131 tables
+- Other: 147 tables

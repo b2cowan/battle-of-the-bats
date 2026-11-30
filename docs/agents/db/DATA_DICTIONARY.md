@@ -2100,7 +2100,10 @@ the studio and mirrored to the platform audit log.
 **`changed_since_sent`** (boolean, NOT NULL, default false) — gotcha 4; the list's amber "Changed since sent". Cleared by Send the changes. ⚖ A coaches' trade never sets it (mig 567): the trade moves the practices with the holders, so nothing is left unsent.
 
 <!-- dict:col:club_schedules.coach_trades_on -->
-**`coach_trades_on`** (boolean, NOT NULL, default false; **mig 567**, Club schedules Stage 4, plan `SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md`, Ask 11 A) — the club's switch for coaches trading practices on this schedule (T7): off to start on every schedule, existing ones included. Written only by `club_schedule_trades_set` (never moves `version`; off ends every open trade on the schedule as `switched_off`, trades already made stay). Its own column, not a `settings` key: the settings reader drops unknown keys and settings are written only by a save that re-cuts slots. Checked by the offer and the accept steps. See `club_schedule_trades` below.
+**`coach_trades_on`** (boolean, NOT NULL, default false; **mig 567**, Club schedules Stage 4, plan `SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md`, Ask 11 A) — the club's switch for coaches trading practices on this schedule (T7): off to start on every schedule, existing ones included. Written only by `club_schedule_trades_set` (never moves `version`; off ends every open trade on the schedule as `switched_off`, trades already made stay). Its own column, not a `settings` key: the settings reader drops unknown keys and settings are written only by a save that re-cuts slots. Checked by the offer and the accept steps. See `club_schedule_trades` below. **Since mig 574** it allows LIKE-FOR-LIKE offers only; off ends those only.
+
+<!-- dict:col:club_schedules.coach_gives_on -->
+**`coach_gives_on`** (boolean, NOT NULL, default false; **mig 574**, Club schedules Stage 5, Ask 8 A) — the club's SECOND switch: coaches may GIVE a practice to another team on this schedule, or make an UNEVEN trade (a pair that is not like for like), billed schedule or not. Off to start everywhere. Written only by `club_schedule_gives_set` (never moves `version`; off ends the open give and uneven offers as `switched_off`, trades made stay). Each switch works on its own: a like-for-like offer needs `coach_trades_on` whatever this says.
 
 <!-- dict:col:club_schedules.bill_line_id -->
 <!-- dict:col:club_schedules.bill_permit_id -->
@@ -2364,6 +2367,7 @@ the studio and mirrored to the platform audit log.
 <!-- dict:col:club_schedule_sends.org_id -->
 <!-- dict:col:club_schedule_sends.schedule_id -->
 <!-- dict:col:club_schedule_sends.kind -->
+**`kind` since mig 574** also takes `'trade'`: THE TRADE'S MONEY ROW, written landed (CHECK `club_schedule_sends_trade_landed`) by `club_schedule_trade_accept` when a give or an uneven trade moves money — never by a claim (`club_schedule_send_claim` refuses the kind, and its 60-second `just_sent` guard skips these rows). Its `allocation_id` is the billed team's new bill (so `club_schedule_bill_pool` takes it), its `team_values` the latest baseline ± the cents (so the next Send the changes neither bills nor credits the trade again), its `billed` the billed team's cents, its `settled` the credited team's `{credited, toPay}`; the credit's `rep_allocation_credits.send_id` and the owed-back request's `rep_team_payment_requests.club_schedule_send_id` point at it. **Readers:** `lib/club-schedule-send.ts` `lastSends` takes it as the corrections' baseline (`told`) and nothing else (`last`, `practicesTold` — house league's cutoff — and `review` skip it); `sendLog` skips it (no send the teams were told of). /dba Finding #61.
 <!-- dict:col:club_schedule_sends.sent_at -->
 <!-- dict:col:club_schedule_sends.sent_by -->
 **`id`** / **`org_id`** / **`schedule_id`** (FK → `club_schedules.id` ON DELETE CASCADE) / **`kind`** (CHECK `review|final|changes|bill`; `bill` = a FINAL schedule's first bill, made later — mig 481) / **`sent_at`** / **`sent_by`** (FK → `auth.users.id` ON DELETE SET NULL) — the row is CLAIMED before any email goes (`club_schedule_send_claim`: a per-schedule lock; a second send inside 60 seconds is refused `just_sent`), removed when the step behind it is refused, completed with what actually went.
@@ -2458,7 +2462,7 @@ the studio and mirrored to the platform audit log.
 <!-- dict:table:club_schedule_trades -->
 <!-- dict:table:club_schedule_trade_slots -->
 
-**Purpose (Club schedules Stage 4, mig 567 — plan `SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md`, "Stage 4 build prompt, Sessions 4B–4E"; §2b T1–T9 and the 13 asks of Session 4A, ruled 2026-11-28):** one rep team's coach offers one of its practices on a final club schedule for another team's practice on the SAME schedule row (Ask 5 A: never across a schedule and its added time), this practice only or every week (Ask 1 A); the other team's coach accepts or declines. On accept both practices move (each in place), the club is told once, and **no money moves** (Stage 5): nothing writes a bill, a correction, a credit or `club_schedule_sends.team_values`. Like for like (Ask 3 B) is decided by the server before the step: the same length, part of the field, number of teams on the slot and, with a bill, the same cents at the bill's kept rate (`lib/club-schedule-trade-rules.ts`).
+**Purpose (Club schedules Stage 4, mig 567 — plan `SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md`, "Stage 4 build prompt, Sessions 4B–4E"; §2b T1–T9 and the 13 asks of Session 4A, ruled 2026-11-28):** one rep team's coach offers one of its practices on a final club schedule for another team's practice on the SAME schedule row (Ask 5 A: never across a schedule and its added time), this practice only or every week (Ask 1 A); the other team's coach accepts or declines. On accept both practices move (each in place) and the club is told once. ⚖ **Since mig 574 (Stage 5) there are three kinds** (`kind`): like for like (no money moves, as Stage 4), UNEVEN (a pair that is not like for like) and GIVE (one side empty: the asked team gives nothing; the giver's practice is retired through `club_practice_retire` and the taker gets a clean new one through `club_practices_write`, place words only — and its own cancelled one on that slot comes back, /dba Finding #61 ruling 3). On a billed schedule an uneven trade or a give moves money in the same step: the billed team's NEW bill on the schedule's line (named "{schedule}, traded time {date}", payments by P1, past `over_line` through the transaction setting `app.club_trade_over_line`, Ask 6 A), the credited team's credit off its unpaid unsent payments latest first (`club_credit_apply`) and the rest an accepted request (Ask 4 A), and the trade's money row in `club_schedule_sends` (kind `trade`) with the baseline moved by exactly the cents. The money checks (both teams' running season, the bill's fiscal year, P2's cap `club_hand_back_room`) are `club_schedule_trade_money_refusal`, at offer and at accept. Like for like (Ask 3 B) is decided by the server before the step: the same length, part of the field, number of teams on the slot and, with a bill, the same cents at the bill's kept rate (`lib/club-schedule-trade-rules.ts`).
 
 **Who reads, who writes:** server-only (RLS on, no policies; `service_role` grants). Written only by the steps `club_schedule_trade_offer`, `_withdraw` (the offering team), `_decline` and `_accept` (the asked team), `club_schedule_trade_sweep` and `club_schedule_trades_set`, all through `club_schedule_trade_close` for a closed state; read by `lib/club-schedule-trade.ts`. Who may act is the routes' (T5: the schedule's write capability on the team, the club's scheduler plan, the switch on).
 
@@ -2478,7 +2482,13 @@ the studio and mirrored to the platform audit log.
 
 <!-- dict:col:club_schedule_trades.state -->
 <!-- dict:col:club_schedule_trades.ended_reason -->
-**`state`** (CHECK `open|accepted|declined|withdrawn|ended`, default `open`) and **`ended_reason`** (CHECK `lapsed|club_changed|switched_off`, set only with `ended`) — CHECK `club_schedule_trades_whole` holds each state's columns.
+**`state`** (CHECK `open|accepted|declined|withdrawn|ended`, default `open`) and **`ended_reason`** (CHECK `lapsed|club_changed|switched_off|repriced`, set only with `ended`; `repriced` since mig 574: billed, or a figure changed, while a give or uneven offer waited — Ask 7 A) — CHECK `club_schedule_trades_whole` holds each state's columns.
+
+<!-- dict:col:club_schedule_trades.kind -->
+<!-- dict:col:club_schedule_trades.asked_pays_cents -->
+<!-- dict:col:club_schedule_trades.billed_at_offer -->
+<!-- dict:col:club_schedule_trades.send_id -->
+**`kind`** (CHECK `like|uneven|give`, default `like`; mig 574) / **`asked_pays_cents`** (bigint, signed, default 0: what the ASKED team's bill goes up by, the offering team's down by the same; negative the other way; CHECK `club_schedule_trades_like_free`: 0 on a like row; CHECK `_unbilled_free`: 0 unless `billed_at_offer`) — the moved slots' own figures netted across the weeks, what both coaches were shown; the accept moves exactly this or ends the offer `repriced`. **`billed_at_offer`** (boolean) — the schedule had a bill when offered (meaningless on a like row). **`send_id`** (FK → `club_schedule_sends.id` ON DELETE SET NULL; CHECK `_send_accepted`: only on an accepted trade; partial index `club_schedule_trades_send_idx`) — the trade's money row when the accept moved money.
 
 <!-- dict:col:club_schedule_trades.note -->
 **`note`** (text ≤ 200, nullable) — the offering coach's note (gotcha 4); null once closed.
@@ -2498,7 +2508,7 @@ the studio and mirrored to the platform audit log.
 <!-- dict:col:club_schedule_trade_slots.week -->
 <!-- dict:col:club_schedule_trade_slots.side -->
 <!-- dict:col:club_schedule_trade_slots.team_id -->
-**`id`** / **`trade_id`** (FK CASCADE) / **`org_id`** / **`week`** (smallint ≥ 0; 0 is the chosen pair) / **`side`** (CHECK `offered|asked`; UNIQUE (`trade_id`, `week`, `side`): a pair is one week's two rows) / **`team_id`** (FK → `rep_teams.id` CASCADE: the team whose practice this is — the offering team on `offered`, the asked team on `asked`).
+**`id`** / **`trade_id`** (FK CASCADE) / **`org_id`** / **`week`** (smallint ≥ 0; 0 is the chosen pair) / **`side`** (CHECK `offered|asked`; UNIQUE (`trade_id`, `week`, `side`): a pair is one week's two rows; ⚠ a GIVE has `offered` rows only, one per week — a reader joining the two sides, or reading the asked team from `team_id`, must take a give's asked team from `club_schedule_trades.asked_team_id`) / **`team_id`** (FK → `rep_teams.id` CASCADE: the team whose practice this is — the offering team on `offered`, the asked team on `asked`).
 
 <!-- dict:col:club_schedule_trade_slots.slot_id -->
 <!-- dict:col:club_schedule_trade_slots.event_id -->
@@ -2511,7 +2521,7 @@ the studio and mirrored to the platform audit log.
 
 <!-- dict:col:club_schedule_trade_slots.priced_minutes -->
 <!-- dict:col:club_schedule_trade_slots.cents -->
-**`priced_minutes`** (numeric(10,4) ≥ 0) / **`cents`** (bigint ≥ 0) — the slot's figure for one of its teams when offered (`slotFigure` at the bill's kept rate; 0 cents with no bill). Recorded for the record and Stage 5; nothing bills from them.
+**`priced_minutes`** (numeric(10,4) ≥ 0) / **`cents`** (bigint ≥ 0) — the slot's figure for one of its teams when offered (`slotFigure` at the bill's kept rate; 0 cents with no bill). What the offer moves (mig 574): `asked_pays_cents` is their net, and the accept ends the offer `repriced` when the server's figures at accept differ.
 
 <!-- dict:col:club_schedule_trade_slots.is_open -->
 **`is_open`** (boolean, default true) — the trade is open (gotcha 1's indexes); false from any close.

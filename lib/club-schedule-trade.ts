@@ -8,12 +8,18 @@ import { ruleChecks } from './club-schedule-settings';
 import { rulesBrokenBy, type RuleBreak } from './club-schedule-rules-kept';
 import { teamsOnly } from './club-schedule-holders';
 import { clearSettled } from './needs-attention';
+import { isClosedYearError } from './club-fiscal-year-server';
+import { TRADE_MONEY_WORDS } from './club-schedule-trade-words';
 import { liveSlots, loadSchedule, readBillTerms, readClubTeams, schedulePrices, type ClubTeam, type LoadedSchedule } from './club-schedule-server';
 import {
-  busyOf, offerRows, pairWhy, readTradeCadence, tradeCandidates, tradeEdits, tradeWeeks, unsentSlotIds,
-  type TeamBusy, type TradeCadence, type TradeEndReason, type TradeHandBack, type TradePair, type TradePractice, type TradeRefusal, type TradeSlot,
-  type TradeWeekLeftOut, type TradeWorld,
+  askedPaysCents, busyOf, giveOfferRows, giveTeams, giveWeeks, giveWhy, offerRows, pairWhy, readTradeCadence, tradeCandidates, tradeEdits,
+  tradeInstallments, tradeWeeks, unsentSlotIds,
+  type GiveWeek, type TeamBusy, type TradeAllow, type TradeCadence, type TradeEndReason, type TradeHandBack, type TradeKind, type TradePair,
+  type TradePractice, type TradeRefusal, type TradeSlot, type TradeWeekLeftOut, type TradeWorld,
 } from './club-schedule-trade-rules';
+import { paymentPeriods } from './club-schedule-bill';
+import { schedulePoolInstallments } from './club-money-reads';
+import { tournamentToday } from './timezone';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -28,9 +34,18 @@ import {
  *     `acceptTrade`, `withdrawTrade`, `declineTrade`, `sweepTrades`, `setCoachTrades`.
  *
  * WHO is the routes' (Session 4C, T5): `canManageSchedule` on the team through `resolveClubPractice` (the live-season
- * route), and the club's plan (`clubSchedulerOn`); the switch is checked here and again in the step. NO MONEY MOVES: nothing
- * here writes a bill, a correction, a credit or a send's `team_values` (Stage 5). The notices (offered, accepted,
- * declined, withdrawn, ended, the club's) and the families' message are Session 4C/4D's: each call returns what they need.
+ * route), and the club's plan (`clubSchedulerOn`); the switches are checked here and again in the step. The notices
+ * (offered, accepted, declined, withdrawn, ended, the club's) and the families' message are Sessions 4C/4D/5C/5D's: each
+ * call returns what they need.
+ *
+ * STAGE 5 (Session 5B; mig 574): GIVE AND TAKE, THE BILL FOLLOWS. Three kinds of offer — like for like (the first switch,
+ * `coach_trades_on`), uneven and give (the second, `coach_gives_on`). On a billed schedule an uneven trade or a give moves
+ * the moved slots' own figures (`slotFigure` at the bill's kept rate, read once here; no second way to price a slot), the
+ * same cents billed to one team and credited to the other, in the locked step with the trade's money row (the new bill,
+ * the credit, any owed-back request and the baseline Send the changes reads next — never `changesMoney` over a team's whole
+ * schedule, which would settle the club's unsent edits). Ask 3 A: anything that moves money needs the team's money write
+ * (`canMoney`, the route's `canWriteMoney`); without it a coach keeps today's like-for-like list. ⚖ Owner 2026-11-30:
+ * a LATER Send can bill a re-measured team a cent differently than without the trade (its share rounding); accepted.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
@@ -38,10 +53,14 @@ import {
  *  week — Session 4C). */
 export type TradeResult<T> = ({ ok: true } & T) | { ok: false; code: TradeRefusal | TradeStepCode; ended?: boolean; teamId?: string | null; atMs?: number | null };
 
-/** The step's own refusals (mig 567), beside the rules'. `ended`: the step closed the trade, so its notice is owed. */
+/** The step's own refusals (migs 567, 574), beside the rules'. `ended`: the step closed the trade, so its notice is owed. */
 export type TradeStepCode =
   | 'not_found' | 'not_final' | 'switched_off' | 'changed' | 'not_open' | 'lapsed' | 'practice_changed' | 'bad_rows'
-  | 'bad_cadence';
+  | 'bad_cadence'
+  // Stage 5 (mig 574): billed or re-priced while it waited (ended); past P2's cap; a closed fiscal year; a slot whose
+  // permit has no kept rate yet (a trade never keeps a permit's first rate — that is a Send's); the bill line gone or
+  // not a cost line.
+  | 'repriced' | 'over_cap' | 'year_closed' | 'not_priced' | 'line_not_found' | 'not_a_cost_line';
 
 export interface TradeRoom {
   world: TradeWorld;
@@ -49,10 +68,18 @@ export interface TradeRoom {
   teams: ClubTeam[];
   version: number;
   tradesOn: boolean;
+  /** The second switch (Stage 5, Ask 8 A): gives and uneven offers. */
+  givesOn: boolean;
+  /** Live slots whose permit has no rate the bill kept (`keptRateOf`'s `fresh`): no money offer may move them. */
+  unpricedSlotIds: ReadonlySet<string>;
   /** The row's slots as `rulesBrokenBy` reads them, with each slot's id → key. */
   breakSlots: Parameters<typeof rulesBrokenBy>[0]['slots'];
   keyOf: Map<string, string>;
 }
+
+/** What a coach may offer or accept here: the two switches and, for anything that moves money, the team's money write. */
+export const allowIn = (room: Pick<TradeRoom, 'tradesOn' | 'givesOn'>, canMoney: boolean): TradeAllow =>
+  ({ like: room.tradesOn, uneven: room.givesOn, give: room.givesOn, money: canMoney });
 
 interface PracticeRow { id: string; team_id: string; program_year_id: string; club_schedule_slot_id: string; status: string; starts_at: string; ends_at: string | null; org_venue_id: string | null; org_venue_facility_id: string | null }
 
@@ -63,11 +90,15 @@ export async function readTradeWorld(orgId: string, scheduleId: string, opts: { 
   if (!loaded) return null;
   const [prices, kept, teams, switchRow] = await Promise.all([
     schedulePrices(orgId, loaded), readBillTerms(orgId, loaded.row), readClubTeams(orgId),
-    supabaseAdmin.from('club_schedules').select('coach_trades_on').eq('id', scheduleId).eq('org_id', orgId).maybeSingle(),
+    supabaseAdmin.from('club_schedules').select('coach_trades_on, coach_gives_on').eq('id', scheduleId).eq('org_id', orgId).maybeSingle(),
   ]);
   if (switchRow.error) throw switchRow.error;
   const live = liveSlots(loaded, prices.weightOf);
-  const rateOf = kept ? keptRateOf(kept, prices.hourOf).rateOf : null;
+  // Billed: a bill made (the step reads `allocation_id`; its terms, `bill_scale`, ride with it).
+  const billed = !!kept && !!loaded.row.allocation_id;
+  const rated = billed ? keptRateOf(kept!, prices.hourOf) : null;
+  const rateOf = rated ? rated.rateOf : null;
+  const unpriced = new Set<string>();
 
   // Each live slot with its figure for one of its teams — practiceFigures' arithmetic, so a pair compares at the bill's
   // own measure (Ask 3 B).
@@ -75,7 +106,9 @@ export async function readTradeWorld(orgId: string, scheduleId: string, opts: { 
   for (const s of live.stored) {
     const startMs = Date.parse(s.startsAt), endMs = Date.parse(s.endsAt);
     const weight = slotWeight(prices.weightOf, s.facilityId, s.sectionMask, s.permitId);
-    const scale = rateOf ? rateOf({ day: '', startMs, endMs, weight, teamIds: s.teamIds, permitId: prices.priceKeyOf(s.permitId ?? null) }) : null;
+    const permitKey = prices.priceKeyOf(s.permitId ?? null);
+    const scale = rateOf ? rateOf({ day: '', startMs, endMs, weight, teamIds: s.teamIds, permitId: permitKey }) : null;
+    if (rated && permitKey && rated.fresh.has(permitKey)) unpriced.add(s.id);
     const f = slotFigure({ startMs, endMs, weight, teams: s.teamIds.length, scale });
     slots.set(s.id, {
       id: s.id, startMs, endMs, venueId: s.venueId, facilityId: s.facilityId, sectionMask: s.sectionMask, teamIds: s.teamIds,
@@ -146,7 +179,7 @@ export async function readTradeWorld(orgId: string, scheduleId: string, opts: { 
   const checks = ruleChecks(loaded.settings.rules);
   const world: TradeWorld = {
     nowMs: Date.parse(nowIso),
-    billed: !!kept,
+    billed,
     slots,
     practices,
     unsentSlotIds: unsent,
@@ -161,9 +194,10 @@ export async function readTradeWorld(orgId: string, scheduleId: string, opts: { 
     const e = engineByKey.get(s.key)!;
     return { key: s.key, day: e.day, week: e.week, weekday: e.weekday, startClock: e.startClock, endClock: e.endClock, venueId: s.venueId, teamIds: s.teamIds };
   });
+  const sw = switchRow.data as { coach_trades_on?: boolean; coach_gives_on?: boolean } | null;
   return {
-    world, loaded, teams, version: loaded.row.version, tradesOn: !!(switchRow.data as { coach_trades_on?: boolean } | null)?.coach_trades_on,
-    breakSlots, keyOf,
+    world, loaded, teams, version: loaded.row.version, tradesOn: !!sw?.coach_trades_on, givesOn: !!sw?.coach_gives_on,
+    unpricedSlotIds: unpriced, breakSlots, keyOf,
   };
 }
 
@@ -181,8 +215,14 @@ export async function scheduleOfPractice(orgId: string, eventId: string): Promis
 }
 
 /** What the trade breaks of the club's same-time rules, for the builders' notice (T6). Warns, never refuses (R7). */
-export function tradeBreaks(room: TradeRoom, pairs: readonly Pick<TradePair, 'give' | 'take'>[]): RuleBreak[] {
-  const edits = tradeEdits(room.world, pairs).map(e => ({ slotKey: room.keyOf.get(e.slotId)!, teamIds: e.teamIds })).filter(e => e.slotKey);
+export function tradeBreaks(room: TradeRoom, pairs: readonly { give: TradePractice; take?: TradePractice | null; toTeamId?: string }[]): RuleBreak[] {
+  // A give (no take): the slot's holders with the giver replaced by the taker (`toTeamId`, else the accept's asked team).
+  const swaps = pairs.filter((x): x is { give: TradePractice; take: TradePractice } => !!x.take);
+  const gives = pairs.filter(x => !x.take).flatMap(x => {
+    const s = room.world.slots.get(x.give.slotId);
+    return s && x.toTeamId ? [{ slotId: s.id, teamIds: s.teamIds.map(id => (id === x.give.teamId ? x.toTeamId! : id)) }] : [];
+  });
+  const edits = [...tradeEdits(room.world, swaps), ...gives].map(e => ({ slotKey: room.keyOf.get(e.slotId)!, teamIds: e.teamIds })).filter(e => e.slotKey);
   return rulesBrokenBy({ slots: room.breakSlots, edits, teams: room.teams.map(t => ({ id: t.id, groupId: t.groupId })), rules: room.loaded.settings.rules });
 }
 
@@ -194,24 +234,35 @@ async function roomFor(orgId: string, eventId: string, known?: string | null): P
   const room = await readTradeWorld(orgId, scheduleId);
   if (!room) return { ok: false, code: 'not_found' };
   if (room.loaded.row.state !== 'final') return { ok: false, code: 'not_final' };
-  if (!room.tradesOn) return { ok: false, code: 'switched_off' };
+  if (!room.tradesOn && !room.givesOn) return { ok: false, code: 'switched_off' };
   const give = room.world.practices.find(p => p.id === eventId);
   if (!give) return { ok: false, code: 'not_a_practice' };
   return { ok: true, room, give };
 }
 
 /** THE PICK LIST (Ask 2 A, T4): the other teams' practices `eventId` could trade for. The caller shows each as its team's
- *  name, time and field only — nothing else of another team's. */
-export async function tradeChoices(orgId: string, teamId: string, eventId: string, known?: string | null): Promise<TradeResult<{ room: TradeRoom; give: TradePractice; choices: TradePractice[] }>> {
+ *  name, time and field only — nothing else of another team's (and, to a coach with money write, the difference to their
+ *  own bill: `askedPaysCents` of the pair, negated). `canMoney` false (the default): today's like-for-like list. */
+export async function tradeChoices(orgId: string, teamId: string, eventId: string, known?: string | null, canMoney = false): Promise<TradeResult<{ room: TradeRoom; give: TradePractice; choices: TradePractice[] }>> {
   const r = await roomFor(orgId, eventId, known);
   if (!r.ok) return r;
   if (r.give.teamId !== teamId) return { ok: false, code: 'not_a_practice' };
-  return { ok: true, room: r.room, give: r.give, choices: tradeCandidates(r.room.world, r.give) };
+  const allow = allowIn(r.room, canMoney);
+  const choices = tradeCandidates(r.room.world, r.give, allow).filter(p => !movesUnpriced(r.room, [{ give: r.give, take: p }]));
+  return { ok: true, room: r.room, give: r.give, choices };
 }
 
-/** THE WEEKS, NAMED BEFORE SENDING (Ask 1 A): the pairs a trade would make, and the weeks it leaves out. */
-export async function previewTrade(orgId: string, teamId: string, giveEventId: string, takeEventId: string, cadence: unknown):
-  Promise<TradeResult<{ room: TradeRoom; pairs: TradePair[]; leftOut: TradeWeekLeftOut[]; cadence: TradeCadence }>> {
+/** A money offer would move a slot whose permit has no kept rate (/dba 2026-11-30: a trade never keeps a permit's first
+ *  rate; that is a Send's). */
+function movesUnpriced(room: TradeRoom, weeks: readonly { give: TradePractice; take?: TradePractice | null }[]): boolean {
+  if (askedPaysCents(room.world, weeks) === 0) return false;
+  return weeks.some(w => room.unpricedSlotIds.has(w.give.slotId) || (!!w.take && room.unpricedSlotIds.has(w.take.slotId)));
+}
+
+/** THE WEEKS, NAMED BEFORE SENDING (Ask 1 A): the pairs a trade would make, and the weeks it leaves out; the kind the
+ *  chosen pair makes and what the asked team's bill goes up by (signed; 0 when nothing moves). */
+export async function previewTrade(orgId: string, teamId: string, giveEventId: string, takeEventId: string, cadence: unknown, canMoney = false):
+  Promise<TradeResult<{ room: TradeRoom; kind: 'like' | 'uneven'; pairs: TradePair[]; leftOut: TradeWeekLeftOut[]; cadence: TradeCadence; askedPaysCents: number }>> {
   const c = readTradeCadence(cadence);
   if (!c) return { ok: false, code: 'bad_cadence' };
   const r = await roomFor(orgId, giveEventId);
@@ -220,9 +271,40 @@ export async function previewTrade(orgId: string, teamId: string, giveEventId: s
   // Ask 5 A: the asked practice is on the SAME schedule row (the world holds that row's slots only).
   const take = r.room.world.practices.find(p => p.id === takeEventId);
   if (!take) return { ok: false, code: 'not_a_practice' };
-  const weeks = tradeWeeks(r.room.world, r.give, take, c);
+  const weeks = tradeWeeks(r.room.world, r.give, take, c, allowIn(r.room, canMoney));
   if (!weeks.ok) return { ok: false, code: weeks.refusal };
-  return { ok: true, room: r.room, pairs: weeks.pairs, leftOut: weeks.leftOut, cadence: c };
+  if (movesUnpriced(r.room, weeks.pairs)) return { ok: false, code: 'not_priced' };
+  return { ok: true, room: r.room, kind: weeks.kind, pairs: weeks.pairs, leftOut: weeks.leftOut, cadence: c, askedPaysCents: askedPaysCents(r.room.world, weeks.pairs) };
+}
+
+/** THE GIVE'S TEAM LIST (drawing tab 2): of the schedule's other teams (its ticked teams, so a team with no share yet is
+ *  among them), those that could take `eventId`, and how many can't. Empty without the second switch. */
+export async function giveChoices(orgId: string, teamId: string, eventId: string, known?: string | null, canMoney = false):
+  Promise<TradeResult<{ room: TradeRoom; give: TradePractice; teams: string[]; cant: number }>> {
+  const r = await roomFor(orgId, eventId, known);
+  if (!r.ok) return r;
+  if (r.give.teamId !== teamId) return { ok: false, code: 'not_a_practice' };
+  if (!r.room.givesOn) return { ok: false, code: 'switched_off' };
+  const onSchedule = teamsOnly(r.room.loaded.settings.teamIds);
+  if (movesUnpriced(r.room, [{ give: r.give }])) return { ok: true, room: r.room, give: r.give, teams: [], cant: onSchedule.filter(t => t !== teamId).length };
+  const { teams, cant } = giveTeams(r.room.world, r.give, onSchedule, allowIn(r.room, canMoney));
+  return { ok: true, room: r.room, give: r.give, teams, cant };
+}
+
+/** A GIVE'S WEEKS, NAMED BEFORE SENDING: the practices it gives, the weeks it leaves out, and what the taker's bill goes
+ *  up by (0 on a schedule with no bill). */
+export async function previewGive(orgId: string, teamId: string, giveEventId: string, toTeamId: string, cadence: unknown, canMoney = false):
+  Promise<TradeResult<{ room: TradeRoom; gives: GiveWeek[]; leftOut: TradeWeekLeftOut[]; cadence: TradeCadence; askedPaysCents: number }>> {
+  const c = readTradeCadence(cadence);
+  if (!c) return { ok: false, code: 'bad_cadence' };
+  const r = await roomFor(orgId, giveEventId);
+  if (!r.ok) return r;
+  if (r.give.teamId !== teamId) return { ok: false, code: 'not_a_practice' };
+  if (!teamsOnly(r.room.loaded.settings.teamIds).includes(toTeamId)) return { ok: false, code: 'not_found' };
+  const weeks = giveWeeks(r.room.world, r.give, toTeamId, c, allowIn(r.room, canMoney));
+  if (!weeks.ok) return { ok: false, code: weeks.refusal };
+  if (movesUnpriced(r.room, weeks.gives)) return { ok: false, code: 'not_priced' };
+  return { ok: true, room: r.room, gives: weeks.gives, leftOut: weeks.leftOut, cadence: c, askedPaysCents: askedPaysCents(r.room.world, weeks.gives) };
 }
 
 /** The offering coach's note (/legal): trimmed, at most 200, never empty. Read live from the trade; never copied into a
@@ -238,90 +320,179 @@ const isTeamTwice = (e: unknown) => /team_twice:/.test(String((e as { message?: 
 /** OFFER (T1, Ask 1 A): records the trade on the version the checks read. The asked team's coaches are told (4C). */
 export async function offerTrade(p: { orgId: string; teamId: string; actorUserId: string; giveEventId: string; takeEventId: string; cadence: unknown; note: unknown;
   /** The weeks the coach was shown (the giving team's days): a weekly offer that would now hold others is refused. */
-  shownDays?: unknown }):
-  Promise<TradeResult<{ tradeId: string; scheduleId: string; askedTeamId: string; pairs: TradePair[]; leftOut: TradeWeekLeftOut[]; lapsesAt: string; room: TradeRoom }>> {
-  const pv = await previewTrade(p.orgId, p.teamId, p.giveEventId, p.takeEventId, p.cadence);
+  shownDays?: unknown;
+  /** The coach has the team's money write (Ask 3 A); anything that moves money is refused without it. */
+  canMoney?: boolean;
+  /** The amount the coach was shown (the asked team's bill up by, signed): an offer that now moves another is refused. */
+  shownCents?: unknown }):
+  Promise<TradeResult<{ tradeId: string; scheduleId: string; askedTeamId: string; kind: 'like' | 'uneven'; pairs: TradePair[]; leftOut: TradeWeekLeftOut[]; lapsesAt: string; askedPaysCents: number; room: TradeRoom }>> {
+  const pv = await previewTrade(p.orgId, p.teamId, p.giveEventId, p.takeEventId, p.cadence, !!p.canMoney);
   if (!pv.ok) return pv;
   if (pv.cadence === 'weekly' && Array.isArray(p.shownDays)
     && p.shownDays.join() !== pv.pairs.map(x => utcToZonedInputs(x.give.startsAt).date).join()) return { ok: false, code: 'changed' };
-  const scheduleId = pv.room.loaded.row.id;
+  if (typeof p.shownCents === 'number' && p.shownCents !== pv.askedPaysCents) return { ok: false, code: 'changed' };
   const askedTeamId = pv.pairs[0].take.teamId;
+  const r = await offerStep(p, pv.room, askedTeamId, pv.kind, pv.cadence, offerRows(pv.room.world, pv.pairs), pv.askedPaysCents);
+  if (!r.ok) return r;
+  return { ok: true, tradeId: r.tradeId, scheduleId: pv.room.loaded.row.id, askedTeamId, kind: pv.kind, pairs: pv.pairs, leftOut: pv.leftOut, lapsesAt: r.lapsesAt, askedPaysCents: pv.askedPaysCents, room: pv.room };
+}
+
+/** OFFER A GIVE (Stage 5): one side empty. The taker's coaches are told (5C). */
+export async function offerGive(p: { orgId: string; teamId: string; actorUserId: string; giveEventId: string; toTeamId: string; cadence: unknown; note: unknown;
+  shownDays?: unknown; canMoney?: boolean; shownCents?: unknown }):
+  Promise<TradeResult<{ tradeId: string; scheduleId: string; askedTeamId: string; gives: GiveWeek[]; leftOut: TradeWeekLeftOut[]; lapsesAt: string; askedPaysCents: number; room: TradeRoom }>> {
+  const pv = await previewGive(p.orgId, p.teamId, p.giveEventId, p.toTeamId, p.cadence, !!p.canMoney);
+  if (!pv.ok) return pv;
+  if (pv.cadence === 'weekly' && Array.isArray(p.shownDays)
+    && p.shownDays.join() !== pv.gives.map(x => utcToZonedInputs(x.give.startsAt).date).join()) return { ok: false, code: 'changed' };
+  if (typeof p.shownCents === 'number' && p.shownCents !== pv.askedPaysCents) return { ok: false, code: 'changed' };
+  const r = await offerStep(p, pv.room, p.toTeamId, 'give', pv.cadence, giveOfferRows(pv.room.world, pv.gives), pv.askedPaysCents);
+  if (!r.ok) return r;
+  return { ok: true, tradeId: r.tradeId, scheduleId: pv.room.loaded.row.id, askedTeamId: p.toTeamId, gives: pv.gives, leftOut: pv.leftOut, lapsesAt: r.lapsesAt, askedPaysCents: pv.askedPaysCents, room: pv.room };
+}
+
+/** The offer's locked step (migs 567, 574): the switch per kind, the rows, the figure, and for money the seasons, the
+ *  fiscal year and P2's cap — all again under the schedule's lock. */
+async function offerStep(p: { orgId: string; teamId: string; actorUserId: string; note: unknown }, room: TradeRoom, askedTeamId: string, kind: TradeKind,
+  cadence: TradeCadence, rows: unknown[], askedPays: number): Promise<TradeResult<{ tradeId: string; lapsesAt: string }>> {
   const { data, error } = await supabaseAdmin.rpc('club_schedule_trade_offer', {
-    p_org: p.orgId, p_schedule: scheduleId, p_actor: p.actorUserId, p_version: pv.room.version,
-    p_offering_team: p.teamId, p_asked_team: askedTeamId, p_cadence: pv.cadence, p_note: readTradeNote(p.note),
-    p_rows: offerRows(pv.room.world, pv.pairs),
+    p_org: p.orgId, p_schedule: room.loaded.row.id, p_actor: p.actorUserId, p_version: room.version,
+    p_offering_team: p.teamId, p_asked_team: askedTeamId, p_kind: kind, p_cadence: cadence, p_note: readTradeNote(p.note),
+    p_rows: rows, p_asked_pays_cents: askedPays, p_billed: room.world.billed,
   });
   if (error) {
     if (isUniqueViolation(error)) return { ok: false, code: 'in_a_trade' };
     throw error;
   }
-  const r = data as { ok: boolean; code?: TradeStepCode | TradeRefusal; tradeId?: string; lapsesAt?: string };
-  if (!r.ok) return { ok: false, code: r.code ?? 'changed' };
-  return { ok: true, tradeId: r.tradeId!, scheduleId, askedTeamId, pairs: pv.pairs, leftOut: pv.leftOut, lapsesAt: r.lapsesAt!, room: pv.room };
+  const r = data as { ok: boolean; code?: TradeStepCode | TradeRefusal; teamId?: string; tradeId?: string; lapsesAt?: string };
+  if (!r.ok) return { ok: false, code: r.code ?? 'changed', teamId: r.teamId ?? null };
+  return { ok: true, tradeId: r.tradeId!, lapsesAt: r.lapsesAt! };
 }
 
-interface TradeRow { id: string; schedule_id: string; offering_team_id: string; asked_team_id: string; cadence: TradeCadence; state: string }
-interface TradeSlotRow { week: number; side: 'offered' | 'asked'; event_id: string; slot_id: string | null; starts_at: string; ends_at: string }
+interface TradeRow { id: string; schedule_id: string; offering_team_id: string; asked_team_id: string; cadence: TradeCadence; state: string; kind: TradeKind; asked_pays_cents: number | string }
+interface TradeSlotRow { week: number; side: 'offered' | 'asked'; event_id: string; slot_id: string | null; starts_at: string; ends_at: string; cents: number | string }
 
 /** One of the practices moved, as the accept returns it: who, from where, to where. */
 export interface TradeMove { eventId: string; teamId: string; side: 'offered' | 'asked'; week: number; fromStartsAt: string; fromEndsAt: string; toStartsAt: string; toEndsAt: string }
+
+/** One practice a give handed over (Stage 5): the giver's practice (now `fate`: cancelled if its coach worked on it, else
+ *  deleted) and the taker's new one on the same time (`takenEventId`; its own cancelled one brought back, if it had one). */
+export interface TradeGiven { eventId: string; week: number; startsAt: string; endsAt: string; fate: 'cancelled' | 'deleted' | 'kept' | 'gone'; takenEventId: string | null }
+
+/** What an accept moved in money (Stage 5): the payer's new bill, the payee's credit and what the club owes it back. */
+export interface TradeMoney { payerTeamId: string; payeeTeamId: string; cents: number; credited: number; toPay: number; allocationId: string; sendId: string }
 
 /** Refusals the SQL step re-checks and turns into an ending (`practice_changed`, `lapsed`): the step answers for them. */
 const STEP_DECIDES: ReadonlySet<TradeRefusal> = new Set(['not_a_practice', 'not_as_sent', 'started']);
 
 /**
- * ACCEPT — the asked team's coach (T1). Every pair is checked on a read pinned to the schedule's version (like for like at
+ * ACCEPT — the asked team's coach (T1). Every week is checked on a read pinned to the schedule's version (like for like at
  * the bill's kept rate, a field kept for a group, an unsent club change, everything on each team's schedule); then the
- * locked step re-checks under the lock what SQL can and swaps. One pair failing refuses the whole trade. A pair whose
- * practice the club changed (or that started) goes to the step, which ends the trade and says so (`ended`).
+ * locked step re-checks under the lock what SQL can and moves the time. One week failing refuses the whole offer. A week
+ * whose practice the club changed (or that started) goes to the step, which ends the offer and says so (`ended`).
+ *
+ * STAGE 5: a give or an uneven trade on a billed schedule also moves money, in the same step. The figures are read again
+ * here at the pinned version and sent with it; any that differ from the offer's (or a bill made or taken off since) end
+ * the offer `repriced` (Ask 7 A). The billed team's payments are dated by P1 (`tradeInstallments`); the credited team's
+ * credit and any request to pay it back are worked out by the step (Ask 4 A, Ask 7 A: the split is the accept's). Ask 3 A:
+ * `canMoney` false refuses an offer that moves money (`needs_money_access`).
  */
-export async function acceptTrade(p: { orgId: string; teamId: string; actorUserId: string; tradeId: string }):
-  Promise<TradeResult<{ scheduleId: string; offeringTeamId: string; cadence: TradeCadence; version: number; moved: TradeMove[]; breaks: RuleBreak[] }>> {
+export async function acceptTrade(p: { orgId: string; teamId: string; actorUserId: string; tradeId: string; canMoney?: boolean }):
+  Promise<TradeResult<{ scheduleId: string; offeringTeamId: string; cadence: TradeCadence; kind: TradeKind; version: number; moved: TradeMove[]; given: TradeGiven[]; money: TradeMoney | null; breaks: RuleBreak[] }>> {
   const { data: trade, error } = await supabaseAdmin.from('club_schedule_trades')
-    .select('id, schedule_id, offering_team_id, asked_team_id, cadence, state').eq('id', p.tradeId).eq('org_id', p.orgId).maybeSingle();
+    .select('id, schedule_id, offering_team_id, asked_team_id, cadence, state, kind, asked_pays_cents').eq('id', p.tradeId).eq('org_id', p.orgId).maybeSingle();
   if (error) throw error;
   const t = trade as TradeRow | null;
   if (!t || t.asked_team_id !== p.teamId) return { ok: false, code: 'not_found' };
   if (t.state !== 'open') return { ok: false, code: 'not_open' };
+  const kind = t.kind;
+  const askedPays = Number(t.asked_pays_cents);
+  if (askedPays !== 0 && !p.canMoney) return { ok: false, code: 'needs_money_access' };
   const [room, rows] = await Promise.all([
     readTradeWorld(p.orgId, t.schedule_id, { exceptTradeId: t.id }),
-    fetchAll<TradeSlotRow>((a, b) => supabaseAdmin.from('club_schedule_trade_slots').select('week, side, event_id, slot_id, starts_at, ends_at')
+    fetchAll<TradeSlotRow>((a, b) => supabaseAdmin.from('club_schedule_trade_slots').select('week, side, event_id, slot_id, starts_at, ends_at, cents')
       .eq('trade_id', t.id).eq('org_id', p.orgId).order('week').order('side').range(a, b)),
   ]);
   if (!room) return { ok: false, code: 'not_found' };
-  const pairs: Pick<TradePair, 'give' | 'take'>[] = [];
-  // The switch off or the schedule no longer final: the step ends the trade and says so (/review 2026-11-29: a pair's own
+  const w = room.world;
+  const on = kind === 'like' ? room.tradesOn : room.givesOn;
+  // The switch off or the schedule no longer final: the step ends the offer and says so (/review 2026-11-29: a pair's own
   // refusal answered first left the trade open until a sweep).
-  let toStep = room.loaded.row.state !== 'final' || !room.tradesOn;
-  // Every week is read before any week refuses: a practice changed or started ANYWHERE in the trade sends it to the step,
-  // which ends it, whatever another week would have refused for — the step's own order (mig 567 checks "still as offered"
-  // first). /review, Session 4E: a refusal in an earlier week answered first and left a dead offer open.
-  const checked: { give: TradePractice; take: TradePractice; why: ReturnType<typeof pairWhy> }[] = [];
+  let toStep = room.loaded.row.state !== 'final' || !on;
+  const allow: TradeAllow = kind === 'like' ? { like: true } : { like: true, uneven: true, give: true, money: !!p.canMoney };
+  // Every week is read before any week refuses: a practice changed or started ANYWHERE sends it to the step, which ends it
+  // (mig 567 checks "still as offered" first). /review, Session 4E.
+  const checked: { give: TradePractice; take: TradePractice | null; why: ReturnType<typeof pairWhy> }[] = [];
   if (!toStep) for (const week of [...new Set(rows.map(r => r.week))]) {
-    const give = room.world.practices.find(x => x.id === rows.find(r => r.week === week && r.side === 'offered')?.event_id);
-    const take = room.world.practices.find(x => x.id === rows.find(r => r.week === week && r.side === 'asked')?.event_id);
-    if (!give || !take) { toStep = true; break; }
-    const why = pairWhy(room.world, give, take);
+    const give = w.practices.find(x => x.id === rows.find(r => r.week === week && r.side === 'offered')?.event_id);
+    const take = kind === 'give' ? null : w.practices.find(x => x.id === rows.find(r => r.week === week && r.side === 'asked')?.event_id) ?? undefined;
+    if (!give || take === undefined) { toStep = true; break; }
+    const why = take ? pairWhy(w, give, take, allow) : giveWhy(w, give, t.asked_team_id, allow);
     if (why && STEP_DECIDES.has(why.code)) { toStep = true; break; }
     checked.push({ give, take, why });
   }
-  if (!toStep) for (const { give, take, why } of checked) {
-    if (why) return { ok: false, code: why.code, teamId: why.teamId, atMs: why.atMs };
-    pairs.push({ give, take });
-  }
-  const breaks = toStep ? [] : tradeBreaks(room, pairs);
+  if (!toStep) for (const { why } of checked) if (why) return { ok: false, code: why.code, teamId: why.teamId, atMs: why.atMs };
+  const weeks = checked.map(c => ({ give: c.give, take: c.take, toTeamId: t.asked_team_id }));
+  if (!toStep && movesUnpriced(room, weeks)) return { ok: false, code: 'not_priced' };
+  const breaks = toStep ? [] : tradeBreaks(room, weeks);
+
+  // The figures as they stand at this version (the step compares them with the offer's: Ask 7 A).
+  const cents: Record<string, number> = {};
+  for (const r of rows) cents[r.event_id] = r.slot_id && w.slots.has(r.slot_id) ? (w.billed ? w.slots.get(r.slot_id)!.cents ?? 0 : 0) : Number(r.cents);
+  const moneyIn: Record<string, unknown> = { billed: w.billed, cents };
+  if (!toStep && kind !== 'like' && w.billed && askedPays !== 0) Object.assign(moneyIn, await moneyTerms(p.orgId, room, t, rows, cents));
+
   const { data, error: rpcError } = await supabaseAdmin.rpc('club_schedule_trade_accept', {
-    p_org: p.orgId, p_team: p.teamId, p_actor: p.actorUserId, p_trade: t.id, p_version: room.version,
+    p_org: p.orgId, p_team: p.teamId, p_actor: p.actorUserId, p_trade: t.id, p_version: room.version, p_money: moneyIn,
   });
   if (rpcError) {
     if (isTeamTwice(rpcError)) return { ok: false, code: 'busy' };
+    if (isClosedYearError(rpcError)) return { ok: false, code: 'year_closed' };
     throw rpcError;
   }
-  const r = data as { ok: boolean; code?: TradeStepCode | TradeRefusal; ended?: boolean; version?: number; moved?: TradeMove[] };
+  const r = data as { ok: boolean; code?: TradeStepCode | TradeRefusal; ended?: boolean; teamId?: string; version?: number; moved?: TradeMove[]; given?: TradeGiven[]; money?: TradeMoney | null };
   // The asked team's "offers to trade" notice clears on the spot at every ending (accepted, or ended by the step).
   if (r.ok || r.ended) await clearSettled({ orgIds: [p.orgId], kinds: ['club_schedule_trade_offered'] });
-  if (!r.ok) return { ok: false, code: r.code ?? 'changed', ended: !!r.ended };
-  return { ok: true, scheduleId: t.schedule_id, offeringTeamId: t.offering_team_id, cadence: t.cadence, version: r.version!, moved: r.moved ?? [], breaks };
+  if (!r.ok) return { ok: false, code: r.code ?? 'changed', ended: !!r.ended, teamId: r.teamId ?? null };
+  return {
+    ok: true, scheduleId: t.schedule_id, offeringTeamId: t.offering_team_id, cadence: t.cadence, kind, version: r.version!,
+    moved: r.moved ?? [], given: r.given ?? [], money: r.money ?? null, breaks,
+  };
+}
+
+/**
+ * THE MONEY'S TERMS FOR THE STEP (Stage 5). The payer is the team whose bill goes up (the asked team when the offer's
+ * figure is above 0). P1: each week's net cents for the payer, on the day of the practice it gains, dated by the plan's
+ * periods (`tradeInstallments`). The request to pay the payee back, if it had paid, is filed where Send the changes files a
+ * lost practice's: under the payee's share of the schedule's first bill (`lostTime`'s rule).
+ */
+async function moneyTerms(orgId: string, room: TradeRoom, t: TradeRow, rows: readonly TradeSlotRow[], cents: Readonly<Record<string, number>>) {
+  const row = room.loaded.row;
+  const askedPays = Number(t.asked_pays_cents);
+  const payer = askedPays > 0 ? t.asked_team_id : t.offering_team_id;
+  const payee = askedPays > 0 ? t.offering_team_id : t.asked_team_id;
+  // A row's practice goes to the asked team when offered, to the offering team when asked.
+  const receiver = (r: TradeSlotRow) => (r.side === 'offered' ? t.asked_team_id : t.offering_team_id);
+  const items = [...new Set(rows.map(r => r.week))].map(week => {
+    const inWeek = rows.filter(r => r.week === week);
+    const gained = inWeek.filter(r => receiver(r) === payer);
+    const net = gained.reduce((n, r) => n + cents[r.event_id], 0) - inWeek.filter(r => receiver(r) !== payer).reduce((n, r) => n + cents[r.event_id], 0);
+    return { day: utcToZonedInputs((gained[0] ?? inWeek[0]).starts_at).date, cents: net };
+  });
+  const today = tournamentToday();
+  const periods = paymentPeriods(row.bill_plan ?? 'one', { firstDue: row.bill_first_due ?? today, dates: row.bill_dates, lastDay: row.ends_on });
+  const pool = await schedulePoolInstallments(orgId, row.id, payee);
+  const first = pool.splits.find(s => s.allocationId === row.allocation_id) ?? pool.splits[0];
+  const nameOf = (id: string) => room.teams.find(x => x.id === id)?.name ?? 'another team';
+  const k = t.kind === 'give' ? 'give' : 'uneven';
+  return {
+    today,
+    installments: tradeInstallments(items, periods, today),
+    billName: TRADE_MONEY_WORDS.billName(row.name, today),
+    creditReason: TRADE_MONEY_WORDS.creditReason(k, nameOf(payer)),
+    requestDescription: TRADE_MONEY_WORDS.requestName(k, row.name),
+    budgetItemId: first?.budgetItemId ?? '', budgetCategoryId: first?.budgetCategoryId ?? '',
+  };
 }
 
 /** WITHDRAW (the offering team) and DECLINE (the asked team). The note is blanked by the step. */
@@ -357,7 +528,18 @@ export async function sweepTrades(scope: { orgId: string; scheduleId?: string } 
   return ended;
 }
 
-/** THE SWITCH (T7, Ask 11 A): off ends the schedule's open trades (returned, for the notices); trades made stay. */
+/** THE SECOND SWITCH (Stage 5, Ask 8 A): gives and uneven offers. Off ends those open offers only (returned, for the
+ *  notices); trades made stay. */
+export async function setCoachGives(p: { orgId: string; scheduleId: string; actorUserId: string; on: boolean }): Promise<TradeResult<{ on: boolean; ended: EndedTrade[] }>> {
+  const { data, error } = await supabaseAdmin.rpc('club_schedule_gives_set', { p_org: p.orgId, p_schedule: p.scheduleId, p_actor: p.actorUserId, p_on: p.on });
+  if (error) throw error;
+  const r = data as { ok: boolean; code?: TradeStepCode; on?: boolean; ended?: EndedTrade[] };
+  if (r.ok && r.ended?.length) await clearSettled({ orgIds: [p.orgId], kinds: ['club_schedule_trade_offered'] });
+  return r.ok ? { ok: true, on: !!r.on, ended: r.ended ?? [] } : { ok: false, code: r.code ?? 'not_found' };
+}
+
+/** THE SWITCH (T7, Ask 11 A): off ends the schedule's open LIKE-FOR-LIKE offers (returned, for the notices); trades made
+ *  stay. Gives and uneven offers have their own switch (`setCoachGives`). */
 export async function setCoachTrades(p: { orgId: string; scheduleId: string; actorUserId: string; on: boolean }): Promise<TradeResult<{ on: boolean; ended: EndedTrade[] }>> {
   const { data, error } = await supabaseAdmin.rpc('club_schedule_trades_set', { p_org: p.orgId, p_schedule: p.scheduleId, p_actor: p.actorUserId, p_on: p.on });
   if (error) throw error;

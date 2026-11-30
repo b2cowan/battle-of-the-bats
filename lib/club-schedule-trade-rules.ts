@@ -33,6 +33,22 @@ import type { RuleBreak } from './club-schedule-rules-kept.ts';
 export type TradeCadence = 'one' | 'weekly';
 export const readTradeCadence = (v: unknown): TradeCadence | null => (v === 'one' || v === 'weekly' ? v : null);
 
+/**
+ * THE THREE KINDS OF OFFER (Stage 5, the 5B–5E build prompt's rules): `like` — Stage 4's like for like; `uneven` — any
+ * chosen pair that is not like for like (length, part, teams or price differ); `give` — one side empty, the asked team
+ * gives nothing. There is no "ask for their practice with nothing back" (Ask 1 B).
+ */
+export type TradeKind = 'like' | 'uneven' | 'give';
+
+/**
+ * WHAT A COACH MAY OFFER OR ACCEPT HERE (Ask 3 A, Ask 8 A). `like`: the schedule's first switch (`coach_trades_on`);
+ * `uneven` and `give`: the second (`coach_gives_on`), each working on its own; `money`: the coach has the team's money
+ * write, without which nothing that moves money is offered or accepted (they keep today's like-for-like list). Absent:
+ * Stage 4's reading — like for like only, money allowed (a like-for-like pair moves none).
+ */
+export interface TradeAllow { like?: boolean; uneven?: boolean; give?: boolean; money?: boolean }
+const allowOf = (a: TradeAllow = {}) => ({ like: a.like ?? true, uneven: a.uneven ?? false, give: a.give ?? false, money: a.money ?? true });
+
 /** Why a pair can't trade. The routes (Session 4C) give each its words. */
 export type TradeRefusal =
   | 'same_team'          // a team trading with itself
@@ -47,7 +63,9 @@ export type TradeRefusal =
   | 'handed_back'        // a time the receiving team handed back and still pays for (Ask 6 A, case 3)
   | 'leftover'           // the receiving team's own practice already on that slot (fact 2)
   | 'kept_out'           // the field is kept for another group (T6)
-  | 'busy';              // the receiving team has something else then (Ask 7 A)
+  | 'busy'               // the receiving team has something else then (Ask 7 A)
+  | 'kind_off'           // the club's switch for this kind of offer is off (Ask 8 A)
+  | 'needs_money_access';// it would change what a team owes, and the coach can't change the team's money (Ask 3 A)
 
 /** A slot of the schedule row as a trade reads it. `teamIds` are its holders as stored (team ids; house league and an
  *  event read as their own holder ids, so a slot they hold never has the team on it). */
@@ -166,14 +184,21 @@ function receiveRefusal(w: TradeWorld, teamId: string, slot: TradeSlot, pair: re
  *  refusal the practice itself, for a receiving refusal the time that team would receive. */
 export interface PairWhy { code: TradeRefusal; teamId: string | null; atMs: number | null }
 
-export function pairWhy(w: TradeWorld, give: TradePractice, take: TradePractice): PairWhy | null {
+export function pairWhy(w: TradeWorld, give: TradePractice, take: TradePractice, allow?: TradeAllow): PairWhy | null {
+  const a = allowOf(allow);
   if (give.teamId === take.teamId) return { code: 'same_team', teamId: give.teamId, atMs: null };
   for (const p of [give, take]) {
     const r = sideRefusal(w, p);
     if (r) return { code: r, teamId: p.teamId, atMs: Date.parse(p.startsAt) };
   }
   const x = w.slots.get(give.slotId)!, y = w.slots.get(take.slotId)!;
-  if (!likeForLike(x, y, w.billed)) return { code: 'not_like_for_like', teamId: null, atMs: x.startMs };
+  if (likeForLike(x, y, w.billed)) {
+    if (!a.like) return { code: 'kind_off', teamId: null, atMs: x.startMs };
+  } else {
+    if (!a.uneven) return { code: 'not_like_for_like', teamId: null, atMs: x.startMs };
+    // An uneven pair on a billed schedule moves the difference (Ask 3 A: only with the team's money write).
+    if (slotCentsOf(w, x) !== slotCentsOf(w, y) && !a.money) return { code: 'needs_money_access', teamId: null, atMs: x.startMs };
+  }
   const pair = [give.id, take.id];
   const g = receiveRefusal(w, give.teamId, y, pair);
   if (g) return { code: g, teamId: give.teamId, atMs: y.startMs };
@@ -182,21 +207,46 @@ export function pairWhy(w: TradeWorld, give: TradePractice, take: TradePractice)
 }
 
 /** ONE PAIR: `give` (the offering team's practice) for `take` (the asked team's). Null when it can trade. */
-export function pairRefusal(w: TradeWorld, give: TradePractice, take: TradePractice): TradeRefusal | null {
-  return pairWhy(w, give, take)?.code ?? null;
+export function pairRefusal(w: TradeWorld, give: TradePractice, take: TradePractice, allow?: TradeAllow): TradeRefusal | null {
+  return pairWhy(w, give, take, allow)?.code ?? null;
 }
 
+/** A slot's figure for one of its teams, in cents, as the bill keeps it (0 on a schedule with no bill: nothing moves). */
+const slotCentsOf = (w: TradeWorld, s: TradeSlot): number => (w.billed ? s.cents ?? 0 : 0);
+
+/** The kind a chosen pair makes: like for like, else uneven. */
+export const pairKind = (w: TradeWorld, give: TradePractice, take: TradePractice): 'like' | 'uneven' =>
+  likeForLike(w.slots.get(give.slotId)!, w.slots.get(take.slotId)!, w.billed) ? 'like' : 'uneven';
+
 /** THE PICK LIST (Ask 2 A: only times that could trade): every other team's practice on the row that `give` could trade
- *  for, soonest first. T4: the caller shows each as its team's name, time and field only. */
-export function tradeCandidates(w: TradeWorld, give: TradePractice): TradePractice[] {
+ *  for, soonest first, with the kind each would make. T4: the caller shows each as its team's name, time and field only
+ *  (and, to a coach with the team's money access, the difference to their own bill). */
+export function tradeCandidates(w: TradeWorld, give: TradePractice, allow?: TradeAllow): TradePractice[] {
   if (sideRefusal(w, give)) return [];
   return w.practices
-    .filter(p => p.teamId !== give.teamId && p.status === 'scheduled' && w.slots.has(p.slotId) && pairRefusal(w, give, p) === null)
+    .filter(p => p.teamId !== give.teamId && p.status === 'scheduled' && w.slots.has(p.slotId) && pairRefusal(w, give, p, allow) === null)
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt) || a.id.localeCompare(b.id));
 }
 
+/**
+ * WHAT THE ASKED TEAM'S BILL GOES UP BY (signed; the offering team's goes down by the same — T2, "the same cents credited on
+ * one side and billed on the other"). Each moved slot at its own figure at the bill's kept rate (`slotFigure`, read into
+ * `TradeSlot.cents`; no second way to price a slot), netted across the offer's weeks. A give: everything given. 0 on a
+ * schedule with no bill, and for like for like.
+ */
+export function askedPaysCents(w: TradeWorld, weeks: readonly { give: TradePractice; take?: TradePractice | null }[]): number {
+  let n = 0;
+  for (const { give, take } of weeks) {
+    const x = w.slots.get(give.slotId);
+    if (x) n += slotCentsOf(w, x);
+    const y = take ? w.slots.get(take.slotId) : undefined;
+    if (y) n -= slotCentsOf(w, y);
+  }
+  return n;
+}
+
 /** Why the system ended an open trade (mig 567's `ended_reason`). */
-export type TradeEndReason = 'lapsed' | 'club_changed' | 'switched_off';
+export type TradeEndReason = 'lapsed' | 'club_changed' | 'switched_off' | 'repriced';
 
 export interface TradePair { week: number; give: TradePractice; take: TradePractice }
 /** A week the weekly trade leaves out: no practice that week for one side (`missing`), or the pair can't trade, with the
@@ -226,23 +276,21 @@ export function leftOutForCoach(leftOut: readonly TradeWeekLeftOut[], teamId: st
  * where either side has a practice but the two can't pair is named and left out; a week where neither has one is no week
  * of the trade. Null when the chosen pair itself can't trade (its refusal says why).
  */
-export function tradeWeeks(w: TradeWorld, give: TradePractice, take: TradePractice, cadence: TradeCadence):
-  { ok: true; pairs: TradePair[]; leftOut: TradeWeekLeftOut[] } | { ok: false; refusal: TradeRefusal } {
-  const first = pairRefusal(w, give, take);
+export function tradeWeeks(w: TradeWorld, give: TradePractice, take: TradePractice, cadence: TradeCadence, allow?: TradeAllow):
+  { ok: true; kind: 'like' | 'uneven'; pairs: TradePair[]; leftOut: TradeWeekLeftOut[] } | { ok: false; refusal: TradeRefusal } {
+  const first = pairRefusal(w, give, take, allow);
   if (first) return { ok: false, refusal: first };
+  // The chosen pair decides the kind. Picked from a like pair, Stage 4's rule (unalike weeks left out); picked from an
+  // uneven pair, every week that passes the other checks is in it.
+  const kind = pairKind(w, give, take);
+  const weekAllow: TradeAllow = kind === 'like' ? { like: true, uneven: false } : { like: true, uneven: true, money: allowOf(allow).money };
   const pairs: TradePair[] = [{ week: 0, give, take }];
   const leftOut: TradeWeekLeftOut[] = [];
-  if (cadence === 'one') return { ok: true, pairs, leftOut };
+  if (cadence === 'one') return { ok: true, kind, pairs, leftOut };
 
-  const at = (p: TradePractice) => utcToZonedInputs(p.startsAt);
-  const g0 = at(give), t0 = at(take);
-  const lastMs = Math.max(...[...w.slots.values()].map(s => s.startMs));
-  const lastDay = utcToZonedInputs(new Date(lastMs).toISOString()).date;
-  const onDay = (teamId: string, day: string, clock: string) => w.practices.find(p => {
-    if (p.teamId !== teamId || p.status !== 'scheduled' || !w.slots.has(p.slotId)) return false;
-    const z = at(p);
-    return z.date === day && z.time === clock;
-  });
+  const g0 = zonedAt(give), t0 = zonedAt(take);
+  const lastDay = lastDayOf(w);
+  const onDay = (teamId: string, day: string, clock: string) => practiceOnDay(w, teamId, day, clock);
   // Pairs already taken: no practice is in two weeks of one trade.
   const used = new Set([give.id, take.id]);
   for (let k = 1; ; k++) {
@@ -253,12 +301,119 @@ export function tradeWeeks(w: TradeWorld, give: TradePractice, take: TradePracti
     // The week's day is a day one of them practises (/review 2026-11-29: a missing side's day named a day with none).
     const day = !g ? tDay : !t ? gDay : gDay < tDay ? gDay : tDay;
     if (!g || !t || used.has(g.id) || used.has(t.id)) { leftOut.push({ week: k, day, reason: 'missing', teamId: null }); continue; }
-    const why = pairWhy(w, g, t);
+    const why = pairWhy(w, g, t, weekAllow);
     if (why) { leftOut.push({ week: k, day, reason: why.code, teamId: why.teamId }); continue; }
     used.add(g.id); used.add(t.id);
     pairs.push({ week: k, give: g, take: t });
   }
-  return { ok: true, pairs, leftOut };
+  return { ok: true, kind, pairs, leftOut };
+}
+
+const zonedAt = (p: TradePractice) => utcToZonedInputs(p.startsAt);
+/** The row's last slot's club day: a weekly offer runs to it. */
+const lastDayOf = (w: TradeWorld) => utcToZonedInputs(new Date(Math.max(...[...w.slots.values()].map(s => s.startMs))).toISOString()).date;
+/** A team's live practice on the row on a club day at a clock. */
+const practiceOnDay = (w: TradeWorld, teamId: string, day: string, clock: string) => w.practices.find(p => {
+  if (p.teamId !== teamId || p.status !== 'scheduled' || !w.slots.has(p.slotId)) return false;
+  const z = zonedAt(p);
+  return z.date === day && z.time === clock;
+});
+
+// ── GIVE A PRACTICE (Stage 5: one side empty) ───────────────────────────────────────────────────────────────────────
+
+/** One week of a give: the giving team's practice that goes to the asked team. */
+export interface GiveWeek { week: number; give: TradePractice }
+
+/**
+ * Why `toTeam` can't be given `give`, with WHO and WHEN (`pairWhy`'s shape). The side checks are the trade's (a future,
+ * live practice as sent, no unsent change, no waiting ask, in no other offer); the taker is checked as a trade's
+ * receiving team (not handed back and still paid for, nothing of its own already there, the field not kept for another
+ * group, free then) and must have a running season (a team with none can't be billed or given a practice).
+ */
+export function giveWhy(w: TradeWorld, give: TradePractice, toTeam: string, allow?: TradeAllow): PairWhy | null {
+  const a = allowOf(allow);
+  if (!a.give) return { code: 'kind_off', teamId: null, atMs: null };
+  if (give.teamId === toTeam) return { code: 'same_team', teamId: toTeam, atMs: null };
+  const r = sideRefusal(w, give);
+  if (r) return { code: r, teamId: give.teamId, atMs: Date.parse(give.startsAt) };
+  const x = w.slots.get(give.slotId)!;
+  if (!w.liveSeason(toTeam)) return { code: 'season_closed', teamId: toTeam, atMs: x.startMs };
+  if (slotCentsOf(w, x) !== 0 && !a.money) return { code: 'needs_money_access', teamId: null, atMs: x.startMs };
+  const g = receiveRefusal(w, toTeam, x, [give.id]);
+  return g ? { code: g, teamId: toTeam, atMs: x.startMs } : null;
+}
+
+/** THE GIVE'S TEAM LIST (drawing tab 2): of `teamIds` (the schedule's other teams), those that could take `give`, in the
+ *  order given, and how many can't (the caption counts them; T4: never why). */
+export function giveTeams(w: TradeWorld, give: TradePractice, teamIds: readonly string[], allow?: TradeAllow): { teams: string[]; cant: number } {
+  const others = [...new Set(teamIds)].filter(t => t !== give.teamId);
+  if (sideRefusal(w, give)) return { teams: [], cant: others.length };
+  const teams = others.filter(t => giveWhy(w, give, t, allow) === null);
+  return { teams, cant: others.length - teams.length };
+}
+
+/**
+ * THE WEEKS OF A GIVE (Ask 1 A as for a trade). `one`: the chosen practice. `weekly`: the giving team's live practice on the
+ * row at the chosen practice's weekday and clock 7k days on, to the row's last slot; a week where it has one that can't
+ * go to `toTeam` is named and left out; a week where it has none is no week of the give.
+ */
+export function giveWeeks(w: TradeWorld, give: TradePractice, toTeam: string, cadence: TradeCadence, allow?: TradeAllow):
+  { ok: true; gives: GiveWeek[]; leftOut: TradeWeekLeftOut[] } | { ok: false; refusal: TradeRefusal } {
+  const first = giveWhy(w, give, toTeam, allow);
+  if (first) return { ok: false, refusal: first.code };
+  const gives: GiveWeek[] = [{ week: 0, give }];
+  const leftOut: TradeWeekLeftOut[] = [];
+  if (cadence === 'one') return { ok: true, gives, leftOut };
+  const g0 = zonedAt(give), lastDay = lastDayOf(w);
+  for (let k = 1; ; k++) {
+    const day = addCalendarDays(g0.date, 7 * k);
+    if (day > lastDay) break;
+    const g = practiceOnDay(w, give.teamId, day, g0.time);
+    if (!g) continue;
+    const why = giveWhy(w, g, toTeam, allow);
+    if (why) { leftOut.push({ week: k, day, reason: why.code, teamId: why.teamId }); continue; }
+    gives.push({ week: k, give: g });
+  }
+  return { ok: true, gives, leftOut };
+}
+
+/** The rows a give's offer records: the giving team's practices only (no asked side). */
+export function giveOfferRows(w: TradeWorld, gives: readonly GiveWeek[]) {
+  return gives.map(({ week, give }) => {
+    const s = w.slots.get(give.slotId)!;
+    return {
+      week, side: 'offered' as const, slotId: s.id, eventId: give.id,
+      startsAt: new Date(s.startMs).toISOString(), endsAt: new Date(s.endMs).toISOString(),
+      slotTeams: s.teamIds.length, pricedMinutes: s.pricedMinutes, cents: s.cents ?? 0,
+    };
+  });
+}
+
+/**
+ * THE BILLED TEAM'S PAYMENTS (P1, ruled 2026-11-30, narrowing Ask 5 B): each practice it gains keeps the plan's date for
+ * its day, as Send the changes dates a gain, and ONLY a date already passed moves to the next payment date still ahead —
+ * none ahead: `today` + 14 days. Payments due the same day are one. `items` are the billed team's net cents per practice
+ * it gains (an uneven week can net below zero: then the whole amount is one payment, on the first item's date). `total`
+ * must be their sum and above 0.
+ */
+export function tradeInstallments(items: readonly { day: string; cents: number }[], periods: readonly { due: string; from: string; until: string | null }[], today: string):
+  { installmentNumber: number; amount: number; dueDate: string }[] {
+  const total = items.reduce((n, i) => n + i.cents, 0);
+  if (total <= 0 || !items.length) return [];
+  const sorted = [...periods].sort((a, b) => a.due.localeCompare(b.due));
+  const ahead = sorted.find(p => p.due >= today)?.due ?? addCalendarDays(today, 14);
+  const dueFor = (day: string) => {
+    const p = sorted.find(q => day >= q.from && (q.until === null || day < q.until)) ?? sorted[0];
+    return !p || p.due < today ? ahead : p.due;
+  };
+  const byDue = new Map<string, number>();
+  if (items.some(i => i.cents < 0)) {
+    const first = [...items].sort((a, b) => a.day.localeCompare(b.day))[0];
+    byDue.set(dueFor(first.day), total);
+  } else {
+    for (const i of items) if (i.cents > 0) byDue.set(dueFor(i.day), (byDue.get(dueFor(i.day)) ?? 0) + i.cents);
+  }
+  return [...byDue].sort(([a], [b]) => a.localeCompare(b)).map(([dueDate, c], k) => ({ installmentNumber: k + 1, amount: c / 100, dueDate }));
 }
 
 /** The club days a weekly trade leaves out between its first week and its last, counted from one side's first day

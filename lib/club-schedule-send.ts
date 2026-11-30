@@ -778,11 +778,14 @@ async function lostTime(orgId: string, scheduleId: string, teamId: string, cents
 /** The last send that the teams were told (final or changes) — the corrections' baseline and "Last sent". Only sends whose
  *  step LANDED: a claim whose step was refused (or never ran) is no send. */
 async function lastSends(orgId: string, scheduleId: string) {
-  const sends = await fetchAll<{ id: string; kind: SendKind; sent_at: string; sent_by: string | null; team_values: Record<string, number>; league_slot_ids: string[] | null }>((a, b) => supabaseAdmin
+  // Stage 5 (mig 574): a coach trade that moved money lands a row of kind 'trade' — the baseline it moved, never a send the
+  // teams were told of. It is the corrections' baseline when latest (`told`), and nothing else here reads it.
+  const rows = await fetchAll<{ id: string; kind: SendKind | 'trade'; sent_at: string; sent_by: string | null; team_values: Record<string, number>; league_slot_ids: string[] | null }>((a, b) => supabaseAdmin
     .from('club_schedule_sends').select('id, kind, sent_at, sent_by, team_values, league_slot_ids').eq('org_id', orgId).eq('schedule_id', scheduleId)
     .not('landed_at', 'is', null).order('sent_at', { ascending: false }).range(a, b));
+  const sends = rows.filter((x): x is typeof x & { kind: SendKind } => x.kind !== 'trade');
   // A late bill's row carries the baseline too (its `team_values`): the next Send the changes measures from what it billed.
-  const told = sends.find(s => s.kind === 'final' || s.kind === 'changes' || s.kind === 'bill') ?? null;
+  const told = rows.find(s => s.kind === 'final' || s.kind === 'changes' || s.kind === 'bill' || s.kind === 'trade') ?? null;
   // The last send that told the teams their PRACTICES: house league's "new since the last send" cutoff is this, never a late
   // bill's (a league admin's hand-out sets no `changed_since_sent`, so time handed to house league between Finalize and a
   // late bill must still read as new at the next Send the changes).
@@ -1532,7 +1535,8 @@ export async function tellBuilders(p: {
 export async function sendLog(orgId: string, scheduleId: string) {
   const rows = await fetchAll<{ id: string; kind: SendKind; sent_at: string; sent_by: string | null; team_ids: string[]; people_count: number; failed_count: number; billed: Record<string, number>; owed_back: Record<string, number>; settled: Record<string, { credited: number; toPay: number }> | null; allocation_id: string | null; changes: { leagueTeamId?: string; teamName?: string }[] | null }>((a, b) => supabaseAdmin
     .from('club_schedule_sends').select('id, kind, sent_at, sent_by, team_ids, people_count, failed_count, billed, owed_back, settled, allocation_id, changes')
-    .eq('org_id', orgId).eq('schedule_id', scheduleId).not('landed_at', 'is', null).order('sent_at', { ascending: false }).range(a, b));
+    // A coach trade's money row (mig 574, kind 'trade') is no send: the log lists what the club sent.
+    .eq('org_id', orgId).eq('schedule_id', scheduleId).neq('kind', 'trade').not('landed_at', 'is', null).order('sent_at', { ascending: false }).range(a, b));
   const nameOf = await resolvePersonNamer(orgId, rows.map(r => r.sent_by));
   return rows.map(r => ({
     id: r.id, kind: r.kind, at: r.sent_at, by: nameOf(r.sent_by), teamIds: r.team_ids, people: r.people_count, failed: r.failed_count,

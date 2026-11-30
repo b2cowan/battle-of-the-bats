@@ -92,7 +92,7 @@ begin
   select version into v_ver from club_schedules where id = v_sched;
 
   -- 1. off to start
-  v_res := club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'one', 'Our pitcher has school', rows_of);
+  v_res := club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'like', 'one', 'Our pitcher has school', rows_of, 0, false);
   if v_res->>'code' is distinct from 'switched_off' then raise exception 'COACH TRADES FIXTURE FAIL 1: an offer with trades off (%)', v_res; end if;
   if (select coach_trades_on from club_schedules where id = v_sched) then raise exception 'COACH TRADES FIXTURE FAIL 1: the switch starts on'; end if;
   v_ok := v_ok + 1;
@@ -101,12 +101,12 @@ begin
   v_res := club_schedule_trades_set(v_org, v_sched, v_user, true);
   if not (v_res->>'ok')::boolean then raise exception 'COACH TRADES FIXTURE FAIL 2: the switch (%)', v_res; end if;
   if (select version from club_schedules where id = v_sched) <> v_ver then raise exception 'COACH TRADES FIXTURE FAIL 2: the switch moved the version'; end if;
-  v_res := club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'one', '  Our pitcher has school  ', rows_of);
+  v_res := club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'like', 'one', '  Our pitcher has school  ', rows_of, 0, false);
   if not coalesce((v_res->>'ok')::boolean, false) then raise exception 'COACH TRADES FIXTURE FAIL 2: the offer (%)', v_res; end if;
   v_trade := (v_res->>'tradeId')::uuid;
   select note into v_txt from club_schedule_trades where id = v_trade and state = 'open' and lapses_at = v_at;
   if v_txt is distinct from 'Our pitcher has school' then raise exception 'COACH TRADES FIXTURE FAIL 2: the trade reads %', v_txt; end if;
-  v_res := club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_b, v_a, 'one', null, jsonb_build_array(rows_of->1 || '{"side":"offered"}', rows_of->0 || '{"side":"asked"}'));
+  v_res := club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_b, v_a, 'like', 'one', null, jsonb_build_array(rows_of->1 || '{"side":"offered"}', rows_of->0 || '{"side":"asked"}'), 0, false);
   if v_res->>'code' is distinct from 'in_a_trade' then raise exception 'COACH TRADES FIXTURE FAIL 2: a slot in two open trades (%)', v_res; end if;
   begin
     insert into club_schedule_trades (org_id, schedule_id, offering_team_id, asked_team_id, cadence, lapses_at)
@@ -119,17 +119,17 @@ begin
   v_ok := v_ok + 1;
 
   -- 3. an old version
-  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver - 1);
+  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver - 1, null);
   if v_res->>'code' is distinct from 'changed' then raise exception 'COACH TRADES FIXTURE FAIL 3: an old version (%)', v_res; end if;
   if not pg_temp.trade_fx_untouched(v_trade, v_sched, v_ver, p.slot_a, p.ev_a, v_a, p.slot_b, p.ev_b, v_b) then raise exception 'COACH TRADES FIXTURE FAIL 3: it wrote'; end if;
   -- …and the wrong team
-  v_res := club_schedule_trade_accept(v_org, v_a, v_user, v_trade, v_ver);
+  v_res := club_schedule_trade_accept(v_org, v_a, v_user, v_trade, v_ver, null);
   if v_res->>'code' is distinct from 'not_found' then raise exception 'COACH TRADES FIXTURE FAIL 3: the offering team accepted (%)', v_res; end if;
   v_ok := v_ok + 1;
 
   -- 4. the accept (changed_since_sent ON here, OFF for the weekly one: the accept leaves it either way)
   update club_schedules set changed_since_sent = true where id = v_sched;
-  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver);
+  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver, null);
   if not coalesce((v_res->>'ok')::boolean, false) then raise exception 'COACH TRADES FIXTURE FAIL 4: the accept (%)', v_res; end if;
   if not exists (select 1 from club_schedule_slot_teams where slot_id = p.slot_a and team_id = v_b)
      or not exists (select 1 from club_schedule_slot_teams where slot_id = p.slot_b and team_id = v_a)
@@ -162,14 +162,14 @@ begin
   -- a weekly trade: two weeks, both moved
   select * into w1 from pg_temp.trade_fx_pair(v_org, v_sched, v_venue, v_a, v_ya, v_b, v_yb, v_at + interval '7 days');
   select * into q from pg_temp.trade_fx_pair(v_org, v_sched, v_venue, v_a, v_ya, v_b, v_yb, v_at + interval '14 days');
-  v_res := club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'weekly', null, jsonb_build_array(
+  v_res := club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'like', 'weekly', null, jsonb_build_array(
     jsonb_build_object('week', 0, 'side', 'offered', 'slotId', w1.slot_a, 'eventId', w1.ev_a, 'startsAt', v_at + interval '7 days', 'endsAt', v_at + interval '7 days 90 minutes', 'slotTeams', 1),
     jsonb_build_object('week', 0, 'side', 'asked', 'slotId', w1.slot_b, 'eventId', w1.ev_b, 'startsAt', v_at + interval '7 days 2 hours', 'endsAt', v_at + interval '7 days 210 minutes', 'slotTeams', 1),
     jsonb_build_object('week', 1, 'side', 'offered', 'slotId', q.slot_a, 'eventId', q.ev_a, 'startsAt', v_at + interval '14 days', 'endsAt', v_at + interval '14 days 90 minutes', 'slotTeams', 1),
-    jsonb_build_object('week', 1, 'side', 'asked', 'slotId', q.slot_b, 'eventId', q.ev_b, 'startsAt', v_at + interval '14 days 2 hours', 'endsAt', v_at + interval '14 days 210 minutes', 'slotTeams', 1)));
+    jsonb_build_object('week', 1, 'side', 'asked', 'slotId', q.slot_b, 'eventId', q.ev_b, 'startsAt', v_at + interval '14 days 2 hours', 'endsAt', v_at + interval '14 days 210 minutes', 'slotTeams', 1)), 0, false);
   if not coalesce((v_res->>'ok')::boolean, false) then raise exception 'COACH TRADES FIXTURE FAIL 4: the weekly offer (%)', v_res; end if;
   update club_schedules set changed_since_sent = false where id = v_sched;
-  v_res := club_schedule_trade_accept(v_org, v_b, v_user, (v_res->>'tradeId')::uuid, v_ver);
+  v_res := club_schedule_trade_accept(v_org, v_b, v_user, (v_res->>'tradeId')::uuid, v_ver, null);
   if not coalesce((v_res->>'ok')::boolean, false) or jsonb_array_length(v_res->'moved') <> 4 then raise exception 'COACH TRADES FIXTURE FAIL 4: the weekly accept (%)', v_res; end if;
   if (select changed_since_sent from club_schedules where id = v_sched) then raise exception 'COACH TRADES FIXTURE FAIL 4: the weekly accept set changed_since_sent'; end if;
   if (select club_schedule_slot_id from rep_team_events where id = q.ev_a) <> q.slot_b then raise exception 'COACH TRADES FIXTURE FAIL 4: week 1 did not move'; end if;
@@ -182,11 +182,11 @@ begin
   rows_of := jsonb_build_array(
     jsonb_build_object('week', 0, 'side', 'offered', 'slotId', p.slot_a, 'eventId', p.ev_a, 'startsAt', v_at + interval '21 days', 'endsAt', v_at + interval '21 days 90 minutes', 'slotTeams', 1),
     jsonb_build_object('week', 0, 'side', 'asked', 'slotId', p.slot_b, 'eventId', p.ev_b, 'startsAt', v_at + interval '21 days 2 hours', 'endsAt', v_at + interval '21 days 210 minutes', 'slotTeams', 1));
-  v_res := club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'one', null, rows_of);
+  v_res := club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'like', 'one', null, rows_of, 0, false);
   v_trade := (v_res->>'tradeId')::uuid;
   insert into rep_team_events (program_year_id, team_id, org_id, event_type, name, starts_at)
     values (v_yb, v_b, v_org, 'league_game', 'CHECK game', v_at + interval '21 days 30 minutes');
-  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver);
+  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver, null);
   if v_res->>'code' is distinct from 'busy' then raise exception 'COACH TRADES FIXTURE FAIL 5a: busy (%)', v_res; end if;
   if not pg_temp.trade_fx_untouched(v_trade, v_sched, v_ver, p.slot_a, p.ev_a, v_a, p.slot_b, p.ev_b, v_b) then raise exception 'COACH TRADES FIXTURE FAIL 5a: it wrote'; end if;
   delete from rep_team_events where name = 'CHECK game' and org_id = v_org;
@@ -194,7 +194,7 @@ begin
   insert into club_schedule_hand_backs (org_id, schedule_id, team_id, scope, state, asked_cents) values (v_org, v_sched, v_b, 'one', 'waiting', 4500) returning id into v_hb;
   insert into club_schedule_hand_back_slots (hand_back_id, org_id, slot_id, starts_at, ends_at, priced_minutes, cents, waiting)
     values (v_hb, v_org, p.slot_b, v_at + interval '21 days 2 hours', v_at + interval '21 days 210 minutes', 90, 4500, true);
-  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver);
+  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver, null);
   if v_res->>'code' is distinct from 'waiting_ask' then raise exception 'COACH TRADES FIXTURE FAIL 5b: a waiting ask (%)', v_res; end if;
   if not pg_temp.trade_fx_untouched(v_trade, v_sched, v_ver, p.slot_a, p.ev_a, v_a, p.slot_b, p.ev_b, v_b) then raise exception 'COACH TRADES FIXTURE FAIL 5b: it wrote'; end if;
   delete from club_schedule_hand_backs where id = v_hb;
@@ -202,26 +202,26 @@ begin
   insert into club_schedule_hand_backs (org_id, schedule_id, team_id, scope, state) values (v_org, v_sched, v_b, 'one', 'landed') returning id into v_hb;
   insert into club_schedule_hand_back_slots (hand_back_id, org_id, slot_id, starts_at, ends_at, priced_minutes, cents, handed_back)
     values (v_hb, v_org, p.slot_a, v_at + interval '21 days', v_at + interval '21 days 90 minutes', 90, 4500, true);
-  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver);
+  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver, null);
   if v_res->>'code' is distinct from 'handed_back' then raise exception 'COACH TRADES FIXTURE FAIL 5c: case 3 (%)', v_res; end if;
   if not pg_temp.trade_fx_untouched(v_trade, v_sched, v_ver, p.slot_a, p.ev_a, v_a, p.slot_b, p.ev_b, v_b) then raise exception 'COACH TRADES FIXTURE FAIL 5c: it wrote'; end if;
   -- …and an ACCEPTED one (its money settled: added back always)
   update club_schedule_hand_backs set state = 'accepted', asked_cents = 4500, accepted_cents = 4500, credited_cents = 4500,
                                       to_pay_cents = 0, closed_at = now() where id = v_hb;
-  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver);
+  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver, null);
   if v_res->>'code' is distinct from 'handed_back' then raise exception 'COACH TRADES FIXTURE FAIL 5c: case 3, accepted (%)', v_res; end if;
   delete from club_schedule_hand_backs where id = v_hb;
   -- 5d. fact 2: 11U A's own cancelled practice is still on 11U AA's slot
   insert into rep_team_events (program_year_id, team_id, org_id, event_type, name, starts_at, ends_at, status, club_schedule_slot_id)
     values (v_yb, v_b, v_org, 'practice', 'CHECK leftover', v_at + interval '21 days', v_at + interval '21 days 90 minutes', 'cancelled', p.slot_a);
-  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver);
+  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver, null);
   if v_res->>'code' is distinct from 'leftover' then raise exception 'COACH TRADES FIXTURE FAIL 5d: fact 2 (%)', v_res; end if;
   if not pg_temp.trade_fx_untouched(v_trade, v_sched, v_ver, p.slot_a, p.ev_a, v_a, p.slot_b, p.ev_b, v_b) then raise exception 'COACH TRADES FIXTURE FAIL 5d: it wrote'; end if;
   delete from rep_team_events where name = 'CHECK leftover' and org_id = v_org;
   -- 5e. 11U A already holds 11U AA's slot (the holder count as offered): refused as leftover, never a second holder row
   insert into club_schedule_slot_teams (slot_id, team_id, org_id) values (p.slot_a, v_b, v_org);
   update club_schedule_trade_slots set slot_teams = 2 where trade_id = v_trade and slot_id = p.slot_a;
-  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver);
+  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver, null);
   if v_res->>'code' is distinct from 'leftover' then raise exception 'COACH TRADES FIXTURE FAIL 5e: already a holder (%)', v_res; end if;
   delete from club_schedule_slot_teams where slot_id = p.slot_a and team_id = v_b;
   update club_schedule_trade_slots set slot_teams = 1 where trade_id = v_trade and slot_id = p.slot_a;
@@ -253,7 +253,7 @@ begin
   insert into club_schedule_hand_backs (org_id, schedule_id, team_id, scope, state) values (v_org, v_sched, v_a, 'one', 'landed') returning id into v_hb2;
   insert into club_schedule_hand_back_slots (hand_back_id, org_id, slot_id, starts_at, ends_at, priced_minutes, cents, handed_back)
     values (v_hb2, v_org, w1.slot_a, v_at + interval '7 days', v_at + interval '7 days 90 minutes', 90, 4500, true);
-  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver);
+  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver, null);
   if not coalesce((v_res->>'ok')::boolean, false) then raise exception 'COACH TRADES FIXTURE FAIL 6: the accept (%)', v_res; end if;
   if exists (select 1 from club_schedule_hand_back_slots where hand_back_id = v_hb and handed_back)
      or (select handed_back_team_id from club_schedule_slots where id = p.slot_a) is not null then
@@ -276,11 +276,11 @@ begin
   rows_of := jsonb_build_array(
     jsonb_build_object('week', 0, 'side', 'offered', 'slotId', p.slot_a, 'eventId', p.ev_a, 'startsAt', v_at + interval '28 days', 'endsAt', v_at + interval '28 days 90 minutes', 'slotTeams', 1),
     jsonb_build_object('week', 0, 'side', 'asked', 'slotId', p.slot_b, 'eventId', p.ev_b, 'startsAt', v_at + interval '28 days 2 hours', 'endsAt', v_at + interval '28 days 210 minutes', 'slotTeams', 1));
-  v_trade := (club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'one', 'A note', rows_of)->>'tradeId')::uuid;
+  v_trade := (club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'like', 'one', 'A note', rows_of, 0, false)->>'tradeId')::uuid;
   if club_schedule_trade_withdraw(v_org, v_b, v_user, v_trade)->>'code' is distinct from 'not_found' then raise exception 'COACH TRADES FIXTURE FAIL 7: the asked team withdrew'; end if;
   v_res := club_schedule_trade_withdraw(v_org, v_a, v_user, v_trade);
   if not exists (select 1 from club_schedule_trades where id = v_trade and state = 'withdrawn' and note is null) then raise exception 'COACH TRADES FIXTURE FAIL 7: withdraw (%)', v_res; end if;
-  v_trade := (club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'one', 'A note', rows_of)->>'tradeId')::uuid;
+  v_trade := (club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'like', 'one', 'A note', rows_of, 0, false)->>'tradeId')::uuid;
   if v_trade is null then raise exception 'COACH TRADES FIXTURE FAIL 7: a withdrawn trade still holds its slots'; end if;
   if club_schedule_trade_decline(v_org, v_a, v_user, v_trade)->>'code' is distinct from 'not_found' then raise exception 'COACH TRADES FIXTURE FAIL 7: the offering team declined'; end if;
   v_res := club_schedule_trade_decline(v_org, v_b, v_user, v_trade);
@@ -290,28 +290,28 @@ begin
   -- 8. endings
   -- 8a. the accept ends a trade whose practice moved even when another check of the trade would refuse first (11U AA busy
   --     at 11U A's time; the club moved 11U AA's slot)
-  v_trade := (club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'one', null, rows_of)->>'tradeId')::uuid;
+  v_trade := (club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'like', 'one', null, rows_of, 0, false)->>'tradeId')::uuid;
   insert into rep_team_events (program_year_id, team_id, org_id, event_type, name, starts_at)
     values (v_ya, v_a, v_org, 'league_game', 'CHECK game', v_at + interval '28 days 2 hours 30 minutes');
   update club_schedule_slots set starts_at = starts_at + interval '30 minutes' where id = p.slot_a;
-  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver);
+  v_res := club_schedule_trade_accept(v_org, v_b, v_user, v_trade, v_ver, null);
   if v_res->>'code' is distinct from 'practice_changed' or not coalesce((v_res->>'ended')::boolean, false)
      or not exists (select 1 from club_schedule_trades where id = v_trade and state = 'ended' and ended_reason = 'club_changed') then
     raise exception 'COACH TRADES FIXTURE FAIL 8a: a moved practice behind a busy week (%)', v_res;
   end if;
   update club_schedule_slots set starts_at = starts_at - interval '30 minutes' where id = p.slot_a;
   delete from rep_team_events where name = 'CHECK game' and org_id = v_org;
-  v_trade := (club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'one', null, rows_of)->>'tradeId')::uuid;
+  v_trade := (club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'like', 'one', null, rows_of, 0, false)->>'tradeId')::uuid;
   update club_schedule_slots set starts_at = starts_at + interval '30 minutes' where id = p.slot_b;   -- the club moves 11U A's time
   v_res := club_schedule_trade_sweep(v_org, v_sched);
   if not exists (select 1 from club_schedule_trades where id = v_trade and state = 'ended' and ended_reason = 'club_changed')
      or jsonb_array_length(v_res) <> 1 then raise exception 'COACH TRADES FIXTURE FAIL 8: a moved practice (%)', v_res; end if;
   update club_schedule_slots set starts_at = starts_at - interval '30 minutes' where id = p.slot_b;
-  v_trade := (club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'one', null, rows_of)->>'tradeId')::uuid;
+  v_trade := (club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'like', 'one', null, rows_of, 0, false)->>'tradeId')::uuid;
   update club_schedule_trades set lapses_at = now() - interval '1 minute' where id = v_trade;
   perform club_schedule_trade_sweep(v_org, null);   -- this club only: the dev database is shared
   if not exists (select 1 from club_schedule_trades where id = v_trade and state = 'ended' and ended_reason = 'lapsed') then raise exception 'COACH TRADES FIXTURE FAIL 8: a lapse'; end if;
-  v_trade := (club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'one', null, rows_of)->>'tradeId')::uuid;
+  v_trade := (club_schedule_trade_offer(v_org, v_sched, v_user, v_ver, v_a, v_b, 'like', 'one', null, rows_of, 0, false)->>'tradeId')::uuid;
   v_res := club_schedule_trades_set(v_org, v_sched, v_user, false);
   if jsonb_array_length(v_res->'ended') <> 1
      or not exists (select 1 from club_schedule_trades where id = v_trade and state = 'ended' and ended_reason = 'switched_off')

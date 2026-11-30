@@ -6041,6 +6041,42 @@
         "column_default": null
       },
       {
+        "table_name": "club_schedule_trades",
+        "pos": 15,
+        "column_name": "kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": "'like'::text"
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 16,
+        "column_name": "asked_pays_cents",
+        "data_type": "bigint",
+        "udt_name": "int8",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 17,
+        "column_name": "billed_at_offer",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "club_schedule_trades",
+        "pos": 18,
+        "column_name": "send_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "club_schedules",
         "pos": 1,
         "column_name": "id",
@@ -6341,6 +6377,15 @@
         "table_name": "club_schedules",
         "pos": 34,
         "column_name": "coach_trades_on",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "club_schedules",
+        "pos": 35,
+        "column_name": "coach_gives_on",
         "data_type": "boolean",
         "udt_name": "bool",
         "is_nullable": "NO",
@@ -38515,6 +38560,13 @@
         "constraint_name": "club_schedule_trades_schedule_id_fkey"
       },
       {
+        "table_name": "club_schedule_trades",
+        "column_name": "send_id",
+        "foreign_table": "club_schedule_sends",
+        "foreign_column": "id",
+        "constraint_name": "club_schedule_trades_send_id_fkey"
+      },
+      {
         "table_name": "club_schedules",
         "column_name": "allocation_id",
         "foreign_table": "rep_cost_allocations",
@@ -46042,6 +46094,11 @@
         "indexdef": "CREATE INDEX club_schedule_trades_schedule_idx ON public.club_schedule_trades USING btree (schedule_id, state)"
       },
       {
+        "tablename": "club_schedule_trades",
+        "indexname": "club_schedule_trades_send_idx",
+        "indexdef": "CREATE INDEX club_schedule_trades_send_idx ON public.club_schedule_trades USING btree (send_id) WHERE (send_id IS NOT NULL)"
+      },
+      {
         "tablename": "club_schedules",
         "indexname": "club_schedules_allocation_idx",
         "indexdef": "CREATE INDEX club_schedules_allocation_idx ON public.club_schedules USING btree (allocation_id) WHERE (allocation_id IS NOT NULL)"
@@ -47674,7 +47731,7 @@
       {
         "tablename": "notifications",
         "indexname": "notifications_org_needs_attention_idx",
-        "indexdef": "CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
+        "indexdef": "CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
       },
       {
         "tablename": "notifications",
@@ -47684,7 +47741,7 @@
       {
         "tablename": "notifications",
         "indexname": "notifications_user_needs_attention_idx",
-        "indexdef": "CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
+        "indexdef": "CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
       },
       {
         "tablename": "notifications",
@@ -53413,13 +53470,19 @@
         "kind": "CHECK",
         "table_name": "club_schedule_sends",
         "detail": "club_schedule_sends_kind_check",
-        "check_clause": "(kind = ANY (ARRAY['review'::text, 'final'::text, 'changes'::text, 'bill'::text]))"
+        "check_clause": "(kind = ANY (ARRAY['review'::text, 'final'::text, 'changes'::text, 'bill'::text, 'trade'::text]))"
       },
       {
         "kind": "CHECK",
         "table_name": "club_schedule_sends",
         "detail": "club_schedule_sends_people_count_check",
         "check_clause": "(people_count >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_sends",
+        "detail": "club_schedule_sends_trade_landed",
+        "check_clause": "((kind <> 'trade'::text) OR (landed_at IS NOT NULL))"
       },
       {
         "kind": "RLS",
@@ -53521,13 +53584,31 @@
         "kind": "CHECK",
         "table_name": "club_schedule_trades",
         "detail": "club_schedule_trades_ended_reason",
-        "check_clause": "((ended_reason IS NULL) OR (ended_reason = ANY (ARRAY['lapsed'::text, 'club_changed'::text, 'switched_off'::text])))"
+        "check_clause": "((ended_reason IS NULL) OR (ended_reason = ANY (ARRAY['lapsed'::text, 'club_changed'::text, 'switched_off'::text, 'repriced'::text])))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trades",
+        "detail": "club_schedule_trades_kind",
+        "check_clause": "(kind = ANY (ARRAY['like'::text, 'uneven'::text, 'give'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trades",
+        "detail": "club_schedule_trades_like_free",
+        "check_clause": "((kind <> 'like'::text) OR (asked_pays_cents = 0))"
       },
       {
         "kind": "CHECK",
         "table_name": "club_schedule_trades",
         "detail": "club_schedule_trades_note_len",
         "check_clause": "((note IS NULL) OR ((char_length(note) >= 1) AND (char_length(note) <= 200)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trades",
+        "detail": "club_schedule_trades_send_accepted",
+        "check_clause": "((send_id IS NULL) OR (state = 'accepted'::text))"
       },
       {
         "kind": "CHECK",
@@ -53540,6 +53621,12 @@
         "table_name": "club_schedule_trades",
         "detail": "club_schedule_trades_two_teams",
         "check_clause": "(offering_team_id <> asked_team_id)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedule_trades",
+        "detail": "club_schedule_trades_unbilled_free",
+        "check_clause": "(billed_at_offer OR (asked_pays_cents = 0))"
       },
       {
         "kind": "CHECK",

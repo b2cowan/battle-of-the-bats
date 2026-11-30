@@ -49,6 +49,8 @@ export const SETTLED_WORDS = {
     lapsed: 'The offer ended unanswered',
     club_changed: 'The offer ended: a practice in it changed',
     switched_off: 'The offer ended: the club turned trades off',
+    // Stage 5 (mig 574): billed, or a practice's price changed, while it waited (Ask 7 A). Working words for 5C.
+    repriced: 'The offer ended: what a practice in it costs changed',
   } satisfies Record<TradeEndReason, string> as Record<string, string>,
   tradeGone: 'This offer is no longer open.',
 

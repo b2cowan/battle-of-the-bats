@@ -2610,6 +2610,16 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_schedule_trades",
+    "constraint_name": "club_schedule_trades_send_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "send_id",
+    "foreign_table": "club_schedule_sends",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
     "table_name": "club_schedules",
     "constraint_name": "club_schedules_allocation_id_fkey",
     "constraint_type": "FOREIGN KEY",

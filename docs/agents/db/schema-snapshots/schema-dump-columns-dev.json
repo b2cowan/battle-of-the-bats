@@ -6039,6 +6039,42 @@
     "ordinal_position": 14
   },
   {
+    "table_name": "club_schedule_trades",
+    "column_name": "kind",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "NO",
+    "column_default": "'like'::text",
+    "ordinal_position": 15
+  },
+  {
+    "table_name": "club_schedule_trades",
+    "column_name": "asked_pays_cents",
+    "data_type": "bigint",
+    "udt_name": "int8",
+    "is_nullable": "NO",
+    "column_default": "0",
+    "ordinal_position": 16
+  },
+  {
+    "table_name": "club_schedule_trades",
+    "column_name": "billed_at_offer",
+    "data_type": "boolean",
+    "udt_name": "bool",
+    "is_nullable": "NO",
+    "column_default": "false",
+    "ordinal_position": 17
+  },
+  {
+    "table_name": "club_schedule_trades",
+    "column_name": "send_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 18
+  },
+  {
     "table_name": "club_schedules",
     "column_name": "id",
     "data_type": "uuid",
@@ -6343,6 +6379,15 @@
     "is_nullable": "NO",
     "column_default": "false",
     "ordinal_position": 34
+  },
+  {
+    "table_name": "club_schedules",
+    "column_name": "coach_gives_on",
+    "data_type": "boolean",
+    "udt_name": "bool",
+    "is_nullable": "NO",
+    "column_default": "false",
+    "ordinal_position": 35
   },
   {
     "table_name": "club_sponsor_deal_items",

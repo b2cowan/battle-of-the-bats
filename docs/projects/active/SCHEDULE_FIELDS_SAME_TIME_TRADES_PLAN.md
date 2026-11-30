@@ -2211,15 +2211,15 @@ Migration only if Stage 4's record needs it.
 - [x] Drawing: give and take as a trade with one side empty; what each coach is told it costs before agreeing; the
       paid-in-full case as it reaches the club's money person. **Session 5A, 2026-11-30**; its asks ruled that day.
       ⚠ The build is "Stage 5 build prompt, Sessions 5B–5E" below, which corrects the next line.
-- [ ] Price the trade for exactly the two teams with the existing arithmetic (`changesMoney`, `billCorrections`,
+- [x] Price the trade for exactly the two teams with the existing arithmetic (`changesMoney`, `billCorrections`,
       `correctionInstallments`) at the kept rates. No second way to price a slot.
-- [ ] Move the baseline in the same step (`club_schedule_sends.team_values`), with the hand-back add-backs
+- [x] Move the baseline in the same step (`club_schedule_sends.team_values`), with the hand-back add-backs
       (`measureWithHandBacks`), so the club's next Send the changes neither bills nor credits the trade again.
       **A dedicated test:** a trade, then an unrelated club change sent, bills only the club's change.
-- [ ] T3: the giving team already paid → a request to the club's money person (the shipped path for a loss on a paid
+- [x] T3: the giving team already paid → a request to the club's money person (the shipped path for a loss on a paid
       bill), not an automatic credit.
 - [ ] The notice names a team now over or under its share (T6).
-- [ ] `/dba` review of the step; `/review` on the money path.
+- [ ] `/dba` review of the step; `/review` on the money path. **`/dba`: Session 5B, 2026-11-30 (Finding #61).** `/review`: 5E.
 
 #### Session 5A — what was drawn (2026-11-30; the 10 asks RULED the same day, all as recommended)
 
@@ -2373,7 +2373,11 @@ or online payments.
 - RLS on, service role only. Dev **at the owner's word**; `supabase/migrations/MANUAL_PROD_STEPS.json`, the dictionary and
   `npm run refresh:snapshots` in the same unit of work.
 
-**Session 5C — the coach's side.** First draw what the drawing doesn't: the **computer week and month views** of an
+**Session 5C — the coach's side.** Read "Session 5B — what was built" first: its server (`giveChoices`, `previewGive`,
+`offerGive`, `offerTrade` / `acceptTrade` with `canMoney`, the new refusal codes) is what the routes call, and its "Owed to
+5C/5D" list is part of this session (the routes pass `canWriteMoney`; the asked team of a give read from the trade row;
+words for `kind_off`, `needs_money_access`, `repriced`, `over_cap`, `year_closed`, `not_priced`; a trade's credit worded
+from its send's kind). Restart the dev server before the browser checks. First draw what the drawing doesn't: the **computer week and month views** of an
 offered practice, and an unbilled schedule's uneven list. Then: the "Give to another team" door and the club's sentence;
 the team list (only teams that could take it, with the count left out); the give's offer (starts on "This practice only"
 whenever money moves); the uneven list and offer; the taker's dashed colourless row with the "Practice offer" pill and
@@ -2393,6 +2397,67 @@ with Send the changes, the late bill, hand-backs and year close); one `/marketin
 **and the club scheduler's article still owed from Stage 4**; `/legal` recheck of the built words and family messages;
 the walk (`/prewalk` only on command); records. **Release condition: 5C and 5D go to production together, after database
 change 567 and Stage 5's, in that order.**
+
+#### Session 5B — what was built (2026-11-30; the code on dev, commit at the owner's word; database change 574 written)
+
+**⚖ RULED 2026-11-30 (owner: "Accept the cent"), the money test's stop-and-report.** The give itself is exact (the same
+cents off one bill and onto the other; the club's total unchanged to the cent). A LATER Send the changes re-shares the
+whole bill by largest remainder (`sharesAtRates`), so a team it re-measures can be billed a cent differently than without
+the give — measured on 20,000 made-up schedules (`.probe/s5b/rounding.cjs`): about 1 in 4 for the giver when the club
+changes it, about 1 in 9 even for a team not in the give; never more than a cent a team a send, never building up (each
+send re-measures from scratch); Send alone is already a cent off a practice's own price about 1 in 4. Send's arithmetic is
+not changed. The tests assert exactness at the give and "within one cent" after; a team Send does not re-measure is billed
+nothing, exactly.
+
+**The database (mig 574; `/dba` Finding #61, rulings in the migration's header).** The second switch
+(`club_schedules.coach_gives_on`, off everywhere); a trade's `kind` (like · uneven · give), the amount both coaches are
+shown (`asked_pays_cents`, signed), the billed state at offer, and the trade's money row (`send_id`); `repriced` endings.
+**The money rides a `club_schedule_sends` row of kind `trade`** (Option S): its allocation is the billed team's new bill
+(so the bill pool and every money reader take it with no change), its `team_values` the baseline moved by exactly the
+cents, and the credit and any owed-back request point at it. Send the changes' baseline reader takes it; "Last sent", the
+send log and house league's cutoff ignore it; a send claim is never held back by it. The line's room never refuses (a
+transaction setting the accept alone sets, wrapping `club_allocation_create`'s unchanged check). A give retires the giver's
+practice and writes the taker a clean one (place words only); **its own cancelled practice on that slot comes back**
+(Send's own rule; /dba ruling 3), so a giver can be given its time back. The offer and accept check both teams' running
+season, the bill's fiscal year and P2's cap (`club_schedule_trade_money_refusal`). The money people's notice kind
+(`club_schedule_trade_owed`) is in the needs-attention indexes for 5D. Proof on dev, inside a rolled-back transaction:
+`tests/sql/coach-gives-fixture.sql` 12/12 (each kind; each refusal; part paid; paid in full; marked sent; no share yet;
+unbilled; a full line; a closed year; ending at accept and in the sweep; a leftover brought back; each switch ending its
+own), with two mutations caught (the line's way past, the cap); `tests/sql/coach-trades-fixture.sql` 8/8 on the new
+signatures. **Applied to dev 2026-11-30 at the owner's word ("apply 574 to dev")**: both proofs re-run on the applied
+change (12/12, 8/8); `check:club-money-atomicity` clean, and with `--mutate` the line-room mutation is caught; one
+mutation reports BROKEN ("send the changes: a lost Sunday is credited in the step" — its copy of
+`club_schedule_apply_changes` is built with the 11-argument list from before mig 392's `p_league`, so the call is
+ambiguous); it predates this work (574 does not touch that step), and the check is report-only, so it is left for its
+own fix at the owner's word. Snapshots refreshed. ⚖ Owner 2026-11-30: `/review` of the money step waits for the 5E close.
+The dev server was not restarted (no browser step in 5B; 5C restarts it before its own browser checks).
+
+**The server.** `lib/club-schedule-trade-rules.ts`: the three kinds and `TradeAllow` (the two switches and the team's money
+write: without it a coach keeps today's like-for-like list), the kind decided by the chosen pair (a weekly offer from an
+uneven pair takes every week that passes the other checks), `askedPaysCents`, the give's team list, weeks and offer rows,
+and P1's payment dates (`tradeInstallments`). `lib/club-schedule-trade.ts`: both switches and the bill read once
+(`billed` = a bill made), `giveChoices`, `previewGive`, `offerGive`, `offerTrade` and `acceptTrade` with the money (the
+figures re-read at the pinned version for the step's `repriced` check; P1's dates; the request filed as Send files a lost
+practice's), `setCoachGives`; a money offer on a slot whose permit has no kept rate is refused (`not_priced`: a trade
+never keeps a permit's first rate). `lib/club-schedule-send.ts`: `lastSends` and `sendLog` as above. Working words in
+`TRADE_MONEY_WORDS` and two new reason lines. Tests: `tests/unit/club-schedule-give.test.ts` (44: the kinds and who, the
+weeks, what moves, the give's list and weeks, P1, the required money tests through Send's own `planChanges` and
+`changesMoney` at a rate that divides nothing evenly with an unsent club change elsewhere — the give, a change to the giver,
+an unmoved baseline billing twice, a give back returning to the cent, an uneven trade — and the hand-back cases 1–3).
+
+**Decided here (not owner rulings; say if one should be):**
+- A team's baseline after a give never goes below 0 (a rounding cent clamps; /dba said refuse — a refusal over one cent
+  would be a coach-facing error nobody could act on, and it sits inside the ruled cent).
+- With only the second switch on, a like-for-like pair is not offered (each switch works on its own, read literally).
+- A give's team list is the schedule's ticked teams (so a team with no share yet is among them).
+- The bill is named "{schedule}, traded time {date}" with the date as Send names its corrections (ISO); 5E's words pass.
+
+**Owed to 5C/5D (found here):** a trade's credit reads "changes" in `creditsBySplit` (word it from the send's kind); the
+readers that take the asked team from `club_schedule_trade_slots.team_id` (`lib/club-schedule-coach.ts`,
+`lib/club-schedule-server.ts`) must read a give's from `club_schedule_trades.asked_team_id`; the routes pass `canMoney`
+(`canWriteMoney`) and words for the new codes (`kind_off`, `needs_money_access`, `repriced`, `over_cap`, `year_closed`,
+`not_priced`); the sweep's `repriced` ending and the switch-off of gives need their notices. **The dictionary is written;
+the snapshots refresh after the dev apply.**
 
 ### Stage 6 — The Close
 - [ ] `/simplify`, `/review`, `/docs` (the scheduler and coach help articles), one `/marketing` pass per stage for the
