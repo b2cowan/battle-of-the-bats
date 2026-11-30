@@ -6,7 +6,7 @@ import CoachPageSection from '@/components/coaches/CoachPageSection';
 import CoachChip from '@/components/coaches/kit/CoachChip';
 import CoachEmptyState from '@/components/coaches/CoachEmptyState';
 import CoachLoadError from '@/components/coaches/CoachLoadError';
-import { CoachRow, CoachRowList, CoachRowListFoot } from '@/components/coaches/CoachRowList';
+import { CoachRow, CoachRowList } from '@/components/coaches/CoachRowList';
 import QuestionShell, { QuestionCancel } from '@/components/coaches/QuestionShell';
 import {
   COACH_PHOTO_CHIP_TONE, COACH_PHOTO_CHIP_WORDS, COACH_PHOTO_WORDS as W, PHOTO_NO_GAME, photoEventDate, sentAgo, type CoachPhotoChip,
@@ -163,26 +163,30 @@ export default function CoachTeamPhotos({ orgSlug, teamId, teamName, teamBase }:
           primaryAction={{ label: W.sendButton, onClick: sender.pick }}
         />
       ) : (
-        <CoachPageSection title={W.sentLabel}>
-        <CoachRowList label={W.sentLabel}>
-          {state.groups.map(g => {
-            const summary = groupSummary(g);
-            return (
-              <CoachRow
-                key={g.key}
-                as="button"
-                aria-haspopup="dialog"
-                onClick={() => { setGroupKey(g.key); setPhotoId(g.photos.length === 1 ? g.photos[0].id : null); setNote(null); }}
-                title={photoGroupTitle(g)}
-                caption={summary.line}
-                trail={summary.chip ? <Chip chip={summary.chip} /> : undefined}
-                door="chevron"
-              />
-            );
-          })}
-        </CoachRowList>
-        <CoachRowListFoot>{W.clearFoot}</CoachRowListFoot>
-        </CoachPageSection>
+        <>
+          <CoachPageSection title={W.sentLabel}>
+            <CoachRowList label={W.sentLabel}>
+              {state.groups.map(g => {
+                const summary = groupSummary(g);
+                return (
+                  <CoachRow
+                    key={g.key}
+                    as="button"
+                    aria-haspopup="dialog"
+                    onClick={() => { setGroupKey(g.key); setPhotoId(g.photos.length === 1 ? g.photos[0].id : null); setNote(null); }}
+                    title={photoGroupTitle(g)}
+                    caption={summary.line}
+                    trail={summary.chip ? <Chip chip={summary.chip} /> : undefined}
+                    door="chevron"
+                  />
+                );
+              })}
+            </CoachRowList>
+          </CoachPageSection>
+          {/* UNDER the card, never inside it: the list runs flush to the section card's bottom edge,
+              so anything after it in there is pulled up over the last row. */}
+          <p className={coach.formHint}>{W.clearFoot}</p>
+        </>
       )}
 
       <QuestionShell

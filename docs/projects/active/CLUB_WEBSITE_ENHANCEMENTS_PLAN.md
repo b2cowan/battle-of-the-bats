@@ -2292,6 +2292,10 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   gone and Photos stays. Both are build prompt 3F items 4d and 4e; call 1 named no session, and it is listed there
   beside call 2.
 
+- 2026-11-30 — **The coach's Photos page: the "cleared after 12 months" line moved under the Sent to the club card (owner,
+  from a screenshot: "this highlighted part doesn't line up very well"; then "commit it").** The approved drawing puts it
+  under the card and the build had put it inside, where the list pulled it up over the last row.
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
