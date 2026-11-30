@@ -74,4 +74,16 @@ Code read 2026-11-30: migration 569, `lib/club-event-signup*.ts`, `lib/club-even
 - **MUST-FIX (an ended event still emailed): fixed.** The sender returns without emailing once the event's last day has passed, and the
   cancel and put-back questions say nobody is emailed; both held by tests and the rendered probe.
 - Since this review: the notices go through the batch sender (same words, same one link); "Can't come anymore" runs through an all-day
-  event's first day (ruled); owner question 1 ruled A (as built). Owner question 2 (the offline copy) is still open.
+  event's first day (ruled); owner question 1 ruled A (as built). Owner question 2 (the offline copy) is closed below.
+
+## Owner question 2 closed (2026-11-30)
+
+- **Fixed, wider than asked** (owner "A, build it now"; plan `INSTALLED_APP_PRIVATE_COPIES_PLAN.md`): the same worker was
+  also keeping club photos and a sponsor's invoice and credit note (every `/api/public/` answer, whatever it said), the
+  volunteer evaluator's tryout link, and a house league coach's team page on a club's own address. All are now never
+  kept; copies already on devices are deleted when the updated app is next reopened (checked in a real browser, local).
+- **Policy text: nothing to change.** The upcoming Privacy Policy `2027-01-11` §10 says a photo that may not show "no
+  longer opens, even for someone who saved its web address". The old worker broke that for a phone with no signal; this
+  makes it true, so the fix must be on production before photos are switched on. §4's device sentence names preferences,
+  not saved public pages: optional to add at a later version. Advisory.
+- **No notice to anyone:** the copies sat on the viewer's own device; nothing left it or reached us.

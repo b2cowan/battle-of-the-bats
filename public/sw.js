@@ -46,7 +46,11 @@
 //      with its ?paid= / ?left=1 returns) joined the never-cache rule; the bump drops every copy already stored.
 // v14: Board Ready Stage 6 Part 2 (2026-11-23) — a business's sponsorship page (/{org}/sponsorship/{token}, with its invoice
 //      address and amounts) joined the never-cache rule; the bump drops every copy already stored.
-const CACHE_VERSION = 'v15';
+// v16: Installed app, no private copies (2026-11-30) — a house league family's sign-up page and coach's team page on a
+//      club's own address, the volunteer evaluator's tryout link and the three email "stop" pages joined the never-cache
+//      rule, and public data is now kept from a named list only (club photos and sponsorship files were being stored); the
+//      bump drops every copy.
+const CACHE_VERSION = 'v16';
 const SHELL_CACHE = 'flhq-shell-' + CACHE_VERSION; // precache + content-hashed static
 const PAGES_CACHE = 'flhq-pages-' + CACHE_VERSION; // last-good public tournament pages
 const DATA_CACHE  = 'flhq-data-'  + CACHE_VERSION; // last-good anonymous public API JSON
@@ -76,6 +80,9 @@ const NEVER_CACHE_PREFIXES = [
   // shape of the /coaches PII leak this list exists to prevent. Added in the SAME commit
   // that created the route.
   '/family',
+  // Pages opened by a private link outside any club: a volunteer evaluator's tryout scoring link, and the three "stop these
+  // emails" pages (their key travels in the query; named so they don't depend on being one segment long).
+  '/tryout-score', '/unsubscribe', '/second-parent-stop', '/invitation-stop',
 ];
 // Org sub-sections that are operator/authed surfaces (/{org}/{section}/...).
 const PRIVATE_ORG_SECTIONS = ['admin', 'coaches', 'scorekeeper', 'check-in', 'official', 'league'];
@@ -97,6 +104,10 @@ function isNeverCache(pathname) {
   }
   var seg = pathname.split('/').filter(Boolean);
   if (seg.length >= 2 && PRIVATE_ORG_SECTIONS.indexOf(seg[1]) !== -1) return true;
+  // House league's private pages on a club's own address (/{org}/league/… is covered above; there the path starts at
+  // `league`): a family's sign-up (status/{token}, a bearer link naming the children, what is owed and the receipts) and a
+  // coach's signed-in team page (team/{id}, each family's name, email and phone). The public league pages are still kept.
+  if (seg[0] === 'league' && (seg[2] === 'status' || seg[2] === 'team')) return true;
   // A team's pay page (/{org}/{tournament}/pay/{token}): the token is a key that never expires, so its page
   // must not sit in the shared page cache of a family's phone (Stage 7 step 0). On a club's own web address the
   // browser's path has no org segment (/{tournament}/pay/{token}; the host rewrite adds it on the server only), so
@@ -111,15 +122,18 @@ function isNeverCache(pathname) {
   return false;
 }
 
-// Anonymous public API JSON — the only /api/ path we cache (last-good scores).
-// ⚠ tournament-viewer is carved OUT: it lives under /api/public/ for routing but
-// returns PER-USER identity (the account chip's hats). Cached in the shared
-// DATA_CACHE it would replay one user's identity to the next person on a shared
-// device offline (/review 2026-07-15) — excluded here it falls through to the
-// '/api/' never-cache rule and goes straight to network.
+// The only /api/ answers we keep (last-good when the network fails): a tournament's schedule and scores, its team pages,
+// its division counts on Register, the tournament directory, and a club's public web address.
+// ⚠ A NAMED LIST, never the whole /api/public/ folder. The folder also holds per-user identity (tournament-viewer,
+// /review 2026-07-15), club photos that must not outlive a family's No, and a sponsor's invoice under its private link —
+// and the Cache API stores an answer even when it says `no-store`. Everything else under /api/ falls through to the
+// never-cache rule and goes straight to network. Add an address only if it is anonymous AND wanted offline.
+const OFFLINE_API_PATHS = [
+  '/api/public/tournament-data', '/api/public/team-profile', '/api/public/stats', '/api/public/tournaments',
+  '/api/public/club-origin',
+];
 function isPublicApi(pathname) {
-  if (pathname.indexOf('/api/public/tournament-viewer') === 0) return false;
-  return pathname.indexOf('/api/public/') === 0;
+  return OFFLINE_API_PATHS.indexOf(pathname) !== -1;
 }
 
 // Content-hashed static + icons + favicon — universally safe to cache-first.
@@ -257,7 +271,7 @@ self.addEventListener('fetch', function (event) {
 
   var pathname = url.pathname;
 
-  // 1. Anonymous public API → network-first (fresh live scores; last-good offline).
+  // 1. The named public feeds → network-first (fresh live scores; last-good offline).
   if (isPublicApi(pathname)) {
     event.respondWith(networkFirstData(request));
     return;

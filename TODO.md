@@ -44,6 +44,8 @@ This file is the **index** of open work: **one line per project**. **A project's
 
 ## Chores
 
+- [ ] **Installed app: no copies of private pages or files** — the phone app must keep no copy of a private page, a club photo or a sponsor's file; the fix has to be on production before club photos are switched on (owner 2026-11-30; plan [INSTALLED_APP_PRIVATE_COPIES_PLAN.md](docs/projects/active/INSTALLED_APP_PRIVATE_COPIES_PLAN.md)).
+
 - [ ] **Every PDF's footer date in the house form** — the shared PDF footer prints "Exported: 2026-11-18"; move it to the house date form for every document (owner 2026-11-18, Stage 10 A11; run it through `/plan` as one small item, the PDF check matches on the footer wording).
 
 - [ ] **One trusted visitor address for every rate limit** — the per-visitor limits read an address a caller can forge; move all 22 readers onto the already-built trusted reader, after measuring what the hosted site really sends (owner 2026-11-18, found by the Stage 10 review; plan [TRUSTED_CLIENT_ADDRESS_PLAN.md](docs/projects/active/TRUSTED_CLIENT_ADDRESS_PLAN.md)).
