@@ -7,13 +7,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import KitDialog, { DialogCancel } from '../KitDialog';
-import { Callout, RecordDelete } from '../RepKit';
+import { Callout, ClubRow, ClubRowBand, ClubRowList, RecordDelete } from '../RepKit';
+import { PhotoFromList, PhotoFromRow, usePhotoFrom, type PhotoFromKit } from '@/components/shared/photos/PhotoFrom';
 import LoadingState from '@/components/shared/LoadingState';
 import ck from '../ClubKit.module.css';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import {
   CLUB_PHOTO_WORDS as W, COACH_PHOTO_WORDS as C, PHOTO_LABEL_WORDS, PHOTO_NO_ONE_RECOGNIZABLE, PHOTO_SEND_MAX, PHOTO_SENDER_TICK,
-  PHOTO_NO_GAME, fromText, type PhotoFromOption, type PhotoLabel,
+  PHOTO_FROM_WORDS as F, type PhotoLabel,
 } from '@/lib/club-photo-words';
 import { fitForSending, pickPhotos, type PickedPhoto } from '@/lib/club-photo-send';
 import { joinWithAnd } from '@/lib/utils';
@@ -297,7 +298,7 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
 
 // ── Upload photos (the club's own) ──────────────────────────────────────────────────────────────────────────────────
 
-const NO_GAME_OPTION: PhotoFromOption = { value: 'none', kind: 'none', label: PHOTO_NO_GAME, opponent: null, on: null, endOn: null };
+const ROWS: PhotoFromKit = { List: ClubRowList, Row: ClubRow, Band: ClubRowBand };
 
 export function UploadPhotos({ orgSlug, teams, full, limit, onClose, onChanged }: {
   orgSlug: string; teams: readonly ClubPhotoTeam[]; full: boolean; limit: number;
@@ -306,8 +307,6 @@ export function UploadPhotos({ orgSlug, teams, full, limit, onClose, onChanged }
   const input = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<PickedPhoto[]>([]);
   const [team, setTeam] = useState<string>('none');
-  const [from, setFrom] = useState<{ options: PhotoFromOption[]; picked: string } | null>(null);
-  const [fromValue, setFromValue] = useState('none');
   const [tick, setTick] = useState(false);
   const [progress, setProgress] = useState<{ at: number; of: number } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -317,18 +316,7 @@ export function UploadPhotos({ orgSlug, teams, full, limit, onClose, onChanged }
   const held = useRef<PickedPhoto[]>([]);
   useEffect(() => { held.current = items; }, [items]);
   useEffect(() => () => { for (const i of held.current) URL.revokeObjectURL(i.url); }, []);
-  useEffect(() => {
-    setTick(false);
-    setFrom(null);
-    setFromValue('none');
-    if (team === 'none') return;
-    let live = true;
-    fetch(photosApi(orgSlug, '/upload', { teamId: team }), { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d: { options: PhotoFromOption[]; picked: string }) => { if (live) { setFrom(d); setFromValue(d.picked); } })
-      .catch(() => { if (live) setFrom({ options: [NO_GAME_OPTION], picked: 'none' }); });
-    return () => { live = false; };
-  }, [orgSlug, team]);
+  const from = usePhotoFrom(team === 'none' ? null : photosApi(orgSlug, '/upload', { teamId: team }));
 
   const add = (files: FileList | null) => {
     if (!files) return;
@@ -353,7 +341,7 @@ export function UploadPhotos({ orgSlug, teams, full, limit, onClose, onChanged }
       body.append('file', await fitForSending(item.file), item.file.name || 'photo.jpg');
       body.append('key', item.key);
       body.append('team', team);
-      body.append('from', fromValue);
+      body.append('from', from.option.value);
       body.append('tick', tick ? 'yes' : 'no');
       let res: Response | null = null;
       try { res = await fetch(photosApi(orgSlug, '/upload'), { method: 'POST', body }); } catch { res = null; }
@@ -373,16 +361,24 @@ export function UploadPhotos({ orgSlug, teams, full, limit, onClose, onChanged }
 
   const busy = progress !== null;
   const teamFiled = team !== 'none';
+  const { listing } = from;
   return (
-    <KitDialog kind="form" title={W.uploadTitle} onClose={onClose} busy={busy} dirty={items.length > 0}
+    <KitDialog kind="form" title={listing ? F.listTitle : W.uploadTitle} onClose={onClose} busy={busy} dirty={items.length > 0}
+      identity={listing ? teams.find(t => t.id === team)?.name : undefined}
+      levelKey={listing ? 'list' : 'form'}
+      back={listing ? { label: W.uploadTitle, onBack: from.closeList } : undefined}
       footerStart={progress ? <span>{W.uploading(progress.at, progress.of)}</span> : undefined}
-      footer={(
+      footer={listing ? undefined : (
         <>
           <DialogCancel>{W.cancel}</DialogCancel>
-          <button type="button" className="btn btn-lime" disabled={busy || isFull || ready.length === 0 || !tick || (teamFiled && !from)}
+          <button type="button" className="btn btn-lime"
+            disabled={busy || isFull || ready.length === 0 || !tick || (teamFiled && from.status === 'loading')}
             onClick={() => void upload()}>{W.upload(ready.length)}</button>
         </>
       )}>
+      {listing ? (
+        <PhotoFromList from={from} kit={ROWS} room="admin" />
+      ) : (<>
       {isFull && <Callout tone="warn"><b>{W.full(limit)}</b><span className={css.calloutSmall}>{W.fullHint}</span></Callout>}
       <input ref={input} type="file" accept="image/*,.heic,.heif" multiple hidden onChange={e => { add(e.target.files); e.target.value = ''; }} />
       <div className={ck.field}>
@@ -405,19 +401,21 @@ export function UploadPhotos({ orgSlug, teams, full, limit, onClose, onChanged }
       {notice && <Callout tone="warn" role="status">{notice}</Callout>}
       <div className={ck.field}>
         <label className={ck.label} htmlFor="club-photo-team">{W.fileUnder}</label>
-        <select id="club-photo-team" className={ck.select} value={team} disabled={busy} onChange={e => setTeam(e.target.value)}>
+        <select id="club-photo-team" className={ck.select} value={team} disabled={busy}
+          onChange={e => { setTeam(e.target.value); setTick(false); }}>
           <option value="none">{W.noTeamOption}</option>
           {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
         <p className={ck.hint}>{W.fileUnderHint}</p>
       </div>
-      {teamFiled && from && (
-        <div className={ck.field}>
-          <label className={ck.label} htmlFor="club-photo-from">{W.fromLabel}</label>
-          <select id="club-photo-from" className={ck.select} value={fromValue} disabled={busy} onChange={e => setFromValue(e.target.value)}>
-            {from.options.map(o => <option key={o.value} value={o.value}>{fromText(o)}</option>)}
-          </select>
-        </div>
+      {teamFiled && (
+        <PhotoFromRow
+          from={from}
+          loadingWords={W.fromLoading}
+          failedWords={W.fromFailed}
+          retryClassName="btn btn-outline"
+          disabled={busy}
+        />
       )}
       <label className={css.tickBox}>
         <input type="checkbox" checked={tick} disabled={busy} onChange={e => setTick(e.target.checked)} />
@@ -426,6 +424,7 @@ export function UploadPhotos({ orgSlug, teams, full, limit, onClose, onChanged }
           <span className={ck.hint}>{teamFiled ? W.teamUploadSmall : W.noOneSmall}</span>
         </span>
       </label>
+      </>)}
     </KitDialog>
   );
 }

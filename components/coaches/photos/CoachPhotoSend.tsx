@@ -2,9 +2,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import QuestionShell, { QuestionCancel } from '@/components/coaches/QuestionShell';
-import {
-  COACH_PHOTO_WORDS as W, PHOTO_NO_GAME, PHOTO_SEND_MAX, PHOTO_SENDER_TICK, fromText, photoEventDate, type PhotoFromOption,
-} from '@/lib/club-photo-words';
+import { CoachRow, CoachRowBand, CoachRowList } from '@/components/coaches/CoachRowList';
+import { PhotoFromList, PhotoFromRow, usePhotoFrom, type PhotoFromKit } from '@/components/shared/photos/PhotoFrom';
+import { COACH_PHOTO_WORDS as W, PHOTO_FROM_WORDS as F, PHOTO_SEND_MAX, PHOTO_SENDER_TICK } from '@/lib/club-photo-words';
 import { fitForSending, pickPhotos, type PickedPhoto as Item } from '@/lib/club-photo-send';
 import { forgetTeamPhotoShelf } from './useTeamPhotoShelf';
 import coach from '@/app/[orgSlug]/coaches/coaches.module.css';
@@ -21,16 +21,15 @@ import css from './CoachPhotos.module.css';
  * size the club keeps before it goes (5–8 times fewer bytes over a field's signal), when it can read it; the server re-saves
  * every photo anyway (no location data, one web size, an iPhone photo read). Nothing is emailed and nothing is public:
  * "Sending publishes nothing".
+ *
+ * Where they are filed ("From", owner 2026-11-29): the picked game or tournament as a row, and Change turns this same
+ * window into the season's list (components/shared/photos/PhotoFrom.tsx). Send waits while that list is read; if it
+ * can't be, the window says so and the photos can still go under "No game".
  */
 
 type Outcome = { kind: 'part'; ok: number } | { kind: 'full' } | { kind: 'error'; text: string } | null;
 
-const NO_GAME_OPTION: PhotoFromOption = { value: 'none', kind: 'none', label: PHOTO_NO_GAME, opponent: null, on: null, endOn: null };
-/** The window's sub-line: "U13 Ospreys, Wed, Nov 25". */
-function fromSub(team: string, o: PhotoFromOption | undefined): string {
-  const date = o && o.kind !== 'none' ? photoEventDate(o.kind, o.on, o.endOn) : null;
-  return date ? `${team}, ${date}` : team;
-}
+const ROWS: PhotoFromKit = { List: CoachRowList, Row: CoachRow, Band: CoachRowBand };
 
 export function useCoachPhotoSend({
   orgSlug, teamId, teamName, club, opened, onSent, raised = false,
@@ -49,8 +48,6 @@ export function useCoachPhotoSend({
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Item[]>([]);
   const [notes, setNotes] = useState<string[]>([]);
-  const [options, setOptions] = useState<PhotoFromOption[] | null>(null);
-  const [from, setFrom] = useState('none');
   const [ticked, setTicked] = useState(false);
   const [sending, setSending] = useState<{ at: number; of: number } | null>(null);
   const [outcome, setOutcome] = useState<Outcome>(null);
@@ -62,22 +59,11 @@ export function useCoachPhotoSend({
   const pick = useCallback(() => inputRef.current?.click(), []);
 
   // The From list, read when the window opens; the door's own game or tournament comes back picked.
-  useEffect(() => {
-    if (!open || options) return;
-    const q = new URLSearchParams();
-    if (opened?.game) q.set('game', opened.game);
-    if (opened?.trip) q.set('trip', opened.trip);
-    let live = true;
-    void fetch(`${base}/from${q.size ? `?${q}` : ''}`)
-      .then(r => (r.ok ? r.json() : null))
-      .catch(() => null)
-      .then((data: { options: PhotoFromOption[]; picked: string } | null) => {
-        if (!live) return;
-        setOptions(data?.options ?? [NO_GAME_OPTION]);
-        if (data) setFrom(data.picked);
-      });
-    return () => { live = false; };
-  }, [open, options, base, opened?.game, opened?.trip]);
+  const door = new URLSearchParams();
+  if (opened?.game) door.set('game', opened.game);
+  if (opened?.trip) door.set('trip', opened.trip);
+  const from = usePhotoFrom(open ? `${base}/from${door.size ? `?${door}` : ''}` : null);
+  const filed = from.status !== 'loading';
 
   useEffect(() => {
     if (!toast) return;
@@ -105,14 +91,14 @@ export function useCoachPhotoSend({
   /** Back to nothing picked: on Cancel, and after a send that all arrived. */
   function reset() {
     for (const i of items) URL.revokeObjectURL(i.url);
-    setItems([]); setNotes([]); setOutcome(null); setArrived(0); setTicked(false); setOpen(false); setOptions(null); setFrom('none');
+    setItems([]); setNotes([]); setOutcome(null); setArrived(0); setTicked(false); setOpen(false);
   }
 
   const ready = items.filter(i => i.status === 'ready');
   const unreadableItems = items.filter(i => i.status === 'unreadable');
 
   async function send() {
-    if (!ticked || ready.length === 0 || sending) return;
+    if (!ticked || ready.length === 0 || sending || !filed) return;
     const batch = ready;
     const sent = new Set<string>();
     const unreadable = new Set<string>();
@@ -121,7 +107,7 @@ export function useCoachPhotoSend({
       setSending({ at: i + 1, of: batch.length });
       const body = new FormData();
       body.append('file', await fitForSending(batch[i].file), 'photo');
-      body.append('from', from);
+      body.append('from', from.option.value);
       body.append('tick', 'yes');
       body.append('remaining', String(batch.length - i));
       body.append('key', batch[i].key);
@@ -158,8 +144,8 @@ export function useCoachPhotoSend({
     setOutcome(stop ?? (failed > 0 ? { kind: 'part', ok: total } : null));
   }
 
-  const option = options?.find(o => o.value === from);
-  const title = W.windowTitle(option && option.kind !== 'none' ? option.label : null);
+  const title = W.windowTitle(from.option.kind !== 'none' ? from.option.label : null);
+  const { listing } = from;
 
   const element = (
     <>
@@ -176,21 +162,27 @@ export function useCoachPhotoSend({
         onClose={() => { if (!sending) reset(); }}
         busy={!!sending}
         raised={raised}
-        ariaLabel={title}
+        ariaLabel={listing ? F.listTitle : title}
         eyebrow={W.windowEyebrow}
-        title={title}
-        subtitle={fromSub(teamName, option)}
-        footerStart={<span className={css.footHint}>{W.footHint(club)}</span>}
-        footer={(
+        title={listing ? F.listTitle : title}
+        subtitle={teamName}
+        levelKey={listing ? 'list' : 'photos'}
+        onBack={listing ? from.closeList : undefined}
+        backLabel={listing ? W.fromBack : undefined}
+        footerStart={listing ? undefined : <span className={css.footHint}>{W.footHint(club)}</span>}
+        footer={listing ? undefined : (
           <>
             <QuestionCancel className={coach.btnSecondary}>{W.cancel}</QuestionCancel>
-            <button type="button" className={coach.btnPrimary} onClick={() => { void send(); }} disabled={!!sending || !ticked || ready.length === 0}>
+            <button type="button" className={coach.btnPrimary} onClick={() => { void send(); }}
+              disabled={!!sending || !filed || !ticked || ready.length === 0}>
               {outcome?.kind === 'part' || outcome?.kind === 'full' ? W.tryAgain : W.send(ready.length)}
             </button>
           </>
         )}
       >
-        {sending ? (
+        {listing ? (
+          <PhotoFromList from={from} kit={ROWS} room="coach" />
+        ) : sending ? (
           <div className={css.sending} role="status" aria-live="polite">
             <p className={css.sendingLine}>{W.sending(sending.at, sending.of)}</p>
             <div className={css.bar} aria-hidden><span style={{ width: `${Math.round(((sending.at - 1) / sending.of) * 100)}%` }} /></div>
@@ -228,13 +220,13 @@ export function useCoachPhotoSend({
             )}
             <p className={coach.formHint}>{W.addHint}</p>
             {notes.map(n => <p key={n} className={coach.formHint} role="status">{n}</p>)}
-            <div className={`${coach.field} ${css.from}`}>
-              <label className={coach.label} htmlFor={`photo-from-${teamId}`}>{W.fromLabel}</label>
-              <select id={`photo-from-${teamId}`} className={coach.input} value={from} onChange={e => setFrom(e.target.value)} disabled={!options}>
-                {(options ?? [NO_GAME_OPTION]).map(o => <option key={o.value} value={o.value}>{fromText(o)}</option>)}
-              </select>
-              <p className={coach.formHint}>{W.fromHint}</p>
-            </div>
+            <PhotoFromRow
+              from={from}
+              loadingWords={W.fromLoading}
+              failedWords={W.fromFailed}
+              retryClassName={coach.btnSecondary}
+              pickedHint
+            />
             <label className={`${coach.formCheck} ${css.tick}`}>
               <input type="checkbox" checked={ticked} onChange={e => setTicked(e.target.checked)} />
               <span>{PHOTO_SENDER_TICK}</span>

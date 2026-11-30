@@ -2253,6 +2253,17 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   a no-team photo's window line starts in lower case ("sent by …"); the delete question says "The coach who sent it sees
   “Removed”." for the club's own upload too; the show rule does not read the club site's Online/Offline setting.
 
+- 2026-11-29 — **The photo "From" dropdown became a picked row and a season list (owner: "yes, draw it for phone and
+  computer, with both fixes", then "A1 A, A2 A, build it now", then "run /simplify then /review then commit").** Drawing:
+  [PHOTO_FROM_PICKER_DRAWINGS.html](PHOTO_FROM_PICKER_DRAWINGS.html) (https://claude.ai/artifact/S9hi4gYWTvtxPXAyGTiuRo).
+  The coach's send and the club's upload show the picked game or tournament with its date and time and **Change**, which
+  turns the same window into the season's list ("No game" first, games and tournaments by date under month headings, a
+  search past 8). Fixed: only the 60 latest games were read, and last season's tournaments could be listed and accepted.
+  A1 A: practices are not listed. A2 A: Send waits while the list loads; a failed or 15-second load says so and the photos
+  can go under No game. A door whose game or tournament isn't offered opens on No game. The shared window now stands its
+  "Close without saving?" ask down when the level changes. Replaces tab 5's From select and its dotted choice. Owed: the
+  owner's browser check (the dev team had no tournament to mix in or leave out).
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.

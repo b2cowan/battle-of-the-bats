@@ -304,6 +304,13 @@ export default function KitDialog({
   // field still submits while the ask shows): Discard must never close a window mid-write (/review 2026-10-19).
   // Adjusted during render, the React way to follow a prop, so the stale ask never paints.
   if (asking && (busy || !dirty)) setAsking(false);
+  // A change of level answers it too: a row pressed on the level it was asked over goes back to the form, and the ask
+  // must not follow it there over the form's own buttons (/review, the photo From list, 2026-11-29).
+  const [askedLevel, setAskedLevel] = useState(levelKey);
+  if (askedLevel !== levelKey) {
+    setAskedLevel(levelKey);
+    setAsking(false);
+  }
   const keepRef = useRef<HTMLButtonElement>(null);
   /** Where the keyboard was when the ask began, so Keep writing hands it back. */
   const resumeRef = useRef<HTMLElement | null>(null);

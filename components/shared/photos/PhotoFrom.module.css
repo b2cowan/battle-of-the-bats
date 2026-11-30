@@ -1,0 +1,47 @@
+/* Where a photo is from: the picked row in the form, and the season's list as the window's second level (PhotoFrom.tsx).
+   Tokens only; it stands in the coaches portal and the club admin alike. The rows themselves are each room's own row
+   list; this sheet only lines them up with the window's sides. */
+
+/* ── The row ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+.field { display: flex; flex-direction: column; gap: 0.35rem; margin: 1rem 0; }
+.label { composes: fieldLabel from '../FieldLabel.module.css'; }
+.pick {
+  display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.5rem;
+  padding: 0.6rem 0.75rem; text-align: left; font: inherit; line-height: 1.4;
+  background: var(--card-bg); border: 1px solid var(--home-line-strong, var(--border-2)); border-radius: 8px;
+}
+.door { cursor: pointer; }
+.door:hover:not(:disabled) { background: var(--home-olive-soft); }
+.door:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+.door:disabled { cursor: default; }
+.words { display: flex; flex: 1 1 auto; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.title { font-size: var(--type-body); font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+.line { font-size: var(--type-support); color: var(--text-tertiary); overflow-wrap: anywhere; }
+.change { flex: none; font-size: var(--type-support); font-weight: 600; color: var(--home-olive); }
+.field p.hint, .field .failed p { margin: 0; }
+.field p.hint { font-size: var(--type-support); line-height: 1.4; color: var(--text-tertiary); }
+/* The same warm callout the send window writes its other failures in. */
+.failed {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem;
+  margin-top: 0.15rem; padding: 0.65rem 0.8rem; border-radius: 6px; font-size: var(--type-body); line-height: 1.45;
+  color: var(--text-primary);
+  background: var(--home-warn-soft, rgba(245, 180, 0, 0.12));
+  border: 1px solid var(--home-warn-line, rgba(245, 180, 0, 0.35));
+}
+
+/* ── The list ────────────────────────────────────────────────────────────────────────────────────────────────────── */
+.level { display: flex; flex-direction: column; }
+/* The box stays put while the season scrolls under it; it covers the body's top padding so no row shows above it. */
+.search {
+  position: sticky; top: -0.6rem; z-index: 2;
+  margin-top: -0.6rem; padding: 0.6rem 0; background: var(--card-bg);
+}
+/* Edge to edge of the window, each row's words on the line the window's heading starts on. */
+.list { margin: 0 calc(-1 * var(--kit-dialog-side, 1.5rem)); }
+.list li[data-row-list-row] > button, .list li[role="presentation"] {
+  padding-left: var(--kit-dialog-side, 1.5rem); padding-right: var(--kit-dialog-side, 1.5rem);
+}
+/* A row the keyboard is brought to clears the pinned search box. */
+.list li > button { scroll-margin-top: 4.5rem; scroll-margin-bottom: 1rem; }
+.check { display: inline-flex; color: var(--home-olive); }
+.level .noMatch { margin: 0; padding: 1rem 0; font-size: var(--type-body); color: var(--text-secondary); }

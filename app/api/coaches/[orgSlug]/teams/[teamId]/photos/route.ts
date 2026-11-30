@@ -69,7 +69,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   const remaining = Number(form.get('remaining') ?? 1);
 
   const result = await sendTeamPhoto({
-    orgId: ctx.org.id, teamId, programYearId: programYear.id, userId: ctx.user.id,
+    orgId: ctx.org.id, teamId, programYearId: programYear.id, programYearCreatedAt: programYear.createdAt, userId: ctx.user.id,
     from, bytes: await file.arrayBuffer(), stillToGo: Number.isFinite(remaining) ? remaining : 1,
     clientKey: String(form.get('key') ?? ''),
   });

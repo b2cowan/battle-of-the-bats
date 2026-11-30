@@ -23,5 +23,5 @@ export const GET = withObservability(async (req: Request, { params }: { params: 
   const url = new URL(req.url);
   const game = url.searchParams.get('game') ?? undefined;
   const trip = url.searchParams.get('trip') ?? undefined;
-  return NextResponse.json(await photoFromOptions(ctx.org.id, teamId, programYear.id, { game, trip }));
+  return NextResponse.json(await photoFromOptions(ctx.org.id, teamId, programYear, { game, trip }));
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/photos/from' });

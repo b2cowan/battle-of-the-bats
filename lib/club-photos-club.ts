@@ -63,7 +63,7 @@ async function names(orgId: string, users: Iterable<string | null>): Promise<Rec
 }
 
 /** The rep teams a club's photos can be filed under, each with its working (live) season (the team's own year, A14). */
-export interface ClubPhotoTeam { id: string; name: string; programYearId: string; year: number }
+export interface ClubPhotoTeam { id: string; name: string; programYearId: string; programYearCreatedAt: string | null; year: number }
 export async function clubPhotoTeams(orgId: string): Promise<ClubPhotoTeam[]> {
   const [teams, seasons] = await Promise.all([
     supabaseAdmin.from('rep_teams').select('id, name, is_archived').eq('org_id', orgId),
@@ -76,7 +76,11 @@ export async function clubPhotoTeams(orgId: string): Promise<ClubPhotoTeam[]> {
     if (t.is_archived) continue;
     const live = liveSeasonOf((seasons.data ?? []).filter(s => s.team_id === t.id)
       .map(s => ({ id: s.id as string, year: s.year as number, status: s.status as string, createdAt: s.created_at as string })));
-    if (live) out.push({ id: t.id as string, name: (t.name as string) || 'Team', programYearId: live.id, year: live.year });
+    if (live) {
+      out.push({
+        id: t.id as string, name: (t.name as string) || 'Team', programYearId: live.id, programYearCreatedAt: live.createdAt, year: live.year,
+      });
+    }
   }
   return out.sort((a, b) => a.name.localeCompare(b.name, 'en-CA', { numeric: true, sensitivity: 'base' }));
 }
@@ -573,7 +577,7 @@ export async function uploadClubPhoto(input: {
   if (input.file.kind === 'team') {
     const team = (await clubPhotoTeams(input.orgId)).find(t => t.id === (input.file as { teamId: string }).teamId);
     if (!team) return { ok: false, reason: 'bad_team' };
-    const from = await resolveFrom(input.orgId, team.id, team.programYearId, input.file.from);
+    const from = await resolveFrom(input.orgId, team.id, { id: team.programYearId, createdAt: team.programYearCreatedAt }, input.file.from);
     if (!from) return { ok: false, reason: 'bad_from' };
     filed = { teamId: team.id, programYearId: team.programYearId, ...from };
   }

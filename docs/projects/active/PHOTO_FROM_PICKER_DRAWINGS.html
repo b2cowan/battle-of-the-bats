@@ -1,0 +1,323 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Photo From picker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;650;700&family=Barlow+Condensed:wght@700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: sticky numbered tabs, one decision per tab; true-size product frames on a neutral desk, today beside proposed. */
+:root{
+  --pg:#eef0f2; --pg-card:#fff; --pg-ink:#1a1e24; --pg-soft:#566070; --pg-line:#d6dbe2; --pg-acc:#2f5bd3; --desk:#d9dde3; --pg-rec:#e7edfb;
+  /* product frames keep the product's own warm light colours in both page themes */
+  --card:#fff; --paper:#F8F4ED; --ink:#241E15; --sec:#4A4235; --ter:#615A54; --olive:#57651E; --olive-soft:rgba(87,101,30,.10);
+  --line:rgba(70,55,30,.12); --line2:rgba(70,55,30,.20); --warn:#835006; --lime:#D9F99D; --scrim:rgba(36,30,21,.34); --edge:rgba(87,101,30,.30);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;color-scheme:dark}}
+:root[data-theme="dark"]{--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--pg);color:var(--pg-ink);font:14px/1.55 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pg);z-index:10}
+.wrap{max-width:1500px;margin:0 auto;padding-block:0 48px}
+header{padding-block:18px 8px}
+h1{font-size:20px;margin-bottom:4px;text-wrap:balance}
+header p{color:var(--pg-soft);max-width:80ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--pg);z-index:9;padding-block:8px;border-bottom:1px solid var(--pg-line)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:600 13px Inter,sans-serif;padding:7px 11px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--pg-acc);border-color:var(--pg-acc);color:var(--pg-card)}
+.viewrow{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:var(--pg-soft)}
+.track{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--pg-line);border-radius:18px;background:var(--pg-card)}
+.track button{border:0;background:none;color:var(--pg-soft);font:600 12px Inter,sans-serif;padding:5px 11px;border-radius:999px;cursor:pointer}
+.track button[aria-pressed="true"]{background:var(--pg-rec);color:var(--pg-ink)}
+section{padding-top:16px}
+h2{font-size:17px;margin-bottom:6px;text-wrap:balance}
+h3.sub{font-size:14px;margin:22px 0 8px}
+.say{max-width:80ch;margin-bottom:12px}
+.pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:18px}
+.spec{min-width:0;max-width:100%}
+.cap{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--pg-soft);margin-bottom:6px;max-width:420px}
+.tag{font:700 10px 'IBM Plex Mono',monospace;border-radius:4px;padding:1px 5px;margin-left:6px;border:1px solid currentColor;cursor:pointer;background:none;text-transform:uppercase;letter-spacing:.05em;color:var(--pg-soft)}
+.tag.new,.tag.chg{color:var(--pg-acc)}
+.desk{background:var(--desk);border-radius:10px;padding:12px;overflow-x:auto;max-width:100%}
+.note{max-width:80ch;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:8px;padding:10px 14px;margin-bottom:14px}
+table.facts{border-collapse:collapse;max-width:1000px;width:100%;background:var(--pg-card);border:1px solid var(--pg-line);font-size:13px}
+table.facts th,table.facts td{text-align:left;vertical-align:top;padding:7px 10px;border-top:1px solid var(--pg-line)}
+table.facts th{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--pg-soft);border-top:0}
+.tblwrap{overflow-x:auto;max-width:100%;margin-bottom:14px}
+button:focus-visible{outline:2px solid var(--pg-acc);outline-offset:1px}
+
+/* ── product: frames ── */
+.phone{width:402px;height:856px;border-radius:24px;border:6px solid #20242b;overflow:hidden;background:var(--card);display:flex;flex-direction:column;color:var(--sec);font:14px/1.6 Inter,sans-serif}
+.phone.mid{height:640px}
+.stage{width:600px;background:var(--paper);background-image:linear-gradient(var(--scrim),var(--scrim)),linear-gradient(rgba(70,55,30,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(70,55,30,.05) 1px,transparent 1px);background-size:auto,24px 24px,24px 24px;padding:20px 40px;display:flex;justify-content:center;align-items:flex-start}
+.win{width:520px;background:var(--card);border:1px solid var(--edge);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;color:var(--sec);font:14px/1.6 Inter,sans-serif}
+.win.tall{height:700px}
+.head{display:flex;align-items:flex-start;gap:9.6px;padding:17.6px 24px 6.4px;flex:0 0 auto}
+.phone .head{padding-inline:20px}
+.head .tt{flex:1;min-width:0}
+.eyebrow{font:700 11px/1.5 'IBM Plex Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--sec);margin-bottom:3.2px}
+.title{font:700 16px/1.25 Inter,sans-serif;color:var(--ink)}
+.identity{font-size:12px;color:var(--ter);margin-top:3.2px}
+.x{width:32px;height:32px;display:grid;place-items:center;color:var(--ter);font-size:17px;line-height:1}
+.back{min-width:44px;min-height:44px;margin-left:-6px;display:grid;place-items:center;color:var(--ter);font-size:22px;line-height:1}
+.namedback{display:block;font:600 12px Inter,sans-serif;color:var(--sec);min-height:24px;margin-bottom:7px}
+.body{padding:9.6px 24px 16px;overflow:hidden;flex:1;min-height:0}
+.phone .body{padding-inline:20px}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:9.6px;padding:13.6px 24px;border-top:1px solid var(--line);flex:0 0 auto}
+.phone .foot{padding-inline:20px;padding-bottom:22px}
+.foot .say2{flex:1 1 224px;font-size:12px;color:var(--ter);line-height:1.5}
+.foot .btns{display:flex;gap:8px;margin-left:auto}
+.phone .foot .btns{width:100%}
+.phone .foot .btns .btn{flex:1 1 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5.6px;border-radius:6px;padding:7.2px 14.4px;min-height:34px;font:600 14px/1.25 Inter,sans-serif;background:var(--card);color:var(--sec);border:1px solid var(--line2);white-space:nowrap}
+.btn.lime{background:var(--lime);color:var(--ink);border-color:var(--lime);font-weight:700}
+.btn.off{opacity:.5}
+.phone .btn{min-height:44px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.thumb{width:112px;height:112px;border-radius:6px;border:1px solid var(--line2);position:relative;overflow:hidden}
+.thumb svg{display:block;width:100%;height:100%}
+.thumb i{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid var(--line2);color:var(--ink);font:700 11px/18px Inter,sans-serif;text-align:center;font-style:normal}
+.add{width:100%;min-height:44px;margin-top:12px}
+.hint{font-size:12px;line-height:1.4;color:var(--ter);margin-top:4px}
+.label{display:block;font:650 12px Inter,sans-serif;color:var(--sec);margin:16px 0 5.6px}
+.select{display:flex;justify-content:space-between;align-items:center;background:var(--paper);border:1px solid var(--line2);border-radius:6px;padding:0 12px;min-height:36px;color:var(--ink)}
+.phone .select{min-height:44px}
+.drop{background:#fff;border:1px solid #b9b9b9;font-size:14px;color:#222;line-height:1.55}
+.drop div{padding:1px 20px}
+.drop div.hl{background:#767676;color:#fff}
+.pick{display:flex;align-items:center;gap:12px;border:1px solid var(--line2);border-radius:8px;padding:9.6px 12px;min-height:56px}
+.pick .tt{flex:1;min-width:0}
+.pick b,.row b{display:block;font:600 14px/1.35 Inter,sans-serif;color:var(--ink)}
+.pick small,.row small{display:block;font-size:12px;line-height:1.45;color:var(--ter)}
+.link{font:600 12px Inter,sans-serif;color:var(--olive);white-space:nowrap}
+.tick{display:flex;gap:7.2px;align-items:flex-start;margin-top:16px;font:600 14px/1.4 Inter,sans-serif;color:var(--ink)}
+.tick i{width:14px;height:14px;flex:0 0 14px;margin-top:3px;border:1px solid var(--ter);border-radius:2px;background:#fff}
+.tick i.on{background:var(--olive);border-color:var(--olive);position:relative}
+.tick i.on::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.callout{margin-top:8px;padding:10.4px 12.8px;border-radius:6px;background:rgba(245,180,0,.12);border:1px solid rgba(245,180,0,.35);color:var(--ink)}
+.callout .btn{margin-top:8px}
+.search.admin{min-height:34px}
+.tick.boxed{border:1px solid var(--line2);border-radius:6px;padding:11.2px 12.8px;gap:9.6px;font-weight:400}
+.tick.boxed small{display:block;font-size:12px;color:var(--ter);margin-top:4px}
+.search{display:flex;align-items:center;gap:7.2px;min-height:44px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line2);padding:0 13.6px;font-size:14px;color:var(--ter);margin-bottom:10px;flex:0 0 auto}
+.search.typed{color:var(--ink);box-shadow:inset 0 0 0 1px var(--olive)}
+.search svg{width:14px;height:14px;flex:0 0 14px;stroke:var(--ter);fill:none;stroke-width:2}
+.search .clr{margin-left:auto;color:var(--ter)}
+.list{margin:0 -24px}
+.phone .list{margin:0 -20px}
+.band{font:700 12px/1.5 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--sec);background:var(--paper);padding:6.4px 24px;border-block:1px solid var(--line)}
+.phone .band{padding-inline:20px}
+.row{display:flex;align-items:center;gap:13.6px;padding:11.2px 24px;border-bottom:1px solid var(--line);min-height:56px}
+.phone .row{padding:10.4px 20px}
+.row .tt{flex:1;min-width:0}
+.row .check{color:var(--olive);font-weight:700;font-size:15px}
+.empty{padding:16px 0;color:var(--sec)}
+.appsel{font-size:14px}
+
+/* markers and the decision page */
+.mk{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;border:0;background:#2f5bd3;color:#fff;font:700 11px Inter,sans-serif;cursor:pointer;margin-left:6px;vertical-align:middle;padding:0 5px;text-transform:none;letter-spacing:0}
+body.differs .same{opacity:.22}
+dialog{margin:auto;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);border-radius:12px;max-width:min(520px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h3{margin-bottom:6px;font-size:15px}
+dialog p{margin-bottom:10px}
+dialog button,.paste button{font:600 13px Inter,sans-serif;padding:6px 14px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg);color:var(--pg-ink);cursor:pointer;margin-right:6px}
+.ask{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;margin-bottom:10px;max-width:900px;scroll-margin-top:120px}
+.ask h3{font-size:14px;margin-bottom:4px}
+.ask .why{margin-bottom:8px;color:var(--pg-soft);font-size:13px}
+.ask [role=radio]{padding:5px 8px;border-radius:6px;cursor:pointer}
+.ask [role=radio][aria-checked=true]{background:var(--pg-rec)}
+.ask.flash{outline:3px solid var(--pg-acc)}
+.paste{max-width:900px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:10px 14px;margin:10px 0 18px}
+.paste code{flex:1 1 240px;min-width:0;font:500 12.5px 'IBM Plex Mono',monospace}
+</style>
+
+<!-- Drawn stand-ins for photos. No real photo of anyone is used on this page. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pic" viewBox="0 0 112 112"><rect width="112" height="112" fill="#9cc3dc"/><rect y="70" width="112" height="42" fill="#5f9a48"/><circle cx="56" cy="46" r="13" fill="#e9c9a8"/><rect x="38" y="60" width="36" height="42" rx="10" fill="#1F5E6B"/><path d="M43 42 q13 -15 26 0 v-3 h-26z" fill="#C9A227"/></symbol>
+</svg>
+
+<div class="wrap">
+<header>
+  <h1>Where are these photos from? A list that works for a whole season</h1>
+  <p>Drawn 2026-11-29 for the coach's photo send and the club's upload. Nothing here is built. Names, games and times are made up, and every photo is a drawn stand-in. Frames are true size (phone 390 wide, computer window 520 wide), so open this page on your phone to judge text and tap size. Blue numbers and tags open a note.</p>
+</header>
+<div class="bar">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="viewrow">View <span class="track" id="dif"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></span></div>
+</div>
+
+<section data-tab="send" data-label="1 · The send window">
+  <h2>The long dropdown becomes one row that says what's picked</h2>
+  <p class="say">The window still picks the game for the coach. The pick now reads as a game with its date and time, and <b>Change</b> opens the list. Everything else in the window stays as it is.</p>
+  <h3 class="sub">Phone</h3>
+  <div class="pair" id="s1p"></div>
+  <h3 class="sub">Computer</h3>
+  <div class="pair" id="s1d"></div>
+</section>
+
+<section data-tab="list" data-label="2 · Choosing" hidden>
+  <h2>Change turns the same window into the season's list</h2>
+  <p class="say">Newest first, under month headings, with games and tournaments mixed by date. One tap picks and returns to the photos. Back returns without changing anything. The photos and the tick are kept either way.</p>
+  <div class="pair" id="s2"></div>
+</section>
+
+<section data-tab="long" data-label="3 · A long season" hidden>
+  <h2>Fifty games, searched or scrolled</h2>
+  <p class="say">The search box stays at the top while the list scrolls. It matches an opponent's name or a tournament's name.</p>
+  <div class="pair" id="s3a"></div>
+  <h3 class="sub">Early in the season, loading, and a failed load</h3>
+  <div class="pair" id="s3b"></div>
+</section>
+
+<section data-tab="club" data-label="4 · The club's upload" hidden>
+  <h2>The club's upload window gets the same row and the same list</h2>
+  <p class="say">It reads the same choices as the coach's window, so it has the same dot and the same long dropdown today. "File them under" stays a dropdown, because a club's team list is short and each entry is one name.</p>
+  <div class="pair" id="s4"></div>
+</section>
+
+<section data-tab="rules" data-label="5 · What changes" hidden>
+  <h2>What the build changes</h2>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Subject</th><th>Today</th><th>After the build</th></tr>
+    <tr><td><b>Older games</b> (fix 1)</td><td>Only the latest 60 are read, cancelled ones included. Opened from an older game, the window picks something else.</td><td>The whole current season is listed. The game you opened from stays picked.</td></tr>
+    <tr><td><b>Earlier seasons</b> (fix 2)</td><td>Tournaments from last season can be listed and accepted.</td><td>Only this season's tournaments are listed, and an earlier one is refused. It uses the same date rule as the team's Tournaments page.</td></tr>
+    <tr><td><b>How a choice reads</b></td><td>"vs Opponent", a dot, the date.</td><td>Name on top, date and time underneath. A tournament's second line says Tournament and its dates.</td></tr>
+    <tr><td><b>The window’s second line</b></td><td>Team and the game’s date.</td><td>Team only. The date and time are in the From row.</td></tr>
+    <tr><td><b>Order</b></td><td>All games, then up to 12 tournaments, then No game.</td><td>No game first, then everything by date, newest first. A tournament sits by its last day, above its own games. No limit of 12.</td></tr>
+    <tr><td><b>Search</b></td><td>None.</td><td>Shown when there are more than 8 games and tournaments. No game stays listed in every search. The × in the box clears it.</td></tr>
+    <tr><td><b>Where the list opens</b></td><td>Wherever the phone or browser puts it.</td><td>At the top. If the picked game is further down, it opens with that game in view.</td></tr>
+    <tr><td><b>While loading</b></td><td>A quick sender can send before the list arrives, and the photos go under No game. A failed load does the same without saying so.</td><td>The window says it is looking, or that it couldn't load. See question A2.</td></tr>
+    <tr><td><b>Unchanged</b></td><td colspan="2">Which game is picked for you. No future games. Cancelled games stay out unless you opened the window from one. Practices aren't listed (question A1). No new emails, nothing newly public, no change to what is stored about a photo.</td></tr>
+  </table></div>
+</section>
+
+<section data-tab="asks" data-label="6 · Asks" hidden>
+  <h2>Two questions for you</h2>
+  <p class="say">The recommended answer is picked. Change either one, then copy the line.</p>
+  <div id="asklist"></div>
+  <div class="paste"><code id="paste"></code><button type="button" id="copy">Copy answers</button></div>
+  <div class="pair" id="s6"></div>
+</section>
+</div>
+
+<dialog id="dlg"><h3 id="dt"></h3><p id="dp"></p><button type="button" id="dgo" hidden></button><button type="button" id="dx">Close</button></dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const TEAM='Kestrel Bay U13 Ospreys';
+const TICK='I took these or may send them. The players in them are from this team; anyone else is in the background, not the subject.';
+const mk=(n,t)=>`<button type="button" class="mk" data-n="${n}" aria-label="Note ${t}">${t}</button>`;
+const tag=(n,k,t)=>`<button type="button" class="tag ${k}" data-n="${n}">${t}</button>`;
+const spec=(cap,inner)=>`<div class="spec"><p class="cap">${cap}</p><div class="desk">${inner}</div></div>`;
+const phone=(inner,mid)=>`<div class="phone${mid?' mid':''}">${inner}</div>`;
+const stage=(inner,tall)=>`<div class="stage"><div class="win${tall?' tall':''}">${inner}</div></div>`;
+const thumbs=`<div class="thumbs same"><div class="thumb"><svg><use href="#pic"/></svg><i>✕</i></div></div>`;
+const addMore=`<div class="same"><span class="btn add">+ Add more photos</span><p class="hint">Up to 20 at a time. Location and camera details are taken out when they arrive.</p></div>`;
+const tick=(on)=>`<div class="tick same"><i class="${on?'on':''}"></i><span>${TICK}</span></div>`;
+const head=(o)=>o.phone
+ ?`<div class="head${o.same?' same':''}"><span class="back">←</span><div class="tt"><p class="eyebrow">Send to the club</p><p class="title">${o.title}</p><p class="identity">${o.sub}</p></div></div>`
+ :`<div class="head${o.same?' same':''}"><div class="tt">${o.back?`<span class="namedback">← ${o.back}</span>`:''}${o.noEyebrow?'':'<p class="eyebrow">Send to the club</p>'}<p class="title">${o.title}</p>${o.sub?`<p class="identity">${o.sub}</p>`:''}</div><span class="x">✕</span></div>`;
+const foot=(off)=>`<div class="foot same"><span class="say2">Sending publishes nothing. Kestrel Bay chooses what shows.</span><div class="btns"><span class="btn">Cancel</span><span class="btn lime${off?' off':''}">Send 1 photo</span></div></div>`;
+const pick=(t,l,act)=>`<div class="pick"><div class="tt"><b>${t}</b><small>${l}</small></div>${act?`<span class="link">${act}</span>`:''}</div>`;
+
+/* the send window */
+const OLDSEL=`<span class="label">From</span><div class="select">vs Cedar Bluff · Fri, Nov 27 <span>▾</span></div>`;
+const OLDHINT=`<p class="hint">Picked for you. Change it to another game, a tournament, or “No game”.</p>`;
+const OLDDROP=`<div class="drop"><div>vs Cedar Bluff · Fri, Nov 27</div><div>vs Port Ellery · Fri, Nov 27</div><div>vs Marlow Heights · Fri, Nov 27</div><div>vs Whitecliff · Fri, Nov 27</div><div>vs Marlow Heights · Fri, Nov 27</div><div>vs Whitecliff · Wed, Nov 25</div><div class="hl">No game</div></div>`;
+const newFrom=(t='vs Cedar Bluff',l='Fri, Nov 27, 8:00 p.m.',act='Change',hint='Picked for you.')=>`<span class="label">From</span>${pick(t,l,act)}${hint?`<p class="hint">${hint}</p>`:''}`;
+const sendWin=(isPhone,from,o={})=>head({phone:isPhone,title:o.title||'Photos from the Cedar Bluff game',sub:o.sub||TEAM+', Fri, Nov 27'})+`<div class="body">${thumbs}${addMore}${from}${tick(o.ticked)}</div>`+foot(!o.canSend);
+
+$('s1p').innerHTML=
+ spec('Today · phone '+tag('today','','today'),phone(sendWin(true,OLDSEL+OLDHINT)))+
+ spec('Proposed · phone '+tag('row','new','new row'),phone(sendWin(true,newFrom(),{sub:TEAM})));
+$('s1d').innerHTML=
+ spec('Today · computer, dropdown open '+tag('today','','today'),stage(sendWin(false,OLDSEL+OLDDROP)))+
+ spec('Proposed · computer '+tag('row','new','new row')+mk('row','1'),stage(sendWin(false,newFrom(),{sub:TEAM})));
+
+/* the list */
+const search=(typed,admin)=>`<div class="search${typed?' typed':''}${admin?' admin':''}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>${typed?`<span>${typed}</span><span class="clr">✕</span>`:'Search opponent or tournament…'}</div>`;
+const row=(t,l,on,m)=>`<div class="row"><div class="tt"><b>${t}${m||''}</b><small>${l}</small></div>${on?'<span class="check" aria-label="Picked">✓</span>':''}</div>`;
+const band=t=>`<div class="band">${t}</div>`;
+const NG=(on,m)=>row('No game','A practice, a team event or anything else',on,m);
+const season=(marks)=>NG(false,marks?mk('nogame','3'):'')+band('November')+
+ row('vs Cedar Bluff','Fri, Nov 27, 8:00 p.m.',true)+
+ row('vs Port Ellery','Fri, Nov 27, 6:30 p.m.')+
+ row('vs Marlow Heights','Fri, Nov 27, 5:00 p.m.',false,marks?mk('time','4'):'')+
+ row('vs Whitecliff','Fri, Nov 27, 2:30 p.m.')+
+ row('vs Marlow Heights','Fri, Nov 27, 11:00 a.m.')+
+ row('vs Whitecliff','Wed, Nov 25, 6:30 p.m.')+
+ row('Kestrel Bay Fall Classic','Tournament, Nov 14–15',false,marks?mk('trip','5'):'')+
+ row('vs Port Ellery','Sun, Nov 15, 1:00 p.m.')+
+ row('vs Cedar Bluff','Sat, Nov 14, 9:00 a.m.');
+const listWin=(isPhone,inner,top)=>head({phone:isPhone,back:isPhone?'':'Back to your photos',title:'Where are these from?',sub:TEAM})+`<div class="body">${top===undefined?search():top}<div class="list">${inner}</div></div>`;
+$('s2').innerHTML=
+ spec('Proposed · phone, the list '+tag('list','new','new view')+mk('list','2'),phone(listWin(true,season(true))))+
+ spec('Proposed · computer, the same window',stage(listWin(false,season(false)),true));
+
+/* long season */
+const sept=band('September')+row('vs Whitecliff','Sat, Sep 19, 11:00 a.m.')+row('vs Marlow Heights','Wed, Sep 16, 6:30 p.m.')+row('vs Port Ellery','Sat, Sep 12, 2:00 p.m.',true,mk('old','6'))+row('Harbourview Labour Day Cup','Tournament, Sep 5–7')+row('vs Cedar Bluff','Mon, Sep 7, 12:00 p.m.')+row('vs Whitecliff','Sun, Sep 6, 3:30 p.m.')+row('vs Marlow Heights','Sat, Sep 5, 9:00 a.m.');
+const results=NG(false)+band('November')+row('vs Marlow Heights','Fri, Nov 27, 5:00 p.m.')+row('vs Marlow Heights','Fri, Nov 27, 11:00 a.m.')+band('October')+row('vs Marlow Heights','Wed, Oct 21, 6:30 p.m.')+band('September')+row('vs Marlow Heights','Wed, Sep 16, 6:30 p.m.')+row('vs Marlow Heights','Sat, Sep 5, 9:00 a.m.');
+$('s3a').innerHTML=
+ spec('Opened from a September game '+tag('old','chg','fix 1'),phone(listWin(true,sept)))+
+ spec('Searching “marlow”'+mk('search','7'),phone(listWin(true,results,search('marlow'))))+
+ spec('Nothing matches',phone(listWin(true,NG(false),search('tigers'))
+   .replace(/<\/div><\/div>$/,'</div><p class="empty">Nothing matches “tigers”.</p></div>')));
+const plain={title:'Photos from your team',sub:TEAM};
+const loading=`<span class="label">From</span><div class="pick"><div class="tt"><small>Loading your games…</small></div></div>`;
+const failed=newFrom('No game','A practice, a team event or anything else','','')+`<div class="callout">Your games couldn’t load. Send now and these go under No game.<br><span class="btn">Try again</span></div>`;
+const early=listWin(true,NG(false)+band('November')+row('vs Cedar Bluff','Fri, Nov 27, 8:00 p.m.',true)+row('vs Whitecliff','Wed, Nov 25, 6:30 p.m.'),'');
+$('s3b').innerHTML=
+ spec('A short list has no search box',phone(early,true))+
+ spec('No games yet this season',phone(sendWin(true,newFrom('No game','A practice, a team event or anything else','','No games or tournaments yet this season.'),plain)))+
+ spec('Still loading '+tag('load','chg','A2'),phone(sendWin(true,loading,{...plain,ticked:true})))+
+ spec('The list couldn’t load '+tag('load','chg','A2'),phone(sendWin(true,failed,{...plain,ticked:true,canSend:true})));
+
+/* club upload */
+const cHead=head({noEyebrow:true,title:'Upload photos'});
+const cBody=(from)=>`<div class="body appsel"><div class="same"><span class="btn" style="width:100%">Choose photos</span><p class="hint">JPG, PNG, WebP or an iPhone photo, up to 20 at a time. Location and camera details are taken out.</p>${thumbs}<span class="label">File them under</span><div class="select">U13 Ospreys <span>▾</span></div><p class="hint">Or pick a rep team and a game or tournament, and they follow that team’s answers.</p></div>${from}<div class="tick boxed same"><i></i><span>${TICK}<small>They wait in To look at, where you say who is in each one.</small></span></div></div><div class="foot same"><div class="btns"><span class="btn">Cancel</span><span class="btn lime off">Upload 1 photo</span></div></div>`;
+$('s4').innerHTML=
+ spec('Today · computer '+tag('today','','today'),stage(cHead+cBody(OLDSEL)))+
+ spec('Proposed · computer '+tag('row','new','new row'),stage(cHead+cBody(newFrom(undefined,undefined,'Change',''))))+
+ spec('Proposed · computer, after Change '+tag('list','new','new view'),stage(head({noEyebrow:true,back:'Back to your photos',title:'Where are these from?',sub:'U13 Ospreys'})+`<div class="body">${search('',true)}<div class="list">${season(false)}</div></div>`,true));
+
+/* the practice option */
+$('s6').innerHTML=spec('A1, answer B · a Practice choice '+tag('prac','new','only if B'),`<div class="phone" style="height:340px">${listWin(true,NG(false)+row('Practice','Filed under today’s date')+band('November')+row('vs Cedar Bluff','Fri, Nov 27, 8:00 p.m.',true),'')}</div>`);
+
+const ASKS=[
+ {id:'A1',t:'Practices',why:'A season can hold 100 practices, so listing each one would bury the games. Today a practice photo is filed under No game.',o:['A · Leave practices out. No game says it covers practices.','B · Add one “Practice” choice under No game, filed under the day it was sent, so the club sees it came from a practice.']},
+ {id:'A2',t:'Sending before the list has loaded',why:'This goes beyond the two fixes you approved. On a weak signal at the field, today’s window can file a game’s photos under No game.',o:['A · Send waits while the list loads. If it fails, the window says so, offers Try again, and still lets the photos go under No game.','B · As today: Send works straight away.']}
+];
+const NOTES={
+ today:['Today, drawn from the shipped window','One dropdown holds every game, then the tournaments, then No game. Two games on the same day against the same opponent read the same.'],
+ row:['The picked game, as a row','The same pick as today, shown as the opponent with its date and time. The whole row is the button; Change is its label. “Picked for you” goes away once the coach has chosen. The date leaves the line under the title, so the window says it once.'],
+ list:['A second view in the same window','No second window opens on top. The search box and month headings are ones the portal already uses. Back, the phone’s back gesture and Escape return to the photos.'],
+ nogame:['No game stays on top','At the bottom of a 50-game list it would be hard to find. Its second line says what it is for.','A1'],
+ time:['The time tells them apart','Two games against Marlow Heights on one day now read 5:00 p.m. and 11:00 a.m.'],
+ trip:['A tournament among the games','It sits by its last day, so it reads just above its own games. Today every tournament sits below every game.'],
+ old:['Fix 1: older games stay','The window opened from the September 12 game. The list opens with it in view and picked, however many games came after.'],
+ search:['Search','Matches the opponent’s or tournament’s name, not dates. Month headings stay, so the date is still easy to read.'],
+ load:['While the list is on its way','Drawn for answer A on the second question. The tick and the photos behave as before.','A2'],
+ prac:['The one extra choice','Not in the main drawings. It would add one row in both windows.','A1']
+};
+const tabs=$('tabs'),secs=[...document.querySelectorAll('section[data-tab]')];
+function show(k){secs.forEach(s=>s.hidden=s.dataset.tab!==k);[...tabs.children].forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));try{localStorage.setItem('pftab',k)}catch(e){}if(location.hash!=='#'+k)try{history.replaceState(null,'','#'+k)}catch(e){}}
+secs.forEach(s=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.dataset.k=s.dataset.tab;b.textContent=s.dataset.label;b.onclick=()=>show(s.dataset.tab);tabs.appendChild(b)});
+const has=k=>secs.some(s=>s.dataset.tab===k);
+let start=location.hash.slice(1);if(!has(start)){try{start=localStorage.getItem('pftab')}catch(e){}}
+show(has(start)?start:'send');
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(has(k))show(k)});
+$('dif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));document.body.classList.toggle('differs',b.dataset.v==='diff')});
+const chosen={};
+function paste(){$('paste').textContent='Photo picker: '+ASKS.map(a=>a.id+' '+'AB'[chosen[a.id]]).join(', ')}
+ASKS.forEach(a=>{chosen[a.id]=0;const d=document.createElement('div');d.className='ask';d.id='ask-'+a.id;d.setAttribute('role','radiogroup');d.setAttribute('aria-label',a.t);
+ d.innerHTML=`<h3>${a.id}: ${a.t}</h3><p class="why">${a.why}</p>`+a.o.map((o,i)=>`<div role="radio" tabindex="0" aria-checked="${i===0}" data-i="${i}">${o}${i===0?' <b>Recommended.</b>':''}</div>`).join('');
+ const set=li=>{chosen[a.id]=+li.dataset.i;d.querySelectorAll('[role=radio]').forEach(x=>x.setAttribute('aria-checked',x===li));paste()};
+ d.addEventListener('click',e=>{const li=e.target.closest('[role=radio]');if(li)set(li)});
+ d.addEventListener('keydown',e=>{const li=e.target.closest('[role=radio]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();set(li)}});
+ $('asklist').appendChild(d)});
+paste();
+$('copy').onclick=()=>{const sel=()=>{const r=document.createRange();r.selectNodeContents($('paste'));getSelection().removeAllRanges();getSelection().addRange(r)};
+ if(navigator.clipboard)navigator.clipboard.writeText($('paste').textContent).then(()=>$('copy').textContent='Copied',sel);else sel()};
+let goTo=null;
+document.addEventListener('click',e=>{const m=e.target.closest('[data-n]');if(!m)return;const n=NOTES[m.dataset.n];if(!n)return;$('dt').textContent=n[0];$('dp').textContent=n[1];goTo=n[2]||null;$('dgo').hidden=!goTo;$('dgo').textContent=goTo?'Go to question '+goTo:'';$('dlg').showModal()});
+$('dx').onclick=()=>$('dlg').close();
+$('dgo').onclick=()=>{$('dlg').close();show('asks');const el=$('ask-'+goTo);el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)};
+</script>

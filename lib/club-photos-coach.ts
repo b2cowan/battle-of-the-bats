@@ -6,9 +6,12 @@ import {
   savePhotoFile, type PhotoPlace,
 } from './club-photos';
 import {
-  PHOTO_NO_GAME, PHOTO_SEND_MAX, PHOTO_SENDER_TICK_VERSION, type CoachPhotoChip, type CoachPhotoEventKind, type PhotoFromOption,
+  PHOTO_NO_GAME, PHOTO_NO_GAME_OPTION, PHOTO_SEND_MAX, PHOTO_SENDER_TICK_VERSION, fromDay, type CoachPhotoChip,
+  type CoachPhotoEventKind, type PhotoFromOption,
 } from './club-photo-words';
 import { COACH_GAME_EVENT_TYPES } from './coach-tournament-games';
+import { resolveSeasonFloor } from './rep-tournament-game-mirror';
+import { tournamentReachesSeason } from './tournament-game-mirror';
 import { coachChipFor } from './club-photos-coach-chip';
 import { getActiveTeamMembership } from './coach-membership';
 import { addCalendarDays, orgDayKey, tournamentToday } from './timezone';
@@ -201,70 +204,83 @@ async function tournamentDates(registrationIds: string[]): Promise<Map<string, {
   return out;
 }
 
+/** The team's working season: its id, and when it was made (where its tournaments start counting). */
+export interface PhotoSeason { id: string; createdAt: string | null }
+
+/** A tournament of this season, by the Tournaments page's own boundary (lib/rep-tournament-season-scope.ts, owner
+ *  2026-09-12), so a photo can't be filed under last season's weekend. */
+const reachesSeason = (t: { start_date: string | null; end_date: string | null }, floor: string | null): boolean =>
+  tournamentReachesSeason({ startDate: t.start_date, endDate: t.end_date }, floor);
+
 /**
- * The season's games up to today (newest first) and the team's tournament entries that have started, plus "No game". The
- * pick a door opens with: the game or tournament it was opened from, else today's game or the latest in the past 7 days,
- * else "No game" (owner 2026-11-27, 3D call 6).
+ * "No game", then every one of the season's games up to today and every one of its tournaments that has started, mixed by
+ * date, newest first (a tournament stands on its last day, above its own games). No cap: a long season lists whole, so
+ * the game a door was opened from is always there. The pick a door opens with: the game or tournament it was opened from,
+ * else today's game or the latest in the past 7 days, else "No game" (owner 2026-11-27, 3D call 6). A door whose game or
+ * tournament isn't offered opens on "No game", never on some other game.
  */
 export async function photoFromOptions(
-  orgId: string, teamId: string, programYearId: string,
+  orgId: string, teamId: string, season: PhotoSeason,
   opened?: { game?: string; trip?: string },
 ): Promise<{ options: PhotoFromOption[]; picked: string }> {
   const today = tournamentToday();
   const endOfToday = `${addCalendarDays(today, 1)}T12:00:00Z`; // a game later today still counts (UTC is ahead of Toronto)
-  const [{ data: games, error: gameError }, { data: trips, error: tripError }] = await Promise.all([
+  const [{ data: games, error: gameError }, { data: trips, error: tripError }, floor] = await Promise.all([
     supabaseAdmin
       .from('rep_team_events')
       .select('id, opponent, starts_at, status')
       .eq('org_id', orgId)
       .eq('team_id', teamId)
-      .eq('program_year_id', programYearId)
+      .eq('program_year_id', season.id)
       .in('event_type', COACH_GAME_EVENT_TYPES)
       .lte('starts_at', endOfToday)
-      .order('starts_at', { ascending: false })
-      .limit(60),
+      .order('starts_at', { ascending: false }),
     supabaseAdmin
       .from('rep_team_tournament_registrations')
       .select('id, tournament_team_id, teams:tournament_team_id(tournaments(name, start_date, end_date))')
       .eq('org_id', orgId)
       .eq('rep_team_id', teamId),
+    resolveSeasonFloor(teamId, season.id, season.createdAt),
   ]);
   if (gameError) throw gameError;
   if (tripError) throw tripError;
 
   const options: PhotoFromOption[] = [];
-  const startedAt = new Map<string, number>();
   for (const g of (games ?? []) as Array<{ id: string; opponent: string | null; starts_at: string; status: string | null }>) {
     const fromDoor = g.id === opened?.game;
     if (g.status === 'cancelled' && !fromDoor) continue;
     const on = orgDayKey(g.starts_at);
-    if (on > today && !fromDoor) continue;
-    startedAt.set(`game:${g.id}`, new Date(g.starts_at).getTime());
-    options.push({ value: `game:${g.id}`, kind: 'game', label: gameLabel(g.opponent), opponent: g.opponent?.trim() || null, on, endOn: null });
+    if (on > today) continue; // a send under a later day is refused (resolveFrom), whichever door asked
+    options.push({
+      value: `game:${g.id}`, kind: 'game', label: gameLabel(g.opponent), opponent: g.opponent?.trim() || null, on, endOn: null,
+      at: g.starts_at,
+    });
   }
   type TripRow = { id: string; tournament_team_id: string; teams: { tournaments: { name: string | null; start_date: string | null; end_date: string | null } | null } | null };
-  const tripRows = ((trips ?? []) as unknown as TripRow[])
-    .filter(t => t.teams?.tournaments && ((t.teams.tournaments.start_date ?? '9999') <= today || t.tournament_team_id === opened?.trip))
-    .sort((a, b) => (b.teams!.tournaments!.start_date ?? '').localeCompare(a.teams!.tournaments!.start_date ?? ''));
-  // The twelve newest, and always the one the door was opened from.
-  const shownTrips = tripRows.slice(0, 12);
-  const doorTrip = tripRows.find(t => t.tournament_team_id === opened?.trip);
-  if (doorTrip && !shownTrips.includes(doorTrip)) shownTrips.push(doorTrip);
-  for (const t of shownTrips) {
-    const tour = t.teams!.tournaments!;
-    options.push({ value: `trip:${t.tournament_team_id}`, kind: 'tournament', label: tripLabel(tour.name), opponent: null, on: tour.start_date, endOn: tour.end_date });
+  for (const t of (trips ?? []) as unknown as TripRow[]) {
+    const tour = t.teams?.tournaments;
+    if (!tour || !reachesSeason(tour, floor)) continue;
+    if ((tour.start_date ?? '9999') > today && t.tournament_team_id !== opened?.trip) continue;
+    options.push({
+      value: `trip:${t.tournament_team_id}`, kind: 'tournament', label: tripLabel(tour.name), opponent: null,
+      on: tour.start_date, endOn: tour.end_date, at: null,
+    });
   }
-  options.push({ value: 'none', kind: 'none', label: PHOTO_NO_GAME, opponent: null, on: null, endOn: null });
+  options.sort((a, b) => fromDay(b).localeCompare(fromDay(a))
+    || Number(b.kind === 'tournament') - Number(a.kind === 'tournament')
+    || (b.at ? Date.parse(b.at) : 0) - (a.at ? Date.parse(a.at) : 0));
+  options.unshift(PHOTO_NO_GAME_OPTION);
 
   let picked = 'none';
-  if (opened?.game && options.some(o => o.value === `game:${opened.game}`)) picked = `game:${opened.game}`;
-  else if (opened?.trip && options.some(o => o.value === `trip:${opened.trip}`)) picked = `trip:${opened.trip}`;
-  else {
+  const door = opened?.game ? `game:${opened.game}` : opened?.trip ? `trip:${opened.trip}` : null;
+  if (door) {
+    if (options.some(o => o.value === door)) picked = door;
+  } else {
     // The latest game already under way in the past 7 days (photos come from a game that has started), else today's.
     const weekAgo = addCalendarDays(today, -7);
     const now = Date.now();
     const recentGames = options.filter(o => o.kind === 'game' && o.on && o.on >= weekAgo);
-    const recent = recentGames.find(o => (startedAt.get(o.value) ?? Infinity) <= now) ?? recentGames.find(o => o.on === today);
+    const recent = recentGames.find(o => !!o.at && Date.parse(o.at) <= now) ?? recentGames.find(o => o.on === today);
     if (recent) picked = recent.value;
   }
   return { options, picked };
@@ -272,7 +288,7 @@ export async function photoFromOptions(
 
 /** Resolve a "From" value to what is stored on the photo; null when it is not this team's this season. */
 export async function resolveFrom(
-  orgId: string, teamId: string, programYearId: string, from: string,
+  orgId: string, teamId: string, season: PhotoSeason, from: string,
 ): Promise<{ repTeamEventId: string | null; registrationId: string | null; label: string; on: string } | null> {
   const today = tournamentToday();
   if (from === 'none') return { repTeamEventId: null, registrationId: null, label: PHOTO_NO_GAME, on: today };
@@ -282,19 +298,22 @@ export async function resolveFrom(
     const { data } = await supabaseAdmin
       .from('rep_team_events')
       .select('id, opponent, starts_at, event_type')
-      .eq('id', id).eq('org_id', orgId).eq('team_id', teamId).eq('program_year_id', programYearId)
+      .eq('id', id).eq('org_id', orgId).eq('team_id', teamId).eq('program_year_id', season.id)
       .maybeSingle<{ id: string; opponent: string | null; starts_at: string; event_type: string }>();
     if (!data || !COACH_GAME_EVENT_TYPES.includes(data.event_type) || orgDayKey(data.starts_at) > today) return null;
     return { repTeamEventId: data.id, registrationId: null, label: gameLabel(data.opponent), on: orgDayKey(data.starts_at) };
   }
   if (kind === 'trip') {
-    const { data } = await supabaseAdmin
-      .from('rep_team_tournament_registrations')
-      .select('id, teams:tournament_team_id(tournaments(name, start_date))')
-      .eq('org_id', orgId).eq('rep_team_id', teamId).eq('tournament_team_id', id)
-      .maybeSingle<{ id: string; teams: { tournaments: { name: string | null; start_date: string | null } | null } | null }>();
-    if (!data?.teams?.tournaments) return null;
-    const tour = data.teams.tournaments;
+    const [{ data }, floor] = await Promise.all([
+      supabaseAdmin
+        .from('rep_team_tournament_registrations')
+        .select('id, teams:tournament_team_id(tournaments(name, start_date, end_date))')
+        .eq('org_id', orgId).eq('rep_team_id', teamId).eq('tournament_team_id', id)
+        .maybeSingle<{ id: string; teams: { tournaments: { name: string | null; start_date: string | null; end_date: string | null } | null } | null }>(),
+      resolveSeasonFloor(teamId, season.id, season.createdAt),
+    ]);
+    const tour = data?.teams?.tournaments;
+    if (!data || !tour || !reachesSeason(tour, floor)) return null;
     return { repTeamEventId: null, registrationId: data.id, label: tripLabel(tour.name), on: tour.start_date ?? today };
   }
   return null;
@@ -335,7 +354,7 @@ async function recordFullShelf(orgId: string, teamId: string, userId: string, st
  * written with the same id, and a failed row removes the file. Waiting for the club; nothing public.
  */
 export async function sendTeamPhoto(input: {
-  orgId: string; teamId: string; programYearId: string; userId: string;
+  orgId: string; teamId: string; programYearId: string; programYearCreatedAt: string | null; userId: string;
   from: string; bytes: ArrayBuffer; stillToGo: number;
   /** The window's own id for this photo (a uuid), kept across Try again: a photo that arrived but whose answer was lost
    *  is answered "sent" again, never stored twice. It becomes the photo's id, so the stored name is still ours. */
@@ -346,7 +365,7 @@ export async function sendTeamPhoto(input: {
   const [already, count, filed, staff] = await Promise.all([
     supabaseAdmin.from('photos').select('org_id, team_id').eq('id', input.clientKey).maybeSingle<{ org_id: string; team_id: string | null }>(),
     countKeptPhotos(input.orgId).catch(() => null),
-    resolveFrom(input.orgId, input.teamId, input.programYearId, input.from),
+    resolveFrom(input.orgId, input.teamId, { id: input.programYearId, createdAt: input.programYearCreatedAt }, input.from),
     // The sender's staff place, through the one membership module (kept on the photo; SET NULL when they leave).
     getActiveTeamMembership(input.orgId, input.teamId, input.userId).catch(() => null),
   ]);

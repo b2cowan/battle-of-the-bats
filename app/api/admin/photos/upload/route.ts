@@ -8,7 +8,7 @@ import { COACH_PHOTO_WORDS, PHOTO_SEND_MAX_BYTES } from '@/lib/club-photo-words'
 /**
  * The club's own photos (Session 3E; the Stage 3 drawing's tab 6, k6, tab 10).
  *
- * GET  ?teamId — the team's "From" choices (its games so far this season, its tournaments, "No game").
+ * GET  ?teamId — the team's "From" choices ("No game", then this season's games so far and its tournaments).
  * POST         — ONE photo (multipart: `file`, `key`, `team` = "none" or a team id, `from`, `tick`). Under no team it needs the
  *                "nobody can be recognized" tick (MUST-FIX 5) and is kept at once; under a team the sender's tick, and it waits in
  *                To look at for the club to say who is in it. One per request, the coach's send's limits.
@@ -20,7 +20,7 @@ export const GET = withObservability(async (req: Request) => {
   if (door.error) return door.error;
   const team = (await clubPhotoTeams(door.ctx.org.id)).find(t => t.id === new URL(req.url).searchParams.get('teamId'));
   if (!team) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  return NextResponse.json(await photoFromOptions(door.ctx.org.id, team.id, team.programYearId));
+  return NextResponse.json(await photoFromOptions(door.ctx.org.id, team.id, { id: team.programYearId, createdAt: team.programYearCreatedAt }));
 }, { route: '/api/admin/photos/upload' });
 
 export const POST = withObservability(async (req: Request) => {

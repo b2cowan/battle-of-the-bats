@@ -14,6 +14,7 @@
 
 import { joinWithAnd, pluralize, possessive } from './utils';
 import { formatEventDateRange, formatShortWeekdayDate, formatStoredDate } from './timezone';
+import { dayAndClockWords } from './calendar-recipe';
 
 /** The question's version. Stored with every answer. 2026-11-28: the tryout note says "while the team is being picked" (T1),
  *  and the roster question "Copy the question" sends joined the stored words (A7). */
@@ -175,17 +176,51 @@ export interface PhotoFromOption {
   kind: CoachPhotoEventKind;
   /** Name-free label stored on the photo ("Whitecliff game", "Fall Classic"). */
   label: string;
-  /** The opponent, for the select ("vs Whitecliff"); null for a tournament. */
+  /** The opponent, for the choice's title ("vs Whitecliff"); null for a tournament. */
   opponent: string | null;
   on: string | null;
   endOn: string | null;
+  /** A game's start (an instant): the time is what tells two games of one day apart. Null otherwise. */
+  at: string | null;
 }
 
-/** "vs Whitecliff · Wed, Nov 25" / "Fall Classic · Nov 14–15" / "No game", for the From list. */
-export function fromText(o: PhotoFromOption): string {
+export const PHOTO_NO_GAME_OPTION: PhotoFromOption = {
+  value: 'none', kind: 'none', label: PHOTO_NO_GAME, opponent: null, on: null, endOn: null, at: null,
+};
+
+/** More games and tournaments than this and the From list carries a search box. */
+export const PHOTO_FROM_SEARCH_OVER = 8;
+
+/** The From row and its list, the same in the coach's send and the club's upload (owner 2026-11-29). */
+export const PHOTO_FROM_WORDS = {
+  label: 'From',
+  change: 'Change',
+  listTitle: 'Where are these from?',
+  search: 'Search opponent or tournament',
+  noMatch: (q: string) => `Nothing matches “${q}”.`,
+  picked: 'Picked',
+  pickedForYou: 'Picked for you.',
+  noEvents: 'No games or tournaments yet this season.',
+  noGameLine: 'A practice, a team event or anything else',
+  tryAgain: 'Try again',
+} as const;
+
+/** A From choice's first line: "vs Whitecliff" / "Fall Classic" / "No game". */
+export function fromTitle(o: PhotoFromOption): string {
   if (o.kind === 'none') return PHOTO_NO_GAME;
-  // dot-join-ok: one choice in a select, two items at most, as tab 5 draws it ("vs Whitecliff · Wed, Nov 25").
-  return [o.kind === 'game' && o.opponent ? `vs ${o.opponent}` : o.label, photoEventDate(o.kind, o.on, o.endOn)].filter(Boolean).join(' · ');
+  return o.kind === 'game' && o.opponent ? `vs ${o.opponent}` : o.label;
+}
+
+/** The day a choice stands on in the list (a tournament's last), or '' with no date: the list's order and its months. */
+export const fromDay = (o: PhotoFromOption): string => (o.kind === 'tournament' ? o.endOn ?? o.on : o.on) ?? '';
+
+/** A From choice's second line: "Wed, Nov 25, 6:30 p.m." / "Tournament, Nov 14–15" / what "No game" is for. */
+export function fromLine(o: PhotoFromOption): string {
+  if (o.kind === 'none') return PHOTO_FROM_WORDS.noGameLine;
+  if (o.kind === 'game' && o.at) return dayAndClockWords(o.at);
+  const date = photoEventDate(o.kind, o.on, o.endOn);
+  if (o.kind === 'tournament') return date ? `Tournament, ${date}` : 'Tournament';
+  return date ?? '';
 }
 
 /** A photo on the site, named by its place: "The banner" or "U13 Ospreys team photo" (the club's screens, our staff's door
@@ -245,8 +280,9 @@ export const COACH_PHOTO_WORDS = {
   addHint: `Up to ${PHOTO_SEND_MAX} at a time. Location and camera details are taken out when they arrive.`,
   tooMany: `Only ${PHOTO_SEND_MAX} can go at a time. The rest weren’t added.`,
   remove: 'Remove',
-  fromLabel: 'From',
-  fromHint: 'Picked for you. Change it to another game, a tournament, or “No game”.',
+  fromBack: 'Your photos',
+  fromLoading: 'Loading your games…',
+  fromFailed: 'Your games couldn’t load. Send now and these go under No game.',
   footHint: (club: string) => `Sending publishes nothing. ${club} chooses what shows.`,
   cancel: 'Cancel',
   send: (n: number) => `Send ${photos(n)}`,
@@ -550,7 +586,8 @@ export const CLUB_PHOTO_WORDS = {
   fileUnder: 'File them under',
   fileUnderHint: 'Or pick a rep team and a game or tournament, and they follow that team’s answers.',
   noTeamOption: 'No team',
-  fromLabel: 'From',
+  fromLoading: 'Loading the team’s games…',
+  fromFailed: 'The team’s games couldn’t load. Upload now and these go under No game.',
   noOneSmall: 'A field, the clubhouse, a crowd from behind. Required for photos under no team.',
   teamUploadSmall: 'They wait in To look at, where you say who is in each one.',
   upload: (n: number) => (n === 0 ? 'Upload photos' : `Upload ${photos(n)}`),

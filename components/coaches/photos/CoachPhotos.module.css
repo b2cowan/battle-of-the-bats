@@ -28,7 +28,6 @@
   border: 1px solid var(--home-line-strong, rgba(0,0,0,0.12));
 }
 .addMore { width: 100%; justify-content: center; min-height: 44px; margin-top: 0.75rem; }
-.from { margin-top: 1rem; }
 .tick { align-items: flex-start; margin-top: 1rem; line-height: 1.4; }
 .tick input { margin-top: 0.2rem; }
 .footHint { font-size: var(--type-support); color: var(--text-tertiary); }

@@ -2442,9 +2442,10 @@ const orgHelp: HelpPageContent = {
       keywords: [
         'photos', 'photo', 'club photos', 'pictures', 'to look at', 'choose this photo', 'pass on this one', 'pass on all', 'keep it for later',
         'who is in it', 'untick', 'on the site', 'held', 'kept', 'passed on', 'upload photos', 'no team', 'news and photos', 'photo storage full',
-        '2,000 photos', 'clears', 'team photo', 'coach photos', 'sent by', 'who can see photo answers',
+        '2,000 photos', 'clears', 'team photo', 'coach photos', 'sent by', 'who can see photo answers', 'photo from', 'wrong game',
+        'change the game', 'no game',
       ],
-      searchText: 'photos on your club’s site public site photos tab to look at answers on the site rep coaches send photos from their phones nothing shows until you choose it a photo shows only while everyone in it has said yes 2,000 photos kept storage full new photos can’t come in until some are removed photos showing are never removed choose this photo choose pass on this one pass on all from this game who is in it everyone on the team counts untick a player who isn’t in the photo your name and the time are kept label a team photo a win a tournament trip a club event keep it for later upload photos file them under no team nobody can be recognized jpg png webp iphone location and camera details are taken out up to 20 at a time owners admins news and photos rep coach sees every team’s answers add an email for families’ questions someone else has just dealt with this photo',
+      searchText: 'photos on your club’s site public site photos tab to look at answers on the site rep coaches send photos from their phones nothing shows until you choose it a photo shows only while everyone in it has said yes 2,000 photos kept storage full new photos can’t come in until some are removed photos showing are never removed choose this photo choose pass on this one pass on all from this game who is in it everyone on the team counts untick a player who isn’t in the photo your name and the time are kept label a team photo a win a tournament trip a club event keep it for later upload photos file them under no team nobody can be recognized from change pick another game or tournament from this season search opponent no game jpg png webp iphone location and camera details are taken out up to 20 at a time owners admins news and photos rep coach sees every team’s answers add an email for families’ questions someone else has just dealt with this photo',
       content: (
         <>
           <p>When your site can show photos, <strong>Public site</strong> has a second tab, <strong>Photos</strong>: what your rep coaches send, what your club uploads, and each family&rsquo;s answer. Sending or uploading a photo publishes nothing.</p>
@@ -2505,7 +2506,8 @@ const orgHelp: HelpPageContent = {
             <>
               <HelpSteps>
                 <li>Press <strong>Upload photos</strong>, then <strong>Choose photos</strong>: JPG, PNG, WebP or an iPhone photo, up to 20 at a time. Location and camera details are taken out.</li>
-                <li>Pick <strong>File them under</strong>: <strong>No team</strong>, or a rep team and its game or tournament.</li>
+                <li>Pick <strong>File them under</strong>: <strong>No team</strong>, or a rep team.</li>
+                <li>For a team, <strong>From</strong> shows the game or tournament picked for you, or <strong>No game</strong>. Press <strong>Change</strong> to pick another from this season; a longer list has a search for the opponent or tournament.</li>
                 <li>Tick the box, then press <strong>Upload</strong>.</li>
               </HelpSteps>
               <p><strong>No team</strong> is only for a photo where nobody can be recognized: a field, the clubhouse, a crowd from behind. It&rsquo;s kept at once. A team photo waits in <strong>To look at</strong>, where you say who is in it.</p>
