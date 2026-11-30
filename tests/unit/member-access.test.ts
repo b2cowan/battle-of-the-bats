@@ -130,6 +130,61 @@ describe('describeAccessChange — the J10-020 email says exactly what changed',
     ), []);
   });
 
+  // Club Website Stage 3, 3F (owner ruling A): News and Photos keeps the Photos tab open under Public site.
+  it('Public site off with News and Photos kept: the site editor is gone and Photos stays', () => {
+    const lines = describeAccessChange(
+      { role: 'admin', capabilities: null },
+      { role: 'admin', capabilities: { module_public_site: false } },
+      club,
+      { photosOn: true },
+    );
+    assert.deepEqual(lines, ['You can no longer open the site editor. You can still open Photos, under Public site.']);
+  });
+
+  it('other programs lost beside Public site are still named, and Public site is not', () => {
+    const lines = describeAccessChange(
+      { role: 'admin', capabilities: null },
+      { role: 'admin', capabilities: { module_public_site: false, module_accounting: false } },
+      club,
+      { photosOn: true },
+    );
+    assert.deepEqual(lines, [
+      'You can no longer open Accounting.',
+      'You can no longer open the site editor. You can still open Photos, under Public site.',
+    ]);
+  });
+
+  it('Public site off and News and Photos also off: the plain line', () => {
+    const lines = describeAccessChange(
+      { role: 'admin', capabilities: null },
+      { role: 'admin', capabilities: { module_public_site: false, news_photos: false } },
+      club,
+      { photosOn: true },
+    );
+    assert.deepEqual(lines, ['You can no longer open Public site.']);
+  });
+
+  it('Public site off while the club’s photos are off: the plain line (no Photos door to promise)', () => {
+    const off = { role: 'admin' as const, capabilities: { module_public_site: false } };
+    assert.deepEqual(describeAccessChange({ role: 'admin', capabilities: null }, off, club, { photosOn: false }), ['You can no longer open Public site.']);
+    assert.deepEqual(describeAccessChange({ role: 'admin', capabilities: null }, off, club), ['You can no longer open Public site.']);
+  });
+
+  it('Public site unchanged: News and Photos alone adds no line about Photos', () => {
+    assert.deepEqual(describeAccessChange(
+      { role: 'admin', capabilities: null },
+      { role: 'admin', capabilities: { news_photos: false } },
+      club,
+      { photosOn: true },
+    ), []);
+    assert.deepEqual(describeAccessChange(
+      { role: 'admin', capabilities: null },
+      { role: 'admin', capabilities: { module_accounting: false } },
+      club,
+      { photosOn: true },
+    ), ['You can no longer open Accounting.']);
+  });
+
   it('on a plan without a program, granting it changes nothing the person can open', () => {
     assert.deepEqual(describeAccessChange(
       { role: 'staff', capabilities: null },

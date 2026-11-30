@@ -2,6 +2,7 @@ import { hasCapability, ROLE_DEFAULTS, type Capability } from './roles';
 import { volunteerJobOf } from './volunteer-jobs';
 import { VOLUNTEER_OPENS } from './volunteer-words';
 import { hasModuleEntitlement, isTournamentOnlyWorkspace, planCarriesModule, type EntitlementOrg } from './module-entitlements';
+import { opensClubPhotos } from './club-photos-access';
 import type { OrgRole } from './types';
 
 /**
@@ -142,6 +143,11 @@ export function describeAccessChange(
   before: MemberAccessInput,
   after: MemberAccessInput,
   org: EntitlementOrg,
+  /**
+   * `photosOn` is the server's photo switch (`clubPhotosOn()`, an env var the browser never sees). Only the member route passes
+   * it; the Members window reads this for whether an email goes at all, which the switch never changes.
+   */
+  opts: { photosOn?: boolean } = {},
 ): string[] {
   const lines: string[] = [];
   if (before.role !== after.role) {
@@ -151,10 +157,23 @@ export function describeAccessChange(
   const now = whatTheyCanOpen(after, org);
   const gained = now.filter(r => r.canOpen && !was.get(r.module)).map(r => r.label);
   const lost = now.filter(r => !r.canOpen && was.get(r.module)).map(r => r.label);
+  // Public site off, News and Photos still held: the person still opens Photos, under Public site (lib/club-photos-access.ts),
+  // so "no longer open Public site" would be untrue. Words only; who opens what is unchanged.
+  const publicSiteLost = lost.includes(PUBLIC_SITE_LABEL);
+  const photosStay = publicSiteLost && opts.photosOn === true && opensClubPhotos(after, org);
+  const photosStillOpen = photosStay && opensClubPhotos(before, org);
+  const lostLabels = photosStay ? lost.filter(l => l !== PUBLIC_SITE_LABEL) : lost;
   if (gained.length) lines.push(`You can now open ${listOf(gained)}.`);
-  if (lost.length) lines.push(`You can no longer open ${listOf(lost)}.`);
+  if (lostLabels.length) lines.push(`You can no longer open ${listOf(lostLabels)}.`);
+  if (photosStay) {
+    lines.push(photosStillOpen
+      ? 'You can no longer open the site editor. You can still open Photos, under Public site.'
+      : 'You can no longer open the site editor. You can now open Photos, under Public site.');
+  }
   return lines;
 }
+
+const PUBLIC_SITE_LABEL = MEMBER_PROGRAMS.find(p => p.module === 'module_public_site')!.label;
 
 function listOf(items: string[]): string {
   if (items.length <= 1) return items.join('');

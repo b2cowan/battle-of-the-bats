@@ -67,8 +67,12 @@ describe('B2 · the one waiting count', () => {
     const hub = readCode(HUB);
     assert.match(hub, /const waiting = briefProgramCount\(brief, p\.key\);/);
     // Any program with a waiting count wears the pill (one with no count answers 0), the House league card included.
-    assert.match(hub, /const chip = waiting > 0\n/);
+    assert.match(hub, /const count = waiting > 0\n/);
     assert.match(hub, /aria-label=\{`\$\{waiting\} waiting`\}>\{kitCountText\(waiting\)\}<\/span>/);
+    // 3F (owner 2026-11-29): the Public site card wears Online / Offline AND the count — the count no longer replaces the chip,
+    // and it rides in the same title group, chip first. Only the Public site card has the chip; the count is every card's.
+    assert.match(hub, /\{p\.key === 'public-site' && <CoachChip tone=\{currentOrg\.isPublic \? 'good' : 'warn'\}>\{currentOrg\.isPublic \? 'Online' : 'Offline'\}<\/CoachChip>\}\s*\{count\}/);
+    assert.ok(!/waiting > 0\s*\?[^;]*:\s*p\.key === 'public-site'/.test(hub), 'the count must not replace the Online / Offline chip');
   });
 
   it('the kit count: the real number to 99, then 99+', () => {

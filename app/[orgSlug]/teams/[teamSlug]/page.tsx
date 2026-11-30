@@ -26,6 +26,8 @@ import { sportLabel } from '@/lib/sports';
 import { shareCardPath, sportsTeamJsonLd, teamCard, TEAM_DESCRIPTION_FALLBACK } from '@/lib/club-share';
 import { getPublicTeamCoaches } from '@/lib/club-team-coaches';
 import PublicSectionHead from '@/components/public/PublicSectionHead';
+import { photoShowingOn, photoSrc } from '@/lib/club-photos';
+import { PUBLIC_PHOTO_WORDS as PW } from '@/lib/club-photo-words';
 
 /** Where the club's pages live, for the team's description to search engines (the sitemap's own base). */
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.fieldlogichq.ca';
@@ -83,7 +85,9 @@ export default async function TeamPublicPage({
   // cancelled-club check the feed made, so a cancelled club's Public link schedule kept showing here (D07, S6D-09).
   // The visibility check still runs first, off the already-loaded team row, so a team that never turned Public link on
   // pays no extra query on a page that gets public traffic.
-  const [publicSchedule, siteContent, tryout, coaches] = await Promise.all([
+  // The season under the name is the team's live one; an archived team has none.
+  const liveYear = team.isArchived ? null : liveSeasonOf(programYears);
+  const [publicSchedule, siteContent, tryout, coaches, teamPhotoId] = await Promise.all([
     getPublicTeamSchedule({ org, team }),
     // The club's public contact (the Public Site editor's), for the quiet tryout sentence — never the org row (F09).
     getClubSiteContent(org.id),
@@ -95,6 +99,9 @@ export default async function TeamPublicPage({
     // season (owner ruling 2026-10-22): between seasons a team opens only to its closed-season page, where a coach could
     // not switch their name off, so no name stands on a page nobody is tending.
     !team.isArchived && liveSeasonOf(programYears) ? getPublicTeamCoaches(org.id, team.id, org.coachNamesPolicy).catch(() => []) : Promise.resolve([]),
+    // The team photo (Stage 3 Pass 2, F1/F3): the live season's one, only while THE ONE PHOTO RULE says yes (lib/club-photos.ts);
+    // otherwise absent, never a grey box. A failed read is no photo.
+    liveYear ? photoShowingOn(org.id, { place: 'team_page', teamId: team.id, programYearId: liveYear.id }).catch(() => null) : Promise.resolve(null),
   ]);
   // The club's own tournament's games open this team's tournament page (club round C6): entry id → its address here.
   const tournamentLinks = publicSchedule
@@ -102,20 +109,33 @@ export default async function TeamPublicPage({
       .map(([id, path]) => [id, href(path)]))
     : {};
   const daysLine = tryoutDaysLine(tryout?.standing.upcoming ?? []);
-  // The season under the name is the team's live one; an archived team has none.
-  const liveYear = team.isArchived ? null : liveSeasonOf(programYears);
   const meta = teamMetaLine(team.division, liveYear?.year);
   const about = team.description?.trim() || null;
   const email = siteContent?.contactEmail?.trim() || null;
   // End state 3: a part with nothing to show is absent. No Past seasons (DC-07: a door to an old season would be a new
   // look-back surface). Coaches only when a coach switched their name on (4c-2 Part B).
+  // D2: the parent's line quotes the club's families' email, so no email means no photo (the rule already says so).
+  const photoId = email ? teamPhotoId : null;
   const teamParts = teamPageParts({
+    photo: !!photoId,
     archived: team.isArchived, tryoutOpen: !!openYear, schedule: teamScheduleShows(publicSchedule), about: !!about, coaches: coaches.length > 0,
   });
 
   // The parts in the phone's order, which is also the reading order; at a desk the schedule takes the left column and
   // the rest stand beside it (TeamPage.module.css grid areas) — the layout moves them, never the order a reader hears.
   const body = teamParts.map(part => {
+    if (part === 'photo' && photoId && email) return (
+      // F1: under the name on a phone, the top of the side column at a desk. Alt text is the place's own, never a name; the
+      // address checks the rule again on every request and answers "not found" the moment it may not show.
+      <figure key={part} className={styles.photo}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- a club photo never goes through the image optimizer (it would keep a copy) */}
+        <img src={photoSrc(photoId)} alt={PW.teamPhotoAlt} className={styles.photoImg} decoding="async" />
+        <figcaption className={styles.photoAsk}>
+          {PW.takeDownAsk(org.name)}{' '}
+          <a href={`mailto:${email}?subject=${encodeURIComponent(PW.takeDownSubject(team.name))}`}><b>{email}</b></a>
+        </figcaption>
+      </figure>
+    );
     if (part === 'concluded') return (
       <div key={part} className={kit.list}>
         <p className={kit.cardText}>This program has concluded.</p>
@@ -212,7 +232,9 @@ export default async function TeamPublicPage({
 
       {/* With a schedule, the shared split from 1,024 px (PublicParts `.cols`): the schedule down the main column, the rest
           beside it. Without one, one column — never an empty main column (a team with no games yet). */}
-      {teamParts.includes('schedule') ? <div className={`${parts.cols} ${styles.withSchedule}`}>{body}</div> : body}
+      {teamParts.includes('schedule')
+        ? <div className={`${parts.cols} ${styles.withSchedule}${photoId ? ` ${styles.withPhoto}` : ''}`}>{body}</div>
+        : body}
     </PublicPage>
   );
 }

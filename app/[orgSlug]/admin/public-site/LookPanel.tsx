@@ -9,7 +9,8 @@
  *            lib/logo-colours.ts), then the nine presets, then the club's own two colours. Under them, the colours in
  *            words: who reads what, and when the platform darkened the colour so families can read it.
  *   Type     A4 three looks named for what they look like, each showing the club's own name in its faces.
- *   Banner   upload · remove; says phones leave it out.
+ *   Banner   upload · remove; says phones leave it out. With the photo switch on (the brief says so), ShelfBanner instead:
+ *            choose from Photos · upload into Photos · remove, on computers and phones (Club Website Stage 3 Pass 2, tab 8).
  *
  * A6: every choice saves itself (the editor's floating pill), and the preview redraws — there is no Save button.
  * Below the desk width that holds the preview, a strip of the club's own bar sits at the top, so a phone sees each pick
@@ -30,6 +31,8 @@ import { clubLookOf, type ClubLook } from '@/lib/public-site-builder';
 import { PUBLIC_SITE_WORDS as W } from '@/lib/public-site-words';
 import type { Organization } from '@/lib/types';
 import styles from './public-site.module.css';
+import ShelfBanner from './ShelfBanner';
+import { useSitePhotos } from '@/components/admin/kit/club/ClubBriefProvider';
 
 /** Each image the Look holds: the route that takes it and what it may be (lib/org-image-limits.ts, the routes' own). */
 const IMAGE = {
@@ -90,6 +93,8 @@ export default function LookPanel({ org, orgSlug, run, onChanged, readOnly = fal
   const [stockOpen, setStockOpen] = useState(false);
   const [refusal, setRefusal] = useState<{ kind: ImageKind; text: string } | null>(null);
   const [busy, setBusy] = useState<ImageKind | null>(null);
+  // The photo switch is the server's; the brief carries it (present only where Photos opens: owners and admins by default).
+  const shelfBanner = useSitePhotos();
   // What the club just picked, shown at once while the save and the org's re-read catch up.
   const [picked, setPicked] = useState<{ colour?: Pick; look?: ClubLook } | null>(null);
   const [own, setOwn] = useState({ primary: org.themePrimary ?? '#1F3A5F', accent: org.themeAccent ?? '#D9A93A' }); // token-exempt: data defaults for the club's own colours
@@ -271,6 +276,10 @@ export default function LookPanel({ org, orgSlug, run, onChanged, readOnly = fal
       {/* ── Banner photo ── */}
       <div className={styles.lookPart}>
         <h3 className={styles.lookPartTitle}>{W.banner}</h3>
+        {shelfBanner ? (
+          <ShelfBanner orgSlug={orgSlug} oldBannerUrl={org.heroBannerUrl ?? null} run={run} onChanged={onChanged}
+            busy={busy !== null} setBusy={on => setBusy(on ? 'banner' : null)} />
+        ) : (<>
         <div className={styles.imageRow}>
           {org.heroBannerUrl && <span className={styles.bannerTile}><img src={org.heroBannerUrl} alt="" /></span>}
           <div className={styles.imageButtons}>
@@ -284,6 +293,7 @@ export default function LookPanel({ org, orgSlug, run, onChanged, readOnly = fal
           ? <p className={styles.fieldError} role="alert">{refusal.text}</p>
           : <p className={ck.hint}>{W.bannerHint}</p>}
         <input ref={bannerInput} type="file" accept={IMAGE_ACCEPT} hidden onChange={e => upload('banner', e)} />
+        </>)}
       </div>
 
       {children}

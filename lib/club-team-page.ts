@@ -7,14 +7,16 @@
  * absent when none has. Pure, so the absences are unit-tested.
  */
 
-export type TeamPagePart = 'concluded' | 'tryoutDoor' | 'tryoutQuiet' | 'schedule' | 'about' | 'coaches';
+export type TeamPagePart = 'photo' | 'concluded' | 'tryoutDoor' | 'tryoutQuiet' | 'schedule' | 'about' | 'coaches';
 
 /** The page's parts in phone order. An archived team's page still opens for old links, says it has concluded, and offers
- *  no tryout part at all (a "not taking sign-ups right now" would promise a later). */
+ *  no tryout part at all (a "not taking sign-ups right now" would promise a later). The team photo (Stage 3 Pass 2, F1) comes
+ *  first, under the name, and only when the one photo rule says it shows; an archived team shows none. */
 export function teamPageParts(has: {
-  archived: boolean; tryoutOpen: boolean; schedule: boolean; about: boolean; coaches?: boolean;
+  photo?: boolean; archived: boolean; tryoutOpen: boolean; schedule: boolean; about: boolean; coaches?: boolean;
 }): TeamPagePart[] {
   const out: TeamPagePart[] = [];
+  if (has.photo && !has.archived) out.push('photo');
   if (has.archived) out.push('concluded');
   else out.push(has.tryoutOpen ? 'tryoutDoor' : 'tryoutQuiet');
   if (has.schedule && !has.archived) out.push('schedule');

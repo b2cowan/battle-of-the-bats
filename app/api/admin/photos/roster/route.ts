@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
 import { clubPhotoRoute } from '@/lib/club-photos-route';
-import { clubPhotoPickRoster } from '@/lib/club-photos-club';
+import { clubPhotoPickRoster, teamPhotoPlacedNow } from '@/lib/club-photos-club';
 
 /**
  * Who is in a waiting team photo (Look at these, W1): the team's roster for the photo's season, call-ups included, each with
@@ -14,6 +14,12 @@ export const GET = withObservability(async (req: Request) => {
   const door = await clubPhotoRoute(req);
   if (door.error) return door.error;
   const url = new URL(req.url);
-  const roster = await clubPhotoPickRoster(door.ctx.org.id, url.searchParams.get('teamId') ?? '', url.searchParams.get('programYearId') ?? '');
-  return NextResponse.json({ roster, records: door.records });
+  const teamId = url.searchParams.get('teamId') ?? '';
+  const programYearId = url.searchParams.get('programYearId') ?? '';
+  const [roster, teamPhotoNow] = await Promise.all([
+    clubPhotoPickRoster(door.ctx.org.id, teamId, programYearId),
+    teamPhotoPlacedNow(door.ctx.org.id, teamId, programYearId),
+  ]);
+  // teamPhotoNow: the pick's "Replaces the team photo there now" shows only when there is one.
+  return NextResponse.json({ roster, records: door.records, teamPhotoNow });
 }, { route: '/api/admin/photos/roster' });

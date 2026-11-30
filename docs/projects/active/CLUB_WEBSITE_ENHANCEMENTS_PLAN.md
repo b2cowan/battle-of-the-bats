@@ -2296,6 +2296,39 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   from a screenshot: "this highlighted part doesn't line up very well"; then "commit it").** The approved drawing puts it
   under the card and the build had put it inside, where the list pulled it up over the last row.
 
+- 2026-11-30 — **Session 3F, part 1 built on dev and committed the same day (owner "yes, commit it"): the public places, the pick's place, the leak guards, the
+  clear-out route and items 4d–4g.** Start conditions held (Milton's answers not in; `GUARDIAN_TIER_ENABLED` carried as
+  unset on production from the 3E record, not re-read: Amplify's env is not readable from here). **Found from the code
+  and said before building:** the pick put nothing on a page (`photo_choose` only kept), so 3F also built the drawing's
+  "Where it shows" (tab 6, k5). **Three calls ruled by the owner the same day (all as recommended):** (1) at the pick, "The
+  {team}'s team photo" is greyed with "It can go on the team page once everyone in it has said yes." while anyone ticked
+  holds it (a held photo is never placed, 2026-11-29); it is kept, and its window later offers **Put it on the team page**;
+  (2) a banner uploaded before photos keeps showing, phones too, until the club chooses one from Photos or removes it, and
+  either retires it (file and address); (3) with the photo switch off, the site editor's banner and the home are exactly
+  as today (public upload, computers only). **Built:** the pick's place (the team photo replaces the one there now, which
+  goes back to Kept; "Replaces…" shows only when there is one); Put it on the team page in a kept team photo's window (the
+  same one door, `photo_place`); the team page's photo (live season, F1 under the name on a phone and top of the side
+  column at a desk, the take-down line with the club's name and a mailto whose subject is "{team} team photo", alt "Team
+  photo", absent when it may not show, the page's card unchanged); the banner from Photos in the site editor (Choose from
+  Photos: only no-team photos, the computer and phone crop previews; Upload a photo: into Photos under no team with the
+  tick, then the banner; Remove) through `org-hero-banner` with the switch on; the home's banner through the photo rule
+  and the 130 px phone band (A9 B, same crop as the desk strip); **the photo rule now reads the site's Online/Offline switch
+  and a cancelled club** (found preparing walk §595). **Items:** 4d the Overview card shows Online/Offline and the waiting
+  number; 4e the access email says "You can no longer open the site editor. You can still open Photos, under Public site."
+  (and "You can now open Photos…" if it was newly given) — words owed to /marketing; 4f each photo in Look at these starts
+  at its top (the window's level is the photo); 4g no "Sam L.."; also the no-team window line's capital and the delete
+  question's "The coach who sent it sees Removed" only for a coach's photo. **The clear-out (item 4):** route
+  `/api/platform-admin/club-photos-sweep` (scheduled call or `run_jobs`, counts-only audit): photos past `clear_after` with
+  no live placement are DELETED (not marked removed: the file is queued by `photo_row_gone`, and a removed row would sit
+  forever); removed rows past their clock go too; refusals at 90 days; the removal queue drained; stray bucket files older
+  than 24 hours with no row. An open staff request does not stop a clear (its 90 days are the Privacy §9 promise). **No
+  schedule exists:** it is its own migration, on the owner's word; until then nothing clears. **Guards:** club-photos-guard
+  210/210 (3F places, the leak half over every share card, sitemap, robots, manifest, calendar feed, PDF, email and push
+  module, no AI service reaching a photo module, no face detection), the sweep's 17, hold words, member access, hub card;
+  488 across the touched files; typecheck clean (8 GB heap); lint 0 errors. **Not done in part 1:** 4b and 4c (each drawn
+  first, then built; the switch waits on 4b), the clear-out's schedule, the close (/simplify, /review, /legal, /docs incl.
+  "Sending photos to your club" and the banner entry, /marketing, /design), the walks, a dev restart (new files).
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.

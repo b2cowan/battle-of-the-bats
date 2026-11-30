@@ -4,6 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { ALL_CAPABILITY_KEYS, hasCapability, countsAsSeat, seatRowsFilter } from '@/lib/roles';
 import { checkCrossOrgJoin, crossOrgJoinRefusalForAdmin } from '@/lib/org-membership-policy';
 import { describeAccessChange, isOwnerOnlyCapability } from '@/lib/member-access';
+import { clubPhotosOn } from '@/lib/club-photos-switch';
 import { coachingStaffRowRefusal, isAssignableRole } from '@/lib/board-roles';
 import { WAITING_ROLE_CLEARED, waitingBoardRole } from '@/lib/waiting-board-role';
 import { isVolunteerJobChangeOnly, volunteerHome, volunteerJobOf, withoutVolunteerJob } from '@/lib/volunteer-jobs';
@@ -655,7 +656,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
       role: (update.role as OrgRole | undefined) ?? before.role,
       capabilities: 'capabilities' in update ? ((update.capabilities as Record<string, boolean> | null) ?? null) : before.capabilities,
     };
-    const changes = describeAccessChange(before, after, org);
+    // `photosOn`: the email says Photos stays under Public site only while the club's photos are on (the server's switch).
+    const changes = describeAccessChange(before, after, org, { photosOn: clubPhotosOn() });
     if (changes.length > 0) {
       void (async () => {
         try {

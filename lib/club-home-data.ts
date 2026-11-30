@@ -29,6 +29,8 @@ import { orgHref } from '@/lib/club-base';
 import { readClubGames } from '@/lib/club-games-read';
 import { homeGamesView, tournamentsWithGamesToday } from '@/lib/club-games-home';
 import type { ClubSiteHomeProps } from '@/components/public/ClubSiteHome';
+import { clubPhotosOn } from '@/lib/club-photos-switch';
+import { photoShowingOn, photoSrc } from '@/lib/club-photos';
 import type { Organization, Tournament } from '@/lib/types';
 
 /**
@@ -77,7 +79,12 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
     console.error('[club-home] games read failed', { orgSlug, error });
     return null;
   });
-  const [allTournaments, siteContent, leagueSeasons, clubTeams, clubTryouts] = await Promise.all([
+  // The banner (Club Website Stage 3 Pass 2): with the photo switch on, the shelf's banner through THE ONE PHOTO RULE, else
+  // none; an old banner uploaded before photos keeps showing until the club chooses one from Photos or removes it (owner
+  // 2026-11-30), and both show on phones too (A9 B). With the switch off, exactly as today: the old banner, computers only.
+  const photosOn = clubPhotosOn();
+  const shelfBannerRead = photosOn ? photoShowingOn(org.id, { place: 'banner' }).catch(() => null) : Promise.resolve(null);
+  const [allTournaments, siteContent, leagueSeasons, clubTeams, clubTryouts, shelfBanner] = await Promise.all([
     getTournamentsByOrg(org.id),
     getClubSiteContent(org.id),
     hasModuleEntitlement(org, 'module_house_league') ? getLeagueSeasons(org.id) : Promise.resolve([]),
@@ -86,6 +93,7 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
     // Every listed team's tryout and its days, for Open now's tryouts (Stage 4b-2b) — the Tryouts page's own read.
     // A failed tryout read costs the home its tryouts row, never the page.
     withTeams ? readClubTryouts(org.id, today).catch(() => ({ teams: [], groups: [] })) : Promise.resolve({ teams: [], groups: [] }),
+    shelfBannerRead,
   ]);
   // House league: a draft season is not public. EVERY live season is a row (Club Tier Stage 9a, Q14; before it the home
   // named only the newest, F04), labelled by what is happening; with none live, the one row is the door to the league page.
@@ -127,7 +135,8 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
   return {
     orgSlug,
     orgName: org.name,
-    bannerUrl: org.heroBannerUrl ?? null,
+    bannerUrl: shelfBanner ? photoSrc(shelfBanner) : org.heroBannerUrl ?? null,
+    bannerOnPhones: photosOn,
     openNow,
     teamBands: clubTeams.bands,
     league,

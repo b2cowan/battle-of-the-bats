@@ -44,3 +44,15 @@ test('players who left are counted, never named', () => {
     'Not showing. No answer on file: Clara Dube. A player who has left the team still counts.',
   );
 });
+
+test('a reason that ends on a name ending in a period gets no second one (3F, 4g: "Sam L." never prints "Sam L..")', () => {
+  assert.equal(
+    photoNotShowingText([none('Ava Chen'), no('Sam L.')]),
+    'Not showing. No answer on file: Ava Chen. Said no: Sam L.',
+  );
+  assert.equal(
+    photoNotShowingText([none('Ava Chen'), none('Sam L.')]),
+    'Not showing. No answer on file: Ava Chen and Sam L.',
+  );
+  assert.doesNotMatch(photoCantShowText([none('Ava Chen'), no('Sam L.')]), /\.\./);
+});

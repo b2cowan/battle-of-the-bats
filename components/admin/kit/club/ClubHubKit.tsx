@@ -484,12 +484,18 @@ export default function ClubHubKit() {
               const waiting = briefProgramCount(brief, p.key);
               // A waiting count is the rail's amber pill — the number, never words (owner ruling 2026-10-01).
               // A program with no waiting count answers 0 (`briefProgramCount`), so the count alone decides the pill.
-              const chip = waiting > 0
+              const count = waiting > 0
                 // The rail's pill, without the rail row's `margin-left: auto`, so it stays beside the title.
                 ? <span className={frame.count} style={{ marginLeft: 0 }} aria-label={`${waiting} waiting`}>{kitCountText(waiting)}</span>
-                : p.key === 'public-site'
-                  ? <CoachChip tone={currentOrg.isPublic ? 'good' : 'warn'}>{currentOrg.isPublic ? 'Online' : 'Offline'}</CoachChip>
-                  : undefined;
+                : undefined;
+              // Public site wears Online / Offline ALWAYS, and its waiting photos beside it (owner 2026-11-29, Club Website Stage 3, 3F);
+              // before, the count replaced the chip. Every other program wears the count alone.
+              const chip = (
+                <>
+                  {p.key === 'public-site' && <CoachChip tone={currentOrg.isPublic ? 'good' : 'warn'}>{currentOrg.isPublic ? 'Online' : 'Offline'}</CoachChip>}
+                  {count}
+                </>
+              );
               return (
                 <CoachDoorCard key={p.key} href={p.href} className={styles.programCard}>
                   {/* The chip rides INSIDE the title group so it sits right after the program's name (owner 2026-11-07);

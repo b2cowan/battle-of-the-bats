@@ -474,6 +474,64 @@
   overflow: hidden;
 }
 .bannerTile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The banner from Photos (Club Website Stage 3 Pass 2, tab 8): the chooser's photos, the selected one outlined in the
+   editor's olive; "How it will look" shows the same plain centre crop as the computer's strip (about 3 to 1) and the phone's
+   130 px band at 390 wide. */
+.bannerChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+.bannerChoice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  font-size: var(--type-support);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.bannerChoice img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--home-line);
+}
+.bannerChoice[aria-checked='true'] img { outline: 3px solid var(--olive); outline-offset: 1px; }
+.bannerChoice:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; border-radius: 6px; }
+.bannerPreviews {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 6px 0 12px;
+}
+.bannerPreview { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.bannerPreviewDesk, .bannerPreviewPhone {
+  display: block;
+  overflow: hidden;
+  border-radius: 4px;
+  border: 1px solid var(--home-line);
+}
+.bannerPreviewDesk { width: 300px; max-width: 100%; aspect-ratio: 300 / 94; }
+.bannerPreviewPhone { width: 117px; aspect-ratio: 390 / 130; }
+.bannerPreviewDesk img, .bannerPreviewPhone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.bannerTick {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: var(--type-body);
+  color: var(--text-primary);
+}
+.bannerTick input { margin-top: 3px; flex: none; }
+
 .imageButtons {
   display: flex;
   flex-wrap: wrap;

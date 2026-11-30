@@ -69,8 +69,11 @@ export interface HomeTournament {
 export interface ClubSiteHomeProps {
   orgSlug: string;
   orgName: string;
-  /** The club's uploaded banner photo — a desk-only strip under the bar (Ask 7A), never behind the name. */
+  /** The club's banner photo — a strip under the bar (Ask 7A), never behind the name. With the photo switch on it is the
+   *  shelf's banner, served through the photo route (Club Website Stage 3 Pass 2). */
   bannerUrl: string | null;
+  /** A9 B (with the photo switch): phones draw it too, a 130 px band under the club bar, the same photo and centre crop. */
+  bannerOnPhones?: boolean;
   openNow: OpenNowRow[];
   teamBands: TeamBand<HomeTeam>[];
   /** House league: every live season as a row (Stage 9a, Q14); with none live, the one row to the league page. */
@@ -215,7 +218,10 @@ export default async function ClubSiteHome(p: ClubSiteHomeProps) {
           screen one. Decoration — the bar already names the club.
           `data-site-edit` (here and on each section): the editor's preview opens the row that sets the part clicked
           (Public site builder A9, ruled 2026-10-21) — a name, no behaviour, nothing a family's page acts on. */}
-      {p.bannerUrl && <div className={styles.bannerStrip} style={{ backgroundImage: `url(${p.bannerUrl})` }} aria-hidden="true" {...siteEdit('look')} />}
+      {p.bannerUrl && (
+        <div className={`${styles.bannerStrip}${p.bannerOnPhones ? ` ${styles.bannerPhones}` : ''}`}
+          style={{ backgroundImage: `url(${p.bannerUrl})` }} aria-hidden="true" {...siteEdit('look')} />
+      )}
       {/* The club page column (club round C2 + C5): under the banner, on the club's logo edge, 960 at most. */}
       <PublicPage frame="club">
         {twoColumns ? (

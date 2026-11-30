@@ -28,6 +28,7 @@ const NO_REASON_FILES: Record<string, string> = {
   'app/api/platform-admin/policy-notice/route.ts': 'product job on the owner’s press (Club Website Stage 3 Session 3A2): the policy notice email to every account holder; it changes no customer’s club, person, plan or money, and the entry records which notice and the counts',
   'app/api/platform-admin/dues-reminders/route.ts': 'product job (scheduler sweep)',
   'app/api/platform-admin/club-form-files-sweep/route.ts': 'product job (scheduler sweep: Board Ready Stage 4 Part 2, family files that never joined a sign-up, deleted within a day)',
+  'app/api/platform-admin/club-photos-sweep/route.ts': 'product job (scheduler sweep: Club Website Stage 3 Session 3F, the club photo clear-out: photos past their clock, old send refusals, the file queue, stray files)',
   'app/api/platform-admin/insights-digest/route.ts': 'product job (scheduler sweep)',
   'app/api/platform-admin/schedule-change-notices/route.ts': 'product job (scheduler sweep)',
   'app/api/platform-admin/stripe-fees-daily/route.ts': 'product job (scheduler sweep: 12d-1 Part 4, the online-payments daily job)',

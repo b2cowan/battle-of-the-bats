@@ -1,0 +1,58 @@
+import { NextResponse } from 'next/server';
+import { requirePlatformPower } from '@/lib/platform-auth';
+import { writePlatformAuditLog } from '@/lib/platform-audit';
+import { withObservability } from '@/lib/observability';
+import { scheduledCall } from '@/lib/cron-auth';
+import {
+  clearPhotosPastTheirClock, drainPhotoRemovals, pruneSendRefusals, removeStrayPhotoFiles,
+} from '@/lib/club-photos-sweep';
+
+/**
+ * THE CLUB PHOTO CLEAR-OUT (Club Website Stage 3, Session 3F; the upcoming Privacy Policy §9). In four parts, each on its own so
+ * one failing never keeps another past its day (`lib/club-photos-sweep.ts` holds what each does):
+ *   1. a photo past its clock (12 months after it was sent or last shown; 90 days after a family's No or our staff's take-off)
+ *      and on no page is deleted;
+ *   2. a "photo shelf was full" refusal is deleted 90 days after it was made;
+ *   3. every file the database queued is removed from the private bucket;
+ *   4. a bucket file with no photo row, older than a day, is removed.
+ * Idempotent. Runs whether or not the photo switch is on: retention is about what is stored.
+ *
+ * Callers: the pg_cron scheduler (via x-cron-secret and its receipt) or a person with `run_jobs`, by hand. ⚠ NO SCHEDULE EXISTS
+ * YET: it is its own migration, created only on the owner's word (shared automation, AGENCY_RULES). Until it runs, nothing clears
+ * by the clock, and the upcoming Privacy Policy's retention sentences are not yet true.
+ */
+export const maxDuration = 60;
+
+export const POST = withObservability(async (req: Request) => {
+  const { machine, refused } = await scheduledCall(req);
+  if (refused) return refused;
+  let actor = 'cron-scheduler';
+  if (!machine) {
+    const auth = await requirePlatformPower('run_jobs');
+    if (auth.response) return auth.response;
+    actor = auth.user.email ?? 'platform-admin';
+  }
+  let cleared = 0, onAPage = 0, refusals = 0, drained = 0, scanned = 0, strays = 0, failed = 0;
+  let error: string | null = null;
+  const fail = (message: string, e: unknown) => {
+    console.error(`[club-photos-sweep] ${message}:`, (e as { code?: string })?.code ?? 'no code');
+    error = error ?? message;
+  };
+  try {
+    ({ cleared, onAPage } = await clearPhotosPastTheirClock());
+  } catch (e) { fail('the photo clock failed', e); }
+  try {
+    refusals = await pruneSendRefusals();
+  } catch (e) { fail('the refusal clean-up failed', e); }
+  // After part 1, so the files it just queued go in the same run.
+  try {
+    drained = await drainPhotoRemovals();
+  } catch (e) { fail('stored files were not removed', e); }
+  try {
+    ({ scanned, removed: strays, failed } = await removeStrayPhotoFiles());
+  } catch (e) { fail('the stray-file scan failed', e); }
+  // Counts only: never a path, a photo id, a name or a club.
+  await writePlatformAuditLog(actor, null, 'club_photos_sweep', 'result', null, { cleared, onAPage, refusals, drained, scanned, strays, failed, error });
+  const ok = !error && failed === 0;
+  return NextResponse.json({ ok, cleared, onAPage, refusals, drained, scanned, strays, failed, error }, { status: ok ? 200 : 207 });
+}, { route: '/api/platform-admin/club-photos-sweep' });

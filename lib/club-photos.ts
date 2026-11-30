@@ -6,6 +6,8 @@ import { hasModuleEntitlement } from './module-entitlements';
 import { clubPublicContact } from './club-email-context';
 import { clubPhotosOn } from './club-photos-switch';
 import { isPreviewRow } from './preview-org';
+import { isPublicClubSiteOpen } from './public-club-access';
+import type { Organization } from './types';
 import { resaveImage, type ResavedImage } from './org-image-resave';
 import { PHOTO_EDGE, type CoachPhotoEventKind } from './club-photo-words';
 import { isUuid } from './utils';
@@ -16,7 +18,8 @@ import { isUuid } from './utils';
  *  · the data half, the SQL function `photo_may_show` (mig 559): kept, placed live, not taken down, not taken off by a coach,
  *    every counted subject's effective answer is Yes (a blank counts as No, a removed player's NULL subject holds);
  *  · this half, `orgMayShowPhotos`: the photo switch is on (lib/club-photos-switch.ts), the club is not a test or preview
- *    club, its public site has a contact email (D2: the parent's take-down line under every team photo quotes it — a club
+ *    club, its site is Online and not cancelled (`isPublicClubSiteOpen`, the pages' own rule: an Offline site's photo address
+ *    must not answer either — found preparing walk §595), its public site has a contact email (D2: the parent's take-down line under every team photo quotes it — a club
  *    that shows no families' email shows no photos), its plan carries `module_public_site` (S1) and, for a team photo,
  *    `module_rep_teams` (S2).
  *
@@ -43,17 +46,20 @@ export const photoStoragePath = (orgId: string, photoId: string): string => `${o
 /**
  * The club's side of the rule, read once per club per render (React `cache`: a page showing several photos pays for it
  * once; a route handler has no render, so each request reads afresh). Three independent reads, side by side: the plan the
- * door sees (grants included), the test and preview marks, the public contact email. Any failed read is a no.
+ * door sees (grants included), the test and preview marks with the site's switch and billing state, the public contact email.
+ * Any failed read is a no.
  */
 const clubSide = cache(async (orgId: string): Promise<{ publicSite: boolean; repTeams: boolean }> => {
   const closed = { publicSite: false, repTeams: false };
   const [facts, flags, contact] = await Promise.all([
     effectiveOrgFactsForId(orgId).catch(() => null),
-    supabaseAdmin.from('organizations').select('is_test_organization, is_preview').eq('id', orgId).maybeSingle(),
+    supabaseAdmin.from('organizations').select('is_test_organization, is_preview, is_public, subscription_status').eq('id', orgId).maybeSingle(),
     clubPublicContact(orgId),
   ]);
   if (!facts || flags.error || !flags.data || contact === null) return closed;
   if (flags.data.is_test_organization === true || isPreviewRow(flags.data)) return closed;
+  // The pages' own reading of the switch: a missing value is Online (lib/server-organizations.ts).
+  if (!isPublicClubSiteOpen({ isPublic: (flags.data.is_public as boolean | null) ?? true, subscriptionStatus: flags.data.subscription_status as Organization['subscriptionStatus'] })) return closed;
   const publicSite = hasModuleEntitlement(facts, 'module_public_site');
   return { publicSite, repTeams: publicSite && hasModuleEntitlement(facts, 'module_rep_teams') };
 });

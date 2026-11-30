@@ -66,6 +66,25 @@
   word-break: break-all;
 }
 
+/* The team photo (Club Website Stage 3 Pass 2, tab 8, F1): full width under the name on a phone, the top of the side column
+   at a desk; the parent's take-down line (D2) right under it. 8 px corners and the picture's own shape: the frame never crops,
+   and there is no grey box when it may not show (the part is absent). */
+.photo { margin: 0; }
+.photoImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: var(--club-line);
+}
+.photoAsk {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  color: var(--club-soft);
+}
+.photoAsk a { color: var(--club-text); word-break: break-all; }
+.photoAsk b { font-weight: 600; }
+
 /* With a schedule, where the shared split stands (PublicParts `.cols`, 1,024 px): the schedule down the main column, and
    the tryout part, Coaches and About stacked beside it (grid areas: the layout moves them, never the order a screen reader
    hears). The side's parts size to themselves; the last row takes the schedule's extra height. Without a schedule the
@@ -81,6 +100,17 @@
   }
 
   .withSchedule .schedule { grid-area: schedule; min-width: 0; }
+  /* With a team photo it tops the side column (F1); a separate template, because an empty row would still take a row gap. */
+  .withSchedule.withPhoto {
+    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-areas:
+      'schedule photo'
+      'schedule tryouts'
+      'schedule coaches'
+      'schedule about'
+      'schedule .';
+  }
+  .withSchedule .photo { grid-area: photo; }
   .withSchedule .tryouts { grid-area: tryouts; }
   .withSchedule .about { grid-area: about; }
   .withSchedule .coaches { grid-area: coaches; }

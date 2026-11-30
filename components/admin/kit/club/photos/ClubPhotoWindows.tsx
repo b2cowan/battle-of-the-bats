@@ -1,7 +1,8 @@
 'use client';
 /**
- * The club's photo windows (Club Website Stage 3, Session 3E): Look at these (the pick, W1, one photo at a time, 800 wide and
- * full screen on a phone), a photo's own window (Choose it again, Keep it in Photos and Take it down in its foot, Delete this
+ * The club's photo windows (Club Website Stage 3, Sessions 3E and 3F): Look at these (the pick, W1, one photo at a time, 800 wide
+ * and full screen on a phone, with Where it shows: the team's photo or Keep it for later), a photo's own window (Put it on the
+ * team page, Choose it again, Keep it in Photos and Take it down in its foot, Delete this
  * photo at the body's end — each asking first where the drawing does), and Upload photos (the club's own: under a team, or under no team with the tick).
  */
 import { useEffect, useRef, useState } from 'react';
@@ -38,6 +39,9 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
   const [rosterFailed, setRosterFailed] = useState(false);
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   const [label, setLabel] = useState<PhotoLabel | null>(null);
+  /** k5: where the pick puts it. The team's photo is offered only while nobody ticked holds it back. */
+  const [where, setWhere] = useState<'team_page' | 'later'>('later');
+  const [teamPhotoNow, setTeamPhotoNow] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,14 +51,14 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
     let live = true;
     fetch(photosApi(orgSlug, '/roster', { teamId: group.teamId, programYearId: group.programYearId }), { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d: { roster: RosterPhotoAnswer[] }) => { if (live) setRoster(d.roster); })
+      .then((d: { roster: RosterPhotoAnswer[]; teamPhotoNow?: boolean }) => { if (live) { setRoster(d.roster); setTeamPhotoNow(d.teamPhotoNow === true); } })
       .catch(() => { if (live) setRosterFailed(true); });
     return () => { live = false; };
   }, [orgSlug, group.teamId, group.programYearId]);
 
-  // A new photo starts as the drawing does: everyone ticked, no label.
+  // A new photo starts as the drawing does: everyone ticked, no label, kept for later.
   const photoId = photo?.id;
-  useEffect(() => { setUnticked(new Set()); setLabel(null); setError(null); setShowAll(false); }, [photoId]);
+  useEffect(() => { setUnticked(new Set()); setLabel(null); setWhere('later'); setError(null); setShowAll(false); }, [photoId]);
 
   // The page behind reloads once, when the window closes (or the last photo is done), never once per photo.
   const next = (id: string, message: string) => {
@@ -80,7 +84,12 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
   const ticked = (roster ?? []).filter(p => !unticked.has(p.id));
   const holds = ticked.filter(p => p.answer !== 'yes').map(p => ({ name: p.name, why: p.answer === 'no' ? 'said_no' as const : 'no_answer' as const }));
   const firstBlank = ticked.find(p => p.answer === null);
-  const choose = () => act({ action: 'choose', label, unticked: [...unticked] }, photosApi(orgSlug, `/${photo.id}`), () => next(photo.id, W.chosenToast));
+  // The team's photo needs a team, a roster read, someone counted, and nobody counted holding it back (a held photo is never
+  // put on a page, owner 2026-11-29). An untick that clears the last hold offers it again; a new hold takes the choice back.
+  const teamPhotoOpen = !!group.teamId && roster !== null && ticked.length > 0 && holds.length === 0;
+  const placing = where === 'team_page' && teamPhotoOpen;
+  const choose = () => act({ action: 'choose', label, unticked: [...unticked], where: placing ? 'team_page' : 'later' }, photosApi(orgSlug, `/${photo.id}`),
+    data => next(photo.id, data.placed === true ? W.chosenPlacedToast : data.held === true ? W.chosenHeldToast : W.chosenToast));
   const passOne = () => act({ pass: [photo.id] }, photosApi(orgSlug),
     data => (Number(data.passed) > 0 ? next(photo.id, W.passedToast) : gone(photo.id)));
   const passAll = () => act({ pass: photos.map(p => p.id) }, photosApi(orgSlug), data => {
@@ -97,7 +106,8 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
   const hidden = rows.length - folded.length;
 
   return (
-    <KitDialog kind="form" size="wide" title={title} onClose={close} busy={busy}
+    // Keyed to the photo (levelKey): on a phone the whole body scrolls, so each photo starts at its top (4f).
+    <KitDialog kind="form" size="wide" title={title} onClose={close} busy={busy} levelKey={photo.id}
       identity={W.lookSub(n, group.photos.length, photo.sender, agoText(photo.sentAt))}
       footerStart={<button type="button" className="btn btn-outline" disabled={busy} onClick={() => void passOne()}>{W.passOne}</button>}
       footer={(
@@ -161,8 +171,21 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
           ) : <p className={ck.hint}>{W.noTeamLine}</p>}
 
           <span className={ck.label}>{W.whereLabel}</span>
-          {/* Pass 1 (k5): "Keep it for later" is the only place. Pass 2 (3F) adds the team photo; Stage 4 News. */}
-          <label className={css.tickRow}><input type="radio" name="where" checked readOnly /> <span>{W.keepForLater}</span></label>
+          {/* k5: the team's photo (F3, a team photo only) or Keep it for later. A no-team photo becomes the banner from the site
+              editor's chooser (F2), so its pick keeps it. Stage 4 adds News. */}
+          {group.teamId && group.team && (
+            <label className={css.tickRow}>
+              <input type="radio" name="where" checked={placing} disabled={busy || !teamPhotoOpen} onChange={() => setWhere('team_page')} />
+              <span>
+                <span>{W.teamPhotoChoice(group.team)}</span>
+                {!teamPhotoOpen && roster !== null && <span className={ck.hint}>{W.teamPhotoWaits}</span>}
+                {teamPhotoOpen && teamPhotoNow && <span className={ck.hint}>{W.teamPhotoReplaces}</span>}
+              </span>
+            </label>
+          )}
+          <label className={css.tickRow}>
+            <input type="radio" name="where" checked={!placing} disabled={busy} onChange={() => setWhere('later')} /> <span>{W.keepForLater}</span>
+          </label>
 
           <span className={ck.label}>{W.labelLabel}</span>
           <div className={css.labelChips} role="group" aria-label={W.labelLabel}>
@@ -199,7 +222,7 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
     return () => { live = false; };
   }, [orgSlug, photoId]);
 
-  const act = async (action: 'take_down' | 'choose_again' | 'keep' | 'delete', message: string) => {
+  const act = async (action: 'place' | 'take_down' | 'choose_again' | 'keep' | 'delete', message: string) => {
     setBusy(true); setError(null);
     try {
       const r = await postJson(photosApi(orgSlug, `/${photoId}`), { action });
@@ -209,8 +232,9 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
     } catch { setError(W.failed); setAsking(null); } finally { setBusy(false); }
   };
 
-  /** Why Choose it again waits, or can never happen: a player who left holds the photo for good. */
-  const waits = detail?.holds.some(h => h.why === 'left_team') ? W.chooseAgainLeft : W.chooseAgainWaits;
+  /** Why Put it on the team page or Choose it again waits, or can never happen: a player who left holds the photo for good. */
+  const left = !!detail?.holds.some(h => h.why === 'left_team');
+  const waits = detail?.can.place ? (left ? W.placeLeft : W.teamPhotoWaits) : left ? W.chooseAgainLeft : W.chooseAgainWaits;
   const title = detail
     ? (detail.photoLabel === 'team_photo' && detail.team ? W.teamPhotoOf(detail.team) : W.photoTitle(shelfTitle(detail)))
     : W.photoTitleBare;
@@ -220,8 +244,8 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
   // the rare door, ends the body. With two acts Close drops out (the × closes), so a phone never holds three buttons; with
   // none there is no foot, because a lone Close doesn't earn a pinned row.
   const can = detail?.can;
-  const acts = can ? [can.chooseAgain, can.keep, can.takeDown].filter(Boolean).length : 0;
-  const waiting = !!can?.chooseAgain && !!detail?.holds.length;
+  const acts = can ? [can.place, can.chooseAgain, can.keep, can.takeDown].filter(Boolean).length : 0;
+  const waiting = (!!can?.chooseAgain || !!can?.place) && !!detail?.holds.length;
   return (
     <>
       <KitDialog kind="form" title={title} onClose={onClose} busy={busy}
@@ -232,6 +256,7 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
             {acts === 1 && <DialogCancel>{W.close}</DialogCancel>}
             {can.keep && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void act('keep', W.keptToast)}>{W.keepIt}</button>}
             {can.takeDown && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setAsking('take_down')}>{W.takeDown}</button>}
+            {can.place && <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void act('place', W.placedToast)}>{W.putOnTeamPage}</button>}
             {can.chooseAgain && <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void act('choose_again', W.chosenAgainToast)}>{W.chooseAgain}</button>}
           </>
         ) : undefined}>
@@ -287,7 +312,7 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
               <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void act('delete', W.deletedToast)}>{W.deleteConfirm}</button>
             </>
           )}>
-          <p>{W.deleteBody}</p>
+          <p>{W.deleteBody(detail?.fromCoach ?? true)}</p>
         </KitDialog>
       )}
     </>

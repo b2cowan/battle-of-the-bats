@@ -432,6 +432,10 @@ export const CLUB_PHOTO_WORDS = {
   noTeamLine: 'Nobody in this photo can be recognized, so it follows no team’s answers.',
   whereLabel: 'Where it shows',
   keepForLater: 'Keep it for later',
+  /** F3 (tab 6 k5): a team photo's place, offered once everyone ticked has said yes. */
+  teamPhotoChoice: (team: string) => `The ${possessive(team)} team photo`,
+  teamPhotoReplaces: 'Replaces the team photo there now, which goes back to Kept',
+  teamPhotoWaits: 'It can go on the team page once everyone in it has said yes.',
   // dot-join-ok: a field label and "optional", two items, as the 3E drawing writes it
   labelLabel: 'Label · optional',
   passOne: 'Pass on this one',
@@ -439,6 +443,9 @@ export const CLUB_PHOTO_WORDS = {
   choose: 'Choose this photo',
   choosePhone: 'Choose',
   chosenToast: 'Kept for later. It shows nowhere yet.',
+  chosenPlacedToast: 'Chosen. It’s on the team page now.',
+  /** An answer changed between the window's read and the choice: kept, never placed. */
+  chosenHeldToast: 'Kept for later. An answer changed, so it can’t go on the team page yet.',
   passedToast: 'Passed on.',
   passedAllToast: (n: number) => `Passed on ${photos(n)}.`,
 
@@ -548,8 +555,10 @@ export const CLUB_PHOTO_WORDS = {
   /** The heading until the photo's details arrive, or when they can't. */
   photoTitleBare: 'Photo',
   photoLoading: 'Loading the photo…',
-  photoSub: (team: string | null, who: string | null, date: string) =>
-    `${team ? `${team}, ` : ''}${who ? `sent by ${who} on ${date}` : `added on ${date}`}`,
+  photoSub: (team: string | null, who: string | null, date: string) => {
+    const sent = who ? `sent by ${who} on ${date}` : `added on ${date}`;
+    return team ? `${team}, ${sent}` : `${sent.charAt(0).toUpperCase()}${sent.slice(1)}`;
+  },
   offSince: (date: string, why: string) =>
     `Off the site since ${date}: ${why}. It comes back only if you choose it again. If you posted it on your own social media pages, that post is yours to take down.`,
   whyAnswer: (name: string) => `${possessive(name)} answer changed`,
@@ -568,12 +577,16 @@ export const CLUB_PHOTO_WORDS = {
     `Taken off by FieldLogicHQ on ${date}, at a parent’s request${urgent ? ', because we were told a child’s safety was at risk' : ''}. It can’t go back on the site. ${canKeep ? 'Keep it or delete it; it’s' : 'It’s'} deleted 90 days after it was taken off. If you think this was a mistake, contact FieldLogicHQ support.`,
   clears: (date: string) => `Clears ${date}.`,
   chooseAgain: 'Choose it again',
+  putOnTeamPage: 'Put it on the team page',
+  placedToast: 'On the team page now.',
+  placeLeft: 'It can’t go on the site, because a player counted in it has left the team. You can delete it.',
   keepIt: 'Keep it in Photos',
   takeDown: 'Take it down',
   deletePhoto: 'Delete this photo',
   deleteHint: 'Gone for good, from your site and from Photos. Asks once more before it deletes.',
   deleteTitle: 'Delete this photo?',
-  deleteBody: 'It’s deleted for good, from your site and from Photos. We keep no backup copy. The coach who sent it sees “Removed”.',
+  deleteBody: (fromCoach: boolean) =>
+    `It’s deleted for good, from your site and from Photos. We keep no backup copy.${fromCoach ? ' The coach who sent it sees “Removed”.' : ''}`,
   deleteConfirm: 'Delete it',
   deletedToast: 'Deleted.',
   takeDownTitle: 'Take this photo down?',
@@ -610,6 +623,17 @@ export const CLUB_PHOTO_WORDS = {
   memberPhotosOnly: (first: string) => `${first} opens the Public site page with only its Photos tab.`,
 } as const;
 
+// ── The public places (Session 3F, tab 8) ──────────────────────────────────────────────────────────────────────────
+
+/** What a visitor reads around a club photo. Never a name: the alt text is the place's own (tab 11's guard, Hard limits). */
+export const PUBLIC_PHOTO_WORDS = {
+  teamPhotoAlt: 'Team photo',
+  /** D2, under every team photo (§10): the club's name, then its families' email as the link. */
+  takeDownAsk: (club: string) => `Want a photo taken down? Email ${club} at`,
+  /** The email opens with the team's name in its subject (tab 9). */
+  takeDownSubject: (team: string) => `${team} team photo`,
+} as const;
+
 // ── Who holds a photo back (owner 2026-11-29: each reason is said once, however many players share it) ──────────────
 
 /** The most names one reason carries in the pick's warning. Past it the reason is counted, and the list has the names. */
@@ -640,7 +664,7 @@ function photoHoldsText(lead: string, holds: readonly PhotoHoldWords[], namesMax
   }
   const parts = reasons.map(r => {
     const who = r.names.length > namesMax ? players(r.names.length) : joinWithAnd(r.names);
-    return `${r.why === 'said_no' ? W.whoSaidNo : W.whoNoAnswer}: ${who}.`;
+    return `${r.why === 'said_no' ? W.whoSaidNo : W.whoNoAnswer}: ${endSentence(who)}`;
   });
   if (left > 0) {
     const gone = W.holdLeftTeam(left);
@@ -648,6 +672,9 @@ function photoHoldsText(lead: string, holds: readonly PhotoHoldWords[], namesMax
   }
   return { text: `${lead}. ${parts.join(' ')}`, counted };
 }
+
+/** A sentence's full stop, unless it already ends on one (a name like "Sam L." would print "Sam L.."). */
+const endSentence = (text: string): string => (text.endsWith('.') ? text : `${text}.`);
 
 /** The pick's warning (computer). Its list is on the same window, holding players first, so a long reason is counted. */
 export function photoCantShowText(holds: readonly PhotoHoldWords[]): string {

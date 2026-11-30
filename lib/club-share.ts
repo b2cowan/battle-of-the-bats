@@ -9,6 +9,10 @@
  *
  * ⚠ NEVER A PLAYER. Each builder takes the names it prints and nothing else, so no roster can reach a card or a search
  * engine through here (pinned by tests/unit/club-stage4b2b.test.ts and club-stage4b2b-guard). Pure.
+ * ⚠ NEVER A PHOTO, the team photo and the banner included (Club Website Stage 3 Pass 2, tab 11 guard 3): a card draws the
+ * club's logo and words, never a club photo or the banner, and a team page's card stays the text card it was. A photo shows
+ * only on the club's own pages, through the photo route's check on every request; a card, a link preview, an email, a PDF,
+ * a calendar feed, the sitemap or the app manifest would keep a copy past a family's No (club-photos-guard, "the leak half").
  */
 import { formatShortWeekdayDate, orgDayKey } from './timezone';
 import { eventDayLine } from './club-events';

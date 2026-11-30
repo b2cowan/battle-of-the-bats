@@ -32,6 +32,8 @@ const NO_REASON = new Set([
   'two_step_resets_tick', 'two_step_reset_confirmed', 'two_step_reset_cancelled',
   // Board Ready Stage 4 Part 2: the sweep of family files that never joined a sign-up (ruling 9: within a day).
   'club_form_files_sweep',
+  // Club Website Stage 3 Session 3F: the club photo clear-out (a photo past its clock, old refusals, the file queue, stray files).
+  'club_photos_sweep',
   // Plans & pricing Stage 2 Part 4: the Renewals export (a work tool; the entry is its own record).
   'export_renewals',
   // Stage 0 Part 10: sign in again and the owner's email. Each sits beside the change that carries the reason.

@@ -372,6 +372,12 @@ name in the window titles).
 
 ## Session 3F — Pass 2: the public places, then the close
 
+> **2026-11-30, part 1 built on dev and committed the same day** (plan Progress, same date): items 1, 2, 3, 4 (the route, no schedule),
+> 4d, 4e, 4f, 4g, plus the pick's "Where it shows" (the pick put nothing on a page) and Put it on the team page. Three owner
+> calls the same day: a held team photo's choice is greyed with a reason; an old banner keeps showing (phones too) until
+> replaced or removed; switch off = exactly today. **Still owed:** 4b and 4c (draw, then build), the schedule (owner's word),
+> the close (item 5), the walks.
+
 **Gate before code:** tab 8 is the spec (the team page on a phone and on the capture's computer geometry, the banner
 band on a phone, the banner field and its chooser).
 

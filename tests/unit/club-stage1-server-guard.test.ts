@@ -85,7 +85,7 @@ describe('Members — the board endpoints (A02, A13, S1-03, J10-006, J10-022)', 
   });
 
   it('a member whose access changed is emailed what changed (J10-020)', () => {
-    assert.match(patch, /describeAccessChange\(before, after, org\)/);
+    assert.match(patch, /describeAccessChange\(before, after, org, \{ photosOn: clubPhotosOn\(\) \}\)/);
     assert.match(patch, /memberAccessChangedHtml\(/);
   });
 

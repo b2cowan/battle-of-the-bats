@@ -9,6 +9,17 @@
 .bannerStrip {
   display: none;
 }
+/* A9 B (Club Website Stage 3 Pass 2, with the photo switch): a phone draws it as a 130 px band under the club bar, the same
+   photo and a plain centre crop (no face detection); Open now drops by 130 and stays on the first screen. The desk rule
+   below takes over from 901 px. The crop is the desk strip's own (centre, a little above middle), so both show the same part. */
+.bannerPhones {
+  display: block;
+  height: 130px;
+  background-size: cover;
+  background-position: center 40%;
+  background-color: var(--club-ground);
+  border-bottom: 1px solid var(--club-line);
+}
 
 /* The column is the club page's (PublicPage frame="club"; club round C2 + C5): the sections in the club's order, one
    column on a phone, the shared two-column split (PublicParts `.cols`) from a 1,024 px window — the programs down the

@@ -115,12 +115,14 @@ describe('every photo read goes through the one rule', () => {
   const RULE_HOME = new Set(['lib/club-photos.ts']);
   const ANSWERS_HOME = new Set(['lib/club-photo-answers.ts']);
   const STORAGE_LIST = new Set(['lib/org-storage-purge.ts']);
+  // Session 3F: the clear-out only LISTS and REMOVES files (never reads one, never signs a link to one); tests/unit/club-photos-sweep.test.ts holds it to that.
+  const CLEAR_OUT = new Set(['lib/club-photos-sweep.ts']);
 
   it('only the rule touches the private bucket, and nothing signs a link to it', () => {
     for (const f of SOURCE) {
       const src = read(f);
       if (/['"]club-photos['"]/.test(src) || /CLUB_PHOTO_BUCKET/.test(src)) {
-        assert.ok(RULE_HOME.has(f) || STORAGE_LIST.has(f), `${f} names the club-photos bucket — only lib/club-photos.ts reads it`);
+        assert.ok(RULE_HOME.has(f) || STORAGE_LIST.has(f) || CLEAR_OUT.has(f), `${f} names the club-photos bucket — only lib/club-photos.ts reads it`);
       }
     }
     assert.doesNotMatch(read('lib/club-photos.ts'), /createSignedUrl|getPublicUrl/);
@@ -447,7 +449,21 @@ describe('the club’s side (Session 3E)', () => {
     assert.match(club, /const chooseAgainOpen = [\s\S]{0,200}state === 'kept' && !!pl && !isLive\(pl\) && !\(pl\.taken_down_at && pl\.taken_down_source === 'platform'\);/);
     // The window offers it and the action refuses it by the one answer.
     assert.match(club, /const chooseAgain = !told && chooseAgainOpen\(photo\.state, pl\);/);
-    assert.match(functionBody(club, 'chooseClubPhotoAgain'), /if \(!chooseAgainOpen\([\s\S]*?\)\) return 'refused';[\s\S]*rpc\('photo_place'/);
+    assert.match(functionBody(club, 'chooseClubPhotoAgain'), /if \(!chooseAgainOpen\([\s\S]*?\)\) return 'refused';[\s\S]*placeKeptPhoto\(/);
+    // 3F: every club-hand placing (the pick, Put it on the team page, Choose it again, the banner) goes through the one door,
+    // and our staff's 'told' is the club's refusal.
+    assert.match(functionBody(club, 'placeKeptPhoto'), /rpc\('photo_place', \{ p_org_id: orgId, p_photo_id: photoId, p_user_id: userId \}\)/);
+    assert.doesNotMatch(functionBody(club, 'placeKeptPhoto'), /p_staff/);
+    assert.equal((club.match(/rpc\('photo_place'/g) ?? []).length, 1, 'one call of the one door in the club module');
+    assert.match(functionBody(club, 'placeClubPhoto'), /if \(!placeOpen\([\s\S]*?\)\) return 'refused';[\s\S]*placed === 'told' \? 'refused'/);
+    assert.match(club, /const place = !told && placeOpen\(photo, pl\);/);
+  });
+  it('3F: the pick puts a photo on the team page only once nobody ticked holds it back', () => {
+    const win = readCode('components/admin/kit/club/photos/ClubPhotoWindows.tsx');
+    assert.match(win, /const teamPhotoOpen = !!group\.teamId && roster !== null && ticked\.length > 0 && holds\.length === 0;/);
+    assert.match(win, /where: placing \? 'team_page' : 'later'/);
+    const club = readCode('lib/club-photos-club.ts');
+    assert.match(functionBody(club, 'chooseClubPhoto'), /if \(where !== 'team_page'\) return 'chosen';[\s\S]*placeKeptPhoto\(/);
   });
   it('our staff’s door never reaches the answers, directly or through another module', () => {
     const doors = SOURCE.filter(f => f === 'lib/club-photos-staff.ts' || f.startsWith('app/api/platform-admin/orgs/[id]/photos/'));
@@ -498,6 +514,107 @@ describe('the club’s side (Session 3E)', () => {
     const body = functionBody(readCode('lib/club-photos-club.ts'), 'uploadClubPhoto');
     assert.match(body, /no_one_recognizable_version: PHOTO_NO_ONE_RECOGNIZABLE_VERSION/);
     assert.match(body, /sender_tick_version: PHOTO_SENDER_TICK_VERSION, state: 'waiting'/);
+  });
+});
+
+// ── Session 3F: the public places, and the leak half (tab 11 guards 3, 4, 5, 11) ──────────────────────────────────────────
+describe('the public places (Session 3F)', () => {
+  const TEAM_PAGE = 'app/[orgSlug]/teams/[teamSlug]/page.tsx';
+  it('the team photo is the live season’s, asked of the one rule, absent when it may not show, never named', () => {
+    const page = readCode(TEAM_PAGE);
+    assert.match(page, /photoShowingOn\(org\.id, \{ place: 'team_page', teamId: team\.id, programYearId: liveYear\.id \}\)/);
+    // D2: no families' email, no photo (and the line under it quotes that address).
+    assert.match(page, /const photoId = email \? teamPhotoId : null;/);
+    assert.match(page, /alt=\{PW\.teamPhotoAlt\}/);
+    assert.match(page, /mailto:\$\{email\}\?subject=\$\{encodeURIComponent\(PW\.takeDownSubject\(team\.name\)\)\}/);
+    assert.equal(W.PUBLIC_PHOTO_WORDS.teamPhotoAlt, 'Team photo');
+    assert.equal(W.PUBLIC_PHOTO_WORDS.takeDownAsk('Kestrel Bay'), 'Want a photo taken down? Email Kestrel Bay at');
+    // The page's card is the text card it was (generateMetadata never names a photo).
+    const meta = page.slice(page.indexOf('export async function generateMetadata'), page.indexOf('export default async function'));
+    assert.doesNotMatch(meta, /photo/i);
+  });
+  it('the banner is the shelf’s through the one rule; an old banner only while the club has not chosen from Photos', () => {
+    const home = readCode('lib/club-home-data.ts');
+    assert.match(home, /photosOn \? photoShowingOn\(org\.id, \{ place: 'banner' \}\)/);
+    assert.match(home, /bannerUrl: shelfBanner \? photoSrc\(shelfBanner\) : org\.heroBannerUrl \?\? null,/);
+    // A9 B rides the switch: with it off, phones leave the banner out as before.
+    assert.match(home, /bannerOnPhones: photosOn,/);
+    const css = readSource('components/public/ClubSiteHome.module.css');
+    assert.match(css, /\.bannerPhones \{[^}]*height: 130px;[^}]*background-position: center 40%;/);
+  });
+  it('with the switch on, the site editor’s upload goes into Photos under no team, never the public bucket (MUST-FIX 5)', () => {
+    const route = readCode('app/api/admin/org-hero-banner/route.ts');
+    const post = route.slice(route.indexOf('export const POST'));
+    assert.ok(post.indexOf('if (shelfBanner(org)) return shelfPost(') < post.indexOf('.upload(path'), 'the shelf branch comes before the public upload');
+    const shelf = route.slice(route.indexOf('async function shelfPost'), route.indexOf('const BUCKET'));
+    assert.ok(shelf.length > 200, 'shelfPost is read');
+    assert.match(shelf, /form\.get\('tick'\) !== 'yes'/);
+    assert.match(shelf, /uploadClubPhoto\(\{[^}]*file: \{ kind: 'none' \} \}\)/);
+    assert.doesNotMatch(shelf, /org-assets|BUCKET\)\.upload|getPublicUrl/);
+    // F2 in the database too: only a no-team photo with the tick may be the banner (mig 559's placement guard).
+    assert.match(read('supabase/migrations/559_a_club_keeps_its_photos_privately.sql'), /IF p\.team_id IS NOT NULL OR p\.no_one_recognizable_at IS NULL THEN/);
+  });
+  it('a photo stops being served when the site is Offline or cancelled (the pages’ own rule)', () => {
+    assert.match(readCode('lib/club-photos.ts'), /if \(!isPublicClubSiteOpen\(/);
+  });
+  it('the phone crop is a plain centre crop; no face detection anywhere (guard 11)', () => {
+    for (const f of SOURCE) {
+      assert.doesNotMatch(read(f), /face-api|@vladmandic\/face|FaceDetector|detectFaces|smartcrop|@tensorflow-models\/blazeface/, `${f} detects faces`);
+    }
+  });
+});
+
+describe('the leak half: no club photo outside the club’s own pages (Session 3F, tab 11 guards 3, 4, 5)', () => {
+  // What a photo may not reach: a share card or link preview, the sitemap, robots and the app manifest, a calendar feed, a PDF,
+  // an email, a push. Each is a copy that outlives a family's No.
+  const OUTSIDE = SOURCE.filter(f =>
+    /opengraph-image|twitter-image/.test(f)
+    || /^app\/(manifest|robots|sitemap)\b/.test(f)
+    || f === 'lib/directory.ts' || f === 'lib/club-share.ts' || f === 'lib/club-share-card-image.tsx'
+    || (/calendar/.test(f) && /route\.tsx?$/.test(f))
+    || /^lib\/export\//.test(f) || /pdf/i.test(f)
+    || /^lib\/email/.test(f) || f === 'lib/notify.ts' || f === 'lib/fan-notify.ts' || f === 'lib/web-push.ts'
+    || /from ['"](@\/lib\/|\.\/|\.\.\/)*(lib\/)?email(-sender)?['"]/.test(read(f)));
+  // The modules that hold, list or serve a photo. lib/club-photos.ts also answers the family's question's contact (3C), so a
+  // sign-up route that asks it and then sends its confirmation email reaches it; the builders themselves never do (STRICT).
+  const SERVING = ['lib/club-photos-club.ts', 'lib/club-photos-serve.ts', 'lib/club-photos-coach.ts', 'lib/club-photos-sweep.ts'];
+  const STRICT = (f: string) => !f.startsWith('app/api/') || /opengraph-image|calendar|pdf/i.test(f);
+
+  it('the scan finds every kind of outside surface', () => {
+    for (const kind of [/opengraph-image/, /^app\/sitemap/, /^app\/robots/, /calendar/, /pdf/i, /^lib\/email/, /web-push/]) {
+      assert.ok(OUTSIDE.some(f => kind.test(f)), `no ${kind} surface found — the scan has gone stale`);
+    }
+    assert.ok(OUTSIDE.length > 25, `only ${OUTSIDE.length} outside surfaces found`);
+  });
+  for (const f of OUTSIDE) {
+    it(f, () => {
+      const src = read(f);
+      assert.doesNotMatch(src, /\/api\/public\/club-photos|photoSrc\(|photoShowingOn\(|heroBannerUrl|hero_banner_url/, 'names a club photo or the banner');
+      const reach = reachableFrom(f);
+      for (const m of SERVING) assert.equal(reach.has(m), false, `reaches ${m}`);
+      if (STRICT(f)) assert.equal(reach.has('lib/club-photos.ts'), false, 'reaches lib/club-photos.ts');
+    });
+  }
+  it('the manifest names no photo', () => {
+    const manifest = SOURCE.filter(f => /^app\/manifest/.test(f)).map(read).join('\n');
+    assert.doesNotMatch(manifest, /club-photos|banner/i);
+  });
+  it('no photo, caption or answer reaches an AI service (the Data Terms)', () => {
+    const AI = /@anthropic-ai\/|from ['"]openai['"]|api\.anthropic\.com|api\.openai\.com|generativelanguage\.googleapis|bedrock-runtime/;
+    const PHOTO = new Set([...SERVING, 'lib/club-photos.ts', 'lib/club-photo-words.ts', 'lib/club-photo-answers.ts', 'lib/club-photos-sweep.ts']);
+    for (const f of SOURCE) {
+      if (!AI.test(read(f))) continue;
+      const reach = reachableFrom(f);
+      for (const m of PHOTO) assert.equal(reach.has(m), false, `${f} talks to an AI service and reaches ${m}`);
+    }
+    // And the photo modules call no AI service themselves.
+    for (const m of PHOTO) assert.doesNotMatch(read(m), AI, m);
+  });
+  it('a stored file name is ours, never a name (guard 4)', () => {
+    assert.match(readCode('lib/club-photos.ts'), /export const photoStoragePath = \(orgId: string, photoId: string\): string => `\$\{orgId\}\/\$\{photoId\}\.jpg`;/);
+  });
+  it('the share builders say so (the "never a player" header names the team photo and the banner)', () => {
+    assert.match(readSource('lib/club-share.ts'), /NEVER A PHOTO, the team photo and the banner included/);
   });
 });
 
