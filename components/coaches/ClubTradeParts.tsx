@@ -23,7 +23,7 @@ import { PickBar, PickFacts, PickRows } from './ClubTradePickList';
 import { TradePill } from './ClubTradePill';
 import {
   TRADE_WORDS as W, tradeWhen,
-  type TradeMark, type TradeOpenMark, type TradePickView, type TradeWeeklyChoice,
+  type TradeChoiceRow, type TradeMark, type TradeOpenMark, type TradePickView, type TradeWeeklyChoice,
 } from '@/lib/club-schedule-trade-words';
 import { pickPage, pickTeams } from '@/lib/club-schedule-trade-pick';
 import type { TradeCadence } from '@/lib/club-schedule-trade-rules';
@@ -66,9 +66,10 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
 }) {
   const url = tradeUrl(orgSlug, teamId, eventId);
   const [view, setView] = useState<TradePickView | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
-  /** The second view, once the chosen time's two choices are read. */
-  const [offer, setOffer] = useState<{ weekly: TradeWeeklyChoice | null } | null>(null);
+  /** The chosen time, as it was when picked: its team stays known if a later read of the list no longer has it. */
+  const [picked, setPicked] = useState<TradeChoiceRow | null>(null);
+  /** The second view, once the chosen time's two choices are read. It shows only while that time is the chosen one. */
+  const [offer, setOffer] = useState<{ eventId: string; weekly: TradeWeeklyChoice | null } | null>(null);
   const [cadence, setCadence] = useState<TradeCadence>('one');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -77,27 +78,35 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
    *  offer's back arrow returns to them. */
   const [week, setWeek] = useState<string | null>(null);
   const [team, setTeam] = useState('');
+  /** Counted up to read the list again: after a refusal, what it shows may no longer hold. */
+  const [reads, setReads] = useState(0);
+  const readAgain = () => setReads(n => n + 1);
 
   useEffect(() => {
     let live = true;
     fetch(url).then(async r => {
       const data = await r.json().catch(() => ({}));
       if (!live) return;
-      if (!r.ok) { setError(data.error ?? W.failed); return; }
+      if (!r.ok) {
+        setError(data.error ?? W.failed);
+        // Refused (not a failure on the way): the list on screen is no longer on offer.
+        if (r.status < 500) setView(null);
+        return;
+      }
       setView(data as TradePickView);
     }).catch(() => { if (live) setError(W.failed); });
     return () => { live = false; };
-  }, [url]);
+  }, [url, reads]);
 
-  const choice = view?.rows.find(r => r.eventId === picked) ?? null;
+  const choice = view?.rows.find(r => r.eventId === picked?.eventId) ?? null;
 
   /** Not while the chosen time's choices are being read (the second view would pair one time with another's weeks). A
    *  note was written to the team picked before it, and its coaches see it: another team's time starts it empty. */
   function pick(eventId: string) {
-    if (busy) return;
-    const teamOf = (id: string) => view?.rows.find(r => r.eventId === id)?.teamName;
-    if (picked && teamOf(picked) !== teamOf(eventId)) setNote('');
-    setPicked(eventId);
+    const row = view?.rows.find(r => r.eventId === eventId);
+    if (busy || !row) return;
+    if (picked && picked.teamName !== row.teamName) setNote('');
+    setPicked(row);
   }
 
   async function next() {
@@ -106,10 +115,14 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
     try {
       const r = await fetch(`${url}?take=${encodeURIComponent(choice.eventId)}`);
       const data = await r.json().catch(() => ({}));
-      if (!r.ok) { setError(data.error ?? W.failed); setBusy(false); return; }
+      if (!r.ok) {
+        setError(data.error ?? W.failed); setBusy(false);
+        if (r.status === 409) readAgain();
+        return;
+      }
       const { weekly } = data as { weekly: TradeWeeklyChoice | null };
       setCadence(weekly ? 'weekly' : 'one');
-      setOffer({ weekly });
+      setOffer({ eventId: choice.eventId, weekly });
     } catch { setError(W.failed); }
     setBusy(false);
   }
@@ -122,8 +135,8 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
       const data = await r.json().catch(() => ({}));
       if (!r.ok) {
         setError(data.error ?? W.failed); setBusy(false);
-        // The weeks shown no longer hold: back to the times, so Next reads them again.
-        if (data.code === 'changed') setOffer(null);
+        // The weeks shown no longer hold: back to the times, read again, so Next reads the weeks again too.
+        if (data.code === 'changed') { setOffer(null); readAgain(); }
         return;
       }
       onDone(W.sentNotice(choice.teamName));
@@ -133,10 +146,11 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
     }
   }
 
-  if (offer && choice && view) {
+  if (offer && choice && view && offer.eventId === choice.eventId) {
     const { weekly } = offer;
     return (
-      <QuestionShell open onClose={onClose} onBack={() => { setOffer(null); setError(''); }} backLabel={W.pickTitle}
+      // Back from a refused offer reads the times again, as the refusal may be about one of them.
+      <QuestionShell open onClose={onClose} onBack={() => { setOffer(null); setError(''); if (error) readAgain(); }} backLabel={W.pickTitle}
         ariaLabel={W.offerTitle(choice.teamName)} title={W.offerTitle(choice.teamName)} busy={busy} dirty={!!note.trim()} wide levelKey="offer"
         footer={<>
           <QuestionCancel className={styles.btnGhost}>{W.cancel}</QuestionCancel>
@@ -183,6 +197,8 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
 
   return (
     <QuestionShell open onClose={onClose} ariaLabel={W.pickTitle} title={W.pickTitle} eyebrow={view?.teamName || undefined} busy={busy} wide
+      // A note typed on the offer is still held here: closing asks first.
+      dirty={!!note.trim()}
       // A new week or team is a new level of the window, so its list starts at the top.
       levelKey={`pick:${week ?? ''}:${team}`}
       // A long list holds one height, so the window never resizes as weeks and teams change.
@@ -211,7 +227,7 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
           <>
             {!page.long && <PickFacts view={view} />}
             {view.rows.length
-              ? <PickRows page={page} picked={picked} onPick={pick} />
+              ? <PickRows page={page} picked={picked?.eventId ?? null} onPick={pick} />
               : <p className={own.what}>{W.pickNone}</p>}
             <p className={t.caption}>{W.pickCaption(view.teamName, view.billed, view.others)}</p>
           </>

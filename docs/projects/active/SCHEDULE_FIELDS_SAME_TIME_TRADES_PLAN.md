@@ -2196,8 +2196,13 @@ the bold "Times on … you could trade for" (long and short lists); a week with 
 - [ ] Owner's browser look at a long list (no test data holds more than 15 times)
 
 **Left from the review, not built:** on a phone turned sideways (844 × 390) the pinned lines leave one time visible.
-Three older behaviours of the window: a typed note is dropped without a question after the back arrow and a close; a
-"changed" refusal returns to the list without reading it again; the Next button becomes Send the offer in place.
+One older behaviour of the window: the Next button becomes Send the offer in place.
+
+- [x] Two older behaviours, fixed after the commit (owner 2026-11-30: "fix the note and the out-of-date list"): a close
+      from the list asks first while a typed note is held (the window's shared ask: Keep writing, Discard); a refused
+      Next, a "changed" refusal, and the back arrow after a refused send read the list again, and a list the practice is
+      refused outright is taken off the screen, the sentence staying. An offer view shows only for the time it was read
+      for. Checked in the real window at 1280 and 390, every call answered inside the test browser.
 
 ### Stage 5 — Give and take, the bill follows (T2, T3)
 Migration only if Stage 4's record needs it.
