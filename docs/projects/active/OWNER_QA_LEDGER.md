@@ -29392,6 +29392,8 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Walks:** A date a postponed game as a league admin, the refusal answered from the list (8) · B move a game that is on, and put a cancelled one back (8) · C Add game and a practice added by hand late in the evening (5) · D Schedule health's door, and a division with no game time (9) · E the owner (2) · F a phone's width (3).
 
 **Left out:** the failed-read notice and the figure's "Couldn't be read" (no way to force it by hand; tests hold the flag); the new line "None of U10's open times works for this game." (tests); both sides of a split field as one row (tests); a game outside the club's permit from Schedule health (the no-date line stands in for it). The rendered layout check ran 2026-11-30 and passed on the game form and Add game at 361, 768 and 1440.
+
+**✅ PASSED 2026-11-30, 35 of 35** (owner paste-back; A 8/8, B 8/8, C 5/5, D 9/9, E 2/2, F 3/3; no notes came back). Committed `6c52d54b3` 2026-11-30. The "Left out" items above stay unwalked.
 <!-- /§598 -->
 
 ## §599 · Board Ready Stage 5 · Part 3 · Session 3 · The free sign-up for a club event — **an event that takes sign-ups has a Sign up box on its page (full and closed say so) and an Open now row on the club home; a family signs up with no account and gets one email with their own link, where they change answers or say Can't come anymore (through an all-day event's first day); the club reads Who's coming, opens each sign-up, sends the link again, takes one off the list and exports it; health answers open only for someone who also opens Registrations, and a health file is written to the Audit log; cancelling or putting back an event emails each sign-up still coming once, never for an ended event**

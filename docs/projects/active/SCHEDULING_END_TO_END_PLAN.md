@@ -503,7 +503,7 @@ slot leaves it "open" in the list, the Open game slots figure and Generate the r
 on a game that is on (outside the permit, or with no date) lands on the read record; Put it back on can be refused with no
 form to answer it.
 
-**Built 2026-11-29, closed 2026-11-30 (Session E).** Walk §598. **Closes G14 and F15.** In-season trust plan checked: it
+**Built 2026-11-29, closed 2026-11-30 (Session E).** Walk §598, passed 35 of 35 on 2026-11-30. **Closes G14 and F15.** In-season trust plan checked: it
 lists no open times, so nothing there overlaps (it stays on its own go).
 - `lib/league-open-times.ts` (the rule, the rows, the empty states, `OPEN_TIMES_WORDS`),
   `lib/league-open-times-server.ts` (which slots a booking made by hand uses, from the save's own pool),

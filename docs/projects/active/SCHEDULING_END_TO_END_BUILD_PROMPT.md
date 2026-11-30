@@ -708,6 +708,7 @@ the layout screen for the game's form (build prompt "Tests and checks"), the dev
 - [x] Board line and plan record updated (2026-11-30)
 - [x] Owner's word to commit (2026-11-30, "commit"); committed in the commit that carries this line, only this stage's
   lines of the shared files
+- [x] Walk §598 passed 35 of 35 on 2026-11-30, no notes
 
 ---
 
