@@ -2391,6 +2391,19 @@ Would move columns with who pays (absent without money access); the schedule's s
 builders' notice with Bills (money access only) and Shares; **the new money people's notice** when a request is raised
 (who: the same people a hand-back ask reaches); the request window's title "The club owes {team} ${amount}", For and
 Agreed by (give and trade requests only); Needs attention; the security page's Coach row (`/legal` wording above).
+**Also 5D's (added 2026-11-30 from Session 5C):** read "Session 5C — what was built" first, and build its **"Owed to 5D"**
+list — the club's notice for a give and an uneven trade that moved money (`tellClubOfTrade` still words them as a swap,
+"Nothing either team owes changes", and a give's empty "take" side can make it fail silently), the `club_schedule_traded`
+preference description, the club slot window's "Traded with … it was X's" with a give's wording (`tradedSlots`,
+`lib/club-schedule-server.ts` — check `git status` first: it carried another session's uncommitted work during 5C), and the
+"ended" words when the SECOND switch is turned off (today "The club turned trades off").
+**⚖ RULED 2026-11-30 (owner: "yes, add it in 5D") — the money offer nobody can answer.** When an offer that moves money
+reaches a team with no coach who may change its money (Ask 3 A: only they may see or answer it), today nobody on that team
+is told and it lapses unseen. Build: that team's **head coach** gets a notice that an offer is waiting which needs someone
+with the team's money access — **no amount, no date, no note, no team's bill** (the `/legal` rules above), naming only the
+offering team and the practice's day; it opens nothing that shows the amount (the head coach without money access still
+sees "no longer open" on the offer itself). Decide its notice kind with the needs-attention rules (know vs act) and
+register it everywhere a kind is registered; `/legal` reads its words in 5E.
 
 **Session 5E — the close.** `/simplify`; `/review` (high-risk: the money step, who sees amounts, the endings, the seams
 with Send the changes, the late bill, hand-backs and year close); one `/marketing` pass; `/docs`: the coach article,
