@@ -14,6 +14,40 @@
 /* The doors end the body, one under another (a rare door ends the body, 2026-10-09). */
 .doors { margin-top: 1rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; }
 
+/* Open times for U10 (Scheduling end to end Stage 5, drawing tabs 1 to 7): under Where, behind its door or open. */
+.times { margin-top: 0.75rem; }
+.timesHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 0.75rem; margin-bottom: 0.4rem; }
+.timesTitle { font-weight: 700; color: var(--text-primary); font-size: var(--type-body); }
+.timesEmpty { margin-top: 0.6rem; }
+.timesNote { margin: 0.6rem 0 0; }
+.timesLine { margin: 0 0 0.3rem; font-size: var(--type-support); color: var(--text-secondary); line-height: 1.45; }
+.timesLine strong { color: var(--text-primary); }
+/* The pick column: a native radio, the row picks from anywhere and the picked one takes the kit's olive tint. */
+.pickCol { width: 2.25rem; padding-right: 0 !important; }
+.pickInput { width: 1rem; height: 1rem; margin: 0; accent-color: var(--home-olive); }
+/* A desk row's radio sits on the row's middle, not on the text's baseline (/design 2026-11-30). */
+.pickCol .pickInput { display: block; }
+.pickRow { cursor: pointer; }
+.pickRow:hover > td, .picked > td { background: var(--home-olive-soft); }
+.before { white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+/* The phone (tab 7): a row is lines, at least 56px tall. */
+.phoneRows { border: 1px solid var(--home-line); border-radius: 8px; background: var(--card-bg); }
+.phoneRow { display: flex; align-items: flex-start; gap: 0.75rem; min-height: 56px; padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--home-line); cursor: pointer; }
+.phoneRow:last-child { border-bottom: 0; }
+.phoneRow.picked { background: var(--home-olive-soft); }
+.phoneRow .pickInput { margin-top: 0.2rem; flex-shrink: 0; }
+.phoneLines { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; font-size: var(--type-body); }
+.phoneWhen { font-weight: 650; }
+/* Touch widths (the tap floor): the pick and the list's text doors are 44px tall. The radio keeps its own size and is
+   centred in the taller box, its margins giving the height back to the row. */
+@media (max-width: 768px) {
+  .tapDoor { min-height: var(--tap-min, 44px); }
+  .pickInput { height: var(--tap-min, 44px); }
+  .pickCol .pickInput { margin-block: -0.75rem; }
+  .phoneRow .pickInput { margin-block: -0.7rem; }
+}
+
 @media (max-width: 640px) {
   .pair,
   .three { grid-template-columns: 1fr; }

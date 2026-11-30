@@ -466,13 +466,30 @@ async function openVenueList(page) {
   await venue.click();
   await page.waitForTimeout(400);
 }
-/** Club Tier Stage 6a: house league's Add Game window, opened from its toolbar (the field and its line). */
+/** Club Tier Stage 6a: house league's Add Game window, opened from the header's Add Event menu (the field and its
+ *  line). Absent while the picked division has fewer than two teams, so the entry then measures the page. */
 async function openLeagueAddGame(page) {
-  const add = page.getByRole('button', { name: 'Add game', exact: true }).first();
-  if (await add.count() === 0) return;
-  await add.click();
+  const menu = page.locator('button[aria-haspopup="menu"][aria-label="Add Event"]:visible')
+    .or(page.locator('button[aria-haspopup="menu"]:visible', { hasText: 'Add Event' })).first();
+  if (await menu.count() === 0) return;
+  await menu.click();
+  const item = page.getByRole('menuitem', { name: /game/i }).or(page.locator('[role="menu"] button:visible', { hasText: /game/i })).first();
+  if (await item.count() === 0) { await page.keyboard.press('Escape'); return; }
+  await item.click();
   await page.locator('[role="dialog"][aria-modal="true"]').waitFor({ state: 'attached', timeout: 15_000 });
   await page.waitForTimeout(300);
+}
+/** Scheduling end to end Stage 5: a game that is on, its pencil's form, and the division's open times opened under Where.
+ *  Waits for a game to open, so a fixture with no game fails the entry instead of measuring the page. */
+async function openLeagueGameTimes(page) {
+  const game = page.locator('[data-place-frame] button:visible', { hasText: / vs / }).first();
+  await game.waitFor({ state: 'visible', timeout: 20_000 });
+  await game.click();
+  const dialog = page.locator('[role="dialog"][aria-modal="true"]');
+  await dialog.waitFor({ state: 'attached', timeout: 15_000 });
+  await dialog.getByRole('button', { name: 'Edit this game' }).click();
+  await dialog.getByRole('button', { name: /^See .+ open times$/ }).click();
+  await page.waitForTimeout(400);
 }
 /** House league's Generate games (Scheduling end to end Stage 3), from Tools. Absent from Tools while no division can be
  *  generated (b3), so the menu closes again and the entry measures the page, as openLeagueAddGame does. */
@@ -1877,6 +1894,9 @@ export const SCREENS = [
   // Club Tier Stage 6a — the Add Game window: the Venue field on house league's old look, and where its line sits.
   { id: 'admin-hl-schedule-add-game', area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', scope: '[role="dialog"][aria-modal="true"]',
     path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/schedule`, interact: openLeagueAddGame },
+  // Scheduling end to end Stage 5 — a game's form with its division's open times (the list, or its empty line).
+  { id: 'admin-hl-schedule-game-times', area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', scope: '[role="dialog"][aria-modal="true"]',
+    path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/schedule`, interact: openLeagueGameTimes },
   // Scheduling end to end Stage 3 — Generate games (Tools), its first step in the medium window. Offered only while a
   // division has two teams and no games; when the fixture's divisions all have games the entry measures nothing new.
   { id: 'admin-hl-schedule-generate', area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', scope: '[role="dialog"][aria-modal="true"]',

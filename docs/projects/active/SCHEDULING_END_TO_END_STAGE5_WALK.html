@@ -1,0 +1,177 @@
+<title>Scheduling Stage 5 Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The Stage 1 and 2 walks’ sheet, reused. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+</style>
+
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · §598 · Scheduling end to end · Stage 5 · Moving a game · 2026-11-30</span>
+    <h1>Move a game, or date a postponed one, from the division’s open times</h1>
+    <p class="lede">Six short walks, 35 steps. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Then copy your answers into the chat.</p>
+  </header>
+
+  <div class="bar"><span class="n" id="count">0 of 35</span><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" class="muted"></span></div>
+
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). If a page shows an error, restart the dev server once.</li>
+      <li><b>Password for both logins:</b> <code>UATPassword2026!</code></li>
+      <li><b>The league admin</b> (walks A to D, and F): <code>uat-club-league-admin@uat-rep-club.local</code>, club <b>UAT Rep Club</b>. Runs the season and can place a game only on its division’s game time, so this login meets the refusal.</li>
+      <li><b>The owner</b> (walk E): <code>uat-club-owner@uat-rep-club.local</code>, same club.</li>
+      <li><b>The data</b> is the season <b>Generate walk league 2027</b> (Jul 5 to Aug 29, 2027), reset for this walk. <b>U10</b> has Thursday game time, Elks vs Wolves postponed, Wolves vs Bears cancelled, and one extra game with no date (Bears vs Wolves). <b>U8</b> has no game time. Wednesdays are not given to any division.</li>
+      <li><b>Do the walks in order.</b> Each one starts where the one before it left the season.</li>
+      <li><b>Not in this walk:</b> the notice for open times that can’t be read, the line for when no open time suits a game, a split field’s two sides, and a game outside the club’s permit.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · Date a postponed game, as a league admin <span class="cnt">8 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">Sign in as <b>the league admin</b>, open <code>/uat-rep-club/admin/house-league/seasons/2c810459-49ef-42a3-a771-5d1b33a82322/schedule</code> and pick Division <b>U10</b>.</span><span class="see">four figures under the toolbar, with <b>Open game slots 28</b>.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Open <b>Needs a new date</b> and press <b>Elks vs Wolves</b>.</span><span class="see">the game’s window with <b>Give it a new date</b>.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Press <b>Give it a new date</b>.</span><span class="see">under Where, <b>Open times for U10</b> and <b>All at Generate Walk Park</b>; five rows, each with a pick button; the first is <b>Thu, Jul 15</b>, 6:00–7:30 p.m., Diamond 2, marked <b>Its time before</b>; then <b>Show all 27</b>.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Press <b>Show all 27</b> and scroll to the end of the list.</span><span class="see">the last two rows (Jul 8 at 7:30 p.m.) say <b>Both play that day</b>; the two above them (Jul 22 at 7:30 p.m.) say <b>Elks plays at 6:00 p.m.</b>; <b>Show fewer</b> under the list.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Change <b>Date</b> to <b>Jul 27, 2027</b> (a Tuesday, U12’s game time) and press <b>✓</b>.</span><span class="see"><b>That’s outside U10’s game time. Pick one of its open times, or give it more in House league’s time.</b> The list is still there.</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Press the row <b>Thu, Jul 29</b>, 6:00–7:30 p.m., <b>Diamond 1</b>.</span><span class="see">the row tinted; the date, both times, <b>Venue</b> and <b>Field</b> filled from it; the refusal gone. Nothing is saved yet.</span></div>
+    <div class="step" data-id="A7"><input type="checkbox" aria-label="A7 done"><span class="id">A7</span><span class="do">Press <b>✓</b>.</span><span class="see">the game’s window reads Thu, Jul 29, 6:00–7:30 p.m., Diamond 1.</span></div>
+    <div class="step" data-id="A8"><input type="checkbox" aria-label="A8 done"><span class="id">A8</span><span class="do">Close the window.</span><span class="see"><b>Open game slots 27</b>; <b>Needs a new date</b> holds one game, Bears vs Wolves.</span></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · Move a game that is on, and put one back <span class="cnt">8 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Press <b>Lynx vs Elks</b> (Thu, Jul 22), then the <b>pencil</b>.</span><span class="see">the form, with the link <b>See U10’s open times</b> under Where and no list.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Press <b>See U10’s open times</b>.</span><span class="see">the list. The first row is <b>Thu, Jul 22</b> at 6:00 p.m. on <b>Diamond 1</b> with a dash under <b>That day</b>. The game’s own time (Jul 22 at 6:00 p.m., Diamond 2) is not listed.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Press that first row.</span><span class="see"><b>Field</b> changes to Diamond 1.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Press <b>✓</b>, then close the window.</span><span class="see">Lynx vs Elks on Diamond 1.</span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">Press <b>Wolves vs Bears</b> (struck through, Jul 22).</span><span class="see">the cancelled game’s window, with <b>Put it back on</b>.</span></div>
+    <div class="step" data-id="B6"><input type="checkbox" aria-label="B6 done"><span class="id">B6</span><span class="do">Press <b>Put it back on</b>.</span><span class="see">the new-date form opens by itself, with a refusal at its top about Lynx vs Elks on Diamond 1 and the list under Where. The first row is Thu, Jul 22 at 6:00 p.m. on <b>Diamond 2</b>.</span></div>
+    <div class="step" data-id="B7"><input type="checkbox" aria-label="B7 done"><span class="id">B7</span><span class="do">Press that first row.</span><span class="see"><b>Field</b> changes to Diamond 2 and the red line under it goes.</span></div>
+    <div class="step" data-id="B8"><input type="checkbox" aria-label="B8 done"><span class="id">B8</span><span class="do">Press <b>✓</b>, then close the window.</span><span class="see">Wolves vs Bears is on again, no longer struck through, on Diamond 2; <b>Open game slots 26</b>.</span></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · Add a game, and a booking made by hand <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Press <b>Add Event</b> › <b>Game</b>.</span><span class="see"><b>Add game</b>, with the link <b>See U10’s open times</b> and no list.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Press <b>See U10’s open times</b>, then change <b>Away team</b> to <b>Lynx</b>.</span><span class="see">the <b>That day</b> column changes to what Bears and Lynx already have on each date.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Press <b>✕</b>, then <b>Discard</b>.</span><span class="see">the window closes and no game is added.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Press <b>Add Event</b> › <b>Practice</b> and add one for <b>Bears</b> on <b>Aug 5, 2027</b>, <b>8:30 to 9:00 p.m.</b>, at Generate Walk Park, <b>Diamond 1</b>.</span><span class="see">the practice on the schedule, and <b>Open game slots 25</b>.</span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Press the <b>Open game slots</b> figure and find <b>Thu, Aug 5</b>.</span><span class="see">at 7:30–9:00 p.m. only <b>Diamond 2</b>: your practice is using Diamond 1.</span></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · Schedule health, and a division with no game time <span class="cnt">9 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Close that window and press <b>Schedule health</b> at the top of the page.</span><span class="see">Schedule health, with <b>Bears vs Wolves still needs a date.</b> and <b>Give it a new date</b>.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Press <b>Give it a new date</b> on that line.</span><span class="see">the game’s form, with the open times already showing under Where.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Close it, pick Division <b>U8</b> and press <b>Bees vs Crickets</b> (Wed, Jul 14).</span><span class="see">that game’s window.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Press the <b>pencil</b>, then <b>See U8’s open times</b>.</span><span class="see"><b>U8 has no game time yet.</b> and the link <b>Give it some of house league’s time.</b> There is no line about typing any time, because this login is held to game time.</span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Type <b>walk</b> in <b>Notes</b>, then press <b>Give it some of house league’s time.</b></span><span class="see">House league’s time, open on U8’s games.</span></div>
+    <div class="step" data-id="D6"><input type="checkbox" aria-label="D6 done"><span class="id">D6</span><span class="do">Tick the <b>Wednesday</b> time and press <b>Save</b>.</span><span class="see">the Wednesday time is U8’s.</span></div>
+    <div class="step" data-id="D7"><input type="checkbox" aria-label="D7 done"><span class="id">D7</span><span class="do">Close House league’s time.</span><span class="see">the game’s form comes back with <b>walk</b> still in Notes, and <b>Open times for U8</b> with <b>Show all 8</b>.</span></div>
+    <div class="step" data-id="D8"><input type="checkbox" aria-label="D8 done"><span class="id">D8</span><span class="do">Press <b>Show all 8</b>.</span><span class="see">the last two rows are Jul 7, <b>Bees plays at 7:30 p.m.</b>, and Jul 21, <b>Crickets plays at 7:30 p.m.</b></span></div>
+    <div class="step" data-id="D9"><input type="checkbox" aria-label="D9 done"><span class="id">D9</span><span class="do">Press <b>✕</b>, then <b>Discard</b>.</span><span class="see">U8’s <b>Open game slots 8</b>.</span></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · The owner is not held to game time <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Sign out, sign in as <b>the owner</b>, open the same page, pick <b>U10</b>, press <b>Elks vs Wolves</b> (Jul 29), then the <b>pencil</b>.</span><span class="see">the form, with <b>See U10’s open times</b>.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Change <b>Date</b> to <b>Aug 3, 2027</b> and press <b>✓</b>.</span><span class="see">it saves with no refusal.</span></div>
+  </section>
+
+  <section class="card" data-walk="F">
+    <h2>F · On a phone <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">Sign back in as <b>the league admin</b>, make the browser narrower than 640 pixels, and pick <b>U10</b>. Open <b>Needs a new date</b> if it is closed, press <b>Bears vs Wolves</b>, the <b>pencil</b>, then <b>See U10’s open times</b>.</span><span class="see">each open time as one row of lines: the day and time, then the diamond on its own line, and an amber line only when a team plays that day. <b>←</b> at the top left, <b>✓</b> at the top right, no ✕.</span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Tap a row.</span><span class="see">it tints, and the date, times and field fill from it.</span></div>
+    <div class="step" data-id="F3"><input type="checkbox" aria-label="F3 done"><span class="id">F3</span><span class="do">Tap <b>←</b>, then <b>Discard</b>.</span><span class="see">the window closes and nothing is saved.</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your answers"></textarea>
+  </section>
+</div>
+<script>
+(function () {
+  var KEY = "s5walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["§598 Scheduling Stage 5 walk: " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length);
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

@@ -32,12 +32,12 @@ import { ScheduleDateNav } from '@/components/coaches/ScheduleCalendarViews';
 import ByTeamView, { ByTeamEmpty } from '@/components/admin/kit/club/league/schedule/ByTeamView';
 import ScheduleFigures from '@/components/admin/kit/club/league/schedule/ScheduleFigures';
 import OpenGameSlotsWindow from '@/components/admin/kit/club/league/schedule/OpenGameSlotsWindow';
-import { leagueDivisionFacts, openGameSlots } from '@/lib/league-team-facts';
+import { holdsSlot, leagueDivisionFacts, openGameSlots } from '@/lib/league-team-facts';
 import { BY_TEAM_WORDS, byTeamSheet } from '@/lib/league-by-team-words';
 import { isFinishedLeagueSeason } from '@/lib/house-league-access';
 import { NeedsDateFold, ScoresToCheckFold, SeasonListView, SeasonMonthView } from '@/components/admin/kit/club/league/schedule/SeasonScheduleViews';
 import type { GameScoreRecord } from '@/lib/league-coach-scores';
-import GameWindow from '@/components/admin/kit/club/league/schedule/GameWindow';
+import GameWindow, { type GameOpenTimes, type GameResume } from '@/components/admin/kit/club/league/schedule/GameWindow';
 import GenerateGamesWindow from '@/components/admin/kit/club/league/schedule/GenerateGamesWindow';
 import PublishScheduleWindow from '@/components/admin/kit/club/league/schedule/PublishScheduleWindow';
 import SchedulePublishLine, { SchedulePublishTag, showPublishButton, type SchedulePublishing } from '@/components/admin/kit/club/league/schedule/SchedulePublishLine';
@@ -520,6 +520,8 @@ export default function SchedulePage() {
   const [practices, setPractices] = useState<LeaguePractice[]>([]);
   /** The season's game time, slot by slot (step 4): "Time from {schedule}" on a game that sits on one. */
   const [gameSlots, setGameSlots] = useState<SeasonGameSlot[]>([]);
+  /** The game slots could not be read (Scheduling end to end S5·5): said, never drawn as "no game time". */
+  const [slotsFailed, setSlotsFailed] = useState(false);
   /** Each game's permit answer, by booking key (step 7) — the server sends it only to someone who runs the season. */
   const [gamePermits, setGamePermits] = useState<Record<string, PermitOutside>>({});
   /** The season's games a club permit's date off took (13c Session B, B3): Schedule health's "no longer holds" lines. */
@@ -575,6 +577,11 @@ export default function SchedulePage() {
   // A game's window (step 4, b4): the game it reads, by id — after a write the page reads again and the window reads the
   // fresh row — or Add › A game.
   const [gameWindow, setGameWindow] = useState<{ id: string; redate?: boolean } | 'create' | null>(null);
+  // A game's "+ Give U10 more time" (Scheduling end to end Stage 5): the window waits here with what was typed
+  // (`backToGame`) while House league's time stands, and comes back with it (`gameResume`) when that closes.
+  const [backToGame, setBackToGame] = useState<{ window: { id: string; redate?: boolean } | 'create'; resume: GameResume } | null>(null);
+  const [gameResume, setGameResume] = useState<GameResume | null>(null);
+  const closeGameWindow = () => { setGameWindow(null); setGameResume(null); };
 
   const [showPracticeModal, setShowPracticeModal] = useState(false);
   const [activePractice, setActivePractice] = useState<LeaguePractice | null>(null);
@@ -608,7 +615,7 @@ export default function SchedulePage() {
   const [timeOn, setTimeOn] = useState<LeagueUse | null>(null);
   const [backToPractice, setBackToPractice] = useState(false);
   /** Tools and the time line open House league's time as itself: never on a piece, never back to Practice time (/review). */
-  const openLeagueTime = () => { setTimeOn(null); setBackToPractice(false); setBackToGenerate(null); setTimeOpen(true); };
+  const openLeagueTime = () => { setTimeOn(null); setBackToPractice(false); setBackToGenerate(null); setBackToGame(null); setTimeOpen(true); };
   const loadLeagueTime = useCallback(async () => {
     const res = await fetch(`/api/admin/house-league/seasons/${seasonId}/time${orgQuery}`, { cache: 'no-store' }).catch(() => null);
     // A failed re-read keeps the last good line rather than hiding it (/review).
@@ -675,6 +682,7 @@ export default function SchedulePage() {
     setTeams(t.teams ?? []);
     setGames(g.games ?? []);
     setGameSlots(g.gameSlots ?? []);
+    setSlotsFailed(!!g.slotsFailed);
     setGamePermits(g.permits ?? {});
     setOutsidePermit(g.outsidePermit ?? {});
     setPublishing(g.publishing ?? {});
@@ -829,7 +837,7 @@ export default function SchedulePage() {
     return f && f.games > 0 ? f : null;
   }, [seasonFacts, selectedDivId]);
   const divOpenSlots = useMemo(() => {
-    const held = new Set(divGames.filter(g => g.status !== 'cancelled' && g.status !== 'postponed' && g.slotUseId).map(g => g.slotUseId!));
+    const held = new Set(divGames.filter(g => holdsSlot(g) && g.slotUseId).map(g => g.slotUseId!));
     return openGameSlots(gameSlots.filter(s => s.divisionId === selectedDivId), held, nowMs);
   }, [divGames, gameSlots, selectedDivId, nowMs]);
   /** Generate's divisions (9d2·11, "has any games" until 9d-2b publishes): two teams or more and no games yet. Held steady
@@ -918,11 +926,33 @@ export default function SchedulePage() {
     if (phone) { setCursorPick(teamOpeningDay(teamId)); setView('week'); } else setView('list');
   };
   /** A place, said ("Lions Park, Diamond 1"): Schedule health's issues and Open game slots' rows. */
-  const placeName = (venueId: string, facilityId: string | null, sectionMask?: number) => {
+  /** A place's park, field and how the field splits (the one lookup `placeName` and the open times both read). */
+  const placeParts = useCallback((venueId: string, facilityId: string | null) => {
     const v = venues.find(x => x.id === venueId);
     const f = facilityId ? v?.facilities?.find(x => x.id === facilityId) : undefined;
-    return parkFieldWords(v?.name ?? noun, f?.name, sectionMask, sectionsOf(f?.sections));
+    return { park: v?.name ?? noun, field: f?.name ?? null, sections: sectionsOf(f?.sections) };
+  }, [venues, noun]);
+  const placeName = (venueId: string, facilityId: string | null, sectionMask?: number) => {
+    const p = placeParts(venueId, facilityId);
+    return parkFieldWords(p.park, p.field, sectionMask, p.sections);
   };
+  // A game's window lists its division's open times (Scheduling end to end Stage 5), on a plan with the club's schedule,
+  // for whoever runs the season. "+ Give U10 more time" opens House league's time on that division's games in its place;
+  // the form comes back when that closes, as it was left.
+  const placeAnywhere = !!seasonAccess?.placeAnywhere;
+  const gameOpenTimes = useMemo<GameOpenTimes | null>(() => (!!currentOrg && clubSchedulerOn(currentOrg.planId) && canManage ? {
+    slots: gameSlots, games, failed: slotsFailed, placeAnywhere, place: placeParts, nowMs,
+    onRetry: loadSchedule,
+    onGiveTime: (divisionId, resume) => {
+      if (!gameWindow) return;
+      setBackToGame({ window: gameWindow, resume });
+      setGameWindow(null);
+      setBackToPractice(false);
+      setBackToGenerate(null);
+      setTimeOn({ divisionId, kind: 'games' });
+      setTimeOpen(true);
+    },
+  } : null), [currentOrg, canManage, gameSlots, games, slotsFailed, placeAnywhere, placeParts, nowMs, loadSchedule, gameWindow]);
 
   // ── Practice CRUD ──────────────────────────────────────────────────────────
 
@@ -1093,8 +1123,10 @@ export default function SchedulePage() {
         setTimeOn(null);
         if (backToPractice) { setBackToPractice(false); setPracticeTimeOpen(true); }
         if (backToGenerate) { setGenerate(backToGenerate); setBackToGenerate(null); }
+        if (backToGame) { setGameWindow(backToGame.window); setGameResume(backToGame.resume); setBackToGame(null); }
       }}
-      onChanged={() => void loadLeagueTime()} />
+      // The season reads again too: new game time is on the Open game slots figure and in a game's open times.
+      onChanged={() => { void loadLeagueTime(); void loadSchedule(); }} />
   ) : null;
   // Practice time, mounted beside it for the same reason.
   const practiceTimeWindow = practiceTimeOpen && season && selectedDiv ? (
@@ -1155,7 +1187,8 @@ export default function SchedulePage() {
   // Generate the rest (S3·7, the drawing's e1): the division picked has games, open game slots from now, and games still to
   // play — a team under the plan, or a game waiting for a date. A division whose every game is cancelled has no facts (they
   // count games still on), and every one of its games is still to play.
-  const canGenerateRest = clubTime && canManage && scheduleRead === 'ok' && !!selectedDiv && divGames.length > 0 && divOpenSlots.length > 0
+  // S5·5: on a failed read of the slots it stays in Tools; its window reads them itself and says why it cannot run.
+  const canGenerateRest = clubTime && canManage && scheduleRead === 'ok' && !!selectedDiv && divGames.length > 0 && (slotsFailed || divOpenSlots.length > 0)
     && (!divFacts || divFacts.teams.some(t => t.off.games || t.postponed > 0));
   // Changes to send (f2): the header's button once a published division has a change waiting, its count the amber pill.
   const divHeld = canManage && divPublishing ? divPublishing.held : 0;
@@ -1363,7 +1396,7 @@ export default function SchedulePage() {
 
       {/* The four figures (Stage 2, ruling 2): once the division has games, on every view; on a phone, rows on By team. */}
       {scheduleRead === 'ok' && divFacts && (
-        <ScheduleFigures facts={divFacts} divisionName={divName} openSlots={divOpenSlots.length}
+        <ScheduleFigures facts={divFacts} divisionName={divName} openSlots={divOpenSlots.length} slotsFailed={slotsFailed}
           canRun={canManage && !!selectedDiv} finished={finished} phoneRows={shownView === 'team'}
           onOpenSlots={() => setSlotsOpen(true)} onOpenPractices={() => setPracticeTimeOpen(true)} />
       )}
@@ -1536,15 +1569,17 @@ export default function SchedulePage() {
           orgSlug={orgSlug}
           canRun={canManage}
           opensToRedate={gameWindow !== 'create' && !!gameWindow.redate}
+          openTimes={gameOpenTimes}
+          resume={gameResume}
           onSeePermit={setPermitOpen}
           onChanged={reload}
           onCreated={warning => {
-            setGameWindow(null);
+            closeGameWindow();
             if (warning) setFeedback({ isOpen: true, title: 'Saved — possible clash', message: warning });
             void reload();
           }}
-          onDeleted={() => { setGameWindow(null); void reload(); }}
-          onClose={() => setGameWindow(null)}
+          onDeleted={() => { closeGameWindow(); void reload(); }}
+          onClose={closeGameWindow}
         />
       )}
 

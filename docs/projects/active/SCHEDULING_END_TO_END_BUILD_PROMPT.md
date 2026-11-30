@@ -673,16 +673,41 @@ correct its stale line references there. Hand off in the owner's language and as
 - [x] Stage 5 drawing published, through `/design` (2026-11-29): https://claude.ai/artifact/NoB2UkRFFmxuGJn5EuqTnA,
   source `SCHEDULING_STAGE5_DRAWINGS.html`, five asks on its tab 8
 - [x] Asks ruled (owner 2026-11-29, "I agree with your recommendations": S5·1 to S5·5 all A, recorded in plan §5 Stage 5)
-- [ ] Summary to the owner, updated for the rulings
-- [ ] The rows and their tests (the used-slot rule shared with the figure and Generate's read)
-- [ ] The list in the form, Add game, and the phone
-- [ ] Empty, failed read, refusal and the dead ends, as ruled
-- [ ] The hand move under the lock (`/dba`; dev apply at the owner's word)
-- [ ] `/simplify`, `/review`, `/design`, `/marketing`, `/docs`
-- [ ] Checks run; dev server restarted if needed
-- [ ] Walk written and in the ledger
-- [ ] Board line and plan record updated
-- [ ] Owner's word to commit; committed
+- [x] Summary to the owner, updated for the rulings (2026-11-29)
+- [x] The rows and their tests (the used-slot rule shared with the figure and Generate's read) (2026-11-29)
+- [x] The list in the form, Add game, and the phone (2026-11-29)
+- [x] Empty, failed read, refusal and the dead ends, as ruled (2026-11-29)
+- [x] The hand move under the lock (`/dba` Finding #60; mig 570 applied to dev 2026-11-29 at the owner's word, verified)
+- [x] `/simplify` (2026-11-29) · [x] `/review` · [x] `/design` on the built phone form · [x] `/marketing` · [x] `/docs` (all
+  2026-11-30; what each changed is in the plan's Stage 5 record. Mig 570 unchanged, so nothing was re-applied)
+
+**Where the build stands (2026-11-29, for the close).** Built on dev, NOT committed. New files:
+`lib/league-open-times.ts` (the rule, the rows, `OPEN_TIMES_WORDS` — every sentence still a placeholder for `/marketing`),
+`lib/league-open-times-server.ts`, `components/admin/kit/club/league/schedule/OpenTimesList.tsx`,
+`tests/unit/league-open-times.test.ts` (11, the walk counts 27 / 27 / 26), mig 570. Changed (this stage's hunks only):
+`GameWindow.tsx` (+ `.module.css`), `ScheduleFigures.tsx`, `ByTeam.module.css`, the season's `schedule/page.tsx`, the two
+schedule routes, `lib/league-team-facts.ts` (`openGameSlots` + `usedByOther` + `holdsSlot`), `lib/league-season-calendar.ts`
+(`SeasonGameSlot.usedBy`), `lib/league-game-place.ts`, `lib/league-generate-server.ts` (`divisionGameTime`),
+`lib/league-venue.ts` (`readLeagueBookingPool`, now paged, shared with the open-times rule), `lib/field-parts.ts`
+(`fieldPartsChoiceWords`), `lib/db.ts` (`createLeagueGame` retired), the guard tests `house-league-game-window-guard`,
+`club-stage6a-guard`, `scheduling-stage3-generate`; records in `DATA_DICTIONARY.md`, `MANUAL_PROD_STEPS.json` and
+`DB_ARCHITECTURE_REVIEW.md` (Finding #60) — ⚠ the last three, `lib/help-content/house-league.tsx` and the board JSON hold
+other sessions' uncommitted lines: commit only ours. Typecheck clean. `npm test`: 4 failures, none this stage's (another
+session's uncommitted change to `club-schedule-parts-guard` now flags Stage 3's `scripts/seed-generate-walk.mjs:56`; the
+club Events possessive, tryouts and club-home guards are other sessions' work). Decided in the build, say so at hand-off:
+the first Generate games also leaves a slot used by hand off (one read, `divisionGameTime`); every game save now goes
+through the one locked write; a booking clash carries `code: 'clash'`. Left by `/simplify` (say so): picking the side
+under the lock (a rare race on a split field refuses `taken` though the other side is free; the list offers it again);
+renaming `league_game_club_write`; `ByTeam.figureNote` kept over `repKit.cellSub` (the band value is bold). Not yet done:
+the layout screen for the game's form (build prompt "Tests and checks"), the dev server restart (files were added).
+- [x] Checks run; dev server restarted (2026-11-30). Typecheck clean; `npm test` 20,404 pass, 3 fail in other work (the
+  parts guard on `scripts/seed-generate-walk.mjs`, the plan-reader door on `lib/club-photos.ts`, a public team page's
+  layout guard). Layout check passed on the game form and Add game at three widths (sign-ins repaired at the owner's word)
+- [x] Walk written and in the ledger (§598, https://claude.ai/artifact/XpNyLDQ1ZAqG1jHwwTTsZd, 35 steps; data from
+  `scripts/seed-generate-walk.mjs` then `.probe/open-times-walk/setup.mjs`, reset on dev 2026-11-30)
+- [x] Board line and plan record updated (2026-11-30)
+- [x] Owner's word to commit (2026-11-30, "commit"); committed in the commit that carries this line, only this stage's
+  lines of the shared files
 
 ---
 
@@ -718,4 +743,15 @@ Paste one of these into a fresh chat.
 > game). Its drawing is published and all five asks are ruled: go to "Before the build starts", give me the summary,
 > then build. Run `/dba` on the hand move's lock before writing the migration, and apply it to dev only when I say so.
 > Follow its Close, and ask me before committing.
+
+> Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run the **close of Session E** (Stage 5: moving a
+> game). The build is done on dev and not committed; mig 570 is applied to dev; `/simplify` has run. Start at Session E's
+> "Where the build stands" and the first unticked line of its Progress, and follow its Close: `/review` (if it changes
+> mig 570, re-apply it to dev only when I say so), `/design` on the built phone form, `/marketing` on every sentence in
+> `OPEN_TIMES_WORDS` and the `taken` refusal, then `/docs` (the game, places and limits, and rainout articles in
+> `lib/help-content/house-league.tsx`). Add a layout screen for the game's form and run `npm run check:layout -- --only=`
+> it (ask me before repairing a sign-in). Restart the dev server. Write my walk as a checkable artifact on the walk
+> season's U10 (it needs a league admin login to meet the refusal; say what you use) and its section in the QA ledger; move
+> the board line and add Stage 5's record to the plan, correcting its stale line references. Several shared files hold other
+> sessions' lines: commit only ours, and ask me before committing.
 

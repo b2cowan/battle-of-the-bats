@@ -13,6 +13,7 @@ import {
   divisionGameTime, divisionHasGames, makeDrafts, makeRestDrafts, readRest, saveDraft, saveRest, slotMinutesOf, startDivisionOver,
 } from '@/lib/league-generate-server';
 import { GAMES_PER_TEAM_MAX, leagueHealthRulesOf } from '@/lib/league-schedule-health';
+import { OPEN_TIMES_WORDS } from '@/lib/league-open-times';
 import type { LeagueSeason } from '@/lib/types';
 
 /**
@@ -53,7 +54,15 @@ async function fromClubTime(orgId: string, season: LeagueSeason, body: Record<st
   }
 
   const rules = leagueHealthRulesOf(season, [{ id: divisionId, gamesPerTeam: division.games_per_team ?? null }]);
-  const [rows, slots] = await Promise.all([getTeamsForDivision(divisionId), divisionGameTime(orgId, season, divisionId)]);
+  // S5·5: the division's open times could not be read, so nothing is generated — and the window says that is why.
+  const [rows, slots] = await Promise.all([
+    getTeamsForDivision(divisionId),
+    divisionGameTime(orgId, season, divisionId).catch(e => { console.error('[league-generate] the game time read failed:', e); return null; }),
+  ]);
+  if (!slots) {
+    const said = step === 'save' || step === 'rest_save' ? OPEN_TIMES_WORDS.failedNothingSaved : OPEN_TIMES_WORDS.failed;
+    return NextResponse.json({ code: 'slots_unread', error: said(division.name) }, { status: 503 });
+  }
   const teams = rows.map(t => ({ id: t.id, name: t.name }));
   const page = Number.isInteger(Number(body?.page)) ? Math.max(0, Number(body?.page)) : 0;
 

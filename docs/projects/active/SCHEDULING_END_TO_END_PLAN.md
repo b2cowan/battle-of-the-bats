@@ -114,7 +114,7 @@ lead: open the code before building on it.
 | G11 | Practices are never counted. The preview before hand-out is one sentence; the plan's rows are computed and not drawn. **Closed by Stage 4 (2026-11-29).** | `PracticeTimeWindow.tsx:206-234` (the result; lines as of 2026-11-29, the old `:114-137` went stale with the 2026-11-28 layout); `lib/league-practice-time.ts:346-429` (`planPractices`; was `:236-307`) | O |
 | G12 | House league's time has no totals: slots used by games against slots open. | `HouseLeagueTimeWindow.tsx:215-231` | L |
 | G13 | No roll-up across divisions. The Overview's Divisions table is Born in, Players, Price, Early bird. | `DivisionsBlock.tsx:62-132` | L |
-| G14 | "Pick one of its open times" with no list of them. | `lib/league-game-place.ts:46`; `lib/league-schedule-words.ts:98-99` | O |
+| G14 | "Pick one of its open times" with no list of them. | `lib/league-game-place.ts:48`; `lib/league-schedule-words.ts:98-99` (closed by Stage 5) | O |
 | G15 | No swap and no drag; a form, one game. | `schedule/GameWindow.tsx:330-407` | L |
 | G16 | A handed-out practice cannot be adjusted for one team. | `practices/PracticeWindow.tsx:18-20`, `:86-90` | L |
 
@@ -136,7 +136,7 @@ lead: open the code before building on it.
 | F12 | An owner who runs the league is told "the club hasn't given…", with no door, on a desk only; "Give house league time" lands on the Schedules list. | `seasons/[seasonId]/page.tsx:286-296`; `schedule/page.tsx:1195`, `:1484` | O |
 | F13 | House league's time, Practice time and Generate games are in the Tools menu. | `schedule/page.tsx:1299-1308` | O |
 | F14 | Generate works once per division. | `schedule/page.tsx:1241-1245` | O |
-| F15 | A make-up is re-dated by hand. | `schedule/GameWindow.tsx:470-477` | L |
+| F15 | A make-up is re-dated by hand. | `schedule/GameWindow.tsx:487`, `:577` (closed by Stage 5) | L |
 | F16 | Close a place leaves practices "Not changed here". | `lib/place-closure-window.ts:533`, `:547` | O |
 | F17 | No check for a coach with two teams, or a team's practice against its game. | no "coach" in `lib/league-schedule-health.ts` | O |
 | F18 | A league admin's game must be on game time; a practice can go anywhere. | `lib/league-game-place.ts:46`; `schedule/page.tsx:383-547` (L) | O |
@@ -468,7 +468,7 @@ No database change.
   team would get; changing one team's practice after hand-out stays a Stage 8 item.
 
 ### Stage 5 — Moving a game
-**Covers.** Ruling 8, in the game's form (`schedule/GameWindow.tsx:330-407`) and in Give it a new date.
+**Covers.** Ruling 8, in the game's form (`schedule/GameWindow.tsx:421-514` as of 2026-11-30) and in Give it a new date.
 **Closes** G14, F15. **Check first:** `HOUSE_LEAGUE_INSEASON_TRUST_PLAN.md` (scoped in June, waiting on its own go) for
 overlap. **Gates:** `/design` on the phone form, `/marketing`, `/docs`, `/review`. **Done when** the refusal that says
 "pick one of its open times" can be answered from the same window.
@@ -503,6 +503,36 @@ slot leaves it "open" in the list, the Open game slots figure and Generate the r
 on a game that is on (outside the permit, or with no date) lands on the read record; Put it back on can be refused with no
 form to answer it.
 
+**Built 2026-11-29, closed 2026-11-30 (Session E).** Walk §598. **Closes G14 and F15.** In-season trust plan checked: it
+lists no open times, so nothing there overlaps (it stays on its own go).
+- `lib/league-open-times.ts` (the rule, the rows, the empty states, `OPEN_TIMES_WORDS`),
+  `lib/league-open-times-server.ts` (which slots a booking made by hand uses, from the save's own pool),
+  `schedule/OpenTimesList.tsx`; `openGameSlots` leaves those slots off, so the list, the figure and Generate agree (S5·3c;
+  the first Generate games too, one read in `divisionGameTime`). A booking clash now answers `code: 'clash'`.
+- **Mig 570** (`/dba` Finding #60, closing #58 (3)): every game save by hand goes through the locked write; a slot taken
+  first is refused `taken`. Applied to dev 2026-11-29; production before the promote that ships this stage.
+- **/review 2026-11-30, fixed:** an evening slot missed a hand booking that starts after midnight UTC (listed as open,
+  and Generate could double-book it); giving time never re-read the schedule; "+ Give U10 more time" threw away what was
+  typed (the form now comes back); the other side of a game's own field showed as picked and did nothing; a failed read
+  gave Generate no reason; a failed pool read could skip half the clash check or fail a split-field save; an empty list
+  said "no open game time" when open times existed (new line, not on the drawing: "None of U10's open times works for this
+  game."). Three tests and `MANUAL_PROD_STEPS.json` (an unescaped quote) were this stage's and fixed.
+- **Left, said at hand-off:** a hand save in the same instant as the club sending schedule changes can deadlock (one side
+  fails and is retried; nothing is corrupted); the lock does not hold a slot against being re-assigned mid-save; Undo and
+  Put all back do not ask the `taken` test (older); the season's games read is not paged past 1,000 (older); Generate
+  step 1's slot count includes a slot used by hand while step 2 does not; the save picks a split field's side before the
+  lock.
+- `/marketing` 2026-11-30: "no game time left this season" (was "no open game time left"), "The time is still checked
+  when you save.", "That time is no longer open. Pick another one.", and a nothing-was-saved line for Generate. `/docs`:
+  a new page, "Move a game: pick from the division's open times", and the game, places, rainout, figures, Generate and
+  Schedule health lines.
+- `/design` 2026-11-30 on the built screen at 390px and a desk: matches the drawing's tabs 5 and 7 (the shipped form
+  labels the diamond box "Field" for this venue). Fixed: the pick and the list's text doors were under the 44px tap floor
+  at 768px and below, and a desk row's radio sat above the row's middle.
+- Layout check 2026-11-30 (sign-ins repaired at the owner's word): screen `admin-hl-schedule-game-times` added and the
+  Add game screen's door repaired; both pass at 361, 768 and 1440. The Add game entry now measures its window, so 21 old
+  baseline entries no longer reproduce (left unpruned: the baseline is a shared check).
+
 ### Stage 6 — Time of its own
 **Covers.** Rulings 10, 11, 12.
 - Where own time is stored is the first decision, with `/dba`. Recommended, to be argued there: it is a club schedule that
@@ -511,7 +541,7 @@ form to answer it.
   (`CLUB_PERMITS_AND_SCHEDULER_PLAN.md` line 219). "Give it to house league" already saves and finalizes in one step
   (`app/api/admin/schedules/route.ts:126-155`, lead).
 - The permit test: a place and time inside one of the club's permits is refused with the permit's name and Ask for time.
-- One rule for placing by hand: a league admin's single game or practice follows the same line (`lib/league-game-place.ts:46`
+- One rule for placing by hand: a league admin's single game or practice follows the same line (`lib/league-game-place.ts:48`
   for games; the practice form is unrestricted today, `schedule/page.tsx:383-547`, lead).
 - Ruling 12 rides here: "Give this season time" from the season.
 

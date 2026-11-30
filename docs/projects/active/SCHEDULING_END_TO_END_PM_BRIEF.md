@@ -85,7 +85,8 @@ the schedule by team.
 - Stages 1, 2 and 3 are built and walked. Stage 3 (Generate games asks how many games, three scored drafts, Start over and
   Generate the rest) passed its walk (§588, 31 of 31) on 28 November. Stage 1's last two pieces, built the same day,
   passed theirs (§592, 23 of 23) on 28 November. Stage 4 (each team's practices in Practice time) was drawn, its three
-  asks ruled as recommended, built on 29 November, and passed its walk (§594, 26 of 26) the same day. Stages 5 onward
-  each need their own go.
+  asks ruled as recommended, built on 29 November, and passed its walk (§594, 26 of 26) the same day. Stage 5 (open
+  times listed when a game moves) was drawn, its five asks ruled as recommended, built and closed on 29 and 30 November;
+  its walk is §598. Stages 6 onward each need their own go.
 - How Milton's rep teams get their home-game diamonds today, which the home-game item waits on.
 - One smaller call listed in the plan (§2.2), put with the "time of our own" drawing.

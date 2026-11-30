@@ -58,4 +58,6 @@ table th.clock {
 .figureQuiet { color: var(--text-secondary); font-weight: 600; }
 
 /* The Open game slots window's list. */
+/* The Open game slots figure on a failed read (Scheduling end to end S5·5): a dash, and the reason under it. */
+.figureNote { display: block; margin-top: 0.15rem; font-size: var(--type-support); font-weight: 400; color: var(--text-tertiary); }
 .slotLead { margin: 0; color: var(--text-secondary); font-size: var(--type-support); }

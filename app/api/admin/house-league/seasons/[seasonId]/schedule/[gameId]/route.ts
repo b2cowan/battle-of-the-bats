@@ -13,6 +13,7 @@ import { invalidGamePatch, scoreRuleStatus } from '@/lib/league-game-patch';
 import { sameMs } from '@/lib/league-game-changes';
 import { houseLeagueAccess } from '@/lib/house-league-access';
 import { placeGame } from '@/lib/league-game-place';
+import { OPEN_TIMES_WORDS } from '@/lib/league-open-times';
 import { heldChangesOf, heldGamesOf, isShownHeld } from '@/lib/league-game-changes-server';
 import { sendChangesAndTell } from '@/lib/league-schedule-mail';
 import { CHANGES_TO_SEND_WORDS as CW } from '@/lib/league-schedule-words';
@@ -220,8 +221,9 @@ export const PATCH = withObservability(async (req: Request,
       }],
     });
     if (check.blocking.length) {
+      // `clash`: a refusal about where the game lands — the game window opens the division's open times on it (S5·1).
       return NextResponse.json(
-        { error: check.blocking[0].message, conflicts: check.blocking },
+        { error: check.blocking[0].message, code: 'clash', conflicts: check.blocking },
         { status: 409 },
       );
     }
@@ -233,12 +235,16 @@ export const PATCH = withObservability(async (req: Request,
   // ⚖ A SAVE THAT CARRIES A SCORE (9e-3, mig 428) writes the game and stamps who entered or corrected it in one locked
   // function: "entered by" the club on a game with no score, "corrected by" over a coach's score (the coaches' doors
   // close), the record gone when both boxes are emptied. Never a best-effort second write.
-  const written = patch.homeScore !== undefined
-    ? (await clubWriteGame({
-        orgId: ctx!.org.id, gameId, seen: game.updated_at, row: leagueGameRow(patch), userId: ctx!.user.id, name: await staffName(ctx!),
-      })) === null
-    : await updateLeagueGame(gameId, patch, game.updated_at);
-  if (!written) {
+  // ⚖ ONE WRITE, AND A SAVE ONTO GAME TIME TAKES THE DIVISION'S LOCK (Scheduling end to end Stage 5, /dba Finding #60, mig
+  // 570): every save goes through the locked function, which refuses `taken` when a patch names a slot that Generate the rest
+  // or another save won first (the window then reads the season again and opens the division's open times). The staff name
+  // is read only for a save that carries a score — the function stamps it only when the score changed.
+  const refusal = await clubWriteGame({
+    orgId: ctx!.org.id, gameId, seen: game.updated_at, row: leagueGameRow(patch), userId: ctx!.user.id,
+    name: patch.homeScore !== undefined ? await staffName(ctx!) : '',
+  }) as string | null;
+  if (refusal === 'taken') return NextResponse.json({ error: OPEN_TIMES_WORDS.taken, code: 'taken' }, { status: 409 });
+  if (refusal !== null) {
     return NextResponse.json({ error: CW.gameChanged, code: 'changed' }, { status: 409 });
   }
 

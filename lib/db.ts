@@ -2926,29 +2926,8 @@ export async function cancelPractice(
   }
 }
 
-export async function createLeagueGame(input: LeagueGameInput): Promise<LeagueGame> {
-  const { data, error } = await supabaseAdmin
-    .from('league_games')
-    .insert({
-      org_id:       input.orgId,
-      season_id:    input.seasonId,
-      division_id:  input.divisionId,
-      home_team_id: input.homeTeamId,
-      away_team_id: input.awayTeamId,
-      scheduled_at: input.scheduledAt ?? null,
-      ends_at:      input.endsAt ?? null,
-      org_venue_id:          input.orgVenueId ?? null,
-      org_venue_facility_id: input.orgVenueFacilityId ?? null,
-      section_mask: input.sectionMask ?? 0,
-      location:     input.location ?? null,
-      notes:        input.notes ?? null,
-      slot_use_id:  input.slotUseId ?? null,
-    })
-    .select()
-    .single();
-  if (error || !data) throw new Error(`createLeagueGame failed: ${error?.message ?? 'no row returned'}`);
-  return mapLeagueGame(data);
-}
+// ⚰ createLeagueGame (Add game's direct insert) retired 2026-11-29: Add game inserts through `league_game_add_by_hand`
+// (mig 570), under the division's schedule lock (Scheduling end to end Stage 5, /dba Finding #60).
 
 /**
  * `ifUpdatedAt`: write only if the row is still the one read (House League 9d-2b, the stale window) — false when another

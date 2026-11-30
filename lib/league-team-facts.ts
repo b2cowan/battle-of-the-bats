@@ -30,6 +30,7 @@ import {
 } from './league-schedule-health.ts';
 import { mondayOfDay, orgDayKey, utcToZonedInputs } from './timezone.ts';
 import { DEFAULT_BOOKING_MINUTES } from './booking-length.ts';
+import { bookingKey } from './league-schedule-conflict.ts';
 
 /** How many start times get a column each (S2·1); past it, the three bands. */
 export const START_COLUMN_LIMIT = 3;
@@ -306,10 +307,23 @@ export function divisionScheduleCounts(input: {
 }
 
 /** A division's game slots from now on that no game holds (S2·6): a slot that has begun cannot take a game. `held` is the
- *  slots the division's games hold (a game that is not cancelled or postponed). */
-export function openGameSlots<S extends { slotId: string; startsAt: string }>(
-  slots: readonly S[], held: ReadonlySet<string>, nowMs: number,
+ *  slots the division's games hold (a game that is not cancelled or postponed).
+ *  ⚖ A SLOT A BOOKING MADE BY HAND USES IS NOT OPEN (Scheduling end to end S5·3c, owner 2026-11-29): `usedBy` is the league
+ *  bookings on its place and time that hold no slot (`slotsUsedByHand`, lib/league-open-times.ts), which the save would
+ *  refuse it against. `exceptGameId` is the game being moved: its own booking never uses a slot it is leaving. */
+export function openGameSlots<S extends { slotId: string; startsAt: string; usedBy?: readonly string[] }>(
+  slots: readonly S[], held: ReadonlySet<string>, nowMs: number, exceptGameId?: string | null,
 ): S[] {
-  return slots.filter(s => !held.has(s.slotId) && Date.parse(s.startsAt) > nowMs)
+  return slots.filter(s => !held.has(s.slotId) && Date.parse(s.startsAt) > nowMs && !usedByOther(s.usedBy, exceptGameId))
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
 }
+
+/** A slot's bookings by hand (`usedBy`) other than the game being moved: any one of them makes it not open (S5·3c). */
+export function usedByOther(usedBy: readonly string[] | undefined, exceptGameId?: string | null): boolean {
+  const own = exceptGameId ? bookingKey({ id: exceptGameId, kind: 'game' }) : null;
+  return (usedBy ?? []).some(k => k !== own);
+}
+
+/** A game that holds its slot: on or played, and dated (mig 561's and mig 570's `taken` test, in one place for the page). */
+export const holdsSlot = (g: { status: string; scheduledAt: string | null }) =>
+  (g.status === 'scheduled' || g.status === 'completed') && !!g.scheduledAt;

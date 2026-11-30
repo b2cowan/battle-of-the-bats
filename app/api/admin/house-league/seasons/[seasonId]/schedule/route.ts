@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getAuthContextWithRole } from '@/lib/api-auth';
 import { houseLeagueRefusal } from '@/lib/house-league-gate';
-import { getLeagueSeasonById, createLeagueGame } from '@/lib/db';
+import { getLeagueSeasonById } from '@/lib/db';
+import { OPEN_TIMES_WORDS } from '@/lib/league-open-times';
 import { resolveLeagueVenueSelection, checkLeagueBookings, resolveEndInstant, onPart } from '@/lib/league-venue';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
@@ -11,6 +12,7 @@ import { checkClubPermitsQuietly } from '@/lib/permit-lookup';
 import type { ClubBooking } from '@/lib/venue-clash';
 import type { PermitOutside } from '@/lib/permit-words';
 import { seasonGameSlots } from '@/lib/league-time-server';
+import { withSlotUse } from '@/lib/league-open-times-server';
 import { houseLeagueAccess } from '@/lib/house-league-access';
 import { placeGame } from '@/lib/league-game-place';
 import { heldChangesOf, heldGamesOf, isShownHeld } from '@/lib/league-game-changes-server';
@@ -99,8 +101,19 @@ export const GET = withObservability(async (req: Request,
     ? readDatesOffTaken(ctx!.org.id, { from: tournamentToday(), nowMs: Date.now() }).then(r => r.taken)
       .catch(e => { console.error('[league-schedule] the dates-off read failed (no health lines):', e); return null; })
     : Promise.resolve(null);
-  const [{ data, error }, gameSlots, held, heldRows, scoreRecords, taken] = await Promise.all([
-    q, seasonGameSlots(ctx!.org.id, seasonId).catch(() => []),
+  // ⚖ A FAILED READ OF THE SLOTS SAYS SO (Scheduling end to end S5·5, owner 2026-11-29): it was an empty list, which read as
+  // "no game time" in the game window, the Open game slots figure and Tools. Each slot carries the league bookings made by
+  // hand that use it (S5·3c), so the list, the figure and Generate the rest agree with what the save allows. When only that
+  // second read fails the slots still go out (a game's "Time from {schedule}" is matched from them), flagged all the same.
+  const slotsFailedRead = (e: unknown) => { console.error('[league-schedule] the game slots read failed:', e); };
+  const slotsRead = seasonGameSlots(ctx!.org.id, seasonId).then(
+    slots => withSlotUse(ctx!.org.id, slots)
+      .then(used => ({ slots: used, failed: false }))
+      .catch(e => { slotsFailedRead(e); return { slots, failed: true }; }),
+    e => { slotsFailedRead(e); return { slots: [], failed: true }; },
+  );
+  const [{ data, error }, { slots: gameSlots, failed: slotsFailed }, held, heldRows, scoreRecords, taken] = await Promise.all([
+    q, slotsRead,
     heldRowsRead.then(rows => heldGamesOf(seasonId, undefined, rows)), heldRowsRead,
     readSeasonScoreRecords(ctx!.org.id, seasonId).catch(() => []),
     takenRead,
@@ -133,7 +146,7 @@ export const GET = withObservability(async (req: Request,
   }
 
   // The season's game time (9d-2a step 4): the game window's "Time from {schedule}" matches a game to it.
-  return NextResponse.json({ games, gameSlots, permits, publishing, changes, scores, outsidePermit });
+  return NextResponse.json({ games, gameSlots, ...(slotsFailed ? { slotsFailed: true } : {}), permits, publishing, changes, scores, outsidePermit });
 }, { route: '/api/admin/house-league/seasons/[seasonId]/schedule' });
 
 
@@ -226,27 +239,28 @@ export const POST = withObservability(async (req: Request,
     }],
   });
   if (check.blocking.length) {
+    // `clash`: a refusal about where the game lands — the game window opens the division's open times on it (S5·1).
     return NextResponse.json(
-      { error: check.blocking[0].message, conflicts: check.blocking },
+      { error: check.blocking[0].message, code: 'clash', conflicts: check.blocking },
       { status: 409 },
     );
   }
 
-  const game = await createLeagueGame({
-    orgId: ctx!.org.id,
-    seasonId,
-    divisionId,
-    homeTeamId,
-    awayTeamId,
-    scheduledAt,
-    endsAt,
-    orgVenueId:         selection.orgVenueId,
-    orgVenueFacilityId: selection.orgVenueFacilityId,
-    sectionMask: selection.sectionMask,
-    location: selection.location,
-    notes:    body.notes ?? null,
-    slotUseId,
+  // ⚖ ONTO GAME TIME UNDER THE DIVISION'S LOCK (Scheduling end to end Stage 5, /dba Finding #60, mig 570): refused `taken`
+  // when Generate the rest or another save won the slot first.
+  const { data: added, error: addError } = await supabaseAdmin.rpc('league_game_add_by_hand', {
+    p_org: ctx!.org.id, p_season: seasonId, p_division: divisionId,
+    p_row: {
+      home_team_id: homeTeamId, away_team_id: awayTeamId, scheduled_at: scheduledAt, ends_at: endsAt,
+      org_venue_id: selection.orgVenueId, org_venue_facility_id: selection.orgVenueFacilityId,
+      section_mask: selection.sectionMask, location: selection.location, notes: body.notes ?? null, slot_use_id: slotUseId,
+    },
   });
+  if (addError) throw new Error(`league_game_add_by_hand failed: ${addError.message}`);
+  const addRow = (added as { refusal: string | null; game: Record<string, unknown> | null }[] | null)?.[0];
+  if (addRow?.refusal === 'taken') return NextResponse.json({ error: OPEN_TIMES_WORDS.taken, code: 'taken' }, { status: 409 });
+  if (!addRow?.game) throw new Error('league_game_add_by_hand returned no game');
+  const game = mapGame(addRow.game);
 
   // Across programs (Club Tier Stage 6a, Ask 4): a rep team's or a tournament's booking on the same diamond WARNS —
   // the league's own refusal above is unchanged. Read after the save, never fatal.

@@ -156,6 +156,7 @@ describe('Start over (S3·6)', () => {
     const page = code('app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx');
     assert.match(page, /const canStartOver = clubTime && canManage && scheduleRead === 'ok' && !!selectedDiv && divGames\.length > 0 && !divPublishing;/);
     // A division whose every game is cancelled has no facts, and is offered it too (/review 2026-11-28).
-    assert.match(page, /divGames\.length > 0 && divOpenSlots\.length > 0\s+&& \(!divFacts \|\| divFacts\.teams\.some\(t => t\.off\.games \|\| t\.postponed > 0\)\)/);
+    // S5·5 (Stage 5, owner 2026-11-29): a failed read of the slots keeps it in Tools; its window reads them and says why.
+    assert.match(page, /divGames\.length > 0 && \(slotsFailed \|\| divOpenSlots\.length > 0\)\s+&& \(!divFacts \|\| divFacts\.teams\.some\(t => t\.off\.games \|\| t\.postponed > 0\)\)/);
   });
 });

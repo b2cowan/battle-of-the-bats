@@ -133,6 +133,7 @@ export default function GenerateGamesWindow({
   const loadPlan = useCallback(async (c: Partial<PlanChoice>) => {
     const mine = ++asked.current;
     setPlanFailed(false);
+    setError(null);
     setReading(true);
     const { ok, data } = await readReply<GeneratePlanReply>(await post({ step: 'plan', ...wire(c) }));
     if (mine !== asked.current) return;

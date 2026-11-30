@@ -95,11 +95,13 @@ describe('3. a state is a door', () => {
     assert.match(functionBody(w, 'act'), /seen: \{ status: game\.status, updatedAt: game\.updatedAt \}/);
     const patch = readCode(ROUTE);
     assert.match(patch, /seen\.status !== game\.status \|\| !sameInstant\(seen\.updatedAt, game\.updated_at\)/);
-    // Both writes are a compare-and-set on the row read here: the plain one, and a save carrying a score (9e-3, mig 428),
-    // whose function checks the same updated_at under the game's lock.
-    assert.match(patch, /: await updateLeagueGame\(gameId, patch, game\.updated_at\);/);
-    assert.match(patch, /clubWriteGame\(\{\s*orgId: ctx!\.org\.id, gameId, seen: game\.updated_at,/);
-    assert.match(patch, /if \(!written\) \{\s*return NextResponse\.json\(\{ error: CW\.gameChanged, code: 'changed' \}, \{ status: 409 \}\);/);
+    // The write is a compare-and-set on the row read here: ONE locked function for every save (9e-3, mig 428; mig 570),
+    // which checks the same updated_at under the game's lock, and — when the patch names a slot — takes the division's
+    // schedule lock and refuses `taken` (Scheduling end to end Stage 5, Finding #60).
+    assert.doesNotMatch(patch, /await updateLeagueGame\(/);
+    assert.match(patch, /const refusal = await clubWriteGame\(\{\s*orgId: ctx!\.org\.id, gameId, seen: game\.updated_at,/);
+    assert.match(patch, /if \(refusal === 'taken'\) return NextResponse\.json\(\{ error: OPEN_TIMES_WORDS\.taken, code: 'taken' \}, \{ status: 409 \}\);/);
+    assert.match(patch, /if \(refusal !== null\) \{\s*return NextResponse\.json\(\{ error: CW\.gameChanged, code: 'changed' \}, \{ status: 409 \}\);/);
   });
   it('a re-dated game is put back on by the same form', () => {
     assert.match(functionBody(readCode(WINDOW), 'changes'), /if \(mode === 'redate'\) out\.status = 'scheduled';/);
@@ -148,10 +150,15 @@ describe('5. the permit line and "See the permit" (9d-2a step 7, frames b4, c3, 
     assert.match(body, /const runs = !houseLeagueRefusal\(ctx, 'run', season\);/);
     assert.match(body, /if \(runs\) \{[\s\S]*checkClubPermitsQuietly\(/);
   });
-  it('the season\'s game time goes to every reader (Open game slots, Scheduling Stage 2 S2·6), and a failed read of it never fails the schedule (review 2026-10-28)', () => {
+  it('the season\'s game time goes to every reader (Open game slots, Scheduling Stage 2 S2·6); a failed read of it never fails the schedule (review 2026-10-28) and is SAID, never an empty list (S5·5)', () => {
     const get = readCode(SCHEDULE_ROUTE);
     const body = get.slice(get.indexOf('export const GET'), get.indexOf('export const POST'));
-    assert.match(body, /q, seasonGameSlots\(ctx!\.org\.id, seasonId\)\.catch\(\(\) => \[\]\),/);
+    assert.doesNotMatch(body, /seasonGameSlots\([^)]*\)\.catch\(\(\) => \[\]\)/);
+    assert.match(body, /seasonGameSlots\(ctx!\.org\.id, seasonId\)\.then\(\s*slots => withSlotUse\(ctx!\.org\.id, slots\)/);
+    // Only the bookings by hand unread: the slots still go out ("Time from" is matched from them), flagged.
+    assert.match(body, /return \{ slots, failed: true \};/);
+    assert.match(body, /return \{ slots: \[\], failed: true \};/);
+    assert.match(body, /\.\.\.\(slotsFailed \? \{ slotsFailed: true \} : \{\}\)/);
   });
   it('the game window\'s "Time from" stays with whoever runs the season: the window is its one gate, now every reader has the slots', () => {
     assert.match(readCode(WINDOW), /const timeFrom = canRun \? booking\?\.clubSchedule\?\.scheduleName \?\? null : null;/);

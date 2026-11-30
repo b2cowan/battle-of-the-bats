@@ -20,6 +20,7 @@
  */
 
 import { supabaseAdmin } from './supabase-admin';
+import { fetchAll } from './supabase-paging';
 import { ORG_TIME_ZONE } from './timezone';
 import { formatPartLocation } from './venue-label';
 import {
@@ -139,7 +140,7 @@ export interface LeagueBookingCheck {
 }
 
 /** Row shape shared by the two pool queries. */
-interface PoolRow {
+export interface PoolRow {
   id: string;
   status: string;
   scheduled_at: string | null;
@@ -149,9 +150,35 @@ interface PoolRow {
   /** The part of a split field (mig 541; 0 = whole): side A beside side B is no clash. */
   section_mask: number | null;
   location: string | null;
+  /** A game's division game time (mig 409): a game on THIS slot is the slot's own use (Scheduling end to end S5·3c). */
+  slot_use_id?: string | null;
   home_team_id?: string;
   away_team_id?: string;
   team_id?: string;
+}
+
+export interface LeaguePool { games: PoolRow[]; practices: PoolRow[] }
+
+const POOL_COLUMNS = 'id, status, scheduled_at, ends_at, org_venue_id, org_venue_facility_id, section_mask, location';
+const readPoolGames = (orgId: string, from: string, to: string) =>
+  fetchAll<PoolRow>((a, b) => supabaseAdmin.from('league_games').select(`${POOL_COLUMNS}, slot_use_id, home_team_id, away_team_id`)
+    .eq('org_id', orgId).neq('status', 'cancelled').neq('status', 'postponed')
+    .gte('scheduled_at', from).lte('scheduled_at', to).order('id').range(a, b));
+const readPoolPractices = (orgId: string, from: string, to: string) =>
+  fetchAll<PoolRow>((a, b) => supabaseAdmin.from('league_practices').select(`${POOL_COLUMNS}, team_id`)
+    .eq('org_id', orgId).neq('status', 'cancelled')
+    .gte('scheduled_at', from).lte('scheduled_at', to).order('id').range(a, b));
+
+/**
+ * THE LEAGUE'S OWN BOOKING POOL, read one way for everyone who judges against it: the save's booking check below (the same
+ * two reads, each kept if the other fails) and the open-times rule (lib/league-open-times-server.ts, Scheduling end to end
+ * S5·3c), so "what the save refuses" and "what the list leaves off" can never be two reads. Every org's league game that is
+ * on or played and every practice not cancelled, any season, starting inside [from, to], paged (a select stops at 1,000
+ * rows without an error). Throws on a failed read.
+ */
+export async function readLeagueBookingPool(orgId: string, from: string, to: string): Promise<LeaguePool> {
+  const [games, practices] = await Promise.all([readPoolGames(orgId, from, to), readPoolPractices(orgId, from, to)]);
+  return { games, practices };
 }
 
 function report(
@@ -214,28 +241,12 @@ export async function checkLeagueBookings(args: {
     Math.max(...starts) + DEFAULT_BOOKING_MINUTES * 60_000 + DAY,
   ).toISOString();
 
-  const [gamesRes, practicesRes] = await Promise.all([
-    supabaseAdmin
-      .from('league_games')
-      .select('id, status, scheduled_at, ends_at, org_venue_id, org_venue_facility_id, section_mask, location, home_team_id, away_team_id')
-      .eq('org_id', orgId)
-      .neq('status', 'cancelled')
-      .neq('status', 'postponed')
-      .gte('scheduled_at', rangeStart)
-      .lte('scheduled_at', rangeEnd),
-    supabaseAdmin
-      .from('league_practices')
-      .select('id, status, scheduled_at, ends_at, org_venue_id, org_venue_facility_id, section_mask, location, team_id')
-      .eq('org_id', orgId)
-      .neq('status', 'cancelled')
-      .gte('scheduled_at', rangeStart)
-      .lte('scheduled_at', rangeEnd),
-  ]);
+  // A half that could not be read: proceed on what was, flagged (the shipped policy; only Generate reads `unread`).
+  const [games, practices] = await Promise.allSettled([readPoolGames(orgId, rangeStart, rangeEnd), readPoolPractices(orgId, rangeStart, rangeEnd)]);
+  const unread = games.status === 'rejected' || practices.status === 'rejected';
 
-  const gameRows = ((gamesRes.data ?? []) as PoolRow[])
-    .filter(r => !excludeGameIds.includes(r.id));
-  const practiceRows = ((practicesRes.data ?? []) as PoolRow[])
-    .filter(r => !excludePracticeIds.includes(r.id));
+  const gameRows = (games.status === 'fulfilled' ? games.value : []).filter(r => !excludeGameIds.includes(r.id));
+  const practiceRows = (practices.status === 'fulfilled' ? practices.value : []).filter(r => !excludePracticeIds.includes(r.id));
 
   // Resolve team names once, for readable partner labels.
   const teamIds = new Set<string>();
@@ -268,7 +279,7 @@ export async function checkLeagueBookings(args: {
   ];
 
   const result: LeagueBookingCheck = { blocking: [], warnings: [] };
-  if (gamesRes.error || practicesRes.error) result.unread = true;
+  if (unread) result.unread = true;
   const seen = new Set<string>();
 
   proposed.forEach((b, i) => {

@@ -29378,3 +29378,16 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** emails (bell and push only here); Decline, Withdraw, a lapse, an offer ended by a club change and a weekly accept refused for one week (the unit tests and `tests/sql/coach-trades-fixture.sql`, 8/8 on dev, hold each); the families' "practice moved" message (no family on these teams is set up for it); the layout check (not run, owner 2026-11-29: its coach sign-in has no club schedule and it never opens the Coach trades window). The club scheduler's help article is owed (its file carries another session's unfinished work).
 <!-- /§597 -->
+
+## §598 · Scheduling end to end · Stage 5 · Moving a game — **a game's window lists its division's open game times under Where: straight away in Give it a new date, behind "See U10's open times" in the pencil's form and Add game, and by itself when a save is refused; times when both teams are free come first, a picked row fills the date, times and place, Put it back on and Schedule health's door land on the form with the list, and a booking made by hand no longer counts as open time**
+<!-- §598 -->
+**Walk published 2026-11-30.** [Interactive walk](https://claude.ai/artifact/XpNyLDQ1ZAqG1jHwwTTsZd) (walks A–F, 35 steps; no owner calls in the walk) · [repository HTML](SCHEDULING_END_TO_END_STAGE5_WALK.html). **Database:** mig 570 (applied to dev 2026-11-29; production before the promote that ships Stage 5). Drawing: https://claude.ai/artifact/NoB2UkRFFmxuGJn5EuqTnA (asks S5·1–S5·5 ruled A 2026-11-29). Plan: `SCHEDULING_END_TO_END_PLAN.md` §5 Stage 5.
+
+**Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data). **Sign in** (`UATPassword2026!`): `uat-club-league-admin@uat-rep-club.local` (league admin: held to game time, so meets the refusal), `uat-club-owner@uat-rep-club.local` (club owner, walk E).
+
+**Data:** `node --env-file=.env.local scripts/seed-generate-walk.mjs`, then `node --import ./tests/ts-resolver.mjs --env-file=.env.local .probe/open-times-walk/setup.mjs` (adds one U10 game with no date and prints the open-times counts; reset 2026-11-30). A re-seed gives the season a new id, so the walk's address changes with it.
+
+**Walks:** A date a postponed game as a league admin, the refusal answered from the list (8) · B move a game that is on, and put a cancelled one back (8) · C Add game and a practice added by hand late in the evening (5) · D Schedule health's door, and a division with no game time (9) · E the owner (2) · F a phone's width (3).
+
+**Left out:** the failed-read notice and the figure's "Couldn't be read" (no way to force it by hand; tests hold the flag); the new line "None of U10's open times works for this game." (tests); both sides of a split field as one row (tests); a game outside the club's permit from Schedule health (the no-date line stands in for it). The rendered layout check ran 2026-11-30 and passed on the game form and Add game at 361, 768 and 1440.
+<!-- /§598 -->

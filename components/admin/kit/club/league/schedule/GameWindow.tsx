@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Ban, CalendarPlus, CalendarX2, RotateCcw } from 'lucide-react';
 import KitDialog from '../../KitDialog';
@@ -16,13 +16,16 @@ import { whereWords } from '@/lib/club-calendar-view';
 import { permitLine } from '@/lib/permit-words';
 import { EMPTY_WHERE, whereLibraryBody, whereOfLibraryRow, type WhereValue } from '@/lib/where-field';
 import {
-  GAME_WINDOW_WORDS as W, SEASON_PUBLIC_WORDS, asksScores, gameStateWords, gameWindowDoors, scoresToSave, type SeasonBooking,
+  GAME_WINDOW_WORDS as W, SEASON_PUBLIC_WORDS, asksScores, gameStateWords, gameWindowDoors, scoresToSave, type SeasonBooking, type SeasonGameSlot,
 } from '@/lib/league-season-calendar';
+import { OPEN_TIMES_WORDS as OW, openTimeRows, openTimesEmpty, type OpenTimeRow } from '@/lib/league-open-times';
+import OpenTimesList, { type OpenTimePlace } from './OpenTimesList';
 import { CHANGES_TO_SEND_WORDS, SCHEDULE_PUBLIC_WORDS } from '@/lib/league-schedule-words';
 import { SCORE_WORDS as SW, clubScoreLines, scoreTagChip, type GameScoreRecord } from '@/lib/league-coach-scores';
 import type { ClubVenueOption, LeagueGame, LeagueTeam } from '@/lib/types';
 import { SeePermitDoor, useLeagueLine } from './useLeagueLine';
 import s from '../time/LeagueTime.module.css';
+import pt from '../time/PracticeTime.module.css';
 import g from './GameWindow.module.css';
 
 /**
@@ -91,7 +94,37 @@ function whenWords(game: LeagueGame): string | null {
   return `${formatInOrgZone(game.scheduledAt, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} · ${formatTimeRange(start.time, game.endsAt ? utcToZonedInputs(game.endsAt).time : null)}`;
 }
 
-export default function GameWindow({ game, score = null, booking, divisionId, divisionName, published, teams, venues, sport, api, orgQuery, checkPath, orgSlug, canRun, opensToRedate, onSeePermit, onChanged, onCreated, onDeleted, onClose }: {
+/** What the window needs to list its division's open times (the page's season read). */
+export interface GameOpenTimes {
+  slots: readonly SeasonGameSlot[];
+  /** The season's games (a team's other games that day, and which slots are held). */
+  games: readonly LeagueGame[];
+  /** The season's read of the slots failed (S5·5). */
+  failed: boolean;
+  /** An owner or admin may type any date, time and place. */
+  placeAnywhere: boolean;
+  place: (venueId: string, facilityId: string | null) => OpenTimePlace;
+  /** When the season was read: a slot that has begun by then is not open. */
+  nowMs: number;
+  /** Try again: the page reads the season again. */
+  onRetry: () => Promise<unknown>;
+  /** "+ Give U10 more time": House league's time on the division. It takes this window's place and brings it back with
+   *  what was typed (`resume`) when it closes, as Practice time and Generate come back. */
+  onGiveTime?: (divisionId: string, resume: GameResume) => void;
+}
+
+/** A form as it was left to give the division more time: its mode, what was typed, and what it was typed over. */
+export interface GameResume { mode: 'edit' | 'redate'; draft: Draft; seed: Draft }
+
+/** The codes of a save refused for where or when it lands (S5·1: the list opens by itself): off game time, a slot taken
+ *  first (mig 570), or a booking it would share a diamond with. */
+const PLACEMENT_REFUSALS: readonly string[] = ['outside_time', 'taken', 'clash'];
+
+type WriteReply = { warnings?: string[]; sent?: { families: number; reached: number; failed: number; others: number } | null; sendFailed?: string };
+/** A write's answer: what it saved, or that it failed — with the refusal's words when it was about where the game lands. */
+type Wrote = { ok: true; data: WriteReply } | { ok: false; placement: string | null };
+
+export default function GameWindow({ game, score = null, booking, divisionId, divisionName, published, teams, venues, sport, api, orgQuery, checkPath, orgSlug, canRun, opensToRedate, openTimes = null, resume = null, onSeePermit, onChanged, onCreated, onDeleted, onClose }: {
   /** The game, or null for Add › A game. */
   game: LeagueGame | null;
   /** Who entered its score (9e-3); null: no score, or a club score from before the record. */
@@ -114,8 +147,13 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   orgSlug: string;
   /** Runs the season (owner, admin, league admin on a live season). */
   canRun: boolean;
-  /** Schedule health's "Give it a new date" lands on the new-date form itself, not on the record to click through. */
+  /** Schedule health's "Give it a new date" lands on the new-date form itself, not on the record to click through — and,
+   *  for a game that is on, on the pencil's form with the open times showing (S5·4). */
   opensToRedate?: boolean;
+  /** The division's open times (Scheduling end to end Stage 5), on a plan with the club's schedule; null hides the list. */
+  openTimes?: GameOpenTimes | null;
+  /** Coming back from giving the division more time: the form as it was left. */
+  resume?: GameResume | null;
   /** "See the permit": the page opens the permit's window over this one. */
   onSeePermit: (permitId: string) => void;
   /** A write landed: the page reads the season again (awaited, so the window reads what was saved). */
@@ -125,9 +163,19 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   onDeleted: () => void;
   onClose: () => void;
 }) {
-  const [mode, setMode] = useState<Mode>(!game ? 'edit' : opensToRedate && canRun && gameWindowDoors(game.status, published).giveDate ? 'redate' : 'read');
-  const [draft, setDraft] = useState<Draft>(() => draftOf(game, teams, venues));
-  const [seed, setSeed] = useState<Draft>(draft);
+  // S5·4: Schedule health's "Give it a new date" opens the new-date form on a postponed game, and the pencil's form with
+  // the open times showing on a game that is on (outside the permit, or with no date).
+  const [mode, setMode] = useState<Mode>(() => {
+    if (resume) return resume.mode;
+    if (!game) return 'edit';
+    if (!opensToRedate || !canRun) return 'read';
+    const d = gameWindowDoors(game.status, published);
+    return d.giveDate ? 'redate' : d.pencil ? 'edit' : 'read';
+  });
+  /** The open times, behind their door in the pencil's form and Add game (S5·1, S5·2); always open in Give it a new date. */
+  const [timesOpen, setTimesOpen] = useState(!!opensToRedate || !!resume);
+  const [draft, setDraft] = useState<Draft>(() => resume?.draft ?? draftOf(game, teams, venues));
+  const [seed, setSeed] = useState<Draft>(() => resume?.seed ?? draft);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -179,13 +227,42 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   }, [asking, game, api, orgQuery]);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => { setDraft(d => ({ ...d, [k]: v })); setError(null); };
+
+  // ── The division's open times (Scheduling end to end Stage 5) ── the game's own division (a calendar click does not
+  // change the picked one); in Add game the rows read the Home and Away picked (S5·2).
+  const gameDivision = game?.divisionId ?? divisionId;
+  const timeRows = useMemo(() => (openTimes ? openTimeRows({
+    slots: openTimes.slots, games: openTimes.games, divisionId: gameDivision, gameId: game?.id ?? null,
+    homeTeamId: draft.homeTeamId, awayTeamId: draft.awayTeamId, nowMs: openTimes.nowMs,
+    nameOf: (v, f) => { const p = openTimes.place(v, f); return p.field ?? p.park; },
+  }) : []), [openTimes, gameDivision, game?.id, draft.homeTeamId, draft.awayTeamId]);
+  const timesEmpty = useMemo(() => (openTimes ? openTimesEmpty({
+    rows: timeRows, slots: openTimes.slots, games: openTimes.games, divisionId: gameDivision, gameId: game?.id ?? null, nowMs: openTimes.nowMs,
+  }) : null), [openTimes, timeRows, gameDivision, game?.id]);
+  /** The row the fields hold: its day, start, end and field (any side of it). */
+  const { date: pickDate, time: pickTime, endTime: pickEnd } = draft;
+  const { source: pickSource, orgVenueId: pickVenue, orgVenueFacilityId: pickFacility } = draft.where;
+  const pickedRow = useMemo(() => timeRows.find(r => {
+    const at = utcToZonedInputs(r.startsAt);
+    return at.date === pickDate && at.time === pickTime && (!r.endsAt || utcToZonedInputs(r.endsAt).time === pickEnd)
+      && pickSource === 'club' && pickVenue === r.venueId && (pickFacility ?? null) === r.facilityId;
+  })?.key ?? null, [timeRows, pickDate, pickTime, pickEnd, pickSource, pickVenue, pickFacility]);
+  /** Picking a row fills the date, the start and end times and Where (screen G); nothing saves until ✓. */
+  const pickRow = (r: OpenTimeRow) => {
+    const at = utcToZonedInputs(r.startsAt);
+    setDraft(d => ({
+      ...d, date: at.date, time: at.time, endTime: r.endsAt ? utcToZonedInputs(r.endsAt).time : d.endTime,
+      where: whereOfLibraryRow({ orgVenueId: r.venueId, orgVenueFacilityId: r.facilityId, location: null }, venues),
+    }));
+    setError(null);
+  };
   const openForm = (next: 'edit' | 'redate') => {
     const d = draftOf(game, teams, venues);
-    setDraft(d); setSeed(d); setError(null); setWarning(null); setMode(next);
+    setDraft(d); setSeed(d); setError(null); setWarning(null); setTimesOpen(false); setMode(next);
   };
 
   /** One write; its error is said in the window, which stays where it was. */
-  async function write(method: 'POST' | 'PATCH' | 'DELETE', body?: Record<string, unknown>, suffix = '') {
+  async function write(method: 'POST' | 'PATCH' | 'DELETE', body?: Record<string, unknown>, suffix = ''): Promise<Wrote> {
     setSaving(true);
     setError(null);
     try {
@@ -195,16 +272,24 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
       const data = await res.json().catch(() => ({}));
       // A game someone else already deleted is what Delete asked for.
       if (!res.ok && !(method === 'DELETE' && res.status === 404)) {
-        setError(data.error ?? 'Couldn’t save. Try again.');
+        const said: string = data.error ?? 'Couldn’t save. Try again.';
+        setError(said);
+        // S5·1: a refusal about where or when the game lands opens the division's open times, so it can be answered here;
+        // a slot taken first (mig 570) reads the season again, so the list no longer offers it.
+        const placement = res.status === 409 && PLACEMENT_REFUSALS.includes(data.code);
+        if (placement) {
+          setTimesOpen(true);
+          if (data.code === 'taken') await onChanged();
+        }
         // The game changed under the window (someone else saved first): read the season again so the record behind this
         // error is the new one and the next press carries what is true now — it was the same stale press every time.
         if (res.status === 409 && data.code === 'changed') { await onChanged(); setMode('read'); }
-        return null;
+        return { ok: false, placement: placement ? said : null };
       }
-      return data as { warnings?: string[]; sent?: { families: number; reached: number; failed: number; others: number } | null; sendFailed?: string };
+      return { ok: true, data: data as WriteReply };
     } catch {
       setError('The connection dropped. Check it and try again.');
-      return null;
+      return { ok: false, placement: null };
     } finally {
       setSaving(false);
     }
@@ -238,8 +323,9 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
       return;
     }
     if (!(await lineIsCurrent())) return;
-    const data = await write(creating ? 'POST' : 'PATCH', changes());
-    if (!data) return;
+    const wrote = await write(creating ? 'POST' : 'PATCH', changes());
+    if (!wrote.ok) return;
+    const { data } = wrote;
     const first = Array.isArray(data.warnings) && data.warnings.length ? data.warnings[0] : null;
     if (creating) { onCreated(first); return; }
     // Busy until the season is read again: a second press in that gap would carry the old `seen` and be refused.
@@ -252,12 +338,21 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   /** Postpone, Cancel, Put it back on — with what the window saw; `sendNow` is f5's "tell families now". */
   async function act(status: 'postponed' | 'cancelled' | 'scheduled', sendNow = false) {
     if (saving) return;
-    const data = game ? await write('PATCH', { status, seen: { status: game.status, updatedAt: game.updatedAt }, ...(sendNow ? { sendNow } : {}) }) : null;
-    if (!data) {
+    if (!game) return;
+    const wrote = await write('PATCH', { status, seen: { status: game.status, updatedAt: game.updatedAt }, ...(sendNow ? { sendNow } : {}) });
+    if (!wrote.ok) {
+      // ⚖ S5·4: Put it back on refused for where it lands opens the new-date form with the refusal and the open times; its
+      // ✓ puts the game back on at the time picked, in one change.
+      if (status === 'scheduled' && wrote.placement) {
+        openForm('redate');
+        setError(wrote.placement);
+        return;
+      }
       // A question that failed goes back to the record, where its error is said.
       setMode('read');
       return;
     }
+    const { data } = wrote;
     setSaving(true);
     try { await onChanged(); } finally { setSaving(false); }
     setMode('read');
@@ -273,7 +368,7 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   /** Keep {7–4}: the coach's score, checked as it is (9e-3). True when it landed. */
   async function keep(): Promise<boolean> {
     if (!game || saving) return false;
-    if (!(await write('POST', { seen: game.updatedAt }, '/keep'))) return false;
+    if (!(await write('POST', { seen: game.updatedAt }, '/keep')).ok) return false;
     setSaving(true);
     try { await onChanged(); } finally { setSaving(false); }
     setSaid(SW.keptToast);
@@ -281,7 +376,7 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   }
 
   async function remove() {
-    if (!(await write('DELETE'))) { setMode('read'); return; }
+    if (!(await write('DELETE')).ok) { setMode('read'); return; }
     onDeleted();
   }
 
@@ -386,6 +481,16 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
             </p>
           ) : null}
         />
+        {/* S5·1, S5·2: open in Give it a new date; behind a text door in the pencil's form and Add game, which opens by
+            itself when a save is refused. */}
+        {openTimes && (mode === 'redate' || timesOpen ? (
+          <OpenTimesList divisionName={divisionName} rows={timeRows} empty={timesEmpty} failed={openTimes.failed}
+            placeAnywhere={openTimes.placeAnywhere} picked={pickedRow} place={openTimes.place}
+            teamName={team} onPick={pickRow} onRetry={openTimes.onRetry}
+            onGiveTime={openTimes.onGiveTime ? () => openTimes.onGiveTime!(gameDivision, { mode: mode === 'redate' ? 'redate' : 'edit', draft, seed }) : undefined} />
+        ) : (
+          <button type="button" className={`${ck.link} ${pt.door} ${g.tapDoor}`} onClick={() => setTimesOpen(true)}>{OW.door(divisionName)}</button>
+        ))}
         </div>
         {scored && scoreSays?.tag === 'reported' && scoreSays.lines.map(l => <p key={l} className={ck.hint}>{l}</p>)}
         {scored && (

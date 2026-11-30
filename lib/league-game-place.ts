@@ -4,6 +4,8 @@ import { gameSlotsAt } from './league-season-calendar';
 import { CHANGES_TO_SEND_WORDS as W } from './league-schedule-words';
 import { supabaseAdmin } from './supabase-admin';
 import { maskOf } from './field-parts';
+import { readSlotsUsedByHand } from './league-open-times-server';
+import { usedByOther } from './league-team-facts';
 
 /**
  * WHERE A GAME MAY GO (House League 9d-2b, ruling 9d2b·B; the 9d2·3 amendment). A game placed on one of its division's
@@ -44,8 +46,21 @@ export async function placeGame(p: {
     sectionMask: kept,
   }, slots);
   if (!here.length) return p.placeAnywhere ? { slotUseId: null, sectionMask: kept } : { refusal: W.outsideTime(p.divisionName) };
-  const held = here.length > 1 ? await heldSlots(p.orgId, here.map(s => s.slotId), p.gameId) : new Set<string>();
-  const slot = here.find(s => !held.has(s.slotId)) ?? here[0];
+  // Choosing a side never fails the save: if the bookings by hand cannot be read, the side is chosen from the games alone,
+  // and the booking check that follows keeps its own policy (/review 2026-11-30).
+  const [held, used] = here.length > 1
+    ? await Promise.all([
+        heldSlots(p.orgId, here.map(s => s.slotId), p.gameId),
+        readSlotsUsedByHand(p.orgId, here).catch(e => {
+          console.error('[league-game-place] the bookings by hand could not be read:', e);
+          return new Map<string, string[]>();
+        }),
+      ])
+    : [new Set<string>(), new Map<string, string[]>()];
+  // S5·3c: a part a booking made by hand uses is no more free than one a game holds (the open-times list said the other
+  // side), except the game's own booking, which is leaving it.
+  const free = (s: { slotId: string }) => !held.has(s.slotId) && !usedByOther(used.get(s.slotId), p.gameId);
+  const slot = here.find(free) ?? here.find(s => !held.has(s.slotId)) ?? here[0];
   return { slotUseId: slot.slotId, sectionMask: maskOf(slot.sectionMask) };
 }
 

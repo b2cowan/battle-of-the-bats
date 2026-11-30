@@ -35,7 +35,7 @@ describe('a house-league game\'s patch: status and score', () => {
     const code = readFileSync(new URL('../../app/api/admin/house-league/seasons/[seasonId]/schedule/[gameId]/route.ts', import.meta.url), 'utf8');
     const patch = code.slice(code.indexOf('export const PATCH'), code.indexOf('export const DELETE'));
     assert.match(patch, /req\.json\(\)\.catch\(\(\) => null\)/);
-    assert.ok(patch.indexOf('invalidGamePatch(body)') > 0 && patch.indexOf('invalidGamePatch(body)') < patch.indexOf('updateLeagueGame(gameId, patch'));
+    assert.ok(patch.indexOf('invalidGamePatch(body)') > 0 && patch.indexOf('invalidGamePatch(body)') < patch.indexOf('clubWriteGame({'));
   });
 });
 
@@ -51,7 +51,10 @@ describe('Generate games\' check fails closed', () => {
     assert.match(lookup, /\(out\.unread \?\?= \[\]\)\.push\('clashes'\)/);
     assert.match(lookup, /if \(permitFailed\) \(out\.unread \?\?= \[\]\)\.push\('permit'\)/);
     const venue = readFileSync(new URL('../../lib/league-venue.ts', import.meta.url), 'utf8');
-    assert.match(venue, /if \(gamesRes\.error \|\| practicesRes\.error\) result\.unread = true/);
+    // Each half of the pool is read on its own (Stage 5): the other still judges the save, and either failing sets the flag.
+    assert.match(venue, /Promise\.allSettled\(\[readPoolGames\(/);
+    assert.match(venue, /const unread = games\.status === 'rejected' \|\| practices\.status === 'rejected';/);
+    assert.match(venue, /if \(unread\) result\.unread = true/);
   });
 });
 
@@ -86,7 +89,7 @@ describe('the score rule (stored row + patch)', () => {
     assert.ok(code.includes(".select('id, division_id, status, home_score, away_score,"), 'the stored scores are read');
     const patch = code.slice(code.indexOf('export const PATCH'), code.indexOf('export const DELETE'));
     const rule = patch.indexOf('scoreRuleStatus(');
-    assert.ok(rule > patch.indexOf('invalidGamePatch(body)') && rule < patch.indexOf('updateLeagueGame(gameId, patch'));
+    assert.ok(rule > patch.indexOf('invalidGamePatch(body)') && rule < patch.indexOf('clubWriteGame({'));
     assert.doesNotMatch(patch, /If entering scores, auto-set status to completed/);
   });
 });

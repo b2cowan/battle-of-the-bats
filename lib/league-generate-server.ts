@@ -12,6 +12,7 @@ import { clashOtherName, clashTimeRange } from './venue-clash-words';
 import { formatTimeRange } from './utils';
 import { dayWords } from './calendar-recipe';
 import { houseLeagueSlotRows, usesOf } from './league-time-server';
+import { readSlotsUsedByHand } from './league-open-times-server';
 import {
   buildLeagueScheduleHealth, leagueHealthPracticeFromRow, type LeagueHealthGame, type LeagueHealthPractice, type LeagueHealthRules,
 } from './league-schedule-health';
@@ -43,16 +44,23 @@ import type { LeagueSeason } from './types';
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
-/** The division's game time as the generator takes it, in the club's zone, place named. */
+/** The division's game time as the generator takes it, in the club's zone, place named.
+ *  ⚖ S5·3c (owner 2026-11-29): a slot a league booking made by hand uses is not game time it can place into — the hand save
+ *  refuses it, and the Open game slots figure and the game window leave it off. Read for Generate games and Generate the
+ *  rest alike (one rule). A failed read of those bookings throws: Generate never reads a slot as free on a read that failed. */
 export async function divisionGameTime(orgId: string, season: LeagueSeason, divisionId: string): Promise<GameTimeSlot[]> {
-  const rows = await houseLeagueSlotRows(orgId, season);
-  if (!rows.length) return [];
-  const [uses, places] = await Promise.all([usesOf(orgId, rows.map(r => r.id)), readClubPlaces(orgId)]);
-  return rows
-    .filter(r => {
-      const u = uses.get(r.id);
-      return !!u && u.season_id === season.id && u.division_id === divisionId && u.kind === 'games';
-    })
+  const all = await houseLeagueSlotRows(orgId, season);
+  if (!all.length) return [];
+  const [uses, places] = await Promise.all([usesOf(orgId, all.map(r => r.id)), readClubPlaces(orgId)]);
+  const mine = all.filter(r => {
+    const u = uses.get(r.id);
+    return !!u && u.season_id === season.id && u.division_id === divisionId && u.kind === 'games';
+  });
+  const used = await readSlotsUsedByHand(orgId, mine.map(r => ({
+    slotId: r.id, divisionId, startsAt: r.starts_at, endsAt: r.ends_at, venueId: r.org_venue_id, facilityId: r.facility_id, ...maskProp(r.section_mask),
+  })));
+  return mine
+    .filter(r => !used.has(r.id))
     .map(r => {
       const start = utcToZonedInputs(r.starts_at), end = utcToZonedInputs(r.ends_at);
       const name = (r.facility_id ? places.facilityName.get(r.facility_id) : null) ?? places.venueName.get(r.org_venue_id) ?? '';

@@ -15,15 +15,18 @@ import { ClubRow, ClubRowList, repKit } from '../../RepKit';
 import { JoinedBand } from '../../schedules/ScheduleParts';
 import { BY_TEAM_WORDS } from '@/lib/league-by-team-words';
 import type { LeagueDivisionFacts } from '@/lib/league-team-facts';
+import { OPEN_TIMES_WORDS } from '@/lib/league-open-times';
 import css from './ByTeam.module.css';
 
 const F = BY_TEAM_WORDS.figures;
 
-export default function ScheduleFigures({ facts, divisionName, openSlots, canRun, finished, phoneRows, onOpenSlots, onOpenPractices }: {
+export default function ScheduleFigures({ facts, divisionName, openSlots, slotsFailed = false, canRun, finished, phoneRows, onOpenSlots, onOpenPractices }: {
   facts: LeagueDivisionFacts;
   divisionName: string;
-  /** The division's game slots from now on that no game holds. */
+  /** The division's game slots from now on that no game holds and no booking made by hand uses (S5·3c). */
   openSlots: number;
+  /** The slots could not be read (S5·5): a dash with "Couldn't be read", never a 0. */
+  slotsFailed?: boolean;
   /** Runs the season: Practices opens Practice time. */
   canRun: boolean;
   /** A finished season: the same figures, no amber. */
@@ -39,7 +42,9 @@ export default function ScheduleFigures({ facts, divisionName, openSlots, canRun
       ? { key: 'games', label: F.played, value: F.ofN(facts.played, facts.games) }
       : { key: 'games', label: F.games, value: String(facts.games) },
     { key: 'each', label: F.eachTeam, value: F.range(facts.eachTeam.min, facts.eachTeam.max), amber: !finished && facts.teams.some(t => t.off.games) },
-    { key: 'slots', label: F.openSlots, value: String(openSlots), onOpen: openSlots > 0 ? onOpenSlots : undefined },
+    slotsFailed
+      ? { key: 'slots', label: F.openSlots, value: <>–<span className={css.figureNote}>{OPEN_TIMES_WORDS.figureFailed}</span></>, quiet: true }
+      : { key: 'slots', label: F.openSlots, value: String(openSlots), onOpen: openSlots > 0 ? onOpenSlots : undefined },
     { key: 'practices', label: F.practices, value: aWeek ?? F.noPractices, quiet: !aWeek, onOpen: canRun ? onOpenPractices : undefined },
   ];
 

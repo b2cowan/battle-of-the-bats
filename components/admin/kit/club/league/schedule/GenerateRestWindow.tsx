@@ -60,6 +60,7 @@ export default function GenerateRestWindow({
 
   const loadRest = useCallback(async () => {
     setFailed(false);
+    setError(null);
     const { ok, data } = await readReply<GenerateRestReply>(await post({ step: 'rest' }));
     if (ok && data) setRest(data); else { setError(data?.error ?? null); setFailed(true); }
   }, [post]);

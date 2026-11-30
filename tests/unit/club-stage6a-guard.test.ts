@@ -38,7 +38,7 @@ const sourceFiles = () => [...walk(path.join(ROOT, 'app')), ...walk(path.join(RO
 // ── 1. The writers ──────────────────────────────────────────────────────────────────────────────
 
 /** Writes a booking's time or place: one of the db writers, or a raw insert/update that names a time/place column. */
-const WRITER_CALL = /\b(createRepTeamEvents?|updateRepTeamEvent|updateRepTeamEventSeries|createRepTryoutSession|updateRepTryoutSession|createLeagueGame|updateLeagueGame|createPractices|updateUpcomingEventsForPlace)\(|rpc\(['"](bulk_reschedule_games|club_schedule_finalize|club_schedule_apply_changes|club_schedule_finalize_priced|club_schedule_apply_changes_priced|club_schedule_hand_back|club_practices_carry|league_games_generate_save)['"]/;
+const WRITER_CALL = /\b(createRepTeamEvents?|updateRepTeamEvent|updateRepTeamEventSeries|createRepTryoutSession|updateRepTryoutSession|createLeagueGame|updateLeagueGame|clubWriteGame|createPractices|updateUpcomingEventsForPlace)\(|rpc\(['"](bulk_reschedule_games|club_schedule_finalize|club_schedule_apply_changes|club_schedule_finalize_priced|club_schedule_apply_changes_priced|club_schedule_hand_back|club_practices_carry|league_games_generate_save|league_game_add_by_hand)['"]/;
 const RAW_WRITE = /from\(['"](games|league_games|league_practices|rep_team_events|rep_tryout_sessions)['"]\)\s*\.(insert|update|upsert)\(/g;
 const PLACE_OR_TIME = /\b(starts_at|ends_at|scheduled_at|game_date|game_time|location|diamond_id|venue_facility_id|org_venue_id|place_id|field_number|duration_minutes)\b/;
 
@@ -82,6 +82,7 @@ const WRITERS: Record<string, { check: RegExp; atLeast: number }> = {
 /** Writes a booking's time or place but is not a cross-program writer — each with its reason. */
 const EXEMPT: Record<string, string> = {
   'lib/db.ts': 'the writers\' own data layer — every caller above runs the check',
+  'lib/league-coach-scores-server.ts': 'defines `clubWriteGame` (mig 428/570), the game route\'s one locked write — the route above runs the check',
   'lib/rep-tournament-game-mirror.ts': 'the tournament mirror: a team\'s copy of its own tournament game IS the tournament\'s booking (S6-06); the tournament writers check the game',
   'app/api/coaches/[orgSlug]/teams/[teamId]/places/[placeId]/route.ts': 'a place\'s "update the upcoming events" rewrites only events on a TEAM\'S OWN place, which the rule never compares (Ask 3) — it can never land on a club booking',
   'lib/coach-upgrade-migration.ts': 'a Basic team\'s own typed events, copied at upgrade — no club venue can reach them',

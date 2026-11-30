@@ -44,6 +44,9 @@ export interface SeasonGameSlot {
   sectionMask?: number;
   scheduleId: string;
   scheduleName: string;
+  /** The league bookings on its place and time that hold no slot ("game:{id}", "practice:{id}"; Scheduling end to end
+   *  S5·3c): a slot one of them uses is not open. Absent when none does, and on a read that did not ask. */
+  usedBy?: string[];
 }
 
 /** A club venue's current words, by id. `sections`: how the facility splits (absent: whole), so a booking's part reads in

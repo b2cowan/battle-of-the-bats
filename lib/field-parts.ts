@@ -345,6 +345,21 @@ export function fieldTicksWords(name: string, masks: readonly number[], sections
   return `${name} quarters ${joinAnd(byGround.map(letters))}`;
 }
 
+/**
+ * A CHOICE of parts at one time, for a list a person picks from (Scheduling end to end S5·3b, owner 2026-11-29): "Field 1,
+ * side A or B", "Field 1, quarters A, C or D"; one part as the calendar says it ("Field 1, side B"); none, the field alone.
+ * The save picks which ("the side follows the time", owner 2026-11-27).
+ */
+export function fieldPartsChoiceWords(name: string, masks: readonly number[], sections: FieldSections): string {
+  const parts = sortMasks(masks.filter(m => m !== WHOLE));
+  if (!parts.length) return name;
+  if (parts.length === 1) return fieldPartName(name, parts[0], sections, ', ');
+  const or = (items: readonly string[]) => `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}`;
+  if (sections === 2 && parts.every(m => m === 3 || m === 12)) return `${name}, side ${or(parts.map(m => (m === 3 ? 'A' : 'B')))}`;
+  const byGround = [...parts].sort((a, b) => sectionRange(a)[0] - sectionRange(b)[0]);
+  return `${name}, ${byGround.every(m => bits(m) === 1) ? 'quarter' : 'quarters'} ${or(byGround.map(letters))}`;
+}
+
 /** The database's `section_range` (mig 541), mirrored for the test: the mask as a run of quarters [lo, hi). */
 export function sectionRange(mask: number): [number, number] {
   switch (maskOf(mask)) {
