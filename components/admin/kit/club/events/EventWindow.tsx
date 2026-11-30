@@ -15,7 +15,8 @@
  * Part 2 Session 3 (drawing tab 5, ruling 13): "Also on these schedules" between Shown to and About it (`ListingBlock`).
  * Adding, the rows ride with "Add event" and the foot's second line says where it is listed; editing, each change saves at once.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSaveQueue } from '@/components/admin/tournament/useSaveQueue';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { SavePill } from '../RepKit';
 import { FormError } from '../money/MoneyKit';
@@ -75,13 +76,20 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
   const [reloadKey, setReloadKey] = useState(0);
   const [letGo, setLetGo] = useState<string | null>(null);
   const [tickError, setTickError] = useState<string | null>(null);
-  const [ticking, setTicking] = useState(false);
+  // Editing: the ticks pressed that the read doesn't show yet (slot id → ticked). A tick shows at once and saves behind it,
+  // one at a time (the route applies each to what the event holds then), and nothing is greyed meanwhile.
+  const [wanted, setWanted] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const tickSaves = useSaveQueue();
   // Session 3 (ruling 13): Also on these schedules. Adding, the rows ticked ride with "Add event"; editing, each change saves at
   // once, and the read follows the event's saved first day (a new day can bring other seasons).
   const [listing, setListing] = useState<EventListing>(NO_LISTING);
   const [listingKey, setListingKey] = useState(0);
-  const [listingBusy, setListingBusy] = useState(false);
   const [listingError, setListingError] = useState<string | null>(null);
+  const listingSaves = useSaveQueue();
+  // What leaving waits for: the last save of each section, how many were refused, and which listing save is the newest.
+  const lastSaves = useRef<{ ticks?: Promise<unknown>; listing?: Promise<unknown> }>({});
+  const refusals = useRef(0);
+  const listingTurn = useRef(0);
 
   const checked = useMemo(() => checkEventDraft(draft, { allowKind: event?.kind }), [draft, event?.kind]);
   const clientErrors: EventFieldErrors = checked.ok ? {} : checked.errors;
@@ -118,6 +126,12 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
   /* The record: a refused save holds the window ONCE with the reason in its pill; leaving again leaves it unsaved (the
      autosave-close rule, as the venue window). */
   const leave = async () => {
+    // A tick still saving lands first, so the page behind reads what was saved; one refused meanwhile holds the window.
+    if (tickSaves.saving || listingSaves.saving) {
+      const before = refusals.current;
+      await Promise.all([lastSaves.current.ticks, lastSaves.current.listing]);
+      if (refusals.current !== before) return;
+    }
     if (creating || !dirty || refusedOnce) { settle(); onClose(); return; }
     if (blocked || !(await handleSave())) { setRefusedOnce(true); return; }
     settle();
@@ -140,7 +154,17 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
     const open = new Set(rows.filter(r => r.state === 'open').flatMap(r => r.slotIds));
     setPicked(p => (([...p].every(id => open.has(id))) ? p : new Set([...p].filter(id => open.has(id)))));
   }, [creating, rows]);
-  const ticked = creating ? picked : mine;
+  const ticked = useMemo(() => {
+    if (creating) return picked;
+    const now = new Set(mine);
+    for (const [id, on] of wanted) { if (on) now.add(id); else now.delete(id); }
+    return now;
+  }, [creating, picked, mine, wanted]);
+  // A read that lands with nothing left to save says what the event holds: it takes over from the pressed ticks.
+  useEffect(() => {
+    if (!tickSaves.saving) setWanted(new Map());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the read is what changes
+  }, [fieldRead]);
   const takes = F.takes(rows.filter(r => r.state !== 'held' && r.slotIds.every(id => ticked.has(id))));
 
   const listingAsk = creating ? { day: isCalendarDate(draft.startsOn) ? draft.startsOn : null } : saved ? { eventId: saved.id } : null;
@@ -152,7 +176,8 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
     // A day being retyped reads no seasons: prune only against a real day's read (/review 2026-11-28).
     if (creating && !listingAsk?.day) return;
     if (creating) setListing(l => { const kept = listingWithin(l, listingRead.options); return JSON.stringify(kept) === JSON.stringify(l) ? l : kept; });
-    else setListing(listingRead.listing);
+    // A read landing over a change still saving would undo it on screen; that save's own answer sets the rows.
+    else if (!listingSaves.saving) setListing(listingRead.listing);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the read is what changes; its ask is read with it
   }, [creating, listingRead]);
   const listedLine = creating && listingOptions ? listingFootLine(listing, listingOptions) : null;
@@ -160,32 +185,43 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
   const signupLine = creating && draft.shownTo === 'everyone' && draft.signupsOn
     ? W.window.taking(/^\d+$/.test(draft.signupSpots) ? Number(draft.signupSpots) : null) : null;
 
-  async function changeListing(next: EventListing) {
+  function changeListing(next: EventListing) {
     setListingError(null);
     if (creating) { setListing(next); return; }
-    if (listingBusy || !saved) return;
-    const before = listing;
+    if (!saved) return;
     setListing(next);
-    setListingBusy(true);
-    const r = await sendListing(slug, saved.id, next);
-    setListingBusy(false);
-    if (!r.ok) { setListing(before); setListingError(r.error); return; }
-    setListingRead({ options: r.options, listing: r.listing });
+    const turn = ++listingTurn.current;
+    lastSaves.current.listing = listingSaves.run(async () => {
+      const r = await sendListing(slug, saved.id, next);
+      // Each save sends the whole listing, so only the newest one's answer counts.
+      if (turn !== listingTurn.current) return;
+      if (!r.ok) { refusals.current += 1; setListingError(r.error); setListingKey(k => k + 1); return; }
+      setListing(r.listing);
+      setListingRead({ options: r.options, listing: r.listing });
+    }, W.say.failed);
   }
 
-  async function toggle(row: FieldRow, on: boolean) {
+  function toggle(row: FieldRow, on: boolean) {
     setTickError(null);
-    const next = new Set(ticked);
-    for (const id of row.slotIds) { if (on) next.add(id); else next.delete(id); }
-    if (creating) { setPicked(next); return; }
-    if (ticking || !saved) return;
-    setTicking(true);
-    // A change to what it holds now (the server applies it), never the whole set as this read last saw it.
-    const r = await sendEvent(eventsApi(slug, `/${saved.id}/field-time`), 'PUT', on ? { take: row.slotIds } : { letGo: row.slotIds });
-    setTicking(false);
-    if (!r.ok) setTickError(r.error);
+    if (creating) {
+      const next = new Set(picked);
+      for (const id of row.slotIds) { if (on) next.add(id); else next.delete(id); }
+      setPicked(next);
+      return;
+    }
+    if (!saved) return;
     setLetGo(null);
-    setReloadKey(k => k + 1);
+    setWanted(w => { const next = new Map(w); for (const id of row.slotIds) next.set(id, on); return next; });
+    lastSaves.current.ticks = tickSaves.run(async () => {
+      // A change to what it holds now (the server applies it), never the whole set as this read last saw it.
+      const r = await sendEvent(eventsApi(slug, `/${saved.id}/field-time`), 'PUT', on ? { take: row.slotIds } : { letGo: row.slotIds });
+      if (!r.ok) {
+        refusals.current += 1;
+        setTickError(r.error);
+        setWanted(w => { const next = new Map(w); for (const id of row.slotIds) next.delete(id); return next; });
+      }
+      setReloadKey(k => k + 1);
+    }, F.saveFailed);
   }
 
   async function add() {
@@ -275,8 +311,8 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
         {errLine('venueId')}
       </div>
 
-      <FieldTimeBlock read={fieldRead} failed={fieldFailed} picked={ticked} busy={ticking} notice={creating ? null : letGo}
-        error={tickError} onToggle={(row, on) => void toggle(row, on)} />
+      <FieldTimeBlock read={fieldRead} failed={fieldFailed} picked={ticked} notice={creating ? null : letGo}
+        error={tickError} onToggle={toggle} />
 
       <fieldset className={css.choices}>
         <legend className={css.sectionHead}>{W.window.shownTo}</legend>
@@ -331,8 +367,8 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
         </fieldset>
       )}
 
-      <ListingBlock options={listingOptions} listing={listing} failed={listingFailed} busy={listingBusy} error={listingError}
-        onChange={next => void changeListing(next)} />
+      <ListingBlock options={listingOptions} listing={listing} failed={listingFailed} error={listingError}
+        onChange={changeListing} />
 
       <div className={ck.field}>
         <label className={ck.label} htmlFor="ev-about">{W.window.about}</label>

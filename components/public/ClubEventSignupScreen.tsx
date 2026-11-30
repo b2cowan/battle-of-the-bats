@@ -38,7 +38,7 @@ export default function ClubEventSignupScreen(p: {
               {done.emailSent ? SW.done.sent(done.email) : done.token ? SW.done.notSent(done.email) : SW.done.notSentNoLink(done.email, p.clubName)}
             </p>
           )}
-          {done.token && <Link href={`${p.mineBase}${done.token}`} className="btn btn-outline">{SW.done.open}</Link>}
+          {done.token && <Link href={`${p.mineBase}${done.token}`} className={`${kit.btn} ${kit.btnSecondary}`}>{SW.done.open}</Link>}
         </div>
         {back}
       </>

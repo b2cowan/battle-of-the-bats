@@ -6,8 +6,8 @@
  *     pick "Teams All ▾" — the shipped multi-pick, greyed until its row is ticked. Ticking a row sets it to All; nothing is
  *     ticked by default. On a phone each pick opens below itself, as it does everywhere.
  *   · It decides where the event is LISTED, never who may see it (the hint says so; Shown to decides that).
- * Adding, the host keeps the listing and sends it with "Add event"; editing, each change saves at once (`onChange` is the
- * host's PUT), as a field-time tick does.
+ * Adding, the host keeps the listing and sends it with "Add event"; editing, each change shows at once and saves behind it
+ * (`onChange` is the host's PUT, one at a time), as a field-time tick does.
  */
 import { useEffect, useState } from 'react';
 import MultiSelectDropdown from '@/components/coaches/MultiSelectDropdown';
@@ -42,11 +42,10 @@ export function useListingOptions(slug: string, ask: { day: string | null } | { 
 const idsOf = (v: 'all' | string[]): Set<string> => new Set(v === 'all' ? [] : v);
 const pickOf = (next: Set<string>): 'all' | string[] => (next.size ? [...next] : 'all');
 
-export default function ListingBlock({ options, listing, failed, busy, error, onChange }: {
+export default function ListingBlock({ options, listing, failed, error, onChange }: {
   options: ListingOptions | null;
   listing: EventListing;
   failed: boolean;
-  busy?: boolean;
   error?: string | null;
   onChange: (next: EventListing) => void;
 }) {
@@ -60,7 +59,7 @@ export default function ListingBlock({ options, listing, failed, busy, error, on
   };
 
   return (
-    <fieldset className={`${css.choices} ${css.listingBlock}`} disabled={busy} aria-describedby="ev-listing-hint">
+    <fieldset className={`${css.choices} ${css.listingBlock}`} aria-describedby="ev-listing-hint">
       <legend className={css.sectionHead}>{L.head}</legend>
       {nothing ? <p className={`${ck.hint} ${css.listingWide}`}>{L.nothing}</p> : (
         <div className={css.listingRows}>

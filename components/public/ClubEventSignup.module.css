@@ -12,7 +12,6 @@
 .spots { margin: 0; font: 700 1.25rem/1.3 var(--club-text-face); color: var(--club-text); font-variant-numeric: tabular-nums; }
 .by { margin: 0; font: 400 0.9375rem/1.4 var(--club-text-face); color: var(--club-soft); }
 .boxLine { margin: 0; font: 600 1rem/1.4 var(--club-text-face); color: var(--club-text); }
-.box :global(.btn) { align-self: flex-start; min-height: 44px; }
 
 /* The form's head: the event's day and the spots left under the title. */
 .meta { margin: 0; font: 400 0.9375rem/1.5 var(--club-text-face); color: var(--club-soft); font-variant-numeric: tabular-nums; }
@@ -27,7 +26,7 @@
 }
 .back:hover { text-decoration: underline; }
 
-.addPerson { align-self: flex-start; min-height: 44px; }
+.addPerson { align-self: flex-start; }
 
 /* The bot trap (Session 3 call 1): off the page for people and assistive tech; only a bot fills it. */
 .trap {
@@ -62,7 +61,6 @@
   font-variant-numeric: tabular-nums;
 }
 .doneLine { margin: 0; max-width: 34rem; font: 400 1rem/1.5 var(--club-text-face); color: var(--club-text); overflow-wrap: anywhere; }
-.done :global(.btn) { min-height: 44px; }
 
 /* Your sign-up (drawing tab 6): a card per person, first name and its pill, then their answers as rows. */
 .people { display: flex; flex-direction: column; gap: 12px; }
@@ -79,9 +77,22 @@
   color: var(--club-text);
 }
 .doors { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.doors :global(.btn) { min-height: 44px; }
-/* Change your answers' lone Cancel keeps the form's width and a full tap (it drew at 41px; /ux 390). */
-.cancelChange { min-height: 44px; }
+/* "Change your answers" and "Sign up again": the drawing's quiet link in the club's ink, a full tap tall. Every button here
+   is the club kit's — the shared .btn variants write the page's dark text on the club's fill (--white is remapped). */
+.linkDoor {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 0.9375rem/1 var(--club-text-face);
+  color: var(--club-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.linkDoor:hover { text-decoration: underline; }
 .small { margin: 0; font: 400 0.875rem/1.5 var(--club-text-face); color: var(--club-soft); }
 .ask { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
 .askTitle { margin: 0; font: 700 1.0625rem/1.3 var(--club-text-face); color: var(--club-text); }

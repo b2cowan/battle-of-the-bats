@@ -278,3 +278,11 @@ describe('drawing tab 6 and the confirmation\'s sentence', () => {
     assert.equal(SW.email.body('Picnic', 'Sat, Jun 26, 2027', 'Lions Park'), 'You’re signed up for Picnic on Sat, Jun 26, 2027, Lions Park.');
   });
 });
+
+describe('the buttons', () => {
+  it('the event sign-up wears the club kit’s buttons, never the shared .btn variants (their words read dark on the club’s fill)', () => {
+    for (const file of ['YourEventSignup', 'ClubEventSignupForm', 'ClubEventSignupScreen']) {
+      assert.doesNotMatch(code(`components/public/${file}.tsx`), /\bbtn-(primary|outline|link|ghost|secondary|lime|danger)\b/, file);
+    }
+  });
+});

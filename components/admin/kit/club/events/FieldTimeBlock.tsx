@@ -6,8 +6,9 @@
  * venue that day, earliest first, by field (`fieldRows`). A row someone else holds can't be ticked and says who has it; a
  * split field is offered whole only. Several days: a heading per day. A permit day with no schedule slot says ruling 8's line.
  *
- * The host owns what is ticked: while adding, the ticks ride with "Add event"; while editing, each tick saves at once (the
- * host's PUT) and the section reads again. `notice` is ruling 7's one line after a new day or venue let time go.
+ * The host owns what is ticked: while adding, the ticks ride with "Add event"; while editing, each tick shows at once and
+ * saves behind it (the host's PUT, one at a time), then the section reads again. The list is never greyed for a save (owner
+ * 2026-11-28: it flashed off and the box changed a moment later). `notice` is ruling 7's one line after a new day or venue let time go.
  */
 import { useEffect, useState } from 'react';
 import { moneyFetch } from '@/lib/money-fetch';
@@ -38,12 +39,11 @@ export function useFieldTime(slug: string, ask: FieldTimeAsk | null, reloadKey: 
   return { read, failed };
 }
 
-export default function FieldTimeBlock({ read, failed, picked, busy, notice, error, onToggle }: {
+export default function FieldTimeBlock({ read, failed, picked, notice, error, onToggle }: {
   read: FieldTimeRead | null;
   failed: boolean;
-  /** The slot ids ticked (while adding: the host's; while editing: the rows the event holds). */
+  /** The slot ids ticked (while adding: the host's; while editing: the rows the event holds, with the ticks still saving). */
   picked: ReadonlySet<string>;
-  busy?: boolean;
   /** Ruling 7's line after a new day or venue let time go. */
   notice?: string | null;
   /** A refused tick ("That time was just taken…"). */
@@ -54,7 +54,7 @@ export default function FieldTimeBlock({ read, failed, picked, busy, notice, err
   if (!read?.shown) return notice ? <p className={css.fieldNotice} role="status">{notice}</p> : null;
   const several = read.days.length > 1;
   return (
-    <fieldset className={css.fieldTime} aria-busy={busy || undefined}>
+    <fieldset className={css.fieldTime}>
       <legend className={css.sectionHead}>{F.title}</legend>
       {notice && <p className={css.fieldNotice} role="status">{notice}</p>}
       {read.days.map(d => (
@@ -66,7 +66,7 @@ export default function FieldTimeBlock({ read, failed, picked, busy, notice, err
             const held = r.state === 'held';
             return (
               <label key={r.key} className={`${css.fieldRow}${held ? ` ${css.fieldRowHeld}` : ''}`}>
-                <input type="checkbox" checked={on && !held} disabled={held || busy}
+                <input type="checkbox" checked={on && !held} disabled={held}
                   onChange={e => onToggle(r, e.target.checked)} aria-describedby={`ft-${r.key}`} />
                 <span>
                   <span className={css.fieldLabel}>{r.label}</span>

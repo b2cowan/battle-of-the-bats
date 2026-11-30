@@ -7,6 +7,7 @@ import { ClubPrivacyLink, QuestionField, errorAttrs, toAnswerIn, type AnswerDraf
 import { FAMILY_FORM_WORDS as QW, YOUR_SIGNUP_FORM_WORDS as YS } from '@/lib/club-form-family-words';
 import { EVENT_SIGNUP_WORDS as SW, SIGNUP_PEOPLE_MAX, answerKey, type SignupDraftErrors } from '@/lib/club-event-signup';
 import { onceQuestions, perChildQuestions, type SignupQuestion } from '@/lib/club-form-signup';
+import kit from './ClubKit.module.css';
 import css from './ClubEventSignup.module.css';
 
 /**
@@ -213,7 +214,7 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
       })}
 
       {create && people.length < SIGNUP_PEOPLE_MAX && (
-        <button type="button" className={`btn btn-outline ${css.addPerson}`} onClick={addPerson}>＋ {SW.form.addPerson}</button>
+        <button type="button" className={`${kit.btn} ${kit.btnSecondary} ${css.addPerson}`} onClick={addPerson}>＋ {SW.form.addPerson}</button>
       )}
 
       {create && (
@@ -246,7 +247,7 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
 
       {create && <p className={formKit.hint}>{SW.form.keptFor(p.clubName)}</p>}
       {tooMany && p.spotsLeft != null && <p className={formKit.globalError} role="alert">{SW.form.onlyLeft(p.spotsLeft)}</p>}
-      <button type="submit" className={`btn btn-primary ${formKit.submitBtn}`} disabled={busy || tooMany}>
+      <button type="submit" className={formKit.submitBtn} disabled={busy || tooMany}>
         {busy ? SW.form.busy : create ? SW.form.go(people.length) : SW.mine.save}
       </button>
       {create && <ClubPrivacyLink club={p.clubName} privacyUrl={p.privacyHref} />}

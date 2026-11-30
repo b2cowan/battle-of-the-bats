@@ -101,7 +101,7 @@ export default function YourEventSignup(p: {
           keptKeys={Object.keys(m.answers).filter(k => m.answers[k].hidden)}
           removedChoices={m.removedChoices}
           onDone={() => { setMode('view'); setNote(SW.mine.saved); router.refresh(); }} />
-        <button type="button" className={`btn btn-outline ${css.cancelChange}`} onClick={() => setMode('view')}>{YS.cancel}</button>
+        <button type="button" className={`${kit.btn} ${kit.btnSecondary}`} onClick={() => setMode('view')}>{YS.cancel}</button>
       </>
     );
   }
@@ -150,17 +150,17 @@ export default function YourEventSignup(p: {
           <p className={css.small}>{SW.mine.askBody(p.clubName)}</p>
           {error && <p className={css.boxLine} role="alert">{error}</p>}
           <div className={css.doors}>
-            <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setMode('view')}>{SW.mine.keep}</button>
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void end()}>{SW.mine.takeOff}</button>
+            <button type="button" className={`${kit.btn} ${kit.btnSecondary} ${kit.btnPhoneFull}`} disabled={busy} onClick={() => setMode('view')}>{SW.mine.keep}</button>
+            <button type="button" className={`${kit.btn} ${kit.btnPrimary} ${kit.btnPhoneFull}`} disabled={busy} onClick={() => void end()}>{SW.mine.takeOff}</button>
           </div>
         </div>
       ) : coming && !p.cancelled && (p.canChange || p.canEnd) ? (
         <div className={css.doors}>
-          {p.canChange && <button type="button" className="btn btn-link" onClick={() => setMode('change')}>{SW.mine.change}</button>}
-          {p.canEnd && <button type="button" className="btn btn-outline" onClick={() => setMode('ask')}>{SW.mine.cantCome}</button>}
+          {p.canChange && <button type="button" className={css.linkDoor} onClick={() => setMode('change')}>{SW.mine.change}</button>}
+          {p.canEnd && <button type="button" className={`${kit.btn} ${kit.btnSecondary} ${kit.btnPhoneFull}`} onClick={() => setMode('ask')}>{SW.mine.cantCome}</button>}
         </div>
       ) : null}
-      {!coming && p.signUpHref && <Link href={p.signUpHref} className="btn btn-outline">{SW.mine.again}</Link>}
+      {!coming && p.signUpHref && <Link href={p.signUpHref} className={css.linkDoor}>{SW.mine.again}</Link>}
       <p className={css.small}>{SW.mine.linkLine}</p>
       <ClubPrivacyLink club={p.clubName} privacyUrl={p.privacyHref} />
     </>
