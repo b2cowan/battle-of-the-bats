@@ -29440,3 +29440,20 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** take-down and our staff’s door (§595); a season closing returning the photo to Photos (database tests); the grouped warning’s single period after “Sam L.” (tests); the change-of-access email (tests); removing a banner and an old-style banner; the banner at a desk; the 90-day deletion itself; a photo our staff took off (never unticked; tests); a written No for a child whose only roster spot was removed (item 4h, not built, before the switch). The rendered layout check was not run on these screens.
 <!-- /§601 -->
+
+## §602 · Club website · Stage 3 · Session 4h · A written No for a child no roster lists — **an owner or admin finds a child a photo still counts after their roster place was removed and records the family’s written No, which covers only those photos and goes when the last of them is deleted; a No recorded for a call-up stays when the coach removes the call-up; behind the photo switch, off on production**
+<!-- §602 -->
+**Walk published 2026-11-30.** [Interactive walk](https://claude.ai/artifact/JQ5zTWspxDG2jrLgrp6nVY) (walks A–C, 32 steps; two owner calls) · [repository HTML](CLUB_WEBSITE_STAGE3_4H_WALK.html). Committed `de424f71a`, `2c4eeea12`. Migration 576 on dev.
+
+**Where:** this computer, `http://localhost:3000` (dev data; `CLUB_PHOTOS_ENABLED=true` in `.env.local`). **Sign in** (`UATPassword2026!`): `marten-owner@photo-walk.example.test` (all three walks), `marten-coach@photo-walk.example.test` (Robin Hale, U19 head coach; walk B steps 4–6, a private window).
+
+**Data:** `node .probe/club-photos-3f/setup.cjs --4h`, **run before walking, after §601 is finished**: it shares the Marten Lake club, and each walk’s setup replaces the other’s starting state (without `--4h` it is §601’s start, unchanged). By hand in the setup, and said in the walk: Robin Hale made U19 head coach; Jules Marsh and Max Silva called up on U19 before the U19 photo was kept; then Quinn’s and Jules’ call-ups removed, Jules put on U11, Nico Vale called up and removed (in no photo). Max stays a call-up for the coach to remove. The club is left in §601’s starting state.
+
+**Checked before publishing:** every write the walk makes was played on dev through the product’s own functions (`.probe/club-photos-3f/rehearse-4h.cjs`; the child-record No was gone after the photo’s delete), the screens were read on dev as the owner and the coach (`smoke-4h.mjs`, reads only), and a second reader checked all 32 steps against the code (two missing “Close without saving?” questions and one button’s place fixed). Nothing was walked in a browser.
+
+**Walks:** A find a removed child (and not one in no photo), record the No, the photo’s list and untick warning, a child both on a roster and removed (15) · B record a call-up’s No, the coach removes the call-up, the No is still there (11) · C delete the photo and the kept No goes with it; run last (6).
+
+**Calls:** 1 the written-No window gives next year’s date with no year (“until Nov 30”) (rec A: add the year before the switch) · 2 a coach’s Remove of a call-up counted in a photo holds that photo even with a Yes, so one on a team page stops showing, under “nothing is affected”; only an untick brings it back (seen on dev) (rec A: change the coach’s sentence, keep the hold).
+
+**Left out:** a new season or new team place starting blank (database tests); a removed tryout place (tests); child records merged (the join fixtures); the nightly clear-out removing a kept No (tests); a call-up who has played a game; phone width. The rendered layout check was not run on these screens. §601 walk C’s “can’t be found yet” note about a removed player is covered here.
+<!-- /§602 -->

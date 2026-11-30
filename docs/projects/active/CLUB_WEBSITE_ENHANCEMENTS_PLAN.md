@@ -2488,6 +2488,13 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   rep teams, or accept that a house-league parent answers on Your sign-up); **ruled the same day: narrowed to rep teams** (owner: "yes, narrow it to rep teams and commit"; Privacy 2027-01-11 §5 "for a player on one of its rep teams or counted in one of its photos", sha and notice key moved). **/marketing:** no change. **/docs:** the written-No
   article and the holding definitions updated. **Not done:** the walk; nothing tried in a browser; the layout check.
 
+- 2026-11-30 — **Item 4h's walk published (Owner QA Ledger §602, https://claude.ai/artifact/JQ5zTWspxDG2jrLgrp6nVY).** Walks A–C, 32 steps, two calls. The Marten
+  Lake setup gained `--4h` (a coach seat, two more U19 call-ups, a removed call-up in no photo); without it it is §601's start.
+  Rehearsed on dev through the product's functions and checked against the code. **Found at publishing and put to the owner
+  as the calls:** 1 `WrittenNoWindow` writes `writtenNoStays` with `day()`, so a date a year out has no year · 2 a coach's call-up
+  Remove nulls the photo subject's place, which holds the photo whatever the answer (`photo_may_show`), taking an on-page photo
+  off under a confirm that reads "nothing is affected"; a new Yes does not release it.
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.

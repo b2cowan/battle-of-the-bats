@@ -561,12 +561,9 @@ Delegate the broad reading; open the lines a conclusion turns on yourself.
    `/review`, `/legal` on the built words, `/docs` (the written-No article), and a walk (Owner QA Ledger, exact logins).
 6. **Records and commit:** plan Progress, this note, the board line. Commit only at the owner's word, through a private index.
 
-> **2026-11-30: steps 1–5 built on dev except the walk** (plan Progress, "Item 4h built"): mig 576 on dev, fixture 32/32,
-> /review, /legal §17 (one owner question: house-league written requests under §5), /marketing, /docs done. **Owed:** the owner's
-> word to commit (with the 4h drawing session's records and `CLUB_WEBSITE_STAGE3_4H_DRAWINGS.html`, still uncommitted), then the
-> walk: Owner QA Ledger, exact logins, a checkable Artifact, on the Marten Lake walk club (`.probe/club-photos-3f/setup.cjs`;
-> its Quinn Reed call-up removal is the "removed, in a photo" case; N3 needs an owner-recorded No on a call-up, then the coach's
-> Remove).
+> **2026-11-30: built, committed (`de424f71a`, `2c4eeea12`) and its walk published** (plan Progress, "Item 4h built" and "Item
+> 4h's walk published"): mig 576 on dev; walk Owner QA Ledger §602 (`setup.cjs --4h`, after §601). **Owed:** the walk's pass
+> and its two calls.
 
 ## Session 3F schedule — the clear-out runs every night (shared automation: only on the owner's word in THAT session)
 

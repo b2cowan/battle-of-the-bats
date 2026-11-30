@@ -1,0 +1,519 @@
+<title>Written No Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Club Website · Stage 3 · Session 4h · walk §602</span>
+    <h1>A written No for a child no roster lists</h1>
+    <p class="lead">An owner can now record a family’s written No for a child whose call-up was removed while a photo still counts them. A No already recorded for a call-up now <b>stays</b> when the coach removes them.</p>
+    <p class="lead">Three walks, 32 steps, <b>in order</b>. Two owner calls at the foot. Written Nov 30, 2026. It runs on this computer on one made-up club. The photo switch is on for this computer only and stays off on the live site. Nothing about photos is emailed.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code>, <b>this computer</b>, not the staging site. Every password is <code>UATPassword2026!</code>.</dd>
+      <dt>Owner</dt><dd><code>marten-owner@photo-walk.example.test</code> (Alex Moreau), owner of Marten Lake Softball Club. All three walks, in your <b>normal window</b>.</dd>
+      <dt>Coach</dt><dd><code>marten-coach@photo-walk.example.test</code> (Robin Hale), U19 head coach. Walk B, steps 4 to 6, in a <b>private window</b>.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>Finish walk §601 first.</b> It uses the same club, and each walk’s setup replaces the other’s starting state. To go back to §601, run the same command without <code>--4h</code>.</li>
+      <li><b>Run this walk’s setup</b> from the project folder. It ends with <b>READY</b>. Running it again starts this walk over.
+        <pre>node .probe/club-photos-3f/setup.cjs --4h</pre></li>
+      <li><b>Reload any page you already had open</b> on this club after the setup runs.</li>
+      <li><b>The app is running on this computer.</b></li>
+      <li><b>What the setup does by hand</b>, so you aren’t asked to: makes Robin Hale the U19 head coach; calls up Quinn Reed, Jules Marsh and Max Silva on U19 and keeps a U19 photo counting them; then removes Quinn’s and Jules’ call-ups, puts Jules on the U11 roster, and calls up and removes Nico Vale, who is in no photo. Max stays a call-up for the coach to remove.</li>
+      <li>“Today” in a step is the day you walk it. Where the setup put a photo up, the screen shows the day the setup ran.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Your calls (not walk steps)</h2>
+    <p class="lead">Tick one box for each.</p>
+    <div class="card">
+      <h3>Call 1</h3>
+      <p><b>The written-No window gives next year’s date with no year</b></p>
+      <p>For a photo that isn’t on the site, <b>What this No covers</b> says <b>It stays in Photos until Nov 30, unless you delete it.</b> That date is a year away, so if you walk it the day the setup ran it reads as today (walk A, step 6). The photo’s own window says <b>Clears Nov 30, 2027</b>.</p>
+      <div class="opts">
+        <label><input type="checkbox" data-call="1" value="A"> <span>A. Add the year, before photos are switched on (recommended)</span></label>
+        <label><input type="checkbox" data-call="1" value="B"> <span>B. Keep it as built</span></label>
+        <label><input type="checkbox" data-call="1" value="C"> <span>C. Something else (say in the notes)</span></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Call 2</h3>
+      <p><b>A coach’s Remove can take a photo off the site, under a question that says nothing is affected</b></p>
+      <p>A removed call-up counted in a photo holds that photo back, <b>even when their family said yes</b>. If the photo is on a team page, it stops showing at once (I ran this on the test club; no step here trips it). The coach has just read <b>They have not played a game, so nothing is affected.</b> The club can’t put the photo back unless it unticks the player, which says they aren’t in it, and calling them up again doesn’t bring it back. Holding the photo is the standing safety rule; the sentence is what’s wrong.</p>
+      <div class="opts">
+        <label><input type="checkbox" data-call="2" value="A"> <span>A. Change the coach’s sentence to “They have not played a game, so no game record changes. You can call them up again any time.” The photo is still held and the coach is still not told why (recommended)</span></label>
+        <label><input type="checkbox" data-call="2" value="B"> <span>B. Change the sentence, and before the switch also draw a way for a removed player’s yes to keep counting</span></label>
+        <label><input type="checkbox" data-call="2" value="C"> <span>C. Keep both as built</span></label>
+        <label><input type="checkbox" data-call="2" value="D"> <span>D. Something else (say in the notes)</span></label>
+      </div>
+    </div>
+    <label for="notes-calls"><h3>Notes on the calls</h3></label>
+    <textarea id="notes-calls" placeholder="Anything you want to say about a call"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "club-website-stage3-4h-written-no-walk-v1";
+  var PAGE = "Club Website Stage 3 · Session 4h · A written No for a child no roster lists (§602)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "Find a child no roster lists, and record the No",
+  "job": "Owner · computer width",
+  "forText": "A parent writes to say no for a child whose call-up a coach has removed. A photo still counts that child, so the owner has to be able to find them and record it.",
+  "passes": "The removed child is found while a photo still counts them (and not otherwise), the window says exactly what the No covers before it is recorded, the photo’s list then says they said no, and a child who is also on a roster gets both in one go.",
+  "notIn": "A new season or a new team place starting with no answer (checked by the database tests; a coach calling the same name up again makes a new record). A removed tryout place (tests). Phone width.",
+  "who": "Alex Moreau, marten-owner@photo-walk.example.test, password UATPassword2026!",
+  "where": "Start at http://localhost:3000/marten-lake-walk/admin/public-site/photos",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner · normal window",
+    "d": "Open <code>http://localhost:3000/marten-lake-walk/admin/public-site/photos</code>, press <b>On the site</b>, and press the <b>Team photo</b> row under U19 Martens.",
+    "s": "A window <b>U19 Martens team photo</b>, <b>Kept, not on the site. Clears</b> a date a year after the setup ran. <b>Holding it back</b>: Jules Marsh, <b>No longer on the roster</b>; Max Silva, <b>No answer on file</b>; Priya Das, <b>No answer on file</b>; Quinn Reed, <b>No longer on the roster</b>; Rory Finn, <b>No answer on file · Left the team</b>. <b>Stop if the five differ</b> (run the setup again). Then close the window."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Answers</b> and pick <b>U19 Martens</b> in the <b>Team</b> pill.",
+    "s": "<b>3 players and 1 call-up</b>. Max Silva and Priya Das under <b>No answer on file</b>, Maya Cole and Owen Hart under <b>Yes</b>. Quinn Reed and Jules Marsh are not listed. Under the list, the row <b>Record a written No for a player not listed here</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press that row.",
+    "s": "A window <b>Record a written No</b>. Under the search box: <b>Type a name. Search covers your rep team rosters from every season, and anyone a photo still counts after they were removed from a roster.</b>"
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Type <code>vale</code> in the search box.",
+    "s": "<b>No player by that name. Check the spelling, or try the family name. A player removed from a roster who is in no photo isn’t listed: nothing is held back, so there is nothing to record.</b> (Nico Vale was called up and removed, and is in no photo.)"
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Replace it with <code>quinn</code>.",
+    "s": "<b>1 player</b>: <b>Quinn Reed</b>, <b>U19 Martens, 2026 season (removed from the roster)</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Quinn Reed</b>.",
+    "s": "<b>Player</b>: Quinn Reed, <b>Removed from the U19 Martens roster</b>, <b>Change</b>. <b>What this No covers</b>: U19 Martens, 2026 season; <b>Removed from the roster, so no answer on file</b>; <b>In 1 photo, not on your site</b>; <b>It stays in Photos until</b> a month and day <b>, unless you delete it.</b> There is no year on that date, though it is next year (<b>call 1</b>). In amber <b>Photos with Quinn in them come off your site at once, and they never go back up by themselves.</b> At the foot <b>Add their name and tick the box.</b> and a greyed-out <b>Record the No</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Type <code>Dana Reed</code> in <b>Who gave it</b> and tick the box.",
+    "s": "The tick reads <b>I have it in writing from Quinn’s parent or legal guardian that the club should not show photos that include Quinn, and the club keeps it.</b> In smaller type: <b>It’s recorded on Quinn’s own record, with your name and today’s date. It covers the photos listed above and doesn’t count as an answer for any later season.</b> <b>Record the No</b> can now be pressed."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Record the No</b>.",
+    "s": "The window closes and a dark line reads <b>Recorded. Quinn’s answer is No on each team and season listed.</b>"
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>On the site</b>, and press the <b>Team photo</b> row under U19 Martens.",
+    "s": "Quinn Reed now reads <b>Said no · No longer on the roster</b>. The other four are unchanged, and so is the <b>Clears</b> date."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Untick a player who isn’t in it</b> and untick <b>Quinn Reed</b>.",
+    "s": "In amber: <b>Quinn’s family said no. Untick Quinn only if Quinn isn’t in this photo. If Quinn is in it, unticking lets the photo go back on your site against the family’s answer.</b> <b>Don’t press Untick 1 player.</b> Press <b>Cancel</b>; it asks <b>Close without saving? What you typed won’t be kept.</b> Press <b>Discard</b>, then close the photo’s window."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Answers</b>, open the written-No row again, and find <b>Quinn Reed</b> (search <code>quinn</code>, press the name).",
+    "s": "No form and no Record button. <b>U19 Martens, 2026 season (removed from the roster)</b>, <b>No</b>, today’s date and <b>Recorded by Alex Moreau</b>. Then <b>It covers the photos that still count Quinn. If Quinn joins a team again, that season starts with no answer, as every season does.</b>"
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Change</b> and type <code>jules</code> in place of <code>quinn</code>.",
+    "s": "<b>Jules Marsh</b> with two lines: <b>U11 Martens, 2026 season</b> and <b>U19 Martens, 2026 season (removed from the roster)</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Jules Marsh</b>.",
+    "s": "<b>On 1 roster with Marten Lake Softball Club</b>. Two blocks: U11 with <b>No answer on file</b> and <b>In no photos</b>; U19 with <b>Removed from the roster, so no answer on file</b> and <b>In 1 photo, not on your site</b>. Under the tick, in smaller type: <b>It’s recorded, with your name and today’s date, on each team and season above that isn’t already No, and on Jules’ own record for the photos from a roster Jules was removed from. That part doesn’t count as an answer for any later season.</b>"
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Type <code>Dana Marsh</code> in <b>Who gave it</b>, tick the box, and press <b>Record the No</b>.",
+    "s": "The window closes: <b>Recorded. Jules’ answer is No on each team and season listed.</b>"
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "On <b>Answers</b>, pick <b>U11 Martens</b> in the <b>Team</b> pill.",
+    "s": "<b>Jules Marsh</b> under <b>No</b>, <b>Recorded by Alex Moreau</b>. Ruby Hale and Theo Park still under <b>Yes</b>."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "A coach removes a call-up, and the family’s No stays",
+  "job": "Owner and coach · computer width",
+  "forText": "The club records a No for a call-up. The coach later tidies their roster and removes that call-up. Before this work the No was deleted with them.",
+  "passes": "The coach removes the call-up exactly as before and is told nothing about photos, and the owner still finds the child, the No and who recorded it, with the photo still saying they said no.",
+  "notIn": "A call-up who has played a game (they can’t be removed). A removed call-up whose answer was Yes (see call 2). Undoing a tryout acceptance (tests).",
+  "who": "Alex Moreau, marten-owner@photo-walk.example.test, password UATPassword2026!. Coach: Robin Hale, marten-coach@photo-walk.example.test, same password.",
+  "where": "Start at http://localhost:3000/marten-lake-walk/admin/public-site/photos",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner · normal window",
+    "d": "Open <code>http://localhost:3000/marten-lake-walk/admin/public-site/photos</code>, press <b>Answers</b> and pick <b>U19 Martens</b>.",
+    "s": "<b>Max Silva</b> under <b>No answer on file</b>, with <b>Call-up</b>. <b>Stop if Max isn’t listed</b> (run the setup again, then walk A)."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Max Silva</b>.",
+    "s": "A window <b>Record a written answer</b>, Max Silva · U19 Martens: <b>No answer on file, so photos with Max in them can’t show.</b> and <b>Call-up.</b>"
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Pick <b>No</b>, type <code>Dana Silva</code> in <b>Who gave it</b>, tick the box, and press <b>Record answer</b>.",
+    "s": "The window closes: <b>Recorded. Max’s answer is No for the 2026 season.</b>"
+   },
+   {
+    "who": "Coach · private window",
+    "d": "In a new private window, sign in as <code>marten-coach@photo-walk.example.test</code>, then open <code>http://localhost:3000/marten-lake-walk/coaches/teams/5941a000-0000-4000-8000-000000000105/roster</code>.",
+    "s": "The U19 Martens <b>Roster</b> page, with a closed section <b>Call-ups (1)</b> near the foot."
+   },
+   {
+    "who": "Coach · private window",
+    "d": "Open <b>Call-ups (1)</b> and press <b>Remove</b> beside <b>Max Silva</b>.",
+    "s": "A question <b>Remove Max from your call-ups?</b>, <b>They have not played a game, so nothing is affected. You can call them up again any time.</b> (this sentence is <b>call 2</b>), with <b>Keep</b> and <b>Remove</b>."
+   },
+   {
+    "who": "Coach · private window",
+    "d": "Press <b>Remove</b> in the question.",
+    "s": "The <b>Call-ups</b> section is gone. Nothing is said about photos. Then close the private window."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Back in your own window, reload the page, press <b>Answers</b> and pick <b>U19 Martens</b>.",
+    "s": "<b>3 players</b>. Max Silva is no longer listed."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Open the written-No row and type <code>max</code>.",
+    "s": "<b>Max Silva</b>, <b>U19 Martens, 2026 season (removed from the roster)</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Max Silva</b>.",
+    "s": "No form. <b>Removed from the U19 Martens roster</b>; under <b>U19 Martens, 2026 season (removed from the roster)</b>: <b>No</b>, today’s date and <b>Recorded by Alex Moreau</b>; <b>It covers the photos that still count Max. If Max joins a team again, that season starts with no answer, as every season does.</b> The No survived the removal. Then close the window."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>On the site</b>, and press the <b>Team photo</b> row under U19 Martens.",
+    "s": "<b>Max Silva</b>, <b>Said no · No longer on the roster</b>, the same as Jules Marsh and Quinn Reed."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Untick a player who isn’t in it</b> and untick <b>Max Silva</b>.",
+    "s": "<b>Max’s family said no.</b> (not “there is no answer on file”). Press <b>Cancel</b>, then <b>Discard</b> in its question, then close the photo’s window."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "Delete the photo, and the kept No goes with it",
+  "job": "Owner · computer width · run last",
+  "forText": "A No kept on a removed child covers only the photos that still count them. When the last of those is deleted, the club no longer holds that record.",
+  "passes": "After the photo is deleted, the two removed children can’t be found any more, and Jules, who is still on a roster, keeps their No there.",
+  "notIn": "The nightly clear-out deleting a photo (the same rule; checked by tests). That the record itself is gone from the database: I read it back after your walk.",
+  "who": "Alex Moreau, marten-owner@photo-walk.example.test, password UATPassword2026!",
+  "where": "Start at http://localhost:3000/marten-lake-walk/admin/public-site/photos. This deletes the U19 photo; run the setup again to get it back.",
+  "steps": [
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>On the site</b>, and press the <b>Team photo</b> row under U19 Martens, then press <b>Delete this photo</b> at the bottom of the window, above the buttons.",
+    "s": "A question <b>Delete this photo?</b>, <b>It’s deleted for good, from your site and from Photos. We keep no backup copy.</b>, with <b>Cancel</b> and <b>Delete it</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Delete it</b>.",
+    "s": "The window closes, <b>Deleted.</b>, and U19 Martens is gone from <b>On the site</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Answers</b>, open the written-No row and type <code>quinn</code>.",
+    "s": "<b>No player by that name.</b>, and the line about a removed player who is in no photo."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Replace it with <code>max</code>.",
+    "s": "<b>No player by that name.</b> again."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Replace it with <code>jules</code>.",
+    "s": "<b>Jules Marsh</b> with one line only: <b>U11 Martens, 2026 season</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Jules Marsh</b>.",
+    "s": "<b>On 1 roster with Marten Lake Softball Club</b>, <b>U11 Martens, 2026 season</b>, <b>No</b>, <b>Recorded by Alex Moreau</b>, and <b>A Yes is given for one team and season, by the family or on that team’s Answers.</b>"
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Owner calls (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Call " + id + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>
