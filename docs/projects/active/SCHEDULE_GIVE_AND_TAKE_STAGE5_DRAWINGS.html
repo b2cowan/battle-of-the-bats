@@ -1,0 +1,772 @@
+<title>Practice Give and Take</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: the house drawings page. Sticky tab row, one section at a time, each screen at true width (phone 390, coach and club window 640). */
+:root {
+  --doc-bg:#E9ECEF; --doc-card:#F7F8F9; --doc-ink:#1B2127; --doc-dim:#4F5963; --doc-line:#C9D0D6;
+  --doc-accent:#1F5F8B; --doc-on-accent:#FFFFFF; --doc-new:#0F6B3E; --doc-new-soft:#D6EEE0; --doc-chg:#8A4B00; --doc-chg-soft:#F6E3C8;
+  --font-ui:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  --font-display:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;
+  /* The product's warm portal. Frames keep these in both themes: a specimen, not the page. */
+  --paper:#F8F4ED; --card:#FFFFFF; --ink:#241E15; --ink-soft:#4A4235; --dim:#615A54;
+  --line:rgba(70,55,30,.12); --line-strong:rgba(70,55,30,.20); --fill:rgba(70,55,30,.08);
+  --olive:#57651E; --olive-soft:rgba(87,101,30,.10); --olive-edge:rgba(87,101,30,.3);
+  --lime:#D9F99D; --amber:#835006; --amber-ink:#6B4105; --amber-soft:rgba(131,80,6,.12); --amber-edge:rgba(131,80,6,.25);
+  --plum:#7B4B6E; --plum-soft:rgba(123,75,110,.13); --red:#B03A22; --good-ink:#2A5222; --good-soft:rgba(42,82,34,.12);
+  --scrim:rgba(36,30,21,.34);
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --doc-bg:#14181C; --doc-card:#1D2328; --doc-ink:#E8ECEF; --doc-dim:#9AA5AF; --doc-line:#333C44;
+  --doc-accent:#7DB8E0; --doc-on-accent:#0E1418; --doc-new:#6FD39B; --doc-new-soft:#17301F; --doc-chg:#F0B968; --doc-chg-soft:#3A2A12; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --doc-bg:#14181C; --doc-card:#1D2328; --doc-ink:#E8ECEF; --doc-dim:#9AA5AF; --doc-line:#333C44;
+  --doc-accent:#7DB8E0; --doc-on-accent:#0E1418; --doc-new:#6FD39B; --doc-new-soft:#17301F; --doc-chg:#F0B968; --doc-chg-soft:#3A2A12; color-scheme:dark; }
+*{box-sizing:border-box}
+body{background:var(--doc-bg);color:var(--doc-ink);font-family:var(--font-ui);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--doc-bg)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:1.35rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:.95rem;margin:0 0 .25rem;text-wrap:balance}
+p{margin:0 0 .6rem;max-width:72ch}
+.top{padding-top:14px}
+.top .sub{color:var(--doc-dim);font-size:.85rem;margin:.15rem 0 .6rem;max-width:115ch}
+.tabs{display:flex;gap:2px;overflow-x:auto;position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--doc-bg);border-bottom:1px solid var(--doc-line)}
+.tab{font:inherit;font-weight:600;font-size:.88rem;padding:.55rem .75rem;background:transparent;color:var(--doc-dim);border:0;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;min-height:44px}
+.tab[aria-selected="true"]{color:var(--doc-ink);border-bottom-color:var(--doc-accent)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--doc-accent);outline-offset:2px}
+section.pane{display:none;padding-top:6px}
+section.pane.on{display:block}
+.lede{font-size:.95rem;margin-top:14px;max-width:92ch}
+.view{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:.85rem;color:var(--doc-dim);flex-wrap:wrap}
+.track{display:inline-flex;background:#fff;border:1px solid var(--doc-line);border-radius:999px;padding:3px}
+.track button{font:600 .82rem var(--font-ui);border:0;background:transparent;color:#4F5963;border-radius:999px;padding:.35rem .8rem;min-height:36px;cursor:pointer}
+.track button[aria-pressed="true"]{background:#DCEAF5;color:#12324A}
+.diff .same{opacity:.22}
+.stage{margin-top:12px}
+.scroller{overflow-x:auto;border:1px solid var(--doc-line);border-radius:10px;background:var(--doc-card);padding:16px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.row>div{max-width:100%}
+.flab{font:700 11px/1.3 var(--font-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--doc-dim);margin:0 0 8px;display:flex;gap:8px;align-items:center;max-width:390px;flex-wrap:wrap}
+.tag{font:700 .66rem/1.4 var(--font-mono);letter-spacing:.07em;text-transform:uppercase;padding:.15rem .5rem;border-radius:4px;border:0;cursor:pointer;min-height:24px}
+.tag.new{background:var(--doc-new-soft);color:var(--doc-new)}
+.tag.chg{background:var(--doc-chg-soft);color:var(--doc-chg)}
+.tag.sm{background:var(--doc-line);color:var(--doc-ink)}
+.expl{display:none;margin-top:10px;background:var(--doc-card);border:1px solid var(--doc-accent);border-radius:10px;padding:10px 14px;font-size:.88rem;max-width:92ch}
+.expl.on{display:block}
+.legend{display:grid;gap:8px;margin-top:14px}
+.li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:.88rem;align-items:start;padding:3px}
+.li p{margin:0;max-width:90ch}
+.li.flash{background:var(--doc-chg-soft);border-radius:6px}
+.mk,.mk2{width:22px;height:22px;border-radius:50%;border:0;background:var(--doc-accent);color:var(--doc-on-accent);font:700 12px var(--font-ui);display:grid;place-items:center;cursor:pointer;position:relative;padding:0}
+.mk{position:absolute;z-index:30;box-shadow:0 0 0 3px rgba(31,95,139,.25)}
+.mk::after,.mk2::after{content:"";position:absolute;inset:-11px}
+.rel{position:relative}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;margin-top:14px}
+.grid2>*{min-width:0}
+.dcard{background:var(--doc-card);border:1px solid var(--doc-line);border-radius:10px;padding:12px 14px}
+.dcard ul{margin:.3rem 0 .2rem 1.1rem;padding:0;font-size:.88rem}
+.dcard li{margin-bottom:.35rem}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin-top:12px}
+.flow>div{background:var(--doc-card);border:1px solid var(--doc-line);border-radius:10px;padding:10px 12px;font-size:.86rem}
+.flow b{display:block;font-size:.9rem;margin-bottom:.2rem}
+.flow .k{font:700 .68rem/1.3 var(--font-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--doc-accent);display:block}
+
+/* ───── product frames ───── */
+.ph{width:390px;flex:none;background:var(--paper);border:1px solid var(--line-strong);border-radius:20px;overflow:hidden;font:14px/1.45 var(--font-ui);color:var(--ink);position:relative;display:flex;flex-direction:column}
+.ph svg,.kd svg,.drawer svg{flex:none;display:block}
+.ph.tall{height:780px}
+.screen{padding:20px;background:linear-gradient(var(--scrim),var(--scrim)),var(--paper);border:1px solid var(--line-strong);border-radius:12px;flex:none;font:14px/1.45 var(--font-ui);color:var(--ink)}
+.kd{width:640px;background:var(--card);border:1px solid var(--olive-edge);border-radius:12px;overflow:hidden;color:var(--ink);font:14px/1.45 var(--font-ui)}
+.kh{padding:1.1rem 1.5rem .4rem;display:flex;align-items:flex-start;gap:.6rem}
+.kh .t{flex:1;min-width:0}
+.eb{display:block;font:700 11px/1.3 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.2rem}
+.tl{display:block;font-size:16px;font-weight:700}
+.x{width:32px;height:32px;display:grid;place-items:center;color:var(--ink-soft);font-size:18px}
+.kb{padding:.4rem 1.5rem 1rem;display:grid;gap:12px}
+.kf{border-top:1px solid var(--line);padding:.85rem 1.5rem;display:flex;justify-content:flex-end;gap:.6rem}
+.shd{background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:4px 8px;min-height:52px}
+.shd .ib{width:44px;height:44px;display:grid;place-items:center;color:var(--ink-soft)}
+.shd .sp{flex:1}
+.ppill{font:700 12px/1.2 var(--font-ui);letter-spacing:.04em;text-transform:uppercase;padding:.15rem .5rem;border-radius:4px;background:var(--plum-soft);color:var(--plum)}
+.pend{font:600 12px/1.2 var(--font-ui);letter-spacing:.03em;text-transform:uppercase;padding:.15rem .5rem;border-radius:4px;background:var(--amber-soft);border:1px solid var(--amber-edge);color:var(--amber-ink);white-space:nowrap}
+.chip-ok{font:700 10px/1.2 var(--font-ui);letter-spacing:.06em;text-transform:uppercase;padding:.15rem .4rem;border-radius:4px;background:var(--good-soft);color:var(--good-ink);white-space:nowrap}
+.sbody{background:var(--card);padding:14px .9rem;display:grid;gap:10px;align-content:start;flex:1}
+.sbody .ttl{font-size:20px;font-weight:800;line-height:1.2}
+.sbody .when{font-variant-numeric:tabular-nums}
+.where{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--olive);font-weight:600;border-bottom:1px solid var(--line)}
+.where .chev{margin-left:auto;color:var(--dim)}
+.src{font-size:12px;color:var(--ink-soft);padding:.5rem .6rem;border-left:3px solid var(--amber);background:rgba(131,80,6,.10);border-radius:0 8px 8px 0}
+.lst{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.door{display:flex;align-items:center;gap:12px;min-height:60px;padding:0 .75rem;border-top:1px solid var(--line)}
+.door:first-child{border-top:0}
+.door .ic{color:var(--olive)}
+.door .chev{margin-left:auto;color:var(--dim)}
+.door small{display:block;font-size:12px;color:var(--dim)}
+.sfoot{background:var(--card);border-top:1px solid var(--line);padding:6px .9rem 14px;display:grid;gap:2px}
+.act{display:flex;align-items:center;gap:8px;min-height:44px}
+.act.hot{background:var(--olive-soft);border-radius:6px;margin:0 -.4rem;padding:0 .4rem}
+.rf{font-size:12px;color:var(--dim)}
+.callout{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;padding:.7rem .85rem;display:grid;gap:.45rem}
+.callout .q{font-style:italic;color:var(--ink-soft);border-left:2px solid var(--line-strong);padding-left:.65rem}
+.callout .s{font-size:12px;color:var(--dim)}
+.callout .btns{display:flex;gap:.5rem}
+.callout .btns .btn{flex:1;justify-content:center}
+.btn{font:600 14px var(--font-ui);min-height:44px;padding:.45rem .9rem;border-radius:6px;border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.kd .btn{min-height:34px;padding:.35rem .9rem}
+.btn.lime{background:var(--lime);border-color:var(--lime);color:var(--ink);font-weight:700}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--dim)}
+.dlg{background:var(--card);display:flex;flex-direction:column;flex:1;min-height:0}
+.dh{display:flex;align-items:center;gap:4px;padding:4px 8px;min-height:56px;border-bottom:1px solid var(--line)}
+.dh .ib{width:44px;height:44px;display:grid;place-items:center;color:var(--ink-soft)}
+.dh .eb{margin:0}
+.db{padding:12px 1rem;display:grid;gap:12px;align-content:start;flex:1}
+.df{border-top:1px solid var(--line);padding:.7rem 1rem;display:flex;justify-content:flex-end;gap:8px}
+.facts{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:.55rem .9rem;margin:0}
+.facts dt{font-size:12px;font-weight:650;color:var(--dim);padding-top:1px}
+.facts dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+.facts dd small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+.choice{border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:.6rem;align-items:start;margin-top:-1px}
+.choice b{font-weight:600}
+.choice small{display:block;font-size:12px;color:var(--dim)}
+.choice.on{border-color:var(--olive);background:var(--olive-soft);position:relative;z-index:1}
+.rdo{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line-strong);background:#fff;display:grid;place-items:center;margin-top:1px}
+.pk.on .rdo,.choice.on .rdo,.pt tr.on .rdo{border-color:var(--olive)}
+.pk.on .rdo::after,.choice.on .rdo::after,.pt tr.on .rdo::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--olive)}
+.lbl{font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:4px}
+.ta{border:1px solid var(--line-strong);border-radius:6px;min-height:58px;padding:.45rem .6rem;color:var(--dim);background:#fff}
+.hint{font-size:12px;color:var(--dim);margin:.2rem 0 0}
+.lead{color:var(--ink-soft);margin:0}
+.reason{font-size:13px;color:var(--red);margin:0}
+.band{font:700 12px/1.3 var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 .3rem}
+.pk{display:flex;align-items:center;gap:.6rem;min-height:48px;padding:.5rem .7rem;border:1px solid var(--line);margin-top:-1px;background:#fff}
+.pk:first-of-type{border-radius:8px 8px 0 0;margin-top:0}
+.pk:last-of-type{border-radius:0 0 8px 8px}
+.pk.on{background:var(--olive-soft);border-color:var(--olive);position:relative;z-index:1}
+.pk .m{flex:1;min-width:0}
+.pk .m b{display:block;font-weight:600}
+.pk .m small{display:block;font-size:12px;color:var(--dim)}
+.pk .end{text-align:right;font-weight:700;white-space:nowrap}
+.pk .end small{display:block;font-size:12px;font-weight:400;color:var(--dim);font-variant-numeric:tabular-nums}
+table.pt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.pt th{padding:.4rem .55rem;text-align:left;font:700 13px var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line)}
+.pt td{padding:.5rem .55rem;border-bottom:1px solid var(--line);vertical-align:top}
+.pt td small{display:block;font-size:12px;color:var(--dim)}
+.pt .n{text-align:right;white-space:nowrap}
+.pt tr.on td{background:var(--olive-soft)}
+.tbar{background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:6px 14px;min-height:56px}
+.tbar b{display:block;font-size:16px}
+.tbar span{display:block;font:500 11px/1.3 var(--font-mono);color:var(--dim)}
+.pbody{padding:12px;display:grid;gap:10px;align-content:start}
+.lst .bd{background:var(--paper);border-bottom:1px solid var(--line);padding:.4rem .85rem;font:700 12px var(--font-display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.rw{padding:.6rem .85rem;min-height:56px;border-top:1px solid var(--line);display:flex;align-items:center;gap:.6rem}
+.lst .bd+.rw{border-top:0}
+.rw .m{flex:1;min-width:0}
+.rw .m b{display:block;font-weight:600}
+.rw .m small{display:block;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.rw .amt{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.rw .amt small{display:block;font-weight:400;font-size:12px;color:var(--dim)}
+.rw.offer{border:1.5px dashed var(--line-strong);border-radius:8px;margin:6px;background:var(--card)}
+.figs .rw{min-height:46px}
+.qp{font:700 10px/1.2 var(--font-ui);letter-spacing:.06em;text-transform:uppercase;padding:.15rem .4rem;border-radius:4px;background:var(--fill);color:var(--ink-soft);white-space:nowrap}
+.qwrap{background:var(--scrim);flex:1;display:grid;place-items:center;padding:12px}
+.qcard{width:100%;max-width:366px;background:#fff;border:1px solid var(--olive-edge);border-radius:12px}
+.qcard .qh{padding:1rem 1rem .4rem;font-size:16px;font-weight:700}
+.qcard .qb{padding:.3rem 1rem .9rem;display:grid;gap:12px}
+.qcard .qf{border-top:1px solid var(--line);padding:.75rem 1rem;display:flex;justify-content:flex-end;gap:8px}
+.drawer{width:390px;background:#fff;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;font:14px/1.45 var(--font-ui);color:var(--ink);flex:none}
+.nr{display:flex;gap:.7rem;padding:.85rem 1.1rem;align-items:flex-start;background:rgba(87,101,30,.06)}
+.nr.act2{box-shadow:inset 2px 0 0 var(--amber)}
+.nr .nb{flex:1;min-width:0}
+.nr .nb b{display:block;font-size:.88rem;font-weight:600}
+.nr .nb span{display:block;font-size:.8rem;color:var(--ink-soft)}
+.nr .nb time{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.nr .dot{width:7px;height:7px;border-radius:50%;background:var(--olive);margin-top:6px}
+.nbody{padding:.7rem 1.1rem 1rem;border-top:1px solid var(--line);display:grid;gap:10px}
+.nfacts{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.nfacts>div{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.6rem;padding:.5rem .75rem;border-top:1px solid var(--line)}
+.nfacts>div:first-child{border-top:0}
+.nfacts .k{font-size:12px;color:var(--dim);padding-top:1px}
+.nfacts .v b{display:block;font-weight:600}
+.nfacts .v small{display:block;font-size:12px;color:var(--dim)}
+.nfacts .v small+b{margin-top:.4rem}
+.swrow{display:flex;gap:12px;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--line)}
+.swrow .w{flex:1}
+.swrow .w b{display:block;font-weight:650}
+.swrow .w small{display:block;font-size:12px;color:var(--dim)}
+.swt{width:2.75rem;height:1.6rem;border-radius:999px;background:var(--olive);position:relative;flex:none}
+.swt::after{content:"";position:absolute;width:1.1rem;height:1.1rem;border-radius:50%;background:#fff;top:.25rem;right:.25rem;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.pt.nowrap td,.pt.nowrap th{white-space:nowrap}
+@media (max-width:460px){.scroller{padding:8px 0;border:0;background:transparent}.ph,.drawer{width:min(390px,100%)}}
+.swt.off{background:var(--line);border:1px solid var(--line-strong)}
+.swt.off::after{right:auto;left:.25rem}
+.ksec{font-size:12px;font-weight:600;color:var(--ink-soft)}
+.ktbl{border:1px solid var(--line);border-radius:8px;border-collapse:separate;border-spacing:0}
+.ktbl th{font-size:12px}
+
+.asks{display:grid;gap:12px;margin-top:14px}
+.ask{background:var(--doc-card);border:1px solid var(--doc-line);border-radius:10px;padding:12px 14px}
+.ask ul{margin:.3rem 0 .4rem 1.1rem;padding:0;font-size:.88rem}
+.ask li{margin-bottom:.3rem}
+.ask .rec{font-size:.86rem;color:var(--doc-new);font-weight:600;margin:0 0 .5rem;max-width:92ch}
+.choose{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;font-size:.9rem}
+.choose label{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;cursor:pointer;min-width:3rem}
+.paste{display:grid;gap:.5rem;margin-top:14px;max-width:700px}
+.paste textarea{width:100%;min-height:280px;font:13px/1.5 var(--font-mono);padding:.6rem .7rem;border:1px solid var(--doc-line);border-radius:8px;background:var(--doc-card);color:var(--doc-ink)}
+.copy{font:600 .88rem var(--font-ui);padding:.5rem .9rem;border-radius:8px;border:1px solid var(--doc-accent);background:var(--doc-accent);color:var(--doc-on-accent);cursor:pointer;justify-self:start;min-height:44px}
+.copied{font-size:.85rem;color:var(--doc-new)}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Club schedules, Stage 5: give and take</h1>
+    <p class="sub">Drawn 2026-11-30. Phone first (the Coaches Portal), then the club. Working words until the stage’s one words pass. Blue numbers and coloured tags open a note. Made-up season: 15U AAA gives, 13U AAA takes, on “Winter dome 2026–27”, at $108.00 for a 90-minute practice. Today in the drawing is Tue, Jan 5.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-p="idea" aria-selected="true">1 The idea</button>
+    <button class="tab" role="tab" data-p="give" aria-selected="false">2 Give a practice</button>
+    <button class="tab" role="tab" data-p="money" aria-selected="false">3 The money</button>
+    <button class="tab" role="tab" data-p="answer" aria-selected="false">4 The other coach</button>
+    <button class="tab" role="tab" data-p="after" aria-selected="false">5 Waiting and after</button>
+    <button class="tab" role="tab" data-p="uneven" aria-selected="false">6 Uneven trade</button>
+    <button class="tab" role="tab" data-p="club" aria-selected="false">7 The club</button>
+    <button class="tab" role="tab" data-p="asks" aria-selected="false">8 Asks</button>
+  </nav>
+
+  <!-- ═════ 1 THE IDEA ═════ -->
+  <section class="pane on" id="p-idea">
+    <p class="lede"><b>A coach hands a practice to another team, and the bill goes with it.</b> The other coach agrees first. The team that takes it is billed, the team that gives it is credited by the same amount, and the club is told.</p>
+    <div class="flow">
+      <div><span class="k">1 · 15U AAA’s coach</span><b>Gives a practice</b>Picks the team, sees what comes off their own bill, sends the offer. Tab 2.</div>
+      <div><span class="k">2 · 13U AAA’s coach</span><b>Takes it or declines</b>Sees what their own bill goes up by, and when it’s due. Tab 4.</div>
+      <div><span class="k">3 · On yes</span><b>One step</b>The practice changes teams and both bills change together. If one half can’t happen, neither does. Tab 5.</div>
+      <div><span class="k">4 · The club</span><b>Is told</b>One notice. Money people hear when the club now owes a team. Tab 7.</div>
+    </div>
+    <div class="grid2">
+      <div class="dcard">
+        <h3>Already ruled by you (2026-11-25), shown so you can correct it</h3>
+        <ul>
+          <li>Two coaches agreeing moves the time, with no club approval. The club gets one notice.</li>
+          <li>The bill follows the time, at the rates the bill already kept. The club’s total is unchanged.</li>
+          <li>Where the giving team has already paid, it goes to the club’s money person. That piece is not automatic.</li>
+          <li>A coach sees another team’s name, time and field only. Both coaches know the amount that moves, because it is the same practice. Neither sees the other’s bill, dates or payments.</li>
+          <li>A change to what a team owes needs someone with the team’s money access.</li>
+          <li>Only two things block: a team in two places at once, and a field the club keeps for another group. The club’s notice names a team now over or under its share.</li>
+        </ul>
+      </div>
+      <div class="dcard">
+        <h3>What the product does today (read 2026-11-30)</h3>
+        <ul>
+          <li>A coach trade only ever swaps two equal practices. The offer, the notices and the help article all promise that nothing either team owes changes. Each has to become true or go.</li>
+          <li>When the club takes time off a team, the amount comes off the unpaid payments, latest first. Whatever is left becomes a request marked accepted, which the club can only record paying. Nobody who handles the money is told when it appears.</li>
+          <li>When the club adds time, the team gets a new small bill, dated by the payment plan, or due that day if the date has passed.</li>
+          <li>A budget line that is already fully billed refuses any new bill, even one that only moves an amount between teams. Ask 6.</li>
+          <li>An assistant coach can change the schedule but sees no money to start. A treasurer sees money but can’t change the schedule. Ask 3.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="dcard" style="margin-top:14px">
+      <h3>Drawn this way unless you say otherwise</h3>
+      <ul>
+        <li>As swaps today: this practice only or every week; an optional note only the other coaches read; one open offer per practice; Decline and Withdraw; it ends if unanswered when the practice starts.</li>
+        <li><b>Different from swaps:</b> when money moves, the offer starts on “This practice only” (a swap today starts on “Every week”), so a coach never moves a season’s money by default.</li>
+        <li>As swaps today: the same checks (both teams free, field open to the taker, no unsent club change, no waiting hand-back ask).</li>
+        <li>The taking team gets a clean practice. The giving team’s plan, attendance answers and notes stay with the giving team.</li>
+        <li>On a schedule the club hasn’t billed, no money moves, and anyone who can change the schedule may send or accept.</li>
+        <li>An offer goes to one team. Offering a practice to everyone, and taking an open slot nobody holds, stay out.</li>
+        <li>A closed fiscal year, or a team with no current season, refuses the offer with a sentence saying so.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═════ 2 GIVE ═════ -->
+  <section class="pane" id="p-give">
+    <p class="lede"><b>15U AAA’s coach gives Tue, Jan 26 to 13U AAA.</b> A third door joins the foot of a club practice. The money is on the screen before the offer is sent.</p>
+    <div class="stage">
+      <div class="scroller"><div class="row">
+        <div>
+          <p class="flab">Today <button class="tag sm" data-note="The practice page as it ships, with the club’s trades on.">Ships today</button></p>
+          <div class="ph tall">
+            <div class="shd"><span class="ib" data-ic="back"></span><span class="ppill">Practice</span><span class="sp"></span><span class="ib" data-ic="edit"></span></div>
+            <div class="sbody">
+              <div class="ttl">Practice</div><div class="when">Tue, Jan 26, 6:00–7:30 p.m.</div>
+              <div class="where"><span data-ic="pin"></span>Milton dome, Field 1<span class="chev">›</span></div>
+              <div class="src">From <b>Winter dome 2026–27</b>, the club’s schedule</div>
+              <div class="lst"><div class="door"><span class="ic" data-ic="plan"></span><div>Practice plan<small>No plan yet</small></div><span class="chev">›</span></div><div class="door"><span class="ic" data-ic="check"></span><div>Attendance<small>9 of 14 answered</small></div><span class="chev">›</span></div></div>
+            </div>
+            <div class="sfoot">
+              <div class="act"><span data-ic="swap"></span>Trade this practice</div>
+              <div class="act"><span data-ic="undo"></span>Hand back this practice</div>
+              <div class="rf">Only the club can move or remove this practice. You can trade it with another team on this schedule.</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="flab">With give <button class="tag chg" data-note="One new door, and the club’s sentence gains two words. Nothing else on the page moves.">Changed</button></p>
+          <div class="ph tall">
+            <div class="shd"><span class="ib" data-ic="back"></span><span class="ppill">Practice</span><span class="sp"></span><span class="ib" data-ic="edit"></span></div>
+            <div class="sbody">
+              <div class="ttl">Practice</div><div class="when">Tue, Jan 26, 6:00–7:30 p.m.</div>
+              <div class="where"><span data-ic="pin"></span>Milton dome, Field 1<span class="chev">›</span></div>
+              <div class="src">From <b>Winter dome 2026–27</b>, the club’s schedule</div>
+              <div class="lst"><div class="door"><span class="ic" data-ic="plan"></span><div>Practice plan<small>No plan yet</small></div><span class="chev">›</span></div><div class="door"><span class="ic" data-ic="check"></span><div>Attendance<small>9 of 14 answered</small></div><span class="chev">›</span></div></div>
+            </div>
+            <div class="sfoot rel">
+              <div class="act"><span data-ic="swap"></span>Trade this practice</div>
+              <div class="act hot"><span data-ic="give"></span>Give to another team</div>
+              <div class="act"><span data-ic="undo"></span>Hand back this practice</div>
+              <div class="rf">Only the club can move or remove this practice. You can trade it or give it to another team on this schedule.</div>
+              <button class="mk" style="right:14px;top:62px" data-n="g1" aria-label="Note 1">1</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="flab">Which team <button class="tag new" data-note="Team names only, and only teams that could take this practice. No bills, no records.">New</button></p>
+          <div class="ph tall rel"><div class="dlg">
+            <div class="dh"><span class="ib" data-ic="back"></span><div><span class="eb">15U AAA</span><span class="tl">Give it to which team?</span></div></div>
+            <div class="db">
+              <dl class="facts"><dt>Your practice</dt><dd>Tue, Jan 26, 6:00–7:30 p.m.<small>Milton dome, Field 1</small></dd><dt>Schedule</dt><dd>Winter dome 2026–27</dd></dl>
+              <div>
+                <div class="pk"><span class="rdo"></span><span class="m"><b>9U A</b></span></div>
+                <div class="pk"><span class="rdo"></span><span class="m"><b>11U AA</b></span></div>
+                <div class="pk on"><span class="rdo"></span><span class="m"><b>13U AAA</b></span></div>
+                <div class="pk"><span class="rdo"></span><span class="m"><b>16U AA</b></span></div>
+              </div>
+              <p class="hint">Listed: teams on this schedule that are free then and can use this field. 2 other teams on the schedule can’t take it.</p>
+            </div>
+            <div class="df"><span class="btn ghost">Cancel</span><span class="btn">Next</span></div>
+          </div><button class="mk" style="right:8px;top:150px" data-n="g2" aria-label="Note 2">2</button></div>
+        </div>
+        <div>
+          <p class="flab">The offer <button class="tag new" data-note="The trade’s offer window, with “You get” replaced by what the give does to your own bill.">New</button></p>
+          <div class="ph rel" style="min-height:780px"><div class="dlg">
+            <div class="dh"><span class="ib" data-ic="back"></span><span class="tl">Give 13U AAA this practice?</span></div>
+            <div class="db">
+              <dl class="facts"><dt>You give</dt><dd>Tue, Jan 26, 6:00–7:30 p.m.<small>Milton dome, Field 1</small></dd></dl>
+              <div><div class="choice on"><span class="rdo"></span><div><b>This practice only</b><small>Tue, Jan 26</small></div></div><div class="choice"><span class="rdo"></span><div><b>Every week</b><small>Your Tuesdays at 6:00 p.m., Jan 26 – Feb 16, 4 weeks</small></div></div></div>
+              <dl class="facts"><dt>Your bill</dt><dd>$108.00 less<small>Comes off your Feb 1 payment: $324.00 becomes $216.00, as your bill stands today.</small></dd></dl>
+              <div><div class="lbl">A note (optional). 13U AAA’s coaches will see this.</div><div class="ta">We’re away that week. Yours if it helps.</div><p class="hint">Say why in a few words. Don’t name a child or give health or family details.</p></div>
+              <p class="lead">If a 13U AAA coach says yes, the practice is theirs, both bills change, the club is told and your families are told it’s off. Your plan and attendance answers stay with your team. Until then it stays yours.</p>
+            </div>
+            <div class="df"><span class="btn ghost">Cancel</span><span class="btn lime">Send the offer</span></div>
+          </div><button class="mk" style="right:8px;top:272px" data-n="g3" aria-label="Note 3">3</button></div>
+        </div>
+      </div></div>
+      <div class="scroller"><p class="flab" style="max-width:none">Ask 2, choice B: no third door. The give starts inside “Trade this practice” <button class="tag sm" data-note="The alternative to the third door: a row above the times. Fewer doors on the practice page, but a coach has to open Trade to discover they can give.">Alternative</button></p>
+        <div class="row"><div class="screen"><div class="kd">
+          <div class="kh"><div class="t"><span class="eb">15U AAA</span><span class="tl">Trade for which time?</span></div><span class="x">✕</span></div>
+          <div class="kb">
+            <dl class="facts"><dt>Your practice</dt><dd>Tue, Jan 26, 6:00–7:30 p.m., Field 1</dd><dt>Schedule</dt><dd>Winter dome 2026–27</dd></dl>
+            <div class="pk" style="border-radius:8px"><span data-ic="give"></span><span class="m"><b>Give it to a team, for nothing back</b><small>Your bill goes down by what it cost</small></span><span>›</span></div>
+            <table class="pt"><thead><tr><th></th><th>Day</th><th>Time</th><th>Field</th><th>Team</th></tr></thead><tbody>
+              <tr><td><span class="rdo"></span></td><td>Tue, Jan 19</td><td>7:30–9:00 p.m.</td><td>Field 1</td><td><b>11U AA</b></td></tr>
+              <tr><td><span class="rdo"></span></td><td>Thu, Jan 21</td><td>6:00–7:30 p.m.</td><td>Field 2</td><td><b>13U AAA</b></td></tr>
+            </tbody></table>
+          </div>
+          <div class="kf"><span class="btn ghost">Cancel</span><span class="btn">Next</span></div>
+        </div></div></div>
+      </div>
+      <div class="expl"></div>
+      <div class="legend">
+        <div class="li" id="g1"><button class="mk2" data-n="g1">1</button><p><b>Give is not Hand back.</b> Hand back returns the time to the club, and money comes back only if the club agrees. Give passes the time and its cost to a named team, as soon as that team agrees. The door shows only to someone who may send it (Ask 3), while the club allows it (Ask 8).</p></div>
+        <div class="li" id="g2"><button class="mk2" data-n="g2">2</button><p><b>Only teams that could take it.</b> The same rule as the trade list: a team busy then, or a field the club keeps for another group, is not offered.</p></div>
+        <div class="li" id="g3"><button class="mk2" data-n="g3">3</button><p><b>Your own bill, never theirs.</b> The coach reads what happens to their team’s payments, and the figure changes with the choice above it. Tab 3 shows how the line reads when some or all of it is already paid. The families sentence shows only when the team’s schedule is open to families.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 3 MONEY ═════ -->
+  <section class="pane" id="p-money">
+    <p class="lede"><b>How the giving coach’s “Your bill” line reads.</b> The price of a practice never changes. What changes is how much of the team’s bill is still open.</p>
+    <div class="view">View <span class="track" role="group" aria-label="View"><button data-view="all" aria-pressed="true">Everything</button><button data-view="diff" aria-pressed="false">Show only what differs</button></span></div>
+    <div class="stage">
+      <div class="scroller"><div class="row">
+        
+        <div><p class="flab">A · Feb 1 still open, 1 practice</p><div class="ph"><div class="dlg">
+          <div class="dh"><span class="ib" data-ic="back"></span><span class="tl">Give 13U AAA this practice?</span></div>
+          <div class="db"><div class="same"><dl class="facts"><dt>You give</dt><dd>Tue, Jan 26, 6:00–7:30 p.m.<small>Milton dome, Field 1</small></dd></dl></div><dl class="facts"><dt>Your bill</dt><dd>$108.00 less<small>Comes off your Feb 1 payment: $324.00 becomes $216.00, as your bill stands today.</small></dd></dl></div></div></div></div>
+        
+        <div><p class="flab">B · Same bill, 4 weeks</p><div class="ph"><div class="dlg">
+          <div class="dh"><span class="ib" data-ic="back"></span><span class="tl">Give 13U AAA this practice?</span></div>
+          <div class="db"><dl class="facts"><dt>You give</dt><dd>Tuesdays, 6:00–7:30 p.m.<small>Jan 26 – Feb 16, 4 practices</small></dd></dl><dl class="facts"><dt>Your bill</dt><dd>$432.00 less<small>$324.00 comes off your Feb 1 payment. The club owes you the other $108.00 and records paying it.</small></dd></dl></div></div></div></div>
+        
+        <div><p class="flab">C · Paid in full</p><div class="ph"><div class="dlg">
+          <div class="dh"><span class="ib" data-ic="back"></span><span class="tl">Give 13U AAA this practice?</span></div>
+          <div class="db"><div class="same"><dl class="facts"><dt>You give</dt><dd>Tue, Jan 26, 6:00–7:30 p.m.<small>Milton dome, Field 1</small></dd></dl></div><dl class="facts"><dt>Your bill</dt><dd>The club owes you $108.00<small>You’ve paid your bill, so the club records paying this back to your team.</small></dd></dl></div></div></div></div>
+        
+        <div><p class="flab">D · Not billed yet</p><div class="ph"><div class="dlg">
+          <div class="dh"><span class="ib" data-ic="back"></span><span class="tl">Give 13U AAA this practice?</span></div>
+          <div class="db"><div class="same"><dl class="facts"><dt>You give</dt><dd>Tue, Jan 26, 6:00–7:30 p.m.<small>Milton dome, Field 1</small></dd></dl></div><dl class="facts"><dt>Your bill</dt><dd>Nothing changes<small>The club hasn’t billed this schedule. Whoever has the practice when it does pays for it.</small></dd></dl></div></div></div></div>
+      </div></div>
+
+      <div class="scroller"><p class="flab" style="max-width:none">Ask 5 · When the taking team pays. Jan 26 falls in the Jan 1 payment, and that date has passed.</p><div class="row">
+        <div><p class="flab">A · As the club’s own changes <button class="tag sm" data-note="What happens today when the club adds time. The payment is due the day the coach accepts, so it reads as overdue the next morning.">Today’s rule</button></p><div class="ph"><div class="db"><dl class="facts"><dt>Your bill</dt><dd>$108.00 more<small>Due today, Jan 5</small></dd></dl></div></div></div>
+        <div><p class="flab">B · The next date still ahead <button class="tag new" data-note="The next payment date of the schedule’s plan that hasn’t passed. With none ahead, 14 days after accepting.">Recommended</button></p><div class="ph"><div class="db"><dl class="facts"><dt>Your bill</dt><dd>$108.00 more<small>Due Feb 1</small></dd></dl></div></div></div>
+      </div></div>
+
+      <div class="scroller"><p class="flab" style="max-width:none">Afterwards, in each team’s Money, Club tab (phone shown; a computer shows the same figures side by side in one band)</p><div class="row">
+        <div>
+          <p class="flab">15U AAA · the schedule’s bill <button class="tag chg" data-note="The bill window as it ships. The new thing is the credit’s reason, which names the give.">Changed words</button></p>
+          <div class="ph"><div class="dh"><span class="ib" data-ic="back"></span><div><span class="eb">The club billed us</span><span class="tl">Winter dome 2026–27</span></div></div><div class="pbody">
+            <div class="lst figs"><div class="rw"><span class="m">Billed</span><span class="amt">$648.00</span></div><div class="rw"><span class="m">Credited</span><span class="amt">$108.00</span></div><div class="rw"><span class="m">Paid</span><span class="amt">$324.00</span></div><div class="rw"><span class="m">Left</span><span class="amt">$216.00</span></div><div class="rw"><span class="m">Next due</span><span class="amt">Feb 1</span></div></div>
+            <div class="lst rel"><div class="bd">Payments</div><div class="rw"><span class="m"><b>Feb 1</b><small>Unpaid</small><small>$324.00 less a $108.00 credit</small><small>Credit Jan 5: practice given to 13U AAA</small></span><span class="amt">$216.00</span></div><div class="rw" style="min-height:0;border-top:0;justify-content:flex-end"><span class="btn">We’ve sent it</span></div><div class="rw"><span class="m"><b>Jan 1</b><small>Paid Jan 1</small></span><span class="amt">$324.00</span></div><button class="mk" style="right:96px;top:34px" data-n="m1" aria-label="Note 1">1</button></div>
+          </div></div>
+        </div>
+        <div>
+          <p class="flab">13U AAA · the new charge <button class="tag new" data-note="A second small bill on the same schedule, as the club’s own changes make one. The first bill’s payments are never re-spread.">New</button></p>
+          <div class="ph"><div class="dh"><span class="ib" data-ic="back"></span><div><span class="eb">The club billed us</span><span class="tl">Winter dome 2026–27, traded time</span></div></div><div class="pbody">
+            <div class="lst figs"><div class="rw"><span class="m">Billed</span><span class="amt">$108.00</span></div><div class="rw"><span class="m">Paid</span><span class="amt">$0.00</span></div><div class="rw"><span class="m">Left</span><span class="amt">$108.00</span></div><div class="rw"><span class="m">Next due</span><span class="amt">Feb 1</span></div></div>
+            <div class="lst"><div class="bd">Payments</div><div class="rw"><span class="m"><b>Feb 1</b><small>Unpaid</small><small>Practice taken from 15U AAA on Jan 5</small></span><span class="amt">$108.00</span></div><div class="rw" style="min-height:0;border-top:0;justify-content:flex-end"><span class="btn">We’ve sent it</span></div></div>
+          </div></div>
+        </div>
+        <div>
+          <p class="flab">15U AAA, if it had paid in full <button class="tag chg" data-note="The request the club’s changes already raise, with a name that says it was a give.">Changed</button></p>
+          <div class="ph"><div class="tbar"><div><b>Club</b><span>15U AAA</span></div></div><div class="pbody">
+            <div class="lst figs"><div class="rw"><span class="m">Still to pay the club</span><span class="amt">$0.00</span></div><div class="rw rel"><span class="m">Waiting on the club<small>1 request, to be paid to you</small></span><span class="amt">$108.00</span><button class="mk" style="right:96px;top:12px" data-n="m2" aria-label="Note 2">2</button></div><div class="rw"><span class="m">Settled this season</span><span class="amt">$648.00</span></div></div>
+            <div class="lst"><div class="bd">Requests</div><div class="rw"><span class="m"><b>Practice given: Winter dome 2026–27</b><small>Accepted Jan 5, to be paid</small></span><span class="amt">$108.00</span></div></div>
+          </div></div>
+        </div>
+      </div></div>
+      <div class="expl"></div>
+      <div class="legend">
+        <div class="li" id="m1"><button class="mk2" data-n="m1">1</button><p><b>Latest payment first.</b> The credit lands on the payment furthest away, as credits do today. A payment marked sent but not yet confirmed counts as paid.</p></div>
+        <div class="li" id="m2"><button class="mk2" data-n="m2">2</button><p><b>A line that is wrong today.</b> “Waiting on the club” already counts requests the club has accepted, but its small print says “not yet decided”. The build corrects it: all accepted reads “1 request, to be paid to you”; a mix reads “2 requests: 1 to be decided, 1 to be paid to you”.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 4 ANSWER ═════ -->
+  <section class="pane" id="p-answer">
+    <p class="lede"><b>13U AAA’s coach answers.</b> A trade is answered on the coach’s own practice. A give has none, so the offer needs a place. It arrives as a Needs attention notice either way.</p>
+    <div class="stage">
+      <div class="scroller"><div class="row">
+        <div>
+          <p class="flab">Notice, opened <button class="tag new" data-note="Goes only to people who may accept it. The phone alert names the teams and the day, never an amount.">New</button></p>
+          <div class="drawer">
+            <div class="nr act2"><div class="nb"><b>15U AAA offers you a practice</b><span>Winter dome 2026–27: Tue, Jan 26, 6:00 p.m.</span><time>4:10 p.m.</time></div><span class="dot"></span></div>
+            <div class="nbody"><div class="nfacts"><div><span class="k">From</span><span class="v"><b>15U AAA</b><small>Jordan Reyes</small></span></div><div><span class="k">You get</span><span class="v"><b>Tue, Jan 26, 6:00–7:30 p.m.</b><small>Milton dome, Field 1</small></span></div><div><span class="k">Your bill</span><span class="v"><b>$108.00 more</b><small>Due Feb 1</small></span></div><div><span class="k">Answer by</span><span class="v"><b>Tue, Jan 26, 6:00 p.m.</b></span></div></div><div style="display:flex;gap:8px"><span class="btn lime">Open the offer →</span><span class="btn ghost">Close</span></div></div>
+          </div>
+        </div>
+        <div>
+          <p class="flab">Ask 9, A: on their schedule, on its day <button class="tag new" data-note="A dashed row where the practice would sit, so the coach sees it against the rest of that week. Dashed already means undecided in the product.">Recommended</button></p>
+          <div class="ph rel"><div class="tbar"><div><b>Schedule</b><span>13U AAA</span></div></div><div class="pbody">
+            <div class="lst"><div class="bd">January 2027</div>
+              <div class="rw"><span class="m"><b>Thu, Jan 14, 6:00–7:30 p.m.</b><small>Practice, Field 2</small></span></div>
+              <div class="rw"><span class="m"><b>Thu, Jan 21, 6:00–7:30 p.m.</b><small>Practice, Field 2</small></span></div>
+              <div class="rw offer"><span class="m"><b>Tue, Jan 26, 6:00–7:30 p.m.</b><small>From 15U AAA, Field 1</small></span><span class="pend">Practice offer</span></div>
+            </div>
+          </div><button class="mk" style="right:4px;top:188px" data-n="a1" aria-label="Note 1">1</button></div>
+        </div>
+        <div>
+          <p class="flab">Ask 9, B: a note at the top <button class="tag sm" data-note="Impossible to miss, but it says nothing about what else is on that day, and two or three offers would stack above the schedule.">Alternative</button></p>
+          <div class="ph"><div class="tbar"><div><b>Schedule</b><span>13U AAA</span></div></div><div class="pbody">
+            <div class="callout"><div><b>15U AAA offers you a practice on Tue, Jan 26.</b></div><div class="s">Your bill would go up $108.00.</div><div class="btns"><span class="btn">See the offer</span></div></div>
+            <div class="lst"><div class="bd">January 2027</div><div class="rw"><span class="m"><b>Thu, Jan 14, 6:00–7:30 p.m.</b><small>Practice, Field 2</small></span></div><div class="rw"><span class="m"><b>Thu, Jan 21, 6:00–7:30 p.m.</b><small>Practice, Field 2</small></span></div></div>
+          </div></div>
+        </div>
+        <div>
+          <p class="flab">The offer <button class="tag new" data-note="The practice page’s shape, with the offer callout trades already use. No attendance or plan doors: it isn’t theirs yet.">New</button></p>
+          <div class="ph tall">
+            <div class="shd"><span class="ib" data-ic="back"></span><span class="ppill">Practice</span><span class="sp"></span><span class="pend">Practice offer</span></div>
+            <div class="sbody">
+              <div class="ttl">15U AAA’s practice</div><div class="when">Tue, Jan 26, 6:00–7:30 p.m.</div>
+              <div class="callout"><div><b>15U AAA offers you this practice.</b></div><div class="q">We’re away that week. Yours if it helps.</div><dl class="facts"><dt>Your bill</dt><dd>$108.00 more<small>Due Feb 1</small></dd></dl><div class="s">Offered on Jan 5 by Jordan Reyes. It ends on Tue, Jan 26, 6:00 p.m. if it isn’t answered.</div><div class="btns"><span class="btn">Decline</span><span class="btn lime">Take the practice</span></div></div>
+              <div class="where"><span data-ic="pin"></span>Milton dome, Field 1<span class="chev">›</span></div>
+              <div class="src">From <b>Winter dome 2026–27</b>, the club’s schedule</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="flab">Asked once more <button class="tag new" data-note="The same small question window a trade’s Accept uses. The money is repeated because this is the press that bills the team.">New</button></p>
+          <div class="ph tall"><div class="qwrap"><div class="qcard rel">
+            <div class="qh">Take this practice?</div>
+            <div class="qb"><dl class="facts"><dt>Yours</dt><dd>Add Tue, Jan 26, 6:00–7:30 p.m.<small>Milton dome, Field 1</small></dd><dt>Your bill</dt><dd>$108.00 more<small>Due Feb 1</small></dd></dl><p class="lead">15U AAA and the club are told. Your families are told a practice was added.</p></div>
+            <div class="qf"><span class="btn ghost">Not yet</span><span class="btn lime">Take the practice</span></div>
+            <button class="mk" style="right:-8px;top:-8px" data-n="a2" aria-label="Note 2">2</button>
+          </div></div></div>
+        </div>
+      </div></div>
+      <div class="expl"></div>
+      <div class="legend">
+        <div class="li" id="a1"><button class="mk2" data-n="a1">1</button><p><b>It must never read as booked.</b> Dashed edge, the other team’s name, and the words Practice offer. A computer’s calendar shows it on its day with the same dashed edge (not drawn). It is left off the calendar feed, the families’ schedule and attendance until accepted.</p></div>
+        <div class="li" id="a2"><button class="mk2" data-n="a2">2</button><p><b>If the money moved while the offer waited</b> (Ask 7), the taker’s figure is unchanged. Only how the giver gets it back can differ, and the giver is told what actually happened. The families sentence follows Ask 10, and shows only when the team’s schedule is open to families.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 5 WAITING AND AFTER ═════ -->
+  <section class="pane" id="p-after">
+    <p class="lede"><b>While the offer waits, and once it’s accepted.</b> Decline and Withdraw work and read as they do for a swap: both practices stay as they are and the other team is told.</p>
+    <div class="stage">
+      <div class="scroller"><div class="row">
+        <div>
+          <p class="flab">15U AAA, while it waits <button class="tag chg" data-note="The shipped waiting sentence and Withdraw door a swap uses, worded for a give.">Changed words</button></p>
+          <div class="ph tall">
+            <div class="shd"><span class="ib" data-ic="back"></span><span class="ppill">Practice</span><span class="sp"></span><span class="ib" data-ic="edit"></span></div>
+            <div class="sbody">
+              <div class="ttl">Practice</div><div class="when">Tue, Jan 26, 6:00–7:30 p.m.</div>
+              <div class="where"><span data-ic="pin"></span>Milton dome, Field 1<span class="chev">›</span></div>
+              <div class="src">From <b>Winter dome 2026–27</b>, the club’s schedule</div>
+              <div><span class="pend">Give offered</span></div>
+              <p class="lead">On Jan 5, you offered 13U AAA this practice. They haven’t answered yet. The offer ends on Tue, Jan 26, 6:00 p.m.</p>
+            </div>
+            <div class="sfoot"><div class="act"><span data-ic="undo"></span>Withdraw the offer</div><div class="rf">Only the club can move or remove this practice.</div></div>
+          </div>
+        </div>
+        <div>
+          <p class="flab">15U AAA hears it was taken <button class="tag new" data-note="The amount is only inside the opened notice, and only for someone with money access. The phone alert never carries it.">New</button></p>
+          <div class="drawer">
+            <div class="nr"><div class="nb"><b>13U AAA took your practice</b><span>Tue, Jan 26 is theirs now.</span><time>4:31 p.m.</time></div><span class="dot"></span></div>
+            <div class="nbody"><div class="nfacts"><div><span class="k">Your bill</span><span class="v"><b>$108.00 less</b><small>Off your Feb 1 payment</small></span></div><div><span class="k">Answered by</span><span class="v"><b>Priya Nair</b><small>13U AAA</small></span></div></div></div>
+          </div>
+          <p class="flab" style="margin-top:16px">If 15U AAA paid Feb 1 while it waited (Ask 7, A)</p>
+          <div class="drawer"><div class="nbody" style="border-top:0"><div class="nfacts"><div><span class="k">Your bill</span><span class="v"><b>The club owes you $108.00</b><small>You paid Feb 1 while the offer waited</small></span></div></div></div></div>
+        </div>
+        <div>
+          <p class="flab">15U AAA’s schedule after <button class="tag chg" data-note="A practice the team had put something on (a plan, attendance answers) stays, marked cancelled. One with nothing on it simply leaves, as a handed-back practice does. The “Given to” line is new.">Changed</button></p>
+          <div class="ph"><div class="tbar"><div><b>Schedule</b><span>15U AAA</span></div></div><div class="pbody">
+            <div class="lst"><div class="bd">January 2027</div>
+              <div class="rw"><span class="m"><b>Tue, Jan 19, 6:00–7:30 p.m.</b><small>Practice, Field 1</small></span></div>
+              <div class="rw"><span class="m"><b style="text-decoration:line-through;color:var(--dim)">Tue, Jan 26, 6:00–7:30 p.m.</b><small>Given to 13U AAA on Jan 5</small></span><span class="qp">Cancelled</span></div>
+            </div>
+          </div></div>
+        </div>
+        <div>
+          <p class="flab">13U AAA’s new practice <button class="tag new" data-note="An ordinary club practice, with the quiet line a traded one carries.">New line</button></p>
+          <div class="ph tall">
+            <div class="shd"><span class="ib" data-ic="back"></span><span class="ppill">Practice</span><span class="sp"></span><span class="ib" data-ic="edit"></span></div>
+            <div class="sbody">
+              <div class="ttl">Practice</div><div class="when">Tue, Jan 26, 6:00–7:30 p.m.</div>
+              <div class="where"><span data-ic="pin"></span>Milton dome, Field 1<span class="chev">›</span></div>
+              <p class="hint">From 15U AAA on Jan 5; it was theirs.</p>
+              <div class="src">From <b>Winter dome 2026–27</b>, the club’s schedule</div>
+              <div class="lst"><div class="door"><span class="ic" data-ic="plan"></span><div>Practice plan<small>No plan yet</small></div><span class="chev">›</span></div><div class="door"><span class="ic" data-ic="check"></span><div>Attendance<small>0 of 13 answered</small></div><span class="chev">›</span></div></div>
+            </div>
+            <div class="sfoot"><div class="act"><span data-ic="swap"></span>Trade this practice</div><div class="act"><span data-ic="give"></span>Give to another team</div><div class="act"><span data-ic="undo"></span>Hand back this practice</div></div>
+          </div>
+        </div>
+      </div></div>
+      <div class="expl"></div>
+    </div>
+  </section>
+
+  <!-- ═════ 6 UNEVEN ═════ -->
+  <section class="pane" id="p-uneven">
+    <p class="lede"><b>Ask 1, choice B: trading a 90-minute practice for a shorter or longer one.</b> Today the list hides any practice at a different length or price. With this, it shows them with the difference to your own bill.</p>
+    <div class="stage">
+      <div class="scroller"><div class="row">
+        <div>
+          <p class="flab">Phone · the list <button class="tag chg" data-note="The shipped list, with the difference to your bill at the end of each row. “Same price” rows are the ones listed today.">Changed</button></p>
+          <div class="ph rel" style="min-height:780px"><div class="dlg">
+            <div class="dh"><span class="ib" data-ic="back"></span><div><span class="eb">15U AAA</span><span class="tl">Trade for which time?</span></div></div>
+            <div class="db">
+              <dl class="facts"><dt>Your practice</dt><dd>Tue, Jan 26, 6:00–7:30 p.m.<small>Field 1</small></dd><dt>Schedule</dt><dd>Winter dome 2026–27</dd></dl>
+              <div><p class="band">January 2027</p>
+                <div class="pk"><span class="rdo"></span><span class="m"><b>Tue, Jan 19, 7:30–9:00 p.m.</b><small>Field 1</small></span><span class="end">11U AA<small>Same price</small></span></div>
+                <div class="pk"><span class="rdo"></span><span class="m"><b>Thu, Jan 21, 6:00–7:30 p.m.</b><small>Field 2</small></span><span class="end">13U AAA<small>Same price</small></span></div>
+                <div class="pk on"><span class="rdo"></span><span class="m"><b>Sat, Jan 30, 9:00–10:00 a.m.</b><small>Field 1</small></span><span class="end">9U A<small>$36.00 less</small></span></div>
+                <div class="pk"><span class="rdo"></span><span class="m"><b>Sun, Jan 31, 10:00 a.m.–12:00&nbsp;p.m.</b><small>Field 2</small></span><span class="end">11U AA<small>$36.00 more</small></span></div>
+                <div class="pk"><span class="rdo"></span><span class="m"><b>Mon, Feb 1, 6:00–7:30 p.m.</b><small>Field 2, side A</small></span><span class="end">10U A<small>$54.00 less</small></span></div>
+              </div>
+              <p class="hint">Listed: other teams’ practices at a time 15U AAA is free and on a field open to them. The amount is the difference to your bill.</p>
+            </div>
+            <div class="df"><span class="btn ghost">Cancel</span><span class="btn">Next</span></div>
+          </div><button class="mk" style="right:6px;top:64px" data-n="u1" aria-label="Note 1">1</button></div>
+        </div>
+        <div>
+          <p class="flab">Phone · the offer <button class="tag chg" data-note="The shipped offer window with one more row. The sentence under the note no longer promises that nothing owed changes.">Changed</button></p>
+          <div class="ph" style="min-height:780px"><div class="dlg">
+            <div class="dh"><span class="ib" data-ic="back"></span><span class="tl">Offer 9U A this trade?</span></div>
+            <div class="db">
+              <dl class="facts"><dt>You give</dt><dd>Tue, Jan 26, 6:00–7:30 p.m.<small>Milton dome, Field 1</small></dd><dt>You get</dt><dd>Sat, Jan 30, 9:00–10:00 a.m.<small>Milton dome, Field 1</small></dd></dl>
+              <div><div class="choice on"><span class="rdo"></span><div><b>This practice only</b><small>Tue, Jan 26 for Sat, Jan 30</small></div></div><div class="choice"><span class="rdo"></span><div><b>Every week</b><small>Your Tuesdays at 6:00 p.m. for 9U A’s Saturdays at 9:00 a.m., Jan 26 – Feb 20, 4 weeks</small></div></div></div>
+              <dl class="facts"><dt>Your bill</dt><dd>$36.00 less<small>Comes off your Feb 1 payment: $324.00 becomes $288.00, as your bill stands today.</small></dd></dl>
+              <div><div class="lbl">A note (optional). 9U A’s coaches will see this.</div><div class="ta"></div><p class="hint">Say why in a few words. Don’t name a child or give health or family details.</p></div>
+              <p class="lead">If a 9U A coach says yes, both practices move, both bills change and the club is told. Until then your practices stay as they are.</p>
+            </div>
+            <div class="df"><span class="btn ghost">Cancel</span><span class="btn lime">Send the offer</span></div>
+          </div></div>
+        </div>
+        <div>
+          <p class="flab">9U A · the offer, on their practice <button class="tag chg" data-note="The shipped offer callout with their own figure in place of “Nothing either team owes changes”.">Changed</button></p>
+          <div class="ph"><div class="sbody"><div class="ttl">Practice</div><div class="when">Sat, Jan 30, 9:00–10:00 a.m.</div>
+            <div class="callout"><div><b>15U AAA offers their practice on Tue, Jan 26, 6:00–7:30 p.m. at Milton dome, Field 1, for this one.</b></div><dl class="facts"><dt>Your bill</dt><dd>$36.00 more<small>Due Feb 1</small></dd></dl><div class="s">Offered on Jan 5 by Jordan Reyes. It ends on Tue, Jan 26, 6:00 p.m. if it isn’t answered.</div><div class="btns"><span class="btn">Decline</span><span class="btn lime">Accept the trade</span></div></div>
+          </div></div>
+          <p class="flab" style="margin-top:16px">9U A · asked once more</p>
+          <div class="ph"><div class="qwrap"><div class="qcard"><div class="qh">Accept the trade?</div><div class="qb"><dl class="facts"><dt>Yours</dt><dd>Move to Tue, Jan 26, 6:00 p.m.<small>Milton dome, Field 1</small></dd><dt>15U AAA’s</dt><dd>Move to your Sat, Jan 30, 9:00 a.m.<small>Milton dome, Field 1</small></dd><dt>Your bill</dt><dd>$36.00 more<small>Due Feb 1</small></dd></dl></div><div class="qf"><span class="btn ghost">Not yet</span><span class="btn lime">Accept the trade</span></div></div></div></div>
+        </div>
+        <div>
+          <p class="flab">When the sender’s bill goes up</p>
+          <div class="ph"><div class="dlg"><div class="dh"><span class="ib" data-ic="back"></span><span class="tl">Offer 11U AA this trade?</span></div><div class="db"><dl class="facts"><dt>You give</dt><dd>Tue, Jan 26, 6:00–7:30 p.m.</dd><dt>You get</dt><dd>Sun, Jan 31, 10:00 a.m.–12:00&nbsp;p.m.</dd><dt>Your bill</dt><dd>$36.00 more<small>Due Feb 1</small></dd></dl></div></div></div>
+        </div>
+      </div></div>
+      <div class="scroller"><p class="flab" style="max-width:none">Computer · the same list in the 640 window <button class="tag chg" data-note="One new column, right-aligned as money is.">Changed</button></p><div class="row"><div class="screen"><div class="kd">
+        <div class="kh"><div class="t"><span class="eb">15U AAA</span><span class="tl">Trade for which time?</span></div><span class="x">✕</span></div>
+        <div class="kb">
+          <dl class="facts"><dt>Your practice</dt><dd>Tue, Jan 26, 6:00–7:30 p.m., Field 1</dd><dt>Schedule</dt><dd>Winter dome 2026–27</dd></dl>
+          <table class="pt nowrap"><thead><tr><th></th><th>Day</th><th>Time</th><th>Field</th><th>Team</th><th class="n">Your bill</th></tr></thead><tbody>
+            <tr><td><span class="rdo"></span></td><td>Tue, Jan 19</td><td>7:30–9:00 p.m.</td><td>Field 1</td><td><b>11U AA</b></td><td class="n">Same price</td></tr>
+            <tr><td><span class="rdo"></span></td><td>Thu, Jan 21</td><td>6:00–7:30 p.m.</td><td>Field 2</td><td><b>13U AAA</b></td><td class="n">Same price</td></tr>
+            <tr class="on"><td><span class="rdo"></span></td><td>Sat, Jan 30</td><td>9:00–10:00 a.m.</td><td>Field 1</td><td><b>9U A</b></td><td class="n">$36.00 less</td></tr>
+            <tr><td><span class="rdo"></span></td><td>Sun, Jan 31</td><td>10:00 a.m.–12:00&nbsp;p.m.</td><td>Field 2</td><td><b>11U AA</b></td><td class="n">$36.00 more</td></tr>
+            <tr><td><span class="rdo"></span></td><td>Mon, Feb 1</td><td>6:00–7:30 p.m.</td><td>Field 2, side A</td><td><b>10U A</b></td><td class="n">$54.00 less</td></tr>
+          </tbody></table>
+        </div>
+        <div class="kf"><span class="btn ghost">Cancel</span><span class="btn">Next</span></div>
+      </div></div></div></div>
+      <div class="expl"></div>
+      <div class="legend">
+        <div class="li" id="u1"><button class="mk2" data-n="u1">1</button><p><b>Without money access, the list is today’s.</b> A coach who can change the schedule but not the money sees only the same-price rows and no amounts, so nothing they have now is taken away (Ask 3). Showing unequal times makes the list longer; a long list already opens a week at a time with a team filter.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 6 CLUB ═════ -->
+  <section class="pane" id="p-club">
+    <p class="lede"><b>The club’s side.</b> A switch, one notice, and one request when the club now owes a team. Amounts show only to people who may see the club’s money.</p>
+    <div class="stage">
+      <div class="scroller"><div class="row">
+        <div>
+          <p class="flab">Tools, Coach trades <button class="tag chg" data-note="The shipped window. New: the second switch (drawn off, as it starts), the first switch’s hint now says “and price”, and a Moved column, which is absent for someone without money access.">Changed</button></p>
+          <div class="kd rel">
+            <div class="kh"><div class="t"><span class="eb">Winter dome 2026–27</span><span class="tl">Coach trades</span></div><span class="x">✕</span></div>
+            <div class="kb">
+              <div>
+                <div class="swrow"><div class="w"><b>Coaches can trade practices</b><small>A coach can offer to trade a practice for another team’s practice of the same length, share of a field and price on this schedule. When that team’s coach accepts, both practices move, and the club is told each time.</small></div><span class="swt"></span></div>
+                <div class="swrow"><div class="w"><b>Coaches can give practices and make uneven trades</b><small>A coach can give a practice to another team, or trade for one at a different price. Where the schedule is billed, both bills change when the other coach agrees. The club is told each time.</small></div><span class="swt off"></span></div>
+              </div>
+              <div class="ksec">Trades</div>
+              <table class="pt"><thead><tr><th>Teams</th><th>Practices</th><th class="n">Moved</th><th>Agreed</th></tr></thead><tbody>
+                <tr><td>15U AAA to 13U AAA</td><td>1 given<small>Tue, Jan 26</small></td><td class="n">$108.00<small>13U AAA pays</small></td><td>Jan 5<small>Priya Nair, 13U AAA</small></td></tr>
+                <tr><td>13U AAA and 11U AA</td><td>6 each<small>Thursdays for Tuesdays</small></td><td class="n">Nothing</td><td>Jan 3<small>Sam Patel, 11U AA</small></td></tr>
+              </tbody></table>
+              <div class="ksec">Open offers</div>
+              <table class="pt"><thead><tr><th>Teams</th><th>Practices</th><th class="n">Would move</th><th>Offered</th></tr></thead><tbody>
+                <tr><td>15U AAA to 9U A</td><td>1 each<small>Tue, Jan 26 for Sat, Jan 30</small></td><td class="n">$36.00<small>9U A pays</small></td><td>Jan 5<small>Ends Tue, Jan 26, 6:00 p.m.</small></td></tr>
+              </tbody></table>
+            </div>
+            <button class="mk" style="right:96px;top:166px" data-n="c1" aria-label="Note 1">1</button>
+          </div>
+        </div>
+        <div>
+          <p class="flab">The schedule builders’ notice <button class="tag chg" data-note="The trade notice, with the bills and the shares added. A builder without money access sees no Bills row.">Changed</button></p>
+          <div class="drawer rel">
+            <div class="nr"><div class="nb"><b>15U AAA gave 13U AAA a practice</b><span>Winter dome 2026–27: Tue, Jan 26.</span><time>4:31 p.m.</time></div><span class="dot"></span></div>
+            <div class="nbody"><div class="nfacts">
+              <div><span class="k">Now</span><span class="v"><b>13U AAA</b><small>Tue, Jan 26, 6:00–7:30 p.m., Field 1</small></span></div>
+              <div><span class="k">From</span><span class="v"><b>Jordan Reyes</b><small>15U AAA</small></span></div>
+              <div><span class="k">Answered by</span><span class="v"><b>Priya Nair</b><small>13U AAA</small></span></div>
+              <div><span class="k">Bills</span><span class="v"><b>13U AAA</b><small>Billed $108.00, due Feb 1</small><b>15U AAA</b><small>$108.00 off its Feb 1 payment</small></span></div>
+              <div><span class="k">Shares</span><span class="v"><b>13U AAA</b><small>6 of 5 practices, 1 over</small><b>15U AAA</b><small>5 of 6 practices, 1 under</small></span></div>
+            </div><div style="display:flex;gap:8px"><span class="btn lime">Open the schedule →</span><span class="btn ghost">Close</span></div></div>
+            <button class="mk" style="right:6px;top:8px" data-n="c2" aria-label="Note 2">2</button>
+          </div>
+        </div>
+      </div></div>
+      <div class="scroller"><p class="flab" style="max-width:none">When the giving team had paid (Ask 4, choice A)</p><div class="row">
+        <div>
+          <p class="flab">Money people’s notice <button class="tag new" data-note="New. Today a request raised this way appears in Payment requests and nobody is told.">New</button></p>
+          <div class="drawer">
+            <div class="nr act2"><div class="nb"><b>The club owes 15U AAA $108.00</b><span>They gave 13U AAA a practice they had paid for.</span><time>4:31 p.m.</time></div><span class="dot"></span></div>
+            <div class="nbody"><div class="nfacts"><div><span class="k">Team</span><span class="v"><b>15U AAA</b></span></div><div><span class="k">Amount</span><span class="v"><b>$108.00</b></span></div><div><span class="k">For</span><span class="v"><b>A practice given to 13U AAA</b><small>Tue, Jan 26</small></span></div></div><div style="display:flex;gap:8px"><span class="btn lime">Open the request →</span><span class="btn ghost">Close</span></div></div>
+          </div>
+        </div>
+        <div>
+          <p class="flab">The request <button class="tag chg" data-note="The shipped window. Today its title reads “15U AAA asks the club for $108.00”, which isn’t true: the coach asked for nothing. “Asked by” becomes “Agreed by”.">New title</button></p>
+          <div class="kd rel">
+            <div class="kh"><div class="t"><span class="eb">Payment request · accepted Jan 5</span><span class="tl">The club owes 15U AAA $108.00</span></div><span class="x">✕</span></div>
+            <div class="kb"><dl class="facts"><dt>Direction</dt><dd>From club, the club pays 15U AAA</dd><dt>For</dt><dd>A practice given to 13U AAA<small>Tue, Jan 26, 6:00–7:30 p.m., Winter dome 2026–27</small></dd><dt>Agreed by</dt><dd>Jordan Reyes and Priya Nair<small>15U AAA and 13U AAA, Jan 5</small></dd></dl></div>
+            <div class="kf"><span class="btn lime">Record $108.00 paid</span></div>
+            <button class="mk" style="right:90px;top:14px" data-n="c3" aria-label="Note 3">3</button>
+          </div>
+        </div>
+      </div></div>
+      <div class="scroller"><p class="flab" style="max-width:none">When the books can’t take it: the give’s offer window</p><div class="row">
+        <div class="ph"><div class="dlg"><div class="dh"><span class="ib" data-ic="back"></span><span class="tl">Give 13U AAA this practice?</span></div><div class="db"><dl class="facts"><dt>You give</dt><dd>Tue, Jan 26, 6:00–7:30 p.m.<small>Milton dome, Field 1</small></dd></dl><p class="reason">This schedule’s bill counts in a closed fiscal year, so a practice can’t change what a team owes. Ask your club.</p></div><div class="df"><span class="btn ghost">Close</span></div></div></div>
+      </div></div>
+      <div class="expl"></div>
+      <div class="legend">
+        <div class="li" id="c1"><button class="mk2" data-n="c1">1</button><p><b>Ask 8.</b> A club that turned trades on was told nothing either team owes would change. So gives and uneven trades get their own switch, off to start on every schedule. Turning it off ends those open offers and tells both teams.</p></div>
+        <div class="li" id="c2"><button class="mk2" data-n="c2">2</button><p><b>Shares are named, never blocked</b>, as you ruled. The notice goes to the same people as a trade’s today.</p></div>
+        <div class="li" id="c3"><button class="mk2" data-n="c3">3</button><p><b>Under choice A there is nothing to approve</b>, only the payment to record. Reversing the recorded payment puts it back to unpaid, as today.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════ 7 ASKS ═════ -->
+  <section class="pane" id="p-asks">
+    <p class="lede"><b>Ten asks.</b> Each starts on my recommendation. Choose, copy the summary and paste it in the chat. Nothing is built until you rule and say to build.</p>
+    <div class="asks" id="asklist"></div>
+    <div class="paste">
+      <label for="sum"><b>Your answers, to paste back</b></label>
+      <textarea id="sum" readonly></textarea>
+      <button class="copy" id="copy" type="button">Copy answers</button>
+      <span class="copied" id="copied" aria-live="polite"></span>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var P={
+    back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+    pin:'<path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    plan:'<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>',check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/>',
+    swap:'<path d="M7 7h13l-4-4M17 17H4l4 4"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',give:'<path d="M4 12h14M13 6l6 6-6 6"/>'
+  };
+  document.querySelectorAll('[data-ic]').forEach(function(e){
+    var s=e.classList.contains('ib')||e.classList.contains('ic')?20:16;
+    e.innerHTML='<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+P[e.dataset.ic]+'</svg>';
+  });
+
+  var ASKS=[
+    {t:'What can move between two teams',tab:'tabs 2 and 6',o:['<b>A. A give only:</b> one team hands a practice to another for nothing back.','<b>B. A give, and trades of unequal practices:</b> the difference in price moves between the bills.','<b>C. B, and a coach can also ask for another team’s practice</b> with nothing back.'],rec:'B',why:'A 90-minute practice for a 60-minute one is the trade the product refuses today. Asking for another team’s practice (C) adds a second door and lets a coach request any time they can see; coaches can still agree it between themselves and the giver sends it.'},
+    {t:'Where a give starts',tab:'tab 2',o:['<b>A. Its own door</b> on the practice page, “Give to another team”.','<b>B. A row inside “Trade this practice”.</b>'],rec:'A',why:'Giving is a different decision from trading, and a coach shouldn’t have to open Trade to find it. The cost is a third door at the foot.'},
+    {t:'Who may send or accept when money moves',tab:'tabs 2, 4 and 6',o:['<b>A. Someone who can change both the schedule and the team’s money</b> (to start: the head coach and the team manager).','<b>B. Also anyone who can change the schedule and only see the money</b> (for example an assistant the head coach has let view it).','<b>C. Two people:</b> a schedule coach proposes, and a money person on the same team confirms.'],rec:'A',why:'It is the rule for asking the club for money back on a hand-back. B lets someone who may not spend the team’s money commit it. Assistants lose nothing they have today either way. C doubles every step on both teams.'},
+    {t:'The giving team has already paid',tab:'tabs 3 and 7',o:['<b>A. The give goes through.</b> The club’s money people are told, the amount waits in Payment requests as owed, and they record paying it. They can’t refuse it.','<b>B. The whole give waits</b> until the club’s money person says yes.','<b>C. The give goes through, and the money person may decline to pay it back.</b>'],rec:'A',why:'Nothing is paid until a person records it, which is how I read “not automatic”, and it matches what the club’s own changes do. If you meant the club can say no, choose B. C breaks your ruling that the club’s total is unchanged: the taker is billed and the giver never repaid.'},
+    {t:'When the taking team pays',tab:'tab 3',o:['<b>A. As the club’s own changes:</b> on the plan’s date for that practice, or the same day if it has passed.','<b>B. On the next payment date still ahead</b>, or 14 days after accepting if none is left.'],rec:'B',why:'A coach is agreeing to this charge. Under A it can be due the minute they accept and overdue the next day. B means a second rule beside the club’s own.'},
+    {t:'A budget line that is already fully billed',tab:'no screen of its own',o:['<b>A. A give or trade is never refused for the line’s room.</b> One team’s charge replaces another’s.','<b>B. It is refused,</b> as the club’s own changes are.'],rec:'A',why:'Say a $9,000 line is billed in full. Under B every give on that schedule is refused. Under A a $108.00 give goes through; if the giver had already paid, the line then reads $9,108.00 billed against $9,000.00, and the club pays the $108.00 back.'},
+    {t:'The giver pays while the offer waits',tab:'tab 5',o:['<b>A. It still goes through,</b> on that day’s figures, and the giver is told what actually happened.','<b>B. The offer ends</b> and has to be sent again.'],rec:'A',why:'The price never changes and the taker’s figure is the same. Only the giver’s split between a lower payment and money owed back can differ.'},
+    {t:'The club’s switch',tab:'tab 7',o:['<b>A. A second switch for gives and uneven trades,</b> off to start. Each switch works on its own, and the second covers a give on a schedule not yet billed too.','<b>B. The switch you have covers all of it,</b> with new wording.'],rec:'A',why:'Clubs that turned trades on were told nothing owed would change. B changes what they agreed to without asking them.'},
+    {t:'Where the taking coach finds the offer',tab:'tab 4',o:['<b>A. A dashed “Offered” row on their schedule,</b> on its day.','<b>B. A note at the top of their schedule.</b>'],rec:'A',why:'They see it beside the rest of that week before answering. B is harder to miss but shows nothing about that day, and several offers would stack up.'},
+    {t:'What families hear',tab:'tab 4',o:['<b>A. Both:</b> the giving team’s families are told the practice is off, and the taking team’s that one was added.','<b>B. Only the giving team’s families,</b> as when a coach cancels today. A coach adding a practice tells nobody today.'],rec:'A',why:'A family that doesn’t hear about an added practice misses it. A is a new message, so it gets a privacy and anti-spam check before it ships.'}
+  ];
+  var box=document.getElementById('asklist');
+  ASKS.forEach(function(a,i){
+    var n=i+1,letters=a.o.map(function(_,k){return 'ABC'.charAt(k);});
+    box.insertAdjacentHTML('beforeend','<div class="ask"><h3>Ask '+n+'. '+a.t+' <span style="font-weight:500;color:var(--doc-dim)">('+a.tab+')</span></h3><ul><li>'+a.o.join('</li><li>')+'</li></ul><p class="rec">Recommend '+a.rec+'. '+a.why+'</p><div class="choose" role="radiogroup" aria-label="Ask '+n+'">'+letters.map(function(l){return '<label><input type="radio" id="a'+n+l+'" name="a'+n+'" value="'+l+'"'+(l===a.rec?' checked':'')+'> '+l+'</label>';}).join('')+'</div></div>');
+  });
+  var out=document.getElementById('sum');
+  function fill(){
+    var l=['Give and take drawing (Stage 5): my answers'];
+    ASKS.forEach(function(a,i){var p=document.querySelector('input[name="a'+(i+1)+'"]:checked');l.push('Ask '+(i+1)+' ('+a.t+'): '+(p?p.value:'no answer'));});
+    l.push('Notes: ');out.value=l.join('\n');
+  }
+  box.addEventListener('change',fill);fill();
+  document.getElementById('copy').addEventListener('click',function(){
+    var done=document.getElementById('copied');
+    var fall=function(){out.focus();out.select();done.textContent='Selected. Copy it from the box.';};
+    try{navigator.clipboard.writeText(out.value).then(function(){done.textContent='Copied. Paste it in the chat.';},fall);}catch(e){fall();}
+  });
+
+  function show(name){
+    if(!document.getElementById('p-'+name))name='idea';
+    document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',String(t.dataset.p===name));});
+    document.querySelectorAll('section.pane').forEach(function(s){s.classList.toggle('on',s.id==='p-'+name);});
+  }
+  document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){show(t.dataset.p);try{history.replaceState(null,'','#'+t.dataset.p);}catch(e){}window.scrollTo(0,0);});});
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1));});
+  document.querySelectorAll('[data-view]').forEach(function(b){b.addEventListener('click',function(){
+    var pane=b.closest('.pane');pane.classList.toggle('diff',b.dataset.view==='diff');
+    pane.querySelectorAll('[data-view]').forEach(function(o){o.setAttribute('aria-pressed',String(o===b));});
+  });});
+  document.addEventListener('click',function(e){
+    var tag=e.target.closest('.tag');
+    if(tag&&tag.dataset.note){var x=tag.closest('.pane').querySelector('.expl');if(x){x.textContent=tag.dataset.note;x.classList.add('on');x.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}return;}
+    var m=e.target.closest('.mk,.mk2');
+    if(m){var li=document.getElementById(m.dataset.n);if(li){document.querySelectorAll('.li.flash').forEach(function(o){o.classList.remove('flash');});li.classList.add('flash');var ex=li.closest('.stage').querySelector('.expl');ex.innerHTML=li.querySelector('p').innerHTML;ex.classList.add('on');if(m.classList.contains('mk'))ex.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}
+  });
+  show(location.hash.slice(1)||'idea');
+})();
+</script>
