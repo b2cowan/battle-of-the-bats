@@ -639,7 +639,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
       )}>
       {error && <p className={repKit.formError} role="alert">{error}</p>}
       {loadFailed && <p className={ck.hint} role="alert">{W.loadFailed}</p>}
-      {!frame && !loadFailed && <LoadingState inline label={W.title} />}
+      {!frame && !loadFailed && <LoadingState inline label={W.loading} />}
       {frame && (<>
         {/* M4: Day and Until first — the day decides which parks the season is using. */}
         <div className={s.days}>
@@ -659,7 +659,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
 
         {!placesParam && <div className={s.empty}>{W.chooseFirst}</div>}
         {placesParam && sourceFailed && <p className={ck.hint} role="alert">{W.loadFailed}</p>}
-        {placesParam && !source && !sourceFailed && <LoadingState inline label={W.title} />}
+        {placesParam && !source && !sourceFailed && <LoadingState inline label={W.loading} />}
         {source && (<>
           {listedLeague > 0 && (<>
             <p className={repKit.factsLabel} id="close-what-label">{W.what}</p>

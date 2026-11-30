@@ -227,7 +227,7 @@ export default function CoachPastPracticePlanPage({
       />
 
       {loading ? (
-        <div className={styles.loadingState}>Opening the plan…</div>
+        <div className={styles.loadingState}>Loading the plan…</div>
       ) : error || !data ? (
         <p className={styles.errorText} role="alert">{error || 'Could not open that plan.'}</p>
       ) : (

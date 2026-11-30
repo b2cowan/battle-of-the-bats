@@ -205,7 +205,7 @@ export const WINDOW = {
   copyTickSub: 'One copy to the club, not counted as someone it reached.',
   counting: 'Counting who this reaches…',
   countFailed: "We couldn't load who this would reach.",
-  loadingEmail: 'Loading the email…',
+  loadingEmail: 'Loading the email…' as const,
   /** "See the email" (level 2): the To line. */
   mailTo: (kind: ColleagueKind, n: number) => `${whoWord(kind, n)}, one email each`,
   /** Under the mail view's own "This is how it will arrive. Nothing has been sent." */
@@ -329,7 +329,7 @@ export const PLACE = {
   countMany: 'emails',
   emptyTitle: 'No emails yet',
   emptyBody: 'Emails the club sends to families and coaches are listed here, with who they reached.',
-  loading: 'Loading emails…',
+  loading: 'Loading emails…' as const,
   loadFailed: 'We couldn’t load the emails.',
   tryAgain: 'Try again',
   showMore: 'Show more',

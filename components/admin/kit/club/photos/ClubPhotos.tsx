@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Images } from 'lucide-react';
 import { ViewSwitch } from '@/components/coaches/kit';
+import LoadingState from '@/components/shared/LoadingState';
 import { useClubBrief } from '../ClubBriefProvider';
 import { TabActions } from '../PlaceFrame';
 import { WaitingCount } from '../money/MoneyKit';
@@ -97,11 +98,13 @@ export default function ClubPhotos({ orgSlug }: { orgSlug: string }) {
 
       {view === 'look' && (inboxFailed && !inbox
         ? <LoadFailed title={W.loadFailed} onRetry={() => void loadInbox()} />
-        : inbox && <ToLookAt inbox={inbox} orgSlug={orgSlug} onLook={setLook} onPhoto={setPhoto} onUpload={() => setUploading(true)} />)}
+        : inbox ? <ToLookAt inbox={inbox} orgSlug={orgSlug} onLook={setLook} onPhoto={setPhoto} onUpload={() => setUploading(true)} />
+        : <LoadingState label={W.photosLoading} />)}
       {view === 'answers' && <ClubPhotoAnswers orgSlug={orgSlug} openOn={answersFor} onChanged={changed} />}
       {view === 'site' && (shelfFailed && !shelf
         ? <LoadFailed title={W.loadFailed} onRetry={() => void loadShelf()} />
-        : shelf && <OnTheSite shelf={shelf} orgSlug={orgSlug} onPhoto={setPhoto} />)}
+        : shelf ? <OnTheSite shelf={shelf} orgSlug={orgSlug} onPhoto={setPhoto} />
+        : <LoadingState label={W.photosLoading} />)}
 
       {look && inbox && (
         <LookAtThese

@@ -79,7 +79,7 @@ export const SUBSCRIBE_WORDS = {
   publicLead: 'Add it to your calendar once; it stays up to date.',
   publicLine: 'Your calendar app checks on its own schedule: usually within a few hours; Google Calendar can take up to a day. Cancelled events stay, marked.',
 
-  loading: 'Getting your link…',
+  loading: 'Loading your link…',
   close: 'Close',
 } as const;
 

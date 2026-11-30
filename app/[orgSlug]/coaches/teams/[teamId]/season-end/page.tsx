@@ -620,7 +620,7 @@ export default function SeasonEndPage({
       />
 
       {fetching ? (
-        <div className={styles.loadingState}>Wrapping up the season…</div>
+        <div className={styles.loadingState}>Loading the season…</div>
       ) : error ? (
         <p className={styles.errorText}>{error}</p>
       ) : wrapped ? (

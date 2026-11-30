@@ -8,9 +8,9 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useOrg } from '@/lib/org-context';
 import { NotYours } from './NotYours';
-import LoadingState from '@/components/shared/LoadingState';
+import LoadingState, { type LoadingWords } from '@/components/shared/LoadingState';
 
-export default function TabsDoor({ tabs, label }: { tabs: readonly { href: string }[] | null; label: string }) {
+export default function TabsDoor({ tabs, label }: { tabs: readonly { href: string }[] | null; label: LoadingWords }) {
   const router = useRouter();
   const { currentOrg, userRole, loading } = useOrg();
   const ready = !loading && !!userRole && !!currentOrg;

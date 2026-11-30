@@ -24,7 +24,7 @@ import Link from 'next/link';
 import { AlertTriangle, Ban, Check, ChevronRight, Info, Trash2, X } from 'lucide-react';
 import { isLiveSeasonStatus } from '@/lib/season-live';
 import { twoOpenPageNote, twoOpenTitle } from '@/lib/club-season-words';
-import LoadingState from '@/components/shared/LoadingState';
+import LoadingState, { type LoadingWords } from '@/components/shared/LoadingState';
 import styles from './RepKit.module.css';
 
 export { styles as repKit };
@@ -346,7 +346,7 @@ export function TwoOpenNote({ teamName, seasons, showingName, teamHref }: {
 
 /** A screen's first read in flight: its header, and the product's one loading line, naming what the
  *  screen shows ("Loading the roster…" — see components/shared/LoadingState). */
-export function PageLoading({ header, label }: { header?: ReactNode; label: string }) {
+export function PageLoading({ header, label }: { header?: ReactNode; label: LoadingWords }) {
   return <div className={styles.page}>{header}<LoadingState label={label} /></div>;
 }
 

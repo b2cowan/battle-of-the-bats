@@ -69,5 +69,5 @@ export default function CoachesDashboard({
     );
   }
 
-  return <div className={styles.loadingState}>Opening your portal…</div>;
+  return <div className={styles.loadingState}>Loading your portal…</div>;
 }

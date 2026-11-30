@@ -126,7 +126,7 @@ export default function TryoutHistoryPage({
       />
 
       {fetching ? (
-        <div className={styles.loadingState}>Looking back at this tryout…</div>
+        <div className={styles.loadingState}>Loading this tryout…</div>
       ) : error ? (
         <p className={styles.errorText}>{error}</p>
       ) : !data?.tryout ? (

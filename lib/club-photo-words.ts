@@ -360,6 +360,8 @@ const count = (n: number) => n.toLocaleString('en-CA');
 export const CLUB_PHOTO_WORDS = {
   // The view switch (the page's own tabs are named in lib/admin-kit-nav.ts)
   photosTab: 'Photos',
+  photosLoading: 'Loading photos…',
+  answersLoading: 'Loading answers…',
   viewToLook: 'To look at',
   viewAnswers: 'Answers',
   viewOnSite: 'On the site',

@@ -129,7 +129,7 @@ export const TRADE_WORDS = {
     + (others > 0 ? ` ${pluralize(others, 'other time')} on this schedule can’t trade.` : ''),
   pickNone: 'No other team’s practice on this schedule can trade for this one.',
   colDay: 'Day', colTime: 'Time', colField: 'Field', colTeam: 'Team',
-  loading: 'Finding times…',
+  loading: 'Loading times to trade…',
   cancel: 'Cancel',
   next: 'Next',
 
@@ -385,7 +385,7 @@ export const CLUB_TRADE_WORDS = {
   ends: (iso: string) => `Ends ${tradeDay(iso)}, ${tradeClock(iso)}`,
   noneMade: 'No trades yet.',
   noneOpen: 'No open offers.',
-  loading: 'Reading the trades…',
+  loading: 'Loading the trades…',
   failed: 'The trades couldn’t be read. Try again.',
   saveFailed: 'That didn’t save. Try again.',
   turnedOn: 'Trades are on for this schedule.',

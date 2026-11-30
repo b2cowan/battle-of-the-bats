@@ -34,7 +34,7 @@ export default function PublicSitePhotosPage() {
   }, [status, opens, currentOrg, router]);
 
   if (status === 'error' && !opens) return <LoadFailed title={W.loadFailed} onRetry={reload} />;
-  if (!currentOrg || !opens || !place || place.key !== 'public-site') return <LoadingState label={W.photosTab} />;
+  if (!currentOrg || !opens || !place || place.key !== 'public-site') return <LoadingState label={W.photosLoading} />;
   const tabs = markTabs(place.tabs, id => (id === 'photos' && count > 0 ? <WaitingCount n={count} /> : null));
   return (
     <PlaceFrame place={{ ...place, tabs }}>

@@ -452,6 +452,7 @@ const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 export const CLOSE_WORDS = {
   title: 'Close a place',
   door: 'Close a place',
+  loading: 'Loading the day’s games…' as const,
   eyebrow: 'Venue library',
   everyPlace: EVERY_PLACE,
   // The Places field (Session 2D, M1–M7; the drawing CLUB_WEBSITE_STAGE2_PLACES_DRAWINGS.html).

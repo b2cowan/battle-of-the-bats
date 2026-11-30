@@ -118,7 +118,7 @@ export const PLAN_BILLING_WORDS = {
     title: (label: string) => `How would you like to pay for ${label}?`,
     monthlyHelp: 'Billed every month.', annualHelp: 'Billed once a year.',
     cycleLabel: 'Billing', continue: 'Continue to checkout', cancel: 'Cancel',
-    trialLoading: 'Checking your trial…',
+    trialLoading: 'Loading your trial…',
     // The plan panel's Upgrade opens this window (On-sale pages S4, drawing tab 7).
     panelHint: (savings: string) => `Opens the payment window: Monthly or Yearly (${savings}).`,
   },
@@ -492,7 +492,7 @@ export const PLAN_BILLING_WORDS = {
     finishing: 'Your upgrade is going through. Please don’t start another payment.',
     settingTitle: 'Setting up your club',
     settingBody: 'We’re setting up your club. Your team and everything in it stays as it is. Please don’t start another payment.',
-    settingLoading: 'Setting up…',
+    settingLoading: 'Loading your new plan…',
     longerTitle: 'This is taking longer than usual',
     longerBody: 'Your club isn’t ready yet. Please don’t start another payment. Check again in a minute.',
     unconfirmedTitle: 'We couldn’t confirm your club is ready',

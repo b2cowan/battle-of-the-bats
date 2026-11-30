@@ -15,6 +15,9 @@ import { readSource, stripComments } from './_source-code.ts';
  *
  * This file is what keeps it that way: a hand-typed loading sentence in the admin fails here, and so
  * does a label the layout sweep cannot wait out.
+ *
+ * A label borrowed from a word module is the compiler's job (`LoadingWords`, 2026-11-29): the club's Photos tab passed its
+ * own name, "Photos", and nothing here reads a `label={W.x}`.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
@@ -102,6 +105,25 @@ describe('the admin draws the one loading line', () => {
   });
 });
 
+describe('a loading line says "Loading", wherever its words come from', () => {
+  it('types the label, so the compiler checks every borrowed word', () => {
+    const source = readSource('components/shared/LoadingState.tsx');
+    assert.match(source, /export type LoadingWords = `Loading\$\{string\}…`;/);
+    assert.match(source, /label\?: LoadingWords;/);
+  });
+
+  it('holds a line typed into the shared loading class to the same start, in both portals', () => {
+    const typed = /className=\{[^}]*\.loadingState\}>\s*([^<{\s][^<{]*)</g;
+    const bad: string[] = [];
+    for (const rel of [...tsxUnder('app'), ...tsxUnder('components')]) {
+      for (const m of stripComments(readSource(rel)).matchAll(typed)) {
+        if (!m[1].startsWith('Loading')) bad.push(`${rel}: "${m[1].trim()}"`);
+      }
+    }
+    assert.deepEqual(bad, [], bad.join('\n'));
+  });
+});
+
 describe('a tournament screen waits for its tournament before saying there is none', () => {
   // Owner, 2026-10-12 (found reviewing the sweep): ten tournament screens said "Select a tournament…" — or showed
   // nothing — while the tournament context was still loading, on every open. A screen with a no-tournament message
@@ -135,6 +157,6 @@ describe('the line itself', () => {
   it('announces itself and is drawn by the club kit\'s page wait', () => {
     assert.match(readSource('components/shared/LoadingState.tsx'), /role="status"/);
     assert.match(stripComments(readSource('components/admin/kit/club/RepKit.tsx')),
-      /export function PageLoading\(\{ header, label \}: \{ header\?: ReactNode; label: string \}\) \{\n\s*return <div className=\{styles\.page\}>\{header\}<LoadingState label=\{label\} \/><\/div>;/);
+      /export function PageLoading\(\{ header, label \}: \{ header\?: ReactNode; label: LoadingWords \}\) \{\n\s*return <div className=\{styles\.page\}>\{header\}<LoadingState label=\{label\} \/><\/div>;/);
   });
 });

@@ -15,6 +15,7 @@ import repKit from '../RepKit.module.css';
 import ck from '../ClubKit.module.css';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import DateInput from '@/components/shared/DateInput';
+import LoadingState from '@/components/shared/LoadingState';
 import { useCopyToClipboard } from '@/lib/hooks/useCopyToClipboard';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { tournamentToday } from '@/lib/timezone';
@@ -103,7 +104,7 @@ export default function ClubPhotoAnswers({ orgSlug, openOn, onChanged }: {
 
   // A failed switch says so too, rather than leaving the last team on screen under the pill.
   if (failed && (!read || (teamId && read.team?.id !== teamId))) return <LoadFailed title={W.loadFailed} onRetry={() => void load(teamId)} />;
-  if (!read) return null;
+  if (!read) return <LoadingState label={W.answersLoading} />;
   if (!read.team) return <div className={css.view}><p className={css.quiet}>{W.noTeams}</p></div>;
   const team = read.team;
   const answers = read.answers ?? [];

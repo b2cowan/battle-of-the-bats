@@ -1,5 +1,9 @@
 import styles from './LoadingState.module.css';
 
+/** A loading sentence: "Loading", what is coming, "…". The compiler holds every caller to it, word-module strings
+ *  included (owner, 2026-11-29: the club's Photos tab drew its own name, "Photos", as its loading line). */
+export type LoadingWords = `Loading${string}…`;
+
 /**
  * The product's ONE loading state, in the coaches portal and the admin alike — pulsing dot, body
  * type, and a sentence that names what is coming.
@@ -31,7 +35,7 @@ export default function LoadingState({
   inline = false,
 }: {
   /** What is being fetched, as a sentence. Say the subject wherever one is known. */
-  label?: string;
+  label?: LoadingWords;
   /** Tighter padding, for a loading state inside a card, drawer or modal body
    *  rather than one standing in for a whole screen. */
   inline?: boolean;

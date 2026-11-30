@@ -974,7 +974,7 @@ export const SCHEDULE_SCREEN_WORDS = {
   findKind: 'Kind',
   findWhere: 'Where',
   findTown: 'Town',
-  findLoading: 'Finding the time…',
+  findLoading: 'Loading free times…',
   findFailed: 'The free time didn’t load. Try again.',
   /** Both dates are needed to look; with one cleared the list on screen is the last answer, not this one. */
   findNeedDates: 'Pick the first and last day to look in.',
