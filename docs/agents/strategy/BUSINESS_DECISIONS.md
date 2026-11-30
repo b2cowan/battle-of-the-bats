@@ -8,6 +8,53 @@
 
 ---
 
+### 2026-11-30 — A card payment that lands after the 30-minute held spot has gone is refunded in full automatically, and FieldLogicHQ returns its own application fee on that refund; the club carries only Stripe's cost (Decided; Board Ready Stage 5 Part 4 Session 1, ask 13)
+**Status:** **Decided** (owner, 2026-11-30, "all as recommended": ask 13, within the Session 1 rulings; the pricing call ask 13
+routed here).
+**Decision:**
+1. **When a family's card payment for a paid club event lands after its 30-minute held spot has already gone, FieldLogicHQ
+   refunds the payment in full, automatically.** The family gets back the whole total, any card-fee line included.
+2. **On that refund FieldLogicHQ returns its OWN application fee (our margin)**, because the failure is our hold's, not the
+   club's or the family's. **The club still carries Stripe's own processing cost:** Stripe does not return its fee on a refund,
+   and a direct-charge refund is debited from the club's Stripe account (Stripe's refund page, read 2026-11-30).
+3. **This is the one case that differs from an ordinary club cancel or withdrawal refund**, where neither our fee nor Stripe's
+   is returned (R1). A returned bank debit already returns our fee through its own path; that is unchanged.
+4. **It depends on two things:** the per-payment fee record with its credit record for fees we return (ruling 12 below), and a
+   sentence in the new Payments Terms version that names event tickets (`/legal`), saying that this one case is different from
+   "neither part refunded on a club refund".
+**Related, ruling 12 (same session, same date):** the per-payment fee record must exist **before the first club connects
+payouts on production**, for every kind of online payment (house league, tournament teams, sponsorships, camps and the new
+`event` kind). Built under Club Stage 12. Paid events never open before it, and until it exists the owner holds the first real
+club's connection.
+**Rationale:** the held spot is our mechanism, so its failure is ours to absorb as far as our own take goes; asking the club to
+lose both our margin and Stripe's cost on a payment it did nothing to cause would be hard to defend, while asking us to also
+cover Stripe's cost would turn a rare timing edge into a standing liability on money we do not hold. Keeping the club on
+Stripe's cost only is the narrowest honest line. Cost to us is one application fee per late payment, a hypothesis to watch once
+paid events run. Source: `docs/projects/active/BOARD_READY_PLAN.md` Stage 5, "Part 4 Session 1 drawn 2026-11-30", rulings 12 and
+13; `docs/agents/accounting/BOARD_READY_STAGE5_P4_SESSION1_ASKS_REVIEW.md` (asks 7 and 12);
+`docs/agents/legal/BOARD_READY_STAGE5_P4_SESSION1_ASKS_REVIEW.md`.
+**Affects:** payments terms (one sentence, `/legal`); the per-payment fee record and its credit record (build, ruling 12); the
+late-payment refund path in the paid-events build (Session 5, not now). **No price, rate, band or gate changes:**
+`PLAN_PRICING_FACTS.md` and `lib/plan-config.ts` need no edit (our application fee stays "the processing fee less Stripe's
+standard cost"; this only says when we give one back). No customer copy beyond the Terms sentence and the club-facing refund
+wording the build carries.
+**Handoff:**
+```
+HANDOFF → /legal
+- The new Payments Terms version (names event tickets and camps): add the sentence that a card payment landing after its
+  held spot has gone is refunded in full, that FieldLogicHQ returns its own fee on it, and that the club bears Stripe's cost;
+  and that this differs from the club-cancel rule. Same version carries the club-as-seller sentence (ruling 11).
+HANDOFF → /plan
+- Session 5 build prompt carries the automatic full refund + our-fee return, reading the credit record from ruling 12.
+- Ruling 12's fee record (with credit record, `event` kind) sequenced under Club Stage 12 before the first production payout
+  connection; the owner holds that connection until then.
+HANDOFF → /billing
+- Nothing (no gate, key or price).
+HANDOFF → /marketing
+- Nothing to sell. Do not advertise "we refund late payments" as a feature; the Terms sentence and refund wording carry it.
+```
+**Supersedes:** nothing.
+
 ### 2026-11-27 — The club's photo shelf rides the public site's plans with no new key; a team page photo is Club-only; 2,000 photos per club on every plan; a full shelf refuses new photos and never removes one that shows (Decided; Club website Stage 3, asks S1–S4)
 **Status:** **Decided** (owner, 2026-11-27, "Stage 3 asks: all as recommended": S1–S4, each option A, within the 25 Stage 3
 rulings). Closes the open item routed here on 2026-11-24 (C9 = A, "a per-club storage allowance for the photo shelf, and its

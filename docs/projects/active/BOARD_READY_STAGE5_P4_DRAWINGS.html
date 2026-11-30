@@ -1,0 +1,1233 @@
+<title>Paid Events Part 4 Drawings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: sticky numbered tabs (one decision each) → framed true-size specimens with their explanation beside them; the last tab is the owner's asks with a paste-back. */
+:root {
+  --doc-bg: #EDEFF1; --doc-panel: #FFFFFF; --doc-ink: #1C2127; --doc-soft: #4C5560; --doc-line: rgba(28,33,39,0.12);
+  --doc-accent: #2F5D8A; --doc-accent-soft: rgba(47,93,138,0.10); --doc-red: #A3261B; --doc-red-bg: rgba(163,38,27,0.10);
+  --tag-new: #2E6B2F; --tag-new-bg: rgba(46,107,47,0.12); --tag-re: #8A5A0B; --tag-re-bg: rgba(138,90,11,0.12); --tag-same: #4C5560; --tag-same-bg: rgba(76,85,96,0.10);
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", Inter, system-ui, sans-serif;
+  --font-club: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  /* the coaches/admin warm palette, fixed inside admin frames */
+  --home-paper: #F8F4ED; --home-card: #FFFFFF; --home-ink: #241E15; --home-ink-soft: #4A4235; --home-dim: #615A54; --home-faint: #7A726A;
+  --home-line: rgba(70,55,30,0.12); --home-line-strong: rgba(70,55,30,0.20); --home-olive: #57651E; --home-olive-soft: rgba(87,101,30,0.10);
+  --lime: #D9F99D; --lime-ink: #241E15; --warn: #8A5A0B; --warn-bg: rgba(138,90,11,0.10); --good: #2E6B2F; --good-bg: rgba(46,107,47,0.10); --err: #B03A22;
+  /* the public club site (ClubFrame.module.css tokens) + Riverdale's own colours, fixed inside club frames */
+  --c-ground: #F6F5F2; --c-card: #FFFFFF; --c-text: #1F1B16; --c-soft: #4E473D; --c-dim: #6F675B; --c-line: #E4E0D8; --c-line2: #D6D0C4;
+  --c-ok: #2C6A2A; --c-okbg: #E6F0E2; --c-bad: #A3261C; --c-badbg: #F6E3E0;
+  --c-fill: #1E4E79; --c-onfill: #FFFFFF; --c-ink: #1E4E79; --c-edge: #1E4E79; --c-accent: #E3A21A; --c-mark: #E3A21A; --c-field: #948B7D;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--doc-bg); color: var(--doc-ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--doc-panel); }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 60px; }
+header.top { display: grid; gap: 6px; margin-bottom: 14px; }
+.eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--doc-soft); font-weight: 600; }
+h1 { font-family: var(--font-head); font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
+.lead { margin: 0; color: var(--doc-soft); max-width: 88ch; }
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; display: flex; gap: 4px; padding: 5px; overflow-x: auto; }
+nav.tabs button { flex: 0 0 auto; border: 0; background: none; color: var(--doc-soft); font: inherit; font-weight: 600; padding: 8px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { background: var(--doc-accent-soft); color: var(--doc-accent); }
+nav.tabs button:focus-visible, .btnDoc:focus-visible, .mark:focus-visible, .tag:focus-visible, .fl:focus-visible, .seg button:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: 2px; }
+.viewRow { display: flex; align-items: center; gap: 10px; margin: 0; flex-wrap: wrap; }
+.viewRow .lbl { font-size: 12px; font-weight: 600; color: var(--doc-soft); }
+.seg { display: inline-flex; background: #FFFFFF; border: 1px solid rgba(70,55,30,0.20); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: none; font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; color: #4A4235; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: rgba(87,101,30,0.14); color: #3E4815; font-weight: 600; }
+.diffs .same-part { opacity: 0.22; }
+section.pane { display: grid; gap: 18px; margin-top: 14px; }
+.pane h2 { font-family: var(--font-head); font-size: 20px; margin: 0; text-wrap: balance; }
+.pane > p { margin: 0; max-width: 92ch; color: var(--doc-soft); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 18px; align-items: start; }
+.spec { min-width: 0; display: grid; gap: 8px; }
+.specHead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.specHead b { font-size: 13px; }
+.chrome { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-soft); }
+.scroll { overflow-x: auto; padding: 14px; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; }
+.row2 { display: flex; gap: 18px; align-items: flex-start; }
+.explain { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.explain h3 { margin: 0; font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.explain p, .explain li { margin: 0; color: var(--doc-soft); }
+.explain ul, .explain ol { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.explain b { color: var(--doc-ink); }
+.tag { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; padding: 2px 6px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); vertical-align: middle; }
+.tag.new { color: var(--tag-new); background: var(--tag-new-bg); }
+.tag.re { color: var(--tag-re); background: var(--tag-re-bg); }
+.tag.same { color: var(--tag-same); background: var(--tag-same-bg); }
+.mark { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #2F5D8A; color: #fff; font-size: 11px; font-weight: 700; border: 0; cursor: pointer; vertical-align: middle; flex: 0 0 auto; font-family: var(--font-ui); }
+.fl { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 6px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); color: var(--doc-red); background: var(--doc-red-bg); vertical-align: middle; }
+.docTbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.docTbl th { text-align: left; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--doc-soft); padding: 6px 8px; border-bottom: 1px solid var(--doc-line); }
+.docTbl td { padding: 8px; border-bottom: 1px solid var(--doc-line); vertical-align: top; color: var(--doc-ink); }
+.docTbl td.s { color: var(--doc-soft); }
+.tblWrap { overflow-x: auto; }
+
+/* ─── public club site specimens (fixed look) ─── */
+.cf { background: var(--c-ground); color: var(--c-text); font-family: Inter, system-ui, sans-serif; border-radius: 8px; overflow: hidden; border: 1px solid var(--c-line2); }
+.cf.desk { width: 1024px; }
+.cf.ph { width: 390px; border-radius: 22px; }
+.cbar { background: var(--c-fill); color: var(--c-onfill); border-bottom: 3px solid var(--c-accent); min-height: 72px; display: flex; align-items: center; gap: 12px; padding: 0 28px; }
+.ph .cbar { padding: 0 16px; min-height: 64px; }
+.clogo { width: 44px; height: 44px; border-radius: 10px; background: var(--c-accent); color: var(--c-fill); display: grid; place-items: center; font-family: var(--font-club); font-weight: 700; font-size: 18px; flex: 0 0 auto; }
+.cname { font-family: var(--font-club); font-weight: 700; font-size: 20px; line-height: 1.1; }
+.ctagl { font-size: 12px; font-weight: 500; opacity: 0.85; }
+.cnav { margin-left: auto; display: flex; gap: 4px; font-size: 14px; font-weight: 600; }
+.cnav span { padding: 6px 10px; border-radius: 6px; opacity: 0.88; }
+.cnav span.on { background: rgba(255,255,255,0.16); opacity: 1; }
+.csign { font-size: 13px; font-weight: 600; opacity: 0.9; margin-left: 14px; white-space: nowrap; }
+.ctabs { display: flex; gap: 2px; background: #fff; border-bottom: 1px solid var(--c-line); padding: 0 20px; font-size: 16px; font-weight: 600; overflow: hidden; white-space: nowrap; }
+.ctabs span { padding: 11px 10px; color: var(--c-soft); }
+.ctabs span.on { color: var(--c-ink); box-shadow: inset 0 -3px 0 var(--c-mark); }
+.ph .ctabs { font-size: 14px; padding: 0 8px; }
+.cmain { max-width: 720px; margin: 0 auto; padding: 28px 0 40px; display: grid; gap: 16px; }
+.ph .cmain { padding: 20px 16px 28px; gap: 14px; }
+.cmeta { font-size: 14px; color: var(--c-soft); margin: 0; }
+.ch1 { font-family: var(--font-club); font-weight: 700; font-size: 24px; line-height: 1.1; margin: 0; }
+.ph .ch1 { font-size: 24px; }
+.cabout { font-size: 16px; line-height: 1.55; margin: 0; color: var(--c-text); }
+.cplace { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; background: var(--c-card); border: 1px solid var(--c-line); border-radius: 8px; padding: 12px 16px; min-height: 60px; }
+.cplace b { font-size: 16px; font-weight: 600; display: block; }
+.cplace span { font-size: 12px; color: var(--c-dim); }
+.cdir { font-size: 14px; font-weight: 600; color: var(--c-text); white-space: nowrap; background: #fff; border: 1px solid var(--c-field); border-radius: 8px; padding: 7px 12px; }
+.ph .cdir { border: 0; padding: 0; width: 44px; height: 44px; display: grid; place-items: center; color: var(--c-ink); font-size: 18px; background: none; }
+.cbox { background: var(--c-card); border: 1px solid var(--c-line); border-radius: 8px; padding: 16px 20px; display: grid; gap: 10px; }
+.ph .cbox { padding: 14px 16px; }
+.cbig { font-size: 16px; font-weight: 600; margin: 0; }
+.cfill { font: inherit; font-size: 16px; font-weight: 600; background: var(--c-fill); color: var(--c-onfill); border: 0; border-radius: 8px; min-height: 44px; padding: 0 22px; justify-self: start; }
+.ph .cfill { justify-self: stretch; }
+.cline { font-size: 14px; color: var(--c-soft); margin: 0; }
+.ccontact { font-size: 14px; color: var(--c-soft); margin: 0; }
+.ccontact b { color: var(--c-text); display: block; }
+.cfoot { background: var(--c-fill); color: var(--c-onfill); border-top: 3px solid var(--c-accent); padding: 18px 28px; display: flex; gap: 14px; align-items: center; font-size: 13px; }
+.ph .cfoot { padding: 16px; flex-wrap: wrap; }
+.ccopy { border: 1px solid rgba(255,255,255,0.5); border-radius: 6px; padding: 3px 9px; font-weight: 600; }
+.cstate { font-size: 14px; font-weight: 600; padding: 10px 14px; border-radius: 8px; border-left: 3px solid var(--c-bad); background: var(--c-badbg); color: var(--c-bad); margin: 0; }
+.cpill { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 4px; background: var(--c-badbg); color: var(--c-bad); text-transform: uppercase; vertical-align: 3px; }
+.csec { font-size: 16px; font-weight: 700; color: var(--c-text); margin: 0; min-height: 44px; display: flex; align-items: center; }
+.clist { background: var(--c-card); border: 1px solid var(--c-line); border-left: 3px solid var(--c-edge); border-radius: 8px; overflow: hidden; }
+.crow { display: grid; grid-template-columns: minmax(0,1fr) 16px; align-items: center; gap: 8px; min-height: 60px; padding: 12px 16px; }
+.crow + .crow { border-top: 1px solid var(--c-line); }
+.crow b { display: block; font-size: 16px; font-weight: 600; }
+.crow span { font-size: 12px; color: var(--c-dim); }
+.crow i { font-style: normal; color: var(--c-dim); font-size: 18px; }
+.crow.nw, .lrow.nw { box-shadow: inset 0 0 0 2px rgba(47,93,138,0.55); } /* doc marker for a NEW row, not a product tint */
+.cform { display: grid; gap: 12px; }
+/* ClubForm.module.css: each part of a form is a white bordered card under a 12px uppercase band title */
+.csect { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+.csectT { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-soft); display: flex; justify-content: space-between; align-items: center; }
+.csectT span { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--c-ink); }
+.csecbtn { font: inherit; font-size: 15px; font-weight: 600; background: #fff; color: var(--c-text); border: 1px solid var(--c-field); border-radius: 8px; min-height: 44px; padding: 0 16px; justify-self: start; }
+.cpriv { font-size: 13px; color: var(--c-ink); font-weight: 600; margin: 0; }
+/* formKit.successPanel: centred, a green check, the event as a hint, a 20px title, the reference box */
+.csucc { display: grid; justify-items: center; text-align: center; gap: 10px; background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 24px 18px; }
+.csuccI { width: 56px; height: 56px; border-radius: 50%; background: var(--c-okbg); color: var(--c-ok); display: grid; place-items: center; font-size: 26px; font-weight: 700; }
+.csuccT { font-size: 20px; font-weight: 700; margin: 0; }
+.cref { background: var(--c-ground); border: 1px solid var(--c-line); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+.cref b { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.ckv { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.ckv span:first-child { color: var(--c-soft); }
+.cpcard { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; }
+.cpcardH { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 600; }
+.cchip.no { background: #ECE9E3; color: var(--c-dim); }
+.ckcard { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+.cfld { display: grid; gap: 5px; }
+.cfld label, .cfld .l { font-size: 13px; font-weight: 600; }
+.cinp { border: 1px solid var(--c-field); border-radius: 8px; padding: 9px 11px; font-size: 15px; background: #fff; min-height: 42px; color: var(--c-text); }
+.cinp.ta { min-height: 66px; }
+.cinp.sel { display: flex; justify-content: space-between; }
+.chint { font-size: 12px; color: var(--c-dim); }
+.cerr { font-size: 13px; color: var(--c-bad); font-weight: 600; }
+.ctwo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cpers { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid var(--c-line); }
+.cpersH { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; }
+.cpersH span { font-size: 13px; font-weight: 500; color: var(--c-ink); }
+.crad { display: flex; gap: 18px; font-size: 15px; }
+.crad span { display: inline-flex; gap: 7px; align-items: center; }
+.rdot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--c-field); background: #fff; display: inline-block; }
+.rdot.on { border: 5px solid var(--c-fill); }
+.clink { font-size: 14px; font-weight: 600; color: var(--c-ink); }
+.coutl { font: inherit; font-size: 16px; font-weight: 600; background: #fff; color: var(--c-text); border: 1px solid var(--c-field); border-radius: 8px; min-height: 44px; padding: 0 18px; }
+.ph .coutl { width: 100%; }
+.cchip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: var(--c-okbg); color: var(--c-ok); margin-left: 6px; vertical-align: 2px; }
+.cchip.no { background: #ECE9E3; color: var(--c-dim); }
+.cconfirm { background: #FFF8E8; border: 1px solid #EBD9A8; border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+.cbtns { display: flex; gap: 10px; flex-wrap: wrap; }
+.ph .cbtns > * { flex: 1 1 100%; }
+.cback { font-size: 14px; color: var(--c-ink); font-weight: 600; }
+/* the season schedule (league-column) */
+.ltabs { display: flex; gap: 8px; }
+.ltabs span { min-height: 44px; padding: 0 16px; display: grid; place-items: center; background: #fff; border: 1px solid var(--c-line); border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--c-soft); }
+.ltabs span.on { background: var(--c-fill); color: #fff; border: 1.5px solid var(--c-fill); }
+.lweek { display: grid; gap: 0; }
+.lweekH { font-size: 16px; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.lrows { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; overflow: hidden; }
+/* PublicSchedule.module.css: 104 | teams with the place under | 104 (state); no chevron on a game row */
+.lrow { display: grid; grid-template-columns: 104px minmax(0,1fr) 104px; gap: 12px; align-items: center; padding: 10px 14px; min-height: 56px; }
+.lrow + .lrow { border-top: 1px solid var(--c-line); }
+.lwhen b { display: block; font-size: 14px; font-weight: 600; }
+.lwhen span { font-size: 12px; color: var(--c-dim); }
+.lmatch { font-size: 15px; display: grid; gap: 2px; }
+.lmatch .vs { color: var(--c-dim); font-size: 13px; padding: 0 6px; }
+.lplace { font-size: 13px; color: var(--c-soft); }
+.lstate { justify-self: end; display: flex; gap: 8px; align-items: center; }
+.lrow.ev .lmatch b { display: block; font-size: 15px; font-weight: 600; }
+.lev { font-size: 12px; font-weight: 700; color: var(--c-ink); }
+.lrow.ev.cx .lmatch b { text-decoration: line-through; color: var(--c-dim); }
+.lrow i { font-style: normal; color: var(--c-dim); font-size: 18px; }
+.lpill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: var(--c-badbg); color: var(--c-bad); }
+.ph .lrow { grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; }
+.ph .lrow .lwhen { grid-column: 2; grid-row: 1; text-align: right; }
+.ph .lrow .lmatch { grid-column: 1; grid-row: 1; }
+.ph .lrow .lstate { grid-column: 2; grid-row: 2; }
+.ph .lrow .lstate:empty { display: none; }
+.lzone { font-size: 13px; color: var(--c-dim); margin: 0; }
+/* share card (half size) */
+/* lib/club-share-card-image.tsx at half size: padding 72/80/64, title sans 800 at 104 (76 past 22 characters), sub 42, a 16px edge */
+.share { width: 600px; height: 315px; background: var(--c-fill); color: #fff; border-bottom: 8px solid var(--c-accent); display: grid; grid-template-rows: auto 1fr auto; padding: 36px 40px 32px; border-radius: 6px; }
+.share .clogo { width: 60px; height: 60px; font-size: 24px; border-radius: 12px; }
+.share .st { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; font-size: 38px; font-weight: 800; line-height: 1.05; align-self: end; }
+.share .ss { font-size: 21px; opacity: 0.9; margin-top: 6px; }
+.unfurl { width: 600px; border: 1px solid #D5D9DE; border-radius: 10px; overflow: hidden; background: #fff; color: #1C2127; font-size: 13px; }
+.unfurl .u { padding: 10px 14px; display: grid; gap: 2px; }
+.unfurl .u small { color: #5B6570; }
+/* the email */
+.mail { width: 600px; background: #fff; border: 1px solid #D5D9DE; border-radius: 8px; color: #1F1B16; font-size: 15px; overflow: hidden; }
+.mailHead { padding: 10px 16px; background: #F4F5F7; border-bottom: 1px solid #E2E5E9; font-size: 12px; color: #4C5560; display: grid; gap: 2px; }
+.mailBand { background: var(--c-fill); color: #fff; border-bottom: 3px solid var(--c-accent); padding: 14px 22px; font-family: var(--font-club); font-weight: 700; font-size: 20px; }
+.mailBody { padding: 20px 22px; display: grid; gap: 12px; }
+.mailBody p { margin: 0; line-height: 1.5; }
+.mailBtn { justify-self: start; background: var(--c-fill); color: #fff; border-radius: 8px; padding: 10px 18px; font-weight: 600; }
+.mailFoot { padding: 12px 22px; border-top: 1px solid #E2E5E9; font-size: 12px; color: #6F675B; }
+
+/* ─── admin specimens (warm, fixed look) ─── */
+.frame { background: var(--home-paper); color: var(--home-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; border-radius: 8px; }
+.adm { box-sizing: content-box; width: 960px; padding: 22px 28px 28px; display: grid; gap: 16px; }
+.phead { display: flex; gap: 10px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--home-line); flex-wrap: wrap; }
+.phead .back { font-size: 13px; color: var(--home-ink-soft); }
+.phead .ttl { font-family: var(--font-head); font-size: 20px; font-weight: 700; margin: 0; }
+.phead .sub { font-size: 13px; color: var(--home-dim); }
+.card { background: var(--home-card); border: 1px solid var(--home-line); border-radius: 8px; padding: 16px 20px; display: grid; gap: 12px; }
+.cardTop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cardH { font-size: 16px; font-weight: 700; margin: 0; flex: 1; }
+.facts { display: grid; grid-template-columns: 170px minmax(0,1fr); gap: 10px 16px; margin: 0; font-size: 14px; }
+.facts dt { color: var(--home-dim); }
+.facts dd { margin: 0; color: var(--home-ink); }
+.facts dd .s { display: block; font-size: 12px; color: var(--home-dim); }
+.facts .nw { background: rgba(46,107,47,0.06); border-radius: 4px; }
+.btnOut { font: inherit; font-size: 13px; background: var(--home-card); color: var(--home-ink); border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 5px 12px; white-space: nowrap; }
+.pen { color: var(--home-ink-soft); font-size: 15px; }
+.figs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border: 1px solid var(--home-line); border-radius: 8px; overflow: hidden; }
+.figs div { padding: 10px 14px; display: grid; gap: 2px; }
+.figs div + div { border-left: 1px solid var(--home-line); }
+.figs small { font-size: 12px; color: var(--home-dim); }
+.figs b { font-size: 20px; font-family: var(--font-head); font-variant-numeric: tabular-nums; }
+.atbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.atbl th { text-align: left; font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); padding: 7px 10px; border-bottom: 1px solid var(--home-line); }
+.atbl td { padding: 10px; border-bottom: 1px solid var(--home-line); vertical-align: top; font-variant-numeric: tabular-nums; }
+.atbl td.d { color: var(--home-dim); }
+.atbl tr:last-child td { border-bottom: 0; }
+.fold { font-size: 13px; color: var(--home-dim); padding: 10px 4px 0; }
+.small { font-size: 12px; color: var(--home-dim); margin: 0; }
+.dimmer { background: rgba(36,30,21,0.18); padding: 28px; border-radius: 8px; }
+.win { width: 600px; background: var(--home-card); border: 1px solid rgba(87,101,30,0.30); border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 6px 28px rgba(36,30,21,0.12); }
+.whead { display: flex; gap: 8px; align-items: flex-start; padding: 17px 22px 6px; }
+.wtitle { font-size: 16px; font-weight: 700; margin: 0; flex: 1; }
+.wbody { padding: 8px 22px 16px; display: grid; gap: 14px; }
+.wfoot { display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 13px 22px; border-top: 1px solid var(--home-line); }
+.wfoot .fs { margin-right: auto; font-size: 13px; color: var(--home-dim); display: grid; }
+.btnLime { font: inherit; font-size: 14px; font-weight: 600; background: var(--lime); color: var(--lime-ink); border: 0; border-radius: 8px; padding: 8px 14px; white-space: nowrap; }
+.sec { border-top: 1px solid var(--home-line); padding-top: 12px; display: grid; gap: 10px; }
+.sec.nw { background: rgba(46,107,47,0.05); margin: 0 -22px; padding: 12px 22px; }
+.secH { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--home-dim); margin: 0; display: flex; gap: 8px; align-items: center; }
+.fld { display: grid; gap: 5px; }
+.fld .l { font-size: 13px; font-weight: 600; }
+.inp { border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 8px 11px; font-size: 14px; background: #fff; min-height: 38px; color: var(--home-ink); }
+.hint { font-size: 12px; color: var(--home-dim); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tick { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.box { width: 18px; height: 18px; border: 1.5px solid var(--home-line-strong); border-radius: 4px; flex: 0 0 auto; background: #fff; display: inline-grid; place-items: center; font-size: 12px; color: #fff; margin-top: 1px; }
+.box.on { background: var(--home-olive); border-color: var(--home-olive); }
+.radioRow { display: grid; grid-template-columns: 20px minmax(0,1fr); gap: 8px; padding: 9px 12px; border: 1px solid var(--home-line-strong); border-radius: 8px; }
+.radioRow.on { border-color: var(--home-olive); background: var(--home-olive-soft); }
+.dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--home-line-strong); margin-top: 2px; }
+.radioRow.on .dot { border: 5px solid var(--home-olive); }
+.radioRow .t { font-size: 14px; font-weight: 600; } .radioRow .h { font-size: 12px; color: var(--home-dim); }
+.door { font-size: 14px; font-weight: 650; color: var(--home-olive); }
+.amb { font-size: 13px; color: var(--home-ink); background: #fff; border: 1px solid var(--home-line); border-left: 3px solid #F59E0B; border-radius: 8px; padding: 9px 12px; }
+
+/* asks */
+.ask { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.ask h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; text-wrap: balance; }
+.ask .why { margin: 0; color: var(--doc-soft); max-width: 92ch; }
+.askCh { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.askCh div { font-size: 12px; color: var(--doc-soft); background: var(--doc-bg); border-radius: 8px; padding: 6px 9px; }
+.askCh b { display: block; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-ink); }
+@media (max-width: 700px) { .askCh { grid-template-columns: 1fr; } }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--doc-line); cursor: pointer; }
+.opt:has(input:checked) { border-color: var(--doc-accent); background: var(--doc-accent-soft); }
+.opt input { margin-top: 3px; accent-color: var(--doc-accent); }
+.opt .rec { font-size: 11px; font-weight: 700; color: var(--doc-accent); margin-left: 6px; }
+.ask textarea { font: inherit; border: 1px solid var(--doc-line); border-radius: 8px; padding: 8px; min-height: 48px; background: var(--doc-bg); color: var(--doc-ink); }
+.btnDoc { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--doc-line); background: var(--doc-panel); color: var(--doc-ink); cursor: pointer; }
+.btnDoc.primary { background: var(--doc-accent); border-color: var(--doc-accent); color: #fff; }
+:root[data-theme="dark"] .btnDoc.primary { color: #0B1520; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btnDoc.primary { color: #0B1520; } }
+pre.out { white-space: pre-wrap; background: var(--doc-bg); border: 1px solid var(--doc-line); border-radius: 8px; padding: 12px; font-size: 13px; min-height: 80px; overflow-x: auto; }
+dialog.note { max-width: min(620px, calc(100vw - 32px)); border: 1px solid var(--doc-line); border-radius: 12px; background: var(--doc-panel); color: var(--doc-ink); padding: 18px 20px; }
+dialog.note::backdrop { background: rgba(0,0,0,0.35); }
+dialog.note h3 { margin: 0 0 8px; font-size: 15px; }
+dialog.note p { margin: 0 0 10px; color: var(--doc-soft); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+/* ─── Part 4 additions ─── */
+.win { width: 640px; } /* shipped KitDialog medium = 40rem */
+.win.q { width: 416px; } /* shipped KitDialog question = 26rem */
+.sec { border-top: 0; padding-top: 0; } /* shipped fieldsets: borderless, legend only */
+.sec.nw { background: none; margin: 0; padding: 10px 12px; border-radius: 8px; box-shadow: inset 0 0 0 2px rgba(47,93,138,0.55); } /* doc marker for NEW, not a product tint */
+.wEye { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--home-dim); }
+.savePill { font-size: 12px; font-weight: 600; color: var(--good); background: var(--good-bg); border-radius: 20px; padding: 2px 9px; }
+.figs.f5 { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.prow { display: flex; justify-content: space-between; padding: 9px 12px; font-size: 14px; border-top: 1px solid var(--home-line); }
+.prow:first-child { border-top: 0; }
+.crad.rows { flex-direction: column; gap: 0; }
+.crad.rows span { min-height: 44px; }
+.cback, .clink.door44 { min-height: 44px; display: inline-flex; align-items: center; }
+.glyph { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--home-ink-soft); flex: 0 0 auto; }
+.win.ph { width: 390px; border-radius: 22px; }
+.figs.f4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+.pill.ok { background: var(--good-bg); color: var(--good); }
+.pill.hold { background: var(--warn-bg); color: var(--warn); }
+.pill.mute { background: rgba(70,55,30,0.08); color: var(--home-dim); }
+.pill.bad { background: rgba(176,58,34,0.10); color: var(--err); }
+.money { font-variant-numeric: tabular-nums; text-align: right; }
+.btnDanger { font: inherit; font-size: 14px; font-weight: 600; background: #fff; color: var(--err); border: 1px solid rgba(176,58,34,0.45); border-radius: 8px; padding: 8px 14px; white-space: nowrap; }
+.btnGhost { font: inherit; font-size: 14px; font-weight: 600; background: none; color: var(--home-ink-soft); border: 0; padding: 8px 6px; white-space: nowrap; }
+.roPol { background: var(--home-paper); border: 1px solid var(--home-line); border-radius: 8px; padding: 9px 12px; font-size: 13px; color: var(--home-ink); display: grid; gap: 4px; }
+.roPol .fx { color: var(--home-dim); font-size: 12px; }
+.priceRow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.inp.money { text-align: left; }
+.seg3 { display: inline-flex; background: #fff; border: 1px solid var(--home-line-strong); border-radius: 999px; padding: 3px; gap: 2px; justify-self: start; }
+.seg3 span { font-size: 13px; padding: 5px 12px; border-radius: 999px; color: var(--home-ink-soft); }
+.seg3 span.on { background: rgba(87,101,30,0.14); color: #3E4815; font-weight: 600; }
+.switchRow { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.sw { width: 34px; height: 20px; border-radius: 10px; background: var(--home-olive); position: relative; flex: 0 0 auto; }
+.sw::after { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; top: 2px; right: 2px; }
+.sw.off { background: rgba(70,55,30,0.25); }
+.sw.off::after { right: auto; left: 2px; }
+/* public: the check step */
+.cchk { display: grid; gap: 0; background: #fff; border: 1px solid var(--c-line); border-radius: 8px; overflow: hidden; }
+.cchk .r { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; padding: 10px 16px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.cchk .r + .r { border-top: 1px solid var(--c-line); }
+.cchk .r small { display: block; font-size: 12px; color: var(--c-dim); }
+.cchk .r.tot { font-weight: 700; font-size: 16px; }
+.cchk .r.tax { font-size: 13px; color: var(--c-dim); padding-top: 0; border-top: 0; }
+.cpol { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 14px; }
+.cpol .t { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-soft); }
+.cpol .fx { font-weight: 600; }
+.csold { font-size: 12px; color: var(--c-dim); margin: 0; }
+.cpayopt { display: grid; grid-template-columns: 22px minmax(0,1fr) auto; gap: 10px; align-items: center; min-height: 52px; padding: 8px 14px; border: 1px solid var(--c-field); border-radius: 8px; background: #fff; font-size: 15px; font-variant-numeric: tabular-nums; }
+.cpayopt.on { border: 2px solid var(--c-fill); }
+.cpayopt small { display: block; font-size: 12px; color: var(--c-dim); }
+.cheld { background: #fff; border: 1px solid var(--c-line); border-left: 3px solid var(--c-edge); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 14px; }
+.cheld b { font-size: 16px; }
+.ctick { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 15px; }
+.cbox { width: 22px; height: 22px; border-radius: 4px; border: 1.5px solid var(--c-field); background: #fff; display: inline-grid; place-items: center; color: #fff; font-size: 13px; flex: 0 0 auto; }
+.cbox.on { background: var(--c-fill); border-color: var(--c-fill); }
+.stayGo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 700px) { .stayGo { grid-template-columns: 1fr; } }
+.stayGo > div { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; }
+.stayGo h4 { margin: 0; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--doc-soft); }
+.stayGo ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.yes { color: var(--tag-new); font-weight: 700; } .no { color: var(--doc-red); font-weight: 700; }
+.step { display: grid; grid-template-columns: 28px minmax(0,1fr); gap: 10px; align-items: start; }
+.step .n { width: 24px; height: 24px; border-radius: 50%; background: var(--doc-accent-soft); color: var(--doc-accent); font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+.steps { display: grid; gap: 10px; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Board Ready · Stage 5 · Part 4 · paid events · Session 1 drawings, Nov 30, 2026 · after /legal, /accounting, /design and one /marketing pass · ALL 13 ASKS RULED A, Nov 30</span>
+    <h1>Events, Part 4: a price on an event, spots held while a family pays the club, and card payment</h1>
+    <p class="lead">Drawn on Riverdale Minor Ball as of Mon, Apr 12, 2027: a League Plus club in Ontario, registered for HST, with no card payments set up yet. Its year-end banquet is Sat, Jun 26 at Riverdale Legion Hall, for everyone, 120 spots, sign-ups until Sat, Jun 19, at Adult $40.00 and Child $15.00. Round 2 (rulings 20–33, Nov 25) holds how paid events behave. This page draws only what those rulings left open, against the screens Parts 1–3 shipped. The round 2 drawing is older than those screens, and where they differ it is flagged in red. Paid events have their own switch, off on production until Session 5 (ruled Nov 30). The 13 asks are on the last tab, and the first answer to each is my recommendation. Click any number, tag or red flag to read it. Open the page on your phone for the 390-wide frames.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="t1" data-pane="p1" aria-selected="true">1 · The price</button>
+    <button type="button" role="tab" id="t2" data-pane="p2" aria-selected="false">2 · Refund policy and tax</button>
+    <button type="button" role="tab" id="t3" data-pane="p3" aria-selected="false">3 · Signing up</button>
+    <button type="button" role="tab" id="t4" data-pane="p4" aria-selected="false">4 · Held spots</button>
+    <button type="button" role="tab" id="t5" data-pane="p5" aria-selected="false">5 · Changes and withdrawing</button>
+    <button type="button" role="tab" id="t6" data-pane="p6" aria-selected="false">6 · Doors that delete</button>
+    <button type="button" role="tab" id="t7" data-pane="p7" aria-selected="false">7 · Cancel and move</button>
+    <button type="button" role="tab" id="t8" data-pane="p8" aria-selected="false">8 · What is kept</button>
+    <button type="button" role="tab" id="t9" data-pane="p9" aria-selected="false">9 · Who handles the money</button>
+    <button type="button" role="tab" id="t10" data-pane="p10" aria-selected="false">10 · Terms and order</button>
+    <button type="button" role="tab" id="t11" data-pane="p11" aria-selected="false">11 · Asks</button>
+  </nav>
+
+  <!-- 1 · THE PRICE -->
+  <section class="pane" id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+    <h2>The price goes in the Sign-up section the event window already has</h2>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p1"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <p>The shipped window, 640 wide, whole. Today its Sign-up section is a tick, Spots and Sign up by. After, the price, the tax, how families pay and the refund policy go under those, in the same section. Nothing else in the window moves. The blue outline marks what’s new; it isn’t a product colour. <button class="mark" type="button" data-ask="5">5</button> <button class="fl" type="button" data-f="F9">F9</button> <button class="fl" type="button" data-f="F7">F7</button></p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">BEFORE · Add an event, whole — ADMIN WINDOW 640, shipped</span> <button class="tag same" type="button" data-note="UNCHANGED: as shipped in Parts 1–3 (on dev, unreleased). The Sign-up section's hint says Free.">UNCHANGED</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><h3 class="wtitle">Add an event</h3><span class="pen">×</span></div>
+          <div class="wbody">
+            <div class="two"><div class="fld"><span class="l">Name</span><div class="inp">Year-end banquet</div><span class="hint">This name is public. Don’t use a child’s name.</span></div><div class="fld"><span class="l">Kind</span><div class="inp">Banquet ▾</div></div></div>
+            <div class="two"><div class="fld"><span class="l">Day</span><div class="inp">Sat, Jun 26, 2027</div><div class="tick"><span class="box"></span>Several days</div></div><div class="fld"><span class="l">Time</span><div class="inp">6:00 p.m. to 10:00 p.m.</div><div class="tick"><span class="box"></span>All day</div></div></div>
+            <div class="fld"><span class="l">Where</span><div class="inp">Riverdale Legion Hall ▾</div><span class="hint">From your Venue library.</span></div>
+            <div class="sec"><p class="secH">Shown to</p><div class="two"><div class="radioRow on"><span class="dot"></span><div><div class="t">Everyone</div><div class="h">On your public site and your calendar</div></div></div><div class="radioRow"><span class="dot"></span><div><div class="t">Club staff</div><div class="h">Not on your public site</div></div></div></div></div>
+            <div class="sec"><p class="secH">Sign-up</p>
+              <div class="tick"><span class="box on">✓</span><div><b>Take sign-ups on the event’s page</b><div class="hint">Free. Families sign up with no account and get a link to their sign-up.</div></div></div>
+              <div class="two">
+                <div class="fld"><span class="l">Spots</span><div class="inp">120</div><span class="hint">Leave blank for no limit. Counts people.</span></div>
+                <div class="fld"><span class="l">Sign up by</span><div class="inp">Sat, Jun 19, 2027</div><span class="hint">Leave blank to close when the event starts. An all-day event takes sign-ups through its first day.</span></div>
+              </div>
+              <p class="hint">Each person is asked for a name and whether they’re an adult or a child. Add your own questions on the event’s page after you add it.</p>
+            </div>
+            <div class="sec"><p class="secH">Also on these schedules</p><p class="hint">Where it’s listed. Who can see it is set by Shown to.</p></div>
+            <div class="fld"><span class="l">About it</span><div class="inp" style="min-height:52px">Dinner, awards and the coaches’ thank-yous.</div><span class="hint">Don’t write a child’s name or health details here.</span></div>
+          </div>
+          <div class="wfoot"><span class="fs">Taking sign-ups, 120 spots</span><button class="btnOut" type="button">Cancel</button><button class="btnLime" type="button">Add event</button></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · Add an event, whole, a club that records payments — ADMIN WINDOW 640</span> <button class="tag re" type="button" data-note="RESTYLED: the shipped window. Only the Sign-up section grows (outlined in blue). Every other section is as shipped, dimmed under Show only what differs. Field time from a permit sits after Where when the place has a permit; Riverdale Legion Hall has none.">RESTYLED</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><h3 class="wtitle">Add an event</h3><span class="pen">×</span></div>
+          <div class="wbody">
+            <div class="same-part" style="display:grid;gap:14px">
+              <div class="two"><div class="fld"><span class="l">Name</span><div class="inp">Year-end banquet</div><span class="hint">This name is public. Don’t use a child’s name.</span></div><div class="fld"><span class="l">Kind</span><div class="inp">Banquet ▾</div></div></div>
+              <div class="two"><div class="fld"><span class="l">Day</span><div class="inp">Sat, Jun 26, 2027</div><div class="tick"><span class="box"></span>Several days</div></div><div class="fld"><span class="l">Time</span><div class="inp">6:00 p.m. to 10:00 p.m.</div><div class="tick"><span class="box"></span>All day</div></div></div>
+              <div class="fld"><span class="l">Where</span><div class="inp">Riverdale Legion Hall ▾</div><span class="hint">From your Venue library.</span></div>
+              <div class="sec"><p class="secH">Shown to</p><div class="two"><div class="radioRow on"><span class="dot"></span><div><div class="t">Everyone</div><div class="h">On your public site and your calendar</div></div></div><div class="radioRow"><span class="dot"></span><div><div class="t">Club staff</div><div class="h">Not on your public site</div></div></div></div></div>
+            </div>
+            <div class="sec nw"><p class="secH">Sign-up <button class="mark" type="button" data-ask="5">5</button></p>
+              <div class="tick same-part"><span class="box on">✓</span><div><b>Take sign-ups on the event’s page</b><div class="hint">Families sign up with no account and get a link to their sign-up.</div></div></div>
+              <div class="two same-part">
+                <div class="fld"><span class="l">Spots</span><div class="inp">120</div><span class="hint">Leave blank for no limit. Counts people.</span></div>
+                <div class="fld"><span class="l">Sign up by</span><div class="inp">Sat, Jun 19, 2027</div><span class="hint">Leave blank to close when the event starts. An all-day event takes sign-ups through its first day.</span></div>
+              </div>
+              <div class="fld"><span class="l">Price</span><div class="seg3"><span>Free</span><span>One price</span><span class="on">Adult and Child</span></div></div>
+              <div class="priceRow">
+                <div class="fld"><span class="l">Adult</span><div class="inp money">$40.00</div></div>
+                <div class="fld"><span class="l">Child</span><div class="inp money">$15.00</div></div>
+              </div>
+              <p class="hint" style="margin-top:-4px">What a family pays, tax included. A child can be $0.00.</p>
+              <div class="fld"><span class="l">GST/HST <button class="mark" type="button" data-ask="10">10</button></span>
+                <div class="two"><div class="radioRow on"><span class="dot"></span><div><div class="t">Taxable</div><div class="h">Includes $4.60 HST on an adult, $1.73 on a child</div></div></div><div class="radioRow"><span class="dot"></span><div><div class="t">Exempt</div><div class="h">No HST</div></div></div></div>
+                <span class="hint">Dinners and event tickets are usually charged tax, even by a non-profit club. Choose Exempt only if your accountant says this one is not.</span>
+              </div>
+              <div class="two">
+                <div class="fld"><span class="l">Hold spots for <button class="mark" type="button" data-ask="7">7</button></span><div class="inp">7 days</div><span class="hint">How long a family has to pay you. Spots go back if you haven’t marked them paid by then, and never after Sign up by.</span></div>
+                <div class="fld"><span class="l">How families pay</span><div class="inp" style="min-height:66px">E-transfer to treasurer@riverdaleball.ca. Put your reference in the message.</div><span class="hint">Families read this after they sign up.</span></div>
+              </div>
+              <div class="fld"><span class="l">Refund policy <button class="mark" type="button" data-ask="4">4</button></span>
+                <div class="roPol"><span>Full refund up to 14 days before an event or a season starts. After that, refunds only if Riverdale Minor Ball cancels.</span><span class="fx">Families also read: “If Riverdale Minor Ball cancels this event, it refunds what you paid.”</span></div>
+                <span class="hint">Your club’s one refund policy. It covers every paid event, registration and sponsorship. <span class="door">Change in Settings</span></span>
+              </div>
+              <p class="hint same-part">Each person is asked for a name and whether they’re an adult or a child. Add your own questions on the event’s page after you add it.</p>
+            </div>
+            <div class="sec same-part"><p class="secH">Also on these schedules</p><p class="hint">Where it’s listed. Who can see it is set by Shown to.</p></div>
+            <div class="fld same-part"><span class="l">About it</span><div class="inp" style="min-height:52px">Dinner, awards and the coaches’ thank-yous.</div><span class="hint">Don’t write a child’s name or health details here.</span></div>
+          </div>
+          <div class="wfoot"><span class="fs"><span>Taking sign-ups, 120 spots</span><span>Adult $40.00, Child $15.00</span></span><button class="btnOut" type="button">Cancel</button><button class="btnLime" type="button">Add event</button></div>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">The open event, after people signed up — ADMIN WINDOW 640, the record window</span> <button class="tag re" type="button" data-note="RESTYLED: the shipped record window (eyebrow Event, Done editing, the Saved pill). Changing the price saves as you go; its foot line says who keeps the old price. Choosing Free is refused while anyone with a price is coming.">RESTYLED</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><span class="wEye">Event</span><h3 class="wtitle">Year-end banquet</h3></div><span class="btnOut">✓ Done editing</span></div>
+          <div class="wbody">
+            <div class="sec nw"><p class="secH">Sign-up · Price</p>
+              <div class="fld"><div class="seg3"><span>Free</span><span>One price</span><span class="on">Adult and Child</span></div></div>
+              <div class="priceRow"><div class="fld"><span class="l">Adult</span><div class="inp money" style="border-color:var(--home-olive)">$45.00</div></div><div class="fld"><span class="l">Child</span><div class="inp money">$15.00</div></div></div>
+              <p class="hint" style="color:var(--home-ink)">38 sign-ups keep the price they signed up at. The new price is for new sign-ups.</p>
+              <p class="hint" style="color:var(--err);font-weight:600">If Free is pressed: 38 people signed up at a price, so this event can’t go back to Free.</p>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;padding:0 22px 14px"><span class="savePill">Saved</span></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">The Sign-up section on a phone — ADMIN WINDOW 390</span> <button class="tag re" type="button" data-note="RESTYLED: the shipped window goes to one column on a phone. The price, hold and how-to-pay fields stack in the same order.">RESTYLED</button></div>
+        <div class="scroll"><div class="frame dimmer" style="padding:12px"><div class="win ph">
+          <div class="whead"><h3 class="wtitle">Add an event</h3><span class="pen">×</span></div>
+          <div class="wbody">
+            <div class="sec nw"><p class="secH">Sign-up</p>
+              <div class="fld same-part"><span class="l">Spots</span><div class="inp">120</div></div>
+              <div class="fld same-part"><span class="l">Sign up by</span><div class="inp">Sat, Jun 19, 2027</div></div>
+              <div class="fld"><span class="l">Price</span><div class="seg3"><span>Free</span><span>One price</span><span class="on">Adult and Child</span></div></div>
+              <div class="fld"><span class="l">Adult</span><div class="inp money">$40.00</div></div>
+              <div class="fld"><span class="l">Child</span><div class="inp money">$15.00</div></div>
+              <div class="radioRow on"><span class="dot"></span><div><div class="t">Taxable</div><div class="h">Includes $4.60 HST on an adult</div></div></div>
+              <div class="fld"><span class="l">Hold spots for</span><div class="inp">7 days</div></div>
+              <div class="fld"><span class="l">How families pay</span><div class="inp" style="min-height:58px">E-transfer to treasurer@riverdaleball.ca…</div></div>
+              <div class="fld"><span class="l">Refund policy</span><div class="roPol"><span>Full refund up to 14 days before…</span></div></div>
+            </div>
+          </div>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">The same section · a club that takes cards — ADMIN WINDOW 640</span> <button class="tag new" type="button" data-note="NEW: for a club whose Payouts are taking payments, Hold spots for and How families pay are replaced by one line. Families pay in full when they sign up (ruling 21). Who pays the processing fee is the club's Payouts choice.">NEW</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="wbody">
+            <div class="sec nw"><p class="secH">Sign-up · after the price and tax</p>
+              <div class="fld"><span class="l">How families pay <button class="mark" type="button" data-ask="3">3</button></span>
+                <div class="roPol"><span>By card or bank debit when they sign up.</span><span class="fx">Families pay the processing fee. That’s your Payouts setting.</span></div>
+              </div>
+              <div class="fld"><span class="l">Refund policy</span><div class="roPol"><span>Full refund up to 14 days before an event or a season starts. After that, refunds only if Riverdale Minor Ball cancels.</span></div></div>
+            </div>
+          </div>
+        </div></div></div>
+        <div class="specHead" style="margin-top:8px"><span class="chrome">The refund policy · someone who isn’t the owner, and the club has none — ADMIN WINDOW 640</span> <button class="tag new" type="button" data-note="NEW: the refund policy is the owner's alone (Club Stage 12a, A1). The registrar can still add the event; its sign-ups stay closed until the owner writes the policy.">NEW</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win"><div class="wbody">
+          <div class="fld"><span class="l">Refund policy <button class="mark" type="button" data-ask="4">4</button></span>
+            <div class="amb">Your club has no refund policy yet. The club owner writes it, then sign-ups for this event can open.</div>
+          </div>
+          <p class="hint">The owner sees a box here to write it instead, saved as the club’s (ruling 23), with “This is your whole club’s refund policy” above it (/legal).</p>
+        </div></div></div></div>
+      </div>
+      <div class="explain">
+        <h3><button class="mark" type="button" data-ask="5">5</button> What changes, and what doesn’t</h3>
+        <ul>
+          <li><b>Same section, same saving.</b> Adding an event saves on Add event. An open event saves as you go, as Part 1 ruled. The round 2 drawing had Cancel · Save. <button class="fl" type="button" data-f="F9">F9</button></li>
+          <li><b>“Free.” leaves the tick’s hint</b> once a club can set a price. A free event reads Free in its price choice.</li>
+          <li><b>Prices for Adult and Child,</b> the two kinds the form already asks. One price means the same for both. <button class="fl" type="button" data-f="F7">F7</button></li>
+          <li><b>A new price or tax setting is for new sign-ups.</b> Each sign-up keeps the price and tax it signed up at (/accounting). Free to paid with sign-ups is allowed, and those already signed up stay free. Paid to free is refused while anyone with a price is coming.</li>
+          <li><b>Hold spots for</b> and <b>How families pay</b> show only for a club that doesn’t take cards. <button class="mark" type="button" data-ask="3">3</button></li>
+          <li><b>The refund policy reads here and is changed in Settings.</b> <button class="mark" type="button" data-ask="4">4</button></li>
+          <li><b>GST/HST</b> shows only to a club registered for it. <button class="mark" type="button" data-ask="10">10</button></li>
+          <li><b>Spots</b> can’t go below the people coming (shipped). Held spots count as coming. Paid sign-ups can’t open without the refund policy, and, for a club that records payments, without How families pay. The event still saves, and the window’s foot says what’s missing.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · REFUND POLICY AND TAX -->
+  <section class="pane" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <h2>The club’s refund policy and its GST/HST registration each get one home in Settings</h2>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p2"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <p>Today the refund policy exists only once Stripe is set up, and GST/HST registration lives only in Sponsorships. A club that records its own payments has neither. <button class="fl" type="button" data-f="F1">F1</button> <button class="fl" type="button" data-f="F2">F2</button> <button class="fl" type="button" data-f="F3">F3</button> <button class="mark" type="button" data-ask="4">4</button> <button class="mark" type="button" data-ask="10">10</button></p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">BEFORE · Settings, from Two-step sign-in down — ADMIN, shipped</span> <button class="tag same" type="button" data-note="UNCHANGED: as shipped. Above these sit the club details, privacy policy and birthday cards. Payouts here is not set up, so it has no record rows and no refund policy.">UNCHANGED</button></div>
+        <div class="scroll"><div class="frame"><div class="adm" style="width:720px">
+          <div class="card same-part"><h3 class="cardH">Two-step sign-in</h3></div>
+          <div class="card same-part"><div class="cardTop"><span class="glyph"></span><h3 class="cardH">Your public site</h3><span class="btnOut">Open Public site</span></div><p class="small">Its logo, colours, type, and whether it is online are set in Public site.</p></div>
+          <div class="card"><div class="cardTop"><span class="wEye">Payouts</span><span class="pill mute">Not set up</span></div>
+            <h3 class="cardH">Let teams pay online</h3>
+            <p class="small" style="font-size:14px;color:var(--home-ink)">Payments go straight to your bank account through Stripe.</p>
+            <dl class="facts"><dt>Processing fee</dt><dd>3.5% + $1.50 by card, 2.5% + $1.00 by bank debit<span class="s">You choose who pays it.</span></dd><dt>Stripe will ask for</dt><dd>Your legal name, a signing officer and your bank account</dd></dl>
+            <span class="btnLime" style="justify-self:start">Set up payouts</span>
+          </div>
+          <div class="card same-part"><h3 class="cardH">Delete organization</h3></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · Settings — ADMIN</span></div>
+        <div class="scroll"><div class="frame"><div class="adm" style="width:720px">
+          <div class="card same-part"><h3 class="cardH">Two-step sign-in</h3></div>
+          <div class="card same-part"><div class="cardTop"><span class="glyph"></span><h3 class="cardH">Your public site</h3><span class="btnOut">Open Public site</span></div></div>
+          <div class="card" style="box-shadow:inset 0 0 0 2px rgba(47,93,138,0.55)"><div class="cardTop"><h3 class="cardH">Refund policy <button class="tag new" type="button" data-note="NEW card, open for editing as the owner sees it: the Payouts card's pencil-and-Saved pattern, a 300-character box, a blank policy refused. There with or without Stripe.">NEW</button></h3><span class="savePill">Saved</span></div>
+            <div class="inp" style="min-height:58px">Full refund up to 14 days before an event or a season starts. After that, refunds only if Riverdale Minor Ball cancels.</div>
+            <span class="hint">One or two sentences. Families, teams and sponsors read it before they pay, for every paid event, registration and sponsorship. A change is for payments made after it. A refund policy is required once you take payments, so it can’t be left blank.</span>
+          </div>
+          <div class="card" style="box-shadow:inset 0 0 0 2px rgba(47,93,138,0.55)"><div class="cardTop"><h3 class="cardH">GST/HST <button class="tag new" type="button" data-note="NEW card for the one registration fact Sponsorships' Invoice details already asks. Invoice details keeps its switch for the same fact. The owner, admins and the treasurer change it.">NEW</button></h3><span class="pen">✎</span></div>
+            <dl class="facts"><dt>Registered</dt><dd>Yes</dd><dt>Number</dt><dd>81234 5678 RT0001</dd></dl>
+            <p class="small">Event tickets and sponsorships can be charged GST/HST. Each one says whether it applies.</p>
+          </div>
+          <div class="card same-part"><div class="cardTop"><span class="wEye">Payouts</span><span class="pill mute">Not set up</span></div><h3 class="cardH">Let teams pay online</h3></div>
+          <div class="card same-part"><h3 class="cardH">Delete organization</h3></div>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="explain">
+      <h3>Why each gets one home</h3>
+      <ul>
+        <li><b>The refund policy is one policy</b> (ruling 23, and its Nov 27 note: it covers every paid event). Today it sits on the payouts record, which only exists with a Stripe account, and only the owner changes it (Club Stage 12a, A1). <button class="fl" type="button" data-f="F1">F1</button> <button class="fl" type="button" data-f="F2">F2</button></li>
+        <li><b>After:</b> its own card in Settings, there with or without Stripe. The Payouts card’s Refund policy row reads the same words, and the “Before you set up payouts” window starts from them, as ruling 23 says, instead of asking afresh. The Payments Terms say owners write it “on the Payouts card”, so the new version changes that line (/legal).</li>
+        <li><b>The words a family saw stay with its sign-up.</b> A later change is for later payments (/legal).</li>
+        <li><b>GST/HST registration is one fact</b>, today asked only in Sponsorships’ Invoice details. A club that sells banquet tickets and has no sponsors would have to open Sponsorships to say it. <button class="fl" type="button" data-f="F3">F3</button></li>
+        <li><b>After:</b> a GST/HST card in Settings, and Invoice details keeps its switch for the same fact. It keeps the day registration took effect. An unregistered club sees “No” there, no tax choice in the event window, and no tax or number on its receipts. <button class="mark" type="button" data-ask="10">10</button></li>
+        <li><b>The rate</b> follows the province the event is held in, which is the club’s own in Part 4 (Ontario’s 13% here). An event in another province waits until /accounting has read that rule.</li>
+        <li><b>Where they sit:</b> after Two-step sign-in and Your public site, before Payouts, so the club’s money rules read together.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3 · SIGNING UP -->
+  <section class="pane" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <h2>A family sees the price, checks every line, then holds its spots or pays</h2>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p3"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <p>The shipped sign-up on the Public site, in the club’s colours. What’s new is the price on the event page and on each person, and a second step, Check your sign-up (ruling 22). The Okafor family signs up 2 adults and 3 children: $125.00, which includes $14.38 HST (rulings 28, 29). <button class="mark" type="button" data-ask="3">3</button> <button class="mark" type="button" data-ask="7">7</button></p>
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">BEFORE · the event page’s box, open · phone 390</span> <button class="tag same" type="button" data-note="UNCHANGED: as shipped. Spots left, the closing day, Sign up.">UNCHANGED</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <div class="cbox"><p class="cbig">34 spots left</p><p class="cline">Sign up by Sat, Jun 19, 2027.</p><button class="cfill" type="button">Sign up</button></div>
+        </div></div></div>
+        <div class="specHead"><span class="chrome">BEFORE · full</span></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <div class="cbox"><p class="cbig">This event is full.</p><p class="cline">Questions? Email the club at info@riverdaleball.ca.</p></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · the event page’s box, open · phone 390</span> <button class="tag re" type="button" data-note="RESTYLED: the price is the decision, so it reads at the box's own weight, between the spots and the closing day. 'Tax included.' shows only when the event is taxed. A free event's box is unchanged.">RESTYLED</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <div class="cbox"><p class="cbig same-part">34 spots left</p><p class="cbig">Adult $40.00, Child $15.00</p><p class="cline">Tax included.</p><p class="cline same-part">Sign up by Sat, Jun 19, 2027.</p><button class="cfill same-part" type="button">Sign up</button></div>
+        </div></div></div>
+        <div class="specHead"><span class="chrome">AFTER · full, a priced event</span> <button class="tag re" type="button" data-note="RESTYLED: ruling 24's Sold out, on a priced event only. A free event keeps 'This event is full.' as shipped, and the help article says both.">RESTYLED</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <div class="cbox"><p class="cbig">Sold out</p><p class="cline same-part">Questions? Email the club at info@riverdaleball.ca.</p></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · the form, person 1 and the foot · phone 390</span> <button class="tag re" type="button" data-note="RESTYLED: the shipped form. Each person's Adult or child shows its price. The shipped keep line is replaced, since a paid sign-up's payment record stays (ask 1). The button goes to the check step instead of signing up. Add another person, Your contact and the club's questions are unchanged between these.">RESTYLED</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <h3 class="ch1 same-part">Sign up — Year-end banquet</h3>
+          <div class="csect">
+            <div class="csectT same-part">Person 1</div>
+            <div class="cfld same-part"><label>First name *</label><div class="cinp">Daniel</div></div>
+            <div class="cfld same-part"><label>Last name *</label><div class="cinp">Okafor</div><span class="chint">For a child, the first letter of the last name is enough.</span></div>
+            <div class="cfld"><label>Adult or child *</label><div class="crad rows"><span><i class="rdot on"></i>Adult $40.00</span><span><i class="rdot"></i>Child $15.00</span></div></div>
+          </div>
+          <button class="csecbtn same-part" type="button">+ Add another person</button>
+          <p class="chint">Riverdale Minor Ball removes the names and answers 90 days after the event, and keeps a record of what you paid.</p>
+          <button class="cfill" type="button">Check your sign-up</button>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · Check your sign-up · a club that records payments · phone 390</span> <button class="tag new" type="button" data-note="NEW: ruling 22's second step. Each line, the total, the tax inside it, who it's from, the hold, the refund policy open with its fixed line, Hold my spots, and the seller line. Change something goes back to the form with everything kept.">NEW</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <span class="cback">← Change something</span>
+          <h3 class="ch1">Check your sign-up</h3>
+          <p class="cmeta">Year-end banquet<br>Sat, Jun 26, 2027, 6:00 p.m.</p>
+          <div class="cchk">
+            <div class="r"><span>Daniel<small>Adult</small></span><span>$40.00</span></div>
+            <div class="r"><span>Ngozi<small>Adult</small></span><span>$40.00</span></div>
+            <div class="r"><span>Ada<small>Child</small></span><span>$15.00</span></div>
+            <div class="r"><span>Tobi<small>Child</small></span><span>$15.00</span></div>
+            <div class="r"><span>Kemi<small>Child</small></span><span>$15.00</span></div>
+            <div class="r tot"><span>Total</span><span>$125.00</span></div>
+            <div class="r tax"><span>Includes $14.38 HST</span><span></span></div>
+          </div>
+          <div class="cchk"><div class="r"><span>Your contact<small>okafor@example.com</small></span><span>Daniel Okafor</span></div></div>
+          <div class="cheld"><b>Your 5 spots are held until Mon, Apr 19</b><span>Pay Riverdale Minor Ball by then. You’ll see how on the next page and in your email.</span></div>
+          <div class="cpol"><span class="t">Refund policy</span><span>Full refund up to 14 days before an event or a season starts. After that, refunds only if Riverdale Minor Ball cancels.</span><span class="fx">If Riverdale Minor Ball cancels this event, it refunds what you paid.</span></div>
+          <button class="cfill" type="button">Hold my spots</button>
+          <p class="csold">Sold by Riverdale Minor Ball. FieldLogicHQ provides this page and is not part of the sale.</p>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · Check your sign-up · a club that takes cards · phone 390</span> <button class="tag new" type="button" data-note="NEW: the same step for a card club. When families pay the processing fee, it is its own line and differs by card or bank debit, so the family picks how before the button. When the club pays it, there is no fee line and both read $125.00.">NEW</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <span class="cback same-part">← Change something</span>
+          <h3 class="ch1 same-part">Check your sign-up</h3>
+          <div class="cchk same-part">
+            <div class="r"><span>2 adults<small>$40.00 each</small></span><span>$80.00</span></div>
+            <div class="r"><span>3 children<small>$15.00 each</small></span><span>$45.00</span></div>
+            <div class="r tax" style="padding-top:8px"><span>Includes $14.38 HST</span><span></span></div>
+          </div>
+          <div style="display:grid;gap:8px">
+            <div class="cpayopt on"><i class="rdot on"></i><span>Card<small>Processing fee $5.88</small></span><b>$130.88</b></div>
+            <div class="cpayopt"><i class="rdot"></i><span>Bank debit<small>Processing fee $4.13</small><small>Up to 5 business days</small></span><b>$129.13</b></div>
+          </div>
+          <div class="cpol same-part"><span class="t">Refund policy</span><span>Full refund up to 14 days before an event or a season starts. After that, refunds only if Riverdale Minor Ball cancels.</span><span class="fx">If Riverdale Minor Ball cancels this event, it refunds what you paid.</span></div>
+          <p class="chint">Riverdale Minor Ball keeps your name, your email address and a record of this payment. The names and answers of the people coming are deleted 90 days after the event.</p>
+          <button class="cfill" type="button">Sign up and pay $130.88</button>
+          <p class="csold same-part">Sold by Riverdale Minor Ball. FieldLogicHQ provides this page and is not part of the sale.</p>
+        </div></div></div>
+      </div>
+      <div class="explain" style="flex:1 1 300px">
+        <h3>The two clubs</h3>
+        <ul>
+          <li><b>A club that records payments</b> (Riverdale today) only offers Hold my spots. The spots count from the press. <button class="mark" type="button" data-ask="7">7</button></li>
+          <li><b>A club that takes cards</b> only offers paying now. That is how ruling 21 reads: “until then” means until the club takes cards (33). <button class="mark" type="button" data-ask="3">3</button></li>
+          <li><b>The card page holds the spots for 30 minutes.</b> If the family leaves without paying, the spots go back and no sign-up is made. There is no reminder email. A payment that lands after the spots are gone is refunded in full by itself, and the payer is emailed. Today’s Payments Terms say we never refund for a club, so the new version must say this one (/legal). Who carries the card costs on that refund is ask 13. <button class="mark" type="button" data-ask="7">7</button> <button class="mark" type="button" data-ask="13">13</button></li>
+          <li><b>Lines.</b> The recording club’s step lists first names, which never leave our page. On the card step they are counts, because the lines are what goes to Stripe (/legal: no names, meals or allergies go there). Both are drawn; I recommend first names on both, with counts sent to Stripe.</li>
+          <li><b>The keep lines</b> on the form and the card step are /legal’s drafts for ask 1. <button class="mark" type="button" data-ask="1">1</button></li>
+          <li><b>A $0.00 total</b> (only free lines) reads Sign up, with no hold and no payment. <button class="mark" type="button" data-ask="6">6</button></li>
+          <li>The round 2 drawing drew lime buttons. These are the club’s own (shipped kit).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · HELD SPOTS -->
+  <section class="pane" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+    <h2>Held spots: what the family is told, what the club marks, and the release</h2>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p4"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <p>Nothing in the product expires a held spot today. House league holds a spot until the club ends it. Only a card page and a bank debit that is still clearing have clocks. <button class="fl" type="button" data-f="F8">F8</button> <button class="mark" type="button" data-ask="7">7</button></p>
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">After Hold my spots · phone 390</span> <button class="tag re" type="button" data-note="RESTYLED: the shipped 'You're signed up' card, saying the spots are held, until when, what to pay, and the club's How to pay words with the reference to quote.">RESTYLED</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <div class="csucc">
+            <span class="csuccI">✓</span>
+            <p class="chint" style="margin:0">Year-end banquet</p>
+            <h3 class="csuccT">Your spots are held</h3>
+            <div class="cref">Your reference: <b>RB-4821</b></div>
+            <p class="cline" style="color:var(--c-text)">5 spots, held until <b>Mon, Apr 19</b>. To pay: <b>$125.00</b>.</p>
+            <div class="cpol" style="text-align:left"><span class="t">How to pay Riverdale Minor Ball</span><span>E-transfer to treasurer@riverdaleball.ca. Put your reference in the message.</span></div>
+            <p class="cline">If Riverdale Minor Ball hasn’t marked it paid by Apr 19, your spots go back. We sent all of this to <b>okafor@example.com</b>.</p>
+            <button class="coutl" type="button">Open your sign-up</button>
+          </div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">The email · the family’s copy (ruling 27)</span> <button class="tag new" type="button" data-note="NEW: stands alone, as /legal's first must-have says. It holds the lines as counts, the total and tax, the hold and How to pay, the refund policy with the fixed line, and the seller. It names no one, as the free email does. The subject follows the shipped 'Label: Event' pattern.">NEW</button></div>
+        <div class="scroll"><div class="mail">
+          <div class="mailHead"><span><b>From:</b> Riverdale Minor Ball via FieldLogicHQ</span><span><b>Reply-To:</b> info@riverdaleball.ca</span><span><b>Subject:</b> Spots held: Year-end banquet</span></div>
+          <div class="mailBand">Riverdale Minor Ball</div>
+          <div class="mailBody">
+            <p><b>This is your copy of your sign-up. Keep it.</b></p>
+            <p>Year-end banquet, Sat, Jun 26, 2027 at 6:00 p.m., Riverdale Legion Hall, 120 King St.</p>
+            <p>2 adults at $40.00: $80.00<br>3 children at $15.00: $45.00<br><b>Total $125.00</b>, which includes $14.38 HST.</p>
+            <p><b>Your 5 spots are held until Mon, Apr 19.</b> How to pay: E-transfer to treasurer@riverdaleball.ca. Put your reference in the message.</p>
+            <p><b>Refund policy:</b> Full refund up to 14 days before an event or a season starts. After that, refunds only if Riverdale Minor Ball cancels. If Riverdale Minor Ball cancels this event, it refunds what you paid.</p>
+            <span class="mailBtn">Your sign-up</span>
+          </div>
+          <div class="mailFoot">Reference RB-4821. Sold by Riverdale Minor Ball, 40 Mill Rd, Riverdale ON. FieldLogicHQ provides this service and is not part of the sale. You get this email because you signed up for this event.</div>
+        </div></div>
+        <div class="specHead" style="margin-top:10px"><span class="chrome">The one release email</span> <button class="tag new" type="button" data-note="NEW: ruling 21's one email when unpaid spots are released. /legal MUST-FIX: no Sign up again button. An invitation to buy again makes it a commercial message, and the sign-up email's only link is Your sign-up. Reply reaches the club because Reply-To is the club's contact (the build confirms it).">NEW</button></div>
+        <div class="scroll"><div class="mail">
+          <div class="mailHead"><span><b>Subject:</b> Spots released: Year-end banquet</span></div>
+          <div class="mailBody">
+            <p>Riverdale Minor Ball hadn’t marked your $125.00 paid by Mon, Apr 19, so your 5 spots went back. Nothing is owed. If you’ve already paid, reply to this email to reach the club.</p>
+            <span class="mailBtn">Your sign-up</span>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <div class="spec">
+      <div class="specHead"><span class="chrome">BEFORE · Who’s coming, the figures — ADMIN, shipped</span> <button class="tag same" type="button" data-note="UNCHANGED: as shipped. Three figures, then the table (Sign-up, People, Signed up, the club's answers) and one Can't come anymore fold.">UNCHANGED</button></div>
+      <div class="scroll"><div class="frame"><div class="adm" style="width:640px"><div class="figs"><div><small>Coming</small><b>86</b></div><div><small>Spots left</small><b>34</b></div><div><small>Sign-ups close</small><b style="font-size:16px">Sat, Jun 19</b></div></div></div></div></div>
+    </div>
+    <div class="spec">
+      <div class="specHead"><span class="chrome">AFTER · Events › Year-end banquet · Who’s coming — ADMIN</span> <button class="tag re" type="button" data-note="RESTYLED: the shipped card. The figures band keeps its three and adds Paid and Held, unpaid. The table gains Amount, Payment and How, with the house-league fee pills. Released is a second fold under Can't come anymore.">RESTYLED</button></div>
+      <div class="scroll"><div class="frame"><div class="adm">
+        <div class="card">
+          <div class="cardTop"><h3 class="cardH">Who’s coming</h3><span class="btnOut">Export ▾</span></div>
+          <div class="figs f5"><div class="same-part"><small>Coming</small><b>86</b></div><div class="same-part"><small>Spots left</small><b>34</b></div><div class="same-part"><small>Sign-ups close</small><b style="font-size:16px">Sat, Jun 19</b></div><div><small>Paid</small><b>$2,140.00</b></div><div><small>Held, unpaid</small><b>$310.00</b></div></div>
+          <table class="atbl">
+            <thead><tr><th>Sign-up</th><th>People</th><th class="money">Amount</th><th>Payment</th><th>How</th><th>Signed up</th><th>Meal</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><b>Daniel Okafor</b><div class="small">Daniel, Ngozi (adults), Ada, Tobi, Kemi (children)</div></td><td>5</td><td class="money">$125.00</td><td><span class="pill hold">Held until Apr 19</span></td><td class="d">—</td><td class="d">Apr 12</td><td>2 Fish, 3 Kids’ pasta</td><td class="d">›</td></tr>
+              <tr><td><b>Priya Shah</b><div class="small">Priya (adult), Maya (child)</div></td><td>2</td><td class="money">$55.00</td><td><span class="pill ok">Paid</span></td><td>E-transfer</td><td class="d">Apr 9</td><td>Chicken, Kids’ pasta</td><td class="d">›</td></tr>
+              <tr><td><b>Marc Tremblay</b><div class="small">Marc (adult)</div></td><td>1</td><td class="money">$40.00</td><td><span class="pill ok">Paid</span></td><td>Cash</td><td class="d">Apr 6</td><td>Chicken</td><td class="d">›</td></tr>
+            </tbody>
+          </table>
+          <div class="fold same-part">▸ Can’t come anymore (2)</div>
+          <div class="fold" style="padding-top:2px">▸ Released (1)</div>
+        </div>
+      </div></div></div>
+    </div>
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · Who’s coming · phone 390 — ADMIN</span> <button class="tag re" type="button" data-note="RESTYLED: the shipped phone card. Figures are rows (the phone rule), Paid and Held, unpaid added. Each sign-up row's caption says its payment.">RESTYLED</button></div>
+        <div class="scroll"><div class="frame" style="width:390px;border-radius:22px;border:1px solid var(--home-line-strong);padding:16px;display:grid;gap:12px">
+          <div class="card" style="padding:14px 16px">
+            <div class="cardTop"><h3 class="cardH">Who’s coming</h3><span class="btnOut">Export ▾</span></div>
+            <div style="display:grid;border:1px solid var(--home-line);border-radius:8px">
+              <div class="prow same-part"><span class="small" style="font-size:14px">Coming</span><b>86</b></div>
+              <div class="prow same-part"><span class="small" style="font-size:14px">Spots left</span><b>34</b></div>
+              <div class="prow same-part"><span class="small" style="font-size:14px">Sign-ups close</span><b>Sat, Jun 19</b></div>
+              <div class="prow"><span class="small" style="font-size:14px">Paid</span><b>$2,140.00</b></div>
+              <div class="prow"><span class="small" style="font-size:14px">Held, unpaid</span><b>$310.00</b></div>
+            </div>
+            <div style="display:grid">
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:8px;align-items:center;padding:10px 2px;min-height:52px"><div><b style="font-size:14px">Daniel Okafor</b><div class="small">5 people, held until Apr 19</div></div><span style="font-size:14px">$125.00</span><span class="small">›</span></div>
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:8px;align-items:center;padding:10px 2px;min-height:52px;border-top:1px solid var(--home-line)"><div><b style="font-size:14px">Priya Shah</b><div class="small">2 people, paid</div></div><span style="font-size:14px">$55.00</span><span class="small">›</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">A held sign-up’s window — ADMIN WINDOW 640</span> <button class="tag re" type="button" data-note="RESTYLED: the shipped sign-up window (one row per person, Contact, Signed up, Reference) gains Amount and Payment, and Mark received, which opens the house league's shipped Mark received window (amount, day, how). Send the link again stays as shipped.">RESTYLED</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><span class="wEye">Sign-up</span><h3 class="wtitle">Daniel Okafor</h3></div><span class="pen">×</span></div>
+          <div class="wbody"><dl class="facts">
+            <dt class="same-part">People</dt><dd class="same-part">Daniel Okafor<span class="s">Adult</span>Ngozi Okafor<span class="s">Adult</span>Ada O.<span class="s">Child</span>Tobi O.<span class="s">Child</span>Kemi O.<span class="s">Child</span></dd>
+            <dt class="same-part">Contact</dt><dd class="same-part">Daniel Okafor<span class="s">okafor@example.com</span></dd>
+            <dt class="same-part">Signed up</dt><dd class="same-part">Mon, Apr 12</dd>
+            <dt>Amount</dt><dd>$125.00<span class="s">Includes $14.38 HST</span></dd>
+            <dt>Payment</dt><dd><span class="pill hold">Held until Mon, Apr 19</span><span class="s">Pays the club directly</span></dd>
+            <dt class="same-part">Reference</dt><dd class="same-part">RB-4821</dd>
+          </dl></div>
+          <div class="wfoot"><button class="btnGhost" type="button" style="margin-right:auto">Take off the list</button><button class="btnOut same-part" type="button">Send the link again</button><button class="btnLime" type="button">Mark received</button></div>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="explain">
+      <h3><button class="mark" type="button" data-ask="7">7</button> The hold, step by step</h3>
+      <ul>
+        <li><b>Counted from the press.</b> Held people count against spots, as paid ones do.</li>
+        <li><b>Until when:</b> the end of the sign-up day plus the club’s days (7 by default), or the end of Sign up by if that comes first, in the club’s time. The Okafors signed up Mon, Apr 12, so they are held through Mon, Apr 19.</li>
+        <li><b>The release.</b> The spots free, and read as ended on Your sign-up and Who’s coming, the moment the hold ends. The one email goes within a few hours, from the job that already runs every six hours.</li>
+        <li><b>Mark received</b> works any time before the release, including the last day. After it, the sign-up sits in the Released fold. Marking it received puts it back if spots remain. If not, the window says to add a spot or refund it by hand. A mistaken Mark received is undone by a visible entry, never deleted.</li>
+        <li><b>A bank debit</b> holds the spots while it clears (up to 5 business days, as house league shows “Clearing”). A failed debit releases them with an email of its own words (/legal).</li>
+        <li><b>Who marks it:</b> ask 2. <button class="mark" type="button" data-ask="2">2</button></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5 · CHANGES -->
+  <section class="pane" id="p5" role="tabpanel" aria-labelledby="t5" hidden>
+    <h2>Changing a sign-up that has money on it</h2>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p5"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <p>Part 3 shipped two doors on Your sign-up. Change your answers lets a person come off while another stays. Can’t come anymore ends the whole sign-up at once. Ruling 25 keeps Can’t come anymore for a held sign-up and gives a paid one “Ask to withdraw”. <button class="mark" type="button" data-ask="6">6</button></p>
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">BEFORE · Your sign-up · phone 390</span> <button class="tag same" type="button" data-note="UNCHANGED: as shipped. One card per person (first names), the reference line, Change your answers and Can't come anymore.">UNCHANGED</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <h3 class="ch1">Your sign-up</h3>
+          <p class="cmeta">Year-end banquet<br>Sat, Jun 26, 6:00 p.m.</p>
+          <p class="chint">Reference: RB-4821. Quote it if you contact the club.</p>
+          <div class="cpcard"><div class="cpcardH">Daniel <span class="cchip">Coming</span></div><div class="ckv"><span>Adult or child</span><span>Adult</span></div></div>
+          <div class="cpcard"><div class="cpcardH">Kemi <span class="cchip">Coming</span></div><div class="ckv"><span>Adult or child</span><span>Child</span></div></div>
+          <div class="cbtns"><span class="clink door44">Change your answers</span><button class="coutl" type="button">Can’t come anymore</button></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · held, after Kemi came off · phone 390</span> <button class="tag re" type="button" data-note="RESTYLED: a held box at the top with what's owed now, the day, and How to pay. Both doors stay. Taking a person off in Change your answers lowers what's owed, since nothing has been paid.">RESTYLED</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <h3 class="ch1 same-part">Your sign-up</h3>
+          <div class="cheld"><b>Held until Mon, Apr 19. To pay: $110.00</b><span>E-transfer to treasurer@riverdaleball.ca. Put RB-4821 in the message.</span></div>
+          <p class="chint same-part">Reference: RB-4821. Quote it if you contact the club.</p>
+          <div class="cpcard same-part"><div class="cpcardH">Daniel <span class="cchip">Coming</span></div></div>
+          <div class="cpcard same-part"><div class="cpcardH">Kemi <span class="cchip no">Not coming</span></div></div>
+          <div class="cbtns same-part"><span class="clink door44">Change your answers</span><button class="coutl" type="button">Can’t come anymore</button></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · paid · phone 390</span> <button class="tag re" type="button" data-note="RESTYLED: a paid box with the receipt. Change your answers changes answers only, and nobody comes off there. Ask to withdraw replaces Can't come anymore (ruling 25).">RESTYLED</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <h3 class="ch1 same-part">Your sign-up</h3>
+          <div class="cpol"><span class="t">Paid</span><span>$125.00 by card on Mon, Apr 12.</span><span class="clink door44">Receipt for event tickets</span></div>
+          <p class="chint same-part">Reference: RB-4821. Quote it if you contact the club.</p>
+          <div class="cpcard same-part"><div class="cpcardH">Daniel <span class="cchip">Coming</span></div></div>
+          <div class="cbtns"><span class="clink door44">Change your answers</span><button class="coutl" type="button">Ask to withdraw</button></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · Ask to withdraw, pressed · phone 390</span> <button class="tag new" type="button" data-note="NEW: replaces the doors in place, as the shipped Can't come anymore ask does. The family ticks who; there is no box to write in (/legal). After sending: ruling 25's line, and the club's answer comes by email.">NEW</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <div class="ckcard">
+            <b style="font-size:16px">Who is withdrawing?</b>
+            <span class="ctick"><span class="cbox"></span>Daniel</span>
+            <span class="ctick"><span class="cbox"></span>Ngozi</span>
+            <span class="ctick"><span class="cbox on">✓</span>Kemi</span>
+            <span class="chint">Riverdale Minor Ball decides under its refund policy: Full refund up to 14 days before an event or a season starts. After that, refunds only if Riverdale Minor Ball cancels.</span>
+            <div class="cbtns"><button class="coutl" type="button">Keep the sign-up</button><button class="cfill" type="button">Ask to withdraw Kemi</button></div>
+          </div>
+          <p class="chint">After: “Asked on Tue, Apr 20. Riverdale Minor Ball decides under its refund policy above.” The club’s answer, yes or no, comes by email.</p>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="explain">
+      <h3><button class="mark" type="button" data-ask="6">6</button> The rule in one line each</h3>
+      <ul>
+        <li><b>Held:</b> both doors as shipped. A person coming off lowers what’s owed. Can’t come anymore ends it all at once and frees the spots (ruling 25).</li>
+        <li><b>Paid:</b> Change your answers changes answers only. Ask to withdraw names one person or everyone. The club answers it, refunds what it decides, and the person comes off. Before the club presses, its window shows what the refund costs it in fees (/legal).</li>
+        <li><b>The money rules</b> (/accounting): each part refund gets its own credit note, dated the day the money left, and the notes add up exactly to the tax. The receipt is reissued for what’s left, and the original is kept. A family’s processing-fee line isn’t refunded on a part withdraw unless the club ticks that it is.</li>
+        <li><b>Adding a person</b> is a new sign-up with its own payment (ruling 25), as shipped (“a person never comes back on”).</li>
+        <li><b>A $0.00 sign-up</b> (a free child on their own) is treated as free: no hold, no receipt, Can’t come anymore at once.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6 · DOORS THAT DELETE -->
+  <section class="pane" id="p6" role="tabpanel" aria-labelledby="t6" hidden>
+    <h2>Every door that deletes a sign-up, once money has moved</h2>
+    <p>Today all four delete: Take off the list clears the people and the contact, Delete this event removes everything with it, the clean-up removes whole sign-ups, and Can’t come anymore clears the answers. A payment and its refunds can’t go with them. <button class="fl" type="button" data-f="F5">F5</button> <button class="mark" type="button" data-ask="8">8</button></p>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>Door</th><th>Today (free)</th><th>A held sign-up</th><th>A paid sign-up</th></tr></thead>
+      <tbody>
+        <tr><td><b>Take off the list</b><br><span class="s">the club, from a sign-up’s window</span></td><td class="s">Asks first, clears the people and contact, no email</td><td>As today. Nothing was paid.</td><td><b>Becomes “Refund and take off the list”.</b> A card or bank payment goes back the way it came, and a recorded one joins the Refund by hand list. The people and answers go, and the payment record stays (tab 8).</td></tr>
+        <tr><td><b>Delete this event</b><br><span class="s">the club</span></td><td class="s">Removes the event and every sign-up</td><td>Refused while anyone is held.</td><td><b>Refused once anyone has paid, even if refunded since:</b> “Money has moved on this event. Cancel it instead.” The books lines name the event and its day.</td></tr>
+        <tr><td><b>The clean-up</b><br><span class="s">90 days after, 30 after a cancel</span></td><td class="s">Removes the whole sign-up and keeps the count</td><td>As today (a held one has ended by then)</td><td>Removes the people and every answer on the same days. Keeps the payment record (tab 8).</td></tr>
+        <tr><td><b>Can’t come anymore</b><br><span class="s">the family</span></td><td class="s">Ends it at once</td><td>As today (ruling 25)</td><td>Not offered: Ask to withdraw instead (ruling 25)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p6"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">BEFORE · Take off the list, asked — QUESTION WINDOW 416, shipped</span> <button class="tag same" type="button" data-note="UNCHANGED: the shipped ask. It sends no email.">UNCHANGED</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win q">
+          <div class="whead"><h3 class="wtitle">Take Aisha’s sign-up off the list?</h3></div>
+          <div class="wbody"><p class="hint" style="margin:0">Aisha, Omar</p></div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnDanger" type="button">Take it off the list</button></div>
+        </div></div></div>
+        <div class="specHead" style="margin-top:8px"><span class="chrome">AFTER · a paid sign-up, a club that takes cards — QUESTION WINDOW 416</span> <button class="tag re" type="button" data-note="RESTYLED: on a paid sign-up the shipped Take off the list becomes Refund and take off the list, and its ask says exactly where the money goes. A payment the club recorded goes onto Refund by hand instead.">RESTYLED</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win q">
+          <div class="whead"><h3 class="wtitle">Refund Aisha’s $55.00 and take the sign-up off the list?</h3></div>
+          <div class="wbody"><p class="hint same-part" style="margin:0">Aisha, Omar</p><p style="margin:0;font-size:14px">$55.00 goes back to the card ending 4242, and Aisha gets one email saying so. The payment and its refund stay in your books under Club events.</p></div>
+          <div class="wfoot"><button class="btnOut same-part" type="button">Keep it</button><button class="btnDanger" type="button">Refund and take off the list</button></div>
+        </div></div></div>
+      </div>
+      <div class="explain">
+        <h3>Why refuse Delete, rather than refund and delete</h3>
+        <ul>
+          <li>A deleted event takes its name and day with it, and the books lines, the receipts and any refunds point at it (ruling 30: each line names the event and its date).</li>
+          <li>Cancel already does what a club means by deleting a paid event: it refunds and tells everyone (tab 7). An event nobody paid for deletes as today.</li>
+          <li><b>Refund and take off sends one email</b> to the contact (/legal MUST-FIX). Today Take off the list sends none, but money going back to a card unannounced reads as an error. <button class="mark" type="button" data-ask="8">8</button></li>
+          <li><b>The refund and its credit note are written before the names go</b> (/accounting). A “marked received” by mistake is undone by a visible entry, never deleted.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · CANCEL AND MOVE -->
+  <section class="pane" id="p7" role="tabpanel" aria-labelledby="t7" hidden>
+    <h2>Cancelling a paid event refunds it and always tells people; moving it tells them too</h2>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p7"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <p>Part 3 shipped a free cancel that asks with the count and emails every sign-up when the club presses (ruling 11). Ruling 26 drew the paid email as a tick. A moved date emails nobody today. <button class="fl" type="button" data-f="F6">F6</button> <button class="mark" type="button" data-ask="9">9</button></p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">BEFORE · Cancel, a free event with sign-ups — QUESTION WINDOW 416, shipped</span> <button class="tag same" type="button" data-note="UNCHANGED: as shipped in Part 3. The day line, the count, and one email to each sign-up at the press. Cancel the event is lime; only Delete is red.">UNCHANGED</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win q">
+          <div class="whead"><div style="flex:1"><h3 class="wtitle">Cancel “Year-end banquet”?</h3><span class="hint">Sat, Jun 26, 2027, 6:00 p.m.</span></div></div>
+          <div class="wbody"><p style="margin:0;font-size:14px">86 people are signed up. Each sign-up gets one email that it’s cancelled.</p></div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnLime" type="button">Cancel the event</button></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · Cancel, a paid event — FORM WINDOW 640 (drawn with every kind of sign-up at once)</span> <button class="tag re" type="button" data-note="RESTYLED: a table can't sit in a question window, so the paid cancel is a form window. It shows who paid and how, what happens to each, and what the fees cost the club. The email is a fixed line, not a tick. The button stays lime, as the shipped cancel's is. A real club has card rows or recorded rows, or both if it started taking cards after sign-ups opened.">RESTYLED</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><h3 class="wtitle">Cancel “Year-end banquet” and refund what was paid?</h3><span class="hint same-part">Sat, Jun 26, 2027, 6:00 p.m.</span></div></div>
+          <div class="wbody">
+            <table class="atbl">
+              <thead><tr><th>Sign-ups</th><th class="money">Paid</th><th>What happens</th></tr></thead>
+              <tbody>
+                <tr><td>18 paid by card or bank</td><td class="money">$1,640.00</td><td>Refunded the way they paid</td></tr>
+                <tr><td>9 paid you directly</td><td class="money">$500.00</td><td>On your Refund by hand list</td></tr>
+                <tr><td>4 held</td><td class="money">—</td><td>Ended, nothing to refund</td></tr>
+              </tbody>
+            </table>
+            <p style="margin:0;font-size:13px;color:var(--home-dim)">Processing fees on these 18 payments aren’t returned to you: $84.40. If families paid the fee, their refund includes it and you still carry it.</p>
+            <p class="same-part" style="margin:0;font-size:14px">Each of the 31 sign-ups gets one email that it’s cancelled and what comes back. <button class="mark" type="button" data-ask="9">9</button></p>
+          </div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnLime" type="button">Cancel and refund $1,640.00</button></div>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">After the cancel · the event page, a club that records payments — ADMIN</span> <button class="tag new" type="button" data-note="NEW: ruling 26's list of payments the club recorded, for it to refund by hand. Each row is marked refunded when it is done, and the event's books lines follow.">NEW</button></div>
+        <div class="scroll"><div class="frame"><div class="adm" style="width:640px">
+          <div class="card"><div class="cardTop"><h3 class="cardH">Refund by hand</h3><span class="small">9 to do, $500.00</span></div>
+            <table class="atbl"><thead><tr><th>Sign-up</th><th class="money">Paid</th><th>How</th><th>Received</th><th></th></tr></thead><tbody>
+              <tr><td><b>Priya Shah</b></td><td class="money">$55.00</td><td>E-transfer</td><td class="d">Apr 10</td><td><span class="btnOut">Mark refunded</span></td></tr>
+              <tr><td><b>Marc Tremblay</b></td><td class="money">$40.00</td><td>Cash</td><td class="d">Apr 7</td><td><span class="btnOut">Mark refunded</span></td></tr>
+            </tbody></table>
+          </div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">Moving a paid event · the open event window — ADMIN WINDOW</span> <button class="tag new" type="button" data-note="NEW: the held save Part 1 ruling 3 promised for a paid event's date. The new day, start time or place waits until the club says to tell people. Undo puts the old value back.">NEW</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win"><div class="wbody">
+          <div class="two"><div class="fld"><span class="l">Day</span><div class="inp" style="border-color:var(--warn)">Sat, Jul 3, 2027</div></div><div class="fld"><span class="l">Time</span><div class="inp">6:00 p.m. to 10:00 p.m.</div></div></div>
+          <div class="amb" style="display:grid;gap:8px"><span><b>40 sign-ups are paid or held.</b> Move it to Sat, Jul 3 and tell them? Each gets one email with the new day.</span><span style="display:flex;gap:8px"><span class="btnOut">Undo</span><span class="btnLime">Move it and tell them</span></span></div>
+        </div></div></div></div>
+      </div>
+    </div>
+    <div class="explain">
+      <h3><button class="mark" type="button" data-ask="9">9</button> Why the email is not a tick</h3>
+      <ul>
+        <li>A free cancel always emails when the club presses (ruling 11). A paid cancel that can be sent silently would be weaker than a free one, and /legal’s must-have 7 is “a club can’t cancel a paid event silently”. So 26’s tick becomes a fixed line.</li>
+        <li><b>Three wordings</b> of the cancel email: paid by card or bank (“refunded to your card”), paid to the club (“Riverdale Minor Ball will refund you”), and held (“nothing is owed”). It goes whatever the day, even after the event (/legal).</li>
+        <li><b>A refund that fails or stays pending</b> moves to Refund by hand by itself. <b>Mark refunded</b> writes the books reversal and the credit note, so a cancelled event doesn’t keep its income and tax collected (/accounting).</li>
+        <li><b>Put it back</b> after refunds: the event comes back with sign-ups open. A refunded sign-up stays ended and gets no email: an invitation to buy again, after the sale ended, is a commercial message (/legal MUST-FIX). The event’s page shows it’s back on.</li>
+        <li><b>Moving:</b> the day, the start time or the place of an event with priced sign-ups (/legal adds the place to 26’s date). It goes to sign-ups still standing. A free event’s move stays silent, as shipped.</li>
+        <li><b>The fixed line after a move.</b> Ruling 26 lets a family ask to withdraw and leaves the refund to the club. /legal’s likeliest complaint is a family who can’t make the new day and is refused. Recommended: the fixed line grows to “If Riverdale Minor Ball cancels or moves this event, it refunds what you paid.”</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8 · WHAT IS KEPT -->
+  <section class="pane" id="p8" role="tabpanel" aria-labelledby="t8" hidden>
+    <h2>A paid sign-up: the people go on Part 3’s clock, and the payment stays with the books</h2>
+    <p>Part 3 ruling 6 removes a whole sign-up 90 days after the event (30 after a cancel), and the club keeps only the count. The round 2 legal review was written before that ruling and assumed names stay. A payment carries a receipt, refunds, possible disputes and the books, so it can’t go on a 90-day clock. <button class="mark" type="button" data-ask="1">1</button></p>
+    <div class="stayGo">
+      <div><h4><span class="no">Removed</span> on Part 3’s days</h4><ul>
+        <li>The names of the people coming, and Adult or Child against each name</li>
+        <li>Every answer: meal, the club’s questions, and health answers</li>
+        <li>The family’s Your sign-up link (it already stops 30 days after the event)</li>
+      </ul></div>
+      <div><h4><span class="yes">Kept</span> with the club’s payment records</h4><ul>
+        <li>The contact who paid: name and email (/accounting: a receipt of $500 or more must name the buyer)</li>
+        <li>The counts and prices by kind (2 adults at $40.00, 3 children at $15.00), the total, and the tax as it was that day: Taxable or Exempt, the rate and the club’s number, frozen on the sign-up so a later change never rewrites a receipt</li>
+        <li>How and when it was paid, and every refund and credit note</li>
+        <li>The receipt, the reference, and the books lines under Club events (which name the event, never a person)</li>
+      </ul></div>
+    </div>
+    <div class="explain">
+      <h3>The published sentence, /legal’s draft (Part 4’s policy version, after the first run on production)</h3>
+      <p style="color:var(--doc-ink)">“When a sign-up was paid for, the name and email address of the person who paid, how many spots were paid for and their prices, and the payment (the amount, how and when it was paid, any refund, and the receipt) stay with the club’s payment records for as long as the organization exists. The names of the people coming and their answers are deleted on the same days as for any other sign-up, and a request to delete them does not remove the payment record. An event that anyone has paid for can’t be deleted; the club cancels it instead.”</p>
+      <ul>
+        <li><b>How long:</b> as long as the club’s organization exists, like its other payment records today, and never less than six years after the event or its last refund (/accounting).</li>
+        <li><b>Built apart:</b> the payment record lives outside the sign-up the clean-up removes, so neither the clean-up nor Take off the list can reach it (/legal).</li>
+        <li><b>Left at the card page:</b> what a family typed before leaving a card page unpaid is deleted within a day.</li>
+        <li>A sign-up held and released, or ended before paying, has no payment and goes on the ordinary clock.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9 · WHO HANDLES THE MONEY -->
+  <section class="pane" id="p9" role="tabpanel" aria-labelledby="t9" hidden>
+    <h2>Who sees and handles an event’s money</h2>
+    <p>The build prompt asks only about a member limited to some team groups. The code shows the wider question. Events doesn’t narrow by team group at all, and a limited member who opens Events can already cancel and delete. The treasurer doesn’t open Events by default. Card payments already have a rule: refunds and recording a payment belong to whoever runs that flow, and the treasurer keeps the books and doesn’t refund (owner, Oct 26). <button class="fl" type="button" data-f="F4">F4</button> <button class="mark" type="button" data-ask="2">2</button></p>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>Person (defaults)</th><th>Sees who paid</th><th>Marks received, refunds, cancels</th><th>Club events in the books</th><th>Writes the refund policy</th><th>GST/HST registration</th></tr></thead>
+      <tbody>
+        <tr><td><b>Owner</b></td><td>Yes</td><td>Yes</td><td>Yes</td><td><b>Yes, alone</b> (A1)</td><td>Yes</td></tr>
+        <tr><td><b>Club admin, league admin, registrar</b><br><span class="s">open Events by default</span></td><td>Yes</td><td>Yes (the desk, as in house league)</td><td>As today’s books rights</td><td>No</td><td>Admins yes</td></tr>
+        <tr><td><b>Treasurer</b><br><span class="s">doesn’t open Events by default</span></td><td>No, unless given Events</td><td>No (keeps the books, doesn’t refund)</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+        <tr><td><b>A member limited to some team groups</b>, given Events</td><td>Yes, as ruled for names (3B)</td><td>Yes: an event belongs to no team group, so nothing narrows it</td><td>As their books rights</td><td>No</td><td>No</td></tr>
+      </tbody>
+    </table></div>
+    <div class="explain">
+      <h3>What the recommendation rests on</h3>
+      <ul>
+        <li>Opening Events is already a grant someone chose to give. Money on an event is the same desk’s work, which is how house league works: its registration desk records payments and refunds.</li>
+        <li>The alternative narrows a limited member to names only, with no money and no cancel. That needs a second permission inside Events, and today nothing in Events reads team groups.</li>
+        <li>The treasurer sees the money where they already look, under Club events in the books. Lines name the event and day, never a person (ruling 30).</li>
+        <li><b>Either way</b> (/legal): every money act records who did it and when, and the words where Events is given to someone name the money it lets them handle.</li>
+        <li><b>/legal leans the other way</b> for the limited member alone: it would let them see who’s coming with a paid or unpaid mark, but not mark, refund or cancel. That is option B. I recommend A, because Events is already a deliberate grant, and B builds a second permission inside a place that has none.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 10 · TERMS AND ORDER -->
+  <section class="pane" id="p10" role="tabpanel" aria-labelledby="t10" hidden>
+    <h2>The order: recorded payments first, then cards, then the terms and the switch</h2>
+    <p>Both ways of paying are ruled (21, 33). The build prompt recommends both in Part 4, with the club’s own recording first. Two things outside the screens stand between that and opening: the Payments Terms, which don’t name event tickets, and our own fee record, which isn’t built. <button class="fl" type="button" data-f="F10">F10</button> <button class="fl" type="button" data-f="F11">F11</button> <button class="mark" type="button" data-ask="3">3</button> <button class="mark" type="button" data-ask="11">11</button> <button class="mark" type="button" data-ask="12">12</button></p>
+    <div class="steps">
+      <div class="step"><span class="n">2</span><div><b>Session 2: the switch, the price, held spots, Mark received, the release, the books heading.</b> Everything on tabs 1–4 for a club that records payments. Off on production behind its own switch.</div></div>
+      <div class="step"><span class="n">3</span><div><b>Session 3: card and bank debit.</b> The card check step, the 30-minute hold, the late-payment refund, disputes, the fee line. Adds an “event” kind to our fee record.</div></div>
+      <div class="step"><span class="n">4</span><div><b>Session 4: money going back.</b> Tabs 5–7: Ask to withdraw, Refund and take off, the cancel window, Refund by hand, the move notice, credit notes and “Receipt for event tickets”.</div></div>
+      <div class="step"><span class="n">5</span><div><b>Session 5: opening.</b> The new Payments Terms in force (with 30 days’ notice first if a club has agreed to today’s version on production that day), the Privacy and Data Terms lines, the help, and our fee record built. Then the one commit that turns the switch on, at your yes.</div></div>
+    </div>
+    <div class="explain">
+      <h3><button class="mark" type="button" data-ask="11">11</button> What the new Payments Terms must carry (/legal)</h3>
+      <ul>
+        <li>Event tickets (and camps) named in what a club may sell. The setting’s scope, refunds, chargebacks and the club-as-seller sentence change with them.</li>
+        <li>The late-payment refund we make ourselves. Today’s terms say we never refund for a club.</li>
+        <li><b>A card-priced event is refused until the club has agreed to that version</b> (MUST). Otherwise it sells outside what the club agreed to. A club that only records payments agrees to nothing new.</li>
+      </ul>
+    </div>
+    <div class="explain">
+      <h3><button class="mark" type="button" data-ask="12">12</button> Our fee record: its own item, and wider than events (/accounting)</h3>
+      <p>Each card or bank payment stores our fee’s amount only. The province, the rate and the tax inside our fee aren’t stored anywhere, and there is no credit record for a returned debit. Your Nov 22 rulings put that before online payments switch on, and they switched on in production on Nov 24. Nothing is wrong yet: production had no payout account on Nov 27, and no payment can be taken without one (to be counted again). <b>It must be built before the first club connects payouts on production, for every kind of online payment</b> (house league, tournament teams and sponsorships are open now), not only paid events. Part 4 adds an “event” kind to it. Until it exists, the control is you holding the first real club’s connection. <button class="fl" type="button" data-f="F11">F11</button></p>
+    </div>
+  </section>
+
+  <!-- 11 · ASKS -->
+  <section class="pane" id="p11" role="tabpanel" aria-labelledby="t11" hidden>
+    <h2>Your asks</h2>
+    <p>The 11 points the build prompt left open, in its order, plus our own fee record (12), which is its own item, and one /accounting found (13). /legal and /accounting reviewed every ask, and their must-fixes are already in the recommendations. Each says what changes for a family, the club owner and whoever runs Events. The first answer is my recommendation and is selected. Change any you disagree with, add a note, then press Build the summary and paste it into the chat. Your picks are kept in this browser only.</p>
+    <div id="asks" style="display:grid;gap:14px"></div>
+    <div class="ask">
+      <h3>Paste-back</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btnDoc primary" id="build" type="button">Build the summary</button><button class="btnDoc" id="copy" type="button">Copy</button></div>
+      <pre class="out" id="out">Press Build the summary.</pre>
+    </div>
+  </section>
+</div>
+
+<dialog class="note" id="note"><h3 id="noteT"></h3><div id="noteB"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btnDoc" id="noteGo" type="button" hidden>Go to the ask</button><button class="btnDoc primary" id="noteX" type="button">Close</button></div></dialog>
+
+<script>
+(function(){
+var LAST = "p11";
+var KEY = "br-stage5-p4-session1-v1";
+var TITLE = "Board Ready Stage 5 Part 4, Session 1 drawings (Nov 30, 2026)";
+var ASKS = [
+  { n:1, t:"How long a paid sign-up is kept",
+    why:"Part 3 ruling 6 removes a whole sign-up 90 days after the event (30 after a cancel). The round 2 legal review was older than that and assumed names stay. A paid sign-up carries a receipt, refunds, possible disputes and books lines. Tab 8.",
+    o:["The people’s names and every answer, health included, go on Part 3’s days. The contact who paid (name, email), the counts and prices, the tax as it was that day, how and when paid, refunds, credit notes and the receipt stay with the club’s payment records, apart from the sign-up, for as long as the organization exists (never less than six years), like ruling 45 for team sign-ups. A deletion request removes names and answers, not the payment record. Abandoned card-page details go within a day. Published in Part 4’s policy version after the first run on production, in /legal’s drafted words (tab 8)",
+       "Keep the whole paid sign-up, names and answers included, while the club exists (except health answers)",
+       "Remove the payer too on the 90-day clock, and keep only amounts and counts"],
+    ch:["Their family’s names and answers go on the same days as a free sign-up. The payment stays with the club.","Nothing to do.","Can still find who paid, and refund them, after the 90 days."] },
+  { n:2, t:"Who handles an event’s money",
+    why:"Asked as “members limited to some team groups: do they see event money?”, but the code shows a wider question. Events doesn’t narrow by team group at all, and the treasurer doesn’t open Events by default. Card payments already have a rule (owner, Oct 26): refunds and recording belong to whoever runs the flow, and the treasurer keeps the books and doesn’t refund. Tab 9.",
+    o:["Event money follows Events, as house league’s desk does. Whoever opens Events sees who paid, marks received, refunds and cancels. A member limited to some team groups is treated as 3B ruled for names, since an event belongs to no team group. The treasurer sees the money under Club events in the books and isn’t given Events by default. Every money act records who and when, and giving someone Events names the money it lets them handle",
+       "As A, but a limited member sees who’s coming with a paid or unpaid mark, and can’t mark, refund or cancel a paid event (/legal’s lean)",
+       "Marking received and refunding need Events and the club’s Accounting"],
+    ch:["Nothing changes.","Decides who gets Events, as today.","Runs the event’s money from its own page."] },
+  { n:3, t:"Card payment, and the order of building",
+    why:"Both ways of paying are ruled (21, 33). The build prompt recommended both in Part 4, the club’s own recording first. Ruling 21’s “until then” is read as until the club takes cards. Tabs 3 and 10.",
+    o:["Both in Part 4: Session 2 builds recorded payments with held spots, Session 3 builds card and bank debit. A club that takes cards offers only paying at sign-up. A club that doesn’t offers only Hold my spots. When families pay the processing fee, the check step has them pick card or bank debit, each with its own total. The paid-events switch opens both together in Session 5",
+       "Recorded payments only in Part 4. Cards come later, in their own part",
+       "As A, but a card club also offers Hold my spots and paying the club directly"],
+    ch:["Pays by card or bank debit, or holds spots and pays the club.","Nothing new to set up.","Gets paid events for both kinds of club at once."] },
+  { n:4, t:"The refund policy’s home, and who writes it",
+    why:"The policy lives on the payouts record, which can’t exist without a Stripe account. Only the owner may change it (Club Stage 12a, A1). Ruling 23 has the event window ask for it, and the window is used by registrars and admins. Tabs 1 and 2.",
+    o:["One club policy, stored apart from Stripe, with its own card in Settings that the owner changes, there with or without payouts. The Payouts card shows the same words. The event window shows it read-only with “Change in Settings”, and says before saving that the policy is the whole club’s. The words a family saw stay with its sign-up, and a later change is for later sign-ups. When the club has none, the owner writes it right in the window (ruling 23), and anyone else reads “The club owner writes it, then this event’s sign-ups can open.” The event still saves",
+       "As A, but anyone who opens Events may write the first policy in the window. After that, only the owner changes it",
+       "As A, but the policy stays on the Payouts card, which shows a Refund policy row before payouts are set up"],
+    ch:["Reads the same one policy everywhere the club takes money.","Writes the policy once, in Settings or in the window.","Reads the policy in the window, and asks the owner for it if it’s missing."] },
+  { n:5, t:"The price section in today’s window",
+    why:"The round 2 drawing had Cancel · Save, but the shipped window saves as you go. Kinds of person are fixed at Adult or Child. Nothing covered a price changed after sign-ups, free to paid, paid to free, or the layout beside Spots and Sign up by. Tab 1.",
+    o:["As drawn: Free, One price, or Adult and Child (the two kinds the form asks; no other kinds in Part 4; $0.00 allowed). It saves as the window already does. A price or tax change is for new sign-ups only, and every sign-up keeps the price and tax it signed up at. Free to paid with sign-ups is allowed, and those signed up stay free. Paid to free is refused while anyone with a price is coming. Spots and Sign up by as shipped, then the price, tax, Hold spots for and How to pay (a club that records payments), and the refund policy. Paid sign-ups can’t open without the policy and How to pay. “Free.” leaves the tick’s hint",
+       "As A, but the club names its own kinds (Member, Guest) in place of Adult and Child",
+       "As A, but no price change at all once anyone has signed up"],
+    ch:["Sees one price per person, tax included.","Nothing.","Sets the price in the same section as the spots, and can change it later for new sign-ups."] },
+  { n:6, t:"Changing a sign-up with money on it",
+    why:"Part 3 shipped Change your answers (a person can come off) and Can’t come anymore. Ruling 25 gives a paid sign-up Ask to withdraw and keeps Can’t come anymore for a held one. It doesn’t say whether a held amount drops, what Change your answers does on a paid one, or what a $0.00 sign-up is. Tab 5.",
+    o:["Held: both doors as shipped, and a person coming off lowers what’s owed. Paid: Change your answers changes answers only, and Ask to withdraw lets the family tick one person or everyone, with no box to write in. The club sees its fee cost before it refunds, decides, and its answer is emailed. Each part refund gets its own credit note, the receipt is reissued for what’s left, and a family’s processing-fee line comes back only if the club ticks it. A sign-up totalling $0.00 is treated as free",
+       "As A, but Ask to withdraw is for the whole sign-up only",
+       "As A, but a paid family can take a person off in Change your answers, which sends the club the same ask"],
+    ch:["Can drop a person from a held sign-up at once, or ask about a paid one.","Nothing.","Answers withdraw asks per person."] },
+  { n:7, t:"Held spots",
+    why:"Nothing expires a held spot today. Ruling 21 sets the days and one email, but not when the release runs, the last day, an abandoned card page, or a bank debit still clearing. Tabs 3 and 4.",
+    o:["Counted from the press. Held until the end of the sign-up day plus the club’s days, or the end of Sign up by if that’s sooner, in the club’s time. The spots free, and read as ended, the moment the hold ends. The one email goes within a few hours, with no Sign up again (/legal MUST-FIX). Mark received works up to then. After it, Mark received puts the sign-up back only if spots remain. A card page holds the spots 30 minutes, with no reminder email if left. A late payment is refunded in full by itself and the payer is emailed (the new Payments Terms must allow it, /legal MUST-FIX). A clearing bank debit holds the spots, and a failed one releases them with its own email",
+       "As A, but the club can also give a family more days (“Hold 7 more days”), never past Sign up by",
+       "No automatic release: held spots stay until the club takes them off"],
+    ch:["Knows exactly when the spots go back.","Nothing.","Marks payments received before the day shown; a late one is still possible."] },
+  { n:8, t:"Doors that delete, once money has moved",
+    why:"Take off the list, Delete this event, the clean-up and Can’t come anymore all delete today. Tab 6.",
+    o:["Take off the list: as today on a held sign-up. On a paid one it becomes “Refund and take off the list” (card and bank back the way they came, recorded payments onto Refund by hand, one email to the contact, /legal MUST-FIX), with the refund and credit note written before the names go, and the payment record stays. Delete this event is refused once anyone is held or has paid, even if refunded since (“Cancel it instead”). A mistaken Mark received is undone by a visible entry, never deleted. The clean-up as ask 1. Can’t come anymore as ruling 25",
+       "As A, but Delete is allowed once every payment has been refunded"],
+    ch:["Is told when the club refunds and takes them off.","Nothing.","Can’t lose a payment record by deleting."] },
+  { n:9, t:"Cancelling and moving a paid event",
+    why:"A free cancel always emails at the press (ruling 11). Ruling 26 drew the paid email as a tick, and /legal’s must-have 7 says a club can’t cancel a paid event silently. A moved date emails nobody today, and /legal adds the place. Tab 7.",
+    o:["Cancel shows who paid and how, and what the fees cost the club. It refunds card and bank the way they came (a failed or pending refund moves to Refund by hand by itself), puts recorded payments on Refund by hand (each Mark refunded writes the books reversal and credit note), ends held ones, and always sends the email, in three wordings, whatever the day (a fixed line, not a tick). Put it back reopens sign-ups, and refunded ones stay ended with no email (/legal MUST-FIX). A new day, start time or place on an event with priced sign-ups waits for “Move it and tell them”, and the notice goes to standing sign-ups. The fixed refund line grows to “If {club} cancels or moves this event, it refunds what you paid.” A free event’s move stays silent, as shipped",
+       "As A, but the fixed line stays as ruled (cancel only), and after a move the refund is the club’s call (ruling 26 as written)",
+       "As A, but keep ruling 26’s tick (ticked by default, can be unticked; /legal’s must-have 7 says no)"],
+    ch:["Is always told when a paid event is off or moved, and what comes back.","Nothing.","Cancels in one window, and refunds by hand from one list."] },
+  { n:10, t:"The event’s tax setting",
+    why:"GST/HST registration and number are stored only in Sponsorships’ Invoice details. Ruling 28 shows the tax choice only to a registered club. Tab 2.",
+    o:["One fact, “Registered for GST/HST” with its number, given a card in Settings. Sponsorships’ Invoice details keeps its switch for the same fact. Only a registered club sees Taxable or Exempt in the event window (default by kind, with the two hints). An unregistered club sees no tax choice, and its receipts carry no tax or number. Registration keeps the day it took effect. The rate follows the event’s province, which is the club’s own in Part 4: an event in another province waits until /accounting has read that rule",
+       "Leave it in Sponsorships only: an events-only club opens Sponsorships to say it",
+       "The event window asks for it the first time a price is set"],
+    ch:["Sees “Includes $14.38 HST” only when the club charges it.","Says once, in Settings, whether the club is registered.","Picks Taxable or Exempt only if the club is registered."] },
+  { n:11, t:"The Payments Terms version",
+    why:"The Payments Terms (Nov 28) name registrations, programs, team fees, tournament entries and sponsorships, not event tickets. Every new version asks connected clubs to agree again. Tab 10.",
+    o:["/legal writes one new version naming event tickets and camps, so camps need no third version. The Privacy and Data Terms lines go in the same notice round. It is in force before Session 5 opens paid events, with 30 days’ email notice first if any club is connected on production that day. A connected club meets the shipped “Read and agree”, and its other payments stay on meanwhile, but its card-priced events are refused until it has agreed to that version (/legal MUST). The version also covers the late-payment refund we make ourselves and the club-as-seller sentence. A club that only records payments agrees to nothing new",
+       "As A, but event tickets only (camps get their own version later)"],
+    ch:["Nothing.","Reads and agrees to the new terms once, if connected.","Nothing."] },
+  { n:12, t:"Our own fee record (its own item, not Part 4)",
+    why:"Each online payment stores our fee’s amount only. The province, the rate, the tax inside it and a returned debit’s credit aren’t stored. Your Nov 22 rulings put that before online payments switch on, and they have been on in production since Nov 24. /accounting checked: production had no payout account on Nov 27, so no fee has been taken and nothing is wrong yet, but nothing in the product stops a club connecting and a family paying the same day. Tab 10.",
+    o:["Built as its own item under Club Stage 12, before the first club connects payouts on production, for every kind of online payment (house league, tournament teams and sponsorships, which are open now). Paid events never open before it, and Part 4 adds only an “event” kind. Until it exists, you hold the first real club’s connection",
+       "Built before paid events open, and the other online payments take their chances meanwhile",
+       "Built inside Part 4, Session 3"],
+    ch:["Nothing.","Its first payout connection waits for this, if it comes first.","Nothing visible."] },
+  { n:13, t:"Our fee when we refund a late payment ourselves",
+    why:"Found by /accounting. When a card payment lands after the 30-minute hold is gone, we refund it by ourselves (ask 7). Stripe keeps its own fee on a refund, and the refund comes out of the club’s account, so by default the club carries a cost it didn’t cause. Whether we return our part is a pricing call, which /strategy records.",
+    o:["Return FieldLogicHQ’s own fee on that refund, since the failure is our hold’s. The club still carries Stripe’s cost. It needs the credit record from ask 12 and a Payments Terms sentence",
+       "Keep our fee: the club carries the whole cost, as with any refund"],
+    ch:["Gets every cent back either way.","Loses less on a refund it didn’t cause.","Nothing to do."] }
+];
+var NOTES = {};
+var FINDINGS = {
+  F1:["F1 · The refund policy can’t exist without Stripe", "What the code does: the policy is a column on the club’s payouts record, and that record can’t be saved without a Stripe account. The Payouts card shows no record rows until payouts are set up.", "What it means: a club that only records payments (ruling 33) has nowhere to keep the policy ruling 23 requires. Session 2 stores it apart from Stripe (ask 4)."],
+  F2:["F2 · The refund policy is the owner’s alone", "Club Stage 12a, A1: only the owner connects payouts and changes who pays the fee and the refund policy. The event window is used by admins, the league admin and the registrar.", "What this drawing does: the window reads the policy, and only the owner writes it there (ask 4)."],
+  F3:["F3 · GST/HST registration lives only in Sponsorships", "What the code does: “Registered for GST/HST” and the number are saved with the sponsorship settings, and edited in Sponsorships’ Invoice details (owner, admins, treasurer). Nothing else in the product asks.", "What this drawing does: one fact with a Settings card; Invoice details keeps its switch (ask 10)."],
+  F4:["F4 · Events doesn’t narrow by team group, and the treasurer doesn’t open it", "What the code does: anyone who opens Events sees every event and its full Who’s coming, and can take off, cancel and delete; a member’s team-group limit isn’t read there. Events opens for admins, the league admin and the registrar by default, not the treasurer.", "What this drawing does: puts the money question to you as who runs it, not only who sees it (ask 2)."],
+  F5:["F5 · Every club door deletes", "What the code does: Take off the list clears the people and contact; Delete this event removes the event and every sign-up; the clean-up removes whole sign-ups; Can’t come anymore clears the answers.", "What this drawing does: tab 6 and ask 8."],
+  F6:["F6 · A moved date emails nobody", "What the code does: changing an event’s day or place sends nothing. A free cancel emails every sign-up at the press.", "What this drawing does: a held save for a paid event (Part 1 ruling 3 promised it), and a cancel email that always goes (ask 9)."],
+  F7:["F7 · Kinds of person are fixed", "What the code does: every person on an event sign-up is Adult or Child; a club can’t add kinds.", "What this drawing does: prices for Adult and Child only (ask 5)."],
+  F8:["F8 · Nothing expires a held spot", "What the code does: house league holds a spot until the club ends it, paid or not. The only clocks are a card page that expires and a bank debit that may take up to 5 business days.", "What this drawing does: ask 7’s hold and release."],
+  F9:["F9 · The window saves as you go", "Part 1 ruling 3: each change saves as you go; a held save that asks first arrives with a paid event’s date. The round 2 drawing drew Cancel · Save.", "What this drawing does: keeps the shipped saving, and draws the one held save (tab 7)."],
+  F10:["F10 · The Payments Terms don’t name a ticket", "The version in force (Nov 28) lists registrations, programs, team fees, tournament entries and sponsorships. The Nov 27 idea of covering tickets in the sponsorship version is overtaken: it published without them.", "What is owed: a new version before Session 5 (ask 11)."],
+  F11:["F11 · Our fee record isn’t built", "Each online payment stores our fee’s amount only, not the province, rate or tax inside it.", "Ask 12: its own item."]
+};
+ASKS.forEach(function(a){ NOTES[a.n] = a.why; });
+var S = { pick:{}, note:{}, tab:"p1", seg:{} };
+try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); if (got && typeof got === "object") S = Object.assign(S, got); } } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+var host = document.getElementById("asks");
+function pickOf(a){ return S.pick[a.n] != null ? S.pick[a.n] : 0; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+ASKS.forEach(function(a){
+  var box = document.createElement("div"); box.className = "ask"; box.id = "ask" + a.n;
+  var h = "<h3><span class=\"mark\" aria-hidden=\"true\" style=\"cursor:default\">" + a.n + "</span>" + esc(a.t) + "</h3><p class=\"why\">" + esc(a.why) + "</p>";
+  h += "<div class=\"askCh\"><div><b>A family</b>" + esc(a.ch[0]) + "</div><div><b>The club owner</b>" + esc(a.ch[1]) + "</div><div><b>Whoever runs Events</b>" + esc(a.ch[2]) + "</div></div>";
+  a.o.forEach(function(o, i){
+    var id = "a" + a.n + "o" + i;
+    h += "<label class=\"opt\" for=\"" + id + "\"><input type=\"radio\" name=\"a" + a.n + "\" id=\"" + id + "\" value=\"" + i + "\"><span><b>" + String.fromCharCode(65 + i) + ".</b> " + esc(o) + (i === 0 ? "<span class=\"rec\">RECOMMENDED</span>" : "") + "</span></label>";
+  });
+  h += "<label for=\"n" + a.n + "\" style=\"font-size:12px;color:var(--doc-soft)\">Note</label><textarea id=\"n" + a.n + "\"></textarea>";
+  box.innerHTML = h; host.appendChild(box);
+  var r = document.getElementById("a" + a.n + "o" + pickOf(a)); if (r) r.checked = true;
+  var ta = document.getElementById("n" + a.n); ta.value = S.note[a.n] || "";
+  box.addEventListener("change", function(ev){ if (ev.target.name === "a" + a.n) { S.pick[a.n] = Number(ev.target.value); save(); } });
+  ta.addEventListener("input", function(){ S.note[a.n] = ta.value; save(); });
+});
+
+function build(){
+  var L = [TITLE, ""];
+  ASKS.forEach(function(a){
+    var p = pickOf(a);
+    L.push(a.n + String.fromCharCode(65 + p) + " · " + a.t + ": " + a.o[p] + (p === 0 ? " (recommended)" : ""));
+    var n = (S.note[a.n] || "").trim(); if (n) L.push("   note: " + n);
+  });
+  L.push(""); L.push("Short form: " + ASKS.map(function(a){ return a.n + String.fromCharCode(65 + pickOf(a)); }).join(" · "));
+  document.getElementById("out").textContent = L.join("\n");
+}
+document.getElementById("build").addEventListener("click", build);
+document.getElementById("copy").addEventListener("click", function(){
+  build(); var txt = document.getElementById("out").textContent; var btn = this;
+  function sel(){ var r = document.createRange(); r.selectNodeContents(document.getElementById("out")); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press Ctrl+C"; }
+  try { navigator.clipboard.writeText(txt).then(function(){ btn.textContent = "Copied"; }, sel); } catch (e) { sel(); }
+});
+
+var tabs = Array.prototype.slice.call(document.querySelectorAll("nav.tabs button"));
+function show(id){
+  tabs.forEach(function(b){ var on = b.getAttribute("data-pane") === id; b.setAttribute("aria-selected", on ? "true" : "false"); document.getElementById(b.getAttribute("data-pane")).hidden = !on; });
+  S.tab = id; save();
+}
+tabs.forEach(function(b){ b.addEventListener("click", function(){ show(b.getAttribute("data-pane")); }); });
+show(S.tab && document.getElementById(S.tab) ? S.tab : "p1");
+
+Array.prototype.forEach.call(document.querySelectorAll(".seg"), function(seg){
+  var pane = document.getElementById(seg.getAttribute("data-seg"));
+  function set(v){ Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-v") === v ? "true" : "false"); }); pane.classList.toggle("diffs", v === "diff"); S.seg[seg.getAttribute("data-seg")] = v; save(); }
+  seg.addEventListener("click", function(ev){ var b = ev.target.closest("button"); if (b) set(b.getAttribute("data-v")); });
+  set(S.seg[seg.getAttribute("data-seg")] || "all");
+});
+
+var dlg = document.getElementById("note"), goBtn = document.getElementById("noteGo"), goTo = null;
+function open(title, paras, ask){
+  document.getElementById("noteT").textContent = title;
+  var b = document.getElementById("noteB"); b.innerHTML = "";
+  paras.forEach(function(t){ var p = document.createElement("p"); p.textContent = t; b.appendChild(p); });
+  goTo = ask || null; goBtn.hidden = !ask;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+}
+document.getElementById("noteX").addEventListener("click", function(){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); });
+goBtn.addEventListener("click", function(){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); show(LAST); var el = document.getElementById("ask" + goTo); if (el) el.scrollIntoView({ block: "start" }); });
+document.addEventListener("click", function(ev){
+  var m = ev.target.closest(".mark[data-ask]");
+  if (m) { var n = Number(m.getAttribute("data-ask")); var a = ASKS.filter(function(x){ return x.n === n; })[0]; if (a) open("Ask " + n + " · " + a.t, [a.why, "Recommended: " + a.o[0] + "."], n); return; }
+  var f = ev.target.closest(".fl[data-f]");
+  if (f) { var F = FINDINGS[f.getAttribute("data-f")]; if (F) open(F[0], [F[1], F[2]], null); return; }
+  var t = ev.target.closest("[data-note]");
+  if (t) { ev.preventDefault(); open(t.textContent.trim(), [t.getAttribute("data-note")], null); }
+});
+})();
+</script>

@@ -1,0 +1,291 @@
+# Board Ready · Stage 5 (Club events) · Part 4: paid events
+
+> **Written 2026-11-30** (owner: "yes, write the build prompt with the separate switch"). Run it in a fresh `/clear` chat:
+> *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P4_BUILD_PROMPT.md`, Session 1."*
+> **Five sessions, each a new chat.** Session 1 draws what the round 2 drawing leaves open and gets it ruled; it builds
+> nothing. Session 2 builds the switch, the price and the held-spot path (the club records payment). Session 3 builds card
+> and bank payment. Session 4 builds money going back (cancel, withdraw, refunds) and the receipt. Session 5 opens it.
+> Session 1 may merge or re-order 2–5 by ruling; until it does, keep them apart.
+> Plan of record: `BOARD_READY_PLAN.md` §5 Stage 5. **The plan beats this prompt; the code beats the plan.** Where either
+> happens, say so.
+> Model: Opus (money, a public form, migrations, payment code that is live on production).
+
+## What a club gets
+
+- **A price on an event:** one price, or one for each kind of person ("Adult $40.00", "Child $15.00"), tax included, with
+  the club's refund policy, and for a GST/HST-registered club the event's tax choice.
+- **A family** fills in who's coming, checks every line and the refund policy, then pays by card or bank debit (a club that
+  takes them) or has its spots held for a set number of days while it pays the club directly. Full reads "Sold out".
+- **The family's copy:** a confirmation email that stands alone, Your sign-up showing paid or held, a receipt, and "Ask to
+  withdraw".
+- **The club** sees who paid and who is held, marks direct payments received, cancels in one window that tells people and
+  refunds them, and finds the money under a new books heading, Club events.
+
+## The switch (ruled 2026-11-30)
+
+**Paid events have their own switch, separate from Events.** The free events release must be able to go whenever the
+other unfinished work on `dev` is ready, with paid events off on production.
+
+Build it first in Session 2. The shape this prompt proposes (a build choice; say so if the code argues otherwise):
+`paidEventsOpen()` = `eventsOpen()` **and** (a constant, `false` · or the local dev server on the dev database · or a unit
+test's seam). Copy the shape of `lib/events-open.ts` (`eventsOpenOnThisServer`) and `lib/sponsorships-open.ts`.
+**No date clause**: it opens by one reviewed commit in Session 5, never by itself. Staging stays closed (it runs a
+production build on the dev database).
+
+While it is closed:
+- No price, tax or refund-policy control appears; the window and every free sign-up behave exactly as before Part 4.
+- **A priced event refuses sign-up. It never falls back to free.** Hold this in the database as well as the code: staging
+  and older code share the dev database, and today's place function knows no price.
+- No paid route answers, no pay, refund or withdraw door renders, no paid help shows, and no club sees the Club events
+  books heading (a heading seeded by migration shows to clubs whatever the code says, so gate where it is offered).
+- A guard test holds every door, the way `tests/unit/events-switch-guard.test.ts` does. Do not copy its date-dependent
+  skip.
+
+**What the switch does not do, said out loud:** Part 4's code and database changes still travel with the next release.
+So (a) every Part 4 migration joins the production steps and is applied **before** whatever release carries the code, the
+free events release included; and (b) any change to payment code that is live today (club team pay, house league,
+sponsorship, the webhook, refunds, disputes) ships switch or no switch, and must be safe and tested for those on its own.
+Give (a) and (b) to `/release` in every session's handoff.
+
+## Start conditions (check again; read 2026-11-30)
+
+1. Read `BOARD_READY_PLAN.md` §5 Stage 5: round 2 (rulings 20–33), round 3 (for what Part 5 will lean on), "Before the
+   build, RULED 2026-11-27", Part 1's rulings, every Part 3 block (rulings 5, 6 and 11, and the 3B and 4 closes).
+2. **Uncommitted work on Part 4's own screens** sat on `dev` when this was written: `EventWindow.tsx`,
+   `FieldTimeBlock.tsx`, `ListingBlock.tsx`, `ClubEventSignupForm.tsx`, `ClubEventSignupScreen.tsx`,
+   `YourEventSignup.tsx`, `ClubEventSignup.module.css` and `board-ready-stage5-p3-signup.test.ts`. Session 1 can draw
+   beside it. **Session 2 does not start on those files until they are committed**; if they still aren't, stop and ask.
+3. Latest migration seen: 575 (another session's, uncommitted). Take the next free number at build time.
+4. Free events (Parts 1–3) are on `dev`, unreleased. Production order there already includes 556, 562, 565, 568, 569.
+
+## The source of truth
+
+- Drawing: https://claude.ai/artifact/AZ7sSezJQzbStt7zCiJ2CA, source `BOARD_READY_STAGE5_PAID_EVENTS_DRAWINGS.html`
+  (its findings F1–F7 included).
+- `docs/agents/legal/BOARD_READY_STAGE5_PAID_EVENTS_REVIEW.md` and
+  `docs/agents/accounting/BOARD_READY_STAGE5_PAID_EVENTS_REVIEW.md`.
+- **The drawing is older than the shipped product** (drawn 2026-11-25, before Parts 1–3 were built). Where it and a
+  shipped screen or a later ruling differ, draw the difference in Session 1 and get it ruled.
+
+## The rulings this part holds (add nothing to them; the plan's words win)
+
+Round 2, all as recommended, 2026-11-25:
+20 any event can have a price, one or per kind of person · 21 first come, nobody approves; a card club is paid in full at
+sign-up, otherwise spots are held (7 days by default, never past the closing day), the club marks it received, unpaid
+spots are released with one email · 22 a "Check your sign-up" step: lines, fee, total, refund policy with its fixed line,
+"Sign up and pay $X" or "Hold my spots", "Sold by {club}…" · 23 the club's one refund policy, asked for in the event
+window and saved as the club's; paid sign-ups can't open without it · 24 "Sold out", no waitlist · 25 a paid sign-up asks
+to withdraw (the club decides); adding a person is a new sign-up and payment; a held unpaid one can end at once · 26
+cancel shows who paid, with a ticked "Tell the people signed up" email, refunds card and bank payments the way they came
+and lists direct payments to refund by hand; a date move sends the same kind of notice and lets any family ask to
+withdraw · 27 the paid confirmation email stands alone as the family's copy · 28 tax default follows the kind (Banquet,
+AGM, Other: Taxable), with the two hints · 29 typed prices include tax · 30 books heading Club events: Event tickets, its
+own Payment processing, GST/HST collected; lines name the event, never a person · 31 "Receipt for event tickets", counts
+only, with its foot; the link lasts 30 days past the event · 32 a Meal question and a separate health-marked "Allergies or
+other food needs"; allergies only in the logged health export · 33 Part 4, before camps; clubs record payments until they
+take cards.
+
+2026-11-27: the event window's ask for the refund policy **says it covers every paid event**.
+
+Words: "spots", never "places" (19A; the legal review's draft lines say "places"). "Public site", never "club site".
+Family pages wear the club's colour (the shipped club kit), never lime.
+
+Kinds: the window offers Banquet, AGM and Other today. Camp, Clinic and Champs day (and their tax default and heading)
+arrive with their own parts; build no camp pieces here.
+
+## `/legal` must-haves (from the review; re-run `/legal` on every built screen and email)
+
+1. The paid email carries the whole agreement in its body; nothing relies on a link that expires.
+2. The refund policy is open on the page before paying, with the fixed cancel line; a paid event can't be saved without
+   a policy.
+3. **The Payments Terms don't name event tickets** (§2, §9). A new version is owed before a club can sell one, and every
+   new version asks connected clubs to agree again. Privacy §5/§9 and Data Terms §12 lines are owed too. The 2026-11-27
+   idea of covering tickets in the sponsorship version is overtaken: that version published without them.
+4. The spot is held before any charge; a payment that arrives after the spot is gone is refunded in full, automatically.
+5. No person's name, meal or allergy goes to Stripe: the payment line is the event and counts.
+6. Health answers stay on their clean-up clock. No retention sentence is published for a clean-up that isn't running.
+7. A club can't cancel a paid event silently.
+
+## `/accounting` must-haves
+
+Tax by kind and inside the price; the books heading; one charge per sign-up; the card fee follows the club's Payouts
+choice; a taxable refund issues a credit note and the receipt is reissued net; the receipt's fields; no donation words,
+raffle or alcohol selling. A `$0` line is a line, not a charge. Run `/accounting` before handing off any session that
+changes what is charged, invoiced, refunded or recorded.
+
+**The fee record, checked in code 2026-11-30:** each online payment stores our fee's amount only. Province, rate, the tax
+inside the fee and a returned debit's credit are **not built** (`PLATFORM_FEE_TAX_COLLECTION_METHOD.md`). The owner
+rulings of 2026-11-22 (`GST_HST_COLLECTION_PLAN.md`) moved that work to Club Stage 12 as work to be done before online
+payments switch on; the switch has been on in production since 2026-11-24 (no payment taken as of 2026-11-25). The
+paid-events review asks for source kind `event` in that record. Session 1 puts it to `/accounting`:
+who builds the record, and when. **It is its own item for the owner; do not fold it silently into Part 4.**
+
+## Not in this part
+
+| Left out | Where it goes |
+|---|---|
+| Sessions, ages, the waitlist, accepting, the camp receipt and heading | Stage 7 (camps) |
+| Team sign-ups, invitations, "Only people with the link", "Who signs up" | Part 5 |
+| Donations, raffles, a bar, part payments or deposits, a waitlist for tickets | Not planned |
+| Where a paid event shows on the public site | As free events already do; new placements are Club Website's |
+
+---
+
+## Session 1: draw what is open, get it ruled, build nothing
+
+**DONE 2026-11-30: drawn, and all 13 asks RULED as recommended the same day** (owner: "all as recommended"). Drawing:
+https://claude.ai/artifact/3Ktbf2ZJqgX3YTQ3RWdSSR, source `BOARD_READY_STAGE5_P4_DRAWINGS.html`. **The rulings, as ruled,
+are in `BOARD_READY_PLAN.md` Stage 5 under "Part 4 Session 1 drawn 2026-11-30"; read them there, not here.** Reviews with
+the drafted words (policy sentences, every new email): `docs/agents/legal/BOARD_READY_STAGE5_P4_SESSION1_ASKS_REVIEW.md`
+and `docs/agents/accounting/BOARD_READY_STAGE5_P4_SESSION1_ASKS_REVIEW.md`. The order of Sessions 2–5 stands (ruling 3A).
+Ruling 13 logged by `/strategy` in `BUSINESS_DECISIONS.md`. Ruling 12 (our own fee record) is **not** Part 4: it is its own
+Club Stage 12 item, owed before the first club connects payouts on production; Part 4 adds only an `event` kind to it.
+The owner had the plain-language UX summary for Session 2 on 2026-11-30 (restate it briefly at the start of Session 2).
+The list below is what Session 1 was asked; kept for the record.
+
+One Artifact page, house layout: before/after against the **shipped** screens, true size, desktop and phone, every
+highlight clickable, one numbered ask per open point with a recommendation. `/design` before hand-off, `/marketing` on
+every new word, `/legal` and `/accounting` on the asks that touch them. Record rulings as ruled; give the owner the
+plain-language UX summary `AGENCY_RULES.md` requires before Session 2.
+
+Open on 2026-11-30 (re-check each; drop what a record already settles, add what the code shows):
+
+1. **How long a paid sign-up is kept.** Part 3 ruling 6 removes a whole sign-up 90 days after the event (30 after a
+   cancel). A paid one carries receipts, refunds, disputes and the by-hand refund list, and the paid-events `/legal`
+   review (older than ruling 6) assumed names stay. What stays, what goes, when; and what the published sentence says.
+2. **Members limited to some team groups: do they see event money?** Part 1 ruling: "Ask again when Parts 3–5 bring
+   sign-ups and money into Events." Part 3 ruled they see who signed up; money is unruled.
+3. **Card payment and the order of building.** Both are ruled behaviour (21, 33). Recommended to the owner 2026-11-30,
+   not ruled: both in Part 4, the club's own recording first.
+4. **The refund policy's home for a club with no card account.** It lives on the payment-account row, which can't exist
+   without a Stripe account; 21 and 23 need it for a club that only records payments. Where it is stored (build) and
+   where that club later reads and edits it (draw).
+5. **The price section in today's window:** the drawing has Cancel / Save; the shipped window saves as you go. Also:
+   a price changed after people signed up; free turned paid, or paid turned free, with sign-ups already; spots and the
+   closing day beside the holding days.
+6. **Changing a sign-up with money on it:** Part 3's "Change your answers" and "a person can come off" against ruling 25,
+   for a held one (does the amount drop?) and a paid one (answers only?). A sign-up whose lines total `$0`.
+7. **Held spots:** counted against spots from the moment held; the release (when it runs, the one email, a club marking
+   received on the last day); an abandoned card checkout and a bank debit still clearing (house league's overdue
+   handling is the nearest pattern; no held-spot expiry exists today).
+8. **Doors that destroy money records:** Take off the list, Delete this event, the clean-up and "Can't come anymore" all
+   delete today. What each does, or refuses, once money has moved.
+9. **Cancel and moving:** Part 3 ruling 11's free cancel emails on the press; ruling 26 makes it a tick for paid. A moved
+   date emails nobody today; 26 names the date (the legal review adds the place). Put it back after refunds.
+10. **The event's tax setting:** a club's GST/HST registration and number are recorded only in Sponsorships' settings.
+    One place the club says it, or a second; what an unregistered club sees.
+11. **The Payments Terms version:** its words (`/legal` writes), when it publishes against the opening, and what a
+    connected club meets.
+
+---
+
+## Session 2: the switch, the price, and spots held while the club is paid
+
+Order: the UX summary and task list → the switch and its guard test → the migration (dev only at the owner's yes;
+dictionary, snapshots, production step) → the window's price, holding days, refund policy and tax → the public sign-up
+with its check step, "Hold my spots" and "Sold out" → the email → Your sign-up (held) → the release of unpaid spots →
+Who's coming with payment states and Mark received → the Club events books heading and its lines.
+
+**What Session 1's rulings add to Session 2** (the plan's words win; drawing tabs 1–4 and 8–9 are the pictures):
+- **Start check first:** the Part 3 screen files in "Start conditions" item 2 must be committed. If not, stop and ask.
+- **Settings (rulings 4, 10):** a Refund policy card (owner only, saves as you go, blank refused, there with or without
+  Stripe), stored apart from the payouts account; the Payouts card and the "Before you set up payouts" window read and
+  start from it. A GST/HST card for the one registration fact (owner, admins, treasurer), with the day it took effect;
+  Sponsorships' Invoice details keeps its switch for the same fact. Nothing existing loses its policy or registration.
+- **The window (ruling 5):** Free · One price · Adult and Child ($0.00 allowed; no other kinds); Taxable/Exempt only for a
+  registered club; "Hold spots for" and "How families pay" for a club that doesn't take cards; the policy read-only (the
+  owner writes the first one in the window; anyone else reads the owner line, and the event still saves). A price or tax
+  change is for new sign-ups only; paid to free refused while anyone with a price is coming. "Free." leaves the tick hint.
+- **Freeze on the sign-up (rulings 1, 5, /accounting):** each sign-up keeps its prices, its tax class, the rate and the
+  club's number as they were; tax worked once on the total. The payment record lives apart from the swept sign-up, so the
+  clean-up and Take off the list can't reach it; names and answers still go on Part 3's clock.
+- **The public side (drawing tab 3):** price on the box at its weight ("Tax included." only when taxed); "Sold out" on a
+  priced event only (a free one keeps "This event is full."); per-person prices; the keep line replaced with `/legal`'s;
+  "Check your sign-up" with first names, the contact, the hold, the policy open with its fixed line, "Hold my spots" and
+  the seller line. **The fixed line is "If {club} cancels or moves this event, it refunds what you paid."** (ruling 9).
+- **Held spots (ruling 7):** counted from the press; held to the end of the sign-up day plus the club's days, or the end
+  of Sign up by if sooner; free and read as ended the moment the hold ends; the one email ("Spots released: {event}", no
+  Sign up again) within hours from the existing six-hourly job. Mark received up to then; after it, only if spots remain.
+  A mistaken Mark received is undone by a visible entry, never deleted.
+- **Your sign-up, held (ruling 6):** taking a person off lowers what's owed; Can't come anymore ends it at once.
+- **Who's coming (drawing tab 4):** five figures (the shipped three, Paid, Held, unpaid), Amount, Payment and How columns
+  (no dotted joins), a Released fold under Can't come anymore, the phone's rows; the sign-up window keeps its shipped rows
+  and adds Amount, Payment and Mark received (house league's window).
+- **Who (ruling 2):** event money follows Events; every money act records who and when; the words where Events is given
+  name the money it lets someone handle. The treasurer sees Club events in the books, not Events.
+- **Doors until Session 4 (ruling 8, and a guard of this prompt's own):** Delete this event is refused once anyone is held
+  or has paid. Until Session 4 builds refunds, **Cancel and Take off the list are refused on a sign-up the club has marked
+  paid** (the shipped free cancel email would tell a paying family "nothing you need to do"); a held sign-up can be taken
+  off as today. Say so in the window, and lift it in Session 4.
+- **Emails:** "Spots held: {event}" (the family's copy, standing alone: lines as counts, total and tax, the hold and How to
+  pay, the policy with its fixed line, the seller in the foot, no names) and "Spots released: {event}". `/legal`'s file holds
+  the drafted words; Reply-To is the club's contact.
+- **Not in Session 2:** card and bank (Session 3); refunds, the cancel window, moving, Ask to withdraw, credit notes and the
+  receipt (Session 4).
+
+## Session 3: card and bank payment
+
+A new flow on the shipped online-payment path: checkout, the application fee, the webhook and landing, the fee payer's
+line, the late-payment automatic refund, disputes, the receipt of payment. On the late-payment refund FieldLogicHQ returns
+its own application fee and the club carries only Stripe's cost (ruling 13, logged in `BUSINESS_DECISIONS.md`
+2026-11-30); it needs ruling 12's fee record and its credit record, so that refund can't go live before them. Run `/accounting` and `/legal` before the code
+(what goes to Stripe) and after it.
+
+## Session 4: money going back, and the receipt
+
+The cancel window and its email, refunds to card and bank, the by-hand refund list, the date-move notice, Ask to
+withdraw (and the club's answer), credit notes, "Receipt for event tickets" and "Email me my link", the clean-up as ruled
+in Session 1.
+
+## Session 5: open it
+
+The policy versions, the help (inside the Events article; paid paragraphs are hidden by condition, since the held-article
+list hides whole sections only), the Facts doc through `/strategy` (no new price, band or key), the layout sweep's
+screens, the switch's one commit, and the release order for `/release`. **Opening is the owner's yes, in that chat.** If
+the free events release has already gone by then, this is its own policy version and release.
+
+---
+
+## Facts read from the code (a helper's census, 2026-11-30: re-check each before relying on it)
+
+- **Window and checks:** the sign-up block in `EventWindow.tsx`, `checkEventDraft` (`lib/club-events.ts`),
+  `lib/club-events-server.ts`. "Free" wording to change: `lib/club-events-words.ts`, the Events article in
+  `lib/help-content/org.tsx`.
+- **Sign-up:** the place route → `lib/club-event-signup-server.ts` → `club_event_signup_place` (migration 569). States are
+  `coming` / `not_coming` / `taken_off`; spots count `coming` only. `club_event_signup_sweep` deletes whole sign-ups.
+  Cancel emails: `sendEventNotices`; a date change sends nothing; deleting an event cascades its sign-ups.
+- **Payments, shared:** `online_payments` (migration 358; its `flow` and shape checks and insert guard, migration 530),
+  `lib/stripe-connect.ts`, `lib/online-payment-fee.ts`, `app/api/payments/connect-webhook/route.ts` →
+  `lib/online-payment-landing.ts`, `lib/online-pay-pages.ts`.
+- **Per source:** house league (`app/api/pay/league/[token]/route.ts`, `lib/league-pay-link.ts`, withdraw request,
+  migration 370) and sponsorship (`lib/sponsor-card-server.ts`; **card only**, so take bank debit from house league).
+  Refund policy and fee payer: `org_payment_accounts` (`stripe_account_id` is required).
+- **Traps:** a new flow can fall through to team or league handling (landing, refund permission, the Stripe cost line,
+  which would silently write none, the receipt email, disputes, the platform admin list, endings). Name each and test it.
+- **Tax:** registration and number only on `club_sponsorship_settings`; rates `lib/gst-hst-rates.ts`; Sponsorships adds
+  tax on top, events include it (29).
+- **Books:** library headings and items are seeded by migration; also `lib/coach-budget-item-tiers.ts`,
+  `lib/club-ledger.ts`, `lib/club-money-words.ts`, `lib/club-ledger-read.ts`, `lib/club-money-figures.ts`,
+  `lib/online-payouts.ts`. A platform category "Events" already exists; 30 asks for Club events.
+- **Switches:** `module-entitlements` closes whole places only, so it can't carry this one.
+
+## Standing rules
+
+- Branch `dev`. Explicit paths only; a private index for files other sessions hold. No commit or push without the
+  owner's yes.
+- Migrations: dev only at the owner's yes; dictionary and snapshots in the same unit of work; each added to
+  `MANUAL_PROD_STEPS.json` in order.
+- `npm run verify:changed` and `npm run typecheck` (`NODE_OPTIONS=--max-old-space-size=8192`); type-check a clean copy of
+  a commit. Restart the dev server before the owner tests.
+- Test card payments with Stripe test keys only. Staging shares the dev database and receives the test events: old code
+  there can act on local test data.
+- Production: counts and schema only.
+- Record the commit and walk number in the plan, the prompts index row and the board line, in the same commit.
+
+## Closing each build session
+
+`/legal` re-check, `/accounting` where money changed, one `/marketing` pass, `/simplify` then `/review`, `/ux` at 390, a
+probe, then a checkable Artifact walk (20–50 boxes, one action each, exact logins with password `UATPassword2026!`: the
+club owner, the registrar, the treasurer, a signed-out family). Each build session's walk or tests also show that a free
+event is unchanged, and the guard test shows paid events closed off the local dev server. Commit at the owner's yes. Hand
+back the commit hashes, the walk number and what `/release` must do.

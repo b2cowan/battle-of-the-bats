@@ -2035,6 +2035,82 @@ after.
    "Can't come anymore") run edge to edge in the card; a desk is unchanged. Layout check clean on `admin-event-whos-coming`, probe at 390 and 1280
    (`.probe/walk600-calls.mjs`), 156 Events tests. Not walked.
 
+**Part 4 (paid events) build prompt written 2026-11-30** (owner: "yes, write the build prompt with the separate switch"):
+`BOARD_READY_STAGE5_P4_BUILD_PROMPT.md`, five sessions, Session 1 a drawing of what round 2 leaves open. **RULED
+2026-11-30:** paid events have their own switch, separate from Events, so the free events release can go with paid events
+off. The same day the owner said the release will not be soon, because other work on `dev` is partly complete.
+
+**Part 4 Session 1 drawn 2026-11-30, ALL 13 ASKS RULED 2026-11-30 as recommended** (owner: "all as recommended"):
+1A · 2A · 3A · 4A · 5A · 6A · 7A · 8A · 9A · 10A · 11A · 12A · 13A. Drawing: https://claude.ai/artifact/3Ktbf2ZJqgX3YTQ3RWdSSR,
+source `BOARD_READY_STAGE5_P4_DRAWINGS.html` (after `/legal`, `/accounting`, `/design` and one `/marketing` pass; facts
+F1–F11 on the page). Reviews: `docs/agents/legal/BOARD_READY_STAGE5_P4_SESSION1_ASKS_REVIEW.md`,
+`docs/agents/accounting/BOARD_READY_STAGE5_P4_SESSION1_ASKS_REVIEW.md`. The rulings, as ruled:
+1. **Keeping a paid sign-up:** the people's names and every answer, health included, go on Part 3's days. The contact who
+   paid (name, email), the counts and prices, the tax as it was that day, how and when paid, refunds, credit notes and the
+   receipt stay with the club's payment records, apart from the sign-up, for as long as the organization exists (never
+   less than six years), like ruling 45. A deletion request removes names and answers, not the payment record. Abandoned
+   card-page details go within a day. Published in Part 4's policy version after the first run on production, in
+   `/legal`'s drafted words (drawing tab 8).
+2. **Who handles event money:** it follows Events, as house league's desk does: whoever opens Events sees who paid, marks
+   received, refunds and cancels. A member limited to some team groups is treated as 3B ruled for names (an event belongs
+   to no team group). The treasurer sees the money under Club events in the books and isn't given Events by default. Every
+   money act records who and when, and giving someone Events names the money it lets them handle.
+3. **Card payment and order:** both in Part 4: Session 2 recorded payments with held spots, Session 3 card and bank debit.
+   A card club offers only paying at sign-up; a club that doesn't offers only Hold my spots. When families pay the
+   processing fee, the check step has them pick card or bank debit, each with its own total. The switch opens both
+   together in Session 5.
+4. **The refund policy:** one club policy, stored apart from Stripe, with its own card in Settings that the owner changes,
+   there with or without payouts; the Payouts card shows the same words. The event window shows it read-only with "Change
+   in Settings" and says it is the whole club's; the words a family saw stay with its sign-up, and a later change is for
+   later sign-ups. With none, the owner writes it in the window (ruling 23); anyone else reads "The club owner writes it,
+   then this event's sign-ups can open." The event still saves.
+5. **The price section:** as drawn: Free, One price, or Adult and Child (no other kinds in Part 4; $0.00 allowed); saves
+   as the window already does. A price or tax change is for new sign-ups only. Free to paid with sign-ups is allowed (those
+   signed up stay free); paid to free is refused while anyone with a price is coming. Spots and Sign up by as shipped, then
+   price, tax, Hold spots for and How families pay (a club that records payments), and the refund policy. Paid sign-ups
+   can't open without the policy and How families pay. "Free." leaves the tick's hint.
+6. **Changing a sign-up with money:** held: both doors as shipped, and a person coming off lowers what's owed. Paid: Change
+   your answers changes answers only; Ask to withdraw lets the family tick one person or everyone, with no box to write in.
+   The club sees its fee cost before it refunds, decides, and its answer is emailed. Each part refund gets its own credit
+   note, the receipt is reissued for what's left, and a family's processing-fee line comes back only if the club ticks it.
+   A sign-up totalling $0.00 is treated as free.
+7. **Held spots:** counted from the press; held until the end of the sign-up day plus the club's days, or the end of Sign
+   up by if sooner, in the club's time. The spots free, and read as ended, the moment the hold ends; the one email goes
+   within a few hours, with no Sign up again. Mark received works up to then; after it, Mark received puts the sign-up
+   back only if spots remain. A card page holds the spots 30 minutes, with no reminder email. A late payment is refunded
+   in full by itself and the payer is emailed (the new Payments Terms must allow it). A clearing bank debit holds the
+   spots; a failed one releases them with its own email.
+8. **Doors that delete:** Take off the list as today on a held sign-up; on a paid one it becomes "Refund and take off the
+   list" (card and bank back the way they came, recorded payments onto Refund by hand, one email to the contact), with the
+   refund and credit note written before the names go; the payment record stays. Delete this event is refused once anyone
+   is held or has paid, even if refunded since ("Cancel it instead"). A mistaken Mark received is undone by a visible
+   entry, never deleted. The clean-up as ruling 1; Can't come anymore as ruling 25.
+9. **Cancel and move:** cancel shows who paid and how, and what the fees cost the club; refunds card and bank the way they
+   came (a failed or pending refund moves to Refund by hand by itself); puts recorded payments on Refund by hand (each Mark
+   refunded writes the books reversal and credit note); ends held ones; and always sends the email, in three wordings,
+   whatever the day (a fixed line, not 26's tick). Put it back reopens sign-ups; refunded ones stay ended with no email. A
+   new day, start time or place on an event with priced sign-ups waits for "Move it and tell them", and the notice goes to
+   standing sign-ups. **The fixed refund line becomes "If {club} cancels or moves this event, it refunds what you paid."**
+   (this amends ruling 23's fixed line). A free event's move stays silent, as shipped.
+10. **Tax setting:** one fact, "Registered for GST/HST" with its number, given a card in Settings; Sponsorships' Invoice
+    details keeps its switch for the same fact. Only a registered club sees Taxable or Exempt in the event window (default
+    by kind, with the two hints). An unregistered club sees no tax choice, and its receipts carry no tax or number.
+    Registration keeps the day it took effect. The rate follows the event's province, the club's own in Part 4; an event
+    in another province waits until `/accounting` has read that rule.
+11. **Payments Terms:** `/legal` writes one new version naming event tickets and camps, with the Privacy and Data Terms
+    lines in the same notice round, in force before Session 5 opens paid events (30 days' email notice first if any club
+    has agreed to today's version on production that day). A connected club meets the shipped "Read and agree"; its other
+    payments stay on, but its card-priced events are refused until it has agreed. The version also covers the
+    late-payment refund we make ourselves and the club-as-seller sentence. A club that only records payments agrees to
+    nothing new.
+12. **Our fee record (its own item, not Part 4):** built under Club Stage 12 before the first club connects payouts on
+    production, for every kind of online payment (house league, tournament teams and sponsorships, open now). Paid events
+    never open before it; Part 4 adds only an `event` kind. Until it exists, the owner holds the first real club's
+    connection.
+13. **Our fee on a late-payment refund:** return FieldLogicHQ's own fee on that refund, since the failure is our hold's.
+    The club still carries Stripe's cost. It needs ruling 12's credit record and a Payments Terms sentence. (A pricing
+    call: `/strategy` to log.)
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·
