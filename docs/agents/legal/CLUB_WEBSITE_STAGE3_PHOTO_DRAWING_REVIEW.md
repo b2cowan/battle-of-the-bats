@@ -308,3 +308,6 @@ Not a lawyer's review. **No MUST-FIX.**
   "for a player on one of its rep teams or counted in one of its photos"** (sha and notice key move again; free before the
   promote). Widen it with the build that brings house-league photos, which will need its own policy reading anyway. Owner's
   call; not applied.
+- **Ruled 2026-11-30 (owner: "yes, narrow it to rep teams and commit"):** §5 of the unserved Privacy 2027-01-11 now reads "for
+  a player on one of its rep teams or counted in one of its photos"; sha and notice key moved together. Widen it with the build
+  that brings house-league photos.

@@ -697,7 +697,7 @@ describe('4h: a written No for a child no roster lists (mig 576; ruled 2026-11-3
     assert.equal(w.writtenNoTickSmallChild('Kai'),
       'It’s recorded on Kai’s own record, with your name and today’s date. It covers the photos listed above and doesn’t count as an answer for any later season.');
     const privacy = readSource(publishedFilePath('privacy', PHOTO_POLICY_VERSION!)).replace(/\s+/g, ' ');
-    assert.match(privacy, /a written request not to show photos for a player on one of its teams or counted in one of its photos/);
+    assert.match(privacy, /a written request not to show photos for a player on one of its rep teams or counted in one of its photos/);
     assert.match(privacy, /One exception: a No the club recorded from a family's writing is kept on the child's own record when the team place it belonged to is removed while a photo still counts the child, and when the club records one for a child whose place was removed\. It covers only those photos, never a later season, and is deleted when the last of those photos is deleted\./);
   });
 });

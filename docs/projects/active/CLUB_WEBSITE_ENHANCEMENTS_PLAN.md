@@ -2485,7 +2485,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   every take-down named by the place's Nos is re-pointed, an account mid-deletion is not pointed at, the child row is held
   (KEY SHARE) while a written No names it, the both-kinds tick line. **/legal** §17: no MUST-FIX; one owner question (§5 lets
   owners and admins record a written request "for a player on one of its teams", but only rep rosters have a door: narrow to
-  rep teams, or accept that a house-league parent answers on Your sign-up). **/marketing:** no change. **/docs:** the written-No
+  rep teams, or accept that a house-league parent answers on Your sign-up); **ruled the same day: narrowed to rep teams** (owner: "yes, narrow it to rep teams and commit"; Privacy 2027-01-11 §5 "for a player on one of its rep teams or counted in one of its photos", sha and notice key moved). **/marketing:** no change. **/docs:** the written-No
   article and the holding definitions updated. **Not done:** the walk; nothing tried in a browser; the layout check.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
