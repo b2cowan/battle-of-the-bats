@@ -380,6 +380,7 @@ export const CLUB_PHOTO_WORDS = {
   whoNoAnswer: 'No answer on file',
   whoSaidNo: 'Said no',
   whoMore: (n: number) => `${n} more, all yes`,
+  whoLoading: 'Loading the roster…',
   whoNobody: 'Nobody is on this team’s roster for the season yet. Leave this photo here and choose it once players are added.',
   cantShow: (holds: string) => `Can’t show yet: ${holds}. Untick them only if they aren’t in this photo. Your name and the time are kept with each untick.`,
   holdNoAnswer: (name: string) => `${name} has no answer on file`,
@@ -501,6 +502,9 @@ export const CLUB_PHOTO_WORDS = {
 
   // A photo's own window
   photoTitle: (label: string) => `${label} photo`,
+  /** The heading until the photo's details arrive, or when they can't. */
+  photoTitleBare: 'Photo',
+  photoLoading: 'Loading the photo…',
   photoSub: (team: string | null, who: string | null, date: string) =>
     `${team ? `${team}, ` : ''}${who ? `sent by ${who} on ${date}` : `added on ${date}`}`,
   offSince: (date: string, why: string) =>

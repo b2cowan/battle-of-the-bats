@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { Callout, RecordDelete } from '../RepKit';
+import LoadingState from '@/components/shared/LoadingState';
 import ck from '../ClubKit.module.css';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import {
@@ -128,6 +129,7 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
             <>
               <p className={`${ck.hint} ${css.deskOnly}`}>{W.whoHint}</p>
               {rosterFailed && <Callout tone="bad" role="alert">{W.loadFailed}</Callout>}
+              {!roster && !rosterFailed && <LoadingState inline label={W.whoLoading} />}
               {roster && roster.length === 0 && <p className={ck.hint}>{W.whoNobody}</p>}
               {roster && roster.length > 0 && (
                 <ul className={css.tickList}>
@@ -217,7 +219,7 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
   const waits = detail?.holds.some(h => h.why === 'left_team') ? W.chooseAgainLeft : W.chooseAgainWaits;
   const title = detail
     ? (detail.photoLabel === 'team_photo' && detail.team ? W.teamPhotoOf(detail.team) : W.photoTitle(shelfTitle(detail)))
-    : W.photoTitle('');
+    : W.photoTitleBare;
   const banner = detail?.teamId === null;
   const s = detail?.status;
   return (
@@ -226,10 +228,12 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
         identity={detail ? W.photoSub(detail.team, detail.sender, day(detail.sentOn)) : undefined}
         footer={<DialogCancel>{W.close}</DialogCancel>}>
         {failed && <Callout tone="bad" role="alert">{W.loadFailed}</Callout>}
+        {/* The picture's place is held while the details load, so the window doesn't open as an empty strip and then jump. */}
+        {!detail && !failed && <div className={css.photoWaiting}><LoadingState inline label={W.photoLoading} /></div>}
         {detail && s && (
           <div className={css.photoBody}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a club photo never goes through the image optimizer */}
-            <img src={photoImg(orgSlug, detail.id, false)} alt="" className={css.bigPhoto} />
+            <img src={photoImg(orgSlug, detail.id, false)} alt="" width={detail.width} height={detail.height} className={css.bigPhoto} />
             {s.kind === 'on_site' && <p className={ck.hint}>{s.place === 'banner' ? W.bannerSince(day(s.since)) : W.onTeamPageSince(day(s.since))}</p>}
             {s.kind === 'held' && (
               <Callout tone="warn">{detail.holds.length ? W.heldNow(holdsSentence(detail.holds)) : W.heldNoReason}</Callout>
