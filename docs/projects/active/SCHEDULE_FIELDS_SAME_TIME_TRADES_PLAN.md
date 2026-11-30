@@ -2002,6 +2002,11 @@ the drawing's "Game day" row was the drawing's error. (3) One switch for the pag
 part; time added later takes the setting. (4) The opened notice uses the shared fact vocabulary (Now, From, Answered by,
 Breaks), not the drawing's team-name labels.
 
+**Opened notice laid out again (owner, 2026-11-30: "yes, build all three").** Under **Now** each team is its own block:
+team (bold), new day, time and field, then "Was …" in grey (a stored list flag, `stacked`; a notice sent before it keeps
+the one-line form). For every opened notification: the date and time sit on their own line under the kind, with no leading
+dot, and the label column is 6.25rem so "Answered by" stays on one line.
+
 **Decided here (Session 4D, not owner rulings; say so if one should be).** The Tools hint reads "Off" whatever was made; a
 waiting ask's mark wins the slot's corner over the trade mark (the slot window shows both); the Tools item is
 computer-only, like every Tools item on this page; the switch can be turned on before Finalize, with the line "Coaches can

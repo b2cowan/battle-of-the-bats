@@ -70,7 +70,7 @@ describe('labels (Q1)', () => {
   });
   it('the message block never stacks the label above its answer on a phone, and never wears the eyebrow face', () => {
     const css = readCode('components/notifications/NotificationMessage.module.css');
-    assert.match(css, /\.fact \{[^}]*grid-template-columns: 5\.5rem minmax\(0, 1fr\);/);
+    assert.match(css, /\.fact \{[^}]*grid-template-columns: 6\.25rem minmax\(0, 1fr\);/);
     assert.doesNotMatch(css, /\.fact \{ grid-template-columns: minmax\(0, 1fr\); \}/, 'the reference case’s phone stacking is gone');
     assert.doesNotMatch(css.match(/\.fact dt \{[^}]*\}/)![0], /uppercase|letter-spacing/);
   });
@@ -242,6 +242,12 @@ describe('the six list notices (Stage 3): one wording per kind, rows from the sh
       { facts: { rows: [{ label: 'Answers', value: '', list: { lines: [{ text: 'Maya', lead: '' }], noun: NOUN } }] } },
       { facts: { rows: [{ label: 'Answers', value: '', list: { lines: [{ lead: 'In' }], noun: NOUN } }] } },
     ]) assert.equal(readNoticeFacts(meta), null, JSON.stringify(meta));
+  });
+  it('a stacked list keeps its flag through the read; anything else in its place voids the rows', () => {
+    const list = { lines: [factLine('13U AA', 'Saturdays', 'Was Sundays.')], noun: NOUN, stacked: true as const };
+    const facts = noticeFacts([factRow('Now', null, { list })]);
+    assert.deepEqual(readNoticeFacts(JSON.parse(JSON.stringify({ facts }))), facts);
+    assert.equal(readNoticeFacts({ facts: { rows: [{ label: 'Now', value: '', list: { ...list, stacked: 'yes' } }] } }), null);
   });
   it('moved games read as drawn (tab 4): counts are rows, the games a list under Games, the waiting games the next step', () => {
     const [n] = notices.club_schedule_league_changes;

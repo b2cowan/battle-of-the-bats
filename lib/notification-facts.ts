@@ -11,7 +11,7 @@
  * facts has none and keeps its paragraph (ruling 4) — which is why every read here is defensive.
  *
  * ⚖ ONE WORD PER IDEA (Q1, /design): a label comes from `FACT_LABELS`, sentence case, at most 11 characters (a test
- *   holds every one), so the 5.5rem column never wraps and the same idea reads the same on every kind.
+ *   holds every one), so the 6.25rem column never wraps and the same idea reads the same on every kind.
  * ⚖ A DEADLINE IS A ROW ("Answer by"); the instruction is the one `next` line under the rows (Q2). Once a
  *   Needs-attention notice is settled, the settled line REPLACES `next` — the reader drops it.
  * ⚖ A LIST SHOWS 6 LINES, then "Show N more <noun>" opens the rest in place (Q3, B). At most 30 are stored; past 30
@@ -145,6 +145,9 @@ export interface FactList {
   noun: { one: string; many: string };
   /** Past 30: the closing line, in the sender's words ("and 12 more on the schedule"). Never folded away. */
   overflow?: string;
+  /** Each line is a short block, not one dotted sentence: its text bold, its lead on the next line, its detail quiet
+   *  under that (owner 2026-11-30: the club's trade notice, a team's new time and the one it was). */
+  stacked?: true;
 }
 
 /** One labelled row. */
@@ -212,7 +215,8 @@ function readList(v: unknown): FactList | null | undefined {
   const l = v as Partial<FactList> | null;
   if (!l || !Array.isArray(l.lines) || !l.lines.every(isLine) || !l.noun || !str(l.noun.one) || !str(l.noun.many)) return null;
   if (l.overflow !== undefined && !str(l.overflow)) return null;
-  return { lines: l.lines.map(readLine), noun: { one: l.noun.one, many: l.noun.many }, ...(l.overflow ? { overflow: l.overflow } : {}) };
+  if (l.stacked !== undefined && l.stacked !== true) return null;
+  return { lines: l.lines.map(readLine), noun: { one: l.noun.one, many: l.noun.many }, ...(l.overflow ? { overflow: l.overflow } : {}), ...(l.stacked ? { stacked: true } : {}) };
 }
 
 /** Read a notification's stored facts back, or null — a notice sent before its kind stored facts, or anything that

@@ -59,9 +59,10 @@ describe('the club\'s one notice (drawing tab 5 D; owner 2026-11-29: the shared 
     for (const r of read!.rows) assert.ok(VOCAB.has(r.label), r.label);
     const now = read!.rows.find(r => r.label === FACT_LABELS.now)!;
     assert.deepEqual(now.list!.lines, [
-      { text: '13U AA', lead: 'Saturdays, 6:00–7:00 p.m.', detail: 'Field 1, was Sundays at 9:00 a.m.' },
-      { text: '11U AA', lead: 'Sundays, 9:00–10:00 a.m.', detail: 'Field 2, was Saturdays at 6:00 p.m.' },
+      { text: '13U AA', lead: 'Saturdays, 6:00–7:00 p.m., Field 1', detail: 'Was Sundays at 9:00 a.m.' },
+      { text: '11U AA', lead: 'Sundays, 9:00–10:00 a.m., Field 2', detail: 'Was Saturdays at 6:00 p.m.' },
     ]);
+    assert.equal(now.list!.stacked, true, 'each team reads as its own block, and the flag survives the read');
     assert.deepEqual(read!.rows.find(r => r.label === FACT_LABELS.from), { label: 'From', value: 'Dana Reid', detail: '13U AA' });
     assert.deepEqual(read!.rows.find(r => r.label === FACT_LABELS.answeredBy), { label: 'Answered by', value: 'Sam Patel', detail: '11U AA' });
     assert.equal(read!.rows.find(r => r.label === FACT_LABELS.breaks)!.list!.lines.length, 1);

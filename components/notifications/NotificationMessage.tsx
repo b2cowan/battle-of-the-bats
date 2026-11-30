@@ -111,8 +111,9 @@ export default function NotificationMessage({
         <span className={styles.icon} aria-hidden>{iconFor(lead.eventType)}</span>
         <span>{kind}</span>
         {/* The stamp is NOT uppercased: the eyebrow's caps would turn "7:00 p.m." into "P.M." on
-            screen, a second spelling of the house clock that no source-text gate can see. */}
-        <span className={styles.stamp}>· {notificationStamp(lead.createdAt)}</span>
+            screen, a second spelling of the house clock that no source-text gate can see. It takes its own line
+            (owner 2026-11-30): beside a long kind it wrapped and led with a stray dot. */}
+        <span className={styles.stamp}>{notificationStamp(lead.createdAt)}</span>
       </p>
       <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>{title}</h2>
 
@@ -203,7 +204,8 @@ function FactRows({ facts, settled }: { facts: NoticeFacts; settled: boolean }) 
 
 /** A list under a row: 6 lines, then "Show N more <noun>" opens the rest in place ("Show fewer <noun>"), Q3 B. A row with
  *  no answer of its own IS its list (`only`): the list is the answer, so it is the row's `<dd>`. A line may carry a bold
- *  part: "Maya · **In** · was Out" (drawing tab 5). */
+ *  part: "Maya · **In** · was Out" (drawing tab 5). A `stacked` list draws each line as a block instead: the text bold,
+ *  the lead under it, the detail quiet under that — no dots (owner 2026-11-30). */
 function FactListLines({ list, only }: { list: FactList; only: boolean }) {
   const [open, setOpen] = useState(false);
   const hidden = list.lines.length - FACT_LIST_FOLD;
@@ -211,10 +213,16 @@ function FactListLines({ list, only }: { list: FactList; only: boolean }) {
   const Wrap = only ? 'dd' : 'div';
   return (
     <Wrap className={only ? `${styles.factSpan} ${styles.factSpanOnly}` : styles.factSpan}>
-      <ul className={styles.factLines}>
+      <ul className={list.stacked ? `${styles.factLines} ${styles.factBlocks}` : styles.factLines}>
         {shown.map((l, i) => typeof l === 'string'
           ? <li key={`${i}-${l}`}>{l}</li>
-          : (
+          : list.stacked ? (
+            <li key={`${i}-${factLineText(l)}`}>
+              <span className={styles.blockName}>{l.text}</span>
+              {l.lead && <span className={styles.blockMain}>{l.lead}</span>}
+              {l.detail && <span>{l.detail}</span>}
+            </li>
+          ) : (
             <li key={`${i}-${factLineText(l)}`}>
               {l.text}{l.lead && <> · <span className={styles.factLead}>{l.lead}</span></>}{l.detail && ` · ${l.detail}`}
             </li>

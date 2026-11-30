@@ -324,13 +324,14 @@ export const TRADE_NOTICES = {
     // The earlier of the two days first: a weekly trade starts from it, and one practice each names both when they differ.
     const [first, last] = [f.give.startsAt, f.take.startsAt].sort((a, b) => Date.parse(a) - Date.parse(b)).map(tradeDay);
     const each = weekly ? `${pluralize(f.giveDays.length, 'practice')} each, from ${first}` : `one practice each, on ${first === last ? first : `${first} and ${last}`}`;
-    const line = (team: string, to: TradeTime, from: TradeTime) => factLine(team, slotWhen(to, weekly), `${to.place ? `${to.place}, ` : ''}was ${theirClock(from, weekly)}`);
+    // A team's block (owner 2026-11-30): the team, its new time and field, then the time it was.
+    const line = (team: string, to: TradeTime, from: TradeTime) => factLine(team, `${slotWhen(to, weekly)}${to.place ? `, ${to.place}` : ''}`, endSentence(`Was ${theirClock(from, weekly)}`));
     return {
       title: `${f.offeringTeam} and ${f.askedTeam} traded practices`,
       body: `${f.scheduleName}: ${each}. Nothing either team owes changes.`,
       facts: noticeFacts([
         // The offering team now has the asked team's time, and the asked team the offering team's.
-        factRow(FACT_LABELS.now, null, { list: { lines: [line(f.offeringTeam, f.take, f.give), line(f.askedTeam, f.give, f.take)], noun: { one: 'team', many: 'teams' } } }),
+        factRow(FACT_LABELS.now, null, { list: { lines: [line(f.offeringTeam, f.take, f.give), line(f.askedTeam, f.give, f.take)], noun: { one: 'team', many: 'teams' }, stacked: true } }),
         factRow(FACT_LABELS.from, f.offeredBy ?? f.offeringTeam, { detail: f.offeredBy ? f.offeringTeam : null }),
         factRow(FACT_LABELS.answeredBy, f.acceptedBy ?? f.askedTeam, { detail: f.acceptedBy ? f.askedTeam : null }),
         factRow(FACT_LABELS.breaks, null, { list: { lines: [...f.breakLines], noun: { one: 'rule', many: 'rules' } } }),
