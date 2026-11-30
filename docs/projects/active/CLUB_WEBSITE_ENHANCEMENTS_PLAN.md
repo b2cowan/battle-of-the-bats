@@ -2145,7 +2145,11 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   one action, hidden on a phone), `coach-staff-kinds`, `coach-overview`, `team-move-coverage`; SQL fixture 19/19.
   Typecheck clean on these files; full unit run 19,770 (the 4 failures left are other sessions' work in progress). Dev
   server restarted (new package, config line, new files). **Not proved:** a local production build with the decoder
-  external (the dev server loads it); a real iPhone photo (the walk sends one from the owner's phone). Walk owed.
+  external (the dev server loads it); a real iPhone photo (the walk sends one from the owner's phone). **Walk:** Owner QA Ledger §590 ([CLUB_WEBSITE_STAGE3_3D_WALK.html](CLUB_WEBSITE_STAGE3_3D_WALK.html), https://claude.ai/artifact/VMJhGJbXhXyqSNGfv283Lm; walks A–F, 41 steps; three owner calls; published 2026-11-28; the assistant login made by `.probe/club-photos-3d/run-fixture.cjs`).
+  **✅ Walk §590 PASSED 2026-11-29, 41 of 41** (owner paste-back, no notes), the iPhone-format file and a photo from the
+  owner's iPhone included, on the dev server. The local production build with the decoder external is still not proved.
+  **Calls ruled 2026-11-29, all three A as recommended, as built** (owner: "A, A, A, commit"): 1A the send switch stays with
+  the other standard switches; 2A the 2,000 photos stay per club; 3A two sends at once passing 2,000 by a few is accepted.
   **`/simplify` then `/review`, then committed (owner 2026-11-28: "yes, run /simplify then /review then commit").** /simplify
   (four lenses): the browser now draws every photo at the club's 2560 web size before it goes (5–8x fewer bytes over a field's
   signal); the Photos grid shows a 480 preview made as it is served, never kept; HEIC sniffing reuses the stricter shared
