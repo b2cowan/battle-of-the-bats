@@ -1862,7 +1862,7 @@ building because the code disagreed with the rulings or the prompt:
 nothing to remove it by but rows, and ruling 5 says "questions only"); the database refuses one. A person comes off in Change your
 answers but never comes back on there (that is a new sign-up, which counts against spots).
 
-**Part 3 Session 3A BUILT on dev and closed 2026-11-29, committed in this commit** (build prompt, "Session 3A close"). Built: migration
+**Part 3 Session 3A BUILT on dev and closed 2026-11-29, committed `0988d0925`** (build prompt, "Session 3A close"). Built: migration
 **569** (the sign-up's settings, sign-ups and people, the event form, the clean-up), the event window's Sign-up section, the event page's
 Sign-up card, Edit questions, the public sign-up page, "You're signed up", the confirmation email, Your sign-up (Change your answers, Can't
 come anymore) and the clean-up in the six-hourly job. **Not in it:** the event page's **Sign up** box (the sign-up page is reachable only

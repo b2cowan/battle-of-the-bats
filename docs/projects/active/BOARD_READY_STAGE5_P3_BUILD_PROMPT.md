@@ -244,10 +244,10 @@ Open on 2026-11-28 (nothing found that settles them; check again):
 
 Run in a fresh `/clear` chat: *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P3_BUILD_PROMPT.md`, Session 3A close."*
 
-**DONE 2026-11-29.** What it found, fixed and left for 3B (five owner questions, the carried items) is in `BOARD_READY_PLAN.md` §5
+**DONE 2026-11-29, committed `0988d0925`.** What it found, fixed and left for 3B (five owner questions, the carried items) is in `BOARD_READY_PLAN.md` §5
 Stage 5, "Part 3 Session 3A BUILT". 3B starts there. Walk §593 is closed, so the Sign up box goes in with 3B.
 
-**Where 3A stands (built on dev 2026-11-29, NOT committed).** Session 3's six calls are ruled and recorded in `BOARD_READY_PLAN.md`
+**Where 3A stood when this close was written (before its commit).** Session 3's six calls are ruled and recorded in `BOARD_READY_PLAN.md`
 §5 Stage 5, "Part 3 Session 3's calls" (read that block first; it includes the "Said out loud" lines). Built: migration 569 (applied
 to dev; `.probe/stage5-p3-signup-steps.sql` 20/20, rolled back), the window's Sign-up section, the event page's Sign-up card, Edit
 questions (`/admin/events/{id}/questions`, Stage 4's editor with the event shape), the public sign-up page and its two routes,
