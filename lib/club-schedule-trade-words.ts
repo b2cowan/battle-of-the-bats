@@ -489,7 +489,12 @@ export const TRADE_MONEY_WORDS = {
 export type TradeBillLine =
   | { state: 'unbilled' }
   | { state: 'more'; cents: number; dues: string[] }
-  | { state: 'less'; cents: number; takes: { dueDate: string; beforeCents: number; afterCents: number }[]; owedCents: number };
+  | { state: 'less'; cents: number; takes: { dueDate: string; beforeCents: number; afterCents: number }[]; owedCents: number;
+      /** The club has closed the fiscal year a payment it would come off counts in: the step would refuse (`year_closed`). */
+      closedYear?: string | null };
+
+/** The line refuses before Send (/review 2026-11-30): a credit onto a bill in a closed fiscal year is refused by the step. */
+export const billClosed = (b: TradeBillLine | null | undefined): boolean => !!b && b.state === 'less' && !!b.closedYear;
 
 const dollars = (cents: number) => fmt(cents / 100);
 /** "your Feb 1 payment" / "your Feb 1 and Mar 1 payments": each date once (a first bill and a correction can share one). */

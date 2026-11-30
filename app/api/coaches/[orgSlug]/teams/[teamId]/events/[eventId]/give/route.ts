@@ -11,7 +11,7 @@ import { isVisibleToFamilies } from '@/lib/family-access';
 import { billLineFor, giveChoices, offerGive, previewGive, scheduleOfPractice } from '@/lib/club-schedule-trade';
 import { leftOutForCoach } from '@/lib/club-schedule-trade-rules';
 import { sweepAndTell, tellOffered } from '@/lib/club-schedule-trade-coach';
-import { refusalForReader, tradeRefusalWords, type TradeBillLine, type TradeWeeklyChoice } from '@/lib/club-schedule-trade-words';
+import { billClosed, refusalForReader, tradeRefusalWords, type TradeBillLine, type TradeWeeklyChoice } from '@/lib/club-schedule-trade-words';
 
 // ---------------------------------------------------------------------------
 // A COACH GIVES THIS PRACTICE TO ANOTHER TEAM (Club schedules Stage 5, Session 5C; drawing
@@ -68,8 +68,10 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
       ? billLineFor(orgId, pv.room, teamId, false, pv.askedPaysCents, pv.gives).catch(e => { console.error('[give] the bill line could not be read:', e); return null; })
       : null);
     const [billOne, billWeekly] = await Promise.all([bill(onePv), weekly ? bill(weeklyPv) : Promise.resolve(null)]);
+    // A credit onto a bill in a closed fiscal year: refused here, before Send, in the step's own words.
+    if (billClosed(billOne)) return refuse('year_closed');
     return NextResponse.json({
-      weekly, billed: onePv.room.world.billed,
+      weekly: billClosed(billWeekly) ? null : weekly, billed: onePv.room.world.billed,
       bill: { one: billOne, weekly: billWeekly },
       cents: { one: onePv.askedPaysCents, weekly: weeklyPv.ok ? weeklyPv.askedPaysCents : onePv.askedPaysCents },
       familiesTold: isVisibleToFamilies((team.data as { schedule_visibility: string | null } | null)?.schedule_visibility ?? null),

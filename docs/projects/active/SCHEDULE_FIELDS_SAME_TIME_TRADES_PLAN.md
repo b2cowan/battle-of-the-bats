@@ -2556,7 +2556,19 @@ ids); two extra reads per Schedule load for "From {team}" lines even with both s
 sign-in had expired and four public fixtures were missing; the repair signs every session out (the owner's call, as in
 4E); it has no club-coach screen yet either (4E's owed item). Tests 321/321 across the trade, give, scheduler,
 needs-attention, billing-guard and coach-history files; typecheck clean for this work (the one error is the photo session's
-uncommitted test).
+uncommitted test). **Committed `336427ecb` 2026-11-30.**
+
+**The recorded items, fixed after (owner 2026-11-30: "fix all the confirmed findings, then commit").** Every confirmed
+finding was already in `336427ecb`; of the "recorded, not fixed" list, three were real and are now fixed: (1) **one way to
+apply a credit** — the giver's "Your bill" now reads `previewCredit` (Send the changes' and the hand-back answer's), and
+5C's own `creditPlan` copy is gone; (2) **a closed fiscal year** — with it, the give and trade windows refuse
+`year_closed` before Send, and a weekly choice that would hit one drops out; (3) **the desk month** — an offer leads the
+cell and counts in its three; (4) **a notice opened while already on the Schedule** opens the offer (the page follows
+`?offer=` from the address, as Lineups and Money do). Checked and **left as they are** (not defects): the two extra reads
+for "From {team}" lines (needed after the club turns trades off — trades made stay, and so do their lines); `readEventFacts`
+by id (every caller passes an id read under the club). **Still open:** the club's notice for a give (5D); who hears of an
+offer that moves money on a team with no money-access coach (an owner call on Ask 3 A's consequence — today nobody, and it
+lapses). Tests 326/326; typecheck clean.
 
 ### Stage 6 — The Close
 - [ ] `/simplify`, `/review`, `/docs` (the scheduler and coach help articles), one `/marketing` pass per stage for the

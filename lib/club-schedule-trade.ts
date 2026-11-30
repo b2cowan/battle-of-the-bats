@@ -12,13 +12,13 @@ import { isClosedYearError } from './club-fiscal-year-server';
 import { TRADE_MONEY_WORDS, type TradeBillLine } from './club-schedule-trade-words';
 import { liveSlots, loadSchedule, readBillTerms, readClubTeams, schedulePrices, type ClubTeam, type LoadedSchedule } from './club-schedule-server';
 import {
-  askedPaysCents, busyOf, creditPlan, giveOfferRows, giveTeams, giveWeeks, giveWhy, offerRows, pairWhy, readTradeCadence, tradeCandidates, tradeEdits,
+  askedPaysCents, busyOf, giveOfferRows, giveTeams, giveWeeks, giveWhy, offerRows, pairWhy, readTradeCadence, tradeCandidates, tradeEdits,
   tradeInstallments, tradeWeeks, unsentSlotIds,
   type GiveWeek, type TeamBusy, type TradeAllow, type TradeCadence, type TradeEndReason, type TradeHandBack, type TradeKind, type TradePair,
   type TradePractice, type TradeRefusal, type TradeSlot, type TradeWeekLeftOut, type TradeWorld,
 } from './club-schedule-trade-rules';
 import { paymentPeriods } from './club-schedule-bill';
-import { schedulePoolInstallments } from './club-money-reads';
+import { previewCredit, schedulePoolInstallments } from './club-money-reads';
 import { tournamentToday } from './timezone';
 
 /**
@@ -501,7 +501,7 @@ async function moneyTerms(orgId: string, room: TradeRoom, t: TradeRow, rows: rea
  * WHAT AN OFFER WOULD DO TO ONE TEAM'S OWN BILL (Stage 5, Session 5C — the "Your bill" line, drawing tab 3). `askedPays`:
  * the offer's figure (the asked team's bill up by, signed); `isAsked`: the reader's team is the asked one. Null: nothing
  * moves (like for like). The billed side's dates are P1's, as the accept will date them (`tradeInstallments`); the credited
- * side's split is `creditPlan` over its unpaid, unsent payments on the schedule's bills as they stand today (the accept
+ * side's split is `previewCredit` over its unpaid, unsent payments on the schedule's bills as they stand today (the accept
  * works it out again: Ask 7 A). MONEY: the caller shows it only to someone with that team's money access.
  */
 export async function billLineFor(orgId: string, room: TradeRoom, teamId: string, isAsked: boolean, askedPays: number,
@@ -521,8 +521,14 @@ export async function billLineFor(orgId: string, room: TradeRoom, teamId: string
     const periods = paymentPeriods(row.bill_plan ?? 'one', { firstDue: row.bill_first_due ?? today, dates: row.bill_dates, lastDay: row.ends_on });
     return { state: 'more', cents: mine, dues: tradeInstallments(items, periods, today).map(i => i.dueDate) };
   }
+  // The credit's own reading — `previewCredit`, the one Send the changes and the hand-back answer use (`club_credit_apply`'s
+  // order; no second way to apply a credit) — with the closed fiscal year that would refuse it (/review 2026-11-30).
   const pool = await schedulePoolInstallments(orgId, row.id, teamId);
-  return { state: 'less', cents: -mine, ...creditPlan(pool.installments, -mine) };
+  const p = await previewCredit(orgId, pool, -mine);
+  return {
+    state: 'less', cents: -mine, owedCents: p.payCents, closedYear: p.lockedYear,
+    takes: p.moves.map(m => ({ dueDate: m.dueDate, beforeCents: m.fromCents, afterCents: m.toCents })),
+  };
 }
 
 /** WITHDRAW (the offering team) and DECLINE (the asked team). The note is blanked by the step. */

@@ -6,7 +6,7 @@ import type { PracticeOfferRow, TradeMark } from '@/lib/club-schedule-trade-word
 import { PracticeOfferWindow } from '@/components/coaches/ClubGiveParts';
 import { Calendar, CalendarDays, CalendarPlus, CalendarRange, List, Plus, Upload, X } from 'lucide-react';
 import { EVENT_ICONS, EVENT_COLORS } from '@/components/coaches/eventTypeMark';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCoaches, useCoachSeasonPage } from '@/lib/coaches-context';
 import { canOpenTournaments } from '@/lib/coach-capabilities';
 import { useScheduleOpensOnToday } from '@/components/coaches/useScheduleOpensOnToday';
@@ -553,19 +553,21 @@ export default function CoachesSchedulePage({
   useScheduleOpensOnToday({ scrollerRef, tailRef, active: !loading && view === 'list', trigger: `${teamId}|${view}|${loading}`, day: linkedDay });
 
   // `?offer={tradeId}` (Club schedules Stage 5): a "{team} offers you a practice" notice opens that offer — a give holds no
-  // practice of this team's to open. Read once on mount and handed off the address, like `?day=`.
+  // practice of this team's to open. Followed from the address, not read once on mount (/review 2026-11-30): a notice opened
+  // while the coach is already on the Schedule changes only the query, and nothing remounts. Handed off the address after.
+  const searchParams = useSearchParams();
+  const offerParam = searchParams.get('offer');
   useEffect(() => {
+    if (!offerParam || !/^[0-9a-f-]{36}$/i.test(offerParam)) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpenOffer(offerParam);
     try {
       const sp = new URLSearchParams(window.location.search);
-      const offer = sp.get('offer');
-      if (!offer || !/^[0-9a-f-]{36}$/i.test(offer)) return;
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setOpenOffer(offer);
       sp.delete('offer');
       const rest = sp.toString();
       window.history.replaceState(window.history.state, '', `${window.location.pathname}${rest ? `?${rest}` : ''}`);
     } catch { /* ignore malformed params */ }
-  }, []);
+  }, [offerParam]);
 
   // `?add=practice` (practices re-evaluation stage 0, D6): the Practice plans empty state's button
   // opens the Add Practice FORM directly rather than landing the coach on the list two clicks short

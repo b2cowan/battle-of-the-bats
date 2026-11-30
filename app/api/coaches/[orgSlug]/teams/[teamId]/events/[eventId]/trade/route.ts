@@ -8,7 +8,7 @@ import { orgDayKey } from '@/lib/timezone';
 import { acceptTrade, billLineFor, declineTrade, offerTrade, previewTrade, withdrawTrade } from '@/lib/club-schedule-trade';
 import { leftOutForCoach } from '@/lib/club-schedule-trade-rules';
 import { refusedAccept, tellAccepted, tellAnswered, tellClubOfTrade, tellOffered, tradePickList } from '@/lib/club-schedule-trade-coach';
-import { refusalForReader, tradeRefusalWords, type TradeBillLine, type TradeWeeklyChoice } from '@/lib/club-schedule-trade-words';
+import { billClosed, refusalForReader, tradeRefusalWords, type TradeBillLine, type TradeWeeklyChoice } from '@/lib/club-schedule-trade-words';
 
 // ---------------------------------------------------------------------------
 // A COACH TRADES THIS PRACTICE (Club schedules Stage 4, Session 4C; drawing SCHEDULE_COACH_TRADES_DRAWINGS.html tabs 2–4, 6).
@@ -93,8 +93,10 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
       ? billLineFor(r.ctx.org.id, pv.room, teamId, false, pv.askedPaysCents, pv.pairs).catch(e => { console.error('[trade] the bill line could not be read:', e); return null; })
       : null);
     const [billOne, billWeekly] = await Promise.all([bill(one), weekly ? bill(preview) : Promise.resolve(null)]);
+    // A credit onto a bill in a closed fiscal year: refused here, before Send, in the step's own words.
+    if (billClosed(billOne)) return refuse('year_closed', { making: true });
     return NextResponse.json({
-      weekly, kind: one.kind, billed: one.room.world.billed,
+      weekly: billClosed(billWeekly) ? null : weekly, kind: one.kind, billed: one.room.world.billed,
       bill: { one: billOne, weekly: billWeekly },
       cents: { one: one.askedPaysCents, weekly: preview.ok ? preview.askedPaysCents : one.askedPaysCents },
     });

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { functionBody, readCode } from './_source-code.ts';
-import { creditPlan, slotDifference, type CreditablePayment, type TradeSlot } from '../../lib/club-schedule-trade-rules.ts';
+import { slotDifference, type TradeSlot } from '../../lib/club-schedule-trade-rules.ts';
+import { creditApplication } from '../../lib/club-money-figures.ts';
 import {
-  BILL_WORDS, GIVE_NOTICES, GIVE_WORDS, TRADE_NOTICES, TRADE_WORDS, differenceWords, refusalForReader, tradeRefusalWords, unevenCaption, unevenOfferLead,
+  BILL_WORDS, billClosed, GIVE_NOTICES, GIVE_WORDS, TRADE_NOTICES, TRADE_WORDS, differenceWords, refusalForReader, tradeRefusalWords, unevenCaption, unevenOfferLead,
   type TradeBillLine, type TradeOpenMark,
 } from '../../lib/club-schedule-trade-words.ts';
 import { waitingOnClubCaption } from '../../lib/club-hand-back-words.ts';
@@ -18,30 +19,49 @@ import { zonedWallClockToUtc } from '../../lib/timezone.ts';
  */
 
 const at = (day: string, clock: string) => zonedWallClockToUtc(day, clock)!;
-const pay = (id: string, dueDate: string, n: number, amount: number, more: Partial<CreditablePayment> = {}): CreditablePayment =>
-  ({ id, dueDate, installmentNumber: n, amount, credited: 0, paidAt: null, sentAt: null, ...more });
+const pay = (id: string, dueDate: string, n: number, amount: number, more: { paidAt?: string; sentAt?: string; credited?: number } = {}) =>
+  ({ id, dueDate, installmentNumber: n, amount, credited: more.credited ?? 0, paidAt: more.paidAt ?? null, sentAt: more.sentAt ?? null });
 
-describe('creditPlan — where the giver\'s credit lands, as club_credit_apply (mig 328) takes it', () => {
-  it('latest unpaid payment first; drawing tab 3 A: $108.00 off Feb 1, $324.00 becomes $216.00', () => {
-    const r = creditPlan([pay('a', '2027-01-01', 1, 324, { paidAt: '2027-01-01' }), pay('b', '2027-02-01', 2, 324)], 10_800);
-    assert.deepEqual(r, { takes: [{ dueDate: '2027-02-01', beforeCents: 32_400, afterCents: 21_600 }], owedCents: 0 });
+describe('the giver\'s credit preview is the shared one (/review 2026-11-30: no second way to apply a credit)', () => {
+  it('"Your bill" reads previewCredit (Send the changes and the hand-back answer use it), with its closed year', () => {
+    const body = functionBody(readCode('lib/club-schedule-trade.ts'), 'billLineFor');
+    assert.match(body, /await previewCredit\(orgId, pool, -mine\)/);
+    assert.match(body, /closedYear: p\.lockedYear/);
+    assert.doesNotMatch(readCode('lib/club-schedule-trade-rules.ts'), /export function creditPlan/);
   });
-  it('tab 3 B: more than the open payment holds — the rest is owed back', () => {
-    const r = creditPlan([pay('a', '2027-01-01', 1, 324, { paidAt: '2027-01-01' }), pay('b', '2027-02-01', 2, 324)], 43_200);
-    assert.deepEqual(r, { takes: [{ dueDate: '2027-02-01', beforeCents: 32_400, afterCents: 0 }], owedCents: 10_800 });
+  it('the drawing\'s cases, through the shared order: latest unpaid first (tab 3 A), the rest owed back (B), paid in full (C)', () => {
+    const a = creditApplication([pay('a', '2027-01-01', 1, 324, { paidAt: '2027-01-01' }), pay('b', '2027-02-01', 2, 324)], 108);
+    assert.deepEqual(a.parts, [{ installmentId: 'b', amount: 108 }]);
+    const b = creditApplication([pay('a', '2027-01-01', 1, 324, { paidAt: '2027-01-01' }), pay('b', '2027-02-01', 2, 324)], 432);
+    assert.equal(b.credited, 324); assert.equal(b.toPay, 108);
+    const c = creditApplication([pay('a', '2027-01-01', 1, 648, { paidAt: '2027-01-01' })], 108);
+    assert.equal(c.credited, 0); assert.equal(c.toPay, 108);
+    // A payment marked sent counts as paid (tab 3, note 1).
+    assert.equal(creditApplication([pay('a', '2027-03-01', 2, 100, { sentAt: '2027-02-20' })], 50).toPay, 50);
   });
-  it('tab 3 C: paid in full — nothing to take, all owed back', () => {
-    assert.deepEqual(creditPlan([pay('a', '2027-01-01', 1, 648, { paidAt: '2027-01-01' })], 10_800), { takes: [], owedCents: 10_800 });
+  it('a closed fiscal year refuses before Send, in the step\'s words; a weekly choice that would hit one drops out', () => {
+    assert.equal(billClosed({ state: 'less', cents: 100, takes: [], owedCents: 0, closedYear: '2026' }), true);
+    assert.equal(billClosed({ state: 'less', cents: 100, takes: [], owedCents: 0, closedYear: null }), false);
+    assert.equal(billClosed({ state: 'more', cents: 100, dues: [] }), false);
+    for (const route of ['events/[eventId]/give', 'events/[eventId]/trade']) {
+      const src = readCode(`app/api/coaches/[orgSlug]/teams/[teamId]/${route}/route.ts`);
+      assert.match(src, /if \(billClosed\(billOne\)\) return refuse\('year_closed'/);
+      assert.match(src, /weekly: billClosed\(billWeekly\) \? null : weekly/);
+    }
   });
-  it('a payment marked sent counts as paid (tab 3, note 1); an earlier credit is already off its due', () => {
-    const r = creditPlan([pay('a', '2027-03-01', 2, 100, { sentAt: '2027-02-20' }), pay('b', '2027-02-01', 1, 100, { credited: 40 })], 10_000);
-    assert.deepEqual(r, { takes: [{ dueDate: '2027-02-01', beforeCents: 6_000, afterCents: 0 }], owedCents: 4_000 });
+});
+
+describe('/review 2026-11-30 recorded items, fixed', () => {
+  it('the desk month: an offer leads the cell and counts in its three', () => {
+    const views = readCode('components/coaches/ScheduleCalendarViews.tsx');
+    assert.match(views, /const shownOffers = dayOffers\.slice\(0, 3\);\s*const eventRoom = 3 - shownOffers\.length;/);
+    assert.match(views, /dayEvents\.slice\(0, eventRoom\)/);
+    assert.match(views, /\+\{dayEvents\.length - eventRoom\} more/);
   });
-  it('the same due date: the higher payment number first, then the id (the step\'s ORDER BY)', () => {
-    const r = creditPlan([pay('x', '2027-02-01', 1, 50), pay('y', '2027-02-01', 2, 50)], 5_000);
-    assert.equal(r.takes.length, 1);
-    assert.equal(r.takes[0].beforeCents, 5_000);
-    assert.deepEqual(creditPlan([pay('x', '2027-02-01', 1, 50), pay('y', '2027-02-01', 2, 50)], 7_000).takes.map(t => t.afterCents), [0, 3_000]);
+  it('a notice opened while already on the Schedule opens the offer (the address is followed, not read once)', () => {
+    const page = readCode('app/[orgSlug]/coaches/teams/[teamId]/schedule/page.tsx');
+    assert.match(page, /const offerParam = searchParams\.get\('offer'\);/);
+    assert.match(page, /\}, \[offerParam\]\);/);
   });
 });
 

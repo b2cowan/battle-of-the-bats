@@ -755,6 +755,9 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
         const dayGames = unmirroredGames.filter(g => g.gameDate === key);
         const dayClub = (data.clubEvents ?? []).filter(c => c.day === key);
         const dayOffers = offersOn(data, key);
+        // The desk cell's three: offers first, then the team's own events (the "+N more" counts what's left of those).
+        const shownOffers = dayOffers.slice(0, 3);
+        const eventRoom = 3 - shownOffers.length;
         const isToday = key === today;
         const isSelected = key === selectedDay;
         // The cell's accessible name on the touch Month, where the chips are dots: the day, in a sentence, and what
@@ -796,7 +799,12 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
             {/* The desk Month says what and when (C6, F09): each chip the time over the title, cut with an ellipsis;
                 up to three, then "+N more", which opens the day. */}
             <div className={styles.calMonthDayEvents}>
-              {dayEvents.slice(0, 3).map(e => {
+              {/* Stage 5 (/review 2026-11-30): an offer waits on an answer, so it leads the cell and counts in its three —
+                  the cell never grows past them. */}
+              {shownOffers.map(o => (
+                <PracticeOfferChip key={`po-${o.tradeId}-${o.week}`} row={o} dayKey={key} month onOpen={data.openPracticeOffer} />
+              ))}
+              {dayEvents.slice(0, eventRoom).map(e => {
                 // Multi-day tournament: continuation days get a "›" lead so the span reads as one run.
                 const span = tournamentSpan(e);
                 const isCont = !!span && key > span.start;
@@ -824,18 +832,15 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
                   />
                 );
               })}
-              {dayEvents.length > 3 && (
+              {dayEvents.length > eventRoom && (
                 <button
                   type="button"
                   className={styles.calMonthMoreDots}
                   onClick={() => onOpenDay(key, dayEvents)}
                 >
-                  +{dayEvents.length - 3} more
+                  +{dayEvents.length - eventRoom} more
                 </button>
               )}
-              {dayOffers.map(o => (
-                <PracticeOfferChip key={`po-${o.tradeId}-${o.week}`} row={o} dayKey={key} month onOpen={data.openPracticeOffer} />
-              ))}
               {dayGames.slice(0, 2).map(g => (
                 <TournamentGameChip key={`g-${g.id}`} game={g} dayKey={key} />
               ))}
