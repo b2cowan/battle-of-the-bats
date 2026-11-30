@@ -2523,6 +2523,12 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   the No deletes at 90 days (`clubWrittenNoPlayer` `clearsLast`); a held photo's Put it on the team page / Choose it
   again only reddens the foot line, which stays after an untick (`PhotoWindow` `error` is not cleared).
 
+- 2026-11-30 — **Walk §602 of Session 4h passed, 32 of 32, and its two calls are ruled A, as recommended** (owner
+  paste-back, no notes). **Ruled, not built:** 1A the written-No window's next-year date gets its year, before photos are
+  switched on (`WrittenNoWindow` writes `writtenNoStays` with `day()`); 2A the coach's call-up Remove question
+  (`app/[orgSlug]/coaches/teams/[teamId]/roster/page.tsx`, "nothing is affected") reads "They have not played a game, so no
+  game record changes. You can call them up again any time.", the photo is still held and the coach is still not told why.
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.

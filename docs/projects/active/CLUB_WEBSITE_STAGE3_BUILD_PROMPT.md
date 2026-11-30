@@ -563,8 +563,8 @@ Delegate the broad reading; open the lines a conclusion turns on yourself.
 6. **Records and commit:** plan Progress, this note, the board line. Commit only at the owner's word, through a private index.
 
 > **2026-11-30: built, committed (`de424f71a`, `2c4eeea12`) and its walk published** (plan Progress, "Item 4h built" and "Item
-> 4h's walk published"): mig 576 on dev; walk Owner QA Ledger §602 (`setup.cjs --4h`, after §601). **Owed:** the walk's pass
-> and its two calls.
+> 4h's walk published"): mig 576 on dev; walk Owner QA Ledger §602 (`setup.cjs --4h`, after §601), passed 32 of 32 on
+> 2026-11-30, both calls ruled A. **Owed:** the two calls' fixes (plan Progress, "Walk §602 of Session 4h passed").
 
 ## Session 3F schedule — the clear-out runs every night (shared automation: only on the owner's word in THAT session)
 

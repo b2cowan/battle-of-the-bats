@@ -29464,6 +29464,10 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Calls:** 1 the written-No window gives next year’s date with no year (“until Nov 30”) (rec A: add the year before the switch) · 2 a coach’s Remove of a call-up counted in a photo holds that photo even with a Yes, so one on a team page stops showing, under “nothing is affected”; only an untick brings it back (seen on dev) (rec A: change the coach’s sentence, keep the hold).
 
 **Left out:** a new season or new team place starting blank (database tests); a removed tryout place (tests); child records merged (the join fixtures); the nightly clear-out removing a kept No (tests); a call-up who has played a game; phone width. The rendered layout check was not run on these screens. §601 walk C’s “can’t be found yet” note about a removed player is covered here.
+
+**✅ PASSED 2026-11-30, 32 of 32** (owner paste-back; A 15/15, B 11/11, C 6/6; no notes came back). The “Left out” items above stay unwalked.
+
+**Both calls RULED A 2026-11-30, as recommended:** 1A the written-No window’s next-year date gets its year, before photos are switched on; 2A the coach’s call-up Remove question reads “They have not played a game, so no game record changes. You can call them up again any time.”, the photo is still held and the coach is still not told why. Neither is built yet.
 <!-- /§602 -->
 
 ## §603 · Board Ready Stage 5 · Part 4 · Session 2 · Paid events: a price, held spots, Mark received — **a club owner writes the club’s one refund policy and its GST/HST registration in Settings; an event takes a price (one, or Adult and Child) with its tax, how long spots are held and how families pay; a signed-out family sees the price, checks its sign-up, holds its spots and gets its own copy by email; the registrar marks the payment received (and undoes it); the treasurer finds it under Club events in the books; a free event is unchanged; all behind the paid events switch, off everywhere but this computer**
