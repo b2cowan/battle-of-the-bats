@@ -398,6 +398,13 @@ band on a phone, the banner field and its chooser).
 4c. **A way to untick after the pick (3E close).** A counted player whose roster place was deleted holds the photo for good:
    `photo_place` refuses it and no screen unticks once the photo is chosen, though the build rule says it holds "until the
    club clears it". Draw where the club clears it (the photo's window), then build it.
+4d. **The Overview's Public site card shows both (walk §595 call 1, ruled A 2026-11-29; the ruling named no session).**
+   Online or Offline **and** the waiting number. Today the number replaces the chip (the program cards in
+   `components/admin/kit/club/ClubHubKit.tsx`).
+4e. **The access-change email for someone who keeps Photos (walk §595 call 2, ruled A 2026-11-29: "Fix in 3F").** When
+   Public site is turned off and News and Photos stays on, the email says **"You can no longer open Public site."**
+   (`describeAccessChange`, `lib/member-access.ts`), though they still open its Photos tab. It says instead that the
+   site editor is gone and Photos stays; the words go through the close's `/marketing` pass.
 5. **The close:** `/simplify`, `/review`, `/legal` (the built words against the frozen versions), `/docs` (the four new
    articles: photos on your club's site, sending photos to your club, recording a family's written answer, taking a
    photo down; the site editor's banner entry), `/marketing` (one pass over the shipped words), `/design` against the

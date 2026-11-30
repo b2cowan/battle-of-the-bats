@@ -2264,6 +2264,12 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   "Close without saving?" ask down when the level changes. Replaces tab 5's From select and its dotted choice. Owed: the
   owner's browser check (the dev team had no tournament to mix in or leave out).
 
+- 2026-11-29 — **Walk §595 of Session 3E passed, 50 of 50, and its two calls are ruled A, as recommended** (owner
+  paste-back, no notes). **1A:** the Overview's Public site card shows both, Online or Offline and the waiting number
+  (as built, the number takes the chip's place). **2A:** fixed in 3F, the access-change email says the site editor is
+  gone and Photos stays. Both are build prompt 3F items 4d and 4e; call 1 named no session, and it is listed there
+  beside call 2.
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
