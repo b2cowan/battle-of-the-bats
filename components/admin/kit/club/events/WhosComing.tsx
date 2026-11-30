@@ -5,7 +5,8 @@
  *   · the figures — Coming (people), Spots left (when spots are set), Sign-ups close — a joined band at a desk, rows on a
  *     phone (the portal's phone rule);
  *   · the sign-ups — a table at a desk (Sign-up with the names under it, People, Signed up, up to three of the club's own
- *     answers that aren't about health), one row each on a phone ("2 people, Apr 9"); each opens its window;
+ *     answers that aren't about health), one row each on a phone ("2 people, Apr 9"); each opens its window. A phone's rows
+ *     sit straight in the card, never boxed again (walk §600 call 3: one frame);
  *   · Export — the house league's menu: Excel, CSV and PDF without contacts or health, "Excel with contact details", and
  *     "Excel with contact details and health answers" only for someone who also opens Registrations (logged, refused when
  *     the line can't be written: the route);
@@ -133,20 +134,22 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
       )}>
       {exportError && <p className={css.fieldError} role="alert">{exportError}</p>}
       <div className={`${repKit.deskOnly} ${wc.band}`}><JoinedBand across label={W.title} tiles={tiles} /></div>
-      <div className={`${repKit.phoneOnly} ${wc.band}`}>
-        <ClubRowList label={W.title}>
+      <div className={`${repKit.phoneOnly} ${wc.band} ${wc.rows}`}>
+        <ClubRowList inset label={W.title}>
           {tiles.map(t => <ClubRow key={t.key} title={t.label} trail={<span className={wc.figure}>{t.value}</span>} />)}
         </ClubRowList>
       </div>
 
       {coming.length === 0 ? (removed ? null : <p className={wc.empty}>{W.empty}</p>) : isPhone ? (
-        <ClubRowList label={W.title}>
-          {coming.map(s => (
-            <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog"
-              title={s.contactName} caption={W.phoneSub(comingPeople(s).length, day(s.createdAt))}
-              trail={<span className={wc.figure}>{count(comingPeople(s).length)}</span>} chevron />
-          ))}
-        </ClubRowList>
+        <div className={`${wc.rows} ${wc.ruled}`}>
+          <ClubRowList inset label={W.title}>
+            {coming.map(s => (
+              <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog"
+                title={s.contactName} caption={W.phoneSub(comingPeople(s).length, day(s.createdAt))}
+                trail={<span className={wc.figure}>{count(comingPeople(s).length)}</span>} chevron />
+            ))}
+          </ClubRowList>
+        </div>
       ) : (
         <div className={repKit.tableFrame}>
           <table className={repKit.table}>
@@ -184,12 +187,14 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
             <ChevronRight size={14} aria-hidden className={foldOpen ? wc.foldOpen : undefined} /> {W.cantCome(notComing.length)}
           </button>
           {foldOpen && (
-            <ClubRowList label={W.cantCome(notComing.length)}>
-              {notComing.map(s => (
-                <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog" title={s.contactName}
-                  caption={`${namesLine(s.people)}${s.endedAt ? `. ${W.cantComeSince(day(s.endedAt))}` : ''}`} chevron />
-              ))}
-            </ClubRowList>
+            <div className={isPhone ? `${wc.rows} ${wc.ruled}` : undefined}>
+              <ClubRowList inset={isPhone} label={W.cantCome(notComing.length)}>
+                {notComing.map(s => (
+                  <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog" title={s.contactName}
+                    caption={`${namesLine(s.people)}${s.endedAt ? `. ${W.cantComeSince(day(s.endedAt))}` : ''}`} chevron />
+                ))}
+              </ClubRowList>
+            </div>
           )}
         </div>
       )}

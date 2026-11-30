@@ -6,6 +6,13 @@
 /* A phone figure row's value, and the phone sign-up row's count: read as a figure, not a note. */
 .figure { font-size: var(--type-body); font-weight: 650; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 
+/* A phone's rows sit straight in the card (walk §600 call 3: one frame): inset lists running to the card's edges, the
+   sign-ups ruled off from the figures above and what follows. */
+@media (max-width: 640px) {
+  .rows { margin-inline: -1.1rem; }
+  .ruled { border-block: 1px solid var(--home-line); }
+}
+
 .empty { margin: 0; color: var(--text-secondary); }
 
 /* The names under a sign-up's contact (drawing tab 7): one quiet line. */

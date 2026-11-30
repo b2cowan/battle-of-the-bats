@@ -97,7 +97,8 @@ export const EVENTS_WORDS = {
     publicPage: 'Public page',
     copyLink: 'Copy link',
     copied: 'Copied',
-    publicPageHint: 'Anyone with the link can open it, even before your site lists it.',
+    // Walk §600 call 2: with the club's public site off the link doesn't open, so the line carries the condition.
+    publicPageHint: 'While your public site is on, anyone with the link can open it, even before your site lists it.',
     publicPageNone: 'None. A Club staff event isn’t on your public site.',
     /** (not drawn) An address to an event that is not this club's, or was deleted. */
     gone: 'This event isn’t here any more.',

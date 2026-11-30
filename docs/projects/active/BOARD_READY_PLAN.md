@@ -2006,7 +2006,7 @@ period here (PIPEDA 4.2.4; Ontario's O. Reg. 17/05 amendment rule binds paying i
 New `/legal` finding for later: Terms §18's "smaller changes take effect when posted" may not bind a paying individual in Ontario; fix before the
 first one pays (`docs/agents/legal/BOARD_READY_STAGE5_P3_S4_POLICY_REVIEW.md`). The recount runs right before the promote; the clean-up check the day
 after.
-**Part 3 Session 4 CLOSED on dev 2026-11-30**, committed with this record (build prompt "Session 4 close"). Walk **§600** (29 steps, three owner calls): https://claude.ai/artifact/5wNXy4i1VSyBYBzuzZpbPf.
+**Part 3 Session 4 CLOSED on dev 2026-11-30**, committed `7784c5402` with this record (build prompt "Session 4 close"). Walk **§600** (29 steps, three owner calls): https://claude.ai/artifact/5wNXy4i1VSyBYBzuzZpbPf.
 - **Ruled in this chat:** a policy notice stays sendable for **7 days** after the versions' date to anyone not yet sent (owner: "Yes, 7 days (Recommended)").
   The restart and the test event were approved ("Yes, go ahead").
 - **`/legal` re-check** (the S4 review's last section): the policy no longer says the club keeps a head count after a take-off or a delete (only the
@@ -2030,8 +2030,10 @@ after.
 **Walk §600 PASSED 2026-11-30, 29 of 29** (no notes; the Policy notice page, walk D, passed by hand). Its three calls **RULED A 2026-11-30**:
 1. The notice email’s events sentence keeps its new ending ("Clubs can use team photos and club events from {date}, and each club decides whether
    to use them."), as built.
-2. The event page's "Public page" line (`publicPageHint`, `lib/club-events-words.ts`) starts "While your public site is on,". Not built yet.
-3. On a phone, Who's coming's rows sit straight in the card, with no box of their own. Not built yet.
+2. The event page's "Public page" line (`publicPageHint`, `lib/club-events-words.ts`) starts "While your public site is on,". **Built on dev 2026-11-30** (owner: "yes to both").
+3. On a phone, Who's coming's rows sit straight in the card, with no box of their own. **Built on dev 2026-11-30**: the card's three phone lists (figures, sign-ups,
+   "Can't come anymore") run edge to edge in the card; a desk is unchanged. Layout check clean on `admin-event-whos-coming`, probe at 390 and 1280
+   (`.probe/walk600-calls.mjs`), 156 Events tests. Not walked.
 
 ### Stage 6 — Sponsorships (item 7)
 
