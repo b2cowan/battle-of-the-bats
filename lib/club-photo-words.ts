@@ -410,10 +410,7 @@ export const CLUB_PHOTO_WORDS = {
   staffNoticeMistake: 'If you think this is a mistake, contact FieldLogicHQ support.',
   noticeTeamPhoto: (team: string) => `the ${possessive(team)} team photo`,
   noticeBanner: 'your banner',
-  /** Said once, however many have left. */
-  holdLeftTeam: (n: number) => (n === 1 ? 'a player who has left the team still counts' : `${n} players who have left the team still count`),
-  chooseAgainWaits: 'It can go back once everyone in it has said yes.',
-  chooseAgainLeft: 'It can’t go back on the site, because a player counted in it has left the team. You can delete it.',
+  chooseAgainLeft: 'It can’t go back on the site, because a player counted in it is no longer on the roster. You can delete it.',
 
   // Look at these
   lookSub: (n: number, of: number, who: string | null, ago: string) =>
@@ -451,7 +448,7 @@ export const CLUB_PHOTO_WORDS = {
   choose: 'Choose this photo',
   choosePhone: 'Choose',
   chosenToast: 'Kept for later. It shows nowhere yet.',
-  chosenPlacedToast: 'Chosen. It’s on the team page now.',
+  chosenPlacedToast: 'Chosen for the team page.',
   /** An answer changed between the window's read and the choice: kept, never placed. */
   chosenHeldToast: 'Kept for later. An answer changed, so it can’t go on the team page yet.',
   passedToast: 'Passed on.',
@@ -546,14 +543,15 @@ export const CLUB_PHOTO_WORDS = {
   writtenNoSub: 'For a player who has left a team, or who played in an earlier season',
   writtenNoBack: 'Find a player',
   writtenNoSearch: 'Search players',
-  writtenNoEmpty: 'Type a name. Every player on a rep team roster your club has had is here, in any season.',
+  writtenNoEmpty: 'Type a name. Search covers your rep team rosters from every season. A player deleted from a roster won’t appear.',
   writtenNoNoMatch: 'No player by that name. Check the spelling, or try the family name.',
   writtenNoLoading: 'Loading the players…',
   writtenNoFound: (n: number) => players(n),
   writtenNoSeasonLine: (team: string, year: number, left: boolean) => `${team}, ${year} season${left ? ' (left the team)' : ''}`,
   writtenNoMoreSeasons: (n: number) => `and ${n} more`,
   writtenNoPlayer: 'Player',
-  writtenNoTeams: (n: number, club: string) => `${pluralize(n, 'team')} with ${club}`,
+  /** n counts roster places (a team's season), so one team over two seasons is two. */
+  writtenNoTeams: (n: number, club: string) => `On ${pluralize(n, 'roster')} with ${club}`,
   change: 'Change',
   writtenNoCovers: 'What this No covers',
   writtenNoPhotos: (n: number, onSite: number) => (n === 0
@@ -572,7 +570,7 @@ export const CLUB_PHOTO_WORDS = {
   writtenNoCalloutSmall: 'A new season starts with no answer, as every season does.',
   writtenNoUse: 'Use this only for a request a parent or guardian made to the club in writing.',
   writtenNoEmailHint: 'If they wrote by email. Leave it blank for a paper request.',
-  writtenNoTickSmall: 'It’s recorded on each team and season above, with your name and today’s date.',
+  writtenNoTickSmall: 'It’s recorded, with your name and today’s date, on each team and season above that isn’t already No.',
   writtenNoRecord: 'Record the No',
   writtenNoDone: (n: number, first: string) => (n === 0
     ? `Recorded. ${possessive(first)} answer is No on each team and season listed.`
@@ -591,7 +589,9 @@ export const CLUB_PHOTO_WORDS = {
   heldAnswerLine: (name: string, clears: string) => `${possessive(name)} answer changed. Clears ${clears}.`,
   /** Placed but not showing: a row says only that; the window names who holds it, or the one other thing the club can check. */
   heldRowLine: 'Not showing on your site right now.',
-  heldNoReason: 'Not showing on your site right now. Check that About us has an email for families’ questions.',
+  heldNoReason: 'Not showing on your site right now. Check that your site is Online and About us has an email for families’ questions.',
+  /** A team photo with every player unticked: the database never shows or places it (3B), so no door offers to. */
+  holdNobody: 'Nobody is counted in this photo, so it can’t go on your site.',
   heldCoachLine: (who: string, clears: string) => `Taken off by ${who}. Clears ${clears}.`,
   heldStaffLine: (clears: string) => `Taken off by FieldLogicHQ. Clears ${clears}.`,
   teamPhotoTitle: 'Team photo',
@@ -628,8 +628,8 @@ export const CLUB_PHOTO_WORDS = {
   clears: (date: string) => `Clears ${date}.`,
   chooseAgain: 'Choose it again',
   putOnTeamPage: 'Put it on the team page',
-  placedToast: 'On the team page now.',
-  placeLeft: 'It can’t go on the site, because a player counted in it has left the team. You can delete it.',
+  placedToast: 'Set as the team photo.',
+  placeLeft: 'It can’t go on the site, because a player counted in it is no longer on the roster. You can delete it.',
   keepIt: 'Keep it in Photos',
   takeDown: 'Take it down',
   deletePhoto: 'Delete this photo',
@@ -638,13 +638,12 @@ export const CLUB_PHOTO_WORDS = {
   holdingLabel: 'Holding it back',
   holdWhySaidNo: 'Said no',
   holdWhyNoAnswer: 'No answer on file',
-  holdWhyLeft: 'Left the team',
   holdWhyGone: 'No longer on the roster',
   // dot-join-ok: the drawn two-item caption (3F-2 tab 4): the reason, then that the player has left the team
   holdWhyAndLeft: (reason: string) => `${reason} · Left the team`,
   /** A player whose roster place was deleted before the photo kept who it counted (mig 572): no name to give. */
   holdGoneNameless: 'A player no longer on the roster',
-  heldListed: 'Not showing. The players below hold it back.',
+  heldListed: (n: number) => (n === 1 ? 'Not showing. The player below holds it back.' : 'Not showing. The players below hold it back.'),
   chooseAgainNobody: 'It can go back once nobody is holding it back.',
   placeNobody: 'It can go on the team page once nobody is holding it back.',
   untickDoor: 'Untick a player who isn’t in it',
@@ -658,7 +657,6 @@ export const CLUB_PHOTO_WORDS = {
     `${first} has no answer on file. Untick ${first} only if ${first} isn’t in this photo. If ${first} is in it, unticking would let the photo go back on your site without the family’s yes.`,
   untickWarnGone: (first: string) =>
     `${first} is no longer on the roster, so there is no answer on file. Untick ${first} only if ${first} isn’t in this photo. If ${first} is in it, unticking would let the photo go back on your site without the family’s yes.`,
-  untickWarnNameless: 'This player is no longer on the roster, so there is no answer on file. Untick them only if they aren’t in this photo. If they are in it, unticking would let the photo go back on your site without the family’s yes.',
   untickButton: (n: number) => (n === 0 ? 'Untick' : `Untick ${players(n)}`),
   untickDone: (n: number) => `${players(n)} unticked.`,
   untickRefused: 'Our staff took this photo off at a parent’s request, so nobody in it can be unticked.',
@@ -718,23 +716,21 @@ export const PUBLIC_PHOTO_WORDS = {
 /** The most names one reason carries in the pick's warning. Past it the reason is counted, and the list has the names. */
 export const PHOTO_HOLD_NAMES_MAX = 3;
 
-type PhotoHoldWords = { name: string; why: 'no_answer' | 'said_no' | 'left_team' };
+type PhotoHoldWords = { name: string; why: 'no_answer' | 'said_no' };
 
 /**
- * One player reads as a sentence ("Not showing: Clara Dube has no answer on file."); more are grouped under their reason
- * ("Not showing. No answer on file: Clara Dube and Devi Rao. Said no: Ella Fox."). Players who left are counted, never named.
- * ⚠ Pass `namesMax` only where the players are listed on the same screen: a count with no list loses who they are.
+ * One player reads as a sentence ("Can’t show yet: Clara Dube has no answer on file."); more are grouped under their reason
+ * ("Can’t show yet. No answer on file: Clara Dube and Devi Rao. Said no: Ella Fox."). A reason with more than `namesMax`
+ * names is counted: the players are listed on the same screen, so nobody is lost.
  */
-function photoHoldsText(lead: string, holds: readonly PhotoHoldWords[], namesMax = Infinity): { text: string; counted: boolean } {
+function photoHoldsText(lead: string, holds: readonly PhotoHoldWords[], namesMax: number): { text: string; counted: boolean } {
   const W = CLUB_PHOTO_WORDS;
   const reasons = (['no_answer', 'said_no'] as const)
     .map(why => ({ why, names: holds.filter(h => h.why === why).map(h => h.name) }))
     .filter(r => r.names.length > 0);
-  const left = holds.filter(h => h.why === 'left_team').length;
   const counted = reasons.some(r => r.names.length > namesMax);
-  if (reasons.length === 0) return { text: `${lead}: ${W.holdLeftTeam(left)}.`, counted };
   const [first] = reasons;
-  if (reasons.length === 1 && left === 0 && (counted || first.names.length === 1)) {
+  if (reasons.length === 1 && (counted || first.names.length === 1)) {
     const n = first.names.length;
     const said = first.why === 'said_no'
       ? (counted ? W.holdCountSaidNo(n) : W.holdSaidNo(first.names[0]))
@@ -745,10 +741,6 @@ function photoHoldsText(lead: string, holds: readonly PhotoHoldWords[], namesMax
     const who = r.names.length > namesMax ? players(r.names.length) : joinWithAnd(r.names);
     return `${r.why === 'said_no' ? W.whoSaidNo : W.whoNoAnswer}: ${endSentence(who)}`;
   });
-  if (left > 0) {
-    const gone = W.holdLeftTeam(left);
-    parts.push(`${gone.charAt(0).toUpperCase()}${gone.slice(1)}.`);
-  }
   return { text: `${lead}. ${parts.join(' ')}`, counted };
 }
 
@@ -760,9 +752,4 @@ export function photoCantShowText(holds: readonly PhotoHoldWords[]): string {
   const { text, counted } = photoHoldsText('Can’t show yet', holds, PHOTO_HOLD_NAMES_MAX);
   return [text, counted ? CLUB_PHOTO_WORDS.holdsListedFirst : '', 'Untick them only if they aren’t in this photo.', CLUB_PHOTO_WORDS.whoKept]
     .filter(Boolean).join(' ');
-}
-
-/** A held photo's own window. It has no list, so every player is named. */
-export function photoNotShowingText(holds: readonly PhotoHoldWords[]): string {
-  return photoHoldsText('Not showing', holds).text;
 }

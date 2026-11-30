@@ -71,7 +71,7 @@ const REQUEST_COLUMNS = 'id, photo_id, placement_id, told_at, told_by_email, urg
 
 type PlacementRow = {
   id: string; photo_id: string; place: PhotoPlace; team_id: string | null; chosen_at: string;
-  taken_down_at: string | null; taken_down_source: 'club' | 'platform' | 'answer' | null; taken_off_at: string | null;
+  taken_down_at: string | null; taken_down_source: 'club' | 'platform' | 'answer' | 'season' | null; taken_off_at: string | null;
 };
 const PLACEMENT_COLUMNS = 'id, photo_id, place, team_id, chosen_at, taken_down_at, taken_down_source, taken_off_at';
 
@@ -315,6 +315,7 @@ export async function putBack(orgId: string, actor: StaffActor, input: { request
   if (placeError) throw placeError;
   // No answer or name reaches this door: only that the photo is held.
   if (placed === 'held') return refuse(409, 'This photo is held right now, so it can’t go back on the site. Nothing was changed.');
+  if (placed === 'past') return refuse(409, 'No page shows this photo’s team and season now, so it can’t go back on the site. Nothing was changed.');
   if (placed !== 'placed') return refuse(409, 'The photo is no longer kept by the club, so it can’t go back on the site.');
 
   const { error: writeError } = await supabaseAdmin.from('photo_staff_requests')

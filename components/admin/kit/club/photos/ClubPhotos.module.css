@@ -42,6 +42,8 @@
 
 .tickList { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow-y: auto; border: 1px solid var(--home-line-strong); border-radius: 6px; }
 @media (max-width: 640px) { .tickList { max-height: none; } }
+/* The untick window holds only this list: it is shown whole, warnings and all. */
+.tickList.untickList { max-height: none; }
 .tickList li + li { border-top: 1px solid var(--home-line); }
 .tickRow { display: flex; align-items: flex-start; gap: 0.6rem; min-height: 44px; padding: 0.55rem 0.7rem; cursor: pointer; line-height: 1.35; }
 .tickRow input { margin-top: 0.15rem; flex: none; }

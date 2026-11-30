@@ -31,7 +31,7 @@ Also owed: Privacy §3/§5/§9 (the answer record, uploaded photos, the 12-month
 - **Data Terms :38:** "We **never show** a player's name, date of birth or roster on a public page. One thing differs: a photo. Your organization may choose to publish a photo filed under a team or a camp. We show it only while the parent or guardian of everyone your organization says is in it has said yes for that team or camp, we never put a player's name beside it, and it comes off your website as soon as an answer changes."
 - **Data Terms :141 and Privacy :244:** "...is never shown on public pages, except a photo your organization chooses to publish on the terms in §4 (Privacy: §5)." Privacy :180 gets the same exception sentence.
 - **Privacy §5 / §9:** "**Photos.** A club's coaches can send photos of their own team to the club. We take the location and device details out of each picture when it arrives. Nothing is public until the club chooses it. A family's yes or no to photos is recorded with the sign-up (the sentence shown, its version, when, and whether the family or the club recorded it). We delete a photo that has not been shown on a page for 12 months, and a club can delete one at any time; we keep no backup copy of uploaded files."
-- **Terms "Public pages" (:75):** add "and photos", then: "You are responsible for who is in a photo you publish, for having the right to publish it, and for taking down what you posted on your own social media pages when a family withdraws its yes."
+- **Terms "Public pages" (:75):** add "and photos", then: "You are responsible for who is in a photo you publish, for having the right to publish it, and for taking down what you posted on your own social media pages when a family withdraws its yes." *(The social-media half of this sentence was removed 2026-11-29: §14.)*
 
 ## 5. What the drawing must show (new, beyond the earlier reviews)
 1. **"Hides at once" is only true if the file is not public.** The banner and logos use a public bucket address (`getPublicUrl`, `app/api/admin/org-hero-banner/route.ts:69-70`); Privacy 11-28 already admits a hidden logo "can still be opened by someone who has its web address". For a child's photo that is not acceptable. Serve photos through a route that checks the rule on every request (private bucket, like uploaded documents), or the drawn words cannot say "right away". Also: no search-engine image indexing, filenames replaced (a name can sit in the original), alt text and captions never a child's name.
@@ -230,3 +230,30 @@ or the owner's "consider taking those down too"; the yes named neither, and the 
 
 **Supersedes** the Terms duty in E9 items 3 and 6, its lawyer's-eye flag 2 as to a promise in our words, and the second half of
 this file's "Terms 'Public pages'" bullet.
+
+## 15. The 3F close: the built words and behaviour against the upcoming 2027-01-11 versions (2026-11-30)
+Checked from the code and the three files, not tried in a browser. Not new research of the law; not legal advice; no lawyer gate.
+
+**Holds as built:** the take-down line under every team photo (Privacy §5, D2); alt text "Team photo" and no name anywhere
+public; the banner's "nobody can be recognized" tick, and the banner chosen only from no-team photos; nothing emailed about
+photos; the access email's two lines; a coach never learns why a photo is held; "Said no" on a photo reaches only the people
+§5 already names; refusal records, stray files and the removal queue (§9); the new console refusal and the two new club lines.
+
+**Was wrong, fixed this session (mig 573, owner "1A · 2A · 3A · 4A"):**
+- §9's 90 days after a No or a staff take-off: a photo long on a page could be deleted that night. Now 90 days from then.
+- §5 "a no takes the photo off the club's website at once": a written No now also reaches a photo counting the child through
+  a removed roster place.
+- §9's 12 months for a photo not on the website: last season's team photo stayed "placed" and never cleared. It now returns
+  to Photos when its season stops being the working one.
+
+**Owner questions, both ruled A the same day** ("1A · 2A"; with them the access email's second line kept, 3A, and the
+banner's computer preview made the real crop, 4A). 1: both files changed in place, sha and notice key moved. 2: build prompt
+item 4h, before the switch.
+1. **A photo on a page that isn't showing never clears** (held; the site Offline; no families' email; a lapsed plan). §9 and
+   Data Terms §9 say a photo not on the website is deleted 12 months after it was last shown, and S4 ruled that "a lapsed plan
+   keeps the 12-month clock"; the clear-out keeps every placed photo. A: say in both unserved files that a photo the club has
+   put on a page is kept while it stays on that page, even while we aren't showing it, and amend S4 (sha and notice key move
+   together). B: build the clearing (needs a record of when each photo was last shown).
+2. **A child whose only roster place was removed can't have a written No recorded** (§5 says an owner or admin can record
+   one). Their photo is held, but someone may untick them. A: design and build the door before the switch goes on. B: narrow
+   the sentence.

@@ -7,8 +7,9 @@ import { BANNER_BOX, everyFormatPath, resaveImage, resaveRefusal } from '@/lib/o
 import { clubPhotosOn } from '@/lib/club-photos-switch';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import { photoPreviewBytes, readPhotoBytes } from '@/lib/club-photos';
+import { opensClubPhotos } from '@/lib/club-photos-access';
 import { photoNotFound, servePhoto } from '@/lib/club-photos-serve';
-import { chooseClubBanner, clubBannerFile, clubBannerState, takeClubBannerDown, uploadClubPhoto } from '@/lib/club-photos-club';
+import { chooseClubBanner, clubBannerFile, clubBannerState, clubPhotoFile, takeClubBannerDown, uploadClubPhoto } from '@/lib/club-photos-club';
 import { COACH_PHOTO_WORDS, PHOTO_SEND_MAX_BYTES } from '@/lib/club-photo-words';
 import { PUBLIC_SITE_WORDS } from '@/lib/public-site-words';
 
@@ -26,6 +27,8 @@ import { PUBLIC_SITE_WORDS } from '@/lib/public-site-words';
  *   POST multipart — an upload: `file`, `key` (the window's id), `tick` = "yes" (nobody can be recognized). It goes into Photos
  *                    under no team, then becomes the banner.
  *   DELETE         — the banner comes down; a shelf photo stays in Photos.
+ * Choosing and uploading are for someone with News and Photos; an editor without it sees the banner and may remove it (owner
+ * 2026-11-30, 4A).
  * Any of these retires the old public banner, file and address (owner 2026-11-30: an old banner keeps showing, phones too,
  * until the club chooses one from Photos or removes it).
  */
@@ -34,7 +37,9 @@ export const dynamic = 'force-dynamic';
 /** The switch is on and the plan carries the shelf (S1). */
 const shelfBanner = (org: Parameters<typeof hasModuleEntitlement>[0]) => clubPhotosOn() && hasModuleEntitlement(org, 'module_public_site');
 
-/** The old public banner goes: its address first, then its file (best-effort; a missing path is skipped). */
+/** The old public banner goes: its address first, then its file. Removed means removed: the file goes too, not only the page's
+ *  pointer to it (it was left at its public address before 2026-11-27), and only once the club no longer points at it
+ *  (best-effort; a missing path is skipped). */
 async function retireOldBanner(orgId: string): Promise<{ error: string } | null> {
   const { error } = await supabaseAdmin.from('organizations').update({ hero_banner_url: null }).eq('id', orgId);
   if (error) return { error: error.message };
@@ -48,10 +53,16 @@ export const GET = withObservability(async (req: Request) => {
   const { org } = r.ctx;
   const photo = new URL(req.url).searchParams.get('photo');
   if (!shelfBanner(org)) return photo ? photoNotFound() : NextResponse.json({ shelf: false });
+  const canChoose = opensClubPhotos(r.ctx, org);
   if (photo) {
-    return servePhoto(photo, { photoToServe: id => clubBannerFile(org.id, id), readPhoto: async path => photoPreviewBytes(await readPhotoBytes(path)) });
+    // Without News and Photos, the one picture the door shows is the banner there now.
+    const file = canChoose
+      ? (id: string) => clubBannerFile(org.id, id)
+      : async (id: string) => (id === (await clubBannerState(org.id)).current ? clubPhotoFile(org.id, id) : null);
+    return servePhoto(photo, { photoToServe: file, readPhoto: async path => photoPreviewBytes(await readPhotoBytes(path)) });
   }
-  return NextResponse.json({ shelf: true, ...(await clubBannerState(org.id)) });
+  const state = await clubBannerState(org.id);
+  return NextResponse.json({ shelf: true, canChoose, current: state.current, choices: canChoose ? state.choices : [] });
 }, { route: '/api/admin/org-hero-banner' });
 
 /** The switch-on POST: a choice from Photos, or an upload into Photos that becomes the banner. */
@@ -108,6 +119,7 @@ export const POST = withObservability(async (req: Request) => {
   const r = await clubLookEditor(req);
   if (r.error) return r.error;
   const { org } = r.ctx;
+  if (shelfBanner(org) && !opensClubPhotos(r.ctx, org)) return NextResponse.json({ error: PUBLIC_SITE_WORDS.bannerNeedsPhotos }, { status: 403 });
   if (shelfBanner(org)) return shelfPost(req, org.id, r.ctx.user.id);
 
   // Plan gate: Tournament Plus and higher only
@@ -176,24 +188,7 @@ export const DELETE = withObservability(async (req: Request) => {
   const r = await clubLookEditor(req);
   if (r.error) return r.error;
   const { org } = r.ctx;
-  if (shelfBanner(org)) {
-    await takeClubBannerDown(org.id, r.ctx.user.id);
-    const retired = await retireOldBanner(org.id);
-    return retired ? NextResponse.json({ error: retired.error }, { status: 500 }) : NextResponse.json({ ok: true });
-  }
-
-  const { error } = await supabaseAdmin
-    .from('organizations')
-    .update({ hero_banner_url: null })
-    .eq('id', org.id);
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-
-  // Removed means removed: the file goes too, not only the page's pointer to it (it was left at its public address before
-  // 2026-11-27). Only once the club no longer points at it; best-effort, a missing path is skipped.
-  await supabaseAdmin.storage.from(BUCKET).remove(everyFormatPath(`${org.id}/hero-banner`));
-
-  return NextResponse.json({ ok: true });
+  if (shelfBanner(org)) await takeClubBannerDown(org.id, r.ctx.user.id);
+  const retired = await retireOldBanner(org.id);
+  return retired ? NextResponse.json({ error: retired.error }, { status: 500 }) : NextResponse.json({ ok: true });
 }, { route: '/api/admin/org-hero-banner' });

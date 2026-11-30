@@ -7,7 +7,6 @@ import { clubPublicContact } from './club-email-context';
 import { clubPhotosOn } from './club-photos-switch';
 import { isPreviewRow } from './preview-org';
 import { isPublicClubSiteOpen } from './public-club-access';
-import type { Organization } from './types';
 import { resaveImage, type ResavedImage } from './org-image-resave';
 import { PHOTO_EDGE, type CoachPhotoEventKind } from './club-photo-words';
 import { isUuid } from './utils';
@@ -45,21 +44,22 @@ export const photoStoragePath = (orgId: string, photoId: string): string => `${o
 
 /**
  * The club's side of the rule, read once per club per render (React `cache`: a page showing several photos pays for it
- * once; a route handler has no render, so each request reads afresh). Three independent reads, side by side: the plan the
- * door sees (grants included), the test and preview marks with the site's switch and billing state, the public contact email.
+ * once; a route handler has no render, so each request reads afresh). Three independent reads, side by side: the plan and
+ * billing state the door sees (grants included), the test and preview marks with the site's switch, the public contact email.
  * Any failed read is a no.
  */
 const clubSide = cache(async (orgId: string): Promise<{ publicSite: boolean; repTeams: boolean }> => {
   const closed = { publicSite: false, repTeams: false };
   const [facts, flags, contact] = await Promise.all([
     effectiveOrgFactsForId(orgId).catch(() => null),
-    supabaseAdmin.from('organizations').select('is_test_organization, is_preview, is_public, subscription_status').eq('id', orgId).maybeSingle(),
+    supabaseAdmin.from('organizations').select('is_test_organization, is_preview, is_public').eq('id', orgId).maybeSingle(),
     clubPublicContact(orgId),
   ]);
   if (!facts || flags.error || !flags.data || contact === null) return closed;
   if (flags.data.is_test_organization === true || isPreviewRow(flags.data)) return closed;
-  // The pages' own reading of the switch: a missing value is Online (lib/server-organizations.ts).
-  if (!isPublicClubSiteOpen({ isPublic: (flags.data.is_public as boolean | null) ?? true, subscriptionStatus: flags.data.subscription_status as Organization['subscriptionStatus'] })) return closed;
+  // The pages' own reading: a missing switch is Online (lib/server-organizations.ts), and "cancelled" is what the plan door
+  // says now (a billing grant keeps a club open), as the pages read it.
+  if (!isPublicClubSiteOpen({ isPublic: (flags.data.is_public as boolean | null) ?? true, subscriptionStatus: facts.subscriptionStatus })) return closed;
   const publicSite = hasModuleEntitlement(facts, 'module_public_site');
   return { publicSite, repTeams: publicSite && hasModuleEntitlement(facts, 'module_rep_teams') };
 });
@@ -129,10 +129,12 @@ export async function photoShowingOn(
     .is('taken_down_at', null)
     .is('taken_off_at', null);
   if (where.place === 'team_page') query = query.eq('team_id', where.teamId).eq('program_year_id', where.programYearId);
-  const [clubOk, { data, error }] = await Promise.all([orgMayShowPhotos(orgId, where.place), query.maybeSingle()]);
-  if (!clubOk || error || !data) return null;
+  // The placement first: most clubs have none here, and then the page pays for nothing else.
+  const { data, error } = await query.maybeSingle();
+  if (error || !data) return null;
   const photoId = data.photo_id as string;
-  return (await photoMayShowData(photoId, where.place)) ? photoId : null;
+  const [clubOk, dataOk] = await Promise.all([orgMayShowPhotos(orgId, where.place), photoMayShowData(photoId, where.place)]);
+  return clubOk && dataOk ? photoId : null;
 }
 
 /**
@@ -185,15 +187,6 @@ export async function countKeptPhotos(orgId: string): Promise<number> {
     .eq('org_id', orgId).neq('state', 'removed');
   if (error) throw error;
   return count ?? 0;
-}
-
-/** A photo stopped showing: its 12 months count again from now (never moved earlier). Best-effort. */
-export async function restartPhotoClock(photoId: string): Promise<void> {
-  const until = new Date();
-  until.setUTCFullYear(until.getUTCFullYear() + 1);
-  const { error } = await supabaseAdmin.from('photos').update({ clear_after: until.toISOString() })
-    .eq('id', photoId).lt('clear_after', until.toISOString());
-  if (error) console.error('[club-photos] a photo clock could not be moved:', error.message);
 }
 
 /** Team names by id, for the photo screens' headings. */

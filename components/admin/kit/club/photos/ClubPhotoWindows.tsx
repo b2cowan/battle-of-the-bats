@@ -28,9 +28,11 @@ import css from './ClubPhotos.module.css';
 
 // ── Look at these ───────────────────────────────────────────────────────────────────────────────────────────────────
 
-export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRecordAnswers }: {
+export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRecordAnswers, onRecordWrittenNo }: {
   orgSlug: string; group: ClubPhotoGroup; records: boolean;
   onClose: () => void; onChanged: (message?: string) => void; onRecordAnswers: (who: { teamId: string; playerId: string }) => void;
+  /** A photo from a season that has rolled over: Answers lists the working season only, so the link records a written No. */
+  onRecordWrittenNo: (rosterPlaceId: string) => void;
 }) {
   const phone = useIsPhone();
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
@@ -92,9 +94,12 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
   // The team's photo needs a team, a roster read, someone counted, and nobody counted holding it back (a held photo is never
   // put on a page, owner 2026-11-29). An untick that clears the last hold offers it again; a new hold takes the choice back.
   const teamPhotoOpen = !!group.teamId && roster !== null && ticked.length > 0 && holds.length === 0;
-  const placing = where === 'team_page' && teamPhotoOpen;
+  const placing = where === 'team_page' && teamPhotoOpen && working;
   const choose = () => act({ action: 'choose', label, unticked: [...unticked], where: placing ? 'team_page' : 'later' }, photosApi(orgSlug, `/${photo.id}`),
-    data => next(photo.id, data.placed === true ? W.chosenPlacedToast : data.held === true ? W.chosenHeldToast : W.chosenToast));
+    data => {
+      if (data.placed === true) setTeamPhotoNow(true); // the next photo in this group would replace this one
+      next(photo.id, data.placed === true ? W.chosenPlacedToast : data.held === true ? W.chosenHeldToast : W.chosenToast);
+    });
   const passOne = () => act({ pass: [photo.id] }, photosApi(orgSlug),
     data => (Number(data.passed) > 0 ? next(photo.id, W.passedToast) : gone(photo.id)));
   const passAll = () => act({ pass: photos.map(p => p.id) }, photosApi(orgSlug), data => {
@@ -165,7 +170,11 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
                     {photoCantShowText(holds)}
                     {records && firstBlank && (
                       <button type="button" className={css.textButton}
-                        onClick={() => { if (done.size > 0) onChanged(); onRecordAnswers({ teamId: group.teamId!, playerId: firstBlank.id }); }}>
+                        onClick={() => {
+                          if (done.size > 0) onChanged();
+                          if (working) onRecordAnswers({ teamId: group.teamId!, playerId: firstBlank.id });
+                          else onRecordWrittenNo(firstBlank.id);
+                        }}>
                         {working ? W.recordLink(firstBlank.first) : W.recordNoLink(firstBlank.first)}
                       </button>
                     )}
@@ -178,12 +187,12 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
           <span className={ck.label}>{W.whereLabel}</span>
           {/* k5: the team's photo (F3, a team photo only) or Keep it for later. A no-team photo becomes the banner from the site
               editor's chooser (F2), so its pick keeps it. Stage 4 adds News. */}
-          {group.teamId && group.team && (
+          {group.teamId && group.team && working && (
             <label className={css.tickRow}>
               <input type="radio" name="where" checked={placing} disabled={busy || !teamPhotoOpen} onChange={() => setWhere('team_page')} />
               <span>
                 <span>{W.teamPhotoChoice(group.team)}</span>
-                {!teamPhotoOpen && roster !== null && <span className={ck.hint}>{W.teamPhotoWaits}</span>}
+                {!teamPhotoOpen && roster !== null && <span className={ck.hint}>{ticked.length === 0 ? W.holdNobody : W.teamPhotoWaits}</span>}
                 {teamPhotoOpen && teamPhotoNow && <span className={ck.hint}>{W.teamPhotoReplaces}</span>}
               </span>
             </label>
@@ -281,8 +290,9 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
             <img src={photoImg(orgSlug, detail.id, false)} alt="" width={detail.width} height={detail.height} className={css.bigPhoto} />
             {s.kind === 'on_site' && <p className={ck.hint}>{s.place === 'banner' ? W.bannerSince(day(s.since)) : W.onTeamPageSince(day(s.since))}</p>}
             {s.kind === 'held' && (
-              <Callout tone="warn">{detail.holds.length ? W.heldListed : W.heldNoReason}</Callout>
+              <Callout tone="warn">{detail.holds.length ? W.heldListed(detail.holds.length) : detail.nobody ? W.holdNobody : W.heldNoReason}</Callout>
             )}
+            {s.kind !== 'held' && detail.nobody && <p className={ck.hint}>{W.holdNobody}</p>}
             {(s.kind === 'off_answer' || s.kind === 'off_club') && (
               <Callout tone="warn">
                 {(detail.told ? W.offSinceTold : W.offSince)(day(s.since),
@@ -400,7 +410,7 @@ function UntickWindow({ orgSlug, photoId, title, holds, onClose, onDone }: {
         </>
       )}>
       <p>{W.untickIntro}</p>
-      <ul className={css.tickList}>
+      <ul className={`${css.tickList} ${css.untickList}`}>
         {holds.map(h => {
           const id = h.subjectId!;
           const isOff = off.has(id);

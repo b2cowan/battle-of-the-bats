@@ -90,9 +90,9 @@ const NOTICE_NEW_USES: readonly { texts: readonly string[]; newUse: (dateText: s
     // Club Website Stage 3, club photos: Privacy PH1–PH7, Terms TH1, Data Terms DH1–DH4. Words /legal then /marketing,
     // owner-approved 2026-11-27. /legal: keep the switch-off promise; the photo switch waits for it.
     texts: [
-      '2eddd4ab4194fb36b67d853631af52d53f5655e271a00d788afca5a6ba50592e', // privacy
+      '85708eab1c3fcbaade55ac4e5504a286279dd5f7c81e17bcca6649cfce47e0b0', // privacy
       '9d447e9ef5cef8e1df3b50f92de7b777dedca851195f499a0641ccb0127592e3', // terms
-      '9dac62953001782cd831265efcec8176fd1295681ff57fc2a54a578c5caef84c', // data-terms
+      'a69ddcf0ea6850af90d608bd5d07911c10ffd4a11fbc3a2156e9981a7093dbf6', // data-terms
     ],
     newUse: dateText =>
       `There is one new use of information: clubs that choose to turn it on can show team photos on their website, only when a player’s parent has said yes, and never with a child’s name. The photo features stay off until after ${dateText}, and each club decides whether to turn them on.`,

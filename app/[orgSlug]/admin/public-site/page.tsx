@@ -61,6 +61,7 @@ import SiteListRecord, { type SiteList } from './SiteListRecord';
 import ClubNoticeStrip from './ClubNotice';
 import BuilderRow from './BuilderRow';
 import LookPanel from './LookPanel';
+import { useShelfBanner } from './ShelfBanner';
 import VisibilityPanel from './VisibilityPanel';
 import CoachNamesPanel from './CoachNamesPanel';
 import TournamentLookPart from './TournamentLookPart';
@@ -414,6 +415,8 @@ export default function PublicSitePage() {
   // colours and home page stay with owners and admins.
   const photosOpen = useSitePhotos();
   const { brief, status: briefStatus } = useClubBrief();
+  // The banner's one read: the Look row's field, and "banner photo" in its summary.
+  const banner = useShelfBanner(orgSlug, canWrite && !!currentOrg && hasModuleEntitlement(currentOrg, 'module_public_site'));
   // The header's chip, and the Photos tab's waiting count while the editor is on screen.
   const place = useClubPlaceAt();
   const photosWaiting = brief?.counts.clubPhotos ?? 0;
@@ -498,7 +501,7 @@ export default function PublicSitePage() {
   const summary = {
     look: look ? [
       look.summary,
-      ...(currentOrg.heroBannerUrl ? [W.lookSummaryBanner] : []),
+      ...(currentOrg.heroBannerUrl || (banner.state?.shelf && banner.state.current) ? [W.lookSummaryBanner] : []),
       ...(tournamentRule ? [tournamentLookWords(lookNoun).summary[tournamentLook]] : []),
     ].join(' · ') : '',
     home: W.homeSummary(shownSections.length, shownSections[0]?.name ?? null),
@@ -621,7 +624,7 @@ export default function PublicSitePage() {
           )}
 
           <BuilderRow id="look" title={W.look} summary={summary.look} mark={mark(ready.look)} open={rowOpen === 'look'} onToggle={() => toggle('look')}>
-            <LookPanel org={currentOrg} orgSlug={orgSlug} run={lookQ.run} onChanged={lookChanged} readOnly={!canWrite}>
+            <LookPanel org={currentOrg} orgSlug={orgSlug} banner={banner} run={lookQ.run} onChanged={lookChanged} readOnly={!canWrite}>
               {tournamentRule && (
                 <TournamentLookPart orgSlug={orgSlug} noun={lookNoun} policy={tournamentLook} readOnly={!canWrite}
                   onSave={next => lookQ.run(() => orgPatch({ tournamentLookPolicy: next }), W.lookFailed)} />

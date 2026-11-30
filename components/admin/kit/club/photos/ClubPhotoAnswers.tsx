@@ -8,8 +8,8 @@
  * and no parent's name or email (/legal). The roster only: a tryout applicant is never listed (the 3C gate, T1).
  *
  * Under the list, for owners and admins only, one door: Record a written No for a player not listed here (3F-2, 4b) — a player
- * who has left a team, or who played in an earlier season. The pick's link for a photo from a season that has rolled over lands
- * there too, on that player, because this list is the working season only.
+ * who has left a team, or who played in an earlier season. The door shows with no team in season too: that is when a past
+ * season's player needs it. (The pick's link for such a photo opens the same window from the Photos screen.)
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
@@ -18,7 +18,6 @@ import { Callout, ClubRow, ClubRowBand, ClubRowList, LoadFailed, NoticePill, use
 import repKit from '../RepKit.module.css';
 import ck from '../ClubKit.module.css';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
-import DateInput from '@/components/shared/DateInput';
 import LoadingState from '@/components/shared/LoadingState';
 import { useCopyToClipboard } from '@/lib/hooks/useCopyToClipboard';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
@@ -28,6 +27,7 @@ import type { ClubPhotoTeam } from '@/lib/club-photos-club';
 import type { PhotoAnswerHistoryEntry, PhotoRosterPlace, RosterPhotoAnswer } from '@/lib/club-photo-answers';
 import { day, photosApi, postJson } from './club-photos-client';
 import WrittenNoWindow from './WrittenNoWindow';
+import WrittenFromFields, { writtenError } from './WrittenFromFields';
 import css from './ClubPhotos.module.css';
 
 type AnswersRead = {
@@ -65,8 +65,8 @@ export default function ClubPhotoAnswers({ orgSlug, openOn, onChanged }: {
   const [open, setOpen] = useState<{ team: ClubPhotoTeam; player: RosterPhotoAnswer } | null>(null);
   const [unfolded, setUnfolded] = useState<ReadonlySet<Band>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
-  /** The written No (4b): open, and on which roster place when the pick's link opened it. */
-  const [writtenNo, setWrittenNo] = useState<{ place: string | null } | null>(null);
+  /** The written No (4b), from the door under the list. */
+  const [writtenNo, setWrittenNo] = useState(false);
   const begin = useLatestRead();
 
   const load = useCallback(async (id: string | null) => {
@@ -82,8 +82,6 @@ export default function ClubPhotoAnswers({ orgSlug, openOn, onChanged }: {
       if (want && data.team?.id === want.teamId) {
         const player = data.answers?.find(a => a.id === want.playerId);
         if (player) setOpen({ team: data.team, player });
-        // Not on the working season's list: a photo from a season that has rolled over. Its player's written No.
-        else if (data.records) setWrittenNo({ place: want.playerId });
         asked.current = null;
       }
     } catch {
@@ -114,7 +112,19 @@ export default function ClubPhotoAnswers({ orgSlug, openOn, onChanged }: {
   // A failed switch says so too, rather than leaving the last team on screen under the pill.
   if (failed && (!read || (teamId && read.team?.id !== teamId))) return <LoadFailed title={W.loadFailed} onRetry={() => void load(teamId)} />;
   if (!read) return <LoadingState label={W.answersLoading} />;
-  if (!read.team) return <div className={css.view}><p className={css.quiet}>{W.noTeams}</p></div>;
+  const door = read.records ? (
+    <div className={css.writtenNoDoor}>
+      <ClubRowList label={W.writtenNoTitle}>
+        <ClubRow as="button" aria-haspopup="dialog" chevron title={W.writtenNoDoor} caption={W.writtenNoDoorLine} onClick={() => setWrittenNo(true)} />
+      </ClubRowList>
+    </div>
+  ) : null;
+  const writtenNoWindow = writtenNo && (
+    <WrittenNoWindow orgSlug={orgSlug} onClose={() => setWrittenNo(false)}
+      onRecorded={message => { setWrittenNo(false); setToast(message); void load(read.team?.id ?? null); onChanged(); }} />
+  );
+  const pill = toast && <NoticePill message={toast} onDone={() => setToast(null)} />;
+  if (!read.team) return <div className={css.view}><p className={css.quiet}>{W.noTeams}</p>{door}{writtenNoWindow}{pill}</div>;
   const team = read.team;
   const answers = read.answers ?? [];
   const callUps = answers.filter(a => a.callUp).length;
@@ -188,13 +198,7 @@ export default function ClubPhotoAnswers({ orgSlug, openOn, onChanged }: {
         </div>
       )}
       <p className={css.hint}>{W.rosterOnly}</p>
-      {read.records && (
-        <div className={css.writtenNoDoor}>
-          <ClubRowList label={W.writtenNoTitle}>
-            <ClubRow as="button" aria-haspopup="dialog" chevron title={W.writtenNoDoor} caption={W.writtenNoDoorLine} onClick={() => setWrittenNo({ place: null })} />
-          </ClubRowList>
-        </div>
-      )}
+      {door}
 
       {open && (
         <PlayerWindow orgSlug={orgSlug} team={open.team} records={read.records} club={read.club ?? ''} player={open.player}
@@ -202,11 +206,8 @@ export default function ClubPhotoAnswers({ orgSlug, openOn, onChanged }: {
           onRecorded={message => { setOpen(null); setToast(message); void load(open.team.id); onChanged(); }}
           onCopy={copyQuestion} />
       )}
-      {writtenNo && (
-        <WrittenNoWindow orgSlug={orgSlug} openOnPlace={writtenNo.place} onClose={() => setWrittenNo(null)}
-          onRecorded={message => { setWrittenNo(null); setToast(message); void load(team.id); onChanged(); }} />
-      )}
-      {toast && <NoticePill message={toast} onDone={() => setToast(null)} />}
+      {writtenNoWindow}
+      {pill}
     </div>
   );
 }
@@ -292,8 +293,7 @@ function RecordWindow({ orgSlug, team, club, player, history, failed, onClose, o
         onRecorded(answer === 'yes' ? W.recordedYes(first, team.year) : tookOff > 0 ? W.recordedNo(first) : W.recordedNoNone(first, team.year));
         return;
       }
-      const code = r.data.code;
-      setError(code === 'bad_email' ? W.emailBad : code === 'bad_date' ? W.dateBad : W.failed);
+      setError(writtenError(r.data.code));
     } catch { setError(W.failed); } finally { setBusy(false); }
   };
 
@@ -337,20 +337,8 @@ function RecordWindow({ orgSlug, team, club, player, history, failed, onClose, o
         <label className={css.tickRow}><input type="radio" name="photo-answer" checked={answer === 'yes'} onChange={() => setAnswer('yes')} /> <span>{W.yesLine(club, first)}</span></label>
         <label className={css.tickRow}><input type="radio" name="photo-answer" checked={answer === 'no'} onChange={() => setAnswer('no')} /> <span>{W.noLine}</span></label>
       </fieldset>
-      <div className={ck.field}>
-        <label className={ck.label} htmlFor="photo-who">{W.whoGave}</label>
-        <input id="photo-who" className={ck.input} value={name} maxLength={200} placeholder={W.whoGavePlaceholder} onChange={e => setName(e.target.value)} />
-        <p className={ck.hint}>{W.whoGaveHint}</p>
-      </div>
-      <div className={ck.field}>
-        <label className={ck.label} htmlFor="photo-email">{W.email}</label>
-        <input id="photo-email" className={ck.input} type="email" inputMode="email" value={email} maxLength={320} placeholder="name@example.com" onChange={e => setEmail(e.target.value)} />
-        <p className={ck.hint}>{W.emailHint}</p>
-      </div>
-      <div className={ck.field}>
-        <span className={ck.label} id="photo-on-label">{W.dateLabel}</span>
-        <DateInput className={ck.input} value={on} max={tournamentToday()} aria-labelledby="photo-on-label" onChange={v => setOn(v || tournamentToday())} />
-      </div>
+      <WrittenFromFields idPrefix="photo" emailHint={W.emailHint}
+        name={name} onName={setName} email={email} onEmail={setEmail} on={on} onDate={setOn} />
       <label className={css.tickBox}>
         <input type="checkbox" checked={tick} onChange={e => setTick(e.target.checked)} />
         <span>

@@ -450,13 +450,18 @@ describe('the club’s side (Session 3E)', () => {
     assert.match(club, /const chooseAgainOpen = [\s\S]{0,200}state === 'kept' && !!pl && !isLive\(pl\) && !\(pl\.taken_down_at && pl\.taken_down_source === 'platform'\);/);
     // The window offers it and the action refuses it by the one answer.
     assert.match(club, /const chooseAgain = !told && chooseAgainOpen\(photo\.state, pl\);/);
-    assert.match(functionBody(club, 'chooseClubPhotoAgain'), /if \(!chooseAgainOpen\([\s\S]*?\)\) return 'refused';[\s\S]*placeKeptPhoto\(/);
+    assert.match(functionBody(club, 'chooseClubPhotoAgain'), /return placeIfOpen\([\s\S]*?chooseAgainOpen\(photo\.state, pl\)\)/);
+    assert.match(functionBody(club, 'placeIfOpen'), /if \(!open\([\s\S]*?\)\) return 'refused';[\s\S]*placeKeptPhoto\([\s\S]*placed === 'told' \|\| placed === 'past' \? 'refused'/);
+    // A past season's team photo has no page: the one door refuses it (mig 573), and the window never offers it.
+    assert.match(read('supabase/migrations/573_a_photo_that_comes_off_gets_its_full_time.sql'),
+      /IF p\.team_id IS NOT NULL AND NOT photo_team_page_open\(p\.team_id, p\.program_year_id\) THEN\s+RETURN 'past';/);
+    assert.match(club, /const current = chooseAgain \|\| place \? await onAPageNow\(orgId, photo\) : false;/);
     // 3F: every club-hand placing (the pick, Put it on the team page, Choose it again, the banner) goes through the one door,
     // and our staff's 'told' is the club's refusal.
     assert.match(functionBody(club, 'placeKeptPhoto'), /rpc\('photo_place', \{ p_org_id: orgId, p_photo_id: photoId, p_user_id: userId \}\)/);
     assert.doesNotMatch(functionBody(club, 'placeKeptPhoto'), /p_staff/);
     assert.equal((club.match(/rpc\('photo_place'/g) ?? []).length, 1, 'one call of the one door in the club module');
-    assert.match(functionBody(club, 'placeClubPhoto'), /if \(!placeOpen\([\s\S]*?\)\) return 'refused';[\s\S]*placed === 'told' \? 'refused'/);
+    assert.match(functionBody(club, 'placeClubPhoto'), /return placeIfOpen\(orgId, photoId, userId, placeOpen\);/);
     assert.match(club, /const place = !told && placeOpen\(photo, pl\);/);
   });
   it('3F: the pick puts a photo on the team page only once nobody ticked holds it back', () => {
@@ -529,7 +534,9 @@ describe('3F-2: a written No for a player who has left or a past season, and the
     const handlers = [...src.matchAll(/export const (GET|POST) = withObservability\(async \(req[^)]*\)[^{]*\{([\s\S]*?)\n\}, \{ route/g)];
     assert.equal(handlers.length, 2);
     for (const h of handlers) assert.match(h[2], /^\s*const door = await clubPhotoRoute\(req, \{ record: true \}\);/, `${h[1]} skips the record door`);
-    assert.match(readCode('components/admin/kit/club/photos/ClubPhotoAnswers.tsx'), /\{read\.records && \(\s*<div className=\{css\.writtenNoDoor\}>/);
+    assert.match(readCode('components/admin/kit/club/photos/ClubPhotoAnswers.tsx'), /const door = read\.records \? \(\s*<div className=\{css\.writtenNoDoor\}>/);
+    // The door shows with no team in season too (that is when a past season's player needs it).
+    assert.match(readCode('components/admin/kit/club/photos/ClubPhotoAnswers.tsx'), /if \(!read\.team\) return [^\n]*\{door\}/);
   });
   it('no coach route or screen reaches either door, directly or through another module', () => {
     const coach = SOURCE.filter(f =>

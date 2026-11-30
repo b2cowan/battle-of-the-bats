@@ -520,6 +520,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
     - **P4** the photo answer stays changeable after the answers-closed lock for as long as Your sign-up works; the
       website hides the photo at once and the club takes down its own posts; a club may record a written change,
       marked "recorded by the club".
+      *(2026-11-29: the Terms duty behind "the club takes down its own posts" was removed; photo drawing review §14.)*
     - **P5** fixed words, versioned with each answer; a club can't edit them.
 
 - [x] **Club events on the schedules people read (owner question 2026-11-25; drawn the same day as tab 10 of the
@@ -840,7 +841,6 @@ the demos follow the product and are curated with `/demos`, never as a build ste
     club keeps or deletes it and can't put it back; its line says to contact us if a mistake; our staff can put it back from
     the Story · **Q6f** a photo our staff took off clears after 90 days, like a No: the Privacy §9 line gains "or a parent
     asked us to take it down" (unserved, sha and notice key moved together).
-
 - [x] **Stage 3 Session 3F-2 (items 4b and 4c) — 9 asks, RULED 2026-11-30: all as recommended** (owner: "Stage 3F-2 asks:
   B1 A · B2 A · B3 A · B4 A · C1 A · C2 A · C3 A · C4 A · L1 A"). Drawn 2026-11-30 at the build prompt's gate, read by /design
   (twelve fixes) and /legal (two MUST-FIX, three SHOULD) and corrected before the owner saw it. Page:
@@ -859,6 +859,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   - *The policy words:* **L1** the upcoming Privacy Policy §5 and §9 and the Data Terms change before they are served, as
     /legal worded them (the sentence the club confirmed for a written request; "if they gave one" for the email; "or the club
     says that player isn't in it" beside a family's yes again). Registry sha and notice key moved together.
+
 ## Progress
 
 - 2026-11-24 — Logged. Roadmap rows added and shown on the Milton deck (slide 13) and the public roadmap drawing; the
@@ -2314,6 +2315,16 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   from a screenshot: "this highlighted part doesn't line up very well"; then "commit it").** The approved drawing puts it
   under the card and the build had put it inside, where the list pulled it up over the last row.
 
+- 2026-11-29 — **A club's own social posts are outside FieldLogicHQ (owner "yes"; recorded here 2026-11-30).** The upcoming
+  Terms §4 drop the duty to take them down and say we don't control them and aren't responsible for them; the upcoming
+  Privacy §5 says to ask the club to have one removed; the Photos screen and help say "yours to take down". The family's
+  question is unchanged. Record: `docs/agents/legal/CLUB_WEBSITE_STAGE3_PHOTO_DRAWING_REVIEW.md` §14.
+
+- 2026-11-30 — **The four changes since Session 3E reviewed (`/review`, four lenses) and committed (`da8e4ff8d`); no serious
+  finding.** Old records of the social-post duty marked and the release record completed. Two minor findings added to
+  build prompt 3F (items 4f, 4g). Left as built (owner took the recommendation): when a held photo is refused, the
+  sentence already at the window's foot only turns red.
+
 - 2026-11-30 — **Session 3F, part 1 built on dev and committed the same day (owner "yes, commit it"): the public places, the pick's place, the leak guards, the
   clear-out route and items 4d–4g.** Start conditions held (Milton's answers not in; `GUARDIAN_TIER_ENABLED` carried as
   unset on production from the 3E record, not re-read: Amplify's env is not readable from here). **Found from the code
@@ -2358,17 +2369,6 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   watch migrations, so a new schedule never appears there (the prompt said it would); and dev has no
   `club-form-files-sweep` job (mig 516), which production has.
 
-## 8. Census questions for Stage 0 (answer from code, not from this plan)
-
-Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
-- [x] Do house league and rep team games point at a real field record, or a typed name? **Either:** a picked place is a
-  real link; a typed name is allowed by design in both. Permits always link. See Progress item 3.
-- [x] Which rep team schedules are public today, and how does the home learn that without leaking a private one? **Only
-  "public link" teams**, decided in one helper per team; the home must call it (and the house league and tournament
-  rules), never the staff calendar read. Item 2.
-- [x] What does a club with nothing open and no games see on the home today, on a phone? Teams, House league (a "past
-  seasons" door if none is live), Tournaments (finished in the last 30 days), About, sponsors. Item 1; Kestrel `today/`.
-- [x] Re-check every ◦ item in §2 that the stage being drawn leans on. Item 7.
 - 2026-11-30 — **Session 3F-2: items 4b and 4c drawn, ruled (all nine A) and built on dev; mig 572 applied to dev
   2026-11-30; the commit waits on the owner's word.** Start conditions held (Milton's answers not in; `GUARDIAN_TIER_ENABLED` carried as unset
   on production from the 3E record). **Found from the code and said before building:** an answer belongs to one team place,
@@ -2403,6 +2403,45 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   `/legal` on the built words, `/docs` for 4b/4c, `/marketing` on the new words, `/design` against the 3F-2 drawing) and the
   walks; nothing tried in a browser yet.
 
+- 2026-11-30 — **Session 3F close, steps 1–7 done on dev and committed (owner "1A · 2A · 3A · 4A · commit"); the walks are
+  next.** **/simplify:** applied (one banner filter, one body for the two window placings, one set of written-answer fields,
+  dead words and exports gone, one read on a page with no photo). **/review** (four reviewers, then one on the database fix):
+  **Critical, confirmed and fixed:** a photo on a page for over a year was deleted by that night's clear-out after a family's
+  No or our staff's take-off (mig 566's `LEAST`). **Rulings the same day: "1A · 2A · 3A · 4A"** — 1A the database fix,
+  written and applied to dev (**mig 573**: the clock moves with the placement; a split keeps a photo's child); 2A a written No
+  also takes down photos counting the child through a removed roster place, shown as "Said no"; 3A a season closing or a team
+  archived returns the team photo to Photos with its 12 months (not on a new season's insert: a failed roll loses nothing);
+  4A the banner is chosen and uploaded only with News and Photos, a line says so, Remove stays, and the Look row names a
+  Photos banner. Also fixed: the clear-out's queue delete in short lists; the written No's search (curly apostrophes, a
+  common first word); a photo with nobody counted offers nothing and says why; no team-page choice for a past season; the
+  pick's written-No link opens on its own window, and the door shows with no team in season; a double-tapped banner upload;
+  the "Replaces" line on the next photo; a billing grant keeps a club's photos showing. **/legal** (review file §15): three
+  faults against Privacy §5/§9 were these; **two owner questions open** (a placed photo that isn't showing never clears; a
+  child whose only roster place was removed can't have a written No). **/docs:** a coach article "Sending photos to your
+  club" and four new or changed club articles. **/marketing:** ten truth fixes applied; the second access-email line kept
+  pending the owner. **/design:** the chooser's selection outline named a colour that doesn't exist; the untick list shown
+  whole; choices show event and date; the field's picture full width. **Checks:** `club-photos-fixture.sql` 27/27 on dev and
+  the four child-join fixtures; the two guards part 1 broke pass; full test run 20,439 of 20,447, the two failures other
+  sessions' (the schedule parts seed script; the house-league email log reader); typecheck clean. **Not done:** nothing tried
+  in a browser, the layout check, the dev restart, the walks.
+  **The close's second set, ruled the same day, all as recommended** ("1A · 2A · 3A · 4A"): **1A** the unserved Privacy §9
+  and Data Terms say a photo placed on a page is kept while it stays on that page, even while it isn't showing (amends S4's
+  lapsed-plan clock; Business Decisions 2026-11-27 annotated; sha and notice key moved) · **2A** the written No for a child
+  whose only roster place was removed is designed before photos are switched on (build prompt item 4h) · **3A** the access
+  email keeps "You can now open Photos, under Public site." · **4A** the banner chooser's computer preview is the home
+  page's own crop.
+
+## 8. Census questions for Stage 0 (answer from code, not from this plan)
+
+Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
+- [x] Do house league and rep team games point at a real field record, or a typed name? **Either:** a picked place is a
+  real link; a typed name is allowed by design in both. Permits always link. See Progress item 3.
+- [x] Which rep team schedules are public today, and how does the home learn that without leaking a private one? **Only
+  "public link" teams**, decided in one helper per team; the home must call it (and the house league and tournament
+  rules), never the staff calendar read. Item 2.
+- [x] What does a club with nothing open and no games see on the home today, on a phone? Teams, House league (a "past
+  seasons" door if none is live), Tournaments (finished in the last 30 days), About, sponsors. Item 1; Kestrel `today/`.
+- [x] Re-check every ◦ item in §2 that the stage being drawn leans on. Item 7.
 - [x] Is the prospect seed's allow-list the only thing holding it to two clubs, and what does it write that a real
   club's sign-up would collide with? **No, four guards; nothing collides, because it runs on dev only.** Item 5.
 

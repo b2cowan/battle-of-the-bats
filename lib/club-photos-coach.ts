@@ -2,7 +2,7 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { getOrgMemberDisplayNames } from './db';
 import {
-  PHOTOS_PER_CLUB, countKeptPhotos, discardPhotoFile, photoEventKind, photoQuestionContact, photosShowingNow, restartPhotoClock,
+  PHOTOS_PER_CLUB, countKeptPhotos, discardPhotoFile, photoEventKind, photoQuestionContact, photosShowingNow,
   savePhotoFile, type PhotoPlace,
 } from './club-photos';
 import {
@@ -436,9 +436,7 @@ export async function takeTeamPhotoOff(orgId: string, teamId: string, photoId: s
     console.error('[club-photos-coach] a take-off failed:', error.message);
     throw error;
   }
-  if (!data || data.length === 0) return false;
-  await restartPhotoClock(photoId);
-  return true;
+  return !!data && data.length > 0;
 }
 
 // ── The one photo a coach may look at ───────────────────────────────────────────────────────────────────────────────

@@ -59,7 +59,8 @@
   shows no photos.
 - **Storage (`/strategy`).** **S1** the shelf rides `module_public_site` (League Plus, Club, Club · Association), no new
   key · **S2** the team photo place also needs `module_rep_teams` · **S3** 2,000 photos per club on every plan · **S4**
-  full refuses new photos with a plain line and never removes one that shows; a lapsed plan keeps the 12-month clock.
+  full refuses new photos with a plain line and never removes one that shows; a lapsed plan keeps the 12-month clock
+  *(amended 2026-11-30: a photo placed on a page is kept while it stays there, a lapsed plan included)*.
 - **Legal.** **Q1** new Privacy, Data Terms and Terms versions, with the Privacy §13 email, before any photo shows; the
   photo features stay behind a switch until then · **Q2** private storage, served only after a check on every request
   · **Q3** a photo held by a No clears after 90 days · **Q4** adults are background only unless they chose to show
@@ -411,6 +412,15 @@ band on a phone, the banner field and its chooser).
    Public site is turned off and News and Photos stays on, the email says **"You can no longer open Public site."**
    (`describeAccessChange`, `lib/member-access.ts`), though they still open its Photos tab. It says instead that the
    site editor is gone and Photos stays; the words go through the close's `/marketing` pass.
+4f. **Look at these on a phone: each photo starts at the top (review 2026-11-30; read from the code, not tried in a
+   browser; older than the changes reviewed).** The next photo's player list restarts at the top, but on a phone the whole
+   window body scrolls, so it can open part-way down.
+4g. **A name ending in a period (review 2026-11-30).** The grouped "Can’t show yet" and "Not showing" lines end a reason on
+   the player's name, so "Sam L." prints "Sam L..".
+4h. **A written No for a child whose only roster place was removed (3F close, owner 2026-11-30, 2 A). Before the photo
+   switch goes on.** The written No finds children by their roster places, so this child can't be found, though the upcoming
+   Privacy Policy says an owner or admin can record one; their photos are held, but someone may untick them. Draw it, then
+   build it.
 5. **The close:** `/simplify`, `/review`, `/legal` (the built words against the frozen versions), `/docs` (the four new
    articles: photos on your club's site, sending photos to your club, recording a family's written answer, taking a
    photo down; the site editor's banner entry), `/marketing` (one pass over the shipped words), `/design` against the
@@ -418,11 +428,6 @@ band on a phone, the banner field and its chooser).
    pick and take-down, the public places), with exact logins. Demos follow the product through `/demos`: drawn or
    licensed pictures of fields and crowds from behind, never a real club's photos, never a child.
 
-## Hard limits (every session)
-
-- No AI-written words; no photo or caption sent to an AI service (the Data Terms); no face detection anywhere.
-- No child named in any public place, alt text, file name, label or caption. Names appear only on the club's private
-  screens, and never on a coach's.
 ## Session 3F-2 — items 4b and 4c: draw, rule, then build (owner 2026-11-30: "give me the prompts")
 
 Paste into a fresh chat: *"Read and follow docs/projects/active/CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md — Session 3F-2"*.
@@ -515,6 +520,10 @@ in a browser yet. `CLUB_PHOTOS_ENABLED` is on in dev's `.env.local`.
 9. **Demos** follow the product through `/demos` (drawn or licensed pictures of fields and crowds from behind, never a real
    club's photos, never a child), at the owner's go.
 
+> **2026-11-30: steps 1–7 done and committed** (plan Progress, "Session 3F close"); both sets of calls ruled
+> "1A · 2A · 3A · 4A"; **mig 573** on dev. Owed: step 8 (restart the dev server and the walks), step 9, and item 4h before
+> the switch.
+
 ## Session 3F schedule — the clear-out runs every night (shared automation: only on the owner's word in THAT session)
 
 Paste into a fresh chat: *"Read and follow docs/projects/active/CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md — Session 3F schedule"*.
@@ -542,6 +551,11 @@ counts-only audit entry. **No schedule exists, so nothing clears.**
 5. **Its own commit**, at the owner's word, whose message says the behaviour change: "photos past their clock are now
    deleted every night" (never "rename" or "chore").
 
+## Hard limits (every session)
+
+- No AI-written words; no photo or caption sent to an AI service (the Data Terms); no face detection anywhere.
+- No child named in any public place, alt text, file name, label or caption. Names appear only on the club's private
+  screens, and never on a coach's.
 - No player photo in posters, share images, previews, downloads, emails or push. Nothing is emailed about photos to
   anyone (W4, W5, legal CASL note); statuses live on the screen of the person they are for.
 - Every picture re-saved through the one helper without location data; no original kept beyond one large web size; no
@@ -563,7 +577,8 @@ counts-only audit entry. **No schedule exists, so nothing clears.**
    it waits for 559, 563, 566 and the 3F code serving there** (`MANUAL_PROD_STEPS.json`, pending).
 3. The code, with the photo switch off.
 4. The location fix's one-time pass (`scripts/resave-org-images.mjs --prod --write`), with the owner's yes.
-5. The switch on, **only when both hold**: the new versions are current (step 1) — and, by the notice's own words, not
+5. **Mig 573 goes to production after 572 and before 571's schedule is created** (without it the clear-out can delete a
+   photo the night a family says No). **Item 4h is built before the switch** (owner 2026-11-30). The switch on, **only when both hold**: the new versions are current (step 1) — and, by the notice's own words, not
    before the day after their date — and the clear-out schedule exists
    (step 2; 3A's finding: the 90-day promise can fall due 90 days after the first No, and nothing clears until it runs).
 

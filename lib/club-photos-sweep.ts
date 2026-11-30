@@ -2,6 +2,7 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { CLUB_PHOTO_BUCKET } from './club-photos';
 import { chunked } from './supabase-paging';
+import { isUuid } from './utils';
 
 /**
  * THE CLUB PHOTO CLEAR-OUT (Club Website Stage 3, Session 3F; build prompt item 4). Four parts, run by
@@ -25,22 +26,21 @@ import { chunked } from './supabase-paging';
  */
 
 /** Photos looked at per read, and how many reads one run makes. */
-export const CLEAR_PAGE = 500;
-export const CLEAR_MAX_PAGES = 20;
+const CLEAR_PAGE = 500;
+const CLEAR_MAX_PAGES = 20;
 /** `.in()` lists ride in the request's address: split them. */
 const IN_CHUNK = 100;
 /** A send-refusal row is kept this long (days). */
-export const REFUSAL_DAYS = 90;
+const REFUSAL_DAYS = 90;
 /** A file with no row is left alone this long after it was written (hours). */
-export const STRAY_GRACE_HOURS = 24;
+const STRAY_GRACE_HOURS = 24;
 /** How many queued files one drain round clears, and how many rounds one run makes. */
-export const PHOTO_REMOVALS_PER_ROUND = 500;
-export const PHOTO_REMOVAL_ROUNDS = 10;
+const PHOTO_REMOVALS_PER_ROUND = 500;
+const PHOTO_REMOVAL_ROUNDS = 10;
 /** Bucket files looked at in one run (a full shelf is 2,000 photos, so about ten full clubs a run; clubs are taken in a rotation). */
-export const STRAY_SCAN_BUDGET = 20000;
+const STRAY_SCAN_BUDGET = 20000;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** Part 1. Returns how many photos were deleted and how many were kept because a page shows them. */
 export async function clearPhotosPastTheirClock(now: Date = new Date()): Promise<{ cleared: number; onAPage: number }> {
@@ -88,16 +88,20 @@ export async function pruneSendRefusals(now: Date = new Date()): Promise<number>
 }
 
 /** Part 3, one round: the oldest queued files removed from the bucket, then their lines. Returns how many it cleared. */
-export async function clearPhotoRemovals(limit = PHOTO_REMOVALS_PER_ROUND): Promise<number> {
-  const { data, error } = await supabaseAdmin.from('photo_storage_removals').select('path').order('created_at').limit(limit);
+async function clearPhotoRemovals(): Promise<number> {
+  const { data, error } = await supabaseAdmin.from('photo_storage_removals').select('path').order('created_at')
+    .limit(PHOTO_REMOVALS_PER_ROUND);
   if (error) throw error;
   const paths = ((data ?? []) as { path: string }[]).map(r => r.path);
   if (paths.length === 0) return 0;
   // A failed removal throws before any line is deleted: every file stays queued for the next run.
   const { error: rmError } = await supabaseAdmin.storage.from(CLUB_PHOTO_BUCKET).remove(paths);
   if (rmError) throw rmError;
-  const { error: delError } = await supabaseAdmin.from('photo_storage_removals').delete().in('path', paths);
-  if (delError) throw delError;
+  // In short lists, as every `.in()` here: 500 paths in one address is far past what a request line carries.
+  for (const chunk of chunked(paths, IN_CHUNK)) {
+    const { error: delError } = await supabaseAdmin.from('photo_storage_removals').delete().in('path', chunk);
+    if (delError) throw delError;
+  }
   return paths.length;
 }
 
@@ -154,7 +158,7 @@ export async function removeStrayPhotoFiles(now: Date = new Date()): Promise<{ s
   const oldEnough = now.getTime() - STRAY_GRACE_HOURS * 60 * 60 * 1000;
   // Folders have no id; the top level holds one folder per club.
   const top = await listAll('', { column: 'name', order: 'asc' }, 5000);
-  const folders = top.filter(o => !o.id && UUID.test(o.name)).map(o => o.name);
+  const folders = top.filter(o => !o.id && isUuid(o.name)).map(o => o.name);
   const start = folders.length ? Math.floor(now.getTime() / DAY_MS) % folders.length : 0;
   const order = folders.slice(start).concat(folders.slice(0, start));
 

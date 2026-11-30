@@ -167,7 +167,9 @@ describe('every upload that writes a public picture re-saves it first', () => {
     }
   });
   it('removing the banner removes its file, not only the page\'s pointer to it', () => {
-    const del = read('app/api/admin/org-hero-banner/route.ts').split('export const DELETE')[1];
-    assert.match(del, /\.update\(\{ hero_banner_url: null \}\)[\s\S]*\.remove\(everyFormatPath\(`\$\{org\.id\}\/hero-banner`\)\)/);
+    const src = read('app/api/admin/org-hero-banner/route.ts');
+    assert.match(src.split('export const DELETE')[1], /await retireOldBanner\(org\.id\)/);
+    const retire = src.slice(src.indexOf('async function retireOldBanner'), src.indexOf('export const GET'));
+    assert.match(retire, /\.update\(\{ hero_banner_url: null \}\)[\s\S]*if \(error\) return[\s\S]*\.remove\(everyFormatPath\(`\$\{orgId\}\/hero-banner`\)\)/);
   });
 });

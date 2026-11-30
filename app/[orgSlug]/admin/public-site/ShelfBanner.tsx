@@ -12,25 +12,50 @@
  * An old banner (uploaded before photos existed, straight to public storage) shows here until the club chooses one from
  * Photos or removes it (owner 2026-11-30), and either retires it. With the switch off, LookPanel draws today's field instead.
  */
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { ImageIcon, Library } from 'lucide-react';
 import KitDialog, { DialogCancel } from '@/components/shared/KitDialog';
-import LoadingState from '@/components/shared/LoadingState';
 import { Callout } from '@/components/admin/kit/club/RepKit';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import { fitForSending } from '@/lib/club-photo-send';
+import { formatStoredDate } from '@/lib/timezone';
+import type { ClubBannerState } from '@/lib/club-photos-club';
 import { PHOTO_NO_ONE_RECOGNIZABLE } from '@/lib/club-photo-words';
 import { PUBLIC_SITE_WORDS as W } from '@/lib/public-site-words';
 import styles from './public-site.module.css';
 
-interface Choice { id: string; on: string | null; label: string; width: number; height: number }
-interface BannerState { shelf: boolean; current: string | null; choices: Choice[] }
+/** The route's answer: which banner field the club has. With the switch on, `canChoose` is News and Photos (4A). */
+type BannerState = { shelf: false } | ({ shelf: true; canChoose: boolean } & ClubBannerState);
+type ShelfState = Extract<BannerState, { shelf: true }>;
+
+export interface BannerRead { state: BannerState | null; failed: boolean; reload: () => void }
+
+/** One read of the banner for the whole page: the Look row draws it and the row's summary names it. */
+export function useShelfBanner(orgSlug: string, enabled: boolean): BannerRead {
+  const [state, setState] = useState<BannerState | null>(null);
+  const [failed, setFailed] = useState(false);
+  /** Bumped after each change: the state is read again. */
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    if (!enabled || !orgSlug) return;
+    let live = true;
+    fetch(`/api/admin/org-hero-banner?orgSlug=${encodeURIComponent(orgSlug)}`, { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d: BannerState) => { if (live) { setState(d); setFailed(false); } })
+      .catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [orgSlug, enabled, version]);
+  const reload = useCallback(() => setVersion(v => v + 1), []);
+  return { state, failed, reload };
+}
 
 /** The small copy of one banner choice, through the editor's own door (the route checks it is one the banner may use). */
 const thumb = (query: string, id: string) => `/api/admin/org-hero-banner${query}&photo=${encodeURIComponent(id)}`;
 
-export default function ShelfBanner({ orgSlug, oldBannerUrl, run, onChanged, busy, setBusy }: {
+export default function ShelfBanner({ orgSlug, state, reload, oldBannerUrl, run, onChanged, busy, setBusy }: {
   orgSlug: string;
+  state: ShelfState;
+  reload: () => void;
   /** The banner uploaded before photos existed, still on the club's home until replaced or removed. */
   oldBannerUrl: string | null;
   run: (task: () => Promise<void>, failed: string) => void;
@@ -40,23 +65,10 @@ export default function ShelfBanner({ orgSlug, oldBannerUrl, run, onChanged, bus
   setBusy: (on: boolean) => void;
 }) {
   const query = `?orgSlug=${encodeURIComponent(orgSlug)}`;
-  const [state, setState] = useState<BannerState | null>(null);
-  const [failed, setFailed] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [upload, setUpload] = useState<{ file: File; url: string } | null>(null);
   const input = useRef<HTMLInputElement>(null);
-
-  /** Bumped after each change: the chooser's state is read again. */
-  const [version, setVersion] = useState(0);
-  useEffect(() => {
-    let live = true;
-    fetch(`/api/admin/org-hero-banner${query}`, { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d: BannerState) => { if (live) { setState(d); setFailed(false); } })
-      .catch(() => { if (live) setFailed(true); });
-    return () => { live = false; };
-  }, [query, version]);
 
   /** One banner change through the editor's queue, then the org and the chooser read again. */
   const change = (init: RequestInit, then?: () => void) => run(async () => {
@@ -67,7 +79,7 @@ export default function ShelfBanner({ orgSlug, oldBannerUrl, run, onChanged, bus
       const data = await res.json().catch(() => ({})) as { error?: string };
       if (!res.ok) { setRefusal(data.error ?? W.lookFailed); throw new Error(data.error ?? W.lookFailed); }
       then?.();
-      setVersion(v => v + 1);
+      reload();
       await onChanged();
     } finally {
       setBusy(false);
@@ -81,26 +93,29 @@ export default function ShelfBanner({ orgSlug, oldBannerUrl, run, onChanged, bus
   };
   const closeUpload = () => { if (upload) URL.revokeObjectURL(upload.url); setUpload(null); };
 
-  const current = state?.current ?? null;
+  const current = state.current;
   const tile = current ? thumb(query, current) : oldBannerUrl;
   return (
     <>
+      {tile && <div className={styles.bannerWide}><img src={tile} alt="" /></div>}
       <div className={styles.imageRow}>
-        {tile && <span className={styles.bannerTile}><img src={tile} alt="" /></span>}
         <div className={styles.imageButtons}>
-          <button type="button" className="btn btn-outline btn-data" onClick={() => setChoosing(true)} disabled={busy || !state}>
-            <Library size={14} aria-hidden /> {W.chooseFromPhotos}
-          </button>
-          <button type="button" className="btn btn-outline btn-data" onClick={() => input.current?.click()} disabled={busy || !state}>
-            <ImageIcon size={14} aria-hidden /> {W.uploadBanner}
-          </button>
+          {state.canChoose && (
+            <>
+              <button type="button" className="btn btn-outline btn-data" onClick={() => setChoosing(true)} disabled={busy}>
+                <Library size={14} aria-hidden /> {W.chooseFromPhotos}
+              </button>
+              <button type="button" className="btn btn-outline btn-data" onClick={() => input.current?.click()} disabled={busy}>
+                <ImageIcon size={14} aria-hidden /> {W.uploadBanner}
+              </button>
+            </>
+          )}
           {tile && <button type="button" className="btn btn-ghost btn-data" onClick={() => change({ method: 'DELETE' })} disabled={busy}>{W.removeImage}</button>}
         </div>
       </div>
-      {failed && <p className={styles.fieldError} role="alert">{W.bannerChooserFailed}</p>}
       {refusal && !choosing && !upload
         ? <p className={styles.fieldError} role="alert">{refusal}</p>
-        : <p className={ck.hint}>{W.bannerHintShelf}</p>}
+        : <p className={ck.hint}>{state.canChoose ? W.bannerHintShelf : W.bannerNeedsPhotos}</p>}
       <input ref={input} type="file" accept="image/*,.heic,.heif" hidden onChange={pickFile} />
 
       {choosing && (
@@ -112,6 +127,7 @@ export default function ShelfBanner({ orgSlug, oldBannerUrl, run, onChanged, bus
       {upload && (
         <BannerUpload url={upload.url} busy={busy} refusal={refusal} onClose={() => { closeUpload(); setRefusal(null); }}
           onUpload={async () => {
+            setBusy(true); // before the resize: a second tap, or a close, must wait from the first one
             const body = new FormData();
             body.append('file', await fitForSending(upload.file), upload.file.name || 'banner.jpg');
             body.append('key', crypto.randomUUID());
@@ -140,30 +156,30 @@ function CropPreview({ src }: { src: string }) {
 }
 
 function BannerChooser({ query, state, busy, refusal, onClose, onUse }: {
-  query: string; state: BannerState | null; busy: boolean; refusal: string | null; onClose: () => void; onUse: (id: string) => void;
+  query: string; state: ShelfState; busy: boolean; refusal: string | null; onClose: () => void; onUse: (id: string) => void;
 }) {
-  const [picked, setPicked] = useState<string | null>(state?.current ?? state?.choices[0]?.id ?? null);
-  const choices = state?.choices ?? [];
+  const [picked, setPicked] = useState<string | null>(state.current ?? state.choices[0]?.id ?? null);
+  const choices = state.choices;
   return (
     <KitDialog kind="form" title={W.bannerChooserTitle} onClose={onClose} busy={busy}
       footerStart={refusal ? <span role="alert">{refusal}</span> : undefined}
       footer={(
         <>
           <DialogCancel>{W.cancel}</DialogCancel>
-          <button type="button" className="btn btn-lime" disabled={busy || !picked || picked === state?.current}
+          <button type="button" className="btn btn-lime" disabled={busy || !picked || picked === state.current}
             onClick={() => picked && onUse(picked)}>{W.useThisPhoto}</button>
         </>
       )}>
       <p className={ck.hint}>{W.bannerChooserLine}</p>
-      {!state && <LoadingState inline label={W.bannerChooserLoading} />}
-      {state && choices.length === 0 && <Callout tone="olive">{W.bannerChooserEmpty}</Callout>}
+      {choices.length === 0 && <Callout tone="olive">{W.bannerChooserEmpty}</Callout>}
       {choices.length > 0 && (
         <div className={styles.bannerChoices} role="radiogroup" aria-label={W.bannerChooserTitle}>
           {choices.map(c => (
             <button key={c.id} type="button" role="radio" aria-checked={picked === c.id} className={styles.bannerChoice}
               disabled={busy} onClick={() => setPicked(c.id)}>
-              <img src={thumb(query, c.id)} alt="" />
-              <span>{c.label || c.on}</span>
+              <img src={thumb(query, c.id)} alt="" loading="lazy" decoding="async" />
+              {/* dot-join-ok: the drawn two-item caption (tab 8): what it was, then the day */}
+              <span>{[c.label, formatStoredDate(c.on, { withYear: false })].filter(Boolean).join(' · ')}</span>
             </button>
           ))}
         </div>

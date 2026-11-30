@@ -31,8 +31,8 @@ import { clubLookOf, type ClubLook } from '@/lib/public-site-builder';
 import { PUBLIC_SITE_WORDS as W } from '@/lib/public-site-words';
 import type { Organization } from '@/lib/types';
 import styles from './public-site.module.css';
-import ShelfBanner from './ShelfBanner';
-import { useSitePhotos } from '@/components/admin/kit/club/ClubBriefProvider';
+import ShelfBanner, { type BannerRead } from './ShelfBanner';
+import LoadingState from '@/components/shared/LoadingState';
 
 /** Each image the Look holds: the route that takes it and what it may be (lib/org-image-limits.ts, the routes' own). */
 const IMAGE = {
@@ -75,9 +75,11 @@ function useLogoColours(url: string | null | undefined): LogoColours | null {
   return src && read?.url === src ? read.colours : null;
 }
 
-export default function LookPanel({ org, orgSlug, run, onChanged, readOnly = false, children }: {
+export default function LookPanel({ org, orgSlug, banner, run, onChanged, readOnly = false, children }: {
   org: Organization;
   orgSlug: string;
+  /** Which banner field the club has, from the banner's own route (null until it answers). */
+  banner: BannerRead;
   /** Parts after the Look's own, in its column (the Tournaments part). */
   children?: ReactNode;
   /** Staff who may read the editor but not write it: the look in words, no controls. */
@@ -93,8 +95,6 @@ export default function LookPanel({ org, orgSlug, run, onChanged, readOnly = fal
   const [stockOpen, setStockOpen] = useState(false);
   const [refusal, setRefusal] = useState<{ kind: ImageKind; text: string } | null>(null);
   const [busy, setBusy] = useState<ImageKind | null>(null);
-  // The photo switch is the server's; the brief carries it (present only where Photos opens: owners and admins by default).
-  const shelfBanner = useSitePhotos();
   // What the club just picked, shown at once while the save and the org's re-read catch up.
   const [picked, setPicked] = useState<{ colour?: Pick; look?: ClubLook } | null>(null);
   const [own, setOwn] = useState({ primary: org.themePrimary ?? '#1F3A5F', accent: org.themeAccent ?? '#D9A93A' }); // token-exempt: data defaults for the club's own colours
@@ -276,9 +276,13 @@ export default function LookPanel({ org, orgSlug, run, onChanged, readOnly = fal
       {/* ── Banner photo ── */}
       <div className={styles.lookPart}>
         <h3 className={styles.lookPartTitle}>{W.banner}</h3>
-        {shelfBanner ? (
-          <ShelfBanner orgSlug={orgSlug} oldBannerUrl={org.heroBannerUrl ?? null} run={run} onChanged={onChanged}
-            busy={busy !== null} setBusy={on => setBusy(on ? 'banner' : null)} />
+        {!banner.state ? (
+          banner.failed
+            ? <p className={styles.fieldError} role="alert">{W.bannerLoadFailed}</p>
+            : <LoadingState inline label={W.bannerLoading} />
+        ) : banner.state.shelf ? (
+          <ShelfBanner orgSlug={orgSlug} state={banner.state} reload={banner.reload} oldBannerUrl={org.heroBannerUrl ?? null}
+            run={run} onChanged={onChanged} busy={busy !== null} setBusy={on => setBusy(on ? 'banner' : null)} />
         ) : (<>
         <div className={styles.imageRow}>
           {org.heroBannerUrl && <span className={styles.bannerTile}><img src={org.heroBannerUrl} alt="" /></span>}

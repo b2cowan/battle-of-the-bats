@@ -2230,7 +2230,7 @@ const orgHelp: HelpPageContent = {
         'coaches on team pages', 'who is listed as a coach', 'coach names', 'list coaches on team pages', 'coaches choose', 'head coaches always', 'head and assistant coaches always', 'no coach names', 'listed', 'not listed', 'list them',
         'game day', 'games today', 'today', 'live now', 'later today', 'latest results', 'not being played today', 'scores on the home page', 'rep team games', 'rep teams show their games', 'why isn’t my rep team on the home page',
       ],
-      searchText: 'public site editor admin public site seven rows web address row open in place one at a time look home page about the club contacts documents and sponsors contacts and documents coaches on team pages who is listed as a coach coaches choose head coaches always head and assistant coaches always no coach names listed not listed list them not now visibility preview computer phone change in look point at a part outlines click to change links in the preview don’t go anywhere only you and your admins can see this your site is offline preview button eye set up your site n of 4 ready go live the owner puts it online nothing is required to go live ready tick dashed ring logo upload a logo replace logo browse stock logos remove colours from your logo nine presets your own colours main colour accent colour darkened readable type classic serif clean banner photo computer only phones leave it out visibility public site switch take offline listed in the club directory web address change it in settings owner or admin can change the look only the owner turns the site on and off card style tournament branding page cards save themselves saved pill no save button online offline chip families see it at your address copy link open home page sections open now always first teams house league tournaments about the club switch hide show hold and drag the number reorder order shows once you publish a season shows once you host a tournament shows once you add a team plan does not carry tab row follows home page and in your site’s tabs tournaments switch home section tab and page tournaments tab tournaments page hide tournaments past tournaments sub-option under tournaments only while tournaments is on keeps its setting at the bottom of your tournaments page shows once a tournament finishes no current tournament your tab shows your past ones archive tagline about families questions go to footer team and tryout pages mentions a past year still true hint founding year since social links instagram facebook x website https saved as refused that isn’t a web address paste the link who to contact up to twelve role address registrar@ personal address gmail nudge documents and policies up to thirty heading title link opens in a new tab codes of conduct safety the club never says compliant questions families ask up to ten about page contacts and documents footer link look logo colours font readable darkened club notice showing now edit post a notice field closure fields closed tonight rain more detail ends tonight tomorrow night date and time post notice update notice end now posted by the club ends by itself one at a time every public page every team page sponsors sponsor up to twenty add a sponsor thank you strip at the foot of the home page sponsors section on the about page name logo upload a logo replace logo remove logo link opens in a new tab last day through that day leaves by itself ended mark renew pick a later day jpg png webp 2 mb scaled to fit never cropped no tiers only sponsors game day what your home page shows on a game day today live now later today latest results not being played today score after the game no score yet four games then more later today more live now more results show fewer tournament row its counts today and the two days before postponed cancelled moved practices never show house league published division rep team public schedule visibility away games every 30 seconds rep teams show their games on your site each team’s coach chooses this',
+      searchText: 'public site editor admin public site seven rows web address row open in place one at a time look home page about the club contacts documents and sponsors contacts and documents coaches on team pages who is listed as a coach coaches choose head coaches always head and assistant coaches always no coach names listed not listed list them not now visibility preview computer phone change in look point at a part outlines click to change links in the preview don’t go anywhere only you and your admins can see this your site is offline preview button eye set up your site n of 4 ready go live the owner puts it online nothing is required to go live ready tick dashed ring logo upload a logo replace logo browse stock logos remove colours from your logo nine presets your own colours main colour accent colour darkened readable type classic serif clean banner photo computer only phones leave it out banner from photos shows on phones too when your site can show photos visibility public site switch take offline listed in the club directory web address change it in settings owner or admin can change the look only the owner turns the site on and off card style tournament branding page cards save themselves saved pill no save button online offline chip families see it at your address copy link open home page sections open now always first teams house league tournaments about the club switch hide show hold and drag the number reorder order shows once you publish a season shows once you host a tournament shows once you add a team plan does not carry tab row follows home page and in your site’s tabs tournaments switch home section tab and page tournaments tab tournaments page hide tournaments past tournaments sub-option under tournaments only while tournaments is on keeps its setting at the bottom of your tournaments page shows once a tournament finishes no current tournament your tab shows your past ones archive tagline about families questions go to footer team and tryout pages mentions a past year still true hint founding year since social links instagram facebook x website https saved as refused that isn’t a web address paste the link who to contact up to twelve role address registrar@ personal address gmail nudge documents and policies up to thirty heading title link opens in a new tab codes of conduct safety the club never says compliant questions families ask up to ten about page contacts and documents footer link look logo colours font readable darkened club notice showing now edit post a notice field closure fields closed tonight rain more detail ends tonight tomorrow night date and time post notice update notice end now posted by the club ends by itself one at a time every public page every team page sponsors sponsor up to twenty add a sponsor thank you strip at the foot of the home page sponsors section on the about page name logo upload a logo replace logo remove logo link opens in a new tab last day through that day leaves by itself ended mark renew pick a later day jpg png webp 2 mb scaled to fit never cropped no tiers only sponsors game day what your home page shows on a game day today live now later today latest results not being played today score after the game no score yet four games then more later today more live now more results show fewer tournament row its counts today and the two days before postponed cancelled moved practices never show house league published division rep team public schedule visibility away games every 30 seconds rep teams show their games on your site each team’s coach chooses this',
       content: (
         <>
           <p><strong>Public site</strong> in the admin is where you build your club&rsquo;s pages. It is seven rows that open in place, one at a time, each with a one-line summary while it is closed: <strong>Look</strong>, <strong>Home page</strong>, <strong>About us</strong>, <strong>Contacts, documents and sponsors</strong>, <strong>Coaches on team pages</strong>, <strong>Web address</strong> and <strong>Visibility</strong>. (<strong>Coaches on team pages</strong> is there only for a club with Rep teams.) On a computer, a live preview of your home page stands beside them. It&rsquo;s for the owner and admins. Every change saves itself (a <strong>Saved</strong> pill appears and fades), except a notice, which waits for <strong>Post notice</strong>.</p>
@@ -2409,7 +2409,7 @@ const orgHelp: HelpPageContent = {
                 <li><strong>Logo</strong> — <strong>Upload a logo</strong> (or <strong>Replace logo</strong>), <strong>Browse stock logos</strong>, or <strong>Remove</strong>.</li>
                 <li><strong>Colours</strong> — <strong>From your logo</strong> comes first whenever you have uploaded a logo (a stock logo doesn&rsquo;t count): its two strongest colours. Then nine presets, then <strong>Your own colours</strong> (<strong>Main colour</strong> and <strong>Accent colour</strong>). Under them, a line tells you what colour your text and links will be, and says when we made a colour darker so families can read it.</li>
                 <li><strong>Type</strong> — three looks, <strong>Classic</strong>, <strong>Serif</strong> and <strong>Clean</strong>, each shown with your club&rsquo;s own name. A club that had picked an older font choice reads as Classic.</li>
-                <li><strong>Banner photo</strong> — shows across the top of your home page on a computer. Phones leave it out.</li>
+                <li><strong>Banner photo</strong> — shows across the top of your home page on a computer. Phones leave it out. When your site can show photos, it shows on phones too and <a href="#club-site-photos-banner">comes from Photos</a>.</li>
               </ul>
               <p>A stock logo is drawn on a circle in your main colour, and is remade if you change the colour; a logo you uploaded is never changed.</p>
             </>
@@ -2434,18 +2434,20 @@ const orgHelp: HelpPageContent = {
     },
     {
       // Club Website Stage 3, club photos. Written conditionally ("When your site can show photos"), as the family and tryout
-      // lines are: the whole place is behind the photo switch (lib/club-photos-switch.ts). Pass 1 puts no photo on a page for
-      // the first time; Session 3F's articles add the team photo and the banner.
+      // lines are: the whole place is behind the photo switch (lib/club-photos-switch.ts). The coach's half is the Coaches
+      // Portal guide's `coach-photos`.
       id: 'club-site-photos',
       heading: 'Photos on your club’s site',
-      summary: 'Where your coaches’ photos arrive, how you choose them, and who can see which player’s family said yes.',
+      summary: 'Where your coaches’ photos arrive, how you choose them, how a team photo or your banner gets onto the site, and who can see which player’s family said yes.',
       keywords: [
         'photos', 'photo', 'club photos', 'pictures', 'to look at', 'choose this photo', 'pass on this one', 'pass on all', 'keep it for later',
         'who is in it', 'untick', 'on the site', 'held', 'kept', 'passed on', 'upload photos', 'no team', 'news and photos', 'photo storage full',
         '2,000 photos', 'clears', 'team photo', 'coach photos', 'sent by', 'who can see photo answers', 'photo from', 'wrong game',
-        'change the game', 'no game',
+        'change the game', 'no game', 'where it shows', 'put it on the team page', 'replace the team photo', 'team photo disappeared',
+        'new season', 'banner', 'banner photo', 'choose from photos', 'upload a photo', 'use this photo', 'holding it back',
+        'untick a player who isn’t in it', 'why is it held', 'no longer on the roster', 'left the team', 'take a photo down email',
       ],
-      searchText: 'photos on your club’s site public site photos tab to look at answers on the site rep coaches send photos from their phones nothing shows until you choose it a photo shows only while everyone in it has said yes 2,000 photos kept storage full new photos can’t come in until some are removed photos showing are never removed choose this photo choose pass on this one pass on all from this game who is in it everyone on the team counts untick a player who isn’t in the photo your name and the time are kept label a team photo a win a tournament trip a club event keep it for later upload photos file them under no team nobody can be recognized from change pick another game or tournament from this season search opponent no game jpg png webp iphone location and camera details are taken out up to 20 at a time owners admins news and photos rep coach sees every team’s answers add an email for families’ questions someone else has just dealt with this photo',
+      searchText: 'photos on your club’s site public site photos tab to look at answers on the site rep coaches send photos from their phones nothing shows until you choose it a photo shows only while everyone in it has said yes 2,000 photos kept storage full new photos can’t come in until some are removed photos showing are never removed choose this photo choose pass on this one pass on all from this game who is in it everyone on the team counts untick a player who isn’t in the photo your name and the time are kept label a team photo a win a tournament trip a club event keep it for later upload photos file them under no team nobody can be recognized from change pick another game or tournament from this season search opponent no game jpg png webp iphone location and camera details are taken out up to 20 at a time owners admins news and photos rep coach sees every team’s answers add an email for families’ questions someone else has just dealt with this photo where it shows the team’s team photo greyed out it can go on the team page once everyone in it has said yes current season replaces the team photo there now which goes back to kept put it on the team page want a photo taken down email the club season rolls over season closed team archived comes off by itself 12 months banner photo look row choose from photos upload a photo upload and use it use this photo remove computers and phones how it will look old banner holding it back said no no answer on file left the team no longer on the roster a player no longer on the roster untick a player who isn’t in it who isn’t in this photo an untick can’t be undone nobody is counted in this photo so it can’t go on your site',
       content: (
         <>
           <p>When your site can show photos, <strong>Public site</strong> has a second tab, <strong>Photos</strong>: what your rep coaches send, what your club uploads, and each family&rsquo;s answer. Sending or uploading a photo publishes nothing.</p>
@@ -2459,7 +2461,7 @@ const orgHelp: HelpPageContent = {
             <>
               <HelpDefs>
                 <HelpDef term="Owners and admins">Everything in Photos, including recording a family&rsquo;s written answer or change.</HelpDef>
-                <HelpDef term="Anyone given News and Photos">Looks at, chooses, uploads, takes down and deletes photos, and sees each player&rsquo;s answer by name. They don&rsquo;t record answers and never see a parent&rsquo;s name or email.</HelpDef>
+                <HelpDef term="Anyone given News and Photos">Looks at, chooses, uploads, unticks players, takes down and deletes photos, and sees each player&rsquo;s answer by name. They don&rsquo;t record answers and never see a parent&rsquo;s name or email.</HelpDef>
                 <HelpDef term="Coaches">Send their own team&rsquo;s photos from the Coaches Portal. Coaching a team never shows a coach a family&rsquo;s answer.</HelpDef>
               </HelpDefs>
               <p>The owner gives <strong>News and Photos</strong> in <strong>Organization &rsaquo; Members</strong>, in the person&rsquo;s window, under <strong>Public site</strong>. A person with it and without the site editor opens Public site with only the Photos tab.</p>
@@ -2476,8 +2478,9 @@ const orgHelp: HelpPageContent = {
               <HelpSteps>
                 <li>Under <strong>Who is in it</strong>, everyone on that season&rsquo;s roster is ticked, call-ups included. Untick only a player who isn&rsquo;t in the photo. Your name and the time are kept with each untick.</li>
                 <li>Players with no answer or a no are listed first, each marked. On a computer, <strong>Can&rsquo;t show yet</strong> also says who they are, or how many when more than three share a reason.</li>
-                <li>Pick a label if you want one: <strong>A team photo</strong>, <strong>A win</strong>, <strong>A tournament trip</strong> or <strong>A club event</strong>.</li>
-                <li>Press <strong>Choose this photo</strong> (<strong>Choose</strong> on a phone). It&rsquo;s kept; it shows nowhere yet.</li>
+                <li>Under <strong>Where it shows</strong>, leave <strong>Keep it for later</strong>, or pick the <a href="#club-site-photos-team-photo">team&rsquo;s team photo</a> when it can be picked.</li>
+                <li>Pick a label if you want one: <strong>A team photo</strong>, <strong>A win</strong>, <strong>A tournament trip</strong> or <strong>A club event</strong>. A label doesn&rsquo;t put the photo anywhere.</li>
+                <li>Press <strong>Choose this photo</strong> (<strong>Choose</strong> on a phone). It&rsquo;s kept, or goes on the team page if you picked that.</li>
               </HelpSteps>
               <p><strong>Pass on this one</strong> sets a photo aside, and on a computer <strong>Pass on all</strong> does the rest of the group. No reason is asked.</p>
             </>
@@ -2491,11 +2494,79 @@ const orgHelp: HelpPageContent = {
               <p><strong>On the site</strong> lists every photo that isn&rsquo;t waiting, by team, with where it stands and the day it clears. Open one to see it and act on it.</p>
               <HelpDefs>
                 <HelpDef term="On the site">Showing on your site now.</HelpDef>
-                <HelpDef term="Held">Not showing: someone counted in it doesn&rsquo;t have a yes, it was taken off, or <strong>About us</strong> has no email for families&rsquo; questions.</HelpDef>
+                <HelpDef term="Held">Not showing: someone counted in it doesn&rsquo;t have a yes, nobody is counted in it, a coach, a family&rsquo;s No or FieldLogicHQ took it off, your site is offline, or <strong>About us</strong> has no email for families&rsquo; questions.</HelpDef>
                 <HelpDef term="Kept">Yours to use, not on the site.</HelpDef>
                 <HelpDef term="Passed on">Set aside. Delete it to free space.</HelpDef>
               </HelpDefs>
-              <p>Your club can keep 2,000 photos. When it&rsquo;s full, new photos can&rsquo;t come in until some are deleted; one that is showing is never removed to make room. A photo that isn&rsquo;t on the site clears 12 months after it was sent or last shown.</p>
+              <p>Your club can keep 2,000 photos. When it&rsquo;s full, new photos can&rsquo;t come in until some are deleted; one that is showing is never removed to make room. A photo you&rsquo;ve put on a page is kept while it stays there, even while it isn&rsquo;t showing. Any other photo clears 12 months after it was sent or came off its page, or sooner after a family&rsquo;s No or a take-down by FieldLogicHQ.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-photos-team-photo',
+          title: 'The team photo on a team’s public page',
+          content: (
+            <>
+              <p>A team&rsquo;s public page can show one team photo, under the team&rsquo;s name. It can be any photo filed under that team for its current season.</p>
+              <HelpDefs>
+                <HelpDef term="When you first look at it">Under <strong>Where it shows</strong>, pick the one that reads <strong>The [team]&rsquo;s team photo</strong>. It can be picked only while everyone ticked has said yes. Otherwise it is greyed out, with <em>It can go on the team page once everyone in it has said yes.</em></HelpDef>
+                <HelpDef term="A kept photo that has never been on a page">Open it under <strong>On the site</strong> and press <strong>Put it on the team page</strong>.</HelpDef>
+                <HelpDef term="A photo that was on the page before">Its window offers <strong>Choose it again</strong>.</HelpDef>
+              </HelpDefs>
+              <ul>
+                <li>Putting one up replaces the team photo there now, which goes back to <strong>Kept</strong>.</li>
+                <li>When that season is closed, or the team is archived, the photo comes off the page by itself. It returns to Photos as <strong>Kept</strong>, and its 12 months start then.</li>
+                <li>Under the photo, visitors read <em>Want a photo taken down? Email [your club] at</em> followed by your families&rsquo; email.</li>
+              </ul>
+              <HelpNote variant="info" title="What it needs to show">Your site must be online, and <strong>About us</strong> must have an email for families&rsquo; questions.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-photos-banner',
+          title: 'Your banner from Photos',
+          content: (
+            <>
+              <p>The banner runs across the top of your home page, on computers and phones. You set it in the site editor: <strong>Public site</strong>, the <strong>Look</strong> row, under <strong>Banner photo</strong>.</p>
+              <HelpDefs>
+                <HelpDef term="Choose from Photos">Lists only photos filed under no team. <strong>How it will look</strong> shows the picture on a computer and a phone; press <strong>Use this photo</strong>.</HelpDef>
+                <HelpDef term="Upload a photo">Pick a picture, tick that nobody in it can be recognized, then press <strong>Upload and use it</strong>. It goes into Photos, filed under no team.</HelpDef>
+                <HelpDef term="Remove">Takes the banner down. A banner that came from Photos stays in Photos.</HelpDef>
+              </HelpDefs>
+              <ul>
+                <li><strong>Choose from Photos</strong> and <strong>Upload a photo</strong> need <strong>News and Photos</strong>. An owner or admin who edits the site without it can still press <strong>Remove</strong>.</li>
+                <li>A new banner replaces the one there. A replaced photo from Photos goes back to <strong>Kept</strong>.</li>
+                <li>A banner uploaded before your site could show photos keeps showing until you replace or remove it. Either one deletes that older picture for good.</li>
+              </ul>
+              <HelpNote variant="warning" title="Add the families’ email first">A banner from Photos shows only while your site is online and <strong>About us</strong> has an email for families&rsquo; questions. Without them it doesn&rsquo;t show, even though choosing it has already removed an older banner.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-photos-holding',
+          title: 'Who is holding a photo back, and unticking a player',
+          content: (
+            <>
+              <p>A photo&rsquo;s window lists <strong>Holding it back</strong> when the photo is held, or could go on a page but for a player. Each player is named with the reason.</p>
+              <HelpDefs>
+                <HelpDef term="Said no">The family&rsquo;s answer is No.</HelpDef>
+                <HelpDef term="No answer on file">A blank, which counts as No.</HelpDef>
+                <HelpDef term="Left the team">Shown beside the reason for a player who has left.</HelpDef>
+                <HelpDef term="No longer on the roster">Their roster spot was removed. They can&rsquo;t say yes for this photo.</HelpDef>
+              </HelpDefs>
+              <p>If a player listed there isn&rsquo;t in the picture:</p>
+              <HelpSteps>
+                <li>Press <strong>Untick a player who isn&rsquo;t in it</strong>.</li>
+                <li>Under <strong>Who isn&rsquo;t in this photo?</strong>, untick only the players who aren&rsquo;t in it.</li>
+                <li>Press the button that reads <strong>Untick 1 player</strong>, or however many you unticked.</li>
+                <li>If the photo had come off the site or was never on it, press <strong>Choose it again</strong> or <strong>Put it on the team page</strong>. A photo still on its page shows again once nobody is holding it back.</li>
+              </HelpSteps>
+              <ul>
+                <li>Owners, admins and anyone with <strong>News and Photos</strong> can untick. It can&rsquo;t be undone, and the name and time are kept.</li>
+                <li>Nobody can be unticked once FieldLogicHQ has told your club that a parent asked for the photo to come down.</li>
+                <li>A line reading <em>A player no longer on the roster</em>, with no name, can&rsquo;t be unticked, so that photo can&rsquo;t go back.</li>
+                <li>A team photo with nobody counted in it can&rsquo;t go on your site.</li>
+              </ul>
             </>
           ),
         },
@@ -2533,8 +2604,10 @@ const orgHelp: HelpPageContent = {
       keywords: [
         'answers', 'photo answer', 'consent', 'photo consent', 'written answer', 'record a written answer', 'record a change', 'copy the question',
         'no answer on file', 'said no', 'withdraw consent', 'family changed their mind', 'no answer from the tryout', 'call-up', 'new season',
+        'written no', 'record a written no', 'player not listed', 'player left the team', 'left the club', 'past season', 'former player',
+        'record the no', 'find a player', 'search players',
       ],
-      searchText: 'recording a family’s written answer answers view team pill no answer on file no yes copy the question send to the parent or guardian record a written answer record a change owners and admins only news and photos holder reads only who gave it their email optional paper answer the date they gave it neither answer picked tick in writing in reply to the club’s photo question the club keeps it changed by at the family’s written request a no takes photos off the site at once photos a no held back come back only when you choose them again no answer from the tryout no tryout this season call-up only players on the roster tryout applicant never listed each season is asked again departed player past season',
+      searchText: 'recording a family’s written answer answers view team pill no answer on file no yes copy the question send to the parent or guardian record a written answer record a change owners and admins only news and photos holder reads only who gave it their email optional paper answer the date they gave it neither answer picked tick in writing in reply to the club’s photo question the club keeps it changed by at the family’s written request a no takes photos off the site at once photos a no held back come back only when you choose them again no answer from the tryout no tryout this season call-up only players on the roster tryout applicant never listed each season is asked again departed player past season record a written no for a player not listed here a player who has left a team or who played in an earlier season find a player search players what this no covers every team and season who gave it the date they gave it record the no no yes here photos come off at once and never go back up by themselves removed roster spot',
       content: (
         <>
           <p>A rep family answers on the tryout form, or by writing to your club. <strong>Photos &rsaquo; Answers</strong> lists each player on a team&rsquo;s current roster under <strong>No answer on file</strong>, <strong>No</strong> or <strong>Yes</strong>. A blank counts as No, and each season needs its own answer.</p>
@@ -2568,7 +2641,29 @@ const orgHelp: HelpPageContent = {
                 <li>Tick that you have it in writing, then press <strong>Record answer</strong> or <strong>Record the change</strong>.</li>
               </HelpSteps>
               <p>A <strong>No</strong> takes that player&rsquo;s photos off the site at once. A later <strong>Yes</strong> brings none back by itself: you choose each one again.</p>
-              <HelpNote variant="warning" title="Current rosters only">You can record an answer only for a player on a team&rsquo;s current roster. If a family withdraws after their child has left, or after the season rolled over, take their child&rsquo;s photos down under <strong>On the site</strong>.</HelpNote>
+              <HelpNote variant="info" title="A player who isn’t listed">These steps are for a team&rsquo;s current roster. For a player who has left a team, or who played in an earlier season, <a href="#club-site-photos-answers-written-no">record a written No</a>.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-photos-answers-written-no',
+          title: 'A written No for a player who has left or played in a past season',
+          content: (
+            <>
+              <p>Owners and admins can record a written No for a player the <strong>Answers</strong> list no longer shows. Use it only for a request a parent or guardian made to the club in writing.</p>
+              <HelpSteps>
+                <li>Under the list in <strong>Photos &rsaquo; Answers</strong>, press <strong>Record a written No for a player not listed here</strong>.</li>
+                <li>Type a name under <strong>Search players</strong> and pick the player.</li>
+                <li>Check <strong>What this No covers</strong>: every team and season they have had with your club.</li>
+                <li>Add <strong>Who gave it</strong>, their email if they wrote by email, and <strong>The date they gave it</strong>.</li>
+                <li>Tick the box, then press <strong>Record the No</strong>.</li>
+              </HelpSteps>
+              <ul>
+                <li>Photos with the player in them come off your site at once, including photos that counted them through a roster spot since removed. They never go back up by themselves.</li>
+                <li>There is no Yes here. A Yes is given for one team and season, by the family or on that team&rsquo;s <strong>Answers</strong>.</li>
+                <li>Nobody is emailed. Posts on your own social media pages are yours to take down.</li>
+              </ul>
+              <HelpNote variant="warning" title="If the search doesn’t find them">A player whose only roster spot was removed can&rsquo;t be found here. A photo that counts them is already held, so leave them ticked if they&rsquo;re in it.</HelpNote>
             </>
           ),
         },
@@ -2606,7 +2701,7 @@ const orgHelp: HelpPageContent = {
               <p>Every photo that player is counted in comes off your site at once, and <strong>On the site</strong> names the player and the date. If you posted any of those photos on your own social media pages, those posts are yours to take down.</p>
               <ul>
                 <li>The photo is deleted 90 days after the No, unless the answer changes back and you choose it again before then.</li>
-                <li><strong>Choose it again</strong> works only once everyone in the photo has said yes. A photo that counts a player who has left the team can&rsquo;t go back.</li>
+                <li><strong>Choose it again</strong> works only once <a href="#club-site-photos-holding">nobody is holding the photo back</a>, and a team photo only during that team&rsquo;s current season.</li>
               </ul>
             </>
           ),
@@ -3161,7 +3256,7 @@ const orgHelp: HelpPageContent = {
                 <li><strong>Tournaments</strong>, when you host one (see below).</li>
                 <li><strong>About us</strong>: the about text you write in Public site, a link to your About page once it has contacts, documents or questions, and a <strong>Follow</strong> button when your club is listed in Discover. On a computer it sits beside the other sections.</li>
               </ol>
-              <p>Any section but Open now can be hidden in Public site. A club notice, when you post one, sits at the top of every page. Your contact address and social links are in the footer. On a computer, your banner photo shows as a strip under your bar; a phone leaves it out.</p>
+              <p>Any section but Open now can be hidden in Public site. A club notice, when you post one, sits at the top of every page. Your contact address and social links are in the footer. On a computer, your banner photo shows as a strip under your bar; a phone leaves it out, unless your site can show photos, when phones show it too.</p>
             </>
           ),
         },

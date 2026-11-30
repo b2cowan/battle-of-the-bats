@@ -3613,6 +3613,122 @@ const coachesHelp: HelpPageContent = {
       ],
     },
     {
+      // Club Website Stage 3, the coach's half of club photos. Written conditionally ("When your club's site can show
+      // photos"), as the club guide's `club-site-photos` is: every door is behind the photo switch and the club's shelf.
+      id: 'coach-photos',
+      group: 'Premium Coaches Portal',
+      heading: 'Sending photos to your club',
+      summary: 'Send game and tournament photos to your club, see what became of each one, and take your team’s photo off the club’s site.',
+      keywords: [
+        'photos', 'photo', 'pictures', 'send photos', 'send photos to the club', 'upload photos', 'team photo', 'photos row',
+        'your team at a glance', 'game photos', 'send photos from this tournament', 'send to the club', 'photo from', 'no game',
+        'awaiting the club', 'kept', 'on the site', 'held', 'taken off', 'passed on', 'removed', 'take it off the site',
+        'take a photo off', 'remove a photo', 'why is my photo held', 'storage full', 'iphone photo', 'video',
+        'photos aren’t turned on', 'no photos row', 'photo permission switch',
+      ],
+      searchText: 'sending photos to your club team club website your team at a glance photos row none on the site on the team’s photos page send photos to the club a game on the schedule photos send photos from this game to the club tournament send photos from this tournament up to 20 at a time location and camera details are taken out jpg png webp iphone videos can’t be sent from change where are these from no game search opponent or tournament i took these or may send them the players in them are from this team sending publishes nothing nothing is public yet try again sends only the ones that didn’t photo storage is full 2,000 photos awaiting the club kept on the site held taken off passed on removed not on the site right now the club is holding this photo take it off the site take it off only the club can put it back cleared 12 months staff access head coach photos aren’t turned on for you photos can’t be sent to the club right now',
+      content: (
+        <>
+          <p>When your club&rsquo;s site can show photos, you can send your team&rsquo;s photos to the club from the Coaches Portal. Sending publishes nothing: your club chooses what shows on its site.</p>
+        </>
+      ),
+      subtopics: [
+        {
+          id: 'coach-photos-where',
+          title: 'Where to send photos from',
+          content: (
+            <>
+              <HelpDefs>
+                <HelpDef term="Overview">In <strong>Your team at a glance</strong>, the <strong>Photos</strong> row says how many of your team&rsquo;s photos are on the site. It opens your team&rsquo;s <strong>Photos</strong> page, which has <strong>Send photos to the club</strong>.</HelpDef>
+                <HelpDef term="A game">Open a game on your <strong>Schedule</strong>, on game day or later, and press its <strong>Photos</strong> row. A cancelled game doesn&rsquo;t have one.</HelpDef>
+                <HelpDef term="A tournament">On the tournament&rsquo;s page, press <strong>Send photos</strong> (on a phone, <strong>Send photos from this tournament</strong>).</HelpDef>
+              </HelpDefs>
+              <p>These show only on a club team whose club can take photos, and only for staff with <strong>Send photos to the club</strong>. A coach&rsquo;s own team has no club site to send them to.</p>
+            </>
+          ),
+        },
+        {
+          id: 'coach-photos-send',
+          title: 'Send photos',
+          content: (
+            <>
+              <HelpSteps>
+                <li>Press one of the send buttons or the game&rsquo;s <strong>Photos</strong> row, then pick your photos. Up to 20 can go at a time.</li>
+                <li>Check <strong>From</strong>. It shows the game or tournament picked for you, or <strong>No game</strong>. Press <strong>Change</strong> to pick another from this season.</li>
+                <li>Tick the box that says you took the photos or may send them, and that the players in them are from this team.</li>
+                <li>Press <strong>Send</strong> with your photo count, and keep the screen open until it finishes.</li>
+              </HelpSteps>
+              <ul>
+                <li>Send a JPG, PNG, WebP or iPhone photo. Videos can&rsquo;t be sent. Location and camera details are taken out when photos arrive.</li>
+                <li>If some don&rsquo;t send, <strong>Try again</strong> sends only those.</li>
+                <li>If your club&rsquo;s photo storage is full, ask the club to clear some, then send again. Your photos stay picked while the window is open.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'coach-photos-statuses',
+          title: 'What became of each photo',
+          content: (
+            <>
+              <p>The <strong>Photos</strong> page lists what has been filed under your team this season, under <strong>Sent to the club</strong>, grouped by game, tournament or day. Open a row to see its photos.</p>
+              <HelpDefs>
+                <HelpDef term="Awaiting the club">Sent. The club hasn&rsquo;t dealt with it yet.</HelpDef>
+                <HelpDef term="Kept">The club kept it. It isn&rsquo;t on the site.</HelpDef>
+                <HelpDef term="On the site">Showing on the club&rsquo;s site now.</HelpDef>
+                <HelpDef term="Held">Not on the site right now. The club is holding this photo.</HelpDef>
+                <HelpDef term="Taken off">A coach took it off the site. It&rsquo;s waiting for the club to decide.</HelpDef>
+                <HelpDef term="Passed on">The club set it aside.</HelpDef>
+                <HelpDef term="Removed">The club removed it, and the picture is gone.</HelpDef>
+              </HelpDefs>
+              <p>A photo the club has put on a page is kept while it stays there. Others are cleared in time, 12 months at the latest after they were sent or came off a page.</p>
+            </>
+          ),
+        },
+        {
+          id: 'coach-photos-take-off',
+          title: 'Take a photo off the site',
+          content: (
+            <>
+              <p>A photo showing on your team&rsquo;s public page can be taken off by anyone on your staff who has <strong>Send photos to the club</strong>.</p>
+              <HelpSteps>
+                <li>On your <strong>Photos</strong> page, open the photo marked <strong>On the site</strong>.</li>
+                <li>Press <strong>Take it off the site</strong>.</li>
+                <li>Confirm with <strong>Take it off</strong>.</li>
+              </HelpSteps>
+              <HelpNote variant="warning" title="You can’t put it back">It comes off the team page at once. Your club decides what happens next, and only the club can put it back.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'coach-photos-staff',
+          title: 'Who on your staff can send',
+          content: (
+            <>
+              <p><strong>Send photos to the club</strong> starts on for everyone on your staff, whatever their role. A head coach can turn it off for one person: open <strong>Staff</strong>, then <strong>Edit access</strong> on their row.</p>
+              <p>The switch covers seeing as well as sending. Without it there is no <strong>Photos</strong> row or send button, and the team&rsquo;s Photos page shows no photos.</p>
+            </>
+          ),
+        },
+      ],
+      faqs: [
+        {
+          id: 'faq-coach-photo-held',
+          question: 'Why is my photo marked Held?',
+          answerText: 'Held means it isn’t on the site right now and the club is holding it. The Coaches Portal doesn’t give a reason. Ask your club if you need to know more.',
+          keywords: ['held', 'photo held', 'not showing', 'not on the site', 'why'],
+          answer: <p><strong>Held</strong> means it isn&rsquo;t on the site right now and the club is holding it. The Coaches Portal doesn&rsquo;t give a reason. Ask your club if you need to know more.</p>,
+        },
+        {
+          id: 'faq-coach-no-photos-row',
+          question: 'Why don’t I see Photos on my team?',
+          answerText: 'Photos show only on a club team whose club’s site can show photos, which includes the club having an email on its site for families’ questions. You also need Send photos to the club, which a head coach can turn on from the Staff page.',
+          keywords: ['no photos', 'missing photos row', 'cannot send photos', 'photos not turned on'],
+          answer: <p>Photos show only on a club team whose club&rsquo;s site can show photos, which includes the club having an email on its site for families&rsquo; questions. You also need <strong>Send photos to the club</strong>, which a head coach can turn on from the <strong>Staff</strong> page.</p>,
+        },
+      ],
+    },
+    {
       id: 'recipe-attendance',
       group: 'Premium Coaches Portal',
       heading: 'Taking attendance (Premium)',
@@ -5917,7 +6033,7 @@ const coachesHelp: HelpPageContent = {
         'set access before invite', 'edit access', 'what they can open',
         // Manage staff (2026-09-13) — a head coach hands the Staff page to a manager. Searched for by
         // the job ("let my manager invite"), by the switch, and by the wall they hit.
-        'manage staff', 'manage staff switch', 'delegate staff', 'delegate', 'let my manager invite', 'manager invite helpers',
+        'send photos to the club', 'photo switch for staff', 'manage staff', 'manage staff switch', 'delegate staff', 'delegate', 'let my manager invite', 'manager invite helpers',
         'who can manage staff', 'someone else manage staff', 'assistant manage staff', 'can my manager add people',
         'only what they hold', 'ceiling', 'locked switch', 'cannot hand out', 'you don’t hold this', 'view access',
         'managing staff isn’t turned on', 'your own access', 'ask a head coach to change it',
@@ -5939,7 +6055,7 @@ const coachesHelp: HelpPageContent = {
         'removed but still sees schedule', 'remove assistant still has access',
         'also connected as a family member', 'still sees the schedule after removal', 'family access',
         'fully remove someone', 'revoke everything', 'two connections'],
-      searchText: 'coaching staff assistant coaches team manager team treasurer helper four kinds role dropdown who are they invite an assistant second coach their own login sign in permissions capabilities what each assistant can see duties grid edit access sheet pending invite invited not accepted resend cancel link works seven days change before they accept make head coach hand over the team two head coaches last head coach cannot be removed schedule hidden view view plus edit writes practice plans scouting book switch schedule attendance lineups guardian contacts notes money documents announcements tryouts least privilege default head coach only remove an assistant manage staff switch delegate the staff page let my team manager invite people manager starts with manage staff on a delegate hands out only what they hold sensitive access up to their own level everyday access freely never a head coach never a role never their own row never passes the switch on locked switch you don’t hold this so you can’t hand it out only a head coach changes this view access your own access ask a head coach to change it managing staff isn’t turned on for you who changed someone’s access no assistant coaches yet helper helpers invite a parent to help at practice parent volunteer outside instructor runs a station sees the practice plan and the players at their station and nothing else cannot change anything read only schedule promote a helper to assistant coach make assistant coach two schedule switches see the schedule and change the schedule where did the roster switch go roster hidden gone retired cannot hide the roster hide player names from an assistant hide names stop an assistant seeing names names are visible to all staff names numbers positions baseline everyone contacts and birthdates is the real switch guardian contacts still protected assistant sees names beside dues player #12 no longer sections follow the duties you grant removing someone from staff ends their coaching access only a family connection is separate and survives remove them under guardians on the player page also connected to this team as a family member note matches the email they signed in with absence is not proof hidden on a finished season removed but still sees our schedule tournaments you run sidebar foot more you closed season tournament hosting staff and access tournament staff separate coaching staff',
+      searchText: 'coaching staff assistant coaches team manager team treasurer helper four kinds role dropdown who are they invite an assistant second coach their own login sign in permissions capabilities what each assistant can see duties grid edit access sheet pending invite invited not accepted resend cancel link works seven days change before they accept make head coach hand over the team two head coaches last head coach cannot be removed schedule hidden view view plus edit writes practice plans scouting book switch schedule attendance lineups guardian contacts notes money documents announcements tryouts least privilege default head coach only remove an assistant manage staff switch delegate the staff page let my team manager invite people manager starts with manage staff on a delegate hands out only what they hold sensitive access up to their own level everyday access freely never a head coach never a role never their own row never passes the switch on locked switch you don’t hold this so you can’t hand it out only a head coach changes this view access your own access ask a head coach to change it managing staff isn’t turned on for you who changed someone’s access no assistant coaches yet helper helpers invite a parent to help at practice parent volunteer outside instructor runs a station sees the practice plan and the players at their station and nothing else cannot change anything read only schedule promote a helper to assistant coach make assistant coach two schedule switches see the schedule and change the schedule where did the roster switch go roster hidden gone retired cannot hide the roster hide player names from an assistant hide names stop an assistant seeing names names are visible to all staff names numbers positions baseline everyone contacts and birthdates is the real switch guardian contacts still protected assistant sees names beside dues player #12 no longer sections follow the duties you grant removing someone from staff ends their coaching access only a family connection is separate and survives remove them under guardians on the player page also connected to this team as a family member note matches the email they signed in with absence is not proof hidden on a finished season send photos to the club switch on for every role removed but still sees our schedule tournaments you run sidebar foot more you closed season tournament hosting staff and access tournament staff separate coaching staff',
       content: (
         <>
           <p><strong>Staff</strong> is one list of people — you, everyone you&rsquo;ve added, and anyone you&rsquo;ve invited who hasn&rsquo;t accepted yet. Each row shows who they are and, in one line, what they can open; the sensitive areas (money, family contacts, emailing families, notes, tryouts, running tournaments) are marked so &ldquo;who can see the money?&rdquo; is one glance.</p>
@@ -6003,6 +6119,7 @@ const coachesHelp: HelpPageContent = {
               <p>One practical upshot: an assistant you&rsquo;ve given <strong>team money</strong> now sees players&rsquo; <strong>names</strong> beside the amounts on the dues page, instead of &ldquo;Player #12&rdquo; and a phone call to you.</p>
               <p><strong>Two controls are worth knowing.</strong> <strong>Schedule</strong> is one three-way control — Hidden, View, or View + edit — like Money and Documents. <em>View + edit</em> adds, changes and cancels events <strong>and writes practice plans</strong>, so the assistant who runs Tuesday practice can write Tuesday&rsquo;s plan, manage the drill library and save templates. Every assistant who could edit the schedule before has View + edit now, and gained plan writing with it. <strong>Scouting book</strong> decides whether they can read everyone&rsquo;s notes on opponents — off, they can still add their own from the bench.</p>
               <p>The sheet says the consequence on the control that trips it: turning on attendance, lineups or documents for someone who holds none of the record duties <strong>also opens the roster page</strong> for them.</p>
+              <p>On a club team whose club can take photos, the sheet also has <strong>Send photos to the club</strong>. It starts on for every role, treasurers and helpers included, and covers seeing the team&rsquo;s photos as well as sending them. See <a href="#coach-photos">Sending photos to your club</a>.</p>
             </>
           ),
         },

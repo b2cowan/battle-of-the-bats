@@ -19,6 +19,7 @@ import { CLUB_PHOTO_CHIP_WORDS, CLUB_PHOTO_WORDS as W, placedPhotoName } from '@
 import type { ClubPhotoDecision, ClubPhotoGroup, ClubPhotoInbox, ClubPhotoTeam, ClubShelfBand, ClubShelfLine, ClubWithdrawn } from '@/lib/club-photos-club';
 import { agoText, day, dayWithYear, groupTitle, photoImg, photosApi, shelfTitle } from './club-photos-client';
 import ClubPhotoAnswers from './ClubPhotoAnswers';
+import WrittenNoWindow from './WrittenNoWindow';
 import { LookAtThese, PhotoWindow, UploadPhotos } from './ClubPhotoWindows';
 import css from './ClubPhotos.module.css';
 
@@ -39,6 +40,8 @@ export default function ClubPhotos({ orgSlug }: { orgSlug: string }) {
   const [uploading, setUploading] = useState(false);
   /** The player a "Record {first}'s written answer" link asked for; Answers opens on them. */
   const [answersFor, setAnswersFor] = useState<{ teamId: string; playerId: string } | null>(null);
+  /** The pick's link for a photo from a season that has rolled over (or an archived team): that player's written No. */
+  const [writtenNoFor, setWrittenNoFor] = useState<string | null>(null);
   const beginInbox = useLatestRead();
   const beginShelf = useLatestRead();
 
@@ -114,7 +117,12 @@ export default function ClubPhotos({ orgSlug }: { orgSlug: string }) {
           onClose={() => setLook(null)}
           onChanged={changed}
           onRecordAnswers={who => { setLook(null); setAnswersFor(who); setView('answers'); }}
+          onRecordWrittenNo={placeId => { setLook(null); setWrittenNoFor(placeId); }}
         />
+      )}
+      {writtenNoFor && (
+        <WrittenNoWindow orgSlug={orgSlug} openOnPlace={writtenNoFor} onClose={() => setWrittenNoFor(null)}
+          onRecorded={message => { setWrittenNoFor(null); changed(message); }} />
       )}
       {photo && <PhotoWindow orgSlug={orgSlug} photoId={photo} onClose={() => setPhoto(null)} onChanged={changed} />}
       {uploading && inbox && (

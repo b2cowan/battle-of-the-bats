@@ -26,6 +26,8 @@ plan gate").
    is told on its Photos tab, and **nothing showing on the site is ever removed to make room**. A lapsed plan keeps the
    12-month clear-out: photos stop showing with the rest of the public site, nothing new comes in, and unused photos still
    clear, so nothing is kept forever.
+   **Amended 2026-11-30** (owner, the Stage 3F close, call 1 A): a photo placed on a page is kept while it stays on that
+   page, even while it isn't showing, a lapsed plan included. The 12-month clear-out runs for photos not placed on a page.
 **Rationale:** the shelf is the club site's own storage, like the banner it now feeds, so it rides the gate the site already
 has; a separate add-on would price a privacy-heavy feature before any club has used it. A single count keeps the promise easy
 to state and the cost bounded (photos are re-saved at one web size, no originals, no video; the 12-month clear-out keeps the

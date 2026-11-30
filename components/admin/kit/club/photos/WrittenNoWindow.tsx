@@ -13,7 +13,6 @@ import { useEffect, useState } from 'react';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { Callout, ClubRow, ClubRowBand, ClubRowList, LoadFailed } from '../RepKit';
 import ck from '../ClubKit.module.css';
-import DateInput from '@/components/shared/DateInput';
 import LoadingState from '@/components/shared/LoadingState';
 import SearchField from '@/components/shared/SearchField';
 import { tournamentToday } from '@/lib/timezone';
@@ -21,6 +20,7 @@ import { CLUB_PHOTO_WORDS as W, clubAnswerHowText, photoWrittenNoTick } from '@/
 import type { WrittenNoMatch } from '@/lib/club-photo-answers';
 import type { ClubWrittenNoPlace } from '@/lib/club-photos-club';
 import { day, photosApi, postJson } from './club-photos-client';
+import WrittenFromFields, { writtenError } from './WrittenFromFields';
 import css from './ClubPhotos.module.css';
 
 type PlayerRead = { childId: string; name: string; first: string; places: ClubWrittenNoPlace[]; club: string };
@@ -116,6 +116,9 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, onClose, onRecor
     );
   }
 
+  const picked = player && (
+    <span className={css.pickWords}><span className={css.pickTitle}>{player.name}</span><span className={css.pickLine}>{W.writtenNoTeams(player.places.length, player.club)}</span></span>
+  );
   const open = player?.places.filter(p => p.answer !== 'no') ?? [];
   const allNo = !!player && open.length === 0;
   const missing: string[] = [];
@@ -128,8 +131,7 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, onClose, onRecor
     try {
       const r = await postJson(photosApi(orgSlug, '/written-no'), { child: player.childId, name, email, on, tick: true });
       if (r.ok) { onRecorded(W.writtenNoDone(Number(r.data.tookOff ?? 0), player.first)); return; }
-      const code = r.data.code;
-      setError(code === 'bad_email' ? W.emailBad : code === 'bad_date' ? W.dateBad : W.failed);
+      setError(writtenError(r.data.code));
     } catch { setError(W.failed); } finally { setBusy(false); }
   };
 
@@ -151,12 +153,10 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, onClose, onRecor
           <div className={css.pickField}>
             <span className={ck.label}>{W.writtenNoPlayer}</span>
             {openOnPlace ? (
-              <div className={css.pickRow}>
-                <span className={css.pickWords}><span className={css.pickTitle}>{player.name}</span><span className={css.pickLine}>{W.writtenNoTeams(player.places.length, player.club)}</span></span>
-              </div>
+              <div className={css.pickRow}>{picked}</div>
             ) : (
               <button type="button" className={`${css.pickRow} ${css.pickDoor}`} onClick={backToFind}>
-                <span className={css.pickWords}><span className={css.pickTitle}>{player.name}</span><span className={css.pickLine}>{W.writtenNoTeams(player.places.length, player.club)}</span></span>
+                {picked}
                 <span className={css.pickChange}>{W.change}</span>
               </button>
             )}
@@ -196,20 +196,8 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, onClose, onRecor
                 <span className={css.calloutSmall}>{W.writtenNoCalloutSmall}</span>
               </Callout>
               <p>{W.writtenNoUse}</p>
-              <div className={ck.field}>
-                <label className={ck.label} htmlFor="written-no-who">{W.whoGave}</label>
-                <input id="written-no-who" className={ck.input} value={name} maxLength={200} placeholder={W.whoGavePlaceholder} onChange={e => setName(e.target.value)} />
-                <p className={ck.hint}>{W.whoGaveHint}</p>
-              </div>
-              <div className={ck.field}>
-                <label className={ck.label} htmlFor="written-no-email">{W.email}</label>
-                <input id="written-no-email" className={ck.input} type="email" inputMode="email" value={email} maxLength={320} placeholder="name@example.com" onChange={e => setEmail(e.target.value)} />
-                <p className={ck.hint}>{W.writtenNoEmailHint}</p>
-              </div>
-              <div className={ck.field}>
-                <span className={ck.label} id="written-no-on-label">{W.dateLabel}</span>
-                <DateInput className={ck.input} value={on} max={tournamentToday()} aria-labelledby="written-no-on-label" onChange={v => setOn(v || tournamentToday())} />
-              </div>
+              <WrittenFromFields idPrefix="written-no" emailHint={W.writtenNoEmailHint}
+                name={name} onName={setName} email={email} onEmail={setEmail} on={on} onDate={setOn} />
               <label className={css.tickBox}>
                 <input type="checkbox" checked={tick} onChange={e => setTick(e.target.checked)} />
                 <span>

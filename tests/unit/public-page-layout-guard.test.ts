@@ -343,7 +343,8 @@ describe('Public page layout standard, club round — every club public page is 
     assert.match(column, /className=\{`\$\{parts\.cols\} \$\{styles\.withAbout\}`\}/, 'the home splits on the shared rule');
     const team = readCode(`${CLUB}/teams/[teamSlug]/page.tsx`);
     assert.match(team, /schedule: teamScheduleShows\(publicSchedule\)/, 'the schedule part is decided from what renders, never from the view existing');
-    assert.match(team, /teamParts\.includes\('schedule'\) \? <div className=\{`\$\{parts\.cols\} \$\{styles\.withSchedule\}`\}>\{body\}<\/div> : body/);
+    // The one class a team photo adds names its place in the side column (F1, Club Website Stage 3F); the split stays the shared one.
+    assert.match(team, /teamParts\.includes\('schedule'\)\s+\? <div className=\{`\$\{parts\.cols\} \$\{styles\.withSchedule\}\$\{photoId \? ` \$\{styles\.withPhoto\}` : ''\}`\}>\{body\}<\/div>\s+: body/);
     assert.match(readCode('components/public/RepTeamPublicSchedule.tsx'), /if \(!teamScheduleShows\(view\)\) return null;/, 'the section asks the same question');
   });
 });

@@ -2,12 +2,12 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { getOrgMemberDisplayNames } from './db';
 import {
-  PHOTOS_PER_CLUB, countKeptPhotos, discardPhotoFile, photoEventKind, photoTeamNames, photosShowingNow, restartPhotoClock,
+  PHOTOS_PER_CLUB, countKeptPhotos, discardPhotoFile, photoEventKind, photoTeamNames, photosShowingNow,
   savePhotoFile, type PhotoPlace,
 } from './club-photos';
 import { clubPublicContact } from './club-email-context';
 import {
-  answersNaming, noAnswerCounts, photoPlacesById, photoSeasonKey, rosterPhotoAnswers, teamPhotoAnswers, writtenNoPlaces,
+  answersNaming, noAnswerCounts, photoPlacesById, photoSeasonKey, rosterPhotoAnswers, teamPhotoAnswers, writtenNoPlaces, childrenWhoSaidNo,
   type RosterPhotoAnswer, type WrittenNoPlace,
 } from './club-photo-answers';
 import { resolveFrom } from './club-photos-coach';
@@ -48,7 +48,7 @@ const PHOTO_COLUMNS = 'id, team_id, program_year_id, rep_team_event_id, tourname
 
 type PlacementRow = {
   id: string; photo_id: string; place: PhotoPlace; team_id: string | null; program_year_id: string | null; chosen_at: string;
-  taken_down_at: string | null; taken_down_source: 'club' | 'platform' | 'answer' | null; taken_down_answer_id: string | null;
+  taken_down_at: string | null; taken_down_source: 'club' | 'platform' | 'answer' | 'season' | null; taken_down_answer_id: string | null;
   taken_off_at: string | null; taken_off_by: string | null;
 };
 const PLACEMENT_COLUMNS = 'id, photo_id, place, team_id, program_year_id, chosen_at, taken_down_at, taken_down_source, taken_down_answer_id, taken_off_at, taken_off_by';
@@ -295,13 +295,20 @@ export async function chooseClubPhoto(
   return placed === 'placed' ? 'placed' : placed === 'held' ? 'held' : 'chosen';
 }
 
+/** Does a window offer to place this photo? The banner always; a team photo only on the working season of a team that isn't
+ *  archived, which is all the team page reads (the database refuses the rest: 'past', mig 573). */
+async function onAPageNow(orgId: string, photo: Pick<PhotoRow, 'team_id' | 'program_year_id'>): Promise<boolean> {
+  if (!photo.team_id) return true;
+  return (await clubPhotoTeams(orgId)).some(t => t.id === photo.team_id && t.programYearId === photo.program_year_id);
+}
+
 /** The one door onto a page for the club's hand (`photo_place`): 'placed', 'held' (someone in it isn't Yes), 'told' (our staff
- *  told the club a parent asked for it to come down) or 'gone'. A banner is a no-team photo; a team photo goes on its team's
- *  page for its season. */
-async function placeKeptPhoto(orgId: string, photoId: string, userId: string): Promise<'placed' | 'held' | 'told' | 'gone'> {
+ *  told the club a parent asked for it to come down), 'past' (a team photo whose season no page shows, mig 573) or 'gone'. A
+ *  banner is a no-team photo; a team photo goes on its team's page for its season. */
+async function placeKeptPhoto(orgId: string, photoId: string, userId: string): Promise<'placed' | 'held' | 'told' | 'past' | 'gone'> {
   const { data, error } = await supabaseAdmin.rpc('photo_place', { p_org_id: orgId, p_photo_id: photoId, p_user_id: userId });
   if (error) throw error;
-  return data === 'placed' || data === 'held' || data === 'told' ? data : 'gone';
+  return data === 'placed' || data === 'held' || data === 'told' || data === 'past' ? data : 'gone';
 }
 
 /** Is a team photo on this team's page for this season now (the pick's "Replaces the team photo there now")? */
@@ -456,6 +463,8 @@ export interface ClubPhotoDetail {
   id: string; teamId: string | null; team: string | null; kind: CoachPhotoEventKind; label: string;
   on: string | null; photoLabel: PhotoLabel | null; sender: string | null; sentOn: string; width: number; height: number;
   clears: string; status: ClubPhotoStatus; holds: ClubPhotoHold[];
+  /** A team photo with every player unticked: it can never show, so nothing offers to place it. */
+  nobody: boolean;
   /** Our staff told the club a parent asked for it to come down (and haven't put it back): it can't go back by the club's hand. */
   told: boolean;
   /** A coach sent it (the club's own upload has no sender on a team's staff). */
@@ -477,10 +486,11 @@ const chooseAgainOpen = (state: PhotoRow['state'], pl: PlacementRow | undefined)
 /**
  * Who holds a chosen team photo back now, by name (the counted subjects whose answer isn't Yes). A player who left the team
  * (marked inactive) keeps their answer and is named with it; a player whose roster place was deleted is named from the child
- * the photo kept (mig 572, C3 A) and can never say yes here, so only an untick clears them; one with no child kept (deleted
+ * the photo kept (mig 572, C3 A), shown as "Said no" where that child's latest answer is No (2A), and can never say yes here,
+ * so only an untick clears them; one with no child kept (deleted
  * before 572, or the child deleted since) is the nameless line, and holds the photo for good.
  */
-async function holdsOf(orgId: string, photoId: string): Promise<ClubPhotoHold[]> {
+async function holdsOf(orgId: string, photoId: string): Promise<{ counted: number; holds: ClubPhotoHold[] }> {
   const { data, error } = await supabaseAdmin.from('photo_subjects').select('id, roster_player_id, child_id')
     .eq('photo_id', photoId).eq('org_id', orgId).is('unticked_at', null);
   if (error) throw error;
@@ -507,14 +517,16 @@ async function holdsOf(orgId: string, photoId: string): Promise<ClubPhotoHold[]>
       });
     }
   }
+  const saidNo = await childrenWhoSaidNo(orgId, [...children.keys()]);
   for (const s of gone) {
     const child = s.child_id ? children.get(s.child_id) : undefined;
-    holds.push(child
-      ? { subjectId: s.id, name: child.name, first: child.first, left: false, why: 'gone' }
-      : { subjectId: null, name: '', first: '', left: false, why: 'left_team' });
+    if (!child) holds.push({ subjectId: null, name: '', first: '', left: false, why: 'left_team' });
+    else if (saidNo.has(s.child_id!)) holds.push({ subjectId: s.id, name: child.name, first: child.first, left: false, why: 'said_no' });
+    else holds.push({ subjectId: s.id, name: child.name, first: child.first, left: false, why: 'gone' });
   }
   // Named first, alphabetically; the nameless line last.
-  return holds.sort((a, b) => (a.name === '' ? 1 : b.name === '' ? -1 : a.name.localeCompare(b.name, 'en-CA', { sensitivity: 'base' })));
+  holds.sort((a, b) => (a.name === '' ? 1 : b.name === '' ? -1 : a.name.localeCompare(b.name, 'en-CA', { sensitivity: 'base' })));
+  return { counted: subjects.length, holds };
 }
 
 export async function clubPhotoDetail(orgId: string, photoId: string): Promise<ClubPhotoDetail | null> {
@@ -546,14 +558,21 @@ export async function clubPhotoDetail(orgId: string, photoId: string): Promise<C
   else if (pl.taken_down_source === 'answer') {
     const n = pl.taken_down_answer_id ? (await answersNaming(orgId, [pl.taken_down_answer_id])).get(pl.taken_down_answer_id) : undefined;
     status = { kind: 'off_answer', since: orgDayKey(pl.taken_down_at), name: n?.name ?? null };
-  } else status = { kind: 'off_club', since: orgDayKey(pl.taken_down_at) };
+  } else if (pl.taken_down_source === 'season') status = { kind: 'kept' }; // back in Photos: nobody took it down
+  else status = { kind: 'off_club', since: orgDayKey(pl.taken_down_at) };
 
   // Our staff told the club a parent asked for it to come down: it never goes back by the club's hand.
   const told = ((requests.data ?? []) as RequestRow[]).some(r => !r.put_back_at);
   const chooseAgain = !told && chooseAgainOpen(photo.state, pl);
   const place = !told && placeOpen(photo, pl);
+  // A past season's photo has no page to go on: nothing offers it, and nobody is listed as holding it back.
+  const current = chooseAgain || place ? await onAPageNow(orgId, photo) : false;
   // A held photo's window names who holds it; one that can go (back) on the site says it waits while anyone in it isn't Yes.
-  const holds = photo.team_id && (status.kind === 'held' || chooseAgain || place) ? await holdsOf(orgId, photoId) : [];
+  const asked = !!photo.team_id && (status.kind === 'held' || (current && (chooseAgain || place)));
+  const held = asked ? await holdsOf(orgId, photoId) : null;
+  const holds = held?.holds ?? [];
+  const nobody = held?.counted === 0;
+  const offered = current && !nobody; // a page can draw it, and someone is counted
   // The untick after the pick (4c): offered where the window lists who holds it back, never on a photo our staff told the
   // club about (it can't go back by the club's hand whatever is unticked; photo_untick refuses it too), and only for a named
   // player (the nameless line has nobody to untick by name, C3 A).
@@ -563,11 +582,11 @@ export async function clubPhotoDetail(orgId: string, photoId: string): Promise<C
     id: photo.id, teamId: photo.team_id, team: photo.team_id ? teams.get(photo.team_id) ?? null : null,
     kind: photoEventKind(photo), label: photo.event_label ?? '',
     on: photo.event_on, photoLabel: photo.label, sender: photo.sent_by_user_id ? who[photo.sent_by_user_id] ?? null : null,
-    sentOn: orgDayKey(photo.created_at), width: photo.width, height: photo.height, clears: clearsOn(photo.clear_after), status, holds, told,
+    sentOn: orgDayKey(photo.created_at), width: photo.width, height: photo.height, clears: clearsOn(photo.clear_after), status, holds, nobody, told,
     fromCoach: !!photo.sent_by_staff_membership_id,
     can: {
-      place,
-      chooseAgain,
+      place: place && offered,
+      chooseAgain: chooseAgain && offered,
       takeDown: status.kind === 'on_site' || status.kind === 'held',
       keep: status.kind === 'off_coach' || (staffDown && !!request && !request.club_settled_at),
       delete: true,
@@ -624,37 +643,25 @@ export async function clubWrittenNoPlayer(orgId: string, childId: string): Promi
 
 // ── Take-down, Choose it again, keep, delete ────────────────────────────────────────────────────────────────────────
 
-/** The club takes a photo down (D1): off its place at once, kept in Photos; 12 months count from now. False when not live. */
+/** The club takes a photo down (D1): off its place at once, kept in Photos; 12 months count from now (the database sets that
+ *  with the placement, mig 573). False when not live. */
 export async function takeClubPhotoDown(orgId: string, photoId: string, userId: string): Promise<boolean> {
   if (!isUuid(photoId)) return false;
   const { data, error } = await supabaseAdmin.from('photo_placements')
     .update({ taken_down_at: new Date().toISOString(), taken_down_source: 'club', taken_down_by: userId })
     .eq('org_id', orgId).eq('photo_id', photoId).is('taken_down_at', null).is('taken_off_at', null).select('id');
   if (error) throw error;
-  if (!data || data.length === 0) return false;
-  await restartPhotoClock(photoId);
-  return true;
+  return !!data && data.length > 0;
 }
 
-/** Choose it again: back on the place it last had (F3: the slot's photo now goes back to Kept). The database refuses a photo
- *  someone in it hasn't said Yes to ('held'), and one our staff told the club about ('refused'). */
-export async function chooseClubPhotoAgain(orgId: string, photoId: string, userId: string): Promise<'placed' | 'gone' | 'refused' | 'held'> {
-  if (!isUuid(photoId)) return 'gone';
-  const [photoRead, placements] = await Promise.all([
-    supabaseAdmin.from('photos').select('state').eq('org_id', orgId).eq('id', photoId).maybeSingle<{ state: PhotoRow['state'] }>(),
-    placementsOf(orgId, [photoId]),
-  ]);
-  if (photoRead.error) throw photoRead.error;
-  if (!photoRead.data || photoRead.data.state === 'removed') return 'gone';
-  // The database holds the other two refusals (a photo we told the club about, a player who isn't Yes).
-  if (!chooseAgainOpen(photoRead.data.state, latestPlacements(placements).get(photoId))) return 'refused';
-  const placed = await placeKeptPhoto(orgId, photoId, userId);
-  return placed === 'told' ? 'refused' : placed;
-}
+type PlaceAgainResult = 'placed' | 'gone' | 'refused' | 'held';
 
-/** Put it on the team page: a kept team photo's first placing, from its window (F3: the slot's photo goes back to Kept). The
- *  database refuses a photo someone in it hasn't said Yes to ('held'), and one our staff told the club about ('refused'). */
-export async function placeClubPhoto(orgId: string, photoId: string, userId: string): Promise<'placed' | 'gone' | 'refused' | 'held'> {
+/** A window's placing of a kept photo: refused unless `open` says the window offers it, then the one door. The database holds
+ *  the other two refusals (a photo we told the club about, a player who isn't Yes). */
+async function placeIfOpen(
+  orgId: string, photoId: string, userId: string,
+  open: (photo: Pick<PhotoRow, 'state' | 'team_id'>, pl: PlacementRow | undefined) => boolean,
+): Promise<PlaceAgainResult> {
   if (!isUuid(photoId)) return 'gone';
   const [photoRead, placements] = await Promise.all([
     supabaseAdmin.from('photos').select('state, team_id').eq('org_id', orgId).eq('id', photoId)
@@ -663,9 +670,21 @@ export async function placeClubPhoto(orgId: string, photoId: string, userId: str
   ]);
   if (photoRead.error) throw photoRead.error;
   if (!photoRead.data || photoRead.data.state === 'removed') return 'gone';
-  if (!placeOpen(photoRead.data, latestPlacements(placements).get(photoId))) return 'refused';
+  if (!open(photoRead.data, latestPlacements(placements).get(photoId))) return 'refused';
   const placed = await placeKeptPhoto(orgId, photoId, userId);
-  return placed === 'told' ? 'refused' : placed;
+  return placed === 'told' || placed === 'past' ? 'refused' : placed;
+}
+
+/** Choose it again: back on the place it last had (F3: the slot's photo now goes back to Kept). The database refuses a photo
+ *  someone in it hasn't said Yes to ('held'), and one our staff told the club about ('refused'). */
+export async function chooseClubPhotoAgain(orgId: string, photoId: string, userId: string): Promise<PlaceAgainResult> {
+  return placeIfOpen(orgId, photoId, userId, (photo, pl) => chooseAgainOpen(photo.state, pl));
+}
+
+/** Put it on the team page: a kept team photo's first placing, from its window (F3: the slot's photo goes back to Kept). The
+ *  database refuses a photo someone in it hasn't said Yes to ('held'), and one our staff told the club about ('refused'). */
+export async function placeClubPhoto(orgId: string, photoId: string, userId: string): Promise<PlaceAgainResult> {
+  return placeIfOpen(orgId, photoId, userId, placeOpen);
 }
 
 /** Keep a photo a coach or our staff took off (it leaves To look at, stays in Photos). */
@@ -767,18 +786,21 @@ export async function clubPhotoFile(orgId: string, photoId: string): Promise<{ s
 
 /** A photo the banner may use (F2): kept, filed under no team (so it carries the "nobody can be recognized" tick), and not one
  *  our staff told the club a parent asked to come down. */
-export interface ClubBannerChoice { id: string; on: string | null; label: string; width: number; height: number }
+export interface ClubBannerChoice { id: string; on: string | null; label: string }
 export interface ClubBannerState {
   /** The shelf photo on the banner now (its placement is live), or null. */
   current: string | null;
   choices: ClubBannerChoice[];
 }
 
+/** The club's photos the banner may use, for either read below (F2: kept, no team, so ticked). */
+const bannerEligible = <Q extends string>(orgId: string, columns: Q) => supabaseAdmin.from('photos').select(columns).eq('org_id', orgId)
+  .eq('state', 'kept').is('team_id', null).not('no_one_recognizable_at', 'is', null);
+
 export async function clubBannerState(orgId: string): Promise<ClubBannerState> {
   const [photos, live, told] = await Promise.all([
-    fetchAll<{ id: string; event_on: string | null; event_label: string | null; width: number; height: number; created_at: string }>((from, to) =>
-      supabaseAdmin.from('photos').select('id, event_on, event_label, width, height, created_at').eq('org_id', orgId).eq('state', 'kept')
-        .is('team_id', null).not('no_one_recognizable_at', 'is', null)
+    fetchAll<{ id: string; event_on: string | null; event_label: string | null; created_at: string }>((from, to) =>
+      bannerEligible(orgId, 'id, event_on, event_label, created_at')
         .order('created_at', { ascending: false }).order('id').range(from, to)),
     supabaseAdmin.from('photo_placements').select('photo_id').eq('org_id', orgId).eq('place', 'banner')
       .is('taken_down_at', null).is('taken_off_at', null).maybeSingle<{ photo_id: string }>(),
@@ -790,7 +812,7 @@ export async function clubBannerState(orgId: string): Promise<ClubBannerState> {
   return {
     current: live.data?.photo_id ?? null,
     choices: photos.filter(p => !held.has(p.id)).map(p => ({
-      id: p.id, on: p.event_on ?? orgDayKey(p.created_at), label: p.event_label ?? '', width: p.width, height: p.height,
+      id: p.id, on: p.event_on ?? orgDayKey(p.created_at), label: p.event_label ?? '',
     })),
   };
 }
@@ -798,8 +820,7 @@ export async function clubBannerState(orgId: string): Promise<ClubBannerState> {
 /** A banner choice's file, for the site editor's thumbnails: only a photo the banner may use. */
 export async function clubBannerFile(orgId: string, photoId: string): Promise<{ storagePath: string } | null> {
   if (!isUuid(photoId)) return null;
-  const { data, error } = await supabaseAdmin.from('photos').select('storage_path').eq('org_id', orgId).eq('id', photoId)
-    .eq('state', 'kept').is('team_id', null).not('no_one_recognizable_at', 'is', null).maybeSingle<{ storage_path: string }>();
+  const { data, error } = await bannerEligible(orgId, 'storage_path').eq('id', photoId).maybeSingle<{ storage_path: string }>();
   if (error || !data) return null;
   return { storagePath: data.storage_path };
 }
@@ -819,6 +840,5 @@ export async function takeClubBannerDown(orgId: string, userId: string): Promise
     .update({ taken_down_at: new Date().toISOString(), taken_down_source: 'club', taken_down_by: userId })
     .eq('org_id', orgId).eq('place', 'banner').is('taken_down_at', null).is('taken_off_at', null).select('photo_id');
   if (error) throw error;
-  for (const row of data ?? []) await restartPhotoClock(row.photo_id as string);
   return (data?.length ?? 0) > 0;
 }

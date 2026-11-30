@@ -82,7 +82,8 @@
   font-size: 0.8125rem;
   color: var(--club-soft);
 }
-.photoAsk a { color: var(--club-text); word-break: break-all; }
+/* Padding on an inline link widens the press (44 px) without moving the lines. */
+.photoAsk a { color: var(--club-text); word-break: break-all; padding: 14px 0; }
 .photoAsk b { font-weight: 600; }
 
 /* With a schedule, where the shared split stands (PublicParts `.cols`, 1,024 px): the schedule down the main column, and
