@@ -358,7 +358,7 @@ Closed), 5 (the sign-up), 7 (the club's side) and 8 (the clean-up); `CLUB_WEBSIT
 3A's screens as well as 3B's, a rendered probe, then **one** walk ("Closing each build session" below). Records in the same commit.
 Commit at the owner's yes; no Co-Authored-By footer. Hand back the hashes, the walk number and the prompt for Session 4.
 
-**3B BUILT on dev 2026-11-29, NOT committed** (the five questions ruled A; what was built, said out loud and reported is in
+**3B BUILT on dev 2026-11-29**, committed `f0f7dfab0` 2026-11-30 (the five questions ruled A; what was built, said out loud and reported is in
 `BOARD_READY_PLAN.md` §5 Stage 5, "Part 3 Session 3B BUILT"). 569 re-applied on dev (probe 25/25). Typecheck clean; the 3B suites and
 every Events guard pass (`board-ready-stage5-p3-signup-club` 19/19); spelling, dictionary, org-slug and dot-join checks clean on its
 files. Failing in the full run and NOT this work's (other sessions' uncommitted files, checked 2026-11-29): `league-game-patch`,
@@ -367,7 +367,7 @@ coverage (photos), CSS selectors (`sourceList`), the stray `.probe-edit-g7.cjs`.
 
 ### Session 3B close (written 2026-11-29)
 
-**DONE on dev 2026-11-30** (four calls ruled, all as recommended; walk **§599**). What it fixed and left is in `BOARD_READY_PLAN.md` §5
+**DONE on dev 2026-11-30**, committed `f0f7dfab0` (four calls ruled, all as recommended; walk **§599**). What it fixed and left is in `BOARD_READY_PLAN.md` §5
 Stage 5, "Part 3 Session 3B CLOSED".
 
 Run in a fresh `/clear` chat: *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P3_BUILD_PROMPT.md`, Session 3B close."*

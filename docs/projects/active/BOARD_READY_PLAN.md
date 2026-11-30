@@ -1944,7 +1944,7 @@ club's day, since the server's date runs ahead after 7 p.m.). Production order u
   segment on that address), and `/league` isn't on its never-cache list. Our own address is covered (the whole `league` section).
   Event sign-ups are covered on both (3A).
 
-**Part 3 Session 3B CLOSED on dev 2026-11-30** (build prompt, "Session 3B close"); walk **§599** (`BOARD_READY_STAGE5_P3_S3_WALK.html`, one walk for all of Session 3: 5 walks, 43 steps, one owner call). **Four calls RULED 2026-11-30, all as recommended** (asked during the close):
+**Part 3 Session 3B CLOSED on dev 2026-11-30**, committed `f0f7dfab0` (build prompt, "Session 3B close"); walk **§599** (`BOARD_READY_STAGE5_P3_S3_WALK.html`, one walk for all of Session 3: 5 walks, 43 steps, one owner call). **Four calls RULED 2026-11-30, all as recommended** (asked during the close):
 1. **An all-day event's "Can't come anymore"** stays through the end of its first day, as sign-ups do (it ended at midnight, so someone signing up that day was offered a button that wasn't there). This widens ruling 5's "until the event starts" for all-day events only; a timed event still ends at its start. **569 re-applied on dev a fourth time** (`club_event_family_until`; probe 24/24, rolled back).
 2. **Club staff while people are signed up** now reads "{n} people are signed up, so this event stays Everyone. Take the sign-ups off the list first." (cancelling never unblocked the switch; 3B question 1's words are replaced).
 3. **A member limited to some team groups** who opens Events sees who signed up, as built.
@@ -1959,7 +1959,9 @@ club's day, since the server's date runs ahead after 7 p.m.). Production order u
 
 **Left as they stand:** the Export menu's rows are 33px tall on a phone (the shared menu, every export in the product); a cancel whose response is lost reads as failed, and a second press sends nothing; "three an hour" for Send the link again counts per server instance, and cancel/put-back has no limit of its own; the files hold the list as the page last read it; an event whose only sign-ups are "Can't come anymore" can still become Club staff, their names kept until the clean-up with no card showing them. **Not fixed, outside this work:** the offline copy of a house league family's sign-up page on a club's own web address (`/legal` recommends its own small change; owner's call).
 **Owed to Session 4:** the help note that says an event holds no one's contact details, and the delete topic; the policy text naming the cancel, put-back and resent-link emails.
-**Gate:** typecheck clean; the Events suites pass; the full test run and `verify:changed` fail only on other sessions' files (checked 2026-11-30: a committed seed script, `lib/club-photos.ts`, the team page's layout test, admin lettering ratchets, schema parity, index coverage, CSS selectors, dot joins, the stray `.probe-edit-g7.cjs`).
+**Gate:** typecheck clean; the Events suites pass; the full test run and `verify:changed` fail only on other sessions' files (checked 2026-11-30: a committed seed script, `lib/club-photos.ts`, the team page's layout test, admin lettering ratchets, schema parity, index coverage, CSS selectors, dot joins, the stray `.probe-edit-g7.cjs`). The commit hook's printed-document check found no sample of the Who's coming PDF; added to
+`scripts/pdf-documents.mjs` in the same commit (30 documents pass). On a clean checkout of the commit the type check passes and the full
+test run has 13 failures, the same 13 its parent `6c52d54b3` has.
 
 ### Stage 6 — Sponsorships (item 7)
 
