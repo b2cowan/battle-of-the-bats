@@ -9,9 +9,10 @@
  *
  * Under the list, for owners and admins only, one door: Record a written No for a player not listed here (3F-2, 4b) — a player
  * who has left a team, or who played in an earlier season. The door shows with no team in season too: that is when a past
- * season's player needs it. (The pick's link for such a photo opens the same window from the Photos screen.)
+ * season's player needs it. (The pick opens the same two record windows over a photo: RecordWindow from a "No answer on
+ * file" row, the written No's for a photo from a rolled-over season.)
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { Callout, ClubRow, ClubRowBand, ClubRowList, LoadFailed, NoticePill, useLatestRead } from '../RepKit';
@@ -45,20 +46,25 @@ const FOLD = 5;
 
 const rememberKey = (orgSlug: string) => `club-photo-answers-team:${orgSlug}`;
 
-export default function ClubPhotoAnswers({ orgSlug, openOn, onChanged }: {
+/** "Copy the question" (A7): copies it and says how it went — the page's own pill, or a line inside the window that asked. */
+export function useCopyQuestion(question: string | undefined) {
+  const { copy } = useCopyToClipboard();
+  return async (): Promise<string | null> => {
+    if (!question) return null;
+    try { await copy(question); return W.copied; } catch { return W.copyFailed; }
+  };
+}
+
+export default function ClubPhotoAnswers({ orgSlug, onChanged }: {
   orgSlug: string;
-  /** A player to open as soon as their team's list arrives (read once, at mount). */
-  openOn: { teamId: string; playerId: string } | null;
   onChanged: (message?: string) => void;
 }) {
-  const asked = useRef(openOn);
   const phone = useIsPhone();
   const [read, setRead] = useState<AnswersRead | null>(null);
   const [failed, setFailed] = useState(false);
   // A2: open on the team looked at last (this browser's memory of it; the server falls back to the first team). Read at
   // the first render: this view mounts only in the browser, on the switch to it.
   const [teamId, setTeamId] = useState<string | null>(() => {
-    if (openOn) return openOn.teamId;
     try { return window.localStorage.getItem(rememberKey(orgSlug)); } catch { return null; }
   });
   // The team travels with the player: a list still loading behind the window can't rename it.
@@ -78,12 +84,6 @@ export default function ClubPhotoAnswers({ orgSlug, openOn, onChanged }: {
       if (!current()) return;
       setRead(data);
       setFailed(false);
-      const want = asked.current;
-      if (want && data.team?.id === want.teamId) {
-        const player = data.answers?.find(a => a.id === want.playerId);
-        if (player) setOpen({ team: data.team, player });
-        asked.current = null;
-      }
     } catch {
       if (current()) setFailed(true);
     }
@@ -96,12 +96,7 @@ export default function ClubPhotoAnswers({ orgSlug, openOn, onChanged }: {
     try { window.localStorage.setItem(rememberKey(orgSlug), id); } catch { /* a private window keeps no memory */ }
   };
 
-  const { copy } = useCopyToClipboard();
-  /** Copies the question and says how it went: the page's own pill, or a line inside the window that asked. */
-  const copyQuestion = async (): Promise<string | null> => {
-    if (!read?.question) return null;
-    try { await copy(read.question); return W.copied; } catch { return W.copyFailed; }
-  };
+  const copyQuestion = useCopyQuestion(read?.question);
 
   const banded = useMemo(() => {
     const out: Record<Band, RosterPhotoAnswer[]> = { none: [], no: [], yes: [] };
@@ -263,8 +258,10 @@ function PlayerWindow({ orgSlug, team, records, club, player, onClose, onRecorde
   );
 }
 
-function RecordWindow({ orgSlug, team, club, player, history, failed, onClose, onRecorded, onCopy }: {
+export function RecordWindow({ orgSlug, team, club, player, history, failed, raised = false, onClose, onRecorded, onCopy }: {
   orgSlug: string; team: ClubPhotoTeam; club: string; player: RosterPhotoAnswer; history: HistoryRead | null; failed: boolean;
+  /** Opened over a photo's pick, which stays as it was underneath. */
+  raised?: boolean;
   onClose: () => void; onRecorded: (message: string) => void; onCopy: () => Promise<string | null>;
 }) {
   const [copied, setCopied] = useState<string | null>(null);
@@ -299,7 +296,7 @@ function RecordWindow({ orgSlug, team, club, player, history, failed, onClose, o
 
   const current = history?.history[0];
   return (
-    <KitDialog kind="form" title={change ? W.changeTitle : W.recordTitle} identity={W.recordSub(player.name, team.name)} onClose={onClose} busy={busy}
+    <KitDialog kind="form" raised={raised} title={change ? W.changeTitle : W.recordTitle} identity={W.recordSub(player.name, team.name)} onClose={onClose} busy={busy}
       dirty={!!answer || !!name || !!email || tick}
       footerStart={!ready ? <span className={css.warnLine}>{W.missing(missing)}</span> : undefined}
       footer={(

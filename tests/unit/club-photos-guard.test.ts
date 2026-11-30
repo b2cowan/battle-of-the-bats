@@ -474,6 +474,16 @@ describe('the club’s side (Session 3E)', () => {
     const club = readCode('lib/club-photos-club.ts');
     assert.match(functionBody(club, 'chooseClubPhoto'), /if \(where !== 'team_page'\) return 'chosen';[\s\S]*placeKeptPhoto\(/);
   });
+  it('the pick’s record button: owners and admins only, on a blank row only, beside the tick’s label and never inside it', () => {
+    const win = readCode('components/admin/kit/club/photos/ClubPhotoWindows.tsx');
+    // After the row's </label> comes the gate, so a press on the button can never untick the player.
+    assert.match(win, /<\/label>[\s\S]{0,200}?\{records && p\.answer === null && \(!working \|\| team\) && \(\s*<button/);
+    // Raised over the pick, which keeps its unticks, label and place.
+    assert.match(win, /<RecordWindow raised /);
+    assert.match(win, /<WrittenNoWindow raised /);
+    // A roster that predates a recorded answer is never chosen from.
+    assert.match(win, /disabled=\{busy \|\| stale \|\| roster === null\}/);
+  });
   it('our staff’s door never reaches the answers, directly or through another module', () => {
     const doors = SOURCE.filter(f => f === 'lib/club-photos-staff.ts' || f.startsWith('app/api/platform-admin/orgs/[id]/photos/'));
     assert.ok(doors.length >= 3, 'the module and its two routes');

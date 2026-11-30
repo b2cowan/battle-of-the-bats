@@ -19,7 +19,6 @@ import { CLUB_PHOTO_CHIP_WORDS, CLUB_PHOTO_WORDS as W, placedPhotoName } from '@
 import type { ClubPhotoDecision, ClubPhotoGroup, ClubPhotoInbox, ClubPhotoTeam, ClubShelfBand, ClubShelfLine, ClubWithdrawn } from '@/lib/club-photos-club';
 import { agoText, day, dayWithYear, groupTitle, photoImg, photosApi, shelfTitle } from './club-photos-client';
 import ClubPhotoAnswers from './ClubPhotoAnswers';
-import WrittenNoWindow from './WrittenNoWindow';
 import { LookAtThese, PhotoWindow, UploadPhotos } from './ClubPhotoWindows';
 import css from './ClubPhotos.module.css';
 
@@ -38,10 +37,6 @@ export default function ClubPhotos({ orgSlug }: { orgSlug: string }) {
   const [look, setLook] = useState<ClubPhotoGroup | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
-  /** The player a "Record {first}'s written answer" link asked for; Answers opens on them. */
-  const [answersFor, setAnswersFor] = useState<{ teamId: string; playerId: string } | null>(null);
-  /** The pick's link for a photo from a season that has rolled over (or an archived team): that player's written No. */
-  const [writtenNoFor, setWrittenNoFor] = useState<string | null>(null);
   const beginInbox = useLatestRead();
   const beginShelf = useLatestRead();
 
@@ -90,7 +85,7 @@ export default function ClubPhotos({ orgSlug }: { orgSlug: string }) {
           fill
           label={W.photosTab}
           value={view}
-          onChange={v => { setAnswersFor(null); setView(v); }}
+          onChange={setView}
           views={[
             { id: 'look', label: W.viewToLook, mark: count > 0 ? <span className={css.viewCount}><WaitingCount n={count} /></span> : undefined },
             { id: 'answers', label: W.viewAnswers },
@@ -103,7 +98,7 @@ export default function ClubPhotos({ orgSlug }: { orgSlug: string }) {
         ? <LoadFailed title={W.loadFailed} onRetry={() => void loadInbox()} />
         : inbox ? <ToLookAt inbox={inbox} orgSlug={orgSlug} onLook={setLook} onPhoto={setPhoto} onUpload={() => setUploading(true)} />
         : <LoadingState label={W.photosLoading} />)}
-      {view === 'answers' && <ClubPhotoAnswers orgSlug={orgSlug} openOn={answersFor} onChanged={changed} />}
+      {view === 'answers' && <ClubPhotoAnswers orgSlug={orgSlug} onChanged={changed} />}
       {view === 'site' && (shelfFailed && !shelf
         ? <LoadFailed title={W.loadFailed} onRetry={() => void loadShelf()} />
         : shelf ? <OnTheSite shelf={shelf} orgSlug={orgSlug} onPhoto={setPhoto} />
@@ -114,15 +109,11 @@ export default function ClubPhotos({ orgSlug }: { orgSlug: string }) {
           orgSlug={orgSlug}
           group={look}
           records={inbox.records}
+          teams={inbox.teams}
+          club={inbox.club}
           onClose={() => setLook(null)}
           onChanged={changed}
-          onRecordAnswers={who => { setLook(null); setAnswersFor(who); setView('answers'); }}
-          onRecordWrittenNo={placeId => { setLook(null); setWrittenNoFor(placeId); }}
         />
-      )}
-      {writtenNoFor && (
-        <WrittenNoWindow orgSlug={orgSlug} openOnPlace={writtenNoFor} onClose={() => setWrittenNoFor(null)}
-          onRecorded={message => { setWrittenNoFor(null); changed(message); }} />
       )}
       {photo && <PhotoWindow orgSlug={orgSlug} photoId={photo} onClose={() => setPhoto(null)} onChanged={changed} />}
       {uploading && inbox && (

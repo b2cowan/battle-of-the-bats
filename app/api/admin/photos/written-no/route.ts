@@ -11,7 +11,7 @@ import { childOfPlace, recordWrittenNo, searchWrittenNoPlayers } from '@/lib/clu
  * coach get the same plain 404.
  *
  * GET  ?q=name    — children found by name across every rep roster the club has had, any season, any status (step 1).
- *      ?place=id  — the same, found from one of the child's roster places (the pick's link for a past season's photo).
+ *      ?place=id  — the same, found from one of the child's roster places (the pick's row on a past season's photo).
  *      ?child=id  — that child's every place: what each has on file, its history, how many photos count them and how many are
  *                   on the site now (step 2, and the reopened window); and (item 4h) each team and season a photo still counts
  *                   them in after their place there was removed. The search finds such a child too, named from the club's record.

@@ -563,7 +563,7 @@ export async function searchWrittenNoPlayers(orgId: string, q: string): Promise<
   return out.sort((a, b) => a.name.localeCompare(b.name, 'en-CA', { sensitivity: 'base' })).slice(0, 20);
 }
 
-/** The child a roster place is one season of (the pick's link for a past season's photo). Null when not this club's. */
+/** The child a roster place is one season of (the pick's row on a past season's photo). Null when not this club's. */
 export async function childOfPlace(orgId: string, placeId: string): Promise<string | null> {
   if (!isUuid(placeId)) return null;
   const { data, error } = await supabaseAdmin.from('rep_roster_players').select('child_id').eq('org_id', orgId).eq('id', placeId).maybeSingle();

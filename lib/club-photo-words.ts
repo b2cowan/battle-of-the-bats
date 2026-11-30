@@ -432,8 +432,14 @@ export const CLUB_PHOTO_WORDS = {
   holdSaidNo: (name: string) => `${name} said no`,
   holdCountSaidNo: (n: number) => `${players(n)} said no`,
   holdsListedFirst: 'They’re listed first.',
-  /** Shown only to someone who may record an answer, so it doesn't say who may. */
-  recordLink: (first: string) => `Record ${possessive(first)} written answer`,
+  /** On every "No answer on file" row, for someone who may record one (owner 2026-11-30: each player, not the first). */
+  rowRecord: 'Record answer',
+  /** The same row on a photo from a season that has rolled over, where only a No can be recorded. */
+  rowRecordNo: 'Record a No',
+  /** The row button's spoken name: the rows' buttons read alike, so each says whose it is. */
+  rowRecordFor: (act: string, name: string) => `${act} for ${name}`,
+  /** Beside the pick's "Photos couldn't load": reads the roster again without closing the window. */
+  tryAgain: 'Try again',
   noTeamLine: 'Nobody in this photo can be recognized, so it follows no team’s answers.',
   whereLabel: 'Where it shows',
   keepForLater: 'Keep it for later',
@@ -592,8 +598,6 @@ export const CLUB_PHOTO_WORDS = {
   /** 4h: opened again on a child with no roster place (there is no team to give a Yes on). */
   writtenNoAllNoChild: (first: string) =>
     `It covers the photos that still count ${first}. If ${first} joins a team again, that season starts with no answer, as every season does.`,
-  /** The pick's link for a player who has left (3F-2 tab 3): it opens the window on them. */
-  recordNoLink: (first: string) => `Record ${possessive(first)} written No`,
 
   // On the site
   onSiteEmpty: 'No photos kept yet. Photos you choose, and the ones you pass on, are listed here.',

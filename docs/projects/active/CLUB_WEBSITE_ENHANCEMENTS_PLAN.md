@@ -2495,6 +2495,19 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   Remove nulls the photo subject's place, which holds the photo whatever the answer (`photo_may_show`), taking an on-page photo
   off under a confirm that reads "nothing is affected"; a new Yes does not release it.
 
+- 2026-11-30 — **At the pick, every "No answer on file" player records from their own row (owner, from a screenshot on walk
+  §601: "why if there are multiple no answers on file do we force the user to only be able to update the first one?", then
+  "go ahead and build it" and "run /review and commit").** The build had one link in the amber note, to the first blank
+  player (only the one-player case was drawn). It also left the pick for Answers, losing the unsaved unticks, label and
+  place, and did not come back; a phone had no door at all. Now: **Record answer** (a rolled-over season: **Record a No**)
+  beside each blank player, owners and admins, computer and phone; the same record window opens raised over the pick;
+  saving returns to the pick with its choices kept, re-reads the roster and says the result there. The note's link and
+  the Answers view's open-on-a-player path are gone. No server change. Walk §601's steps (A2–A5, C9–C10) rewritten and
+  republished at the same address, numbers unchanged; §595 passed on the old words and is not rewritten. `/review`: two
+  lenses, fixed — keyboard focus fell to the page after a save (the next Escape closed the pick), a failed re-read left
+  the old roster actionable (now off, with **Try again**), a long one-word name now wraps; a guard added. Not tried in a
+  browser by us.
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.

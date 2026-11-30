@@ -4,6 +4,8 @@
  * and full screen on a phone, with Where it shows: the team's photo or Keep it for later), a photo's own window (Put it on the
  * team page, Choose it again, Keep it in Photos and Take it down in its foot, Delete this
  * photo at the body's end — each asking first where the drawing does), and Upload photos (the club's own: under a team, or under no team with the tick).
+ * At the pick, an owner or admin records a family's written answer from each "No answer on file" row (2026-11-30): the record
+ * window rises over the pick, which stays as it was underneath.
  * 3F-2 (4c): a photo's window lists who holds it back, by name and why, and "Untick a player who isn't in it" raises Who isn't in
  * this photo? over it — only those players, all ticked, an amber line under each one unticked, "An untick can't be undone." in
  * its foot. Never on a photo our staff took off (the server refuses it too). The same people as the pick (C4 A).
@@ -18,21 +20,23 @@ import ck from '../ClubKit.module.css';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import {
   CLUB_PHOTO_WORDS as W, COACH_PHOTO_WORDS as C, PHOTO_LABEL_WORDS, PHOTO_NO_ONE_RECOGNIZABLE, PHOTO_SEND_MAX, PHOTO_SENDER_TICK,
-  PHOTO_FROM_WORDS as F, photoCantShowText, type PhotoLabel,
+  PHOTO_FROM_WORDS as F, photoCantShowText, photoWordsShown, type PhotoLabel,
 } from '@/lib/club-photo-words';
 import { fitForSending, pickPhotos, type PickedPhoto } from '@/lib/club-photo-send';
 import type { ClubPhotoDetail, ClubPhotoGroup, ClubPhotoHold, ClubPhotoTeam } from '@/lib/club-photos-club';
 import type { RosterPhotoAnswer } from '@/lib/club-photo-answers';
 import { agoText, day, dayWithYear, groupTitle, photoImg, photosApi, postJson, shelfTitle } from './club-photos-client';
+import { RecordWindow, useCopyQuestion } from './ClubPhotoAnswers';
+import WrittenNoWindow from './WrittenNoWindow';
 import css from './ClubPhotos.module.css';
 
 // ── Look at these ───────────────────────────────────────────────────────────────────────────────────────────────────
 
-export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRecordAnswers, onRecordWrittenNo }: {
+export function LookAtThese({ orgSlug, group, records, teams, club, onClose, onChanged }: {
   orgSlug: string; group: ClubPhotoGroup; records: boolean;
-  onClose: () => void; onChanged: (message?: string) => void; onRecordAnswers: (who: { teamId: string; playerId: string }) => void;
-  /** A photo from a season that has rolled over: Answers lists the working season only, so the link records a written No. */
-  onRecordWrittenNo: (rosterPlaceId: string) => void;
+  /** The rep teams in their working season, and the club's name: what the record window needs. */
+  teams: readonly ClubPhotoTeam[]; club: string;
+  onClose: () => void; onChanged: (message?: string) => void;
 }) {
   const phone = useIsPhone();
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
@@ -42,8 +46,16 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
   const [skipped, setSkipped] = useState(false);
   const [roster, setRoster] = useState<RosterPhotoAnswer[] | null>(null);
   const [rosterFailed, setRosterFailed] = useState(false);
-  /** The photo's season is the team's working season (Answers lists only that one); else the link records a written No. */
+  /** The photo's season is the team's working season (an answer is recorded there only); else a row records a written No. */
   const [working, setWorking] = useState(true);
+  /** A row's record window, raised over the pick: the unticks, label and place stay as they were underneath. */
+  const [recording, setRecording] = useState<RosterPhotoAnswer | null>(null);
+  /** After a record: the roster is read again, and its new answer is said inside the window. */
+  const [reads, setReads] = useState(0);
+  /** The roster on screen predates a recorded answer: nothing is chosen or recorded off it until a read succeeds. */
+  const [stale, setStale] = useState(false);
+  const [said, setSaid] = useState<string | null>(null);
+  const controls = useRef<HTMLDivElement>(null);
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   const [label, setLabel] = useState<PhotoLabel | null>(null);
   /** k5: where the pick puts it. The team's photo is offered only while nobody ticked holds it back. */
@@ -58,14 +70,29 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
     let live = true;
     fetch(photosApi(orgSlug, '/roster', { teamId: group.teamId, programYearId: group.programYearId }), { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d: { roster: RosterPhotoAnswer[]; teamPhotoNow?: boolean; working?: boolean }) => { if (live) { setRoster(d.roster); setTeamPhotoNow(d.teamPhotoNow === true); setWorking(d.working !== false); } })
+      .then((d: { roster: RosterPhotoAnswer[]; teamPhotoNow?: boolean; working?: boolean }) => { if (live) { setRoster(d.roster); setTeamPhotoNow(d.teamPhotoNow === true); setWorking(d.working !== false); setRosterFailed(false); setStale(false); } })
       .catch(() => { if (live) setRosterFailed(true); });
     return () => { live = false; };
-  }, [orgSlug, group.teamId, group.programYearId]);
+  }, [orgSlug, group.teamId, group.programYearId, reads]);
+
+  // The button that was pressed (a row's record, or Try again) is gone or off by now, so focus can't go back to it: this
+  // window takes it. Left on the page, the next Escape would close the pick and lose the ticks.
+  useEffect(() => {
+    if (reads > 0) controls.current?.closest<HTMLElement>('[data-kit-dialog]')?.focus({ preventScroll: true });
+  }, [reads]);
 
   // A new photo starts as the drawing does: everyone ticked, no label, kept for later.
   const photoId = photo?.id;
-  useEffect(() => { setUnticked(new Set()); setLabel(null); setWhere('later'); setError(null); setShowAll(false); }, [photoId]);
+  useEffect(() => { setUnticked(new Set()); setLabel(null); setWhere('later'); setError(null); setShowAll(false); setSaid(null); }, [photoId]);
+
+  // The working season's team (none for a rolled-over season), and the question its record window copies.
+  const team = teams.find(t => t.id === group.teamId && t.programYearId === group.programYearId);
+  const copyQuestion = useCopyQuestion(team ? photoWordsShown(club, { kind: 'roster', team: team.name, year: team.year }) : undefined);
+  const recorded = (message: string) => {
+    setRecording(null); setSaid(message); setStale(true); setReads(r => r + 1);
+    onChanged(); // the page behind counts who has no answer
+  };
+  const readAgain = () => { setRosterFailed(false); setReads(r => r + 1); };
 
   // The page behind reloads once, when the window closes (or the last photo is done), never once per photo.
   const next = (id: string, message: string) => {
@@ -90,7 +117,7 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
   const n = group.photos.length - photos.length + 1;
   const ticked = (roster ?? []).filter(p => !unticked.has(p.id));
   const holds = ticked.filter(p => p.answer !== 'yes').map(p => ({ name: p.name, why: p.answer === 'no' ? 'said_no' as const : 'no_answer' as const }));
-  const firstBlank = ticked.find(p => p.answer === null);
+  const rowAct = working ? W.rowRecord : W.rowRecordNo;
   // The team's photo needs a team, a roster read, someone counted, and nobody counted holding it back (a held photo is never
   // put on a page, owner 2026-11-29). An untick that clears the last hold offers it again; a new hold takes the choice back.
   const teamPhotoOpen = !!group.teamId && roster !== null && ticked.length > 0 && holds.length === 0;
@@ -116,14 +143,16 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
   const hidden = rows.length - folded.length;
 
   return (
-    // Keyed to the photo (levelKey): on a phone the whole body scrolls, so each photo starts at its top (4f).
+    <>
+    {/* Keyed to the photo (levelKey): on a phone the whole body scrolls, so each photo starts at its top (4f). */}
     <KitDialog kind="form" size="wide" title={title} onClose={close} busy={busy} levelKey={photo.id}
+      status={said ? <NoticePill inline message={said} onDone={() => setSaid(null)} /> : undefined}
       identity={W.lookSub(n, group.photos.length, photo.sender, agoText(photo.sentAt))}
       footerStart={<button type="button" className="btn btn-outline" disabled={busy} onClick={() => void passOne()}>{W.passOne}</button>}
       footer={(
         <>
           {!phone && <DialogCancel>{W.back}</DialogCancel>}
-          <button type="button" className="btn btn-lime" disabled={busy || roster === null} onClick={() => void choose()}>{phone ? W.choosePhone : W.choose}</button>
+          <button type="button" className="btn btn-lime" disabled={busy || stale || roster === null} onClick={() => void choose()}>{phone ? W.choosePhone : W.choose}</button>
         </>
       )}>
       <div className={css.lookGrid}>
@@ -135,19 +164,23 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
             <button type="button" className={`${css.textButton} ${css.deskOnly}`} disabled={busy} onClick={() => void passAll()}>{passAllText}</button>
           )}
         </div>
-        <div className={css.lookControls}>
+        <div ref={controls} className={css.lookControls}>
           <span className={ck.label}>{W.whoLabel}</span>
           {group.teamId ? (
             <>
               <p className={`${ck.hint} ${css.deskOnly}`}>{W.whoHint}</p>
-              {rosterFailed && <Callout tone="bad" role="alert">{W.loadFailed}</Callout>}
+              {rosterFailed && (
+                <Callout tone="bad" role="alert" action={<button type="button" className="btn btn-outline" onClick={readAgain}>{W.tryAgain}</button>}>
+                  {W.loadFailed}
+                </Callout>
+              )}
               {!roster && !rosterFailed && <LoadingState inline label={W.whoLoading} />}
               {roster && roster.length === 0 && <p className={ck.hint}>{W.whoNobody}</p>}
               {roster && roster.length > 0 && (
                 // Keyed to the photo, so each one's list starts at the top, on the players who hold it back.
                 <ul key={photo.id} className={css.tickList}>
                   {folded.map(p => (
-                    <li key={p.id}>
+                    <li key={p.id} className={css.pickLi}>
                       <label className={css.tickRow}>
                         <input type="checkbox" checked={!unticked.has(p.id)} disabled={busy}
                           onChange={e => setUnticked(s => { const c = new Set(s); if (e.target.checked) c.delete(p.id); else c.add(p.id); return c; })} />
@@ -156,6 +189,13 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
                           {p.answer !== 'yes' && <span className={css.warnLine}>{p.answer === 'no' ? W.whoSaidNo : W.whoNoAnswer}</span>}
                         </span>
                       </label>
+                      {/* Beside the label, never inside it: reaching for it can't untick the player. */}
+                      {records && p.answer === null && (!working || team) && (
+                        <button type="button" className={`${css.textButton} ${css.rowDoor}`} disabled={busy || stale}
+                          aria-haspopup="dialog" aria-label={W.rowRecordFor(rowAct, p.name)} onClick={() => setRecording(p)}>
+                          {rowAct}
+                        </button>
+                      )}
                     </li>
                   ))}
                   {hidden > 0 && (
@@ -166,19 +206,7 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
               {roster && roster.length > 0 && <p className={`${ck.hint} ${css.phoneOnly}`}>{W.whoKept}</p>}
               {holds.length > 0 && (
                 <div className={css.deskOnly}>
-                  <Callout tone="warn">
-                    {photoCantShowText(holds)}
-                    {records && firstBlank && (
-                      <button type="button" className={css.textButton}
-                        onClick={() => {
-                          if (done.size > 0) onChanged();
-                          if (working) onRecordAnswers({ teamId: group.teamId!, playerId: firstBlank.id });
-                          else onRecordWrittenNo(firstBlank.id);
-                        }}>
-                        {working ? W.recordLink(firstBlank.first) : W.recordNoLink(firstBlank.first)}
-                      </button>
-                    )}
-                  </Callout>
+                  <Callout tone="warn">{photoCantShowText(holds)}</Callout>
                 </div>
               )}
             </>
@@ -213,6 +241,14 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
         </div>
       </div>
     </KitDialog>
+    {recording && working && team && (
+      <RecordWindow raised orgSlug={orgSlug} team={team} club={club} player={recording} history={null} failed={false}
+        onClose={() => setRecording(null)} onRecorded={recorded} onCopy={copyQuestion} />
+    )}
+    {recording && !working && (
+      <WrittenNoWindow raised orgSlug={orgSlug} openOnPlace={recording.id} onClose={() => setRecording(null)} onRecorded={recorded} />
+    )}
+    </>
   );
 }
 

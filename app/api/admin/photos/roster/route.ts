@@ -6,9 +6,9 @@ import { clubPhotoPickRoster, clubPhotoTeams, teamPhotoPlacedNow } from '@/lib/c
 /**
  * Who is in a waiting team photo (Look at these, W1): the team's roster for the photo's season, call-ups included, each with
  * their answer, so the pick marks "No answer on file" and "Said no" by name (k4 — here only, never on a coach's screen).
- * GET ?teamId&programYearId. `working`: the photo's season is the team's working season, so a player's written answer is
- * recorded on Answers; otherwise (a photo still waiting from a season that has rolled over) the pick's link records a written No
- * (3F-2, 4b), because Answers lists the working season only.
+ * GET ?teamId&programYearId. `working`: the photo's season is the team's working season, so a blank row records a player's
+ * written answer; otherwise (a photo still waiting from a season that has rolled over) it records a written No only
+ * (3F-2, 4b): an answer is recorded for the working season only.
  */
 export const dynamic = 'force-dynamic';
 

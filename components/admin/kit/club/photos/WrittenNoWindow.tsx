@@ -59,10 +59,12 @@ function History({ list }: { list: ClubWrittenNoPlace['history'] }) {
   );
 }
 
-export default function WrittenNoWindow({ orgSlug, openOnPlace, onClose, onRecorded }: {
+export default function WrittenNoWindow({ orgSlug, openOnPlace, raised = false, onClose, onRecorded }: {
   orgSlug: string;
-  /** Open straight on the child of this roster place (the pick's link for a past season's photo). */
+  /** Open straight on the child of this roster place (a row's "Record a No" on a past season's photo). */
   openOnPlace?: string | null;
+  /** Opened over that photo's pick, which stays as it was underneath. */
+  raised?: boolean;
   onClose: () => void;
   onRecorded: (message: string) => void;
 }) {
@@ -113,7 +115,7 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, onClose, onRecor
   if (!pick) {
     const shown = found && found.q === needle ? found.players : null;
     return (
-      <KitDialog kind="form" title={W.writtenNoTitle} identity={W.writtenNoSub} onClose={onClose} levelKey="find">
+      <KitDialog kind="form" raised={raised} title={W.writtenNoTitle} identity={W.writtenNoSub} onClose={onClose} levelKey="find">
         <SearchField value={query} onChange={setQuery} label={W.writtenNoSearch} layout="fill" autoFocus />
         {needle.length === 0 && <p className={ck.hint}>{W.writtenNoEmpty}</p>}
         {findFailed && <Callout tone="bad" role="alert">{W.loadFailed}</Callout>}
@@ -165,7 +167,7 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, onClose, onRecor
   };
 
   return (
-    <KitDialog kind="form" title={W.writtenNoTitle} identity={player?.name} onClose={onClose} busy={busy} levelKey="player"
+    <KitDialog kind="form" raised={raised} title={W.writtenNoTitle} identity={player?.name} onClose={onClose} busy={busy} levelKey="player"
       back={openOnPlace ? undefined : { label: W.writtenNoBack, onBack: backToFind }}
       dirty={!allNo && (!!name || !!email || tick)}
       footerStart={player && !allNo && missing.length > 0 ? <span className={css.warnLine}>{W.missing(missing)}</span> : undefined}
