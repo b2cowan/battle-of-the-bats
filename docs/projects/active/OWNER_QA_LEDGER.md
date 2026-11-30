@@ -29443,6 +29443,10 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Calls:** 1 a replaced team photo’s window says “the club took it down” (rec A: say it was replaced, no social media line) · 2 three faults found by reading the code, not fixed: the written-No window keeps the parent’s name, email and date after Change to another player; it can say a photo stays up to a year when the No deletes it at 90 days (a photo placed but not showing); in a held photo’s window, Put it on the team page only turns the waiting line red, and that red line stays after the untick (rec A: fix all three before the switch).
 
 **Left out:** take-down and our staff’s door (§595); a season closing returning the photo to Photos (database tests); the grouped warning’s single period after “Sam L.” (tests); the change-of-access email (tests); removing a banner and an old-style banner; the banner at a desk; the 90-day deletion itself; a photo our staff took off (never unticked; tests); a written No for a child whose only roster spot was removed (item 4h, not built, before the switch). The rendered layout check was not run on these screens.
+
+**✅ PASSED 2026-11-30, 49 of 49** (owner paste-back; A 13/13, B 17/17, C 11/11, D 8/8; no notes came back). The “Left out” items above stay unwalked.
+
+**Both calls RULED A 2026-11-30, as recommended:** 1A a replaced team photo’s window says it was replaced by another team photo, with no social media line; 2A all three faults are fixed before photos are switched on. Neither is built yet.
 <!-- /§601 -->
 
 ## §602 · Club website · Stage 3 · Session 4h · A written No for a child no roster lists — **an owner or admin finds a child a photo still counts after their roster place was removed and records the family’s written No, which covers only those photos and goes when the last of them is deleted; a No recorded for a call-up stays when the coach removes the call-up; behind the photo switch, off on production**

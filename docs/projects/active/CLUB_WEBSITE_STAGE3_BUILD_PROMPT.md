@@ -525,8 +525,9 @@ in a browser yet. `CLUB_PHOTOS_ENABLED` is on in dev's `.env.local`.
    club's photos, never a child), at the owner's go.
 
 > **2026-11-30: steps 1–7 done and committed** (plan Progress, "Session 3F close"); both sets of calls ruled
-> "1A · 2A · 3A · 4A"; **mig 573** on dev. **Step 8 done 2026-11-30** (dev restarted; walk Owner QA Ledger §601). Owed: the
-> walk's pass and its two calls, step 9, and item 4h before the switch.
+> "1A · 2A · 3A · 4A"; **mig 573** on dev. **Step 8 done 2026-11-30** (dev restarted; walk Owner QA Ledger §601, passed
+> 49 of 49 the same day, both calls ruled A). Owed: the two calls' fixes before the switch (plan Progress, "Walk §601 of
+> Session 3F passed"), and step 9.
 
 ## Session 4h — build the ruled written No for a child no roster lists
 

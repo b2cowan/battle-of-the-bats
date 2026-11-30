@@ -2508,6 +2508,21 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   the old roster actionable (now off, with **Try again**), a long one-word name now wraps; a guard added. Not tried in a
   browser by us.
 
+- 2026-11-30 — **Team page photo size fixed (owner, from a screenshot on walk §601: "it seems quite big"; then "build A
+  with the height limit").** F1 drew only a team with a schedule; with none, the page had no side column and the photo ran
+  the full 960px. Now, from 1,024px with no schedule, the photo takes the schedule's place (main column, about 535px) with
+  Tryouts, Coaches and About beside it. At every width the photo is at most 420px tall, shown whole: a tall one is
+  narrower and centred, and one smaller than its column is no longer stretched. Phone order unchanged. Guard updated. Not
+  tried in a browser by us.
+
+- 2026-11-30 — **Walk §601 of Session 3F passed, 49 of 49, and its two calls are ruled A, as recommended** (owner
+  paste-back, no notes). **Owed before photos are switched on, not built:** 1A a replaced team photo's window says it was
+  replaced by another team photo, with no social media line (today `photo_place` records it as the club's take-down);
+  2A all three faults found at publishing: the written-No window keeps name, email and date after Change
+  (`WrittenNoWindow` `backToFind`); "What this No covers" can promise a 12-month date for a placed-but-not-showing photo
+  the No deletes at 90 days (`clubWrittenNoPlayer` `clearsLast`); a held photo's Put it on the team page / Choose it
+  again only reddens the foot line, which stays after an untick (`PhotoWindow` `error` is not cleared).
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
