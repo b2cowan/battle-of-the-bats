@@ -2529,6 +2529,25 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   (`app/[orgSlug]/coaches/teams/[teamId]/roster/page.tsx`, "nothing is affected") reads "They have not played a game, so no
   game record changes. You can call them up again any time.", the photo is still held and the coach is still not told why.
 
+- 2026-11-30 — **The §601 and §602 fixes built on dev** (owner: "commit the records and build all six fixes now"). **Mig 579**
+  (applied to dev; `MANUAL_PROD_STEPS.json` after 573): `photo_place` records the photo it moves out of a slot as
+  `replaced`, so the window says "it was replaced by another team photo" with no social media line; a photo our staff told
+  the club about keeps the told sentence, social line included; our console still reads it as the club's take-down. **A
+  replaced banner says "it was replaced by another banner photo"**, the same way (ruled the same day, owner: "yes to the
+  banner"). Written-No window: **picking another player** after Change starts name, email and date blank (the tick clears on
+  Change, as before); a placed photo that isn't showing is dated 90 days out; the clear date says its year. A photo window's refused-placing line goes when a player is unticked. The coach's call-up Remove sentence as
+  ruled. **Checks:** photo and policy tests 271/271, `club-photos-fixture.sql` 33/33 on dev (step 29 new), typecheck clean;
+  full test run 20,637 of 20,644 with 1 failure, another session's (`seed-generate-walk.mjs`); the gates failing in
+  `verify:changed` list no file of this change. /legal §18: no must-fix, no policy change. Help articles: no change needed.
+  Not tried in a browser.
+  **/review** (high-risk, four lenses): no Critical, High or Medium. Applied: the first build blanked the record on any Back,
+  the phone's too, with no question (now cleared at the pick of another player); a stale comment; the dictionary's value
+  list; the database test covers a replaced banner. **Owner question:** a replaced photo whose player's family says No
+  later keeps the replaced words, so no social media line (rec: add the line when someone in it has said No). **Recorded,
+  older than this change, not fixed:** the written-No window's Change works while the record is saving; a refused placing's
+  line can stay after a refused or already-done untick; "It comes back only if you choose it again" shows where Choose it
+  again isn't offered (a past season, everyone unticked).
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.

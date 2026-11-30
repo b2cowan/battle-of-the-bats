@@ -14,7 +14,7 @@
  * the No goes on their own record, covers only those photos and is never a season's answer, so the tick's small line and the
  * opened-again line say so.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { Callout, ClubRow, ClubRowBand, ClubRowList, LoadFailed } from '../RepKit';
 import ck from '../ClubKit.module.css';
@@ -24,7 +24,7 @@ import { tournamentToday } from '@/lib/timezone';
 import { CLUB_PHOTO_WORDS as W, clubAnswerHowText, photoWrittenNoTick } from '@/lib/club-photo-words';
 import type { WrittenNoMatch } from '@/lib/club-photo-answers';
 import type { ClubWrittenNoPlace, ClubWrittenNoRemoved } from '@/lib/club-photos-club';
-import { day, photosApi, postJson } from './club-photos-client';
+import { day, dayWithYear, photosApi, postJson } from './club-photos-client';
 import WrittenFromFields, { writtenError } from './WrittenFromFields';
 import css from './ClubPhotos.module.css';
 
@@ -111,6 +111,13 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, raised = false, 
   }, [orgSlug, pickKey, attempt]);
 
   const backToFind = () => { setPick(null); setPlayer(null); setTick(false); setError(null); };
+  // What was typed is about one player: picking another starts the record blank (walk §601, call 2). Cleared at the pick,
+  // not on the way back, so the phone's Back and a re-pick of the same player lose nothing (/review).
+  const typedFor = useRef<string | null>(null);
+  const pickChild = (childId: string) => {
+    if (typedFor.current !== childId) { setName(''); setEmail(''); setOn(tournamentToday()); typedFor.current = childId; }
+    setPlayer(null); setPlayerFailed(false); setPick({ child: childId });
+  };
 
   if (!pick) {
     const shown = found && found.q === needle ? found.players : null;
@@ -126,7 +133,7 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, raised = false, 
             <ClubRowList label={W.writtenNoTitle}>
               <ClubRowBand>{W.writtenNoFound(shown.length)}</ClubRowBand>
               {shown.map(m => (
-                <ClubRow key={m.childId} as="button" chevron title={m.name} onClick={() => { setPlayer(null); setPlayerFailed(false); setPick({ child: m.childId }); }}
+                <ClubRow key={m.childId} as="button" chevron title={m.name} onClick={() => pickChild(m.childId)}
                   caption={(
                     <>
                       {m.seasons.slice(0, SEASONS_SHOWN).map((s, i) => (
@@ -217,7 +224,7 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, raised = false, 
                     <b>{W.teamSeason(p.team, p.year)}</b>
                     <span>{onFileLine(p)}</span>
                     <span>{W.writtenNoPhotos(p.photos, p.onSite)}</span>
-                    {p.clearsLast && p.photos > p.onSite && <span>{W.writtenNoStays(p.photos - p.onSite, day(p.clearsLast))}</span>}
+                    {p.clearsLast && p.photos > p.onSite && <span>{W.writtenNoStays(p.photos - p.onSite, dayWithYear(p.clearsLast))}</span>}
                   </li>
                 ))}
                 {player.removed.map(g => (
@@ -225,7 +232,7 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, raised = false, 
                     <b>{W.teamSeason(g.team, g.year)}</b>
                     <span>{removedLine(g)}</span>
                     <span>{W.writtenNoPhotos(g.photos, g.onSite)}</span>
-                    {g.clearsLast && g.photos > g.onSite && <span>{W.writtenNoStays(g.photos - g.onSite, day(g.clearsLast))}</span>}
+                    {g.clearsLast && g.photos > g.onSite && <span>{W.writtenNoStays(g.photos - g.onSite, dayWithYear(g.clearsLast))}</span>}
                   </li>
                 ))}
               </ul>

@@ -526,8 +526,8 @@ in a browser yet. `CLUB_PHOTOS_ENABLED` is on in dev's `.env.local`.
 
 > **2026-11-30: steps 1–7 done and committed** (plan Progress, "Session 3F close"); both sets of calls ruled
 > "1A · 2A · 3A · 4A"; **mig 573** on dev. **Step 8 done 2026-11-30** (dev restarted; walk Owner QA Ledger §601, passed
-> 49 of 49 the same day, both calls ruled A). Owed: the two calls' fixes before the switch (plan Progress, "Walk §601 of
-> Session 3F passed"), and step 9.
+> 49 of 49 the same day, both calls ruled A). The two calls' fixes built 2026-11-30
+> (plan Progress, "The §601 and §602 fixes built"). Owed: step 9.
 
 ## Session 4h — build the ruled written No for a child no roster lists
 
@@ -564,7 +564,7 @@ Delegate the broad reading; open the lines a conclusion turns on yourself.
 
 > **2026-11-30: built, committed (`de424f71a`, `2c4eeea12`) and its walk published** (plan Progress, "Item 4h built" and "Item
 > 4h's walk published"): mig 576 on dev; walk Owner QA Ledger §602 (`setup.cjs --4h`, after §601), passed 32 of 32 on
-> 2026-11-30, both calls ruled A. **Owed:** the two calls' fixes (plan Progress, "Walk §602 of Session 4h passed").
+> 2026-11-30, both calls ruled A; their fixes built the same day (plan Progress, "The §601 and §602 fixes built").
 
 ## Session 3F schedule — the clear-out runs every night (shared automation: only on the owner's word in THAT session)
 

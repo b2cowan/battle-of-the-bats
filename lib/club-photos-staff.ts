@@ -71,7 +71,7 @@ const REQUEST_COLUMNS = 'id, photo_id, placement_id, told_at, told_by_email, urg
 
 type PlacementRow = {
   id: string; photo_id: string; place: PhotoPlace; team_id: string | null; chosen_at: string;
-  taken_down_at: string | null; taken_down_source: 'club' | 'platform' | 'answer' | 'season' | null; taken_off_at: string | null;
+  taken_down_at: string | null; taken_down_source: 'club' | 'platform' | 'answer' | 'season' | 'replaced' | null; taken_off_at: string | null;
 };
 const PLACEMENT_COLUMNS = 'id, photo_id, place, team_id, chosen_at, taken_down_at, taken_down_source, taken_off_at';
 
@@ -148,7 +148,9 @@ export async function staffPhotoDoor(orgId: string): Promise<StaffDoorState | nu
     if (addCalendarDays(orgDayKey(actedAt), ACTED_SHOWN_DAYS) < today) continue;
     const actedHow: StaffActedHow = deleted ? 'deleted'
       : pl.taken_off_at ? 'coach'
-      : pl.taken_down_source === 'club' ? 'club_took_down' : pl.taken_down_source === 'platform' ? 'staff' : 'other';
+      // A photo the club replaced (mig 579) is still the club's own doing, as our console says it.
+      : pl.taken_down_source === 'club' || pl.taken_down_source === 'replaced' ? 'club_took_down'
+      : pl.taken_down_source === 'platform' ? 'staff' : 'other';
     out.push({ ...base, state: 'club_acted', actedAt, actedHow });
   }
   // Step 2 candidates first (oldest told first), then the club-acted notes, then the take-offs.

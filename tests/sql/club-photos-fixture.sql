@@ -45,6 +45,8 @@
 --  26. a No kept on the child never answers a new season, and is only ever the club's No (576, N2).
 --  27. a child join carries the No kept on the absorbed child (576).
 --  28. a No kept on the child goes with the last photo it covers (576, N4).
+--  29. a team photo or banner another takes the place of is recorded as replaced (mig 579); choosing itself again stays
+--      the club's.
 do $fixture$
 declare
   v_org uuid; v_team uuid; y1 uuid; y2 uuid; v_child uuid; c_b uuid; c_c uuid; c_d uuid; v_user uuid;
@@ -55,6 +57,7 @@ declare
   v_j jsonb; v_pl2 uuid; v_sg uuid; v_sf uuid;
   v_t3 uuid; s3 uuid; s4 uuid; c_h uuid; c_i uuid; h1 uuid; i1 uuid; i2 uuid; z1 uuid; z2 uuid; z3 uuid; z4 uuid; z5 uuid;
   c_m uuid; c_n uuid; c_x uuid; m1 uuid; m2 uuid; n1 uuid; z6 uuid; z7 uuid; a_m uuid; v_kept uuid;
+  v_t4 uuid; s5 uuid; c_r uuid; r1 uuid; w1 uuid; w2 uuid; w3 uuid; w4 uuid;
   W constant text := 'Photos that include {child}, for the {season}';
 begin
   insert into organizations(name, slug, plan_id) values ('CHECK photos', 'check-photos-' || substr(md5(random()::text), 1, 10), 'club')
@@ -768,6 +771,47 @@ begin
   end if;
   v_ok := v_ok + 1;
 
+  -- 29. a team photo or banner another one takes the place of is recorded as replaced (mig 579); a photo choosing
+  --     itself again settles its own waiting placement as the club's
+  insert into rep_teams (org_id, name, slug) values (v_org, 'CHECK U10', 'check-u10-' || substr(md5(random()::text), 1, 6)) returning id into v_t4;
+  insert into rep_program_years (team_id, org_id, name, year, status) values (v_t4, v_org, '2027 Season', 2027, 'active') returning id into s5;
+  insert into org_children (org_id, first_name) values (v_org, 'CHECK child R') returning id into c_r;
+  insert into rep_roster_players (program_year_id, team_id, org_id, player_first_name, child_id)
+    values (s5, v_t4, v_org, 'R', c_r) returning id into r1;
+  insert into photo_answers (org_id, roster_player_id, answer, words_version, words_shown, recorded_by_kind, recorded_by_user_id,
+    written_guardian_name, written_on) values (v_org, r1, 'yes', '2026-11-27', W, 'club', v_user, 'G R', current_date);
+  w1 := gen_random_uuid(); w2 := gen_random_uuid();
+  insert into photos (id, org_id, team_id, program_year_id, sender_tick_at, sender_tick_version, storage_path, width, height, state, decided_at)
+    values (w1, v_org, v_t4, s5, now(), '2026-11-27', v_org || '/' || w1 || '.jpg', 1600, 1200, 'kept', now()),
+           (w2, v_org, v_t4, s5, now(), '2026-11-27', v_org || '/' || w2 || '.jpg', 1600, 1200, 'kept', now());
+  insert into photo_subjects (photo_id, roster_player_id) values (w1, r1), (w2, r1);
+  if photo_place(v_org, w1, v_user) is distinct from 'placed' then raise exception 'CLUB PHOTOS FIXTURE FAIL 29: the first did not place'; end if;
+  update photos set clear_after = now() - interval '1 day' where id = w1;
+  if photo_place(v_org, w2, v_user) is distinct from 'placed' then raise exception 'CLUB PHOTOS FIXTURE FAIL 29: the second did not place'; end if;
+  if not exists (select 1 from photo_placements where photo_id = w1 and taken_down_source = 'replaced' and taken_down_by = v_user) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 29: the moved-out photo was not recorded as replaced';
+  end if;
+  if (select clear_after from photos where id = w1) < now() + interval '360 days' then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 29: a replaced photo did not get its 12 months';
+  end if;
+  update photo_placements set taken_off_at = now(), taken_off_by = v_user where photo_id = w2 and taken_down_at is null and taken_off_at is null;
+  if photo_place(v_org, w2, v_user) is distinct from 'placed' then raise exception 'CLUB PHOTOS FIXTURE FAIL 29: it could not be chosen again'; end if;
+  if not exists (select 1 from photo_placements where photo_id = w2 and taken_off_at is not null and taken_down_source = 'club') then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 29: a photo''s own waiting placement was recorded as replaced';
+  end if;
+  w3 := gen_random_uuid(); w4 := gen_random_uuid();
+  insert into photos (id, org_id, sender_tick_at, sender_tick_version, no_one_recognizable_at, no_one_recognizable_by,
+    no_one_recognizable_version, storage_path, width, height, state, decided_at)
+    values (w3, v_org, now(), '2026-11-27', now(), v_user, '2026-11-27', v_org || '/' || w3 || '.jpg', 2400, 800, 'kept', now()),
+           (w4, v_org, now(), '2026-11-27', now(), v_user, '2026-11-27', v_org || '/' || w4 || '.jpg', 2400, 800, 'kept', now());
+  if photo_place(v_org, w3, v_user) is distinct from 'placed' or photo_place(v_org, w4, v_user) is distinct from 'placed' then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 29: a banner did not place';
+  end if;
+  if not exists (select 1 from photo_placements where photo_id = w3 and place = 'banner' and taken_down_source = 'replaced') then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 29: the moved-out banner was not recorded as replaced';
+  end if;
+  v_ok := v_ok + 1;
+
   -- 13. an account's deletion: the FK SET NULL updates (simulated column by column) pass every guard
   update photo_answers set recorded_by_user_id = null where org_id = v_org and recorded_by_user_id is not null;
   update photo_subjects set added_by = null where org_id = v_org;
@@ -801,6 +845,6 @@ begin
   end if;
   v_ok := v_ok + 1;
 
-  raise exception 'CLUB PHOTOS FIXTURE OK: %/32', v_ok;
+  raise exception 'CLUB PHOTOS FIXTURE OK: %/33', v_ok;
 end
 $fixture$;

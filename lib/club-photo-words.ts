@@ -634,6 +634,10 @@ export const CLUB_PHOTO_WORDS = {
   whyAnswer: (name: string) => `${possessive(name)} answer changed`,
   whyTakenDown: 'the club took it down',
   whyAnAnswer: 'an answer changed',
+  /* Another photo took its place (mig 579; walk §601 call 1, ruled 1A, the banner the same day): said as that, with no
+     social media line. A photo a parent asked about keeps the told sentence, social media line and all. */
+  whyReplaced: (banner: boolean) => `it was replaced by another ${banner ? 'banner' : 'team'} photo`,
+  offReplaced: (date: string, why: string) => `Off the site since ${date}: ${why}. It comes back only if you choose it again.`,
   /* A photo our staff told the club about never goes back by the club's hand (owner 2026-11-28): no line offers it. */
   offSinceTold: (date: string, why: string) =>
     `Off the site since ${date}: ${why}. It can’t go back on the site, because a parent or guardian asked for it to come down. If you posted it on your own social media pages, that post is yours to take down.`,

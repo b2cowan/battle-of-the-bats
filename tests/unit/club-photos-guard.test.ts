@@ -812,6 +812,60 @@ describe('the leak half: no club photo outside the club’s own pages (Session 3
   });
 });
 
+describe('the fixes ruled on walks §601 and §602 (2026-11-30)', () => {
+  const WINDOWS = 'components/admin/kit/club/photos/ClubPhotoWindows.tsx';
+  const WRITTEN = 'components/admin/kit/club/photos/WrittenNoWindow.tsx';
+  const club = () => readCode('lib/club-photos-club.ts');
+
+  it('a replaced team or banner photo says it was replaced, with no social media line (§601 1A, mig 579)', () => {
+    const mig = read('supabase/migrations/579_a_replaced_photo_says_it_was_replaced.sql');
+    assert.match(mig, /taken_down_source = CASE WHEN pl\.photo_id = p_photo_id THEN 'club' ELSE 'replaced' END/);
+    assert.match(mig, /CHECK \(taken_down_source IS NULL OR taken_down_source IN \('club', 'platform', 'answer', 'season', 'replaced'\)\)/);
+    // Still the one door, with 573's refusals.
+    for (const answer of ['gone', 'told', 'past', 'held', 'placed']) assert.match(mig, new RegExp(`RETURN '${answer}';`));
+    assert.match(club(), /pl\.taken_down_source === 'replaced'\) status = \{ kind: 'off_replaced', since: orgDayKey\(pl\.taken_down_at\), place: pl\.place \}/);
+    const w = W.CLUB_PHOTO_WORDS;
+    assert.equal(w.offReplaced('Nov 30', w.whyReplaced(false)),
+      'Off the site since Nov 30: it was replaced by another team photo. It comes back only if you choose it again.');
+    assert.equal(w.offReplaced('Nov 30', w.whyReplaced(true)),
+      'Off the site since Nov 30: it was replaced by another banner photo. It comes back only if you choose it again.');
+    assert.doesNotMatch(w.offReplaced('Nov 30', w.whyReplaced(true)), /social media/);
+    // One a parent asked about keeps the told sentence.
+    assert.match(readCode(WINDOWS), /\(detail\.told \? W\.offSinceTold : W\.offReplaced\)\(day\(s\.since\), W\.whyReplaced\(s\.place === 'banner'\)\)/);
+    // Our console still reads it as the club's own take-down.
+    assert.match(readCode('lib/club-photos-staff.ts'), /pl\.taken_down_source === 'club' \|\| pl\.taken_down_source === 'replaced' \? 'club_took_down'/);
+  });
+  it('picking another player in the written-No window blanks what was typed; going back alone loses nothing (§601 2A)', () => {
+    const src = readCode(WRITTEN);
+    assert.match(src, /if \(typedFor\.current !== childId\) \{ setName\(''\); setEmail\(''\); setOn\(tournamentToday\(\)\); typedFor\.current = childId; \}/);
+    assert.match(src, /onClick=\{\(\) => pickChild\(m\.childId\)\}/);
+    // The pick is the only door to a player from the search.
+    assert.equal(src.match(/setPick\(\{ child: /g)?.length, 1);
+    const back = src.match(/const backToFind = \(\) => \{[^}]*\};/)?.[0] ?? '';
+    assert.match(back, /setTick\(false\)/);
+    assert.doesNotMatch(back, /setName|setEmail/);
+  });
+  it('a photo the No takes down is dated 90 days out, showing or not (§601 2A)', () => {
+    const body = functionBody(club(), 'clubWrittenNoPlayer');
+    assert.match(body, /return comesDown && pl && isLive\(pl\) \? ninetyDays : clearsOn\(kept\.get\(id\)!\.clear_after\);/);
+    assert.match(body, /clearsLast: lastClear\(off, true\)/);
+    assert.match(body, /clearsLast: lastClear\(off, place\.answer !== 'no'\)/);
+  });
+  it('an untick clears the refused placing’s line (§601 2A)', () => {
+    assert.match(readCode(WINDOWS), /unticked\.current = true; setError\(null\); setAsking\(null\);/);
+  });
+  it('the written-No window’s clear date says its year (§602 1A)', () => {
+    const src = readCode(WRITTEN);
+    assert.equal(src.match(/dayWithYear\((p|g)\.clearsLast\)/g)?.length, 2);
+    assert.doesNotMatch(src, /[^A-Za-z]day\((p|g)\.clearsLast\)/);
+  });
+  it('the coach’s call-up Remove question says no game record changes, and nothing about photos (§602 2A)', () => {
+    const roster = readSource('app/[orgSlug]/coaches/teams/[teamId]/roster/page.tsx');
+    assert.match(roster, /message: 'They have not played a game, so no game record changes\. You can call them up again any time\.',/);
+    assert.doesNotMatch(roster, /so nothing is affected/);
+  });
+});
+
 // Added after 3E shipped to dev with a read of a column that does not exist (the tryout row's date): every source scan
 // passed, because none of them asked the database. This one asks the dev snapshot.
 describe('every photo read names a column the table has', () => {

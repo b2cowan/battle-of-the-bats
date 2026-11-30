@@ -29446,7 +29446,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **✅ PASSED 2026-11-30, 49 of 49** (owner paste-back; A 13/13, B 17/17, C 11/11, D 8/8; no notes came back). The “Left out” items above stay unwalked.
 
-**Both calls RULED A 2026-11-30, as recommended:** 1A a replaced team photo’s window says it was replaced by another team photo, with no social media line; 2A all three faults are fixed before photos are switched on. Neither is built yet.
+**Both calls RULED A 2026-11-30, as recommended:** 1A a replaced team photo’s window says it was replaced by another team photo, with no social media line; 2A all three faults are fixed before photos are switched on. Both built on dev 2026-11-30 (plan Progress, "The §601 and §602 fixes built"). **Ruled the same day** (owner: “yes to the banner”): a replaced home page banner says it was replaced by another banner photo, the same way.
 <!-- /§601 -->
 
 ## §602 · Club website · Stage 3 · Session 4h · A written No for a child no roster lists — **an owner or admin finds a child a photo still counts after their roster place was removed and records the family’s written No, which covers only those photos and goes when the last of them is deleted; a No recorded for a call-up stays when the coach removes the call-up; behind the photo switch, off on production**
@@ -29467,7 +29467,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **✅ PASSED 2026-11-30, 32 of 32** (owner paste-back; A 15/15, B 11/11, C 6/6; no notes came back). The “Left out” items above stay unwalked.
 
-**Both calls RULED A 2026-11-30, as recommended:** 1A the written-No window’s next-year date gets its year, before photos are switched on; 2A the coach’s call-up Remove question reads “They have not played a game, so no game record changes. You can call them up again any time.”, the photo is still held and the coach is still not told why. Neither is built yet.
+**Both calls RULED A 2026-11-30, as recommended:** 1A the written-No window’s next-year date gets its year, before photos are switched on; 2A the coach’s call-up Remove question reads “They have not played a game, so no game record changes. You can call them up again any time.”, the photo is still held and the coach is still not told why. Both built on dev 2026-11-30 (plan Progress, "The §601 and §602 fixes built").
 <!-- /§602 -->
 
 ## §603 · Board Ready Stage 5 · Part 4 · Session 2 · Paid events: a price, held spots, Mark received — **a club owner writes the club’s one refund policy and its GST/HST registration in Settings; an event takes a price (one, or Adult and Child) with its tax, how long spots are held and how families pay; a signed-out family sees the price, checks its sign-up, holds its spots and gets its own copy by email; the registrar marks the payment received (and undoes it); the treasurer finds it under Club events in the books; a free event is unchanged; all behind the paid events switch, off everywhere but this computer**

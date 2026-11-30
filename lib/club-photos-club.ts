@@ -48,7 +48,7 @@ const PHOTO_COLUMNS = 'id, team_id, program_year_id, rep_team_event_id, tourname
 
 type PlacementRow = {
   id: string; photo_id: string; place: PhotoPlace; team_id: string | null; program_year_id: string | null; chosen_at: string;
-  taken_down_at: string | null; taken_down_source: 'club' | 'platform' | 'answer' | 'season' | null; taken_down_answer_id: string | null;
+  taken_down_at: string | null; taken_down_source: 'club' | 'platform' | 'answer' | 'season' | 'replaced' | null; taken_down_answer_id: string | null;
   taken_off_at: string | null; taken_off_by: string | null;
 };
 const PLACEMENT_COLUMNS = 'id, photo_id, place, team_id, program_year_id, chosen_at, taken_down_at, taken_down_source, taken_down_answer_id, taken_off_at, taken_off_by';
@@ -445,6 +445,8 @@ export type ClubPhotoStatus =
   | { kind: 'off_coach'; since: string; who: string | null }
   | { kind: 'off_staff'; since: string; urgent: boolean }
   | { kind: 'off_club'; since: string }
+  /** Another photo took its place on the team page or as the banner (mig 579). */
+  | { kind: 'off_replaced'; since: string; place: PhotoPlace }
   | { kind: 'kept' }
   | { kind: 'passed' };
 
@@ -563,6 +565,7 @@ export async function clubPhotoDetail(orgId: string, photoId: string): Promise<C
     const n = pl.taken_down_answer_id ? (await answersNaming(orgId, [pl.taken_down_answer_id])).get(pl.taken_down_answer_id) : undefined;
     status = { kind: 'off_answer', since: orgDayKey(pl.taken_down_at), name: n?.name ?? null };
   } else if (pl.taken_down_source === 'season') status = { kind: 'kept' }; // back in Photos: nobody took it down
+  else if (pl.taken_down_source === 'replaced') status = { kind: 'off_replaced', since: orgDayKey(pl.taken_down_at), place: pl.place };
   else status = { kind: 'off_club', since: orgDayKey(pl.taken_down_at) };
 
   // Our staff told the club a parent asked for it to come down: it never goes back by the club's hand.
@@ -614,7 +617,8 @@ export async function untickClubPhoto(orgId: string, photoId: string, subjectIds
 }
 
 /** A written No's step 2 (3F-2 tab 3): each of the child's places with how many photos count them, and how many are on the
- *  site now; for photos not on the site, the last day one clears (B4 A: they keep their 12 months). Owners and admins only. */
+ *  site now; for photos not on the site, the last day one clears (B4 A: one already off its page keeps its date; one still
+ *  placed comes down with the No and gets 90 days). Owners and admins only. */
 export interface ClubWrittenNoPlace extends WrittenNoPlace { photos: number; onSite: number; clearsLast: string | null }
 /** 4h tab 3: a team and season a photo still counts the child in after their place there was removed. None of these photos
  *  shows (a removed subject holds it); one still placed on a page comes down with the No and clears 90 days later (566, 573). */
@@ -640,24 +644,26 @@ export async function clubWrittenNoPlayer(orgId: string, childId: string): Promi
     return p.state === 'kept' && pl && isLive(pl) ? [{ photoId: p.id, place: pl.place }] : [];
   });
   const showing = await photosShowingNow(orgId, live);
-  // A placed photo the No takes down clears 90 days from the day it's recorded (photo_placements_clock, mig 573).
+  // A placed photo the No takes down clears 90 days from the day it's recorded (photo_placements_clock, mig 573), showing
+  // or not. Any other keeps the date it has.
   const ninetyDays = clearsOn(new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString());
+  const lastClear = (ids: readonly string[], comesDown: boolean): string | null => ids.map(id => {
+    const pl = placements.get(id);
+    return comesDown && pl && isLive(pl) ? ninetyDays : clearsOn(kept.get(id)!.clear_after);
+  }).sort().pop() ?? null;
   return {
     name: child.name, first: child.first,
     removed: child.removed.map(g => {
       const ids = g.photoIds.filter(id => kept.has(id));
       const off = ids.filter(id => !showing.has(id));
-      const last = off.map(id => {
-        const pl = placements.get(id);
-        return g.answer === null && pl && isLive(pl) ? ninetyDays : clearsOn(kept.get(id)!.clear_after);
-      }).sort().pop();
-      return { ...g, photos: ids.length, onSite: ids.length - off.length, clearsLast: last ?? null };
+      // Recording takes down every photo still placed that counts them through a removed place (mig 576).
+      return { ...g, photos: ids.length, onSite: ids.length - off.length, clearsLast: lastClear(off, true) };
     }),
     places: child.places.map(place => {
       const ids = [...new Set(subjects.filter(s => s.roster_player_id === place.id).map(s => s.photo_id))].filter(id => kept.has(id));
       const off = ids.filter(id => !showing.has(id));
-      const last = off.map(id => kept.get(id)!.clear_after).sort().pop();
-      return { ...place, photos: ids.length, onSite: ids.length - off.length, clearsLast: last ? clearsOn(last) : null };
+      // A place already No gets no second No, so nothing of its comes down (mig 576 skips it).
+      return { ...place, photos: ids.length, onSite: ids.length - off.length, clearsLast: lastClear(off, place.answer !== 'no') };
     }),
   };
 }

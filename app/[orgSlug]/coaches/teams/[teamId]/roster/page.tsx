@@ -249,7 +249,8 @@ export default function RosterPage({
     const firstName = cleanNamePart(player.playerFirstName) || 'this call-up';
     const ok = await confirm({
       title: `Remove ${firstName} from your call-ups?`,
-      message: 'They have not played a game, so nothing is affected. You can call them up again any time.',
+      // "No game record changes", not "nothing is affected": a photo that counts them is held back after this (§602 call 2).
+      message: 'They have not played a game, so no game record changes. You can call them up again any time.',
       confirmText: 'Remove',
       cancelText: 'Keep',
       tone: 'danger',

@@ -336,6 +336,12 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
                 <span className={css.calloutSmall}>{W.clears(dayWithYear(detail.clears))}</span>
               </Callout>
             )}
+            {s.kind === 'off_replaced' && (
+              <Callout tone="warn">
+                {(detail.told ? W.offSinceTold : W.offReplaced)(day(s.since), W.whyReplaced(s.place === 'banner'))}
+                <span className={css.calloutSmall}>{W.clears(dayWithYear(detail.clears))}</span>
+              </Callout>
+            )}
             {s.kind === 'off_coach' && <Callout tone="warn">{(detail.told ? W.coachOffTold : W.coachOffWindow)(s.who ?? 'a coach', day(s.since))}</Callout>}
             {s.kind === 'off_staff' && <Callout tone="warn">{W.staffOffWindow(day(s.since), s.urgent, detail.can.keep)}</Callout>}
             {s.kind === 'kept' && <p className={ck.hint}>{W.keptLine(dayWithYear(detail.clears))}</p>}
@@ -382,7 +388,8 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
       {asking === 'untick' && detail && (
         <UntickWindow orgSlug={orgSlug} photoId={photoId} title={title} holds={detail.holds.filter(h => h.subjectId !== null)}
           onClose={() => setAsking(null)}
-          onDone={n => { unticked.current = true; setAsking(null); setSaid(W.untickDone(n)); setReads(r => r + 1); }} />
+          // A refused "Put it on the team page" left its reason in the foot; the untick changes who holds it, so it goes.
+          onDone={n => { unticked.current = true; setError(null); setAsking(null); setSaid(W.untickDone(n)); setReads(r => r + 1); }} />
       )}
       {asking === 'delete' && (
         <KitDialog kind="question" raised title={W.deleteTitle} onClose={() => setAsking(null)} busy={busy}

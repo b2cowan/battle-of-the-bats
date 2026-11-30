@@ -311,3 +311,17 @@ Not a lawyer's review. **No MUST-FIX.**
 - **Ruled 2026-11-30 (owner: "yes, narrow it to rep teams and commit"):** §5 of the unserved Privacy 2027-01-11 now reads "for
   a player on one of its rep teams or counted in one of its photos"; sha and notice key moved together. Widen it with the build
   that brings house-league photos.
+
+## 18. The walk §601 and §602 fixes, built: words and one date against 2027-01-11 (2026-11-30)
+Read the built words and mig 579 against the unserved Privacy 2027-01-11 §5 and §9 and Terms §4. Not tried in a browser. Not
+new research of the law; not a lawyer's review. **No MUST-FIX, no owner question, no policy change** (no sha or notice key
+moves).
+- **The coach's call-up Remove** ("…so no game record changes…"): drops a claim that was untrue (the photo counting them is
+  held) and adds none. It says nothing about photos, matching §5 ("the coach who sent it sees only that the club is holding
+  it, never why").
+- **A replaced team or banner photo, no social media line:** neither document requires the window to say it (§5 "The club's own social
+  media" and Terms §4 only say those posts are the club's), and a replacement is not a family's request. **Kept, rightly, on a
+  photo a parent asked about:** the told sentence still carries the social media line.
+- **The 90-day date:** now matches §9 ("deleted 90 days after that no") for a placed photo that isn't showing; a photo already
+  off its page keeps its 12 months, as §9 says.
+- **Change blanks the parent's name, email and date:** stops one parent's details being recorded against another child.
