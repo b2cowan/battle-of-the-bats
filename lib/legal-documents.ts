@@ -34,16 +34,18 @@
  *     day (`inForceAt`). A version registered with a later date is UPCOMING: served at its own address with "Takes effect {date}",
  *     named by one line on the page in force, and it takes over BY ITSELF on its date — no release has to land that day, so the
  *     date the policy notice email names (`lib/policy-notice.ts`) is the date it really takes effect.
- *   · ⚠ An upcoming version takes effect whether or not the notice was sent. The send refuses once fewer than 30 days remain
- *     (`POLICY_NOTICE_MIN_DAYS`); a missed send is fixed by moving the upcoming version LATER (owner ruling 2026-11-27) — see
- *     the rename rule below.
+ *   · ⚠ An upcoming version takes effect whether or not the notice was sent. There is no minimum lead (owner 2026-11-30,
+ *     "zero days"): a release usually dates its version its own promote day, and the notice can still be sent for
+ *     `POLICY_NOTICE_LATE_DAYS` after that day. A change that carries its own period (Terms §18, Data Terms §6) is registered
+ *     that far ahead.
  *   · `oldestAccepted` is untouched by this: it moves only for a significant change.
  *   · The Data Terms, the list of companies and the Payments Terms are NOT keys here — see `LegalPageKey` below.
  *
- * ⚠ RENAMING an UPCOMING version (owner ruling 2026-11-27, Session 3A2): until its date arrives, an upcoming version may be moved to
- *   a LATER date (same text, same sha256; never earlier, never onto a date production already served). Moving it makes it a new
- *   notice (the notice is keyed by the date), so every account holder is emailed the new date. Once its date has arrived, the
- *   ordinary rule holds: never rename it again.
+ * ⚠ RENAMING an UPCOMING version (owner rulings 2026-11-27, Session 3A2, and 2026-11-30): until production has served it, a
+ *   version may be moved to another date (same text, same sha256; the release moves it to its promote day, which may be
+ *   earlier than the provisional date; never onto a date production already served). Moving it makes it a new notice (the
+ *   notice is keyed by the date), so every account holder is emailed that date. Once production has served it, never rename
+ *   it again.
  * ⚠ Never register a version on a date whose notice was already sent: that notice named only the documents it named, so the
  *   added one would take effect untold. Give it a later date (its own notice).
  *
@@ -86,8 +88,9 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       { version: '2026-11-23', sha256: 'e322a101cf5b1b33618858dc68a25e556c8c268e3a3bcd29159a447a4bf46cfe' },
       { version: '2026-11-24', sha256: '179758c92fd25cb48c98fda35b42d4ba029b25f283294bb5d4f7899a58fcb8a6' },
       { version: '2026-11-28', sha256: '05f4bc5c30f310d96a36c428be4fc287c139defcf3a148aadf005b14cf709843' },
-      // UPCOMING — the club photos version (Session 3A2). PROVISIONAL date: the release that first takes it to production sets the
-      // real one (that promote day + 35 days) before production serves it; then the notice email names it.
+      // UPCOMING — the club photos and club events version (Session 3A2; Board Ready Stage 5 Part 3 joined it 2026-11-30, owner: one release,
+      // one version). PROVISIONAL date: the release that first takes it to production sets the
+      // real one (its own promote day: zero days, owner 2026-11-30) before production serves it; then the notice email names it.
       { version: '2027-01-11', sha256: '9d447e9ef5cef8e1df3b50f92de7b777dedca851195f499a0641ccb0127592e3' },
     ],
     oldestAccepted: '2026-11-22',
@@ -99,7 +102,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       { version: '2026-11-23', sha256: '013c2bca8c15ce6f3fb7507449412ee75c41e46e4dbf40e068e74c8abf6b4423' },
       { version: '2026-11-24', sha256: '4799eb1df81bf71c26aad6416161c39b4ef106de800a118da6f045df1457f3d5' },
       { version: '2026-11-28', sha256: '6953b37f794439f3e97f54a030fb83326ef5fa006132c2b7ac63d0669f77b379' },
-      { version: '2027-01-11', sha256: '85708eab1c3fcbaade55ac4e5504a286279dd5f7c81e17bcca6649cfce47e0b0' }, // UPCOMING, provisional (above)
+      { version: '2027-01-11', sha256: '3e3c02c0f93223985ace99a60719671aa8632d452676f6838f5e473b3e13316e' }, // UPCOMING, provisional (above)
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -137,7 +140,7 @@ export const DATA_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-23', sha256: '23d88e4ae12c751b9513dffb7d31f01953ca3923998afb9f1d096af24e4af358' },
   { version: '2026-11-24', sha256: '6f3ca5d077558a46ee3cf257370bc4c0ec6e4f10794f7aa709af794e92b35c2d' },
   { version: '2026-11-28', sha256: 'b19c83f15ee4cfafe14250164a6be8c994cca3569920a3f81747e0611b42387d' },
-  { version: '2027-01-11', sha256: 'a69ddcf0ea6850af90d608bd5d07911c10ffd4a11fbc3a2156e9981a7093dbf6' }, // UPCOMING, provisional (the Terms')
+  { version: '2027-01-11', sha256: 'b51e8503f3cc46635dc2adc754a168c8777c4679595d5fcc30a324507bac09c8' }, // UPCOMING, provisional (the Terms')
 ];
 export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-24', sha256: '3fe278cb35e129f806c10a3cfca96fcde3bc87e35612e4cf9f1701cd3d20d951' },

@@ -1,4 +1,5 @@
 import './_sponsorships-open-for-test.ts';
+import './_events-open-for-test.ts';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync } from 'node:fs';
@@ -407,12 +408,14 @@ describe('13i · the club sidebar lists places only', () => {
   // Families for every seat with somebody to write to — owner 11, admin 10, league admin 6, registrar 5, and (Session 3, the
   // board window) the treasurer 5. ⚖ Board Ready Stage 6 (ask 12): Sponsorships after Communications, before Public site, for
   // the owner, admins and the treasurer (their default) — owner 12, admin 11, treasurer 6; the league seats unchanged.
-  it('the place lists and their gates: owner 12, admin 11, league admin 6, registrar 5, treasurer 6', () => {
-    assert.deepEqual(rows('owner'), ['overview', 'calendar', 'permits', 'schedules', 'rep-teams', 'house-league', 'accounting', 'families', 'club-emails', 'sponsorships', 'public-site', 'org']);
-    assert.deepEqual(rows('admin'), ['overview', 'calendar', 'permits', 'schedules', 'rep-teams', 'house-league', 'accounting', 'club-emails', 'sponsorships', 'public-site', 'org'], 'no Families: an explicit grant only');
-    assert.deepEqual(rows('league_admin'), ['overview', 'calendar', 'permits', 'house-league', 'club-emails', 'org']);
+  // ⚖ Board Ready Stage 5 (round 1 ask 1): Events after House league in Programs, for the owner, admins, the league admin and
+  // the registrar — owner 13, admin 12, league admin 7, registrar 6, once Events is open (pinned open for this file).
+  it('the place lists and their gates: owner 13, admin 12, league admin 7, registrar 6, treasurer 6', () => {
+    assert.deepEqual(rows('owner'), ['overview', 'calendar', 'permits', 'schedules', 'rep-teams', 'house-league', 'events', 'accounting', 'families', 'club-emails', 'sponsorships', 'public-site', 'org']);
+    assert.deepEqual(rows('admin'), ['overview', 'calendar', 'permits', 'schedules', 'rep-teams', 'house-league', 'events', 'accounting', 'club-emails', 'sponsorships', 'public-site', 'org'], 'no Families: an explicit grant only');
+    assert.deepEqual(rows('league_admin'), ['overview', 'calendar', 'permits', 'house-league', 'events', 'club-emails', 'org']);
     // Trust close-out 2 (owner 2026-11-18): a registrar no longer reads permits; Organization stays, holding The board.
-    assert.deepEqual(rows('league_registrar'), ['overview', 'calendar', 'house-league', 'club-emails', 'org']);
+    assert.deepEqual(rows('league_registrar'), ['overview', 'calendar', 'house-league', 'events', 'club-emails', 'org']);
     assert.deepEqual(rows('treasurer'), ['overview', 'permits', 'accounting', 'club-emails', 'sponsorships', 'org']);
   });
 
@@ -454,12 +457,12 @@ describe('13i · the club sidebar lists places only', () => {
     assert.equal(clubPlaceAt('/o/admin/permitsx', '/o/admin', { ...access, opensPermits: true }), null, 'never a sibling address');
   });
 
-  it('the groups: Programs (Rep teams, House league), then Also on your plan, then Club with Organization last', () => {
+  it('the groups: Programs (Rep teams, House league, Events), then Also on your plan, then Club with Organization last', () => {
     const owner = clubNavFor('owner', RUNS_BOTH).groups.map(g => [g.key, g.places.map(p => p.key)]);
-    assert.deepEqual(owner, [['programs', ['rep-teams', 'house-league']], ['club', ['accounting', 'families', 'club-emails', 'sponsorships', 'public-site', 'org']]], 'a hosted Tournaments is the foot’s door, not a place');
+    assert.deepEqual(owner, [['programs', ['rep-teams', 'house-league', 'events']], ['club', ['accounting', 'families', 'club-emails', 'sponsorships', 'public-site', 'org']]], 'a hosted Tournaments is the foot’s door, not a place');
     assert.equal(clubNavFor('owner', RUNS_BOTH).tournamentsDoor, true);
     const notYet = clubNavFor('owner', RUNS_NEITHER).groups.map(g => [g.key, g.places.map(p => p.key)]);
-    assert.deepEqual(notYet, [['programs', ['rep-teams']], ['also', ['house-league']], ['club', ['accounting', 'families', 'club-emails', 'sponsorships', 'public-site', 'org']]], 'Tournaments is never a row in the middle');
+    assert.deepEqual(notYet, [['programs', ['rep-teams', 'events']], ['also', ['house-league']], ['club', ['accounting', 'families', 'club-emails', 'sponsorships', 'public-site', 'org']]], 'Tournaments is never a row in the middle');
     assert.equal(clubNavFor('owner', RUNS_NEITHER).tournamentsDoor, true, 'one place before and after the first tournament (owner 2026-11-11): the foot door');
   });
 

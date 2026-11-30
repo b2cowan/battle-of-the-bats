@@ -172,7 +172,7 @@ the send, and the family's question waits for that.
 
 **BUILT and COMMITTED 2026-11-27 (the email's words owner-approved):** items 1–6 as written, with two owner rulings asked before the build: a missed send
 moves the upcoming version LATER (a new notice), and the date is PROVISIONAL (`2027-01-11`) until the release that carries
-it sets that promote day + 35 days. Plan Progress has the record. **For 3B/3C:** the email promises "the photo features stay
+it sets that promote day + 35 days (superseded 2026-11-30: zero days, see Release order). Plan Progress has the record. **For 3B/3C:** the email promises "the photo features stay
 off until after {date}", so the photo switch needs a guard test that it cannot go on before the day after the versions'
 date (add it to Release order step 5).
 
@@ -569,18 +569,22 @@ counts-only audit entry. **No schedule exists, so nothing clears.**
 ## Release order (for `/release`; no dates)
 
 1. The notice (3A2) on production with the three versions frozen as upcoming: **before that promote, rename the three
-   `2027-01-11` files and registry entries to the promote day + 35 days** (same text, same sha256; owner 2026-11-27), and
-   apply mig 558 to production first; then the owner presses "Send the notice" (Records › Policy notice) before its "Send
-   by" day; the versions take effect by themselves on their date (3A2 ruled A, 2026-11-27).
+   `2027-01-11` files and registry entries to the promote day itself** (same text, same sha256; owner 2026-11-27; **ZERO DAYS, owner
+   2026-11-30, not +35**: Board Ready Stage 5 Part 3's club events wording JOINED these versions, one release, one version; the
+   new Privacy §13 promises the email "when we post the new version"; `docs/agents/legal/BOARD_READY_STAGE5_P3_S4_POLICY_REVIEW.md`;
+   `PHOTO_POLICY_VERSION` and `EVENTS_POLICY_VERSION` move with the files in the same commit, and both open ON that day; check
+   the date is today (Toronto) right before the merge, and re-date first if the build may not be serving by midnight), and
+   apply mig 558 to production first; then the owner presses "Send the notice" (Records › Policy notice) THE SAME DAY (zero days; it stays sendable for 7 days to anyone not yet sent, owner 2026-11-30); the versions take effect by themselves on their date (3A2 ruled A, 2026-11-27).
 2. The migration on production (3B), then the clear-out schedule only with the owner's yes (3F). **The schedule is mig 571
    (`club-photos-sweep`, 09:13 GMT = 4:13 a.m. Toronto in winter), on dev since 2026-11-30 (cron job 24); on production
    it waits for 559, 563, 566 and the 3F code serving there** (`MANUAL_PROD_STEPS.json`, pending).
 3. The code, with the photo switch off.
 4. The location fix's one-time pass (`scripts/resave-org-images.mjs --prod --write`), with the owner's yes.
 5. **Mig 573 goes to production after 572 and before 571's schedule is created** (without it the clear-out can delete a
-   photo the night a family says No). **Item 4h is built before the switch** (owner 2026-11-30). The switch on, **only when both hold**: the new versions are current (step 1) — and, by the notice's own words, not
-   before the day after their date — and the clear-out schedule exists
-   (step 2; 3A's finding: the 90-day promise can fall due 90 days after the first No, and nothing clears until it runs).
+   photo the night a family says No). **Item 4h is built before the switch** (owner 2026-11-30). The switch on, **only when both hold**: the new versions are current (step 1; from their own day, zero days) and the
+   clear-out schedule exists (step 2; 3A's finding: the 90-day promise can fall due 90 days after the first No, and nothing
+   clears until it runs). ⚠ The notice email says clubs can use team photos from the versions' date: finish steps 1–5 that
+   same day, setting `CLUB_PHOTOS_ENABLED` and adding its line to `amplify.yml` (`lib/club-photos-switch.ts`).
 
 ## Done means
 

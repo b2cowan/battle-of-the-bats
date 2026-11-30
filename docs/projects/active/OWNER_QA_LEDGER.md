@@ -29412,3 +29412,16 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **✅ PASSED 2026-11-30, 43 of 43** (owner paste-back; A 9/9, B 3/3, C 11/11, D 6/6, E 14/14; no notes came back). **Call 1 RULED A 2026-11-30** (owner: "A"; asked after the paste-back, because the page's copy of all walks leaves the owner calls out): the family's own page shows a removed choice too, marked "(no longer offered)". Not built yet. The "Left out" items above stay unwalked.
 <!-- /§599 -->
+
+## §600 · Board Ready Stage 5 · Part 3 · Session 4 · Opening club events — **the help says what Events does (public page, free sign-up, who is coming, cancel, clean-up) and Roles explained and the league invite sentences name it; the upcoming policy versions describe event sign-ups; the platform admin’s Policy notice page shows the combined notice, sendable until 7 days after its date; a plan without Events shows no Events row or door**
+<!-- §600 -->
+**Walk written 2026-11-30.** [Walk it here](https://claude.ai/artifact/5wNXy4i1VSyBYBzuzZpbPf) · [repository HTML](BOARD_READY_STAGE5_P3_S4_WALK.html) (walks A–E, 29 steps; three owner calls). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Part 3 Session 4 CLOSED".
+
+**Where:** this computer, `http://localhost:3000` (dev data). **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (club owner), `uat-owner@uat-test-org.local` (a plan without Events); a private window; your own platform admin sign-in. **Never press Send the notice.**
+
+**Walks:** A the help (10) · B the invite sentences (3) · C the upcoming policies (8) · D the Policy notice page (5) · E a plan without Events (3).
+
+**Owner calls:** 1 the notice email’s events sentence ending (recommended: keep the new one) · 2 the event page’s “Public page” line with the site off (recommended: start it “While your public site is on,”) · 3 the Who’s coming list boxed inside its card (recommended: rows straight in the card).
+
+**✅ PASSED 2026-11-30, 29 of 29** (owner paste-back; A 10/10, B 3/3, C 8/8, D 5/5, E 3/3; no notes came back). **All three calls RULED A 2026-11-30** (asked after the paste-back, because the page’s copy of all walks leaves the owner calls out): 1 the notice email keeps its new ending, as built; 2 the event page’s “Public page” line starts “While your public site is on,”; 3 on a phone the Who’s coming rows sit straight in the card. Calls 2 and 3 are not built yet.
+<!-- /§600 -->

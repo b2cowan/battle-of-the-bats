@@ -1841,6 +1841,26 @@ export const SCREENS = [
   { id: 'admin-events',                area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/events` },
   { id: 'admin-events-add',            area: 'families', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/events`,
     interact: (page) => openKitDialogBy(page, page.getByRole('button', { name: 'Add an event', exact: true }).first()), scope: '[data-kit-dialog]' },
+  // Board Ready Stage 5, Part 3 Session 4: the event's own page with Who's coming (a record page one level down), and the three
+  // public screens of an Everyone event that takes sign-ups. All four open the club's soonest such event (`resolveClubEvent` in
+  // scripts/uat-fixture-context.mjs, read-only; `clubEventId` / `clubEventSlug` / `clubEventSignupToken` are null until the club
+  // fixture seeds one, and `none-yet` then reaches a not-found page). The public three carry no `area` (a family is signed out;
+  // `area` entries are the admin's, with its landing check and identity run), so each asks the runner for the club context with
+  // `needsAdminContext`, and each names its `route` folder for `--changed` (a literal segment cannot be turned back into one).
+  // `onlyWhereServed` on the event page and the form: until the date in lib/events-open.ts a production build answers "not
+  // found" for both by design. ⚠ A club with no seeded event answers the same, so on a dev server a "NOT SWEPT" line here means
+  // run `node scripts/seed-club-fixture.mjs --club-events`. Each `ready` mark is something only the real screen has (the
+  // "not found", "this event isn't here" and "this link no longer works" screens all have an h1).
+  { id: 'admin-event-whos-coming',     area: 'families', session: 'repClubOwner', ready: 'text=Who’s coming', route: 'app/[orgSlug]/admin/events/[eventId]',
+    path: (c) => `/${c.clubSlug}/admin/events/${c.clubEventId ?? 'none-yet'}` },
+  { id: 'club-event',                  session: 'anon', needsAdminContext: true, ready: 'a[href*="/sign-up"]', widths: ['320'], route: 'app/[orgSlug]/events/[eventSlug]/page',
+    path: (c) => `/${c.clubSlug}/events/${c.clubEventSlug ?? 'none-yet'}`,
+    onlyWhereServed: 'Events is held on every production build (lib/events-open.ts); there the event page is "not found" by design' },
+  { id: 'club-event-sign-up',          session: 'anon', needsAdminContext: true, ready: 'form button[type="submit"]', widths: ['320'], route: 'app/[orgSlug]/events/[eventSlug]/sign-up',
+    path: (c) => `/${c.clubSlug}/events/${c.clubEventSlug ?? 'none-yet'}/sign-up`,
+    onlyWhereServed: 'Events is held on every production build (lib/events-open.ts); there the sign-up form is "not found" by design' },
+  { id: 'club-event-your-sign-up',     session: 'anon', needsAdminContext: true, ready: 'button:has-text("come anymore")', widths: ['320'], route: 'app/[orgSlug]/events/[eventSlug]/your-sign-up',
+    path: (c) => `/${c.clubSlug}/events/${c.clubEventSlug ?? 'none-yet'}/your-sign-up/${c.clubEventSignupToken ?? 'no-link-yet'}` },
   // Club Communications: the place that replaced the Families Emails tab (/admin/club-emails), and its New email menu's
   // "To families" window open over it — the window's one door (Send is never pressed).
   { id: 'admin-club-emails',           area: 'families', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/club-emails` },

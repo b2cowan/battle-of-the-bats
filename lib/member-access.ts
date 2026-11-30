@@ -3,6 +3,7 @@ import { volunteerJobOf } from './volunteer-jobs';
 import { VOLUNTEER_OPENS } from './volunteer-words';
 import { hasModuleEntitlement, isTournamentOnlyWorkspace, planCarriesModule, type EntitlementOrg } from './module-entitlements';
 import { opensClubPhotos } from './club-photos-access';
+import { eventsOpen } from './events-open';
 import type { OrgRole } from './types';
 
 /**
@@ -91,7 +92,8 @@ export const MEMBER_PROGRAMS: readonly { module: Capability; label: string }[] =
   { module: 'module_public_site', label: 'Public site' },
   { module: 'module_house_league', label: 'House league' },
   // Board Ready Stage 5 (round 1 ask 1, Part 1 ask 12): after House league, as in Programs. The invite sentences
-  // (`roleOpensSentence`) don't name it while it is held (lib/events-open.ts): they are not plan-aware.
+  // (`roleOpensSentence`) don't name it while it is held (lib/events-open.ts). They are not plan-aware, and need not be: every
+  // plan that carries house league (the only plans with a league admin or registrar) carries Events too.
   { module: 'module_events', label: 'Events' },
   { module: 'module_tournaments', label: 'Tournaments' },
   { module: 'module_members', label: 'Members' },
@@ -268,10 +270,16 @@ export function roleOpensSentence(role: string): string {
     case 'official':
       // Before a job is chosen (the invite's role list). Once it is, `VOLUNTEER_OPENS` says the job.
       return "You'd help on game day from your phone: entering scores, checking teams in at the gate, or both.";
+    // Board Ready Stage 5 Part 3 Session 4 (step 3): both roles open the club's Events by default (lib/roles.ts), named once
+    // Events is open. Every plan that carries house league carries Events, so the sentence is true on every plan they exist on.
     case 'league_admin':
-      return "You'd run the house league: seasons, registrations, teams and schedules.";
+      return eventsOpen()
+        ? "You'd run the house league (seasons, registrations, teams and schedules) and the club's events."
+        : "You'd run the house league: seasons, registrations, teams and schedules.";
     case 'league_registrar':
-      return "You'd look after house league registrations.";
+      return eventsOpen()
+        ? "You'd look after house league registrations and the club's events."
+        : "You'd look after house league registrations.";
     case 'coach':
       return "You'd coach a team in the Coaches Portal.";
     default:

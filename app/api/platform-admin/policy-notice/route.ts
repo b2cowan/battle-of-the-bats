@@ -5,7 +5,6 @@ import { writePlatformAuditLog } from '@/lib/platform-audit';
 import { withObservability } from '@/lib/observability';
 import { canonicalAppOrigin } from '@/lib/app-origin';
 import { sendPolicyNotice, type PolicyNoticeRefusal } from '@/lib/policy-notice';
-import { POLICY_NOTICE_MIN_DAYS } from '@/lib/policy-notice-words';
 
 /**
  * "Send the notice" (Club Website Stage 3, Session 3A2; Privacy §13). POST only, on the owner's press — nothing calls it on a
@@ -14,8 +13,7 @@ import { POLICY_NOTICE_MIN_DAYS } from '@/lib/policy-notice-words';
  * The email's links are built on our canonical address, never the request's host.
  */
 const REFUSALS: Record<PolicyNoticeRefusal, string> = {
-  no_notice: 'No new policy version is waiting, so there is no notice to send.',
-  too_late: `Fewer than ${POLICY_NOTICE_MIN_DAYS} days remain before the new versions take effect. Move them to a later date first.`,
+  no_notice: 'No policy notice is waiting, so there is nothing to send.',
   no_words: 'No approved words cover these new versions yet, so nothing was sent.',
   no_mail_key: 'Email is not set up here, so nothing was sent.',
 };

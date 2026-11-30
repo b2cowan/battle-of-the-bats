@@ -5,7 +5,8 @@ import { filesUnder, functionBody, reachableFrom, readCode, readSource } from '.
 import { clubPhotosOn, photoPolicyInForce, PHOTO_POLICY_VERSION } from '../../lib/club-photos-switch.ts';
 import { servePhoto, PHOTO_RESPONSE_HEADERS } from '../../lib/club-photos-serve.ts';
 import * as W from '../../lib/club-photo-words.ts';
-import { isPublishedVersion, publishedVersions } from '../../lib/legal-documents.ts';
+import { isPublishedVersion, publishedFilePath, publishedVersions } from '../../lib/legal-documents.ts';
+import { addCalendarDays } from '../../lib/timezone.ts';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════
@@ -49,8 +50,9 @@ describe('the photo switch (Q1)', () => {
         `${page} has no version ${PHOTO_POLICY_VERSION}: the photo versions were renamed — move PHOTO_POLICY_VERSION with them`);
     }
   });
-  it('is off on production today: the photo versions are not in force yet', () => {
-    assert.equal(clubPhotosOn(LIVE), false);
+  it('is off on production before the photo versions’ own day', () => {
+    // An injected day, never today: from the release day on, production is meant to be on.
+    assert.equal(photoPolicyInForce(PHOTO_POLICY_VERSION, addCalendarDays(PHOTO_POLICY_VERSION!, -1)), false);
   });
   it('is off without the env var, wherever it runs', () => {
     assert.equal(clubPhotosOn({ STRIPE_SECRET_KEY: 'sk_test_x' }), false);
@@ -67,10 +69,11 @@ describe('the photo switch (Q1)', () => {
     assert.equal(clubPhotosOn(LIVE, '2999-12-31'), false);
     assert.equal(clubPhotosOn({ CLUB_PHOTOS_ENABLED: 'true' }, '2999-12-31'), false, 'no key at all is not a test key');
   });
-  it('stays off on the versions’ own date and opens the day after (the notice: "off until after {date}")', () => {
-    assert.equal(photoPolicyInForce('2000-01-01', '2000-01-01'), false);
-    assert.equal(photoPolicyInForce('2000-01-01', '1999-12-31'), false);
-    assert.equal(photoPolicyInForce('2000-01-01', '2000-01-02'), true);
+  it('opens ON the versions’ own date, never before (zero days, owner 2026-11-30: "Clubs can use both from {date}")', () => {
+    // A version production served long ago, so the second lock (that version in force that day) answers for the injected day.
+    assert.equal(photoPolicyInForce('2026-11-28', '2026-11-28'), true);
+    assert.equal(photoPolicyInForce('2026-11-28', '2026-11-27'), false);
+    assert.equal(photoPolicyInForce('2026-11-28', '2026-11-29'), true);
   });
   it('the rule reads the switch', () => {
     assert.match(read('lib/club-photos.ts'), /if \(!clubPhotosOn\(\)\) return false;/);
@@ -433,10 +436,10 @@ describe('the club’s side (Session 3E)', () => {
   });
   it('the T1 words: the tryout note and the upcoming Privacy Policy both say "while the team is being picked"', () => {
     assert.match(W.PHOTO_TRYOUT_NOTE, /never see it while the team is being picked\.$/);
-    assert.match(readSource('lib/legal-documents/privacy/2027-01-11.md').replace(/\s+/g, ' '), /never see the answer given on the tryout form while the team is being picked/);
+    assert.match(readSource(publishedFilePath('privacy', PHOTO_POLICY_VERSION!)).replace(/\s+/g, ' '), /never see the answer given on the tryout form while the team is being picked/);
   });
   it('Q6f: a photo our staff took off clears after 90 days, and the upcoming Privacy Policy says so', () => {
-    assert.match(readSource('lib/legal-documents/privacy/2027-01-11.md').replace(/\s+/g, ' '), /A photo our staff took off because a parent asked us to take it down is deleted \*\*90 days\*\* after it was taken off/);
+    assert.match(readSource(publishedFilePath('privacy', PHOTO_POLICY_VERSION!)).replace(/\s+/g, ' '), /A photo our staff took off because a parent asked us to take it down is deleted \*\*90 days\*\* after it was taken off/);
     assert.match(read('supabase/migrations/566_a_club_looks_at_its_photos.sql'), /photo_staff_take_off[\s\S]*LEAST\(clear_after, now\(\) \+ interval '90 days'\)/);
   });
   it('a recorded No takes the photos it holds down in the database, so a later Yes never brings one back by itself (Q3)', () => {
@@ -592,11 +595,11 @@ describe('3F-2: a written No for a player who has left or a past season, and the
     assert.match(W.PHOTO_WRITTEN_NO_VERSION, /^written-no \d{4}-\d{2}-\d{2}$/);
     assert.equal(W.photoWrittenNoTick('Leo'),
       'I have it in writing from Leo’s parent or legal guardian that the club should not show photos that include Leo, and the club keeps it.');
-    const privacy = readSource('lib/legal-documents/privacy/2027-01-11.md').replace(/\s+/g, ' ');
+    const privacy = readSource(publishedFilePath('privacy', PHOTO_POLICY_VERSION!)).replace(/\s+/g, ' ');
     assert.match(privacy, /or, for an answer the club records from a family's writing, the sentence the club confirmed, and its version/);
     assert.match(privacy, /a written request not to show photos/);
     assert.match(privacy, /the family says yes again or the club says that player isn't in it, and the club chooses the photo again/);
-    assert.match(readSource('lib/legal-documents/data-terms/2027-01-11.md').replace(/\s+/g, ' '), /the family says yes again or you say that player isn't in it, and you choose it again/);
+    assert.match(readSource(publishedFilePath('data-terms', PHOTO_POLICY_VERSION!)).replace(/\s+/g, ' '), /the family says yes again or you say that player isn't in it, and you choose it again/);
   });
 });
 

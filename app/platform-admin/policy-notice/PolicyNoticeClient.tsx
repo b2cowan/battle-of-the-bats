@@ -5,7 +5,7 @@ import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import { consoleDate } from '@/lib/console-dates';
 import { legalPagePath } from '@/lib/legal-paths';
 import { LEGAL_TITLES } from '@/lib/legal-words';
-import { POLICY_NOTICE_MIN_DAYS } from '@/lib/policy-notice-words';
+import { POLICY_NOTICE_LATE_DAYS } from '@/lib/policy-notice-words';
 import { pluralize } from '@/lib/utils';
 import type { PolicyNoticeStatus } from '@/lib/policy-notice';
 import { useSignInAgain } from '../SignInAgain';
@@ -79,7 +79,7 @@ export default function PolicyNoticeClient({
       <AdminPageHeader
         title="Policy notice"
         actions={notice ? (
-          <button type="button" className="btn btn-primary" onClick={send} disabled={sending || !status.sendable || !status.hasWords || remaining === 0}>
+          <button type="button" className="btn btn-primary" onClick={send} disabled={sending || !status.hasWords || remaining === 0}>
             {sending ? `Sending… ${status.sent} of ${status.total}` : 'Send the notice'}
           </button>
         ) : undefined}
@@ -87,13 +87,13 @@ export default function PolicyNoticeClient({
       {signInAgain.window}
 
       {!notice ? (
-        <p className={kit.empty}>No new policy version is waiting. When one is registered with a later date, its notice is sent from here.</p>
+        <p className={kit.empty}>No policy notice is waiting. A new version’s notice is sent from here, until {POLICY_NOTICE_LATE_DAYS} days after the date it takes effect.</p>
       ) : (
         <>
           <section className={kit.section}>
             <p className={kit.sectionLede}>
-              New versions take effect on <strong>{consoleDate(notice.effectiveOn)}</strong>. The email tells every account holder, names each
-              document and links its new version.
+              New versions {status.late ? 'took' : 'take'} effect on <strong>{consoleDate(notice.effectiveOn)}</strong>. The email tells every account
+              holder, names each document and links its new version.
             </p>
             <ul>
               {notice.documents.map(d => (
@@ -107,19 +107,12 @@ export default function PolicyNoticeClient({
             <div className={kit.bandCell}><span className={kit.bandLabel}>Account holders</span><strong className={kit.bandValue}>{status.total}</strong></div>
             <div className={kit.bandCell}><span className={kit.bandLabel}>Sent</span><strong className={kit.bandValue}>{status.sent}</strong></div>
             <div className={kit.bandCell}><span className={kit.bandLabel}>Still to send</span><strong className={kit.bandValue}>{remaining}</strong></div>
-            <div className={kit.bandCell}><span className={kit.bandLabel}>Send by</span><strong className={kit.bandValueText}>{status.sendBy ? consoleDate(status.sendBy) : '—'}</strong><span className={kit.bandNote}>{POLICY_NOTICE_MIN_DAYS} days before</span></div>
+            <div className={kit.bandCell}><span className={kit.bandLabel}>Send by</span><strong className={kit.bandValueText}>{status.sendBy ? consoleDate(status.sendBy) : '—'}</strong><span className={kit.bandNote}>{POLICY_NOTICE_LATE_DAYS} days after it takes effect</span></div>
           </section>
 
           {!status.hasWords ? (
             <div role="alert" className={`${kit.callout} ${kit.calloutBad}`}>
               <span><strong>No approved words for these versions.</strong> The notice says what is new in one sentence, written by /legal and approved by you; until it is, nothing sends.</span>
-            </div>
-          ) : !status.sendable ? (
-            <div role="alert" className={`${kit.callout} ${kit.calloutBad}`}>
-              <span>
-                <strong>Too late to send.</strong> Fewer than {POLICY_NOTICE_MIN_DAYS} days remain before {consoleDate(notice.effectiveOn)}. Move the new versions
-                to a later date (never earlier); that is a new notice, and everyone is emailed the new date.
-              </span>
             </div>
           ) : remaining > 0 ? (
             <p className={kit.callout}>This sends to {pluralize(remaining, 'account holder')}. Nothing sends until you press Send the notice.</p>

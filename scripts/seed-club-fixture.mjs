@@ -415,6 +415,15 @@ if (process.argv.includes('--rep-only-club')) {
   process.exit(0);
 }
 
+// ── Board Ready Stage 5 Part 3 — `--club-events`: ADD the club's event with free sign-ups, and stop ────────────────
+// Additive, never a reset, and no sign-in is touched. Re-running re-dates the same event (its address stays).
+if (process.argv.includes('--club-events')) {
+  head(`Board Ready Stage 5 Part 3 — a club event with sign-ups for ${ORG_NAME} (added; nothing rebuilt)`);
+  await addClubEvents();
+  head('Done');
+  process.exit(0);
+}
+
 // ── Reset ────────────────────────────────────────────────────────────────────────
 const existing = await one('find org', db.from('organizations').select('id, internal_notes').eq('slug', ORG_SLUG).maybeSingle());
 if (existing && !RESET) {
@@ -915,6 +924,8 @@ ok(`house league "${Y} Fall House League" open for registration — 5 registrati
 await addClubVenues();
 // ── Club Tier Stage 10a — the club's permits over them (the same step `--club-permits` runs; money on the open year) ──
 await addClubPermits();
+// ── Board Ready Stage 5 Part 3 — the club's event with sign-ups (the same step `--club-events` runs) ──
+await addClubEvents();
 
 // ── Club Tier Stage 2 · session 3 — invitations, templates and signatures ──────────────────
 // A pending HEAD-COACH invitation on 9U AA to a brand-new address (the board's amber "Invited", and
@@ -1430,6 +1441,37 @@ async function addTournamentSponsors() {
   ok(`${tourn.name}: ${showing.length} sponsors on its Overview strip — ${showing.map(s => (note(s) ? `${s.name} (${note(s)})` : s.name)).join(' · ')}`);
   for (const s of TOURNAMENT_SPONSORS.filter(ended)) ok(`${s.name} ended ${daysFromNow(s.endsIn)}: on the list, never on the strip`);
   ok(`the Overview: /${ORG_SLUG}/${tourn.slug} · sign in as ${owner.email} / ${DEFAULT_PASSWORD} for the admin preview`);
+}
+
+/**
+ * Board Ready Stage 5 Part 3 — ONE event shown to Everyone that takes free sign-ups, 60 days out, with one family coming:
+ * what the sweep's four Events screens open (`resolveClubEvent`, uat-fixture-context.mjs). The address is written by the
+ * database (mig 568); the sign-up goes through the product's own function (mig 569). The family's address is a reserved one.
+ */
+async function addClubEvents() {
+  const org = await one('find org', db.from('organizations').select('id').eq('slug', ORG_SLUG).single());
+  const NAME = 'Year-End Banquet';
+  const row = {
+    org_id: org.id, name: NAME, kind: 'banquet', starts_on: daysFromNow(60), ends_on: daysFromNow(60), all_day: false,
+    start_time: '18:00', end_time: '21:00', location: 'Lions Park Community Room', shown_to: 'everyone',
+    about: 'Dinner, awards and a thank-you to our volunteers.', signups_on: true, signup_spots: 80,
+    signup_closes_on: daysFromNow(50), cancelled_at: null,
+  };
+  const prior = await one('find the event', db.from('club_events').select('id').eq('org_id', org.id).eq('name', NAME).order('created_at').limit(1).maybeSingle());
+  const event = prior
+    ? await one('re-date the event', db.from('club_events').update(row).eq('org_id', org.id).eq('id', prior.id).select('id').single())
+    : await one('the event', db.from('club_events').insert(row).select('id').single());
+  const coming = await one('find its sign-ups', db.from('club_event_signups').select('id').eq('org_id', org.id).eq('event_id', event.id).eq('state', 'coming'));
+  if (!coming.length) {
+    await one('a sign-up', db.rpc('club_event_signup_place', {
+      p_org: org.id, p_event: event.id, p_ref: `UAT${Date.now().toString(36).toUpperCase().slice(-6)}`,
+      p_contact: { name: 'Jordan Tremblay', email: 'uat-event-family@example.com' },
+      p_people: [{ firstName: 'Jordan', lastName: 'Tremblay', child: false }, { firstName: 'Riley', lastName: 'T', child: true }],
+      p_answers: [],
+    }));
+  }
+  const address = await one('its address', db.from('club_event_addresses').select('slug').eq('org_id', org.id).eq('event_id', event.id).single());
+  ok(`${NAME} on ${row.starts_on}: /${ORG_SLUG}/events/${address.slug} · one family coming`);
 }
 
 async function addClubPermits() {

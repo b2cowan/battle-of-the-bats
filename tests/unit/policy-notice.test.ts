@@ -4,7 +4,7 @@ import {
   LEGAL_DOCUMENTS, DATA_TERMS_VERSIONS, currentVersion, inForceAt, nextUpcomingVersion, pageVersionInForce, upcomingVersions,
 } from '../../lib/legal-documents.ts';
 import {
-  NOTICE_DOCUMENTS, POLICY_NOTICE_MIN_DAYS, STALE_CLAIM_MS, noticeNewUse, noticeStillSendable, policyNoticeEmail, policyNoticeFor,
+  NOTICE_DOCUMENTS, POLICY_NOTICE_LATE_DAYS, STALE_CLAIM_MS, noticeNewUse, policyNoticeEmail, policyNoticeFor,
   policyNoticeSubject, sendByDate, stillOwed,
 } from '../../lib/policy-notice-words.ts';
 import { addCalendarDays } from '../../lib/timezone.ts';
@@ -89,7 +89,7 @@ describe('the email names every document whose version is upcoming', () => {
     assert.ok(notice);
     assert.deepEqual(notice.documents, [...NOTICE_DOCUMENTS]);
     assert.equal(notice.key, `policies:${notice.effectiveOn}`);
-    const mail = policyNoticeEmail(notice, 'https://example.test');
+    const mail = policyNoticeEmail(notice, 'https://example.test', notice.effectiveOn);
     assert.ok(mail, 'approved words cover the frozen photo versions');
     assert.match(mail.subject, /^FieldLogicHQ: our Privacy Policy and Terms change on [A-Z][a-z]+ \d{1,2}, \d{4}$/);
     for (const [doc, title] of [['privacy', 'Privacy Policy'], ['terms', 'Terms of Service'], ['data-terms', 'Data Terms for organizations']]) {
@@ -98,6 +98,7 @@ describe('the email names every document whose version is upcoming', () => {
     }
     assert.match(mail.html, /new versions of our Privacy Policy, Terms of Service and Data Terms for organizations take effect\./);
     assert.match(mail.html, /can show team photos on their website/);
+    assert.match(mail.html, /take sign-ups from people who have no account. Clubs can use team photos and club events from /);
     assert.match(mail.html, /privacy@fieldlogichq\.ca/);
   });
 
@@ -105,7 +106,7 @@ describe('the email names every document whose version is upcoming', () => {
     withTerms(['2027-01-01'], ['2027-01-01'], ['2027-01-01', '2027-03-01'], () => {
       const notice = policyNoticeFor('2027-01-15');
       assert.deepEqual(notice?.documents, ['privacy']);
-      assert.equal(policyNoticeSubject(notice!), 'FieldLogicHQ: our Privacy Policy change on March 1, 2027');
+      assert.equal(policyNoticeSubject(notice!, '2027-01-15'), 'FieldLogicHQ: our Privacy Policy change on March 1, 2027');
     });
   });
 
@@ -117,7 +118,7 @@ describe('the email names every document whose version is upcoming', () => {
     withTerms(['2027-01-01', '2027-03-01'], ['2027-03-01'], ['2027-03-01'], () => {
       const notice = policyNoticeFor('2027-01-15')!;
       assert.equal(noticeNewUse(notice), null);
-      assert.equal(policyNoticeEmail(notice, 'https://example.test'), null);
+      assert.equal(policyNoticeEmail(notice, 'https://example.test', '2027-01-15'), null);
     });
     const src = readCode('lib/policy-notice.ts');
     const body = src.slice(src.indexOf('export async function sendPolicyNotice'));
@@ -125,7 +126,7 @@ describe('the email names every document whose version is upcoming', () => {
   });
 
   it('a notice, never an offer (CASL, /legal 2026-11-27): no plan, price, trial or "turn it on" line, no unsubscribe', () => {
-    const html = policyNoticeEmail(photoNotice()!, 'https://example.test')!.html;
+    const html = policyNoticeEmail(photoNotice()!, 'https://example.test', photoNotice()!.effectiveOn)!.html;
     const text = html.replace(/<[^>]+>/g, ' ');
     assert.equal(/\$|\bprice|\bplan\b|\bplans\b|upgrade|free trial|try it|sign up|subscribe now/i.test(text), false, text);
     assert.match(text, /it has no unsubscribe link/);
@@ -139,20 +140,38 @@ describe('the email names every document whose version is upcoming', () => {
   });
 });
 
-describe('the 30-day floor', () => {
-  it('sendable on the send-by day, refused the day after', () => {
-    const notice = { key: 'policies:2027-03-01', effectiveOn: '2027-03-01', documents: ['privacy' as const], texts: [] };
-    assert.equal(POLICY_NOTICE_MIN_DAYS, 30);
-    assert.equal(sendByDate('2027-03-01'), '2027-01-30');
-    assert.equal(noticeStillSendable(notice, '2027-01-30'), true);
-    assert.equal(noticeStillSendable(notice, '2027-01-31'), false);
+describe('when the notice can be sent (zero days, then 7 days late: owner 2026-11-30)', () => {
+  it('a version dated today is the notice due today, with no lead (it is posted and in force the same day)', () => {
+    withTerms(['2027-03-01'], ['2027-03-01'], ['2027-03-01'], () => {
+      assert.equal(policyNoticeFor('2027-03-01')?.effectiveOn, '2027-03-01');
+    });
   });
 
-  it('the send refuses a late notice before it reads anyone or claims anything', () => {
-    const src = readCode('lib/policy-notice.ts');
-    const body = src.slice(src.indexOf('export async function sendPolicyNotice'));
-    assert.ok(body.indexOf("reason: 'too_late'") < body.indexOf('audience(notice)'));
-    assert.ok(body.indexOf("reason: 'too_late'") < body.indexOf('claim(notice, row)'));
+  it('the same notice, under the same key, stays offered for 7 days after its date, and not an eighth', () => {
+    const due = photoNotice()!;
+    assert.equal(POLICY_NOTICE_LATE_DAYS, 7);
+    assert.equal(sendByDate(due.effectiveOn), addCalendarDays(due.effectiveOn, 7));
+    for (const days of [0, 1, 7]) assert.equal(policyNoticeFor(addCalendarDays(due.effectiveOn, days))?.key, due.key, String(days));
+    assert.equal(policyNoticeFor(addCalendarDays(due.effectiveOn, 8)), null);
+  });
+
+  it('sent after its day, the email says it in the past', () => {
+    const due = photoNotice()!;
+    const late = policyNoticeEmail(due, 'https://example.test', addCalendarDays(due.effectiveOn, 1))!;
+    assert.match(late.subject, / changed on /);
+    assert.match(late.html, /took effect\./);
+  });
+
+  it('a past version with no approved words is never offered', () => {
+    withTerms(['2027-03-01'], ['2027-03-01'], ['2027-03-01'], () => assert.equal(policyNoticeFor('2027-03-02'), null));
+  });
+
+  it('a version dated today with no approved words never hides the worded one ahead', () => {
+    const due = photoNotice()!;
+    const day = addCalendarDays(due.effectiveOn, -20);
+    const saved = LEGAL_DOCUMENTS.privacy.published;
+    LEGAL_DOCUMENTS.privacy.published = [...saved, { version: day, sha256: 'x' }];
+    try { assert.equal(policyNoticeFor(day)?.key, due.key); } finally { LEGAL_DOCUMENTS.privacy.published = saved; }
   });
 
   it('the photo version is registered later than every date production served', () => {

@@ -13,7 +13,7 @@
  *  2. The policy versions that carry the photo wording must be IN FORCE. `PHOTO_POLICY_VERSION` names them (Session 3A2
  *     registers them as UPCOMING under a provisional date; see the constant). It is the date of the Terms version that carries them; the Privacy Policy and the
  *     Data Terms in force must be that version or later too — and "in force" is a date question, so the switch opens by
- *     itself on the DAY AFTER they take effect (the notice email promises "off until after {date}"), never before. A LIVE Stripe key (production) needs this lock open; a TEST key (dev, staging) does not, so the
+ *     itself on the day they take effect (zero days, owner 2026-11-30; it was the day after), never before. A LIVE Stripe key (production) needs this lock open; a TEST key (dev, staging) does not, so the
  *     build sessions can be tried there — the same "this is not production" identity the payments and legal switches use.
  *
  * `tests/unit/club-photos-guard.test.ts` proves production is off today and that every photo door reads this.
@@ -26,7 +26,8 @@ import { tournamentToday } from './timezone';
 /**
  * The version date of the Terms (and with it the Privacy Policy and Data Terms) that carry the photo wording (3A's words,
  * frozen by 3A2). ⚠ PROVISIONAL, as those files are: the release that first carries them renames them to that promote day +
- * 35 days, and THIS CONSTANT MOVES IN THE SAME COMMIT — the guard test fails while it names a date that isn't a registered
+ * 0 days — its own promote day (owner 2026-11-30, "zero days"; it was + 35), and THIS CONSTANT MOVES IN THE SAME COMMIT, with `EVENTS_POLICY_VERSION` in lib/events-open.ts
+ * (Board Ready Stage 5 Part 3 joined this version) — the guard test fails while it names a date that isn't a registered
  * version of all three. null would mean "not frozen", which keeps photos off everywhere a live key runs.
  */
 export const PHOTO_POLICY_VERSION: string | null = '2027-01-11';
@@ -34,17 +35,17 @@ export const PHOTO_POLICY_VERSION: string | null = '2027-01-11';
 type Env = Record<string, string | undefined>;
 
 /**
- * Are the policy versions that carry the photo wording in force — and is it at least the day AFTER their date? The policy
- * notice tells every account holder "The photo features stay off until after {date}" (/legal on 3A2's email), so the
- * effective day itself is still off.
+ * Are the policy versions that carry the photo wording in force? Their own day counts (zero days, owner 2026-11-30: it was the
+ * day AFTER, when the notice said "off until after {date}"; the notice now says clubs can use photos from {date}).
  */
 export function photoPolicyInForce(version: string | null = PHOTO_POLICY_VERSION, today: string = tournamentToday()): boolean {
   if (version === null) return false;
-  if (!(today > version)) return false;
+  // Zero days (owner 2026-11-30): open ON the versions' own day, the release day.
+  if (today < version) return false;
   // The versions IN FORCE today (3A2 makes this a date question: an upcoming version takes effect by itself on its day).
   const pages = ['terms', 'privacy', 'data-terms'] as const;
   return pages.every(page => {
-    const inForce = pageVersionInForce(page);
+    const inForce = pageVersionInForce(page, today);
     return inForce !== null && inForce >= version;
   });
 }

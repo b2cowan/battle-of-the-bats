@@ -2,6 +2,7 @@
 import type { HelpPageContent } from './index';
 import { HelpDefs, HelpDef, HelpSteps, HelpNote } from '@/components/help/HelpBlocks';
 import { BILLING_TAX_WORDS } from '@/lib/billing-tax';
+import { eventsOpen } from '@/lib/events-open';
 
 const orgHelp: HelpPageContent = {
   title: 'Org admin & setup',
@@ -113,6 +114,7 @@ const orgHelp: HelpPageContent = {
                   <tr><th scope="row">Rep teams</th><td>✓</td><td>✓</td><td>team names only</td><td>—</td><td>—</td><td>—</td><td>—</td><td>their team, in the portal</td></tr>
                   <tr><th scope="row">Accounting</th><td>✓</td><td>✓</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td><td>their team&rsquo;s money</td></tr>
                   <tr><th scope="row">Sponsorships</th><td>✓</td><td>✓</td><td>✓</td><td>if you turn it on</td><td>if you turn it on</td><td>if you turn it on</td><td>if you turn it on</td><td>—</td></tr>
+                  {eventsOpen() && <tr><th scope="row">Events</th><td>✓</td><td>✓</td><td>if you turn it on</td><td>if you turn it on</td><td>✓</td><td>✓</td><td>if you turn it on</td><td>—</td></tr>}
                   <tr><th scope="row">Public site</th><td>✓</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
                   <tr><th scope="row">House league · Tournaments</th><td>✓</td><td>✓</td><td>—</td><td>game day</td><td>the house league</td><td>registrations, fees &amp; Email families</td><td>scores &amp; gate</td><td>—</td></tr>
                   <tr><th scope="row">Communications</th><td>✓</td><td>✓</td><td>the board</td><td>—</td><td>house-league coaches &amp; the board</td><td>house-league coaches &amp; the board</td><td>—</td><td>—</td></tr>
@@ -122,7 +124,7 @@ const orgHelp: HelpPageContent = {
                   <tr><th scope="row">Settings</th><td>✓</td><td>Your privacy policy; the Two-step sign-in card, to read</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
                 </tbody>
               </table>
-              <p><strong>✓</strong> is full access; a shorter answer is the exact slice that role gets — &ldquo;view&rdquo; opens a program read-only, and &ldquo;if you turn it on&rdquo; means the owner has to grant it by hand (Sponsorships is on by default for the owner, admins and the treasurer, and a club can turn it on for anyone else, a registrar for example; Families is never on by default for anyone but the owner, and it can&rsquo;t be given to a member limited to some Rep teams groups: a family&rsquo;s record spans every team its children play on). A row only appears on your own organization once your plan includes that program. <strong>Communications</strong> is on for every seat that has something to write to, unless the owner turns it off for a member (see the <a href="../help/communications">Communications guide</a>); it doesn&rsquo;t need Families access.</p>
+              <p><strong>✓</strong> is full access; a shorter answer is the exact slice that role gets — &ldquo;view&rdquo; opens a program read-only, and &ldquo;if you turn it on&rdquo; means the owner has to grant it by hand (Sponsorships is on by default for the owner, admins and the treasurer, and a club can turn it on for anyone else, a registrar for example; Families is never on by default for anyone but the owner, and it can&rsquo;t be given to a member limited to some Rep teams groups: a family&rsquo;s record spans every team its children play on).{eventsOpen() && <> <strong>Events</strong> is on by default for the owner, admins, league admin and registrar; a club can turn it on for anyone else. A member limited to some teams can open it, and sees the names, contact emails and answers of the people signed up to an event; health answers open only for someone who also opens Registrations.</>} A row only appears on your own organization once your plan includes that program. <strong>Communications</strong> is on for every seat that has something to write to, unless the owner turns it off for a member (see the <a href="../help/communications">Communications guide</a>); it doesn&rsquo;t need Families access.</p>
               <p><strong>Admin</strong> opens every program the plan carries — the moment it&rsquo;s included, with no separate setup step. It opens <strong>Families</strong> only when the owner grants that access; emailing families from <strong>Communications</strong> doesn&rsquo;t need it. <strong>Plan &amp; billing</strong> and the audit log stay with the owner and can&rsquo;t be handed out. An admin opens <strong>Settings</strong> to set <strong>Your privacy policy</strong> and to read the <strong>Two-step sign-in</strong> card, and nothing else there: every other Settings card is the owner&rsquo;s. The menu lists only what you can open. An admin can still change the club&rsquo;s logo, colours, type and banner in <strong>Public site</strong>; only the owner turns the site on or off.</p>
             </>
           ),
@@ -398,7 +400,7 @@ const orgHelp: HelpPageContent = {
         <>
           <p>The club sidebar lists <strong>places</strong>, and it has the same rows on every screen. One row is lit: the place you are in, however deep you go. A place&rsquo;s pages are the tabs under its title.</p>
           <HelpDefs>
-            <HelpDef term="The sidebar">Overview, Calendar, Permits and Schedules, then <strong>Programs</strong> (Rep teams, House league) and <strong>Club</strong> (Accounting, Families, Communications, Public site, Organization). Communications shows while group email is on for your club, for the owner and admins, for a league admin or registrar who runs the club&rsquo;s house league, and for a treasurer, whose place holds the board emails they sent or received (not for anyone limited to some team groups). A program your club hasn&rsquo;t started sits under <strong>Also on your plan</strong>. Once your club has a tournament, <strong>Tournaments</strong> is a door in the foot of the sidebar instead (see below); until then it waits under <strong>Also on your plan</strong>, and if tournaments are your only program it stays a row under Programs. You see only the places you can open. On a phone, <strong>Permits</strong> is a row in the <strong>More</strong> sheet.</HelpDef>
+            <HelpDef term="The sidebar">Overview, Calendar, Permits and Schedules, then <strong>Programs</strong> (Rep teams, House league{eventsOpen() && ', Events'}) and <strong>Club</strong> (Accounting, Families, Communications, Public site, Organization). Communications shows while group email is on for your club, for the owner and admins, for a league admin or registrar who runs the club&rsquo;s house league, and for a treasurer, whose place holds the board emails they sent or received (not for anyone limited to some team groups). A program your club hasn&rsquo;t started sits under <strong>Also on your plan</strong>. Once your club has a tournament, <strong>Tournaments</strong> is a door in the foot of the sidebar instead (see below); until then it waits under <strong>Also on your plan</strong>, and if tournaments are your only program it stays a row under Programs. You see only the places you can open. On a phone, <strong>Permits</strong> is a row in the <strong>More</strong> sheet.</HelpDef>
             <HelpDef term="A team">Open it from <strong>Rep teams &rsaquo; Teams</strong>. Its tabs are Team page, Roster, Schedule, Tryouts and Coaches. <strong>&larr; Teams</strong> takes you back.</HelpDef>
             <HelpDef term="A season">Open it from <strong>House league</strong>. Its tabs run from Overview to Email families. Click the arrow beside the season&rsquo;s name to switch seasons; you stay on the same tab. <strong>&larr; Seasons</strong> takes you back.</HelpDef>
             <HelpDef term="Organization">Members (or <strong>The board</strong>, if Members isn&rsquo;t yours), Audit log, Settings, Venue library and PDF settings: the tabs you hold. The Venue library is a tab only for the people who schedule, run tournaments or handle the money, so a registrar&rsquo;s Organization holds <strong>The board</strong> alone. The club&rsquo;s permits are not here: they have their own place, <strong>Permits</strong>, in the sidebar.</HelpDef>
@@ -1043,7 +1045,7 @@ const orgHelp: HelpPageContent = {
       ],
       searchText: 'calendar view button first button on a phone switch view calendar on phone calendar on my phone where is the calendar on my phone calendar tab phone tabs bottom bar club schedule practices from a schedule dome sunday slots a slot two teams share one booking naming both from row open the schedule calendar club calendar whole club schedule every team one page week view list view month view who is on lions park diamond 2 on tuesday clash clashes only amber pill double booked booked by busy then dashed may clash facility not set read window both sides head coach open the team schedule open in the coaches portal house league season schedule tournament day game count venue program team filter places the club doesn’t own export excel csv calendar ics what the page shows times in eastern time time zone sunday night game week read only cannot edit coaches keep their schedule list rows by day time range who what where today cancelled booking struck through postponed house league game still shown never a clash not counted status column scheduled cancelled postponed calendar file marks cancelled leaves postponed out one row of controls dates on their own row on a tablet not inside the club’s permit outside the permit permit the club holds rental booking contract said once in the window not a clash date off dates off outside the permit chip on the day see the permit warning beside each booking still standing postponed game not marked month marks the day empty week nothing is booked this week next go to that week next matching booking with filters on nothing in the next six weeks',
       content: (
-        <p><strong>Calendar</strong>, directly under <strong>Overview</strong> in the menu (on a phone, a tab on the bar at the bottom), puts the whole club&rsquo;s week on one page and marks where two bookings want the same diamond at once. It is read-only: the coaches and the league keep their own schedules.</p>
+        <p><strong>Calendar</strong>, directly under <strong>Overview</strong> in the menu (on a phone, a tab on the bar at the bottom), puts the whole club&rsquo;s week on one page and marks where two bookings want the same diamond at once. It is read-only: the coaches and the league keep their own schedules.{eventsOpen() && <> The one thing you can do there is add a club event, if you open Events (see <a href="#club-events">Events</a>).</>}</p>
       ),
       subtopics: [
         {
@@ -1057,6 +1059,7 @@ const orgHelp: HelpPageContent = {
                 <li><strong>House league:</strong> games and practices, marked <em>House league</em>.</li>
                 <li><strong>Tournaments:</strong> one booking per tournament day, with its game count. A club team&rsquo;s own games in that tournament sit inside it rather than being listed again.</li>
                 <li><strong>The club&rsquo;s schedules:</strong> once a schedule is final, its practices show on each team, named for the schedule. A slot two teams share is one booking naming both. Its window has a <strong>From</strong> row that opens the schedule, for the owner and admins (see <a href="#club-schedules">Schedules</a>).</li>
+                {eventsOpen() && <li><strong>Club events:</strong> your club&rsquo;s own events, marked <em>Club event</em>, for everyone who opens Events. Its window ends with <strong>Open the event</strong>; an event is changed in Events, never here. A <strong>Cancelled</strong> one stays, struck through.</li>}
               </ul>
               <p>A <strong>cancelled</strong> booking, and a <strong>postponed</strong> house-league game, stay on the calendar, struck through and marked <strong>Cancelled</strong> or <strong>Postponed</strong>, so a called-off game never looks like an empty evening. Neither counts as a clash.</p>
               <p>A week with nothing in it says so and names what comes next: <em>Nothing is booked this week. Next: Mon, Nov 16 &middot; Harbourtown Invitational</em>, with <strong>Go to that week</strong> (on a phone, one row under the empty days). With filters on, it names the next booking that matches them. When nothing is booked in the next six weeks, it says <em>Nothing in the next six weeks</em>.</p>
@@ -1478,7 +1481,7 @@ const orgHelp: HelpPageContent = {
               <HelpDefs>
                 <HelpDef term="A whole schedule">In <strong>New schedule</strong>, under <strong>Who, and how much</strong>, tick only <strong>House league</strong>. Its row reads <em>Its league admins divide it among divisions and teams.</em> There are no drafts to choose from, and the split, each team&rsquo;s time, prime time and rules are not shown. The foot says what it gets (&ldquo;House league gets 30 hours a week across 2 facilities, Jun 1 &ndash; Aug 31&rdquo;), and <strong>Give it to house league</strong> makes the schedule final at once. Nobody is emailed, because there is no team to tell.</HelpDef>
                 <HelpDef term="A share">Tick <strong>House league</strong> beside rep teams. It sits under <strong>Programs</strong> in the list, and the drafts place its slots like a team&rsquo;s. Its league admins divide them after you send.</HelpDef>
-                <HelpDef term="One slot">Click the slot and choose <strong>Give it to</strong> &rsaquo; <strong>House league</strong> (under <strong>Programs</strong>). The slot then reads <strong>Held by</strong> House league. A slot is held by rep teams or by house league, never both, and a rule can&rsquo;t name house league.</HelpDef>
+                <HelpDef term="One slot">Click the slot and choose <strong>Give it to</strong> &rsaquo; <strong>House league</strong> (under <strong>Programs</strong>). The slot then reads <strong>Held by</strong> House league. A slot is held by rep teams or by house league, never both, and a rule can&rsquo;t name house league.{eventsOpen() && <> A club event can also hold a slot, alone: it appears under <strong>Club events</strong> in the same list when it is at that place on that day (see <a href="#club-events-t-schedules">Field time and team schedules</a>).</>}</HelpDef>
               </HelpDefs>
               <ul>
                 <li>House league is never billed. Its time has no bill, no allocation and no credit, and Fair shares counts rep teams only.</li>
@@ -1893,9 +1896,10 @@ const orgHelp: HelpPageContent = {
           title: 'Archive or Delete',
           content: (
             <HelpDefs>
-              <HelpDef term="Archive">At the end of a venue&rsquo;s window, <strong>Archive this venue</strong> is offered when anything books it, past seasons included, or a permit, a club schedule or a date off holds it. It leaves every picker (coaches, house league, a tournament&rsquo;s Import from Library), and every booking keeps it. Archived venues are listed under the table; open one and choose <strong>Bring back this venue</strong>.</HelpDef>
+              <HelpDef term="Archive">At the end of a venue&rsquo;s window, <strong>Archive this venue</strong> is offered when anything books it, past seasons included, or a permit, a club schedule or a date off holds it{eventsOpen() && ', or one of the club’s events is held there'}. It leaves every picker (coaches, house league, a tournament&rsquo;s Import from Library), and every booking keeps it. Archived venues are listed under the table; open one and choose <strong>Bring back this venue</strong>.</HelpDef>
               <HelpDef term="Delete">Offered in the same place, only when nothing books or holds the venue. It asks first, and the venue leaves the library for good.</HelpDef>
               <HelpDef term="Held by a permit or a schedule">A venue where a permit or a club schedule holds time can be archived but not deleted, and a facility either one names can be renamed but not removed. Permits are under <a href="#permits">Permits</a>.</HelpDef>
+              {eventsOpen() && <HelpDef term="Held by an event">A venue one of the club&rsquo;s events is held at, a past one included, can be archived but never deleted, and the event still shows the venue&rsquo;s name. You can add a venue from an event&rsquo;s own window with <strong>＋ Add a venue</strong> (see <a href="#club-events-t-add">Adding an event</a>).</HelpDef>}
               <HelpDef term="Named by a date off">A venue a schedule&rsquo;s date off names (<em>Applies to</em> one venue) can be archived but not deleted: deleting it would quietly make that day close every park. Take the park off the date off first, or archive the venue.</HelpDef>
             </HelpDefs>
           ),
@@ -2728,15 +2732,22 @@ const orgHelp: HelpPageContent = {
       // the day Events opens (ruling 7A), so its "Shown to" words are the window's own.
       id: 'club-events',
       heading: 'Events — the club’s banquet, AGM and other events',
-      summary: 'The Events place keeps your club’s own events: a year-end banquet, an AGM, a coaches’ meeting. Add an event with its day, time and venue, choose who it’s shown to, and change or delete it from its own page.',
+      summary: 'The Events place keeps your club’s own events: a year-end banquet, an AGM, a coaches’ meeting. Add an event with its day, time and venue, choose who it’s shown to, give it a public page with a free sign-up, see who’s coming, and cancel, change or delete it from its own page.',
       keywords: [
         'events', 'event', 'club events', 'add an event', 'banquet', 'year-end banquet', 'agm', 'annual general meeting', 'other',
         'coaches meeting', 'several days', 'first day', 'last day', 'all day', 'start time', 'end time', 'past midnight',
         'where', 'venue', 'add a venue', 'venue library', 'shown to', 'everyone', 'club staff', 'about it', 'past events',
         'no upcoming events', 'delete this event', 'delete an event', 'event deleted', 'event added', 'change an event', 'edit an event',
         'who can open events', 'manage member events', "coaches' meeting", 'limited to some teams', 'archived venue', 'venue archived', 'done editing',
+        'public page', 'copy link', 'event link', 'event page', 'sign-up', 'sign-ups', 'sign up', 'free sign-up', 'take sign-ups', 'take sign-ups on the event’s page', 'spots', 'sign up by', 'no limit',
+        'sign-up questions', 'edit questions', 'every sign-up asks', 'for each person', 'once per sign-up', 'health question', 'adult or child',
+        'your sign-up', 'your sign-up link', 'change your answers', 'can’t come anymore', 'cant come anymore', 'reference',
+        'who’s coming', 'whos coming', 'coming', 'spots left', 'sign-ups close', 'export', 'excel with contact details', 'contact details and health answers',
+        'take off the list', 'send the link again', 'cancel an event', 'cancel this event', 'cancelled', 'put it back', 'put back', 'cancel email', 'emails sent',
+        'sent to', 'couldn’t be sent', 'sign-ups removed', 'clean-up', '90 days', '30 days', 'open now', 'club home', 'club event row', 'season schedule',
+        'field time', 'field time from your permit', 'also on these schedules', 'listed on', 'team schedules', 'closed place',
       ],
-      searchText: 'events place programs sidebar after house league more sheet phone add an event name kind banquet agm other day several days first day last day one time for every day time all day start time end time optional the end needs to be after the start an evening past midnight leave the end blank where from your venue library add a venue opens the venue library add venue window shown to everyone on your public site and your calendar club staff on your calendar only never on your public site about it no child’s name or health details add event event added the event’s page when where shown to pencil saves as you go every field can change the kind too delete this event keep it delete the event event deleted coming up by month past events shelf the day after its last day no upcoming events who can open events owner admins league admin registrar manage member league plus club plan no email no audit log',
+      searchText: 'events place programs sidebar after house league more sheet phone add an event name kind banquet agm other day several days first day last day one time for every day time all day start time end time optional the end needs to be after the start an evening past midnight leave the end blank where from your venue library add a venue opens the venue library add venue window shown to everyone on your public site and your calendar club staff on your calendar and the staff schedules of teams you list it on not your public site about it no child’s name or health details add event event added the event’s page when where shown to pencil saves as you go every field can change the kind too delete this event keep it delete the event event deleted its sign-ups go with it no email is sent coming up by month past events shelf the day after its last day no upcoming events who can open events owner admins league admin registrar manage member league plus club plan limited to some teams names contact emails and answers of the people signed up health answers only with registrations public page anyone with the link can open it even before your site lists it copy link the address is the club, events, the name and the year a club staff event has no public page none no account free sign-up take sign-ups on the event’s page spots counts people leave blank for no limit sign up by closes when the event starts an all-day event takes sign-ups through its first day edit questions every sign-up asks each person’s first and last name adult or child a contact name and email for each person once per sign-up health question limited to people who also open registrations the sign-up email carries only your sign-up link first names only change your answers can’t come anymore an all-day event through the end of its first day a timed event until it starts reference who’s coming coming spots left sign-ups close table export excel csv pdf without contact details excel with contact details excel with contact details and health answers only for someone who also opens registrations a sign-up’s window send the link again take off the list no email is sent the link says you took it off the list this event is full sign-ups closed cancel this event cancel the event nobody is emailed each sign-up still coming gets one email put it back emails again sent to 84 2 couldn’t be sent nobody is emailed once the event has passed deleting removes the sign-ups sign-ups are removed 90 days after the last day 30 days after a cancel export them before then the link stops working 30 days after the event open now row on the club home sign up by a club event row on a house league season’s public schedule field time from your permit also on these schedules rep teams house league seasons divisions listed on a closed place the event stays as it is until you change it league plus club club large plan',
       content: (
         <p><strong>Events</strong> keeps your club&rsquo;s own events: a year-end banquet, an AGM, a coaches&rsquo; meeting. It sits in <strong>Programs</strong> in the sidebar, after <strong>House league</strong> (after <strong>Rep teams</strong> if you don&rsquo;t run house league yet), and on a phone it is a row in the <strong>More</strong> sheet. Coming events are listed by month, soonest first, with how many are coming up beside <strong>Add an event</strong>. An event moves to <strong>Past events</strong> the day after its last day. That shelf is folded to start; open it for past months, newest first.</p>
       ),
@@ -2752,10 +2763,11 @@ const orgHelp: HelpPageContent = {
                 <li><strong>Day</strong>. Tick <strong>Several days</strong> for an event that runs on days in a row: you choose the <strong>First day</strong> and a <strong>Last day</strong> after it, and one time covers every day. Days that aren&rsquo;t in a row are separate events.</li>
                 <li><strong>Time</strong>: a start time, and an end if you know it, or tick <strong>All day</strong>. The end has to be after the start; for an evening that runs past midnight, leave the end blank.</li>
                 <li><strong>Where</strong>: a venue from your Venue library. If it isn&rsquo;t there, choose <strong>＋ Add a venue</strong> at the end of the list, which opens the Venue library&rsquo;s own Add venue window and picks the new venue when you save it. A venue you add here joins the club&rsquo;s Venue library for everyone who uses it. Changing or archiving a venue stays in the Venue library. A venue an event is held at can be archived but never deleted.</li>
-                <li><strong>Shown to</strong>: <strong>Everyone</strong> (on your public site and your calendar) or <strong>Club staff</strong> (on your calendar only, never on your public site).</li>
+                <li><strong>Shown to</strong>: <strong>Everyone</strong> (on your public site and your calendar) or <strong>Club staff</strong> (on your calendar and the staff schedules of teams you list it on, not your public site).</li>
+                <li><strong>Sign-up</strong>, for an <strong>Everyone</strong> event only: tick <strong>Take sign-ups on the event&rsquo;s page</strong> (see <a href="#club-events-t-signup">Taking sign-ups</a>).</li>
                 <li><strong>About it</strong>: a few lines, if you like. Don&rsquo;t write a child&rsquo;s name or health details here.</li>
               </ul>
-              <p>Nothing is saved until you press <strong>Add event</strong>. The window then opens the event&rsquo;s page and says <strong>Event added.</strong> Adding an event sends no email.</p>
+              <p>Nothing is saved until you press <strong>Add event</strong>. The window then opens the event&rsquo;s page and says <strong>Event added.</strong> Adding an event sends no email. Its field time and the schedules it is listed on are set from its page (see <a href="#club-events-t-schedules">Field time and team schedules</a>).</p>
             </>
           ),
         },
@@ -2765,8 +2777,84 @@ const orgHelp: HelpPageContent = {
           content: (
             <>
               <p>Open an event from the list to see its page: when, where and who it&rsquo;s shown to, and what you wrote about it. Press the pencil to change it. Each change saves as you go; the check mark (<strong>Done editing</strong>) closes the window. Every field can change, the kind included; a change that would leave the event incomplete isn&rsquo;t saved, and the reason shows under the field.</p>
-              <p><strong>Delete this event</strong> at the end of the page asks <strong>Delete &ldquo;the event&rsquo;s name&rdquo;?</strong>; choose <strong>Delete the event</strong>, or <strong>Keep it</strong>. Once deleted, it comes off your events list for good.</p>
-              <HelpNote variant="info" title="Who can open Events">The owner, admins, the league admin and the registrar, by default. Anyone else gets it from <strong>Members &rarr; Manage</strong>, on the <strong>Events</strong> row (see <a href="#roles">Roles explained</a>). Events comes with the League Plus and Club plans. A member limited to some teams still gets it, because an event holds no one&rsquo;s contact details.</HelpNote>
+              <p><strong>Delete this event</strong> at the end of the page asks <strong>Delete &ldquo;the event&rsquo;s name&rdquo;?</strong>; choose <strong>Delete the event</strong>, or <strong>Keep it</strong>. Once deleted, it comes off your events list for good. If people had signed up, the question says <em>its sign-ups go with it. No email is sent.</em> To tell them it&rsquo;s off, cancel the event instead (see <a href="#club-events-t-cancel">Cancelling an event</a>).</p>
+              <HelpNote variant="info" title="Who can open Events">The owner, admins, the league admin and the registrar, by default. Anyone else gets it from <strong>Members &rarr; Manage</strong>, on the <strong>Events</strong> row (see <a href="#roles">Roles explained</a>). Events comes with the League Plus and Club plans. A member limited to some teams still gets it, and sees the names, contact emails and answers of the people signed up. Health answers open only for someone who also opens <strong>Registrations</strong>.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-t-schedules',
+          title: 'Field time and team schedules',
+          content: (
+            <>
+              <p>Two blocks on an event&rsquo;s window and page connect it to the rest of the club. The calendar shows every event as a <strong>Club event</strong>, and whoever opens Events can press <strong>Add an event</strong> there too.</p>
+              <HelpDefs>
+                <HelpDef term="Field time from your permit">When the event&rsquo;s venue is on a permit with a schedule that day, each slot at that venue is a row you can tick, by field, earliest first. The event then holds that time. <strong>Only open time can be taken. No team is billed for it.</strong> Time that teams or house league hold says who has it; give it to the event from the schedule&rsquo;s <strong>Give it to</strong> list, under <strong>Club events</strong> (see <a href="#club-schedules">Schedules</a>). Moving the event to another day or place lets its time go and says so. Cancelling opens it again.</HelpDef>
+                <HelpDef term="Also on these schedules">Where the event is listed: <strong>Rep teams</strong> (<strong>All</strong>, or the teams you pick) and each house league season running on the event&rsquo;s first day (<strong>Divisions</strong>: <strong>All</strong>, or the ones you pick). When no house league season runs that day and no rep team has a season under way, the section says there is nowhere to list it yet. The event&rsquo;s page then says <strong>Listed on</strong> where it is.</HelpDef>
+              </HelpDefs>
+              <p>A listed event reads on a team&rsquo;s schedule as <em>Club event</em> with <em>From</em> and your club&rsquo;s name, and a coach can open it but not change it. <strong>Shown to</strong> sets who sees it: a <strong>Club staff</strong> event reaches that team&rsquo;s staff and their calendar feeds only, and an <strong>Everyone</strong> event reaches the team&rsquo;s families on their signed-in schedule too. While a closure of its place lasts, the event&rsquo;s page says the place is closed and that the event stays as it is until you change it.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-t-public',
+          title: 'The event’s public page',
+          content: (
+            <>
+              <p>Every <strong>Everyone</strong> event gets its own public page, at your club&rsquo;s address followed by <strong>/events/</strong> and the event&rsquo;s name and year, for example <em>year-end-banquet-2027</em>. On the event&rsquo;s admin page, <strong>Public page</strong> shows the address with <strong>Copy link</strong>. While your public site is on, anyone with the link can open it, even before your site lists it. With the site off, the page and families&rsquo; <strong>Your sign-up</strong> links don&rsquo;t open. A <strong>Club staff</strong> event has none: that row reads <em>None. A Club staff event isn&rsquo;t on your public site.</em></p>
+              <p>The page shows the day and time over the event&rsquo;s name, what you wrote in <strong>About it</strong>, the place (with <strong>Directions</strong> when it has an address), and, when your club has a contact email, <strong>Questions? Email the club at</strong> followed by that email. It never shows who is coming. Its address doesn&rsquo;t change when you rename the event or move its day.</p>
+              <ul>
+                <li><strong>Cancelled:</strong> the page stays, with no sign-up, under a line that reads <em>Cancelled.</em> followed by your club&rsquo;s name and <em>cancelled this event.</em></li>
+                <li><strong>After its last day:</strong> the page says <em>This event has ended</em> and shows one door, to your club&rsquo;s home.</li>
+              </ul>
+              <p>Where else families find it: while sign-ups are open, <strong>Open now</strong> on your club&rsquo;s home page has a row with the event&rsquo;s name and <em>Sign up by</em> its day, and it leaves when sign-ups close, fill or the event is cancelled. An <strong>Everyone</strong> event listed on a house league season also shows as a <strong>Club event</strong> row, among the games by its time, on that season&rsquo;s public schedule.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-t-signup',
+          title: 'Taking sign-ups',
+          content: (
+            <>
+              <p>Sign-ups are free, and nobody needs an account. For an <strong>Everyone</strong> event, tick <strong>Take sign-ups on the event&rsquo;s page</strong> in the window; the event&rsquo;s page then has a <strong>Sign-up</strong> card.</p>
+              <ul>
+                <li><strong>Spots</strong>: how many people the event takes. Leave it blank for no limit. It counts people, not sign-ups. When it is full, the page says <em>This event is full.</em></li>
+                <li><strong>Sign up by</strong>: the last day. Leave it blank to close when the event starts; an all-day event takes sign-ups through its first day. After that the page says <em>Sign-ups closed</em> with the day.</li>
+                <li><strong>Edit questions</strong>: every sign-up asks each person&rsquo;s first and last name, <strong>Adult</strong> or <strong>Child</strong>, and a contact name and email. Nothing else is asked unless you add it: your own questions, each asked <strong>For each person</strong> or <strong>Once per sign-up</strong>, such as a meal choice or a T-shirt size. Health answers are limited to people who also open Registrations.</li>
+              </ul>
+              <HelpNote variant="info" title="While people are signed up">The event stays <strong>Everyone</strong> until you take the sign-ups off the list, and spots can&rsquo;t go below the number of people already signed up.</HelpNote>
+              <p>A family signs up on the event&rsquo;s page. They get a confirmation email that names no one: the event, when and where, a reference and a <strong>Your sign-up</strong> link. Anyone with that link can open the sign-up, so they keep it to themselves. <strong>Your sign-up</strong> shows first names only, with <strong>Change your answers</strong> while sign-ups are open and <strong>Can&rsquo;t come anymore</strong>, which asks once, ends the whole sign-up and deletes its answers. The contact and names stay on your list under <strong>Can&rsquo;t come anymore</strong> until the sign-ups are removed. A family can use it until a timed event starts, or through the end of an all-day event&rsquo;s first day, and not once the event is cancelled. The link stops working 30 days after the event.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-t-whos-coming',
+          title: 'Who’s coming',
+          content: (
+            <>
+              <p>On the event&rsquo;s page, <strong>Who&rsquo;s coming</strong> sits under the <strong>Sign-up</strong> card. It shows <strong>Coming</strong> (people), <strong>Spots left</strong> when you set spots, and <strong>Sign-ups close</strong>. Below them each sign-up is a row: the contact, the first names under it (adults, then children), <strong>People</strong>, <strong>Signed up</strong>, and up to three of your own answers that aren&rsquo;t about health. On a phone each is one row: the contact, with a line such as <em>2 people, Apr 9</em> under it. <strong>Can&rsquo;t come anymore</strong> folds under the list with a count and the day each said so.</p>
+              <HelpDefs>
+                <HelpDef term="A sign-up’s window">Press a row to see each person, the contact, the answers and the reference. It has <strong>Take off the list</strong> and, while the sign-up is coming, the event isn&rsquo;t cancelled and the link still works, <strong>Send the link again</strong>, which emails the same link to the contact.</HelpDef>
+                <HelpDef term="Take off the list">It asks first. Their names, contact and answers are removed now, and any spots they held open up. No email is sent; their sign-up link says you took it off the list.</HelpDef>
+                <HelpDef term="Export">Excel, CSV and PDF carry the sign-ups without contact details or health answers. <strong>Excel with contact details</strong> adds the contacts. <strong>Excel with contact details and health answers</strong> is there only for someone who also opens Registrations, and only when your questions ask about health.</HelpDef>
+              </HelpDefs>
+              <p>Health answers aren&rsquo;t in the list. Someone who also opens <strong>Registrations</strong> reads them from each sign-up; everyone else sees <em>A health answer. People who open Registrations can read it.</em></p>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-t-cancel',
+          title: 'Cancelling an event, and what happens to sign-ups',
+          content: (
+            <>
+              <p><strong>Cancel this event</strong> asks <strong>Cancel &ldquo;the event&rsquo;s name&rdquo;?</strong> The event stays on your events list and calendar marked <strong>Cancelled</strong>, and its field time opens up. <strong>Put it back</strong> turns the event on again. Its field time doesn&rsquo;t come back, so tick it again.</p>
+              <ul>
+                <li><strong>Nobody signed up:</strong> nobody is emailed.</li>
+                <li><strong>People signed up:</strong> the question says how many, and each sign-up still coming gets one email that it&rsquo;s cancelled. <strong>Put it back</strong> asks first and emails each again that it&rsquo;s back on. Afterwards the page says <em>Sent to 84</em>, and how many couldn&rsquo;t be sent, so you can tell those people another way.</li>
+                <li><strong>After its last day:</strong> nobody is emailed, however many signed up.</li>
+              </ul>
+              <p>The emails are fixed: no names, no message from you, and the <strong>Your sign-up</strong> link only. <strong>Delete this event</strong> sends none.</p>
+              <HelpNote variant="info" title="When sign-ups are removed">FieldLogicHQ removes an event&rsquo;s sign-ups 90 days after its last day, or 30 days after a cancel you haven&rsquo;t put back, whichever comes first. You keep the count of people who were coming. Under <strong>Who&rsquo;s coming</strong>, a line gives the day once the event has passed or been cancelled. Export them before then if you need them. If the sign-ups were already removed, <strong>Put it back</strong> says so and brings back the event only.</HelpNote>
             </>
           ),
         },

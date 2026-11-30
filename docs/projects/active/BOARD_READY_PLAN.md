@@ -1966,6 +1966,69 @@ test run has 13 failures, the same 13 its parent `6c52d54b3` has.
 **Walk §599 PASSED 2026-11-30, 43 of 43** (no notes). Its one call **RULED A 2026-11-30**: after the club removes a
 choice, the family's own page shows it too, marked "(no longer offered)". Not built yet.
 
+**Part 3 Session 4 (opening Events) BUILT on dev 2026-11-30** (build prompt "Session 4"). The session found Events could not open
+on production that day, and the owner re-ruled the opening. **Rulings, 2026-11-30, all as recommended:**
+1. **One release, one version** (owner: "I am fine with doing 1 release for all of this work which should mean only 1 version of the document"). Part 3's
+   policy sentences JOIN the club photos version (`2027-01-11`, provisional). This replaces ruling 9's "its own version, not Club website Stage 3's".
+2. **The notice:** `/legal` (`docs/agents/legal/BOARD_READY_STAGE5_P3_S4_POLICY_REVIEW.md`) found events alone minor and photos a new use, so Privacy
+   §13's email still goes BEFORE the version takes effect. The 30 days was our own rule; the floor is now **7 days**, and the release dates the version
+   **promote day + 7** (was + 35). 16 account holders on production, none paying (counted 2026-11-30). The owner asked whether 7 is needed with no paying
+   customer: not by law, 1 day meets the words; 7 kept as recommended, one number to change.
+3. **The sign-up retention sentence goes in**, checked before the date (the clean-up's audit rows on production; if none, the date moves later).
+4. **Events opens by itself the day after the version's date**, the same day as photos, with no release that day (`EVENTS_POLICY_VERSION` in
+   `lib/events-open.ts`, equal to `PHOTO_POLICY_VERSION` by test). `EVENTS_OPEN` stays false. Found by `/legal`: Events may NOT open before that version
+   is in force, because the Data Terms in force say a club's sign-up answers are readable only with Registrations.
+
+**Built:** Privacy P-E1–P-E6 and Data Terms D-E1–D-E3 in the `2027-01-11` files (sha moved; Terms unchanged); the notice email's sentence for the
+combined texts ("The new versions also describe club events: an event can have its own public page and take sign-ups from people who have no account.
+Photos and events stay off until after {date}"; a notice may not say "sign up"); the 7-day floor; the league admin's and registrar's invite sentences
+name the club's events once open (every plan with house league carries Events); `/docs` (the Events article gains its public page, sign-up, Who's
+coming, cancel and clean-up topics and Part 2's field time and listings; the untrue "holds no one's contact details" line is replaced; Roles explained,
+the sidebar, the calendar, schedules and venue lines; all held until Events opens); the Facts doc's HELD note (`/strategy`: no drift); the layout sweep's
+four Events screens (`admin-event-whos-coming`, `club-event`, `club-event-sign-up`, `club-event-your-sign-up`); the two checks before the opening day on
+569's production-steps entry; the photos release order's + 7 (`CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md`).
+**Left, said out loud:** the club fixture seeds no event, so the four layout screens measure page-not-found until it does (`scripts/seed-club-fixture.mjs`
+needs one Everyone event with sign-ups on, its address row and one coming sign-up); the sweep's fixture copies the sign-up link's signing rule (a .mjs
+cannot import the .ts); `house-league.tsx`'s Publish schedule help wants one held sentence about the public season row (another session holds the file);
+the coaches' help may want the read-only "Club event" row. The offline-copy question is still open (walk §599's call was ruled A later that day).
+**Gate:** the Events, policy-notice, legal, photos, help and invite suites pass (851/852; the one failure is the photos guard's Q6d, in files the photos
+session is editing). Type check clean except two errors in `ClubPhotos.tsx` (the photos session, mid-edit). Spelling and focused lint clean.
+**ZERO DAYS, re-ruled the same day (owner 2026-11-30: "I want zero days, I want publishing new terms to be released at the same time as the release
+that those terms impact, as long as there is no legal reason to go otherwise").** Rulings 2 and 4 above are replaced: Privacy §13 is rewritten in this
+version (a new version usually takes effect the day its change reaches the product; a new use is emailed "when we post it"); the release dates the
+version its own promote day; the notice goes that day (floor 0); photos and Events open ON that day ("Clubs can use both from {date}"). No law sets a
+period here (PIPEDA 4.2.4; Ontario's O. Reg. 17/05 amendment rule binds paying individuals only, none on production). Kept, said out loud: Terms §18's
+30 days (fewer rights or a higher price) and Data Terms §6's 30 days (a new company). This release breaks the in-force §13 once ("before"), knowingly.
+New `/legal` finding for later: Terms §18's "smaller changes take effect when posted" may not bind a paying individual in Ontario; fix before the
+first one pays (`docs/agents/legal/BOARD_READY_STAGE5_P3_S4_POLICY_REVIEW.md`). The recount runs right before the promote; the clean-up check the day
+after.
+**Part 3 Session 4 CLOSED on dev 2026-11-30**, committed with this record (build prompt "Session 4 close"). Walk **§600** (29 steps, three owner calls): https://claude.ai/artifact/5wNXy4i1VSyBYBzuzZpbPf.
+- **Ruled in this chat:** a policy notice stays sendable for **7 days** after the versions' date to anyone not yet sent (owner: "Yes, 7 days (Recommended)").
+  The restart and the test event were approved ("Yes, go ahead").
+- **`/legal` re-check** (the S4 review's last section): the policy no longer says the club keeps a head count after a take-off or a delete (only the
+  90/30-day clean-up keeps one); the sign-up emails are described as they are; "we ask for no date of birth"; the help's Events lines corrected.
+  Both policy hashes moved with the notice's key.
+- **`/marketing`:** the notice's events sentence ends "Clubs can use team photos and club events from {date}, and each club decides whether to use them"
+  (walk call 1); the league admin's invite sentence; Privacy §13 "goes live in FieldLogicHQ … when we post the new version"; the help.
+- **`/review`** (two finder lenses; `/simplify`'s points were folded into the fix pass, not run as its own pass): the notice look-back (`POLICY_NOTICE_LATE_DAYS`,
+  words in the past tense once late, a past or unworded version never offered; the 0-day floor and "too late" removed); four tests that would have
+  failed on the release day (nav and cancel lists now pin Events open; the photo guard asks an injected day and builds the policy paths from the version);
+  one test that could not fail; Events reads the shared Toronto day; the sweep loads the real link signer, waits for marks only the real screen has,
+  and `seed-club-fixture.mjs --club-events` adds the event (run on dev). **Release checklist** (569's entry, the photos release order): the version date
+  must be today at the merge; send that day; `CLUB_PHOTOS_ENABLED` and its `amplify.yml` line the same day or the email's photo promise is false.
+- **Checked:** the unit suite today and as if 2027-01-12; the six Events screens at phone and desktop widths and a phone-width probe. The sweep's
+  tap findings on the small ticks and radios are the input inside a 44px row (measured); it also flags the Who's coming list boxed inside its card
+  (walk call 3). Red outside this part, left to their sessions: the schedules seed script in `club-schedule-parts-guard`, a type error in
+  `ShelfBanner.tsx`, and from 2027-01 three cases in `league-registration-state.test.ts`.
+- **Left:** walk call 2 (the event page's "Anyone with the link can open it" line is untrue with the public site off); the guide's Events article is not
+  filtered by plan (like other plan-only articles); the platform admin Policy notice page was not probed (its test sign-in did not complete two-step).
+
+**Walk §600 PASSED 2026-11-30, 29 of 29** (no notes; the Policy notice page, walk D, passed by hand). Its three calls **RULED A 2026-11-30**:
+1. The notice email’s events sentence keeps its new ending ("Clubs can use team photos and club events from {date}, and each club decides whether
+   to use them."), as built.
+2. The event page's "Public page" line (`publicPageHint`, `lib/club-events-words.ts`) starts "While your public site is on,". Not built yet.
+3. On a phone, Who's coming's rows sit straight in the card, with no box of their own. Not built yet.
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·

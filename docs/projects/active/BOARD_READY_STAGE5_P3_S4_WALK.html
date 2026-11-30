@@ -1,0 +1,543 @@
+<title>Walk §600 · Opening club events</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.step a { color: var(--accent); font-weight: 600; }
+.step code { overflow-wrap: anywhere; }
+.signin a { color: var(--accent); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Board Ready Stage 5 · Part 3 · Session 4 · walk §600</span>
+    <h1>Opening club events: the words that go out with it</h1>
+    <p class="lead">One purpose: check what a person reads when Events opens to clubs: the help, the invite sentences, the new policies, the notice page, and a plan without Events. 5 walks, 29 steps. 3 owner calls.</p>
+    <p class="lead">Written Nov 30, 2026. It runs on this computer (dev data). On production, Events opens by itself on the day the new policy versions take effect (the release day).</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code>, <b>this computer</b>.</dd>
+      <dt>Club owner</dt><dd><code>uat-club-owner@uat-rep-club.local</code> / <code>UATPassword2026!</code> (walks A and B)</dd>
+      <dt>Nobody</dt><dd>A private (incognito) window, signed out (walk C)</dd>
+      <dt>Platform admin</dt><dd>Your own platform admin sign-in on this computer (walk D)</dd>
+      <dt>Plan without Events</dt><dd><code>uat-owner@uat-test-org.local</code> / <code>UATPassword2026!</code> (walk E; Tournament Plus)</dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer.</b></li>
+      <li>I signed every test login out and back in while measuring screens, so <b>sign in again</b>.</li>
+      <li><b>Never press “Send the notice”</b> in walk D.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls</h2>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "stage5-p3-s4-opening-v1";
+  var PAGE = "Board Ready Stage 5 Part 3 Session 4 · Opening club events (walk §600)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "The help says what Events does",
+  "job": "Club owner",
+  "forText": "The Events guide and Roles explained are true to the screens and the new policy.",
+  "passes": "Each line reads as quoted.",
+  "notIn": "The Events screens themselves (walked in §593 and §599).",
+  "who": "Club owner",
+  "where": "Computer or phone",
+  "steps": [
+   {
+    "d": "Open <a href=\"http://localhost:3000/uat-rep-club/admin/help\" target=\"_blank\" rel=\"noopener\">Help</a>.",
+    "s": "A door named <b>Keep the club’s events</b>."
+   },
+   {
+    "d": "Press <b>Keep the club’s events</b>.",
+    "s": "<b>Events — the club’s banquet, AGM and other events</b>, with 7 answers under it."
+   },
+   {
+    "d": "Open <b>Adding an event</b>.",
+    "s": "Club staff reads “on your calendar and the staff schedules of teams you list it on, not your public site”."
+   },
+   {
+    "d": "Open <b>The event’s page: changing or deleting it</b>.",
+    "s": "The note ends: a member limited to some teams “sees the names, contact emails and answers of the people signed up”."
+   },
+   {
+    "d": "Open <b>Field time and team schedules</b>.",
+    "s": "“When no house league season runs that day and no rep team has a season under way, the section says there is nowhere to list it yet.”"
+   },
+   {
+    "d": "Open <b>The event’s public page</b>.",
+    "s": "“While your public site is on, anyone with the link can open it…” and, with the site off, the page and families’ links don’t open."
+   },
+   {
+    "d": "Open <b>Taking sign-ups</b>.",
+    "s": "“They get a confirmation email that names no one: the event, when and where, a reference and a <b>Your sign-up</b> link.” Can’t come anymore “ends the whole sign-up and deletes its answers”."
+   },
+   {
+    "d": "Open <b>Who’s coming</b>.",
+    "s": "<b>Send the link again</b> is offered only while the sign-up is coming, the event isn’t cancelled and the link still works."
+   },
+   {
+    "d": "Open <b>Cancelling an event, and what happens to sign-ups</b>.",
+    "s": "“<b>Put it back</b> turns the event on again. Its field time doesn’t come back, so tick it again.” The note ends “You keep the count of people who were coming.”"
+   },
+   {
+    "d": "Open <a href=\"http://localhost:3000/uat-rep-club/admin/help/org#roles\" target=\"_blank\" rel=\"noopener\">Roles explained</a>.",
+    "s": "An <b>Events</b> row: a tick for Owner, Admin, League admin and League registrar; “if you turn it on” for the others; a dash for Coach."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "The invite says what the role opens",
+  "job": "Club owner",
+  "forText": "Someone invited as a league admin or registrar is told about the club’s events.",
+  "passes": "Both sentences read as quoted.",
+  "notIn": "Sending an invitation.",
+  "who": "Club owner",
+  "where": "Computer or phone",
+  "steps": [
+   {
+    "d": "Open <a href=\"http://localhost:3000/uat-rep-club/admin/org/members\" target=\"_blank\" rel=\"noopener\">Members</a> and press <b>Invite</b>.",
+    "s": "The invite window, with a Role choice."
+   },
+   {
+    "d": "Choose <b>League admin</b>.",
+    "s": "“You’d run the house league (seasons, registrations, teams and schedules) and the club’s events.”"
+   },
+   {
+    "d": "Choose <b>League registrar</b>, then close the window without sending.",
+    "s": "“You’d look after house league registrations and the club’s events.”"
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "The new policy versions say it too",
+  "job": "Signed out",
+  "forText": "The policies that take effect with the release describe event sign-ups truthfully.",
+  "passes": "Each line is there.",
+  "notIn": "The club photos wording (its own walks).",
+  "who": "Nobody (private window)",
+  "where": "Computer",
+  "steps": [
+   {
+    "d": "Open <a href=\"http://localhost:3000/legal/privacy/2027-01-11\" target=\"_blank\" rel=\"noopener\">the new Privacy Policy</a>.",
+    "s": "<b>Takes effect January 11, 2027</b> (a placeholder date: the release moves it to its own day)."
+   },
+   {
+    "d": "In section 5, find <b>About a club’s events</b>.",
+    "s": "It ends with the page never showing who is coming, and says “(we ask for no date of birth)”."
+   },
+   {
+    "d": "Further down section 5, find <b>Event sign-ups.</b>",
+    "s": "“It names no one and holds none of the answers: it gives the event, its day, time and place, a reference and a private link to the sign-up.”"
+   },
+   {
+    "d": "Just below, find <b>A club’s events on team schedules.</b>",
+    "s": "Staff-only events reach staff; Everyone events reach families and the public season schedule; none shows who signed up."
+   },
+   {
+    "d": "In section 9, find <b>Event sign-ups</b>.",
+    "s": "90 days after the last day or 30 days after a cancel; “deleting the event removes that number too”."
+   },
+   {
+    "d": "Read section 13.",
+    "s": "“…on the day the change it describes goes live in FieldLogicHQ… by email when we post the new version…”"
+   },
+   {
+    "d": "Open <a href=\"http://localhost:3000/legal/data-terms/2027-01-11\" target=\"_blank\" rel=\"noopener\">the new Data Terms</a> and find <b>An event’s sign-ups are readable by</b>.",
+    "s": "The people you allow to open your Events; health answers only with registrations; the emails “give the event, when it is, a reference and the link”."
+   },
+   {
+    "d": "Find the <b>Event sign-ups are deleted</b> line.",
+    "s": "“After the 90-day or 30-day deletion you keep only the count of people who were coming.”"
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "The notice you will send on release day",
+  "job": "Platform admin",
+  "forText": "The platform admin page shows the combined notice and how long you have to send it.",
+  "passes": "The figures read as quoted and nothing is sent.",
+  "notIn": "Sending. The email’s new sentence is owner call 1.",
+  "who": "Your platform admin sign-in",
+  "where": "Computer",
+  "steps": [
+   {
+    "d": "Open <a href=\"http://localhost:3000/platform-admin/policy-notice\" target=\"_blank\" rel=\"noopener\">Policy notice</a>.",
+    "s": "The title <b>Policy notice</b> and a <b>Send the notice</b> button. <b>Don’t press it.</b>"
+   },
+   {
+    "d": "Read the first card.",
+    "s": "“New versions take effect on” Jan 11, 2027, with Privacy Policy, Terms of Service and Data Terms listed."
+   },
+   {
+    "d": "Read the Subject line.",
+    "s": "“FieldLogicHQ: our Privacy Policy and Terms change on January 11, 2027”."
+   },
+   {
+    "d": "Look at the last figure in the band.",
+    "s": "<b>Send by</b> Jan 18, 2027, with “7 days after it takes effect”."
+   },
+   {
+    "d": "Press the <b>Data Terms</b> link in the list.",
+    "s": "The new Data Terms open in another tab."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "A plan without Events sees none of it",
+  "job": "Tournament Plus owner",
+  "forText": "A club whose plan has no Events is not shown it.",
+  "passes": "No Events row, no Events door.",
+  "notIn": "The guide article itself: like other plan-only articles it can still be found inside the guide, where it names the plans that carry it.",
+  "who": "uat-owner@uat-test-org.local",
+  "where": "Computer",
+  "steps": [
+   {
+    "d": "Sign in and open <a href=\"http://localhost:3000/uat-test-org/admin\" target=\"_blank\" rel=\"noopener\">UAT Test Org’s admin</a>.",
+    "s": "No <b>Events</b> row under Programs in the sidebar."
+   },
+   {
+    "d": "Open <a href=\"http://localhost:3000/uat-test-org/admin/help\" target=\"_blank\" rel=\"noopener\">Help</a>.",
+    "s": "No <b>Keep the club’s events</b> door."
+   },
+   {
+    "d": "Type <a href=\"http://localhost:3000/uat-test-org/admin/events\" target=\"_blank\" rel=\"noopener\">the Events address</a> straight in.",
+    "s": "You land back on the admin home."
+   }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": 1,
+  "q": "The notice email’s sentence about events",
+  "why": "The wording pass rewrote the end of the sentence you approved. It now reads: “The new versions also describe club events: an event can have its own public page and take sign-ups from people who have no account. Clubs can use team photos and club events from January 11, 2027, and each club decides whether to use them.”",
+  "opts": [
+   [
+    "A",
+    "Keep the new ending (recommended): it names the two things, so “both” can’t be misread"
+   ],
+   [
+    "B",
+    "Go back to “Clubs can use both from …, and each club decides whether to.”"
+   ]
+  ]
+ },
+ {
+  "id": 2,
+  "q": "The line under “Public page” on an event",
+  "why": "It reads “Anyone with the link can open it, even before your site lists it.” With the club’s public site off, the link doesn’t open. The help now says so; the event page doesn’t.",
+  "opts": [
+   [
+    "A",
+    "Start it “While your public site is on,” (recommended)"
+   ],
+   [
+    "B",
+    "Leave it as it is"
+   ]
+  ]
+ },
+ {
+  "id": 3,
+  "q": "The Who’s coming list on a phone",
+  "why": "The list of sign-ups is a box inside the white card. The layout check, measuring this screen for the first time, flags it: the standard is one frame.",
+  "opts": [
+   [
+    "A",
+    "Let the rows sit straight in the card (recommended): matches the other lists"
+   ],
+   [
+    "B",
+    "Keep the box as built"
+   ]
+  ]
+ }
+];
+
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        if (s.opts) {
+          var so = el("div", "opts");
+          s.opts.forEach(function (op) {
+            var lb = el("label"), r = el("input"); r.type = "radio"; r.name = "step-" + id; r.id = "opt-" + id + "-" + op[0]; r.checked = state.choice[id] === op[0];
+            r.addEventListener("change", function () { state.choice[id] = op[0]; save(); refresh(); });
+            lb.appendChild(r); lb.appendChild(el("span", null, op[1])); so.appendChild(lb);
+          });
+          body.appendChild(so);
+        }
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // The owner calls sit in their own section, outside the step count; they are drawn once.
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      c.opts.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "radio"; r.name = "call-" + c.id; r.checked = state.choice[c.id] === op[0];
+        r.addEventListener("change", function () { state.choice[c.id] = op[0]; save(); refresh(); });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], hit = c.opts.filter(function (o) { return o[0] === a; })[0];
+      lines.push("  Call " + c.id + " (" + c.q + "): " + (hit ? hit[0] + " — " + hit[1] : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) {
+      lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d.replace(/<br><code>[^<]*<\/code>/g, "")));
+      if (s.opts) { var a = state.choice[sid(w, i)], hit = s.opts.filter(function (o) { return o[0] === a; })[0]; lines.push("      Answer: " + (hit ? hit[1] : "NOT ANSWERED")); }
+    });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary)).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderCalls();
+  render();
+})();
+</script>

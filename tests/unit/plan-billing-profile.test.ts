@@ -1,4 +1,5 @@
 import './_sponsorships-open-for-test.ts';
+import './_events-open-for-test.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
@@ -148,7 +149,7 @@ describe('one cancellation projection, no server imports in the registry', () =>
     assert.equal(planCancellationImpact(PLAN_BILLING_PROFILES.team, ['module_families']).shutsDown.length, 3);
     assert.deepEqual(planCancellationImpact(PLAN_BILLING_PROFILES.club, [], 9).shortShutsDown, [
       // Board Ready Stage 6: a cancelled Club plan's short list names Sponsorships too (it shuts down with the plan).
-      'Rep teams and every team’s coach portal (9 teams)', 'Accounting', 'Families', 'the public site', 'house league', 'Sponsorships', 'tournaments',
+      'Rep teams and every team’s coach portal (9 teams)', 'Accounting', 'Families', 'the public site', 'house league', 'Sponsorships', 'Events', 'tournaments',
     ]);
   });
   it('server preflight shares the data and the retention policy, and keeps the owned-plan read', () => {

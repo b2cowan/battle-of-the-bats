@@ -447,6 +447,43 @@ export async function resolveUatContext() {
 }
 
 /**
+ * THE CLUB'S EVENT FOR THE PUBLIC SIGN-UP SCREENS (Board Ready Stage 5 Part 3 Session 4) — an Everyone event that takes
+ * sign-ups, not cancelled, not over: its id (the admin page), its public address (`club_event_addresses.slug`), and the
+ * family's Your sign-up token for one of its `coming` sign-ups. Picked by SHAPE, soonest first (the club seeder writes no
+ * events yet). Nothing is written; every field is null when the shape is not there.
+ *
+ * The token is the app's own signer (lib/club-event-signup-link.ts, loaded through the unit tests' TypeScript hook) under
+ * PAY_LINK_SECRET. A server with another secret reads the link as "no longer works", and the screen then fails its ready mark.
+ * A read that errors is said on the console, so a renamed column never passes as "no event seeded".
+ */
+async function resolveClubEvent(db, orgId) {
+  const none = { clubEventId: null, clubEventSlug: null, clubEventSignupToken: null };
+  await import('../tests/ts-resolver.mjs');
+  const { eventSignupToken } = await import('../lib/club-event-signup-link.ts');
+  const read = async (what, q) => {
+    const { data, error } = await q;
+    if (error) console.warn(`  (UAT fixture) the club event read "${what}" failed: ${error.message}`);
+    return data ?? null;
+  };
+  // The club's Toronto day, and only events whose sign-up is still open, so the form is what gets measured.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto' }).format(new Date());
+  const events = await read('events', db.from('club_events').select('id, signup_closes_on').eq('org_id', orgId).eq('shown_to', 'everyone')
+    .eq('signups_on', true).is('cancelled_at', null).gt('starts_on', today).order('starts_on').order('id').limit(20));
+  const open = (events ?? []).filter((e) => !e.signup_closes_on || e.signup_closes_on >= today);
+  if (!open.length) return none;
+  const signups = await read('sign-ups', db.from('club_event_signups').select('id, link_version, event_id').eq('org_id', orgId)
+    .in('event_id', open.map((e) => e.id)).eq('state', 'coming').order('created_at'));
+  const ev = open.find((e) => signups?.some((s) => s.event_id === e.id)) ?? open[0];
+  const signup = signups?.find((s) => s.event_id === ev.id);
+  const address = await read('address', db.from('club_event_addresses').select('slug').eq('org_id', orgId).eq('event_id', ev.id).limit(1).maybeSingle());
+  return {
+    clubEventId: ev.id,
+    clubEventSlug: address?.slug ?? null,
+    clubEventSignupToken: signup ? eventSignupToken(signup.id, signup.link_version ?? 0) : null,
+  };
+}
+
+/**
  * THE ADMIN SIDE'S FIXTURE (Admin Design Continuity, slice 0, 2026-09-25) — a SECOND world, resolved
  * only when an admin or volunteer screen is selected, so a coach-only sweep never depends on it.
  *
@@ -585,6 +622,10 @@ export async function resolveAdminContext() {
       if (!permit) return null;
       return (await db.from('club_schedules').select('id').eq('org_id', club.id).eq('started_from_permit_id', permit.id).is('part_of_schedule_id', null).limit(1).maybeSingle()).data?.id ?? null;
     })(),
+    // Board Ready Stage 5 Part 3 Session 4: the club's Everyone event with free sign-ups, its address, and a family's Your
+    // sign-up link. READ-ONLY (as the schedule above): null until `seed-club-fixture.mjs --club-events` has run, and the
+    // four entries that open them each wait on a `ready` mark only the real screen has.
+    ...(await resolveClubEvent(db, club.id)),
     onboardingOrgSlug,
     tournOrgSlug,
     tournamentId: tournament.id,

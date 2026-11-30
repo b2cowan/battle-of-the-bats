@@ -1399,7 +1399,7 @@ let ctx = null;
     resolveUatContext(),
     // The admin world is a second fixture, resolved only when an admin or volunteer screen is in the
     // run — a coach-only sweep must never fail on the Club fixture it does not open.
-    screens.some((s) => s.area) ? resolveAdminContext() : Promise.resolve({}),
+    screens.some((s) => s.area || s.needsAdminContext) ? resolveAdminContext() : Promise.resolve({}),
     // The free coach's world likewise — only when a free-coach screen is in the run.
     screens.some((s) => s.session === 'freeCoach') ? resolveFreeCoachContext() : Promise.resolve({}),
   ]);
@@ -1466,7 +1466,8 @@ if (targetWhy) {
   // while their switch is off) is taken out of the run BY NAME and listed on every run, never counted as measured. It
   // answers "not found" there by design, so measuring it would measure the 404 page, and failing on it would fail every
   // release until a switch someone else owns is flipped.
-  await Promise.all(screens.filter((s) => s.onlyWhereServed).map(async (s) => {
+  // (With no fixture context a path cannot be built; the pre-run stop below says why.)
+  await Promise.all(screens.filter((s) => ctx && s.onlyWhereServed).map(async (s) => {
     const res = await fetch(new URL(s.path(ctx), base), { signal: AbortSignal.timeout(30_000) }).catch(() => null);
     if (res?.status === 404) notServed.push({ id: s.id, why: s.onlyWhereServed });
   }));

@@ -10,6 +10,7 @@
  *   5. headings are 11px in the rails and the sheet, in the sidebar's face (N1).
  */
 import './_sponsorships-open-for-test.ts';
+import './_events-open-for-test.ts';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
@@ -574,14 +575,15 @@ describe('13i · places in the sidebar, pages on the page', () => {
   // Club's two; the count is unchanged (a place row became a You row).
   // Club Communications Stage 1 (ask 6): Communications is the first row under Club, never a bar tab or a tile — 15 entries.
   // ⚖ Board Ready Stage 6 (ask 12): Sponsorships joins the Club group — a sheet row, never a bar tab — so 15 → 16.
-  it('the owner’s sheet: the place rows are Club: Communications, Sponsorships, Public site, Organization; Tournaments is a door in You — 16 entries', () => {
+  // ⚖ Board Ready Stage 5: once Events is open (pinned open for this file) it is a Programs row in the sheet, so 16 → 17.
+  it('the owner’s sheet: Programs holds Events; Club is Communications, Sponsorships, Public site, Organization; Tournaments is a door in You — 17 entries', () => {
     const n = clubNavFor('owner', RUNS_BOTH);
     const groups = clubSheetGroups(n.groups, n.phone);
-    assert.deepEqual(groups.map(g => [placeGroupHeading(g), g.places.map(p => p.key)]), [['Club', ['club-emails', 'sponsorships', 'public-site', 'org']]]);
+    assert.deepEqual(groups.map(g => [placeGroupHeading(g), g.places.map(p => p.key)]), [['Programs', ['events']], ['Club', ['club-emails', 'sponsorships', 'public-site', 'org']]]);
     assert.equal(n.tournamentsDoor, true);
-    // Notifications 1 + tiles 3 + places 2 + You (Account, Home, Tournaments, Plan & billing) 4 + the foot (Help, Send
-    // feedback, Download app, Sign out) 4 = 14.
-    assert.equal(1 + n.phone.tiles!.length + groups.flatMap(g => g.places).length + 4 + 4, 16);
+    // Notifications 1 + tiles 3 + place rows 5 + You (Account, Home, Tournaments, Plan & billing) 4 + the foot (Help, Send
+    // feedback, Download app, Sign out) 4 = 17.
+    assert.equal(1 + n.phone.tiles!.length + groups.flatMap(g => g.places).length + 4 + 4, 17);
   });
 
   // ⚖ Club Communications Stage 1 (drawing tab 4): Communications between Families and Public site, for every seat with

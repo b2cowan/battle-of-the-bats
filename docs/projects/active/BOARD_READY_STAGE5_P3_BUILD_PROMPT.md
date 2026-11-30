@@ -405,6 +405,11 @@ Run in a fresh `/clear` chat: *"Read and follow `docs/projects/active/BOARD_READ
 
 Run in a fresh `/clear` chat: *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P3_BUILD_PROMPT.md`, Session 4."*
 
+> **BUILT on dev 2026-11-30 and RE-RULED** (plan §5 Stage 5, "Part 3 Session 4 BUILT"). Steps 5–7 below are superseded: one release carries photos and
+> Events with ONE policy version, ZERO DAYS (dated the promote day, the notice sent that day), and Events opens with it (`lib/events-open.ts`), the
+> recount right before the promote and the clean-up check the day after (569's production-steps entry). Steps 1–4 and 6's sweep screens are built. The release is `/release`'s, in the photos prompt's
+> release order.
+
 **Start conditions added 2026-11-30 (after Session 3; check again).** Read the plan's "Part 3 Session 3B CLOSED" block and `/legal`'s
 `BOARD_READY_STAGE5_P3_S3B_BUILD_RECHECK.md`.
 - Walk **§599** may still be open; its one call (a family's own page after the club removes a choice) is unruled.
@@ -431,6 +436,63 @@ Run in a fresh `/clear` chat: *"Read and follow `docs/projects/active/BOARD_READ
    already in `scripts/layout-screens.mjs`) and add the new public and sign-up screens.
 7. The release through `/release`: production migrations **556, then 562, then 565, then Part 3's own**, BEFORE the promote
    that carries the code (`MANUAL_PROD_STEPS.json`; every one is pending today).
+
+### Session 4 close (written 2026-11-30 at the owner's word: "give me the prompt for the reviews and walk")
+
+> **DONE 2026-11-30** (plan §5 Stage 5, "Part 3 Session 4 CLOSED"): walk §600; the late-notice window ruled 7 days.
+
+Run in a fresh `/clear` chat: *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P3_BUILD_PROMPT.md`, Session 4 close."*
+
+1. **Read first:** the plan's "Part 3 Session 4 BUILT" block **including its ZERO DAYS paragraph** (it replaces rulings 2 and 4 above it),
+   `docs/agents/legal/BOARD_READY_STAGE5_P3_S4_POLICY_REVIEW.md` (its last section wins), and `git status`. **Before any dev-server restart, ask
+   the owner whether he is in the middle of another walk.** Shared modules changed, so restart before he tests.
+2. **What Session 4 changed** (re-check each with `git diff` first; several files are shared with the Club Website Stage 3 photos session):
+   - Policy: `lib/legal-documents/privacy/2027-01-11.md` (P-E1 to P-E6, and §13 rewritten for zero days) and `data-terms/2027-01-11.md`
+     (D-E1 to D-E3). Both are the photos session's files too. Hashes are in `lib/legal-documents.ts` and in `lib/policy-notice-words.ts`'s notice entry.
+   - The notice: `lib/policy-notice-words.ts` (floor 0, a version dated today is still the notice due, the combined "what is new" sentence),
+     `lib/policy-notice.ts` (a comment), `app/platform-admin/policy-notice/PolicyNoticeClient.tsx` ("The day it takes effect").
+   - The switches: `lib/events-open.ts` (`EVENTS_POLICY_VERSION`, open ON the date, `eventsToday`) and `lib/club-photos-switch.ts` (open ON the
+     date; photos session's file, a behaviour change for photos, said in the commit message).
+   - `lib/member-access.ts` (the league admin's and registrar's invite sentences); `lib/help-content/org.tsx` (the Events help, every line held).
+   - Tests: `events-switch-guard`, `board-ready-stage5-events`, `policy-notice`, and one hunk of `club-photos-guard` (the date test; the rest
+     of that file's diff is the photos session's).
+   - Sweep: `scripts/layout-screens.mjs` (four Events screens), `scripts/uat-fixture-context.mjs` (`resolveClubEvent`, which COPIES the
+     sign-up link's signing rule), `scripts/check-layout-invariants.mjs` (one line, `needsAdminContext`).
+   - Records: `BOARD_READY_PLAN.md`, this prompt, `MANUAL_PROD_STEPS.json` (569's entry), `PLAN_PRICING_FACTS.md`, one hunk of
+     `CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md` (release order step 1), `docs/agents/legal/` (the S4 review, `LEGAL_INDEX.md`,
+     `ONTARIO_CONSUMER_INTERNET_AGREEMENTS.md`).
+3. **`/legal` re-check** of what was built against the S4 review: the help text (every Events line true to the screens and the new
+   policy), §13's new words against Terms §18 and Data Terms §6 (both keep 30 days), and the notice's selection rule on the release day.
+   Record it in the S4 review's file, as a dated section.
+4. **One `/marketing` pass** on the new customer words: the notice email's combined sentence ("…take sign-ups from people who have no account.
+   Clubs can use both from {date}, and each club decides whether to."), Privacy §13's new paragraph, the invite sentences, and the Events help
+   article's new topics. A word change in a frozen policy file moves its sha256 in the registry and the notice entry, in the same edit.
+5. **`/simplify`, then `/review`** (the token-tiered funnel) on step 2's code. Put to them: (a) the sweep's copied signing rule (can it be
+   pinned by a test, or the script load the real one?); (b) `eventsToday` repeats `lib/timezone.ts`'s Toronto day because `events-open.ts`
+   takes no imports (keep it, or prove the import is safe for the client bundle); (c) the notice offered only ON the effective day (a missed
+   press means no email: is a short look-back worth it?); (d) the switches opening at midnight Toronto on the promote day, before the
+   promote lands (the release must re-date the version if the promote slips past midnight).
+6. **`/ux` at 390** on what a person sees change: the help pages for Events (in the guide, on a phone), the invite sentences (accept page and
+   invitation card), and the platform admin's Policy notice page. The public event page and the sign-up are unchanged since 3B's close.
+   Then **a rendered probe**.
+7. **The test club needs an event before the sweep can measure the four new screens.** Ask the owner before seeding (a seed resets the
+   test logins): one Everyone event with sign-ups on in `uat-rep-club`, its address row and one coming sign-up
+   (`scripts/seed-club-fixture.mjs`). Then `check:layout --changed` on those screens only (never a whole-product sweep on the dev server).
+8. **One walk** for Session 4 ("Closing each build session" below), as a checkable Artifact with the next free § number. Cover: the help's
+   Events article and its new topics; Roles explained; the invite sentence for a league admin and for a registrar; the platform admin's
+   Policy notice page (it shows the combined notice, "Send by" reads "The day it takes effect", and the email's words); the upcoming policy
+   pages at their own address (the events paragraphs, §9's sign-up line, §13); and a plan without Events reading none of it.
+   Exact logins with password `UATPassword2026!`.
+9. **Not this session's, carry forward:** the house league "Publish schedule" help sentence about the public season row (another session holds
+   `lib/help-content/house-league.tsx`: "A club event shown to Everyone and listed on this season also appears on the season's public
+   schedule, as a Club event row among the games by its time.", behind `eventsOpen()`); a coaches' help line for the read-only "Club event"
+   row; Terms §18 and Ontario's amendment rule before the first individual pays (`/plan`); walk §599's one call; the offline-copy question.
+10. **Records and commit:** the plan's Session 4 block gains the hash and the walk; the board line (`OWNER_BRIEF_PROJECTS.json`, Board
+    Ready; another session holds it, so stage only your hunk); the prompts index row if it lists this prompt. **Commit at the owner's yes**,
+    explicit paths through a private index for every shared file (the two policy files, `club-photos-switch.ts`, `club-photos-guard.test.ts`,
+    `CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md`, the board, `MANUAL_PROD_STEPS.json`). Type-check a clean checkout of the commit. Hand back the
+    hash, the walk number, and what the release must do (`/release`): the photos release order, re-dated to the promote day, then the
+    three checks on 569's `MANUAL_PROD_STEPS.json` entry (the recount before the promote, the notice that day, the clean-up the day after).
 
 ## Standing rules
 

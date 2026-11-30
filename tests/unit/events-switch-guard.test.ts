@@ -11,11 +11,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { EVENTS_OPEN, eventsOpen, eventsOpenOnThisServer } from '../../lib/events-open.ts';
+import { EVENTS_OPEN, EVENTS_POLICY_VERSION, eventsOpen, eventsOpenOnThisServer, eventsPolicyDayPassed } from '../../lib/events-open.ts';
+import { PHOTO_POLICY_VERSION } from '../../lib/club-photos-switch.ts';
 import { PLAN_CONFIG } from '../../lib/plan-config.ts';
 import { hasModuleEntitlement, planCarriesModule, type EntitlementOrg } from '../../lib/module-entitlements.ts';
 import { opensEvents } from '../../lib/club-events-place.ts';
-import { MEMBER_PROGRAMS, whatTheyCanOpen } from '../../lib/member-access.ts';
+import { MEMBER_PROGRAMS, roleOpensSentence, whatTheyCanOpen } from '../../lib/member-access.ts';
 import { organizationShutdownAreas, shortOrganizationShutdownAreas } from '../../lib/billing-cancellation-policy.ts';
 import { heldHelpSectionIds } from '../../lib/help-content/held.ts';
 import type { OrgPlan } from '../../lib/types.ts';
@@ -56,6 +57,27 @@ describe('the Events hold is one constant, off until Part 3, and "dev" means nex
   });
 });
 
+describe('Events opens by itself on the day the policy version that describes it takes effect (zero days, owner 2026-11-30)', () => {
+  it('names the same version as the photo switch (one release, one version), so the release moves both in one commit', () => {
+    assert.ok(EVENTS_POLICY_VERSION, 'a date, never null once Part 3 ships');
+    assert.equal(EVENTS_POLICY_VERSION, PHOTO_POLICY_VERSION, 'the photo guard proves that date is a registered version of all three');
+  });
+  it('closed before the effective day, open on it', () => {
+    assert.equal(eventsPolicyDayPassed('2027-01-10', '2027-01-11'), false);
+    assert.equal(eventsPolicyDayPassed('2027-01-11', '2027-01-11'), true, 'the notice says "Clubs can use both from {date}"');
+    assert.equal(eventsPolicyDayPassed('2027-01-12', '2027-01-11'), true);
+    assert.equal(eventsPolicyDayPassed('2099-01-01', null), false, 'null keeps it closed');
+  });
+  it('the one question asks the date, on the club’s Toronto day', () => {
+    assert.match(code('lib/events-open.ts'), /\|\| eventsPolicyDayPassed\(\)/);
+    assert.match(code('lib/events-open.ts'), /today: string = tournamentToday\(\)/);
+  });
+  it('the file’s one import is the import-free timezone module (client components load it)', () => {
+    assert.deepEqual(code('lib/events-open.ts').match(/^\s*import\s.*$/gm)?.map(l => l.trim()), ["import { tournamentToday } from './timezone.ts';"]);
+    assert.doesNotMatch(code('lib/timezone.ts'), /^\s*import\s/m);
+  });
+});
+
 describe('while held, no customer can reach Events', { skip: EVENTS_OPEN || eventsOpen() || undefined }, () => {
   it('no plan carries module_events, though the plans list it (no new price, band or key)', () => {
     assert.ok(CLUB_PLANS.every(p => PLAN_CONFIG[p].moduleEntitlements.includes('module_events')), 'League Plus and both Club bands list it');
@@ -88,6 +110,9 @@ describe('while held, no customer can reach Events', { skip: EVENTS_OPEN || even
       assert.ok(!whatTheyCanOpen({ role: 'owner', capabilities: null }, orgOn(p)).some(r => r.module === 'module_events'), p);
       assert.ok(!organizationShutdownAreas(PLAN_CONFIG[p]).some(a => /^Events/.test(a)), p);
       assert.ok(!shortOrganizationShutdownAreas(PLAN_CONFIG[p]).includes('Events'), p);
+    }
+    for (const role of ['league_admin', 'league_registrar']) {
+      assert.doesNotMatch(roleOpensSentence(role), /event/i, `${role}: the invite sentence names Events only once it is open`);
     }
     assert.ok(heldHelpSectionIds().includes('club-events'));
     assert.match(read('lib/help-content/org.tsx'), /id: 'club-events',/, 'the held id is the real id of the article');

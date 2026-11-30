@@ -5,7 +5,7 @@ import { isUndeliverableAddress } from './email-undeliverable';
 import { getBootstrapAdminEmails } from './platform-auth';
 import { legalToday } from './legal-documents';
 import {
-  noticeNewUse, noticeStillSendable, policyNoticeEmail, policyNoticeFor, policyNoticeSubject, POLICY_NOTICE_REPLY_TO,
+  noticeIsLate, noticeNewUse, policyNoticeEmail, policyNoticeFor, policyNoticeSubject, POLICY_NOTICE_REPLY_TO,
   sendByDate, STALE_CLAIM_MS, stillOwed, type PolicyNotice,
 } from './policy-notice-words';
 
@@ -20,8 +20,8 @@ import {
  *     `STALE_CLAIM_MS` under the same once-only key (the mail service remembers it 24 hours). A second press sends nobody twice.
  *   · PACED: one email at a time, at least SEND_GAP_MS apart, inside a BUDGET per request (server functions end at about 30
  *     seconds, the `two-step-grace-emails.ts` reasoning). The page presses again by itself until nobody is left.
- *   · REFUSED once fewer than 30 days remain before the date (owner ruling 2026-11-27: the fix is to move the upcoming version
- *     later, which is a new notice), and when no approved words cover the texts it announces (`noticeNewUse`).
+ *   · WHEN: from the day the versions are registered until `POLICY_NOTICE_LATE_DAYS` after their date (owner 2026-11-30),
+ *     after which there is no notice to send. Refused when no approved words cover the texts it announces (`noticeNewUse`).
  */
 
 const SEND_GAP_MS = 600;
@@ -39,7 +39,8 @@ export interface PolicyNoticeStatus {
   sendBy: string | null;
   /** Approved words cover what it announces (`noticeNewUse`). */
   hasWords: boolean;
-  sendable: boolean;
+  /** The versions' own day has passed. */
+  late: boolean;
   /** Account holders this notice reaches, and how many of them it has reached. */
   total: number;
   sent: number;
@@ -67,14 +68,14 @@ async function audience(notice: PolicyNotice): Promise<AudienceRow[]> {
 function statusOf(notice: PolicyNotice, today: string, rows: AudienceRow[], now: number, extraSent = 0): PolicyNoticeStatus {
   const sent = rows.filter(r => r.sent_at).length + extraSent;
   return {
-    notice, subject: policyNoticeSubject(notice), sendBy: sendByDate(notice.effectiveOn), hasWords: noticeNewUse(notice) !== null,
-    sendable: noticeStillSendable(notice, today), total: rows.length, sent,
+    notice, subject: policyNoticeSubject(notice, today), sendBy: sendByDate(notice.effectiveOn), hasWords: noticeNewUse(notice) !== null,
+    late: noticeIsLate(notice, today), total: rows.length, sent,
     remaining: Math.max(0, rows.filter(r => stillOwed(r, now)).length - extraSent),
   };
 }
 
 const NO_NOTICE: PolicyNoticeStatus = {
-  notice: null, subject: null, sendBy: null, hasWords: false, sendable: false, total: 0, sent: 0, remaining: 0,
+  notice: null, subject: null, sendBy: null, hasWords: false, late: false, total: 0, sent: 0, remaining: 0,
 };
 
 export async function policyNoticeStatus(today: string = legalToday(), now: number = Date.now()): Promise<PolicyNoticeStatus> {
@@ -110,7 +111,7 @@ async function giveBack(notice: PolicyNotice, userId: string): Promise<void> {
   if (error) console.error('[policy notice] claim not given back', error.message);
 }
 
-export type PolicyNoticeRefusal = 'no_notice' | 'too_late' | 'no_words' | 'no_mail_key';
+export type PolicyNoticeRefusal = 'no_notice' | 'no_words' | 'no_mail_key';
 export type PolicyNoticeSendResult =
   | { ok: false; reason: PolicyNoticeRefusal }
   | { ok: true; sentNow: number; failedNow: number; status: PolicyNoticeStatus };
@@ -121,8 +122,7 @@ export async function sendPolicyNotice(opts: { askedBy: string; origin: string; 
   const stopAt = opts.stopAt ?? Date.now() + POLICY_NOTICE_BUDGET_MS;
   const notice = policyNoticeFor(today);
   if (!notice) return { ok: false, reason: 'no_notice' };
-  if (!noticeStillSendable(notice, today)) return { ok: false, reason: 'too_late' };
-  const mail = policyNoticeEmail(notice, opts.origin);
+  const mail = policyNoticeEmail(notice, opts.origin, today);
   if (!mail) return { ok: false, reason: 'no_words' };
   // No mail key (a local machine): nothing can go, so nothing is claimed and nothing reads as sent.
   if (!process.env.RESEND_API_KEY) return { ok: false, reason: 'no_mail_key' };

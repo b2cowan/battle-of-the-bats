@@ -11,7 +11,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROLE_DEFAULTS, ALL_CAPABILITY_KEYS } from '../../lib/roles.ts';
 import { opensEvents } from '../../lib/club-events-place.ts';
-import { whatTheyCanOpen } from '../../lib/member-access.ts';
+import { roleOpensSentence, whatTheyCanOpen } from '../../lib/member-access.ts';
 import { PLAN_CONFIG } from '../../lib/plan-config.ts';
 import { shortOrganizationShutdownAreas } from '../../lib/billing-cancellation-policy.ts';
 import { clubPlaceAt, clubSheetGroups, eventsEventId, litClubPlace } from '../../lib/admin-kit-nav.ts';
@@ -229,5 +229,17 @@ describe('the walls the rulings put round Events (asks 4, 9, 10, 14; /legal)', (
     assert.match(win, /<TimeInput /);
     assert.equal(W.window.aboutHint, 'Don’t write a child’s name or health details here.');
     assert.equal(W.window.addGo, 'Add event');
+  });
+});
+
+describe('Part 3 Session 4 step 3: the invite sentence names Events for the two roles that open it by default', () => {
+  it("the league admin and the registrar are told they open the club's events; every plan with house league carries Events", () => {
+    for (const role of ['league_admin', 'league_registrar'] as const) {
+      assert.ok(ROLE_DEFAULTS[role].has('module_events'), role);
+      assert.match(roleOpensSentence(role), /the club's events/, role);
+    }
+    for (const plan of Object.values(PLAN_CONFIG)) {
+      if (plan.moduleEntitlements.includes('module_house_league')) assert.ok(plan.moduleEntitlements.includes('module_events'), JSON.stringify(plan.moduleEntitlements));
+    }
   });
 });
