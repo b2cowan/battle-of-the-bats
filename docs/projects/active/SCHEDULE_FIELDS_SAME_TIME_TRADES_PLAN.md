@@ -2583,7 +2583,7 @@ by id (every caller passes an id read under the club). **Still open:** the club'
 offer that moves money on a team with no money-access coach (an owner call on Ask 3 A's consequence — today nobody, and it
 lapses). Tests 326/326; typecheck clean.
 
-#### Session 5D — what was built (2026-11-30, on dev; commit at the owner's word)
+#### Session 5D — what was built (2026-11-30; committed `0f7177e64` at the owner's word, after `/review`)
 
 Built to the drawing's tab 7 (no new surface needed drawing). **What the club sees:**
 - **Tools › Coach trades…**: the second switch "Coaches can give practices and make uneven trades" (off everywhere, Ask 8 A), saved
