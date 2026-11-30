@@ -29377,6 +29377,8 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Walks:** A the club turns trades on (6) · B a coach sees only their own team's reasons (5) · C an every-week offer (5) · D the answer and the accept (7) · E what the club sees (6) · F trades turned off with an offer open (10) · G an admin kept out of Rep Teams (1).
 
 **Left out:** emails (bell and push only here); Decline, Withdraw, a lapse, an offer ended by a club change and a weekly accept refused for one week (the unit tests and `tests/sql/coach-trades-fixture.sql`, 8/8 on dev, hold each); the families' "practice moved" message (no family on these teams is set up for it); the layout check (not run, owner 2026-11-29: its coach sign-in has no club schedule and it never opens the Coach trades window). The club scheduler's help article is owed (its file carries another session's unfinished work).
+
+**✅ PASSED 2026-11-30, 40 of 40** (owner paste-back; A 6/6, B 5/5, C 5/5, D 7/7, E 6/6, F 10/10, G 1/1; no notes came back). Session 4E, noted above as awaiting its commit, was committed `d7388e3e4` 2026-11-30. The "Left out" items above stay unwalked, and the walk's data holds too few times to show the long pick list.
 <!-- /§597 -->
 
 ## §598 · Scheduling end to end · Stage 5 · Moving a game — **a game's window lists its division's open game times under Where: straight away in Give it a new date, behind "See U10's open times" in the pencil's form and Add game, and by itself when a save is refused; times when both teams are free come first, a picked row fills the date, times and place, Put it back on and Schedule health's door land on the form with the list, and a booking made by hand no longer counts as open time**

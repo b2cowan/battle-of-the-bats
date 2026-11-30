@@ -1490,7 +1490,7 @@ lettering, index-coverage and dot-join gates (other sessions' files) — say so,
 
 ### Stage 4 — Like-for-like swaps between coaches (T1, T4–T7, T9)
 Migration first. No money moves.
-- [ ] Drawing: the coach seeing the schedule's other teams (T4), proposing, the other coach answering, the club's one
+- [x] Drawing: the coach seeing the schedule's other teams (T4), proposing, the other coach answering, the club's one
       notice, the per-schedule switch (T7). Phone first: it lives in the coaches portal. **Drawn 2026-11-28 (Session 4A):**
       https://claude.ai/artifact/WybPavKnAkEzyn56YnC6h4, source `SCHEDULE_COACH_TRADES_DRAWINGS.html`; results under the
       build prompt ("Session 4A — what was drawn"). **All 13 asks ruled 2026-11-28 as recommended** (owner: "go with
@@ -2156,6 +2156,8 @@ possessive tests pass (316); the whole suite's four failures are other sessions'
 check flags lines outside this work.
 
 **Release condition (unchanged): 4C and 4D go to production together, after database change 567 (run the EDITED file).**
+
+**Walk §597 PASSED 2026-11-30, 40 of 40** (owner paste-back, no notes). What it left out is listed in its ledger entry.
 
 ### Stage 4 follow-up — the pick list when many teams could trade
 
