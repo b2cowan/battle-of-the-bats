@@ -237,6 +237,29 @@ const handBackUnasked: Resolver = async rows => {
   return out;
 };
 
+/** The club owes a team after a coach's give or uneven trade (Club schedules Stage 5, Session 5D; to the club's money
+ *  people) — waits while its request is accepted and unpaid; settles when the payment is recorded or the request reversed. */
+const tradeOwed: Resolver = async rows => {
+  const out = new Map<string, Verdict>();
+  const ids = uniq(rows.map(r => meta(r, 'requestId')));
+  if (!ids.length) return out;
+  type Q = { id: string; status: string; reviewed_by: string | null; reviewed_at: string | null; reversed_by: string | null; reversed_at: string | null };
+  const reqs = new Map((await rowsIn<Q>('rep_team_payment_requests', 'id, status, reviewed_by, reviewed_at, reversed_by, reversed_at', 'id', ids)).map(q => [q.id, q]));
+  for (const r of rows) {
+    const id = meta(r, 'requestId');
+    if (!id) continue;
+    const q = reqs.get(id);
+    if (!q) { out.set(r.id, said(W.tradeOwedGone, { link: null })); continue; }
+    if (requestWaitsOnClub(q.status)) { out.set(r.id, 'waiting'); continue; }
+    if (q.status === 'reversed') out.set(r.id, { by: q.reversed_by, at: q.reversed_at, words: (who, you) => ({ outcome: W.reversed(who, you) }) });
+    // Never raised by this path, but a turned-down request is not a paid one (/review 5D).
+    else if (q.status === 'denied') out.set(r.id, { by: q.reviewed_by, at: q.reviewed_at, words: (who, you) => ({ outcome: W.declined(who, you) }) });
+    // Recorded paid (`approved`), or taken off what the team owes (`credited`): the club is square with the team.
+    else out.set(r.id, { by: q.reviewed_by, at: q.reviewed_at, words: (who, you) => ({ outcome: W.tradeOwedPaid(who, you) }) });
+  }
+  return out;
+};
+
 /** Coach filed a payment request — waits while the club hasn't decided it. A withdrawn request is deleted. */
 const requestFiled: Resolver = async rows => {
   const out = new Map<string, Verdict>();
@@ -915,6 +938,7 @@ export const NEEDS_ATTENTION_END: Record<NeedsAttentionKind, Resolver> = {
   team_request_holding_payout: holdingPayout,
   club_schedule_review: scheduleReview,
   club_schedule_trade_offered: tradeOffered,
+  club_schedule_trade_owed: tradeOwed,
   team_move_requested: teamMove,
   assistant_coach_approval_requested: assistantApproval,
   team_coach_payment_reminder: paymentReminder,

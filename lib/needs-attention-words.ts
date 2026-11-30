@@ -48,11 +48,15 @@ export const SETTLED_WORDS = {
   tradeEnded: {
     lapsed: 'The offer ended unanswered',
     club_changed: 'The offer ended: a practice in it changed',
-    switched_off: 'The offer ended: the club turned trades off',
+    // Session 5D: either switch — the like-for-like one, or gives and uneven trades.
+    switched_off: 'The offer ended: the club turned this kind of offer off',
     // Stage 5 (mig 574): billed, or a practice's price changed, while it waited (Ask 7 A). Working words for 5C.
     repriced: 'The offer ended: what a practice in it costs changed',
   } satisfies Record<TradeEndReason, string> as Record<string, string>,
   tradeGone: 'This offer is no longer open.',
+  // The club owes a team after a coach's give or uneven trade (club_schedule_trade_owed, Stage 5, Session 5D).
+  tradeOwedPaid: (who: string | null, you: boolean) => (you ? 'You recorded paying it' : who ? `Recorded paid by ${who}` : 'Recorded paid'),
+  tradeOwedGone: 'The club’s record of this request is gone.',
 
   // Coach filed a payment request (team_request_filed)
   approved: (who: string | null, you: boolean) => did('approved', 'Approved', who, you),

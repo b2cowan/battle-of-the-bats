@@ -214,7 +214,8 @@ describe('families (Ask 8 A) and the one bell (Session 4C’s decision)', () => 
 describe('the security page (the /legal wording, shipped with the pick list)', () => {
   it('says what a coach sees where the club turns trades on', () => {
     const coach = SECURITY_ROLES_ROWS.find(r => r[0] === 'Coach')![1];
-    assert.equal(coach, "Their own team in the Coaches Portal. Where the club turns on practice trades, the team, day, time and field of other teams' practices, and nothing else club-wide");
+    // Stage 5, Session 5D: the /legal wording with gives and uneven trades (a coach with money access sees their own bill).
+    assert.equal(coach, "Their own team in the Coaches Portal. Where the club turns on practice trades, the team, day, time and field of other teams' practices (and, for a coach who sees their team's money, what taking one would change on their own bill), and nothing else club-wide");
   });
 });
 

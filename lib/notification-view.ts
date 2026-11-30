@@ -81,6 +81,9 @@ export const EVENT_ICONS: Record<string, string> = {
   club_schedule_trade_declined:      '🔁',
   club_schedule_trade_withdrawn:     '🔁',
   club_schedule_trade_ended:         '⏳',
+  // Stage 5, Session 5D: the club owes a team after a give (a payment back, as a hand-back's ask); an offer nobody can answer.
+  club_schedule_trade_owed:          '💸',
+  club_schedule_trade_needs_money:   '🔁',
   // ⚠ This map is Record<string, …>, so TypeScript does NOT enforce a key per event type the
   // way the three maps in lib/notification-labels.ts do — a new event type falls back to the
   // generic bell instead of failing the build. Add here whenever one is added there.

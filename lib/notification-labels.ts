@@ -109,6 +109,8 @@ export const NOTIFICATION_EVENT_LABELS: Record<NotificationEventType, string> = 
   club_schedule_trade_declined:      'A trade offer was declined',
   club_schedule_trade_withdrawn:     'A trade offer was withdrawn',
   club_schedule_trade_ended:         'A trade offer ended',
+  club_schedule_trade_owed:          'The club owes a team for a practice it gave',
+  club_schedule_trade_needs_money:   'An offer waits for someone who can change your team’s money',
   // Free coach header parity (2026-10-13) — a free coach's own notices (TEAM_COACH_EVENTS below).
   team_coach_registered:             'Your team’s registration',
   team_coach_accepted:               'Your team was accepted',
@@ -194,7 +196,7 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   club_schedule_reply:               'A team answered a schedule you sent for review.',
   club_schedule_handed_back:         'A team handed back a practice from a schedule you built: the time is open for another team.',
   club_schedule_taken_back:          'A team took back practices it had handed back on a schedule you built: the time is the team’s again.',
-  club_schedule_traded:              'Two teams’ coaches traded practices on one of the club’s schedules: both teams’ practices moved. Nothing either team owes changes.',
+  club_schedule_traded:              'Two teams’ coaches traded practices, or one gave the other a practice, on one of the club’s schedules. Where the club billed the time and the practices weren’t alike, both bills changed.',
   club_hand_back_asked:              'A team asks to hand back club practices with money back. The practices stay the team’s until someone who holds the club’s Accounting answers.',
   club_hand_back_withdrawn:          'A team withdrew a hand-back ask nobody had answered: its practices stay the team’s.',
   club_hand_back_answered:           'Your club accepted or declined your hand-back: what it did to what your team owes, or why it said no.',
@@ -206,7 +208,9 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   club_schedule_trade_accepted:      'A trade or a practice offered between your team and another was accepted: the practices moved, and where the club billed the time, both bills changed.',
   club_schedule_trade_declined:      'The team you offered a trade to declined it. Your practices stay as they are.',
   club_schedule_trade_withdrawn:     'The team that offered yours a trade withdrew it. Nothing changes.',
-  club_schedule_trade_ended:         'An offer ended before it was accepted: it wasn’t answered in time, a practice in it changed or its price did, or the club turned trades off.',
+  club_schedule_trade_ended:         'An offer ended before it was accepted: it wasn’t answered in time, a practice in it changed or its price did, or the club turned that kind of offer off.',
+  club_schedule_trade_owed:          'A team gave away, or traded down, practices it had already paid for, so the club owes it the difference. Record paying it from the request.',
+  club_schedule_trade_needs_money:   'Another team sent yours an offer that would change what your team owes, and no coach on your team can change both its schedule and its money, so nobody can see or answer it.',
   team_coach_registered:             'Your team’s registration reached a tournament’s organizer, or went on its waitlist.',
   team_coach_accepted:               'A tournament’s organizer accepted your team.',
   team_coach_declined:               'A tournament’s organizer declined your team.',
@@ -267,7 +271,8 @@ export const NOTIFICATION_SECTIONS: NotificationSection[] = [
     label: 'Accounting',
     module: 'module_accounting',
     // Stage 11d: a hand-back's ask is a payment request the money movers answer (the builders hear it too).
-    eventTypes: ['team_money_sent', 'team_request_filed', 'team_request_holding_payout', 'club_hand_back_asked', 'club_hand_back_withdrawn'],
+    // Club schedules Stage 5, Session 5D: a coach's give or uneven trade left the club owing a team (`club_schedule_trade_owed`).
+    eventTypes: ['team_money_sent', 'team_request_filed', 'team_request_holding_payout', 'club_hand_back_asked', 'club_hand_back_withdrawn', 'club_schedule_trade_owed'],
   },
   // Club Tier Stage 5c (Ask 28): the person who passed a family's payment to a coach hears a "never arrived" — only ever
   // someone who could open Families (it is sent to the sender alone).
@@ -395,6 +400,10 @@ export const PUSH_DEFAULT_ON_EVENTS: ReadonlySet<NotificationEventType> = new Se
   'club_schedule_trade_declined',
   'club_schedule_trade_withdrawn',
   'club_schedule_trade_ended',
+  // Stage 5, Session 5D: the club owes a team after a give (rare; the money people record it), and an offer nobody on the
+  // team may answer (rare, and it lapses on a date).
+  'club_schedule_trade_owed',
+  'club_schedule_trade_needs_money',
 ]);
 
 /**
@@ -529,6 +538,10 @@ export const NOTIFICATION_CATEGORY = {
   club_schedule_trade_declined:       'know',
   club_schedule_trade_withdrawn:      'know',
   club_schedule_trade_ended:          'know',
+  // Stage 5, Session 5D: the club owes a team — waits on the money people recording the payment. The head coach's notice
+  // that nobody on the team may answer an offer is news: they can't answer it, so nothing of theirs is waited on.
+  club_schedule_trade_owed:           'act',
+  club_schedule_trade_needs_money:    'know',
   club_money_received:                'know',
   club_money_undone:                  'know',
   club_request_approved:              'know',

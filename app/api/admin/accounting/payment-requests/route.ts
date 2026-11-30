@@ -9,6 +9,8 @@ import { clubRequests } from '@/lib/club-money-reads';
 import { tournamentToday } from '@/lib/timezone';
 import { requestAskedAmount, requestWaitsOnClub, sumMoney } from '@/lib/club-money-figures';
 import { asksForRequests } from '@/lib/club-hand-back';
+import { tradesForRequests } from '@/lib/club-schedule-trade-coach';
+import type { RequestTrade } from '@/lib/club-schedule-trade-words';
 
 /**
  * GET /api/admin/accounting/payment-requests?orgSlug=&teamId= — Accounting › Payment requests
@@ -38,11 +40,17 @@ export const GET = withObservability(async (req: Request) => {
   const canMove = canMoveClubMoney(ctx, ctx.org);
   // Stage 11d: a hand-back's request carries its ask — its live figure while it waits (a Sunday that started left it,
   // Ask 7), and the Answer window's door.
-  const asks = await asksForRequests(ctx.org.id, rawRows.map(x => ({ id: x.id, club_hand_back_id: x.clubHandBackId })));
+  // Club schedules Stage 5, Session 5D: a coach give's or uneven trade's request carries its trade (the window's title,
+  // For and Agreed by). A failed read costs those lines, never the list.
+  const [asks, trades] = await Promise.all([
+    asksForRequests(ctx.org.id, rawRows.map(x => ({ id: x.id, club_hand_back_id: x.clubHandBackId }))),
+    tradesForRequests(ctx.org.id, rawRows).catch(e => { console.error('[payment-requests] the trades behind requests could not be read:', e); return new Map<string, RequestTrade>(); }),
+  ]);
   const rows = rawRows.map(x => {
     const ask = asks.get(x.id) ?? null;
     return {
       ...x,
+      trade: trades.get(x.id) ?? null,
       amount: requestAskedAmount(x.amount, ask),
       handBack: ask ? { id: ask.id, state: ask.state, scheduleName: ask.scheduleName, count: ask.count, first: ask.first, last: ask.last, weekday: ask.weekday, closedAt: ask.closedAt, late: !!ask.lateFor } : null,
       lockedIn: x.status === 'approved' ? lockedIn(x.paidOn, setting, canMove) : null,

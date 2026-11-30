@@ -503,7 +503,8 @@ describe('every money notification ships WITH its event (S3A-02, Ask 5c)', () =>
   it('the club\'s three (and Stage 11d\'s two hand-back asks) sit in the Accounting row; the coach\'s five (and the two answers) in "Your club"', () => {
     const acct = NOTIFICATION_SECTIONS.find(s => s.label === 'Accounting')!;
     assert.equal(acct.module, 'module_accounting');
-    assert.deepEqual(acct.eventTypes, ['team_money_sent', 'team_request_filed', 'team_request_holding_payout', 'club_hand_back_asked', 'club_hand_back_withdrawn']);
+    // Club schedules Stage 5, Session 5D: and a coach's give that left the club owing a team.
+    assert.deepEqual(acct.eventTypes, ['team_money_sent', 'team_request_filed', 'team_request_holding_payout', 'club_hand_back_asked', 'club_hand_back_withdrawn', 'club_schedule_trade_owed']);
     const client = readCode('app/(consumer)/account/notifications/AccountNotificationsClient.tsx');
     assert.match(client, /const CLUB_MONEY_EVENTS: NotificationEventType\[\] = \[\s*'club_money_received', 'club_money_undone', 'club_request_approved', 'club_request_declined', 'club_request_reversed',\s*\];/);
     assert.match(client, /const CLUB_HAND_BACK_EVENTS: NotificationEventType\[\] = \['club_hand_back_answered', 'club_hand_back_lapsed', 'club_hand_back_unasked'\];/);

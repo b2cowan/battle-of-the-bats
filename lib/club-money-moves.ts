@@ -320,7 +320,8 @@ export async function clubApproveRequest(ctx: AuthContextWithRole, p: {
     rereadRequest(c.row.id),
   ]);
   // Needs attention clears itself (owner 2026-10-16): the request — and a payout it was holding — leave Needs attention.
-  await clearSettled({ orgIds: [ctx.org.id], kinds: ['team_request_filed', 'team_request_holding_payout'] });
+  // Club schedules Stage 5, Session 5D: and the money people's "the club owes {team}" after a coach's give.
+  await clearSettled({ orgIds: [ctx.org.id], kinds: ['team_request_filed', 'team_request_holding_payout', 'club_schedule_trade_owed'] });
   return { ok: true, request: request! };
 }
 

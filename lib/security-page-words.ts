@@ -131,7 +131,9 @@ export const SECURITY_ROLES_ROWS = [
   // Club schedules Stage 4 (the /legal finding on the trades drawing, 2026-11-28): T4 lets a coach see other teams' practice
   // times where the club turns trades on, so the row says so — shipped with the pick list (Session 4C). It names the TEAM:
   // the pick list shows whose each time is (T4; the /legal recheck of the built words, 2026-11-29).
-  ['Coach', "Their own team in the Coaches Portal. Where the club turns on practice trades, the team, day, time and field of other teams' practices, and nothing else club-wide"],
+  // Club schedules Stage 5, Session 5D (/legal on the Stage 5 drawing, Ask 1 B): with gives and uneven trades a coach who
+  // sees the team's money also sees what taking another team's practice would change on their OWN bill — the row says so.
+  ['Coach', "Their own team in the Coaches Portal. Where the club turns on practice trades, the team, day, time and field of other teams' practices (and, for a coach who sees their team's money, what taking one would change on their own bill), and nothing else club-wide"],
 ] as const;
 export const SECURITY_CLUB_SEES =
   "**What the club sees of a team.** The club sees each of its teams' roster, schedule, results and cash on hand. A coach's lineups and private notes stay with the coach.";

@@ -6,6 +6,7 @@ import type { AppNotification } from '@/lib/types';
 import { bellFromRequest, bellReadFilter, type BellSource } from '@/lib/notification-bell-scope';
 import { NOTIFICATION_DELETE_MAX_IDS } from '@/lib/notification-view';
 import { clearSettledForReader, settledLines, type NoticeRow } from '@/lib/needs-attention';
+import { withoutMoneyFacts } from '@/lib/notification-money-facts';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -103,7 +104,8 @@ export const GET = withObservability(async (req: Request) => {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  const rows = data ?? [];
+  // A club's money in an opened notice is checked again at this read (Club schedules Stage 5, Session 5D; /legal).
+  const rows = await withoutMoneyFacts(data ?? [], user.id);
   // A settled Needs-attention notification says what happened (A2), read live from its record for this reader. Only a
   // CLEARED row can be settled — the pass above just cleared every settled one — so the rest (and the count call, whose
   // unread rows are never cleared) cost nothing here.

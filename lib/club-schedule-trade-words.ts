@@ -14,7 +14,7 @@
  */
 import { endSentence, formatTime, formatTimeRange, joinWithAnd, pluralize, possessive } from './utils';
 import { formatShortWeekdayDate, utcToZonedInputs } from './timezone';
-import { FACT_LABELS, factLine, factRow, noticeFacts, type NoticeFacts } from './notification-facts';
+import { FACT_LABELS, factLine, factRow, noticeFacts, type FactLine, type NoticeFacts } from './notification-facts';
 import { dayRange, shortDay } from './club-hand-back-words';
 import { fmt } from './coach-money-summary';
 import { weekdayOne, weekdayPlural } from './permit-words';
@@ -285,7 +285,8 @@ export function tradeRefusalWords(code: string, p: { team?: string | null; day?:
     case 'waiting_ask': case 'in_a_trade': case 'cant_trade': return 'One of these practices can’t trade right now.';
     // ⚖ Never "the club changed" (club_changed covers a coach's own edit too).
     case 'practice_changed': case 'not_as_sent': return 'One of these practices changed, so the offer has ended.';
-    case 'switched_off': return 'The club has turned trades off for this schedule.';
+    // Session 5D: either switch (the like-for-like one, or gives and uneven trades) — the refusal doesn't know which.
+    case 'switched_off': return 'The club has turned this kind of offer off for this schedule.';
     case 'lapsed': case 'started': return 'The first practice in it has already started, so the offer has ended.';
     case 'not_final': return 'The club is changing this schedule, so practices can’t trade right now.';
     case 'changed': return 'The schedule changed while you were deciding. Try again.';
@@ -355,9 +356,10 @@ export const TRADE_NOTICES = {
   declined: (askedTeam: string): NoticeWords => ({ title: `${askedTeam} declined your trade`, body: 'Your practices stay as they are.' }),
   withdrawn: (offeringTeam: string): NoticeWords => ({ title: `${offeringTeam} withdrew its trade offer`, body: 'Nothing changes.' }),
   /** ⚖ Never "the club changed one of the practices" (the ruling over the drawing). */
-  ended: (p: { reason: TradeEndReason; otherTeam: string; side: 'offered' | 'asked'; lapsesAt: string | null }): NoticeWords => ({
+  ended: (p: { reason: TradeEndReason; otherTeam: string; side: 'offered' | 'asked'; lapsesAt: string | null; kind?: TradeKind }): NoticeWords => ({
     title: p.side === 'offered' ? `Your trade offer to ${p.otherTeam} ended` : `${possessive(p.otherTeam)} trade offer ended`,
-    body: p.reason === 'switched_off' ? 'The club turned trades off for this schedule.'
+    // Session 5D: a give or an uneven offer is ended by the club's SECOND switch, which is not "trades".
+    body: p.reason === 'switched_off' ? (p.kind && p.kind !== 'like' ? 'The club turned off gives and uneven trades for this schedule.' : 'The club turned trades off for this schedule.')
       : p.reason === 'club_changed' ? 'One of the practices in it changed.'
       // Stage 5 (Ask 7 A): billed, or a practice's price changed, while it waited. T4: never whose bill, or what it was.
       : p.reason === 'repriced' ? (p.side === 'offered'
@@ -371,7 +373,11 @@ export const TRADE_NOTICES = {
    * same-time rules the trade breaks — the row left out when none breaks (owner 2026-11-29: the check a hand move uses).
    * ⚖ Never the coaches' note (/legal). Rows from the shared vocabulary (owner 2026-11-29), not the drawing's team labels.
    */
-  club: (f: TradeNoticeFacts & { offeredBy: string | null; acceptedBy: string | null; breakLines: readonly string[] }): NoticeWords => {
+  club: (f: TradeNoticeFacts & { offeredBy: string | null; acceptedBy: string | null; breakLines: readonly string[];
+    /** Stage 5 (Session 5D; drawing tab 7): the kind, whether money moved, each team's bill line (MONEY — sent only to the
+     *  club's money people, and dropped on read from anyone who no longer is) and each team now over or under its share. */
+    kind?: TradeKind; money?: boolean; billLines?: readonly FactLine[]; shareLines?: readonly FactLine[] }): NoticeWords => {
+    if (f.kind === 'give') return CLUB_GIVE_NOTICE(f);
     const weekly = f.cadence === 'weekly' && f.giveDays.length > 1;
     // The earlier of the two days first: a weekly trade starts from it, and one practice each names both when they differ.
     const [first, last] = [f.give.startsAt, f.take.startsAt].sort((a, b) => Date.parse(a) - Date.parse(b)).map(tradeDay);
@@ -380,17 +386,126 @@ export const TRADE_NOTICES = {
     const line = (team: string, to: TradeTime, from: TradeTime) => factLine(team, `${slotWhen(to, weekly)}${to.place ? `, ${to.place}` : ''}`, endSentence(`Was ${theirClock(from, weekly)}`));
     return {
       title: `${f.offeringTeam} and ${f.askedTeam} traded practices`,
-      body: `${f.scheduleName}: ${each}. Nothing either team owes changes.`,
+      // Stage 5: an uneven trade on a billed schedule changes what each team owes — the sentence only where it is true.
+      body: `${f.scheduleName}: ${each}.${f.money ? '' : ' Nothing either team owes changes.'}`,
       facts: noticeFacts([
         // The offering team now has the asked team's time, and the asked team the offering team's.
         factRow(FACT_LABELS.now, null, { list: { lines: [line(f.offeringTeam, f.take, f.give), line(f.askedTeam, f.give, f.take)], noun: { one: 'team', many: 'teams' }, stacked: true } }),
         factRow(FACT_LABELS.from, f.offeredBy ?? f.offeringTeam, { detail: f.offeredBy ? f.offeringTeam : null }),
         factRow(FACT_LABELS.answeredBy, f.acceptedBy ?? f.askedTeam, { detail: f.acceptedBy ? f.askedTeam : null }),
+        ...clubMoneyRows(f),
         factRow(FACT_LABELS.breaks, null, { list: { lines: [...f.breakLines], noun: { one: 'rule', many: 'rules' } } }),
       ]),
     };
   },
 } as const;
+
+/** The Bills (money people only, marked so the bell drops it from anyone who no longer is) and Shares rows. */
+function clubMoneyRows(f: { billLines?: readonly FactLine[]; shareLines?: readonly FactLine[] }) {
+  return [
+    factRow(FACT_LABELS.bills, null, { list: { lines: [...(f.billLines ?? [])], noun: { one: 'team', many: 'teams' }, stacked: true }, money: true }),
+    factRow(FACT_LABELS.shares, null, { list: { lines: [...(f.shareLines ?? [])], noun: { one: 'team', many: 'teams' }, stacked: true } }),
+  ];
+}
+
+/**
+ * A GIVE, AS THE CLUB HEARS OF IT (Session 5D; drawing tab 7, "The schedule builders' notice"): to the same people as a
+ * trade's. The team that has the time now and when, who offered and who took it (names only), each team's bill (money
+ * people only) and each team now over or under its share (T6: named, never blocked). ⚖ Never the coaches' note.
+ */
+function CLUB_GIVE_NOTICE(f: TradeNoticeFacts & { offeredBy: string | null; acceptedBy: string | null; breakLines: readonly string[];
+  billLines?: readonly FactLine[]; shareLines?: readonly FactLine[] }): NoticeWords {
+  const weekly = f.cadence === 'weekly' && f.giveDays.length > 1;
+  return {
+    title: `${f.offeringTeam} gave ${f.askedTeam} ${weekly ? 'practices' : 'a practice'}`,
+    body: endSentence(`${f.scheduleName}: ${weekly ? `${pluralize(f.giveDays.length, 'practice')}, from ${tradeDay(f.give.startsAt)}` : tradeDay(f.give.startsAt)}`),
+    facts: noticeFacts([
+      factRow(FACT_LABELS.now, null, { list: { lines: [factLine(f.askedTeam, `${slotWhen(f.give, weekly)}${f.give.place ? `, ${f.give.place}` : ''}`, weekly ? dayRange(f.giveDays) : null)], noun: { one: 'team', many: 'teams' }, stacked: true } }),
+      factRow(FACT_LABELS.from, f.offeredBy ?? f.offeringTeam, { detail: f.offeredBy ? f.offeringTeam : null }),
+      factRow(FACT_LABELS.answeredBy, f.acceptedBy ?? f.askedTeam, { detail: f.acceptedBy ? f.askedTeam : null }),
+      ...clubMoneyRows(f),
+      factRow(FACT_LABELS.breaks, null, { list: { lines: [...f.breakLines], noun: { one: 'rule', many: 'rules' } } }),
+    ]),
+  };
+}
+
+/** The club notice's lines (Session 5D), built from the step's own figures. Working words until 5E's pass. */
+export const CLUB_TRADE_NOTICE_LINES = {
+  /** "13U AAA · Billed $108.00 · due Feb 1" */
+  billed: (team: string, cents: number, dues: readonly string[]) =>
+    factLine(team, `Billed ${dollars(cents)}`, dues.length ? `due ${joinWithAnd([...new Set(dues)].sort().map(shortDay))}` : null),
+  /** "15U AAA · $108.00 off its bill" / "… · $60.00 off its bill · the club owes it the other $48.00" / "The club owes it $108.00". */
+  credited: (team: string, credited: number, toPay: number) =>
+    (credited > 0
+      ? factLine(team, `${dollars(credited)} off its bill`, toPay > 0 ? `the club owes it the other ${dollars(toPay)}` : null)
+      : factLine(team, `The club owes it ${dollars(toPay)}`)),
+  /** "13U AAA · 6 slots · 1 over its share" — the builder's own measure (Fair shares' over / short). No "of N": a share
+   *  counted in hours is no whole number of slots, so a denominator would be made up (/review 5D). */
+  share: (team: string, got: number, over: number, short: number) =>
+    factLine(team, pluralize(got, 'slot'), over > 0 ? `${over} over its share` : `${short} short of its share`),
+} as const;
+
+/**
+ * THE MONEY PEOPLE'S NOTICE (Session 5D; drawing tab 7, "When the giving team had paid"; Ask 4 A): the club now owes a team
+ * that had paid for time it gave or traded down. To the club's money people only (the people a hand-back ask reaches who can
+ * move the club's money). Needs attention until the payment is recorded. ⚖ Never the coaches' note.
+ * ⚖ The amount is in the Amount row only, never the title (/review 5D): a title goes by email and push and can't be taken
+ * back, and `/legal`'s MUST is that an amount is checked again when a notice is opened — the row is (`withoutMoneyFacts`).
+ */
+export const TRADE_OWED_NOTICE = (p: { kind: 'give' | 'uneven'; team: string; otherTeam: string; cents: number; first: TradeTime; weekly: boolean; days: readonly string[] }): NoticeWords => ({
+  title: `The club owes ${p.team} money`,
+  body: p.kind === 'give'
+    ? `They gave ${p.otherTeam} ${p.weekly && p.days.length > 1 ? 'practices' : 'a practice'} they had paid for.`
+    : `They traded practices with ${p.otherTeam} after paying for theirs.`,
+  facts: noticeFacts([
+    factRow(FACT_LABELS.team, p.team),
+    factRow(FACT_LABELS.amount, dollars(p.cents), { lead: true, money: true }),
+    factRow(FACT_LABELS.for, requestForWords(p.kind, p.otherTeam), { detail: p.weekly && p.days.length > 1 ? dayRange(p.days) : tradeDay(p.first.startsAt) }),
+  ], 'Open the request to record paying it.'),
+});
+
+/** A request a coach's give or uneven trade raised (Session 5D; `tradesForRequests`): the window's title, For and Agreed by. */
+export interface RequestTrade {
+  kind: 'give' | 'uneven';
+  /** The team on the trade's other side. */
+  otherTeam: string;
+  scheduleName: string;
+  /** The first practice the requesting team gave up, and every day it gave one. */
+  first: { startsAt: string; endsAt: string } | null;
+  days: string[];
+  /** The coach who offered and the coach who accepted (names only), and their two teams, offering first. */
+  agreedBy: [string | null, string | null];
+  agreedTeams: [string, string];
+  agreedAt: string | null;
+}
+
+/** The request window's words for a trade's request (drawing tab 7, "The request"). */
+export const REQUEST_TRADE_WORDS = {
+  /** "The club owes 15U AAA $108.00": the coach asked for nothing (the shipped title said they did). */
+  title: (teamName: string, amount: string) => `The club owes ${teamName} ${amount}`,
+  forDetail: (t: RequestTrade) => [
+    t.first ? (t.days.length > 1 ? `${tradeWeekdays(t.first.startsAt)}, ${tradeRange(t.first)}, ${dayRange(t.days)}` : tradeWhen(t.first)) : null,
+    t.scheduleName || null,
+  ].filter(Boolean).join(', '),
+  agreedLabel: 'Agreed by',
+  agreedBy: (t: RequestTrade) => joinWithAnd(t.agreedBy.map((n, i) => n ?? `A ${t.agreedTeams[i]} coach`)),
+  agreedDetail: (t: RequestTrade) => `${t.agreedTeams[0]} and ${t.agreedTeams[1]}${t.agreedAt ? `, ${onDay(t.agreedAt)}` : ''}`,
+} as const;
+
+/** The request's "For" (drawing tab 7): what the club owes the team for. */
+export const requestForWords = (kind: 'give' | 'uneven', otherTeam: string) =>
+  (kind === 'give' ? `A practice given to ${otherTeam}` : `A practice traded with ${otherTeam}`);
+
+/**
+ * THE OFFER NOBODY ON THE TEAM CAN ANSWER (Session 5D; owner ruling 2026-11-30, "yes, add it in 5D"). An offer that moves
+ * money reaches only a coach who may change both the team's schedule and its money (Ask 3 A); where the team has none, its
+ * head coach is told an offer is waiting — and nothing more: no amount, no due date, no note, no team's bill (/legal). It
+ * names only the offering team and the practice's day, and opens the team's schedule, never the offer.
+ */
+export const TRADE_NEEDS_MONEY_NOTICE = (p: { offeringTeam: string; scheduleName: string; firstStartsAt: string; give: boolean }): NoticeWords => ({
+  title: `${p.offeringTeam} sent your team ${p.give ? 'a practice offer' : 'a trade offer'}`,
+  body: `${p.scheduleName}: ${tradeDay(p.firstStartsAt)}. It would change what your team owes, so only a coach who can change both the team’s schedule and its money can see and answer it, and no coach on your team can do both.`,
+});
 
 // ── The club's side (Session 4D; drawing tab 5 B and C) ──────────────────────────────────────────────────────────────
 
@@ -409,10 +524,16 @@ export interface ClubTradeRow {
   at: string;
   by: string | null;
   lapsesAt: string | null;
+  /** Stage 5 (Session 5D): a give has no `take` side (`takeStartsAt` repeats the give's). */
+  kind: TradeKind;
+  /** MONEY (Session 5D; drawing tab 7's Moved / Would move): what the trade moves and which team pays; null = nothing.
+   *  Absent for a reader without the club's money access (the column isn't drawn). */
+  moved?: { cents: number; payer: string } | null;
 }
 
-/** "Coach trades…" (the trades route's GET): the switch and the two tables, across the schedule and its added time. */
-export interface ClubTradesView { on: boolean; made: ClubTradeRow[]; open: ClubTradeRow[] }
+/** "Coach trades…" (the trades route's GET): the two switches and the two tables, across the schedule and its added time.
+ *  `money`: the reader has the club's money access (the Moved column). */
+export interface ClubTradesView { on: boolean; gives: boolean; money: boolean; made: ClubTradeRow[]; open: ClubTradeRow[] }
 
 export const CLUB_TRADE_WORDS = {
   tool: 'Coach trades…',
@@ -424,7 +545,26 @@ export const CLUB_TRADE_WORDS = {
   },
   title: 'Coach trades',
   switchName: 'Coaches can trade practices',
-  switchHint: 'A coach can offer to trade a practice for another team’s practice of the same length and share of a field on this schedule. When that team’s coach accepts, both practices move, and the club is told each time.',
+  switchHint: 'A coach can offer to trade a practice for another team’s practice of the same length, share of a field and price on this schedule. When that team’s coach accepts, both practices move, and the club is told each time.',
+  // ── Stage 5, Session 5D (drawing tab 7): the second switch, off to start on every schedule (Ask 8 A) ──
+  givesName: 'Coaches can give practices and make uneven trades',
+  givesHint: 'A coach can give a practice to another team, or trade for one at a different price. Where the schedule is billed, both bills change when the other coach agrees. The club is told each time.',
+  givesOn: 'Gives and uneven trades are on for this schedule.',
+  givesOff: 'Gives and uneven trades are off for this schedule.',
+  givesOffTitle: 'Turn gives and uneven trades off?',
+  givesOffBody: (open: number) => (open
+    ? `${pluralize(open, 'open offer')} ${open === 1 ? 'ends' : 'end'}, and both teams’ coaches are told. Gives and trades already made stay.`
+    : 'Coaches can no longer give practices or make uneven trades on this schedule. Those already made stay.'),
+  givesOffKeep: 'Keep them on',
+  // ── The Moved / Would move column (money access only) ──
+  colMoved: 'Moved', colWouldMove: 'Would move',
+  movedNothing: 'Nothing',
+  movedPays: (team: string) => `${team} pays`,
+  movedCents: (cents: number) => dollars(cents),
+  /** "1 given" (made) / "1 offered" (open) for a give; "6 each" for a trade. */
+  practices: (r: ClubTradeRow, open: boolean) => (r.kind === 'give' ? `${r.count} ${open ? 'offered' : 'given'}` : `${r.count} each`),
+  /** A give's teams read as one handing to the other, made or open. */
+  giveTeams: (r: ClubTradeRow) => `${r.offeringTeam} to ${r.askedTeam}`,
   /** /ux: the switch is on before the schedule is final, when no coach can offer yet. */
   notFinal: 'Coaches can offer trades once this schedule is final.',
   made: 'Trades',
@@ -434,9 +574,12 @@ export const CLUB_TRADE_WORDS = {
   openTeams: (r: ClubTradeRow) => `${r.offeringTeam} to ${r.askedTeam}`,
   each: (n: number) => `${n} each`,
   /** "Sundays 9:00 a.m. for Saturdays 6:00 p.m." / "Tue, Jan 19 for Sun, Jan 24". */
-  which: (r: ClubTradeRow) => (r.cadence === 'weekly' && r.count > 1
-    ? `${tradeWeekdays(r.giveStartsAt)} ${tradeClock(r.giveStartsAt)} for ${tradeWeekdays(r.takeStartsAt)} ${tradeClock(r.takeStartsAt)}`
-    : TRADE_WORDS.oneHint(r.giveStartsAt, r.takeStartsAt)),
+  which: (r: ClubTradeRow) => (r.kind === 'give'
+    // A give has one side: "Tue, Jan 26" / "Tuesdays 6:00 p.m." (Session 5D).
+    ? (r.cadence === 'weekly' && r.count > 1 ? `${tradeWeekdays(r.giveStartsAt)} ${tradeClock(r.giveStartsAt)}` : tradeDay(r.giveStartsAt))
+    : r.cadence === 'weekly' && r.count > 1
+      ? `${tradeWeekdays(r.giveStartsAt)} ${tradeClock(r.giveStartsAt)} for ${tradeWeekdays(r.takeStartsAt)} ${tradeClock(r.takeStartsAt)}`
+      : TRADE_WORDS.oneHint(r.giveStartsAt, r.takeStartsAt)),
   day: (iso: string) => onDay(iso),
   agreedBy: (r: ClubTradeRow) => (r.by ? `${r.by}, ${r.askedTeam}` : r.askedTeam),
   ends: (iso: string) => `Ends ${tradeDay(iso)}, ${tradeClock(iso)}`,
@@ -459,6 +602,9 @@ export const CLUB_TRADE_WORDS = {
   slotTraded: 'Traded',
   /** "Traded with 11U AA on Nov 28; it was 11U AA's." */
   slotLine: (fromTeam: string, at: string) => `Traded with ${fromTeam} on ${onDay(at)}; it was ${possessive(fromTeam)}.`,
+  /** Session 5D: a give's slot — "Given" / "Given by 15U AAA on Jan 5; it was 15U AAA's." */
+  slotGiven: 'Given',
+  slotGivenLine: (fromTeam: string, at: string) => `Given by ${fromTeam} on ${onDay(at)}; it was ${possessive(fromTeam)}.`,
 } as const;
 
 /**

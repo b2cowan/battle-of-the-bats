@@ -856,7 +856,8 @@ export function schedulePricing(row: Pick<ScheduleRow, 'bill_price_mode'>, price
 }
 
 /** A traded slot: the team it was, and when the trade was accepted. */
-export interface TradedMark { fromTeamId: string; at: string }
+/** `given` (Club schedules Stage 5, Session 5D): the team it was gave it, rather than trading for another practice. */
+export interface TradedMark { fromTeamId: string; at: string; given?: boolean }
 
 export interface SlotView {
   id: string; key: string; venueId: string; facilityId: string | null;
@@ -1133,9 +1134,9 @@ async function houseLeagueSlots(orgId: string, slotIds: readonly string[]): Prom
 async function tradedSlots(orgId: string, scheduleId: string, stored: readonly Pick<StoredSlot, 'id' | 'teamIds'>[]): Promise<Map<string, TradedMark>> {
   const out = new Map<string, TradedMark>();
   if (!stored.length) return out;
-  type Row = { slot_id: string | null; side: 'offered' | 'asked'; team_id: string; club_schedule_trades: { offering_team_id: string; asked_team_id: string; closed_at: string | null } | null };
+  type Row = { slot_id: string | null; side: 'offered' | 'asked'; team_id: string; club_schedule_trades: { offering_team_id: string; asked_team_id: string; closed_at: string | null; kind: string | null } | null };
   const rows = await fetchAll<Row>((a, b) => supabaseAdmin.from('club_schedule_trade_slots')
-    .select('slot_id, side, team_id, club_schedule_trades!inner ( offering_team_id, asked_team_id, closed_at, state, schedule_id )')
+    .select('slot_id, side, team_id, club_schedule_trades!inner ( offering_team_id, asked_team_id, closed_at, state, schedule_id, kind )')
     .eq('org_id', orgId).eq('club_schedule_trades.schedule_id', scheduleId).eq('club_schedule_trades.state', 'accepted').order('id').range(a, b))
     .catch(e => { console.error('[club-schedule-server] the traded slots could not be read for the schedule page:', e); return [] as Row[]; });
   const holders = new Map(stored.map(s => [s.id, s.teamIds]));
@@ -1146,7 +1147,8 @@ async function tradedSlots(orgId: string, scheduleId: string, stored: readonly P
     const to = r.side === 'offered' ? t.asked_team_id : t.offering_team_id;
     if (!holders.get(r.slot_id)?.includes(to)) continue;
     const had = out.get(r.slot_id);
-    if (!had || t.closed_at > had.at) out.set(r.slot_id, { fromTeamId: r.team_id, at: t.closed_at });
+    // Stage 5, Session 5D: a give's one side is the giver's practice; the slot window says "Given by", not "Traded with".
+    if (!had || t.closed_at > had.at) out.set(r.slot_id, { fromTeamId: r.team_id, at: t.closed_at, ...(t.kind === 'give' ? { given: true } : {}) });
   }
   return out;
 }

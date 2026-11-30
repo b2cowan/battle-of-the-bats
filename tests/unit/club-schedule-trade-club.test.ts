@@ -94,7 +94,7 @@ describe('the window\'s words (tab 5 B and C)', () => {
     const row: ClubTradeRow = {
       tradeId: 't', offeringTeam: '13U AA', askedTeam: '11U AA', cadence: 'weekly', count: 9,
       giveStartsAt: at('2027-01-10', '09:00'), takeStartsAt: at('2027-01-16', '18:00'),
-      at: at('2026-11-28', '16:31'), by: 'Sam Patel', lapsesAt: null,
+      at: at('2026-11-28', '16:31'), by: 'Sam Patel', lapsesAt: null, kind: 'like',
     };
     assert.equal(W.madeTeams(row), '13U AA and 11U AA');
     assert.equal(W.which(row), 'Sundays 9:00 a.m. for Saturdays 6:00 p.m.');
@@ -137,7 +137,8 @@ describe('the code (read as source)', () => {
     assert.match(span(coach, 'familyScheduleIds'), /part_of_schedule_id/);
     assert.match(readCode('app/api/admin/schedules/route.ts'), /inheritCoachTrades\(\{ orgId, parentId: part\.parent\.row\.id, partId: saved\.id, actorUserId: r\.ctx\.user\.id \}\)/,
       'time added later takes the schedule\'s setting');
-    assert.match(span(coach, 'inheritCoachTrades'), /if \(await coachTradesOn\(p\.orgId, \[p\.parentId\]\)\)[\s\S]*setCoachTrades\(\{[^}]*scheduleId: p\.partId[^}]*on: true/);
+    // Stage 5, Session 5D: both switches, each taken from the schedule on its own.
+    assert.match(span(coach, 'inheritCoachTrades'), /const on = await coachTradesOn\(p\.orgId, \[p\.parentId\]\);[\s\S]*\[\[on\.trades, setCoachTrades\], \[on\.gives, setCoachGives\]\][\s\S]*scheduleId: p\.partId[^}]*on: true/);
   });
   it('the page reads On when any of its rows is on, so turning it off repairs a part that differs', () => {
     for (const fn of ['tradeHint', 'clubTradesView']) assert.match(span(coach, fn), /coachTradesOn\(orgId, ids\)/, fn);
@@ -151,7 +152,7 @@ describe('the code (read as source)', () => {
   });
   it('the accept tells the club after the coaches and the families, best-effort, with the rules it breaks', () => {
     const accept = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/trade/route.ts');
-    assert.match(accept, /await tellAccepted\([^)]*\);\s*[\s\S]{0,400}await tellClubOfTrade\(\{ org: r\.ctx\.org, tradeId, actorUserId: r\.ctx\.user\.id, breaks: out\.breaks \}\)/);
+    assert.match(accept, /await tellAccepted\([^)]*\);\s*[\s\S]{0,400}await tellClubOfTrade\(\{ org: r\.ctx\.org, tradeId, actorUserId: r\.ctx\.user\.id, breaks: out\.breaks, money: out\.money \}\)/);
     const tell = span(coach, 'tellClubOfTrade');
     assert.match(tell, /try \{[\s\S]*\} catch \(e\)/);
     assert.match(tell, /eventType: 'club_schedule_traded'/);
@@ -178,7 +179,7 @@ describe('the code (read as source)', () => {
     assert.match(win, /kind="form" levelKey="switch"/);
   });
   it('the window says when the switch is on before the schedule is final', () => {
-    assert.match(readCode('components/admin/kit/club/schedules/CoachTradesWindow.tsx'), /view\.on && !final && <p className=\{ck\.hint\}>\{W\.notFinal\}<\/p>/);
+    assert.match(readCode('components/admin/kit/club/schedules/CoachTradesWindow.tsx'), /\(view\.on \|\| view\.gives\) && !final && <p className=\{ck\.hint\}>\{W\.notFinal\}<\/p>/);
   });
   it('the traded slot\'s mark: an accepted trade, and the team it went to still holds the slot', () => {
     const read = span(readCode('lib/club-schedule-server.ts'), 'tradedSlots');

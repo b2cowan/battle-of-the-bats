@@ -75,6 +75,6 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   const out = await acceptTrade({ ...p, canMoney: r.canMoney });
   if (!out.ok) return refuse(refusalForReader(out.code, out.teamId, teamId), await refusedAccept(r.ctx.org.id, tradeId, r.ctx.user.id, out));
   await tellAccepted({ org: r.ctx.org, tradeId, actorUserId: r.ctx.user.id, moved: out.moved, given: out.given, giverFacts });
-  await tellClubOfTrade({ org: r.ctx.org, tradeId, actorUserId: r.ctx.user.id, breaks: out.breaks });
+  await tellClubOfTrade({ org: r.ctx.org, tradeId, actorUserId: r.ctx.user.id, breaks: out.breaks, money: out.money });
   return NextResponse.json({ ok: true, takenEventId: out.given.find(g => g.takenEventId)?.takenEventId ?? null });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/practice-offers/[tradeId]' });

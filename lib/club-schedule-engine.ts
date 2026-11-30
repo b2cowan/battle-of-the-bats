@@ -687,6 +687,9 @@ export interface TeamResult {
   /** The weekdays it plays most weeks (its "nights"), Monday first. */
   nights: number[];
   short: number;
+  /** How far past its share, in its own slots — `short` mirrored (Club schedules Stage 5, Session 5D: the club's notice
+   *  names a team a give or an uneven trade left over or under its share, T6). Optional: only `teamResults` sets it. */
+  over?: number;
 }
 
 export type DraftMeasure =
@@ -1834,6 +1837,10 @@ export function teamResults(
     // slots short ("30 of 40 slots", the drawing). A team on whole fields, shared or not, reads exactly as before.
     const rate = r.got ? (sizes.get(r.teamId) ?? r.got) / r.got : 1;
     r.short = targets?.counts === 'units' ? Math.max(0, Math.ceil((r.target - r.units) / rate - EPS)) : Math.max(0, r.target - r.got);
+    // The same measure the other way (Stage 5, T6): whole slots of its own past its share. A team with no share set has
+    // nothing to be over.
+    r.over = !targets || r.target <= 0 ? 0
+      : targets.counts === 'units' ? Math.max(0, Math.floor((r.units - r.target) / rate + EPS)) : Math.max(0, r.got - r.target);
     r.facilities = facsOf.get(r.teamId)?.size ?? 0;
     const weeks = weeksOf.get(r.teamId)?.size ?? 0;
     // Its nights: the weekdays it has in at least half the weeks it plays.

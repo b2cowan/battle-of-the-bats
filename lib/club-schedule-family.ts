@@ -114,7 +114,7 @@ export function addTeamResults(lists: readonly (readonly TeamResult[])[]): TeamR
         units: was.units + r.units, shared: was.shared + r.shared, minutes: was.minutes + r.minutes, pricedMinutes: was.pricedMinutes + r.pricedMinutes,
         early: was.early + r.early, facilities: Math.max(was.facilities, r.facilities),
         nights: [...new Set([...was.nights, ...r.nights])].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)),
-        short: was.short + r.short,
+        short: was.short + r.short, over: (was.over ?? 0) + (r.over ?? 0),
       });
     }
   }

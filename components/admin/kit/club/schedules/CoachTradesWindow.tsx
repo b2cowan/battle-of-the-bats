@@ -8,6 +8,11 @@
  * it OFF asks first ("Turn trades off?"), in a small question window that takes this one's place and gives it back. Below
  * the switch, the one record a schedule keeps of trades: those made, and the offers still open. A row opens nothing in this
  * stage. ⚖ The coaches' note is never here (the route doesn't read it). Off to start on every schedule (Ask 11 A).
+ *
+ * Stage 5, Session 5D (drawing SCHEDULE_GIVE_AND_TAKE_STAGE5_DRAWINGS.html tab 7): a SECOND switch, gives and uneven trades
+ * (Ask 8 A; off to start), each switch saved and asked about on its own; gives listed in both tables; and the Moved / Would
+ * move column with which team pays — drawn only for a reader with the club's money access (the route sends no figure
+ * otherwise; /legal).
  */
 import { useCallback, useState } from 'react';
 import KitDialog, { DialogCancel } from '../KitDialog';
@@ -18,6 +23,8 @@ import LoadingState from '@/components/shared/LoadingState';
 import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
 import { CLUB_TRADE_WORDS as W, type ClubTradeRow, type ClubTradesView } from '@/lib/club-schedule-trade-words';
 import sch from './Schedules.module.css';
+
+type Switch = 'trades' | 'gives';
 
 export default function CoachTradesWindow({ q, scheduleId, scheduleName, final, onClose, onChanged }: {
   /** `orgSlug=…` */
@@ -33,7 +40,8 @@ export default function CoachTradesWindow({ q, scheduleId, scheduleName, final, 
   const [view, setView] = useState<ClubTradesView | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [asking, setAsking] = useState(false);
+  /** Which switch's "Turn … off?" question is open. */
+  const [asking, setAsking] = useState<Switch | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** The saved switch, said in this window: the page's own pill would sit behind it. */
   const [said, setSaid] = useState<string | null>(null);
@@ -51,31 +59,39 @@ export default function CoachTradesWindow({ q, scheduleId, scheduleName, final, 
   }, [url, beginRead]);
   useDeferredLoad(true, load);
 
-  const save = async (on: boolean) => {
+  const save = async (which: Switch, on: boolean) => {
     setSaving(true);
     setError(null);
     setSaid(null);
     // org-slug-ok: `q` is built from the org context's slug by the page
-    const r = await moneyFetch<ClubTradesView>(url, jsonInit('PATCH', { on })).catch(() => null);
+    const r = await moneyFetch<ClubTradesView>(url, jsonInit('PATCH', which === 'gives' ? { gives: on } : { on })).catch(() => null);
     setSaving(false);
-    setAsking(false);
+    setAsking(null);
     onChanged();
     // A save that failed may still have switched some of the added time: show what is stored.
     if (!r?.ok) { setError(refusalText(r?.data, W.saveFailed)); void load(); return; }
     setView(r.data);
-    setSaid(on ? W.turnedOn : W.turnedOff);
+    setSaid(which === 'gives' ? (on ? W.givesOn : W.givesOff) : (on ? W.turnedOn : W.turnedOff));
+  };
+  const flip = (which: Switch) => (on: boolean) => {
+    if (on) { void save(which, true); return; }
+    setSaid(null);
+    setAsking(which);
   };
 
   if (asking && view) {
+    // Each switch ends only its own kinds' open offers (mig 574): the question counts those.
+    const gives = asking === 'gives';
+    const open = view.open.filter(r => (r.kind === 'like') !== gives).length;
     return (
       // The two windows are one KitDialog to React, so each names its level: the keyboard stays inside as one takes
       // the other's place.
-      <KitDialog kind="question" levelKey="off" title={W.offTitle} onClose={() => setAsking(false)} busy={saving}
+      <KitDialog kind="question" levelKey="off" title={gives ? W.givesOffTitle : W.offTitle} onClose={() => setAsking(null)} busy={saving}
         footer={(<>
-          <DialogCancel>{W.offKeep}</DialogCancel>
-          <button type="button" className="btn btn-danger" onClick={() => void save(false)} disabled={saving}>{W.offGo}</button>
+          <DialogCancel>{gives ? W.givesOffKeep : W.offKeep}</DialogCancel>
+          <button type="button" className="btn btn-danger" onClick={() => void save(asking, false)} disabled={saving}>{W.offGo}</button>
         </>)}>
-        <p>{W.offBody(view.open.length)}</p>
+        <p>{gives ? W.givesOffBody(open) : W.offBody(open)}</p>
       </KitDialog>
     );
   }
@@ -85,28 +101,33 @@ export default function CoachTradesWindow({ q, scheduleId, scheduleName, final, 
       status={said ? <NoticePill inline key={said} message={said} onDone={() => setSaid(null)} /> : undefined}>
       {failed ? <LoadFailed title={failed} onRetry={() => void load()} /> : !view ? <LoadingState inline label={W.loading} /> : (
         <>
-          <SwitchRow id="coach-trades-on" name={W.switchName} hint={W.switchHint} on={view.on} disabled={saving}
-            onChange={on => { if (on) { void save(true); return; } setSaid(null); setAsking(true); }} />
+          <SwitchRow id="coach-trades-on" name={W.switchName} hint={W.switchHint} on={view.on} disabled={saving} onChange={flip('trades')} />
+          <SwitchRow id="coach-gives-on" name={W.givesName} hint={W.givesHint} on={view.gives} disabled={saving} onChange={flip('gives')} />
           {/* /ux: on before Finalize is allowed (Ask 11 A: off to start), but no coach can offer until then — say so. */}
-          {view.on && !final && <p className={ck.hint}>{W.notFinal}</p>}
+          {(view.on || view.gives) && !final && <p className={ck.hint}>{W.notFinal}</p>}
           {error && <p className={ck.hint} role="alert">{error}</p>}
           <h3 className={sch.gapSec}>{W.made}</h3>
-          <TradeTable rows={view.made} empty={W.noneMade} whenHead={W.colAgreed}
-            teams={W.madeTeams} whenSub={W.agreedBy} />
+          <TradeTable rows={view.made} open={false} money={view.money} empty={W.noneMade} whenHead={W.colAgreed} whenSub={W.agreedBy} />
           <h3 className={sch.gapSec}>{W.open}</h3>
-          <TradeTable rows={view.open} empty={W.noneOpen} whenHead={W.colOffered}
-            teams={W.openTeams} whenSub={r => (r.lapsesAt ? W.ends(r.lapsesAt) : '')} />
+          <TradeTable rows={view.open} open money={view.money} empty={W.noneOpen} whenHead={W.colOffered}
+            whenSub={r => (r.lapsesAt ? W.ends(r.lapsesAt) : '')} />
         </>
       )}
     </KitDialog>
   );
 }
 
-function TradeTable({ rows, empty, whenHead, teams, whenSub }: {
-  rows: readonly ClubTradeRow[]; empty: string; whenHead: string;
-  teams: (r: ClubTradeRow) => string; whenSub: (r: ClubTradeRow) => string;
+function TradeTable({ rows, open, money, empty, whenHead, whenSub }: {
+  rows: readonly ClubTradeRow[]; open: boolean;
+  /** The reader has the club's money access: the Moved / Would move column (absent otherwise). */
+  money: boolean;
+  empty: string; whenHead: string;
+  whenSub: (r: ClubTradeRow) => string;
 }) {
   if (!rows.length) return <p className={ck.hint}>{empty}</p>;
+  const movedHead = open ? W.colWouldMove : W.colMoved;
+  // A give reads as one team handing to the other, made or open; a trade made as "A and B", open as "A to B".
+  const teams = (r: ClubTradeRow) => (r.kind === 'give' || open ? W.giveTeams(r) : W.madeTeams(r));
   return (
     <div className={repKit.tableFrame}>
       <table className={repKit.table}>
@@ -114,6 +135,7 @@ function TradeTable({ rows, empty, whenHead, teams, whenSub }: {
           <tr>
             <th scope="col">{W.colTeams}</th>
             <th scope="col">{W.colPractices}</th>
+            {money && <th scope="col" className={repKit.num}>{movedHead}</th>}
             <th scope="col">{whenHead}</th>
           </tr>
         </thead>
@@ -121,7 +143,12 @@ function TradeTable({ rows, empty, whenHead, teams, whenSub }: {
           {rows.map(r => (
             <tr key={r.tradeId}>
               <td data-label={W.colTeams}>{teams(r)}</td>
-              <td data-label={W.colPractices}>{W.each(r.count)}<span className={repKit.cellSub}>{W.which(r)}</span></td>
+              <td data-label={W.colPractices}>{W.practices(r, open)}<span className={repKit.cellSub}>{W.which(r)}</span></td>
+              {money && (
+                <td data-label={movedHead} className={repKit.num}>
+                  {r.moved ? <>{W.movedCents(r.moved.cents)}<span className={repKit.cellSub}>{W.movedPays(r.moved.payer)}</span></> : W.movedNothing}
+                </td>
+              )}
               <td data-label={whenHead}>{W.day(r.at)}<span className={repKit.cellSub}>{whenSub(r)}</span></td>
             </tr>
           ))}

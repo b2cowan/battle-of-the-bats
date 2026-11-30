@@ -109,6 +109,9 @@ export const FACT_LABELS = {
   status: 'Status',
   enteredBy: 'Entered by',
   was: 'Was',
+  // Club schedules Stage 5, Session 5D: the club's notice of a give or an uneven trade (drawing tab 7) [marketing]
+  bills: 'Bills',
+  shares: 'Shares',
 } as const;
 
 export const FACT_LABEL_MAX = 11;
@@ -161,6 +164,10 @@ export interface FactRow {
   detail?: string;
   /** A list under this row, running the full width on a phone. */
   list?: FactList;
+  /** The row holds the club's money (an amount, a due date): the bell drops it for a reader who can no longer move the
+   *  club's money when the notice is read (`withoutMoneyFacts` — Club schedules Stage 5, Session 5D; /legal: "checked
+   *  again when a notice is opened"). Sent only to people who could, when it was sent. */
+  money?: true;
 }
 
 /** What an opened notice lays out, stored as `metadata.facts`. */
@@ -173,9 +180,10 @@ export interface NoticeFacts {
 /** A row, or nothing when there is no value to show (a row with no answer is left out, never drawn empty). */
 export function factRow(label: string, value: string | null | undefined, more: Omit<FactRow, 'label' | 'value' | 'detail'> & { detail?: string | null } = {}): FactRow[] {
   const v = value?.trim();
-  if (!v) return listRow(label, more.list);
+  if (!v) return listRow(label, more.list).map(r => (more.money ? { ...r, money: true as const } : r));
   const row: FactRow = { label, value: v };
   if (more.lead) row.lead = true;
+  if (more.money) row.money = true;
   if (more.detail?.trim()) row.detail = more.detail.trim();
   if (more.list && more.list.lines.length) row.list = more.list;
   return [row];
@@ -219,6 +227,24 @@ function readList(v: unknown): FactList | null | undefined {
   return { lines: l.lines.map(readLine), noun: { one: l.noun.one, many: l.noun.many }, ...(l.overflow ? { overflow: l.overflow } : {}), ...(l.stacked ? { stacked: true } : {}) };
 }
 
+/** A notice's stored facts hold a club money row (`FactRow.money`). Shape only: no row is read for its meaning. */
+export function factsHaveMoney(meta: unknown): boolean {
+  const rows = ((meta as { facts?: { rows?: unknown } } | null | undefined)?.facts?.rows);
+  return Array.isArray(rows) && rows.some(r => (r as { money?: unknown } | null)?.money === true);
+}
+
+/** The notice's metadata with its money rows left out (Club schedules Stage 5, Session 5D): the rest of the facts stay; a
+ *  notice left with no rows loses its facts and reads as its paragraph. */
+export function metaWithoutMoney<M extends Record<string, unknown>>(meta: M): M {
+  const f = (meta as { facts?: { rows?: unknown[]; next?: string } }).facts;
+  if (!f || !Array.isArray(f.rows)) return meta;
+  const kept = f.rows.filter(r => (r as { money?: unknown } | null)?.money !== true);
+  const out: Record<string, unknown> = { ...meta };
+  if (kept.length) out.facts = { ...f, rows: kept };
+  else delete out.facts;
+  return out as M;
+}
+
 /** Read a notification's stored facts back, or null — a notice sent before its kind stored facts, or anything that
  *  does not read as the whole shape, keeps its paragraph (ruling 4). All or nothing: a half-drawn notice would hide
  *  a fact behind a row that isn't there. */
@@ -230,6 +256,7 @@ export function readNoticeFacts(meta: unknown): NoticeFacts | null {
   for (const r of f.rows as Partial<FactRow>[]) {
     if (!r || !str(r.label) || typeof r.value !== 'string') return null;
     if (r.lead !== undefined && typeof r.lead !== 'boolean') return null;
+    if (r.money !== undefined && r.money !== true) return null;
     if (r.detail !== undefined && !str(r.detail)) return null;
     const list = readList(r.list);
     if (list === null) return null;
@@ -238,6 +265,7 @@ export function readNoticeFacts(meta: unknown): NoticeFacts | null {
     rows.push({
       label: r.label, value: r.value,
       ...(r.lead ? { lead: true } : {}),
+      ...(r.money ? { money: true as const } : {}),
       ...(r.detail ? { detail: r.detail } : {}),
       ...(list ? { list } : {}),
     });

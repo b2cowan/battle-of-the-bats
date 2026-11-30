@@ -142,7 +142,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   await tellAccepted({ org: r.ctx.org, tradeId, actorUserId: r.ctx.user.id, moved: out.moved });
   // Session 4D: the club's one notice, with the rules the trade breaks — after the coaches' and the families', each in its
   // own try, so neither the trade nor their notices can fail with it. 4C's "and the club is told" is true only with this.
-  await tellClubOfTrade({ org: r.ctx.org, tradeId, actorUserId: r.ctx.user.id, breaks: out.breaks });
+  await tellClubOfTrade({ org: r.ctx.org, tradeId, actorUserId: r.ctx.user.id, breaks: out.breaks, money: out.money });
   return NextResponse.json({ ok: true, money: !!out.money });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/trade' });
 

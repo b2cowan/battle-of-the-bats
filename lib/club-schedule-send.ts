@@ -12,6 +12,8 @@ import { clearSettled } from './needs-attention';
 import { isScheduleBuilder } from './club-schedule-gate';
 import type { NoticeFacts } from './notification-facts';
 import { hasCapability } from './roles';
+import { canMoveClubMoney } from './member-access';
+import { effectiveOrgFactsForId } from './entitlement-grants';
 import type { OrgRole } from './types';
 import { escapeHtml, sendEmail, wrap, SITE_URL } from './email';
 import { WARM_EMAIL } from './email-envelope-warm';
@@ -1503,6 +1505,9 @@ export async function tellBuilders(p: {
   /** Only someone who can open Rep Teams (/ux, Session 4D): the notice names teams and coaches, and the schedule's page
    *  refuses a member the owner kept out of Rep Teams (`repTeamsRefusal`) — a bell they can't open is a dead end. */
   opensRepTeams?: boolean;
+  /** The same notice WITH the club's money rows, for a builder who can move the club's money (Club schedules Stage 5,
+   *  Session 5D: a give's Bills row); everyone else gets `facts`. The bell checks again on every read. */
+  moneyFacts?: NoticeFacts;
 }): Promise<void> {
   try {
     const { data, error } = await supabaseAdmin.from('club_schedules').select('created_by, sent_by, finalized_by').eq('id', p.scheduleId).maybeSingle();
@@ -1519,13 +1524,27 @@ export async function tellBuilders(p: {
     // With the fallback, whoever acted is no builder to stop at: they are never told (`excludeUserIds` below), so a
     // coach who is the one builder left would leave the whole club unheard (/review, Session 4D).
     const builders = admins.filter(m => named.has(m.user_id) && !(p.everyAdminIfNone && m.user_id === p.actorUserId));
-    const userIds = (builders.length || !p.everyAdminIfNone ? builders : admins).map(m => m.user_id);
-    if (!userIds.length) return;
-    await notify({
-      orgId: p.orgId, eventType: p.eventType, title: p.title, body: p.body, userIds,
-      excludeUserIds: p.actorUserId ? [p.actorUserId] : [], link: `/${p.orgSlug}/admin/schedules/${p.scheduleId}`,
-      metadata: { scheduleId: p.scheduleId, ...(p.facts ? { facts: p.facts } : {}) },
-    });
+    const told = builders.length || !p.everyAdminIfNone ? builders : admins;
+    if (!told.length) return;
+    // Session 5D: the money rows only to a builder who can move the club's money (read the club's plan once, only then).
+    let movers = new Set<string>();
+    if (p.moneyFacts) {
+      // The plan through the one door (a club's free time counts, as every access decision reads it). A failed read is
+      // nobody a mover: everyone gets the plain copy, never no copy (/review 5D).
+      const org = await effectiveOrgFactsForId(p.orgId).catch((e: unknown) => {
+        console.error('[club-schedule-send] the club\'s plan could not be read; the builders get the plain copy:', e);
+        return null;
+      });
+      movers = new Set(told.filter(m => org && canMoveClubMoney({ role: m.role, capabilities: m.capabilities }, org)).map(m => m.user_id));
+    }
+    for (const [facts, userIds] of [[p.moneyFacts, told.filter(m => movers.has(m.user_id))], [p.facts, told.filter(m => !movers.has(m.user_id))]] as const) {
+      if (!userIds.length) continue;
+      await notify({
+        orgId: p.orgId, eventType: p.eventType, title: p.title, body: p.body, userIds: userIds.map(m => m.user_id),
+        excludeUserIds: p.actorUserId ? [p.actorUserId] : [], link: `/${p.orgSlug}/admin/schedules/${p.scheduleId}`,
+        metadata: { scheduleId: p.scheduleId, ...(facts ? { facts } : {}) },
+      });
+    }
   } catch (e) {
     console.error('[club-schedule-send] the builders\' notice failed (the act landed):', e);
   }

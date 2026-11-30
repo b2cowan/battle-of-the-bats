@@ -16,16 +16,18 @@ import { joinWithAnd } from './utils';
 import { maskOf } from './field-parts';
 import { tellBuilders } from './club-schedule-send';
 import type { RuleBreak } from './club-schedule-rules-kept';
-import { billLineFor, readTradeWorld, scheduleOfPractice, setCoachTrades, sweepTrades, tradeChoices, type TradeGiven, type TradeMove, type TradeResult, type TradeRoom } from './club-schedule-trade';
+import { billLineFor, readTradeWorld, scheduleOfPractice, setCoachGives, setCoachTrades, sweepTrades, tradeChoices, type TradeGiven, type TradeMoney, type TradeMove, type TradeResult, type TradeRoom } from './club-schedule-trade';
+import { loadSchedule, scheduleView } from './club-schedule-server';
+import { clubAccountingUserIds, clubMoneyLinks } from './club-money-notify';
 import {
   askedPaysCents, pairKind, skippedDays, slotDifference, tradeBreakLines, tradeDoor,
   type TradeCadence, type TradeEndReason, type TradeKind, type TradePractice, type TradeSlot,
 } from './club-schedule-trade-rules';
 import {
-  GIVE_NOTICES, TRADE_NOTICES, differenceWords, tradeUntil, type ClubTradeRow, type ClubTradesView, type PracticeOfferRow, type PracticeOfferView,
-  type TradeBillLine, type TradeMark, type TradeNoticeFacts, type TradeOpenMark, type TradePickView, type TradeTime, type tradeRefusalWords,
+  CLUB_TRADE_NOTICE_LINES, GIVE_NOTICES, TRADE_NEEDS_MONEY_NOTICE, TRADE_NOTICES, TRADE_OWED_NOTICE, differenceWords, tradeUntil, type ClubTradeRow, type ClubTradesView, type PracticeOfferRow, type PracticeOfferView,
+  type RequestTrade, type TradeBillLine, type TradeMark, type TradeNoticeFacts, type TradeOpenMark, type TradePickView, type TradeTime, type tradeRefusalWords,
 } from './club-schedule-trade-words';
-import type { NotificationEventType, RepTeamEvent } from './types';
+import type { NotificationEventType, Organization, RepTeamEvent } from './types';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -87,6 +89,29 @@ async function tellTeam(p: { org: Org; teamId: string; exclude: readonly string[
     metadata: { ...p.metadata, teamId: p.teamId, ...(p.words.facts ? { facts: p.words.facts } : {}) },
   });
   return userIds;
+}
+
+/**
+ * THE OFFER NOBODY ON THE TEAM CAN ANSWER (Session 5D; owner ruling 2026-11-30). The team's active head coach(es), never
+ * the person who acted, by bell and push: a KNOW notice (`club_schedule_trade_needs_money` — the reader can't answer the
+ * offer, so it is nothing for their Needs attention to wait on). It opens the team's schedule, never the offer: the offer
+ * window answers a coach without the money access "no longer open". Best-effort.
+ */
+async function tellHeadCoachNobodyCan(p: { org: Org; teamId: string; exclude: readonly string[]; meta: Record<string, unknown>; words: { title: string; body: string } }): Promise<void> {
+  try {
+    // "No coach on your team can do both" must be true: a coach on both teams who may answer it (the one who offered,
+    // left out of the offer's notice) is a coach who can (/review 5D).
+    if ((await scheduleManagers(p.teamId, [], true)).length) return;
+    const staff = await listActiveStaffForTeams([p.teamId]);
+    const userIds = [...new Set(staff.filter(m => m.coachRole === 'head_coach').map(m => m.userId))].filter(id => !p.exclude.includes(id));
+    if (!userIds.length) return;
+    await notify({
+      orgId: p.org.id, eventType: 'club_schedule_trade_needs_money', title: p.words.title, body: p.words.body, userIds, excludeUserIds: [...p.exclude],
+      link: `/${p.org.slug}/coaches/teams/${p.teamId}/schedule`, metadata: { ...p.meta, teamId: p.teamId },
+    });
+  } catch (e) {
+    console.error('[club-schedule-trade] the head coach\'s "nobody can answer" notice failed (the offer stands):', e);
+  }
 }
 
 /** A coach's NAME only — never the email the shared namer falls back to: it crosses to the other team (/legal: the
@@ -155,13 +180,19 @@ export async function tellOffered(p: { org: Org; tradeId: string; actorUserId: s
     const f = noticeFacts(t, rows, schedule, names, placeOf);
     const meta = { tradeId: t.id, scheduleId: t.schedule_id };
     const money = movesMoney(t);
+    // Session 5D (owner 2026-11-30): an offer that moves money reaches only the asked team's coaches who may change both its
+    // schedule and its money; where none can, its head coach is told one is waiting — no amount, date, note or bill.
+    const nobodyCan = (told: readonly string[]) => (money && !told.length
+      ? tellHeadCoachNobodyCan({ org: p.org, teamId: t.asked_team_id, exclude: [p.actorUserId], meta,
+        words: TRADE_NEEDS_MONEY_NOTICE({ offeringTeam: f.offeringTeam, scheduleName: schedule, firstStartsAt: t.kind === 'give' ? f.give.startsAt : f.take.startsAt, give: t.kind === 'give' }) })
+      : Promise.resolve());
     if (t.kind === 'give') {
       // Stage 5: the taker has no practice of its own in it — the notice opens the offer page. No amount in it (/legal).
       const weekly = t.cadence === 'weekly' && f.giveDays.length > 1;
       await Promise.all([
         tellTeam({ org: p.org, teamId: t.asked_team_id, exclude: [p.actorUserId], eventType: 'club_schedule_trade_offered', money, offerId: t.id,
           words: GIVE_NOTICES.offered({ offeringTeam: f.offeringTeam, scheduleName: schedule, first: f.give, days: f.giveDays, offeredBy: nameOf(p.actorUserId), lapsesAt: t.lapses_at, weekly }),
-          eventId: null, metadata: meta }),
+          eventId: null, metadata: meta }).then(nobodyCan),
         tellTeam({ org: p.org, teamId: t.offering_team_id, exclude: [p.actorUserId], eventType: 'club_schedule_trade_sent', money,
           words: GIVE_NOTICES.sent({ by: nameOf(p.actorUserId) ?? 'A coach', askedTeam: f.askedTeam, first: f.give, weekly, days: f.giveDays }),
           eventId: firstEvent(rows, 'offered'), metadata: meta }),
@@ -170,7 +201,7 @@ export async function tellOffered(p: { org: Org; tradeId: string; actorUserId: s
     }
     await Promise.all([
       tellTeam({ org: p.org, teamId: t.asked_team_id, exclude: [p.actorUserId], eventType: 'club_schedule_trade_offered', money,
-        words: TRADE_NOTICES.offered({ ...f, offeredBy: nameOf(p.actorUserId), lapsesAt: t.lapses_at }), eventId: firstEvent(rows, 'asked'), metadata: meta }),
+        words: TRADE_NOTICES.offered({ ...f, offeredBy: nameOf(p.actorUserId), lapsesAt: t.lapses_at }), eventId: firstEvent(rows, 'asked'), metadata: meta }).then(nobodyCan),
       tellTeam({ org: p.org, teamId: t.offering_team_id, exclude: [p.actorUserId], eventType: 'club_schedule_trade_sent', money,
         words: TRADE_NOTICES.sent({ ...f, by: nameOf(p.actorUserId) ?? 'A coach' }), eventId: firstEvent(rows, 'offered'), metadata: meta }),
     ]);
@@ -298,19 +329,25 @@ export async function giverFactsBefore(orgId: string, tradeId: string): Promise<
  * rules it breaks (`breaks`, from the accept's pinned read). NEVER the coaches' note. Best-effort, in its own try: called
  * after the coaches' and families' notices, it can never fail the trade or either of them.
  */
-export async function tellClubOfTrade(p: { org: Org; tradeId: string; actorUserId: string; breaks: readonly RuleBreak[] }): Promise<void> {
+export async function tellClubOfTrade(p: { org: Organization; tradeId: string; actorUserId: string; breaks: readonly RuleBreak[];
+  /** Stage 5 (Session 5D): what the accept moved on the books — the Bills row and the money people's notice. */
+  money?: TradeMoney | null }): Promise<void> {
   try {
     const read = await readTrade(p.org.id, p.tradeId);
     if (!read) return;
     const { trade: t, rows, schedule } = read;
     const slotIds = [...new Set(rows.map(r => r.slot_id).filter((x): x is string => !!x))];
     const ruleTeams = p.breaks.flatMap(b => [b.teamId, ...b.others]);
-    const [names, nameOf, places, slots] = await Promise.all([
-      teamNames([t.offering_team_id, t.asked_team_id, ...ruleTeams]),
+    const teams = [t.offering_team_id, t.asked_team_id];
+    const [names, nameOf, places, slots, shares, dues] = await Promise.all([
+      teamNames([...teams, ...ruleTeams]),
       coachNames(p.org.id, [t.offered_by, p.actorUserId]),
       readClubPlaces(p.org.id),
       fetchAllIn<{ id: string; org_venue_id: string; facility_id: string | null; section_mask: number | null }>(slotIds, (c, a, b) => supabaseAdmin
         .from('club_schedule_slots').select('id, org_venue_id, facility_id, section_mask').eq('org_id', p.org.id).in('id', c).order('id').range(a, b)),
+      // T6: a give or an uneven trade can leave a team over or under its share; like for like never changes a count.
+      t.kind === 'like' ? Promise.resolve(null) : sharesNow(p.org.id, t.schedule_id, teams),
+      p.money ? payerDues(p.org.id, p.money) : Promise.resolve([] as string[]),
     ]);
     const slotOf = new Map(slots.map(s => [s.id, s]));
     const placeOf = (id: string | null) => {
@@ -318,16 +355,88 @@ export async function tellClubOfTrade(p: { org: Org; tradeId: string; actorUserI
       return s ? tradePlace(places, { venueId: s.org_venue_id, facilityId: s.facility_id, sectionMask: maskOf(s.section_mask) }) : '';
     };
     const f = noticeFacts(t, rows, schedule, names, placeOf);
-    const words = TRADE_NOTICES.club({
-      ...f, offeredBy: nameOf(t.offered_by), acceptedBy: nameOf(p.actorUserId),
-      breakLines: tradeBreakLines(p.breaks, id => names.get(id) ?? 'A team', formatShortWeekdayDate),
-    });
+    const nameOfTeam = (id: string) => names.get(id) ?? 'A team';
+    const shareLines = (shares ?? []).filter(s => s.over > 0 || s.short > 0)
+      .map(s => CLUB_TRADE_NOTICE_LINES.share(nameOfTeam(s.teamId), s.got, s.over, s.short));
+    const billLines = p.money ? [
+      CLUB_TRADE_NOTICE_LINES.billed(nameOfTeam(p.money.payerTeamId), p.money.cents, dues),
+      CLUB_TRADE_NOTICE_LINES.credited(nameOfTeam(p.money.payeeTeamId), p.money.credited, p.money.toPay),
+    ] : [];
+    const base = {
+      ...f, offeredBy: nameOf(t.offered_by), acceptedBy: nameOf(p.actorUserId), kind: t.kind, money: movesMoney(t), shareLines,
+      breakLines: tradeBreakLines(p.breaks, nameOfTeam, formatShortWeekdayDate),
+    };
+    const words = TRADE_NOTICES.club(base);
     await tellBuilders({
       orgId: p.org.id, orgSlug: p.org.slug, scheduleId: t.schedule_id, actorUserId: p.actorUserId, eventType: 'club_schedule_traded',
       title: words.title, body: words.body, facts: words.facts, everyAdminIfNone: true, opensRepTeams: true,
+      // The Bills row, to a builder who can move the club's money only (/legal).
+      moneyFacts: billLines.length ? TRADE_NOTICES.club({ ...base, billLines }).facts : undefined,
     });
+    if (p.money && p.money.toPay > 0 && t.kind !== 'like') {
+      await tellOwed({ org: p.org, money: p.money, kind: t.kind, scheduleId: t.schedule_id, names: nameOfTeam, rows, offeringTeamId: t.offering_team_id, actorUserId: p.actorUserId });
+    }
   } catch (e) {
     console.error('[club-schedule-trade] the club\'s notice failed (the trade landed):', e);
+  }
+}
+
+/** Each team's count against its share NOW, on the trade's schedule — the builder's own measure (Fair shares: `got`, and
+ *  `short` / `over` in its own slots). A failed read is no Shares row, never a failed notice. */
+async function sharesNow(orgId: string, scheduleId: string, teamIds: readonly string[]): Promise<{ teamId: string; got: number; over: number; short: number }[] | null> {
+  try {
+    const loaded = await loadSchedule(orgId, scheduleId);
+    if (!loaded) return null;
+    const view = await scheduleView(orgId, loaded, false);
+    return view.fairness.teams.filter(r => teamIds.includes(r.teamId) && r.target > 0)
+      .map(r => ({ teamId: r.teamId, got: r.got, over: r.over ?? 0, short: r.short }));
+  } catch (e) {
+    console.error('[club-schedule-trade] the shares could not be read for the club\'s notice:', e);
+    return null;
+  }
+}
+
+/** The billed team's new bill's due dates (P1's), read from the bill the step made. */
+async function payerDues(orgId: string, money: TradeMoney): Promise<string[]> {
+  const { data, error } = await supabaseAdmin.from('rep_allocation_splits').select('team_id, rep_allocation_installments ( due_date )')
+    .eq('org_id', orgId).eq('allocation_id', money.allocationId).eq('team_id', money.payerTeamId);
+  if (error) { console.error('[club-schedule-trade] the trade bill\'s dates could not be read:', error); return []; }
+  return (data ?? []).flatMap(s => ((s as { rep_allocation_installments?: { due_date: string }[] | null }).rep_allocation_installments ?? []).map(i => i.due_date));
+}
+
+/**
+ * THE MONEY PEOPLE'S NOTICE (Session 5D; drawing tab 7; Ask 4 A): the club now owes the credited team what the step
+ * couldn't take off its bill. To the people a hand-back ask reaches who can move the club's money (the club's Accounting
+ * people who may see this team, `clubAccountingUserIds`) — the ones who can record paying it; a builder without that access
+ * hears of the give in the builders' notice. Opens the request. Needs attention until the payment is recorded.
+ */
+async function tellOwed(p: { org: Organization; money: TradeMoney; kind: TradeKind; scheduleId: string; names: (id: string) => string; rows: readonly SlotRead[];
+  offeringTeamId: string; actorUserId: string }): Promise<void> {
+  try {
+    const [{ data: req, error }, { data: team, error: tErr }] = await Promise.all([
+      supabaseAdmin.from('rep_team_payment_requests').select('id').eq('org_id', p.org.id).eq('club_schedule_send_id', p.money.sendId).maybeSingle(),
+      supabaseAdmin.from('rep_teams').select('group_id').eq('org_id', p.org.id).eq('id', p.money.payeeTeamId).maybeSingle(),
+    ]);
+    if (error) throw error;
+    if (tErr) throw tErr;
+    if (!req) return;
+    const userIds = await clubAccountingUserIds(p.org, (team?.group_id as string | null) ?? null);
+    if (!userIds.length) return;
+    // The practices the credited team gave up: a give's (the offering side), or its own side of an uneven trade.
+    const gaveSide = p.money.payeeTeamId === p.offeringTeamId ? 'offered' : 'asked';
+    const gave = p.rows.filter(r => r.side === gaveSide).sort((a, b) => a.week - b.week);
+    const weekly = gave.length > 1;
+    const words = TRADE_OWED_NOTICE({
+      kind: p.kind === 'give' ? 'give' : 'uneven', team: p.names(p.money.payeeTeamId), otherTeam: p.names(p.money.payerTeamId), cents: p.money.toPay,
+      first: { startsAt: gave[0]?.starts_at ?? '', endsAt: gave[0]?.ends_at ?? '', place: '' }, weekly, days: gave.map(r => orgDayKey(r.starts_at)),
+    });
+    await notify({
+      orgId: p.org.id, eventType: 'club_schedule_trade_owed', title: words.title, body: words.body, userIds, excludeUserIds: [p.actorUserId],
+      link: clubMoneyLinks.requests(p.org.slug, req.id as string),
+      metadata: { scheduleId: p.scheduleId, requestId: req.id, teamId: p.money.payeeTeamId, ...(words.facts ? { facts: words.facts } : {}) },
+    });
+  } catch (e) {
+    console.error('[club-schedule-trade] the money people\'s notice failed (the trade landed):', e);
   }
 }
 
@@ -396,7 +505,7 @@ export async function tellEnded(tradeIds: readonly string[], exclude: readonly s
       // Stage 5: a give's ending says "practice offer"; an offer that moved money reaches only the money people who could
       // send or answer it; a re-priced one (Ask 7 A) is told to both teams, as the switch's is (the taker was waiting on it).
       const words = (side: 'offered' | 'asked', otherTeam: string, lapsesAt: string | null) => {
-        const w = TRADE_NOTICES.ended({ reason, otherTeam, side, lapsesAt });
+        const w = TRADE_NOTICES.ended({ reason, otherTeam, side, lapsesAt, kind: t.kind });
         return t.kind === 'give' ? { ...w, title: GIVE_NOTICES.endedTitle(side, otherTeam) } : w;
       };
       const money = Number(t.asked_pays_cents) !== 0;
@@ -693,6 +802,46 @@ export async function tradePickList(orgId: string, teamId: string, eventId: stri
   };
 }
 
+// ── The club's request for a give (Session 5D; drawing tab 7, "The request") ────────────────────────────────────────
+
+/**
+ * WHAT A TRADE'S REQUEST IS FOR (Session 5D): for each request a coach give or uneven trade raised (its send is the trade's
+ * money row, kind `trade`), the trade — what the team gave and to whom, and the two coaches who agreed it (names only;
+ * never the note). The request window titles it "The club owes {team} $X": the coach asked for nothing.
+ */
+export async function tradesForRequests(orgId: string, requests: readonly { id: string; teamId: string; clubScheduleSendId?: string | null }[]): Promise<Map<string, RequestTrade>> {
+  const out = new Map<string, RequestTrade>();
+  const sendIds = [...new Set(requests.map(r => r.clubScheduleSendId).filter((x): x is string => !!x))];
+  if (!sendIds.length) return out;
+  type T = { id: string; send_id: string; kind: TradeKind; offering_team_id: string; asked_team_id: string; offered_by: string | null; closed_by: string | null; closed_at: string | null; club_schedules: { name: string } | null };
+  const trades = await fetchAllIn<T>(sendIds, (c, a, b) => supabaseAdmin.from('club_schedule_trades')
+    .select('id, send_id, kind, offering_team_id, asked_team_id, offered_by, closed_by, closed_at, club_schedules ( name )')
+    .eq('org_id', orgId).eq('state', 'accepted').in('send_id', c).order('id').range(a, b));
+  if (!trades.length) return out;
+  const [slots, names, nameOf] = await Promise.all([
+    fetchAllIn<{ trade_id: string; week: number; side: 'offered' | 'asked'; starts_at: string; ends_at: string }>(trades.map(t => t.id), (c, a, b) => supabaseAdmin
+      .from('club_schedule_trade_slots').select('trade_id, week, side, starts_at, ends_at').eq('org_id', orgId).in('trade_id', c).order('id').range(a, b)),
+    teamNames(trades.flatMap(t => [t.offering_team_id, t.asked_team_id])),
+    coachNames(orgId, trades.flatMap(t => [t.offered_by, t.closed_by])),
+  ]);
+  const bySend = new Map(trades.map(t => [t.send_id, t]));
+  for (const r of requests) {
+    const t = r.clubScheduleSendId ? bySend.get(r.clubScheduleSendId) : undefined;
+    if (!t || t.kind === 'like') continue;
+    // The practices the requesting team gave up: its own side of the trade.
+    const side = r.teamId === t.offering_team_id ? 'offered' : 'asked';
+    const gave = slots.filter(s => s.trade_id === t.id && s.side === side).sort((a, b) => a.week - b.week);
+    const otherId = r.teamId === t.offering_team_id ? t.asked_team_id : t.offering_team_id;
+    out.set(r.id, {
+      kind: t.kind, otherTeam: names.get(otherId) ?? 'A team', scheduleName: t.club_schedules?.name ?? '',
+      first: gave[0] ? { startsAt: gave[0].starts_at, endsAt: gave[0].ends_at } : null, days: gave.map(s => orgDayKey(s.starts_at)),
+      agreedBy: [nameOf(t.offered_by), nameOf(t.closed_by)], agreedTeams: [names.get(t.offering_team_id) ?? 'A team', names.get(t.asked_team_id) ?? 'A team'],
+      agreedAt: t.closed_at,
+    });
+  }
+  return out;
+}
+
 // ── The club's side (Session 4D; drawing tab 5 B and C) ────────────────────────────────────────────────────────────
 
 /** The schedule and its added parts (Phase 8): the rows one page — and its one switch — covers (owner 2026-11-29). */
@@ -705,21 +854,24 @@ export async function familyScheduleIds(orgId: string, scheduleId: string): Prom
 
 /** The switch as stored (off to start): on when ANY of these rows is on. A page whose added time differs from its
  *  schedule reads On, so turning it off sets every row (/review, Session 4D). */
-async function coachTradesOn(orgId: string, scheduleIds: readonly string[]): Promise<boolean> {
+async function coachTradesOn(orgId: string, scheduleIds: readonly string[]): Promise<{ trades: boolean; gives: boolean }> {
   // parts-ok: by id — each row's own switch, a schedule's or an added part's.
-  const rows = await fetchAllIn<{ coach_trades_on: boolean | null }>([...scheduleIds], (c, a, b) => supabaseAdmin
-    .from('club_schedules').select('coach_trades_on').eq('org_id', orgId).in('id', c).order('id').range(a, b));
-  return rows.some(r => !!r.coach_trades_on);
+  const rows = await fetchAllIn<{ coach_trades_on: boolean | null; coach_gives_on: boolean | null }>([...scheduleIds], (c, a, b) => supabaseAdmin
+    .from('club_schedules').select('coach_trades_on, coach_gives_on').eq('org_id', orgId).in('id', c).order('id').range(a, b));
+  // Session 5D: the second switch (gives and uneven trades, Ask 8 A) is read the same way, on its own.
+  return { trades: rows.some(r => !!r.coach_trades_on), gives: rows.some(r => !!r.coach_gives_on) };
 }
 
 /**
- * ADDED TIME TAKES THE SCHEDULE'S SETTING (owner 2026-11-29: one switch for the page), so it never reads "On" over a part
- * where coaches can't trade. Best-effort: the part is made; the switch in Tools › "Coach trades…" sets every part again.
+ * ADDED TIME TAKES THE SCHEDULE'S SETTINGS (owner 2026-11-29: one switch for the page), so neither reads "On" over a part
+ * where coaches can't trade or give. Best-effort: the part is made; Tools › "Coach trades…" sets every part again.
  */
 export async function inheritCoachTrades(p: { orgId: string; parentId: string; partId: string; actorUserId: string }): Promise<void> {
   try {
-    if (await coachTradesOn(p.orgId, [p.parentId])) {
-      const r = await setCoachTrades({ orgId: p.orgId, scheduleId: p.partId, actorUserId: p.actorUserId, on: true });
+    const on = await coachTradesOn(p.orgId, [p.parentId]);
+    for (const [isOn, set] of [[on.trades, setCoachTrades], [on.gives, setCoachGives]] as const) {
+      if (!isOn) continue;
+      const r = await set({ orgId: p.orgId, scheduleId: p.partId, actorUserId: p.actorUserId, on: true });
       if (!r.ok) console.error('[club-schedule-trade] the added time could not take its schedule\'s coach trades setting:', p.partId, r.code);
     }
   } catch (e) {
@@ -727,7 +879,7 @@ export async function inheritCoachTrades(p: { orgId: string; parentId: string; p
   }
 }
 
-/** THE TOOLS HINT (tab 5 B): the page's switch, and how many trades and open offers the page has. */
+/** THE TOOLS HINT (tab 5 B): the page's switches (on when either is), and how many trades and open offers the page has. */
 export async function tradeHint(orgId: string, ids: readonly string[]): Promise<{ on: boolean; made: number; open: number }> {
   // Counts only: the trades made grow over a season, and the hint says only how many (a page is a few rows of ids).
   const count = async (state: 'open' | 'accepted') => {
@@ -737,7 +889,7 @@ export async function tradeHint(orgId: string, ids: readonly string[]): Promise<
     return n ?? 0;
   };
   const [on, made, open] = await Promise.all([coachTradesOn(orgId, ids), count('accepted'), count('open')]);
-  return { on, made, open };
+  return { on: on.trades || on.gives, made, open };
 }
 
 /**
@@ -745,11 +897,13 @@ export async function tradeHint(orgId: string, ids: readonly string[]): Promise<
  * across the schedule and its added time. Each row: the two teams, how many practices each, the first pair's times, when,
  * and who (names only). ⚖ Never the coaches' note: it is not read here. The route's GET sweeps first (a read of trades).
  */
-export async function clubTradesView(orgId: string, ids: readonly string[]): Promise<ClubTradesView> {
+export async function clubTradesView(orgId: string, ids: readonly string[],
+  /** Session 5D: the reader may see the club's money — the Moved / Would move column (never sent otherwise; /legal). */
+  canMoney = false): Promise<ClubTradesView> {
   const [on, trades] = await Promise.all([
     coachTradesOn(orgId, ids),
-    fetchAllIn<{ id: string; offering_team_id: string; asked_team_id: string; cadence: TradeCadence; state: string; offered_by: string | null; closed_by: string | null; offered_at: string; closed_at: string | null; lapses_at: string }>([...ids], (c, a, b) => supabaseAdmin
-      .from('club_schedule_trades').select('id, offering_team_id, asked_team_id, cadence, state, offered_by, closed_by, offered_at, closed_at, lapses_at')
+    fetchAllIn<{ id: string; offering_team_id: string; asked_team_id: string; cadence: TradeCadence; state: string; offered_by: string | null; closed_by: string | null; offered_at: string; closed_at: string | null; lapses_at: string; kind: TradeKind; asked_pays_cents: number | string }>([...ids], (c, a, b) => supabaseAdmin
+      .from('club_schedule_trades').select('id, offering_team_id, asked_team_id, cadence, state, offered_by, closed_by, offered_at, closed_at, lapses_at, kind, asked_pays_cents')
       .eq('org_id', orgId).in('schedule_id', c).in('state', ['open', 'accepted']).order('id').range(a, b)),
   ]);
   const [rows, names, nameOf] = await Promise.all([
@@ -763,18 +917,24 @@ export async function clubTradesView(orgId: string, ids: readonly string[]): Pro
   const toRow = (t: (typeof trades)[number]): ClubTradeRow | null => {
     const mine = (rowsOf.get(t.id) ?? []).sort((a, b) => a.week - b.week);
     const give = mine.find(r => r.side === 'offered'), take = mine.find(r => r.side === 'asked');
-    if (!give || !take) return null;
+    // Session 5D: a give has no asked side (it was dropped from the club's tables until now).
+    if (!give || (!take && t.kind !== 'give')) return null;
     const open = t.state === 'open';
+    const cents = Number(t.asked_pays_cents);
+    // The figure both coaches were shown and the accept moved (signed: above 0 the asked team pays). An accepted trade's
+    // figure is the one the step moved — a re-priced offer ends instead of landing at another figure (Ask 7 A).
+    const askedName = names.get(t.asked_team_id) ?? 'A team', offeringName = names.get(t.offering_team_id) ?? 'A team';
     return {
-      tradeId: t.id, offeringTeam: names.get(t.offering_team_id) ?? 'A team', askedTeam: names.get(t.asked_team_id) ?? 'A team', cadence: t.cadence,
+      tradeId: t.id, offeringTeam: offeringName, askedTeam: askedName, cadence: t.cadence, kind: t.kind,
       count: mine.filter(r => r.side === 'offered').length,
-      giveStartsAt: give.starts_at, takeStartsAt: take.starts_at,
+      giveStartsAt: give.starts_at, takeStartsAt: take?.starts_at ?? give.starts_at,
       at: open ? t.offered_at : t.closed_at ?? t.offered_at, by: open ? null : nameOf(t.closed_by), lapsesAt: open ? t.lapses_at : null,
+      ...(canMoney ? { moved: cents === 0 ? null : { cents: Math.abs(cents), payer: cents > 0 ? askedName : offeringName } } : {}),
     };
   };
   const rowsIn = (state: 'open' | 'accepted') => trades.filter(t => t.state === state).map(toRow).filter((r): r is ClubTradeRow => !!r);
   return {
-    on,
+    on: on.trades, gives: on.gives, money: canMoney,
     made: rowsIn('accepted').sort((a, b) => b.at.localeCompare(a.at)),
     open: rowsIn('open').sort((a, b) => a.lapsesAt!.localeCompare(b.lapsesAt!)),
   };
@@ -785,11 +945,15 @@ export async function clubTradesView(orgId: string, ids: readonly string[]): Pro
  * their open offers, and both teams' coaches of each are told (`tellEnded` — never the person who switched). Trades made
  * stay. The notices are best-effort: the switch has landed.
  */
-export async function setScheduleTrades(p: { orgId: string; ids: readonly string[]; actorUserId: string; on: boolean }): Promise<TradeResult<object>> {
+export async function setScheduleTrades(p: { orgId: string; ids: readonly string[]; actorUserId: string; on: boolean;
+  /** Session 5D: which switch — `trades` (like for like, the first) or `gives` (gives and uneven trades, the second, Ask 8
+   *  A). Each ends only its own kinds' open offers (mig 574). */
+  which?: 'trades' | 'gives' }): Promise<TradeResult<object>> {
   const ended: string[] = [];
+  const set = p.which === 'gives' ? setCoachGives : setCoachTrades;
   try {
     for (const [i, scheduleId] of p.ids.entries()) {
-      const r = await setCoachTrades({ orgId: p.orgId, scheduleId, actorUserId: p.actorUserId, on: p.on });
+      const r = await set({ orgId: p.orgId, scheduleId, actorUserId: p.actorUserId, on: p.on });
       if (!r.ok) {
         // Added time deleted since the ids were read is nothing to switch; the schedule itself gone is a refusal.
         if (i > 0 && r.code === 'not_found') continue;

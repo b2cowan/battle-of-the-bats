@@ -17,8 +17,10 @@ import { clubTradesView, familyScheduleIds, setScheduleTrades, sweepAndTell } fr
 // ⚖ WHO: the club scheduler's own gate (`resolveScheduler`: the plan carries the scheduler, an owner or an admin) and the
 // Rep Teams door, asked of the schedule AND every added part (`familyRepTeamsRefusal`: the window names every part's teams
 // and coaches). An added part's address reads its schedule's family, as the page does. No year is read
-// (tests/unit/coach-history-endpoint-guard.test.ts): a trade is an instrument of the live schedule. NO MONEY MOVES. The
+// (tests/unit/coach-history-endpoint-guard.test.ts): a trade is an instrument of the live schedule. NO MONEY MOVES here. The
 // coaches' note is never read here.
+// Stage 5, Session 5D: PATCH { gives } is the second switch (gives and uneven trades, Ask 8 A); the Moved / Would move
+// figures are read only for a reader with the club's money access (`canMoney`), else never sent (/legal).
 // ---------------------------------------------------------------------------
 
 type Params = { params: Promise<{ scheduleId: string }> };
@@ -39,7 +41,7 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
   const f = await familyOf(r, scheduleId);
   if ('error' in f) return f.error;
   await Promise.all(f.ids.map(id => sweepAndTell({ orgId: r.ctx.org.id, scheduleId: id })));
-  return NextResponse.json(await clubTradesView(r.ctx.org.id, f.ids), { headers: { 'Cache-Control': 'no-store' } });
+  return NextResponse.json(await clubTradesView(r.ctx.org.id, f.ids, r.canMoney), { headers: { 'Cache-Control': 'no-store' } });
 }, { route: '/api/admin/schedules/[scheduleId]/trades' });
 
 export const PATCH = withObservability(async (req: Request, { params }: Params) => {
@@ -47,10 +49,13 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   if ('error' in r) return r.error;
   const { scheduleId } = await params;
   const body = await req.json().catch(() => ({})) as Record<string, unknown>;
-  if (typeof body.on !== 'boolean') return schedulerRefusal(400, 'bad_on', 'Turn trades on or off.');
+  // Session 5D: `{ on }` is the first switch (like for like), `{ gives }` the second (gives and uneven trades) — one a call.
+  const which = typeof body.gives === 'boolean' ? 'gives' as const : 'trades' as const;
+  const on = which === 'gives' ? body.gives : body.on;
+  if (typeof on !== 'boolean' || (which === 'gives' && body.on !== undefined)) return schedulerRefusal(400, 'bad_on', 'Turn trades on or off.');
   const f = await familyOf(r, scheduleId);
   if ('error' in f) return f.error;
-  const out = await setScheduleTrades({ orgId: r.ctx.org.id, ids: f.ids, actorUserId: r.ctx.user.id, on: body.on });
+  const out = await setScheduleTrades({ orgId: r.ctx.org.id, ids: f.ids, actorUserId: r.ctx.user.id, on, which });
   if (!out.ok) return schedulerRefusal(out.code === 'not_found' ? 404 : 409, out.code, out.code === 'not_found' ? R.notFound : R.changed);
-  return NextResponse.json(await clubTradesView(r.ctx.org.id, f.ids));
+  return NextResponse.json(await clubTradesView(r.ctx.org.id, f.ids, r.canMoney));
 }, { route: '/api/admin/schedules/[scheduleId]/trades' });

@@ -211,7 +211,8 @@ function SlotChip({ s, canDrag, dimmed, moved, ask, over, dragging, nameOf, colo
     ask ? sch.slotAsked : '', traded ? sch.slotTraded : '', handed ? sch.slotHanded : '', event ? sch.slotEvent : '', dragging ? sch.slotDragging : '', overCls,
   ].filter(Boolean).join(' ');
   // Stage 4, Session 4D (tab 5 A): "13U AA, Sat, Jan 16, 6:00–7:00 p.m. Traded with 11U AA on Nov 28; it was 11U AA's. Locked."
-  const tradeLine = traded ? CT.slotLine(nameOf(traded.fromTeamId), traded.at) : null;
+  // Stage 5, Session 5D: a give's slot keeps the same quiet mark; its hover says who gave it.
+  const tradeLine = traded ? (traded.given ? CT.slotGivenLine : CT.slotLine)(nameOf(traded.fromTeamId), traded.at) : null;
   const label = `${slotTime(s)}, ${placeOf(s)}: ${who}${shared ? `, ${W.slotShared}` : ''}${s.locked ? ', locked' : ''}${s.clash ? ', clashes with a booking' : ''}${ask ? `, ${H.pill.toLowerCase()} by ${ask.teamName}` : ''}${tradeLine ? `. ${tradeLine}` : ''}`;
   return (
     <button

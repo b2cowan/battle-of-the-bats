@@ -237,7 +237,10 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
           </>
         )}
         {/* Stage 4, Session 4D (tab 5 A, note 1): two coaches traded it, and the team it went to still holds it. */}
-        {slot.traded && <><dt>{CT.slotTraded}</dt><dd>{CT.slotLine(nameOf(slot.traded.fromTeamId), slot.traded.at)}</dd></>}
+        {/* Stage 5, Session 5D: a team gave it ("Given by …"), rather than trading for another practice. */}
+        {slot.traded && (slot.traded.given
+          ? <><dt>{CT.slotGiven}</dt><dd>{CT.slotGivenLine(nameOf(slot.traded.fromTeamId), slot.traded.at)}</dd></>
+          : <><dt>{CT.slotTraded}</dt><dd>{CT.slotLine(nameOf(slot.traded.fromTeamId), slot.traded.at)}</dd></>)}
         <dt>{W.slotPrime}</dt><dd>{slot.prime ? W.yes : W.no}</dd>
       </dl>
       {canChange && !held && (

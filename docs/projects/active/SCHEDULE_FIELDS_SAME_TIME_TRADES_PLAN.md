@@ -2583,6 +2583,87 @@ by id (every caller passes an id read under the club). **Still open:** the club'
 offer that moves money on a team with no money-access coach (an owner call on Ask 3 A's consequence — today nobody, and it
 lapses). Tests 326/326; typecheck clean.
 
+#### Session 5D — what was built (2026-11-30, on dev; commit at the owner's word)
+
+Built to the drawing's tab 7 (no new surface needed drawing). **What the club sees:**
+- **Tools › Coach trades…**: the second switch "Coaches can give practices and make uneven trades" (off everywhere, Ask 8 A), saved
+  and asked about on its own ("Turn gives and uneven trades off?" counts only its own kinds' open offers); the first switch's
+  hint says "same length, share of a field and price". Both tables now list gives ("15U AAA to 13U AAA", "1 given" / "1
+  offered", its day) — ⚠ **until now a give was silently dropped from the club's tables** (the row builder needed two sides).
+  The **Moved / Would move** column, "$108.00 / 13U AAA pays" or "Nothing", is drawn only for a reader with the club's money
+  access; the route sends no figure otherwise. Added time takes both switches from its schedule.
+- **The slot window and grid**: a given slot reads "Given / Given by 15U AAA on Jan 5; it was 15U AAA's." (`tradedSlots`
+  reads the trade's kind).
+- **The builders' notice** (`club_schedule_traded`): a give is "15U AAA gave 13U AAA a practice", Now / From / Answered by;
+  an uneven trade that moved money drops "Nothing either team owes changes". **Bills** (the billed team's amount and due
+  dates; the credited team's "$X off its bill" and what the club owes back) goes only to a builder who can move the club's
+  money (`tellBuilders`' new `moneyFacts`). **Shares** (T6) names each of the two teams now over or under its share, in the
+  builder's own measure — Fair shares' "what it has of its share", with a new `over` mirroring the engine's `short`
+  ("6 slots, 1 over its share" — no "of N": a share counted in hours is no whole number of slots); gives and uneven trades only (like for like never changes a count). Its preference description
+  no longer says nothing owed changes.
+- **The money people's notice** (`club_schedule_trade_owed`, act; already in mig 574's indexes): "The club owes 15U AAA
+  money / They gave 13U AAA a practice they had paid for", Team / Amount / For, opening the request; to the club's
+  Accounting people who may see that team (`clubAccountingUserIds`, the movers a hand-back ask reaches). On the club's
+  Accounting preference card; leaves Needs attention when the payment is recorded (`clubApproveRequest` clears it; its
+  resolver `tradeOwed`).
+- **The request window**: a trade's request is titled "The club owes {team} $X", For "A practice given to 13U AAA" with
+  its time and schedule, **Agreed by** both coaches and teams with the day; "Filed by the coach as" is left off (the step
+  filed it). `tradesForRequests` reads the trade behind the request's send.
+- **Ended words**: a give or uneven offer ended by the second switch says "The club turned off gives and uneven trades";
+  the refusal and the settled Needs-attention line are neutral ("this kind of offer").
+- **The offer nobody can answer** (ruled 2026-11-30): when an offer that moves money reaches no coach on the asked team,
+  its head coach gets `club_schedule_trade_needs_money` (**know**: they can't answer it, so nothing of theirs waits) —
+  the offering team and the day, no amount, due date, note or bill; it opens the team's schedule, never the offer. In the
+  coach's "Your club" preferences.
+- **The security page's Coach row** carries the `/legal` wording ("…and, for a coach who sees their team's money, what
+  taking one would change on their own bill…").
+
+**⚖ The money in an opened notice is checked again on read** (the `/legal` MUST, which nothing in the product did before —
+facts were gated only by who a notice was sent to): a fact row can be marked `money`; the bell's read
+(`withoutMoneyFacts`, `app/api/notifications/route.ts`) drops those rows for a reader who can no longer move that club's
+money, failing closed. Facts never travel by email or push (checked: `notify` doesn't read them). Titles and bodies can't
+be re-checked and go by email and push, so **no 5D notice carries an amount in its title or body** — the money people's
+notice too (its amount is the `money` Amount row; `/review` 5D took it out of the title the build had put it in, as the
+hand-back ask's is).
+
+**Decided here (not owner rulings; say if one should be):**
+- The money people's notice reaches the club's money people only — not a builder without money access, whom a hand-back
+  ask also reaches with a figureless copy: it is an act notice they couldn't act on, and they hear of the give in the
+  builders' notice.
+- The credited team's Bills line says "$X off its bill", not the drawing's "off its Feb 1 payment" (the step's credit
+  return carries no payment dates; reading them would be a second read of `club_credit_apply`'s choice).
+- Shares say "slots" (the builder's word on Fair shares and the drafts), not the drawing's "practices".
+- The head coach's notice goes when no coach on the asked team may answer the money offer — counting the offering coach
+  when they sit on both teams (`/review` 5D: the told-list leaves them out, so it alone would have said "no coach can").
+
+**Checks.** Typecheck clean for this work (the four errors are the paid-events session's tests). New
+`tests/unit/club-schedule-give-club.test.ts` (23) with the trade, give, scheduler, needs-attention, notice-facts, engine,
+family and coach-history files: 529/529 before the plan-door fix, then the door guard green. `verify:changed`'s remaining
+failures are other sessions' (the tax settings route, paid events ×5, a seed script, team-move coverage, two-step
+settings). The plan-door guard caught two raw plan reads of mine; both now go through `effectiveOrgFacts*`. Spelling and
+`lint:focused` clean. **Shared files with other sessions' uncommitted lines** (commit only this session's hunks):
+`lib/club-schedule-server.ts`, `lib/club-schedule-send.ts`, `lib/types.ts`,
+`app/api/admin/schedules/[scheduleId]/trades/route.ts` (the season's-own-time session added `familyOf(…, write)` there
+during 5D).
+
+**`/review` 5D (2026-11-30, high-risk; lenses correctness, security + money privacy, data/contract + blast radius; 0
+Critical, 0 High). Fixed:** (M) the money people's notice title carried the amount — out of the title, into the Amount
+row only; (L) the head coach's "nobody can answer" fired when the only coach who could is the offering coach on both
+teams; (L) a failed plan read in the builders' notice dropped the plain copy too — now everyone gets the plain copy;
+(L) the Shares line's "of N slots" was made up for a share counted in hours — dropped; (L) the owed resolver read a
+turned-down request as paid and timed the outcome by `updated_at` — `denied` branch, `reviewed_at`. **Refuted:** the
+builders' notice failing can't skip the owed notice (`tellBuilders` catches its own). **Recorded, not fixed:** Shares
+names a team over or under NOW, not only by this trade (the builder's measure is the standing count); Shares reads the
+trade's schedule, not its family (added time with its own share would read per part); the Bills "due" dates are every
+installment on the payer's split in that allocation; the accepting coach who is also an Accounting person gets no owed
+notice (whoever acts is never told); reversing the recorded payment owes again with no new bell (as a hand-back request);
+the read-time check is the club's money access, not the reader's group limit (only people the send chose hold the row);
+the accept now runs the schedule view for Shares (best-effort, latency only).
+
+**Owed to 5E:** `/legal` on the head coach's notice and the money people's notice words; the words pass
+(`CLUB_TRADE_WORDS` additions, `CLUB_TRADE_NOTICE_LINES`, `TRADE_OWED_NOTICE`, `TRADE_NEEDS_MONEY_NOTICE`,
+`REQUEST_TRADE_WORDS`); `/docs` (the club scheduler's article: the second switch, the Moved column, the request).
+
 ### Stage 6 — The Close
 - [ ] `/simplify`, `/review`, `/docs` (the scheduler and coach help articles), one `/marketing` pass per stage for the
       words below, `/demos` at the next cycle, the walks.

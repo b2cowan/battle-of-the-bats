@@ -18,7 +18,8 @@
 import { useState } from 'react';
 import { AlertTriangle, Lock } from 'lucide-react';
 import KitDialog from '../KitDialog';
-import { Callout, RepChip, RowAction } from '../RepKit';
+import { Callout, RepChip, RowAction, repKit } from '../RepKit';
+import { REQUEST_TRADE_WORDS as RT, requestForWords, type RequestTrade } from '@/lib/club-schedule-trade-words';
 import { REQUEST_DIRECTION_WORD, UNLINKED_APPROVAL, lockedRecordWords, methodWord, requestStatusWord } from '@/lib/club-money-words';
 import fy from './FiscalYear.module.css';
 import { clubMoneyInWord, requestMethodLabel } from '@/lib/coach-club-money';
@@ -50,6 +51,8 @@ export interface RequestRow {
   handBack?: { id: string; state: string; scheduleName: string; count: number; first: string | null; last: string | null; weekday: number | null; closedAt: string | null } | null;
   /** The hand-back or the schedule send that raised it (Stage 11d) — a reversal leaves the club owing it again. */
   clubHandBackId?: string | null; clubScheduleSendId?: string | null;
+  /** The coach give or uneven trade that raised it (Club schedules Stage 5, Session 5D): its title, For and Agreed by. */
+  trade?: RequestTrade | null;
 }
 
 /** The Payment requests read (`GET /api/admin/accounting/payment-requests`) — Payment requests' list, and a team's account's
@@ -108,7 +111,10 @@ export function RequestWindow({ r, canMove, onAsk, onClose }: {
   const eyebrow = waiting
     ? `Payment request · waiting ${r.waitingDays === 0 ? 'since today' : `${r.waitingDays} ${r.waitingDays === 1 ? 'day' : 'days'}`}`
     : `Payment request · ${requestStatusWord(r.status).toLowerCase()}`;
-  const title = out ? `${r.teamName} pays the club ${money(r.amount)}` : `${r.teamName} asks the club for ${money(r.amount)}`;
+  // Stage 5, Session 5D (drawing tab 7): a give's or uneven trade's request — the coach asked for nothing; the club owes it.
+  const trade = !out ? r.trade ?? null : null;
+  const title = out ? `${r.teamName} pays the club ${money(r.amount)}`
+    : trade ? RT.title(r.teamName, money(r.amount)) : `${r.teamName} asks the club for ${money(r.amount)}`;
   const budget = [r.budgetCategoryName, r.budgetItemName].filter(Boolean).join(' › ');
   const decided = decisionLine(r);
   return (
@@ -144,11 +150,16 @@ export function RequestWindow({ r, canMove, onAsk, onClose }: {
       {r.notes?.trim() && <Quote>{r.notes.trim()}</Quote>}
       <Facts rows={[
         ['Direction', out ? `${REQUEST_DIRECTION_WORD.payment_to_org} — ${r.teamName} pays the club` : `${REQUEST_DIRECTION_WORD.charge_to_org} — the club pays ${r.teamName}`],
-        ['For', r.description],
+        trade
+          ? ['For', <>{requestForWords(trade.kind, trade.otherTeam)}{RT.forDetail(trade) && <span className={repKit.cellSub}>{RT.forDetail(trade)}</span>}</>]
+          : ['For', r.description],
         handBackLine(r) ? [HB.factSundays(r.handBack?.weekday ?? null), handBackLine(r)!] : null,
-        !out ? ['Filed by the coach as', filed.legacy ? '— (filed before we asked)' : filed.word === 'New money' ? 'New money for the season' : 'Money back for a cost'] : null,
+        // A trade's request was filed by the step, not by a coach answering the question.
+        !out && !trade ? ['Filed by the coach as', filed.legacy ? '— (filed before we asked)' : filed.word === 'New money' ? 'New money for the season' : 'Money back for a cost'] : null,
         budget ? ['In the team’s budget', budget] : null,
-        ['Asked by', `${r.askedBy ?? 'A coach'} · ${day(r.createdAt)}`],
+        trade
+          ? [RT.agreedLabel, <>{RT.agreedBy(trade)}<span className={repKit.cellSub}>{RT.agreedDetail(trade)}</span></>]
+          : ['Asked by', `${r.askedBy ?? 'A coach'} · ${day(r.createdAt)}`],
         // What the coach answered, by direction (13d-9); a request filed under the old question reads "(as filed)".
         r.paymentMethod ? [requestMethodLabel(r, 'club'), methodWord(r.paymentMethod) ?? r.paymentMethod] : null,
         decided ? ['Decided', decided] : null,
