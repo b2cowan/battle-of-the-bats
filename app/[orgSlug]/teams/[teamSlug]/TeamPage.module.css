@@ -66,14 +66,22 @@
   word-break: break-all;
 }
 
-/* The team photo (Club Website Stage 3 Pass 2, tab 8, F1): full width under the name on a phone, the top of the side column
-   at a desk; the parent's take-down line (D2) right under it. 8 px corners and the picture's own shape: the frame never crops,
-   and there is no grey box when it may not show (the part is absent). */
-.photo { margin: 0; }
+/* The team photo (Club Website Stage 3 Pass 2, tab 8, F1): under the name on a phone, the top of the side column at a desk
+   (the main column when there is no schedule); the parent's take-down line (D2) right under it. 8 px corners and the
+   picture's own shape: the frame never crops, and there is no grey box when it may not show (the part is absent).
+   At most 420 px tall (owner 2026-11-30): a tall picture shows narrower and centred. `width: auto` keeps the box the
+   picture's shape under that limit, so a picture smaller than its column is not stretched to it. */
+.photo {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
 .photoImg {
-  display: block;
-  width: 100%;
+  align-self: center;
+  width: auto;
   height: auto;
+  max-width: 100%;
+  max-height: 420px;
   border-radius: 8px;
   background: var(--club-line);
 }
@@ -88,8 +96,9 @@
 
 /* With a schedule, where the shared split stands (PublicParts `.cols`, 1,024 px): the schedule down the main column, and
    the tryout part, Coaches and About stacked beside it (grid areas: the layout moves them, never the order a screen reader
-   hears). The side's parts size to themselves; the last row takes the schedule's extra height. Without a schedule the
-   parts are the page's own sections, one column. */
+   hears). The side's parts size to themselves; the last row takes the schedule's extra height. With a team photo and no
+   schedule, the photo takes the main column the same way. With neither, the parts are the page's own sections, one
+   column. */
 @media (min-width: 1024px) {
   .withSchedule {
     grid-template-rows: auto auto auto 1fr;
@@ -115,4 +124,10 @@
   .withSchedule .tryouts { grid-area: tryouts; }
   .withSchedule .about { grid-area: about; }
   .withSchedule .coaches { grid-area: coaches; }
+
+  /* No schedule: the side's parts fill the second column in reading order, so a part that is absent leaves no empty row
+     (and no doubled gap) between the others. Four rows: up to three parts, then the one that takes the photo's extra. */
+  .photoLead { grid-template-rows: auto auto auto 1fr; }
+  .photoLead > * { grid-column: 2; min-width: 0; }
+  .photoLead > .photo { grid-column: 1; grid-row: 1 / -1; }
 }

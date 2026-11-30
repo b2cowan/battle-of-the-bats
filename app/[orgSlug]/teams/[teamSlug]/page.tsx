@@ -231,10 +231,14 @@ export default async function TeamPublicPage({
       </div>
 
       {/* With a schedule, the shared split from 1,024 px (PublicParts `.cols`): the schedule down the main column, the rest
-          beside it. Without one, one column — never an empty main column (a team with no games yet). */}
+          beside it. With a team photo and no schedule, the same split with the photo in the schedule's place (owner
+          2026-11-30; across the whole column it stood 960 px wide). With neither, one column — never an empty main column
+          (a team with no games yet). */}
       {teamParts.includes('schedule')
         ? <div className={`${parts.cols} ${styles.withSchedule}${photoId ? ` ${styles.withPhoto}` : ''}`}>{body}</div>
-        : body}
+        : teamParts.includes('photo')
+          ? <div className={`${parts.cols} ${styles.photoLead}`}>{body}</div>
+          : body}
     </PublicPage>
   );
 }

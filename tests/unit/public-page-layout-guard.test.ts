@@ -344,7 +344,10 @@ describe('Public page layout standard, club round — every club public page is 
     const team = readCode(`${CLUB}/teams/[teamSlug]/page.tsx`);
     assert.match(team, /schedule: teamScheduleShows\(publicSchedule\)/, 'the schedule part is decided from what renders, never from the view existing');
     // The one class a team photo adds names its place in the side column (F1, Club Website Stage 3F); the split stays the shared one.
-    assert.match(team, /teamParts\.includes\('schedule'\)\s+\? <div className=\{`\$\{parts\.cols\} \$\{styles\.withSchedule\}\$\{photoId \? ` \$\{styles\.withPhoto\}` : ''\}`\}>\{body\}<\/div>\s+: body/);
+    // With a photo and no schedule the photo takes the main column (owner 2026-11-30); with neither, one column.
+    assert.match(team, /teamParts\.includes\('schedule'\)\s+\? <div className=\{`\$\{parts\.cols\} \$\{styles\.withSchedule\}\$\{photoId \? ` \$\{styles\.withPhoto\}` : ''\}`\}>\{body\}<\/div>\s+: teamParts\.includes\('photo'\)\s+\? <div className=\{`\$\{parts\.cols\} \$\{styles\.photoLead\}`\}>\{body\}<\/div>\s+: body/);
+    const teamCss = readSource(`${CLUB}/teams/[teamSlug]/TeamPage.module.css`);
+    assert.match(teamCss, /\.photoImg \{[^}]*max-width: 100%;[^}]*max-height: 420px;/, 'a tall team photo is held in height, never cropped');
     assert.match(readCode('components/public/RepTeamPublicSchedule.tsx'), /if \(!teamScheduleShows\(view\)\) return null;/, 'the section asks the same question');
   });
 });
