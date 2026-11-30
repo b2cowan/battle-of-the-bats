@@ -24,7 +24,7 @@ import { resolveRepEventWhere } from '@/lib/rep-event-where';
 import { clashesForSavedRepEvents, getClubVenuesForTeam } from '@/lib/venue-clash-lookup';
 import { withObservability } from '@/lib/observability';
 import { repMarkWords } from '@/lib/place-closures-server';
-import { denyUnless, canViewSchedule, canManageSchedule, canViewMoney } from '@/lib/coach-capabilities';
+import { denyUnless, canViewSchedule, canManageSchedule, canViewMoney, canWriteMoney } from '@/lib/coach-capabilities';
 import { syncTournamentGameMirrorSafely } from '@/lib/rep-tournament-game-mirror';
 import {
   generateWeeklyOccurrences, reviewRecurrenceOccurrences,
@@ -40,7 +40,7 @@ import { readListedEvents } from '@/lib/club-events-server';
 import { withoutClubMoney } from '@/lib/club-hand-back-money';
 import { scheduleHeadcounts } from '@/lib/family-availability-coach';
 import { clubSchedulerOn } from '@/lib/club-schedule-gate';
-import { coachTradeMarks } from '@/lib/club-schedule-trade-coach';
+import { coachPracticeOffers, coachTradeMarks } from '@/lib/club-schedule-trade-coach';
 
 async function resolveCoachContext(orgSlug: string, teamId: string) {
   const ctx = await getAuthContext({ orgSlug, requireOrgSlug: true });
@@ -141,10 +141,16 @@ export const GET = withObservability(async (req: Request,
   // Club schedules Stage 4 (Session 4C): each club practice's trade state — the door, the open offer, the "Traded with"
   // line — for whoever can change the team's schedule (T5), on the live season, where the club's plan carries the
   // scheduler. The read sweeps first (ending is on read). Omitted otherwise: the page is then exactly as before.
-  const clubTrades = canManageSchedule(capabilities) && programYear.status === 'active' && clubSchedulerOn(ctx.org.planId)
+  const trading = canManageSchedule(capabilities) && programYear.status === 'active' && clubSchedulerOn(ctx.org.planId);
+  // Stage 5 (Ask 3 A): the team's money write decides the give door, an offer that moves money and its "Your bill" line.
+  const canMoney = canWriteMoney(capabilities);
+  const [clubTrades, practiceOffers] = trading ? await Promise.all([
     // A trade read failing never costs the coach their schedule: the page shows no trade doors until the next read.
-    ? await coachTradeMarks({ orgId: ctx.org.id, teamId, userId: ctx.user.id, events, sources: clubSources }).catch(e => { console.error('[events] the trade read failed (the schedule went):', e); return null; })
-    : null;
+    coachTradeMarks({ orgId: ctx.org.id, teamId, userId: ctx.user.id, events, sources: clubSources, canMoney }).catch(e => { console.error('[events] the trade read failed (the schedule went):', e); return null; }),
+    // Stage 5 (Ask 9 A): another team's practice offered to this one — the dashed rows on their days. Only for someone who may
+    // answer it; never on the families' schedule, a feed, attendance or a count (this is the coach's read alone).
+    coachPracticeOffers({ orgId: ctx.org.id, teamId, canMoney }).catch(e => { console.error('[events] the practice-offer read failed (the schedule went):', e); return []; }),
+  ]) : [null, []];
   const lineupStatusByEvent = lineupReadiness?.statusByEvent ?? null;
   // D11: beside the badge, how many innings still need a decision — a Ready lineup may carry open
   // innings the coach means to fill at the field, and the hub's chip says so ("Ready · 3 open").
@@ -179,6 +185,7 @@ export const GET = withObservability(async (req: Request,
     // Omitted while families can't answer on this team: every coach screen is then exactly as before.
     ...(familyHeadcounts ? { familyHeadcounts } : {}),
     ...(clubTrades && Object.keys(clubTrades).length ? { clubTrades } : {}),
+    ...(practiceOffers.length ? { practiceOffers } : {}),
     ...(lineupStatusByEvent ? { lineupStatusByEvent } : {}),
     ...(lineupOpenInningsByEvent ? { lineupOpenInningsByEvent } : {}),
     ...(lineupInningsByEvent ? { lineupInningsByEvent } : {}),

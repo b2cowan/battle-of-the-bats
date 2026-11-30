@@ -22,19 +22,32 @@ import t from './ClubTrade.module.css';
 import { PickBar, PickFacts, PickRows } from './ClubTradePickList';
 import { TradePill } from './ClubTradePill';
 import {
-  TRADE_WORDS as W, tradeWhen,
-  type TradeChoiceRow, type TradeMark, type TradeOpenMark, type TradePickView, type TradeWeeklyChoice,
+  BILL_WORDS, GIVE_WORDS as G, TRADE_WORDS as W, tradeWhen, unevenCaption, unevenOfferLead,
+  type TradeBillLine, type TradeChoiceRow, type TradeMark, type TradeOpenMark, type TradePickView, type TradeWeeklyChoice,
 } from '@/lib/club-schedule-trade-words';
 import { pickPage, pickTeams } from '@/lib/club-schedule-trade-pick';
 import type { TradeCadence } from '@/lib/club-schedule-trade-rules';
 
 const tradeUrl = (orgSlug: string, teamId: string, eventId: string) => `/api/coaches/${orgSlug}/teams/${teamId}/events/${eventId}/trade`;
 
+/** "Your bill" (Stage 5, drawing tab 3): what an offer does to the reader's own bill — only ever passed for someone with the
+ *  team's money access. */
+export function BillFacts({ bill }: { bill: TradeBillLine }) {
+  const detail = BILL_WORDS.detail(bill);
+  return (
+    <dl className={t.facts}>
+      <dt>{BILL_WORDS.label}</dt>
+      <dd>{BILL_WORDS.head(bill)}{detail && <small>{detail}</small>}</dd>
+    </dl>
+  );
+}
+
 export function TradeOfferCallout({ open, onAccept, onDecline }: { open: TradeOpenMark; onAccept: () => void; onDecline: () => void }) {
   return (
     <div className={t.callout} role="note">
       <p className={t.calloutLine}><b>{W.offerCallout(open)}</b></p>
       {open.note && <p className={t.quote}>{open.note}</p>}
+      {open.bill && open.bill.state !== 'unbilled' && <BillFacts bill={open.bill} />}
       <p className={t.calloutSub}>{W.calloutSub(open)}</p>
       <div className={t.calloutActions}>
         <button type="button" className={styles.btnSecondary} onClick={onDecline}>{W.decline}</button>
@@ -48,14 +61,20 @@ export function TradeWaiting({ open }: { open: TradeOpenMark }) {
   return (
     // Where a waiting hand-back ask says itself, in its shapes (ClubSlot.module.css).
     <div className={`${own.asked} ${own.askedInBody}`}>
-      <TradePill side="offered" />
-      <p className={own.askedLine}>{W.waitingSentence(open)}</p>
+      <TradePill side="offered" give={open.kind === 'give'} />
+      <p className={own.askedLine}>{open.kind === 'give'
+        ? G.waitingSentence({ ...open, weekly: open.cadence === 'weekly' && open.myDays.length > 1 })
+        : W.waitingSentence(open)}</p>
     </div>
   );
 }
 
+/** After: "Traded with …", and Stage 5's "Given to 13U AAA on Jan 5." / "From 15U AAA on Jan 5; it was theirs." */
 export function TradedLine({ traded }: { traded: NonNullable<TradeMark['traded']> }) {
-  return <p className={t.traded}>{W.tradedLine(traded)}</p>;
+  const line = traded.kind === 'given' ? G.givenLine(traded.otherTeam, traded.at)
+    : traded.kind === 'taken' ? G.takenLine(traded.otherTeam, traded.at)
+    : W.tradedLine(traded);
+  return <p className={t.traded}>{line}</p>;
 }
 
 /** "Trade for which time?", then "Offer {team} this trade?" — one window, its second view behind a back arrow. */
@@ -69,7 +88,9 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
   /** The chosen time, as it was when picked: its team stays known if a later read of the list no longer has it. */
   const [picked, setPicked] = useState<TradeChoiceRow | null>(null);
   /** The second view, once the chosen time's two choices are read. It shows only while that time is the chosen one. */
-  const [offer, setOffer] = useState<{ eventId: string; weekly: TradeWeeklyChoice | null } | null>(null);
+  const [offer, setOffer] = useState<{ eventId: string; weekly: TradeWeeklyChoice | null; kind: 'like' | 'uneven'; billed: boolean;
+    /** Stage 5: this team's own bill for each choice (null: nothing moves), and the amount each moves (sent with the offer). */
+    bill: Record<TradeCadence, TradeBillLine | null>; cents: Record<TradeCadence, number> } | null>(null);
   const [cadence, setCadence] = useState<TradeCadence>('one');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -120,9 +141,13 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
         if (r.status === 409) readAgain();
         return;
       }
-      const { weekly } = data as { weekly: TradeWeeklyChoice | null };
-      setCadence(weekly ? 'weekly' : 'one');
-      setOffer({ eventId: choice.eventId, weekly });
+      const read = data as { weekly: TradeWeeklyChoice | null; kind: 'like' | 'uneven'; billed: boolean; bill: Record<TradeCadence, TradeBillLine | null>; cents: Record<TradeCadence, number> };
+      // Stage 5 (drawing tab 1): an offer that moves money starts on "This practice only", so a coach never moves a
+      // season's money by default. A swap starts on "Every week", as it ships.
+      const money = !!read.bill?.one && read.bill.one.state !== 'unbilled';
+      setCadence(read.weekly && !money ? 'weekly' : 'one');
+      setOffer({ eventId: choice.eventId, weekly: read.weekly, kind: read.kind ?? 'like', billed: !!read.billed,
+        bill: read.bill ?? { one: null, weekly: null }, cents: read.cents ?? { one: 0, weekly: 0 } });
     } catch { setError(W.failed); }
     setBusy(false);
   }
@@ -131,7 +156,7 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
     if (!choice || busy) return;
     setBusy(true); setError('');
     try {
-      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ take: choice.eventId, cadence, note, days: offer?.weekly?.days }) });
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ take: choice.eventId, cadence, note, days: offer?.weekly?.days, cents: offer?.cents[cadence] }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) {
         setError(data.error ?? W.failed); setBusy(false);
@@ -148,6 +173,9 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
 
   if (offer && choice && view && offer.eventId === choice.eventId) {
     const { weekly } = offer;
+    const bill = offer.bill[cadence];
+    const money = !!bill && bill.state !== 'unbilled';
+    const differs = choice.differs && choice.differs !== BILL_WORDS.same ? choice.differs : null;
     return (
       // Back from a refused offer reads the times again, as the refusal may be about one of them.
       <QuestionShell open onClose={onClose} onBack={() => { setOffer(null); setError(''); if (error) readAgain(); }} backLabel={W.pickTitle}
@@ -161,7 +189,7 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
             <dt>{W.youGive}</dt>
             <dd>{tradeWhen(view.give)}<small>{view.give.place}</small></dd>
             <dt>{W.youGet}</dt>
-            <dd>{tradeWhen(choice)}<small>{choice.place}</small></dd>
+            <dd>{tradeWhen(choice)}<small>{differs ? `${choice.place}, ${differs.charAt(0).toLowerCase()}${differs.slice(1)}` : choice.place}</small></dd>
           </dl>
           <div className={own.choices} role="radiogroup" aria-label={W.offerTitle(choice.teamName)}>
             <label className={own.choice} data-on={cadence === 'one' || undefined}>
@@ -179,12 +207,14 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
               </label>
             )}
           </div>
+          {/* Stage 5 (tab 6): this team's own bill, changing with the choice above it. Never the other team's. */}
+          {money && <BillFacts bill={bill!} />}
           <div className={`${styles.field} ${t.noteField}`}>
             <label className={styles.label} htmlFor="trade-note">{W.noteLabel(choice.teamName)}</label>
             <textarea id="trade-note" className={styles.textarea} maxLength={200} rows={3} value={note} onChange={e => setNote(e.target.value)} />
             <p className={t.noteHint}>{W.noteHint}</p>
           </div>
-          <p className={t.lead}>{W.offerLead(choice.teamName)}</p>
+          <p className={t.lead}>{offer.kind === 'uneven' ? unevenOfferLead(choice.teamName, money, offer.billed) : W.offerLead(choice.teamName)}</p>
           <QuestionReason className={styles.errorText}>{error}</QuestionReason>
         </div>
       </QuestionShell>
@@ -227,9 +257,9 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
           <>
             {!page.long && <PickFacts view={view} />}
             {view.rows.length
-              ? <PickRows page={page} picked={picked?.eventId ?? null} onPick={pick} />
+              ? <PickRows page={page} picked={picked?.eventId ?? null} onPick={pick} column={view.column ?? null} />
               : <p className={own.what}>{W.pickNone}</p>}
-            <p className={t.caption}>{W.pickCaption(view.teamName, view.billed, view.others)}</p>
+            <p className={t.caption}>{view.uneven ? unevenCaption(view.teamName, view.column, view.others, view.billed) : W.pickCaption(view.teamName, view.billed, view.others)}</p>
           </>
         )}
         <QuestionReason className={styles.errorText}>{error}</QuestionReason>
@@ -286,6 +316,8 @@ export function TradeAnswerQuestion({ kind, orgSlug, teamId, eventId, open, fami
               <dt>{W.acceptTheirs(open.otherTeam)}</dt>
               <dd>{W.acceptTheirsLine(open)}<small>{open.mine.place}</small></dd>
             </dl>
+            {/* Stage 5 (tab 6, "asked once more"): repeated here because this is the press that bills the team. */}
+            {open.bill && open.bill.state !== 'unbilled' && <BillFacts bill={open.bill} />}
             <p className={own.what}>{W.acceptLead(open, familiesTold)}</p>
           </>
         ) : <p className={own.what}>{kind === 'decline' ? W.declineWhat(open.otherTeam) : W.withdrawWhat(open.otherTeam)}</p>}

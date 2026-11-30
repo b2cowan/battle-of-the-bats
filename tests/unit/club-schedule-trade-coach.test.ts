@@ -238,7 +238,8 @@ describe('the Stage 4 close’s /review fixes (Session 4E, owner 2026-11-29: "fi
   });
   it('a refusal about a team’s own business leaves the route as one neutral code; its words come from the real one (/legal)', () => {
     const route = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/trade/route.ts');
-    assert.match(route, /new Set\(\['busy', 'leftover', 'handed_back', 'waiting_ask', 'in_a_trade'\]\)/);
+    // Stage 5 (/review 2026-11-30): plus `cant_trade`, what `refusalForReader` makes of the other team's cap or season.
+    assert.match(route, /new Set\(\['busy', 'leftover', 'handed_back', 'waiting_ask', 'in_a_trade', 'cant_trade'\]\)/);
     assert.match(route, /error: tradeRefusalWords\(code, words\), code: TEAMS_OWN_BUSINESS\.has\(code\) \? 'cant_trade' : code/);
   });
   it('the weekly preview gives a coach only their own team’s reasons (T4)', () => {

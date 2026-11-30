@@ -48,6 +48,7 @@ import {
   notOnWord, type ClubSource,
 } from './ClubSlotParts';
 import { TradeAnswerQuestion, TradeOfferCallout, TradeWaiting, TradeWindow, TradedLine } from './ClubTradeParts';
+import { GiveWindow } from './ClubGiveParts';
 import { EVENT_DELETE_TAKES, EVENT_LABELS, SCRIMMAGE_LABEL, eventWord } from '@/lib/coach-schedule-vocab';
 import { GAME_EVENT_TYPES, errorMessage, fmtDate, fmtTime, isLineupEvent, resultColor, shortDate } from '@/lib/coach-schedule-view';
 import {
@@ -250,7 +251,7 @@ export default function ScheduleEventSheet({
   const [takingBack, setTakingBack] = useState(false);
   const [askingLater, setAskingLater] = useState(false);
   /** Club schedules Stage 4: the trade windows — Trade for which time? / the offer, and the three questions. */
-  const [tradeWindow, setTradeWindow] = useState<null | 'offer' | 'accept' | 'decline' | 'withdraw'>(null);
+  const [tradeWindow, setTradeWindow] = useState<null | 'offer' | 'give' | 'accept' | 'decline' | 'withdraw'>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   /** Cancel / Restore's one question, docked in the foot in place of its controls (it tells families). */
@@ -1379,7 +1380,9 @@ export default function ScheduleEventSheet({
           // Stage 11d (specimen 2): while an ask waits, what was asked and Withdraw the ask (the team's money access).
           ask={clubSource.ask ?? null} askInBody={isPhone} onWithdraw={capabilities && canWriteMoney(capabilities) ? () => setWithdrawingAsk(true) : undefined}
           // Club schedules Stage 4: Trade this practice above Hand back; Withdraw the offer while it waits (tab 2 A, tab 4).
-          trade={clubSource.trade ?? null} onTrade={() => setTradeWindow('offer')} onWithdrawTrade={() => setTradeWindow('withdraw')} />
+          trade={clubSource.trade ?? null} onTrade={() => setTradeWindow('offer')} onWithdrawTrade={() => setTradeWindow('withdraw')}
+          // Stage 5 (drawing tab 2, Ask 2 A): Give to another team, its own door between Trade and Hand back.
+          onGive={() => setTradeWindow('give')} />
       ) : mirroredGame ? (
         /* A mirrored game isn't the coach's to cancel or delete — and it wouldn't stick: the next sync would
            restore it from the organizer's schedule, minus the attendance and lineup a delete would have
@@ -1623,7 +1626,11 @@ export default function ScheduleEventSheet({
         <TradeWindow orgSlug={orgSlug} teamId={teamId} eventId={ev.id} onClose={() => setTradeWindow(null)}
           onDone={text => { setTradeWindow(null); finishClubMove(text); }} />
       )}
-      {tradeWindow && tradeWindow !== 'offer' && trade?.open && (
+      {tradeWindow === 'give' && clubSource && (
+        <GiveWindow orgSlug={orgSlug} teamId={teamId} eventId={ev.id} onClose={() => setTradeWindow(null)}
+          onDone={text => { setTradeWindow(null); finishClubMove(text); }} />
+      )}
+      {tradeWindow && tradeWindow !== 'offer' && tradeWindow !== 'give' && trade?.open && (
         <TradeAnswerQuestion kind={tradeWindow} orgSlug={orgSlug} teamId={teamId} eventId={ev.id} open={trade.open} familiesTold={!!familiesSeeSchedule}
           onClose={refused => { setTradeWindow(null); if (refused) void refresh(); }}
           onDone={text => { setTradeWindow(null); finishClubMove(text); }} />

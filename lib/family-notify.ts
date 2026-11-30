@@ -30,9 +30,9 @@ import { isVisibleToFamilies, verifiedLinksReachingRepTeam } from './family-acce
  * 2026-10-06 (owner) — a result is something a family looks up, not something they act on, so it
  * notifies nobody, from End game or from the Schedule.
  */
-export type FamilyGameUpdateKind = 'schedule_change' | 'cancelled' | 'reinstated';
+export type FamilyGameUpdateKind = 'schedule_change' | 'cancelled' | 'reinstated' | 'added';
 
-interface EventFacts {
+export interface EventFacts {
   id: string;
   teamId: string;
   orgId: string;
@@ -56,7 +56,14 @@ function describe(event: EventFacts, teamName: string, kind: FamilyGameUpdateKin
   if (kind === 'cancelled') {
     return {
       title: `${teamName} — ${opponent} cancelled`,
-      body: `The ${when} ${noun} has been cancelled.`,
+      body: untilWords ? endSentence(`The ${when} ${noun} has been cancelled, and every week after, until ${untilWords}`) : `The ${when} ${noun} has been cancelled.`,
+    };
+  }
+  // Club schedules Stage 5 (Ask 10 A): another team gave this team a practice. Its own team's day, time and place only.
+  if (kind === 'added') {
+    return {
+      title: `${teamName} — ${noun} added`,
+      body: endSentence(`A ${noun} has been added on ${when}${event.location ? ` at ${event.location}` : ''}${untilWords ? `, and every week after, until ${untilWords}` : ''}`),
     };
   }
   // A family told a game was off must be told when it is back on — otherwise the last thing
@@ -73,6 +80,30 @@ function describe(event: EventFacts, teamName: string, kind: FamilyGameUpdateKin
   };
 }
 
+/** One event's facts as a family message says them. Null: no such event. */
+export async function readEventFacts(eventId: string): Promise<EventFacts | null> {
+  const { data: eventRow } = await supabaseAdmin
+    .from('rep_team_events')
+    .select('id, team_id, org_id, program_year_id, event_type, name, starts_at, location, opponent, home_away, status')
+    .eq('id', eventId)
+    .maybeSingle();
+  if (!eventRow) return null;
+  const row = eventRow as Record<string, unknown>;
+  return {
+    id: row.id as string,
+    teamId: row.team_id as string,
+    orgId: row.org_id as string,
+    programYearId: row.program_year_id as string,
+    eventType: row.event_type as string,
+    name: row.name as string,
+    startsAt: row.starts_at as string,
+    location: (row.location as string) ?? null,
+    opponent: (row.opponent as string) ?? null,
+    homeAway: (row.home_away as string) ?? null,
+    status: (row.status as string) ?? 'scheduled',
+  };
+}
+
 /**
  * Tell this team's connected families that something moved.
  *
@@ -81,6 +112,9 @@ function describe(event: EventFacts, teamName: string, kind: FamilyGameUpdateKin
  */
 export async function notifyFamiliesOfGameUpdate(params: {
   eventId: string;
+  /** The event's facts read BEFORE a step that may delete it (Stage 5: a given practice nobody worked on is deleted by the
+   *  accept, so its families' "it's off" is composed from the facts read first). Given, the event is not read again. */
+  event?: EventFacts;
   kind: FamilyGameUpdateKind;
   /** The coach who made the change — never notified about their own action. */
   actorUserId?: string;
@@ -92,27 +126,8 @@ export async function notifyFamiliesOfGameUpdate(params: {
   skipBellUserIds?: readonly string[];
 }): Promise<void> {
   try {
-    const { data: eventRow } = await supabaseAdmin
-      .from('rep_team_events')
-      .select('id, team_id, org_id, program_year_id, event_type, name, starts_at, location, opponent, home_away, status')
-      .eq('id', params.eventId)
-      .maybeSingle();
-    if (!eventRow) return;
-
-    const row = eventRow as Record<string, unknown>;
-    const event: EventFacts = {
-      id: row.id as string,
-      teamId: row.team_id as string,
-      orgId: row.org_id as string,
-      programYearId: row.program_year_id as string,
-      eventType: row.event_type as string,
-      name: row.name as string,
-      startsAt: row.starts_at as string,
-      location: (row.location as string) ?? null,
-      opponent: (row.opponent as string) ?? null,
-      homeAway: (row.home_away as string) ?? null,
-      status: (row.status as string) ?? 'scheduled',
-    };
+    const event = params.event ?? await readEventFacts(params.eventId);
+    if (!event) return;
 
     const { data: teamRow } = await supabaseAdmin
       .from('rep_teams')

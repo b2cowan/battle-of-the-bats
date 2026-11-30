@@ -6419,6 +6419,13 @@ a.noteAbout:hover, a.noteAbout:focus-visible { color: var(--text-primary); borde
 .calChipOutline:hover { border-color: var(--chip-edge, var(--home-line-strong)); }
 /* A tournament's own game (WI-2B): the gold wash it has always worn. */
 .calChipTournament { background: linear-gradient(90deg, rgba(var(--warning-rgb), 0.09), var(--surface-2)); }
+/* ANOTHER TEAM'S PRACTICE OFFERED TO THIS ONE (Club schedules Stage 5, the 5C drawing approved 2026-11-30): never booked — the
+   whole edge a 2px dash in the waiting colour (≈6.5 : 1 on the card, /design), no kind's colour; the pill rides the time line.
+   The hover keeps it (`.calChip:hover` would grey it). */
+.calChipOffer, .calChipOffer:hover { border: 2px dashed var(--home-amber, var(--warning-strong, var(--warning))); }
+/* The list's (and the touch Month's) row for it: the Stage 5 drawing's dashed row. */
+/* (0,2,0): `.rowListRow { border: 0 }` sits later in this file at the same weight and would win (/review 2026-11-30). */
+.rowListRow.rowListOffer { border: 1.5px dashed var(--home-line-strong, var(--border-2)); border-radius: 8px; }
 
 .eventChipScore { font-size: var(--type-body); font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .eventChipResult { font-size: var(--type-label); font-weight: 700; }
@@ -16221,6 +16228,9 @@ th.gridColNow.gridColNow.gridColNow .duesThDate { color: var(--primary-light); }
   .calMonthDot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
   .calMonthDotOutline { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
   .calMonthDotCancelled { opacity: 0.4; }
+  /* Stage 5 (the 5C drawing, Ask 1 A): an offer waits that day — a dashed amber ring (a box-shadow ring can't be dashed). A
+     tournament game's dot is amber too, so the dash is the cue. */
+  .calMonthDotOffer { background: transparent; border: 2px dashed var(--home-amber, var(--warning-strong, var(--warning))); box-sizing: border-box; }
   /* The chosen day's rows under the grid — the list's own frame, the day as its band. */
   .calMonthDayRows { display: block; margin-top: 0.85rem; }
   .calMonthQuiet { color: var(--text-tertiary); }

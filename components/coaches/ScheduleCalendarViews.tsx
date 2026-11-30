@@ -2,7 +2,7 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import { HandBackAskedPill, MoneyAskedPill, notOnWord } from './ClubSlotParts';
 import { TradePill } from './ClubTradePill';
-import type { TradeMark } from '@/lib/club-schedule-trade-words';
+import { GIVE_WORDS, type PracticeOfferRow, type TradeMark } from '@/lib/club-schedule-trade-words';
 import Link from 'next/link';
 import { Calendar, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Plus, TriangleAlert, Trophy } from 'lucide-react';
 import { EVENT_ICONS, EVENT_COLORS } from '@/components/coaches/eventTypeMark';
@@ -63,7 +63,7 @@ export interface ScheduleRowDecor {
    * whether this team handed its slot back (a struck-through row reading "Handed back", never hidden — C9). Absent: a
    * page that doesn't read club sources (an admin's read of a team).
    */
-  clubSourceOf?: (e: RepTeamEvent) => { scheduleName: string; handedBack: boolean; ask?: { id: string } | null; trade?: Pick<TradeMark, 'open'> | null } | null;
+  clubSourceOf?: (e: RepTeamEvent) => { scheduleName: string; handedBack: boolean; ask?: { id: string } | null; trade?: Pick<TradeMark, 'open' | 'traded'> | null } | null;
   /**
    * Who is coming (Signed-in family accounts Stage 4b, Part 4; drawing tab 1): "9 of 13 in · 1 out · 1 maybe" on the list row's
    * second line, or the red "5 out · at most 8 can play". Null = the row says nothing new. Absent: a page without family
@@ -94,6 +94,14 @@ export interface ScheduleViewData {
   clubEvents?: readonly ClubEventDay[];
   /** Opens the club event's read-only sheet; absent, the row opens nothing. */
   openClubEvent?: (e: TeamClubEvent) => void;
+  /**
+   * Club schedules Stage 5 (Ask 9 A; the 5C drawing, tabs 1–3): another team's practice OFFERED to this one, one row per week
+   * of the offer — dashed, the amber "Practice offer" pill, never the team's own event (no count, no attendance). Only on the
+   * page of a coach who may answer it; absent elsewhere (an admin's copy of a schedule).
+   */
+  practiceOffers?: readonly PracticeOfferRow[];
+  /** Opens the offer (the taker's offer window). */
+  openPracticeOffer?: (tradeId: string) => void;
 }
 
 /** The result words, one spelling each (C9); the chip's style sets them in capitals. */
@@ -108,7 +116,7 @@ const edge = (colour: string): CSSProperties => ({ ['--chip-edge' as string]: co
  * and the day sheet: the time line (with the state words at its end), the title line, the edge in the kind's colour,
  * the ⚠ in the corner. On a phone the same element is a hairlined row in its day's frame, with a chevron.
  */
-const CHIP_VARIANT = { tryout: styles.calChipDashed, scrimmage: styles.calChipOutline, tournament: styles.calChipTournament };
+const CHIP_VARIANT = { tryout: styles.calChipDashed, scrimmage: styles.calChipOutline, tournament: styles.calChipTournament, offer: styles.calChipOffer };
 
 export function CellChip({ as, href, onClick, colour, time, states, name, flag, title, cancelled, variant }: {
   as: 'button' | 'link' | 'static';
@@ -279,7 +287,7 @@ function TournamentGameChip({ game, dayKey, listRow }: { game: CoachScheduleTour
   );
 }
 
-function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRecord, gameDayHref, listRow, clubSource, headcount, placeClosed }: { event: RepTeamEvent; onClick: () => void; dayKey?: string; mismatch?: boolean; awardCount?: number; moved?: boolean; placeClosed?: boolean; bookRecord?: string | null; gameDayHref?: string | null; listRow?: boolean; clubSource?: { scheduleName: string; handedBack: boolean; ask?: { id: string; late?: boolean } | null; trade?: Pick<TradeMark, 'open'> | null } | null; headcount?: { words: string; short: boolean } | null }) {
+function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRecord, gameDayHref, listRow, clubSource, headcount, placeClosed }: { event: RepTeamEvent; onClick: () => void; dayKey?: string; mismatch?: boolean; awardCount?: number; moved?: boolean; placeClosed?: boolean; bookRecord?: string | null; gameDayHref?: string | null; listRow?: boolean; clubSource?: { scheduleName: string; handedBack: boolean; ask?: { id: string; late?: boolean } | null; trade?: Pick<TradeMark, 'open' | 'traded'> | null } | null; headcount?: { words: string; short: boolean } | null }) {
   const color = EVENT_COLORS[event.eventType];
   const Icon = EVENT_ICONS[event.eventType];
   const cancelled = event.status === 'cancelled';
@@ -340,7 +348,7 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
       {clubSource?.ask && !cancelled && <HandBackAskedPill />}
       {/* Club schedules Stage 4 (drawing tab 4, note 1): the practice is in an open trade — the same amber waiting pill,
           "Trade offered" on the team that offered, "Trade offer" on the team asked. No pill once it is traded. */}
-      {clubSource?.trade?.open && !cancelled && <TradePill side={clubSource.trade.open.side} />}
+      {clubSource?.trade?.open && !cancelled && <TradePill side={clubSource.trade.open.side} give={clubSource.trade.open.kind === 'give'} />}
       {clubSource?.ask?.late && cancelled && <MoneyAskedPill />}
       {cancelled ? (
         // One spelling, styled as a chip (C9). The list row says it beside the title instead (Ask 14).
@@ -401,7 +409,10 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
         // title. Only the shortfall is coloured, in the event window's Out word style (ask 7).
         caption={headcount
           ? <span className={styles.sheetDoorTone} data-tone={headcount.short ? 'out' : undefined}>{headcount.words}</span>
-          : undefined}
+          // Stage 5 (drawing tab 5): a practice this team gave away stays struck, saying to whom.
+          : cancelled && clubSource?.trade?.traded?.kind === 'given'
+            ? GIVE_WORDS.givenLine(clubSource.trade.traded.otherTeam, clubSource.trade.traded.at)
+            : undefined}
         trail={<>{mismatchMark}{states}</>}
         beside={gameDayHref ? <Link href={gameDayHref} className={styles.gdEntryBtn}>Game day</Link> : undefined}
       />
@@ -428,6 +439,33 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
     </div>
   );
 }
+
+/**
+ * ANOTHER TEAM'S PRACTICE OFFERED TO THIS ONE (Club schedules Stage 5, Ask 9 A; the 5C drawing, approved 2026-11-30). It must
+ * never read as booked: the whole edge dashed in the waiting colour, no kind's colour, the amber "Practice offer" pill on its
+ * time line (a desk Month hides pills, so its name says "Offer: 15U AAA"). The list row is the Stage 5 drawing's dashed row.
+ * Opens the offer.
+ */
+export function PracticeOfferChip({ row, dayKey, listRow, month, onOpen }: { row: PracticeOfferRow; dayKey?: string; listRow?: boolean; month?: boolean; onOpen?: (tradeId: string) => void }) {
+  const lead = dayKey ? fmtTime(row.startsAt) : `${dayWords(dayStr(row.startsAt))} · ${fmtTime(row.startsAt)}`;
+  const pill = <TradePill side="asked" give />;
+  const open = () => onOpen?.(row.tradeId);
+  if (listRow) {
+    return (
+      <CoachRow as="button" onClick={open} className={styles.rowListOffer} data-day={dayStr(row.startsAt)}
+        lead={lead} leadKind={dayKey ? 'time' : 'date-time'} title={GIVE_WORDS.rowName(row.fromTeam)} titleWeight="plain"
+        caption={GIVE_WORDS.rowFrom(row.fromTeam, row.place)} trail={pill} />
+    );
+  }
+  return (
+    <CellChip as="button" onClick={open} colour="transparent" variant="offer" time={fmtTime(row.startsAt)} states={pill}
+      title={GIVE_WORDS.cellTitle(row.fromTeam, row.place)}
+      name={month ? GIVE_WORDS.monthName(row.fromTeam) : GIVE_WORDS.rowName(row.fromTeam)} />
+  );
+}
+
+/** The offers on one club day. */
+const offersOn = (data: ScheduleViewData, key: string) => (data.practiceOffers ?? []).filter(o => orgDayKey(o.startsAt) === key);
 
 /** One event's row or chip, carrying the page's decorations — the one call every view makes. */
 export function ScheduleEventChip({ event, decor, dayKey, listRow }: { event: RepTeamEvent; decor: ScheduleRowDecor; dayKey?: string; listRow?: boolean }) {
@@ -476,7 +514,7 @@ export function ScheduleListView({ data, canAddEvents, onAddEvent, onHelp, readO
 }) {
   const { events, tryoutSessions, unmirroredGames, sport, tryoutsHref, decor } = data;
   const clubEvents = data.clubEvents ?? [];
-  if (!events.length && !tryoutSessions.length && !unmirroredGames.length && !clubEvents.length) {
+  if (!events.length && !tryoutSessions.length && !unmirroredGames.length && !clubEvents.length && !data.practiceOffers?.length) {
     if (readOnlyEmptyText) return <p className={styles.calReadOnlyEmpty}>{readOnlyEmptyText}</p>;
     return (
       <CoachEmptyState
@@ -524,8 +562,10 @@ export function ScheduleListView({ data, canAddEvents, onAddEvent, onHelp, readO
   }
   const clubByMonth: Record<string, ClubEventDay[]> = {};
   for (const c of clubEvents) (clubByMonth[c.day.slice(0, 7)] ??= []).push(c);
+  const offerByMonth: Record<string, PracticeOfferRow[]> = {};
+  for (const o of data.practiceOffers ?? []) (offerByMonth[orgDayKey(o.startsAt).slice(0, 7)] ??= []).push(o);
   const months = Array.from(
-    new Set([...Object.keys(grouped), ...Object.keys(tryByMonth), ...Object.keys(gamesByMonth), ...Object.keys(clubByMonth)]),
+    new Set([...Object.keys(grouped), ...Object.keys(tryByMonth), ...Object.keys(gamesByMonth), ...Object.keys(clubByMonth), ...Object.keys(offerByMonth)]),
   ).sort((a, b) => a.localeCompare(b));
 
   // The list as one flat run — each month's band, then its rows in time order — so the now line can be set between
@@ -550,6 +590,8 @@ export function ScheduleListView({ data, canAddEvents, onAddEvent, onHelp, readO
         <TryoutChip key={s.id} session={s} sport={sport} href={tryoutsHref} listRow />)),
       ...(clubByMonth[mk] ?? []).map(c => row(`ce-${c.event.id}-${c.day}`, c.day, c.allDay ? '00:00' : clock24(c.startsAt),
         <ClubEventChip key={`ce-${c.event.id}-${c.day}`} row={c} onOpen={data.openClubEvent} listRow />)),
+      ...(offerByMonth[mk] ?? []).map(o => row(`po-${o.tradeId}-${o.week}`, orgDayKey(o.startsAt), clock24(o.startsAt),
+        <PracticeOfferChip key={`po-${o.tradeId}-${o.week}`} row={o} onOpen={data.openPracticeOffer} listRow />)),
     ].sort((a, b) => a.at.localeCompare(b.at));
     items.push({ kind: 'band', month: mk }, ...rows);
   }
@@ -593,9 +635,10 @@ export function ScheduleWeekView({ data, curWeek }: { data: ScheduleViewData; cu
       .filter(g => g.gameDate === key)
       .sort((a, b) => (a.startsAt ?? '').localeCompare(b.startsAt ?? ''));
     const dayClub = (data.clubEvents ?? []).filter(c => c.day === key);
+    const dayOffers = offersOn(data, key);
     return {
-      key, dayEvents, dayTryouts, dayGames, dayClub,
-      hasEvents: dayEvents.length + dayTryouts.length + dayGames.length + dayClub.length > 0,
+      key, dayEvents, dayTryouts, dayGames, dayClub, dayOffers,
+      hasEvents: dayEvents.length + dayTryouts.length + dayGames.length + dayClub.length + dayOffers.length > 0,
       // The phone's quiet line names its days in the one spelling ("Mon, Oct 5 – Tue, Oct 6"); an empty today
       // stands alone, said in words (C7).
       label: dayHeading(key, today),
@@ -608,12 +651,12 @@ export function ScheduleWeekView({ data, curWeek }: { data: ScheduleViewData; cu
   // paint. The grouping is `groupWeekDays` (lib/coach-schedule-phone), unit-tested.
   const groups = groupWeekDays(cells);
   const byKey = new Map(cells.map(c => [c.key, c]));
-  const renderDay = ({ key, dayEvents, dayTryouts, dayGames, dayClub }: (typeof cells)[number]) => (
+  const renderDay = ({ key, dayEvents, dayTryouts, dayGames, dayClub, dayOffers }: (typeof cells)[number]) => (
           <div key={key} className={`${styles.calWeekDay}${key === today ? ` ${styles.calWeekDayToday}` : ''}`}>
             {/* The day's heading in the display face, in capitals (2026-09-28 ruling 1); today says so in words (C7). */}
             <div className={styles.calWeekDayLabel}>{dayHeading(key, today)}</div>
             <div className={styles.calWeekDayEvents}>
-              {dayEvents.length === 0 && dayTryouts.length === 0 && dayGames.length === 0 && dayClub.length === 0
+              {dayEvents.length === 0 && dayTryouts.length === 0 && dayGames.length === 0 && dayClub.length === 0 && dayOffers.length === 0
                 ? <span className={styles.calWeekEmpty}>—</span>
                 : (
                   <>
@@ -628,6 +671,9 @@ export function ScheduleWeekView({ data, curWeek }: { data: ScheduleViewData; cu
                     ))}
                     {dayClub.map(c => (
                       <ClubEventChip key={`ce-${c.event.id}`} row={c} dayKey={key} onOpen={data.openClubEvent} />
+                    ))}
+                    {dayOffers.map(o => (
+                      <PracticeOfferChip key={`po-${o.tradeId}-${o.week}`} row={o} dayKey={key} onOpen={data.openPracticeOffer} />
                     ))}
                   </>
                 )
@@ -686,6 +732,10 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
         at: c.allDay ? '00:00' : clock24(c.startsAt),
         node: <ClubEventChip key={`ce-${c.event.id}`} row={c} dayKey={key} onOpen={data.openClubEvent} listRow />,
       })),
+      ...offersOn(data, key).map(o => ({
+        at: clock24(o.startsAt),
+        node: <PracticeOfferChip key={`po-${o.tradeId}-${o.week}`} row={o} dayKey={key} onOpen={data.openPracticeOffer} listRow />,
+      })),
     ].sort((a, b) => a.at.localeCompare(b.at));
     return rows.map(r => r.node);
   }
@@ -704,6 +754,7 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
         const dayTryouts = tryoutSessions.filter(s => tryoutSessionDay(s.startsAt) === key);
         const dayGames = unmirroredGames.filter(g => g.gameDate === key);
         const dayClub = (data.clubEvents ?? []).filter(c => c.day === key);
+        const dayOffers = offersOn(data, key);
         const isToday = key === today;
         const isSelected = key === selectedDay;
         // The cell's accessible name on the touch Month, where the chips are dots: the day, in a sentence, and what
@@ -722,7 +773,7 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
               type="button"
               className={styles.calMonthDayBtn}
               aria-pressed={isSelected}
-              aria-label={`${longDay}${onDay ? ` · ${onDay} event${onDay === 1 ? '' : 's'}` : ''}`}
+              aria-label={`${longDay}${onDay ? ` · ${onDay} event${onDay === 1 ? '' : 's'}` : ''}${dayOffers.length ? ` · ${dayOffers.length} practice offer${dayOffers.length === 1 ? '' : 's'}` : ''}`}
               onClick={() => onSelectDay(key)}
             />
             <span className={styles.calMonthDots} aria-hidden>
@@ -739,6 +790,8 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
               {dayGames.slice(0, 2).map(g => <span key={`g-${g.id}`} className={styles.calMonthDot} style={{ color: 'var(--warning)' }} />)}
               {dayTryouts.length > 0 && <span className={`${styles.calMonthDot} ${styles.calMonthDotOutline}`} style={{ color: 'var(--text-tertiary)' }} />}
               {dayClub.length > 0 && <span className={`${styles.calMonthDot} ${styles.calMonthDotOutline}`} style={{ color: 'var(--text-secondary)' }} />}
+              {/* Stage 5 (the 5C drawing, tab 3, Ask 1 A): an offer waits that day — a dashed amber ring, never a booked dot. */}
+              {dayOffers.length > 0 && <span className={`${styles.calMonthDot} ${styles.calMonthDotOffer}`} />}
             </span>
             {/* The desk Month says what and when (C6, F09): each chip the time over the title, cut with an ellipsis;
                 up to three, then "+N more", which opens the day. */}
@@ -780,6 +833,9 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
                   +{dayEvents.length - 3} more
                 </button>
               )}
+              {dayOffers.map(o => (
+                <PracticeOfferChip key={`po-${o.tradeId}-${o.week}`} row={o} dayKey={key} month onOpen={data.openPracticeOffer} />
+              ))}
               {dayGames.slice(0, 2).map(g => (
                 <TournamentGameChip key={`g-${g.id}`} game={g} dayKey={key} />
               ))}

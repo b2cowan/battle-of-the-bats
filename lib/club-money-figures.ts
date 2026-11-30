@@ -352,8 +352,9 @@ export interface AccountCredit {
   description: string;
   /** Who wrote it (an id; the read names it). */
   by: string | null;
-  /** What wrote it: an accepted hand-back, or the club's own change at Send the changes. */
-  source: 'hand_back' | 'changes';
+  /** What wrote it: an accepted hand-back, the club's own change at Send the changes, or (Stage 5) a coach trade or give
+   *  that moved money (its send's kind `trade`; the reason names it: "Practice given to 13U AAA"). */
+  source: 'hand_back' | 'changes' | 'trade';
   /** The part each payment took (stored at the credit). */
   parts?: readonly { installmentId: string; amount: number }[];
 }
@@ -401,7 +402,7 @@ export interface AccountRow {
   /** A credit's reason ("4 Sundays handed back") — the row's second line — what wrote it, and its id. */
   creditReason?: string;
   creditId?: string;
-  creditSource?: 'hand_back' | 'changes';
+  creditSource?: 'hand_back' | 'changes' | 'trade';
 }
 
 export interface AccountSeason {

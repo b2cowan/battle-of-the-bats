@@ -2,7 +2,8 @@
 import { use, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { ClubSourceAskView } from '@/components/coaches/ClubSlotParts';
 import type { PracticeHandBack } from '@/lib/club-hand-back-reads';
-import type { TradeMark } from '@/lib/club-schedule-trade-words';
+import type { PracticeOfferRow, TradeMark } from '@/lib/club-schedule-trade-words';
+import { PracticeOfferWindow } from '@/components/coaches/ClubGiveParts';
 import { Calendar, CalendarDays, CalendarPlus, CalendarRange, List, Plus, Upload, X } from 'lucide-react';
 import { EVENT_ICONS, EVENT_COLORS } from '@/components/coaches/eventTypeMark';
 import { useRouter } from 'next/navigation';
@@ -204,6 +205,9 @@ export default function CoachesSchedulePage({
   /** Each club practice's trade state, by EVENT (Club schedules Stage 4 — `clubTrades` on the events read; only for whoever
    *  can change the schedule): the door, the open offer it is in, the "Traded with" line. */
   const [clubTrades, setClubTrades] = useState<Record<string, TradeMark>>({});
+  /** Stage 5 (Ask 9 A): another team's practices offered to this one — the dashed rows — and the offer open in its window. */
+  const [practiceOffers, setPracticeOffers] = useState<PracticeOfferRow[]>([]);
+  const [openOffer, setOpenOffer] = useState<string | null>(null);
   /** The club closed these games' places (Club Website Stage 2, K9; `closureMarks` on the events read). */
   const [closureMarks, setClosureMarks] = useState<Record<string, MarkWords>>({});
   /** The club's events listed on this team (Board Ready Stage 5 Part 2 Session 3, E12; `clubEvents` on the events read), and
@@ -394,6 +398,7 @@ export default function CoachesSchedulePage({
       setTagsByEventId(data.tagsByEventId ?? {});
       setClubSources(data.clubSources ?? {});
       setClubTrades(data.clubTrades ?? {});
+      setPracticeOffers(Array.isArray(data.practiceOffers) ? data.practiceOffers : []);
       setClosureMarks(data.closureMarks ?? {});
       setClubEvents(Array.isArray(data.clubEvents) ? data.clubEvents : []);
       setPlaces(Array.isArray(data.places) ? data.places : []);
@@ -546,6 +551,21 @@ export default function CoachesSchedulePage({
     } catch { /* ignore malformed params */ }
   }, []);
   useScheduleOpensOnToday({ scrollerRef, tailRef, active: !loading && view === 'list', trigger: `${teamId}|${view}|${loading}`, day: linkedDay });
+
+  // `?offer={tradeId}` (Club schedules Stage 5): a "{team} offers you a practice" notice opens that offer — a give holds no
+  // practice of this team's to open. Read once on mount and handed off the address, like `?day=`.
+  useEffect(() => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const offer = sp.get('offer');
+      if (!offer || !/^[0-9a-f-]{36}$/i.test(offer)) return;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setOpenOffer(offer);
+      sp.delete('offer');
+      const rest = sp.toString();
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${rest ? `?${rest}` : ''}`);
+    } catch { /* ignore malformed params */ }
+  }, []);
 
   // `?add=practice` (practices re-evaluation stage 0, D6): the Practice plans empty state's button
   // opens the Add Practice FORM directly rather than landing the coach on the list two clicks short
@@ -804,6 +824,7 @@ export default function CoachesSchedulePage({
   const viewData: ScheduleViewData = {
     events, tryoutSessions, unmirroredGames, sport: sportPack.id, tryoutsHref: `${base}/tryouts`, decor: rowDecor,
     clubEvents: clubEventRows, openClubEvent: setOpenClubEvent,
+    practiceOffers, openPracticeOffer: setOpenOffer,
   };
 
   // Page-header ruling 2026-08-11: header actions, extracted so the CoachPageHeader call stays
@@ -1046,6 +1067,13 @@ export default function CoachesSchedulePage({
       {/* ── Detail slide-over ─────────────────────────────────────────────── */}
       {/* E12: a club event's read-only sheet (no door; only the club changes it). */}
       {openClubEvent && <ClubEventSheet event={openClubEvent} onClose={() => setOpenClubEvent(null)} />}
+      {/* Stage 5 (drawing tab 4): another team's practice offered to this one, opened from its dashed row or the notice. An
+          answer reads the season again (the practice is theirs now, or gone from the list) and the page says it once. */}
+      {openOffer && (
+        <PracticeOfferWindow key={openOffer} orgSlug={orgSlug} teamId={teamId} tradeId={openOffer}
+          onClose={refused => { setOpenOffer(null); if (refused) void fetchEvents(); }}
+          onDone={text => { setOpenOffer(null); setImportToast(text); void fetchEvents(); }} />
+      )}
       {/* One sheet per event: keyed on the event, so opening another starts clean — its view, the
           room's filter, a half-typed score, the award dialog. The RSVP sheet is the sheet's own sibling. */}
       {selectedEvent && (

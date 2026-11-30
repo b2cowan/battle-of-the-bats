@@ -16,7 +16,7 @@ import { ScheduleDateNav } from './ScheduleCalendarViews';
 import t from './ClubTrade.module.css';
 import { stepScheduleCursor } from '@/lib/coach-schedule-view';
 import { formatMonthYear, utcToZonedInputs } from '@/lib/timezone';
-import { TRADE_WORDS as W, tradeDay, tradeRange, tradeWhen, type TradeChoiceRow, type TradePickView } from '@/lib/club-schedule-trade-words';
+import { BILL_WORDS, TRADE_WORDS as W, tradeDay, tradeRange, tradeWhen, type TradeChoiceRow, type TradePickView } from '@/lib/club-schedule-trade-words';
 import type { PickPage } from '@/lib/club-schedule-trade-pick';
 
 export function PickFacts({ view }: { view: TradePickView }) {
@@ -58,13 +58,18 @@ export function PickBar({ page, teams, team, onWeek, onTeam }: {
   );
 }
 
-export function PickRows({ page, picked, onPick }: {
+export function PickRows({ page, picked, onPick, column = null }: {
   page: PickPage<TradeChoiceRow>; picked: string | null; onPick: (eventId: string) => void;
+  /** Stage 5 (tab 6; the 5C drawing, tab 4): the last column — the difference to this team's bill, or what differs. */
+  column?: TradePickView['column'];
 }) {
   const { rows, byDay, long } = page;
   if (!rows.length) return <p className={t.empty}>{W.weekNone}</p>;
   // One team picked: its name is the filter's, so no row repeats it.
   const showTeam = !long || byDay;
+  const last = (r: TradeChoiceRow) => (column === 'bill' ? BILL_WORDS.rowFigure(r.yourBillCents ?? 0) : column === 'differs' ? (r.differs ?? BILL_WORDS.same) : null);
+  // The table's columns (the choose cell, Day unless banded by day, Time, Field, Team, the last): a day band spans them.
+  const cols = 3 + (byDay ? 0 : 1) + (showTeam ? 1 : 0) + (column ? 1 : 0);
   const bands: { band: string; rows: TradeChoiceRow[] }[] = [];
   for (const r of rows) {
     const band = byDay ? tradeDay(r.startsAt) : formatMonthYear(utcToZonedInputs(r.startsAt).date);
@@ -79,6 +84,7 @@ export function PickRows({ page, picked, onPick }: {
       <td>{tradeRange(r)}</td>
       <td>{r.place}</td>
       {showTeam && <td className={t.teamCell}>{r.teamName}</td>}
+      {column && <td className={column === 'bill' ? t.billCell : undefined}>{last(r)}</td>}
     </tr>
   );
   return (
@@ -93,7 +99,9 @@ export function PickRows({ page, picked, onPick }: {
                 <label key={r.eventId} className={t.pick} data-on={picked === r.eventId || undefined}>
                   <input type="radio" name="trade-pick" value={r.eventId} checked={picked === r.eventId} onChange={() => onPick(r.eventId)} />
                   <span className={t.pickMain}><b>{byDay ? tradeRange(r) : tradeWhen(r)}</b><small>{r.place}</small></span>
-                  {showTeam && <span className={t.pickTeam}>{r.teamName}</span>}
+                  {(showTeam || column) && (
+                    <span className={t.pickTeam}>{showTeam && r.teamName}{column && <small className={t.pickLast}>{last(r)}</small>}</span>
+                  )}
                 </label>
               ))}
             </div>
@@ -109,11 +117,12 @@ export function PickRows({ page, picked, onPick }: {
             <th>{W.colTime}</th>
             <th>{W.colField}</th>
             {showTeam && <th>{W.colTeam}</th>}
+            {column && <th className={column === 'bill' ? t.billCell : undefined}>{column === 'bill' ? BILL_WORDS.colYourBill : BILL_WORDS.colAgainst}</th>}
           </tr>
         </thead>
         {byDay ? bands.map(b => (
           <tbody key={b.band}>
-            <tr className={t.dayRow}><th colSpan={4} scope="colgroup">{b.band}</th></tr>
+            <tr className={t.dayRow}><th colSpan={cols} scope="colgroup">{b.band}</th></tr>
             {b.rows.map(tableRow)}
           </tbody>
         )) : <tbody>{rows.map(tableRow)}</tbody>}

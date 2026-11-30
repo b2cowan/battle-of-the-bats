@@ -212,8 +212,9 @@ export const HAND_BACK_WORDS = {
   creditNote: (on: string, reason: string) => `Credit ${shortDay(on)}: ${reason}`,
   /** The statement's Credit row: "Credit · Winter dome · Sundays" over "4 Sundays handed back, accepted by Morgan Ellis". */
   creditEntry: (allocation: string) => `Credit · ${allocation}`,
-  creditEntrySub: (p: { reason: string; by: string | null; source: 'hand_back' | 'changes' }) =>
-    `${p.reason}${p.by ? `, ${p.source === 'hand_back' ? 'accepted' : 'sent'} by ${p.by}` : ''}`,
+  /** Stage 5: a trade's credit was written when a coach accepted it ("Practice given to 13U AAA, accepted by Priya Nair"). */
+  creditEntrySub: (p: { reason: string; by: string | null; source: 'hand_back' | 'changes' | 'trade' }) =>
+    `${p.reason}${p.by ? `, ${p.source === 'changes' ? 'sent' : 'accepted'} by ${p.by}` : ''}`,
   /** The credit's reason, as the statement and the bill read it. */
   reasonHandBack: (count: number, weekday: number | null) => `${practicesWord(count, weekday)} handed back`,
   reasonChanges: movedByClubReason,
@@ -553,4 +554,23 @@ export function sundaysLine(sundays: readonly { day: string; startsAt: string; e
   const one = new Set(sundays.map(s => `${clock(s)}|${s.place}`)).size === 1;
   return one ? [joinWithAnd(days), clock(sundays[0]), sundays[0].place].filter(Boolean).join(' · ')
     : sundays.map(s => [shortDay(s.day), clock(s), s.place].filter(Boolean).join(' · ')).join('; ');
+}
+
+/**
+ * THE "WAITING ON THE CLUB" CAPTION (Money › Club; Club schedules Stage 5, drawing tab 3 note 2 — a line that was wrong:
+ * accepted requests were said "not yet decided"). `undecided`: requests the club hasn't answered; `toYou`: accepted, the
+ * club to pay the team; `accepted`: accepted, the other way. "1 request, to be paid to you"; "2 requests: 1 to be decided,
+ * 1 to be paid to you".
+ */
+export function waitingOnClubCaption(n: { undecided: number; toYou: number; accepted: number }): string {
+  const total = n.undecided + n.toYou + n.accepted;
+  if (total === 0) return 'nothing awaiting a decision';
+  const parts = [
+    n.undecided ? `${n.undecided} to be decided` : '',
+    n.toYou ? `${n.toYou} to be paid to you` : '',
+    n.accepted ? `${n.accepted} accepted` : '',
+  ].filter(Boolean);
+  const head = pluralize(total, 'request');
+  if (parts.length > 1) return `${head}: ${parts.join(', ')}`;
+  return n.undecided ? `${head}, not yet decided` : n.toYou ? `${head}, to be paid to you` : `${head}, accepted`;
 }

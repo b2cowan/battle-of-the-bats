@@ -26,7 +26,7 @@ import {
 } from '@/lib/coach-club-money';
 import { tournamentToday, formatStoredDate } from '@/lib/timezone';
 import { clubBillFigures, clubInstallmentDue, clubInstallmentLeftTeamOn, clubInstallmentReceivedOn, clubInstallmentState, requestIsSettled, requestWaitsOnClub } from '@/lib/club-money-figures';
-import { HAND_BACK_WORDS as HB } from '@/lib/club-hand-back-words';
+import { HAND_BACK_WORDS as HB, waitingOnClubCaption } from '@/lib/club-hand-back-words';
 import { coachSentLine, howItCame, methodWord } from '@/lib/club-money-words';
 import refusal from '@/components/coaches/CoachSeasonRefusalNotice.module.css';
 import { DUES_PAYMENT_METHODS, DUES_PAYMENT_METHOD_LABEL, type RepAllocationInstallment, type BudgetCategoryWithItems } from '@/lib/types';
@@ -98,7 +98,7 @@ interface AllocationSplit {
   budgetItemName: string | null;
   installments: RepAllocationInstallment[];
   /** The credits against this bill (Club Tier Stage 11d): each with the part each payment took (stored at the credit). */
-  credits?: { id: string; on: string; reason: string; source: 'hand_back' | 'changes'; parts: { installmentId: string; amount: number }[] }[];
+  credits?: { id: string; on: string; reason: string; source: 'hand_back' | 'changes' | 'trade'; parts: { installmentId: string; amount: number }[] }[];
 }
 
 /** A request as this tab reads it: the shared shape, plus the hand-back ask it carries (Stage 11d). */
@@ -904,6 +904,12 @@ export function ClubPanel({
       earlierSeason: earlier.length > 0 && new Set(earlier.map(e => e.season.id)).size === 1 ? earlier[0].season.name : null,
       waiting: pending.reduce((s, r) => s + r.amount, 0),
       waitingCount: pending.length,
+      // Stage 5 (drawing tab 3, note 2): an ACCEPTED request is decided — it waits only to be paid.
+      waitingCaption: waitingOnClubCaption({
+        undecided: pending.filter(r => r.status !== 'accepted').length,
+        toYou: pending.filter(r => r.status === 'accepted' && r.requestType === 'charge_to_org').length,
+        accepted: pending.filter(r => r.status === 'accepted' && r.requestType !== 'charge_to_org').length,
+      }),
       settledIn, settledOut, settledNet: settledOut - settledIn,
     };
   }, [splits, earlier, requests, today]);
@@ -1576,9 +1582,7 @@ export function ClubPanel({
                 label: 'Waiting on the club',
                 figure: fmt(standing.waiting),
                 tone: 'warn',
-                caption: standing.waitingCount === 0
-                  ? 'nothing awaiting a decision'
-                  : `${standing.waitingCount} request${standing.waitingCount === 1 ? '' : 's'}, not yet decided`,
+                caption: standing.waitingCaption,
               },
               {
                 key: 'settled',

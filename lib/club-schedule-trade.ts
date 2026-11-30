@@ -9,10 +9,10 @@ import { rulesBrokenBy, type RuleBreak } from './club-schedule-rules-kept';
 import { teamsOnly } from './club-schedule-holders';
 import { clearSettled } from './needs-attention';
 import { isClosedYearError } from './club-fiscal-year-server';
-import { TRADE_MONEY_WORDS } from './club-schedule-trade-words';
+import { TRADE_MONEY_WORDS, type TradeBillLine } from './club-schedule-trade-words';
 import { liveSlots, loadSchedule, readBillTerms, readClubTeams, schedulePrices, type ClubTeam, type LoadedSchedule } from './club-schedule-server';
 import {
-  askedPaysCents, busyOf, giveOfferRows, giveTeams, giveWeeks, giveWhy, offerRows, pairWhy, readTradeCadence, tradeCandidates, tradeEdits,
+  askedPaysCents, busyOf, creditPlan, giveOfferRows, giveTeams, giveWeeks, giveWhy, offerRows, pairWhy, readTradeCadence, tradeCandidates, tradeEdits,
   tradeInstallments, tradeWeeks, unsentSlotIds,
   type GiveWeek, type TeamBusy, type TradeAllow, type TradeCadence, type TradeEndReason, type TradeHandBack, type TradeKind, type TradePair,
   type TradePractice, type TradeRefusal, type TradeSlot, type TradeWeekLeftOut, type TradeWorld,
@@ -300,6 +300,8 @@ export async function previewGive(orgId: string, teamId: string, giveEventId: st
   const r = await roomFor(orgId, giveEventId);
   if (!r.ok) return r;
   if (r.give.teamId !== teamId) return { ok: false, code: 'not_a_practice' };
+  // As the team list and the offer step: no give is previewed while the club's second switch is off (/review 2026-11-30).
+  if (!r.room.givesOn) return { ok: false, code: 'switched_off' };
   if (!teamsOnly(r.room.loaded.settings.teamIds).includes(toTeamId)) return { ok: false, code: 'not_found' };
   const weeks = giveWeeks(r.room.world, r.give, toTeamId, c, allowIn(r.room, canMoney));
   if (!weeks.ok) return { ok: false, code: weeks.refusal };
@@ -493,6 +495,34 @@ async function moneyTerms(orgId: string, room: TradeRoom, t: TradeRow, rows: rea
     requestDescription: TRADE_MONEY_WORDS.requestName(k, row.name),
     budgetItemId: first?.budgetItemId ?? '', budgetCategoryId: first?.budgetCategoryId ?? '',
   };
+}
+
+/**
+ * WHAT AN OFFER WOULD DO TO ONE TEAM'S OWN BILL (Stage 5, Session 5C — the "Your bill" line, drawing tab 3). `askedPays`:
+ * the offer's figure (the asked team's bill up by, signed); `isAsked`: the reader's team is the asked one. Null: nothing
+ * moves (like for like). The billed side's dates are P1's, as the accept will date them (`tradeInstallments`); the credited
+ * side's split is `creditPlan` over its unpaid, unsent payments on the schedule's bills as they stand today (the accept
+ * works it out again: Ask 7 A). MONEY: the caller shows it only to someone with that team's money access.
+ */
+export async function billLineFor(orgId: string, room: TradeRoom, teamId: string, isAsked: boolean, askedPays: number,
+  weeks: readonly { give: TradePractice; take?: TradePractice | null }[]): Promise<TradeBillLine | null> {
+  const w = room.world;
+  if (!w.billed) return { state: 'unbilled' };
+  const mine = isAsked ? askedPays : -askedPays;
+  if (mine === 0) return null;
+  const row = room.loaded.row;
+  if (mine > 0) {
+    const cents = (p: TradePractice | null | undefined) => (p ? (w.slots.get(p.slotId)?.cents ?? 0) : 0);
+    // The payer's net per week, on the day of the practice it gains (moneyTerms' rule).
+    const items = weeks.map(x => (isAsked
+      ? { day: utcToZonedInputs(x.give.startsAt).date, cents: cents(x.give) - cents(x.take) }
+      : { day: utcToZonedInputs((x.take ?? x.give).startsAt).date, cents: cents(x.take) - cents(x.give) }));
+    const today = tournamentToday();
+    const periods = paymentPeriods(row.bill_plan ?? 'one', { firstDue: row.bill_first_due ?? today, dates: row.bill_dates, lastDay: row.ends_on });
+    return { state: 'more', cents: mine, dues: tradeInstallments(items, periods, today).map(i => i.dueDate) };
+  }
+  const pool = await schedulePoolInstallments(orgId, row.id, teamId);
+  return { state: 'less', cents: -mine, ...creditPlan(pool.installments, -mine) };
 }
 
 /** WITHDRAW (the offering team) and DECLINE (the asked team). The note is blanked by the step. */

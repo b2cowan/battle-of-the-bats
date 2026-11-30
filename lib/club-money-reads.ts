@@ -258,8 +258,10 @@ export async function creditsBySplit(
   type Row = {
     id: string; split_id: string; amount: number | string; credited_on: string; reason: string; created_by: string | null; hand_back_id: string | null; send_id: string | null;
     rep_allocation_credit_parts: { installment_id: string; amount: number | string }[] | null;
+    club_schedule_sends: { kind: string } | null;
   };
-  const cols = 'id, split_id, amount, credited_on, reason, created_by, hand_back_id, send_id, rep_allocation_credit_parts ( installment_id, amount )';
+  // Stage 5 (mig 574): a credit whose send is a coach trade's money row (kind 'trade') reads as the trade's, not the club's.
+  const cols = 'id, split_id, amount, credited_on, reason, created_by, hand_back_id, send_id, rep_allocation_credit_parts ( installment_id, amount ), club_schedule_sends ( kind )';
   const rows = only.splitIds
     ? await fetchAllIn<Row>(only.splitIds, (c, a, b) => supabaseAdmin.from('rep_allocation_credits').select(cols)
       .eq('org_id', orgId).in('split_id', c).order('credited_on').order('id').range(a, b))
@@ -269,7 +271,8 @@ export async function creditsBySplit(
   for (const r of rows) {
     const list = out.get(r.split_id) ?? [];
     list.push({
-      id: r.id, on: r.credited_on, amount: Number(r.amount), description: r.reason, by: r.created_by, source: r.send_id ? 'changes' : 'hand_back',
+      id: r.id, on: r.credited_on, amount: Number(r.amount), description: r.reason, by: r.created_by,
+      source: !r.send_id ? 'hand_back' : r.club_schedule_sends?.kind === 'trade' ? 'trade' : 'changes',
       parts: (r.rep_allocation_credit_parts ?? []).map(x => ({ installmentId: x.installment_id, amount: Number(x.amount) })),
     });
     out.set(r.split_id, list);

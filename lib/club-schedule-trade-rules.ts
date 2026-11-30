@@ -416,6 +416,44 @@ export function tradeInstallments(items: readonly { day: string; cents: number }
   return [...byDue].sort(([a], [b]) => a.localeCompare(b)).map(([dueDate, c], k) => ({ installmentNumber: k + 1, amount: c / 100, dueDate }));
 }
 
+/** One of a team's payments on a schedule's bills, as a credit reads it (`schedulePoolInstallments`; amounts in dollars). */
+export interface CreditablePayment { id: string; dueDate: string; installmentNumber: number; amount: number; credited: number; paidAt: string | null; sentAt: string | null }
+
+/**
+ * WHERE A CREDIT WOULD LAND (Stage 5, Session 5C — the giving coach's "Your bill" line before sending, drawing tab 3). The
+ * database step's own order, `club_credit_apply` (mig 328): payments not yet paid and not marked sent, with something still
+ * due, latest due date first (then the higher payment number, then the id). What no payment can take is owed back (Ask 4 A:
+ * a request the club records paying). A preview only: the accept works the split out again (Ask 7 A).
+ */
+export function creditPlan(payments: readonly CreditablePayment[], cents: number):
+  { takes: { dueDate: string; beforeCents: number; afterCents: number }[]; owedCents: number } {
+  const open = payments
+    .map(p => ({ p, due: Math.round((p.amount - p.credited) * 100) }))
+    .filter(x => x.p.paidAt === null && x.p.sentAt === null && x.due > 0)
+    .sort((a, b) => b.p.dueDate.localeCompare(a.p.dueDate) || b.p.installmentNumber - a.p.installmentNumber || b.p.id.localeCompare(a.p.id));
+  let left = Math.max(0, cents);
+  const takes: { dueDate: string; beforeCents: number; afterCents: number }[] = [];
+  for (const { p, due } of open) {
+    if (left <= 0) break;
+    const take = Math.min(left, due);
+    takes.push({ dueDate: p.dueDate, beforeCents: due, afterCents: due - take });
+    left -= take;
+  }
+  return { takes, owedCents: left };
+}
+
+/**
+ * WHAT DIFFERS BETWEEN TWO TIMES OF AN UNEVEN TRADE ON A SCHEDULE WITH NO BILL (Session 5C drawing, tab 4): the other time's
+ * length against yours (minutes, signed), its share of a field (`partFactor`: 1 a whole field), and how many teams share it.
+ * Empty: they are alike. The words are the words file's (`differenceWords`).
+ */
+export function slotDifference(mine: TradeSlot, theirs: TradeSlot): { minutes: number; part: number | null; teams: number | null } {
+  const minutes = Math.round(((theirs.endMs - theirs.startMs) - (mine.endMs - mine.startMs)) / 60_000);
+  const part = partFactor(theirs.sectionMask) === partFactor(mine.sectionMask) ? null : partFactor(theirs.sectionMask);
+  const teams = theirs.teamIds.length === mine.teamIds.length ? null : theirs.teamIds.length;
+  return { minutes, part, teams };
+}
+
 /** The club days a weekly trade leaves out between its first week and its last, counted from one side's first day
  *  (`weeks`: the week numbers it does move, 0 the first). */
 export function skippedDays(firstDay: string, weeks: readonly number[]): string[] {

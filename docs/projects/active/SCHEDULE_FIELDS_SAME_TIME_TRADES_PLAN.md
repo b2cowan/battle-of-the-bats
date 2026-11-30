@@ -2459,6 +2459,105 @@ readers that take the asked team from `club_schedule_trade_slots.team_id` (`lib/
 `not_priced`); the sweep's `repriced` ending and the switch-off of gives need their notices. **The dictionary is written;
 the snapshots refresh after the dev apply.**
 
+**Committed 2026-11-30 as `1f451352c`** (by Session 5C at the owner's word, "Commit 5B here first": 5B had been left
+uncommitted, and 5C's files carried its edits).
+
+#### Session 5C — what was built (2026-11-30, on dev; commit at the owner's word)
+
+**Drawn first, APPROVED 2026-11-30 as drawn (owner: "Approved as drawn"; both asks A).** Artifact
+https://claude.ai/artifact/L3zGEkXeeB2fY6w5qYZiRP (source `SCHEDULE_GIVE_AND_TAKE_5C_DRAWINGS.html`), `/design` by a helper
+(5 MUST, 5 SHOULD, 2 NIT, all applied before publishing): the computer **week** (a dashed chip, the whole edge a 2px amber
+dash, no kind's colour, the amber "Practice offer" pill on its time line), the computer **month** (the shipped grid hides
+pills, so the chip reads "Offer: 15U AAA", hover "Practice offer from 15U AAA · Field 1"), **Ask 1 A** the touch month's
+dashed amber ring, **Ask 2 A** the unbilled uneven list's last column "Compared with yours" in words ("30 min shorter", "Half
+a field", "The same"), never an amount.
+
+**What a coach sees (only where the club's second switch is on, Session 5D's window; until then nothing shows).**
+- **Give to another team** (Ask 2 A): a third door between Trade and Hand back; the club's sentence reads "You can trade it
+  or give it to another team on this schedule." Hidden where a give would move money and the coach lacks the team's money
+  write (Ask 3 A). "Give it to which team?" lists only teams that could take it (names only) and how many can't; "Give
+  {team} this practice?" — this practice only / every week (starts on "This practice only" whenever money moves), **Your
+  bill** in the four bill states (tab 3, worded from a read of the giver's own unpaid, unsent payments in the credit step's
+  order — `creditPlan`, mirroring `club_credit_apply`), the note, the lead (the families clause only where the schedule is
+  open to families).
+- **Uneven trades** (tab 6): the pick list lists uneven rows; with an uneven row it gains a last column — **Your bill**
+  (money access, billed) or **Compared with yours** (unbilled). The offer adds Your bill and an honest lead; the callout and
+  Accept show the asked team's Your bill and drop "Nothing either team owes changes" where it is no longer true.
+- **The taker** (Ask 9 A): a dashed row on its day in the list, week, month and touch month (every week of a weekly give),
+  never on the families' schedule, a feed, attendance or a count; it opens the offer window (the giving team's practice,
+  the note, Your bill, when it ends, Decline · Take the practice, each asked once more). The Needs attention notice opens
+  the same window (`?offer=`).
+- **Waiting and after**: "Give offered" pill and sentence with Withdraw; "Given to {team} on {date}." on the giver's
+  cancelled practice; "From {team} on {date}; it was theirs." on the taker's new one.
+- **Families** (Ask 10 A): the giver's told it's off (composed from the facts read BEFORE the step — a practice nobody
+  worked on is deleted by it), the taker's that a practice was added (a new `added` message in the shared family sender,
+  `sendFamilyEmail`, only where the schedule is open to families); once per team per weekly run; own team's day, time and
+  place only. The family preference description now says "or adds a practice".
+- **Money › Club**: a trade's credit reads as the trade's (its send's kind `trade`, so "Practice given to 13U AAA, accepted
+  by …", no longer "Moved by the club"); **the "Waiting on the club" caption fix** (accepted requests read "to be paid to
+  you"; a mix "2 requests: 1 to be decided, 1 to be paid to you").
+
+**The server.** The trade route passes `canMoney` (`canWriteMoney`) to every step, previews each choice's bill and its
+figure (sent back as `cents`; a moved figure is refused `changed`). New: the give route (`events/[eventId]/give`) and the
+taker's route (`practice-offers/[tradeId]`, through `resolveClubTeam` — the team's live season without an event; added to
+the billing guard's rails). The schedule read carries `practiceOffers`. Words for every 5B code. Notices: a give's own
+(`GIVE_NOTICES`), an offer that moves money reaches only coaches with the money write, a `repriced` ending tells both teams.
+
+**Decided here (not owner rulings; say if one should be):**
+- **No amount in an opened notice either.** The drawing put "Your bill $108.00 more, Due Feb 1" in the opened notice's facts;
+  facts are stored, so "checked again when a notice is opened" (`/legal`) could not hold. The amount is on the offer window,
+  read live with the money check; the notice says "Open the offer to take it or decline it."
+- **Decline and Withdraw of an offer that moves money need the money write** (the build default: the same people who may
+  answer or send it).
+- The taker's "offer page" is the portal's question window, not a full practice page (no plan or attendance doors: it isn't
+  theirs yet).
+- A `repriced` ending is told to both teams (the taker was waiting on it), like a switch-off.
+
+**Owed to 5D (found here):** `tellClubOfTrade` still words a give or uneven trade as a swap ("traded practices… Nothing
+either team owes changes") — 5D's builders' notice replaces it for those kinds; `club_schedule_traded`'s preference
+description says the same; the club slot window's "Traded with … it was X's" has no give wording
+(`lib/club-schedule-server.ts` `tradedSlots`, which carried another session's uncommitted work, so untouched); an
+"ended" notice for a switched-off give still says "turned trades off"; the security page's Coach row.
+
+**Owed to 5E:** `/legal` recheck of the family "practice added" message and the give notices; the words pass (every
+`GIVE_WORDS`, `BILL_WORDS`, `GIVE_NOTICES` line is working words); `/docs`; the layout check of the dashed chip and the
+offer window; `/review`.
+
+**Checks.** Typecheck clean; `tests/unit/club-schedule-give-coach.test.ts` (new, 35) with the trade, give, scheduler,
+needs-attention, notification, money and coach-history guards (1,611 of 1,612 across 74 files; the one failure is the parts
+guard on another project's `scripts/seed-generate-walk.mjs`); `lint:focused` no errors; spelling clean; `verify:changed`'s
+other two failures are `tests/unit/club-photos-sweep.test.ts`, whose files another session has uncommitted. Browser check:
+the owner's (the dev server restarted at hand-off).
+
+**`/review` (2026-11-30, owner: "run /review first, then commit"; high-risk, four lenses — correctness, security/privacy,
+data/contract, regression; ~40 raw → 4 Medium + 17 Low after dedup; none Critical or High; one refuted).** Fixed:
+1. **T4:** a refusal about the OTHER team's P2 cap or closed season (`over_cap`, `season_closed` — a taker's accept could be
+   refused on the giver's billed-less-given-back room) now leaves as the neutral `cant_trade`, "One of these practices can't
+   trade right now." (`refusalForReader`, all three routes). About the reader's own team, the real words.
+2. "This practice only" decides the offer window: a later week that can't go (an unpriced slot) drops only the weekly
+   choice, instead of refusing the whole window (give and trade).
+3. "Nothing either team owes changes" now keys off the offer moving money (`open.money`), never off the bill line having
+   been read.
+4. The list's and the touch month's dashed row never drew (`.rowListRow { border: 0 }` won): raised to `.rowListRow.rowListOffer`.
+Low, fixed: an accepted uneven money trade's notices reach money-access coaches only; the taker's "until" date is its own
+run's; families are told "off" only for a practice the step took off; a weekly offer's bill read once per offer, not per
+week; a failed bill read leaves the line out (never a 500 on the offer page or the windows); "Your bill" column only for
+the money access (else "Compared with yours", and its caption says "hasn't billed" only when unbilled); two payments due one
+day read as one; a re-priced ending asks only the sender to send again; the taker's route checks the offer is its own give
+before it sweeps, and answers a coach without money access "no longer open" (no sign the offer exists); org filters on
+three id reads; the give window clears its pick after a refusal; the offer window clears its reason when a question is
+cancelled; the panel's credit type; `previewGive` refuses while the second switch is off. Refuted: the giver's head
+"$432.00 less" when part is owed back — the approved drawing (tab 3 B) reads exactly that.
+**Recorded, not fixed:** the club's notice for a give (5D, above); a desk month cell can show offer chips past its three;
+`?offer=` (like `?day=`) is read on mount only, so a notice opened while already on the Schedule needs a reload; an offer
+that moves money reaches nobody on a team with no money-access coach (Ask 3 A's consequence); the give preview doesn't read
+a closed fiscal year (the accept refuses `year_closed`, worded); `readEventFacts` reads by id (its callers pass org-checked
+ids); two extra reads per Schedule load for "From {team}" lines even with both switches off. **Layout check: NOT RUN** — its
+sign-in had expired and four public fixtures were missing; the repair signs every session out (the owner's call, as in
+4E); it has no club-coach screen yet either (4E's owed item). Tests 321/321 across the trade, give, scheduler,
+needs-attention, billing-guard and coach-history files; typecheck clean for this work (the one error is the photo session's
+uncommitted test).
+
 ### Stage 6 — The Close
 - [ ] `/simplify`, `/review`, `/docs` (the scheduler and coach help articles), one `/marketing` pass per stage for the
       words below, `/demos` at the next cycle, the walks.

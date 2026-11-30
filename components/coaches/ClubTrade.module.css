@@ -66,7 +66,13 @@
 .pickMain { flex: 1; min-width: 0; }
 .pickMain b { display: block; font-size: var(--type-body); font-weight: 600; color: var(--text-primary); }
 .pickMain small { display: block; margin-top: 0.1rem; font-size: var(--type-support); color: var(--text-tertiary); }
-.pickTeam { font-size: var(--type-body); font-weight: 700; color: var(--text-primary); white-space: nowrap; }
+.pickTeam { font-size: var(--type-body); font-weight: 700; color: var(--text-primary); white-space: nowrap; text-align: right; }
+/* Stage 5 (tab 6; the 5C drawing, tab 4): the row's last fact under the team — the difference to your bill, or what differs. */
+.pickLast { display: block; font-size: var(--type-support); font-weight: 400; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+/* Money is right-aligned (the 640 window's "Your bill"); "Compared with yours" holds words, so it stays left. */
+/* The taker's offer (tab 4): the Practice offer pill, then its time, above the callout. */
+.offerWhen { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.25rem; font-size: var(--type-body); font-weight: 650; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.pickTable .billCell { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .caption { margin: 0.75rem 0 0; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
 
 /* With room (the 640 window), the facts become columns (tab 6): a table; the month bands go, the Day column carries the date. */
