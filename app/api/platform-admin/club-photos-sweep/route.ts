@@ -17,9 +17,10 @@ import {
  *   4. a bucket file with no photo row, older than a day, is removed.
  * Idempotent. Runs whether or not the photo switch is on: retention is about what is stored.
  *
- * Callers: the pg_cron scheduler (via x-cron-secret and its receipt) or a person with `run_jobs`, by hand. ⚠ NO SCHEDULE EXISTS
- * YET: it is its own migration, created only on the owner's word (shared automation, AGENCY_RULES). Until it runs, nothing clears
- * by the clock, and the upcoming Privacy Policy's retention sentences are not yet true.
+ * Callers: the pg_cron scheduler (via x-cron-secret and its receipt) or a person with `run_jobs`, by hand. The schedule is its
+ * own migration, made on the owner's word (shared automation, AGENCY_RULES): mig 571 `club-photos-sweep`, nightly at 09:13 GMT.
+ * Where it does not exist, nothing clears by the clock and the upcoming Privacy Policy's retention sentences are not true, so
+ * the photo switch stays off there (`lib/club-photos-switch.ts`; production's order is in `MANUAL_PROD_STEPS.json`).
  */
 export const maxDuration = 60;
 

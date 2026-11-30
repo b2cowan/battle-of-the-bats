@@ -2328,6 +2328,17 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   488 across the touched files; typecheck clean (8 GB heap); lint 0 errors. **Not done in part 1:** 4b and 4c (each drawn
   first, then built; the switch waits on 4b), the clear-out's schedule, the close (/simplify, /review, /legal, /docs incl.
   "Sending photos to your club" and the banner entry, /marketing, /design), the walks, a dev restart (new files).
+- 2026-11-30 — **Session 3F schedule: the clear-out runs every night on dev (mig 571).** The owner pasted the session
+  (shared automation: the owner's word in this conversation) and chose the time, "4:13 a.m. (Recommended)": `club-photos-sweep`
+  at `13 9 * * *` GMT, 4:13 a.m. Toronto in winter and 5:13 in summer, between the 08:55 and 09:25 GMT nightly jobs on a
+  minute no other job uses. **Run once by hand on dev first** (uat-platform, `run_jobs`): 0 photos cleared (none of dev's
+  18 is past its clock), 1 queued file removed (an already-removed photo's), 17 bucket files scanned, 0 strays, 0 refusals,
+  0 failed, so nothing a walk needs was touched. **Applied to dev** (cron job 24, read back active). Dev's scheduler
+  calls the staging site, which does not carry `15db723c0` yet: each night is a harmless 404 there until dev is pushed.
+  **Production:** `MANUAL_PROD_STEPS.json` pending, ordered after 559, 563, 566 and the 3F code serving; it is a switch
+  condition (Release order 5). **Found and reported, not changed** (shared automation): `npm run check:automation` does not
+  watch migrations, so a new schedule never appears there (the prompt said it would); and dev has no
+  `club-form-files-sweep` job (mig 516), which production has.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

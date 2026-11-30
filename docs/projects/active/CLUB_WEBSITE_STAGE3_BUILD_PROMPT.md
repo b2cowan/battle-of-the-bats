@@ -439,7 +439,9 @@ band on a phone, the banner field and its chooser).
    `2027-01-11` files and registry entries to the promote day + 35 days** (same text, same sha256; owner 2026-11-27), and
    apply mig 558 to production first; then the owner presses "Send the notice" (Records › Policy notice) before its "Send
    by" day; the versions take effect by themselves on their date (3A2 ruled A, 2026-11-27).
-2. The migration on production (3B), then the clear-out schedule only with the owner's yes (3F).
+2. The migration on production (3B), then the clear-out schedule only with the owner's yes (3F). **The schedule is mig 571
+   (`club-photos-sweep`, 09:13 GMT = 4:13 a.m. Toronto in winter), on dev since 2026-11-30 (cron job 24); on production
+   it waits for 559, 563, 566 and the 3F code serving there** (`MANUAL_PROD_STEPS.json`, pending).
 3. The code, with the photo switch off.
 4. The location fix's one-time pass (`scripts/resave-org-images.mjs --prod --write`), with the owner's yes.
 5. The switch on, **only when both hold**: the new versions are current (step 1) — and, by the notice's own words, not
