@@ -1,0 +1,27 @@
+import { NextResponse } from 'next/server';
+import { withObservability, captureAndJson } from '@/lib/observability';
+import { requireEvents } from '@/lib/club-events-auth';
+import { paidEventsOpen } from '@/lib/paid-events-open';
+import { readPaidSetup } from '@/lib/club-event-money-server';
+import { isUuid } from '@/lib/utils';
+
+/**
+ * GET /api/admin/events/paid-setup?orgSlug=…[&eventId=…] — what the event window's price section reads (Board Ready Stage 5
+ * Part 4 Session 2, ruling 5): the club's refund policy and whether this person writes it (ruling 4), whether the club is
+ * registered for GST/HST today and its rate (ruling 10), and the people coming with a price (the window's "keep the price"
+ * line). Anyone who opens Events (ruling 2). Not found while paid events are closed.
+ */
+export const dynamic = 'force-dynamic';
+
+export const GET = withObservability(async (req: Request) => {
+  if (!paidEventsOpen()) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  const gate = await requireEvents(req);
+  if ('failure' in gate) return gate.failure;
+  const { ctx } = gate;
+  const eventId = new URL(req.url).searchParams.get('eventId');
+  try {
+    return NextResponse.json(await readPaidSetup({ id: ctx.org.id, name: ctx.org.name }, ctx.role, eventId && isUuid(eventId) ? eventId : null));
+  } catch (err) {
+    return captureAndJson(err, { error: 'That didn’t load. Try again.' }, 500);
+  }
+}, { route: '/api/admin/events/paid-setup' });

@@ -36,6 +36,7 @@ import type { Capability } from '@/lib/roles';
 import type { OrgPlan } from '@/lib/types';
 import type { TournamentPhase } from './tournament-phase';
 import { canOpenClubSchedules } from './club-schedule-gate';
+import { paidEventsOpen } from './paid-events-open';
 import { getBillingHref } from './billing-urls';
 import { hasBillingAccess } from './roles';
 import { membersLabel } from './member-access';
@@ -497,7 +498,9 @@ export function kitOrgLinks({
     // Stage 0; redrawn Stage 1 specimen 11). Owner-only, as the page and its route are.
     !isCanceled && role === 'owner' && { key: 'org/audit', label: 'Audit log', href: `${o}/members/audit`, icon: ScrollText },
     // An admin reaches Settings for its two-step card alone, read-only (Board Ready two-step, Part 3, ruled 2026-11-11).
-    !isCanceled && (role === 'owner' || role === 'admin') && { key: 'org/settings', label: 'Settings', href: `${o}/settings`, exact: true, icon: Settings },
+    // Board Ready Stage 5 Part 4 (ruling 10): the treasurer changes the club's GST/HST registration in Settings, its one card
+    // there, once paid events are open.
+    !isCanceled && (role === 'owner' || role === 'admin' || (role === 'treasurer' && paidEventsOpen())) && { key: 'org/settings', label: 'Settings', href: `${o}/settings`, exact: true, icon: Settings },
     !isCanceled && hasVenueLibrary && { key: 'org/venues', label: 'Venue library', href: `${o}/venues`, icon: MapPin },
     !isCanceled && canOpenPdfSettings(role) && { key: 'org/pdf', label: 'PDF settings', href: `${o}/settings/pdf`, icon: FileText },
   ];

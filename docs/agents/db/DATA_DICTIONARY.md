@@ -2290,6 +2290,95 @@ the studio and mirrored to the platform audit log.
 <!-- dict:col:club_event_signup_people.updated_at -->
 **`id`** (PK) / **`org_id`** (FK CASCADE) / **`event_id`** (FK → `club_events.id` CASCADE; the spots count's index) / **`signup_id`** (FK → `club_event_signups.id` CASCADE) / **`first_name`** / **`last_name`** (1–60 each) / **`is_child`** (bool) / **`coming`** (bool, default true; a person taken off in Change your answers, or everyone on Can't come anymore) / **`position`** (1–50, unique per sign-up; the form's "Person 1", and what an answer names) / **`created_at`** / **`updated_at`**.
 
+**Part 4 (mig 578):** a fourth state, **`released`** (ruling 7): a paid sign-up's hold ran out unpaid and its spots went back; names, contact and answers stay until the clean-up, so a late Mark received can put it back while spots remain. A hold reads as ended the moment it runs out: `club_event_people_coming` no longer counts a `held` record past its `held_until`, before the job releases it.
+
+### A paid event sign-up's money: `club_event_payments`
+<!-- dict:table:club_event_payments -->
+
+**Purpose (Board Ready Stage 5 Part 4 Session 2, mig 578 — plan `BOARD_READY_PLAN.md` §5 Stage 5, "Part 4 Session 1 drawn 2026-11-30" rulings 1, 5, 6, 7, 8, 10, all A):** one row per PAID sign-up (a total above `$0.00`; a `$0.00` sign-up is free and has none), kept **APART from the sign-up** so the clean-up, Take off the list and a deletion request remove the names and answers but never this. Kept for as long as the organization exists (never less than six years, ruling 1). It holds what the family agreed to that day: the contact who pays, the counts and unit prices, the total, the tax as it was (class, name, rate, amount worked ONCE inside the total, the club's number), the seller's name, the refund policy the family read and How families pay; then the hold and how and when it was paid.
+
+**Who reads, who writes:** server-only — RLS on, no policies; **read-only to `service_role`**, written ONLY by mig 578's SECURITY DEFINER functions: `club_event_signup_place` (seven arguments; inside the event's lock; refuses ES013 when the event has no refund policy, no How families pay, or is taxable with no rate in `p_paid`; and ES014 when the total or tax differs from the `expectTotal` / `expectTax` the family read on the check step, checked inside the lock), `club_event_signup_change` (a held sign-up whose person comes off owes less, the tax worked again; nothing left owing ends it, `nothing_owed`; a paid one changes answers only, ES031; a hold past its time refuses, ES006), `club_event_signup_end` (a held one ends at once; a paid one refused, ES030, until Session 4), `club_event_payment_received` / `club_event_payment_undo` (Mark received and its undo), `club_event_holds_release` / `club_event_release_emailed` (the six-hourly job). Read through `lib/club-event-money-server.ts`.
+
+**Gotchas:** (0) Deleting an event with no money moved, and Take off the list, clear the contact of a record never marked received at once (the clean-up does the same for the rest). (1) **States:** `held` → `paid` (Mark received) / `released` (the hold ran out) / `ended` (`ended_by`: `family` Can't come anymore, `club` Take off the list, `nothing_owed`); `paid` → `held` only by an undo (a visible mark). (2) **The hold:** `held_until` = the end of the sign-up day plus `club_events.hold_days`, or the sign-up's close if sooner, in America/Toronto; it reads as ended at that moment. (3) **Lock order everywhere:** the event, then the sign-up, then the payment. (4) `event_id` / `signup_id` are SET NULL when the event (no money moved) or the sign-up (clean-up, take off) goes; `event_name` / `event_starts_on` keep what the books lines name. (5) **No person's name ever reaches the books:** the lines name the event and its day.
+
+<!-- dict:col:club_event_payments.id -->
+<!-- dict:col:club_event_payments.org_id -->
+<!-- dict:col:club_event_payments.event_id -->
+<!-- dict:col:club_event_payments.signup_id -->
+<!-- dict:col:club_event_payments.event_name -->
+<!-- dict:col:club_event_payments.event_starts_on -->
+<!-- dict:col:club_event_payments.ref -->
+<!-- dict:col:club_event_payments.contact_name -->
+<!-- dict:col:club_event_payments.contact_email -->
+<!-- dict:col:club_event_payments.price_kind -->
+<!-- dict:col:club_event_payments.adult_count -->
+<!-- dict:col:club_event_payments.child_count -->
+<!-- dict:col:club_event_payments.adult_cents -->
+<!-- dict:col:club_event_payments.child_cents -->
+<!-- dict:col:club_event_payments.total_cents -->
+<!-- dict:col:club_event_payments.tax_class -->
+<!-- dict:col:club_event_payments.tax_name -->
+<!-- dict:col:club_event_payments.tax_rate_bp -->
+<!-- dict:col:club_event_payments.tax_cents -->
+<!-- dict:col:club_event_payments.tax_number -->
+<!-- dict:col:club_event_payments.seller_name -->
+<!-- dict:col:club_event_payments.refund_policy -->
+<!-- dict:col:club_event_payments.how_to_pay -->
+<!-- dict:col:club_event_payments.state -->
+<!-- dict:col:club_event_payments.held_until -->
+<!-- dict:col:club_event_payments.paid_on -->
+<!-- dict:col:club_event_payments.paid_method -->
+<!-- dict:col:club_event_payments.released_at -->
+<!-- dict:col:club_event_payments.release_emailed_at -->
+<!-- dict:col:club_event_payments.ended_at -->
+<!-- dict:col:club_event_payments.ended_by -->
+<!-- dict:col:club_event_payments.created_at -->
+<!-- dict:col:club_event_payments.updated_at -->
+**`id`** (PK) / **`org_id`** (FK CASCADE) / **`event_id`** (FK SET NULL) / **`signup_id`** (FK SET NULL, unique) / **`event_name`** / **`event_starts_on`** (as at sign-up) / **`ref`** (the sign-up's reference) / **`contact_name`** / **`contact_email`** (the payer, kept with the payment record, ruling 1; both NULL together — CHECK `club_event_payments_contact_whole` — once the clean-up has run on a record NEVER marked received: `club_event_signup_sweep` clears them when it removes the event's sign-ups, /legal 2026-11-30 MUST-FIX 2) / **`price_kind`** (`one | adult_child`; One price stores its price in both unit columns) / **`adult_count`** / **`child_count`** (0–50) / **`adult_cents`** / **`child_cents`** (unit prices as at sign-up) / **`total_cents`** (tax included) / **`tax_class`** (`taxable | exempt | none` — none: not registered that day) / **`tax_name`** (`GST | HST`, taxable only) / **`tax_rate_bp`** (rate in hundredths of a percent, 1300 = 13%; taxable only) / **`tax_cents`** (round half up of total × rate ÷ (1 + rate)) / **`tax_number`** (the club's, registered only; CHECK `club_event_payments_tax_whole`) / **`seller_name`** / **`refund_policy`** / **`how_to_pay`** (as the family read them) / **`state`** / **`held_until`** / **`paid_on`** / **`paid_method`** (`etransfer | cash | cheque | other`; both set iff `paid`) / **`released_at`** / **`release_emailed_at`** (the one "Spots released" email) / **`ended_at`** / **`ended_by`** (both set iff `ended`) / **`created_at`** / **`updated_at`**.
+
+### Every Mark received and undo: `club_event_payment_marks`
+<!-- dict:table:club_event_payment_marks -->
+
+**Purpose (mig 578, rulings 2 and 8; /legal AMEND 3):** append-only, one row per Mark received on a paid event sign-up (the day it came, how, an optional reference, the amount, its General-ledger lines) and per undo of one (`undoes_mark_id`), each with who (`by_user`, and `by_name` as it was) and when. A mistaken Mark received is undone by a visible entry, never deleted: the undo voids the received mark's lines ("Marked received by mistake"). Read-only to `service_role`; written only by `club_event_payment_received` / `club_event_payment_undo`.
+
+<!-- dict:col:club_event_payment_marks.id -->
+<!-- dict:col:club_event_payment_marks.org_id -->
+<!-- dict:col:club_event_payment_marks.payment_id -->
+<!-- dict:col:club_event_payment_marks.act -->
+<!-- dict:col:club_event_payment_marks.received_on -->
+<!-- dict:col:club_event_payment_marks.method -->
+<!-- dict:col:club_event_payment_marks.reference -->
+<!-- dict:col:club_event_payment_marks.amount_cents -->
+<!-- dict:col:club_event_payment_marks.income_entry_id -->
+<!-- dict:col:club_event_payment_marks.tax_entry_id -->
+<!-- dict:col:club_event_payment_marks.undoes_mark_id -->
+<!-- dict:col:club_event_payment_marks.by_user -->
+<!-- dict:col:club_event_payment_marks.by_name -->
+<!-- dict:col:club_event_payment_marks.at -->
+**`id`** (PK) / **`org_id`** (FK CASCADE) / **`payment_id`** (FK → `club_event_payments` CASCADE) / **`act`** (`received | undone`; CHECK `club_event_payment_marks_whole`) / **`received_on`** / **`method`** / **`reference`** (≤60) / **`amount_cents`** (received only) / **`income_entry_id`** (the Event tickets line, net of tax) / **`tax_entry_id`** (the GST/HST collected line; both FK → `accounting_entries` SET NULL) / **`undoes_mark_id`** (undone only) / **`by_user`** (FK → auth.users SET NULL) / **`by_name`** (1–120) / **`at`**.
+
+### The club's books heading for event money: `club_event_money_words`
+<!-- dict:table:club_event_money_words -->
+
+**Purpose (mig 578, ruling 30):** the club's own budget heading **"Club events"** (`budget_categories`, scope `org`) with its item **Event tickets** (in), one row per club (its **Payment processing** item arrives with Part 4 Session 3's card fee, which is what writes it). NO ACTION keys, as `league_season_fee_words`: the heading and its word can't be deleted while event money files under them, and a merge of words re-points it (`BUDGET_ITEM_REFERENCES`). **Never seeded**: `club_event_money_word(org)` makes it (or reuses a club heading of exactly that name) at the club's FIRST Mark received, under a per-club advisory lock (mig 372's shape) — so no club is offered it before paid events open. Its tax is the shipped category key `gst_hst_collected` (no library row). Lines written under it: `source_module = 'club_event'`, `source_entity_id` = the payment, `category` `event_tickets` (filed under the heading and its word) / `gst_hst_collected` (no budget word, as sponsorship's: the tax is passed on, not income), description "{event}, {Mon D, YYYY}" (never a person), notes "Reference {ref}". Read-only to `service_role`.
+
+<!-- dict:col:club_event_money_words.org_id -->
+<!-- dict:col:club_event_money_words.category_id -->
+<!-- dict:col:club_event_money_words.tickets_item_id -->
+<!-- dict:col:club_event_money_words.created_at -->
+**`org_id`** (PK, FK CASCADE) / **`category_id`** (FK → `budget_categories`, NO ACTION) / **`tickets_item_id`** (FK → `budget_items`, NO ACTION) / **`created_at`**.
+
+### The club's one refund policy: `club_refund_policies`
+<!-- dict:table:club_refund_policies -->
+
+**Purpose (mig 578, Board Ready Stage 5 Part 4 ruling 4):** the club's ONE refund policy, stored apart from Stripe, so a club that only records payments has one. Changed by the OWNER: Settings › Refund policy, or the first time in the event window (ruling 23). **Kept equal to `org_payment_accounts.refund_policy` both ways** by two triggers (`club_refund_policy_from_payouts` on the payouts row, `club_refund_policy_to_payouts` here), so the shipped Payouts card, its "Before you set up payouts" window (which starts from it) and every pay page read the same words. Backfilled from every payouts row with a policy. A paid event sign-up keeps the words its family read (`club_event_payments.refund_policy`). Server-only (RLS on, no policies, `service_role`).
+
+<!-- dict:col:club_refund_policies.org_id -->
+<!-- dict:col:club_refund_policies.policy -->
+<!-- dict:col:club_refund_policies.updated_by -->
+<!-- dict:col:club_refund_policies.updated_at -->
+**`org_id`** (PK, FK CASCADE) / **`policy`** (1–300) / **`updated_by`** (FK → auth.users SET NULL) / **`updated_at`**.
+
 ### Where a club event is listed: `club_event_listings`
 <!-- dict:table:club_event_listings -->
 
@@ -7959,7 +8048,16 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_events.signup_closes_on -->
 <!-- dict:col:club_events.signups_removed_count -->
 <!-- dict:col:club_events.signups_removed_at -->
+<!-- dict:col:club_events.price_kind -->
+<!-- dict:col:club_events.price_cents -->
+<!-- dict:col:club_events.price_adult_cents -->
+<!-- dict:col:club_events.price_child_cents -->
+<!-- dict:col:club_events.tax_class -->
+<!-- dict:col:club_events.hold_days -->
+<!-- dict:col:club_events.how_to_pay -->
 **`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`name`** (text, 1–100) / **`kind`** (CHECK `banquet | agm | other | champs_day | clinic | camp`) / **`starts_on`** (date, the first day) / **`ends_on`** (date, the last day, inclusive; CHECK `>= starts_on`) / **`all_day`** (bool, default false) / **`start_time`** / **`end_time`** (time, nullable; see gotcha 2) / **`org_venue_id`** (FK → `org_venues` SET NULL) / **`location`** (text, NOT NULL, the venue's name as chosen) / **`location_address`** (text, nullable, its address as chosen) / **`shown_to`** (CHECK `everyone | staff`, default `everyone`; "Our families" and "Only people with the link" join with later parts) / **`about`** (text, nullable, 1–2000; the window's helper says no child's name or health details) / **`created_by`** (FK → auth.users, SET NULL) / **`created_at` / `updated_at`**. / **`cancelled_at`** (timestamptz, nullable; **mig 562**, Part 2 ruling 11) — when the club cancelled it: it stays on the Events list and the calendar, struck through, and lets go of its field time (the trigger above); "Put it back" sets it null and brings no field time back. Nobody is emailed. (Part 3 ruling 11 narrows that to an event without sign-ups: a cancel or Put it back emails each sign-up's contact once, at the club's press.) / **`signups_on`** (bool, default false; **mig 569**, Part 3 ruling 5) — "Take sign-ups on the event's page": the event takes free sign-ups; CHECK `club_events_signups_everyone` (only an `everyone` event); off closes the sign-up and keeps who's coming; going to `staff` turns it off and is refused (ES010, trigger `club_events_signups_guard`) while anyone is coming / **`signup_spots`** (int, nullable, 1–5000; mig 569) — how many PEOPLE may sign up, null = no limit; checked on the press inside the event's row lock (`club_event_signup_place`); never below the people coming (ES011) / **`signup_closes_on`** (date, nullable; mig 569) — "Sign up by", the last day (sign-ups close at its end in America/Toronto); null = when the event starts, an all-day event at the end of its first day (`club_event_signups_close_at`; Session 3B question 2, ruled 2026-11-29); CHECK on or before `starts_on` / **`signups_removed_count`** (int, nullable; mig 569, ruling 6) — the people coming when the clean-up removed the sign-ups ("the club keeps the count"), added up if it ran twice / **`signups_removed_at`** (timestamptz, nullable; mig 569) — when `club_event_signup_sweep` last removed them.
+
+**The price (Board Ready Stage 5 Part 4 Session 2, mig 578; Part 4 Session 1 ruling 5, round 2 rulings 20, 28, 29):** **`price_kind`** (`free | one | adult_child`, default `free`) / **`price_cents`** (One price, 0–1,000,000 cents; kept while another kind is chosen) / **`price_adult_cents`** / **`price_child_cents`** (Adult and Child; `$0.00` allowed; CHECK `club_events_prices_whole` requires the kind's prices) / **`tax_class`** (`taxable | exempt`, default `taxable`: Banquet, AGM and Other all default Taxable, ruling 28; applies only while the club is registered for GST/HST, from `club_sponsorship_settings.gst_hst_registered_from`) / **`hold_days`** ("Hold spots for", 1–60, default 7) / **`how_to_pay`** ("How families pay", 1–300, nullable). **Prices include tax** (ruling 29). **Gotchas:** (1) a priced event takes sign-ups ONLY through the seven-argument `club_event_signup_place`, which the code calls while paid events are open (`lib/paid-events-open.ts`); the six-argument form (older code, staging, the code while closed) refuses it as closed (ES001) — never free. (2) A sign-up keeps its own prices, tax class, rate and the club's number (`club_event_payments`); a change here is for new sign-ups only. (3) Trigger `club_events_money_guard`: paid → free refused while anyone with a price is coming (ES020, DETAIL = people); DELETE refused once anyone is held or has paid, even if refunded since (ES021; an organization's own deletion passes); cancel refused while anyone has paid (ES022, until Part 4 Session 4 builds refunds). (4) The code writes these columns only while paid events are open.
 
 ## `club_sponsors`
 <!-- dict:table:club_sponsors -->
@@ -8066,7 +8164,10 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_sponsorship_settings.sponsor_contact_email -->
 <!-- dict:col:club_sponsorship_settings.updated_by -->
 <!-- dict:col:club_sponsorship_settings.updated_at -->
+<!-- dict:col:club_sponsorship_settings.gst_hst_registered_from -->
 **`org_id`** (PK, FK → `organizations` CASCADE) / **`gst_hst_registered`** (bool, default false) / **`gst_hst_number`** (text, nullable) / **`etransfer_to`** (email, nullable — "By e-transfer to") / **`cheques_payable_to`** (text ≤120, nullable) / **`payment_due_days`** (int 0–120, default 30 — "Payment due", 0 = on receipt) / **`sponsor_contact_name` / `sponsor_contact_email`** (nullable — "Contact for sponsors") / **`updated_by`** (FK → auth.users, SET NULL) / **`updated_at`**.
+
+**`gst_hst_registered_from`** (date, mig 578; Board Ready Stage 5 Part 4 ruling 10): the day the club's GST/HST registration took effect; NULL exactly when not registered (CHECK `club_sponsorship_settings_registered_from`). Trigger `club_gst_hst_registered_from` fills today when the registration is switched on without one (Sponsorships' Invoice details sets only the fact) and clears it when switched off. **This row is the club's ONE registration fact:** Settings › GST/HST and Sponsorships' Invoice details both change it. A paid event sign-up is taxed only on or after this day; the backfill took each registered row's `updated_at` day.
 
 ## `club_sponsor_deals`
 <!-- dict:table:club_sponsor_deals -->

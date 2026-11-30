@@ -610,6 +610,51 @@
     "indexdef": "CREATE INDEX club_event_listings_team_idx ON public.club_event_listings USING btree (rep_team_id) WHERE (rep_team_id IS NOT NULL)"
   },
   {
+    "tablename": "club_event_money_words",
+    "indexname": "club_event_money_words_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_money_words_pkey ON public.club_event_money_words USING btree (org_id)"
+  },
+  {
+    "tablename": "club_event_payment_marks",
+    "indexname": "club_event_payment_marks_org_id_idx",
+    "indexdef": "CREATE INDEX club_event_payment_marks_org_id_idx ON public.club_event_payment_marks USING btree (org_id)"
+  },
+  {
+    "tablename": "club_event_payment_marks",
+    "indexname": "club_event_payment_marks_payment_idx",
+    "indexdef": "CREATE INDEX club_event_payment_marks_payment_idx ON public.club_event_payment_marks USING btree (payment_id, at)"
+  },
+  {
+    "tablename": "club_event_payment_marks",
+    "indexname": "club_event_payment_marks_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_payment_marks_pkey ON public.club_event_payment_marks USING btree (id)"
+  },
+  {
+    "tablename": "club_event_payments",
+    "indexname": "club_event_payments_event_idx",
+    "indexdef": "CREATE INDEX club_event_payments_event_idx ON public.club_event_payments USING btree (event_id) WHERE (event_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_payments",
+    "indexname": "club_event_payments_held_idx",
+    "indexdef": "CREATE INDEX club_event_payments_held_idx ON public.club_event_payments USING btree (held_until) WHERE (state = 'held'::text)"
+  },
+  {
+    "tablename": "club_event_payments",
+    "indexname": "club_event_payments_org_idx",
+    "indexdef": "CREATE INDEX club_event_payments_org_idx ON public.club_event_payments USING btree (org_id, created_at)"
+  },
+  {
+    "tablename": "club_event_payments",
+    "indexname": "club_event_payments_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_payments_pkey ON public.club_event_payments USING btree (id)"
+  },
+  {
+    "tablename": "club_event_payments",
+    "indexname": "club_event_payments_signup_id_key",
+    "indexdef": "CREATE UNIQUE INDEX club_event_payments_signup_id_key ON public.club_event_payments USING btree (signup_id)"
+  },
+  {
     "tablename": "club_event_signup_people",
     "indexname": "club_event_signup_people_event_idx",
     "indexdef": "CREATE INDEX club_event_signup_people_event_idx ON public.club_event_signup_people USING btree (event_id) WHERE coming"
@@ -985,6 +1030,11 @@
     "indexdef": "CREATE INDEX club_group_email_sends_words_due_idx ON public.club_group_email_sends USING btree (sent_at) WHERE (words_cleared_at IS NULL)"
   },
   {
+    "tablename": "club_refund_policies",
+    "indexname": "club_refund_policies_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_refund_policies_pkey ON public.club_refund_policies USING btree (org_id)"
+  },
+  {
     "tablename": "club_schedule_bill_rates",
     "indexname": "club_schedule_bill_rates_org_idx",
     "indexdef": "CREATE INDEX club_schedule_bill_rates_org_idx ON public.club_schedule_bill_rates USING btree (org_id)"
@@ -1328,6 +1378,11 @@
     "tablename": "club_schedules",
     "indexname": "club_schedules_from_schedule_idx",
     "indexdef": "CREATE INDEX club_schedules_from_schedule_idx ON public.club_schedules USING btree (started_from_schedule_id) WHERE (started_from_schedule_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_schedules",
+    "indexname": "club_schedules_league_season_idx",
+    "indexdef": "CREATE INDEX club_schedules_league_season_idx ON public.club_schedules USING btree (league_season_id) WHERE (league_season_id IS NOT NULL)"
   },
   {
     "tablename": "club_schedules",
@@ -3766,6 +3821,11 @@
   },
   {
     "tablename": "org_venues",
+    "indexname": "org_venues_name_once",
+    "indexdef": "CREATE UNIQUE INDEX org_venues_name_once ON public.org_venues USING btree (org_id, lower(btrim(name)))"
+  },
+  {
+    "tablename": "org_venues",
     "indexname": "org_venues_org_id_idx",
     "indexdef": "CREATE INDEX org_venues_org_id_idx ON public.org_venues USING btree (org_id)"
   },
@@ -3833,6 +3893,11 @@
     "tablename": "payments_terms_agreements",
     "indexname": "payments_terms_agreements_pkey",
     "indexdef": "CREATE UNIQUE INDEX payments_terms_agreements_pkey ON public.payments_terms_agreements USING btree (id)"
+  },
+  {
+    "tablename": "photo_answers",
+    "indexname": "photo_answers_child_idx",
+    "indexdef": "CREATE INDEX photo_answers_child_idx ON public.photo_answers USING btree (child_id, seq DESC) WHERE (child_id IS NOT NULL)"
   },
   {
     "tablename": "photo_answers",

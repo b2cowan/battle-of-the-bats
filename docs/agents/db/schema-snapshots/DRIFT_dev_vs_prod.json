@@ -1,12 +1,12 @@
 {
   "generated": "2026-11-30",
-  "total": 492,
+  "total": 636,
   "counts": {
-    "tables": 17,
-    "columns": 201,
-    "indexes": 86,
-    "constraints": 93,
-    "rls": 95
+    "tables": 21,
+    "columns": 266,
+    "indexes": 99,
+    "constraints": 114,
+    "rls": 136
   },
   "items": [
     {
@@ -43,6 +43,130 @@
     },
     {
       "key": "check:only-dev:club_event_listings.club_event_listings_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payment_marks.club_event_payment_marks_act_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payment_marks.club_event_payment_marks_amount_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payment_marks.club_event_payment_marks_by_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payment_marks.club_event_payment_marks_method_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payment_marks.club_event_payment_marks_reference_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payment_marks.club_event_payment_marks_whole",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_adult_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_adult_count_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_child_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_child_count_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_contact_email_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_contact_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_contact_whole",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_ended_by_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_ended_whole",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_event_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_how_to_pay_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_paid_method_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_paid_whole",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_price_kind_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_ref_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_refund_policy_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_seller_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_state_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_tax_class_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_tax_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_tax_number_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_tax_rate_bp_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_tax_whole",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_total_cents_check",
       "sig": ""
     },
     {
@@ -90,6 +214,14 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:club_events.club_events_hold_days_range",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_events.club_events_how_to_pay_len",
+      "sig": ""
+    },
+    {
       "key": "check:only-dev:club_events.club_events_kind_check",
       "sig": ""
     },
@@ -103,6 +235,18 @@
     },
     {
       "key": "check:only-dev:club_events.club_events_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_events.club_events_price_kind",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_events.club_events_prices_range",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_events.club_events_prices_whole",
       "sig": ""
     },
     {
@@ -126,7 +270,15 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:club_events.club_events_tax_class",
+      "sig": ""
+    },
+    {
       "key": "check:only-dev:club_events.club_events_time_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_refund_policies.club_refund_policies_policy_check",
       "sig": ""
     },
     {
@@ -198,6 +350,14 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:club_schedules.club_schedules_season_own_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_sponsorship_settings.club_sponsorship_settings_registered_from",
+      "sig": ""
+    },
+    {
       "key": "check:only-dev:league_practice_rules.league_practice_rules_same_time_check",
       "sig": ""
     },
@@ -207,6 +367,10 @@
     },
     {
       "key": "check:only-dev:photo_answers.photo_answers_answer_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:photo_answers.photo_answers_child_is_a_club_no",
       "sig": ""
     },
     {
@@ -438,6 +602,210 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_money_words.category_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_money_words.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_money_words.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_money_words.tickets_item_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payment_marks.act",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payment_marks.amount_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payment_marks.at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payment_marks.by_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payment_marks.by_user",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payment_marks.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payment_marks.income_entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payment_marks.method",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payment_marks.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payment_marks.payment_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payment_marks.received_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payment_marks.reference",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payment_marks.tax_entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payment_marks.undoes_mark_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.adult_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.adult_count",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.child_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.child_count",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.contact_email",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.contact_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.ended_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.ended_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.event_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.event_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.event_starts_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.held_until",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.how_to_pay",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.paid_method",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.paid_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.price_kind",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.ref",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.refund_policy",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.release_emailed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.released_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.seller_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.signup_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.state",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.tax_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.tax_class",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.tax_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.tax_number",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.tax_rate_bp",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.total_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.updated_at",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_signup_people.coming",
       "sig": ""
     },
@@ -558,6 +926,14 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_events.hold_days",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.how_to_pay",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_events.id",
       "sig": ""
     },
@@ -583,6 +959,22 @@
     },
     {
       "key": "column:only-dev:club_events.org_venue_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.price_adult_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.price_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.price_child_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.price_kind",
       "sig": ""
     },
     {
@@ -618,7 +1010,27 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_events.tax_class",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_events.updated_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_refund_policies.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_refund_policies.policy",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_refund_policies.updated_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_refund_policies.updated_by",
       "sig": ""
     },
     {
@@ -778,6 +1190,14 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_schedules.league_season_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_sponsorship_settings.gst_hst_registered_from",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:league_practice_rules.org_id",
       "sig": ""
     },
@@ -803,6 +1223,10 @@
     },
     {
       "key": "column:only-dev:photo_answers.answer",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:photo_answers.child_id",
       "sig": ""
     },
     {
@@ -1230,6 +1654,70 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_event_money_words.club_event_money_words_category_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_money_words.club_event_money_words_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_money_words.club_event_money_words_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_money_words.club_event_money_words_tickets_item_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payment_marks.club_event_payment_marks_by_user_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payment_marks.club_event_payment_marks_income_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payment_marks.club_event_payment_marks_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payment_marks.club_event_payment_marks_payment_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payment_marks.club_event_payment_marks_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payment_marks.club_event_payment_marks_tax_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payment_marks.club_event_payment_marks_undoes_mark_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_event_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_signup_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_signup_id_key",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_event_signup_people.club_event_signup_people_event_id_fkey",
       "sig": ""
     },
@@ -1283,6 +1771,18 @@
     },
     {
       "key": "constraint:only-dev:club_events.club_events_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_refund_policies.club_refund_policies_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_refund_policies.club_refund_policies_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_refund_policies.club_refund_policies_updated_by_fkey",
       "sig": ""
     },
     {
@@ -1358,6 +1858,10 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_schedules.club_schedules_league_season_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:league_practice_rules.league_practice_rules_org_id_fkey",
       "sig": ""
     },
@@ -1371,6 +1875,10 @@
     },
     {
       "key": "constraint:only-dev:league_practice_rules.league_practice_rules_updated_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:photo_answers.photo_answers_child_id_fkey",
       "sig": ""
     },
     {
@@ -1606,6 +2114,42 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_event_money_words_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_payment_marks_org_id_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_payment_marks_payment_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_payment_marks_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_payments_event_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_payments_held_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_payments_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_payments_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_payments_signup_id_key",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:club_event_signup_people_event_idx",
       "sig": ""
     },
@@ -1651,6 +2195,10 @@
     },
     {
       "key": "index:only-dev:club_events_venue_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_refund_policies_pkey",
       "sig": ""
     },
     {
@@ -1734,11 +2282,23 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_schedules_league_season_idx",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:league_practice_rules_org_idx",
       "sig": ""
     },
     {
       "key": "index:only-dev:league_practice_rules_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:org_venues_name_once",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:photo_answers_child_idx",
       "sig": ""
     },
     {
@@ -1918,6 +2478,18 @@
       "sig": ""
     },
     {
+      "key": "table:only-dev:club_event_money_words",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_event_payment_marks",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_event_payments",
+      "sig": ""
+    },
+    {
       "key": "table:only-dev:club_event_signup_people",
       "sig": ""
     },
@@ -1927,6 +2499,10 @@
     },
     {
       "key": "table:only-dev:club_events",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_refund_policies",
       "sig": ""
     },
     {

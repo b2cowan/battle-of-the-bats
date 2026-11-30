@@ -119,6 +119,8 @@ const CATEGORY_WORD: Record<string, string> = {
   registration_returned: 'Returned by the bank',
   // Board Ready Stage 6 Part 3a (mig 528): a sponsor's payment, written by its deal.
   club_sponsorship: 'Club sponsorship',
+  // Board Ready Stage 5 Part 4 (mig 578, ruling 30): a paid event sign-up marked received, written by Who's coming.
+  event_tickets: 'Event tickets',
   gst_hst_collected: 'GST/HST collected',
 };
 
@@ -265,7 +267,7 @@ export const TRANSFER_VOID_REFUSAL: Record<string, string> = {
 export const TEAM_BOOK_READ_ONLY =
   'A team’s book is kept by its coaches and is read-only here. Money moves between the club and a team through allocations and payment requests.';
 export const SOURCED_LINE_READ_ONLY =
-  'This line was written by an allocation, a payment request, a house league fee or a sponsor’s payment, so it can’t be edited or voided on the ledger. Change it where it came from.';
+  'This line was written by an allocation, a payment request, a house league fee, a sponsor’s payment or an event sign-up, so it can’t be edited or voided on the ledger. Change it where it came from.';
 
 // ── Notifications (titles and lines; /marketing's words) ──────────────────────────────────────
 

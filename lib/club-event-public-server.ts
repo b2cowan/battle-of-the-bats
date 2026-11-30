@@ -34,7 +34,7 @@ export const readClubEventPage = cache(async (orgSlug: string, eventSlug: string
 
 /** The event page's sign-up box (Session 3B; drawing tabs 2 and 3), counted at this request (ruling 5): for the event this
  *  door already read, so a Club staff event, the hold and a plan without Events never get a box. */
-export const readEventPageBox = (event: ClubEvent): Promise<SignupBox> => readSignupBox(event);
+export const readEventPageBox = (event: ClubEvent, orgId: string): Promise<SignupBox> => readSignupBox(event, orgId);
 
 /**
  * Open now's events (Session 3B; club website E5): the club's Everyone events whose sign-up box is OPEN at this request —
@@ -43,7 +43,7 @@ export const readEventPageBox = (event: ClubEvent): Promise<SignupBox> => readSi
  */
 export async function readOpenNowEvents(org: Organization, today: string): Promise<OpenNowEvent[]> {
   const events = await readSignupEvents(org, today);
-  const boxes = await Promise.all(events.map(({ event }) => readSignupBox(event)));
+  const boxes = await Promise.all(events.map(({ event }) => readSignupBox(event, org.id)));
   return events.flatMap(({ event, slug }, i) => {
     const box = boxes[i];
     return box.kind === 'open' ? [{ id: event.id, name: event.name, path: eventPagePath(slug), byDay: box.byDay }] : [];
@@ -73,7 +73,7 @@ export async function readEventSignupPage(orgSlug: string, eventSlug: string):
   Promise<{ org: Organization; event: ClubEvent; box: SignupBox; form: SignupFormView } | null> {
   const found = await readClubEventPage(orgSlug, eventSlug);
   if (!found) return null;
-  const [box, form] = await Promise.all([readSignupBox(found.event), readEventSignupForm(found.event.id)]);
+  const [box, form] = await Promise.all([readSignupBox(found.event, found.org.id), readEventSignupForm(found.event.id)]);
   return { ...found, box, form };
 }
 
@@ -88,6 +88,6 @@ export async function readEventSignupMine(orgSlug: string, eventSlug: string, to
   const mine = await openEventSignup(token, { orgId: found.org.id, event: found.event });
   if (!mine.ok) return { ...found, mine, box: { kind: 'none' }, form: { questions: [], documents: [], stamp: '' } };
   // The box is read only for "Sign up again", which a sign-up still coming never shows.
-  const box: SignupBox = mine.signup.state === 'coming' ? { kind: 'none' } : await readSignupBox(found.event);
+  const box: SignupBox = mine.signup.state === 'coming' ? { kind: 'none' } : await readSignupBox(found.event, found.org.id);
   return { ...found, mine, box, form: mine.form };
 }

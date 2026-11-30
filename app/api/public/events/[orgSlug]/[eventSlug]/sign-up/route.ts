@@ -33,8 +33,10 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
 
   const placed = await placeEventSignup(found.org, found.event, eventSlug, body, email => throttlePublicFormRecipient(email));
   if (placed.ok === 'limited') return placed.response;
+  // Part 4: a priced event's "Check your sign-up" press — proved and totalled, nothing placed.
+  if (placed.ok === 'check') return NextResponse.json({ check: placed.check });
   if (!placed.ok) {
-    return NextResponse.json({ error: placed.error, errors: placed.errors, spotsLeft: placed.spotsLeft, form: placed.form }, { status: placed.status });
+    return NextResponse.json({ error: placed.error, errors: placed.errors, spotsLeft: placed.spotsLeft, form: placed.form, check: placed.check }, { status: placed.status });
   }
-  return NextResponse.json({ ok: true, ref: placed.ref, firstNames: placed.firstNames, email: placed.email, token: placed.token, emailSent: placed.emailSent });
+  return NextResponse.json({ ok: true, ref: placed.ref, firstNames: placed.firstNames, email: placed.email, token: placed.token, emailSent: placed.emailSent, held: placed.held });
 }, { route: '/api/public/events/[orgSlug]/[eventSlug]/sign-up' });

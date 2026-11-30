@@ -43,6 +43,14 @@
 .tick.tickWithHint { align-items: flex-start; align-self: stretch; }
 .tickWithHint input { margin-top: 0.2rem; }
 .tickWithHint > span { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+/* Part 4 Session 2 (drawing tab 2): the price inside the Sign-up section. The kinds sit in a row (they wrap on a phone); the
+   hold is a short number box with its unit beside it; the club's policy reads as quoted text, never a field. */
+.priceKinds { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.priceKindRow { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+.priceInput { max-width: 12rem; }
+.holdRow { display: flex; align-items: center; gap: 0.5rem; font-size: var(--type-support); color: var(--text-primary); }
+.holdInput { width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+.policyText { margin: 0; white-space: pre-wrap; color: var(--text-primary); font-size: var(--type-body); }
 
 /* The Where picker's button wears the field's look (PayeeCombobox's input); the list's second line is the address. */
 .pickerButton { display: flex; align-items: center; width: 100%; text-align: left; cursor: pointer; }

@@ -10,6 +10,7 @@ import { eventDayLine, eventTimeLine, type ClubEvent } from '@/lib/club-events';
 import { PUBLIC_EVENT_WORDS as W, type PublicEventState } from '@/lib/club-event-public';
 import { directionsHref } from '@/lib/family-schedule-format';
 import { EVENT_SIGNUP_WORDS as SW, type SignupBox } from '@/lib/club-event-signup';
+import { PAID_WORDS } from '@/lib/club-event-paid-words';
 
 /**
  * A CLUB EVENT'S PUBLIC PAGE (Board Ready Stage 5 Part 3 Session 2; Session 1 ruling 3; drawing tabs 2 and 3, built to the club
@@ -58,14 +59,17 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
       {box.kind === 'open' && (
         <div className={styles.box}>
           {box.spotsLeft != null && <p className={styles.boxBig}>{SW.box.spotsLeft(box.spotsLeft)}</p>}
-          <p className={box.spotsLeft != null ? styles.boxLine : styles.boxBig}>{SW.box.by(box.byDay, box.byTime)}</p>
+          {/* Part 4 (drawing tab 3): the price at its weight, "Tax included." only when taxed. */}
+          {box.price && <p className={styles.boxLine}>{PAID_WORDS.box.prices(box.price, box.price.one)}</p>}
+          {box.price?.taxed && <p className={styles.boxLine}>{PAID_WORDS.box.taxIncluded}</p>}
+          <p className={box.spotsLeft != null || box.price ? styles.boxLine : styles.boxBig}>{SW.box.by(box.byDay, box.byTime)}</p>
           {/* The club kit's filled button: the shared .btn-primary wrote near-black words on the club's colour here (/ux). */}
           <Link href={signUpHref} className={`${kit.btn} ${kit.btnPrimary} ${styles.boxGo}`}>{SW.box.signUp}</Link>
         </div>
       )}
       {shut && (
         <div className={styles.box}>
-          <p className={styles.boxBig}>{box.kind === 'full' ? SW.box.full : box.onDay ? SW.box.closedOn(box.onDay) : SW.box.closed}</p>
+          <p className={styles.boxBig}>{box.kind === 'full' ? (box.soldOut ? PAID_WORDS.box.soldOut : SW.box.full) : box.onDay ? SW.box.closedOn(box.onDay) : SW.box.closed}</p>
           {questions}
         </div>
       )}

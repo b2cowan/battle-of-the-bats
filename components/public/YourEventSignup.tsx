@@ -15,6 +15,9 @@ import { YOUR_SIGNUP_FORM_WORDS as YS } from '@/lib/club-form-family-words';
 import { onceQuestions, perChildQuestions, type SignupQuestion } from '@/lib/club-form-signup';
 import type { MySignup } from '@/lib/club-event-signup-server';
 import css from './ClubEventSignup.module.css';
+import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
+import { heldUntilDay } from '@/lib/club-event-price';
+import { formatShortWeekdayDate } from '@/lib/timezone';
 
 /**
  * YOUR SIGN-UP (Board Ready Stage 5 Part 3 Session 3; ruling 5; drawing tab 6). First names only, ever. Each person's card with
@@ -70,6 +73,10 @@ export default function YourEventSignup(p: {
 
   const coming = m.state === 'coming';
   const names = joinWithAnd(m.people.filter(x => x.coming).map(x => x.firstName));
+  // Part 4 (drawing tab 5, ruling 6): a paid sign-up changes answers only, and doesn't end here (Ask to withdraw is Session 4).
+  const paid = m.money?.state === 'paid';
+  const canEnd = p.canEnd && !paid;
+  const heldDay = m.money ? formatShortWeekdayDate(heldUntilDay(m.money.heldUntil)) : '';
 
   const end = async () => {
     setBusy(true); setError('');
@@ -99,7 +106,7 @@ export default function YourEventSignup(p: {
         <ClubEventSignupForm mode="change" clubName={p.clubName} questions={p.questions} stamp={p.stamp}
           postUrl={p.apiUrl} privacyHref={null} spotsLeft={null} initialPeople={initialPeople} initialAnswers={initialAnswers}
           keptKeys={Object.keys(m.answers).filter(k => m.answers[k].hidden)}
-          removedChoices={m.removedChoices}
+          removedChoices={m.removedChoices} peopleFixed={paid}
           onDone={() => { setMode('view'); setNote(SW.mine.saved); router.refresh(); }} />
         <button type="button" className={`${kit.btn} ${kit.btnSecondary}`} onClick={() => setMode('view')}>{YS.cancel}</button>
       </>
@@ -110,7 +117,21 @@ export default function YourEventSignup(p: {
     <>
       {head}
       {p.cancelled && <p className={`${kit.list} ${kit.edge} ${css.state}`} role="status">{PUBLIC_EVENT_WORDS.cancelled(p.clubName)}</p>}
-      {!coming && <p className={`${kit.list} ${css.state}`} role="status">{SW.mine.ended(p.clubName)}</p>}
+      {m.state === 'released'
+        ? <p className={`${kit.list} ${css.state}`} role="status">{PW.mine.released(p.clubName, heldDay)}</p>
+        : !coming && <p className={`${kit.list} ${css.state}`} role="status">{SW.mine.ended(p.clubName)}</p>}
+      {coming && m.money?.state === 'held' && (
+        <div className={`${kit.card} ${css.person}`}>
+          <p className={css.personName}>{PW.mine.heldUntil(heldDay, m.money.totalCents)}</p>
+          <p className={css.small}>{m.money.howToPay}</p>
+        </div>
+      )}
+      {coming && paid && m.money && (
+        <div className={`${kit.card} ${css.person}`}>
+          <p className={css.personName}>{PW.mine.paid}</p>
+          {m.money.paidOn && <p className={css.small}>{PW.mine.paidOn(m.money.totalCents, formatShortWeekdayDate(m.money.paidOn))}</p>}
+        </div>
+      )}
       <p className={css.small}>{SW.mine.reference(m.ref)}</p>
       {note && <p className={css.small} role="status">{note}</p>}
       <div className={css.people}>
@@ -154,13 +175,15 @@ export default function YourEventSignup(p: {
             <button type="button" className={`${kit.btn} ${kit.btnPrimary} ${kit.btnPhoneFull}`} disabled={busy} onClick={() => void end()}>{SW.mine.takeOff}</button>
           </div>
         </div>
-      ) : coming && !p.cancelled && (p.canChange || p.canEnd) ? (
+      ) : coming && !p.cancelled && (p.canChange || canEnd) ? (
         <div className={css.doors}>
           {p.canChange && <button type="button" className={css.linkDoor} onClick={() => setMode('change')}>{SW.mine.change}</button>}
-          {p.canEnd && <button type="button" className={`${kit.btn} ${kit.btnSecondary} ${kit.btnPhoneFull}`} onClick={() => setMode('ask')}>{SW.mine.cantCome}</button>}
+          {canEnd && <button type="button" className={`${kit.btn} ${kit.btnSecondary} ${kit.btnPhoneFull}`} onClick={() => setMode('ask')}>{SW.mine.cantCome}</button>}
         </div>
       ) : null}
-      {!coming && p.signUpHref && <Link href={p.signUpHref} className={css.linkDoor}>{SW.mine.again}</Link>}
+      {coming && paid && p.canEnd && !p.cancelled && <p className={css.small}>{PW.mine.paidCantEnd}</p>}
+      {/* A released sign-up is never invited to sign up again (/legal MUST-FIX 1). */}
+      {!coming && m.state !== 'released' && p.signUpHref && <Link href={p.signUpHref} className={css.linkDoor}>{SW.mine.again}</Link>}
       <p className={css.small}>{SW.mine.linkLine}</p>
       <ClubPrivacyLink club={p.clubName} privacyUrl={p.privacyHref} />
     </>

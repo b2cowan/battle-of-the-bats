@@ -3,6 +3,7 @@ import { withObservability, captureAndJson } from '@/lib/observability';
 import { isUuid } from '@/lib/utils';
 import { requireEvents } from '@/lib/club-events-auth';
 import { changeClubEvent, deleteClubEvent, eventListedOnLines, readClubEvent, readEventFieldTime, readEventPagePaths, readEventVenues } from '@/lib/club-events-server';
+import { PAID_WORDS } from '@/lib/club-event-paid-words';
 import { eventSideFacts, letGoLine } from '@/lib/club-event-field-time-server';
 import { readEventSignupForm } from '@/lib/club-event-signup-server';
 import type { ClubEventDraft } from '@/lib/club-events';
@@ -77,5 +78,8 @@ export const DELETE = withObservability(async (req: Request, { params }: Params)
   if ('failure' in gate) return gate.failure;
   const { eventId } = await params;
   if (!isUuid(eventId)) return notFound();
-  return (await deleteClubEvent(gate.ctx.org.id, eventId)) ? NextResponse.json({ ok: true }) : notFound();
+  const gone = await deleteClubEvent(gate.ctx.org.id, eventId);
+  // Part 4 ruling 8 (mig 578 ES021): refused once anyone is held or has paid, even if refunded since.
+  if (gone === 'money') return NextResponse.json({ error: PAID_WORDS.refuse.delete, code: 'money_moved' }, { status: 409 });
+  return gone ? NextResponse.json({ ok: true }) : notFound();
 }, { route: '/api/admin/events/[eventId]' });

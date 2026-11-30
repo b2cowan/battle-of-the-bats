@@ -93,17 +93,28 @@ export function signupsRemovedOn(e: Pick<ClubEvent, 'endsOn' | 'cancelledAt'>): 
  */
 export type SignupBox =
   | { kind: 'none' }
-  | { kind: 'open'; spotsLeft: number | null; byDay: string; byTime: string | null }
-  | { kind: 'full' }
+  | { kind: 'open'; spotsLeft: number | null; byDay: string; byTime: string | null; price: PublicPrice | null }
+  /** `soldOut`: a priced event reads "Sold out" (Part 4 ruling 24); a free one keeps "This event is full." */
+  | { kind: 'full'; soldOut: boolean }
   | { kind: 'closed'; onDay: string | null };
 
-export function signupBox(e: SignupEvent, peopleComing: number, now: string, everSignedUp = peopleComing > 0): SignupBox {
+/** A priced event's price on its page (Part 4 drawing tab 3): the unit prices (One price is both), and whether tax is inside
+ *  ("Tax included." only when taxed). */
+export type PublicPrice = { adult: number; child: number; one: boolean; taxed: boolean };
+
+/** How a priced event meets the box (the server decides, `readSignupBox`): null for a free event; 'closed' while paid events
+ *  are closed or the event isn't ready (no policy, no How families pay, no rate) — a priced event NEVER falls back to free;
+ *  else its price. */
+export type BoxPricing = null | 'closed' | PublicPrice;
+
+export function signupBox(e: SignupEvent, peopleComing: number, now: string, everSignedUp = peopleComing > 0, pricing: BoxPricing = null): SignupBox {
   if (e.shownTo !== 'everyone' || e.cancelledAt) return { kind: 'none' };
   if (!e.signup.on) return everSignedUp ? { kind: 'closed', onDay: null } : { kind: 'none' };
   if (now >= signupClosesAt(e)) return { kind: 'closed', onDay: signupByDay(e) };
+  if (pricing === 'closed') return { kind: 'closed', onDay: null };
   const spotsLeft = signupSpotsLeft(e.signup.spots, peopleComing);
-  if (spotsLeft === 0) return { kind: 'full' };
-  return { kind: 'open', spotsLeft, byDay: signupByDay(e), byTime: signupByTime(e) };
+  if (spotsLeft === 0) return { kind: 'full', soldOut: pricing !== null };
+  return { kind: 'open', spotsLeft, byDay: signupByDay(e), byTime: signupByTime(e), price: pricing };
 }
 
 /** May a family still change their answers (and is the club "taking sign-ups"): the tick on, not cancelled, before the

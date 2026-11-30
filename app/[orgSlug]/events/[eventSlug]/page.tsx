@@ -56,7 +56,7 @@ export default async function ClubEventPage({ params }: Params) {
   if (state === 'ended') return <ClubEventEndedView clubName={org.name} homeHref={href()} />;
   // The club's public-site contact (Admin › Public site, "Families' questions go to"), as every club page reads it; the
   // sign-up box counted now (Session 3B).
-  const [site, box] = await Promise.all([getClubSiteContent(org.id), readEventPageBox(event)]);
+  const [site, box] = await Promise.all([getClubSiteContent(org.id), readEventPageBox(event, org.id)]);
   return (
     <ClubEventPageView event={event} state={state} clubName={org.name} contactEmail={site?.contactEmail ?? null}
       box={box} signUpHref={href(`${eventPagePath(eventSlug)}/sign-up`)} />

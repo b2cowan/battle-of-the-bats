@@ -2111,6 +2111,30 @@ F1–F11 on the page). Reviews: `docs/agents/legal/BOARD_READY_STAGE5_P4_SESSION
     The club still carries Stripe's cost. It needs ruling 12's credit record and a Payments Terms sentence. (A pricing
     call: `/strategy` to log.)
 
+**Part 4 Session 2 BUILT 2026-11-30** (build prompt `BOARD_READY_STAGE5_P4_BUILD_PROMPT.md` "Session 2"; walk §603
+https://claude.ai/artifact/DTiQidAzDyetwWfVY27XSw, 44 steps, four owner calls): the paid events switch (`lib/paid-events-open.ts`,
+closed off the local dev server, no date clause; guard `tests/unit/paid-events-switch-guard.test.ts`); migration 578 (dev only; the
+production step before the release that carries this code, the free events release included); Settings › Refund policy (owner) and
+› GST/HST (owner, admins, treasurer; a treasurer gets Settings for that card alone); the event window's price, tax, Hold spots for,
+How families pay and the policy read-only; the public price, "Sold out", Check your sign-up, Hold my spots and the held screen; the
+"Spots held" and "Spots released" emails; Your sign-up held, paid and released; the release in the six-hourly job; Who's coming's
+Paid and Held figures, Amount, Payment and How, the Released fold, Mark received and its undo; the Club events heading and its book
+lines. Every customer card/bank piece is Session 3. **Build choices said to the owner:** the heading is made at a club's first
+Mark received (never seeded); until Session 3 every club records payments; a cancel with held (unpaid) sign-ups is allowed and
+those families get their own line ("Nothing is owed. If you have already paid…", /legal MUST-FIX 1); Cancel, Take off the list and
+Delete are refused once money moved (ruling 8 and this prompt's guard, lifted in Session 4). **Applied from the reviews:** /legal's
+two must-fixes (the held cancel line; an unpaid record forgets its contact at the clean-up, a delete and a take-off) and its
+SHOULDs 3–7 (paid sign-ups wait for the club's mailing address; Send the link again resends the held copy; the reference box warns
+against names; two drawn lines made exact — owner call 2); /accounting's SHOULDs (the event line explains itself on the ledger, the
+tax line files under no word, the hold checks the tax too, the window's per-person hint is the drawn one, kept); the adversarial
+review's six (the total and tax checked inside the lock, ES014; a save without the price section writes none; Mark received never
+lands on a gone sign-up; an undone, re-released hold is told again; a real day only). **Owed to /release:** (a) mig 578 joins the
+production steps and is applied BEFORE whatever release carries this code; (b) live payment code touched: the payouts GET reads
+the club's policy when there is no account row (read-only fallback), and the refund policy now mirrors both ways between the
+payouts row and `club_refund_policies` (triggers) — safe with the switch closed. **Owner calls open:** §603's four. **Open for
+later sessions:** a moved date isn't blocked or told yet (Session 4; the fixed line promises a refund on a move); the policy
+sentences (/legal's list, Session 5); our own fee record (ruling 12, Club Stage 12).
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·

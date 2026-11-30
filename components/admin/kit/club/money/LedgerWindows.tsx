@@ -742,6 +742,8 @@ function ReadLineWindow({ row, book, q, orgSlug, accountingBase, canMove, fiscal
                   ? 'This line was written by a house league registration fee. Change it on the registration.'
                   : row.source.kind === 'sponsorship_deal'
                     ? 'This line was written when a sponsor’s payment was recorded. To change it, void the payment on the deal.'
+                  : row.source.kind === 'club_event'
+                    ? 'Written when an event payment was marked received. To change it, undo it on the event’s Who’s coming.'
                   : isTransfer && row.status !== 'void' && !canVoidBoth
                     ? 'A transfer is changed by voiding both halves and entering it again.'
                     : null}

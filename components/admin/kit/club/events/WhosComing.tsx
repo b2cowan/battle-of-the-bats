@@ -33,6 +33,11 @@ import { answerCell, answerColumns, comingPeople, exportPersonRows, namesLine } 
 import type { ClubEvent } from '@/lib/club-events';
 import type { ClubSignup, WhosComing as WhosComingData } from '@/lib/club-event-signup-server';
 import KitDialog, { DialogCancel } from '../KitDialog';
+import ck from '../ClubKit.module.css';
+import { DayField, FormError } from '../money/MoneyKit';
+import { PAID_WORDS as PW, PAY_METHODS, type PayMethod } from '@/lib/club-event-paid-words';
+import { heldUntilDay, money } from '@/lib/club-event-price';
+import { paidEventsOpen } from '@/lib/paid-events-open';
 import { ClubRow, ClubRowList, ClubSection, repKit, useDeferredLoad } from '../RepKit';
 import { JoinedBand } from '../schedules/ScheduleParts';
 import { eventsApi } from './api';
@@ -77,7 +82,10 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
   const isPhone = useIsPhone();
   const { currentOrg } = useOrg();
   const [open, setOpen] = useState<ClubSignup | null>(null);
+  // The moment the card was read: whether sign-ups stopped early is judged once, not on every render (react purity).
+  const [readAt] = useState(() => Date.now());
   const [foldOpen, setFoldOpen] = useState(false);
+  const [releasedOpen, setReleasedOpen] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   if (error && !data) return <ClubSection title={W.title}><p className={css.loadFailed} role="alert">{error}</p></ClubSection>;
   if (!data) return null;
@@ -89,13 +97,20 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
   // Stopped by something other than its closing time (the tick taken off, or cancelled before it): the figure names no day it
   // didn't close on.
   const closesAt = Date.parse(signupClosesAt(e));
-  const closedEarly = !taking && (!e.signup.on || Date.now() < closesAt || (!!e.cancelledAt && Date.parse(e.cancelledAt) < closesAt));
+  const closedEarly = !taking && (!e.signup.on || readAt < closesAt || (!!e.cancelledAt && Date.parse(e.cancelledAt) < closesAt));
   const tiles = [
     { key: 'coming', label: W.coming, value: count(data.coming) },
     ...(e.signup.spots != null ? [{ key: 'left', label: W.spotsLeft, value: count(signupSpotsLeft(e.signup.spots, data.coming)!) }] : []),
     closedEarly ? { key: 'closes', label: W.closedEarlyLabel, value: W.closedEarly }
       : { key: 'closes', label: taking ? W.closes : W.closedFigure, value: day(signupByDay(e)) },
+    // Part 4 (drawing tab 4): what the sign-ups coming have paid, and what they hold unpaid.
+    ...(data.money ? [
+      { key: 'paid', label: PW.whosComing.paid, value: money(data.money.paidCents) },
+      { key: 'held', label: PW.whosComing.held, value: money(data.money.heldCents) },
+    ] : []),
   ];
+  const priced = !!data.money;
+  const released = data.signups.filter(s => s.state === 'released');
   const passed = today > e.endsOn;
   // The removal's record only while nothing newer is on the list: sign-ups taken after a put-back have their own date.
   const removed = data.signups.length === 0 ? data.removed : null;
@@ -145,8 +160,8 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
           <ClubRowList inset label={W.title}>
             {coming.map(s => (
               <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog"
-                title={s.contactName} caption={W.phoneSub(comingPeople(s).length, day(s.createdAt))}
-                trail={<span className={wc.figure}>{count(comingPeople(s).length)}</span>} chevron />
+                title={s.contactName} caption={phoneCaption(s)}
+                trail={<span className={wc.figure}>{s.money ? money(s.money.totalCents) : count(comingPeople(s).length)}</span>} chevron />
             ))}
           </ClubRowList>
         </div>
@@ -157,6 +172,9 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
               <tr>
                 <th scope="col">{W.cols.signup}</th>
                 <th scope="col" className={repKit.num} style={{ width: '1%' }}>{W.cols.people}</th>
+                {priced && <th scope="col" className={repKit.num} style={{ width: '1%' }}>{PW.whosComing.cols.amount}</th>}
+                {priced && <th scope="col" style={{ width: '1%' }}>{PW.whosComing.cols.payment}</th>}
+                {priced && <th scope="col" style={{ width: '1%' }}>{PW.whosComing.cols.how}</th>}
                 <th scope="col" style={{ width: '1%' }}>{W.cols.signedUp}</th>
                 {cols.map(q => <th key={q.id} scope="col">{q.label}</th>)}
                 <th scope="col" className={repKit.go}><span className={repKit.srOnly}>Open</span></th>
@@ -171,6 +189,9 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
                     <span className={wc.names}>{namesLine(comingPeople(s))}</span>
                   </td>
                   <td className={repKit.num}>{count(comingPeople(s).length)}</td>
+                  {priced && <td className={repKit.num}>{money(s.money ? s.money.totalCents : 0)}</td>}
+                  {priced && <td className={wc.nowrap}><PaymentPill signup={s} /></td>}
+                  {priced && <td className={wc.nowrap}>{s.money?.paidMethod ? PW.whosComing.how[s.money.paidMethod] : PW.whosComing.noHow}</td>}
                   <td className={wc.nowrap}>{day(s.createdAt)}</td>
                   {cols.map(q => <td key={q.id} className={wc.answer}>{answerCell(q, s)}</td>)}
                   <td className={repKit.go}><span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span></td>
@@ -198,6 +219,24 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
           )}
         </div>
       )}
+      {released.length > 0 && (
+        <div className={wc.fold}>
+          <button type="button" className={wc.foldButton} aria-expanded={releasedOpen} onClick={() => setReleasedOpen(o => !o)}>
+            <ChevronRight size={14} aria-hidden className={releasedOpen ? wc.foldOpen : undefined} /> {PW.whosComing.released(released.length)}
+          </button>
+          {releasedOpen && (
+            <div className={isPhone ? `${wc.rows} ${wc.ruled}` : undefined}>
+              <ClubRowList inset={isPhone} label={PW.whosComing.released(released.length)}>
+                {released.map(s => (
+                  <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog" title={s.contactName}
+                    caption={`${namesLine(s.people)}${s.money ? `. ${PW.whosComing.window.releasedOn(day(heldUntilDay(s.money.heldUntil)))}` : ''}`}
+                    trail={s.money ? <span className={wc.figure}>{money(s.money.totalCents)}</span> : undefined} chevron />
+                ))}
+              </ClubRowList>
+            </div>
+          )}
+        </div>
+      )}
       {data.health.asked && <p className={wc.note}>{data.health.readable ? W.healthNote : W.healthNoteClosed}</p>}
       {cleanUp && <p className={wc.note}>{cleanUp}</p>}
 
@@ -217,6 +256,10 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
   const [health, setHealth] = useState<Record<string, string> | null>(null);
   const [healthFailed, setHealthFailed] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [receiving, setReceiving] = useState(false);
+  const [undoing, setUndoing] = useState(false);
+  // The moment the window opened: whether its hold has run out is read once, not on every render.
+  const [openedAt] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const readHealth = useCallback(async () => {
@@ -228,18 +271,14 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
   }, [data.health, e.id, slug, s.id, s.state]);
   useDeferredLoad(true, readHealth);
 
-  async function act(what: 'take_off' | 'send_again') {
+  const act = (what: 'take_off' | 'send_again') => moneyAct({ act: what }, what === 'send_again' ? W.say.sentAgain(s.contactEmail) : W.say.tookOff);
+
+  async function moneyAct(body: Record<string, unknown>, said: string) {
     if (busy) return;
     setBusy(true); setError(null);
-    try {
-      const r = await moneyFetch<{ ok?: true; error?: string }>(eventsApi(slug, `/${e.id}/signups/${s.id}`), jsonInit('POST', { act: what }));
-      if (r.ok) { onDone(what === 'send_again' ? W.say.sentAgain(s.contactEmail) : W.say.tookOff); return; }
-      setError(refusalText(r.data, EVENTS_WORDS.say.failed));
-    } catch {
-      setError(EVENTS_WORDS.say.failed);
-    } finally {
-      setBusy(false);
-    }
+    const failed = await postSignupAct(slug, e.id, s.id, body);
+    setBusy(false);
+    if (failed) setError(failed); else onDone(said);
   }
 
   const answerOf = (q: WhosComingData['questions'][number], person: number | null): string => {
@@ -252,7 +291,32 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
   const per = data.questions.filter(q => q.asked === 'per_subject');
   const once = data.questions.filter(q => q.asked === 'once');
   const canSendAgain = !signupSendAgainRefusal(e, s.state, tournamentToday());
+  // Part 4 (rulings 7 and 8): money on the sign-up. Mark received while held, or after the release (back on only while spots
+  // remain: the server says); undo a Mark received; Take off the list stays until Session 4 on a paid one.
+  const m = paidEventsOpen() ? s.money : null;
+  const canReceive = !!m && (m.state === 'held' || (m.state === 'released' && s.state !== 'not_coming')) && !e.cancelledAt;
+  const canUndo = !!m && m.state === 'paid';
+  const paidStays = !!m && m.state === 'paid';
 
+  if (receiving && m) {
+    return <ReceiveWindow slug={slug} event={e} signup={s} money={m} onClose={() => setReceiving(false)} onDone={onDone} />;
+  }
+  if (undoing && m) {
+    const ended = Date.parse(m.heldUntil) <= openedAt;
+    return (
+      <KitDialog kind="question" busy={busy} onClose={() => { setUndoing(false); setError(null); }} title={PW.receive.undoTitle}
+        footer={(
+          <>
+            <DialogCancel>{PW.receive.keep}</DialogCancel>
+            <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void moneyAct({ act: 'undo_received' }, PW.receive.say.undone)}>{PW.receive.undoGo}</button>
+          </>
+        )}>
+        <p className={css.askMeta}>{s.contactName}</p>
+        <p className={css.askBody}>{ended ? PW.receive.undoBodyEnded : PW.receive.undoBody(formatShortWeekdayDate(heldUntilDay(m.heldUntil)))}</p>
+        {error && <p className={css.fieldError} role="alert">{error}</p>}
+      </KitDialog>
+    );
+  }
   if (asking) {
     return (
       <KitDialog kind="question" busy={busy} onClose={() => { setAsking(false); setError(null); }} title={WW.takeOffAsk(s.contactName)}
@@ -273,10 +337,12 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
       footerStart={error ? <p className={css.fieldError} role="alert">{error}</p> : canSendAgain ? <p className={css.factSub}>{WW.sendAgainHint(s.contactEmail)}</p> : undefined}
       footer={(
         <>
-          <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setAsking(true)}>{WW.takeOff}</button>
+          {!paidStays && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setAsking(true)}>{WW.takeOff}</button>}
+          {canUndo && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setUndoing(true)}>{PW.whosComing.window.undo}</button>}
           {canSendAgain
-            ? <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void act('send_again')}>{WW.sendAgain}</button>
-            : <DialogCancel>{WW.close}</DialogCancel>}
+            ? <button type="button" className={`btn ${canReceive ? 'btn-outline' : 'btn-lime'}`} disabled={busy} onClick={() => void act('send_again')}>{WW.sendAgain}</button>
+            : !canReceive && <DialogCancel>{WW.close}</DialogCancel>}
+          {canReceive && <button type="button" className="btn btn-lime" disabled={busy} onClick={() => setReceiving(true)}>{PW.whosComing.window.markReceived}</button>}
         </>
       )}>
       <dl className={css.facts}>
@@ -293,6 +359,27 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
         <dd>{formatShortWeekdayDate(orgDayKey(s.createdAt))}</dd>
         <dt>{WW.reference}</dt>
         <dd>{s.ref}</dd>
+        {m && (
+          <>
+            <dt>{PW.whosComing.window.amount}</dt>
+            <dd>{money(m.totalCents)}{m.taxCents > 0 && m.taxName && <span className={css.factSub}>{PW.whosComing.window.includesTax(m.taxCents, m.taxName)}</span>}</dd>
+            <dt>{PW.whosComing.window.payment}</dt>
+            <dd>
+              <PaymentPill signup={s} long />
+              <span className={css.factSub}>
+                {m.state === 'paid' && m.paidOn && m.paidMethod ? PW.whosComing.window.paidOn(formatShortWeekdayDate(m.paidOn), PW.whosComing.how[m.paidMethod])
+                  : m.state === 'released' ? PW.whosComing.window.releasedOn(formatShortWeekdayDate(heldUntilDay(m.heldUntil)))
+                    : PW.whosComing.window.paysDirect}
+              </span>
+              {m.marks.map((k, i) => (
+                <span key={i} className={css.factSub}>
+                  {k.act === 'received' ? PW.whosComing.window.marked(k.by, formatShortWeekdayDate(orgDayKey(k.at))) : PW.whosComing.window.undone(k.by, formatShortWeekdayDate(orgDayKey(k.at)))}
+                </span>
+              ))}
+              {paidStays && <span className={css.factSub}>{PW.refuse.takeOffNote}</span>}
+            </dd>
+          </>
+        )}
       </dl>
       {s.state === 'coming' && (per.length > 0 || once.length > 0) && (
         <dl className={`${css.facts} ${wc.answers}`}>
@@ -356,4 +443,94 @@ async function exportEventPdf(eventName: string, org: string | undefined, orgNam
     // dot-join-ok: a PDF's quiet subtitle, two items (the registrations file's own form).
     [eventName, `${count(rows.length)} ${rows.length === 1 ? 'person' : 'people'}`].join('  ·  '),
     serializeHeaders(cols), pdfRows, settings, { identity: orgName });
+}
+
+/** One press on a sign-up (the route's acts): null when it landed, else the refusal's words. */
+async function postSignupAct(slug: string, eventId: string, signupId: string, body: Record<string, unknown>): Promise<string | null> {
+  try {
+    const r = await moneyFetch<{ ok?: true; error?: string }>(eventsApi(slug, `/${eventId}/signups/${signupId}`), jsonInit('POST', body));
+    return r.ok ? null : refusalText(r.data, EVENTS_WORDS.say.failed);
+  } catch {
+    return EVENTS_WORDS.say.failed;
+  }
+}
+
+/** A sign-up's payment, as house league's fee pills read it (drawing tab 4): Held until {day} (amber), Paid (green), Released. */
+function PaymentPill({ signup: s, long = false }: { signup: ClubSignup; long?: boolean }) {
+  const m = s.money;
+  if (!m || m.state === 'ended') return <>{PW.whosComing.noHow}</>;
+  if (m.state === 'paid') return <span className={`${repKit.chip} ${repKit.chipGood}`}>{PW.whosComing.paidPill}</span>;
+  if (m.state === 'held') {
+    const d = heldUntilDay(m.heldUntil);
+    return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{long ? PW.whosComing.window.heldUntil(formatShortWeekdayDate(d)) : PW.whosComing.heldUntilPill(day(d))}</span>;
+  }
+  return <span className={repKit.chip}>{PW.whosComing.releasedPill}</span>;
+}
+
+/** The phone row's caption: "5 people, held until Apr 19", "2 people, paid", or the shipped "2 people, Apr 9" when free. */
+function phoneCaption(s: ClubSignup): string {
+  const n = comingPeople(s).length;
+  if (s.money?.state === 'held') return PW.whosComing.phoneHeld(n, day(heldUntilDay(s.money.heldUntil)));
+  if (s.money?.state === 'paid') return PW.whosComing.phonePaid(n);
+  return W.phoneSub(n, day(s.createdAt));
+}
+
+/**
+ * MARK RECEIVED (house league's shipped window, ruling 7): the whole amount read-only (no part payments), the day it came (not
+ * in the future) and how. A sign-up whose spots went back says that marking it puts it back; the server refuses when no spots
+ * remain, in words.
+ */
+function ReceiveWindow({ slug, event: e, signup: s, money: m, onClose, onDone }: {
+  slug: string; event: ClubEvent; signup: ClubSignup; money: NonNullable<ClubSignup['money']>; onClose: () => void; onDone: (text: string) => void;
+}) {
+  const R = PW.receive;
+  const today = tournamentToday();
+  const [on, setOn] = useState(today);
+  const [method, setMethod] = useState<PayMethod | ''>('');
+  const [reference, setReference] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [openedAt] = useState(() => Date.now());
+  async function go() {
+    if (busy) return;
+    if (!on || on > today || !method) { setError(R.say.refused); return; }
+    setBusy(true); setError(null);
+    const failed = await postSignupAct(slug, e.id, s.id, { act: 'received', on, method, reference });
+    setBusy(false);
+    if (failed) setError(failed); else onDone(R.say.done);
+  }
+  const ranOut = m.state === 'released' || Date.parse(m.heldUntil) <= openedAt;
+  return (
+    <KitDialog kind="form" size="medium" eyebrow={e.name} title={`${R.title}: ${s.contactName}`} onClose={onClose} busy={busy}
+      footerStart={<span>{money(m.totalCents)}</span>}
+      footer={(
+        <>
+          <DialogCancel>{R.cancel}</DialogCancel>
+          <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void go()}>{R.go}</button>
+        </>
+      )}>
+      <FormError>{error}</FormError>
+      {ranOut && <p className={ck.notice} role="note">{R.putsBack}</p>}
+      <div className={ck.field}>
+        <span className={ck.label}>{R.amount}</span>
+        <div className={repKit.readonlyValue}>{money(m.totalCents)}</div>
+        <p className={ck.hint}>{R.amountHint}</p>
+      </div>
+      <div className={css.twoCol}>
+        <DayField id="ev-recv-day" label={R.day} value={on} onChange={setOn} max={today} />
+        <label className={ck.field} htmlFor="ev-recv-how">
+          <span className={ck.label}>{R.how}<span className={repKit.req} aria-hidden>*</span></span>
+          <select id="ev-recv-how" className={ck.select} value={method} onChange={ev => setMethod(ev.target.value as PayMethod | '')}>
+            <option value="">{R.choose}</option>
+            {PAY_METHODS.map(k => <option key={k} value={k}>{PW.whosComing.how[k]}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className={ck.field}>
+        <label className={ck.label} htmlFor="ev-recv-ref">{R.reference}</label>
+        <input id="ev-recv-ref" className={ck.input} maxLength={60} value={reference} onChange={ev => setReference(ev.target.value)} aria-describedby="ev-recv-ref-hint" />
+        <p className={ck.hint} id="ev-recv-ref-hint">{R.referenceHint}</p>
+      </div>
+    </KitDialog>
+  );
 }

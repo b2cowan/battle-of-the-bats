@@ -24,6 +24,7 @@ import { closeClubPayPages } from '@/lib/online-pay-pages';
 import { hasBillingLocation, requireBillingLocation } from '@/lib/billing-location-server';
 import { BILLING_LOCATION_WORDS, BILLING_REGION_CLOSED, isClosedRegion } from '@/lib/billing-location';
 import { requireFreshCode } from '@/lib/two-step-fresh';
+import { readClubRefundPolicy } from '@/lib/club-money-settings-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -122,7 +123,10 @@ export const GET = withObservability(async (req: Request) => {
     // on a plan that carries Sponsorships. The club pays it by default; the registration choice never decides it.
     sponsorshipsOnPlan: hasModuleEntitlement(ctx.org, 'module_sponsorships'),
     sponsorFeePayer: row?.sponsor_fee_payer ?? 'club',
-    refundPolicy: facts?.refundPolicy ?? '',
+    // Board Ready Stage 5 Part 4 (ruling 4): before an account is connected (or after one was disconnected) with no words of
+    // its own, "Before you set up payouts" starts from the club's one refund policy (Settings › Refund policy). A live account
+    // keeps reading its own row, which the migration's triggers keep equal to that policy. A read fallback only.
+    refundPolicy: facts?.refundPolicy?.trim() ? facts.refundPolicy : ((!facts || facts.disconnectedAt) ? (await readClubRefundPolicy(ctx.org.id).catch(() => null)) ?? '' : ''),
     requirementsDue: facts?.requirementsDue.length ?? 0,
     deadline: facts?.requirementsDeadline ?? null,
     paymentsOn: takesPayments(facts),

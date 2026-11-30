@@ -96,3 +96,15 @@
 .small { margin: 0; font: 400 0.875rem/1.5 var(--club-text-face); color: var(--club-soft); }
 .ask { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
 .askTitle { margin: 0; font: 700 1.0625rem/1.3 var(--club-text-face); color: var(--club-text); }
+
+/* Part 4 Session 2 (drawing tab 3): "Check your sign-up" — the lines and the total in the sign-up's own fact rows, the hold and
+   the refund policy each in a card, the policy's words open (never folded), "Hold my spots" the page's one button. */
+.checkStep { display: flex; flex-direction: column; gap: 12px; }
+.checkTitle { margin: 0; font: 700 1.375rem/1.3 var(--club-display-face, var(--club-text-face)); color: var(--club-text); }
+.backButton {
+  align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 600 0.9375rem/1.4 var(--club-text-face); color: var(--club-link, var(--club-text));
+}
+.backButton:hover { text-decoration: underline; }
+.facts dt.checkTotal, .facts dd.checkTotal { padding-top: 6px; border-top: 1px solid var(--club-line, rgba(0, 0, 0, 0.12)); font-weight: 700; color: var(--club-text); }
+.policyText { margin: 6px 0 0; font: 400 0.9375rem/1.5 var(--club-text-face); color: var(--club-text); white-space: pre-wrap; overflow-wrap: anywhere; }

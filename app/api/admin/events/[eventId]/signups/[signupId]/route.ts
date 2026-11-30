@@ -7,12 +7,19 @@ import { readClubEvent } from '@/lib/club-events-server';
 import { sendLinkAgain, takeSignupOff } from '@/lib/club-event-signup-server';
 import { TOO_MANY } from '@/lib/public-form-throttle';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
+import { paidEventsOpen } from '@/lib/paid-events-open';
+import { markReceived, undoReceived } from '@/lib/club-event-money-server';
+import { actorOf } from '@/lib/club-sponsorship-deal-actions';
 
 /**
  * ONE SIGN-UP, THE CLUB'S PRESSES (Board Ready Stage 5 Part 3 Session 3B; ruling 5, 3B question 3). Anyone who opens Events.
  * POST { act: 'take_off' } — Take off the list (the window asks first): the people and answers go at once; no email is sent.
  * POST { act: 'send_again' } — Send the link again: the same confirmation to the same address with the same link. At most three
  *                            an hour for one sign-up, so a family's inbox is never a button's to fill.
+ * Part 4 Session 2 (rulings 2, 7, 8), ONLY while paid events are open — anyone who opens Events (event money follows Events):
+ * POST { act: 'received', on, method, reference? } — Mark received: the whole amount, the day, how; the books' lines are written
+ *                            and who is recorded. A sign-up whose hold ran out goes back on only while spots remain.
+ * POST { act: 'undo_received' } — a mistaken Mark received undone by a visible entry (the lines voided, kept), never deleted.
  */
 export const dynamic = 'force-dynamic';
 
@@ -27,12 +34,24 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   const { eventId, signupId } = await params;
   const gone = () => NextResponse.json({ error: W.whosComing.say.gone, code: 'not_found' }, { status: 404 });
   if (!isUuid(eventId) || !isUuid(signupId)) return gone();
-  const body = await req.json().catch(() => null) as { act?: unknown } | null;
-  if (body?.act !== 'take_off' && body?.act !== 'send_again') return NextResponse.json({ error: W.say.failed, code: 'bad_request' }, { status: 400 });
+  const body = await req.json().catch(() => null) as { act?: unknown; on?: unknown; method?: unknown; reference?: unknown } | null;
+  const money = body?.act === 'received' || body?.act === 'undo_received';
+  // No paid route answers while paid events are closed.
+  if (money && !paidEventsOpen()) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  if (body?.act !== 'take_off' && body?.act !== 'send_again' && !money) return NextResponse.json({ error: W.say.failed, code: 'bad_request' }, { status: 400 });
   try {
     const event = await readClubEvent(ctx.org.id, eventId);
     if (!event) return NextResponse.json({ error: W.say.notFound, code: 'not_found' }, { status: 404 });
     if (body.act === 'send_again' && !againLimiter.take(signupId)) return NextResponse.json({ error: TOO_MANY }, { status: 429 });
+    if (money) {
+      // Every money act records who and when (/legal AMEND 3): the member's name as it is now, kept on the mark.
+      const who = await actorOf(ctx);
+      const actor = { id: who.userId, name: who.name };
+      const acted = body.act === 'received'
+        ? await markReceived(ctx.org.id, event.id, signupId, body, actor)
+        : await undoReceived(ctx.org.id, event.id, signupId, actor);
+      return acted.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: acted.error }, { status: acted.status });
+    }
     const done = body.act === 'take_off'
       ? await takeSignupOff(ctx.org.id, event.id, signupId)
       : await sendLinkAgain({ id: ctx.org.id, name: ctx.org.name, slug: ctx.org.slug }, event, signupId);

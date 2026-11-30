@@ -30,10 +30,16 @@ import {
   EVENT_SIGNUP_WORDS as SW, answerDisplay, answerKey, checkSignupPeople, signupBox, SIGNUP_PEOPLE_MAX, eventStillEmails, familyActsUntil, signupClosesAt, signupEmailSmall, signupLinkWorks, signupSendAgainRefusal, type SignupBox, type SignupDraftErrors,
 } from './club-event-signup';
 import { eventDayLine } from './club-events';
+import { formatGstNumber } from './club-sponsorships';
+import { readClubEvent } from './club-events-server';
 import { EVENTS_WORDS } from './club-events-words';
 import type { ClubEvent } from './club-events';
-import { tournamentToday } from './timezone';
-import { formatTime } from './utils';
+import { formatShortWeekdayDate, tournamentToday } from './timezone';
+import { endSentence, formatTime } from './utils';
+import { paidEventsOpen } from './paid-events-open';
+import { heldUntilDay, isPriced, taxInside } from './club-event-price';
+import { PAID_WORDS as PW, fixedRefundLine } from './club-event-paid-words';
+import { markReleaseEmailed, readClubMailingAddress, releaseRunOutHolds, paidPlaceArgs, readBoxPricing, readPublicPaidTerms, readSignupMoney, type PublicPaidTerms, type SignupMoney } from './club-event-money-server';
 import { randomBytes } from 'crypto';
 import { canonicalAppOrigin } from './app-origin';
 
@@ -53,14 +59,17 @@ async function anySignup(eventId: string): Promise<boolean> {
   return (count ?? 0) > 0;
 }
 
-/** The event page's box, counted now (ruling 5: "spots computed live"). An event with no sign-up reads nothing. */
-export async function readSignupBox(event: ClubEvent, now = new Date().toISOString()): Promise<SignupBox> {
+/** The event page's box, counted now (ruling 5: "spots computed live"). An event with no sign-up reads nothing. A priced event
+ *  (Part 4) carries its price, or reads closed while paid events are closed or it isn't ready — never free. */
+export async function readSignupBox(event: ClubEvent, orgId: string, now = new Date().toISOString()): Promise<SignupBox> {
   if (event.shownTo !== 'everyone' || event.cancelledAt) return { kind: 'none' };
   // Unticked, the box only says whether anyone ever signed up; ticked, it counts the people.
   if (!event.signup.on) return signupBox(event, 0, now, await anySignup(event.id));
-  // With no limit, or once closed, the count changes nothing: the club home asks this for every event on Open now.
-  if (event.signup.spots == null || now >= signupClosesAt(event)) return signupBox(event, 0, now);
-  return signupBox(event, await readPeopleComing(event.id), now);
+  // Once closed, the count and the price change nothing: the club home asks this for every event on Open now.
+  if (now >= signupClosesAt(event)) return signupBox(event, 0, now);
+  const pricing = await readBoxPricing(orgId, event);
+  if (event.signup.spots == null) return signupBox(event, 0, now, false, pricing);
+  return signupBox(event, await readPeopleComing(event.id), now, undefined, pricing);
 }
 
 /** The club's questions as the family meets them (no counts, no draft-board mark), or none before the form exists. */
@@ -72,7 +81,25 @@ export async function readEventSignupForm(eventId: string): Promise<SignupFormVi
 /** A family's reference: eight characters they can read back, to quote to the club (it opens nothing). */
 const newReference = (): string => randomBytes(4).toString('hex').toUpperCase();
 
-export type PlaceBody = { people?: unknown; contact?: unknown; answers?: unknown; stamp?: unknown };
+/** `check`: a priced event's "Check your sign-up" press — everything is proved and the total said, nothing is placed.
+ *  `expectTotal`: "Hold my spots" says the total the family read, so a price changed meanwhile is shown again, never charged. */
+export type PlaceBody = { people?: unknown; contact?: unknown; answers?: unknown; stamp?: unknown; check?: unknown; expectTotal?: unknown; expectTax?: unknown };
+
+/** The check step (Part 4 drawing tab 3), worked on the server from the event as it is now. */
+export type CheckView = {
+  people: { firstName: string; child: boolean; cents: number }[];
+  contact: { name: string; email: string };
+  totalCents: number;
+  taxCents: number;
+  taxName: 'GST' | 'HST' | null;
+  /** A $0.00 total is free (ruling 6): no hold, no policy, the button reads "Sign up". */
+  free: boolean;
+  heldUntilDay: string;
+  policy: string;
+};
+
+/** After "Hold my spots" (drawing tab 3's last screen). */
+export type HeldView = { people: number; totalCents: number; heldUntilDay: string; howToPay: string };
 
 type AnswerRow = { question_id: string; subject_id: string | null; value_text: string | null; value_choice_ids: string[] | null; value_bool: boolean | null; value_date: string | null };
 
@@ -108,8 +135,9 @@ function checkEventAnswers(questions: readonly SignupQuestion[], people: readonl
 }
 
 export type PlaceResult =
-  | { ok: true; ref: string; firstNames: string[]; email: string; token: string | null; emailSent: boolean }
-  | { ok: false; status: number; error: string; errors?: SignupDraftErrors & { answers?: Record<string, string> }; spotsLeft?: number; form?: Pick<SignupFormView, 'questions' | 'stamp'> };
+  | { ok: true; ref: string; firstNames: string[]; email: string; token: string | null; emailSent: boolean; held: HeldView | null }
+  | { ok: 'check'; check: CheckView }
+  | { ok: false; status: number; error: string; errors?: SignupDraftErrors & { answers?: Record<string, string> }; spotsLeft?: number; form?: Pick<SignupFormView, 'questions' | 'stamp'>; check?: CheckView };
 
 /**
  * A family's sign-up (the form's press). Proves the people, the contact and the club's questions; then the database places
@@ -127,17 +155,36 @@ export async function placeEventSignup(org: Org, event: ClubEvent, eventSlug: st
   if (!people.ok || Object.keys(answers.errors).length) {
     return { ok: false, status: 400, error: 'invalid', errors: { ...(people.ok ? {} : people.errors), answers: answers.errors } };
   }
+  // Part 4: a priced event takes a sign-up only while paid events are open and it is ready (its terms read now); otherwise it
+  // is closed — it never falls back to free (the database refuses the same, ES001 / ES013).
+  const priced = isPriced(event.paid);
+  const terms = priced && paidEventsOpen() ? await readPublicPaidTerms(org.id, event) : null;
+  if (priced && !terms) return { ok: false, status: 409, error: SW.form.nowClosed };
+  const check = terms ? checkView(terms, people.people, people.contact) : null;
+  if (check && body.check === true) return { ok: 'check', check };
+  // The total AND the tax the family read (/accounting: a Taxable-to-Exempt change leaves the total and moves the tax).
+  if (check && (body.expectTotal !== check.totalCents || body.expectTax !== check.taxCents)) return { ok: false, status: 409, error: 'price_changed', check };
   const limited = limit(people.contact.email);
   if (limited) return { ok: 'limited', response: limited };
   const ref = newReference();
-  const { data, error } = await supabaseAdmin.rpc('club_event_signup_place', {
+  const args = {
     p_org: org.id, p_event: event.id, p_ref: ref,
     p_contact: people.contact,
     p_people: people.people.map(p => ({ firstName: p.firstName, lastName: p.lastName, child: p.child })),
     p_answers: answers.answers,
-  });
+  };
+  // The seven-argument form only while open (mig 578); the six-argument one refuses a priced event as closed.
+  const paid = check ? { ...(await paidPlaceArgs(org.id)), expectTotal: check.totalCents, expectTax: check.taxCents } : null;
+  const { data, error } = await supabaseAdmin.rpc('club_event_signup_place', paid ? { ...args, p_paid: paid } : args);
   if (error) {
-    if (error.code === 'ES001') return { ok: false, status: 409, error: SW.form.nowClosed };
+    if (error.code === 'ES001' || error.code === 'ES013') return { ok: false, status: 409, error: SW.form.nowClosed };
+    // The price or tax changed between this read and the lock: the family sees the new figures, never holds at them unread.
+    if (error.code === 'ES014') {
+      const fresh = await readPublicPaidTerms(org.id, (await readClubEvent(org.id, event.id)) ?? event);
+      return fresh
+        ? { ok: false, status: 409, error: 'price_changed', check: checkView(fresh, people.people, people.contact) }
+        : { ok: false, status: 409, error: SW.form.nowClosed };
+    }
     if (error.code === 'ES002') {
       const left = Number(error.details) || 0;
       return { ok: false, status: 409, error: left > 0 ? SW.form.onlyLeft(left) : SW.box.full, spotsLeft: left };
@@ -147,14 +194,72 @@ export async function placeEventSignup(org: Org, event: ClubEvent, eventSlug: st
   }
   const signupId = data as string;
   const token = eventSignupToken(signupId, 0);
+  // A sign-up that holds spots has a money record (mig 578); one that totals $0.00 is free and has none (ruling 6).
+  const money = terms ? (await readSignupMoney(org.id, [signupId])).get(signupId) ?? null : null;
   let emailSent = false;
   try {
-    emailSent = await sendSignupConfirmation(org, event, { to: people.contact.email, ref, token, eventSlug });
+    emailSent = money
+      ? await sendHeldEmail(org, event, money, { to: people.contact.email, ref, token, eventSlug })
+      : await sendSignupConfirmation(org, event, { to: people.contact.email, ref, token, eventSlug });
   } catch (e) {
     console.error('[event-signup] the confirmation did not send:', e instanceof Error ? e.message : String(e));
   }
-  return { ok: true, ref, firstNames: people.people.map(p => p.firstName), email: people.contact.email, token, emailSent };
+  const held: HeldView | null = money ? {
+    people: money.adults + money.children, totalCents: money.totalCents, heldUntilDay: heldUntilDay(money.heldUntil), howToPay: money.howToPay,
+  } : null;
+  return { ok: true, ref, firstNames: people.people.map(p => p.firstName), email: people.contact.email, token, emailSent, held };
 }
+
+/** The check step's figures: each person's price, the total and the tax worked once inside it (ruling 29). */
+function checkView(terms: PublicPaidTerms, people: readonly { firstName: string; child: boolean }[], contact: { name: string; email: string }): CheckView {
+  const rows = people.map(p => ({ firstName: p.firstName, child: p.child, cents: p.child ? terms.price.child : terms.price.adult }));
+  const total = rows.reduce((n, r) => n + r.cents, 0);
+  return {
+    people: rows, contact, totalCents: total,
+    taxCents: terms.tax ? taxInside(total, terms.tax.bp) : 0, taxName: terms.tax?.name ?? null,
+    free: total === 0, heldUntilDay: terms.heldUntilDay, policy: terms.policy,
+  };
+}
+
+/**
+ * "SPOTS HELD: {event}" — THE FAMILY'S COPY (ruling 27, /legal must-have 1; drawing tab 9). It stands alone: the event, the
+ * lines as counts (never names), the total and the tax inside it, the hold and How to pay, the refund policy the family read
+ * with its fixed line, and the seller in the foot. Reply-To is the club (the shipped family face).
+ */
+async function sendHeldEmail(org: Org, event: ClubEvent, m: SignupMoney, to: { to: string; ref: string; token: string | null; eventSlug: string }): Promise<boolean> {
+  if (!to.token) return false;
+  const [face, address] = await Promise.all([readClubEmailOrg(org.id).then(systemMailFace), readClubMailingAddress(org.id)]);
+  const where = [event.location, event.locationAddress].filter(Boolean).join(', ');
+  const HE = PW.heldEmail;
+  const lines = m.priceKind === 'one'
+    ? [HE.line(m.adults + m.children, 'person', m.adultCents)]
+    : [m.adults ? HE.line(m.adults, 'adult', m.adultCents) : '', m.children ? HE.line(m.children, 'child', m.childCents) : ''].filter(Boolean);
+  const href = `${canonicalAppOrigin().replace(/\/$/, '')}${eventSignupPath(org.slug, to.eventSlug, to.token)}`;
+  const html = warmEmailDocument([
+    warmEmailHeading(escapeHtml(PW.held.title)),
+    warmEmailParagraph(`<strong>${escapeHtml(HE.keep)}</strong>`),
+    // "Year-end banquet, Sat, Jun 26, 2027 at 6:00 p.m., Riverdale Legion Hall, 120 King St." (drawing tab 9).
+    warmEmailParagraph(escapeHtml(endSentence(`${event.name}, ${emailWhen(event)}${where ? `, ${where}` : ''}`))),
+    warmEmailParagraph([...lines.map(escapeHtml), `<strong>${escapeHtml(HE.total(m.totalCents, m.taxCents, m.taxName))}</strong>`].join('<br>')),
+    warmEmailParagraph(`<strong>${escapeHtml(HE.heldUntil(m.adults + m.children, formatShortWeekdayDate(heldUntilDay(m.heldUntil))))}</strong> ${escapeHtml(HE.howToPay(m.howToPay))}`),
+    warmEmailParagraph(`<strong>${escapeHtml(HE.policy)}</strong> ${escapeHtml(m.refundPolicy)} ${escapeHtml(fixedRefundLine(m.sellerName))}`),
+    warmEmailButton(SW.email.button, href),
+    warmEmailSmall(escapeHtml(PW.form.keepLine(m.sellerName))),
+    warmEmailSmall(escapeHtml([HE.foot(to.ref, m.sellerName, address), m.taxNumber ? HE.gstNumber(formatGstNumber(m.taxNumber)) : ''].filter(Boolean).join(' '))),
+    accountNoticeFootnoteHtml({ clubName: org.name, reason: PW.releasedEmail.because, replyLine: face?.replyLine ?? null }),
+  ].join('\n'), face?.club ?? null);
+  const sent = await sendTransactionalEmail({
+    key: 'club_event_spots_held', orgId: org.id, to: to.to,
+    vars: { eventName: event.name },
+    defaultSubject: HE.subject(event.name),
+    defaultHtml: html,
+    family: face ? { face, reason: PW.releasedEmail.because } : undefined,
+    builtInOnly: true,
+  });
+  return !!sent && sent.status !== 'provider_error';
+}
+
+
 
 /** The event's day and start, as the email and the confirmation read it: "Sat, Jun 26, 2027 at 6:00 p.m.". */
 function emailWhen(e: ClubEvent): string {
@@ -189,7 +294,7 @@ async function sendSignupConfirmation(org: Org, event: ClubEvent, m: { to: strin
  * ONLY the Your sign-up link (rulings 5 and 11). Built only: a customised template could add a name.
  */
 function signupMailHtml(org: Org, face: Awaited<ReturnType<typeof systemMailFace>>,
-  m: { ref: string; token: string; eventSlug: string }, w: { heading: string; body: string; small: string }): string {
+  m: { ref: string; token: string; eventSlug: string }, w: { heading: string; body: string; small: string }, because: string = SW.email.because): string {
   const href = `${canonicalAppOrigin().replace(/\/$/, '')}${eventSignupPath(org.slug, m.eventSlug, m.token)}`;
   return warmEmailDocument([
     warmEmailHeading(escapeHtml(w.heading)),
@@ -197,7 +302,7 @@ function signupMailHtml(org: Org, face: Awaited<ReturnType<typeof systemMailFace
     warmEmailButton(SW.email.button, href),
     warmEmailSmall(escapeHtml(w.small)),
     warmEmailSmall(escapeHtml(SW.email.reference(m.ref))),
-    accountNoticeFootnoteHtml({ clubName: org.name, reason: SW.email.because, replyLine: face?.replyLine ?? null }),
+    accountNoticeFootnoteHtml({ clubName: org.name, reason: because, replyLine: face?.replyLine ?? null }),
   ].join('\n'), face?.club ?? null);
 }
 
@@ -205,8 +310,11 @@ function signupMailHtml(org: Org, face: Awaited<ReturnType<typeof systemMailFace
 
 export type MySignupPerson = { position: number; firstName: string; child: boolean; coming: boolean };
 export type MySignup = {
-  id: string; version: number; ref: string; state: 'coming' | 'not_coming' | 'taken_off';
+  id: string; version: number; ref: string; state: 'coming' | 'not_coming' | 'taken_off' | 'released';
   people: MySignupPerson[];
+  /** Part 4: a paid sign-up's money as the family reads it (its own record; no staff names), or null for a free one. A hold
+   *  past its time reads released at once (ruling 7). */
+  money: Pick<SignupMoney, 'state' | 'totalCents' | 'taxCents' | 'taxName' | 'heldUntil' | 'paidOn' | 'howToPay' | 'sellerName'> | null;
   /** The answers, keyed as the form keys them (`answerKey`). A health answer's words never reach this page, which needs no
    *  sign-in (/legal, as house league): it is only `hidden` ("Answered"), kept unless the family replaces or clears it. */
   answers: Record<string, { hidden?: true; text?: string; choiceIds?: string[]; bool?: boolean; date?: string }>;
@@ -235,12 +343,14 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
   if (error) throw error;
   const row = data as SignupRow | null;
   if (!row || row.org_id !== at.orgId || row.event_id !== at.event.id || row.link_version !== read.version) return { ok: false };
-  const [people, answers, form] = await Promise.all([
+  const [people, answers, form, moneyOf] = await Promise.all([
     fetchAll<{ id: string; position: number; first_name: string; is_child: boolean; coming: boolean }>((a, b) => supabaseAdmin
       .from('club_event_signup_people').select('id, position, first_name, is_child, coming').eq('signup_id', row.id).order('position').range(a, b)),
     row.submission_id ? readAnswerRows(row.submission_id) : Promise.resolve([] as AnswerRow[]),
     readEventSignupForm(at.event.id),
+    readSignupMoney(at.orgId, [row.id]),
   ]);
+  const m = moneyOf.get(row.id) ?? null;
   const questionOf = new Map(form.questions.map(q => [q.id, q]));
   const positionOf = new Map(people.map(p => [p.id, p.position]));
   const byKey: MySignup['answers'] = {};
@@ -276,7 +386,13 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
     ok: true,
     form,
     signup: {
-      id: row.id, version: row.link_version, ref: row.ref, state: row.state,
+      id: row.id, version: row.link_version, ref: row.ref,
+      // A hold that has run out reads as ended the moment it does (ruling 7), before the job has released it.
+      state: row.state === 'coming' && m?.state === 'released' ? 'released' : row.state,
+      money: m ? {
+        state: m.state, totalCents: m.totalCents, taxCents: m.taxCents, taxName: m.taxName, heldUntil: m.heldUntil, paidOn: m.paidOn,
+        howToPay: m.howToPay, sellerName: m.sellerName,
+      } : null,
       // First names only, ever (ruling 5, /legal): the last name never leaves the server on the family's page.
       people: people.map(p => ({ position: p.position, firstName: p.first_name, child: p.is_child, coming: p.coming })),
       answers: byKey,
@@ -368,6 +484,9 @@ function refusal(error: { code?: string; message?: string }): ChangeResult {
   if (error.code === 'ES003') return { ok: false, status: 410, error: SW.mine.noLonger };
   if (error.code === 'ES004') return { ok: false, status: 409, error: SW.form.nowClosed };
   if (error.code === 'ES005') return { ok: false, status: 409, error: SW.mine.keepOne };
+  if (error.code === 'ES006') return { ok: false, status: 409, error: PW.mine.holdEnded };
+  if (error.code === 'ES031') return { ok: false, status: 409, error: PW.mine.paidPeopleFixed };
+  if (error.code === 'ES030') return { ok: false, status: 409, error: PW.mine.paidCantEnd };
   throw error;
 }
 
@@ -387,7 +506,11 @@ export async function runEventSignupSweep(): Promise<number> {
 
 export type ClubSignupPerson = { position: number; firstName: string; lastName: string; child: boolean; coming: boolean };
 export type ClubSignup = {
-  id: string; ref: string; state: 'coming' | 'not_coming';
+  id: string; ref: string;
+  /** released (Part 4 ruling 7): its hold ran out unpaid — read at once, before the job releases it. */
+  state: 'coming' | 'not_coming' | 'released';
+  /** Part 4: its money (a priced sign-up), with every Mark received and undo; null for a free one or while paid events are closed. */
+  money: SignupMoney | null;
   contactName: string; contactEmail: string;
   createdAt: string; endedAt: string | null;
   people: ClubSignupPerson[];
@@ -401,6 +524,8 @@ export type WhosComing = {
   signups: ClubSignup[];
   /** The clean-up's record once it ran (ruling 6: the club keeps the count). */
   removed: { count: number; on: string } | null;
+  /** Part 4 (drawing tab 4): the figures' Paid and Held, unpaid, in cents, over the sign-ups coming; null with no priced one. */
+  money: { paidCents: number; heldCents: number } | null;
   health: { asked: boolean; readable: boolean };
 };
 
@@ -462,13 +587,18 @@ async function readSignupAnswers(signups: readonly ClubSignupRow[], people: read
 }
 
 /** Who's coming (drawing tab 7): the people coming, the club's questions, and every sign-up that still has names. */
-export async function readWhosComing(event: ClubEvent, healthReadable: boolean): Promise<WhosComing> {
+export async function readWhosComing(event: ClubEvent, healthReadable: boolean, orgId: string): Promise<WhosComing> {
   const [rows, form, coming, people] = await Promise.all([
     readEventSignupRows(event.id), readEventSignupForm(event.id), readPeopleComing(event.id),
     fetchAll<PersonRow>((a, b) => supabaseAdmin.from('club_event_signup_people')
       .select(PERSON_COLUMNS).eq('event_id', event.id).order('signup_id').order('position').range(a, b)),
   ]);
-  const kept = rows.filter((r): r is ClubSignupRow & { state: 'coming' | 'not_coming' } => r.state !== 'taken_off' && !!r.contact_email);
+  const kept = rows.filter((r): r is ClubSignupRow & { state: 'coming' | 'not_coming' | 'released' } => r.state !== 'taken_off' && !!r.contact_email);
+  // Part 4: the money on these sign-ups, only while paid events are open (closed, none can have been taken here).
+  const moneyOf = paidEventsOpen() ? await readSignupMoney(orgId, kept.map(r => r.id), true) : new Map<string, SignupMoney>();
+  const stateOf = (r: (typeof kept)[number]): ClubSignup['state'] => (r.state === 'coming' && moneyOf.get(r.id)?.state === 'released' ? 'released' : r.state);
+  const isComing = (r: (typeof kept)[number]) => stateOf(r) === 'coming';
+  const sum = (s: 'paid' | 'held') => kept.filter(isComing).reduce((n, r) => n + (moneyOf.get(r.id)?.state === s ? moneyOf.get(r.id)!.totalCents : 0), 0);
   const peopleOf = new Map<string, ClubSignupPerson[]>();
   for (const p of people) {
     const mine = peopleOf.get(p.signup_id) ?? [];
@@ -480,12 +610,14 @@ export async function readWhosComing(event: ClubEvent, healthReadable: boolean):
     coming,
     questions: form.questions.map(q => ({ id: q.id, label: q.label, asked: q.asked, health: q.health })),
     signups: kept.map(r => ({
-      id: r.id, ref: r.ref, state: r.state, contactName: r.contact_name ?? '', contactEmail: r.contact_email ?? '',
+      id: r.id, ref: r.ref, state: stateOf(r), money: moneyOf.get(r.id) ?? null,
+      contactName: r.contact_name ?? '', contactEmail: r.contact_email ?? '',
       createdAt: r.created_at, endedAt: r.ended_at,
       people: peopleOf.get(r.id) ?? [],
       answers: answers.get(r.id) ?? {},
     })),
     removed: event.signup.removedAt ? { count: event.signup.removedCount ?? 0, on: event.signup.removedAt } : null,
+    money: moneyOf.size ? { paidCents: sum('paid'), heldCents: sum('held') } : null,
     health: { asked: form.questions.some(q => q.health), readable: healthReadable },
   };
 }
@@ -514,6 +646,8 @@ export async function takeSignupOff(orgId: string, eventId: string, signupId: st
   if (!data) return { ok: false, status: 404, error: CW.gone };
   const { error } = await supabaseAdmin.rpc('club_event_signup_end', { p_org: orgId, p_signup: signupId, p_version: null, p_by: 'club' });
   if (error?.code === 'ES003') return { ok: false, status: 404, error: CW.gone };
+  // Part 4 (mig 578 ES030): a sign-up marked paid stays until Session 4 builds "Refund and take off the list".
+  if (error?.code === 'ES030') return { ok: false, status: 409, error: PW.refuse.takeOff };
   if (error) throw error;
   return { ok: true };
 }
@@ -532,7 +666,10 @@ export async function sendLinkAgain(org: Org, event: ClubEvent, signupId: string
   const slug = await eventAddress(org.id, event.id);
   const token = eventSignupToken(row.id, row.link_version);
   if (!slug || !token) return { ok: false, status: 503, error: CW.notSent };
-  const sent = await sendSignupConfirmation(org, event, { to: row.contact_email, ref: row.ref, token, eventSlug: slug }).catch(() => false);
+  // A sign-up with spots held gets its own copy again (/legal SHOULD 4), never the free "You're signed up".
+  const money = (await readSignupMoney(org.id, [row.id])).get(row.id) ?? null;
+  const to = { to: row.contact_email, ref: row.ref, token, eventSlug: slug };
+  const sent = await (money?.state === 'held' ? sendHeldEmail(org, event, money, to) : sendSignupConfirmation(org, event, to)).catch(() => false);
   return sent ? { ok: true } : { ok: false, status: 503, error: CW.notSent };
 }
 
@@ -554,6 +691,9 @@ export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancel
   if (!eventStillEmails(event, today)) return { sent: 0, failed: 0 };
   const rows = (await readEventSignupRows(event.id)).filter(r => r.state === 'coming' && r.contact_email);
   if (!rows.length) return { sent: 0, failed: 0 };
+  // Part 4 (/legal 2026-11-30 MUST-FIX 1): a sign-up with spots held, unpaid, is never told "There's nothing you need to do" —
+  // its cancel notice says nothing is owed and to reply if it already paid. (A paid one can't be cancelled until Session 4.)
+  const moneyOf = kind === 'cancelled' ? await readSignupMoney(org.id, rows.map(r => r.id)) : new Map<string, SignupMoney>();
   const [slug, face] = await Promise.all([eventAddress(org.id, event.id), readClubEmailOrg(org.id).then(systemMailFace)]);
   const N = SW.notice[kind];
   // Once "Can't come anymore" has gone, the put-back notice offers only a look.
@@ -562,8 +702,10 @@ export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancel
   const subject = N.subject(event.name);
   const messages = rows.flatMap(r => {
     const token = slug ? eventSignupToken(r.id, r.link_version) : null;
+    const held = moneyOf.has(r.id) && moneyOf.get(r.id)!.state !== 'paid';
+    const mine = held ? { ...words, body: PW.cancelHeld(org.name, event.name, emailWhen(event)) } : words;
     return token && slug
-      ? [{ to: r.contact_email!, subject, html: signupMailHtml(org, face, { ref: r.ref, token, eventSlug: slug }, words) }]
+      ? [{ to: r.contact_email!, subject, html: signupMailHtml(org, face, { ref: r.ref, token, eventSlug: slug }, mine) }]
       : [];
   });
   // The provider's batch door (a hundred to a request): one request each would meet its per-second limit partway through a
@@ -576,4 +718,62 @@ export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancel
   const result: NoticeResult = { sent, failed: rows.length - sent };
   if (result.failed) console.error('[event-signup] notices not sent', { eventId: event.id, kind, failed: result.failed });
   return result;
+}
+
+// ─── The release of unpaid spots (Part 4 ruling 7), in the shipped six-hourly job ────────────────────────────────────
+
+/**
+ * Every hold that has run out is released (mig 578 `club_event_holds_release`), and each gets its ONE email, "Spots released:
+ * {event}", within hours (/legal: no Sign up again; the only link is Your sign-up). An email that didn't go is tried again on
+ * the job's next runs for two days, then left (the family's page already reads released). Never for a cancelled event: that
+ * family was told it is cancelled. Counts only come back (the job logs no name, no club).
+ */
+export async function runHeldSpotRelease(): Promise<{ released: number; emailed: number }> {
+  const released = await releaseRunOutHolds();
+  const since = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+  const { data, error } = await supabaseAdmin.from('club_event_payments')
+    .select('id, org_id, event_id, signup_id, contact_email, held_until')
+    .eq('state', 'released').is('release_emailed_at', null).gte('released_at', since).limit(500);
+  if (error) throw error;
+  let emailed = 0;
+  for (const r of (data ?? []) as { id: string; org_id: string; event_id: string | null; signup_id: string | null; contact_email: string | null; held_until: string }[]) {
+    if (!r.event_id || !r.signup_id || !r.contact_email) continue;
+    try {
+      if (await sendReleasedEmail(r)) { await markReleaseEmailed(r.id); emailed += 1; }
+    } catch (e) {
+      console.error('[event-signup] a spots-released email did not send:', e instanceof Error ? e.message : String(e));
+    }
+  }
+  return { released: released.length, emailed };
+}
+
+async function sendReleasedEmail(r: { id: string; org_id: string; event_id: string | null; signup_id: string | null; contact_email: string | null; held_until: string }): Promise<boolean> {
+  if (!r.contact_email) return false;
+  const { data: orgRow, error } = await supabaseAdmin.from('organizations').select('id, name, slug').eq('id', r.org_id).maybeSingle();
+  if (error) throw error;
+  const org = orgRow as Org | null;
+  if (!org || !r.event_id || !r.signup_id) return false;
+  const [event, slug, face, signup] = await Promise.all([
+    readClubEvent(org.id, r.event_id), eventAddress(org.id, r.event_id), readClubEmailOrg(org.id).then(systemMailFace),
+    supabaseAdmin.from('club_event_signups').select('ref, link_version, state').eq('id', r.signup_id).maybeSingle(),
+  ]);
+  if (signup.error) throw signup.error;
+  const s = signup.data as { ref: string; link_version: number; state: string } | null;
+  // Cancelled since, or put back by a late Mark received: nothing to say.
+  if (!event || event.cancelledAt || !s || s.state !== 'released' || !slug) return false;
+  const token = eventSignupToken(r.signup_id, s.link_version);
+  if (!token) return false;
+  const RE = PW.releasedEmail;
+  const body = RE.body(event.name, formatShortWeekdayDate(event.startsOn), org.name, formatShortWeekdayDate(heldUntilDay(r.held_until)), face?.replyTo ?? null);
+  const sent = await sendTransactionalEmail({
+    key: 'club_event_spots_released', orgId: org.id, to: r.contact_email,
+    vars: { eventName: event.name },
+    defaultSubject: RE.subject(event.name),
+    defaultHtml: signupMailHtml(org, face, { ref: s.ref, token, eventSlug: slug }, {
+      heading: PW.mine.releasedTitle, body, small: SW.email.smallStarted,
+    }, RE.because),
+    family: face ? { face, reason: RE.because } : undefined,
+    builtInOnly: true,
+  });
+  return !!sent && sent.status !== 'provider_error';
 }

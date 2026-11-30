@@ -78,6 +78,8 @@ export const SOURCE_MODULE = {
   tournamentFee: 'tournament_fee_receipt',
   /** Board Ready Stage 6 Part 3a (mig 528): a sponsor's payment recorded on its deal. */
   sponsorshipDeal: 'sponsorship_deal',
+  /** Board Ready Stage 5 Part 4 (mig 578): a paid event sign-up marked received, under Club events. */
+  clubEvent: 'club_event',
 } as const;
 
 /**
@@ -201,7 +203,8 @@ export function fileLine(l: FilingFacts, allocationOf?: () => { id: string; desc
   if (l.budgetItemId && l.budgetCategoryId) {
     return {
       categoryId: l.budgetCategoryId, categoryName: l.budgetCategoryName ?? NOT_FILED_WORD,
-      itemId: l.budgetItemId, itemName: l.budgetItemName, byItsSource: l.sourceModule === SOURCE_MODULE.sponsorshipDeal,
+      itemId: l.budgetItemId, itemName: l.budgetItemName,
+      byItsSource: l.sourceModule === SOURCE_MODULE.sponsorshipDeal || l.sourceModule === SOURCE_MODULE.clubEvent,
     };
   }
   return NOT_FILED_FILING;

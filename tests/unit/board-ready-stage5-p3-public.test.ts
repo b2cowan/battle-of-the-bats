@@ -21,7 +21,7 @@ import { eventReaches } from '../../lib/club-event-team-row.ts';
 import { isClubSectionWord, showsOrgPublicChrome, showsTournamentChrome } from '../../lib/consumer-routes.ts';
 import { clubNotFoundFace } from '../../lib/club-not-found-face.ts';
 import { publicClubRefusal, type PublicClubAccessOrg } from '../../lib/public-club-access.ts';
-import { checkEventDraft } from '../../lib/club-events.ts';
+import { checkEventDraft, FREE_PRICE_DRAFT } from '../../lib/club-events.ts';
 import { EVENTS_WORDS } from '../../lib/club-events-words.ts';
 
 const read = (p: string) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
@@ -174,7 +174,7 @@ describe('ruling 8 and the /legal helper: the event window', () => {
   it('Shown to opens with neither picked, and Add event asks for it', () => {
     assert.match(code('components/admin/kit/club/events/EventWindow.tsx'), /venueId: '', shownTo: '', about: '',/);
     const checked = checkEventDraft({ name: 'Banquet', kind: 'banquet', startsOn: '2027-06-26', endsOn: '', severalDays: false, allDay: true,
-      startTime: '', endTime: '', venueId: 'v', shownTo: '', about: '', signupsOn: false, signupSpots: '', signupClosesOn: '' });
+      startTime: '', endTime: '', venueId: 'v', shownTo: '', about: '', signupsOn: false, signupSpots: '', signupClosesOn: '', ...FREE_PRICE_DRAFT });
     assert.ok(!checked.ok && checked.errors.shownTo === 'Choose who it’s shown to.');
   });
   it('the Name helper says the name is public', () => {

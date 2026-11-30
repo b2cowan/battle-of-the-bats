@@ -181,6 +181,10 @@ Open on 2026-11-30 (re-check each; drop what a record already settles, add what 
 
 ## Session 2: the switch, the price, and spots held while the club is paid
 
+**BUILT 2026-11-30** (walk §603, https://claude.ai/artifact/DTiQidAzDyetwWfVY27XSw; migration 578 on dev). What was built, the build
+choices and what the reviews changed are in `BOARD_READY_PLAN.md` Stage 5 under "Part 4 Session 2 BUILT 2026-11-30". The list
+below is what Session 2 was asked; kept for the record. **Session 3 starts from there.**
+
 Order: the UX summary and task list → the switch and its guard test → the migration (dev only at the owner's yes;
 dictionary, snapshots, production step) → the window's price, holding days, refund policy and tax → the public sign-up
 with its check step, "Hold my spots" and "Sold out" → the email → Your sign-up (held) → the release of unpaid spots →

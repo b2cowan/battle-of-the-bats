@@ -3161,6 +3161,465 @@
         "column_default": "now()"
       },
       {
+        "table_name": "club_event_money_words",
+        "pos": 1,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_money_words",
+        "pos": 2,
+        "column_name": "category_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_money_words",
+        "pos": 3,
+        "column_name": "tickets_item_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_money_words",
+        "pos": 4,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "pos": 3,
+        "column_name": "payment_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "pos": 4,
+        "column_name": "act",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "pos": 5,
+        "column_name": "received_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "pos": 6,
+        "column_name": "method",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "pos": 7,
+        "column_name": "reference",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "pos": 8,
+        "column_name": "amount_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "pos": 9,
+        "column_name": "income_entry_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "pos": 10,
+        "column_name": "tax_entry_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "pos": 11,
+        "column_name": "undoes_mark_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "pos": 12,
+        "column_name": "by_user",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "pos": 13,
+        "column_name": "by_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "pos": 14,
+        "column_name": "at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 3,
+        "column_name": "event_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 4,
+        "column_name": "signup_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 5,
+        "column_name": "event_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 6,
+        "column_name": "event_starts_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 7,
+        "column_name": "ref",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 8,
+        "column_name": "contact_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 9,
+        "column_name": "contact_email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 10,
+        "column_name": "price_kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 11,
+        "column_name": "adult_count",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 12,
+        "column_name": "child_count",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 13,
+        "column_name": "adult_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 14,
+        "column_name": "child_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 15,
+        "column_name": "total_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 16,
+        "column_name": "tax_class",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 17,
+        "column_name": "tax_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 18,
+        "column_name": "tax_rate_bp",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 19,
+        "column_name": "tax_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 20,
+        "column_name": "tax_number",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 21,
+        "column_name": "seller_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 22,
+        "column_name": "refund_policy",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 23,
+        "column_name": "how_to_pay",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 24,
+        "column_name": "state",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": "'held'::text"
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 25,
+        "column_name": "held_until",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 26,
+        "column_name": "paid_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 27,
+        "column_name": "paid_method",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 28,
+        "column_name": "released_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 29,
+        "column_name": "release_emailed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 30,
+        "column_name": "ended_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 31,
+        "column_name": "ended_by",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 32,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 33,
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "club_event_signup_people",
         "pos": 1,
         "column_name": "id",
@@ -3571,6 +4030,69 @@
         "column_name": "signups_removed_at",
         "data_type": "timestamp with time zone",
         "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 24,
+        "column_name": "price_kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": "'free'::text"
+      },
+      {
+        "table_name": "club_events",
+        "pos": 25,
+        "column_name": "price_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 26,
+        "column_name": "price_adult_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 27,
+        "column_name": "price_child_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_events",
+        "pos": 28,
+        "column_name": "tax_class",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": "'taxable'::text"
+      },
+      {
+        "table_name": "club_events",
+        "pos": 29,
+        "column_name": "hold_days",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": "7"
+      },
+      {
+        "table_name": "club_events",
+        "pos": 30,
+        "column_name": "how_to_pay",
+        "data_type": "text",
+        "udt_name": "text",
         "is_nullable": "YES",
         "column_default": null
       },
@@ -4950,6 +5472,42 @@
         "udt_name": "timestamptz",
         "is_nullable": "YES",
         "column_default": null
+      },
+      {
+        "table_name": "club_refund_policies",
+        "pos": 1,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_refund_policies",
+        "pos": 2,
+        "column_name": "policy",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_refund_policies",
+        "pos": 3,
+        "column_name": "updated_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_refund_policies",
+        "pos": 4,
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
       },
       {
         "table_name": "club_schedule_bill_rates",
@@ -6390,6 +6948,15 @@
         "udt_name": "bool",
         "is_nullable": "NO",
         "column_default": "false"
+      },
+      {
+        "table_name": "club_schedules",
+        "pos": 36,
+        "column_name": "league_season_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
       },
       {
         "table_name": "club_sponsor_deal_items",
@@ -8244,6 +8811,15 @@
         "udt_name": "timestamptz",
         "is_nullable": "NO",
         "column_default": "now()"
+      },
+      {
+        "table_name": "club_sponsorship_settings",
+        "pos": 11,
+        "column_name": "gst_hst_registered_from",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
       },
       {
         "table_name": "cron_call_receipts",
@@ -20871,6 +21447,15 @@
         "udt_name": "timestamptz",
         "is_nullable": "NO",
         "column_default": "now()"
+      },
+      {
+        "table_name": "photo_answers",
+        "pos": 16,
+        "column_name": "child_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
       },
       {
         "table_name": "photo_placements",
@@ -37909,6 +38494,90 @@
         "constraint_name": "club_event_listings_season_id_fkey"
       },
       {
+        "table_name": "club_event_money_words",
+        "column_name": "category_id",
+        "foreign_table": "budget_categories",
+        "foreign_column": "id",
+        "constraint_name": "club_event_money_words_category_id_fkey"
+      },
+      {
+        "table_name": "club_event_money_words",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_event_money_words_org_id_fkey"
+      },
+      {
+        "table_name": "club_event_money_words",
+        "column_name": "tickets_item_id",
+        "foreign_table": "budget_items",
+        "foreign_column": "id",
+        "constraint_name": "club_event_money_words_tickets_item_id_fkey"
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "column_name": "by_user",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_event_payment_marks_by_user_fkey"
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "column_name": "income_entry_id",
+        "foreign_table": "accounting_entries",
+        "foreign_column": "id",
+        "constraint_name": "club_event_payment_marks_income_entry_id_fkey"
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_event_payment_marks_org_id_fkey"
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "column_name": "payment_id",
+        "foreign_table": "club_event_payments",
+        "foreign_column": "id",
+        "constraint_name": "club_event_payment_marks_payment_id_fkey"
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "column_name": "tax_entry_id",
+        "foreign_table": "accounting_entries",
+        "foreign_column": "id",
+        "constraint_name": "club_event_payment_marks_tax_entry_id_fkey"
+      },
+      {
+        "table_name": "club_event_payment_marks",
+        "column_name": "undoes_mark_id",
+        "foreign_table": "club_event_payment_marks",
+        "foreign_column": "id",
+        "constraint_name": "club_event_payment_marks_undoes_mark_id_fkey"
+      },
+      {
+        "table_name": "club_event_payments",
+        "column_name": "event_id",
+        "foreign_table": "club_events",
+        "foreign_column": "id",
+        "constraint_name": "club_event_payments_event_id_fkey"
+      },
+      {
+        "table_name": "club_event_payments",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_event_payments_org_id_fkey"
+      },
+      {
+        "table_name": "club_event_payments",
+        "column_name": "signup_id",
+        "foreign_table": "club_event_signups",
+        "foreign_column": "id",
+        "constraint_name": "club_event_payments_signup_id_fkey"
+      },
+      {
         "table_name": "club_event_signup_people",
         "column_name": "event_id",
         "foreign_table": "club_events",
@@ -38229,6 +38898,20 @@
         "foreign_table": "organizations",
         "foreign_column": "id",
         "constraint_name": "club_group_email_sends_org_id_fkey"
+      },
+      {
+        "table_name": "club_refund_policies",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_refund_policies_org_id_fkey"
+      },
+      {
+        "table_name": "club_refund_policies",
+        "column_name": "updated_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_refund_policies_updated_by_fkey"
       },
       {
         "table_name": "club_schedule_bill_rates",
@@ -38607,6 +39290,13 @@
         "foreign_table": null,
         "foreign_column": null,
         "constraint_name": "club_schedules_finalized_by_fkey"
+      },
+      {
+        "table_name": "club_schedules",
+        "column_name": "league_season_id",
+        "foreign_table": "league_seasons",
+        "foreign_column": "id",
+        "constraint_name": "club_schedules_league_season_id_fkey"
       },
       {
         "table_name": "club_schedules",
@@ -41141,6 +41831,13 @@
         "foreign_table": null,
         "foreign_column": null,
         "constraint_name": "organization_previews_made_by_fkey"
+      },
+      {
+        "table_name": "photo_answers",
+        "column_name": "child_id",
+        "foreign_table": "org_children",
+        "foreign_column": "id",
+        "constraint_name": "photo_answers_child_id_fkey"
       },
       {
         "table_name": "photo_answers",
@@ -45409,6 +46106,51 @@
         "indexdef": "CREATE INDEX club_event_listings_team_idx ON public.club_event_listings USING btree (rep_team_id) WHERE (rep_team_id IS NOT NULL)"
       },
       {
+        "tablename": "club_event_money_words",
+        "indexname": "club_event_money_words_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_event_money_words_pkey ON public.club_event_money_words USING btree (org_id)"
+      },
+      {
+        "tablename": "club_event_payment_marks",
+        "indexname": "club_event_payment_marks_org_id_idx",
+        "indexdef": "CREATE INDEX club_event_payment_marks_org_id_idx ON public.club_event_payment_marks USING btree (org_id)"
+      },
+      {
+        "tablename": "club_event_payment_marks",
+        "indexname": "club_event_payment_marks_payment_idx",
+        "indexdef": "CREATE INDEX club_event_payment_marks_payment_idx ON public.club_event_payment_marks USING btree (payment_id, at)"
+      },
+      {
+        "tablename": "club_event_payment_marks",
+        "indexname": "club_event_payment_marks_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_event_payment_marks_pkey ON public.club_event_payment_marks USING btree (id)"
+      },
+      {
+        "tablename": "club_event_payments",
+        "indexname": "club_event_payments_event_idx",
+        "indexdef": "CREATE INDEX club_event_payments_event_idx ON public.club_event_payments USING btree (event_id) WHERE (event_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_event_payments",
+        "indexname": "club_event_payments_held_idx",
+        "indexdef": "CREATE INDEX club_event_payments_held_idx ON public.club_event_payments USING btree (held_until) WHERE (state = 'held'::text)"
+      },
+      {
+        "tablename": "club_event_payments",
+        "indexname": "club_event_payments_org_idx",
+        "indexdef": "CREATE INDEX club_event_payments_org_idx ON public.club_event_payments USING btree (org_id, created_at)"
+      },
+      {
+        "tablename": "club_event_payments",
+        "indexname": "club_event_payments_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_event_payments_pkey ON public.club_event_payments USING btree (id)"
+      },
+      {
+        "tablename": "club_event_payments",
+        "indexname": "club_event_payments_signup_id_key",
+        "indexdef": "CREATE UNIQUE INDEX club_event_payments_signup_id_key ON public.club_event_payments USING btree (signup_id)"
+      },
+      {
         "tablename": "club_event_signup_people",
         "indexname": "club_event_signup_people_event_idx",
         "indexdef": "CREATE INDEX club_event_signup_people_event_idx ON public.club_event_signup_people USING btree (event_id) WHERE coming"
@@ -45784,6 +46526,11 @@
         "indexdef": "CREATE INDEX club_group_email_sends_words_due_idx ON public.club_group_email_sends USING btree (sent_at) WHERE (words_cleared_at IS NULL)"
       },
       {
+        "tablename": "club_refund_policies",
+        "indexname": "club_refund_policies_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_refund_policies_pkey ON public.club_refund_policies USING btree (org_id)"
+      },
+      {
         "tablename": "club_schedule_bill_rates",
         "indexname": "club_schedule_bill_rates_org_idx",
         "indexdef": "CREATE INDEX club_schedule_bill_rates_org_idx ON public.club_schedule_bill_rates USING btree (org_id)"
@@ -46127,6 +46874,11 @@
         "tablename": "club_schedules",
         "indexname": "club_schedules_from_schedule_idx",
         "indexdef": "CREATE INDEX club_schedules_from_schedule_idx ON public.club_schedules USING btree (started_from_schedule_id) WHERE (started_from_schedule_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_schedules",
+        "indexname": "club_schedules_league_season_idx",
+        "indexdef": "CREATE INDEX club_schedules_league_season_idx ON public.club_schedules USING btree (league_season_id) WHERE (league_season_id IS NOT NULL)"
       },
       {
         "tablename": "club_schedules",
@@ -48565,6 +49317,11 @@
       },
       {
         "tablename": "org_venues",
+        "indexname": "org_venues_name_once",
+        "indexdef": "CREATE UNIQUE INDEX org_venues_name_once ON public.org_venues USING btree (org_id, lower(btrim(name)))"
+      },
+      {
+        "tablename": "org_venues",
         "indexname": "org_venues_org_id_idx",
         "indexdef": "CREATE INDEX org_venues_org_id_idx ON public.org_venues USING btree (org_id)"
       },
@@ -48632,6 +49389,11 @@
         "tablename": "payments_terms_agreements",
         "indexname": "payments_terms_agreements_pkey",
         "indexdef": "CREATE UNIQUE INDEX payments_terms_agreements_pkey ON public.payments_terms_agreements USING btree (id)"
+      },
+      {
+        "tablename": "photo_answers",
+        "indexname": "photo_answers_child_idx",
+        "indexdef": "CREATE INDEX photo_answers_child_idx ON public.photo_answers USING btree (child_id, seq DESC) WHERE (child_id IS NOT NULL)"
       },
       {
         "tablename": "photo_answers",
@@ -52741,6 +53503,210 @@
         "check_clause": null
       },
       {
+        "kind": "RLS",
+        "table_name": "club_event_money_words",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payment_marks",
+        "detail": "club_event_payment_marks_act_check",
+        "check_clause": "(act = ANY (ARRAY['received'::text, 'undone'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payment_marks",
+        "detail": "club_event_payment_marks_amount_cents_check",
+        "check_clause": "((amount_cents IS NULL) OR (amount_cents >= 0))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payment_marks",
+        "detail": "club_event_payment_marks_by_name_check",
+        "check_clause": "((char_length(btrim(by_name)) >= 1) AND (char_length(btrim(by_name)) <= 120))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payment_marks",
+        "detail": "club_event_payment_marks_method_check",
+        "check_clause": "((method IS NULL) OR (method = ANY (ARRAY['etransfer'::text, 'cash'::text, 'cheque'::text, 'other'::text])))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payment_marks",
+        "detail": "club_event_payment_marks_reference_check",
+        "check_clause": "((reference IS NULL) OR ((char_length(btrim(reference)) >= 1) AND (char_length(btrim(reference)) <= 60)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payment_marks",
+        "detail": "club_event_payment_marks_whole",
+        "check_clause": "(((act = 'received'::text) = ((received_on IS NOT NULL) AND (method IS NOT NULL) AND (amount_cents IS NOT NULL))) AND ((act = 'undone'::text) = (undoes_mark_id IS NOT NULL)))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_event_payment_marks",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_adult_cents_check",
+        "check_clause": "((adult_cents >= 0) AND (adult_cents <= 1000000))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_adult_count_check",
+        "check_clause": "((adult_count >= 0) AND (adult_count <= 50))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_check",
+        "check_clause": "((tax_cents >= 0) AND (tax_cents <= total_cents))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_child_cents_check",
+        "check_clause": "((child_cents >= 0) AND (child_cents <= 1000000))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_child_count_check",
+        "check_clause": "((child_count >= 0) AND (child_count <= 50))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_contact_email_check",
+        "check_clause": "((char_length(contact_email) >= 3) AND (char_length(contact_email) <= 254))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_contact_name_check",
+        "check_clause": "((char_length(btrim(contact_name)) >= 1) AND (char_length(btrim(contact_name)) <= 100))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_contact_whole",
+        "check_clause": "((contact_name IS NULL) = (contact_email IS NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_ended_by_check",
+        "check_clause": "((ended_by IS NULL) OR (ended_by = ANY (ARRAY['family'::text, 'club'::text, 'nothing_owed'::text])))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_ended_whole",
+        "check_clause": "(((state = 'ended'::text) = (ended_at IS NOT NULL)) AND ((ended_at IS NULL) = (ended_by IS NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_event_name_check",
+        "check_clause": "((char_length(btrim(event_name)) >= 1) AND (char_length(btrim(event_name)) <= 100))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_how_to_pay_check",
+        "check_clause": "((char_length(btrim(how_to_pay)) >= 1) AND (char_length(btrim(how_to_pay)) <= 300))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_paid_method_check",
+        "check_clause": "((paid_method IS NULL) OR (paid_method = ANY (ARRAY['etransfer'::text, 'cash'::text, 'cheque'::text, 'other'::text])))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_paid_whole",
+        "check_clause": "(((state = 'paid'::text) = (paid_on IS NOT NULL)) AND ((paid_on IS NULL) = (paid_method IS NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_price_kind_check",
+        "check_clause": "(price_kind = ANY (ARRAY['one'::text, 'adult_child'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_ref_check",
+        "check_clause": "(ref ~ '^[A-Z0-9]{6,12}$'::text)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_refund_policy_check",
+        "check_clause": "((char_length(btrim(refund_policy)) >= 1) AND (char_length(btrim(refund_policy)) <= 300))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_seller_name_check",
+        "check_clause": "((char_length(btrim(seller_name)) >= 1) AND (char_length(btrim(seller_name)) <= 200))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_state_check",
+        "check_clause": "(state = ANY (ARRAY['held'::text, 'paid'::text, 'released'::text, 'ended'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_tax_class_check",
+        "check_clause": "(tax_class = ANY (ARRAY['taxable'::text, 'exempt'::text, 'none'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_tax_name_check",
+        "check_clause": "((tax_name IS NULL) OR (tax_name = ANY (ARRAY['GST'::text, 'HST'::text])))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_tax_number_check",
+        "check_clause": "((tax_number IS NULL) OR (tax_number ~ '^[0-9]{9}RT[0-9]{4}$'::text))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_tax_rate_bp_check",
+        "check_clause": "((tax_rate_bp IS NULL) OR ((tax_rate_bp >= 1) AND (tax_rate_bp <= 3000)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_tax_whole",
+        "check_clause": "(((tax_class = 'taxable'::text) = (tax_rate_bp IS NOT NULL)) AND ((tax_rate_bp IS NULL) = (tax_name IS NULL)) AND ((tax_class = 'none'::text) = (tax_number IS NULL)) AND ((tax_class = 'taxable'::text) OR (tax_cents = 0)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_total_cents_check",
+        "check_clause": "(total_cents >= 0)"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_event_payments",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
         "kind": "CHECK",
         "table_name": "club_event_signup_people",
         "detail": "club_event_signup_people_first_name_check",
@@ -52798,7 +53764,7 @@
         "kind": "CHECK",
         "table_name": "club_event_signups",
         "detail": "club_event_signups_state_check",
-        "check_clause": "(state = ANY (ARRAY['coming'::text, 'not_coming'::text, 'taken_off'::text]))"
+        "check_clause": "(state = ANY (ARRAY['coming'::text, 'not_coming'::text, 'taken_off'::text, 'released'::text]))"
       },
       {
         "kind": "RLS",
@@ -52817,6 +53783,18 @@
         "table_name": "club_events",
         "detail": "club_events_days_run_forward",
         "check_clause": "(ends_on >= starts_on)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_hold_days_range",
+        "check_clause": "((hold_days >= 1) AND (hold_days <= 60))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_how_to_pay_len",
+        "check_clause": "((how_to_pay IS NULL) OR ((char_length(btrim(how_to_pay)) >= 1) AND (char_length(btrim(how_to_pay)) <= 300)))"
       },
       {
         "kind": "CHECK",
@@ -52841,6 +53819,24 @@
         "table_name": "club_events",
         "detail": "club_events_name_check",
         "check_clause": "((char_length(btrim(name)) >= 1) AND (char_length(btrim(name)) <= 100))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_price_kind",
+        "check_clause": "(price_kind = ANY (ARRAY['free'::text, 'one'::text, 'adult_child'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_prices_range",
+        "check_clause": "(((price_cents IS NULL) OR ((price_cents >= 0) AND (price_cents <= 1000000))) AND ((price_adult_cents IS NULL) OR ((price_adult_cents >= 0) AND (price_adult_cents <= 1000000))) AND ((price_child_cents IS NULL) OR ((price_child_cents >= 0) AND (price_child_cents <= 1000000))))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_prices_whole",
+        "check_clause": "((price_kind = 'free'::text) OR ((price_kind = 'one'::text) AND (price_cents IS NOT NULL)) OR ((price_kind = 'adult_child'::text) AND (price_adult_cents IS NOT NULL) AND (price_child_cents IS NOT NULL)))"
       },
       {
         "kind": "CHECK",
@@ -52871,6 +53867,12 @@
         "table_name": "club_events",
         "detail": "club_events_signups_removed_count_range",
         "check_clause": "((signups_removed_count IS NULL) OR (signups_removed_count >= 0))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_events",
+        "detail": "club_events_tax_class",
+        "check_clause": "(tax_class = ANY (ARRAY['taxable'::text, 'exempt'::text]))"
       },
       {
         "kind": "CHECK",
@@ -53348,6 +54350,18 @@
       },
       {
         "kind": "CHECK",
+        "table_name": "club_refund_policies",
+        "detail": "club_refund_policies_policy_check",
+        "check_clause": "((char_length(btrim(policy)) >= 1) AND (char_length(btrim(policy)) <= 300))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_refund_policies",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
         "table_name": "club_schedule_bill_rates",
         "detail": "club_schedule_bill_rates_scale_check",
         "check_clause": "(scale > (0)::numeric)"
@@ -53705,6 +54719,12 @@
         "table_name": "club_schedules",
         "detail": "club_schedules_part_never_in_review",
         "check_clause": "((part_of_schedule_id IS NULL) OR (state <> 'in_review'::text))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_schedules",
+        "detail": "club_schedules_season_own_shape",
+        "check_clause": "((league_season_id IS NULL) OR ((part_of_schedule_id IS NULL) AND (state <> 'in_review'::text) AND (started_from_permit_id IS NULL) AND (bill_plan IS NULL)))"
       },
       {
         "kind": "CHECK",
@@ -54365,6 +55385,12 @@
         "table_name": "club_sponsorship_settings",
         "detail": "club_sponsorship_settings_payment_due_days_check",
         "check_clause": "((payment_due_days >= 0) AND (payment_due_days <= 120))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_sponsorship_settings",
+        "detail": "club_sponsorship_settings_registered_from",
+        "check_clause": "(gst_hst_registered = (gst_hst_registered_from IS NOT NULL))"
       },
       {
         "kind": "CHECK",
@@ -56829,6 +57855,12 @@
       {
         "kind": "CHECK",
         "table_name": "photo_answers",
+        "detail": "photo_answers_child_is_a_club_no",
+        "check_clause": "((child_id IS NULL) OR ((recorded_by_kind = 'club'::text) AND (answer = 'no'::text)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "photo_answers",
         "detail": "photo_answers_club_record_is_written",
         "check_clause": "((recorded_by_kind = 'family'::text) OR ((written_guardian_name IS NOT NULL) AND (written_on IS NOT NULL)))"
       },
@@ -56842,7 +57874,7 @@
         "kind": "CHECK",
         "table_name": "photo_answers",
         "detail": "photo_answers_one_subject",
-        "check_clause": "(num_nonnulls(league_registration_id, tryout_registration_id, roster_player_id) = 1)"
+        "check_clause": "(num_nonnulls(league_registration_id, tryout_registration_id, roster_player_id, child_id) = 1)"
       },
       {
         "kind": "CHECK",

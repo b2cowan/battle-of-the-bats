@@ -5,7 +5,7 @@ import { withObservability } from '@/lib/observability';
 import { scheduledCall } from '@/lib/cron-auth';
 import { sweepWaitingFiles } from '@/lib/club-form-family';
 import { clearStorageRemovals, runRetentionSweep, REMOVALS_PER_ROUND } from '@/lib/club-form-staff';
-import { runEventSignupSweep } from '@/lib/club-event-signup-server';
+import { runEventSignupSweep, runHeldSpotRelease } from '@/lib/club-event-signup-server';
 
 /**
  * FAMILY FILES THAT NEVER JOINED A SIGN-UP, DELETED (Board Ready Stage 4 Part 2; ruling 9: "a file never attached to a
@@ -68,6 +68,16 @@ export const POST = withObservability(async (req: Request) => {
     console.error('[club-form-files-sweep] stored files were not deleted:', (e as { code?: string })?.code ?? 'no code');
     error = error ?? (e instanceof Error ? e.message : 'storage removal failed');
   }
+  // Board Ready Stage 5 Part 4 (ruling 7): unpaid holds that ran out are released, each with its one email, BEFORE the
+  // clean-up (so a sign-up the clean-up removes was released and told first). Paid events only exist where they were open;
+  // anywhere else this finds nothing.
+  let released = 0;
+  try {
+    released = (await runHeldSpotRelease()).released;
+  } catch (e) {
+    console.error('[club-form-files-sweep] the held-spot release failed:', (e as { code?: string })?.code ?? 'no code');
+    error = error ?? (e instanceof Error ? e.message : 'held-spot release failed');
+  }
   let signups = 0;
   try {
     signups = await runEventSignupSweep();
@@ -76,7 +86,7 @@ export const POST = withObservability(async (req: Request) => {
     error = error ?? (e instanceof Error ? e.message : 'event sign-up clean-up failed');
   }
   // Counts only: never a path, a name or a club.
-  await writePlatformAuditLog(actor, null, 'club_form_files_sweep', 'result', null, { removed, failed, retained, cleared, signups, error });
+  await writePlatformAuditLog(actor, null, 'club_form_files_sweep', 'result', null, { removed, failed, retained, cleared, signups, released, error });
   const ok = !error && failed === 0;
-  return NextResponse.json({ ok, removed, failed, retained, cleared, signups, error }, { status: ok ? 200 : 207 });
+  return NextResponse.json({ ok, removed, failed, retained, cleared, signups, released, error }, { status: ok ? 200 : 207 });
 }, { route: '/api/platform-admin/club-form-files-sweep' });

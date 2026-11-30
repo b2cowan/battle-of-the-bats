@@ -13,6 +13,9 @@ import { fetchAll, fetchAllIn } from './supabase-paging';
 import { isUuid } from './utils';
 import { checkEventDraft, clockOf, type CheckedEventDraft, type ClubEvent, type ClubEventDraft, type ClubEventKind, type EventFieldErrors } from './club-events';
 import { EVENTS_WORDS as W } from './club-events-words';
+import { PAID_WORDS as PW } from './club-event-paid-words';
+import type { EventPriceKind, EventTaxClass } from './club-event-price';
+import { paidEventsOpen } from './paid-events-open';
 import { NO_LISTING, listingFactLines, listingWithin, type EventListing, type ListingOptions } from './club-event-listing';
 import { eventReaches, type TeamClubEvent, type TeamScheduleAudience } from './club-event-team-row';
 import { hasModuleEntitlement, isTournamentOnlyWorkspace, type EntitlementOrg } from './module-entitlements';
@@ -30,8 +33,10 @@ type Row = {
   location_address: string | null; shown_to: 'everyone' | 'staff'; about: string | null; cancelled_at: string | null;
   signups_on: boolean; signup_spots: number | null; signup_closes_on: string | null;
   signups_removed_count: number | null; signups_removed_at: string | null;
+  price_kind: EventPriceKind; price_cents: number | null; price_adult_cents: number | null; price_child_cents: number | null;
+  tax_class: EventTaxClass; hold_days: number; how_to_pay: string | null;
 };
-const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, signups_removed_count, signups_removed_at';
+const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, signups_removed_count, signups_removed_at, price_kind, price_cents, price_adult_cents, price_child_cents, tax_class, hold_days, how_to_pay';
 
 const mapRow = (r: Row): ClubEvent => ({
   id: r.id, name: r.name, kind: r.kind, startsOn: r.starts_on, endsOn: r.ends_on, allDay: r.all_day,
@@ -41,15 +46,29 @@ const mapRow = (r: Row): ClubEvent => ({
     on: r.signups_on === true, spots: r.signup_spots ?? null, closesOn: r.signup_closes_on ?? null,
     removedCount: r.signups_removed_count ?? null, removedAt: r.signups_removed_at ?? null,
   },
+  paid: {
+    kind: r.price_kind ?? 'free', cents: r.price_cents ?? null, adultCents: r.price_adult_cents ?? null, childCents: r.price_child_cents ?? null,
+    taxClass: r.tax_class === 'exempt' ? 'exempt' : 'taxable', holdDays: r.hold_days ?? 7, howToPay: r.how_to_pay ?? null,
+  },
 });
 
 /** The sign-up settings a save writes (Part 3 ruling 5). */
 const signupColumns = (s: CheckedEventDraft['signup']) => ({ signups_on: s.on, signup_spots: s.spots, signup_closes_on: s.closesOn });
 
+/** The price a save writes (Part 4 ruling 5, mig 578) — ONLY while paid events are open (lib/paid-events-open.ts), and only a
+ *  save that carries the price section (/review 2026-11-30: a window opened before the switch, or any caller that doesn't send
+ *  it, never turns a priced event Free). Closed, a save writes none of them, so the window behaves exactly as before Part 4. */
+const priceColumns = (p: CheckedEventDraft['paid'], draft: ClubEventDraft) => (paidEventsOpen() && typeof draft.priceKind === 'string' ? {
+  price_kind: p.kind, price_cents: p.cents, price_adult_cents: p.adultCents, price_child_cents: p.childCents,
+  tax_class: p.taxClass, hold_days: p.holdDays, how_to_pay: p.howToPay,
+} : {});
+
 /** The database's two refusals of a save that would strand the people coming (mig 569 `club_events_signups_guard`), worded. */
 function signupRefusal(error: { code?: string; details?: string | null }): EventFieldErrors | null {
   if (error.code === 'ES010') return { shownTo: W.check.peopleSignedUp(Number(error.details) || 0) };
   if (error.code === 'ES011') return { signupSpots: W.check.spotsBelow(Number(error.details) || 0) };
+  // Part 4 (ruling 5, mig 578 club_events_money_guard): paid to free while anyone with a price is coming.
+  if (error.code === 'ES020') return { priceKind: PW.check.paidToFree(Number(error.details) || 0) };
   return null;
 }
 
@@ -96,7 +115,7 @@ export async function addClubEvent(orgId: string, userId: string | null, draft: 
   const { data, error } = await supabaseAdmin.from('club_events').insert({
     org_id: orgId, name: v.name, kind: v.kind, starts_on: v.startsOn, ends_on: v.endsOn, all_day: v.allDay,
     start_time: v.startTime, end_time: v.endTime, org_venue_id: venue.id, location: venue.name, location_address: venue.address,
-    shown_to: v.shownTo, about: v.about, created_by: userId, ...signupColumns(v.signup),
+    shown_to: v.shownTo, about: v.about, created_by: userId, ...signupColumns(v.signup), ...priceColumns(v.paid, draft),
   }).select(COLUMNS).single();
   if (error) throw error;
   return { ok: true, event: mapRow(data as Row) };
@@ -132,7 +151,8 @@ export async function changeClubEvent(orgId: string, id: string, draft: ClubEven
   }
   const { data, error } = await supabaseAdmin.from('club_events').update({
     name: v.name, kind: v.kind, starts_on: v.startsOn, ends_on: v.endsOn, all_day: v.allDay, start_time: v.startTime,
-    end_time: v.endTime, ...where, shown_to: v.shownTo, about: v.about, ...signupColumns(v.signup), updated_at: new Date().toISOString(),
+    end_time: v.endTime, ...where, shown_to: v.shownTo, about: v.about, ...signupColumns(v.signup), ...priceColumns(v.paid, draft),
+    updated_at: new Date().toISOString(),
   }).eq('org_id', orgId).eq('id', id).select(COLUMNS).maybeSingle();
   if (error) {
     const refused = signupRefusal(error);
@@ -142,10 +162,12 @@ export async function changeClubEvent(orgId: string, id: string, draft: ClubEven
   return data ? { ok: true, event: mapRow(data as Row) } : { ok: false, notFound: true };
 }
 
-/** Delete an event (ask 4: delete only in Part 1; nothing else hangs off an event yet). True when a row went. */
-export async function deleteClubEvent(orgId: string, id: string): Promise<boolean> {
+/** Delete an event (ask 4). True when a row went; 'money' when it is refused because someone is held or has paid, even if
+ *  refunded since (Part 4 ruling 8, mig 578 ES021: "Cancel it instead"). */
+export async function deleteClubEvent(orgId: string, id: string): Promise<boolean | 'money'> {
   if (!isUuid(id)) return false;
   const { data, error } = await supabaseAdmin.from('club_events').delete().eq('org_id', orgId).eq('id', id).select('id');
+  if (error?.code === 'ES021') return 'money';
   if (error) throw error;
   return (data?.length ?? 0) > 0;
 }
@@ -259,12 +281,15 @@ export async function setEventFieldTime(orgId: string, eventId: string, slotIds:
  * or null when it isn't this club's. A second press changes nothing (a cancelled event keeps the first cancel's time), so
  * the route emails the sign-ups (Part 3 ruling 11) only on the press that changed it.
  */
-export async function setEventCancelled(orgId: string, id: string, cancelled: boolean): Promise<{ event: ClubEvent; changed: boolean } | null> {
+export async function setEventCancelled(orgId: string, id: string, cancelled: boolean): Promise<{ event: ClubEvent; changed: boolean } | 'paid' | null> {
   if (!isUuid(id)) return null;
   const q = supabaseAdmin.from('club_events')
     .update({ cancelled_at: cancelled ? new Date().toISOString() : null, updated_at: new Date().toISOString() })
     .eq('org_id', orgId).eq('id', id);
   const { data, error } = await (cancelled ? q.is('cancelled_at', null) : q.not('cancelled_at', 'is', null)).select(COLUMNS).maybeSingle();
+  // Part 4 Session 2 (mig 578 ES022): until Session 4 builds refunds, an event with a sign-up marked paid isn't cancelled — the
+  // shipped cancel email would tell a paying family there's nothing to do.
+  if (error?.code === 'ES022') return 'paid';
   if (error) throw error;
   if (data) return { event: mapRow(data as Row), changed: true };
   const event = await readClubEvent(orgId, id);

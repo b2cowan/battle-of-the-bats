@@ -13,7 +13,8 @@ import {
 } from '../../lib/club-event-signup.ts';
 import { readEventSignupToken, signEventSignupToken } from '../../lib/club-event-signup-link.ts';
 import { readLeaguePayToken, signLeaguePayToken } from '../../lib/league-pay-link.ts';
-import { checkEventDraft, NO_SIGNUP, type ClubEvent, type ClubEventDraft } from '../../lib/club-events.ts';
+import { checkEventDraft, FREE_PRICE_DRAFT, NO_SIGNUP, type ClubEvent, type ClubEventDraft } from '../../lib/club-events.ts';
+import { FREE_EVENT } from '../../lib/club-event-price.ts';
 import { EVENT_FORM_SHAPE, formShape, readQuestionInput } from '../../lib/club-form.ts';
 import { askedWordsFor } from '../../lib/club-form-words.ts';
 
@@ -23,14 +24,14 @@ const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\
 const event = (over: Partial<ClubEvent> = {}, signup: Partial<ClubEvent['signup']> = {}): ClubEvent => ({
   id: 'e1', name: 'Year-end banquet', kind: 'banquet', startsOn: '2027-06-26', endsOn: '2027-06-26', allDay: false,
   startTime: '18:00', endTime: '22:00', venueId: 'v1', location: 'Riverdale Legion Hall', locationAddress: '120 King St',
-  shownTo: 'everyone', about: null, cancelledAt: null, signup: { ...NO_SIGNUP, on: true, spots: 120, closesOn: '2027-06-19', ...signup }, ...over,
+  shownTo: 'everyone', about: null, cancelledAt: null, signup: { ...NO_SIGNUP, on: true, spots: 120, closesOn: '2027-06-19', ...signup }, paid: FREE_EVENT, ...over,
 });
 const before = '2027-06-01T12:00:00.000Z';
 
 describe('ruling 5: the event page\'s box, counted live', () => {
   it('open with spots left and its closing day; full; closed after "Sign up by"', () => {
-    assert.deepEqual(signupBox(event(), 86, before), { kind: 'open', spotsLeft: 34, byDay: '2027-06-19', byTime: null });
-    assert.deepEqual(signupBox(event(), 120, before), { kind: 'full' });
+    assert.deepEqual(signupBox(event(), 86, before), { kind: 'open', spotsLeft: 34, byDay: '2027-06-19', byTime: null, price: null });
+    assert.deepEqual(signupBox(event(), 120, before), { kind: 'full', soldOut: false });
     // Sign up by Sat, Jun 19 closes at the END of that day in Toronto (Jun 20, 04:00 UTC in summer).
     assert.equal(signupClosesAt(event()), '2027-06-20T04:00:00.000Z');
     assert.equal(signupBox(event(), 10, '2027-06-20T03:59:00.000Z').kind, 'open');
@@ -43,14 +44,14 @@ describe('ruling 5: the event page\'s box, counted live', () => {
   it('no spots set: no count; no closing day: it closes when the event starts and says the event\'s day', () => {
     const e = event({}, { spots: null, closesOn: null });
     // 3B question 2: a timed event's line names the time it really closes.
-    assert.deepEqual(signupBox(e, 500, before), { kind: 'open', spotsLeft: null, byDay: '2027-06-26', byTime: '18:00' });
+    assert.deepEqual(signupBox(e, 500, before), { kind: 'open', spotsLeft: null, byDay: '2027-06-26', byTime: '18:00', price: null });
     assert.equal(SW.box.by('2027-06-26', '18:00'), 'Sign up by 6:00 p.m. Sat, Jun 26.');
     assert.equal(signupByDay(e), '2027-06-26');
     assert.equal(signupClosesAt(e), '2027-06-26T22:00:00.000Z', '6:00 p.m. Toronto');
     // 3B question 2 (ruled A): an All day event takes sign-ups through the END of its first day, and names no time.
     const allDay = event({ allDay: true, startTime: null, endTime: null }, { closesOn: null });
     assert.equal(signupClosesAt(allDay), '2027-06-27T04:00:00.000Z');
-    assert.deepEqual(signupBox(allDay, 0, '2027-06-26T15:00:00.000Z'), { kind: 'open', spotsLeft: 120, byDay: '2027-06-26', byTime: null });
+    assert.deepEqual(signupBox(allDay, 0, '2027-06-26T15:00:00.000Z'), { kind: 'open', spotsLeft: 120, byDay: '2027-06-26', byTime: null, price: null });
     // With its own "Sign up by" day, an All day event closes at the end of that day.
     assert.equal(signupClosesAt(event({ allDay: true, startTime: null, endTime: null })), '2027-06-20T04:00:00.000Z');
     // And the database holds the same rule.
@@ -182,7 +183,7 @@ describe('ruling 5 and the database: spots on the press, an ended sign-up refuse
   it('the window: Sign-up only for Everyone; Club staff drops the tick; spots and the closing day are checked', () => {
     const base: ClubEventDraft = {
       name: 'Banquet', kind: 'banquet', startsOn: '2027-06-26', endsOn: '', severalDays: false, allDay: true, startTime: '', endTime: '',
-      venueId: 'v', shownTo: 'everyone', about: '', signupsOn: true, signupSpots: '120', signupClosesOn: '2027-06-19',
+      venueId: 'v', shownTo: 'everyone', about: '', signupsOn: true, signupSpots: '120', signupClosesOn: '2027-06-19', ...FREE_PRICE_DRAFT,
     };
     const ok = checkEventDraft(base);
     assert.ok(ok.ok && ok.value.signup.on && ok.value.signup.spots === 120 && ok.value.signup.closesOn === '2027-06-19');

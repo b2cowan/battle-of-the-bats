@@ -9,6 +9,11 @@ import { EVENT_SIGNUP_WORDS as SW, SIGNUP_PEOPLE_MAX, answerKey, type SignupDraf
 import { onceQuestions, perChildQuestions, type SignupQuestion } from '@/lib/club-form-signup';
 import kit from './ClubKit.module.css';
 import css from './ClubEventSignup.module.css';
+import { PAID_WORDS as PW, fixedRefundLine } from '@/lib/club-event-paid-words';
+import { money } from '@/lib/club-event-price';
+import { formatShortWeekdayDate } from '@/lib/timezone';
+import type { PublicPrice } from '@/lib/club-event-signup';
+import type { CheckView } from '@/lib/club-event-signup-server';
 
 /**
  * A CLUB EVENT'S SIGN-UP FORM (Board Ready Stage 5 Part 3 Session 3; ruling 5; drawing tab 5). Each person: first name, last name
@@ -36,6 +41,11 @@ export type SignupFormProps = {
   keptKeys?: readonly string[];
   /** Change your answers: the answers naming a choice the club has since removed, which the form can't show. */
   removedChoices?: Record<string, { gone: string[] }>;
+  /** Part 4: a priced event's price (create only). The form then shows each person's price, /legal's keep line, and "Check
+   *  your sign-up" before anything is held (drawing tab 3). */
+  price?: PublicPrice | null;
+  /** Change your answers on a PAID sign-up (Part 4 ruling 6): answers only, so no Coming tick per person. */
+  peopleFixed?: boolean;
   onDone: (result: Record<string, unknown>) => void;
 };
 
@@ -98,17 +108,29 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
     return out;
   };
 
-  const submit = async (ev: React.FormEvent) => {
-    ev.preventDefault();
+  // Part 4: the check step, once the server has proved the sign-up and said its total (null: the form shows).
+  const priced = create && !!p.price;
+  const [check, setCheck] = useState<CheckView | null>(null);
+  const [checkNote, setCheckNote] = useState('');
+
+  const submit = async (ev: React.FormEvent | null, step: 'check' | 'hold' | 'plain' = priced ? 'check' : 'plain') => {
+    ev?.preventDefault();
     if (busy || tooMany) return;
-    setBusy(true); setTop(''); setErrors({});
+    setBusy(true); setTop(''); setErrors({}); setCheckNote('');
     const body = create
-      ? { people: people.map(x => ({ firstName: x.firstName, lastName: x.lastName, child: x.child })), contact, answers: answerList(), stamp: form.stamp, website: trap }
+      ? {
+        people: people.map(x => ({ firstName: x.firstName, lastName: x.lastName, child: x.child })), contact, answers: answerList(), stamp: form.stamp, website: trap,
+        ...(step === 'check' ? { check: true } : step === 'hold' && check ? { expectTotal: check.totalCents, expectTax: check.taxCents } : {}),
+      }
       : { coming: people.filter(x => x.coming).map(x => x.position), answers: answerList(), clear: [...cleared], stamp: form.stamp };
     try {
       const res = await fetch(p.postUrl, { method: create ? 'POST' : 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({})) as Record<string, unknown>;
+      if (res.ok && data.check) { setCheck(data.check as CheckView); window.scrollTo({ top: 0 }); return; }
       if (res.ok) { p.onDone(data); return; }
+      // The price or tax changed between the check and the press: the new figures, said, never held at the old ones.
+      if (data.error === 'price_changed' && data.check) { setCheck(data.check as CheckView); setCheckNote(PW.checkStep.priceChanged); return; }
+      setCheck(null);
       if (res.status === 429) setTop(SW.form.tooFast);
       else if (data.error === 'form_changed') {
         const fresh = data.form as { questions?: SignupQuestion[]; stamp?: string } | undefined;
@@ -157,8 +179,15 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
       </p>
     ) : null;
 
+  if (check) {
+    return (
+      <CheckStep check={check} clubName={p.clubName} note={checkNote} busy={busy}
+        onBack={() => { setCheck(null); setCheckNote(''); }} onGo={() => void submit(null, 'hold')} />
+    );
+  }
+
   return (
-    <form ref={formRef} className={formKit.form} onSubmit={submit} noValidate>
+    <form ref={formRef} className={formKit.form} onSubmit={e => void submit(e)} noValidate>
       {top && <p className={formKit.globalError} role="alert">{top}</p>}
       {errors.people && <p className={formKit.globalError} role="alert">{errors.people}</p>}
 
@@ -183,17 +212,17 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
                   <div className={reg.choiceList}>
                     <label className={reg.choiceRow}>
                       <input type="radio" id={`p${person.key}-adult`} name={`p${person.key}-age`} checked={person.child === false} onChange={() => setPerson(i, { child: false })} />
-                      {SW.form.adult}
+                      {priced && p.price ? PW.form.adultPrice(p.price.adult) : SW.form.adult}
                     </label>
                     <label className={reg.choiceRow}>
                       <input type="radio" name={`p${person.key}-age`} checked={person.child === true} onChange={() => setPerson(i, { child: true })} />
-                      {SW.form.child}
+                      {priced && p.price ? PW.form.childPrice(p.price.child) : SW.form.child}
                     </label>
                   </div>
                   {pe.child && <p className={formKit.errorMsg}>{pe.child}</p>}
                 </fieldset>
               </>
-            ) : (
+            ) : p.peopleFixed ? null : (
               <label className={reg.choiceRow}>
                 <input type="checkbox" checked={person.coming} onChange={e => setPerson(i, { coming: e.target.checked })} />
                 {SW.mine.comingTick}
@@ -245,12 +274,67 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
         </section>
       )}
 
-      {create && <p className={formKit.hint}>{SW.form.keptFor(p.clubName)}</p>}
+      {create && <p className={formKit.hint}>{priced ? PW.form.keepLine(p.clubName) : SW.form.keptFor(p.clubName)}</p>}
       {tooMany && p.spotsLeft != null && <p className={formKit.globalError} role="alert">{SW.form.onlyLeft(p.spotsLeft)}</p>}
       <button type="submit" className={formKit.submitBtn} disabled={busy || tooMany}>
-        {busy ? SW.form.busy : create ? SW.form.go(people.length) : SW.mine.save}
+        {busy ? SW.form.busy : priced ? PW.form.check : create ? SW.form.go(people.length) : SW.mine.save}
       </button>
       {create && <ClubPrivacyLink club={p.clubName} privacyUrl={p.privacyHref} />}
     </form>
+  );
+}
+
+/**
+ * "CHECK YOUR SIGN-UP" (Part 4 drawing tab 3; round 2 ruling 22): every line, the total and the tax inside it, the contact,
+ * the hold, the club's refund policy OPEN with its fixed line (/legal must-have 2), "Hold my spots", and the seller line. The
+ * figures are the server's, worked from the event as it is now; nothing is held until the press. A $0.00 total is free: no
+ * hold, no policy, and the button reads "Sign up" (ruling 6).
+ */
+function CheckStep({ check, clubName, note, busy, onBack, onGo }: {
+  check: CheckView; clubName: string; note: string; busy: boolean; onBack: () => void; onGo: () => void;
+}) {
+  const C = PW.checkStep;
+  return (
+    <div className={css.checkStep}>
+      <button type="button" className={css.backButton} onClick={onBack}>← {C.back}</button>
+      <h2 className={css.checkTitle}>{C.title}</h2>
+      {note && <p className={formKit.globalError} role="alert">{note}</p>}
+      <section className={`${kit.card} ${css.person}`}>
+        <dl className={css.facts}>
+          {check.people.map((x, i) => (
+            <Fragment key={i}>
+              <dt>{x.firstName} <span className={css.small}>{x.child ? C.child : C.adult}</span></dt>
+              <dd>{money(x.cents)}</dd>
+            </Fragment>
+          ))}
+          <dt className={css.checkTotal}>{C.total}</dt>
+          <dd className={css.checkTotal}>{money(check.totalCents)}</dd>
+        </dl>
+        {check.taxCents > 0 && check.taxName && <p className={css.small}>{C.includesTax(check.taxCents, check.taxName)}</p>}
+      </section>
+      <section className={`${kit.card} ${css.person}`}>
+        <dl className={css.facts}>
+          <dt>{C.contact}</dt>
+          <dd>{check.contact.email}<br />{check.contact.name}</dd>
+        </dl>
+      </section>
+      {!check.free && (
+        <>
+          <section className={`${kit.card} ${css.person}`}>
+            <p className={css.personName}>{C.heldUntil(check.people.length, formatShortWeekdayDate(check.heldUntilDay))}</p>
+            <p className={css.small}>{C.payBy(clubName)}</p>
+          </section>
+          <section className={`${kit.card} ${css.person}`}>
+            <h3 className={css.personName}>{C.policy}</h3>
+            <p className={css.policyText}>{check.policy}</p>
+            <p className={css.policyText}>{fixedRefundLine(clubName)}</p>
+          </section>
+        </>
+      )}
+      <button type="button" className={formKit.submitBtn} disabled={busy} onClick={onGo}>
+        {busy ? C.holding : check.free ? C.freeGo : C.hold}
+      </button>
+      <p className={css.small}>{C.seller(clubName)}</p>
+    </div>
   );
 }

@@ -22,7 +22,7 @@ const meal = { id: 'q1', label: 'Meal', asked: 'per_subject' as const, health: f
 const note = { id: 'q2', label: 'Anything we should know?', asked: 'once' as const, health: true };
 const ride = { id: 'q3', label: 'Ride', asked: 'once' as const, health: false };
 const signup = (over: Partial<ClubSignup> = {}): ClubSignup => ({
-  id: 's1', ref: 'AB12CD34', state: 'coming', contactName: 'Daniel Okafor', contactEmail: 'd@example.com',
+  id: 's1', ref: 'AB12CD34', state: 'coming', money: null, contactName: 'Daniel Okafor', contactEmail: 'd@example.com',
   createdAt: '2027-04-08T15:00:00Z', endedAt: null,
   people: [
     { position: 1, firstName: 'Daniel', lastName: 'Okafor', child: false, coming: true },
@@ -118,10 +118,13 @@ describe('ruling 11: the cancel and put-back notices', () => {
     const server = strip(code('lib/club-event-signup-server.ts'));
     // The notices go through the sign-up's one mail builder (one button, the link), with the fixed words only.
     const notices = server.slice(server.indexOf('export async function sendEventNotices('));
-    assert.match(notices, /html: signupMailHtml\(org, face, \{ ref: r\.ref, token, eventSlug: slug \}, words\)/);
+    // Part 4 (/legal MUST-FIX 1): a sign-up with spots held reads its own cancel body, through the same builder.
+    assert.match(notices, /html: signupMailHtml\(org, face, \{ ref: r\.ref, token, eventSlug: slug \}, mine\)/);
+    assert.match(notices, /const mine = held \? \{ \.\.\.words, body: PW\.cancelHeld\(org\.name, event\.name, emailWhen\(event\)\) \} : words;/);
     assert.match(notices, /await sendFamilyServiceBatch\(\{/, 'the batch door: one request per sign-up would be throttled partway');
     assert.doesNotMatch(notices, /first_?[nN]ame|last_?[nN]ame|contact_name/);
-    assert.equal(server.match(/warmEmailButton\(/g)?.length, 1);
+    // Two builders, one button each: the free sign-up's (every notice rides it) and Part 4's paid copy, Spots held.
+    assert.equal(server.match(/warmEmailButton\(/g)?.length, 2);
     assert.equal(SW.notice.cancelled.subject('Year-end banquet'), 'Cancelled: Year-end banquet');
     assert.ok(EMAIL_KINDS.club_event_cancelled && EMAIL_KINDS.club_event_back_on);
   });
@@ -200,7 +203,8 @@ describe('the close\'s fixes: no question or email says what isn\'t so', () => {
     assert.doesNotMatch(W.whosComing.window.takeOffBody(false), /spots/);
   });
   it('sign-ups stopped early read Closed, and an emptied list does not say no one signed up', () => {
-    assert.match(card(), /const closedEarly = !taking && \(!e\.signup\.on \|\| Date\.now\(\) < closesAt/);
+    // The card's moment is read once (react purity, Part 4 Session 2); the rule is the same.
+    assert.match(card(), /const closedEarly = !taking && \(!e\.signup\.on \|\| readAt < closesAt/);
     assert.match(card(), /const removed = data\.signups\.length === 0 \? data\.removed : null;/);
     assert.match(card(), /generateCSV\(formulaSafeRow\(serializeHeaders\(cols\)\)/);
   });
@@ -218,8 +222,8 @@ describe('the close\'s fixes: no question or email says what isn\'t so', () => {
 describe('the event page\'s box and Open now (drawing tab 2, E5)', () => {
   it('the page reads its box through the one public door, counted at the request', () => {
     const page = code('app/[orgSlug]/events/[eventSlug]/page.tsx');
-    assert.match(page, /readEventPageBox\(event\)/);
-    assert.match(code('lib/club-event-public-server.ts'), /export const readEventPageBox = \(event: ClubEvent\): Promise<SignupBox> => readSignupBox\(event\);/);
+    assert.match(page, /readEventPageBox\(event, org\.id\)/);
+    assert.match(code('lib/club-event-public-server.ts'), /export const readEventPageBox = \(event: ClubEvent, orgId: string\): Promise<SignupBox> => readSignupBox\(event, orgId\);/);
   });
   it('an event row is "Sign up by" its day, nearest closing day first, with no spots or price', () => {
     const rows = clubOpenNowRows([], { teams: [], groups: [] }, '2027-06-01', p => `/riverdale${p}`,

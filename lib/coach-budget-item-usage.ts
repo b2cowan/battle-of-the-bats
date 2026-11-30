@@ -138,6 +138,9 @@ export const BUDGET_ITEM_REFERENCES: readonly BudgetItemReference[] = [
   /* Club Tier 9b-2's house-league season word (mig 371), the same durable setting with the same NO ACTION key: a
      season's fees row can't lose its word while the season files under it. */
   { table: 'league_season_fee_words', column: 'item_id', categoryColumn: 'category_id', label: 'house league season settings' },
+  /* Board Ready Stage 5 Part 4 (mig 578): the club's "Club events" heading and its Event tickets word, the same durable setting
+     with the same NO ACTION key: the club's event money files under it, so the word can't go while it does. */
+  { table: 'club_event_money_words', column: 'tickets_item_id', categoryColumn: 'category_id', label: 'club event settings' },
 ] as const;
 
 /** How many records of each kind point at these words — the count every guard and the fold need. */

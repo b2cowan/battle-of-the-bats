@@ -27,7 +27,7 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     const { ctx } = gate;
     const event = await readClubEvent(ctx.org.id, eventId);
     if (!event) return notFound();
-    const whosComing = await readWhosComing(event, readsEventHealth({ role: ctx.role, capabilities: ctx.capabilities }, ctx.org));
+    const whosComing = await readWhosComing(event, readsEventHealth({ role: ctx.role, capabilities: ctx.capabilities }, ctx.org), ctx.org.id);
     return NextResponse.json({ whosComing }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     return captureAndJson(err, { error: W.list.loadFailed, code: 'load_failed' }, 500);

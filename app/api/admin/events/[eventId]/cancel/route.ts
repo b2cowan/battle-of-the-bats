@@ -3,6 +3,7 @@ import { withObservability } from '@/lib/observability';
 import { isUuid } from '@/lib/utils';
 import { requireEvents } from '@/lib/club-events-auth';
 import { setEventCancelled } from '@/lib/club-events-server';
+import { PAID_WORDS } from '@/lib/club-event-paid-words';
 import { sendEventNotices } from '@/lib/club-event-signup-server';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 
@@ -30,6 +31,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   if (typeof body?.cancelled !== 'boolean') return NextResponse.json({ error: W.say.failed, code: 'bad_request' }, { status: 400 });
   const { org } = gate.ctx;
   const done = await setEventCancelled(org.id, eventId, body.cancelled);
+  if (done === 'paid') return NextResponse.json({ error: PAID_WORDS.refuse.cancel, code: 'paid_signups' }, { status: 409 });
   if (!done) return notFound();
   let notices: { sent: number; failed: number } | null = null;
   // A read that broke before any notice went: the page says the emails didn't go, so the club can tell people itself.

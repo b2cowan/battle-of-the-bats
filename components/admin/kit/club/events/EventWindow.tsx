@@ -38,6 +38,10 @@ import FieldTimeBlock, { useFieldTime, type FieldTimeAsk } from './FieldTimeBloc
 import { FIELD_TIME_WORDS as F, type FieldRow } from '@/lib/club-event-field-time';
 import { NO_LISTING, listingFootLine, listingWithin, type EventListing } from '@/lib/club-event-listing';
 import ListingBlock, { useListingOptions } from './ListingBlock';
+import PriceBlock, { draftPrices, paidNotReady, usePaidSetup } from './PriceBlock';
+import { FREE_PRICE_DRAFT } from '@/lib/club-events';
+import { paidEventsOpen } from '@/lib/paid-events-open';
+import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
 import css from './Events.module.css';
 
 const BLANK: ClubEventDraft = {
@@ -47,6 +51,8 @@ const BLANK: ClubEventDraft = {
   venueId: '', shownTo: '', about: '',
   // Part 3 ruling 5: the Sign-up section starts unticked.
   signupsOn: false, signupSpots: '', signupClosesOn: '',
+  // Part 4 ruling 5: Free, taxable by kind (Banquet, AGM and Other all default Taxable, ruling 28), 7 days.
+  ...FREE_PRICE_DRAFT,
 };
 
 export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded, onSaved, onClose }: {
@@ -184,6 +190,13 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
   // Part 3 (drawing tab 7): "Taking sign-ups, 120 spots" beside Add event while the tick is on.
   const signupLine = creating && draft.shownTo === 'everyone' && draft.signupsOn
     ? W.window.taking(/^\d+$/.test(draft.signupSpots) ? Number(draft.signupSpots) : null) : null;
+  // Part 4 (drawing tab 2): the price, ONLY while paid events are open; its foot line ("Adult $40.00, Child $15.00") under it.
+  const paidOn = paidEventsOpen();
+  const pricing = paidOn && draft.shownTo === 'everyone' && draft.signupsOn;
+  const { setup: paidSetup, reload: reloadPaidSetup } = usePaidSetup(slug, saved?.id ?? null, pricing);
+  const notReady = pricing ? paidNotReady(draft, paidSetup) : null;
+  const priceLine = signupLine && pricing && draft.priceKind !== 'free'
+    ? PW.window.footPrices(draftPrices(draft), draft.priceKind === 'one') || null : null;
 
   function changeListing(next: EventListing) {
     setListingError(null);
@@ -335,11 +348,16 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
           <label className={`${css.tick} ${css.tickWithHint}`}>
             <input type="checkbox" checked={draft.signupsOn} onChange={e => {
               const kept = event ? draftOf(event) : BLANK;
-              change(e.target.checked ? { signupsOn: true } : { signupsOn: false, signupSpots: kept.signupSpots, signupClosesOn: kept.signupClosesOn });
+              // Unticked, every hidden field goes back to what is stored (the price too), so a hidden field never holds a save.
+              change(e.target.checked ? { signupsOn: true } : {
+                signupsOn: false, signupSpots: kept.signupSpots, signupClosesOn: kept.signupClosesOn,
+                priceKind: kept.priceKind, price: kept.price, priceAdult: kept.priceAdult, priceChild: kept.priceChild,
+                taxClass: kept.taxClass, holdDays: kept.holdDays, howToPay: kept.howToPay,
+              });
             }} />
             <span>
               <span className={css.choiceName}>{W.window.signupTick}</span>
-              <span className={ck.hint}>{W.window.signupTickHint}</span>
+              <span className={ck.hint}>{paidOn ? PW.window.signupTickHint : W.window.signupTickHint}</span>
             </span>
           </label>
           {draft.signupsOn && (
@@ -361,6 +379,11 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
                   {errLine('signupClosesOn')}
                 </div>
               </div>
+              {pricing && (
+                <PriceBlock slug={slug} draft={draft} saved={saved?.paid ?? null} setup={paidSetup} onChange={change}
+                  errLine={errLine} aria={aria} onPolicySaved={reloadPaidSetup} />
+              )}
+              {notReady && <p className={ck.hint} role="status">{notReady}</p>}
               <p className={ck.hint}>{W.window.signupHint}</p>
             </>
           )}
@@ -429,6 +452,7 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
             {takes && <span className={css.footLine}>{takes}</span>}
             {listedLine && <span className={css.footLine}>{listedLine}</span>}
             {signupLine && !(takes && listedLine) && <span className={css.footLine}>{signupLine}</span>}
+            {priceLine && !takes && !listedLine && <span className={css.footLine}>{priceLine}</span>}
           </span>
         ) : undefined}
         footer={creating ? (

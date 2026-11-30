@@ -171,7 +171,8 @@ describe('3 · the switches', () => {
     assert.match(patch, /if \(!on\) \{[\s\S]*boardRecipients\(ctx\.org\.id, ctx\.user\.id\)[\s\S]*'two_step_requirement_off'/);
   });
   it('the Settings tab is listed for an admin, and the page shows an admin the two-step card alone', () => {
-    assert.match(readCode('lib/admin-kit-nav.ts'), /\(role === 'owner' \|\| role === 'admin'\) && \{ key: 'org\/settings'/);
+    // Board Ready Stage 5 Part 4 (ruling 10): the treasurer too, for its GST/HST card alone, once paid events are open.
+    assert.match(readCode('lib/admin-kit-nav.ts'), /\(role === 'owner' \|\| role === 'admin' \|\| \(role === 'treasurer' && paidEventsOpen\(\)\)\) && \{ key: 'org\/settings'/);
     const page = readCode('components/admin/kit/club/SettingsKit.tsx');
     const admin = page.slice(at(page, "if (userRole === 'admin') {\n    return ("), at(page, "if (userRole !== 'owner') return <NotYours"));
     assert.match(admin, /<TwoStepRequirementCard/);

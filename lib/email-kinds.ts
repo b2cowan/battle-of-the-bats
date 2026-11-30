@@ -168,6 +168,10 @@ export const EMAIL_KINDS = {
   // Session 3B (ruling 11): the notice each sign-up still coming gets when the club cancels the event, or puts it back.
   club_event_cancelled:                 { klass: 'family', label: 'Club event cancelled' },
   club_event_back_on:                   { klass: 'family', label: 'Club event back on' },
+  // Board Ready Stage 5 Part 4 Session 2 (rulings 7 and 27): a paid sign-up's spots held (the family's copy, standing alone), and
+  // the one email when unpaid spots are released.
+  club_event_spots_held:                { klass: 'family', label: 'Club event spots held' },
+  club_event_spots_released:            { klass: 'family', label: 'Club event spots released' },
   league_waitlist_promoted:             { klass: 'family', label: 'Waitlist spot opened' },
   league_registration_approved:         { klass: 'family', label: 'League registration accepted' },
   league_registration_waitlisted:       { klass: 'family', label: 'League waitlist' },

@@ -13,6 +13,7 @@ import { eventPagePath } from '@/lib/club-event-public';
 import PublicPage from '@/components/public/PublicPage';
 import kit from '@/components/public/ClubKit.module.css';
 import ClubEventSignupScreen from '@/components/public/ClubEventSignupScreen';
+import { PAID_WORDS } from '@/lib/club-event-paid-words';
 import css from '@/components/public/ClubEventSignup.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -42,7 +43,8 @@ export default async function ClubEventSignupPage({ params }: Params) {
   const href = await orgLinks(orgSlug);
   const eventHref = href(eventPagePath(eventSlug));
   if (box.kind !== 'open') {
-    const line = box.kind === 'full' ? SW.box.full : SW.form.nowClosed;
+    // Part 4 ruling 24: a priced event reads "Sold out"; a free one keeps "This event is full."
+    const line = box.kind === 'full' ? (box.soldOut ? PAID_WORDS.box.soldOut : SW.box.full) : SW.form.nowClosed;
     return (
       <PublicPage frame="club" width="form">
         <Link href={eventHref} className={css.back}>← {SW.form.back(event.name)}</Link>
@@ -65,6 +67,7 @@ export default async function ClubEventSignupPage({ params }: Params) {
         privacyHref={getOrgPrivacyPolicyHref(org)}
         eventHref={eventHref}
         mineBase={href(`${eventPagePath(eventSlug)}/your-sign-up/`)}
+        price={box.price}
       />
     </PublicPage>
   );

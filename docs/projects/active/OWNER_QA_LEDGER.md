@@ -29187,6 +29187,8 @@ Committed 2026-11-26, ahead of the walk (owner: "simplify and commit"): `d3d1bcc
 **Left out:** the admin preview of a draft event with its links off, and the business's own offer page wording (both covered by the build's tests); a paid deal past 20 (no paid deal in the fixture); the rendered layout check on the Sponsors tab and window (no dev server during the build), so walk A's phone step looks at the screen.
 
 **✅ PASSED 2026-11-27, 46 of 46** (owner paste-back; A 7/7, B 9/9, C 5/5, D 5/5, E 8/8, F 3/3, G 3/3, H 6/6; no notes came back). Call 1 was ruled before the paste-back (A, above); its follow-up is not built. The "Left out" items above stay unwalked.
+
+**✅ Call 1's follow-up (`5213c4e8f`, 2026-11-28): the owner looked at the deal lists and marked it complete, 2026-11-30.**
 <!-- /§585 -->
 
 ## §586 · Club website · Stage 3 · Session 3C · The family's photo question — **the house league sign-up and the tryout form each ask one optional photo question per child (neither choice picked, a blank counts as No, "Clear my answer" before it is saved); Your sign-up lists each child's answer with Change or Answer and stays changeable after the teams are made; the club's tryout list and applicant never show it; all behind the photo switch, off on production**
@@ -29364,6 +29366,8 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Checked before the walk:** the guard test (band, one lime, long name, the `/legal` build guard, every reply case run); `/review` (4 lenses, 5 fixes); `/legal` re-read (`CASL_TOURNAMENT_EMAIL_LOOK.md` finding 6: no trigger fired; one privacy-policy sentence recommended for the next version); `/design` on the eight preview emails at 375 and 1280 px (all match the drawing).
 
 **Left out:** the schedule-published and game-day emails (Tournament Plus; the game-day reminder is scheduled for the day before, not sent at once) and the results email; card and bank-debit fee emails (need an online payment); a reply actually delivered (every fixture contact is a test address, so walk B and D read who the reply is addressed to).
+
+**✅ PASSED 2026-11-30, 38 of 38** (owner paste-back; A 6/6, B 13/13, C 11/11, D 6/6, E 2/2; no notes came back). The "Left out" items above stay unwalked.
 <!-- /§596 -->
 
 ## §597 · Club schedules · Stage 4 · Coaches trade practices — **where a club turns coach trades on for a schedule (Tools › Coach trades…, off to start), a rep coach offers one practice or every week of it for another team's practice of the same length and share of a field (the list shows only times that could trade: team, day, time and field), the other team's coach accepts or declines in a question window, both practices move at once and the club gets one notice; the club sees every trade on the grid and in its window and can turn trades off, which ends open offers and tells both teams; no money moves**
@@ -29457,3 +29461,18 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** a new season or new team place starting blank (database tests); a removed tryout place (tests); child records merged (the join fixtures); the nightly clear-out removing a kept No (tests); a call-up who has played a game; phone width. The rendered layout check was not run on these screens. §601 walk C’s “can’t be found yet” note about a removed player is covered here.
 <!-- /§602 -->
+
+## §603 · Board Ready Stage 5 · Part 4 · Session 2 · Paid events: a price, held spots, Mark received — **a club owner writes the club’s one refund policy and its GST/HST registration in Settings; an event takes a price (one, or Adult and Child) with its tax, how long spots are held and how families pay; a signed-out family sees the price, checks its sign-up, holds its spots and gets its own copy by email; the registrar marks the payment received (and undoes it); the treasurer finds it under Club events in the books; a free event is unchanged; all behind the paid events switch, off everywhere but this computer**
+<!-- §603 -->
+**Walk published 2026-11-30.** [Interactive walk](https://claude.ai/artifact/DTiQidAzDyetwWfVY27XSw) (walks A–F, 44 steps; four owner calls) · [repository HTML](BOARD_READY_STAGE5_P4_S2_WALK.html). Migration 578 on dev.
+
+**Where:** this computer, `http://localhost:3000` (dev data; paid events open only here). **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (A, B), `uat-club-registrar@uat-rep-club.local` (D), `uat-club-treasurer@uat-rep-club.local` (E); a private window for the family (C, F).
+
+**Checked before publishing:** the database rules on dev (`tests/sql/club-event-paid-fixture.sql`, 18/18: the six-argument sign-up refuses a priced event, the hold, spots, paid-to-free, delete and cancel refusals, Mark received and its books lines, undo, the release, the clean-up and the forgotten contact of an unpaid record, a changed total refused inside the lock); a live probe through the running server (`.probe/p4s2-paid-probe.mjs`, 13/13: the price on the page, Check your sign-up at $95.00 with $10.93 HST, a changed total refused, the hold and its record); type check clean; unit tests green but for another session’s schedule test; `/legal`, `/accounting`, `/marketing`, a cleanup pass and an adversarial review, every must-fix applied.
+
+**Walks:** A the two Settings cards (6) · B a price on an event (9) · C a family holds spots, the email, owes less after a person comes off (11) · D Who’s coming: Paid and Held figures, Mark received, cancel and delete refused, undo, the phone (12) · E the treasurer’s Settings and the books lines (4) · F a free event unchanged (2)
+
+**Calls:** 1 the Club events heading is made at a club’s first Mark received (rec A; a club can’t budget event tickets before) · 2 two drawn lines made exact by `/legal` (the hold hint, the policy card) (rec A) · 3 paid sign-ups wait for the club’s mailing address (rec A) · 4 a GST/HST change on the owner’s activity log (rec A: show it)
+
+**Left out:** the release of unpaid spots and its email (the background job, a day or more later: the fixture proves it); card and bank payment (Session 3); refunds, the cancel window, a moved date, Ask to withdraw and the receipt (Session 4); the policy versions and opening (Session 5); a phone-width layout check of every screen (walk D’s last step reads the phone).
+<!-- /§603 -->

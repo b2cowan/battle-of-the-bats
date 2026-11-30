@@ -1,0 +1,229 @@
+'use client';
+/**
+ * THE EVENT WINDOW'S PRICE (Board Ready Stage 5 Part 4, Session 2; drawing BOARD_READY_STAGE5_P4_DRAWINGS.html tab 2; Session 1
+ * rulings 4, 5 and 10, all A 2026-11-30). Inside the Sign-up section, after Spots and Sign up by, and ONLY while paid events
+ * are open (the window asks `paidEventsOpen()`): Price (Free · One price · Adult and Child, $0.00 allowed), then for a priced
+ * event GST/HST (a registered club only, Taxable by default with its two hints), Hold spots for and How families pay (a club
+ * that records payments: every club until card payment arrives), and the club's ONE refund policy, read-only with "Change in
+ * Settings" (ruling 4). With none yet, the owner writes it here (ruling 23); anyone else reads ruling 4's line, and the event
+ * still saves. Every field saves with the window (as you go when editing).
+ */
+import { useEffect, useState } from 'react';
+import ck from '../ClubKit.module.css';
+import moneyKit from '../money/Money.module.css';
+import css from './Events.module.css';
+import { eventsApi, eventsQuery } from './api';
+import { EVENT_PRICE_KINDS, HOLD_DAYS_MAX, HOW_TO_PAY_MAX, REFUND_POLICY_MAX, parseMoney, taxInside, unitPrices, type EventPaidSettings } from '@/lib/club-event-price';
+import { joinWithAnd } from '@/lib/utils';
+import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
+import type { ClubEventDraft, EventField } from '@/lib/club-events';
+import type { PaidSetup } from '@/lib/club-event-money-server';
+
+/** The window's read of the club's paid facts (null while it loads, or if it failed: the section then says nothing it can't). */
+export function usePaidSetup(slug: string, eventId: string | null, enabled: boolean) {
+  const [setup, setSetup] = useState<PaidSetup | null>(null);
+  const [key, setKey] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    const ac = new AbortController();
+    const url = `${eventsApi(slug, '/paid-setup')}${eventId ? `&eventId=${encodeURIComponent(eventId)}` : ''}`;
+    fetch(url, { signal: ac.signal, cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null)).then(d => { if (d) setSetup(d as PaidSetup); }).catch(() => { /* the section reads what it has */ });
+    return () => ac.abort();
+  }, [slug, eventId, enabled, key]);
+  return { setup, reload: () => setKey(k => k + 1) };
+}
+
+/** What a priced event still needs before families can sign up (the foot's line; not drawn). Empty when ready or free. */
+export function paidNotReady(draft: ClubEventDraft, setup: PaidSetup | null): string | null {
+  if (!draft.signupsOn || draft.priceKind === 'free' || !setup) return null;
+  const missing: string[] = [];
+  if (!setup.policy) missing.push(PW.window.notReady.policy);
+  if (!draft.howToPay.trim()) missing.push(PW.window.notReady.howToPay);
+  if (draft.taxClass !== 'exempt' && setup.tax.registered && !setup.tax.rate) missing.push(PW.window.notReady.tax);
+  if (!setup.hasAddress) missing.push(PW.window.notReady.address);
+  if (!missing.length) return null;
+  return `${PW.window.notReady.lead} ${joinWithAnd(missing)}.`;
+}
+
+/** The prices the draft reads as (for the hints and the foot), or null while one is unfinished. */
+export function draftPrices(draft: ClubEventDraft): { adult: number; child: number } | null {
+  return unitPrices({
+    kind: draft.priceKind as EventPaidSettings['kind'],
+    cents: parseMoney(draft.price), adultCents: parseMoney(draft.priceAdult), childCents: parseMoney(draft.priceChild),
+  });
+}
+
+export default function PriceBlock({ slug, draft, saved, setup, onChange, errLine, aria, onPolicySaved }: {
+  slug: string;
+  draft: ClubEventDraft;
+  /** The event as last saved (editing), for the "keep the price" line; null when adding. */
+  saved: Pick<EventPaidSettings, 'kind' | 'cents' | 'adultCents' | 'childCents' | 'taxClass'> | null;
+  setup: PaidSetup | null;
+  onChange: (patch: Partial<ClubEventDraft>) => void;
+  errLine: (f: EventField) => React.ReactNode;
+  aria: (f: EventField) => Record<string, unknown>;
+  onPolicySaved: () => void;
+}) {
+  const priced = draft.priceKind !== 'free';
+  const prices = draftPrices(draft);
+  const rate = setup?.tax.registered ? setup.tax.rate : null;
+  const one = draft.priceKind === 'one';
+  const changedSinceSaved = !!saved && saved.kind !== 'free' && (
+    saved.kind !== draft.priceKind || saved.taxClass !== draft.taxClass
+    || (one ? saved.cents !== parseMoney(draft.price) : saved.adultCents !== parseMoney(draft.priceAdult) || saved.childCents !== parseMoney(draft.priceChild)));
+
+  return (
+    <>
+      <fieldset className={css.priceKinds} {...aria('priceKind')}>
+        <legend className={ck.label}>{PW.window.price}</legend>
+        <div className={css.priceKindRow}>
+          {EVENT_PRICE_KINDS.map(k => (
+            <label key={k} className={css.tick}>
+              <input type="radio" name="ev-price-kind" checked={draft.priceKind === k} onChange={() => onChange({ priceKind: k })} />
+              {PW.window.kinds[k]}
+            </label>
+          ))}
+        </div>
+        {errLine('priceKind')}
+      </fieldset>
+
+      {priced && (
+        <>
+          {one ? (
+            <div className={ck.field}>
+              <label className={ck.label} htmlFor="ev-price">{PW.window.each}</label>
+              <input id="ev-price" className={`${ck.input} ${moneyKit.amountInput} ${css.priceInput}`} inputMode="decimal" placeholder="$0.00"
+                value={draft.price} {...aria('price')} onChange={e => onChange({ price: e.target.value })} />
+              <p className={ck.hint}>{PW.window.priceHintOne}</p>
+              {errLine('price')}
+            </div>
+          ) : (
+            <>
+              <div className={css.twoCol}>
+                <div className={ck.field}>
+                  <label className={ck.label} htmlFor="ev-price-adult">{PW.window.adult}</label>
+                  <input id="ev-price-adult" className={`${ck.input} ${moneyKit.amountInput}`} inputMode="decimal" placeholder="$0.00"
+                    value={draft.priceAdult} {...aria('priceAdult')} onChange={e => onChange({ priceAdult: e.target.value })} />
+                  {errLine('priceAdult')}
+                </div>
+                <div className={ck.field}>
+                  <label className={ck.label} htmlFor="ev-price-child">{PW.window.child}</label>
+                  <input id="ev-price-child" className={`${ck.input} ${moneyKit.amountInput}`} inputMode="decimal" placeholder="$0.00"
+                    value={draft.priceChild} {...aria('priceChild')} onChange={e => onChange({ priceChild: e.target.value })} />
+                  {errLine('priceChild')}
+                </div>
+              </div>
+              <p className={ck.hint}>{PW.window.priceHint}</p>
+            </>
+          )}
+          {changedSinceSaved && setup && setup.pricedComing > 0 && <p className={ck.hint}>{PW.window.priceChanged(setup.pricedComing)}</p>}
+
+          {setup?.tax.registered && (
+            <fieldset className={css.priceKinds}>
+              <legend className={ck.label}>{PW.window.tax}</legend>
+              {(['taxable', 'exempt'] as const).map(t => (
+                <label key={t} className={`${css.tick} ${css.tickWithHint}`}>
+                  <input type="radio" name="ev-tax" checked={(draft.taxClass === 'exempt' ? 'exempt' : 'taxable') === t} onChange={() => onChange({ taxClass: t })} />
+                  <span>
+                    <span className={css.choiceName}>{t === 'taxable' ? PW.window.taxable : PW.window.exempt}</span>
+                    {rate && (
+                      <span className={ck.hint}>
+                        {t === 'exempt' ? PW.window.exemptHint(rate.name)
+                          : prices ? PW.window.taxableHint(rate.name, taxInside(prices.adult, rate.bp), one ? null : taxInside(prices.child, rate.bp)) : null}
+                      </span>
+                    )}
+                  </span>
+                </label>
+              ))}
+              <p className={ck.hint}>{PW.window.taxNote}</p>
+            </fieldset>
+          )}
+
+          <div className={css.twoCol}>
+            <div className={ck.field}>
+              <label className={ck.label} htmlFor="ev-hold">{PW.window.holdFor}</label>
+              <span className={css.holdRow}>
+                <input id="ev-hold" className={`${ck.input} ${css.holdInput}`} inputMode="numeric" maxLength={String(HOLD_DAYS_MAX).length}
+                  value={draft.holdDays} aria-describedby="ev-hold-hint" {...aria('holdDays')}
+                  onChange={e => onChange({ holdDays: e.target.value.replace(/[^\d]/g, '') })} />
+                <span>{PW.window.days(Number(draft.holdDays) || 0)}</span>
+              </span>
+              <p className={ck.hint} id="ev-hold-hint">{PW.window.holdHint}</p>
+              {errLine('holdDays')}
+            </div>
+            <div className={ck.field}>
+              <label className={ck.label} htmlFor="ev-how">{PW.window.howToPay}</label>
+              <textarea id="ev-how" className={ck.textarea} rows={2} maxLength={HOW_TO_PAY_MAX} value={draft.howToPay}
+                placeholder={PW.window.howToPayPlaceholder} aria-describedby="ev-how-hint" {...aria('howToPay')}
+                onChange={e => onChange({ howToPay: e.target.value })} />
+              <p className={ck.hint} id="ev-how-hint">{PW.window.howToPayHint}</p>
+              {errLine('howToPay')}
+            </div>
+          </div>
+
+          {setup && <PolicyRead slug={slug} setup={setup} onSaved={onPolicySaved} />}
+        </>
+      )}
+    </>
+  );
+}
+
+/** The club's one refund policy, read-only (ruling 4); the owner writes the first one here (ruling 23). */
+function PolicyRead({ slug, setup, onSaved }: { slug: string; setup: PaidSetup; onSaved: () => void }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (setup.policy) {
+    return (
+      <div className={ck.field}>
+        <span className={ck.label}>{PW.window.policy}</span>
+        <p className={css.policyText}>{setup.policy}</p>
+        <p className={ck.hint}>{PW.window.familiesAlsoRead(setup.clubName)}</p>
+        <p className={ck.hint}>
+          {PW.window.policyHint}{' '}
+          {setup.isOwner && <a href={`/${encodeURIComponent(slug)}/admin/org/settings`}>{PW.window.changeInSettings}</a>}
+        </p>
+      </div>
+    );
+  }
+  if (!setup.isOwner) {
+    return (
+      <div className={ck.field}>
+        <span className={ck.label}>{PW.window.policy}</span>
+        <p className={ck.hint}>{PW.window.noPolicyOther}</p>
+      </div>
+    );
+  }
+  async function save() {
+    const policy = text.trim();
+    if (!policy) { setError(PW.check.policyBlank); return; }
+    setBusy(true);
+    setError(null);
+    try {
+      // org-slug-ok: eventsQuery(slug) is "orgSlug=…".
+      const r = await fetch(`/api/admin/org-settings/refund-policy?${eventsQuery(slug)}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ policy }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { setError((d as { error?: string }).error ?? 'That didn’t save. Try again.'); return; }
+      onSaved();
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className={ck.field}>
+      <label className={ck.label} htmlFor="ev-policy">{PW.window.policy}</label>
+      <p className={ck.hint}>{PW.window.ownerWritesAbove}</p>
+      <textarea id="ev-policy" className={ck.textarea} rows={3} maxLength={REFUND_POLICY_MAX} value={text}
+        onChange={e => { setText(e.target.value); setError(null); }} aria-describedby="ev-policy-under" />
+      <p className={ck.hint} id="ev-policy-under">{PW.window.ownerWritesUnder(setup.clubName)}</p>
+      {error && <p className={css.fieldError} role="alert">{error}</p>}
+      <div>
+        <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void save()}>{PW.window.savePolicy}</button>
+      </div>
+    </div>
+  );
+}

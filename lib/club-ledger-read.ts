@@ -80,6 +80,8 @@ export interface BookRowOut {
     | { kind: 'request'; requestId: string | null; teamId: string | null }
     | { kind: 'league_fee'; registrationId: string | null }
     | { kind: 'sponsorship_deal'; dealId: string | null }
+    /** Board Ready Stage 5 Part 4 (mig 578): a paid event sign-up marked received on Who's coming. */
+    | { kind: 'club_event'; paymentId: string | null }
     | { kind: 'transfer'; partnerLedgerId: string | null; partnerLedgerName: string | null }
     | { kind: 'hand' };
   /** What the ledger lets you do with it: edit + void a hand line, void both halves of a club
@@ -322,6 +324,11 @@ function shapeLine(
     // A sponsor's payment (Part 3a): "Cheque 004417", and its invoice ("Invoice 2027-014 · from Sponsorships", round 1 tab 7).
     detail = [storedHow(l.paymentMethod), l.notes ? `${l.notes} · from Sponsorships` : 'from Sponsorships'].filter(Boolean).join(' · ');
     source = { kind: 'sponsorship_deal', dealId: l.sourceEntityId };
+  } else if (l.sourceModule === SOURCE_MODULE.clubEvent) {
+    // A paid event sign-up marked received (Part 4): how it came and its reference ("E-transfer abc", "Reference AB12CD34").
+    // dot-join-ok: the line's quiet caption, two items at most (the table standard's own exception).
+    detail = [storedHow(l.paymentMethod), l.notes].filter(Boolean).join(' · ') || null;
+    source = { kind: 'club_event', paymentId: l.sourceEntityId };
   } else if (type === 'transfer') {
     const other = partner?.name ?? 'another book';
     what = moneyIn ? `From ${other}` : `To ${other}`;

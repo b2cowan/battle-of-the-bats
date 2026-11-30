@@ -64,12 +64,14 @@ describe('budget_items references — the list of what points at a word', () => 
       + 'which reads exactly like "nothing is filed against this".');
   });
 
-  test('only the hosted tournament setting and the house-league season word protect their item with NO ACTION', () => {
+  test('only the durable word settings (hosted tournament, house-league season, club events) protect their item with NO ACTION', () => {
     /* If a future foreign key arrives as RESTRICT or CASCADE the guards are not wrong, but the
        reasoning around them is, and every comment saying "the delete does not fail" stops being
-       true. Fail here so the change is deliberate rather than discovered. */
+       true. Fail here so the change is deliberate rather than discovered.
+       Board Ready Stage 5 Part 4 (mig 578) added the third, deliberately: the club's "Club events" heading word is the same
+       kind of durable setting as the house-league season word, with the same key. */
     const surprising = incoming
-      .filter(r => r.delete_rule !== (['tournament_fee_book_settings', 'league_season_fee_words'].includes(r.table_name) ? 'NO ACTION' : 'SET NULL'))
+      .filter(r => r.delete_rule !== (['tournament_fee_book_settings', 'league_season_fee_words', 'club_event_money_words'].includes(r.table_name) ? 'NO ACTION' : 'SET NULL'))
       .map(r => `${r.table_name}.${r.column_name} is ON DELETE ${r.delete_rule}`);
 
     assert.deepEqual(surprising, [],

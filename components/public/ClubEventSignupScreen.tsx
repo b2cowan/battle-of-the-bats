@@ -8,6 +8,10 @@ import ClubEventSignupForm from './ClubEventSignupForm';
 import { EVENT_SIGNUP_WORDS as SW } from '@/lib/club-event-signup';
 import { joinWithAnd } from '@/lib/utils';
 import type { SignupQuestion } from '@/lib/club-form-signup';
+import type { PublicPrice } from '@/lib/club-event-signup';
+import type { HeldView } from '@/lib/club-event-signup-server';
+import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
+import { formatShortWeekdayDate } from '@/lib/timezone';
 import css from './ClubEventSignup.module.css';
 
 /**
@@ -20,9 +24,35 @@ export default function ClubEventSignupScreen(p: {
   eventHref: string;
   /** Your sign-up's path inside the club's site, ending in "/": the token is added. */
   mineBase: string;
+  /** Part 4: a priced event's price (the form checks the sign-up before anything is held). */
+  price?: PublicPrice | null;
 }) {
-  const [done, setDone] = useState<{ ref: string; firstNames: string[]; email: string; token: string | null; emailSent: boolean } | null>(null);
+  const [done, setDone] = useState<{ ref: string; firstNames: string[]; email: string; token: string | null; emailSent: boolean; held: HeldView | null } | null>(null);
   const back = <Link href={p.eventHref} className={css.back}>← {SW.form.back(p.eventName)}</Link>;
+
+  // Part 4 (drawing tab 3's last screen): spots held, what is owed, how to pay the club, and when they go back.
+  if (done?.held) {
+    const h = done.held;
+    const day = formatShortWeekdayDate(h.heldUntilDay);
+    return (
+      <>
+        <div className={`${kit.card} ${css.done}`} role="status">
+          <CircleCheck className={css.doneMark} aria-hidden="true" />
+          <p className={css.doneEvent}>{p.eventName}</p>
+          <h1 className={css.doneTitle}>{PW.held.title}</h1>
+          {done.ref && <p className={css.ref}>{SW.done.reference} <strong>{done.ref}</strong></p>}
+          <p className={css.doneLine}>{PW.held.summary(h.people, day, h.totalCents)}</p>
+          <p className={css.doneEvent}>{PW.held.howTitle(p.clubName)}</p>
+          <p className={css.doneLine}>{h.howToPay}</p>
+          <p className={css.doneLine}>
+            {done.emailSent ? PW.held.ifNot(p.clubName, day, done.email) : PW.held.ifNotNoEmail(p.clubName, day)}
+          </p>
+          {done.token && <Link href={`${p.mineBase}${done.token}`} className={`${kit.btn} ${kit.btnSecondary}`}>{SW.done.open}</Link>}
+        </div>
+        {back}
+      </>
+    );
+  }
 
   if (done) {
     return (
@@ -56,12 +86,13 @@ export default function ClubEventSignupScreen(p: {
         </p>
       </div>
       <ClubEventSignupForm mode="create" clubName={p.clubName} questions={p.questions} stamp={p.stamp}
-        postUrl={p.postUrl} privacyHref={p.privacyHref} spotsLeft={p.spotsLeft}
+        postUrl={p.postUrl} privacyHref={p.privacyHref} spotsLeft={p.spotsLeft} price={p.price ?? null}
         onDone={r => {
           setDone({
             ref: typeof r.ref === 'string' ? r.ref : '', email: typeof r.email === 'string' ? r.email : '',
             firstNames: Array.isArray(r.firstNames) ? r.firstNames.filter((n): n is string => typeof n === 'string') : [],
             token: typeof r.token === 'string' ? r.token : null, emailSent: r.emailSent === true,
+            held: r.held && typeof r.held === 'object' ? r.held as HeldView : null,
           });
           window.scrollTo({ top: 0 });
         }} />

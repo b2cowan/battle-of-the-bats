@@ -19,6 +19,8 @@
 import { formatTimeRange } from './utils';
 import { formatEventDateRange, formatMonthYear, formatShortWeekdayDate } from './timezone';
 import { EVENTS_WORDS as W } from './club-events-words';
+import { EVENT_PRICE_KINDS, FREE_EVENT, HOLD_DAYS_MAX, HOLD_DAYS_MIN, HOW_TO_PAY_MAX, moneyField, parseMoney, type EventPaidSettings, type EventPriceKind } from './club-event-price';
+import { PAID_WORDS as PW } from './club-event-paid-words';
 
 export type ClubEventKind = 'banquet' | 'agm' | 'other' | 'champs_day' | 'clinic' | 'camp';
 /** The kinds the window offers in Part 1 (ask 6), in the window's order. */
@@ -55,6 +57,8 @@ export type ClubEvent = {
   cancelledAt: string | null;
   /** Its free sign-up (Part 3 ruling 5, mig 569). */
   signup: EventSignupSettings;
+  /** Its price (Part 4 ruling 5, mig 578): Free unless the club sets one while paid events are open. */
+  paid: EventPaidSettings;
 };
 
 /** An event's sign-up settings, as stored. */
@@ -90,10 +94,19 @@ export type ClubEventDraft = {
   signupsOn: boolean;
   signupSpots: string;
   signupClosesOn: string;
+  /** Part 4 (ruling 5): the price section, as typed. Saved only while paid events are open (the server's rule); prices are
+   *  dollars as typed ("40.00"), hold days digits. */
+  priceKind: string;
+  price: string;
+  priceAdult: string;
+  priceChild: string;
+  taxClass: string;
+  holdDays: string;
+  howToPay: string;
 };
 
 export type EventField = 'name' | 'kind' | 'startsOn' | 'endsOn' | 'startTime' | 'endTime' | 'venueId' | 'shownTo' | 'about' | 'fieldTime'
-  | 'signupSpots' | 'signupClosesOn';
+  | 'signupSpots' | 'signupClosesOn' | 'priceKind' | 'price' | 'priceAdult' | 'priceChild' | 'holdDays' | 'howToPay';
 export type EventFieldErrors = Partial<Record<EventField, string>>;
 
 /** The proved shape, before the server adds the venue's words. */
@@ -101,6 +114,15 @@ export type CheckedEventDraft = Omit<ClubEvent, 'id' | 'location' | 'locationAdd
   venueId: string;
   signup: Pick<EventSignupSettings, 'on' | 'spots' | 'closesOn'>;
 };
+
+/** The draft's price fields for a stored event's settings (and a new event's: Free, taxable, 7 days). */
+export function priceDraftOf(p: EventPaidSettings): Pick<ClubEventDraft, 'priceKind' | 'price' | 'priceAdult' | 'priceChild' | 'taxClass' | 'holdDays' | 'howToPay'> {
+  return {
+    priceKind: p.kind, price: moneyField(p.cents), priceAdult: moneyField(p.adultCents), priceChild: moneyField(p.childCents),
+    taxClass: p.taxClass, holdDays: String(p.holdDays), howToPay: p.howToPay ?? '',
+  };
+}
+export const FREE_PRICE_DRAFT = priceDraftOf(FREE_EVENT);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -173,6 +195,10 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
     else if (isRealDay(startsOn) && closesOn > startsOn) errors.signupClosesOn = W.check.closesOnAfter;
   }
 
+  // Part 4 (ruling 5): the price. Checked only while the sign-up is on and priced; a price kept behind Free (or behind the tick)
+  // is kept as typed when it reads, dropped when it doesn't. Whether it is SAVED is the server's switch (paidEventsOpen).
+  const paid = checkPriceDraft(draft, errors);
+
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
     ok: true,
@@ -180,7 +206,39 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
       name, kind, startsOn, endsOn, allDay, startTime, endTime, venueId, shownTo, about: about || null,
       // Settings are kept while the tick is off (unticking closes the sign-up; ticking again opens it as it was).
       signup: { on: signupsOn, spots: spotsOk ? spots : null, closesOn: closesOn && isRealDay(closesOn) && !(isRealDay(startsOn) && closesOn > startsOn) ? closesOn : null },
+      paid,
     },
+  };
+}
+
+/** The price section proved (ruling 5): Free, One price or Adult and Child ($0.00 to $10,000.00), Taxable or Exempt, Hold spots
+ *  for 1–60 days, How families pay up to 300 characters. Errors are written into `errors` only for a priced event. */
+function checkPriceDraft(draft: ClubEventDraft, errors: EventFieldErrors): EventPaidSettings {
+  const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+  const kind = ((EVENT_PRICE_KINDS as readonly string[]).includes(str(draft.priceKind)) ? draft.priceKind : 'free') as EventPriceKind;
+  // A chosen price is checked whether or not the tick is on (the database refuses a priced event without its prices); the window
+  // puts the stored price back when the tick goes off, so a hidden field never holds a save.
+  const asking = kind !== 'free';
+  const cents = (field: 'price' | 'priceAdult' | 'priceChild', needed: boolean): number | null => {
+    const text = str(draft[field]).trim();
+    const value = text ? parseMoney(text) : null;
+    if (needed && asking && value == null) errors[field] = PW.check.price;
+    return value;
+  };
+  const one = cents('price', kind === 'one');
+  const adult = cents('priceAdult', kind === 'adult_child');
+  const child = cents('priceChild', kind === 'adult_child');
+  const holdText = str(draft.holdDays).trim();
+  const hold = /^\d{1,3}$/.test(holdText) ? Number(holdText) : NaN;
+  const holdOk = hold >= HOLD_DAYS_MIN && hold <= HOLD_DAYS_MAX;
+  if (asking && !holdOk) errors.holdDays = PW.check.holdDays;
+  const howToPay = str(draft.howToPay).trim();
+  if (asking && howToPay.length > HOW_TO_PAY_MAX) errors.howToPay = PW.check.howToPayLong;
+  return {
+    kind, cents: one, adultCents: adult, childCents: child,
+    taxClass: draft.taxClass === 'exempt' ? 'exempt' : 'taxable',
+    holdDays: holdOk ? hold : FREE_EVENT.holdDays,
+    howToPay: howToPay ? howToPay.slice(0, HOW_TO_PAY_MAX) : null,
   };
 }
 
@@ -191,6 +249,7 @@ export function draftOf(e: ClubEvent): ClubEventDraft {
     allDay: e.allDay, startTime: e.startTime ?? '', endTime: e.endTime ?? '', venueId: e.venueId ?? '',
     shownTo: e.shownTo, about: e.about ?? '',
     signupsOn: e.signup.on, signupSpots: e.signup.spots == null ? '' : String(e.signup.spots), signupClosesOn: e.signup.closesOn ?? '',
+    ...priceDraftOf(e.paid),
   };
 }
 
