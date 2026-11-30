@@ -1963,6 +1963,9 @@ club's day, since the server's date runs ahead after 7 p.m.). Production order u
 `scripts/pdf-documents.mjs` in the same commit (30 documents pass). On a clean checkout of the commit the type check passes and the full
 test run has 13 failures, the same 13 its parent `6c52d54b3` has.
 
+**Walk §599 PASSED 2026-11-30, 43 of 43** (no notes). Its one call **RULED A 2026-11-30**: after the club removes a
+choice, the family's own page shows it too, marked "(no longer offered)". Not built yet.
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·
