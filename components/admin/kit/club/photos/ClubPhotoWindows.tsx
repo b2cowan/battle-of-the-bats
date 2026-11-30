@@ -1,8 +1,8 @@
 'use client';
 /**
  * The club's photo windows (Club Website Stage 3, Session 3E): Look at these (the pick, W1, one photo at a time, 800 wide and
- * full screen on a phone), a photo's own window (Choose it again, Keep it in Photos, Take it down, Delete this photo — each
- * asking first where the drawing does), and Upload photos (the club's own: under a team, or under no team with the tick).
+ * full screen on a phone), a photo's own window (Choose it again, Keep it in Photos and Take it down in its foot, Delete this
+ * photo at the body's end — each asking first where the drawing does), and Upload photos (the club's own: under a team, or under no team with the tick).
  */
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
@@ -14,23 +14,13 @@ import ck from '../ClubKit.module.css';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import {
   CLUB_PHOTO_WORDS as W, COACH_PHOTO_WORDS as C, PHOTO_LABEL_WORDS, PHOTO_NO_ONE_RECOGNIZABLE, PHOTO_SEND_MAX, PHOTO_SENDER_TICK,
-  PHOTO_FROM_WORDS as F, type PhotoLabel,
+  PHOTO_FROM_WORDS as F, photoCantShowText, photoNotShowingText, type PhotoLabel,
 } from '@/lib/club-photo-words';
 import { fitForSending, pickPhotos, type PickedPhoto } from '@/lib/club-photo-send';
-import { joinWithAnd } from '@/lib/utils';
-import type { ClubPhotoDetail, ClubPhotoGroup, ClubPhotoHold, ClubPhotoTeam } from '@/lib/club-photos-club';
+import type { ClubPhotoDetail, ClubPhotoGroup, ClubPhotoTeam } from '@/lib/club-photos-club';
 import type { RosterPhotoAnswer } from '@/lib/club-photo-answers';
 import { agoText, day, dayWithYear, groupTitle, photoImg, photosApi, postJson, shelfTitle } from './club-photos-client';
 import css from './ClubPhotos.module.css';
-
-/** "Leo Tran has no answer on file and Mia Laurent said no". */
-function holdsSentence(holds: readonly { name: string; why: ClubPhotoHold['why'] }[]): string {
-  const left = holds.filter(h => h.why === 'left_team').length;
-  return joinWithAnd([
-    ...holds.filter(h => h.why !== 'left_team').map(h => (h.why === 'said_no' ? W.holdSaidNo(h.name) : W.holdNoAnswer(h.name))),
-    ...(left > 0 ? [W.holdLeftTeam(left)] : []),
-  ]);
-}
 
 // ── Look at these ───────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -100,8 +90,9 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
   });
   const passAllText = group.kind === 'tournament' ? W.passAllTrip(photos.length) : group.kind === 'game' ? W.passAll(photos.length) : W.passAllDay(photos.length);
   const title = group.team ? `${group.team}, ${groupTitle(group)}` : groupTitle(group);
-  // On a phone the players who hold it back (or were unticked) come first, the rest fold into "N more, all yes" (tab 6 phone).
-  const rows = roster ?? [];
+  // The players who hold it back are listed first, by their answer (so a row never moves when it's unticked): the warning may
+  // only count them. On a phone the rest, unless unticked, fold into "N more, all yes" (tab 6 phone).
+  const rows = [...(roster ?? [])].sort((a, b) => Number(a.answer === 'yes') - Number(b.answer === 'yes'));
   const folded = phone && !showAll ? rows.filter(p => p.answer !== 'yes' || unticked.has(p.id)) : rows;
   const hidden = rows.length - folded.length;
 
@@ -133,7 +124,8 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
               {!roster && !rosterFailed && <LoadingState inline label={W.whoLoading} />}
               {roster && roster.length === 0 && <p className={ck.hint}>{W.whoNobody}</p>}
               {roster && roster.length > 0 && (
-                <ul className={css.tickList}>
+                // Keyed to the photo, so each one's list starts at the top, on the players who hold it back.
+                <ul key={photo.id} className={css.tickList}>
                   {folded.map(p => (
                     <li key={p.id}>
                       <label className={css.tickRow}>
@@ -151,10 +143,11 @@ export function LookAtThese({ orgSlug, group, records, onClose, onChanged, onRec
                   )}
                 </ul>
               )}
+              {roster && roster.length > 0 && <p className={`${ck.hint} ${css.phoneOnly}`}>{W.whoKept}</p>}
               {holds.length > 0 && (
                 <div className={css.deskOnly}>
                   <Callout tone="warn">
-                    {W.cantShow(holdsSentence(holds))}
+                    {photoCantShowText(holds)}
                     {records && firstBlank && (
                       <button type="button" className={css.textButton}
                         onClick={() => { if (done.size > 0) onChanged(); onRecordAnswers({ teamId: group.teamId!, playerId: firstBlank.id }); }}>
@@ -223,11 +216,25 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
     : W.photoTitleBare;
   const banner = detail?.teamId === null;
   const s = detail?.status;
+  // The photo's own acts stand in the foot, where they can't scroll away under a tall picture (owner, 2026-11-29). Delete,
+  // the rare door, ends the body. With two acts Close drops out (the × closes), so a phone never holds three buttons; with
+  // none there is no foot, because a lone Close doesn't earn a pinned row.
+  const can = detail?.can;
+  const acts = can ? [can.chooseAgain, can.keep, can.takeDown].filter(Boolean).length : 0;
+  const waiting = !!can?.chooseAgain && !!detail?.holds.length;
   return (
     <>
       <KitDialog kind="form" title={title} onClose={onClose} busy={busy}
         identity={detail ? W.photoSub(detail.team, detail.sender, day(detail.sentOn)) : undefined}
-        footer={<DialogCancel>{W.close}</DialogCancel>}>
+        footerStart={error ? <span role="alert">{error}</span> : waiting ? <span>{waits}</span> : undefined}
+        footer={can && acts > 0 ? (
+          <>
+            {acts === 1 && <DialogCancel>{W.close}</DialogCancel>}
+            {can.keep && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void act('keep', W.keptToast)}>{W.keepIt}</button>}
+            {can.takeDown && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setAsking('take_down')}>{W.takeDown}</button>}
+            {can.chooseAgain && <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void act('choose_again', W.chosenAgainToast)}>{W.chooseAgain}</button>}
+          </>
+        ) : undefined}>
         {failed && <Callout tone="bad" role="alert">{W.loadFailed}</Callout>}
         {/* The picture's place is held while the details load, so the window doesn't open as an empty strip and then jump. */}
         {!detail && !failed && <div className={css.photoWaiting}><LoadingState inline label={W.photoLoading} /></div>}
@@ -237,7 +244,7 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
             <img src={photoImg(orgSlug, detail.id, false)} alt="" width={detail.width} height={detail.height} className={css.bigPhoto} />
             {s.kind === 'on_site' && <p className={ck.hint}>{s.place === 'banner' ? W.bannerSince(day(s.since)) : W.onTeamPageSince(day(s.since))}</p>}
             {s.kind === 'held' && (
-              <Callout tone="warn">{detail.holds.length ? W.heldNow(holdsSentence(detail.holds)) : W.heldNoReason}</Callout>
+              <Callout tone="warn">{detail.holds.length ? photoNotShowingText(detail.holds) : W.heldNoReason}</Callout>
             )}
             {(s.kind === 'off_answer' || s.kind === 'off_club') && (
               <Callout tone="warn">
@@ -252,15 +259,6 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
             {s.kind === 'passed' && <p className={ck.hint}>{W.passedLine(dayWithYear(detail.clears))}</p>}
             {s.kind === 'waiting' && <p className={ck.hint}>{W.lookSize(detail.width, detail.height, dayWithYear(detail.clears))}</p>}
 
-            {(detail.can.chooseAgain || detail.can.keep || detail.can.takeDown) && (
-              <div className={css.photoActions}>
-                {detail.can.chooseAgain && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void act('choose_again', W.chosenAgainToast)}>{W.chooseAgain}</button>}
-                {detail.can.keep && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void act('keep', W.keptToast)}>{W.keepIt}</button>}
-                {detail.can.takeDown && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => setAsking('take_down')}>{W.takeDown}</button>}
-              </div>
-            )}
-            {detail.can.chooseAgain && detail.holds.length > 0 && !error && <p className={ck.hint}>{waits}</p>}
-            {error && <Callout tone="bad" role="alert">{error}</Callout>}
             {detail.can.delete && (
               <div className={css.rareDoor}>
                 <RecordDelete onClick={() => setAsking('delete')} disabled={busy}>{W.deletePhoto}</RecordDelete>

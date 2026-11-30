@@ -90,8 +90,8 @@ const NOTICE_NEW_USES: readonly { texts: readonly string[]; newUse: (dateText: s
     // Club Website Stage 3, club photos: Privacy PH1–PH7, Terms TH1, Data Terms DH1–DH4. Words /legal then /marketing,
     // owner-approved 2026-11-27. /legal: keep the switch-off promise; the photo switch waits for it.
     texts: [
-      'f0ef7f7c1cc35b4c486f425ac0011477e79149bd08a319534672eb2a3f31aa3a', // privacy
-      'b96354454dd9aba6e4121226a079aa472974af55077a4a57c2b591b4a60ef8c4', // terms
+      '2729104895baf87babc66c555b4da8667086768b8886412577db5e2de26423ab', // privacy
+      '9d447e9ef5cef8e1df3b50f92de7b777dedca851195f499a0641ccb0127592e3', // terms
       '4d5edbffb75098fc5cebc7d15e974c6c7e348af9ad8b64751569dd1c0fdccc80', // data-terms
     ],
     newUse: dateText =>

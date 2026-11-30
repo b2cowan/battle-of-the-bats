@@ -2245,6 +2245,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   after the pick (3F item 4c); the access-change email can say "no longer open Public site" to a News and Photos holder who
   keeps the Photos tab; the Overview's Public site card shows the waiting count in place of Online/Offline; one hard-coded
   colour in 3D's coach photo stylesheet; the rendered layout check was not run.
+
 - 2026-11-29 — **Session 3E walk published (Owner QA Ledger §595, https://claude.ai/artifact/SUZu6Sf6DpqGLS3zdxAZ4Z); a fault in the commit found and fixed.**
   Preparing the walk's data showed that `answersForPlaces` read `rep_tryout_registrations.created_at`, which does not exist
   (the column is `submitted_at`): Answers, To look at, Look at these and recording failed for any team with a tryout-sourced
@@ -2252,6 +2253,21 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   snapshot (proved to fail with the fault put back), and every 3E route was called on dev as each walk account. Found for 3F:
   a no-team photo's window line starts in lower case ("sent by …"); the delete question says "The coach who sent it sees
   “Removed”." for the club's own upload too; the show rule does not read the club site's Online/Offline setting.
+
+- 2026-11-29 — **The To look at intro line changed from the drawing (owner: "yes, make all three").** It now reads
+  "Nothing shows on your site until you choose it, and a photo shows only while everyone in it has said yes." (the
+  sentence about coaches sending from their phones is gone), in the drawing's body size and muted grey, balanced over its
+  lines. The storage count is its own quiet line under the list, left off at the limit, where the full-storage notice
+  already says it.
+
+- 2026-11-29 — **The hold wording changed from the drawing: each reason is said once (owner: "yes, build it as
+  described").** Look at these: one player reads as a sentence; several are grouped ("Can’t show yet. No answer on
+  file: A, B and C. Said no: D."); more than three under one reason are counted, with "They’re listed first." Players
+  holding a photo back now sort to the top of the tick list on a computer too, and each photo's list starts at the top.
+  A held photo's window groups the same way but always names everyone, because it has no list. The record link is
+  "Record {first}’s written answer" (it shows only to someone who may record). On a phone, "Your name and the time are
+  kept with each untick." now shows under the list. Help line updated; `club-photo-hold-words.test.ts`. Walk §595's
+  steps that quote the old amber sentence and link read the old words.
 
 - 2026-11-29 — **The photo "From" dropdown became a picked row and a season list (owner: "yes, draw it for phone and
   computer, with both fixes", then "A1 A, A2 A, build it now", then "run /simplify then /review then commit").** Drawing:
@@ -2263,6 +2279,12 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   can go under No game. A door whose game or tournament isn't offered opens on No game. The shared window now stands its
   "Close without saving?" ask down when the level changes. Replaces tab 5's From select and its dotted choice. Owed: the
   owner's browser check (the dev team had no tournament to mix in or leave out).
+
+- 2026-11-29 — **A photo's window holds its acts in the foot (owner: "yes, make the change").** A departure from the
+  drawing (tab 9, d3): Choose it again, Keep it in Photos and Take it down moved from under the picture to the foot, the
+  waiting sentence and refusals to the foot's left; Delete this photo still ends the body. A photo with none of those
+  acts has no foot (owner: "yes, remove the lone Close bar"). Design log 2026-11-29. Walk
+  §595's window steps (E and F) rewritten and republished to the same address, step numbers unchanged.
 
 - 2026-11-29 — **Walk §595 of Session 3E passed, 50 of 50, and its two calls are ruled A, as recommended** (owner
   paste-back, no notes). **1A:** the Overview's Public site card shows both, Online or Offline and the waiting number

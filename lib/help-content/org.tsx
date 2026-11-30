@@ -2475,7 +2475,7 @@ const orgHelp: HelpPageContent = {
               <p><strong>To look at</strong> lists waiting photos by team, oldest first: one row for each game, tournament or day, with who sent it and how many players have no answer. Open a row to look at its photos one at a time.</p>
               <HelpSteps>
                 <li>Under <strong>Who is in it</strong>, everyone on that season&rsquo;s roster is ticked, call-ups included. Untick only a player who isn&rsquo;t in the photo. Your name and the time are kept with each untick.</li>
-                <li>On a computer, read <strong>Can&rsquo;t show yet</strong> if it appears: it names who has no answer or said no. On a phone, each of those players is marked in the list.</li>
+                <li>Players with no answer or a no are listed first, each marked. On a computer, <strong>Can&rsquo;t show yet</strong> also says who they are, or how many when more than three share a reason.</li>
                 <li>Pick a label if you want one: <strong>A team photo</strong>, <strong>A win</strong>, <strong>A tournament trip</strong> or <strong>A club event</strong>.</li>
                 <li>Press <strong>Choose this photo</strong> (<strong>Choose</strong> on a phone). It&rsquo;s kept; it shows nowhere yet.</li>
               </HelpSteps>
@@ -2603,7 +2603,7 @@ const orgHelp: HelpPageContent = {
           title: 'When a family’s answer changes to No',
           content: (
             <>
-              <p>Every photo that player is counted in comes off your site at once, and <strong>On the site</strong> names the player and the date. If you posted any of those photos on your own social media pages, take them down there too.</p>
+              <p>Every photo that player is counted in comes off your site at once, and <strong>On the site</strong> names the player and the date. If you posted any of those photos on your own social media pages, those posts are yours to take down.</p>
               <ul>
                 <li>The photo is deleted 90 days after the No, unless the answer changes back and you choose it again before then.</li>
                 <li><strong>Choose it again</strong> works only once everyone in the photo has said yes. A photo that counts a player who has left the team can&rsquo;t go back.</li>

@@ -7,6 +7,17 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-11-29 — A CLUB PHOTO'S WINDOW HOLDS ITS ACTS IN THE FOOT (owner, from a screenshot of a taken-down photo: "why is choose it again not in the bottom nav with close?" → the recommendation → "yes, make the change")
+**Decision:** in a photo's own window on the club's Photos tab, Choose it again, Keep it in Photos and Take it down stand
+in the foot. With one act the foot is Close and the act; with two it is the two acts and no Close (the × closes); with
+none (also while it loads) the window has no foot, so a lone Close holds no pinned row (owner, same day: "yes, remove
+the lone Close bar"). Only Choose it again is lime. "It can go back once everyone in it has said yes." and a refusal sit at
+the foot's left. Delete this photo still ends the body.
+**Why:** the acts sat under the picture, where a tall photo or a short screen could scroll them away while a lone Close
+held a pinned row (the 2026-10-09 rule: a pinned row must earn its height). Departs from the Stage 3 drawing's tab 9 (d3),
+which drew the act in the body.
+**Applies to:** `components/admin/kit/club/photos/ClubPhotoWindows.tsx` (`PhotoWindow`).
+
 ### 2026-11-29 — THE CONTACT CARD SAYS WHERE REPLIES GO; "WON'T REACH YOU" IN THE WARN TONE (Public tournament pages Ask 12, Part 3; /design on the build)
 **Decision:** Under Event settings → Contact's "Contact member", one line says where replies to the tournament's emails go,
 live with "Communication with coaches": the kit's quiet hint (`ck.hint`) while replies reach someone ("…come here", or

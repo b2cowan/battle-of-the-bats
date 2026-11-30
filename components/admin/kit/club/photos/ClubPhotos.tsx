@@ -144,7 +144,7 @@ function ToLookAt({ inbox, orgSlug, onLook, onPhoto, onUpload }: {
   );
   return (
     <div className={css.view}>
-      {!empty && <p className={css.lede}>{W.lede(inbox.kept, inbox.limit)}</p>}
+      {!empty && <p className={css.lede}>{W.lede}</p>}
       {inbox.notices.map(n => (
         <Callout key={n.requestId} tone="warn" role="status">
           <b>{W.staffNoticeLead(n.place === 'banner' || !n.team ? W.noticeBanner : W.noticeTeamPhoto(n.team))}</b>
@@ -189,6 +189,7 @@ function ToLookAt({ inbox, orgSlug, onLook, onPhoto, onUpload }: {
           ])}
         </ClubRowList>
       )}
+      {!empty && inbox.kept < inbox.limit && <p className={css.hint}>{W.keptCount(inbox.kept, inbox.limit)}</p>}
     </div>
   );
 }

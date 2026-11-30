@@ -210,3 +210,23 @@ that anyone else is in the background, not the subject. For a photo filed under 
 recognized." (unserved; the sha and the notice key move with it).
 **Applied 2026-11-28** at the owner's word (asked at the Session 3E close: "Apply it (Recommended)"): the recommended
 paragraph is in Privacy 2027-01-11, with its sha moved in the registry and the notice key together. No other word changed.
+
+## 14. The club's own social media pages: the Terms duty removed (2026-11-29)
+Owner asked on the dev Photos screen for a softer line than "take those down too", then why our Terms set any rule for a club's
+own social posts. **Answer given:** a club's social pages are outside FieldLogicHQ and nothing in these files makes them our
+responsibility. The Terms duty backed the "{Club} will take down" wording (`CLUB_WEBSITE_E9_PHOTO_QUESTION_REVIEW.md` items 3
+and 6), which §5's M2 and M3 removed from what families read. Not new research of the law; not legal advice; no lawyer gate.
+
+**Ruled: "yes"** to the proposed changes. The screen wording was offered as either "those are yours to take down" (recommended)
+or the owner's "consider taking those down too"; the yes named neither, and the recommended one was applied and said so.
+- **Terms 2027-01-11 §4:** the duty to take down social posts is gone. Added: "What you post on your own social media pages is
+  outside FieldLogicHQ: we don't control it and we're not responsible for it."
+- **Privacy 2027-01-11 §5:** "…we don't control them, and the club takes them down." is now "…we don't control them. To have one
+  removed, ask the club."
+- **Photos screen** (the answer-changed callout, both off-the-site lines) **and the help article:** "yours to take down".
+- **Unchanged:** the family's question and saved line, so no new question version.
+- Both policy files changed in place (the §10 precedent): `origin/master` fetched the same day carries no 2027-01-11 file. Their
+  sha256 moved in the registry and the notice key together.
+
+**Supersedes** the Terms duty in E9 items 3 and 6, its lawyer's-eye flag 2 as to a promise in our words, and the second half of
+this file's "Terms 'Public pages'" bullet.

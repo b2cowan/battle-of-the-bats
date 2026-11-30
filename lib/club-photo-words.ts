@@ -371,8 +371,9 @@ export const CLUB_PHOTO_WORDS = {
   gone: 'Someone else has just dealt with this photo.',
 
   // To look at
-  lede: (kept: number, limit: number) =>
-    `Your rep coaches send photos from their phones. Nothing shows on your site until you choose it, and a photo shows only while everyone in it has said yes. ${count(kept)} of ${count(limit)} photos kept.`,
+  lede: 'Nothing shows on your site until you choose it, and a photo shows only while everyone in it has said yes.',
+  /** The storage count, a quiet line under the list; at the limit the `full` callout says it instead. */
+  keptCount: (kept: number, limit: number) => `${count(kept)} of ${count(limit)} photos kept.`,
   refused: (n: number) =>
     `Coaches tried to send ${photos(n)} while your photo storage was full. Delete some under On the site so they can send again.`,
   full: (limit: number) =>
@@ -420,10 +421,14 @@ export const CLUB_PHOTO_WORDS = {
   whoMore: (n: number) => `${n} more, all yes`,
   whoLoading: 'Loading the roster…',
   whoNobody: 'Nobody is on this team’s roster for the season yet. Leave this photo here and choose it once players are added.',
-  cantShow: (holds: string) => `Can’t show yet: ${holds}. Untick them only if they aren’t in this photo. Your name and the time are kept with each untick.`,
+  /** Said in the pick's warning; on a phone, where the warning isn't shown, under the list. */
+  whoKept: 'Your name and the time are kept with each untick.',
   holdNoAnswer: (name: string) => `${name} has no answer on file`,
   holdSaidNo: (name: string) => `${name} said no`,
-  recordLink: (first: string) => `Owners and admins: Record ${possessive(first)} written answer`,
+  holdCountSaidNo: (n: number) => `${players(n)} said no`,
+  holdsListedFirst: 'They’re listed first.',
+  /** Shown only to someone who may record an answer, so it doesn't say who may. */
+  recordLink: (first: string) => `Record ${possessive(first)} written answer`,
   noTeamLine: 'Nobody in this photo can be recognized, so it follows no team’s answers.',
   whereLabel: 'Where it shows',
   keepForLater: 'Keep it for later',
@@ -535,7 +540,7 @@ export const CLUB_PHOTO_WORDS = {
   teamPhotoTitle: 'Team photo',
   withdrawn: (name: string, date: string) => `${possessive(name)} answer changed to No on ${date}.`,
   withdrawnBody: (n: number, first: string) =>
-    ` ${photos(n)} with ${first} in ${n === 1 ? 'it' : 'them'} came off your site at once. If you posted photos that include ${first} on your own social media pages, take those down too.`,
+    ` ${photos(n)} with ${first} in ${n === 1 ? 'it' : 'them'} came off your site at once. If you posted photos that include ${first} on your own social media pages, those are yours to take down.`,
   withdrawnSmall: 'Photos held back for this reason clear 90 days later. If the answer changes back first, they come back only when you choose them again.',
 
   // A photo's own window
@@ -546,13 +551,13 @@ export const CLUB_PHOTO_WORDS = {
   photoSub: (team: string | null, who: string | null, date: string) =>
     `${team ? `${team}, ` : ''}${who ? `sent by ${who} on ${date}` : `added on ${date}`}`,
   offSince: (date: string, why: string) =>
-    `Off the site since ${date}: ${why}. It comes back only if you choose it again. If you posted it on your own social media pages, take it down there too.`,
+    `Off the site since ${date}: ${why}. It comes back only if you choose it again. If you posted it on your own social media pages, that post is yours to take down.`,
   whyAnswer: (name: string) => `${possessive(name)} answer changed`,
   whyTakenDown: 'the club took it down',
   whyAnAnswer: 'an answer changed',
   /* A photo our staff told the club about never goes back by the club's hand (owner 2026-11-28): no line offers it. */
   offSinceTold: (date: string, why: string) =>
-    `Off the site since ${date}: ${why}. It can’t go back on the site, because a parent or guardian asked for it to come down. If you posted it on your own social media pages, take it down there too.`,
+    `Off the site since ${date}: ${why}. It can’t go back on the site, because a parent or guardian asked for it to come down. If you posted it on your own social media pages, that post is yours to take down.`,
   coachOffTold: (who: string, date: string) =>
     `Taken off by ${who} on ${date}. It isn’t on the site, and it can’t go back because a parent or guardian asked for it to come down. Keep it in Photos or delete it.`,
   takeDownToldBody: (team: string | null) =>
@@ -561,7 +566,6 @@ export const CLUB_PHOTO_WORDS = {
     `Taken off by ${who} on ${date}. It isn’t on the site. Choose it again to put it back, keep it in Photos, or delete it.`,
   staffOffWindow: (date: string, urgent: boolean, canKeep: boolean) =>
     `Taken off by FieldLogicHQ on ${date}, at a parent’s request${urgent ? ', because we were told a child’s safety was at risk' : ''}. It can’t go back on the site. ${canKeep ? 'Keep it or delete it; it’s' : 'It’s'} deleted 90 days after it was taken off. If you think this was a mistake, contact FieldLogicHQ support.`,
-  heldNow: (holds: string) => `Not showing: ${holds}.`,
   clears: (date: string) => `Clears ${date}.`,
   chooseAgain: 'Choose it again',
   keepIt: 'Keep it in Photos',
@@ -605,3 +609,54 @@ export const CLUB_PHOTO_WORDS = {
   memberRowLine: 'Choose and take down your site’s photos, and see each player’s photo answer by name. No family contact details.',
   memberPhotosOnly: (first: string) => `${first} opens the Public site page with only its Photos tab.`,
 } as const;
+
+// ── Who holds a photo back (owner 2026-11-29: each reason is said once, however many players share it) ──────────────
+
+/** The most names one reason carries in the pick's warning. Past it the reason is counted, and the list has the names. */
+export const PHOTO_HOLD_NAMES_MAX = 3;
+
+type PhotoHoldWords = { name: string; why: 'no_answer' | 'said_no' | 'left_team' };
+
+/**
+ * One player reads as a sentence ("Not showing: Clara Dube has no answer on file."); more are grouped under their reason
+ * ("Not showing. No answer on file: Clara Dube and Devi Rao. Said no: Ella Fox."). Players who left are counted, never named.
+ * ⚠ Pass `namesMax` only where the players are listed on the same screen: a count with no list loses who they are.
+ */
+function photoHoldsText(lead: string, holds: readonly PhotoHoldWords[], namesMax = Infinity): { text: string; counted: boolean } {
+  const W = CLUB_PHOTO_WORDS;
+  const reasons = (['no_answer', 'said_no'] as const)
+    .map(why => ({ why, names: holds.filter(h => h.why === why).map(h => h.name) }))
+    .filter(r => r.names.length > 0);
+  const left = holds.filter(h => h.why === 'left_team').length;
+  const counted = reasons.some(r => r.names.length > namesMax);
+  if (reasons.length === 0) return { text: `${lead}: ${W.holdLeftTeam(left)}.`, counted };
+  const [first] = reasons;
+  if (reasons.length === 1 && left === 0 && (counted || first.names.length === 1)) {
+    const n = first.names.length;
+    const said = first.why === 'said_no'
+      ? (counted ? W.holdCountSaidNo(n) : W.holdSaidNo(first.names[0]))
+      : (counted ? W.groupNoAnswer(n) : W.holdNoAnswer(first.names[0]));
+    return { text: `${lead}: ${said}.`, counted };
+  }
+  const parts = reasons.map(r => {
+    const who = r.names.length > namesMax ? players(r.names.length) : joinWithAnd(r.names);
+    return `${r.why === 'said_no' ? W.whoSaidNo : W.whoNoAnswer}: ${who}.`;
+  });
+  if (left > 0) {
+    const gone = W.holdLeftTeam(left);
+    parts.push(`${gone.charAt(0).toUpperCase()}${gone.slice(1)}.`);
+  }
+  return { text: `${lead}. ${parts.join(' ')}`, counted };
+}
+
+/** The pick's warning (computer). Its list is on the same window, holding players first, so a long reason is counted. */
+export function photoCantShowText(holds: readonly PhotoHoldWords[]): string {
+  const { text, counted } = photoHoldsText('Can’t show yet', holds, PHOTO_HOLD_NAMES_MAX);
+  return [text, counted ? CLUB_PHOTO_WORDS.holdsListedFirst : '', 'Untick them only if they aren’t in this photo.', CLUB_PHOTO_WORDS.whoKept]
+    .filter(Boolean).join(' ');
+}
+
+/** A held photo's own window. It has no list, so every player is named. */
+export function photoNotShowingText(holds: readonly PhotoHoldWords[]): string {
+  return photoHoldsText('Not showing', holds).text;
+}
