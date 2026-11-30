@@ -5,7 +5,7 @@ import { chunked } from './supabase-paging';
 import { isUuid } from './utils';
 
 /**
- * THE CLUB PHOTO CLEAR-OUT (Club Website Stage 3, Session 3F; build prompt item 4). Four parts, run by
+ * THE CLUB PHOTO CLEAR-OUT (Club Website Stage 3, Session 3F; build prompt item 4). Five parts, run by
  * `app/api/platform-admin/club-photos-sweep/route.ts`, each on its own so one failing never keeps another past its day:
  *
  *   1. `clearPhotosPastTheirClock`  a photo whose `clear_after` has passed AND that is on no page is deleted (the row; the
@@ -20,6 +20,9 @@ import { isUuid } from './utils';
  *      bucket, then its line; a file that could not be removed stays queued for the next run.
  *   4. `removeStrayPhotoFiles`      a bucket file with no `photos` row and not queued: the upload runs BEFORE its row is written
  *      (`savePhotoFile`), so only a file older than a day is touched.
+ *   5. `tidyChildRecordNos`         a No kept on a child's own record (mig 576, item 4h) is deleted once no photo it covers is
+ *      left (N4: a photo with a subject naming the child and no roster place, not deleted). The club's Delete runs the same
+ *      database function for its own club at once; this catches every other way a photo goes (part 1 included).
  *
  * It runs whether or not the photo switch is on: retention is about what is stored. Counts only, everywhere: a log line or a
  * result never carries a path, a photo id or a club.
@@ -77,6 +80,13 @@ export async function clearPhotosPastTheirClock(now: Date = new Date()): Promise
     if (ids.length < CLEAR_PAGE) break;
   }
   return { cleared, onAPage };
+}
+
+/** Part 5. Returns how many child-record Nos went (every club, one statement: `photo_child_nos_tidy`, mig 576). */
+export async function tidyChildRecordNos(): Promise<number> {
+  const { data, error } = await supabaseAdmin.rpc('photo_child_nos_tidy', { p_org_id: null });
+  if (error) throw error;
+  return typeof data === 'number' ? data : 0;
 }
 
 /** Part 2. Returns how many refusal rows went. */

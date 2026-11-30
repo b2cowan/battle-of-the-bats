@@ -859,6 +859,22 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   - *The policy words:* **L1** the upcoming Privacy Policy §5 and §9 and the Data Terms change before they are served, as
     /legal worded them (the sentence the club confirmed for a written request; "if they gave one" for the email; "or the club
     says that player isn't in it" beside a family's yes again). Registry sha and notice key moved together.
+- [x] **Stage 3 item 4h (a written No for a child whose only roster place was removed) — 5 asks, RULED 2026-11-30: all as
+  recommended** (owner: "i agree with your recommendations"). Drawn 2026-11-30 at the build prompt's gate, read by /design (ten
+  fixes) and /legal (one MUST-FIX, five SHOULD, one owner question = N4) and corrected before the owner saw it. Page:
+  [CLUB_WEBSITE_STAGE3_4H_DRAWINGS.html](CLUB_WEBSITE_STAGE3_4H_DRAWINGS.html), https://claude.ai/artifact/Tuc1gkNZJuk2rtTmEJuEub
+  (tab 6). All A:
+  - **N1** the written-No search also finds a child a photo still counts after their roster place was removed (named from the
+    club's record of the child, "(removed from the roster)"); a child in no photo isn't listed, and the no-match line says why.
+  - **N2** a No recorded for such a child is kept on the child's own record and covers only the photos still counting them
+    through a removed place; it is never read as a season's answer (a new team place starts blank) and has no on-screen withdrawal.
+  - **N3** found while drawing: today a club-recorded No on a call-up's place is deleted when the coach removes the call-up (a
+    tryout place's answers already survive on the tryout). Ruled: the No moves onto the child's record as the place goes;
+    nothing changes for the coach (B, a refusal on the coach's Remove, was rejected).
+  - **N4** a No kept on the child is deleted with the last photo it covers, or with the child's record or the club.
+  - **L1** the upcoming Privacy Policy 2027-01-11 changes in place before it is served, as /legal worded it: the answer-keeping
+    sentence gains the child-record exception (deleted with the last of those photos), and "record … a written request" is
+    narrowed to "for a player on one of its teams or counted in one of its photos". Registry sha and notice key move together.
 
 ## Progress
 
@@ -2439,6 +2455,38 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   `clearsLast`); a held photo's Put it on the team page / Choose it again only reddens the foot line, which stays after an
   untick (`PhotoWindow` `error` is not cleared). Call 1: a replaced team photo reads "the club took it down" (`photo_place`
   records it as the club's take-down).
+
+- 2026-11-30 — **Item 4h drawn and ruled (all five A, §7); not built.** Drawing
+  [CLUB_WEBSITE_STAGE3_4H_DRAWINGS.html](CLUB_WEBSITE_STAGE3_4H_DRAWINGS.html) (generator `.probe/club-website-4h/`, reads the
+  3F-2 page's CSS and script, never edits it). **Found from the code:** only two actions delete a roster place, both a coach's
+  (removing a call-up with no games; undoing a tryout acceptance with nothing attached, whose guard list doesn't include photo
+  subjects or answers); `photo_answers.roster_player_id` cascades, so a call-up's club-recorded No is lost with the place
+  (tryout places are safe through 559's move to the registration) and the untick warning then says "no answer on file";
+  every step of the written No (search, read, record, `photo_record_written_no`, `childrenWhoSaidNo`) starts from roster
+  places. The nameless pre-572 line is dev-only (559 is pending on production, so no photo exists there before 572). /legal
+  read: Privacy 2027-01-11 :382-384 says answers are deleted with their place, which N2/N3 break (L1). Build steps: the build
+  prompt's item 4h.
+
+- 2026-11-30 — **Item 4h built on dev (Session 4h); commit and walk owed.** **Mig 576** (applied to dev; `MANUAL_PROD_STEPS.json`
+  after 573): `photo_answers.child_id` (FK `org_children` CASCADE) as a fourth subject, only a club No; a BEFORE DELETE trigger on
+  `rep_roster_players` copies a removed place's club No onto the child while a photo still counts them (not a tryout place, not
+  when the team, season, child or club goes in the same statement) and re-points every placement the place's Nos took down;
+  `photo_record_written_no` no longer returns early without places; `photo_child_nos_tidy` (N4) run by the nightly clear-out and
+  the club's Delete; `org_children_join` carries the rows. **Reads and words:** the search finds a child through a photo's
+  subjects (named from `org_children`, "(removed from the roster)"), level 2 lists those photos by team and season, the
+  placeless player line, tick line and opened-again line as drawn, the hold caption "Said no · No longer on the roster"; one
+  undrawn line for a child with places AND removed-place photos (`writtenNoTickSmallBoth`, found by /review, read by /legal and
+  /marketing). **L1:** Privacy 2027-01-11 §5/§9 changed in place; registry sha and notice key moved together. **Checks:**
+  `club-photos-fixture.sql` 32/32 on dev (steps 24–28 new, 22 updated), `club-photos-guard` (a 4h block), the sweep test, the
+  child-join guard; child-join-split 12/12, child-match-rejections 4/4, child-health 12/12; `org-children-fixture` fails on dev
+  DATA (the club it picks holds 11 child records with nothing attached before it writes anything; not this change); typecheck
+  clean for this diff; `verify:changed` 20,543 pass, 2 failing in other sessions' files. **/review** (high-risk, four lenses):
+  no Critical or High; applied: the search no longer caps on every child the club has, a team/season deletion copies nothing,
+  every take-down named by the place's Nos is re-pointed, an account mid-deletion is not pointed at, the child row is held
+  (KEY SHARE) while a written No names it, the both-kinds tick line. **/legal** §17: no MUST-FIX; one owner question (§5 lets
+  owners and admins record a written request "for a player on one of its teams", but only rep rosters have a door: narrow to
+  rep teams, or accept that a house-league parent answers on Your sign-up). **/marketing:** no change. **/docs:** the written-No
+  article and the holding definitions updated. **Not done:** the walk; nothing tried in a browser; the layout check.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

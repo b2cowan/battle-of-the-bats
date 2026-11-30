@@ -8,6 +8,11 @@
  * and how many photos count them), and the record — who gave it, their email if any, the date, and the tick. One No covers
  * every team and season (B2 A); there is no Yes here (B3 A). A player whose every place is already No opens on the record,
  * with no form and no foot. Nothing is emailed to anyone.
+ *
+ * Item 4h (the 4h drawing's tabs 3–4, ruled 2026-11-30 N1–N4 A): the search also finds a child a photo still counts after their
+ * roster place was removed ("(removed from the roster)"), and level 2 lists those photos by team and season. For such a child
+ * the No goes on their own record, covers only those photos and is never a season's answer, so the tick's small line and the
+ * opened-again line say so.
  */
 import { useEffect, useState } from 'react';
 import KitDialog, { DialogCancel } from '../KitDialog';
@@ -18,12 +23,12 @@ import SearchField from '@/components/shared/SearchField';
 import { tournamentToday } from '@/lib/timezone';
 import { CLUB_PHOTO_WORDS as W, clubAnswerHowText, photoWrittenNoTick } from '@/lib/club-photo-words';
 import type { WrittenNoMatch } from '@/lib/club-photo-answers';
-import type { ClubWrittenNoPlace } from '@/lib/club-photos-club';
+import type { ClubWrittenNoPlace, ClubWrittenNoRemoved } from '@/lib/club-photos-club';
 import { day, photosApi, postJson } from './club-photos-client';
 import WrittenFromFields, { writtenError } from './WrittenFromFields';
 import css from './ClubPhotos.module.css';
 
-type PlayerRead = { childId: string; name: string; first: string; places: ClubWrittenNoPlace[]; club: string };
+type PlayerRead = { childId: string; name: string; first: string; places: ClubWrittenNoPlace[]; removed: ClubWrittenNoRemoved[]; club: string };
 
 /** A season's line in the search: team and year, "(left the team)" when marked so. Two shown, then "and N more". */
 const SEASONS_SHOWN = 2;
@@ -32,6 +37,26 @@ const SEASONS_SHOWN = 2;
 function onFileLine(p: ClubWrittenNoPlace): string {
   if (p.answer === null) return W.writtenNoOnFile(null, null);
   return W.writtenNoOnFile(p.answer, p.how.kind === 'tryout_form' ? W.writtenNoFromTryout : W.writtenNoFromWritten);
+}
+
+/** A removed place's line (4h): "Removed from the roster, so no answer on file", or the No that covers it. */
+function removedLine(g: ClubWrittenNoRemoved): string {
+  if (g.answer === null) return W.writtenNoRemovedNoAnswer;
+  return W.writtenNoOnFile('no', g.history[0]?.how.kind === 'tryout_form' ? W.writtenNoFromTryout : W.writtenNoFromWritten);
+}
+
+/** A season's answer history, newest first (the record window's style). */
+function History({ list }: { list: ClubWrittenNoPlace['history'] }) {
+  return (
+    <ul className={css.historyList}>
+      {list.map((h, i) => (
+        <li key={i} data-earlier={i > 0 || undefined}>
+          <b>{i === 0 ? (h.answer === 'yes' ? W.bandYes : W.bandNo) : `${W.earlier}: ${h.answer === 'yes' ? W.bandYes : W.bandNo}`}</b>
+          <span>{W.rowCaption(day(h.on), clubAnswerHowText(h.how))}</span>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export default function WrittenNoWindow({ orgSlug, openOnPlace, onClose, onRecorded }: {
@@ -103,7 +128,7 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, onClose, onRecor
                   caption={(
                     <>
                       {m.seasons.slice(0, SEASONS_SHOWN).map((s, i) => (
-                        <span key={i} className={css.captionLine}>{W.writtenNoSeasonLine(s.team, s.year, s.left)}</span>
+                        <span key={i} className={css.captionLine}>{W.writtenNoSeasonLine(s.team, s.year, s.mark)}</span>
                       ))}
                       {m.seasons.length > SEASONS_SHOWN && <span className={css.captionLine}>{W.writtenNoMoreSeasons(m.seasons.length - SEASONS_SHOWN)}</span>}
                     </>
@@ -116,10 +141,14 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, onClose, onRecor
     );
   }
 
+  // A child with no roster place left (4h) is named by the roster their photo's place was on; the newest season's first.
+  const placeless = !!player && player.places.length === 0;
   const picked = player && (
-    <span className={css.pickWords}><span className={css.pickTitle}>{player.name}</span><span className={css.pickLine}>{W.writtenNoTeams(player.places.length, player.club)}</span></span>
+    <span className={css.pickWords}><span className={css.pickTitle}>{player.name}</span><span className={css.pickLine}>
+      {placeless && player.removed.length > 0 ? W.writtenNoRemovedFrom(player.removed[0].team) : W.writtenNoTeams(player.places.length, player.club)}
+    </span></span>
   );
-  const open = player?.places.filter(p => p.answer !== 'no') ?? [];
+  const open = player ? [...player.places.filter(p => p.answer !== 'no'), ...player.removed.filter(g => g.answer === null)] : [];
   const allNo = !!player && open.length === 0;
   const missing: string[] = [];
   if (!name.trim()) missing.push(W.missingName);
@@ -166,17 +195,16 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, onClose, onRecor
               {player.places.map(p => (
                 <div key={p.id}>
                   <span className={ck.label}>{W.teamSeason(p.team, p.year)}</span>
-                  <ul className={css.historyList}>
-                    {p.history.map((h, i) => (
-                      <li key={i} data-earlier={i > 0 || undefined}>
-                        <b>{i === 0 ? (h.answer === 'yes' ? W.bandYes : W.bandNo) : `${W.earlier}: ${h.answer === 'yes' ? W.bandYes : W.bandNo}`}</b>
-                        <span>{W.rowCaption(day(h.on), clubAnswerHowText(h.how))}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <History list={p.history} />
                 </div>
               ))}
-              <p className={ck.hint}>{W.writtenNoAllNo}</p>
+              {player.removed.map(g => (
+                <div key={g.key}>
+                  <span className={ck.label}>{W.writtenNoSeasonLine(g.team, g.year, 'removed')}</span>
+                  <History list={g.history} />
+                </div>
+              ))}
+              <p className={ck.hint}>{placeless ? W.writtenNoAllNoChild(player.first) : W.writtenNoAllNo}</p>
             </>
           ) : (
             <>
@@ -188,6 +216,14 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, onClose, onRecor
                     <span>{onFileLine(p)}</span>
                     <span>{W.writtenNoPhotos(p.photos, p.onSite)}</span>
                     {p.clearsLast && p.photos > p.onSite && <span>{W.writtenNoStays(p.photos - p.onSite, day(p.clearsLast))}</span>}
+                  </li>
+                ))}
+                {player.removed.map(g => (
+                  <li key={g.key}>
+                    <b>{W.teamSeason(g.team, g.year)}</b>
+                    <span>{removedLine(g)}</span>
+                    <span>{W.writtenNoPhotos(g.photos, g.onSite)}</span>
+                    {g.clearsLast && g.photos > g.onSite && <span>{W.writtenNoStays(g.photos - g.onSite, day(g.clearsLast))}</span>}
                   </li>
                 ))}
               </ul>
@@ -202,7 +238,8 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, onClose, onRecor
                 <input type="checkbox" checked={tick} onChange={e => setTick(e.target.checked)} />
                 <span>
                   <span>{photoWrittenNoTick(player.first)}</span>
-                  <span className={ck.hint}>{W.writtenNoTickSmall}</span>
+                  <span className={ck.hint}>{placeless ? W.writtenNoTickSmallChild(player.first)
+                    : player.removed.some(g => g.answer === null) ? W.writtenNoTickSmallBoth(player.first) : W.writtenNoTickSmall}</span>
                 </span>
               </label>
               {error && <Callout tone="bad" role="alert">{error}</Callout>}

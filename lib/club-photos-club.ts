@@ -8,7 +8,7 @@ import {
 import { clubPublicContact } from './club-email-context';
 import {
   answersNaming, noAnswerCounts, photoPlacesById, photoSeasonKey, rosterPhotoAnswers, teamPhotoAnswers, writtenNoPlaces, childrenWhoSaidNo,
-  type RosterPhotoAnswer, type WrittenNoPlace,
+  type RosterPhotoAnswer, type WrittenNoPlace, type WrittenNoRemoved,
 } from './club-photo-answers';
 import { resolveFrom } from './club-photos-coach';
 import { staffDeadline } from './club-photo-staff-clock';
@@ -451,11 +451,12 @@ export type ClubPhotoStatus =
 /**
  * One player holding a chosen photo back (3F-2 tab 4). `why`: 'said_no', 'no_answer', 'gone' (the roster place was deleted;
  * named from the child the photo kept, mig 572) or 'left_team' (that, with no child kept: no name, never unticked here).
- * `left`: the player was marked as having left the team (their answer still counts). `subjectId` is what the untick sends;
+ * `left`: the player was marked as having left the team (their answer still counts). `removed`: 'said_no' for a player whose
+ * roster place was deleted (4h tab 3: "Said no · No longer on the roster"). `subjectId` is what the untick sends;
  * null for the nameless line. Names reach owners, admins and the News and Photos holder only (Q5); never a coach.
  */
 export interface ClubPhotoHold {
-  subjectId: string | null; name: string; first: string; left: boolean;
+  subjectId: string | null; name: string; first: string; left: boolean; removed: boolean;
   why: 'no_answer' | 'said_no' | 'gone' | 'left_team';
 }
 
@@ -490,16 +491,16 @@ const chooseAgainOpen = (state: PhotoRow['state'], pl: PlacementRow | undefined)
  * so only an untick clears them; one with no child kept (deleted
  * before 572, or the child deleted since) is the nameless line, and holds the photo for good.
  */
-async function holdsOf(orgId: string, photoId: string): Promise<{ counted: number; holds: ClubPhotoHold[] }> {
+async function holdsOf(orgId: string, photo: Pick<PhotoRow, 'id' | 'team_id' | 'program_year_id'>): Promise<{ counted: number; holds: ClubPhotoHold[] }> {
   const { data, error } = await supabaseAdmin.from('photo_subjects').select('id, roster_player_id, child_id')
-    .eq('photo_id', photoId).eq('org_id', orgId).is('unticked_at', null);
+    .eq('photo_id', photo.id).eq('org_id', orgId).is('unticked_at', null);
   if (error) throw error;
   const subjects = (data ?? []) as Array<{ id: string; roster_player_id: string | null; child_id: string | null }>;
   const subjectOfPlace = new Map(subjects.filter(s => s.roster_player_id).map(s => [s.roster_player_id!, s.id]));
   const places = await photoPlacesById(orgId, [...subjectOfPlace.keys()]);
   const answers = await rosterPhotoAnswers(orgId, places);
   const holds: ClubPhotoHold[] = answers.filter(a => a.answer !== 'yes').map(a => ({
-    subjectId: subjectOfPlace.get(a.id) ?? null, name: a.name, first: a.first, left: a.left,
+    subjectId: subjectOfPlace.get(a.id) ?? null, name: a.name, first: a.first, left: a.left, removed: false,
     why: a.answer === 'no' ? 'said_no' as const : 'no_answer' as const,
   }));
   // A subject whose place is gone (or not this club's any more): named from its kept child where there is one.
@@ -517,12 +518,15 @@ async function holdsOf(orgId: string, photoId: string): Promise<{ counted: numbe
       });
     }
   }
-  const saidNo = await childrenWhoSaidNo(orgId, [...children.keys()]);
+  // 4h tab 4: a No kept on the child's own record, on a place they still have, or on their tryout for this photo's season.
+  const saidNo = photo.team_id && photo.program_year_id
+    ? await childrenWhoSaidNo(orgId, [...children.keys()], { teamId: photo.team_id, programYearId: photo.program_year_id })
+    : new Set<string>();
   for (const s of gone) {
     const child = s.child_id ? children.get(s.child_id) : undefined;
-    if (!child) holds.push({ subjectId: null, name: '', first: '', left: false, why: 'left_team' });
-    else if (saidNo.has(s.child_id!)) holds.push({ subjectId: s.id, name: child.name, first: child.first, left: false, why: 'said_no' });
-    else holds.push({ subjectId: s.id, name: child.name, first: child.first, left: false, why: 'gone' });
+    if (!child) holds.push({ subjectId: null, name: '', first: '', left: false, removed: true, why: 'left_team' });
+    else if (saidNo.has(s.child_id!)) holds.push({ subjectId: s.id, name: child.name, first: child.first, left: false, removed: true, why: 'said_no' });
+    else holds.push({ subjectId: s.id, name: child.name, first: child.first, left: false, removed: true, why: 'gone' });
   }
   // Named first, alphabetically; the nameless line last.
   holds.sort((a, b) => (a.name === '' ? 1 : b.name === '' ? -1 : a.name.localeCompare(b.name, 'en-CA', { sensitivity: 'base' })));
@@ -569,7 +573,7 @@ export async function clubPhotoDetail(orgId: string, photoId: string): Promise<C
   const current = chooseAgain || place ? await onAPageNow(orgId, photo) : false;
   // A held photo's window names who holds it; one that can go (back) on the site says it waits while anyone in it isn't Yes.
   const asked = !!photo.team_id && (status.kind === 'held' || (current && (chooseAgain || place)));
-  const held = asked ? await holdsOf(orgId, photoId) : null;
+  const held = asked ? await holdsOf(orgId, photo) : null;
   const holds = held?.holds ?? [];
   const nobody = held?.counted === 0;
   const offered = current && !nobody; // a page can draw it, and someone is counted
@@ -612,13 +616,19 @@ export async function untickClubPhoto(orgId: string, photoId: string, subjectIds
 /** A written No's step 2 (3F-2 tab 3): each of the child's places with how many photos count them, and how many are on the
  *  site now; for photos not on the site, the last day one clears (B4 A: they keep their 12 months). Owners and admins only. */
 export interface ClubWrittenNoPlace extends WrittenNoPlace { photos: number; onSite: number; clearsLast: string | null }
-export async function clubWrittenNoPlayer(orgId: string, childId: string): Promise<{ name: string; first: string; places: ClubWrittenNoPlace[] } | null> {
+/** 4h tab 3: a team and season a photo still counts the child in after their place there was removed. None of these photos
+ *  shows (a removed subject holds it); one still placed on a page comes down with the No and clears 90 days later (566, 573). */
+export interface ClubWrittenNoRemoved extends WrittenNoRemoved { photos: number; onSite: number; clearsLast: string | null }
+export async function clubWrittenNoPlayer(orgId: string, childId: string): Promise<{
+  name: string; first: string; places: ClubWrittenNoPlace[]; removed: ClubWrittenNoRemoved[];
+} | null> {
   const child = await writtenNoPlaces(orgId, childId);
   if (!child) return null;
+  const removedIds = child.removed.flatMap(g => g.photoIds);
   const subjects = await fetchAllIn<{ photo_id: string; roster_player_id: string }>(child.places.map(p => p.id),
     (ids, from, to) => supabaseAdmin.from('photo_subjects').select('photo_id, roster_player_id').eq('org_id', orgId)
       .in('roster_player_id', ids).is('unticked_at', null).order('id').range(from, to));
-  const photoIds = [...new Set(subjects.map(s => s.photo_id))];
+  const photoIds = [...new Set([...subjects.map(s => s.photo_id), ...removedIds])];
   const photos = photoIds.length
     ? await fetchAllIn<{ id: string; state: PhotoRow['state']; clear_after: string }>(photoIds, (ids, from, to) =>
       supabaseAdmin.from('photos').select('id, state, clear_after').eq('org_id', orgId).in('id', ids).neq('state', 'removed').order('id').range(from, to))
@@ -630,8 +640,19 @@ export async function clubWrittenNoPlayer(orgId: string, childId: string): Promi
     return p.state === 'kept' && pl && isLive(pl) ? [{ photoId: p.id, place: pl.place }] : [];
   });
   const showing = await photosShowingNow(orgId, live);
+  // A placed photo the No takes down clears 90 days from the day it's recorded (photo_placements_clock, mig 573).
+  const ninetyDays = clearsOn(new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString());
   return {
     name: child.name, first: child.first,
+    removed: child.removed.map(g => {
+      const ids = g.photoIds.filter(id => kept.has(id));
+      const off = ids.filter(id => !showing.has(id));
+      const last = off.map(id => {
+        const pl = placements.get(id);
+        return g.answer === null && pl && isLive(pl) ? ninetyDays : clearsOn(kept.get(id)!.clear_after);
+      }).sort().pop();
+      return { ...g, photos: ids.length, onSite: ids.length - off.length, clearsLast: last ?? null };
+    }),
     places: child.places.map(place => {
       const ids = [...new Set(subjects.filter(s => s.roster_player_id === place.id).map(s => s.photo_id))].filter(id => kept.has(id));
       const off = ids.filter(id => !showing.has(id));
@@ -713,6 +734,9 @@ export async function deleteClubPhoto(orgId: string, photoId: string, userId: st
     .eq('org_id', orgId).eq('id', photoId).neq('state', 'removed').select('id');
   if (error) throw error;
   if (!data || data.length === 0) return false;
+  // N4 (4h): a No kept on a child's own record goes with the last photo it covers.
+  const { error: tidyError } = await supabaseAdmin.rpc('photo_child_nos_tidy', { p_org_id: orgId });
+  if (tidyError) console.error('[club-photos-club] a deleted photo’s child-record No could not be tidied (the clear-out retries):', tidyError.message);
   const { error: settleError } = await supabaseAdmin.from('photo_staff_requests').update({ club_settled_at: now, club_settled_by: userId })
     .eq('org_id', orgId).eq('photo_id', photoId).is('club_settled_at', null).not('taken_off_at', 'is', null);
   if (settleError) console.error('[club-photos-club] a deleted photo\'s staff request could not be settled:', settleError.message);

@@ -421,6 +421,10 @@ band on a phone, the banner field and its chooser).
    switch goes on.** The written No finds children by their roster places, so this child can't be found, though the upcoming
    Privacy Policy says an owner or admin can record one; their photos are held, but someone may untick them. Draw it, then
    build it.
+   > **2026-11-30: drawn and ruled, all five A** (plan §7; drawing
+   > [CLUB_WEBSITE_STAGE3_4H_DRAWINGS.html](CLUB_WEBSITE_STAGE3_4H_DRAWINGS.html), its tab 5 is the build table). **Not built.**
+   > Session 4h below.
+
 5. **The close:** `/simplify`, `/review`, `/legal` (the built words against the frozen versions), `/docs` (the four new
    articles: photos on your club's site, sending photos to your club, recording a family's written answer, taking a
    photo down; the site editor's banner entry), `/marketing` (one pass over the shipped words), `/design` against the
@@ -524,6 +528,46 @@ in a browser yet. `CLUB_PHOTOS_ENABLED` is on in dev's `.env.local`.
 > "1A · 2A · 3A · 4A"; **mig 573** on dev. **Step 8 done 2026-11-30** (dev restarted; walk Owner QA Ledger §601). Owed: the
 > walk's pass and its two calls, step 9, and item 4h before the switch.
 
+## Session 4h — build the ruled written No for a child no roster lists
+
+Paste into a fresh chat: *"Read and follow docs/projects/active/CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md — Session 4h"*.
+
+**Read first:** plan §7's 4h entry and the 2026-11-30 4h Progress entry; the drawing's tabs 3–5 (the spec, built from the
+shipped 3F-2 windows); mig 573's `photo_record_written_no` and 559's `photo_answers` + its trigger; `lib/club-photo-answers.ts`
+(`searchWrittenNoPlayers`, `childPlaceRows`, `recordWrittenNo`, `childrenWhoSaidNo`); `clubWrittenNoPlayer` and `holdsOf` in
+`lib/club-photos-club.ts`; `WrittenNoWindow.tsx`; the sweep `lib/club-photos-sweep.ts`; `org_children_join` (572's body).
+Delegate the broad reading; open the lines a conclusion turns on yourself.
+
+1. **Migration, next free number, dev only:** `photo_answers.child_id` → `org_children` ON DELETE CASCADE as a fourth subject
+   (`photo_answers_one_subject` one of four); a child row is club-recorded, written, and only ever `no` (N2). A BEFORE DELETE
+   trigger on `rep_roster_players` copies a place's latest club No onto a child row when the child is counted in a photo
+   through that place, before the cascade (N3; a tryout place copies nothing, its answers already live on the tryout).
+   `photo_record_written_no` redefined: no early return without places; removed-place photos are taken down naming the child
+   row; same lock order as 573. `org_children_join` gains one step (child rows follow the kept child), as 572 did. Header: what
+   it changes, needs 559–573, re-runnable. Data dictionary + dev snapshots (this change's rows only), `MANUAL_PROD_STEPS.json`
+   after 573.
+2. **Reads and words:** the search also finds a child through photo subjects with a child and no place, not unticked (N1), named
+   from `org_children`, line "{team}, {year} season (removed from the roster)"; level 2 counts those photos by child; the
+   player line "Removed from the {team} roster" when no place remains; the tick's small line, the hint, the no-match line, the
+   opened-again line and a new two-item hold caption "Said no · No longer on the roster" as drawn (tab 3); `childrenWhoSaidNo`
+   reads child rows and a removed place's tryout No (tab 4). Words through `/marketing` before the walk.
+3. **N4, deleting it:** the clear-out and the club's photo Delete remove a child row once no photo subject with that child and
+   no place remains.
+4. **L1, the policy:** Privacy 2027-01-11 changed in place as plan §7 L1 words it (the answer-keeping exception; "for a player
+   on one of its teams or counted in one of its photos"); registry sha and notice key move together; Data Terms unchanged.
+5. **Checks:** `club-photos-guard` (a No for a child with no place takes down and holds; a removed call-up's No survives and
+   still holds; a child row never answers a new season; owners and admins only; N4's deletion), the SQL fixture on dev, the
+   four child-join fixtures, `npm run verify:changed`, typecheck with `NODE_OPTIONS=--max-old-space-size=8192`. Then
+   `/review`, `/legal` on the built words, `/docs` (the written-No article), and a walk (Owner QA Ledger, exact logins).
+6. **Records and commit:** plan Progress, this note, the board line. Commit only at the owner's word, through a private index.
+
+> **2026-11-30: steps 1–5 built on dev except the walk** (plan Progress, "Item 4h built"): mig 576 on dev, fixture 32/32,
+> /review, /legal §17 (one owner question: house-league written requests under §5), /marketing, /docs done. **Owed:** the owner's
+> word to commit (with the 4h drawing session's records and `CLUB_WEBSITE_STAGE3_4H_DRAWINGS.html`, still uncommitted), then the
+> walk: Owner QA Ledger, exact logins, a checkable Artifact, on the Marten Lake walk club (`.probe/club-photos-3f/setup.cjs`;
+> its Quinn Reed call-up removal is the "removed, in a photo" case; N3 needs an owner-recorded No on a call-up, then the coach's
+> Remove).
+
 ## Session 3F schedule — the clear-out runs every night (shared automation: only on the owner's word in THAT session)
 
 Paste into a fresh chat: *"Read and follow docs/projects/active/CLUB_WEBSITE_STAGE3_BUILD_PROMPT.md — Session 3F schedule"*.
@@ -581,7 +625,8 @@ counts-only audit entry. **No schedule exists, so nothing clears.**
 3. The code, with the photo switch off.
 4. The location fix's one-time pass (`scripts/resave-org-images.mjs --prod --write`), with the owner's yes.
 5. **Mig 573 goes to production after 572 and before 571's schedule is created** (without it the clear-out can delete a
-   photo the night a family says No). **Item 4h is built before the switch** (owner 2026-11-30). The switch on, **only when both hold**: the new versions are current (step 1; from their own day, zero days) and the
+   photo the night a family says No). **Item 4h is built before the switch** (owner 2026-11-30); its **mig 576** goes to
+   production after 573 and before the promote that carries 4h's code. The switch on, **only when both hold**: the new versions are current (step 1; from their own day, zero days) and the
    clear-out schedule exists (step 2; 3A's finding: the 90-day promise can fall due 90 days after the first No, and nothing
    clears until it runs). ⚠ The notice email says clubs can use team photos from the versions' date: finish steps 1–5 that
    same day, setting `CLUB_PHOTOS_ENABLED` and adding its line to `amplify.yml` (`lib/club-photos-switch.ts`).

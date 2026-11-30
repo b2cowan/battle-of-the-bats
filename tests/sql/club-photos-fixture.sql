@@ -38,6 +38,13 @@
 --  22. a No the club records reaches a removed roster place (573, 2A): the written No for a child, and a No on a re-added
 --      place of the same team and season;
 --  23. a re-pointed roster place takes its photos' child with it (573).
+--  24. a written No for a child whose only roster place was removed (mig 576, 4h N1/N2): recorded on the child, the photo comes
+--      down naming it; a Yes on the removed place is not kept; a child in no photo has nothing to record; a second No adds nothing.
+--  25. a removed call-up’s No moves onto the child (576, N3): copied with who, when and the writing; the photo's take-down
+--      names the copy; the photo still holds.
+--  26. a No kept on the child never answers a new season, and is only ever the club's No (576, N2).
+--  27. a child join carries the No kept on the absorbed child (576).
+--  28. a No kept on the child goes with the last photo it covers (576, N4).
 do $fixture$
 declare
   v_org uuid; v_team uuid; y1 uuid; y2 uuid; v_child uuid; c_b uuid; c_c uuid; c_d uuid; v_user uuid;
@@ -47,6 +54,7 @@ declare
   v_t2 uuid; s1 uuid; s2 uuid; c_e uuid; c_f uuid; c_g uuid; e1 uuid; e2 uuid; f1 uuid; g1 uuid; q1 uuid; q2 uuid; q3 uuid;
   v_j jsonb; v_pl2 uuid; v_sg uuid; v_sf uuid;
   v_t3 uuid; s3 uuid; s4 uuid; c_h uuid; c_i uuid; h1 uuid; i1 uuid; i2 uuid; z1 uuid; z2 uuid; z3 uuid; z4 uuid; z5 uuid;
+  c_m uuid; c_n uuid; c_x uuid; m1 uuid; m2 uuid; n1 uuid; z6 uuid; z7 uuid; a_m uuid; v_kept uuid;
   W constant text := 'Photos that include {child}, for the {season}';
 begin
   insert into organizations(name, slug, plan_id) values ('CHECK photos', 'check-photos-' || substr(md5(random()::text), 1, 10), 'club')
@@ -602,8 +610,9 @@ begin
   if not exists (select 1 from photo_placements where photo_id = z5 and taken_down_source = 'answer' and taken_down_answer_id is not null) then
     raise exception 'CLUB PHOTOS FIXTURE FAIL 22: the written No left a removed place''s photo on its page';
   end if;
-  -- Every place was already No (nothing new written), and the photo still came down and was counted.
-  if jsonb_array_length(v_j -> 'answer_ids') <> 0 or (v_j ->> 'took_down')::int < 1 then
+  -- Every place was already No (no place row written); the removed places' photos came down naming the No written on the
+  -- child's own record (576), and were counted.
+  if jsonb_array_length(v_j -> 'answer_ids') <> 1 or v_j ->> 'child_no' is null or (v_j ->> 'took_down')::int < 1 then
     raise exception 'CLUB PHOTOS FIXTURE FAIL 22: the take-down was not counted (%)', v_j;
   end if;
   v_ok := v_ok + 1;
@@ -613,6 +622,149 @@ begin
   update rep_roster_players set child_id = c_b where id = h1;
   if exists (select 1 from photo_subjects where roster_player_id = h1 and child_id is distinct from c_b) then
     raise exception 'CLUB PHOTOS FIXTURE FAIL 23: a re-pointed place left its photos naming the old child';
+  end if;
+  v_ok := v_ok + 1;
+
+  -- 24. a written No for a child whose only roster place was removed (4h N1/N2)
+  update photo_placements set taken_down_at = now() - interval '1 hour', taken_down_source = 'club'
+    where team_id = v_t3 and program_year_id = s3 and taken_down_at is null and taken_off_at is null;
+  insert into org_children (org_id, first_name) values (v_org, 'CHECK child N') returning id into c_n;
+  insert into rep_roster_players (program_year_id, team_id, org_id, player_first_name, child_id, status)
+    values (s3, v_t3, v_org, 'N', c_n, 'callup') returning id into n1;
+  insert into photo_answers (org_id, roster_player_id, answer, words_version, words_shown, recorded_by_kind, recorded_by_user_id,
+    written_guardian_name, written_on) values (v_org, n1, 'yes', '2026-11-27', W, 'club', v_user, 'G N', current_date);
+  z6 := gen_random_uuid();
+  insert into photos (id, org_id, team_id, program_year_id, sender_tick_at, sender_tick_version, storage_path, width, height, state, decided_at)
+    values (z6, v_org, v_t3, s3, now(), '2026-11-27', v_org || '/' || z6 || '.jpg', 1600, 1200, 'kept', now());
+  insert into photo_subjects (photo_id, roster_player_id) values (z6, n1);
+  if photo_place(v_org, z6, v_user) is distinct from 'placed' then raise exception 'CLUB PHOTOS FIXTURE FAIL 24: did not place'; end if;
+  delete from rep_roster_players where id = n1;
+  if exists (select 1 from photo_answers where child_id = c_n) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 24: a Yes on a removed place was kept on the child';
+  end if;
+  if photo_may_show(z6) then raise exception 'CLUB PHOTOS FIXTURE FAIL 24: a removed subject stopped holding'; end if;
+  v_j := photo_record_written_no(v_org, c_n, v_user, 'G N', 'n@example.invalid', current_date, 'written-no 2026-11-30', 'I have it in writing.');
+  if v_j is null or (v_j ->> 'places')::int <> 0 or v_j ->> 'child_no' is null or (v_j ->> 'took_down')::int <> 1 then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 24: a child with no place could not have a written No (%)', v_j;
+  end if;
+  if not exists (select 1 from photo_answers where id = (v_j ->> 'child_no')::uuid and child_id = c_n and answer = 'no'
+                   and recorded_by_kind = 'club' and written_guardian_name = 'G N' and guardian_email = 'n@example.invalid') then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 24: the No was not kept on the child with the writing';
+  end if;
+  if not exists (select 1 from photo_placements where photo_id = z6 and taken_down_source = 'answer'
+                   and taken_down_answer_id = (v_j ->> 'child_no')::uuid) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 24: the photo did not come down naming the No on the child';
+  end if;
+  if (select clear_after from photos where id = z6) not between now() + interval '89 days' and now() + interval '91 days' then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 24: the photo did not get its 90 days';
+  end if;
+  v_kept := (v_j ->> 'child_no')::uuid;
+  v_j := photo_record_written_no(v_org, c_n, v_user, 'G N', null, current_date, 'written-no 2026-11-30', 'I have it in writing.');
+  if jsonb_array_length(v_j -> 'answer_ids') <> 0 or (v_j ->> 'child_no')::uuid is distinct from v_kept then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 24: a second No wrote another (%)', v_j;
+  end if;
+  insert into org_children (org_id, first_name) values (v_org, 'CHECK child X') returning id into c_x;
+  if photo_record_written_no(v_org, c_x, v_user, 'G X', null, current_date, 'written-no 2026-11-30', 'x') is not null then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 24: a child in no photo and on no roster had a No recorded';
+  end if;
+  v_ok := v_ok + 1;
+
+  -- 25. a removed call-up's No moves onto the child (N3)
+  insert into org_children (org_id, first_name) values (v_org, 'CHECK child M') returning id into c_m;
+  insert into rep_roster_players (program_year_id, team_id, org_id, player_first_name, child_id, status)
+    values (s3, v_t3, v_org, 'M', c_m, 'callup') returning id into m1;
+  insert into photo_answers (org_id, roster_player_id, answer, words_version, words_shown, recorded_by_kind, recorded_by_user_id,
+    written_guardian_name, written_on) values (v_org, m1, 'yes', '2026-11-27', W, 'club', v_user, 'G M', current_date);
+  z7 := gen_random_uuid();
+  insert into photos (id, org_id, team_id, program_year_id, sender_tick_at, sender_tick_version, storage_path, width, height, state, decided_at)
+    values (z7, v_org, v_t3, s3, now(), '2026-11-27', v_org || '/' || z7 || '.jpg', 1600, 1200, 'kept', now());
+  insert into photo_subjects (photo_id, roster_player_id) values (z7, m1);
+  if photo_place(v_org, z7, v_user) is distinct from 'placed' then raise exception 'CLUB PHOTOS FIXTURE FAIL 25: did not place'; end if;
+  insert into photo_answers (org_id, roster_player_id, answer, words_version, words_shown, recorded_by_kind, recorded_by_user_id,
+    written_guardian_name, written_on, guardian_email)
+    values (v_org, m1, 'no', '2026-11-27', W, 'club', v_user, 'G M', current_date - 3, 'm@example.invalid') returning id into a_m;
+  delete from rep_roster_players where id = m1;
+  if not exists (select 1 from photo_answers k
+                  where k.child_id = c_m and k.answer = 'no' and k.recorded_by_kind = 'club'
+                    and k.written_guardian_name = 'G M' and k.written_on = current_date - 3
+                    and k.guardian_email = 'm@example.invalid' and k.words_shown = W
+                    and k.recorded_by_user_id is not distinct from v_user) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 25: the No went with the call-up';
+  end if;
+  if exists (select 1 from photo_answers where id = a_m) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 25: the place''s own No outlived the place';
+  end if;
+  if not exists (select 1 from photo_placements pl join photo_answers k on k.id = pl.taken_down_answer_id
+                  where pl.photo_id = z7 and k.child_id = c_m) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 25: the take-down no longer names the No';
+  end if;
+  if photo_may_show(z7) then raise exception 'CLUB PHOTOS FIXTURE FAIL 25: the photo stopped holding'; end if;
+  begin
+    update photo_placements set taken_down_answer_id = v_kept where photo_id = z7 and taken_down_answer_id is not null;
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 25: a take-down was re-pointed outside the copy';
+  exception when check_violation then null; end;
+  v_ok := v_ok + 1;
+
+  -- 26. a No kept on the child never answers a new season, and is only ever the club's No (N2)
+  insert into rep_roster_players (program_year_id, team_id, org_id, player_first_name, child_id)
+    values (s2, v_t2, v_org, 'M', c_m) returning id into m2;
+  if photo_effective_answer(m2) is not null then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 26: a No kept on the child answered a new season';
+  end if;
+  begin
+    insert into photo_answers (org_id, child_id, answer, words_version, words_shown, recorded_by_kind, recorded_by_user_id,
+      written_guardian_name, written_on) values (v_org, c_m, 'yes', '2026-11-27', W, 'club', v_user, 'G M', current_date);
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 26: a Yes was kept on a child';
+  exception when check_violation then null; end;
+  begin
+    insert into photo_answers (org_id, child_id, answer, words_version, words_shown, recorded_by_kind)
+      values (v_org, c_m, 'no', '2026-11-27', W, 'family');
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 26: a family answered on a child';
+  exception when check_violation then null; end;
+  begin
+    update photo_answers set child_id = c_x where child_id = c_m;
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 26: a No kept on the child moved outside a join';
+  exception when check_violation then null; end;
+  v_ok := v_ok + 1;
+
+  -- 27. a child join carries the No kept on the absorbed child
+  perform org_children_join(c_x, c_n);
+  if exists (select 1 from photo_answers where child_id = c_n)
+     or not exists (select 1 from photo_answers where id = v_kept and child_id = c_x) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 27: the join lost the No kept on the absorbed child';
+  end if;
+  v_ok := v_ok + 1;
+
+  -- 28. a No kept on the child goes with the last photo it covers (N4)
+  perform photo_child_nos_tidy(v_org);
+  if not exists (select 1 from photo_answers where child_id = c_m) or not exists (select 1 from photo_answers where id = v_kept) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 28: a No was deleted while a photo it covers is kept';
+  end if;
+  update photos set state = 'removed', removed_at = now(), removed_by = v_user where id = z7;
+  perform photo_child_nos_tidy(v_org);
+  if exists (select 1 from photo_answers where child_id = c_m) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 28: the No outlived the last photo it covers';
+  end if;
+  if not exists (select 1 from photo_answers where id = v_kept) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 28: another child''s No went too';
+  end if;
+  delete from photos where id = z6;
+  perform photo_child_nos_tidy(null);
+  if exists (select 1 from photo_answers where id = v_kept) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 28: the clear-out''s pass left a No with no photo';
+  end if;
+  -- A place deleted WITH its team copies nothing: the team's photos go in the same statement (/review 4h).
+  insert into rep_roster_players (program_year_id, team_id, org_id, player_first_name, child_id, status)
+    values (s3, v_t3, v_org, 'M', c_m, 'callup') returning id into m1;
+  z7 := gen_random_uuid();
+  insert into photos (id, org_id, team_id, program_year_id, sender_tick_at, sender_tick_version, storage_path, width, height, state, decided_at)
+    values (z7, v_org, v_t3, s3, now(), '2026-11-27', v_org || '/' || z7 || '.jpg', 1600, 1200, 'kept', now());
+  insert into photo_subjects (photo_id, roster_player_id) values (z7, m1);
+  insert into photo_answers (org_id, roster_player_id, answer, words_version, words_shown, recorded_by_kind, recorded_by_user_id,
+    written_guardian_name, written_on) values (v_org, m1, 'no', '2026-11-27', W, 'club', v_user, 'G M', current_date);
+  delete from rep_teams where id = v_t3;
+  if exists (select 1 from photo_answers where child_id = c_m) then
+    raise exception 'CLUB PHOTOS FIXTURE FAIL 28: a team''s deletion copied a No onto the child';
   end if;
   v_ok := v_ok + 1;
 
@@ -649,6 +801,6 @@ begin
   end if;
   v_ok := v_ok + 1;
 
-  raise exception 'CLUB PHOTOS FIXTURE OK: %/27', v_ok;
+  raise exception 'CLUB PHOTOS FIXTURE OK: %/32', v_ok;
 end
 $fixture$;

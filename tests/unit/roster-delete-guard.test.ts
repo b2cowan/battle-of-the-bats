@@ -129,7 +129,8 @@ describe('undo guard — completeness is acknowledged, not assumed', () => {
       + 'photo block a roster change for a reason the coach must never learn.',
     photo_answers:         'CASCADE on purpose (mig 559): a club-recorded answer belongs to that roster place, and the source '
       + 'tryout keeps its own answer. NOT guarded because the guard refuses the undo with a reason a coach reads — and a coach '
-      + 'never learns that an answer exists (the Stage 3 build rule, /legal MUST-FIX 1). Losing a Yes only hides photos.',
+      + 'never learns that an answer exists (the Stage 3 build rule, /legal MUST-FIX 1). Losing a Yes only hides photos; a club '
+      + 'No on a place a photo still counts is copied onto the child first (mig 576, photo_answers_follow_the_child, item 4h N3).',
     // Reached only THROUGH a guarded parent.
     rep_team_lineups:      'lineup ENTRIES are guarded; the lineup itself is not player-scoped.',
     rep_fundraisers:       'fundraiser ENTRIES are guarded; the drive itself is not player-scoped.',

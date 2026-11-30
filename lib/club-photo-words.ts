@@ -543,15 +543,22 @@ export const CLUB_PHOTO_WORDS = {
   writtenNoSub: 'For a player who has left a team, or who played in an earlier season',
   writtenNoBack: 'Find a player',
   writtenNoSearch: 'Search players',
-  writtenNoEmpty: 'Type a name. Search covers your rep team rosters from every season. A player deleted from a roster won’t appear.',
-  writtenNoNoMatch: 'No player by that name. Check the spelling, or try the family name.',
+  // 4h (the 4h drawing's tab 3, ruled 2026-11-30 N1): the search also finds a child a photo still counts after their roster
+  // place was removed, so the hint stops saying they won't appear, and the no-match line says why one in no photo isn't listed.
+  writtenNoEmpty: 'Type a name. Search covers your rep team rosters from every season, and anyone a photo still counts after they were removed from a roster.',
+  writtenNoNoMatch: 'No player by that name. Check the spelling, or try the family name. A player removed from a roster who is in no photo isn’t listed: nothing is held back, so there is nothing to record.',
   writtenNoLoading: 'Loading the players…',
   writtenNoFound: (n: number) => players(n),
-  writtenNoSeasonLine: (team: string, year: number, left: boolean) => `${team}, ${year} season${left ? ' (left the team)' : ''}`,
+  /** 'left' = still on the roster, marked as left; 'removed' = no place left, a photo still counts them there (4h). */
+  writtenNoSeasonLine: (team: string, year: number, mark: 'left' | 'removed' | null) =>
+    `${team}, ${year} season${mark === 'left' ? ' (left the team)' : mark === 'removed' ? ' (removed from the roster)' : ''}`,
   writtenNoMoreSeasons: (n: number) => `and ${n} more`,
   writtenNoPlayer: 'Player',
   /** n counts roster places (a team's season), so one team over two seasons is two. */
   writtenNoTeams: (n: number, club: string) => `On ${pluralize(n, 'roster')} with ${club}`,
+  /** 4h: the player's line for a child with no roster place left ("On 0 rosters" would be the alternative). */
+  writtenNoRemovedFrom: (team: string) => `Removed from the ${team} roster`,
+  writtenNoRemovedNoAnswer: 'Removed from the roster, so no answer on file',
   change: 'Change',
   writtenNoCovers: 'What this No covers',
   writtenNoPhotos: (n: number, onSite: number) => (n === 0
@@ -571,11 +578,20 @@ export const CLUB_PHOTO_WORDS = {
   writtenNoUse: 'Use this only for a request a parent or guardian made to the club in writing.',
   writtenNoEmailHint: 'If they wrote by email. Leave it blank for a paper request.',
   writtenNoTickSmall: 'It’s recorded, with your name and today’s date, on each team and season above that isn’t already No.',
+  /** 4h (/legal MUST-FIX): a child with no roster place — the No goes on the child's own record, never a season's answer. */
+  writtenNoTickSmallChild: (first: string) =>
+    `It’s recorded on ${possessive(first)} own record, with your name and today’s date. It covers the photos listed above and doesn’t count as an answer for any later season.`,
+  /** 4h (/review): a child with roster places AND photos from a roster they were removed from — the No goes on both. */
+  writtenNoTickSmallBoth: (first: string) =>
+    `It’s recorded, with your name and today’s date, on each team and season above that isn’t already No, and on ${possessive(first)} own record for the photos from a roster ${first} was removed from. That part doesn’t count as an answer for any later season.`,
   writtenNoRecord: 'Record the No',
   writtenNoDone: (n: number, first: string) => (n === 0
     ? `Recorded. ${possessive(first)} answer is No on each team and season listed.`
     : `Recorded. ${photos(n)} with ${first} in ${n === 1 ? 'it' : 'them'} came off your site. Posts on your own social media pages are yours to take down.`),
   writtenNoAllNo: 'A Yes is given for one team and season, by the family or on that team’s Answers.',
+  /** 4h: opened again on a child with no roster place (there is no team to give a Yes on). */
+  writtenNoAllNoChild: (first: string) =>
+    `It covers the photos that still count ${first}. If ${first} joins a team again, that season starts with no answer, as every season does.`,
   /** The pick's link for a player who has left (3F-2 tab 3): it opens the window on them. */
   recordNoLink: (first: string) => `Record ${possessive(first)} written No`,
 
@@ -641,6 +657,8 @@ export const CLUB_PHOTO_WORDS = {
   holdWhyGone: 'No longer on the roster',
   // dot-join-ok: the drawn two-item caption (3F-2 tab 4): the reason, then that the player has left the team
   holdWhyAndLeft: (reason: string) => `${reason} · Left the team`,
+  // dot-join-ok: the drawn two-item caption (4h tab 3): said no, and the player's roster place was removed
+  holdWhyAndGone: (reason: string) => `${reason} · No longer on the roster`,
   /** A player whose roster place was deleted before the photo kept who it counted (mig 572): no name to give. */
   holdGoneNameless: 'A player no longer on the roster',
   heldListed: (n: number) => (n === 1 ? 'Not showing. The player below holds it back.' : 'Not showing. The players below hold it back.'),

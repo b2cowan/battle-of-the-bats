@@ -28,7 +28,7 @@ const PAST = daysAgo(1);
 const FUTURE = new Date(NOW.getTime() + 30 * 86_400_000).toISOString();
 
 /** The smallest PostgREST there is: the filters the sweep uses, a 1,000-row cut-off, and the delete that returns what it removed. */
-function fakeDb(tables: Tables, bucket: { files: Map<string, string>; removeFails: boolean; removed: string[][] }) {
+function fakeDb(tables: Tables, bucket: { files: Map<string, string>; removeFails: boolean; removed: string[][]; rpcs?: unknown[][] }) {
   const query = (table: string) => {
     const filters: Array<(r: Row) => boolean> = [];
     let op: 'select' | 'delete' = 'select';
@@ -80,11 +80,13 @@ function fakeDb(tables: Tables, bucket: { files: Map<string, string>; removeFail
       },
     }),
   };
-  return { from: (t: string) => query(t), storage };
+  // Part 5 (4h, N4) is one database function: the fake records the call and answers how many went.
+  const rpc = async (name: string, args: unknown) => { (bucket.rpcs ??= []).push([name, args]); return { data: 2, error: null }; };
+  return { from: (t: string) => query(t), storage, rpc };
 }
 
 function world(tables: Tables = {}, files: Record<string, string> = {}) {
-  const bucket = { files: new Map(Object.entries(files)), removeFails: false, removed: [] as string[][] };
+  const bucket = { files: new Map(Object.entries(files)), removeFails: false, removed: [] as string[][], rpcs: [] as unknown[][] };
   const db = fakeDb(tables, bucket);
   const load = billingTestLoader({
     './supabase-admin': { supabaseAdmin: db },
@@ -257,7 +259,9 @@ describe('5. the route', () => {
     const res = await run();
     assert.equal(res.status, 200);
     const body = await res.json() as Record<string, unknown>;
-    assert.deepEqual(body, { ok: true, cleared: 1, onAPage: 1, refusals: 1, drained: 1, scanned: 1, strays: 1, failed: 0, error: null });
+    assert.deepEqual(body, { ok: true, cleared: 1, onAPage: 1, refusals: 1, drained: 1, scanned: 1, strays: 1, failed: 0, childNos: 2, error: null });
+    // Part 5 runs for every club, once.
+    assert.deepEqual(w.bucket.rpcs, [['photo_child_nos_tidy', { p_org_id: null }]]);
     assert.deepEqual(calls.power, ['run_jobs']);
     assert.equal(calls.audit.length, 1);
     assert.deepEqual([calls.audit[0][0], calls.audit[0][2]], ['owner@example.test', 'club_photos_sweep']);

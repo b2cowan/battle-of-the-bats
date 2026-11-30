@@ -363,11 +363,13 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
   );
 }
 
-/** A holding player's why, in the warning colour: one reason, and "Left the team" beside it when they were marked so. */
+/** A holding player's why, in the warning colour: one reason, and "Left the team" beside it when they were marked so, or
+ *  "No longer on the roster" beside a No when their roster place was removed (4h tab 3). */
 function holdWhy(h: ClubPhotoHold): string {
   if (h.why === 'left_team') return '';
   if (h.why === 'gone') return W.holdWhyGone;
   const reason = h.why === 'said_no' ? W.holdWhySaidNo : W.holdWhyNoAnswer;
+  if (h.removed) return W.holdWhyAndGone(reason);
   return h.left ? W.holdWhyAndLeft(reason) : reason;
 }
 

@@ -9,7 +9,7 @@ import { liveRow, type FamilyRow } from './club-form-family';
 import { getOrgMemberDisplayNames } from './db';
 import { isValidEmail } from './auth-errors';
 import { cleanNamePart, playerName } from './coach-roster-name';
-import { chunked, fetchAllIn } from './supabase-paging';
+import { chunked, fetchAll, fetchAllIn } from './supabase-paging';
 import { isCalendarDate, orgDayKey, tournamentToday } from './timezone';
 import { isUuid, registrationReference } from './utils';
 import type { ClubAnswerHow } from './club-photo-words';
@@ -203,11 +203,11 @@ export interface PhotoRosterPlace {
 type PlaceRow = { id: string; player_first_name: string; player_last_name: string | null; status: string };
 const PLACE_COLUMNS = 'id, player_first_name, player_last_name, status';
 type AnswerRow = {
-  id: string; seq: number; roster_player_id: string | null; tryout_registration_id: string | null; answer: PhotoAnswer;
+  id: string; seq: number; roster_player_id: string | null; tryout_registration_id: string | null; child_id: string | null; answer: PhotoAnswer;
   recorded_by_kind: 'family' | 'club'; recorded_by_user_id: string | null; written_guardian_name: string | null;
   written_on: string | null; guardian_email: string | null; created_at: string;
 };
-const ANSWER_COLUMNS = 'id, seq, roster_player_id, tryout_registration_id, answer, recorded_by_kind, recorded_by_user_id, written_guardian_name, written_on, guardian_email, created_at';
+const ANSWER_COLUMNS = 'id, seq, roster_player_id, tryout_registration_id, child_id, answer, recorded_by_kind, recorded_by_user_id, written_guardian_name, written_on, guardian_email, created_at';
 
 const nameOf = (p: Pick<PlaceRow, 'player_first_name' | 'player_last_name'>) =>
   playerName({ playerFirstName: p.player_first_name, playerLastName: p.player_last_name ?? '' });
@@ -405,11 +405,12 @@ export async function playerPhotoAnswerHistory(
 //   list, R2/T1); these read every rep roster place of a child, any team, any season, any status, by the Stage 14 child
 //   (`rep_roster_players.child_id`). Owners and admins only (the route asks `clubPhotoRoute(req, { record: true })`).
 
-/** One child found by name: their places, newest season first. */
+/** One child found by name: their places, and (4h, N1) each team and season a photo still counts them in after their place
+ *  there was removed, newest season first. `mark`: 'left' = marked as having left the team; 'removed' = no place, a photo's. */
 export interface WrittenNoMatch {
   childId: string;
   name: string;
-  seasons: { team: string; year: number; left: boolean }[];
+  seasons: { team: string; year: number; mark: 'left' | 'removed' | null }[];
 }
 
 type ChildPlaceRow = {
@@ -425,7 +426,7 @@ const plainApostrophes = (s: string): string => s.replace(/[\u2018\u2019\u02BC]/
 const nameTerms = (q: string): string[] => plainApostrophes(q.normalize('NFC')).replace(/[^\p{L}\p{M}' -]/gu, ' ').toLowerCase()
   .split(/\s+/).filter(t => t.length > 0).slice(0, 4);
 
-async function teamsAndYears(orgId: string, places: readonly ChildPlaceRow[]): Promise<{ team: Map<string, string>; year: Map<string, number> }> {
+async function teamsAndYears(orgId: string, places: readonly { team_id: string; program_year_id: string }[]): Promise<{ team: Map<string, string>; year: Map<string, number> }> {
   const teamIds = [...new Set(places.map(p => p.team_id))];
   const yearIds = [...new Set(places.map(p => p.program_year_id))];
   const [teams, years] = await Promise.all([
@@ -453,7 +454,59 @@ async function childPlaceRows(orgId: string, childId: string): Promise<ChildPlac
   return (data ?? []) as ChildPlaceRow[];
 }
 
-/** Players found by name across every rep roster the club has had (step 1). At most 20 children. */
+// ── A child no roster lists (item 4h; ruled 2026-11-30 N1–N4 A) ─────────────────────────────────────────────────────────
+// A photo keeps the child it counted after the roster place is removed (mig 572). Those photos, grouped by the team and season
+// they are filed under, are what a No kept on the child's own record covers (mig 576, `photo_answers.child_id`): never a
+// season's answer, so nothing here is read by `photo_effective_answer` or the Answers list.
+
+type ChildNameRow = { id: string; first_name: string; last_name: string | null };
+const childNameOf = (c: ChildNameRow) => playerName({ playerFirstName: c.first_name, playerLastName: c.last_name ?? '' });
+
+/** The club's record of each child: the name a child with no roster place is known by. */
+async function childNames(orgId: string, ids: readonly string[]): Promise<Map<string, ChildNameRow>> {
+  const list = [...new Set(ids)].filter(isUuid);
+  if (list.length === 0) return new Map();
+  const rows = await fetchAllIn<ChildNameRow>(list, (chunk, from, to) => supabaseAdmin.from('org_children')
+    .select('id, first_name, last_name').eq('org_id', orgId).in('id', chunk).order('id').range(from, to));
+  return new Map(rows.map(r => [r.id, r]));
+}
+
+/** The photos still counting a child through a removed roster place: one team and season. */
+export interface RemovedPlaceGroup { key: string; teamId: string; programYearId: string; team: string; year: number; photoIds: string[] }
+
+/** By child, newest season first: every photo (not deleted) with a subject naming the child, no roster place, not unticked. */
+async function removedPlaceGroups(orgId: string, childIds: readonly string[]): Promise<Map<string, RemovedPlaceGroup[]>> {
+  const out = new Map<string, RemovedPlaceGroup[]>();
+  const ids = [...new Set(childIds)].filter(isUuid);
+  if (ids.length === 0) return out;
+  const subjects = await fetchAllIn<{ child_id: string; photo_id: string }>(ids, (chunk, from, to) => supabaseAdmin.from('photo_subjects')
+    .select('child_id, photo_id').eq('org_id', orgId).in('child_id', chunk).is('roster_player_id', null).is('unticked_at', null)
+    .order('id').range(from, to));
+  if (subjects.length === 0) return out;
+  const photos = await fetchAllIn<{ id: string; team_id: string; program_year_id: string }>(subjects.map(s => s.photo_id), (chunk, from, to) =>
+    supabaseAdmin.from('photos').select('id, team_id, program_year_id').eq('org_id', orgId).in('id', chunk).neq('state', 'removed')
+      .not('team_id', 'is', null).order('id').range(from, to));
+  const photoOf = new Map(photos.map(p => [p.id, p]));
+  const { team, year } = await teamsAndYears(orgId, photos);
+  for (const s of subjects) {
+    const p = photoOf.get(s.photo_id);
+    if (!p) continue;
+    const key = photoSeasonKey(p.team_id, p.program_year_id);
+    const list = out.get(s.child_id) ?? out.set(s.child_id, []).get(s.child_id)!;
+    let g = list.find(x => x.key === key);
+    if (!g) {
+      g = { key, teamId: p.team_id, programYearId: p.program_year_id, team: team.get(p.team_id) ?? 'Team', year: year.get(p.program_year_id) ?? 0, photoIds: [] };
+      list.push(g);
+    }
+    if (!g.photoIds.includes(s.photo_id)) g.photoIds.push(s.photo_id);
+  }
+  for (const list of out.values()) list.sort((a, b) => b.year - a.year || a.team.localeCompare(b.team, 'en-CA', { numeric: true }));
+  return out;
+}
+
+/** Players found by name across every rep roster the club has had (step 1), and (N1) children a photo still counts after their
+ *  roster place was removed, named from the club's record of the child. A child removed and in no photo isn't listed. At most
+ *  20 children. */
 export async function searchWrittenNoPlayers(orgId: string, q: string): Promise<WrittenNoMatch[]> {
   const terms = nameTerms(q);
   if (terms.length === 0) return [];
@@ -464,20 +517,48 @@ export async function searchWrittenNoPlayers(orgId: string, q: string): Promise<
     const like = t.replace(/'/g, '_');
     query = query.or(`player_first_name.ilike.%${like}%,player_last_name.ilike.%${like}%`);
   }
-  const { data, error } = await query.order('id').limit(400);
-  if (error) throw new Error(`rep_roster_players: ${error.message}`);
-  const rows = ((data ?? []) as ChildPlaceRow[]).filter(r => {
-    const full = plainApostrophes(`${r.player_first_name} ${r.player_last_name ?? ''}`).toLowerCase();
+  // N1: the children a photo still counts through a removed place — a short list, so they are named and matched here rather
+  // than searched among every child the club has (a common word would fill any limit with children in no photo; /review 4h).
+  const [placeRead, counted] = await Promise.all([
+    query.order('id').limit(400),
+    fetchAll<{ child_id: string }>((from, to) => supabaseAdmin.from('photo_subjects').select('child_id').eq('org_id', orgId)
+      .is('roster_player_id', null).not('child_id', 'is', null).is('unticked_at', null).order('id').range(from, to)),
+  ]);
+  if (placeRead.error) throw new Error(`rep_roster_players: ${placeRead.error.message}`);
+  const matches = (first: string, last: string | null) => {
+    const full = plainApostrophes(`${first} ${last ?? ''}`).toLowerCase();
     return terms.every(t => full.includes(t));
-  });
+  };
+  const found = ((placeRead.data ?? []) as ChildPlaceRow[]).filter(r => matches(r.player_first_name, r.player_last_name));
+  const named = [...(await childNames(orgId, counted.map(s => s.child_id))).values()]
+    .filter(c => matches(c.first_name, c.last_name) && !found.some(r => r.child_id === c.id));
+  // A child found by the club's record of them still lists their roster places, whatever name those were entered under.
+  const theirPlaces = named.length
+    ? await fetchAllIn<ChildPlaceRow>(named.map(c => c.id), (chunk, from, to) => supabaseAdmin.from('rep_roster_players')
+      .select(CHILD_PLACE_COLUMNS).eq('org_id', orgId).in('child_id', chunk).order('id').range(from, to))
+    : [];
+  const rows = [...found, ...theirPlaces];
   const { team, year } = await teamsAndYears(orgId, rows);
   const byChild = new Map<string, ChildPlaceRow[]>();
   for (const r of rows) (byChild.get(r.child_id) ?? byChild.set(r.child_id, []).get(r.child_id)!).push(r);
+  const removed = await removedPlaceGroups(orgId, [...byChild.keys(), ...named.map(c => c.id)]);
   const out: WrittenNoMatch[] = [];
-  for (const [childId, list] of byChild) {
-    const seasons = list.map(r => ({ team: team.get(r.team_id) ?? 'Team', year: year.get(r.program_year_id) ?? 0, left: r.status === 'inactive' }))
+  const seasonsOf = (list: readonly ChildPlaceRow[], groups: readonly RemovedPlaceGroup[]): WrittenNoMatch['seasons'] => {
+    const placed = list.map(r => ({ key: photoSeasonKey(r.team_id, r.program_year_id), team: team.get(r.team_id) ?? 'Team', year: year.get(r.program_year_id) ?? 0, mark: r.status === 'inactive' ? 'left' as const : null }));
+    const gone = groups.filter(g => !placed.some(p => p.key === g.key)).map(g => ({ team: g.team, year: g.year, mark: 'removed' as const }));
+    return [...placed.map(({ team: t, year: y, mark }) => ({ team: t, year: y, mark })), ...gone]
       .sort((a, b) => b.year - a.year || a.team.localeCompare(b.team, 'en-CA', { numeric: true }));
-    out.push({ childId, name: nameOf(newestOf(list, year)), seasons });
+  };
+  const byRecord = new Map(named.map(c => [c.id, c]));
+  for (const [childId, list] of byChild) {
+    // Found by the club's record (not a roster name): named as the club knows them.
+    const known = byRecord.get(childId);
+    out.push({ childId, name: known ? childNameOf(known) : nameOf(newestOf(list, year)), seasons: seasonsOf(list, removed.get(childId) ?? []) });
+  }
+  for (const c of named) {
+    if (byChild.has(c.id)) continue;
+    const groups = removed.get(c.id);
+    if (groups?.length) out.push({ childId: c.id, name: childNameOf(c), seasons: seasonsOf([], groups) });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name, 'en-CA', { sensitivity: 'base' })).slice(0, 20);
 }
@@ -490,18 +571,55 @@ export async function childOfPlace(orgId: string, placeId: string): Promise<stri
   return (data?.child_id as string | null | undefined) ?? null;
 }
 
-/** Of these children, those whose LATEST answer on any of their roster places is No: what a photo says of a player whose own
- *  place on it has been removed (/review 3F, 2A). */
-export async function childrenWhoSaidNo(orgId: string, childIds: readonly string[]): Promise<Set<string>> {
+/** The latest answer of each of these children's tryouts for one team and season, by child: a removed tryout place's answers
+ *  live on its tryout (mig 559), so this is what that place said. */
+async function tryoutAnswersFor(orgId: string, childIds: readonly string[], season: { teamId: string; programYearId: string }): Promise<Map<string, AnswerRow[]>> {
+  const out = new Map<string, AnswerRow[]>();
+  if (childIds.length === 0) return out;
+  const { data, error } = await supabaseAdmin.from('rep_tryout_registrations').select('id, child_id').eq('org_id', orgId)
+    .in('child_id', [...childIds]).eq('team_id', season.teamId).eq('program_year_id', season.programYearId);
+  if (error) throw new Error(`rep_tryout_registrations: ${error.message}`);
+  const tryouts = (data ?? []) as Array<{ id: string; child_id: string }>;
+  if (tryouts.length === 0) return out;
+  const answers = await supabaseAdmin.from('photo_answers').select(ANSWER_COLUMNS).eq('org_id', orgId).in('tryout_registration_id', tryouts.map(t => t.id));
+  if (answers.error) throw new Error(`photo_answers: ${answers.error.message}`);
+  const childOf = new Map(tryouts.map(t => [t.id, t.child_id]));
+  for (const r of (answers.data ?? []) as AnswerRow[]) {
+    const child = childOf.get(r.tryout_registration_id!);
+    if (child) (out.get(child) ?? out.set(child, []).get(child)!).push(r);
+  }
+  for (const list of out.values()) list.sort((a, b) => b.seq - a.seq);
+  return out;
+}
+
+/** A No kept on each child's own record (mig 576; only ever No), newest first, by child. */
+async function childRecordNos(orgId: string, childIds: readonly string[]): Promise<Map<string, AnswerRow[]>> {
+  const out = new Map<string, AnswerRow[]>();
+  if (childIds.length === 0) return out;
+  const { data, error } = await supabaseAdmin.from('photo_answers').select(ANSWER_COLUMNS).eq('org_id', orgId).in('child_id', [...childIds]);
+  if (error) throw new Error(`photo_answers: ${error.message}`);
+  for (const r of (data ?? []) as AnswerRow[]) (out.get(r.child_id!) ?? out.set(r.child_id!, []).get(r.child_id!)!).push(r);
+  for (const list of out.values()) list.sort((a, b) => b.seq - a.seq);
+  return out;
+}
+
+/**
+ * Of these children, those a photo of this team and season holds back as having said No, though their own place on it was
+ * removed (/review 3F, 2A; item 4h tab 4): a No kept on the child's own record (mig 576), the latest answer on any roster place
+ * they still have, or the latest on their tryout for the photo's team and season (where a removed tryout place's answers live).
+ */
+export async function childrenWhoSaidNo(orgId: string, childIds: readonly string[], season: { teamId: string; programYearId: string }): Promise<Set<string>> {
   const said = new Set<string>();
   if (childIds.length === 0) return said;
   const { data, error } = await supabaseAdmin.from('rep_roster_players').select('id, child_id').eq('org_id', orgId).in('child_id', [...childIds]);
   if (error) throw new Error(`rep_roster_players: ${error.message}`);
   const places = (data ?? []) as Array<{ id: string; child_id: string }>;
-  const { rows } = await answersForPlaces(orgId, places);
+  const [{ rows }, kept, tryouts] = await Promise.all([
+    answersForPlaces(orgId, places), childRecordNos(orgId, childIds), tryoutAnswersFor(orgId, childIds, season),
+  ]);
   for (const childId of childIds) {
     const latest = places.filter(p => p.child_id === childId).flatMap(p => rows.get(p.id) ?? []).sort((a, b) => b.seq - a.seq)[0];
-    if (latest?.answer === 'no') said.add(childId);
+    if (kept.has(childId) || latest?.answer === 'no' || tryouts.get(childId)?.[0]?.answer === 'no') said.add(childId);
   }
   return said;
 }
@@ -513,16 +631,44 @@ export interface WrittenNoPlace {
   history: { answer: PhotoAnswer; on: string; how: ClubAnswerHow }[];
 }
 
-/** A child's every rep roster place with this club and what each has on file. Null when the child has none here. */
-export async function writtenNoPlaces(orgId: string, childId: string): Promise<{ name: string; first: string; places: WrittenNoPlace[] } | null> {
-  const rows = await childPlaceRows(orgId, childId);
-  if (rows.length === 0) return null;
-  const [{ team, year }, { rows: answers, fromTryout }] = await Promise.all([teamsAndYears(orgId, rows), answersForPlaces(orgId, rows)]);
-  const names = await recorderNames(orgId, answers.values());
+/** A team and season a photo still counts the child in after their place there was removed (4h tab 3), and the No that covers
+ *  it: the one kept on the child's own record, else their tryout's for that team and season (newest first). */
+export interface WrittenNoRemoved extends RemovedPlaceGroup {
+  answer: 'no' | null;
+  history: { answer: PhotoAnswer; on: string; how: ClubAnswerHow }[];
+}
+
+/** A child's every rep roster place with this club and what each has on file, and (4h) the photos still counting them through
+ *  a removed place. Null when the child has neither here. */
+export async function writtenNoPlaces(orgId: string, childId: string): Promise<{
+  name: string; first: string; places: WrittenNoPlace[]; removed: WrittenNoRemoved[];
+} | null> {
+  const [rows, groups] = await Promise.all([childPlaceRows(orgId, childId), removedPlaceGroups(orgId, [childId])]);
+  const removedGroups = groups.get(childId) ?? [];
+  if (rows.length === 0 && removedGroups.length === 0) return null;
+  const [{ team, year }, { rows: answers, fromTryout }, kept, tryoutRows, known] = await Promise.all([
+    teamsAndYears(orgId, rows), answersForPlaces(orgId, rows), childRecordNos(orgId, [childId]),
+    Promise.all(removedGroups.map(g => tryoutAnswersFor(orgId, [childId], g))),
+    rows.length === 0 ? childNames(orgId, [childId]) : Promise.resolve(new Map<string, ChildNameRow>()),
+  ]);
+  const keptRows = kept.get(childId) ?? [];
+  const names = await recorderNames(orgId, [...answers.values(), keptRows, ...tryoutRows.flatMap(m => [...m.values()])]);
+  const historyOf = (list: readonly AnswerRow[]) => list.map((a, i) => ({ answer: a.answer, on: answerDay(a), how: howOf(a, i < list.length - 1, names) }));
+  const removed: WrittenNoRemoved[] = removedGroups.map((g, i) => {
+    // N2: the No on the child's own record covers every one of these; else what the child's tryout for it says, if No.
+    const tryout = tryoutRows[i].get(childId) ?? [];
+    const list = keptRows.length > 0 ? keptRows : tryout[0]?.answer === 'no' ? tryout : [];
+    return { ...g, answer: list.length > 0 ? 'no' : null, history: historyOf(list) };
+  });
+  if (rows.length === 0) {
+    const child = known.get(childId);
+    if (!child) return null;
+    return { name: childNameOf(child), first: cleanNamePart(child.first_name), places: [], removed };
+  }
   const places = rows.map(r => {
     const list = answers.get(r.id) ?? [];
     const latest = list[0];
-    const history = list.map((a, i) => ({ answer: a.answer, on: answerDay(a), how: howOf(a, i < list.length - 1, names) }));
+    const history = historyOf(list);
     return {
       id: r.id, team: team.get(r.team_id) ?? 'Team', year: year.get(r.program_year_id) ?? 0,
       answer: latest?.answer ?? null,
@@ -531,13 +677,14 @@ export async function writtenNoPlaces(orgId: string, childId: string): Promise<{
     };
   }).sort((a, b) => b.year - a.year || a.team.localeCompare(b.team, 'en-CA', { numeric: true }));
   const newest = newestOf(rows, year);
-  return { name: nameOf(newest), first: cleanNamePart(newest.player_first_name), places };
+  return { name: nameOf(newest), first: cleanNamePart(newest.player_first_name), places, removed };
 }
 
 /**
  * THE CLUB RECORDS A WRITTEN NO FOR A CHILD (4b; B2 A: every team and season the child has had with the club, the working season
- * included; owners and admins only — the route checks). One transaction (`photo_record_written_no`, mig 572) writes a club No on
- * each place not already No; mig 566's trigger takes every photo it reaches off the site at once. The stored words are the tick
+ * included; owners and admins only — the route checks). One transaction (`photo_record_written_no`, migs 572 and 576) writes a
+ * club No on each place not already No, and (4h, N2) one on the child's own record for the photos still counting them through a
+ * removed place, unless one is on file; the triggers take every photo it reaches off the site at once. The stored words are the tick
  * the club confirmed, with its own version (/legal 3F-2 MUST-FIX 1). `tookOff` counts the photos taken off a page. Nothing is
  * emailed to anyone.
  */
@@ -550,9 +697,17 @@ export async function recordWrittenNo(input: {
   if (email && (!isValidEmail(email) || email.length > 320)) return { ok: false, reason: 'bad_email' };
   if (!isCalendarDate(input.writtenOn) || input.writtenOn > tournamentToday()) return { ok: false, reason: 'bad_date' };
   const rows = await childPlaceRows(input.orgId, input.childId);
-  if (rows.length === 0) return { ok: false, reason: 'not_found' };
-  const { year } = await teamsAndYears(input.orgId, rows);
-  const child = { first: cleanNamePart(newestOf(rows, year).player_first_name) };
+  let first: string;
+  if (rows.length > 0) {
+    const { year } = await teamsAndYears(input.orgId, rows);
+    first = cleanNamePart(newestOf(rows, year).player_first_name);
+  } else {
+    // 4h: a child with no roster place is named from the club's record (the database refuses one no photo counts).
+    const known = (await childNames(input.orgId, [input.childId])).get(input.childId);
+    if (!known) return { ok: false, reason: 'not_found' };
+    first = cleanNamePart(known.first_name);
+  }
+  const child = { first };
   const { data, error } = await supabaseAdmin.rpc('photo_record_written_no', {
     p_org_id: input.orgId, p_child_id: input.childId, p_user_id: input.userId, p_guardian_name: name,
     p_guardian_email: email, p_written_on: input.writtenOn,
@@ -610,18 +765,20 @@ export async function answersNaming(orgId: string, answerIds: readonly string[])
   const ids = [...new Set(answerIds)].filter(isUuid);
   if (ids.length === 0) return out;
   const { data, error } = await supabaseAdmin.from('photo_answers')
-    .select('id, roster_player_id, tryout_registration_id, recorded_by_kind, written_on, created_at').eq('org_id', orgId).in('id', ids);
+    .select('id, roster_player_id, tryout_registration_id, child_id, recorded_by_kind, written_on, created_at').eq('org_id', orgId).in('id', ids);
   if (error) throw new Error(`photo_answers: ${error.message}`);
-  const rows = (data ?? []) as Array<Pick<AnswerRow, 'id' | 'roster_player_id' | 'tryout_registration_id' | 'recorded_by_kind' | 'written_on' | 'created_at'>>;
+  const rows = (data ?? []) as Array<Pick<AnswerRow, 'id' | 'roster_player_id' | 'tryout_registration_id' | 'child_id' | 'recorded_by_kind' | 'written_on' | 'created_at'>>;
   const placeIds = rows.map(r => r.roster_player_id).filter((x): x is string => !!x);
   const tryoutIds = rows.map(r => r.tryout_registration_id).filter((x): x is string => !!x);
-  const [byPlace, byTryout] = await Promise.all([
+  const [byPlace, byTryout, byChild] = await Promise.all([
     placeIds.length
       ? supabaseAdmin.from('rep_roster_players').select('id, player_first_name, player_last_name').eq('org_id', orgId).in('id', placeIds)
       : Promise.resolve({ data: [], error: null }),
     tryoutIds.length
       ? supabaseAdmin.from('rep_roster_players').select('tryout_registration_id, player_first_name, player_last_name').eq('org_id', orgId).in('tryout_registration_id', tryoutIds)
       : Promise.resolve({ data: [], error: null }),
+    // A No kept on the child's own record (4h): named from the club's record of the child.
+    childNames(orgId, rows.map(r => r.child_id).filter((x): x is string => !!x)),
   ]);
   if (byPlace.error) throw new Error(`rep_roster_players: ${byPlace.error.message}`);
   if (byTryout.error) throw new Error(`rep_roster_players: ${byTryout.error.message}`);
@@ -632,8 +789,9 @@ export async function answersNaming(orgId: string, answerIds: readonly string[])
   for (const p of (byTryout.data ?? []) as Array<{ tryout_registration_id: string; player_first_name: string; player_last_name: string | null }>) {
     players.set(`t:${p.tryout_registration_id}`, { name: nameOf(p), first: cleanNamePart(p.player_first_name) });
   }
+  for (const [id, c] of byChild) players.set(`c:${id}`, { name: childNameOf(c), first: cleanNamePart(c.first_name) });
   for (const r of rows) {
-    const who = players.get(r.roster_player_id ? `p:${r.roster_player_id}` : `t:${r.tryout_registration_id}`);
+    const who = players.get(r.roster_player_id ? `p:${r.roster_player_id}` : r.child_id ? `c:${r.child_id}` : `t:${r.tryout_registration_id}`);
     if (who) out.set(r.id, { ...who, on: r.recorded_by_kind === 'club' && r.written_on ? r.written_on : orgDayKey(r.created_at) });
   }
   return out;

@@ -2450,6 +2450,7 @@ const orgHelp: HelpPageContent = {
         'change the game', 'no game', 'where it shows', 'put it on the team page', 'replace the team photo', 'team photo disappeared',
         'new season', 'banner', 'banner photo', 'choose from photos', 'upload a photo', 'use this photo', 'holding it back',
         'untick a player who isn’t in it', 'why is it held', 'no longer on the roster', 'left the team', 'take a photo down email',
+        'said no no longer on the roster', 'removed call-up said no',
       ],
       searchText: 'photos on your club’s site public site photos tab to look at answers on the site rep coaches send photos from their phones nothing shows until you choose it a photo shows only while everyone in it has said yes 2,000 photos kept storage full new photos can’t come in until some are removed photos showing are never removed choose this photo choose pass on this one pass on all from this game who is in it everyone on the team counts untick a player who isn’t in the photo your name and the time are kept label a team photo a win a tournament trip a club event keep it for later upload photos file them under no team nobody can be recognized from change pick another game or tournament from this season search opponent no game jpg png webp iphone location and camera details are taken out up to 20 at a time owners admins news and photos rep coach sees every team’s answers add an email for families’ questions someone else has just dealt with this photo where it shows the team’s team photo greyed out it can go on the team page once everyone in it has said yes current season replaces the team photo there now which goes back to kept put it on the team page want a photo taken down email the club season rolls over season closed team archived comes off by itself 12 months banner photo look row choose from photos upload a photo upload and use it use this photo remove computers and phones how it will look old banner holding it back said no no answer on file left the team no longer on the roster a player no longer on the roster untick a player who isn’t in it who isn’t in this photo an untick can’t be undone nobody is counted in this photo so it can’t go on your site',
       content: (
@@ -2557,6 +2558,7 @@ const orgHelp: HelpPageContent = {
                 <HelpDef term="No answer on file">A blank, which counts as No.</HelpDef>
                 <HelpDef term="Left the team">Shown beside the reason for a player who has left.</HelpDef>
                 <HelpDef term="No longer on the roster">Their roster spot was removed. They can&rsquo;t say yes for this photo.</HelpDef>
+                <HelpDef term="Said no · No longer on the roster">The family said no, and the player&rsquo;s roster spot was removed since. The No stays on the player&rsquo;s own record, so the photo stays held.</HelpDef>
               </HelpDefs>
               <p>If a player listed there isn&rsquo;t in the picture:</p>
               <HelpSteps>
@@ -2609,9 +2611,9 @@ const orgHelp: HelpPageContent = {
         'answers', 'photo answer', 'consent', 'photo consent', 'written answer', 'record a written answer', 'record a change', 'copy the question',
         'no answer on file', 'said no', 'withdraw consent', 'family changed their mind', 'no answer from the tryout', 'call-up', 'new season',
         'written no', 'record a written no', 'player not listed', 'player left the team', 'left the club', 'past season', 'former player',
-        'record the no', 'find a player', 'search players',
+        'record the no', 'find a player', 'search players', 'removed from the roster', 'removed player', 'deleted from roster', 'call-up removed',
       ],
-      searchText: 'recording a family’s written answer answers view team pill no answer on file no yes copy the question send to the parent or guardian record a written answer record a change owners and admins only news and photos holder reads only who gave it their email optional paper answer the date they gave it neither answer picked tick in writing in reply to the club’s photo question the club keeps it changed by at the family’s written request a no takes photos off the site at once photos a no held back come back only when you choose them again no answer from the tryout no tryout this season call-up only players on the roster tryout applicant never listed each season is asked again departed player past season record a written no for a player not listed here a player who has left a team or who played in an earlier season find a player search players what this no covers every team and season who gave it the date they gave it record the no no yes here photos come off at once and never go back up by themselves removed roster spot',
+      searchText: 'recording a family’s written answer answers view team pill no answer on file no yes copy the question send to the parent or guardian record a written answer record a change owners and admins only news and photos holder reads only who gave it their email optional paper answer the date they gave it neither answer picked tick in writing in reply to the club’s photo question the club keeps it changed by at the family’s written request a no takes photos off the site at once photos a no held back come back only when you choose them again no answer from the tryout no tryout this season call-up only players on the roster tryout applicant never listed each season is asked again departed player past season record a written no for a player not listed here a player who has left a team or who played in an earlier season find a player search players what this no covers every team and season who gave it the date they gave it record the no no yes here photos come off at once and never go back up by themselves removed roster spot removed from the roster a photo still counts them kept on the player’s own record covers only those photos never counts as an answer for a later season deleted when the last of those photos is deleted in no photo isn’t listed nothing is held back',
       content: (
         <>
           <p>A rep family answers on the tryout form, or by writing to your club. <strong>Photos &rsaquo; Answers</strong> lists each player on a team&rsquo;s current roster under <strong>No answer on file</strong>, <strong>No</strong> or <strong>Yes</strong>. A blank counts as No, and each season needs its own answer.</p>
@@ -2667,7 +2669,13 @@ const orgHelp: HelpPageContent = {
                 <li>There is no Yes here. A Yes is given for one team and season, by the family or on that team&rsquo;s <strong>Answers</strong>.</li>
                 <li>Nobody is emailed. Posts on your own social media pages are yours to take down.</li>
               </ul>
-              <HelpNote variant="warning" title="If the search doesn’t find them">A player whose only roster spot was removed can&rsquo;t be found here. A photo that counts them is already held, so leave them ticked if they&rsquo;re in it.</HelpNote>
+              <p>The search also finds a player whose roster spot was removed while a photo still counts them. Their line reads <strong>(removed from the roster)</strong>. For them:</p>
+              <ul>
+                <li>The No is kept on the player&rsquo;s own record, with your name and the date. It covers only those photos.</li>
+                <li>It never counts as an answer for a later season. If they join a team again, that season starts with no answer.</li>
+                <li>It is deleted when the last of those photos is deleted.</li>
+              </ul>
+              <HelpNote variant="info" title="If the search doesn’t find them">A player removed from a roster who is in no photo isn&rsquo;t listed: nothing is held back, so there is nothing to record.</HelpNote>
             </>
           ),
         },

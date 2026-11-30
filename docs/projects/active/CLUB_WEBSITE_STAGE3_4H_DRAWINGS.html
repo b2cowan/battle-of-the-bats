@@ -1,0 +1,721 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Club photos: a written No for a child no roster lists (4h)</title>
+<style>
+/* Layout: sticky numbered tabs, one decision per tab; true-size product frames on a neutral desk, today's capture beside the drawing. */
+:root{
+  --pg:#eef0f2; --pg-card:#fff; --pg-ink:#1a1e24; --pg-soft:#566070; --pg-line:#d6dbe2; --pg-acc:#2f5bd3; --desk:#d9dde3; --pg-rec:#e7edfb; --pg-warn:#9a3412;
+  /* product frames keep the product's own light colours in both page themes */
+  --card:#fff; --paper:#F8F4ED; --ink:#241E15; --sec:#4A4235; --ter:#615A54; --olive:#57651E; --olive-soft:#E6EBCF;
+  --line:rgba(70,55,30,.12); --line2:rgba(70,55,30,.20); --warn:#835006; --bad:#9B2C1F; --lime:#D9F99D; --onlime:#0f1123;
+  --cg:#F6F5F2; --cc:#fff; --ct:#1F1B16; --cd:#6F675B; --cl:#E4E0D8; --club:#1F5E6B; --gold:#C9A227; --onclub:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;color-scheme:dark}}
+:root[data-theme="dark"]{--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--pg);color:var(--pg-ink);font:14px/1.55 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pg);z-index:10}
+.wrap{max-width:2040px;margin:0 auto;padding-block:0 48px}
+header{padding-block:18px 8px}
+h1{font-size:20px;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--pg-soft);max-width:80ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--pg);z-index:9;padding-block:8px;border-bottom:1px solid var(--pg-line)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:600 13px Inter,sans-serif;padding:7px 11px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--pg-acc);border-color:var(--pg-acc);color:var(--pg-card)}
+.viewrow{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:8px;font-size:12px;color:var(--pg-soft)}
+.track{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--pg-line);border-radius:18px;background:var(--pg-card)}
+.track button{border:0;background:none;color:var(--pg-soft);font:600 12px Inter,sans-serif;padding:5px 11px;border-radius:999px;cursor:pointer}
+.track button[aria-pressed="true"]{background:var(--pg-rec);color:var(--pg-ink)}
+section{padding-top:16px}
+h2{font-size:17px;margin:0 0 6px;text-wrap:balance}
+h3.sub{font-size:14px;margin:22px 0 8px;text-wrap:balance}
+.say{max-width:80ch;margin:0 0 12px}
+.say.soft{color:var(--pg-soft)}
+.pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:18px}
+.spec{min-width:0;max-width:100%}
+.cap{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--pg-soft);margin:0 0 6px}
+.cap .tag{font:700 10px 'IBM Plex Mono',monospace;border-radius:4px;padding:1px 5px;margin-left:6px;border:1px solid currentColor;cursor:pointer;background:none;color:inherit;text-transform:uppercase;letter-spacing:.05em}
+.cap .tag.new{color:#1f7a3a}.cap .tag.chg{color:#9a5b00}.cap .tag.same{color:var(--pg-soft)}.cap .tag.code{color:#6b3fb5}
+.desk{background:var(--desk);border-radius:10px;padding:12px;overflow-x:auto;max-width:100%}
+.shot{display:block;max-width:none;border-radius:6px}
+.shotbox{max-height:820px;overflow:auto;border-radius:6px;background:#fff}
+.note{max-width:80ch;background:var(--pg-card);border:1px solid var(--pg-line);border-left:3px solid var(--pg-acc);border-radius:0 8px 8px 0;padding:10px 14px;margin:0 0 14px}
+.note.warn{border-left-color:var(--pg-warn)}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+table.facts{border-collapse:collapse;max-width:1100px;width:100%;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:8px;overflow:hidden;font-size:13px}
+table.facts th,table.facts td{text-align:left;vertical-align:top;padding:7px 10px;border-top:1px solid var(--pg-line)}
+table.facts th{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--pg-soft);border-top:0}
+.tblwrap{overflow-x:auto;max-width:100%;margin-bottom:14px}
+code{font:500 12px 'IBM Plex Mono',monospace}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--pg-acc);outline-offset:1px}
+
+/* ── product: phones ── */
+.phone{width:402px;height:844px;border-radius:24px;border:6px solid #20242b;overflow:hidden;background:var(--cg);display:flex;flex-direction:column;position:relative}
+.phone.short{height:auto;max-height:844px}
+.phone .scr{flex:1;overflow-y:auto}
+
+/* ── product: the public club site (Kestrel Bay, teal and gold, Classic type) ── */
+.pub{width:1280px;background:var(--cg);color:var(--ct);font:15px/1.45 Inter,sans-serif}
+.phone .pub{width:100%}
+.ph-head{background:var(--club);color:var(--onclub);border-bottom:3px solid var(--gold);display:flex;align-items:center;gap:28px;padding:14px 32px}
+.ph-head .lg{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;flex:0 0 auto}
+.ph-head .lg i{width:14px;height:14px;border:2px solid #fff;transform:rotate(45deg);display:block}
+.ph-head b{display:block;font:700 22px/1.1 'Barlow Condensed',sans-serif}
+.ph-head small{display:block;font-size:11.5px;font-weight:600;opacity:.95}
+.ph-head nav{display:flex;gap:22px;font-weight:600}
+.ph-head nav span.on{border-bottom:2px solid var(--onclub);padding-bottom:4px}
+.ph-head .si{margin-left:auto;font-weight:650}
+.phone .ph-head{padding:12px 16px;gap:10px}
+.phone .ph-head nav{display:none}
+.phone .ph-head b{font-size:19px}
+.ptabs{display:none}
+.phone .ptabs{display:flex;gap:18px;background:var(--cc);border-bottom:1px solid var(--cl);padding:0 16px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden}
+.phone .ptabs span{padding:12px 0 10px}
+.phone .ptabs span.on{border-bottom:3px solid var(--club)}
+.pbody{max-width:1120px;margin:0 auto;padding:20px 32px 28px}
+.phone .pbody{padding:16px}
+.pcard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.ph2{font:700 16px Inter,sans-serif;margin:18px 0 10px}
+.tname{display:flex;align-items:center;gap:10px;font:700 26px/1.15 'Barlow Condensed',sans-serif;margin:6px 0 2px}
+.tname i{width:10px;height:10px;border-radius:50%;background:var(--club)}
+.tsub{color:var(--cd);font-size:14px;margin:0 0 6px}
+.prow{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:12px 16px;border-top:1px solid var(--cl);font-size:14px}
+.prow:first-child{border-top:0}
+.prow small{display:block;color:var(--cd);font-size:12.5px}
+.foot{background:var(--club);color:#fff;padding:20px 32px 16px;border-top:3px solid var(--gold);font-size:13px}
+.phone .foot{padding:18px 16px}
+.foot b{font:700 19px 'Barlow Condensed',sans-serif;display:block}
+.foot .mail{font-weight:650;text-decoration:underline;font-size:15px}
+.foot hr{border:0;border-top:1px solid rgba(255,255,255,.35);margin:14px 0 10px}
+.tphoto{position:relative;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.tphoto .cred{font-size:12.5px;color:var(--cd);margin:4px 0 0}
+.ask-link{color:var(--club);text-decoration:underline;font-weight:600}
+
+/* photos are drawn, never real: a scene of a diamond and people as shapes */
+.pic{display:block;width:100%;height:auto;background:#8fb2c9}
+
+/* ── product: the club admin (light, paper ground) ── */
+.adm{display:grid;grid-template-columns:240px 1fr;width:1280px;background:var(--paper);color:var(--sec);font:14px/1.5 Inter,sans-serif;min-height:640px}
+.side{background:var(--card);border-right:1px solid var(--line);padding:14px 0;font-size:14.5px}
+.side .brand{display:flex;gap:8px;align-items:center;padding:0 18px 12px;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink);font-size:13.5px;line-height:1.2}
+.side .brand i{width:26px;height:26px;border-radius:50%;background:var(--club);flex:0 0 auto}
+.side .grp{font:700 11.5px 'Barlow Condensed',sans-serif;letter-spacing:.09em;color:var(--ter);padding:16px 20px 6px;text-transform:uppercase}
+.side .it{display:flex;justify-content:space-between;align-items:center;padding:7px 20px;color:var(--sec)}
+.side .it.on{background:var(--olive-soft);color:var(--olive);font-weight:650}
+.side .ct{font:650 11px Inter,sans-serif;background:var(--olive-soft);color:var(--olive);border-radius:999px;padding:1px 8px}
+.main{min-width:0}
+.top{display:flex;align-items:center;gap:10px;padding:12px 32px;border-bottom:1px solid var(--line);background:var(--card);font:700 17px Inter,sans-serif;color:var(--ink)}
+.ab{padding:20px 32px 28px;max-width:1000px}
+.lede{color:var(--ter);margin:0 0 14px;max-width:70ch}
+.btn{font:650 14px/1.25 Inter,sans-serif;padding:.45rem .9rem;border-radius:6px;min-height:36px;border:1px solid var(--line2);background:var(--card);color:var(--sec);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.lime{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.btn.quiet{border-color:transparent;background:none;color:var(--olive);padding-inline:.4rem}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.phone .btn{min-height:44px}
+.box{border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:14px;overflow:hidden}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.bh b{font:700 16px Inter,sans-serif;color:var(--ink)}
+.bh small{display:block;color:var(--ter);font-size:13px;font-weight:400}
+.band{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--paper);padding:7px 14px;border-top:1px solid var(--line);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec)}
+.band span:last-child{font:500 12.5px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--ter)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px}
+.th{width:96px;position:relative}
+.th svg{display:block;width:96px;height:72px;border-radius:5px}
+.th small{display:block;font-size:11.5px;color:var(--ter);line-height:1.3;margin-top:2px}
+.th .sel{position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:3px;background:rgba(255,255,255,.9);border:1.5px solid rgba(36,30,21,.55)}
+.th .sel.on{background:var(--lime);border-color:var(--onlime)}
+.state{display:flex;gap:8px;align-items:flex-start;padding:8px 14px;border-top:1px solid var(--line);font-size:13.5px}
+.state b{color:var(--ink);font-weight:650}
+.pill{display:inline-block;font:650 11.5px Inter,sans-serif;border-radius:999px;padding:1px 9px;border:1px solid var(--line2);color:var(--sec);background:var(--card);white-space:nowrap}
+.pill.ok{color:#2f6b1f;border-color:rgba(47,107,31,.35);background:rgba(47,107,31,.07)}
+.pill.hold{color:var(--warn);border-color:rgba(131,80,6,.35);background:rgba(131,80,6,.07)}
+.pill.off{color:var(--ter)}
+.callout{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;background:var(--card);padding:10px 14px;margin:0 0 12px;color:var(--ink)}
+.callout.ok{border-left-color:var(--olive)}
+.callout small{display:block;color:var(--ter)}
+
+/* ── product: the coaches portal (warm, grid paper) ── */
+.cp{background:var(--paper);background-image:linear-gradient(rgba(70,55,30,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(70,55,30,.05) 1px,transparent 1px);background-size:24px 24px;color:var(--sec);font:14px/1.45 Inter,sans-serif;min-height:100%}
+.cph{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
+.cph b{font:700 17px Inter,sans-serif;color:var(--ink);display:block}
+.cph small{font:500 11.5px 'IBM Plex Mono',monospace;color:var(--ter)}
+.cpb{padding:14px 16px}
+.kcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.klabel{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ter);margin:16px 0 6px}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line);color:var(--ink)}
+.krow:first-child{border-top:0}
+.krow small{display:block;color:var(--ter);font-size:12.5px}
+.chev{color:var(--ter);font-weight:700}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--paper);font:600 11px Inter,sans-serif;text-align:center;padding:8px 0 14px;color:var(--sec)}
+.tabbar span.on{color:var(--olive)}
+
+/* sheets and windows */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);max-height:92%;display:flex;flex-direction:column}
+.scrim{position:absolute;inset:0;background:rgba(20,16,10,.38)}
+.sh-h{padding:10px 16px 6px;text-align:center}
+.sh-h i{display:block;width:36px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 10px}
+.sh-h b{font:700 17px Inter,sans-serif;color:var(--ink)}
+.sh-b{padding:6px 16px 10px;overflow-y:auto}
+.sh-f{display:flex;gap:8px;padding:10px 16px 18px;border-top:1px solid var(--line)}
+.sh-f .btn{flex:1;justify-content:center}
+.win{width:560px;max-width:100%;background:var(--card);color:var(--sec);border:1px solid #CDD1BC;border-radius:12px;font:14px/1.5 Inter,sans-serif}
+.wh{padding:1.1rem 24px .4rem;font:700 17px/1.25 Inter,sans-serif;color:var(--ink)}
+.wb{padding:.5rem 24px 1rem}
+.wb p{margin:0 0 .65rem}
+.wf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding:.85rem 24px;border-top:1px solid var(--line)}
+.fl{font:650 13.5px Inter,sans-serif;color:var(--ink);margin:12px 0 6px;display:block}
+.hint{font-size:12.5px;color:var(--ter);margin:4px 0 0}
+.ticks{border:1px solid var(--line);border-radius:8px;margin:0 0 .75rem;background:var(--card)}
+.ticks label{display:flex;gap:.65rem;align-items:flex-start;min-height:44px;padding:.6rem .75rem;border-top:1px solid var(--line);cursor:pointer;color:var(--ink)}
+.ticks label:first-child{border-top:0}
+.ticks small{display:block;color:var(--ter);font-size:12.5px}
+input[type=checkbox]{appearance:none;width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;position:relative;cursor:pointer;border:1.5px solid rgba(36,30,21,.5);border-radius:3px;background:rgba(36,30,21,.05)}
+input[type=checkbox]:checked{background:var(--lime);border-color:var(--onlime)}
+input[type=checkbox]:checked::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--onlime);border-width:0 2px 2px 0;transform:rotate(45deg)}
+input[type=radio]{appearance:none;width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;border:1.5px solid rgba(36,30,21,.5);border-radius:50%;background:#fff;cursor:pointer;position:relative}
+input[type=radio]:checked{border-color:var(--olive)}
+input[type=radio]:checked::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--olive)}
+.sel-in{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line2);border-radius:6px;padding:8px 10px;background:#fff;color:var(--ink);min-height:40px}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chipset span{border:1px solid var(--line2);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--sec);background:#fff}
+.chipset span.on{background:var(--olive-soft);border-color:var(--olive);color:var(--olive);font-weight:650}
+
+/* ── public forms (house league sign-up, tryout form) ── */
+.fcard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+.fhead{font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--cd);margin:0 0 10px}
+.fq{font-weight:650;color:var(--ct);margin:0 0 4px}
+.fhelp{font-size:13.5px;color:var(--cd);margin:0 0 10px}
+.radios{display:flex;flex-direction:column;gap:2px;margin:0 0 6px}
+.radios label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 2px;cursor:pointer;color:var(--ct)}
+.radios input[type=radio]:checked{border-color:var(--club)}
+.radios input[type=radio]:checked::after{background:var(--club)}
+.vers{font-size:12px;color:var(--cd)}
+.ghost{opacity:.45}
+.fsub{display:block;width:100%;text-align:center;background:var(--club);color:#fff;font:650 16px Inter,sans-serif;border-radius:8px;padding:12px;margin-top:4px}
+
+
+/* shipped-control stand-ins added after /design: RepChip, page tabs, a product view switch, door rows, switches */
+.chip{display:inline-block;font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;border:1px solid var(--line2);color:var(--sec);background:var(--card);white-space:nowrap}
+.chip.ok{color:#2f6b1f;border-color:rgba(47,107,31,.35);background:rgba(47,107,31,.07)}
+.chip.hold{color:var(--warn);border-color:rgba(131,80,6,.35);background:rgba(131,80,6,.07)}
+.ptabsA{display:flex;gap:24px;border-bottom:1px solid var(--line);background:var(--card);padding:0 32px;font-weight:600}
+.ptabsA span{padding:10px 0 9px}.ptabsA span.on{color:var(--olive);border-bottom:2px solid var(--olive)}
+.vtrack{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line2);border-radius:18px;background:#fff;margin-bottom:14px}
+.vtrack span{font:600 13px Inter,sans-serif;padding:5px 12px;border-radius:999px;color:var(--sec)}
+.vtrack span.on{background:var(--olive-soft);color:var(--olive)}
+.door{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);color:var(--ink)}
+.door .dt{flex:1;min-width:0}.door .dt small{display:block;color:var(--ter);font-size:12.5px}
+.door .chev{margin-left:4px}
+.minis{display:flex;gap:4px}.minis svg{width:48px;height:30px;border-radius:3px;display:block}
+.sw{width:34px;height:20px;border-radius:10px;background:var(--olive);position:relative;flex:0 0 auto}.sw::after{content:'';position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.sw.off{background:rgba(36,30,21,.25)}.sw.off::after{left:3px;right:auto}
+.ic{display:inline-grid;place-items:center;width:22px;color:var(--olive);font-weight:700;flex:0 0 auto}
+.btn.dangerfill{background:#9B2C1F;border-color:#9B2C1F;color:#fff}
+.atable{width:100%;border-collapse:collapse;font-size:14px}
+.atable th{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);text-align:left;padding:8px 14px;border-bottom:1px solid var(--line)}
+.atable td{padding:9px 14px;border-top:1px solid var(--line);color:var(--ink);vertical-align:top}
+.atable td small{display:block;color:var(--ter);font-size:12.5px}
+.atable tr.bandrow td{background:var(--paper);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);padding:6px 14px}
+.thx{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:start end;padding:4px}.thx i{width:22px;height:22px;border-radius:50%;background:rgba(20,16,10,.7);color:#fff;font:700 13px/22px Inter,sans-serif;text-align:center;font-style:normal}
+
+/* markers and the decision page */
+.mk{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;border:0;background:#2f5bd3;color:#fff;font:700 11px Inter,sans-serif;cursor:pointer;margin-left:6px;vertical-align:middle;padding:0 5px;text-transform:none;letter-spacing:0}
+body.differs .same{opacity:.22}
+dialog{border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);border-radius:12px;max-width:min(520px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h3{margin:0 0 6px;font-size:15px}
+dialog p{margin:0 0 8px}
+dialog button{font:600 13px Inter,sans-serif;padding:6px 14px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg);color:var(--pg-ink);cursor:pointer}
+.ask{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;margin-bottom:10px;max-width:900px;scroll-margin-top:120px}
+.ask h3{margin:0 0 4px;font-size:14px}
+.ask .why{margin:0 0 8px;color:var(--pg-soft);font-size:13px}
+.ask ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.ask li{padding:5px 8px;border-radius:6px}
+.ask li.rec{background:var(--pg-rec)}
+.ask.flash{outline:3px solid var(--pg-acc)}
+.ruled{max-width:900px;border:1px dashed var(--pg-line);border-radius:10px;padding:10px 14px;margin-bottom:14px;color:var(--pg-soft)}
+.ruled b{color:var(--pg-ink)}
+.paste{max-width:900px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:10px 14px;margin:10px 0 18px}
+.paste code{flex:1 1 300px;min-width:0;overflow-wrap:anywhere;font-size:12.5px}
+ol.steps{max-width:80ch;padding-left:20px;margin:0 0 14px}
+ol.steps li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* ── Stage 3E additions: drawn from the shipped components named beside each ── */
+/* ClubRowList / ClubRowBand / ClubRow, phone form (RepKit.module.css ≤640): one frame, hairlines, corner chevron */
+.rl{border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+.rlhead{padding:10px 14px 9px;border-bottom:1px solid var(--line)}
+.rlhead b{font:700 16px Inter,sans-serif;color:var(--ink);display:block}
+.rlhead small{color:var(--ter);font-size:13px}
+.rlband{padding:6px 14px;background:var(--paper);border-top:1px solid var(--line);font:700 12.5px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--sec)}
+.rlband:first-child{border-top:0}
+.rlband i{font:600 11px 'IBM Plex Mono',monospace;font-style:normal;text-transform:none;letter-spacing:0;color:var(--ter);margin-left:6px}
+.rlrow{position:relative;min-height:44px;padding:10px 42px 10px 14px;border-top:1px solid var(--line);color:var(--ink)}
+.rlband + .rlrow{border-top:1px solid var(--line)}
+.rlrow b{font-weight:600;display:block}
+.rlrow small{display:block;color:var(--ter);font-size:12.5px;line-height:1.4}
+.rlrow .chev{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:16px}
+.rlrow.quiet{color:var(--ter)}
+.rlrow.pick{display:flex;gap:10px;align-items:center;padding-right:14px}
+.rlrow.pick .dt{flex:1;min-width:0}
+/* the admin top bar on a phone, page tabs in the bar (HubTabBar inBar) */
+.abar{background:var(--card);border-bottom:1px solid var(--line)}
+.abar .r1{display:flex;align-items:center;gap:10px;padding:10px 16px 2px;font:700 17px Inter,sans-serif;color:var(--ink)}
+.abar .r1 .ham{width:44px;height:44px;display:grid;place-items:center;margin-left:-10px;color:var(--sec);font-size:20px}
+.abar .tabsP{display:flex;gap:4px;padding:0 10px}
+.abar .tabsP span{min-height:44px;display:flex;align-items:center;padding:0 .6rem;font:600 14px Inter,sans-serif;color:var(--ter);border-bottom:2px solid transparent}
+.abar .tabsP span.on{color:var(--olive);border-bottom-color:var(--olive)}
+/* ViewSwitch with fill at ≤640: the track takes the row in equal parts, 44px */
+.vtrack.fill{display:flex;width:100%}
+.vtrack.fill span{flex:1;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+/* the olive "what is read" pill (one dropdown pill for a pick-one question) */
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:1px solid var(--olive);border-radius:999px;background:var(--olive-soft);color:var(--olive);font:650 12.5px Inter,sans-serif;white-space:nowrap}
+.pill em{font-style:normal;font-weight:600;color:var(--sec)}
+.pill i{font:600 11px 'IBM Plex Mono',monospace;font-style:normal;color:var(--ter)}
+.tbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+/* KitDialog, form kind, full screen on a phone */
+.kd{display:flex;flex-direction:column;height:100%;background:var(--card);color:var(--sec);font:14px/1.5 Inter,sans-serif}
+.kdh{display:flex;gap:6px;align-items:flex-start;padding:10px 20px 8px 8px;border-bottom:1px solid var(--line)}
+.kdh .back{width:44px;height:44px;display:grid;place-items:center;color:var(--ter);font-size:20px;flex:0 0 auto}
+.kdh .eb{display:block;font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--sec);margin-top:4px}
+.kdh h4{margin:2px 0 0;font:700 17px/1.25 Inter,sans-serif;color:var(--ink)}
+.kdh small{display:block;color:var(--ter);font-size:13px}
+.kdb{flex:1;overflow-y:auto;padding:12px 20px 16px}
+.kdb p{margin:0 0 .65rem}
+.kdf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding:.85rem 20px 1.1rem;border-top:1px solid var(--line)}
+.kdf .say1{flex:1 1 100%;font-size:12.5px;color:var(--ter);margin:0}
+.kdb .radios label{color:var(--ink)}
+.kdb .radios input[type=radio]:checked,.win .radios input[type=radio]:checked{border-color:var(--olive)}
+.kdb .radios input[type=radio]:checked::after,.win .radios input[type=radio]:checked::after{background:var(--olive)}
+.inp{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line2);border-radius:6px;padding:0 10px;background:#fff;color:var(--ink);min-height:44px}
+.inp.ph{color:var(--ter)}
+.btn.off{opacity:.5}
+/* the menu sheet a pill opens on a phone */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:14px 14px 0 0;padding:6px 0 18px;color:var(--ink);font:14px/1.45 Inter,sans-serif}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line2);margin:4px auto 8px}
+.sheet .sht{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--sec);padding:4px 20px 8px}
+.sheet .opt{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 20px;border-top:1px solid var(--line)}
+.sheet .opt.on{background:var(--olive-soft);color:var(--olive);font-weight:650}
+.sheet .opt i{font:400 12.5px Inter,sans-serif;font-style:normal;color:var(--ter)}
+/* a toast, low on the screen */
+.toast{position:absolute;left:16px;right:16px;bottom:20px;background:#2b2620;color:#fff;border-radius:10px;padding:11px 14px;font:600 13.5px/1.4 Inter,sans-serif}
+/* the copied text */
+.clip{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;color:var(--ink);font:13.5px/1.55 Inter,sans-serif;white-space:pre-line;max-width:520px}
+.clip .newline{background:rgba(31,122,58,.10);outline:1px dashed rgba(31,122,58,.55);border-radius:3px}
+/* the console (platform admin), drawn from its structure */
+.pa{display:grid;grid-template-columns:220px 1fr;width:1180px;background:var(--paper);color:var(--sec);font:14px/1.5 Inter,sans-serif}
+.pa .rail{background:var(--card);border-right:1px solid var(--line);padding:14px 0}
+.pa .rail .lg{padding:0 18px 12px;font:700 14px Inter,sans-serif;color:var(--ink);border-bottom:1px solid var(--line)}
+.pa .rail .it{padding:7px 18px}
+.pa .rail .it.on{background:var(--olive-soft);color:var(--olive);font-weight:650}
+.pa .rhead{background:var(--card);border-bottom:1px solid var(--line);padding:16px 28px 0}
+.pa .rhead h4{margin:0;font:700 20px Inter,sans-serif;color:var(--ink);display:flex;gap:8px;align-items:center}
+.pa .rhead .cap2{color:var(--ter);font-size:13px;margin:2px 0 10px}
+.pa .rtabs{display:flex;gap:22px}
+.pa .rtabs span{padding:8px 0 9px;font-weight:600;color:var(--ter);border-bottom:2px solid transparent}
+.pa .rtabs span.on{color:var(--olive);border-bottom-color:var(--olive)}
+.pa .rbody{padding:18px 28px 26px;max-width:900px}
+.pa .sec{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:12px 14px;margin-bottom:12px}
+.pa .sec b{color:var(--ink)}
+.rare{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.tk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);margin:10px 0}
+.tk small{display:block;color:var(--ter);font-size:12.5px}
+.ta{border:1px solid var(--line2);border-radius:6px;background:#fff;min-height:64px;padding:8px 10px;color:var(--ink)}
+.refuse{font-size:12.5px;color:var(--warn);flex:1 1 100%;margin:0}
+
+/* the console's rare doors: red text links ending the tab (record.module.css .rareDoors/.redDoor) */
+.rare{display:flex;flex-wrap:wrap;gap:1.25rem;padding-top:.25rem;margin-top:6px;border-top:0}
+.redDoor{color:var(--bad);font-weight:650}
+.tall .btn{min-height:44px}
+.req{color:var(--bad)}
+.kdf .why0{flex:1 1 100%;font-size:12.5px;color:var(--warn);margin:0}
+body.differs .cap .tag.same{opacity:1}
+
+
+/* ── 3F-2 additions, drawn from the shipped components named beside each ── */
+/* KitDialog form at its default size (32.5rem = 520px) on a computer; raised = a form over a form (Stage 3d Ask 7a) */
+.win.f{width:520px}
+.win .wh small{display:block;font:400 12px Inter,sans-serif;color:var(--ter);margin-top:2px}
+.win .wh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.win .wh .x{color:var(--ter);font-weight:400;font-size:18px;line-height:1}
+.wf .fs{flex:1 1 auto;align-self:center;font-size:12px;color:var(--ter);margin:0;min-width:0}
+.wf .fs.bad{color:var(--bad)}
+/* the shipped Callout's warn edge is --warning (#F59E0B), RepKit.module.css */
+.callout{border-left-color:#F59E0B}
+.callout small{margin-top:4px}
+/* the photo inside a window (.bigPhoto: full width, radius 6) */
+.big{display:block;width:100%;height:auto;border-radius:6px;margin:0 0 .75rem}
+.rare2{border-top:1px solid var(--line);margin-top:.5rem;padding-top:.6rem}
+.rare2 .del{color:var(--bad);font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.rare2 .hint{margin-top:2px}
+/* a picked row with Change (PHOTO_FROM_PICKER drawing, shipped 04ca863d9) */
+.picked{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;background:#fff;color:var(--ink);margin:0 0 4px}
+.picked .dt{flex:1;min-width:0}.picked b{font-weight:650;display:block}.picked small{display:block;color:var(--ter);font-size:12.5px}
+.rl.inwin{margin:0 0 .75rem}
+.rl.inwin .rlrow{padding-right:14px}
+.badge{font:600 11px 'IBM Plex Mono',monospace;color:var(--ter)}
+/* the scrim of a computer window over its page */
+.over{position:relative}
+.over .dim{position:absolute;inset:0;background:rgba(20,16,10,.38)}
+.over .float{position:absolute;left:50%;top:40px;transform:translateX(-50%)}
+.toast.desk{position:static;display:inline-block;margin-top:10px}
+.strike{text-decoration:line-through;opacity:.6}
+.flowarrow{font:700 18px Inter,sans-serif;color:var(--pg-soft);align-self:center;padding:0 2px}
+
+/* ── after /design (round 1): the shipped controls, drawn from their own stylesheets ── */
+:root{--warnstrong:#A16207}
+/* SearchField layout="fill" (components/shared/SearchField.module.css): a pill with an inset outline, magnifier, ✕ Clear */
+.sf{display:flex;align-items:center;gap:.45rem;min-height:44px;padding:0 .85rem;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line2);background:#fff;color:var(--ter)}
+.sf .mag{font-size:14px}.sf .val{flex:1;color:var(--ink)}.sf .ph{flex:1;color:var(--ter)}.sf .clr{color:var(--ter);font-weight:700}
+/* PhotoFrom's picked row (PhotoFrom.module.css .pick): ONE button, 3.5rem, Change in olive 600 */
+.pickrow{display:flex;align-items:center;gap:.75rem;min-height:56px;padding:.6rem .75rem;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--ink)}
+.pickrow .w{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1rem}.pickrow b{font-weight:600}.pickrow small{font-size:12.5px;color:var(--ter)}
+.pickrow .chg{font-size:12.5px;font-weight:600;color:var(--olive)}
+/* ClubPhotos.module.css .textButton: olive 600 text act, 44px at every width */
+.tbtn{display:inline-flex;align-items:center;min-height:44px;padding:.4rem 0;color:var(--olive);font-weight:600;background:none;border:0}
+/* .historyList: bold answer, caption under it */
+.hist{list-style:none;margin:0 0 .9rem;padding:0;border:1px solid var(--line2);border-radius:6px;background:var(--card)}
+.hist li{display:flex;flex-direction:column;gap:.15rem;padding:.6rem .8rem;color:var(--ink)}
+.hist li + li{border-top:1px solid var(--line)}
+.hist li b{font-weight:650}
+.hist li span{font-size:12.5px;color:var(--sec)}
+.hist li.earlier b{color:var(--ter)}
+.hist li .warn{color:var(--warnstrong)}
+/* .tickBox: the record window's tick */
+.tickbox{display:flex;align-items:flex-start;gap:.6rem;padding:.7rem .8rem;border:1px solid var(--line2);border-radius:6px;line-height:1.4;margin:.25rem 0 .5rem;color:var(--ink)}
+.tickbox > span{display:flex;flex-direction:column;gap:.25rem}.tickbox small{color:var(--ter);font-size:12.5px}
+/* the tick list rows (ClubPhotos .tickList / .tickRow / .warnLine) */
+.ticks small.w{color:var(--warnstrong)}
+.ticks small.w2{color:var(--warnstrong);font-size:12.5px;margin-top:3px}
+/* KitDialog's status slot: NoticePill inline, bottom-right of the body above the foot (RepKit.tsx NoticePill inline) */
+.npill{align-self:flex-end;margin:0 20px 10px auto;background:#2b2620;color:#fff;border-radius:999px;padding:7px 14px;font:600 13px/1.35 Inter,sans-serif;max-width:85%}
+.win .npill{display:block;width:max-content;margin:0 24px 10px auto}
+/* the computer's named back on a second level (KitDialog back + levelKey) */
+.nback{display:block;font:600 12.5px Inter,sans-serif;color:var(--olive);margin-bottom:4px}
+/* a stacked computer view: the photo window under the raised form, with its scrim */
+.stack{position:relative;width:640px;height:700px;background:var(--paper);border-radius:6px;overflow:hidden}
+.stack .lower{position:absolute;left:60px;top:20px;opacity:1}
+.stack .dim{position:absolute;inset:0;background:rgba(20,16,10,.38)}
+.stack .upper{position:absolute;left:60px;top:110px}
+.mini{width:390px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font:14px/1.5 Inter,sans-serif;color:var(--sec)}
+</style>
+
+
+<!-- Drawn stand-ins for photos. No real photo of anyone is used on this page. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="fig"><circle cx="0" cy="-30" r="7" fill="#e9c9a8"/><rect x="-9" y="-22" width="18" height="24" rx="6" fill="#1F5E6B"/><rect x="-8" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/><rect x="1" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/><path d="M-9 -32 q9 -9 18 0 v-2 h-18z" fill="#C9A227"/></g>
+    <g id="figb"><circle cx="0" cy="-30" r="7" fill="#c99b74"/><rect x="-9" y="-22" width="18" height="24" rx="6" fill="#7a2d2d"/><rect x="-8" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/><rect x="1" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/></g>
+    <g id="adult"><circle cx="0" cy="-40" r="8" fill="#d8b08c"/><rect x="-11" y="-31" width="22" height="31" rx="7" fill="#3c4650"/><rect x="-9" y="0" width="8" height="22" rx="3" fill="#53606b"/><rect x="1" y="0" width="8" height="22" rx="3" fill="#53606b"/></g>
+    <symbol id="p-team" viewBox="0 0 320 200"><rect width="320" height="200" fill="#9cc3dc"/><rect y="118" width="320" height="82" fill="#5f9a48"/><path d="M60 200 L160 132 L260 200z" fill="#c79a63"/><rect x="0" y="108" width="320" height="12" fill="#3d6b33"/>
+      <use href="#fig" x="70" y="150"/><use href="#fig" x="98" y="146"/><use href="#fig" x="126" y="150"/><use href="#fig" x="154" y="146"/><use href="#fig" x="182" y="150"/><use href="#fig" x="210" y="146"/><use href="#fig" x="238" y="150"/>
+      <use href="#fig" x="84" y="178"/><use href="#fig" x="112" y="182"/><use href="#fig" x="140" y="178"/><use href="#fig" x="168" y="182"/><use href="#fig" x="196" y="178"/><use href="#fig" x="224" y="182"/>
+      <rect x="146" y="150" width="28" height="10" rx="3" fill="#C9A227"/></symbol>
+    <symbol id="p-win" viewBox="0 0 320 200"><rect width="320" height="200" fill="#a9cbe0"/><rect y="124" width="320" height="76" fill="#5f9a48"/><rect x="0" y="114" width="320" height="12" fill="#3d6b33"/>
+      <use href="#fig" x="110" y="168"/><use href="#fig" x="140" y="160"/><use href="#fig" x="170" y="166"/><use href="#fig" x="200" y="160"/><use href="#fig" x="230" y="168"/>
+      <path d="M160 112 h20 l-3 16 h-14z" fill="#C9A227"/><rect x="166" y="128" width="8" height="10" fill="#C9A227"/><use href="#adult" x="270" y="176"/></symbol>
+    <symbol id="p-action" viewBox="0 0 320 200"><rect width="320" height="200" fill="#b7d2e3"/><rect y="104" width="320" height="96" fill="#c79a63"/><rect x="0" y="96" width="320" height="10" fill="#3d6b33"/>
+      <use href="#fig" x="150" y="162"/><rect x="158" y="118" width="40" height="5" rx="2" fill="#7a5a2f" transform="rotate(-28 158 118)"/><use href="#figb" x="250" y="150" opacity=".9"/><use href="#figb" x="40" y="128" opacity=".7"/><circle cx="215" cy="92" r="4" fill="#fff"/></symbol>
+    <symbol id="p-bench" viewBox="0 0 320 200"><rect width="320" height="200" fill="#c4d6e2"/><rect y="120" width="320" height="80" fill="#6f8f5a"/><rect x="20" y="118" width="280" height="14" rx="3" fill="#8a6a3f"/>
+      <use href="#fig" x="60" y="140"/><use href="#fig" x="95" y="140"/><use href="#fig" x="130" y="140"/><use href="#fig" x="165" y="140"/><use href="#figb" x="250" y="160" opacity=".85"/></symbol>
+    <symbol id="p-field" viewBox="0 0 320 200"><rect width="320" height="200" fill="#9fc6de"/><circle cx="262" cy="42" r="16" fill="#f4e3a1"/><rect y="104" width="320" height="96" fill="#5f9a48"/><path d="M40 200 L160 120 L280 200z" fill="#c79a63"/><path d="M160 136 l12 10 -12 10 -12 -10z" fill="#fff"/><rect x="0" y="96" width="320" height="10" fill="#3d6b33"/><rect x="250" y="60" width="4" height="40" fill="#555"/><rect x="236" y="56" width="32" height="8" fill="#ddd"/></symbol>
+    <symbol id="p-crowd" viewBox="0 0 320 200"><rect width="320" height="200" fill="#a6c8dc"/><rect y="110" width="320" height="90" fill="#5f9a48"/><rect x="0" y="100" width="320" height="10" fill="#3d6b33"/>
+      <g opacity=".95"><circle cx="40" cy="176" r="12" fill="#5a4636"/><circle cx="80" cy="182" r="13" fill="#2f2a26"/><circle cx="122" cy="178" r="12" fill="#6b5442"/><circle cx="168" cy="184" r="13" fill="#3c312a"/><circle cx="214" cy="178" r="12" fill="#58463a"/><circle cx="258" cy="184" r="13" fill="#2b2622"/><circle cx="296" cy="178" r="12" fill="#6d5644"/></g>
+      <use href="#fig" x="150" y="130" opacity=".55" transform="scale(.8) translate(40 40)"/></symbol>
+    <symbol id="p-broken" viewBox="0 0 320 200"><rect width="320" height="200" fill="#e8e4dc"/><path d="M130 70 h60 v60 h-60z" fill="none" stroke="#a39a8a" stroke-width="4"/><path d="M130 130 l20 -24 14 14 10 -10 16 20" fill="none" stroke="#a39a8a" stroke-width="4"/><path d="M120 60 l80 80" stroke="#9B2C1F" stroke-width="5"/></symbol>
+  </defs>
+</svg>
+
+
+<div class="wrap">
+<header>
+  <h1>Club photos: a written No for a child no roster still lists (Stage 3, item 4h)</h1>
+  <p>Drawn 2026-11-30 for Kestrel Bay (dev), then read by /design and /legal and corrected. Nothing here is built. Every photo is a drawn stand-in and every name is made up. Blue numbers open a note; a note tied to one of your calls jumps to it on the Asks tab. Phones are drawn at true size (390 wide), and computer windows at their real width (520). This is the build prompt's item 4h, ruled 2A at the 3F close: <b>the photo switch does not go on without it.</b></p>
+</header>
+
+<div class="bar">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="viewrow" id="viewrow">
+    <span id="difrow">View <span class="track" id="dif"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></span></span>
+  </div>
+</div>
+
+<!-- ─────────────── 1 · START HERE ─────────────── -->
+<section data-tab="start" data-label="1 · Start here">
+  <h2>What this page decides</h2>
+  <p class="say">A family writes to the club: "no photos of Kai". Kai was a call-up for the U13 Ospreys and is counted in their team photo, but the coach has since removed him from the call-ups. The club opens <b>Record a written No</b>, types "Kai", and is told there is no player by that name. The upcoming Privacy Policy says an owner or admin can record a family's No. Today they can't, for this one child. Tab 2 draws today, tab 3 the door, tab 4 a second hole found while drawing, tab 5 how it would be built. Your five calls are on tab 6.</p>
+
+  <div class="ruled"><b>Already ruled, drawn to and not asked again:</b> only owners and admins record a written No, and only a No (3F-2 B1, B3); one No covers every team and season the child has had (B2); a photo a No takes off the site clears 90 days later, any other keeps its 12 months (B4); a photo counting a removed roster place is held back until the club unticks that player, and a written No takes it down too (3F close 2A, built); a new season starts with no answer, as every season does.</div>
+
+  <h3 class="sub">What the code says that shapes the drawing</h3>
+  <ol class="steps">
+    <li><b>Only two things ever delete a roster place, and a coach does both.</b> Removing a call-up who has played no games, and undoing a tryout acceptance before anything is attached to the player. Taking a regular player off the roster only marks them as left; they stay findable, with "(left the team)".</li>
+    <li><b>The child is still there when the place is gone.</b> The club's record of the child stays, and since the 3F-2 change every photo keeps who it counted. So the photo can still name Kai. Only the written-No search, and the record itself, start from roster places, so both stop at Kai.</li>
+    <li><b>A No already on file can be lost the same way (tab 4).</b> An answer belongs to a roster place. When a coach removes a call-up, the place's answers are deleted with it. Tryout places are safe: their answers already live on the tryout and survive the undo. So a call-up whose family's written No the club recorded loses that record, and the photo then reads "No longer on the roster" with an untick warning that says "there is no answer on file". That isn't true, and the club can't fix it.</li>
+    <li><b>Nobody outside the club ever notices this.</b> A coach never sees answers or why a photo is held (3E rule), so a coach removing a call-up can't know they are erasing anything. The fix belongs on the club's side, not in a warning to the coach.</li>
+    <li><b>The nameless line can't happen on production.</b> A player whose place was deleted before photos kept who they counted shows as "A player no longer on the roster" and can't be unticked. No photo tables exist on production yet, and the change that keeps names goes there before any photo can, so this is dev-only. Nothing is drawn for it.</li>
+  </ol>
+
+  <h3 class="sub">Who sees what</h3>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Person</th><th>What changes</th></tr>
+    <tr><td>Club owner or admin</td><td>The written-No search finds a child whose roster place was removed while a photo still counts them, and records the No (tab 3). A No on file survives a coach removing the call-up (tab 4).</td></tr>
+    <tr><td>News and Photos holder</td><td>Nothing new. The photo window's list reads "Said no · No longer on the roster" where today it would read "No longer on the roster" (under <a href="#" data-ask="N3">N3</a> A).</td></tr>
+    <tr><td>A coach</td><td>Nothing, under the recommendations. Option <a href="#" data-ask="N3">N3</a> B would add a refusal to the coach's Remove.</td></tr>
+    <tr><td>The family</td><td>Nothing on screen. Their No is honoured. Nothing is emailed to anyone.</td></tr>
+  </table></div>
+</section>
+
+<!-- ─────────────── 2 · TODAY ─────────────── -->
+<section data-tab="today" data-label="2 · Today">
+  <h2>Today: the search can’t find Kai, though his photo still names him</h2>
+  <p class="say">The example. Kai Morgan, a call-up for the U13 Ospreys in 2027, is counted in their team photo sent on Nov 12. He never played a game, and on Nov 25 the coach removed him from the call-ups. On Nov 30 Kai’s mother, Dana Morgan, writes to the club asking that no photos of Kai be shown.</p>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · computer · Record a written No, "Kai" typed <button type="button" class="tag same" data-n="t1">today</button></p><div class="desk"><div class="win f">
+      <div class="wh"><div>Record a written No<small>For a player who has left a team, or who played in an earlier season</small></div><span class="x">×</span></div>
+      <div class="wb" style="padding-bottom:1.3rem">
+        <div class="sf"><span class="mag">⌕</span><span class="val">Kai</span><span class="clr">✕</span></div>
+        <p class="hint" style="margin-top:12px">No player by that name. Check the spelling, or try the family name.</p>
+      </div>
+    </div></div></div>
+
+    <div class="spec"><p class="cap">Today · computer · the team photo’s window <button type="button" class="tag same" data-n="t2">today</button></p><div class="desk"><div class="win f">
+      <div class="wh"><div>U13 Ospreys team photo<small>U13 Ospreys, sent by Jordan Ellis on Nov 12</small></div><span class="x">×</span></div>
+      <div class="wb">
+        <svg class="big" viewBox="0 0 320 200"><use href="#p-team"/></svg>
+        <p class="hint">Kept, not on the site. Clears Nov 12, 2027.</p>
+        <span class="fl">Holding it back</span>
+        <ul class="hist" style="margin-bottom:2px">
+          <li><b>Kai Morgan</b><span class="warn">No longer on the roster</span></li>
+        </ul>
+        <span class="tbtn">Untick a player who isn’t in it</span>
+        <div class="rare2"><span class="del">🗑 Delete this photo</span><p class="hint">Gone for good, from your site and from Photos. Asks once more before it deletes.</p></div>
+      </div>
+      <div class="wf"><p class="fs">It can go on the team page once nobody is holding it back.</p><span class="btn">Close</span><span class="btn lime">Put it on the team page</span></div>
+    </div></div></div>
+
+    <div class="spec" style="max-width:400px"><p class="cap">What the club can do today</p>
+      <div class="note"><p><b>Leave it.</b> The photo stays held while Kai is counted, so it never shows. But nothing records the family’s request, and the photo’s next 12 months run as for any photo.</p></div>
+      <div class="note"><p><b>Untick Kai.</b> The untick window’s warning says "there is no answer on file". If Kai is in the photo, that lets it go on the site against the family’s No.</p></div>
+      <div class="note"><p><b>Delete the photo.</b> Works, but loses a photo of twelve other players to answer one family.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── 3 · AFTER: FIND AND RECORD ─────────────── -->
+<section data-tab="record" data-label="3 · Finding Kai" hidden>
+  <h2>The search also finds a child a photo still counts, and the No is recorded on the child</h2>
+  <p class="say">The same window as 4b, with one more kind of result. A child whose roster place was removed is found while a photo still counts them. Their line says so, and level 2 lists those photos in place of a team’s answer. Everything else in the window is as built.</p>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">After · computer · level 1, "Kai" typed <button type="button" class="tag chg" data-n="f1">changed</button></p><div class="desk"><div class="win f">
+      <div class="wh same"><div>Record a written No<small>For a player who has left a team, or who played in an earlier season</small></div><span class="x">×</span></div>
+      <div class="wb" style="padding-bottom:1.3rem">
+        <div class="sf same"><span class="mag">⌕</span><span class="val">Kai</span><span class="clr">✕</span></div>
+        <div class="rl" style="margin-top:12px">
+          <div class="rlband">1 player</div>
+          <div class="rlrow"><b>Kai Morgan</b><small>U13 Ospreys, 2027 season (removed from the roster)<button type="button" class="mk" data-n="f2">1</button></small><span class="chev">›</span></div>
+        </div>
+      </div>
+    </div></div></div>
+
+    <div class="spec"><p class="cap">After · computer · level 2, what it covers, and the record <button type="button" class="tag chg" data-n="f3">changed</button></p><div class="desk"><div class="win f">
+      <div class="wh same"><div><span class="nback">‹ Find a player</span>Record a written No<small>Kai Morgan</small></div><span class="x">×</span></div>
+      <div class="wb">
+        <span class="fl" style="margin-top:2px">Player</span>
+        <div class="pickrow"><div class="w"><b>Kai Morgan</b><small>Removed from the U13 Ospreys roster</small></div><span class="chg">Change</span></div>
+        <span class="fl">What this No covers<button type="button" class="mk" data-n="f4">2</button></span>
+        <ul class="hist">
+          <li><b>U13 Ospreys, 2027 season</b><span>Removed from the roster, so no answer on file</span><span>In 1 photo, not on your site</span><span>It stays in Photos until Nov 12, unless you delete it.</span></li>
+        </ul>
+        <div class="callout same" style="font-size:13.5px">Photos with Kai in them come off your site at once, and they never go back up by themselves.<small>A new season starts with no answer, as every season does.</small></div>
+        <p class="same" style="margin-bottom:4px">Use this only for a request a parent or guardian made to the club in writing.</p>
+        <div class="same"><span class="fl">Who gave it</span><div class="inp">Dana Morgan</div><p class="hint">The parent or guardian’s name, as it is on the paper or email.</p>
+        <span class="fl">Their email · optional</span><div class="inp">dana.morgan@example.test</div><p class="hint">If they wrote by email. Leave it blank for a paper request.</p>
+        <span class="fl">The date they gave it</span><div class="inp">Nov 30, 2026 <span>▾</span></div></div>
+        <label class="tickbox" style="margin-top:14px"><input type="checkbox" checked><span>I have it in writing from Kai’s parent or legal guardian that the club should not show photos that include Kai, and the club keeps it.<small>It’s recorded on Kai’s own record, with your name and today’s date. It covers the photos listed above and doesn’t count as an answer for any later season.<button type="button" class="mk" data-n="f8">3</button></small></span></label>
+      </div>
+      <div class="wf same"><span class="btn">Cancel</span><span class="btn lime">Record the No</span></div>
+    </div></div></div>
+  </div>
+
+  <h3 class="sub">On a phone, and afterwards</h3>
+  <div class="pair">
+    <div class="spec"><p class="cap">After · 390 · nothing typed yet <button type="button" class="tag chg" data-n="f5">changed</button></p><div class="desk"><div class="phone"><div class="scr"><div class="kd">
+      <div class="kdh same"><span class="back">←</span><div><h4>Record a written No</h4><small>For a player who has left a team, or who played in an earlier season</small></div></div>
+      <div class="kdb">
+        <div class="sf same"><span class="mag">⌕</span><span class="ph">Search players</span></div>
+        <p class="hint" style="margin-top:10px">Type a name. Search covers your rep team rosters from every season, and anyone a photo still counts after they were removed from a roster.<button type="button" class="mk" data-n="f5">4</button></p>
+        <div class="mini" style="margin-top:18px;border-style:dashed"><p class="cap" style="margin-bottom:4px">and when nothing matches <button type="button" class="tag chg" data-n="f9">changed</button></p><p class="hint" style="margin:0">No player by that name. Check the spelling, or try the family name. A player removed from a roster who is in no photo isn’t listed: nothing is held back, so there is nothing to record.</p></div>
+      </div>
+    </div></div></div></div></div>
+
+    <div class="spec"><p class="cap">After · 390 · Kai opened again later <button type="button" class="tag new" data-n="f6">new</button></p><div class="desk"><div class="phone"><div class="scr"><div class="kd">
+      <div class="kdh"><span class="back">←</span><div><h4>Record a written No</h4><small>Kai Morgan</small></div></div>
+      <div class="kdb">
+        <span class="fl" style="margin-top:2px">Player</span>
+        <div class="pickrow"><div class="w"><b>Kai Morgan</b><small>Removed from the U13 Ospreys roster</small></div><span class="chg">Change</span></div>
+        <span class="fl">U13 Ospreys, 2027 season (removed from the roster)</span>
+        <ul class="hist"><li><b>No</b><span>Nov 30 · Recorded by Pat Lee</span></li></ul>
+        <p class="hint">It covers the photos that still count Kai. If Kai joins a team again, that season starts with no answer, as every season does.</p>
+      </div>
+    </div></div></div></div></div>
+
+    <div class="spec"><p class="cap">After · 390 · the team photo’s list <button type="button" class="tag chg" data-n="f7">changed</button></p><div class="desk"><div class="phone"><div class="scr"><div class="kd">
+      <div class="kdh same"><span class="back">←</span><div><h4>U13 Ospreys team photo</h4><small>U13 Ospreys, sent by Jordan Ellis on Nov 12</small></div></div>
+      <div class="kdb">
+        <svg class="big same" viewBox="0 0 320 200"><use href="#p-team"/></svg>
+        <p class="hint">Kept, not on the site. Clears Nov 12, 2027.</p>
+        <span class="fl same">Holding it back</span>
+        <ul class="hist" style="margin-bottom:2px">
+          <li><b>Kai Morgan</b><span class="warn">Said no · No longer on the roster</span></li>
+        </ul>
+        <span class="tbtn same">Untick a player who isn’t in it</span>
+      </div>
+      <div class="kdf"><p class="say1">It can go on the team page once nobody is holding it back.</p><span class="btn">Close</span><span class="btn lime">Put it on the team page</span></div>
+    </div></div></div></div></div>
+  </div>
+  <p class="say soft">A child removed from a roster and in no photo has nothing to take down, and if they join a team again, that season starts with no answer, so the search doesn’t list them and the no-match line says why (ask <a href="#" data-ask="N1">N1</a>). The phone’s "Kept, not on the site" line and foot are as built for a kept photo; a photo already on the team page would instead come off at once and its foot would offer Take it down.</p>
+</section>
+
+<!-- ─────────────── 4 · A NO ALREADY ON FILE ─────────────── -->
+<section data-tab="kept" data-label="4 · A No already on file" hidden>
+  <h2>A No the club already recorded stays when the coach removes the call-up</h2>
+  <p class="say">The same Kai, told the other way round. Dana Morgan writes on Nov 18, while Kai is still a call-up. The club records her No from the Ospreys’ Answers list. On Nov 25 the coach removes Kai from the call-ups. Today that deletes the club’s record of the No. Before and after, the team photo’s window on Nov 26, and the untick window under it.</p>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">Before · computer · the untick window, Nov 26 <button type="button" class="tag same" data-n="k1">today</button></p><div class="desk"><div class="win f">
+      <div class="wh"><div>Who isn’t in this photo?<small>U13 Ospreys team photo</small></div><span class="x">×</span></div>
+      <div class="wb">
+        <p>Untick a player only if they aren’t in this photo. Everyone else stays counted.</p>
+        <div class="ticks">
+          <label><input type="checkbox"><span>Kai Morgan<small class="w2">Kai is no longer on the roster, so there is no answer on file. Untick Kai only if Kai isn’t in this photo. If Kai is in it, unticking would let the photo go back on your site without the family’s yes.</small></span></label>
+        </div>
+        <p class="hint">Your name and the time are kept with each untick.</p>
+      </div>
+      <div class="wf"><p class="fs">An untick can’t be undone.</p><span class="btn">Cancel</span><span class="btn lime">Untick 1 player</span></div>
+    </div></div></div>
+
+    <div class="spec"><p class="cap">After · computer · the same window <button type="button" class="tag chg" data-n="k2">changed</button></p><div class="desk"><div class="win f">
+      <div class="wh same"><div>Who isn’t in this photo?<small>U13 Ospreys team photo</small></div><span class="x">×</span></div>
+      <div class="wb">
+        <p class="same">Untick a player only if they aren’t in this photo. Everyone else stays counted.</p>
+        <div class="ticks">
+          <label><input type="checkbox"><span>Kai Morgan<small class="w2">Kai’s family said no. Untick Kai only if Kai isn’t in this photo. If Kai is in it, unticking lets the photo go back on your site against the family’s answer.</small></span></label>
+        </div>
+        <p class="hint same">Your name and the time are kept with each untick.</p>
+      </div>
+      <div class="wf same"><p class="fs">An untick can’t be undone.</p><span class="btn">Cancel</span><span class="btn lime">Untick 1 player</span></div>
+    </div></div></div>
+
+    <div class="spec" style="max-width:400px"><p class="cap">Where the No goes</p>
+      <div class="note"><p><b>It moves onto Kai’s record</b> as the coach’s Remove runs, the same home tab 3 records into. Nothing changes for the coach.<button type="button" class="mk" data-n="k3">1</button></p></div>
+      <div class="note"><p><b>The photo’s list</b> reads "Said no · No longer on the roster", as on tab 3, and the written-No search finds Kai with his No on file.</p></div>
+      <div class="note"><p><b>A Yes is not kept.</b> With the place gone, a photo counting Kai is held until the club unticks him whatever he answered, so a Yes would change nothing.</p></div>
+      <div class="note"><p><b>A tryout place is already safe.</b> Its answers live on the tryout, so undoing an acceptance loses nothing today. Only the "Said no" label is fixed for it: the list will read the tryout’s No.</p></div>
+    </div>
+  </div>
+
+  <h3 class="sub">Option B, for comparison: the coach’s Remove refuses instead</h3>
+  <div class="pair">
+    <div class="spec"><p class="cap">Option B · 390 · the coach’s Roster, after pressing Remove <button type="button" class="tag new" data-n="k4">only under B</button></p><div class="desk"><div class="phone short"><div class="scr" style="background:var(--paper);color:var(--sec);font:14px/1.5 Inter,sans-serif">
+      <div style="padding:16px">
+        <div class="callout" style="font-size:13.5px;margin:0">Kai is counted in a photo sent to the club, so he can’t be removed from your call-ups. Ask your club to untick him from that photo first.</div>
+      </div>
+    </div></div></div></div>
+    <div class="spec" style="max-width:420px"><p class="cap">Why it isn’t recommended</p>
+      <div class="note"><p>The coach can’t act on it: unticking after the pick is the club’s. It ties a coach’s roster tidy-up to a club step, for every call-up anyone counted in a photo, to protect the rare one with a written No. And a refusal that appears only for some players hints at something the coach is never meant to learn.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── 5 · HOW IT WOULD BE BUILT ─────────────── -->
+<section data-tab="build" data-label="5 · How it would be built" hidden>
+  <h2>How it would be built (for the build step; nothing here is a call for you)</h2>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Piece</th><th>What</th></tr>
+    <tr><td>Where the No lives (N2)</td><td>Migration, next free number: <code>photo_answers</code> gains a fourth subject, <code>child_id</code> → <code>org_children</code> ON DELETE CASCADE, and <code>photo_answers_one_subject</code> becomes one of four. A child row is club-recorded and only ever <code>no</code> (check constraints). It covers only photos whose subject has that child and no roster place; it is never read as a season's answer, so a new place starts blank.</td></tr>
+    <tr><td>Finding (N1)</td><td><code>searchWrittenNoPlayers</code> also reads <code>photo_subjects</code> with <code>child_id</code> set, <code>roster_player_id</code> null and not unticked, names the child from <code>org_children</code>, and labels the line from the photo's team and season "(removed from the roster)". <code>clubWrittenNoPlayer</code> and <code>childPlaceRows</code> accept a child with no places; the removed-place lines count photos by <code>child_id</code> (today they are not counted at all). Hint words change (<code>writtenNoEmpty</code>).</td></tr>
+    <tr><td>Recording</td><td><code>photo_record_written_no</code> no longer returns early with no places: with removed-place photos it writes one child row and takes those placements down naming it (<code>taken_down_answer_id</code>); with neither, not found. Same lock order as 573. <code>recordWrittenNo</code> takes the first name from <code>org_children</code>.</td></tr>
+    <tr><td>Keeping a No (N3 A)</td><td>A BEFORE DELETE trigger on <code>rep_roster_players</code>: when the place's effective answer is a club No and the child is counted in any photo through that place, it copies the latest No (name, email, date, words, who, when) to a child row before the cascade. A tryout place's answers already move to the tryout (559), so it copies nothing there. Kept as SECURITY DEFINER with a fixed search path, like 559's.</td></tr>
+    <tr><td>Said no</td><td><code>childrenWhoSaidNo</code> also reads child rows and, for a removed place, the child's tryout Nos, so the hold reads "Said no · No longer on the roster" (<code>holdWhyAndLeft</code>'s two-item caption). The untick warning then uses the existing said-no sentence.</td></tr>
+    <tr><td>Deleting it (N4 A)</td><td>The nightly clear-out, and the club's photo Delete, delete a child row once no photo subject with that child and no roster place remains. Under N4 B nothing extra: it goes with <code>org_children</code> (CASCADE) or the org.</td></tr>
+    <tr><td>Policy words (L1)</td><td>Privacy 2027-01-11 §9 answer-keeping sentence and §5 "record … a written request" changed in place; registry sha and notice key move together. Data Terms unchanged (/legal).</td></tr>
+    <tr><td>Guards</td><td><code>club-photos-guard</code>: a No for a child with no place takes down and holds the photo; a removed call-up's No survives and still holds; a child row never answers a new season; owners and admins only. SQL fixture on dev; the four child-join fixtures (a join must move child rows too, so <code>org_children_join</code> gains one step, as 572 did).</td></tr>
+    <tr><td>Records</td><td>Data dictionary + dev snapshots (this change's rows), <code>MANUAL_PROD_STEPS.json</code> after 573, plan Progress, this build prompt's 4h line, the board line. Words to /marketing and /legal before the walk.</td></tr>
+  </table></div>
+</section>
+
+<!-- ─────────────── 6 · ASKS ─────────────── -->
+<section data-tab="asks" data-label="6 · Asks" hidden>
+  <h2>Your calls</h2>
+  <div class="note"><p><b>Ruled 2026-11-30: all five as recommended</b> (owner: “i agree with your recommendations”). The shaded choices below are the rulings. Recorded in the plan’s §7; not built yet.</p></div>
+  <p class="say">The shaded choice is the recommendation, and it starts selected. Tap another choice to change your answer; the line to paste back follows.</p>
+  <div class="paste"><code id="paste"></code><button type="button" class="btn" id="copy" style="font-size:13px">Copy</button></div>
+  <div id="asklist"></div>
+</section>
+</div>
+
+<dialog id="dlg"><h3 id="dt"></h3><p id="dp"></p><form method="dialog" style="display:flex;gap:8px"><button type="button" id="dgo" hidden>Go to the question</button><button>Close</button></form></dialog>
+
+<script>
+const ASKS=[
+ {g:'Finding the child'},
+ {id:'N1',t:'Who the search finds when no roster lists the child',why:'A child whose roster place was removed is still the club’s record, and every photo that counted them still names them. A No can only do something where a photo still counts them: a new team place starts with no answer, as every season does.',o:['A · A child a photo still counts after their place was removed, named from the club’s record, with “(removed from the roster)” on the line (tab 3). A child in no photo isn’t listed: there is nothing for a No to take down.','B · Every child the club has a record of, from any rep team, house league or tryout. A No for a child in no photo would be recorded and do nothing.','C · Neither: narrow the upcoming Privacy sentence instead (you ruled against this at the 3F close, 2A).'],r:0},
+ {g:'Where the No is kept'},
+ {id:'N2',t:'What a No recorded on the child covers',why:'An answer belongs to a team and season, and a new season starts blank (ruled). With no place left, the No has to sit on the child’s own record.',o:['A · Only the photos that still count the child through a removed place. It is never read as a season’s answer: if the child joins a team again, that season starts blank. There is nothing to withdraw on screen: those photos stay held whatever the family later says, until the club unticks the child or deletes them.','B · A standing No: every future season too. Reverses “a new season starts with no answer” for this one child, and needs the Privacy Policy’s answer wording changed.'],r:0},
+ {g:'A No already on file (found while drawing)'},
+ {id:'N3',t:'When a coach removes a call-up whose family’s written No is on file',why:'Today the record of the No is deleted with the call-up’s place, and the untick warning then says “there is no answer on file”. The coach can’t know: coaches never see answers. Tryout places already keep theirs.',o:['A · The No moves onto the child’s record as the place goes (tab 4). The photo still reads “Said no”, the search finds it, and nothing changes for the coach.','B · The coach’s Remove refuses while the call-up is counted in a photo sent to the club, until the club unticks him (tab 4, foot).','C · As today: the record is lost; the photo stays held and the warning says there is no answer on file, which is false.'],r:0},
+ {g:'How long it is kept, and the policy words (/legal)'},
+ {id:'N4',t:'When a No kept on the child is deleted',why:'Once the last photo it covers is gone, the No does nothing, yet it still holds the parent’s name and email. The upcoming Privacy Policy deletes the record of who is in a photo with the photo.',o:['A · With the last photo it covers (deleted by the club, or by the nightly clear-out), or with the child’s record or the club.','B · Kept with the child’s record as the club’s proof it honoured the request, until the child’s record or the club is deleted.'],r:0},
+ {id:'L1',t:'The upcoming Privacy Policy’s answer-keeping sentence',why:'It says answers “are kept with the sign-up, tryout sign-up or team place they belong to, and deleted with it”. N2 A and N3 A keep a No after its team place is gone, so the sentence would be untrue. The 2027-01-11 version hasn’t been served, so it can change in place (the registry sha and the notice key move with it, as at the 3F close).',o:['A · Change it now, as /legal worded it: add “One exception: a No the club recorded from a family’s writing is kept on the child’s own record when the team place it belonged to is removed while a photo still counts the child, and when the club records one for a child whose place was removed. It covers only those photos, never a later season, and is deleted when the last of those photos is deleted” (or, under N4 B, “with the child’s record or with the organization”). Also narrow “record … a written request not to show photos” to “for a player on one of its teams or counted in one of its photos”.','B · Hold 4h until you have read the wording yourself.'],r:0}
+];
+const NOTES={
+ t1:['Today','The window as built in 3F-2. The search reads roster places only, and Kai has none left. The empty hint even says so: “A player deleted from a roster won’t appear.”'],
+ t2:['Today','The window as built. The photo still knows it counted Kai (since 3F-2), so it names him and holds the photo back. The list and the search disagree about whether Kai exists.'],
+ f1:['One more kind of result','The same list and row. A child found through a photo gets one line: the photo’s team and season, and “(removed from the roster)” in place of “(left the team)”, which means something else (still on the roster, marked as left).','N1'],
+ f2:['Removed from the roster','The team and season come from the photo, which is filed under them. The name comes from the club’s record of the child, not from a roster row.','N1'],
+ f3:['Level 2','Everything is as built in 3F-2 except the player’s line, what the No covers and the tick’s small line. The player’s line today reads “On N rosters with Kestrel Bay”, which would say “On 0 rosters”, so a child with no place left reads “Removed from the U13 Ospreys roster”. A child with live places AND a removed one keeps “On N rosters” and gets one more line under What this No covers.','N2'],
+ f8:['The tick’s small line','/legal must-fix: today’s line says the No is recorded “on each team and season above”. Here there is no team place, and the No never counts as a season’s answer, so the line says where it really goes and what it covers.','N2'],
+ f9:['No match','/legal: a bare “No player by that name” could leave the club thinking the request was taken. The added sentence says why a removed player in no photo isn’t listed.','N1'],
+ f4:['What it covers','The photos still counting Kai, grouped by the team and season they’re filed under. Each says it’s held back, and when it clears. The No takes them down as a No does: a placed one comes off at once and clears 90 days later; this one isn’t placed, so it keeps its 12 months (B4, ruled).','N2'],
+ f5:['The hint','The only words that change on level 1. Today’s hint says a deleted player won’t appear, which stops being true.'],
+ f6:['Opened again','The record window’s history style, as 4b. Today’s line under it, “A Yes is given for one team and season, by the family or on that team’s Answers”, is dropped for a child with no place: there is no team to give a Yes on. The new line says what the No covers and what happens if Kai comes back.','N2'],
+ f7:['The photo’s list','A new two-item caption, in the shape the window already uses for a said-no player who left (“Said no · Left the team”); that word can’t make this one, so the build adds it. The untick warning becomes the said-no sentence the club already sees for Mia on 3F-2 tab 5.'],
+ k1:['Today','The warning as built for a player whose place was deleted. After the No’s record went with the place, the sentence is false: there was an answer, and it was No.','N3'],
+ k2:['After','The said-no warning already in the product, because the No is still on file, now on Kai’s record.','N3'],
+ k3:['Nothing for the coach','The coach’s Remove works as today. The club’s record moves under it. A coach never sees an answer, a name holding a photo back, or why (3E rule).','N3'],
+ k4:['Only under B','Drawn in the coach’s own warning callout. It names the photo but never the answer, because any player counted in a photo would get it.','N3']
+};
+</script>
+
+<script>
+const tabs=document.getElementById('tabs');
+const secs=[...document.querySelectorAll('section[data-tab]')];
+function show(k){secs.forEach(s=>s.hidden=s.dataset.tab!==k);[...tabs.children].forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));document.getElementById('viewrow').hidden=!document.querySelector('section[data-tab="'+k+'"] .same');if(document.getElementById('viewrow').hidden){document.body.classList.remove('differs')}try{localStorage.setItem('s3h4tab',k)}catch(e){}if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);}
+secs.forEach(s=>{const b=document.createElement('button');b.type='button';b.role='tab';b.dataset.k=s.dataset.tab;b.textContent=s.dataset.label;b.onclick=()=>show(s.dataset.tab);tabs.appendChild(b)});
+let start=(location.hash||'').slice(1);if(!secs.some(s=>s.dataset.tab===start)){try{start=localStorage.getItem('s3h4tab')||'start'}catch(e){start='start'}}
+if(!secs.some(s=>s.dataset.tab===start))start='start';show(start);
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(secs.some(s=>s.dataset.tab===k))show(k)});
+document.getElementById('dif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));document.body.classList.toggle('differs',b.dataset.v==='diff')});
+const pick={};const list=document.getElementById('asklist');
+ASKS.forEach(a=>{if(a.g){const h=document.createElement('h3');h.className='sub';h.textContent=a.g;list.appendChild(h);return}
+ pick[a.id]=a.r;const d=document.createElement('div');d.className='ask';d.id='ask-'+a.id;
+ d.innerHTML=`<h3>${a.id} · ${a.t}</h3>${a.why?`<p class="why">${a.why}</p>`:''}<ul>${a.o.map((o,i)=>`<li role="radio" tabindex="0" aria-checked="${i===a.r}" data-i="${i}" class="${i===a.r?'rec':''}" style="cursor:pointer">${o}</li>`).join('')}</ul>`;
+ d.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;choose(a.id,+li.dataset.i,d)});
+ d.addEventListener('keydown',e=>{const li=e.target.closest('li');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose(a.id,+li.dataset.i,d)}});
+ list.appendChild(d)});
+function choose(id,i,d){pick[id]=i;[...d.querySelectorAll('li')].forEach(li=>{const on=+li.dataset.i===i;li.classList.toggle('rec',on);li.setAttribute('aria-checked',on)});paste()}
+function paste(){document.getElementById('paste').textContent='Stage 3 item 4h asks: '+ASKS.filter(a=>a.id).map(a=>a.id+' '+'ABC'[pick[a.id]]).join(' · ')}
+paste();
+document.getElementById('copy').onclick=()=>{const t=document.getElementById('paste').textContent;navigator.clipboard?.writeText(t).then(()=>{document.getElementById('copy').textContent='Copied'},()=>selectPaste())||selectPaste()};
+function selectPaste(){const r=document.createRange();r.selectNodeContents(document.getElementById('paste'));const s=getSelection();s.removeAllRanges();s.addRange(r)}
+const dlg=document.getElementById('dlg'),go=document.getElementById('dgo');let goTo=null;
+function openAsk(id){show('asks');const el=document.getElementById('ask-'+id);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a){e.preventDefault();openAsk(a.dataset.ask);return}
+ const m=e.target.closest('[data-n]');if(!m)return;e.preventDefault();e.stopPropagation();const n=NOTES[m.dataset.n];if(!n)return;
+ document.getElementById('dt').textContent=n[0];document.getElementById('dp').textContent=n[1];goTo=n[2]||null;go.hidden=!goTo;go.textContent=goTo?'Go to '+goTo:'';dlg.showModal()},true);
+go.onclick=()=>{dlg.close();if(goTo)openAsk(goTo)};
+</script>

@@ -13,9 +13,11 @@ import { childOfPlace, recordWrittenNo, searchWrittenNoPlayers } from '@/lib/clu
  * GET  ?q=name    — children found by name across every rep roster the club has had, any season, any status (step 1).
  *      ?place=id  — the same, found from one of the child's roster places (the pick's link for a past season's photo).
  *      ?child=id  — that child's every place: what each has on file, its history, how many photos count them and how many are
- *                   on the site now (step 2, and the reopened window).
- * POST            — record one written No for the child on every place not already No (B2 A). Photos it reaches come off the
- *                   site at once (mig 566's trigger, through mig 572's one transaction). Nothing is emailed to anyone.
+ *                   on the site now (step 2, and the reopened window); and (item 4h) each team and season a photo still counts
+ *                   them in after their place there was removed. The search finds such a child too, named from the club's record.
+ * POST            — record one written No for the child on every place not already No (B2 A), and (4h, N2) on the child's own
+ *                   record for the photos still counting them through a removed place. Photos it reaches come off the site at
+ *                   once (the triggers, through mig 576's one transaction). Nothing is emailed to anyone.
  */
 export const dynamic = 'force-dynamic';
 

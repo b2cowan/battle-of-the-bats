@@ -603,6 +603,105 @@ describe('3F-2: a written No for a player who has left or a past season, and the
   });
 });
 
+describe('4h: a written No for a child no roster lists (mig 576; ruled 2026-11-30 N1–N4, L1 A)', () => {
+  const MIGS = 'supabase/migrations';
+  const ordered = filesUnder(MIGS, '.sql').filter(f => /\/\d+_[^/]*\.sql$/.test(f))
+    .sort((a, b) => parseInt(a.slice(MIGS.length + 1), 10) - parseInt(b.slice(MIGS.length + 1), 10));
+  /** The body of a function as the LAST migration that defines it wrote it: what the database runs now. */
+  const live = (name: string): string => {
+    const re = new RegExp(`create or replace function public\\.${name}\\(`, 'i');
+    const file = [...ordered].reverse().find(f => re.test(read(f)));
+    assert.ok(file, `some migration defines ${name}`);
+    const sql = read(file!);
+    const start = sql.search(re);
+    const end = sql.slice(start).search(new RegExp(`revoke all on function public\\.${name}\\(`, 'i'));
+    return sql.slice(start, start + end).replace(/--[^\n]*/g, '');
+  };
+  const MIG = read(`${MIGS}/576_a_written_no_is_kept_on_the_child_when_the_place_goes.sql`);
+
+  it('a No for a child with no roster place is recorded on the child, and takes their photos down and holds them', () => {
+    const body = live('photo_record_written_no');
+    assert.doesNotMatch(body, /IF v_places IS NULL THEN RETURN NULL/, 'no early return without places');
+    assert.match(body, /IF v_places IS NULL AND v_removed IS NULL THEN RETURN NULL/);
+    assert.match(body, /VALUES \(p_org_id, p_child_id, 'no',[\s\S]*?'club'/, 'the child row');
+    assert.ok(body.indexOf('ORDER BY id FOR UPDATE') < body.indexOf('INSERT INTO photo_answers'), 'locks before the inserts (573’s order)');
+    // The insert's trigger takes down every photo still counting the child through a removed place.
+    assert.match(live('photo_answers_no_takes_photos_down'),
+      /NEW\.child_id IS NOT NULL AND s\.child_id = NEW\.child_id AND s\.roster_player_id IS NULL\s+AND s\.unticked_at IS NULL/);
+    // A removed subject holds the photo whatever anyone answered: the rule is unchanged.
+    assert.match(live('photo_may_show'), /s\.roster_player_id IS NULL\s+OR photo_effective_answer/);
+    // The app no longer turns a child with no place away before the database is asked.
+    const record = functionBody(readCode(ANSWERS), 'recordWrittenNo');
+    assert.match(record, /childNames\(input\.orgId, \[input\.childId\]\)/);
+  });
+
+  it('a removed call-up’s No survives on the child and still holds; a tryout place copies nothing (N3)', () => {
+    assert.match(MIG, /CREATE TRIGGER photo_answers_follow_the_child BEFORE DELETE ON public\.rep_roster_players/);
+    const copy = live('photo_answers_follow_the_child');
+    assert.match(copy, /tr\.team_id = OLD\.team_id AND tr\.program_year_id = OLD\.program_year_id\) THEN\s+RETURN OLD;/, 'a tryout place copies nothing');
+    assert.match(copy, /IF NOT FOUND OR a\.answer <> 'no' THEN RETURN OLD;/, 'only a No is kept');
+    assert.match(copy, /NOT EXISTS \(SELECT 1 FROM organizations WHERE id = OLD\.org_id\)/, 'a club being deleted copies nothing');
+    assert.match(copy, /NOT EXISTS \(SELECT 1 FROM rep_teams WHERE id = OLD\.team_id\)/, 'a team being deleted copies nothing');
+    // Every photo one of the place's Nos took down names the copy, not only the latest No's.
+    assert.match(copy, /FOR v_old IN SELECT id FROM photo_answers WHERE roster_player_id = OLD\.id LOOP[\s\S]*?UPDATE photo_placements SET taken_down_answer_id = v_copy WHERE taken_down_answer_id = v_old;/);
+    // The placement guard lets exactly that re-naming through, and nothing else.
+    assert.match(live('photo_placements_guard'), /current_setting\('app\.photo_no_from', true\)[\s\S]*current_setting\('app\.photo_no_to', true\)/);
+    // The photo's list reads it: "Said no · No longer on the roster", and the untick warning is the said-no one.
+    const club = readCode('lib/club-photos-club.ts');
+    assert.match(club, /childrenWhoSaidNo\(orgId, \[\.\.\.children\.keys\(\)\], \{ teamId: photo\.team_id, programYearId: photo\.program_year_id \}\)/);
+    const said = functionBody(readCode(ANSWERS), 'childrenWhoSaidNo');
+    assert.match(said, /childRecordNos\(orgId, childIds\), tryoutAnswersFor\(orgId, childIds, season\)/);
+    assert.equal(W.CLUB_PHOTO_WORDS.holdWhyAndGone(W.CLUB_PHOTO_WORDS.holdWhySaidNo), 'Said no · No longer on the roster');
+    assert.match(readCode('components/admin/kit/club/photos/ClubPhotoWindows.tsx'), /if \(h\.removed\) return W\.holdWhyAndGone\(reason\);/);
+    assert.match(read('tests/sql/club-photos-fixture.sql'), /25\. a removed call-up’s No moves onto the child/);
+  });
+
+  it('a No kept on the child never answers a season: only a club No, and the season’s answer never reads it (N2)', () => {
+    assert.match(MIG, /num_nonnulls\(league_registration_id, tryout_registration_id, roster_player_id, child_id\) = 1/);
+    assert.match(MIG, /CONSTRAINT photo_answers_child_is_a_club_no CHECK \(\s+child_id IS NULL OR \(recorded_by_kind = 'club' AND answer = 'no'\)\)/);
+    assert.doesNotMatch(live('photo_effective_answer'), /child_id/);
+    // The Answers list and a season's history read places and tryouts only.
+    assert.doesNotMatch(functionBody(readCode(ANSWERS), 'answersForPlaces'), /\.in\('child_id'/);
+    assert.match(read('tests/sql/club-photos-fixture.sql'), /a No kept on the child answered a new season/);
+  });
+
+  it('only owners and admins reach it: the search, the child’s read and the record are the written-No route’s alone', () => {
+    const users = SOURCE.filter(f => /\b(searchWrittenNoPlayers|clubWrittenNoPlayer|recordWrittenNo)\(/.test(read(f)))
+      .filter(f => f !== ANSWERS && f !== 'lib/club-photos-club.ts');
+    assert.deepEqual(users, ['app/api/admin/photos/written-no/route.ts']);
+  });
+
+  it('N4: a No kept on the child goes with the last photo it covers — the clear-out and the club’s Delete', () => {
+    const tidy = live('photo_child_nos_tidy');
+    assert.match(tidy, /DELETE FROM photo_answers a\s+WHERE a\.child_id IS NOT NULL/);
+    assert.match(tidy, /ph\.state <> 'removed'[\s\S]*s\.child_id = a\.child_id AND s\.roster_player_id IS NULL/);
+    assert.match(MIG, /ADD COLUMN IF NOT EXISTS child_id uuid REFERENCES public\.org_children\(id\) ON DELETE CASCADE/);
+    assert.match(readCode('lib/club-photos-sweep.ts'), /rpc\('photo_child_nos_tidy', \{ p_org_id: null \}\)/);
+    assert.match(readCode('app/api/platform-admin/club-photos-sweep/route.ts'), /childNos = await tidyChildRecordNos\(\);/);
+    assert.match(functionBody(readCode('lib/club-photos-club.ts'), 'deleteClubPhoto'), /rpc\('photo_child_nos_tidy', \{ p_org_id: orgId \}\)/);
+  });
+
+  it('a child join carries the No kept on the absorbed child, and only the join may move it', () => {
+    const join = live('org_children_join');
+    const move = join.indexOf('update public.photo_answers set child_id = p_keep where child_id = p_absorb');
+    assert.ok(move > 0 && move < join.indexOf('delete from public.org_children where id = p_absorb'), 'moved before the delete');
+    assert.match(live('photo_answers_append_only'), /current_setting\('app\.child_join_absorb', true\)[\s\S]*current_setting\('app\.child_join_keep', true\)/);
+  });
+
+  it('the words as drawn, and the upcoming Privacy Policy says what is kept and for whom (L1 A)', () => {
+    const w = W.CLUB_PHOTO_WORDS;
+    assert.equal(w.writtenNoSeasonLine('U13 Ospreys', 2027, 'removed'), 'U13 Ospreys, 2027 season (removed from the roster)');
+    assert.equal(w.writtenNoSeasonLine('U13 Ospreys', 2027, 'left'), 'U13 Ospreys, 2027 season (left the team)');
+    assert.doesNotMatch(w.writtenNoEmpty, /won’t appear/);
+    assert.match(w.writtenNoNoMatch, /in no photo isn’t listed/);
+    assert.equal(w.writtenNoTickSmallChild('Kai'),
+      'It’s recorded on Kai’s own record, with your name and today’s date. It covers the photos listed above and doesn’t count as an answer for any later season.');
+    const privacy = readSource(publishedFilePath('privacy', PHOTO_POLICY_VERSION!)).replace(/\s+/g, ' ');
+    assert.match(privacy, /a written request not to show photos for a player on one of its teams or counted in one of its photos/);
+    assert.match(privacy, /One exception: a No the club recorded from a family's writing is kept on the child's own record when the team place it belonged to is removed while a photo still counts the child, and when the club records one for a child whose place was removed\. It covers only those photos, never a later season, and is deleted when the last of those photos is deleted\./);
+  });
+});
+
 describe('the public places (Session 3F)', () => {
   const TEAM_PAGE = 'app/[orgSlug]/teams/[teamSlug]/page.tsx';
   it('the team photo is the live season’s, asked of the one rule, absent when it may not show, never named', () => {

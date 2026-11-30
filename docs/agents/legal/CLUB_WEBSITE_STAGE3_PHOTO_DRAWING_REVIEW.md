@@ -257,3 +257,54 @@ item 4h, before the switch.
 2. **A child whose only roster place was removed can't have a written No recorded** (§5 says an owner or admin can record
    one). Their photo is held, but someone may untick them. A: design and build the door before the switch goes on. B: narrow
    the sentence.
+
+## 16. Item 4h drawing: a written No for a child no roster lists (2026-11-30)
+
+Read the drawing `docs/projects/active/CLUB_WEBSITE_STAGE3_4H_DRAWINGS.html` against the unserved 2027-01-11 files; owner ruled
+all five asks as recommended the same day (plan §7). **Contradiction found:** Privacy :382-384 says photo answers "are kept with
+the sign-up, tryout sign-up or team place they belong to, and deleted with it or with the organization"; keeping a No on the
+child after its place is removed (N2, N3) breaks it. **L1 A:** add "One exception: a No the club recorded from a family's
+writing is kept on the child's own record when the team place it belonged to is removed while a photo still counts the child,
+and when the club records one for a child whose place was removed. It covers only those photos, never a later season, and is
+deleted when the last of those photos is deleted." and narrow :209-210 ("record … a written request not to show photos") with
+"for a player on one of its teams or counted in one of its photos". Registry sha and notice key move with it. Data Terms
+unchanged. **MUST-FIX applied to the drawing:** the tick's small line no longer says the No is recorded on each team and
+season. **SHOULD applied:** the no-match line says why a removed player in no photo isn't listed; N3 A removes today's false
+"no answer on file" untick warning. **Owner question (N4), ruled A:** the child-record No is deleted with the last photo it
+covers (no purpose left after that; matches :380, where who-is-in-a-photo is deleted with the photo). **Noted, not changed:** a
+child-record No has no on-screen withdrawal (only a No is recordable, B3); stated in N2 A.
+
+## 17. Item 4h built: the words and the behaviour against the changed Privacy 2027-01-11 (2026-11-30)
+
+Read the built words (`lib/club-photo-words.ts`) and mig 576 against the unserved Privacy 2027-01-11 as changed in place for L1.
+Not a lawyer's review. **No MUST-FIX.**
+- **The policy text is in as ruled:** §5 now reads "a written request not to show photos for a player on one of its teams or
+  counted in one of its photos"; §9 carries the "One exception…" sentence word for word. The registry sha and the notice key
+  moved together (both name the new file's sha; the legal-documents test checks the file against the registry).
+- **The words match it.** The hint and the no-match line say the search finds a child a photo still counts and why a removed
+  player in no photo isn't listed (the §16 SHOULD). The placeless tick's small line says the No goes on the child's own record,
+  covers the photos listed and never a later season (the §16 MUST-FIX, as built). The opened-again line and the hold caption
+  ("Said no · No longer on the roster") claim nothing the record doesn't hold.
+- **New, not drawn, accurate:** the small line for a child with roster places AND photos from a removed place ("…on each team
+  and season above that isn't already No, and on {first}'s own record for the photos from a roster {first} was removed from.
+  That part doesn't count as an answer for any later season.") — the build writes exactly those two kinds of row. Without it
+  the tick the club confirms would have described only the place rows (/review found it).
+- **Kept after an untick, deliberately.** The child-record No stays while the photo exists even once the club unticks the child,
+  and goes when the photo is deleted. That is the literal §9 promise ("deleted when the last of those photos is deleted") and it
+  serves accountability exactly while a dispute could arise (a family said no, the club then said the child isn't in it). The
+  stricter reading (gone at the untick) is defensible too; no change recommended. Retention stays bounded by the photo's own
+  clock unless the photo is placed on a page.
+- **Not copied when the place goes with its team, season, child or club** (the photos go in the same statement): nothing is
+  kept that covers nothing.
+- **Noted, not 4h's:** §5 lets owners and admins record a written request "for a player on one of its teams". The product's
+  written-record doors cover rep rosters only; a house-league family answers on its own sign-up (W5). If "teams" is read to
+  include house-league teams, a club has no door to record a house-league parent's written request. This predates 4h (the
+  sentence was broader before L1). Owner question for the release reading, not a blocker: narrow to "rep teams", or accept that
+  a house-league written request is passed to the family to answer on Your sign-up.
+- **The §5 question, answered (2026-11-30, at the owner's "run legal"):** photos are filed under rep teams only, and the club
+  records a written answer only for a rep roster place (`recordClubPhotoAnswer`; a house-league answer is the family's own, on
+  the sign-up or Your sign-up). So a house-league parent's written request has no door AND nothing to cover today, and the
+  sentence promises a capability the product doesn't have. **Recommendation: narrow §5 now, while 2027-01-11 is unserved, to
+  "for a player on one of its rep teams or counted in one of its photos"** (sha and notice key move again; free before the
+  promote). Widen it with the build that brings house-league photos, which will need its own policy reading anyway. Owner's
+  call; not applied.
