@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
 import { canManageSchedule, denyUnless } from '@/lib/coach-capabilities';
-import { resolveClubPractice } from '@/lib/club-practice-route';
+import { noScheduler, resolveClubPractice } from '@/lib/club-practice-route';
 import { clubSchedulerOn } from '@/lib/club-schedule-gate';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { utcToZonedInputs } from '@/lib/timezone';
+import { orgDayKey } from '@/lib/timezone';
 import { acceptTrade, declineTrade, offerTrade, previewTrade, withdrawTrade } from '@/lib/club-schedule-trade';
+import { leftOutForCoach } from '@/lib/club-schedule-trade-rules';
 import { refusedAccept, tellAccepted, tellAnswered, tellClubOfTrade, tellOffered, tradePickList } from '@/lib/club-schedule-trade-coach';
-import { TRADE_WORDS, tradeRefusalWords, type TradeWeeklyChoice } from '@/lib/club-schedule-trade-words';
+import { tradeRefusalWords, type TradeWeeklyChoice } from '@/lib/club-schedule-trade-words';
 
 // ---------------------------------------------------------------------------
 // A COACH TRADES THIS PRACTICE (Club schedules Stage 4, Session 4C; drawing SCHEDULE_COACH_TRADES_DRAWINGS.html tabs 2–4, 6).
@@ -35,13 +36,17 @@ async function resolve(orgSlug: string, teamId: string, eventId: string) {
   const denied = denyUnless(canManageSchedule(r.capabilities), 'You cannot change this schedule.');
   if (denied) return { ok: false as const, error: denied };
   if (!clubSchedulerOn(r.ctx.org.planId)) {
-    return { ok: false as const, error: NextResponse.json({ error: TRADE_WORDS.noScheduler, code: 'no_scheduler' }, { status: 409 }) };
+    return { ok: false as const, error: noScheduler() };
   }
   return r;
 }
 
+/** T4 (/legal SHOULD, Session 4E): a refusal that can be about the OTHER team's own business — a game or other
+ *  commitment, a hand-back, a money-back ask, another offer, a practice already there — leaves as one neutral code, so the
+ *  response says no more than its words do. The words are made from the real code first. */
+const TEAMS_OWN_BUSINESS: ReadonlySet<string> = new Set(['busy', 'leftover', 'handed_back', 'waiting_ask', 'in_a_trade']);
 const refuse = (code: string, words: Parameters<typeof tradeRefusalWords>[1] = {}) =>
-  NextResponse.json({ error: tradeRefusalWords(code, words), code }, { status: 409 });
+  NextResponse.json({ error: tradeRefusalWords(code, words), code: TEAMS_OWN_BUSINESS.has(code) ? 'cant_trade' : code }, { status: 409 });
 
 /** The offer the coach named, if it is still the open one this practice is in and their team is on `side` of it — never
  *  "whatever is open now" (/review 2026-11-29: a newer offer could be accepted on terms the coach never saw). */
@@ -62,7 +67,7 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     const preview = await previewTrade(r.ctx.org.id, teamId, eventId, take, 'weekly');
     if (!preview.ok) return refuse(preview.code, { making: true });
     const weekly: TradeWeeklyChoice | null = preview.pairs.length > 1
-      ? { days: preview.pairs.map(p => utcToZonedInputs(p.give.startsAt).date), leftOut: preview.leftOut.map(w => ({ day: w.day, reason: w.reason })) }
+      ? { days: preview.pairs.map(p => orgDayKey(p.give.startsAt)), leftOut: leftOutForCoach(preview.leftOut, teamId) }
       : null;
     return NextResponse.json({ weekly });
   }

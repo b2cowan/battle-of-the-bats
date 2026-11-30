@@ -16,8 +16,8 @@
 --   5. refusals, each writing nothing: the receiving team busy (a game), a waiting money-back ask (case 1), a time the
 --      receiving team handed back and still pays for, landed or accepted (case 3), the receiving team's own leftover
 --      practice (fact 2), the receiving team already holding the slot;
---   6. case 2: the giving team's landed hand-back on the slot it gives is closed by the accept, and one of another slot
---      is not;
+--   6. case 2: the giving team's landed hand-back on the slot it gives is closed by the accept, with an older accepted
+--      record behind it (owner 2026-11-29, "A"), and one of another slot is not;
 --   7. withdraw and decline close the trade and blank the note; only the right team can;
 --   8. the accept ends a trade whose practice the club moved even behind a week that would refuse; the sweep ends one
 --      (`club_changed`) and one that lapsed; the switch going off ends the open ones (`switched_off`) and keeps a trade
@@ -68,7 +68,7 @@ declare
   v_org uuid; v_venue uuid; v_a uuid; v_b uuid; v_ya uuid; v_yb uuid; v_sched uuid; v_user uuid;
   v_at timestamptz := date_trunc('day', now()) + interval '10 days 22 hours';   -- 17:00 or 18:00 Toronto, ten days out
   p record; q record; w1 record;
-  v_res jsonb; v_trade uuid; v_trade2 uuid; v_ver integer; v_code text; v_n integer; v_txt text; v_hb uuid; v_hb2 uuid;
+  v_res jsonb; v_trade uuid; v_trade2 uuid; v_ver integer; v_code text; v_n integer; v_txt text; v_hb uuid; v_hb2 uuid; v_hb3 uuid; v_hb4 uuid;
   v_ok integer := 0;
   rows_of jsonb;
 begin
@@ -233,6 +233,22 @@ begin
   insert into club_schedule_hand_back_slots (hand_back_id, org_id, slot_id, starts_at, ends_at, priced_minutes, cents, handed_back)
     values (v_hb, v_org, p.slot_a, v_at + interval '21 days', v_at + interval '21 days 90 minutes', 90, 4500, true);
   update club_schedule_slots set handed_back_team_id = v_a, handed_back_at = now() where id = p.slot_a;
+  -- …behind it, an OLDER accepted record of 11U AA's on the same slot (money back, given back, handed back again): closed
+  -- too (owner 2026-11-29, case 2 "A"), or closing the landed one would uncover it to the bill
+  insert into club_schedule_hand_backs (org_id, schedule_id, team_id, scope, state, asked_cents, accepted_cents, credited_cents,
+                                        to_pay_cents, asked_at, closed_at)
+    values (v_org, v_sched, v_a, 'one', 'accepted', 4500, 4500, 4500, 0, now() - interval '3 days', now() - interval '2 days')
+    returning id into v_hb3;
+  insert into club_schedule_hand_back_slots (hand_back_id, org_id, slot_id, starts_at, ends_at, priced_minutes, cents, handed_back)
+    values (v_hb3, v_org, p.slot_a, v_at + interval '21 days', v_at + interval '21 days 90 minutes', 90, 4500, true);
+  -- …and one NEWER than the landed one (Session 4E's /review): the measure counts it, before the trade and after, so it
+  -- must stay open
+  insert into club_schedule_hand_backs (org_id, schedule_id, team_id, scope, state, asked_cents, accepted_cents, credited_cents,
+                                        to_pay_cents, asked_at, closed_at)
+    values (v_org, v_sched, v_a, 'one', 'accepted', 4500, 4500, 4500, 0, now() + interval '1 hour', now() + interval '2 hours')
+    returning id into v_hb4;
+  insert into club_schedule_hand_back_slots (hand_back_id, org_id, slot_id, starts_at, ends_at, priced_minutes, cents, handed_back)
+    values (v_hb4, v_org, p.slot_a, v_at + interval '21 days', v_at + interval '21 days 90 minutes', 90, 4500, true);
   -- …and a record the accept must NOT close: 11U AA's landed hand-back of a slot not in the trade
   insert into club_schedule_hand_backs (org_id, schedule_id, team_id, scope, state) values (v_org, v_sched, v_a, 'one', 'landed') returning id into v_hb2;
   insert into club_schedule_hand_back_slots (hand_back_id, org_id, slot_id, starts_at, ends_at, priced_minutes, cents, handed_back)
@@ -242,6 +258,12 @@ begin
   if exists (select 1 from club_schedule_hand_back_slots where hand_back_id = v_hb and handed_back)
      or (select handed_back_team_id from club_schedule_slots where id = p.slot_a) is not null then
     raise exception 'COACH TRADES FIXTURE FAIL 6: the giving team''s hand-back is still counted';
+  end if;
+  if exists (select 1 from club_schedule_hand_back_slots where hand_back_id = v_hb3 and handed_back) then
+    raise exception 'COACH TRADES FIXTURE FAIL 6: the older accepted record behind the landed one is still counted';
+  end if;
+  if not exists (select 1 from club_schedule_hand_back_slots where hand_back_id = v_hb4 and handed_back) then
+    raise exception 'COACH TRADES FIXTURE FAIL 6: an accepted record newer than the landed one was closed';
   end if;
   if not exists (select 1 from club_schedule_hand_back_slots where hand_back_id = v_hb2 and handed_back) then
     raise exception 'COACH TRADES FIXTURE FAIL 6: a hand-back of a slot not in the trade was closed';

@@ -1,0 +1,451 @@
+<title>Coach trades walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk §597 · Club schedules · Stage 4</span>
+    <h1>Club schedules · Stage 4 · Coaches trade practices</h1>
+    <p class="lead">One purpose: two rep coaches on the same club schedule can swap practices of the same length and share of a field, one practice or every week, without the club doing it for them. The club turns it on per schedule, sees every trade, and gets one notice when two coaches agree. No money moves.</p>
+    <p class="lead">Seven walks, 40 steps, <b>in order</b>. Written Nov 29, 2026. Everything runs on this computer, on dev data. Nothing in this walk sends an email to anyone outside the made-up accounts below.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code> on this computer. <b>Not the staging site.</b> The club is <b>UAT Rep Club</b>.</dd>
+      <dt>Club owner</dt><dd>Morgan Ellis · <code>uat-club-owner@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walks A, E and F.</dd>
+      <dt>15U AAA's coach</dt><dd>Jordan Reyes · <code>uat-club-coach-15aaa@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walks C, D (step 7) and F.</dd>
+      <dt>13U AAA's coach</dt><dd>Priya Nair · <code>uat-club-coach-13aaa@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walks B, D and F.</dd>
+      <dt>An admin kept out of Rep Teams</dt><dd>Casey Lin · <code>uat-club-admin-norep@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walk G.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private. Use a separate browser window (or a private window) for each person so you are never signed in as two at once. The coaches' walks are at <b>phone width</b> (390 pixels wide in the browser's device toolbar); the club's are at computer width.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>Restart the dev server first</b> (<code>npm run dev</code>, wait for “Ready”). Session 4E changed shared parts of the product, and a server started before it shows the old words.</li>
+      <li><b>The walk's data is already made.</b> To make it again from scratch (safe to rerun; it only touches what this walk made and never changes a password): <pre>node .probe/trades-walk/fixture.mjs</pre></li>
+      <li>It makes <b>Trade Walk Park</b> (Field 1, Field 2) and a finished club schedule, <b>Trade walk · rep practices</b>, Jan 11 to Feb 21, 2027, with coach trades <b>off</b>. 15U AAA practises <b>Tuesdays</b> 6:00 to 7:30 p.m. on Field 1: Jan 12, Jan 19, Jan 26, Feb 2, Feb 9, Feb 16. 13U AAA practises <b>Thursdays</b> 6:00 to 7:30 p.m. on Field 2: Jan 14, Jan 21, Feb 4, Feb 11, Feb 18 (<b>no practice on Jan 28</b>).</li>
+      <li>15U AAA also has <b>a game on Thu, Feb 4, 6:15 p.m.</b>, so it can't take 13U AAA's Feb 4 practice. 15U AAA <b>handed Feb 9 back and took it back</b>; that time trades like any other.</li>
+      <li>It also makes a second schedule, <b>Trade walk · house league</b>, that holds no rep team, with <b>added time</b> that holds 16U AA (walk G), and the login for Casey Lin, an admin whose seat leaves out Rep Teams.</li>
+      <li>When you are done, tell me. I take the walk's data away again (the foot of this page says what goes).</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Not in this walk</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done: what I take away</h2>
+    <p>Nothing here is for you to do. I run the same file with <code>--teardown</code>:</p>
+    <pre>node .probe/trades-walk/fixture.mjs --teardown</pre>
+    <p>It removes the two “Trade walk …” schedules (with their added time, slots, trades and the practices made from them), 15U AAA's walk game, the Feb 9 hand-back record, the permit “Trade walk · rep time”, and last Trade Walk Park with its two fields. Casey Lin's login and seat stay for the next walk. No other venue, schedule, team or account is touched, and no password is.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "club-schedules-stage4-coach-trades-walk-v1";
+  var PAGE = "Club schedules · Stage 4 · Coaches trade practices (§597)";
+  var S = "http://localhost:3000/uat-rep-club/admin/schedules/3b4474b8-2b2a-4de2-9353-1b251f47d133";
+  var WALKS = [
+ { "id": "A", "title": "The club turns trades on", "job": "Club owner · computer width · the schedule's Tools",
+   "forText": "Trades are off until the club turns them on. The switch lives in Tools › Coach trades… and is saved at once.",
+   "passes": "The Tools hint reads Off, then On; the window says, inside itself, that trades are on; the keyboard never leaves the window.",
+   "notIn": "Turning trades off with an offer open is walk F.",
+   "who": "Morgan Ellis, uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+   "where": S + " (the schedule Trade walk · rep practices).",
+   "steps": [
+   { "d": "Open the schedule page at the address above.", "s": "<b>Trade walk · rep practices<\/b>. On Tue, Jan 12, Field 1 holds 15U AAA; on Thu, Jan 14, Field 2 holds 13U AAA." },
+   { "d": "Open <b>Tools<\/b>.", "s": "An item <b>Coach trades…<\/b> with the hint <b>Off<\/b>." },
+   { "d": "Press <b>Coach trades…<\/b>.", "s": "A window <b>Coach trades<\/b> with the switch <b>Coaches can trade practices<\/b> (off) and under it: “A coach can offer to trade a practice for another team’s practice of the same length and share of a field on this schedule. When that team’s coach accepts, both practices move, and the club is told each time.” <b>Trades<\/b> says “No trades yet.” and <b>Open offers<\/b> says “No open offers.”" },
+   { "d": "Press <b>Tab<\/b> eight or ten times.", "s": "The focus moves through the window's own controls and comes round again. It never lands on the page behind the window." },
+   { "d": "Turn the switch on.", "s": "Inside the window (not behind it): “Trades are on for this schedule.”" },
+   { "d": "Close the window and open <b>Tools<\/b> again.", "s": "<b>Coach trades…<\/b> now has the hint <b>On<\/b>." }
+   ] },
+ { "id": "B", "title": "A coach sees only their own team's reasons", "job": "13U AAA's coach · phone width · a practice's page",
+   "forText": "A coach sees other teams' practices as team, day, time and field only. When a week of an every-week trade can't pair because of the OTHER team's business, the coach is told only that the other team can't trade that week.",
+   "passes": "Six 15U AAA Tuesdays are listed, and the two weeks left out read exactly as below: one about no practice, one saying only that the other team can't trade.",
+   "notIn": "Sending this offer (Priya cancels; Jordan sends one in walk C).",
+   "who": "Priya Nair, uat-club-coach-13aaa@uat-rep-club.local, password UATPassword2026!.",
+   "where": "http://localhost:3000/uat-rep-club/coaches/teams/7474b814-4f13-42b5-bbcf-336edd33d30c/schedule (13U AAA's Schedule), at phone width.",
+   "steps": [
+   { "d": "Open 13U AAA's Schedule and open the practice on <b>Thu, Jan 14<\/b>.", "s": "A <b>Trade this practice<\/b> button above <b>Hand back<\/b>, and the club's sentence ends “You can trade it with another team on this schedule.”" },
+   { "d": "Tap <b>Trade this practice<\/b>.", "s": "<b>Trade for which time?<\/b> lists six 15U AAA practices, Tuesdays 6:00 to 7:30 p.m. on Field 1: Jan 12, Jan 19, Jan 26, Feb 2, <b>Feb 9<\/b> (the time handed back and taken back) and Feb 16. The caption reads “Listed: other teams’ practices of the same length, on the same share of a field and shared by as many teams, at a time 13U AAA is free and on a field open to them.” and says nothing about a price or about practices not listed." },
+   { "d": "Tap <b>Tue, Jan 12<\/b>, then <b>Next<\/b>.", "s": "<b>Offer 15U AAA this trade?<\/b> with <b>You give<\/b> (your Thursday, Jan 14, Field 2) and <b>You get<\/b> (their Tuesday, Jan 12, Field 1)." },
+   { "d": "Choose <b>Every week<\/b>.", "s": "It says 4 weeks, and two lines: “Not Jan 26: one of the teams has no practice that week.” and “Not Feb 2: the other team can’t trade that week.” Nothing says what 15U AAA has on that week." },
+   { "d": "Press <b>Cancel<\/b> (send nothing).", "s": "Back on the practice, unchanged: no pill, the <b>Trade this practice<\/b> button still there." }
+   ] },
+ { "id": "C", "title": "A coach offers an every-week trade", "job": "15U AAA's coach · phone width · a practice's page",
+   "forText": "The coach picks a time from the list, chooses every week, sees the weeks left out named with their own team's reason, adds a note, and sends. Nothing moves until the other team answers.",
+   "passes": "The game blocks Feb 4 (not listed), the left-out lines say “your team”, and the practice then carries Trade offered, the waiting sentence and Withdraw the offer.",
+   "notIn": "Withdrawing (held by the automatic tests and walked in Session 4C's checks).",
+   "who": "Jordan Reyes, uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!.",
+   "where": "http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule (15U AAA's Schedule), at phone width.",
+   "steps": [
+   { "d": "Open 15U AAA's Schedule and open the practice on <b>Tue, Jan 12<\/b>, then tap <b>Trade this practice<\/b>.", "s": "Four 13U AAA practices, Thursdays 6:00 to 7:30 p.m. on Field 2: Jan 14, Jan 21, Feb 11, Feb 18. <b>Feb 4 is not listed<\/b> (15U AAA's game). The caption ends “Not listed: 1 other practice still to come on this schedule, which can’t trade for this one.”" },
+   { "d": "Tap <b>Thu, Jan 14<\/b>, then <b>Next<\/b>, then choose <b>Every week<\/b>.", "s": "4 weeks, and two lines: “Not Jan 26: one of the teams has no practice that week.” and “Not Feb 2: your team has something else then.”" },
+   { "d": "Look at the note box (don't type yet).", "s": "Its label reads “A note (optional). 13U AAA’s coaches will see this.” and its hint “Say why in a few words. Don’t name a child or give health or family details.”" },
+   { "d": "Type <b>Tuesdays clash with our gym time<\/b> in the note.", "s": "The note holds it. Nothing else changes." },
+   { "d": "Tap <b>Send the offer<\/b>.", "s": "“Offer sent to 13U AAA. Your practices stay as they are until they answer.” The practice now has the pill <b>Trade offered<\/b>, one button <b>Withdraw the offer<\/b>, and at the end of the page: “On <i>today’s date</i>, you offered 13U AAA these Tuesdays for their Thursdays at 6:00 p.m. They haven’t answered yet. The offer ends on Tue, Jan 12, 6:00 p.m.”" }
+   ] },
+ { "id": "D", "title": "The other coach answers", "job": "13U AAA's coach · phone width · the bell and the practice",
+   "forText": "The asked team's coach gets one Needs attention notice, reads the offer on their own practice with the note, and accepts in a question window. Both teams' practices move at once.",
+   "passes": "The notice never carries the note; the practice does; after Accept, Priya's Thursdays are Tuesdays and the Jan 12 practice says where it came from; Jordan is told.",
+   "notIn": "Decline (the automatic tests). The families' message (no family on these teams is set up to receive one).",
+   "who": "Priya Nair (steps 1–6) and Jordan Reyes (step 7), password UATPassword2026!.",
+   "where": "13U AAA's Schedule and the bell, at phone width.",
+   "steps": [
+   { "d": "As Priya, open the bell.", "s": "Under <b>Needs attention<\/b>: <b>15U AAA offers to trade practices<\/b>, “Trade walk · rep practices: their Tuesdays at 6:00 p.m. for your Thursdays at 6:00 p.m.”" },
+   { "d": "Open that notice.", "s": "Rows: <b>From<\/b> 15U AAA (Jordan Reyes), <b>You give<\/b> your Thursdays, 6:00–7:30 p.m., <b>You get<\/b> their Tuesdays, 6:00–7:30 p.m., <b>Practices<\/b> 4 each, <b>Answer by<\/b> Tue, Jan 12, 6:00 p.m. <b>Jordan's note is not in it.<\/b>" },
+   { "d": "Open 13U AAA's practice on <b>Thu, Jan 14<\/b>.", "s": "The amber pill <b>Trade offer<\/b> and the offer: “15U AAA offers their Tuesdays, 6:00–7:30 p.m. on Field 1, for your Thursdays. 4 weeks, Jan 14 – Feb 18, but not Jan 28 and Feb 4.”, the note “Tuesdays clash with our gym time”, “Offered <i>today’s date</i> by Jordan Reyes. Nothing either team owes changes. It ends on Tue, Jan 12, 6:00 p.m. if it isn’t answered.”, and <b>Decline<\/b> and <b>Accept the trade<\/b>." },
+   { "d": "Tap <b>Accept the trade<\/b>.", "s": "A small window <b>Accept the trade?<\/b>: <b>Yours<\/b> “Move to Tuesdays, 6:00–7:30 p.m.”, “Field 1, Jan 12 – Feb 16, but not Jan 26 and Feb 2”; <b>15U AAA’s<\/b> “Move to your Thursdays, 6:00 p.m.”; and a line ending “Arrival times move with the practices. Nothing you owe changes.”" },
+   { "d": "Tap the window's <b>Accept the trade<\/b>.", "s": "The window closes and the page says “Traded. Your practices are now Tuesdays at 6:00 p.m. 15U AAA and the club are told.”" },
+   { "d": "Open 13U AAA's practice on <b>Tue, Jan 12<\/b>.", "s": "Under the place: “Traded with 15U AAA on <i>today’s date</i>; it was Thu, Jan 14, 6:00 p.m.” Thu, Jan 14 is no longer on 13U AAA's schedule; Thu, Feb 4 still is." },
+   { "d": "As Jordan, open the bell.", "s": "<b>13U AAA accepted your trade<\/b>, “Your practices are now Thursdays at 6:00 p.m., from Jan 14.”" }
+   ] },
+ { "id": "E", "title": "The club sees the trade", "job": "Club owner · computer width · the bell, the grid and Tools",
+   "forText": "The club gets one notice per trade, opened with each team's new time and old one, who offered and who accepted, and no note. The grid marks the traded time, and Tools counts it.",
+   "passes": "One notice with names only and no Breaks row; the grid's lock and two-arrow mark with the Traded line; Tools reads On: 1 trade; the window's Trades table has the row.",
+   "notIn": "A trade that breaks a same-time rule (the schedule has none; the automatic tests hold the Breaks row).",
+   "who": "Morgan Ellis, uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+   "where": S + ", and the bell.",
+   "steps": [
+   { "d": "Open the bell.", "s": "<b>15U AAA and 13U AAA traded practices<\/b>, “Trade walk · rep practices: 4 practices each, from Tue, Jan 12. Nothing either team owes changes.”" },
+   { "d": "Open that notice.", "s": "A <b>Now<\/b> row with two teams (15U AAA on Thursdays, 6:00–7:30 p.m., Field 2, was Tuesdays at 6:00 p.m.; 13U AAA on Tuesdays, 6:00–7:30 p.m., Field 1, was Thursdays at 6:00 p.m.), <b>From<\/b> Jordan Reyes (15U AAA), and who answered (Priya Nair). <b>No Breaks row, and no note anywhere.<\/b>" },
+   { "d": "Reload the schedule page and find Tue, Jan 12 on Field 1.", "s": "The time shows 13U AAA with the lock and a small two-arrow mark. Holding the pointer on it says it was traded with 15U AAA." },
+   { "d": "Click that time.", "s": "The time's window has a <b>Traded<\/b> row: “Traded with 15U AAA on <i>today’s date</i>; it was 15U AAA’s.”" },
+   { "d": "Close it and open <b>Tools<\/b>.", "s": "<b>Coach trades…<\/b> with the hint <b>On: 1 trade<\/b>." },
+   { "d": "Press <b>Coach trades…<\/b>.", "s": "<b>Trades<\/b> has one row: 15U AAA and 13U AAA, 4 each, Tuesdays 6:00 p.m. for Thursdays 6:00 p.m., agreed <i>today’s date</i> by Priya Nair, 13U AAA. <b>Open offers<\/b>: “No open offers.”" }
+   ] },
+ { "id": "F", "title": "Trades turned off with an offer open", "job": "15U AAA's coach, then the club owner, then both coaches",
+   "forText": "Turning trades off ends open offers and tells both teams' coaches; trades already made stay. The window's question face keeps the keyboard inside it.",
+   "passes": "The Tools hint counts the open offer; the question face says what ends; Tab stays in it; Keep trades on goes back; Turn off ends the offer, keeps the trade, and both coaches are told.",
+   "notIn": "An offer lapsing at its first practice (needs the clock to pass Jan 19; the automatic tests and the database proof hold it).",
+   "who": "Jordan Reyes (steps 1–2), Morgan Ellis (3–8), Jordan (9), Priya Nair (10). Password UATPassword2026!.",
+   "where": "15U AAA's Schedule at phone width; " + S + " at computer width; the bell.",
+   "steps": [
+   { "d": "As Jordan, open 15U AAA's practice on <b>Tue, Jan 26<\/b> and tap <b>Trade this practice<\/b>.", "s": "The list includes 13U AAA's <b>Tue, Jan 19<\/b>, 6:00 to 7:30 p.m. on Field 1 (13U AAA's since the trade)." },
+   { "d": "Tap <b>Tue, Jan 19<\/b>, then <b>Next<\/b>, leave <b>This practice only<\/b>, and tap <b>Send the offer<\/b>.", "s": "“Offer sent to 13U AAA. Your practices stay as they are until they answer.”" },
+   { "d": "As Morgan, reload the schedule page and open <b>Tools<\/b>.", "s": "<b>Coach trades…<\/b> with the hint <b>On: 1 trade, 1 open offer<\/b>." },
+   { "d": "Press <b>Coach trades…<\/b>.", "s": "<b>Open offers<\/b> has one row, 15U AAA to 13U AAA, Tue, Jan 26 for Tue, Jan 19, with when it was offered and when it ends. The Trades row from walk E is still there." },
+   { "d": "Turn the switch off.", "s": "The window's face changes to <b>Turn trades off?<\/b>: “1 open offer ends, and both teams’ coaches are told. Trades already made stay.”, with <b>Keep trades on<\/b> and <b>Turn off<\/b>." },
+   { "d": "Press <b>Tab<\/b> six or eight times.", "s": "The focus moves only between this face's buttons. It never reaches the face underneath or the page." },
+   { "d": "Press <b>Keep trades on<\/b>.", "s": "Back to the switch, still on; the open offer is still listed." },
+   { "d": "Turn the switch off again, then press <b>Turn off<\/b>.", "s": "Inside the window: “Trades are off for this schedule.” <b>Open offers<\/b>: “No open offers.” The Trades row is still there." },
+   { "d": "As Jordan, open the bell.", "s": "<b>Your trade offer to 13U AAA ended<\/b>, “The club turned trades off for this schedule.” The Jan 26 practice has no pill and no Trade button." },
+   { "d": "As Priya, open the bell.", "s": "<b>15U AAA’s trade offer ended<\/b>, “The club turned trades off for this schedule.” The Needs attention row for that offer reads as ended, with nothing to act on." }
+   ] },
+ { "id": "G", "title": "An admin kept out of Rep Teams", "job": "Admin without Rep Teams · computer width · a schedule whose added time holds a rep team",
+   "forText": "A schedule that holds no rep team opens for an admin kept out of Rep Teams, but its added time holds 16U AA, so the Coach trades item is left off: it would show rep teams' trades.",
+   "passes": "The page opens and Tools has no Coach trades… item.",
+   "notIn": "The words a member kept out of Rep Teams sees on a schedule that holds rep teams itself (not changed in Stage 4).",
+   "who": "Casey Lin, uat-club-admin-norep@uat-rep-club.local, password UATPassword2026!.",
+   "where": "http://localhost:3000/uat-rep-club/admin/schedules/544d2cd7-371a-4c98-9f89-2850f5a698bb (Trade walk · house league).",
+   "steps": [
+   { "d": "Open the address above and open <b>Tools<\/b>.", "s": "The schedule <b>Trade walk · house league<\/b> opens; its Tools menu has <b>no Coach trades…<\/b> item." }
+   ] }
+];
+  var CALLS = [];
+  var NOTIN = [
+ "Emails: every trade notice is bell and push, and email only for someone who turns it on; nobody here has.",
+ "Decline, Withdraw, an offer lapsing, an offer ended because the club changed one of its practices, and a weekly accept refused for one week. The automatic tests and the database proof (8 of 8 on dev) hold each; walk F ends one by the switch.",
+ "The families' “practice moved” message (no family on these teams is set up to receive one), and a coach who is also a parent on the team.",
+ "The layout check: not run (owner, Nov 29). Its coach sign-in has no club schedule and it never opens the Coach trades window, so the widths are walked here by eye.",
+ "The club scheduler's help article (owed: its file carries another session's unfinished work). The coach's article is in the coaches' help under “Trading a club practice with another team”."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  var CALL_OPTS = [["A", "As built"], ["B", "Change it (say how in the notes)"]];
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "How would you change it?"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "How would you change call " + c.id);
+      how.hidden = state.choice[c.id] !== "B";
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      CALL_OPTS.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          how.hidden = state.choice[c.id] !== "B";
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      if (a === "A") label = "As built";
+      if (a === "B") label = "Change it" + ((state.how[c.id] || "").trim() ? ": " + state.how[c.id].trim() : " (no how given)");
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>

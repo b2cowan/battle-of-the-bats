@@ -180,8 +180,12 @@ const tradeOffered: Resolver = async rows => {
   const out = new Map<string, Verdict>();
   const ids = uniq(rows.map(r => meta(r, 'tradeId')));
   if (!ids.length) return out;
-  type TR = { id: string; state: string; ended_reason: string | null; closed_by: string | null; closed_at: string | null };
-  const trades = new Map((await rowsIn<TR>('club_schedule_trades', 'id, state, ended_reason, closed_by, closed_at', 'id', ids)).map(t => [t.id, t]));
+  type TR = { id: string; state: string; ended_reason: string | null; closed_by: string | null; closed_at: string | null; lapses_at: string };
+  const trades = new Map((await rowsIn<TR>('club_schedule_trades', 'id, state, ended_reason, closed_by, closed_at, lapses_at', 'id', ids)).map(t => [t.id, t]));
+  // An open offer past its first practice's start has lapsed, even before a sweep closes it (/review, Session 4E: it read
+  // as a live offer for up to a day where nobody opened a page). The sweep still ends it and sends the notice.
+  const nowMs = Date.now();
+  for (const t of trades.values()) if (t.state === 'open' && Date.parse(t.lapses_at) <= nowMs) Object.assign(t, { state: 'ended', ended_reason: 'lapsed', closed_at: t.lapses_at });
   // A withdrawal is the OTHER team's act, so its coach is named by name only — never by the email the shared namer falls
   // back to (/legal; /review 2026-11-29).
   const withdrawers = [...trades.values()].filter(t => t.state === 'withdrawn' && t.closed_by).map(t => t.closed_by!);

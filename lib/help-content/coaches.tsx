@@ -6957,6 +6957,7 @@ const coachesHelp: HelpPageContent = {
             <>
               <p>Can&rsquo;t use a practice? Open it and choose <strong>Hand back this practice</strong>, then which: <strong>This practice only</strong>, <strong>This &amp; future</strong>, or <strong>All practices</strong> from that schedule. It asks first, and the window says what happens: <em>The club can give the time to another team. Until the club gives it away, you can take it back.</em></p>
               <p>Every practice you hand back stays on your schedule, its title struck through with a grey <strong>Handed back</strong> pill beside it, and nothing on it is lost. The time goes back to the club, which is told.</p>
+              <p>A practice that is in an open trade offer can&rsquo;t be handed back until the offer is withdrawn or answered (see <a href="#club-practice-trades-t-offer">Trading a practice with another team</a>).</p>
               <p>When the club billed your team for that time, you can ask for the money back in the same step (see <a href="#club-schedule-practices-t-money-back">Asking the club for money back</a>), or later from the practice (see <a href="#club-schedule-practices-t-changed">Changed your mind?</a>).</p>
             </>
           ),
@@ -7050,6 +7051,105 @@ const coachesHelp: HelpPageContent = {
           answerText: 'Yes. Open one of them and choose Take it back, then which: this practice only, this & future, or all of that hand-back. They come back as they were. It works until the practice starts, the club gives the time to another team, or money is asked for it. If you only forgot to ask for the money, choose Ask the club for money back on the practice instead.',
           keywords: ['undo hand back', 'take it back', 'handed back by mistake', 'wrong practices', 'changed my mind', 'forgot the tick', 'ask later', 'money asked'],
           popular: true,
+        },
+      ],
+    },
+    {
+      id: 'club-practice-trades',
+      heading: 'Trading a club practice with another team',
+      summary: 'When your club turns trades on, you can offer a practice from its schedule to another team for one of theirs. Both move only if their coach says yes.',
+      keywords: [
+        'trade', 'trades', 'swap', 'switch practices', 'trade this practice', 'trade for which time', 'offer', 'offer a trade', 'send the offer',
+        'accept', 'accept the trade', 'decline', 'withdraw', 'withdraw the offer', 'every week', 'this practice only', 'weekly trade',
+        'trade offer', 'trade offered', 'traded with', 'note', 'coach trades', 'trade with another team', 'club turned trades off',
+      ],
+      searchText: 'trade this practice trade for which time offer this trade you give you get this practice only every week an optional note say why in a few words send the offer trade offer trade offered withdraw the offer decline accept the trade traded with the club is changing this practice swap practice times with another team same length same share of a field whole field side a side b same price club turned trades on off needs attention notice bell push email notification settings an offer ends when the first practice starts a practice in it changes or the club turns trades off one open offer per practice this practice is in a trade offer withdraw it or answer it first hand back money back families keep their answers arrival times move nothing either team owes changes',
+      content: (
+        <p>Some clubs let their teams swap practices with each other. Where yours has, a practice from its schedule can be traded for another team&rsquo;s, and nothing moves until that team&rsquo;s coach accepts.</p>
+      ),
+      subtopics: [
+        {
+          id: 'club-practice-trades-t-offer',
+          title: 'Trading a practice with another team',
+          content: (
+            <>
+              <p>Trades are off to start, so the club turns them on for a schedule first. Then <strong>Trade this practice</strong> shows on a practice from that schedule that is still to come, for anyone who can change the team&rsquo;s schedule. It sits above <strong>Hand back this practice</strong>, and the club&rsquo;s sentence on the practice adds <em>You can trade it with another team on this schedule.</em></p>
+              <HelpSteps>
+                <li>Open the practice and choose <strong>Trade this practice</strong>.</li>
+                <li>In <strong>Trade for which time?</strong>, pick the practice you want, then <strong>Next</strong>. Each shows the team, day, time and field.</li>
+                <li>In <strong>Offer (the team) this trade?</strong>, check <strong>You give</strong> and <strong>You get</strong>.</li>
+                <li>Choose <strong>This practice only</strong> or <strong>Every week</strong>. Every week pairs each week at the same day and time to the end of the schedule. A week that can&rsquo;t pair is named before you send, and left out.</li>
+                <li>If you like, add a note. The other team&rsquo;s coaches see it, so say why in a few words and don&rsquo;t name a child or give health or family details.</li>
+                <li>Choose <strong>Send the offer</strong>.</li>
+              </HelpSteps>
+              <p>Nothing either team owes changes, and until they answer, both practices stay as they are. One offer can be open on a practice at a time.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-practice-trades-t-list',
+          title: 'Which times are listed',
+          content: (
+            <>
+              <p>The list shows only other teams&rsquo; practices that could really trade for yours: the same length, the same share of a field (a whole field for a whole field, a side for a side), shared by as many teams, and at the same price on a schedule with a bill. They have to be at a time your team is free, on a field open to your team. A practice on the club&rsquo;s added time trades only within that added time.</p>
+              <HelpNote variant="info" title="A practice the club is changing">While the club is changing a practice, it shows <strong>The club is changing this practice</strong> in place of the trade door. You can trade it once the club sends the change.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-practice-trades-t-answer',
+          title: 'When another team offers you a trade',
+          content: (
+            <>
+              <p>The coaches of the asked team get a notice under <strong>Needs attention</strong>, by bell and push. It is by email only if you turn that on in your notification settings. Open the practice: it shows the <strong>Trade offer</strong> pill, the offer, and any note, with two buttons.</p>
+              <HelpDefs>
+                <HelpDef term="Accept the trade">Asks once more, then moves both practices at once.</HelpDef>
+                <HelpDef term="Decline">Tells the other team and leaves your practices as they are.</HelpDef>
+                <HelpDef term="Withdraw the offer">On the practice you offered, which shows <strong>Trade offered</strong> while it waits. The other team no longer sees the offer.</HelpDef>
+              </HelpDefs>
+            </>
+          ),
+        },
+        {
+          id: 'club-practice-trades-t-after',
+          title: 'What happens when a trade goes through, or ends',
+          content: (
+            <>
+              <p>On accept, both practices move at once, and arrival times move with them. Families who already answered keep their answers and can change them. They are told the practice moved, but only where the team&rsquo;s schedule is open to families. Both coaches and the club are told, and nothing either team owes changes. The practice then reads <em>Traded with (team) on (date); it was (day, time).</em></p>
+              <p>An unanswered offer ends at the start of its first practice, when a practice in it changes, or when the club turns trades off. The team that offered is told; when the club turns trades off, both teams are.</p>
+              <HelpNote variant="info" title="While an offer is open">A practice in an open offer can&rsquo;t be handed back, or asked about for money back. It says <em>This practice is in a trade offer. Withdraw it, or answer it, first.</em></HelpNote>
+            </>
+          ),
+        },
+      ],
+      faqs: [
+        {
+          id: 'faq-club-practice-trade-door',
+          question: 'Why can’t I see Trade this practice?',
+          answer: (
+            <p>It shows only when the club has turned trades on for that schedule (they are off to start), on a practice from that schedule that is still to come, and only if you can change the team&rsquo;s schedule. While the club is changing the practice, it reads <strong>The club is changing this practice</strong> until the club sends the change.</p>
+          ),
+          answerText: 'It shows only when the club has turned trades on for that schedule (they are off to start), on a practice from that schedule that is still to come, and only if you can change the team’s schedule. While the club is changing the practice, it reads The club is changing this practice until the club sends the change.',
+          keywords: ['trade this practice missing', 'no trade button', 'trades off', 'club turned trades on', 'the club is changing this practice'],
+          popular: true,
+        },
+        {
+          id: 'faq-club-practice-trade-families',
+          question: 'What happens to my families when a trade goes through?',
+          answer: (
+            <p>Both practices move at once, and arrival times move with them. Families who already answered keep their answers and can change them. They are told the practice moved, but only where your team&rsquo;s schedule is open to families. Nothing your team owes changes.</p>
+          ),
+          answerText: 'Both practices move at once, and arrival times move with them. Families who already answered keep their answers and can change them. They are told the practice moved, but only where your team’s schedule is open to families. Nothing your team owes changes.',
+          keywords: ['trade families', 'families told', 'attendance answers', 'arrival time', 'practice moved'],
+        },
+        {
+          id: 'faq-club-practice-trade-missing-time',
+          question: 'Why isn’t a time I want in the trade list?',
+          answer: (
+            <p>Only practices that could really trade for yours are listed: the same length, the same share of a field, shared by as many teams, and at the same price on a schedule with a bill. Your team must be free at that time, and the field open to it. A practice on the club&rsquo;s added time trades only within that added time.</p>
+          ),
+          answerText: 'Only practices that could really trade for yours are listed: the same length, the same share of a field, shared by as many teams, and at the same price on a schedule with a bill. Your team must be free at that time, and the field open to it. A practice on the club’s added time trades only within that added time.',
+          keywords: ['trade list', 'time not listed', 'trade for which time', 'same length', 'same price', 'added time'],
         },
       ],
     },

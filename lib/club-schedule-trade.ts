@@ -10,7 +10,7 @@ import { teamsOnly } from './club-schedule-holders';
 import { clearSettled } from './needs-attention';
 import { liveSlots, loadSchedule, readBillTerms, readClubTeams, schedulePrices, type ClubTeam, type LoadedSchedule } from './club-schedule-server';
 import {
-  busyOf, offerRows, pairWhy, tradeCandidates, tradeEdits, tradeWeeks, unsentSlotIds,
+  busyOf, offerRows, pairWhy, readTradeCadence, tradeCandidates, tradeEdits, tradeWeeks, unsentSlotIds,
   type TeamBusy, type TradeCadence, type TradeEndReason, type TradeHandBack, type TradePair, type TradePractice, type TradeRefusal, type TradeSlot,
   type TradeWeekLeftOut, type TradeWorld,
 } from './club-schedule-trade-rules';
@@ -86,6 +86,9 @@ export async function readTradeWorld(orgId: string, scheduleId: string, opts: { 
   const everySlotId = loaded.slots.map(s => s.id);
   const nowIso = new Date().toISOString();
   const teamIdsOnRow = [...new Set(live.stored.flatMap(s => teamsOnly(s.teamIds)))];
+  // The row's end is a CLUB-LOCAL day: an evening on it is past `ends_on`T23:59:59Z in UTC (Toronto is 4–5 hours behind),
+  // so the window runs to the row's last slot or that day, whichever is later, plus a day (/review, Session 4E).
+  const busyToIso = new Date(Math.max(...[...slots.values()].map(s => s.endMs), Date.parse(`${loaded.row.ends_on}T23:59:59Z`)) + 86_400_000).toISOString();
   const [practiceRows, handBackRows, openRows, busyRows] = await Promise.all([
     fetchAllIn<PracticeRow>(everySlotId, (c, a, b) => supabaseAdmin.from('rep_team_events')
       .select('id, team_id, program_year_id, club_schedule_slot_id, status, starts_at, ends_at, org_venue_id, org_venue_facility_id')
@@ -101,7 +104,7 @@ export async function readTradeWorld(orgId: string, scheduleId: string, opts: { 
     fetchAllIn<{ id: string; team_id: string; starts_at: string; ends_at: string | null }>(teamIdsOnRow, (c, a, b) => supabaseAdmin.from('rep_team_events')
       .select('id, team_id, starts_at, ends_at').eq('org_id', orgId).in('team_id', c).eq('status', 'scheduled')
       .gte('starts_at', new Date(Date.parse(nowIso) - 86_400_000).toISOString())
-      .lte('starts_at', `${loaded.row.ends_on}T23:59:59Z`).order('id').range(a, b)),
+      .lte('starts_at', busyToIso).order('id').range(a, b)),
   ]);
 
   const practices: TradePractice[] = practiceRows.map(p => ({
@@ -178,9 +181,10 @@ export function tradeBreaks(room: TradeRoom, pairs: readonly Pick<TradePair, 'gi
   return rulesBrokenBy({ slots: room.breakSlots, edits, teams: room.teams.map(t => ({ id: t.id, groupId: t.groupId })), rules: room.loaded.settings.rules });
 }
 
-/** The room a coach acts in: the practice's schedule, final, trades on. */
-async function roomFor(orgId: string, eventId: string): Promise<TradeResult<{ room: TradeRoom; give: TradePractice }>> {
-  const scheduleId = await scheduleOfPractice(orgId, eventId);
+/** The room a coach acts in: the practice's schedule, final, trades on. `known`: the practice's schedule, when the caller
+ *  has already read it (`scheduleOfPractice`). */
+async function roomFor(orgId: string, eventId: string, known?: string | null): Promise<TradeResult<{ room: TradeRoom; give: TradePractice }>> {
+  const scheduleId = known !== undefined ? known : await scheduleOfPractice(orgId, eventId);
   if (!scheduleId) return { ok: false, code: 'not_a_practice' };
   const room = await readTradeWorld(orgId, scheduleId);
   if (!room) return { ok: false, code: 'not_found' };
@@ -193,8 +197,8 @@ async function roomFor(orgId: string, eventId: string): Promise<TradeResult<{ ro
 
 /** THE PICK LIST (Ask 2 A, T4): the other teams' practices `eventId` could trade for. The caller shows each as its team's
  *  name, time and field only — nothing else of another team's. */
-export async function tradeChoices(orgId: string, teamId: string, eventId: string): Promise<TradeResult<{ room: TradeRoom; give: TradePractice; choices: TradePractice[] }>> {
-  const r = await roomFor(orgId, eventId);
+export async function tradeChoices(orgId: string, teamId: string, eventId: string, known?: string | null): Promise<TradeResult<{ room: TradeRoom; give: TradePractice; choices: TradePractice[] }>> {
+  const r = await roomFor(orgId, eventId, known);
   if (!r.ok) return r;
   if (r.give.teamId !== teamId) return { ok: false, code: 'not_a_practice' };
   return { ok: true, room: r.room, give: r.give, choices: tradeCandidates(r.room.world, r.give) };
@@ -203,7 +207,7 @@ export async function tradeChoices(orgId: string, teamId: string, eventId: strin
 /** THE WEEKS, NAMED BEFORE SENDING (Ask 1 A): the pairs a trade would make, and the weeks it leaves out. */
 export async function previewTrade(orgId: string, teamId: string, giveEventId: string, takeEventId: string, cadence: unknown):
   Promise<TradeResult<{ room: TradeRoom; pairs: TradePair[]; leftOut: TradeWeekLeftOut[]; cadence: TradeCadence }>> {
-  const c = cadence === 'one' || cadence === 'weekly' ? cadence : null;
+  const c = readTradeCadence(cadence);
   if (!c) return { ok: false, code: 'bad_cadence' };
   const r = await roomFor(orgId, giveEventId);
   if (!r.ok) return r;
@@ -284,12 +288,19 @@ export async function acceptTrade(p: { orgId: string; teamId: string; actorUserI
   // The switch off or the schedule no longer final: the step ends the trade and says so (/review 2026-11-29: a pair's own
   // refusal answered first left the trade open until a sweep).
   let toStep = room.loaded.row.state !== 'final' || !room.tradesOn;
+  // Every week is read before any week refuses: a practice changed or started ANYWHERE in the trade sends it to the step,
+  // which ends it, whatever another week would have refused for — the step's own order (mig 567 checks "still as offered"
+  // first). /review, Session 4E: a refusal in an earlier week answered first and left a dead offer open.
+  const checked: { give: TradePractice; take: TradePractice; why: ReturnType<typeof pairWhy> }[] = [];
   if (!toStep) for (const week of [...new Set(rows.map(r => r.week))]) {
     const give = room.world.practices.find(x => x.id === rows.find(r => r.week === week && r.side === 'offered')?.event_id);
     const take = room.world.practices.find(x => x.id === rows.find(r => r.week === week && r.side === 'asked')?.event_id);
-    if (!give || !take) { toStep = true; continue; }
+    if (!give || !take) { toStep = true; break; }
     const why = pairWhy(room.world, give, take);
-    if (why && STEP_DECIDES.has(why.code)) { toStep = true; continue; }
+    if (why && STEP_DECIDES.has(why.code)) { toStep = true; break; }
+    checked.push({ give, take, why });
+  }
+  if (!toStep) for (const { give, take, why } of checked) {
     if (why) return { ok: false, code: why.code, teamId: why.teamId, atMs: why.atMs };
     pairs.push({ give, take });
   }

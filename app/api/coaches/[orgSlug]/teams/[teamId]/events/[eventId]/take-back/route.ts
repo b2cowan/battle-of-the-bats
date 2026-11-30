@@ -1,15 +1,11 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
 import { canManageSchedule, denyUnless } from '@/lib/coach-capabilities';
-import { resolveClubPractice } from '@/lib/club-practice-route';
+import { noScheduler, resolveClubPractice } from '@/lib/club-practice-route';
 import { takeBack, takeBackPlan } from '@/lib/club-hand-back';
 import { HAND_BACK_WORDS } from '@/lib/club-hand-back-words';
 import { clubSchedulerOn } from '@/lib/club-schedule-gate';
-import { TRADE_WORDS } from '@/lib/club-schedule-trade-words';
 import { sweepAndTell } from '@/lib/club-schedule-trade-coach';
-
-/** Club schedules Stage 4, Ask 13 A: taking time back needs the club's plan to carry the scheduler, as a trade does. */
-const noScheduler = () => NextResponse.json({ error: TRADE_WORDS.noScheduler, code: 'no_scheduler' }, { status: 409 });
 
 // ---------------------------------------------------------------------------
 // TAKE IT BACK (Club Tier Stage 11d, part C — Ask 11; hub Stage 11d, C2 and C3's first frame).

@@ -1,13 +1,12 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
 import { canManageSchedule, canWriteMoney, denyUnless } from '@/lib/coach-capabilities';
-import { resolveClubPractice } from '@/lib/club-practice-route';
+import { noScheduler, resolveClubPractice } from '@/lib/club-practice-route';
 import { clubSourcesFor, handBack, handBackChoices, practiceSeries } from '@/lib/club-schedule-coach';
 import { askHandBack, askOffer, tellMoneyOfUnasked, withdrawAsk } from '@/lib/club-hand-back';
 import { HAND_BACK_WORDS } from '@/lib/club-hand-back-words';
 import { SCHEDULE_REFUSALS as R } from '@/lib/club-schedule-words';
 import { clubSchedulerOn } from '@/lib/club-schedule-gate';
-import { TRADE_WORDS } from '@/lib/club-schedule-trade-words';
 import { sweepAndTell } from '@/lib/club-schedule-trade-coach';
 
 // ---------------------------------------------------------------------------
@@ -42,9 +41,8 @@ async function resolve(orgSlug: string, teamId: string, eventId: string) {
   return { ok: true as const, ctx: r.ctx, team: r.team, event: r.event, canMoney: canWriteMoney(r.capabilities) };
 }
 
-/** Club schedules Stage 4, Ask 13 A: handing time back needs the club's plan to carry the scheduler, as a trade does.
- *  Withdrawing a waiting money ask (DELETE) is money, not the schedule, and stays open. */
-const noScheduler = () => NextResponse.json({ error: TRADE_WORDS.noScheduler, code: 'no_scheduler' }, { status: 409 });
+// Club schedules Stage 4, Ask 13 A: GET and POST refuse without the scheduler (`noScheduler`). Withdrawing a waiting money
+// ask (DELETE) is money, not the schedule, and stays open.
 
 export const GET = withObservability(async (_req: Request, { params }: Params) => {
   const { orgSlug, teamId, eventId } = await params;

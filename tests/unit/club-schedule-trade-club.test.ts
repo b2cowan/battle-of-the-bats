@@ -34,7 +34,7 @@ describe('the club\'s one notice (drawing tab 5 D; owner 2026-11-29: the shared 
   it('names the two teams, the count and the first day, and says nothing either team owes changes', () => {
     const n = TRADE_NOTICES.club({ ...facts(), offeredBy: 'Dana Reid', acceptedBy: 'Sam Patel', breakLines: [] });
     assert.equal(n.title, '13U AA and 11U AA traded practices');
-    assert.equal(n.body, 'Winter dome 2026–27: 9 each, from Sun, Jan 10. Nothing either team owes changes.');
+    assert.equal(n.body, 'Winter dome 2026–27: 9 practices each, from Sun, Jan 10. Nothing either team owes changes.');
   });
   it('one practice says so, and names both days', () => {
     const n = TRADE_NOTICES.club({ ...facts({ cadence: 'one', giveDays: ['2027-01-10'], takeDays: ['2027-01-16'] }), offeredBy: null, acceptedBy: null, breakLines: [] });
@@ -50,7 +50,7 @@ describe('the club\'s one notice (drawing tab 5 D; owner 2026-11-29: the shared 
   it('the earlier day comes first, whichever team gives it', () => {
     const f = facts();
     const n = TRADE_NOTICES.club({ ...f, give: f.take, take: f.give, offeredBy: null, acceptedBy: null, breakLines: [] });
-    assert.equal(n.body, 'Winter dome 2026–27: 9 each, from Sun, Jan 10. Nothing either team owes changes.');
+    assert.equal(n.body, 'Winter dome 2026–27: 9 practices each, from Sun, Jan 10. Nothing either team owes changes.');
   });
   it('each team\'s new time and the one it was; who offered and who accepted; every label from the vocabulary', () => {
     const n = TRADE_NOTICES.club({ ...facts(), offeredBy: 'Dana Reid', acceptedBy: 'Sam Patel', breakLines: ['9U AA is no longer at the same time as 13U AA on Sat, Jan 16.'] });
@@ -119,11 +119,15 @@ describe('the code (read as source)', () => {
     const door = span(readCode('lib/club-schedule-server.ts'), 'familyRepTeamsRefusal');
     assert.match(door, /partIds\.map\(id => loadSchedule\(s\.ctx\.org\.id, id\)\)/);
     assert.match(door, /for \(const x of \[parent, \.\.\.parts\]\)[\s\S]*repTeamsRefusal\(s, x\)/);
-    assert.match(readCode('app/api/admin/schedules/[scheduleId]/route.ts'), /familyRepTeamsRefusal\(r, loaded, ids\.slice\(1\)\)\) \? false as const : tradeHint/);
+    assert.match(readCode('app/api/admin/schedules/[scheduleId]/route.ts'), /if \(await familyRepTeamsRefusal\(r, loaded, ids\.slice\(1\)\)\) return false as const;\s*const hint = await tradeHint/);
     assert.match(readCode('app/[orgSlug]/admin/schedules/[scheduleId]/page.tsx'), /canChange && read\?\.coachTrades !== false && <CoachToolbarMenuItem label=\{CT\.tool\}/);
   });
   it('the read sweeps first, so a stale offer is ended and told before it is listed', () => {
     assert.match(route, /sweepAndTell\(\{ orgId: r\.ctx\.org\.id, scheduleId: id \}\)[\s\S]*clubTradesView/);
+  });
+  it('the Tools hint counts an open offer only once it still stands: swept when there is one, then counted again (/review 4E)', () => {
+    assert.match(readCode('app/api/admin/schedules/[scheduleId]/route.ts'),
+      /if \(!hint\.open\) return hint;\s*await Promise\.all\(ids\.map\(id => sweepAndTell\(\{ orgId: r\.ctx\.org\.id, scheduleId: id \}\)\)\);\s*return tradeHint\(r\.ctx\.org\.id, ids\);/);
   });
   it('one switch for the page: every row of the family, and both teams told, never the person who switched', () => {
     const body = span(coach, 'setScheduleTrades');

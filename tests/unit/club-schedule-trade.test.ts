@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  likeForLike, pairRefusal, sideRefusal, tradeBreakLines, tradeCandidates, tradeEdits, tradeWeeks, unsentSlotIds, offerRows,
+  leftOutForCoach, likeForLike, pairRefusal, sideRefusal, tradeBreakLines, tradeCandidates, tradeEdits, tradeWeeks, unsentSlotIds, offerRows,
   type TradeHandBack, type TradePractice, type TradeSlot, type TradeWorld, type TeamBusy,
 } from '../../lib/club-schedule-trade-rules.ts';
 import { slotKeyOf, type Slot } from '../../lib/club-schedule-engine.ts';
@@ -176,13 +176,16 @@ describe('the weeks of a trade (Ask 1 A)', () => {
     const r = tradeWeeks(w, ev(w, 'x1', AA), ev(w, 'y1', A), 'weekly');
     assert.ok(r.ok);
     assert.deepEqual(r.pairs.map(p => [p.week, p.give.slotId, p.take.slotId]), [[0, 'x1', 'y1'], [2, 'x3', 'y3'], [4, 'x5', 'y5']]);
-    assert.deepEqual(r.leftOut, [{ week: 1, day: '2027-05-25', reason: 'missing' }, { week: 3, day: '2027-06-08', reason: 'busy' }]);
+    assert.deepEqual(r.leftOut, [{ week: 1, day: '2027-05-25', reason: 'missing', teamId: null }, { week: 3, day: '2027-06-08', reason: 'busy', teamId: AA }]);
+    // T4 (/review, Session 4E): AA's own game reads as itself to AA; to any other team it is the other team's business.
+    assert.deepEqual(leftOutForCoach(r.leftOut, AA), [{ day: '2027-05-25', reason: 'missing' }, { day: '2027-06-08', reason: 'busy' }]);
+    assert.deepEqual(leftOutForCoach(r.leftOut, A), [{ day: '2027-05-25', reason: 'missing' }, { day: '2027-06-08', reason: 'other_team' }]);
   });
   it('weekly runs from the chosen pair forward only', () => {
     const r = tradeWeeks(w, ev(w, 'x3', AA), ev(w, 'y3', A), 'weekly');
     assert.ok(r.ok);
     assert.deepEqual(r.pairs.map(p => [p.week, p.give.slotId, p.take.slotId]), [[0, 'x3', 'y3'], [2, 'x5', 'y5']]);
-    assert.deepEqual(r.leftOut, [{ week: 1, day: '2027-06-08', reason: 'busy' }]);
+    assert.deepEqual(r.leftOut, [{ week: 1, day: '2027-06-08', reason: 'busy', teamId: AA }]);
   });
   it('across the clock change (14 March 2027): each week pairs at the same clock on the club’s calendar', () => {
     const march = ['2027-03-09', '2027-03-16', '2027-03-23'].flatMap((d, i) => [
@@ -205,7 +208,7 @@ describe('the weeks of a trade (Ask 1 A)', () => {
     const r = tradeWeeks(wt, ev(wt, 'g0', AA), ev(wt, 't0', A), 'weekly');
     assert.ok(r.ok);
     assert.deepEqual(r.pairs.map(p => [p.week, p.give.slotId, p.take.slotId]), [[0, 'g0', 't0'], [3, 'g3', 't3']]);
-    assert.deepEqual(r.leftOut, [{ week: 1, day: '2027-05-20', reason: 'missing' }]);
+    assert.deepEqual(r.leftOut, [{ week: 1, day: '2027-05-20', reason: 'missing', teamId: null }]);
   });
   it('a chosen pair that can’t trade says why', () => {
     const r = tradeWeeks(w, ev(w, 'x4', AA), ev(w, 'y4', A), 'weekly');
@@ -357,5 +360,22 @@ describe('the required money test: a trade, then an unrelated club change sent, 
   it('case 2, why it is closed: left open, the next send would bill AA for the Sunday it traded away as well', () => {
     const { money } = run([['z', 'w']], landed(false));
     assert.deepEqual([...money.correction.gains], [[AA, 2 * evening]]);
+  });
+  // Case 2 with two records (owner 2026-11-29, the 4B question, "A"): z handed back WITH money back (accepted), given back,
+  // handed back again (landed), given back again, then traded. The measure reads only z's latest record, so the landed one
+  // stood in front of the accepted one.
+  const accepted = { slot_id: 'z', priced_minutes: 90, club_schedule_hand_backs: { team_id: AA, state: 'accepted', asked_at: '2027-04-20T12:00:00Z', closed_at: '2027-04-21T12:00:00Z' } };
+  it('case 2, two records: the accept closes the older accepted one too, and still only the new Thursday is billed', () => {
+    const { money } = run([['z', 'w']], []);
+    assert.deepEqual([...money.correction.gains], [[AA, evening]]);
+    assert.equal(money.correction.losses.size, 0);
+  });
+  it('case 2, two records, why both close: closing the landed one alone uncovers the accepted one and bills z again', () => {
+    const { money } = run([['z', 'w']], [accepted]);
+    assert.deepEqual([...money.correction.gains], [[AA, 2 * evening]]);
+  });
+  it('case 2, two records, before the trade: the landed one stands in front, so the accepted one adds nothing', () => {
+    const { money } = run([], [accepted, ...landed(false)]);
+    assert.deepEqual([...money.correction.gains], [[AA, evening]]);
   });
 });

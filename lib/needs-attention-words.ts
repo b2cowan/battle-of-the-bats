@@ -50,7 +50,7 @@ export const SETTLED_WORDS = {
     club_changed: 'The offer ended: a practice in it changed',
     switched_off: 'The offer ended: the club turned trades off',
   } satisfies Record<TradeEndReason, string> as Record<string, string>,
-  tradeGone: 'The offer is no longer there.',
+  tradeGone: 'This offer is no longer open.',
 
   // Coach filed a payment request (team_request_filed)
   approved: (who: string | null, you: boolean) => did('approved', 'Approved', who, you),

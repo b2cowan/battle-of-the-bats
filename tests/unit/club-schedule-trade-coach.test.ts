@@ -25,13 +25,14 @@ describe('the words (working words until the /marketing pass)', () => {
   };
   it('the offer callout says what is offered, the weeks and the week left out', () => {
     assert.equal(TRADE_WORDS.offerCallout(open), '13U AA offers their Sundays, 9:00–10:00 a.m. on Field 2, for your Saturdays. 3 weeks, Jan 16 – Mar 20, but not Feb 13.');
-    assert.equal(TRADE_WORDS.calloutSub(open), 'Offered Nov 28 by Dana Reid. Nothing either team owes changes. It ends unanswered on Sun, Jan 10, 9:00 a.m.');
+    assert.equal(TRADE_WORDS.calloutSub(open), 'Offered Nov 28 by Dana Reid. Nothing either team owes changes. It ends on Sun, Jan 10, 9:00 a.m. if it isn’t answered.');
   });
   it('a sentence ending in a time keeps one period', () => {
     assert.equal(TRADE_WORDS.acceptedNotice(open), 'Traded. Your practices are now Sundays at 9:00 a.m. 13U AA and the club are told.');
   });
   it('the waiting sentence names who offered', () => {
-    assert.match(TRADE_WORDS.waitingSentence({ ...open, side: 'offered', byMe: true }), /^You offered 13U AA these Saturdays for their Sundays at 9:00 a\.m\. on Nov 28\./);
+    assert.equal(TRADE_WORDS.waitingSentence({ ...open, side: 'offered', byMe: true }),
+      'On Nov 28, you offered 13U AA these Saturdays for their Sundays at 9:00 a.m. They haven’t answered yet. The offer ends on Sun, Jan 10, 9:00 a.m.');
   });
   it('the "Traded with" line says where the practice came from', () => {
     assert.equal(TRADE_WORDS.tradedLine({ otherTeam: '13U AA', at: at('2026-11-28', '17:00'), wasStartsAt: at('2027-01-16', '18:00') }),
@@ -39,7 +40,7 @@ describe('the words (working words until the /marketing pass)', () => {
   });
   it('a weekly trade’s left-out weeks are one sentence per reason', () => {
     assert.deepEqual(TRADE_WORDS.leftOutLines([{ day: '2027-02-13', reason: 'missing' }, { day: '2027-02-20', reason: 'busy' }, { day: '2027-02-27', reason: 'missing' }]), [
-      'Not Feb 13 and Feb 27: one of the teams has no practice that week.', 'Not Feb 20: one of the teams has something else then.',
+      'Not Feb 13 and Feb 27: one of the teams has no practice that week.', 'Not Feb 20: your team has something else then.',
     ]);
   });
   it('the Accept window names the weeks that don’t move, on the days the coach would move to', () => {
@@ -64,9 +65,10 @@ describe('the words (working words until the /marketing pass)', () => {
     }
   });
   it('the pick list caption says price only where the schedule has a bill', () => {
-    assert.match(TRADE_WORDS.pickCaption('13U AA', false, 0), /same length and place, at a time/);
-    assert.match(TRADE_WORDS.pickCaption('13U AA', true, 41), /same length, place and price, .* 41 other times on this schedule can’t trade\.$/);
-    assert.doesNotMatch(TRADE_WORDS.pickCaption('13U AA', false, 0), /price|other time/);
+    // Session 4E words pass: the rule is the same SHARE of a field, never the same field; the count is practices.
+    assert.match(TRADE_WORDS.pickCaption('13U AA', false, 0), /same length, on the same share of a field and shared by as many teams, at a time/);
+    assert.match(TRADE_WORDS.pickCaption('13U AA', true, 41), /shared by as many teams, at the same price, .* Not listed: 41 other practices still to come on this schedule, which can’t trade for this one\.$/);
+    assert.doesNotMatch(TRADE_WORDS.pickCaption('13U AA', false, 0), /price|other practice|place/);
   });
   it('⚖ an offer ended by a change NEVER says the club changed it (club_changed also covers a coach’s own edit)', () => {
     const ended = TRADE_NOTICES.ended({ reason: 'club_changed', otherTeam: '11U AA', side: 'offered', lapsesAt: null });
@@ -77,7 +79,7 @@ describe('the words (working words until the /marketing pass)', () => {
   });
   it('a weekly refusal names the team and the week, and what the coach can do', () => {
     assert.equal(tradeRefusalWords('busy', { team: '11U AA', day: '2027-01-31', offeringTeam: '13U AA', weekly: true }),
-      '11U AA has something else on Sun, Jan 31. Decline it, or ask 13U AA for a trade without that week.');
+      '11U AA isn’t free on Sun, Jan 31. Decline it, or ask 13U AA for a trade without that week.');
   });
   it('⚖ /legal: no notice carries the offering coach’s note — none of the notice words takes one', () => {
     const src = readCode('lib/club-schedule-trade-words.ts');
@@ -193,7 +195,7 @@ describe('the sweep is not optional (4B’s owed items 1 and 2)', () => {
     assert.match(body, /catch \(e\)/);
   });
   it('the daily job sweeps one club per call, beside the hand-back sweep', () => {
-    assert.match(functionBody(readCode('lib/club-schedule-trade-coach.ts'), 'sweepTradesDaily'), /for \(const orgId of orgIds\) \{\s*try \{\s*const list = await sweepTrades\(\{ orgId \}\);/);
+    assert.match(functionBody(readCode('lib/club-schedule-trade-coach.ts'), 'sweepTradesDaily'), /for \(const orgId of orgIds\) \{\s*const r = await sweepAndTell\(\{ orgId \}\);/);
     const job = readCode('app/api/platform-admin/dues-reminders/route.ts');
     assert.ok(job.indexOf('sweepTradesDaily()') > job.indexOf('sweepHandBacks()'));
   });
@@ -213,5 +215,33 @@ describe('the security page (the /legal wording, shipped with the pick list)', (
   it('says what a coach sees where the club turns trades on', () => {
     const coach = SECURITY_ROLES_ROWS.find(r => r[0] === 'Coach')![1];
     assert.equal(coach, "Their own team in the Coaches Portal. Where the club turns on practice trades, the team, day, time and field of other teams' practices, and nothing else club-wide");
+  });
+});
+
+describe('the Stage 4 close’s /review fixes (Session 4E, owner 2026-11-29: "fix all five")', () => {
+  const trade = readCode('lib/club-schedule-trade.ts');
+  it('the accept reads every week for an ending before any week refuses', () => {
+    const body = functionBody(trade, 'acceptTrade');
+    assert.match(body, /if \(why && STEP_DECIDES\.has\(why\.code\)\) \{ toStep = true; break; \}\s*checked\.push\(\{ give, take, why \}\);/);
+    assert.match(body, /if \(!toStep\) for \(const \{ give, take, why \} of checked\) \{\s*if \(why\) return/);
+  });
+  it('each team’s other commitments are read to the club day’s end, not to midnight UTC', () => {
+    const body = functionBody(trade, 'readTradeWorld');
+    assert.match(body, /const busyToIso = new Date\(Math\.max\(\.\.\.\[\.\.\.slots\.values\(\)\]\.map\(s => s\.endMs\), Date\.parse\(`\$\{loaded\.row\.ends_on\}T23:59:59Z`\)\) \+ 86_400_000\)/);
+    assert.match(body, /\.lte\('starts_at', busyToIso\)/);
+    assert.doesNotMatch(body, /\.lte\('starts_at', `\$\{loaded\.row\.ends_on\}T23:59:59Z`\)/);
+  });
+  it('an open offer past its first practice reads as lapsed in Needs attention before any sweep', () => {
+    const na = readCode('lib/needs-attention.ts');
+    assert.match(na, /if \(t\.state === 'open' && Date\.parse\(t\.lapses_at\) <= nowMs\) Object\.assign\(t, \{ state: 'ended', ended_reason: 'lapsed'/);
+  });
+  it('a refusal about a team’s own business leaves the route as one neutral code; its words come from the real one (/legal)', () => {
+    const route = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/trade/route.ts');
+    assert.match(route, /new Set\(\['busy', 'leftover', 'handed_back', 'waiting_ask', 'in_a_trade'\]\)/);
+    assert.match(route, /error: tradeRefusalWords\(code, words\), code: TEAMS_OWN_BUSINESS\.has\(code\) \? 'cant_trade' : code/);
+  });
+  it('the weekly preview gives a coach only their own team’s reasons (T4)', () => {
+    assert.match(readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/trade/route.ts'), /leftOut: leftOutForCoach\(preview\.leftOut, teamId\)/);
+    assert.deepEqual(TRADE_WORDS.leftOutLines([{ day: '2027-02-13', reason: 'other_team' }]), ['Not Feb 13: the other team can’t trade that week.']);
   });
 });

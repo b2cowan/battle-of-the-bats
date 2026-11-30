@@ -1510,8 +1510,9 @@ Migration first. No money moves.
       (ruled that day: the rules it lists are the same-time rules; see "Session 4D — what was built").
 - [x] Permission: T5. Guard that the closed-season rules hold (a trade is an instrument: live season only). **Session 4C,
       2026-11-29** (`resolveClubPractice`, `canManageSchedule`, `clubSchedulerOn`; no year read).
-- [ ] A slot a club event holds is "a field the club keeps for another group" (T6), as House league's is: never traded
-      (Board Ready Stage 5 Part 2, ruling 1, 2026-11-27).
+- [x] A slot a club event holds is "a field the club keeps for another group" (T6), as House league's is: never traded
+      (Board Ready Stage 5 Part 2, ruling 1, 2026-11-27). **Session 4B** (T8: only a team's practice on a slot the team
+      holds is a side, so a slot an event, house league or nobody holds never trades; ticked at the Session 4E close).
 - [x] `/legal` check before hand-off: a new notice between coaches and to the club. **Session 4D, 2026-11-29** (the
       club's notice; the coaches' notices were rechecked in Session 4C).
 
@@ -2061,6 +2062,95 @@ Tools hint, the traded slot's line, the notice's preference label and descriptio
 walk covers what no browser has seen: the window and its two faces (the keyboard, the pill inside the window), the grid
 mark, the opened notice, and an admin kept out of Rep Teams on a schedule whose added time holds rep teams. `/review` of
 Stage 4 starts from 4D's findings above rather than finding them again.
+
+#### Session 4E — the close (2026-11-29, on dev; commit at the owner's word)
+
+**Case 2, RULED 2026-11-29 (owner: "A").** The accept also closes any ACCEPTED hand-back record of the giving team's on
+the slot that is older than a landed one (mig 567's step 3; the measure reads only a slot's latest record per team, so
+closing the landed one alone uncovered the accepted one and billed the team a practice it traded away). An accepted record
+with no landed one after it stays: it is counted before the trade and after. Mig 567 **re-applied to dev at the owner's
+word** ("Yes, re-apply to dev"); `tests/sql/coach-trades-fixture.sql` 8/8 (rolled back), now proving the older record closes
+and a newer one stays; three money tests in `tests/unit/club-schedule-trade.test.ts` (closed: only the club's change is
+billed; left open: the traded-away practice is billed again; before the trade: the landed record stands in front). ⚖ A
+consequence, recorded (`/review`, Low): in that four-step case the club's answered money-back row for that ask lists one
+practice fewer than its credited amount; the amount is unchanged. Avoiding it needs a column; not built.
+
+**`/simplify` (quality only; four lenses across the 4B/4C/4D seams).** The place words come from the shared
+`clubPlaceWords`; the org day from `orgDayKey`; the no-end length from `DEFAULT_BOOKING_MINUTES`; the rule notice's list
+from `joinWithAnd`; the unused `readTradeCadence` is used; one `noScheduler` refusal for the hand-back, take-back and trade
+routes (`lib/club-practice-route.ts`); the daily sweep calls `sweepAndTell`, which now returns what it ended and whether it
+failed; a refused accept reads the trade row alone; the Tools hint counts with two head counts; the club's tables split by
+state; the pick list reads the practice's schedule once. **Kept as they were:** the five `clearSettled` calls (the
+needs-attention guard reads each ending's own call; a helper hid them from it). **Skipped (reported):** moving the club
+writers' sweeps into the shared write functions (one of them, `lib/club-events-server.ts`, carries another session's
+uncommitted work; behaviour risk); skipping the sweep when trades are off (a failed switch can leave a stray open offer);
+dropping the sweep after a club event's hold; reading an accept's trade once for all three notices; `tellBuilders`' read of
+every owner and admin on its common path (a handful of rows); the coach schedule read's extra round trip; the words file's
+repeated day-and-time forms (left to the words pass).
+
+**`/review` (high-risk, five lenses: the locked step, the tradeable checks, the endings, security, the seams; 31 findings →
+22 after dedup; no Critical or High; one refuted).** Fixed at the owner's word ("fix all five + the proof"):
+1. Each team's other commitments were read to `ends_on`T23:59:59**Z**: an evening on the schedule's last day (Toronto is
+   4–5 hours behind UTC) was not read, so the pick list offered a time the accept refused. The window now runs to the
+   row's last slot or that day, whichever is later, plus a day.
+2. An open offer past its first practice's start read as a live "offers to trade" in Needs attention until a sweep; the
+   resolver now reads it as lapsed.
+3. The Tools hint counted open offers without sweeping (the window sweeps): the page now sweeps when there is an open offer
+   to count, then counts again.
+4. The accept's TypeScript pre-check returned the first week's refusal before reading every week for a change, so a
+   changed practice behind a refusing week left a dead offer open with the wrong reason; every week is now read first, as
+   the SQL step does.
+5. T4: the weekly preview sent each left-out week's raw reason (another team's game, hand-back, money-back ask). A
+   left-out week now carries its team (`TradeWeekLeftOut.teamId`), and `leftOutForCoach` turns a reason about the other
+   team into `other_team` ("the other team can’t trade that week").
+Plus: the fixture's newer-accepted-record case. Refuted: "a new day deletes the families' answers" (mig 485 dropped mig
+480's trigger). **Recorded, not fixed (Low):** an "ended" notice that fails to send is never retried (and the switch-off's
+second team shares the first team's try); the daily lapse sweep runs after the dues sweep with no guard of its own; a
+decline or withdraw of a lapsed-but-unswept offer records declined/withdrawn, not ended; the club writers' sweeps pass no
+actor, so a club admin who is also the offering coach can be told "ended" for their own edit; an open offer blocks the
+asked team's hand-back until it ends (an offer can be re-sent to hold it); a weekly offer with no `days` skips the "weeks
+you were shown" guard; an event with no end counts as 90 minutes even where the game is longer; a waiting money-back ask
+on a shared slot blocks the other team's practice too (as the SQL does); the coach's "Traded with" line stays on a practice
+the club later moved while the club's grid mark goes; `p_version` null would skip the version check (never passed null);
+a timestamp tie between a landed and an accepted record could leave the accepted one uncovered; a trade-closed landed
+record reads as "taken back" in the money person's hand-back notice; the coach practice read runs a sweep and a full
+trade read per traded schedule (measure on a big club).
+
+**The words pass (`/marketing`, one pass, 16 changes, owner: "All, short caption").** The pick list caption says the rule
+("of the same length, on the same share of a field and shared by as many teams, at the same price") and its count counts
+practices ("Not listed: N other practices still to come…", 4C item 6 a and b); the offer callout, its end date, the waiting
+sentence (one period after a clock), the Accept window's "Arrival times move with the practices"; left-out weeks say "your
+team"; ⚖ T4 (4C item 6 c): the refusals no longer name another team's business ("{team} isn’t free on {day}", "{team}
+can’t take that time in a trade", "One of these practices can’t trade right now"); the club's notice says "{n} practices
+each"; the switch hint says "trade" and "share of a field" and keeps "and the club is told each time"; "Keep trades on";
+two preference descriptions; Needs attention's "This offer is no longer open." Tests re-pointed.
+
+**`/legal` recheck** (`docs/agents/legal/COACH_TRADES_4E_WORDS_RECHECK.md`, includes 4D's two-day one-practice notice): no
+MUST; the fix makes the Security page's Coach row true where it was not; **SHOULD applied** (owner "Fix now"): the coach
+trade route returns one neutral code (`cant_trade`) for `busy`, `leftover`, `handed_back`, `waiting_ask` and `in_a_trade`,
+the words made from the real code first.
+
+**`/docs`.** The coach's article: a new section "Trading a club practice with another team" (`#club-practice-trades`, four
+answers, three questions) after the club-practices section, whose hand-back answer gains one line (a practice in an open
+offer can't be handed back). ⚠ **The club scheduler's article is OWED** (owner 2026-11-29: "wait for that session"):
+`lib/help-content/org.tsx` carries another session's uncommitted photos work, and the start conditions forbid editing it.
+Write it in its own commit once that session commits: Tools › Coach trades… (off to start; one switch for the schedule
+and its added time; on before Finalize, offers only once final; off ends open offers and tells both teams; trades made
+stay), the Trades and Open offers tables, the traded mark and the slot window's Traded row, the one notice (the
+schedule's builders, else every owner and admin who can open Rep Teams; never the note; the same-time rules it breaks).
+
+**Layout check: NOT RUN** (owner 2026-11-29: "Skip it, walk covers it"). It could not have seen these screens: its coach
+sign-in is `uat-test-org`'s, which has no club schedule, and no screen opens the Coach trades window. Its sign-in had
+expired, and the repair signs every session out and resets the two-step account. Owed as its own small change: a club
+coach screen (the `repClubCoach` session exists, unused) and the Coach trades window in `scripts/layout-screens.mjs`.
+
+**Checks.** Typecheck clean; lint focused clean; spelling clean; the trade, scheduler, needs-attention, notification and
+possessive tests pass (316); the whole suite's four failures are other sessions' (the parts guard on
+`scripts/seed-generate-walk.mjs`, `lib/club-events-words.ts`'s possessive, the club home's Open now list, the tryout state);
+`verify:changed`'s own focused lint crashed on another session's file set (a missing `react-hooks` plugin) and the dot-join
+check flags lines outside this work.
+
+**Release condition (unchanged): 4C and 4D go to production together, after database change 567 (run the EDITED file).**
 
 ### Stage 5 — Give and take, the bill follows (T2, T3)
 Migration only if Stage 4's record needs it.

@@ -18,7 +18,7 @@ import { FACT_LABELS, factLine, factRow, noticeFacts, type NoticeFacts } from '.
 import { dayRange, shortDay } from './club-hand-back-words';
 import { weekdayOne, weekdayPlural } from './permit-words';
 import { weekdayOf } from './permit-time';
-import type { TradeCadence, TradeEndReason, TradeRefusal, TradeWeekLeftOut } from './club-schedule-trade-rules';
+import type { TradeCadence, TradeEndReason, TradeLeftOutReason } from './club-schedule-trade-rules';
 
 // ── What the practice page reads (the events read's `clubTrades`, by event id) ─────────────────────────────────────
 
@@ -64,7 +64,7 @@ export interface TradeChoiceRow extends TradeTime { eventId: string; teamName: s
 export interface TradePickView { scheduleName: string; teamName: string; billed: boolean; others: number; give: TradeTime; rows: TradeChoiceRow[] }
 
 /** The offer's "Every week" choice (the route's GET ?take), null when only this practice can trade. */
-export interface TradeWeeklyChoice { days: string[]; leftOut: Pick<TradeWeekLeftOut, 'day' | 'reason'>[] }
+export interface TradeWeeklyChoice { days: string[]; leftOut: { day: string; reason: TradeLeftOutReason }[] }
 
 // ── Time, said ─────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -93,17 +93,18 @@ export const tradeUntil = (lastStartsAt: string, run: { exceptDays?: readonly st
   `${onDay(lastStartsAt)}${run.exceptDays?.length ? `, except ${dayList(run.exceptDays)}` : ''}${run.otherPlaces ? '; some weeks are at a different place, so check the schedule' : ''}`;
 
 /** Why a week of a weekly trade is left out, in the coach's words. */
-const LEFT_OUT: Record<TradeRefusal | 'missing', string> = {
+const LEFT_OUT: Record<TradeLeftOutReason, string> = {
   missing: 'one of the teams has no practice that week',
-  busy: 'one of the teams has something else then',
+  other_team: 'the other team can’t trade that week',
+  busy: 'your team has something else then',
   kept_out: 'that field is kept for another group then',
   not_like_for_like: 'the two times aren’t alike that week',
   unsent_change: 'the club is changing a practice that week',
   not_as_sent: 'the club is changing a practice that week',
-  in_a_trade: 'a practice that week is in another offer',
-  waiting_ask: 'a practice that week is in a hand-back ask',
-  handed_back: 'a team handed that time back',
-  leftover: 'a team already has a practice at that time',
+  in_a_trade: 'your team’s practice that week is in another offer',
+  waiting_ask: 'your team’s practice that week is in a hand-back ask',
+  handed_back: 'your team handed that time back',
+  leftover: 'your team already has a practice at that time',
   started: 'that week can’t trade',
   season_closed: 'that week can’t trade',
   not_a_practice: 'that week can’t trade',
@@ -125,8 +126,8 @@ export const TRADE_WORDS = {
   yourPractice: 'Your practice',
   pickSub: (scheduleName: string) => `Times on ${scheduleName} you could trade for`,
   pickCaption: (teamName: string, billed: boolean, others: number) =>
-    `Listed: other teams’ practices of the same length${billed ? ', place and price' : ' and place'}, at a time ${teamName} is free and on a field open to ${teamName}.`
-    + (others > 0 ? ` ${pluralize(others, 'other time')} on this schedule can’t trade.` : ''),
+    `Listed: other teams’ practices of the same length, on the same share of a field and shared by as many teams${billed ? ', at the same price' : ''}, at a time ${teamName} is free and on a field open to them.`
+    + (others > 0 ? ` Not listed: ${pluralize(others, 'other practice')} still to come on this schedule, which can’t trade for this one.` : ''),
   pickNone: 'No other team’s practice on this schedule can trade for this one.',
   colDay: 'Day', colTime: 'Time', colField: 'Field', colTeam: 'Team',
   loading: 'Loading times to trade…',
@@ -142,7 +143,7 @@ export const TRADE_WORDS = {
   weeklyHint: (p: { give: string; take: string; teamName: string; days: readonly string[] }) =>
     `Your ${tradeWeekdays(p.give)} at ${tradeClock(p.give)} for ${possessive(p.teamName)} ${tradeWeekdays(p.take)} at ${tradeClock(p.take)}, ${dayRange(p.days)}, ${pluralize(p.days.length, 'week')}`,
   /** The weeks a weekly trade leaves out, one sentence per reason: "Not Feb 13: one of the teams has no practice that week." */
-  leftOutLines: (leftOut: readonly { day: string; reason: TradeRefusal | 'missing' }[]): string[] => {
+  leftOutLines: (leftOut: readonly { day: string; reason: TradeLeftOutReason }[]): string[] => {
     const by = new Map<string, string[]>();
     for (const w of leftOut) { const r = LEFT_OUT[w.reason]; (by.get(r) ?? by.set(r, []).get(r)!).push(w.day); }
     return [...by].map(([reason, days]) => `Not ${dayList(days)}: ${reason}.`);
@@ -158,22 +159,23 @@ export const TRADE_WORDS = {
   // ── The asked team's practice (tab 3 B) ──
   offerCallout: (o: TradeOpenMark): string => {
     const theirs = `${tradeRange(o.theirs)} on ${o.theirs.place}`;
-    if (o.cadence === 'one') return `${o.otherTeam} offers ${tradeDay(o.theirs.startsAt)}, ${theirs}, for this practice.`;
+    if (o.cadence === 'one') return `${o.otherTeam} offers their practice on ${tradeDay(o.theirs.startsAt)}, ${tradeRange(o.theirs)} at ${o.theirs.place}, for this one.`;
     const weeks = `${pluralize(o.myDays.length, 'week')}, ${dayRange(o.myDays)}${o.notDays.length ? `, but not ${dayList(o.notDays)}` : ''}.`;
     return `${o.otherTeam} offers their ${tradeWeekdays(o.theirs.startsAt)}, ${theirs}, for your ${tradeWeekdays(o.mine.startsAt)}. ${weeks}`;
   },
   calloutSub: (o: TradeOpenMark) =>
-    endSentence(`Offered ${onDay(o.offeredAt)}${o.offeredBy ? ` by ${o.offeredBy}` : ''}. Nothing either team owes changes. It ends unanswered on ${tradeDay(o.lapsesAt)}, ${tradeClock(o.lapsesAt)}`),
+    endSentence(`Offered ${onDay(o.offeredAt)}${o.offeredBy ? ` by ${o.offeredBy}` : ''}. Nothing either team owes changes. It ends on ${tradeDay(o.lapsesAt)}, ${tradeClock(o.lapsesAt)} if it isn’t answered`),
   decline: 'Decline',
   accept: 'Accept the trade',
 
   // ── The offering team's practice, while it waits (tab 4, frame 1) ──
   waitingSentence: (o: TradeOpenMark): string => {
-    const who = o.byMe ? 'You' : (o.offeredBy ?? 'Your team');
+    const who = o.byMe ? 'you' : (o.offeredBy ?? 'your team');
     const what = o.cadence === 'one'
       ? `this practice for their ${tradeDay(o.theirs.startsAt)}, ${tradeClock(o.theirs.startsAt)}`
       : `these ${tradeWeekdays(o.mine.startsAt)} for their ${tradeWeekdays(o.theirs.startsAt)} at ${tradeClock(o.theirs.startsAt)}`;
-    return endSentence(`${who} offered ${o.otherTeam} ${what} on ${onDay(o.offeredAt)}. They haven’t answered; the offer ends on ${tradeDay(o.lapsesAt)}, ${tradeClock(o.lapsesAt)}`);
+    // Each sentence through endSentence: `what` can end on a clock ("9:00 a.m."), which takes no second period.
+    return `${endSentence(`On ${onDay(o.offeredAt)}, ${who} offered ${o.otherTeam} ${what}`)} They haven’t answered yet. ${endSentence(`The offer ends on ${tradeDay(o.lapsesAt)}, ${tradeClock(o.lapsesAt)}`)}`;
   },
 
   // ── After a trade (tab 4, frame 2): the moved-note slot ──
@@ -193,7 +195,7 @@ export const TRADE_WORDS = {
   /** `familiesTold`: the team's schedule is open to its families (`notifyFamiliesOfGameUpdate`'s own gate) — only then are
    *  they told (/ux 2026-11-29: the window promised a message that a closed schedule never sends). */
   acceptLead: (o: TradeOpenMark, familiesTold: boolean) =>
-    `Families who answered for ${o.cadence === 'one' ? tradeDay(o.mine.startsAt) : `your ${tradeWeekdays(o.mine.startsAt)}`} keep their answers and change them if ${oneWeekday(o.theirs.startsAt)} doesn’t suit.${familiesTold ? ' Your families are told the practices moved.' : ''} Arrival times move with them. Nothing you owe changes.`,
+    `Families who answered for ${o.cadence === 'one' ? tradeDay(o.mine.startsAt) : `your ${tradeWeekdays(o.mine.startsAt)}`} keep their answers and change them if ${oneWeekday(o.theirs.startsAt)} doesn’t suit.${familiesTold ? ' Your families are told the practices moved.' : ''} Arrival times move with the practices. Nothing you owe changes.`,
   notYet: 'Not yet',
   accepting: 'Accepting…',
   acceptedNotice: (o: TradeOpenMark) =>
@@ -232,14 +234,13 @@ export function tradeRefusalWords(code: string, p: { team?: string | null; day?:
   const when = p.day ? ` on ${formatShortWeekdayDate(p.day)}` : ' then';
   const fix = p.weekly && p.offeringTeam ? ` Decline it, or ask ${p.offeringTeam} for a trade without that week.` : '';
   switch (code) {
-    case 'busy': return `${team} has something else${when}.${fix}`;
+    case 'busy': case 'leftover': return `${team} isn’t free${when}.${fix}`;
     case 'kept_out': return `That field${p.day ? ` on ${formatShortWeekdayDate(p.day)}` : ' at that time'} is kept for another group.${fix}`;
-    case 'handed_back': return `${team} handed that time back earlier, so it can’t take it in a trade.${fix}`;
-    case 'leftover': return `${team} already has a practice at that time.${fix}`;
+    case 'handed_back': return `${team} can’t take that time in a trade.${fix}`;
     case 'not_like_for_like': return `The two times are no longer alike${p.day ? ` on ${formatShortWeekdayDate(p.day)}` : ''}, so they can’t trade.${fix}`;
     case 'unsent_change': return 'The club is changing one of these practices, so they can’t trade until the club sends the change.';
-    case 'waiting_ask': return 'One of these practices is in a hand-back ask. It can’t trade until the ask is answered or withdrawn.';
-    case 'in_a_trade': return 'One of these practices is already in another offer.';
+    // T4: either practice may be the other team's, so its hand-back ask or other offer is never named (Session 4E words pass).
+    case 'waiting_ask': case 'in_a_trade': return 'One of these practices can’t trade right now.';
     // ⚖ Never "the club changed" (club_changed covers a coach's own edit too).
     case 'practice_changed': case 'not_as_sent': return 'One of these practices changed, so the offer has ended.';
     case 'switched_off': return 'The club has turned trades off for this schedule.';
@@ -319,7 +320,7 @@ export const TRADE_NOTICES = {
     const weekly = f.cadence === 'weekly' && f.giveDays.length > 1;
     // The earlier of the two days first: a weekly trade starts from it, and one practice each names both when they differ.
     const [first, last] = [f.give.startsAt, f.take.startsAt].sort((a, b) => Date.parse(a) - Date.parse(b)).map(tradeDay);
-    const each = weekly ? `${f.giveDays.length} each, from ${first}` : `one practice each, on ${first === last ? first : `${first} and ${last}`}`;
+    const each = weekly ? `${pluralize(f.giveDays.length, 'practice')} each, from ${first}` : `one practice each, on ${first === last ? first : `${first} and ${last}`}`;
     const line = (team: string, to: TradeTime, from: TradeTime) => factLine(team, slotWhen(to, weekly), `${to.place ? `${to.place}, ` : ''}was ${theirClock(from, weekly)}`);
     return {
       title: `${f.offeringTeam} and ${f.askedTeam} traded practices`,
@@ -367,7 +368,7 @@ export const CLUB_TRADE_WORDS = {
   },
   title: 'Coach trades',
   switchName: 'Coaches can trade practices',
-  switchHint: 'Two teams’ coaches can swap practices of the same length and place on this schedule. The time moves when both agree, and the club is told each time.',
+  switchHint: 'A coach can offer to trade a practice for another team’s practice of the same length and share of a field on this schedule. When that team’s coach accepts, both practices move, and the club is told each time.',
   /** /ux: the switch is on before the schedule is final, when no coach can offer yet. */
   notFinal: 'Coaches can offer trades once this schedule is final.',
   made: 'Trades',
@@ -395,7 +396,7 @@ export const CLUB_TRADE_WORDS = {
   offBody: (open: number) => (open
     ? `${pluralize(open, 'open offer')} ${open === 1 ? 'ends' : 'end'}, and both teams’ coaches are told. Trades already made stay.`
     : 'Coaches can no longer offer trades on this schedule. Trades already made stay.'),
-  offKeep: 'Keep them on',
+  offKeep: 'Keep trades on',
   offGo: 'Turn off',
   // ── The traded slot (tab 5 A, note 1) ──
   /** The slot window's row heading and the grid label's clause. */

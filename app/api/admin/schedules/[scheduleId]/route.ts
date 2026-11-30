@@ -105,8 +105,16 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     loaded.row.changed_since_sent ? changesSummary(r, loaded) : Promise.resolve({ teams: [] }),
     // Stage 4, Session 4D: Tools › "Coach trades…"'s hint, for the schedule and its added time. `false`: an added part
     // holds rep teams this member can't open, so the item is left off. A failed read costs the hint, never the page.
+    // An open offer is counted only once it still stands (/review, Session 4E: the hint said "1 open offer" while the
+    // window, which sweeps, listed none) — swept only when there is one to count, so a page without offers pays nothing.
     familyScheduleIds(r.ctx.org.id, scheduleId)
-      .then(async ids => ((await familyRepTeamsRefusal(r, loaded, ids.slice(1))) ? false as const : tradeHint(r.ctx.org.id, ids)))
+      .then(async ids => {
+        if (await familyRepTeamsRefusal(r, loaded, ids.slice(1))) return false as const;
+        const hint = await tradeHint(r.ctx.org.id, ids);
+        if (!hint.open) return hint;
+        await Promise.all(ids.map(id => sweepAndTell({ orgId: r.ctx.org.id, scheduleId: id })));
+        return tradeHint(r.ctx.org.id, ids);
+      })
       .catch(e => { console.error('[admin/schedules] the coach trades hint could not be read:', e); return null; }),
   ]);
   // The send log's money (what a correction billed, what a team is owed back, the bill it made) reads only to a money

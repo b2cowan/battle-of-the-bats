@@ -26,6 +26,8 @@
  */
 import { partFactor } from './field-parts.ts';
 import { addCalendarDays, utcToZonedInputs } from './timezone.ts';
+import { DEFAULT_BOOKING_MINUTES } from './booking-length.ts';
+import { joinWithAnd } from './utils.ts';
 import type { RuleBreak } from './club-schedule-rules-kept.ts';
 
 export type TradeCadence = 'one' | 'weekly';
@@ -104,11 +106,9 @@ export interface TradeWorld {
   keptOut: (teamId: string, slot: TradeSlot) => boolean;
 }
 
-/** An event with no end holds this long (lib/booking-length.ts DEFAULT_BOOKING_MINUTES; mig 567 uses the same). */
-export const NO_END_MINUTES = 90;
-
+/** An event with no end holds the shared booking length (mig 567 uses the same 90 minutes). */
 const endMsOf = (startsAt: string, endsAt: string | null) =>
-  endsAt ? Date.parse(endsAt) : Date.parse(startsAt) + NO_END_MINUTES * 60_000;
+  endsAt ? Date.parse(endsAt) : Date.parse(startsAt) + DEFAULT_BOOKING_MINUTES * 60_000;
 
 /** LIKE FOR LIKE (Ask 3 B). A side is never a whole field; a shared slot only a shared slot. */
 export function likeForLike(a: TradeSlot, b: TradeSlot, billed: boolean): boolean {
@@ -199,8 +199,26 @@ export function tradeCandidates(w: TradeWorld, give: TradePractice): TradePracti
 export type TradeEndReason = 'lapsed' | 'club_changed' | 'switched_off';
 
 export interface TradePair { week: number; give: TradePractice; take: TradePractice }
-/** A week the weekly trade leaves out: no practice that week for one side (`missing`), or the pair can't trade. */
-export interface TradeWeekLeftOut { week: number; day: string; reason: TradeRefusal | 'missing' }
+/** A week the weekly trade leaves out: no practice that week for one side (`missing`), or the pair can't trade, with the
+ *  team the refusal is about (`pairWhy`; null for `missing` and a refusal about both). */
+export interface TradeWeekLeftOut { week: number; day: string; reason: TradeRefusal | 'missing'; teamId: string | null }
+
+/** A left-out week's reason as a coach reads it: `other_team` stands in for the other team's own business. */
+export type TradeLeftOutReason = TradeRefusal | 'missing' | 'other_team';
+/** Reasons that are the club's act, said the same to either team. */
+const CLUB_SAID: ReadonlySet<TradeRefusal> = new Set(['unsent_change', 'not_as_sent', 'not_like_for_like']);
+
+/**
+ * T4 FOR A LEFT-OUT WEEK (/review, Session 4E): a coach reads why a week can't pair only where the reason is about their
+ * own team or is the club's act; a reason about the OTHER team (its game that week, a hand-back, a money-back ask, another
+ * offer, its season) reads `other_team`, so the preview never says what another team has on beyond its practices.
+ */
+export function leftOutForCoach(leftOut: readonly TradeWeekLeftOut[], teamId: string): { day: string; reason: TradeLeftOutReason }[] {
+  return leftOut.map(w => ({
+    day: w.day,
+    reason: w.reason !== 'missing' && w.teamId && w.teamId !== teamId && !CLUB_SAID.has(w.reason) ? 'other_team' : w.reason,
+  }));
+}
 
 /**
  * THE WEEKS OF A TRADE (Ask 1 A). `one`: the chosen pair. `weekly`: pair k is each team's live practice on the row at the
@@ -234,9 +252,9 @@ export function tradeWeeks(w: TradeWorld, give: TradePractice, take: TradePracti
     if (!g && !t) continue;
     // The week's day is a day one of them practises (/review 2026-11-29: a missing side's day named a day with none).
     const day = !g ? tDay : !t ? gDay : gDay < tDay ? gDay : tDay;
-    if (!g || !t || used.has(g.id) || used.has(t.id)) { leftOut.push({ week: k, day, reason: 'missing' }); continue; }
-    const r = pairRefusal(w, g, t);
-    if (r) { leftOut.push({ week: k, day, reason: r }); continue; }
+    if (!g || !t || used.has(g.id) || used.has(t.id)) { leftOut.push({ week: k, day, reason: 'missing', teamId: null }); continue; }
+    const why = pairWhy(w, g, t);
+    if (why) { leftOut.push({ week: k, day, reason: why.code, teamId: why.teamId }); continue; }
     used.add(g.id); used.add(t.id);
     pairs.push({ week: k, give: g, take: t });
   }
@@ -285,10 +303,7 @@ export function tradeEdits(w: TradeWorld, pairs: readonly Pick<TradePair, 'give'
  * Empty when nothing breaks (the notice leaves the section out).
  */
 export function tradeBreakLines(breaks: readonly RuleBreak[], nameOf: (teamId: string) => string, dayWords: (day: string) => string): string[] {
-  const list = (ids: readonly string[]) => {
-    const names = ids.map(nameOf);
-    return names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-  };
+  const list = (ids: readonly string[]) => joinWithAnd(ids.map(nameOf));
   return breaks.map(b => {
     const times = [...b.times].sort((x, y) => x.day.localeCompare(y.day));
     const when = times.length === 1 ? `on ${dayWords(times[0].day)}` : `on ${times.length} days from ${dayWords(times[0].day)}`;
@@ -310,6 +325,6 @@ export function unsentSlotIds(diff: { moves: readonly { practiceId: string; toKe
   return out;
 }
 
-/** A team's other commitments from its events (any source), the end of one with none at `NO_END_MINUTES`. */
+/** A team's other commitments from its events (any source), the end of one with none at `DEFAULT_BOOKING_MINUTES`. */
 export const busyOf = (rows: readonly { id: string; starts_at: string; ends_at: string | null }[]): TeamBusy[] =>
   rows.map(r => ({ id: r.id, startMs: Date.parse(r.starts_at), endMs: endMsOf(r.starts_at, r.ends_at) }));

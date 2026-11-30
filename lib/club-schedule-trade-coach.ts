@@ -7,9 +7,9 @@ import { canManageSchedule } from './coach-capabilities';
 import { sheetAddressFor } from './coach-schedule-sheet';
 import { notify } from './notify';
 import { readClubPlaces, type ClubPlaces } from './permit-lookup';
-import { clubFieldWords } from './club-schedule-words';
+import { clubPlaceWords } from './club-schedule-words';
 import { notifyFamiliesOfGameUpdate } from './family-notify';
-import { formatShortWeekdayDate, utcToZonedInputs } from './timezone';
+import { formatShortWeekdayDate, orgDayKey } from './timezone';
 import { joinWithAnd } from './utils';
 import { maskOf } from './field-parts';
 import { tellBuilders } from './club-schedule-send';
@@ -48,9 +48,9 @@ import type { NotificationEventType, RepTeamEvent } from './types';
 
 type Org = { id: string; slug: string };
 
-/** A slot's field in words ("Field 2, side A"), the park when it has no field. */
-export const tradePlace = (places: ClubPlaces, s: Pick<TradeSlot, 'venueId' | 'facilityId' | 'sectionMask'>): string =>
-  clubFieldWords(places, s.facilityId, s.sectionMask) ?? places.venueName.get(s.venueId) ?? '';
+/** A slot's field in words ("Field 2, side A"), the park when it has no field: the shared place words. */
+const tradePlace = (places: ClubPlaces, s: Pick<TradeSlot, 'venueId' | 'facilityId' | 'sectionMask'>): string =>
+  clubPlaceWords(places, s.venueId, s.facilityId, s.sectionMask);
 
 /** The team's coaches who can change its schedule (T5's people), the excluded left out. */
 async function scheduleManagers(teamId: string, exclude: readonly string[]): Promise<string[]> {
@@ -92,6 +92,10 @@ interface SlotRead { trade_id: string; week: number; side: 'offered' | 'asked'; 
 const TRADE_COLS = 'id, org_id, schedule_id, offering_team_id, asked_team_id, cadence, state, offered_by, offered_at, closed_at, lapses_at, note';
 const SLOT_COLS = 'trade_id, week, side, team_id, event_id, slot_id, starts_at, ends_at';
 
+/** A side's first week's practice (the one a notice opens on). */
+const firstEvent = (rows: readonly SlotRead[], side: 'offered' | 'asked'): string | null =>
+  rows.find(r => r.side === side && r.week === 0)?.event_id ?? null;
+
 async function readTrade(orgId: string, tradeId: string): Promise<{ trade: TradeRead; rows: SlotRead[]; schedule: string } | null> {
   const [{ data, error }, rows] = await Promise.all([
     supabaseAdmin.from('club_schedule_trades').select(`${TRADE_COLS}, club_schedules ( name )`).eq('id', tradeId).eq('org_id', orgId).maybeSingle(),
@@ -114,7 +118,7 @@ const placesOf = (rows: readonly SlotRead[], placeOf: (slotId: string | null) =>
 function noticeFacts(t: TradeRead, rows: readonly SlotRead[], scheduleName: string, names: Map<string, string>, placeOf: (slotId: string | null) => string): TradeNoticeFacts {
   const side = (s: 'offered' | 'asked') => rows.filter(r => r.side === s).sort((a, b) => a.week - b.week);
   const time = (run: readonly SlotRead[]): TradeTime => ({ startsAt: run[0]?.starts_at ?? '', endsAt: run[0]?.ends_at ?? '', place: placesOf(run, placeOf) });
-  const day = (r: SlotRead) => utcToZonedInputs(r.starts_at).date;
+  const day = (r: SlotRead) => orgDayKey(r.starts_at);
   return {
     scheduleName, offeringTeam: names.get(t.offering_team_id) ?? 'A team', askedTeam: names.get(t.asked_team_id) ?? 'A team', cadence: t.cadence,
     give: time(side('offered')), take: time(side('asked')), giveDays: side('offered').map(day), takeDays: side('asked').map(day),
@@ -132,13 +136,12 @@ export async function tellOffered(p: { org: Org; tradeId: string; actorUserId: s
     const [names, places, nameOf] = await Promise.all([teamNames([t.offering_team_id, t.asked_team_id]), readClubPlaces(p.org.id), coachNames(p.org.id, [p.actorUserId])]);
     const placeOf = (id: string | null) => { const s = id ? p.room.world.slots.get(id) : undefined; return s ? tradePlace(places, s) : ''; };
     const f = noticeFacts(t, rows, schedule, names, placeOf);
-    const first = (side: 'offered' | 'asked') => rows.find(r => r.side === side && r.week === 0)?.event_id ?? null;
     const meta = { tradeId: t.id, scheduleId: t.schedule_id };
     await Promise.all([
       tellTeam({ org: p.org, teamId: t.asked_team_id, exclude: [p.actorUserId], eventType: 'club_schedule_trade_offered',
-        words: TRADE_NOTICES.offered({ ...f, offeredBy: nameOf(p.actorUserId), lapsesAt: t.lapses_at }), eventId: first('asked'), metadata: meta }),
+        words: TRADE_NOTICES.offered({ ...f, offeredBy: nameOf(p.actorUserId), lapsesAt: t.lapses_at }), eventId: firstEvent(rows, 'asked'), metadata: meta }),
       tellTeam({ org: p.org, teamId: t.offering_team_id, exclude: [p.actorUserId], eventType: 'club_schedule_trade_sent',
-        words: TRADE_NOTICES.sent({ ...f, by: nameOf(p.actorUserId) ?? 'A coach' }), eventId: first('offered'), metadata: meta }),
+        words: TRADE_NOTICES.sent({ ...f, by: nameOf(p.actorUserId) ?? 'A coach' }), eventId: firstEvent(rows, 'offered'), metadata: meta }),
     ]);
   } catch (e) {
     console.error('[club-schedule-trade] the offer\'s notices failed (the offer stands):', e);
@@ -182,7 +185,7 @@ export async function tellAccepted(p: { org: Org; tradeId: string; actorUserId: 
       await notifyFamiliesOfGameUpdate({
         eventId: list[0].eventId, kind: 'schedule_change', actorUserId: p.actorUserId,
         untilWords: t.cadence === 'weekly' && list.length > 1 ? tradeUntil(list[list.length - 1].toStartsAt, {
-          exceptDays: skippedDays(utcToZonedInputs(list[0].toStartsAt).date, list.map(m => m.week)),
+          exceptDays: skippedDays(orgDayKey(list[0].toStartsAt), list.map(m => m.week)),
           otherPlaces: new Set(list.map(m => locationOf.get(m.eventId))).size > 1,
         }) : undefined,
         skipBellUserIds: reached.get(teamId),
@@ -243,10 +246,10 @@ export async function tellAnswered(p: { org: Org; tradeId: string; actorUserId: 
     const meta = { tradeId: t.id, scheduleId: t.schedule_id };
     if (p.answer === 'declined') {
       await tellTeam({ org: p.org, teamId: t.offering_team_id, exclude: [p.actorUserId], eventType: 'club_schedule_trade_declined',
-        words: TRADE_NOTICES.declined(names.get(t.asked_team_id) ?? 'The team'), eventId: rows.find(r => r.side === 'offered' && r.week === 0)?.event_id ?? null, metadata: meta });
+        words: TRADE_NOTICES.declined(names.get(t.asked_team_id) ?? 'The team'), eventId: firstEvent(rows, 'offered'), metadata: meta });
     } else {
       await tellTeam({ org: p.org, teamId: t.asked_team_id, exclude: [p.actorUserId], eventType: 'club_schedule_trade_withdrawn',
-        words: TRADE_NOTICES.withdrawn(names.get(t.offering_team_id) ?? 'A team'), eventId: rows.find(r => r.side === 'asked' && r.week === 0)?.event_id ?? null, metadata: meta });
+        words: TRADE_NOTICES.withdrawn(names.get(t.offering_team_id) ?? 'A team'), eventId: firstEvent(rows, 'asked'), metadata: meta });
     }
   } catch (e) {
     console.error('[club-schedule-trade] the answer\'s notice failed (the answer stands):', e);
@@ -258,13 +261,15 @@ export async function tellAnswered(p: { org: Org; tradeId: string; actorUserId: 
 export async function refusedAccept(orgId: string, tradeId: string, actorUserId: string, refusal: { ended?: boolean; teamId?: string | null; atMs?: number | null }):
   Promise<Parameters<typeof tradeRefusalWords>[1]> {
   if (refusal.ended) await tellEnded([tradeId], [actorUserId]);
-  const read = await readTrade(orgId, tradeId);
-  if (!read) return {};
-  const t = read.trade;
+  // The trade alone: the reason line needs its cadence and its two teams, not its weeks.
+  const { data: t, error } = await supabaseAdmin.from('club_schedule_trades').select('offering_team_id, asked_team_id, cadence')
+    .eq('id', tradeId).eq('org_id', orgId).maybeSingle();
+  if (error) throw error;
+  if (!t) return {};
   const names = await teamNames([t.offering_team_id, t.asked_team_id]);
   return {
     team: refusal.teamId ? names.get(refusal.teamId) ?? null : null,
-    day: refusal.atMs != null ? utcToZonedInputs(new Date(refusal.atMs).toISOString()).date : null,
+    day: refusal.atMs != null ? orgDayKey(new Date(refusal.atMs).toISOString()) : null,
     offeringTeam: names.get(t.offering_team_id) ?? null, weekly: t.cadence === 'weekly',
   };
 }
@@ -311,12 +316,14 @@ export async function tellEnded(tradeIds: readonly string[], exclude: readonly s
  * Save, regenerate, take-off, Send the changes, a club event's hold and a hand-back's answer; and after a coach's own hand
  * back or take-back. Never throws: the write it follows has landed, and the next read sweeps again.
  */
-export async function sweepAndTell(scope: { orgId: string; scheduleId?: string | null }): Promise<void> {
+export async function sweepAndTell(scope: { orgId: string; scheduleId?: string | null }): Promise<{ ended: number; failed: boolean }> {
   try {
     const ended = await sweepTrades(scope.scheduleId ? { orgId: scope.orgId, scheduleId: scope.scheduleId } : { orgId: scope.orgId });
     await tellEnded(ended.map(e => e.tradeId));
+    return { ended: ended.length, failed: false };
   } catch (e) {
-    console.error('[club-schedule-trade] the sweep failed (the next read sweeps again):', e);
+    console.error('[club-schedule-trade] the sweep failed (the next read sweeps again):', scope.orgId, e);
+    return { ended: 0, failed: true };
   }
 }
 
@@ -326,16 +333,11 @@ export async function sweepTradesDaily(): Promise<{ clubs: number; ended: number
   const open = await fetchAll<{ id: string; org_id: string }>((a, b) => supabaseAdmin.from('club_schedule_trades').select('id, org_id').eq('state', 'open').order('id').range(a, b));
   const orgIds = [...new Set(open.map(r => r.org_id))];
   let ended = 0, failed = 0;
+  // One club failing never holds the next club's lapse notices back (`sweepAndTell` never throws).
   for (const orgId of orgIds) {
-    try {
-      const list = await sweepTrades({ orgId });
-      ended += list.length;
-      await tellEnded(list.map(e => e.tradeId));
-    } catch (e) {
-      // One club failing never holds the next club's lapse notices back.
-      failed += 1;
-      console.error('[club-schedule-trade] the daily sweep failed for one club:', orgId, e);
-    }
+    const r = await sweepAndTell({ orgId });
+    ended += r.ended;
+    if (r.failed) failed += 1;
   }
   return { clubs: orgIds.length, ended, failed };
 }
@@ -405,7 +407,7 @@ export async function coachTradeMarks(p: { orgId: string; teamId: string; userId
         const rows = (byTrade.get(t.id) ?? []).sort((a, b) => a.week - b.week);
         const myRows = rows.filter(r => r.side === mySide), theirRows = rows.filter(r => r.side === theirSide);
         const first = myRows[0];
-        const daysOf = (run: readonly SlotRead[]) => run.map(r => utcToZonedInputs(r.starts_at).date);
+        const daysOf = (run: readonly SlotRead[]) => run.map(r => orgDayKey(r.starts_at));
         // The weeks between the first and the last that the offer leaves out, on each side's own day.
         const leftOut = (run: readonly SlotRead[]) => (run.length ? skippedDays(daysOf(run)[0], run.map(r => r.week)) : []);
         const open: TradeOpenMark = {
@@ -434,7 +436,7 @@ export async function tradePickList(orgId: string, teamId: string, eventId: stri
   // A coach read of trades: the sweep first, then the list as it stands after it (4B's owed item 1).
   const scheduleId = await scheduleOfPractice(orgId, eventId);
   if (scheduleId) await sweepAndTell({ orgId, scheduleId });
-  const [r, places] = await Promise.all([tradeChoices(orgId, teamId, eventId), readClubPlaces(orgId)]);
+  const [r, places] = await Promise.all([tradeChoices(orgId, teamId, eventId, scheduleId), readClubPlaces(orgId)]);
   if (!r.ok) return r;
   const { world, teams, loaded } = r.room;
   const names = new Map(teams.map(t => [t.id, t.name]));
@@ -487,15 +489,15 @@ export async function inheritCoachTrades(p: { orgId: string; parentId: string; p
 
 /** THE TOOLS HINT (tab 5 B): the page's switch, and how many trades and open offers the page has. */
 export async function tradeHint(orgId: string, ids: readonly string[]): Promise<{ on: boolean; made: number; open: number }> {
-  const [on, trades] = await Promise.all([
-    coachTradesOn(orgId, ids),
-    fetchAllIn<{ state: string }>([...ids], (c, a, b) => supabaseAdmin.from('club_schedule_trades').select('state')
-      .eq('org_id', orgId).in('schedule_id', c).in('state', ['open', 'accepted']).order('id').range(a, b)),
-  ]);
-  return {
-    on,
-    made: trades.filter(t => t.state === 'accepted').length, open: trades.filter(t => t.state === 'open').length,
+  // Counts only: the trades made grow over a season, and the hint says only how many (a page is a few rows of ids).
+  const count = async (state: 'open' | 'accepted') => {
+    const { count: n, error } = await supabaseAdmin.from('club_schedule_trades').select('id', { count: 'exact', head: true })
+      .eq('org_id', orgId).in('schedule_id', [...ids]).eq('state', state);
+    if (error) throw error;
+    return n ?? 0;
   };
+  const [on, made, open] = await Promise.all([coachTradesOn(orgId, ids), count('accepted'), count('open')]);
+  return { on, made, open };
 }
 
 /**
@@ -506,7 +508,7 @@ export async function tradeHint(orgId: string, ids: readonly string[]): Promise<
 export async function clubTradesView(orgId: string, ids: readonly string[]): Promise<ClubTradesView> {
   const [on, trades] = await Promise.all([
     coachTradesOn(orgId, ids),
-    fetchAllIn<{ id: string;offering_team_id: string; asked_team_id: string; cadence: TradeCadence; state: string; offered_by: string | null; closed_by: string | null; offered_at: string; closed_at: string | null; lapses_at: string }>([...ids], (c, a, b) => supabaseAdmin
+    fetchAllIn<{ id: string; offering_team_id: string; asked_team_id: string; cadence: TradeCadence; state: string; offered_by: string | null; closed_by: string | null; offered_at: string; closed_at: string | null; lapses_at: string }>([...ids], (c, a, b) => supabaseAdmin
       .from('club_schedule_trades').select('id, offering_team_id, asked_team_id, cadence, state, offered_by, closed_by, offered_at, closed_at, lapses_at')
       .eq('org_id', orgId).in('schedule_id', c).in('state', ['open', 'accepted']).order('id').range(a, b)),
   ]);
@@ -530,11 +532,11 @@ export async function clubTradesView(orgId: string, ids: readonly string[]): Pro
       at: open ? t.offered_at : t.closed_at ?? t.offered_at, by: open ? null : nameOf(t.closed_by), lapsesAt: open ? t.lapses_at : null,
     };
   };
-  const all = trades.map(toRow).filter((r): r is ClubTradeRow => !!r);
+  const rowsIn = (state: 'open' | 'accepted') => trades.filter(t => t.state === state).map(toRow).filter((r): r is ClubTradeRow => !!r);
   return {
     on,
-    made: all.filter(r => !r.lapsesAt).sort((a, b) => b.at.localeCompare(a.at)),
-    open: all.filter(r => !!r.lapsesAt).sort((a, b) => a.lapsesAt!.localeCompare(b.lapsesAt!)),
+    made: rowsIn('accepted').sort((a, b) => b.at.localeCompare(a.at)),
+    open: rowsIn('open').sort((a, b) => a.lapsesAt!.localeCompare(b.lapsesAt!)),
   };
 }
 

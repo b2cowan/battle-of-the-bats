@@ -448,10 +448,20 @@ begin
 
   -- 3 · Case 2 (Ask 6 A): a landed hand-back of the GIVING team's on the slot it gives (handed back, then given back to it)
   -- is closed, so the bill's measure, which skips it only while the team holds the slot, never adds it back after the trade.
+  -- With it, any ACCEPTED record of that team's on the slot that is older than a landed one (owner 2026-11-29, the 4B case 2
+  -- question, "A"): the measure counts only a slot's latest record per team, so the landed one stood in front of it, and
+  -- closing the landed one alone would uncover it and bill the team a practice it traded away. An accepted record with no
+  -- landed one after it stays: it is already counted, before the trade and after (lib/club-schedule-send.ts
+  -- measureWithHandBacks; the WHERE reads the statement's starting snapshot, so the landed rows still count here).
   update club_schedule_hand_back_slots hs set handed_back = false
     from club_schedule_hand_backs h, club_schedule_trade_slots r
    where h.id = hs.hand_back_id and r.trade_id = p_trade and hs.slot_id = r.slot_id
-     and h.team_id = r.team_id and h.state = 'landed' and hs.handed_back;
+     and h.team_id = r.team_id and hs.handed_back
+     and (h.state = 'landed'
+          or (h.state = 'accepted' and exists (
+                select 1 from club_schedule_hand_back_slots ls join club_schedule_hand_backs lh on lh.id = ls.hand_back_id
+                 where ls.slot_id = hs.slot_id and ls.handed_back and lh.team_id = h.team_id and lh.state = 'landed'
+                   and coalesce(lh.closed_at, lh.asked_at) > coalesce(h.closed_at, h.asked_at))));
   update club_schedule_slots sl set handed_back_at = null, handed_back_by = null, handed_back_team_id = null
     from club_schedule_trade_slots r
    where r.trade_id = p_trade and sl.id = r.slot_id and sl.handed_back_team_id = r.team_id;

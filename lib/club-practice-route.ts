@@ -5,8 +5,13 @@ import { getAuthContext, unauthorized, forbidden, type AuthContext } from './api
 import { getActiveRepProgramYear, getCoachingAssignmentsForUser, getRepTeam, getRepTeamEventById } from './db';
 import { isClubSlotEvent } from './club-slot-event';
 import { SCHEDULE_REFUSALS as R } from './club-schedule-words';
+import { TRADE_WORDS } from './club-schedule-trade-words';
 import type { CoachCapabilities } from './coach-capabilities';
 import type { RepTeam, RepTeamEvent } from './types';
+
+/** Club schedules Stage 4, Ask 13 A: handing time back, taking it back and trading need the club's plan to carry the
+ *  scheduler. One refusal for the three routes. */
+export const noScheduler = () => NextResponse.json({ error: TRADE_WORDS.noScheduler, code: 'no_scheduler' }, { status: 409 });
 
 /**
  * ONE CLUB PRACTICE OF A TEAM'S LIVE SEASON, FOR THE COACH (Club Tier Stage 11d part C — the take-back and late-ask

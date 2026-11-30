@@ -65,8 +65,13 @@ every swap. Milton Bats asked for all three in one demo.
   on the schedule or its added time sees no trades there.
 - **Built so far (2026-11-29, on dev):** the trade's record and its one locked swap (Session 4B), the coach's whole side
   (Session 4C: offer, answer, withdraw, the coaches' notices and the families' one message) and the club's side
-  (Session 4D). Next: one pass over the wording, the help articles and the walk (Session 4E). The coach's side and the
-  club's side go to clubs together.
+  (Session 4D). **The close (Session 4E, 2026-11-29):** code reviews with five fixes (a late game on a schedule's last
+  day was missed; an offer that ran out still read as live; the club's count could disagree with its window; a weekly
+  accept could give the wrong reason; the weekly preview told a coach why the other team couldn't trade); one pass over
+  every sentence, so a coach never learns another team's hand-backs, money-back asks or other commitments; the coach's
+  help article; the legal recheck; the rare money case ruled (a trade never bills a team again for a time it handed back
+  twice). The club's help article waits for another piece of work to finish in the same file. Next: the walk. The coach's
+  side and the club's side go to clubs together.
 
 ## What does not change
 
