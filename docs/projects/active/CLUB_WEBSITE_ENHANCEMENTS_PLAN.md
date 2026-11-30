@@ -2431,6 +2431,15 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   email keeps "You can now open Photos, under Public site." · **4A** the banner chooser's computer preview is the home
   page's own crop.
 
+- 2026-11-30 — **Session 3F close, step 8: dev server restarted and the walk published (Owner QA Ledger §601, https://claude.ai/artifact/2rqbyFWqSdLieuBtTs91iv).**
+  Four walks, 49 steps, on a new dev club (Marten Lake, `.probe/club-photos-3f/setup.cjs`); every screen read on dev as each
+  walk account and all steps checked against the code. **Found by reading the code, not fixed, put to the owner as the walk's
+  call 2:** the written-No window keeps name, email and date after Change (`WrittenNoWindow` `backToFind`); "What this No
+  covers" can promise a 12-month date for a placed-but-not-showing photo the No deletes at 90 days (`clubWrittenNoPlayer`
+  `clearsLast`); a held photo's Put it on the team page / Choose it again only reddens the foot line, which stays after an
+  untick (`PhotoWindow` `error` is not cleared). Call 1: a replaced team photo reads "the club took it down" (`photo_place`
+  records it as the club's take-down).
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.

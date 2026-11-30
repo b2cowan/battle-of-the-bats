@@ -521,8 +521,8 @@ in a browser yet. `CLUB_PHOTOS_ENABLED` is on in dev's `.env.local`.
    club's photos, never a child), at the owner's go.
 
 > **2026-11-30: steps 1–7 done and committed** (plan Progress, "Session 3F close"); both sets of calls ruled
-> "1A · 2A · 3A · 4A"; **mig 573** on dev. Owed: step 8 (restart the dev server and the walks), step 9, and item 4h before
-> the switch.
+> "1A · 2A · 3A · 4A"; **mig 573** on dev. **Step 8 done 2026-11-30** (dev restarted; walk Owner QA Ledger §601). Owed: the
+> walk's pass and its two calls, step 9, and item 4h before the switch.
 
 ## Session 3F schedule — the clear-out runs every night (shared automation: only on the owner's word in THAT session)
 
