@@ -473,6 +473,36 @@ No database change.
 overlap. **Gates:** `/design` on the phone form, `/marketing`, `/docs`, `/review`. **Done when** the refusal that says
 "pick one of its open times" can be answered from the same window.
 
+**Go (owner 2026-11-29):** drawing and asks first; Session E of the build prompt, which also lists what the code does
+today. **Carried in from Stage 3** (`/dba` Finding #58): the hand move goes under the division's schedule lock, so this
+stage has a database change.
+
+**Drawing (2026-11-29, through `/design`):** https://claude.ai/artifact/NoB2UkRFFmxuGJn5EuqTnA,
+source `SCHEDULING_STAGE5_DRAWINGS.html`, binding. **Asks ruled 2026-11-29, all A** (owner: "I agree with your
+recommendations, write up the build prompt"). Do not re-ask:
+- **S5·1 When the list shows:** open in the new-date form (Give it a new date). In the pencil's form, behind a text door
+  under Where, "See U10's open times", which opens by itself when a save is refused.
+- **S5·2 Add game:** the same door as the pencil's form; the rows read Home and Away as they are picked.
+- **S5·3a A team already in another game at that very time:** the row is left off. A typed time is still not refused (no
+  new check).
+- **S5·3b Both sides of a field open at one time:** one row, "Field 1, side A or B"; the save picks the side as ruled
+  2026-11-27 ("the side follows the time"), and the record names it.
+- **S5·3c A game slot that a booking made by hand already uses:** not open. It is left off the list, the Open game slots
+  figure and Generate the rest, so all three agree with what the save allows.
+- **S5·4 The two dead ends:** Put it back on, when refused, opens the new-date form with the refusal and the list. Schedule
+  health's "Give it a new date" on a game that is on opens the pencil's form with the list showing.
+- **S5·5 A failed read of the slots:** says it failed. The form says so (a red notice, "Try again"); the Open game slots
+  figure shows a dash with "Couldn't be read"; Generate the rest stays in Tools and says why it cannot run.
+- Drawn and not asked (`/design`): a dash, not "Both teams free", in That day (the Venue library ruling, "a dash for
+  none"); the window stays `medium` (640px) with short words.
+
+Found while drawing: a team already in another game at the same time is not
+stopped by any check (the booking check looks at the place, not the team); a house league practice put by hand on a game
+slot leaves it "open" in the list, the Open game slots figure and Generate the rest; a failed read of the slots reads as
+"no game time" everywhere (the figure shows 0 and Generate the rest leaves Tools); Schedule health's "Give it a new date"
+on a game that is on (outside the permit, or with no date) lands on the read record; Put it back on can be refused with no
+form to answer it.
+
 ### Stage 6 — Time of its own
 **Covers.** Rulings 10, 11, 12.
 - Where own time is stored is the first decision, with `/dba`. Recommended, to be argued there: it is a club schedule that

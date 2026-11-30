@@ -1,18 +1,21 @@
-# Scheduling, end to end — build prompt, Stages 1 to 4
+# Scheduling, end to end — build prompt, Stages 1 to 5
 
 **Rulings:** the owner ruled all 17 asks "as recommended" on 2026-11-27, and then said to kick off Stages 1 and 2. That
 was the go for those two stages. **Stage 3:** "yes, give me the stage 3 prompt" (2026-11-27) is the go for Session C,
 which starts with its drawing and asks; nothing is built until they are ruled. **Stage 4:** "give me the stage 4 prompt"
-(2026-11-28) is the go for Session D, on the same terms: its drawing and asks first. Stages 5 to 8 have no go.
+(2026-11-28) is the go for Session D, on the same terms: its drawing and asks first. **Stage 5:** "yes, commit it, and
+give me the Stage 5 prompt" (2026-11-29) is the go for Session E, on the same terms; its five asks were ruled the same
+day, all A ("I agree with your recommendations, write up the build prompt"), which is the go to build them. Stages 6 to 8
+have no go.
 **Plan of record:** [SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md). Read §2, §2.1, §2.2, §4, the stage you
 are running in §5, and §6 before anything else. **PM brief:** [SCHEDULING_END_TO_END_PM_BRIEF.md](SCHEDULING_END_TO_END_PM_BRIEF.md).
 **Drawings (binding as far as they go):** https://claude.ai/artifact/BJDG47ant8E6a2VLHkfa7G, source
 `SCHEDULING_END_TO_END_WALK.html` beside this file. It is a large page: open only the screens your stage names (search the
 source for `data-draw-show="b"` for Stage 1, and `data-bdraw-show="e"` and `data-bdraw-show="g"` for Stage 2).
 
-Four sessions, each in a fresh chat. **Session A is Stage 1. Session B is Stage 2. Session C is Stage 3. Session D is
-Stage 4.** Each starts once the one before it is committed (A `ac93c5c91`, B `342998282`, C `16708c640`): they work in the
-house league season's Schedule tab.
+Five sessions, each in a fresh chat. **Session A is Stage 1. Session B is Stage 2. Session C is Stage 3. Session D is
+Stage 4. Session E is Stage 5.** Each starts once the one before it is committed (A `ac93c5c91`, B `342998282`, C
+`16708c640`, D `6f7c0ce3c`): they work in the house league season's Schedule tab.
 
 ## What every session here keeps to
 
@@ -481,6 +484,208 @@ G11. Hand off in the owner's language and ask before committing.
 
 ---
 
+## Session E — Stage 5: moving a game
+
+Plan §5 Stage 5 (ruling 8), §3.1 (G14, G15 for context), §3.2 (F15). Closes G14 and F15. Done when the refusal that says
+"pick one of its open times" can be answered from the same window.
+
+### What the person sees and does differently
+
+A league admin moving a game, or dating a postponed one, sees the division's open game times in the same window, the
+ones where both teams are free first. Picking one fills the date, time and place, and saving works as it does today. A
+time that would have a team play twice that day says so and can still be picked. Today they type a date, a time and a
+place from memory, press save, and may be told to pick an open time with no list of them. Who may move a game, what is
+refused, and when families are told do not change.
+
+As ruled (S5·1 to S5·5): the list is open in Give it a new date and one link away in the pencil's form and in Add game,
+and it opens by itself when a save is refused. A time where a team is already in another game, or that a booking made by
+hand already uses, is not offered. Put it back on and Schedule health's "Give it a new date" both land on the form with
+the list. A read of the slots that fails says so, in the form, the Open game slots figure and Generate the rest, instead
+of looking like "no game time".
+
+### What the code does today (read 2026-11-29; a helper read widely, ✓ = opened by the session that wrote this)
+
+Files: `components/admin/kit/club/league/schedule/GameWindow.tsx` (the window), the season's `schedule/page.tsx`, the
+game's `schedule/[gameId]/route.ts` (the save), `lib/league-game-place.ts` (the placing rule).
+
+- ✓ **One window, two forms.** Edit (the pencil) and "Give it a new date" (a postponed game) are the same form
+  (`:326-429`): Home and Away, Date, Time, End time, Where, scores once started, Notes. No open times anywhere. The
+  header ✓ saves; only Add has a footer.
+- ✓ **The drawing differs from the shipped window.** Screen G has the title "Give it a new date", a line "Rays vs Mets,
+  postponed from Tue, Jun 15." and a footer Cancel / Save. Shipped: the title is the two teams, the eyebrow the
+  division, no such line, the header ✓. Draw from the shipped window and tell the owner what moved.
+- ✓ **The window is not given the slots.** Its props (`:94-127`) hold one game, the division's teams and the venues.
+  The page has the slots, the games, the practices and `divOpenSlots` (`schedule/page.tsx:831`).
+- ✓ **"Open" is already defined:** `openGameSlots` (`lib/league-team-facts.ts:310`): the division's game slots that
+  have not begun and that no live game holds. Stage 2's Open game slots list and Stage 3's "Generate the rest" use it.
+  Share it; do not write a second rule. Lead: a practice or a booking added by hand on that place and time does not take
+  a slot off the list, and the save then refuses it. A postponed game's own old slot reads open while still ahead.
+- ✓ ⚠ **A failed read of the slots arrives as an empty list** (`schedule/route.ts:103`, `.catch(() => [])`). The form
+  must never say "no open game time" on a read that failed. The Open game slots figure and "Generate the rest" read the
+  same field: check what each says then.
+- ✓ ⚠ **Sides of a field.** The form sends no side and no slot. The save takes the game's own part if that time is
+  there and free, else the first free part (`placeGame`, owner 2026-11-27: "the side follows the time"). With sides A
+  and B both open at one time, a row for B cannot promise B today: one row a place and time, or the choice is sent.
+- ✓ **The refusal** (`lib/league-schedule-words.ts:97-99`) is made at `league-game-place.ts:46`, for a league admin on
+  a plan with the club's schedule; an owner or admin may place anywhere. It shows as the form's error line, after the
+  press. The live line under Where never says it. It also reaches a place the club holds no permit for: that is Stage 6.
+- ✓ **A second dead end.** "Put it back on" (a cancelled game) can be refused with the same sentence; the record shows
+  the error, and a cancelled game has no pencil and no date form (`gameWindowDoors`,
+  `lib/league-season-calendar.ts:408-417`), so a league admin cannot answer it there.
+- ✓ **A door that opens the wrong thing.** Schedule health opens a game asking for the new-date form
+  (`LeagueHealthWindow.tsx:104`), but the window honours that only for a postponed game (`GameWindow.tsx:128`). Lead:
+  the health lines for a game outside the club's permit, and for a scheduled game with no date, land on the read record.
+  Open each line before you describe it.
+- **Leads, other doors that change a game's date:** Generate the rest (bulk), Changes to send › Undo, Close a place
+  (postpones), and the club's own send. None is the form; say which, if any, the stage touches.
+- ✓ **Carried in from Stage 3 and not in the plan's Stage 5 text:** moving the hand move under the division's schedule
+  lock, so a move by hand cannot race "Generate the rest" onto one slot (plan §5 Stage 3 record, `/dba` Finding #58,
+  migration 561). The save writes without it today. `/dba` first.
+- **Keep it house league's.** `WhereField`, `KitDialog`, the date and time inputs and the booking-check words are shared
+  with the coaches' and tournament screens: put the list in `GameWindow.tsx` or a house-league component.
+- **In-season trust plan** (`HOUSE_LEAGUE_INSEASON_TRUST_PLAN.md`, scoped June, no go): the helper found overlap in
+  theme only (slot conflicts, rainouts, telling families), and nothing there that lists open times. Confirm, and say so
+  at the close.
+
+### Blocking gate
+
+1. **Publish the Stage 5 drawing**, through `/design`, and get its asks ruled. Screen G on the walk page (search the
+   source for `data-bdraw-show="g"`, its first window, note g1) is the starting point. Each specimen beside what ships
+   today:
+   - Dating a postponed game, and moving a game that is on (draft and published).
+   - A row where one team already plays that day; a row where both do; no row where both are free.
+   - More open times than fit ("Show all 10"), and how tall the form gets with the scores showing.
+   - No open game time (and a division never given time), for a league admin and for an owner.
+   - The slots could not be read.
+   - The refusal, with the list beside it.
+   - Both sides of one field open at one time.
+   - A 390px phone (the plan owes this one). Tell the owner to open the page on their phone.
+2. **Asks to bring**, each with a recommendation argued on the drawing:
+   - **When the list shows:** in every game form, only while a game is being moved or dated, or behind a door. A form
+     opened to enter a score should not lead with open times.
+   - **Add a game:** ruling 8 names moving and dating. Whether Add gets the list too.
+   - **Which times:** whether a time already booked by hand is left off, and how both sides of a field read.
+   - **The two dead ends:** whether "Put it back on" and Schedule health's door land on the form with the list.
+3. **Do not re-ask ruling 8** (the division's open times, both teams free first) or what screen G settles (picking a row
+   fills the four fields; a clash of teams is amber and still pickable; other times can still be typed where the placing
+   rule allows).
+4. **Give the owner the plain-language summary** above, updated for whatever the drawing changed, with the carried-in
+   database change said in one line.
+
+### Before the build starts
+
+**The gate above is closed.** The drawing is published (https://claude.ai/artifact/NoB2UkRFFmxuGJn5EuqTnA, source
+`SCHEDULING_STAGE5_DRAWINGS.html` beside this file) and binding. Its five asks were ruled on 2026-11-29, all A: read
+S5·1 to S5·5 in the plan, §5 Stage 5, before anything below. Do not re-ask them, ruling 8, or the two choices `/design`
+drew without asking (a dash in That day; the window stays `medium`). The drawing's tab 8, "About these drawings", lists
+which shipped control each part is drawn from: build from those. Walk §594 (Stage 4) passed 26 of 26, so nothing earlier
+is owed first. Give the owner the plain-language summary above, updated for the rulings, before writing code.
+
+**Leads found after the drawing (2026-11-29, opened by the session that wrote this, ✓):**
+- ✓ **Generate does not leave a used slot off today.** `lib/league-generate-server.ts` reads the division's game time
+  itself (`divisionGameTime`, `:47`), not `openGameSlots`, and turns the league's own booking refusals into warnings on
+  the draft (`clubWarnings`, `:138-144`; header `:40`, "the club's records warn, never block"). A hand save refuses the
+  same slot ("League bookings can't share a diamond"). S5·3c puts a slot that a booking by hand already uses off
+  Generate the rest. That read is shared by the first Generate games too, so the change reaches both. Say so at the
+  hand-off; do not split the rule to avoid it. Check what `league_games_rest_save` (mig 561) does when a slot is taken
+  before relying on it.
+- ✓ **The live line asks the server.** `useLeagueLine.tsx:78-89` sends the place and its `occurrences` (several at one
+  place in one call) to the clash check, and the save's refusal comes from the same pool. Prefer asking that check about
+  the candidate slots, one call per place, over rebuilding the bookings on the client. If a client copy is unavoidable,
+  name what it can miss (another program's booking, the club's own events), and let the save's refusal, which now opens
+  the list, catch the rest.
+- ✓ **`openGameSlots` has one caller.** That caller is the page (`schedule/page.tsx:833`, over the PICKED division). The
+  window needs the game's own division (a calendar click does not change the picked one). The Overview's Schedules
+  section has its own server summary (`lib/league-schedule-summary-server.ts`): find where its Open game slots figure
+  comes from before changing the rule, so the figure, the list and Generate the rest agree (S5·3c) and each says a failed
+  read (S5·5).
+
+### What to build
+
+1. **The rows, in one tested function** over `openGameSlots`: the game's own division; a slot a booking by hand already
+   uses is off (S5·3c); a slot where either team is in another game at an overlapping time is off (S5·3a; no new
+   refusal on a typed time); both sides of a field open at one time make one row, "Field 1, side A or B" (S5·3b). Each
+   row's That day: a dash when both are free, else "{Team} plays at {time}" or "Both play that day" in amber (the
+   generator's twice-in-a-day wording, `lib/league-game-generator.ts`, `warnTwice`). The order is both free first, then
+   by date, time and place. A postponed game's own old slot is listed, with "Its time before".
+2. **The list in the window (`GameWindow.tsx`, or a house-league component beside it; never the shared `WhereField` or
+   `KitDialog`).** It goes under Where: five rows, then "Show all N" or "Show fewer"; the kit's table with a native pick
+   column, and the picked row tinted. When every row is at one park, the caption names the park once. Open in Give it a
+   new date. Behind "See U10's open times" in the pencil's form and in Add game (S5·1, S5·2), and opened by itself when a
+   save is refused. In Add game the rows read Home and Away as they are picked. Picking a row fills the date, the start
+   and end times and Where; the live line and the ✓'s waiting work as they do now. Typing still works where the placing
+   rule allows.
+3. **The phone (390px):** ← on the left, ✓ on the right, no ×; each row is the day and time, then the place, then the
+   amber line only when a team plays that day; "Its time before" is a quiet line of its own.
+4. **Empty and failed (S5·5):** the five empty states as drawn on tab 5, for a league admin and for an owner, in
+   Practice time's words-and-link pattern. A failed read carries a flag from the season's schedule read (`route.ts:103`
+   swallows it today), not an empty list. The form shows the red notice with "Try again"; the Open game slots figure
+   shows a dash and "Couldn't be read"; Generate the rest stays in Tools and says why it cannot run.
+5. **The two dead ends (S5·4).** When Put it back on is refused, it opens the new-date form with the refusal and the
+   list; the save puts the game back on at the time picked, in one change, under the same rules for who is told. Schedule
+   health's "Give it a new date" on a game that is on opens the pencil's form with the list showing (`GameWindow.tsx:128`
+   honours the request for a postponed game only). Open each health line it reaches before you describe it.
+6. **The hand move under the division's schedule lock**, as `/dba` settles it (Finding #58, mig 561's lock): a new
+   migration, applied to dev only at the owner's word, with the data dictionary, the snapshots and a production step in
+   `MANUAL_PROD_STEPS.json`.
+7. **The words (`/marketing`) and the help** in `lib/help-content/house-league.tsx` (the game article, the places and
+   limits article, the rainout article). The file holds other sessions' uncommitted lines: commit only ours.
+   Placeholder words to send: "Open times for {division}", "See {division}'s open times", "Show all N", "Show fewer",
+   "All at {park}", the That day lines, "Its time before", the five empty states, the failed-read notice, "Couldn't be
+   read", and Generate the rest's reason.
+
+### Tests and checks
+
+- Units: the order of the rows; a team that plays that day; a held slot, a begun slot and another division's slot are
+  off; a slot a booking by hand uses is off (and off Generate's read, with the figure agreeing); a team in another game
+  at an overlapping time is off; both sides of a field make one row; a postponed game's old slot is on; the failed read
+  is a flag, not an empty list; Put it back on refused opens the date form; the health door opens the form on a game
+  that is on.
+- Walk counts to check against (walk data, U10): Elks vs Wolves lists 27 (28 open, one left off for a team at that
+  time), Lynx vs Elks 27, and 26 once a slot carries a practice by hand.
+- `tests/unit/house-league-game-window-guard.test.ts` pins the window by literal patterns and will need care; also
+  `league-team-facts`, `league-game-patch`, `league-schedule-health`, `house-league-parts`, `club-stage6a-guard`,
+  `club-stage13c-b-guard`.
+- `npm run verify:changed`; `npm run typecheck` if a shared module changes; `npm run check:dictionary` with the
+  migration.
+- Layout check: no screen opens a game's edit or new-date form. Add one and run it with `--only=`. Lead: the Add game
+  entry (`openLeagueAddGame`) looks for a button the toolbar may no longer have, so it may measure only the page.
+  Repairing a sign-in signs other sessions out: ask first.
+- Walk data: `scripts/seed-generate-walk.mjs` has a postponed game and open slots on U10;
+  `.probe/schedule-parts-walk/fixture.mjs` has side A and B game slots. Lead: no UAT club login is a league admin; the
+  walk needs one to meet the refusal.
+- Restart the dev server before the owner's browser pass if files were added.
+
+### Not in this session
+
+Time of its own and the permit test (Stage 6, ruling 10). Swapping two games or dragging (G15, Stage 8). Changing one
+team's practice (G16). The steps on the Schedule tab (Stage 7). The tournament and rep game forms.
+
+### Close
+
+`/simplify`, then `/review`. `/design` on the built phone form. `/marketing`. `/docs`. Write the owner's walk as a
+checkable artifact and add its section to the QA ledger. Move the board line, add Stage 5's record to the plan and
+correct its stale line references there. Hand off in the owner's language and ask before committing.
+
+### Progress (tick as you go)
+
+- [x] Plan, screen G and today's window read; every lead built on opened (2026-11-29)
+- [x] Stage 5 drawing published, through `/design` (2026-11-29): https://claude.ai/artifact/NoB2UkRFFmxuGJn5EuqTnA,
+  source `SCHEDULING_STAGE5_DRAWINGS.html`, five asks on its tab 8
+- [x] Asks ruled (owner 2026-11-29, "I agree with your recommendations": S5·1 to S5·5 all A, recorded in plan §5 Stage 5)
+- [ ] Summary to the owner, updated for the rulings
+- [ ] The rows and their tests (the used-slot rule shared with the figure and Generate's read)
+- [ ] The list in the form, Add game, and the phone
+- [ ] Empty, failed read, refusal and the dead ends, as ruled
+- [ ] The hand move under the lock (`/dba`; dev apply at the owner's word)
+- [ ] `/simplify`, `/review`, `/design`, `/marketing`, `/docs`
+- [ ] Checks run; dev server restarted if needed
+- [ ] Walk written and in the ledger
+- [ ] Board line and plan record updated
+- [ ] Owner's word to commit; committed
+
+---
+
 ## To start a session
 
 Paste one of these into a fresh chat.
@@ -505,4 +710,12 @@ Paste one of these into a fresh chat.
 
 > Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run **Session D** (Stage 4: practices you can
 > see first). Start with its blocking gate. Stop and hand me the drawing and its asks before you write any code.
+
+> Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run **Session E** (Stage 5: moving a game).
+> Start with its blocking gate. Stop and hand me the drawing and its asks before you write any code.
+
+> Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run the **build of Session E** (Stage 5: moving a
+> game). Its drawing is published and all five asks are ruled: go to "Before the build starts", give me the summary,
+> then build. Run `/dba` on the hand move's lock before writing the migration, and apply it to dev only when I say so.
+> Follow its Close, and ask me before committing.
 

@@ -1,0 +1,695 @@
+<title>Scheduling Stage 5 Drawings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: the house drawings sheet (owner 2026-10-28). Sticky numbered tabs, one section on screen at a time, a View row
+   where a tab compares, product frames at true size in the shipped warm theme with clickable numbered notes. Cool slate
+   chrome so the warm frames read as specimens, not as the page. Controls drawn from the components that ship. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --new: #2D5B86; --re: #7A4E12; --same: #6B7480; --gone: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  /* the product's shipped warm tokens (fixed: a specimen looks the same in either theme) */
+  --p-paper: #F8F4ED; --p-card: #FFFFFF; --p-ink: #241E15; --p-ink2: #4A4235; --p-dim: #615A54;
+  --p-line: rgba(70, 55, 30, 0.12); --p-line2: rgba(70, 55, 30, 0.20); --p-fill: rgba(70, 55, 30, 0.06);
+  --p-olive: #57651E; --p-olive-soft: rgba(87, 101, 30, 0.10); --p-olive-08: rgba(87, 101, 30, 0.08);
+  --p-lime: #D9F99D; --p-amber: #6B4105; --p-red: #B03A22;
+  --p-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.doc { max-width: 1680px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
+.dochead { display: grid; gap: 4px; margin-bottom: 12px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.dochead h1 { margin: 0; font-size: 24px; line-height: 1.2; text-wrap: balance; }
+.dochead p { margin: 0; color: var(--muted); max-width: 96ch; }
+.stabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--rule);
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.stabs::-webkit-scrollbar { display: none; }
+.stabs button { border: 0; background: none; color: var(--muted); cursor: pointer; white-space: nowrap; font: 600 14px/1 var(--doc-font); padding: 14px 12px 12px; border-bottom: 2px solid transparent; }
+.stabs button:hover { color: var(--fg); }
+.stabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.viewrow { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 12px 0 4px; }
+.vgroup { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vgroup > span { font: 600 11px/1 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 2px; }
+.seg button { border: 0; background: none; color: var(--muted); cursor: pointer; font: 600 13px/1 var(--doc-font); padding: 8px 11px; border-radius: 6px; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.lede { margin: 14px 0; max-width: 100ch; }
+.lede b { font-weight: 600; }
+.stage { display: grid; gap: 22px; align-items: start; }
+.fscroll { overflow-x: auto; max-width: 100%; padding-bottom: 6px; }
+.notes { min-width: 0; display: grid; gap: 8px; align-content: start; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.nt { text-align: left; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); border-radius: 10px; padding: 10px 12px; cursor: pointer;
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font: 14px/1.5 var(--doc-font); }
+.nt:hover { border-color: var(--accent); }
+.nt.flash { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
+.nn { grid-row: span 3; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--doc-mono); color: #fff; background: var(--same); }
+.nt.new .nn { background: var(--new); } .nt.re .nn { background: var(--re); } .nt.gone .nn { background: var(--gone); }
+:root[data-theme="dark"] .nn, :root[data-theme="dark"] .pin { color: #14171A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nn, :root:not([data-theme="light"]) .pin { color: #14171A; } }
+.nt b { font-weight: 600; }
+.nt .tx { color: var(--muted); font-size: 13.5px; }
+.tag { justify-self: start; align-self: start; font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--rule); color: var(--same); }
+.nt.new .tag { color: var(--new); border-color: var(--new); } .nt.re .tag { color: var(--re); border-color: var(--re); } .nt.gone .tag { color: var(--gone); border-color: var(--gone); }
+.pin { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 0; cursor: pointer; vertical-align: middle;
+  font: 700 11px/1 var(--doc-mono); color: #fff; background: var(--new); margin: 0 4px; flex: none; }
+.pin.re { background: var(--re); } .pin.same { background: var(--same); } .pin.gone { background: var(--gone); }
+.lbl { font: 600 11px/1.4 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.lbl.after { color: var(--new); } .lbl.before { color: var(--gone); }
+.cap { font-size: 13px; color: var(--muted); margin-top: 6px; max-width: 80ch; }
+.row2 { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+.row2 > div { min-width: 0; }
+.finding { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--re); border-radius: 8px; padding: 10px 14px; max-width: 100ch; font-size: 14px; }
+.finding b { font-weight: 600; }
+
+/* ── the window (KitDialog form, size medium = 640px; a record's head holds the ✓ beside ×) ── */
+.ic { width: 15px; height: 15px; flex: none; vertical-align: -3px; }
+.win { background: var(--p-card); border-radius: 12px; border: 1px solid var(--p-line2); font: 14px/1.45 var(--p-sans); color: var(--p-ink); width: 640px; display: flex; flex-direction: column; }
+.win b { font-weight: 650; }
+.whd { display: flex; align-items: flex-start; gap: 8px; padding: 18px 22px 14px; border-bottom: 1px solid var(--p-line); }
+.whd h4 { margin: 0; font: 700 19px/1.25 var(--p-sans); }
+.whd .idl { display: block; margin-top: 3px; font-size: 13px; color: var(--p-ink2); }
+.weye { display: block; font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); margin-bottom: 4px; }
+.whd .sp { flex: 1; }
+.hb { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; color: var(--p-dim); flex: none; }
+.hb svg { width: 18px; height: 18px; }
+.hb.on { color: var(--p-olive); }
+.hb.off { opacity: 0.5; }
+.wbd { padding: 14px 24px 18px; min-height: 0; }
+.wft { display: flex; align-items: center; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--p-line); }
+.wft .fs { flex: 1; color: var(--p-ink2); font-size: 13px; min-width: 0; }
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; border: 1px solid var(--p-line2); border-radius: 6px; padding: 0 14px; font: 700 13px/1 var(--p-sans); background: var(--p-card); color: var(--p-ink); white-space: nowrap; }
+.btn.lime { background: var(--p-lime); border-color: transparent; }
+.win.capped { height: 760px; }
+.win.capped .wbd { flex: 1; overflow: auto; }
+/* fields (ClubKit .field / .select / .input) */
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.g3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 0 12px; }
+.wrow { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 12px; }
+.fld { display: grid; gap: 4px; min-width: 0; margin-bottom: 12px; }
+.fld > span:first-child { font-weight: 650; font-size: 12px; color: var(--p-ink2); }
+.sel { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--p-line2); border-radius: 8px; padding: 8px 12px; background: var(--p-card); white-space: nowrap; font-size: 14px; min-height: 38px; overflow: hidden; }
+.sel .ic { width: 13px; height: 13px; color: var(--p-ink2); }
+.sel.chg { border-color: var(--p-olive); box-shadow: 0 0 0 2px var(--p-olive-soft); }
+.sel.ta { min-height: 58px; align-items: flex-start; color: var(--p-dim); }
+.hint { color: var(--p-dim); font-size: 12px; margin: 0 0 12px; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 0 0 6px; }
+.facts dt { font-size: 12px; font-weight: 600; color: var(--p-dim); }
+.facts dd { margin: 0; font-weight: 600; }
+/* LeagueTime .facts: a 6.5rem label column, 12px secondary labels */
+.rfacts { display: grid; grid-template-columns: 104px 1fr; gap: 8px 12px; margin: 0 0 4px; }
+.rfacts dt { color: var(--p-ink2); font-size: 12px; font-weight: 600; padding-top: 2px; }
+.rfacts dd { margin: 0; }
+/* RepKit .formError: 12px, danger */
+.err { color: var(--p-red); font-size: 12px; line-height: 1.45; margin: 0 0 14px; }
+.wl { display: flex; gap: 7px; align-items: flex-start; font-size: 12px; line-height: 1.45; margin: -5px 0 12px; }
+.wl svg { width: 14px; height: 14px; flex: none; margin-top: 1px; }
+.wl.refuse { color: var(--p-red); }
+.wl.refuse b { color: var(--p-red); }
+/* RecordAction / RecordDelete: borderless text doors, one under another, ending the body */
+.rdoors { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 16px; }
+.ra { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; font: 600 14px/1 var(--p-sans); color: var(--p-ink); }
+.ra svg { width: 13px; height: 13px; color: var(--p-ink2); }
+.ra.del { color: var(--p-red); }
+/* ClubKit .link: olive, 650, underlined, text only */
+.lk { color: var(--p-olive); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+/* NEW: the open times (the RepKit table OpenGameSlotsWindow ships, with a pick column) */
+.ot { margin: 2px 0 14px; }
+.othd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 6px; }
+.othd .t { font-weight: 650; font-size: 14px; }
+.othd .c { font-size: 12px; color: var(--p-dim); }
+.door { display: inline-block; color: var(--p-olive); font-weight: 650; font-size: 14px; margin: -2px 0 14px; text-decoration: underline; text-underline-offset: 2px; }
+.tw { border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); overflow: hidden; }
+table.kt { width: 100%; border-collapse: collapse; font-size: 14px; }
+.kt th { text-align: left; font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); padding: 8px 16px; border-bottom: 1px solid var(--p-line2); white-space: nowrap; }
+.kt td { padding: 7px 16px; border-bottom: 1px solid var(--p-line); white-space: nowrap; vertical-align: top; }
+.kt th:first-child, .kt td:first-child { width: 44px; padding-left: 16px; padding-right: 0; }
+.kt td.wrap { white-space: normal; }
+.kt tr:last-child td { border-bottom: 0; }
+.kt tr.on td { background: var(--p-olive-soft); }
+.kt .amb { color: var(--p-amber); font-weight: 650; }
+.kt .dash { color: var(--p-dim); }
+.kt .sub { display: block; font-size: 12px; color: var(--p-dim); }
+.rdi { width: 18px; height: 18px; margin: 0; vertical-align: -4px; accent-color: var(--p-olive); pointer-events: none; }
+.more { display: inline-block; margin-top: 8px; color: var(--p-olive); font-weight: 650; font-size: 14px; text-decoration: underline; text-underline-offset: 2px; }
+/* Practice time's empty state: a plain line, its door under it */
+.otmsg { display: grid; gap: 8px; font-size: 14px; margin: 0 0 14px; }
+/* a failed read: ck.notice ck.noticeBad */
+.otmsg.bad { border: 1px solid rgba(176, 58, 34, 0.35); background: rgba(176, 58, 34, 0.06); border-radius: 8px; padding: 10px 13px; gap: 4px; }
+.notice { border: 1px solid rgba(131, 80, 6, 0.30); background: rgba(131, 80, 6, 0.08); border-radius: 8px; padding: 10px 13px; font-size: 14px; display: grid; gap: 3px; }
+.newbox { outline: 2px solid var(--new); outline-offset: 3px; border-radius: 8px; }
+.ruler { font: 600 10.5px/1 var(--doc-mono); color: var(--gone); letter-spacing: 0.05em; text-transform: uppercase; }
+/* phone (a form fills the phone: 844px, the body scrolls; a record's ✓ is in its head) */
+.phw { width: 390px; height: 844px; background: var(--p-card); border: 1px solid var(--p-line2); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; font: 14px/1.45 var(--p-sans); color: var(--p-ink); }
+.phd { display: flex; gap: 4px; align-items: flex-start; padding: 12px 10px 10px 16px; border-bottom: 1px solid var(--p-line); }
+.phd h4 { margin: 0; font: 700 17px/1.25 var(--p-sans); }
+.phd .sp { flex: 1; }
+.phd .hb { width: 44px; height: 44px; }
+.phd .bk { margin-left: -10px; font-size: 20px; color: var(--p-ink2); }
+.phb { flex: 1; overflow: auto; padding: 14px 20px; }
+.phb .pair, .phb .wrow, .phb .g3 { grid-template-columns: 1fr; }
+.phb .sel { min-height: 44px; }
+.phb .door, .phb .more { min-height: 44px; display: flex; align-items: center; margin-block: 0; }
+.prs { border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.pr { display: grid; grid-template-columns: 24px 1fr; gap: 1px 10px; padding: 10px 12px; border-top: 1px solid var(--p-line); min-height: 56px; align-content: center; }
+.pr:first-child { border-top: 0; }
+.pr .rdi { grid-row: span 3; margin-top: 2px; }
+.pr.on { background: var(--p-olive-soft); }
+.pr .a { font-weight: 650; }
+.pr .b { font-size: 14px; color: var(--p-ink2); }
+.pr .s { font-size: 12px; color: var(--p-dim); }
+.pr .b.amb { color: var(--p-amber); font-weight: 650; }
+/* asks */
+.asks { display: grid; gap: 12px; max-width: 1000px; }
+.ask { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.ask h3 { margin: 0; font-size: 16px; }
+.ask p { margin: 0; color: var(--muted); }
+.ask p b { color: var(--fg); font-weight: 600; }
+.ask label { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.ask label input { margin-top: 4px; flex: none; accent-color: var(--accent); }
+.ask label b { font-weight: 600; }
+.ask .rc { font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--new); margin-left: 6px; }
+.ask .see { justify-self: start; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 6px; padding: 5px 10px; font: 600 12.5px var(--doc-font); cursor: pointer; }
+.ask textarea { width: 100%; min-height: 52px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--doc-font); padding: 8px 10px; resize: vertical; }
+.copyrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+#out { width: 100%; min-height: 150px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+dialog { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--fg); max-width: 560px; padding: 18px 20px; }
+dialog::backdrop { background: rgba(10, 15, 20, 0.45); }
+dialog h3 { margin: 0 0 6px; font-size: 17px; }
+dialog p { margin: 0 0 10px; color: var(--muted); }
+dialog .close { margin-top: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 8px; padding: 7px 14px; font: 600 13px var(--doc-font); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" d="m5.7 5.7 12.6 12.6"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
+</svg>
+
+<div class="doc">
+  <header class="dochead">
+    <span class="eyebrow">Scheduling, end to end · Stage 5 · Moving a game · drawings for ruling</span>
+    <h1>Moving a game, or dating a postponed one, lists the division’s open times</h1>
+    <p>Ruling 8 and screen G of the walk are the starting point. Screen G drew a window that does not ship (its own title, a line naming the game, a footer with Save). The window that ships is the game’s record turned into its form, with the ✓ in its head, so every window here is drawn from that one and screen G’s title, line and footer are left out (tab 1, note 3). The data is the walk season’s U10 (four teams, Thursdays at Generate Walk Park, two diamonds, 90-minute slots), and every list is worked out from it by the shipped rule for an open slot. Nothing is built. Every new sentence is a placeholder until /marketing reads it.</p>
+  </header>
+
+  <nav class="stabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-tab="date" aria-selected="true">1 · Dating a postponed game</button>
+    <button type="button" role="tab" data-tab="move" aria-selected="false">2 · Moving a game that is on</button>
+    <button type="button" role="tab" data-tab="rows" aria-selected="false">3 · What a row says</button>
+    <button type="button" role="tab" data-tab="tall" aria-selected="false">4 · How tall it gets</button>
+    <button type="button" role="tab" data-tab="none" aria-selected="false">5 · Nothing to list</button>
+    <button type="button" role="tab" data-tab="refuse" aria-selected="false">6 · The refusal and the dead ends</button>
+    <button type="button" role="tab" data-tab="phone" aria-selected="false">7 · On a phone</button>
+    <button type="button" role="tab" data-tab="asks" aria-selected="false">8 · Asks</button>
+  </nav>
+
+  <!-- 1 · DATING A POSTPONED GAME -->
+  <section data-panel="date">
+    <div class="viewrow"><div class="vgroup"><span>View</span><div class="seg" data-grp="v1"><button type="button" aria-pressed="true" data-val="all">Before and after</button><button type="button" aria-pressed="false" data-val="after">Only the new window</button></div></div></div>
+    <p class="lede"><b>Elks vs Wolves</b> was set for Thu, Jul 15 at 6:00 p.m. on Diamond 2 and was postponed. The admin opens it and presses <b>Give it a new date</b>. U10 has 32 slots on its eight Thursdays; the four games that are on hold four of them, so 28 are open, and 27 are listed (tab 3 says why one is left off).</p>
+    <div class="stage">
+      <div class="row2">
+        <div data-in="v1" data-on="all"><div class="lbl before">Before · the new-date form as it ships<button type="button" class="pin gone" data-goto="d1">1</button></div><div class="fscroll" data-w="dateBefore"></div></div>
+        <div><div class="lbl after">After · the open times under Where<button type="button" class="pin" data-goto="d2">2</button><button type="button" class="pin same" data-goto="d3">3</button><button type="button" class="pin" data-goto="d4">4</button></div><div class="fscroll" data-w="dateAfter"></div></div>
+        <div><div class="lbl after">After · the admin picked Thu, Jul 29<button type="button" class="pin" data-goto="d5">5</button></div><div class="fscroll" data-w="datePicked"></div></div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt gone" id="d1"><span class="nn">1</span><b>Today the fields hold the old date</b><span class="tag">Today</span><span class="tx">The form opens on the date the game was postponed from. The admin types a new date, time and place from memory and presses ✓. For a league admin, a time that is not one of U10’s game slots is refused after the press. This is finding G14.</span></button>
+        <button type="button" class="nt new" id="d2"><span class="nn">2</span><b>Open times for U10, under Where</b><span class="tag">New · ruling 8</span><span class="tx">The division’s game slots that have not started and that no game holds. Rows where both teams are free come first, then by date. One row is one slot, with Date, Time and Where in their own columns. The fourth, That day, says in amber when a team already plays that day, and is a dash when both are free. When every row is at one park, the park is named once above the table and Where holds only the diamond. The first five rows show, then “Show all 27”. The row that matches the fields is marked, and here that is the game’s old time, which is still free. A postponed game stops holding its slot, so its old time is listed like any other.</span></button>
+        <button type="button" class="nt same" id="d3"><span class="nn">3</span><b>The shipped window, not screen G’s</b><span class="tag">Unchanged</span><span class="tx">Screen G drew the title “Give it a new date”, a line “Rays vs Mets, postponed from Tue, Jun 15.” and a footer with Cancel and Save. The window that ships has the two teams as its title, “U10 · a game” above it, and the ✓ in its head, and this drawing keeps that. The record already says “Was Thu, Jul 15…” before the button is pressed. Nothing about saving changes: the ✓ still waits for the booking check, and still puts the game back on.</span></button>
+        <button type="button" class="nt new" id="d4"><span class="nn">4</span><b>A typed time still works</b><span class="tag">Unchanged rule</span><span class="tx">The fields stay editable. An owner or admin can still type any date, time and place. A league admin can type one too, and the placing rule answers as it does today (tab 6).</span></button>
+        <button type="button" class="nt new" id="d5"><span class="nn">5</span><b>Picking a row fills four fields</b><span class="tag">New · settled by screen G</span><span class="tx">Date, Time, End time, and Venue with Diamond change together (outlined here to show which). The row is marked. Nothing is saved until the ✓. The booking check runs on the new time as it does when the fields are typed, so the ✓ waits a moment while it checks.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · MOVING A GAME THAT IS ON -->
+  <section data-panel="move" hidden>
+    <div class="viewrow">
+      <div class="vgroup"><span>Ask 1</span><div class="seg" data-grp="a1"><button type="button" aria-pressed="true" data-val="A">A · Recommended</button><button type="button" aria-pressed="false" data-val="B">B</button><button type="button" aria-pressed="false" data-val="C">C</button></div></div>
+      <div class="vgroup"><span>Division</span><div class="seg" data-grp="pub"><button type="button" aria-pressed="true" data-val="draft">Draft</button><button type="button" aria-pressed="false" data-val="pub">Published</button></div></div>
+    </div>
+    <p class="lede"><b>Lynx vs Elks</b> is on, Thu, Jul 22 at 6:00 p.m. on Diamond 2. The pencil turns the record into the same form, and that form is also how a score or a note is entered. Ask 1 is about when the list shows here. <b>A</b>: a door under Where opens it. <b>B</b>: it is always open. <b>C</b>: the record gets a new door, <b>Move this game</b>, which opens the form with the list open, and the pencil’s form has no list.</p>
+    <div class="stage">
+      <div class="row2">
+        <div><div class="lbl before">Before · the pencil’s form as it ships<button type="button" class="pin gone" data-goto="m1">1</button></div><div class="fscroll" data-w="moveBefore"></div></div>
+        <div><div class="lbl after">After · the form, per ask 1<button type="button" class="pin" data-goto="m2">2</button><button type="button" class="pin" data-goto="m3">3</button></div><div class="fscroll" data-w="moveAfter"></div></div>
+      </div>
+      <div data-in="a1" data-on="A"><div class="lbl after">A · after pressing the door<button type="button" class="pin" data-goto="m2">2</button></div><div class="fscroll" data-w="moveOpened"></div></div>
+      <div data-in="a1" data-on="C"><div class="lbl after">C · the record, with its new door<button type="button" class="pin" data-goto="m4">4</button></div><div class="fscroll" data-w="moveRecord"></div></div>
+      <div class="notes">
+        <button type="button" class="nt gone" id="m1"><span class="nn">1</span><b>One form for every change</b><span class="tag">Today</span><span class="tx">The pencil opens Home, Away, Date, Time, End time, Where and Notes, and the two scores once the game has started. A move, a note and a score all go through this one form. On a published division Home and Away are facts and the line says families hear when changes are sent.</span></button>
+        <button type="button" class="nt new" id="m2"><span class="nn">2</span><b>A · a door under Where</b><span class="tag">New · ask 1 recommended</span><span class="tx">“See U10’s open times” sits under the Diamond field and opens the list in place. It opens by itself when a league admin’s save is refused (tab 6). The form is no longer when the admin is only writing a note or a score. The new-date form on tab 1 opens with the list already showing, because choosing a date is the reason it was opened.</span></button>
+        <button type="button" class="nt new" id="m3"><span class="nn">3</span><b>The rows for a game that is on</b><span class="tag">New</span><span class="tx">The game’s own slot is left off, because it is where the game already is. The slot Wolves vs Bears left free when it was cancelled is listed (Jul 22, 6:00 p.m., Diamond 1). Draft and Published make the same list. Only the line at the top and the Home and Away facts differ, as they do today.</span></button>
+        <button type="button" class="nt new" id="m4"><span class="nn">4</span><b>C · Move this game, beside Postpone</b><span class="tag">New · ask 1 option C</span><span class="tx">The move gets its own door, named for what it does, and it opens the form with the list showing. The pencil’s form stays as it ships. The cost is that the date can be changed in two places, and the pencil has no list when the admin uses it to move the game anyway.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · WHAT A ROW SAYS -->
+  <section data-panel="rows" hidden>
+    <div class="viewrow"><div class="vgroup"><span>Ask 3a · a team in another game at that time</span><div class="seg" data-grp="a3a"><button type="button" aria-pressed="true" data-val="A">A · Recommended</button><button type="button" aria-pressed="false" data-val="B">B</button></div></div></div>
+    <p class="lede">Elks vs Wolves again, after <b>Show all 27</b>. On U10’s data, every row where a team plays that day is at the bottom, because 23 rows have both teams free. Screen G settles that a team playing twice that day is said in amber and the row can still be picked. Drawing it turned up a case screen G did not draw: Jul 22 at 6:00 p.m. on Diamond 1, when Elks is already playing on Diamond 2 <b>at the same time</b>. Ask 3a is about that row.</p>
+    <div class="stage">
+      <div class="row2">
+        <div><div class="lbl after">After · Show all, scrolled to the end of the list<button type="button" class="pin" data-goto="r1">1</button><button type="button" class="pin" data-goto="r2">2</button><button type="button" class="pin" data-goto="r3">3</button></div><div class="fscroll" data-w="rowsAll"></div></div>
+        <div><div class="lbl after">Both sides of one field open at one time, per ask 3b<button type="button" class="pin" data-goto="r4">4</button></div>
+          <div class="viewrow" style="padding-top:0"><div class="vgroup"><span>Ask 3b</span><div class="seg" data-grp="a3b"><button type="button" aria-pressed="true" data-val="A">A · Recommended</button><button type="button" aria-pressed="false" data-val="B">B</button></div></div></div>
+          <div class="fscroll" data-w="sides"></div>
+          <p class="cap">A park the walk season does not have, drawn from the sides-of-a-field fixture: Riverside Park’s Field 1 is split into side A and side B, each a slot of its own.</p></div>
+      </div>
+      <div><div class="lbl after">A time booked by hand, per ask 3c<button type="button" class="pin" data-goto="r5">5</button></div>
+        <div class="viewrow" style="padding-top:0"><div class="vgroup"><span>Ask 3c</span><div class="seg" data-grp="a3c"><button type="button" aria-pressed="true" data-val="A">A · Recommended</button><button type="button" aria-pressed="false" data-val="B">B</button></div></div></div>
+        <div class="fscroll" data-w="byhand"></div></div>
+      <div class="notes">
+        <button type="button" class="nt new" id="r1"><span class="nn">1</span><b>One team plays that day</b><span class="tag">New · settled by screen G</span><span class="tx">“Elks plays at 6:00 p.m.” in That day, in amber. A team name is the singular subject, as in Generate games’ “Cubs plays twice on…”. The row can be picked; the save adds no new refusal.</span></button>
+        <button type="button" class="nt new" id="r2"><span class="nn">2</span><b>Both teams play that day</b><span class="tag">New · settled by screen G</span><span class="tx">“Both play that day,” in amber. Rows go both teams free first, then one team playing, then both, each group by date. Ruling 8 says only “both teams free first”, so the order after that is this drawing’s choice.</span></button>
+        <button type="button" class="nt new" id="r3"><span class="nn">3</span><b>The same time as another game of theirs</b><span class="tag">New · ask 3a</span><span class="tx">Elks cannot play two games at once. No check stops it today: the booking check looks at the diamond, not the team, so the save would go through. A leaves the row off the list (27 rows). B lists it last, in amber, “Elks plays at this time” (28 rows). Either way a typed time is not refused.</span></button>
+        <button type="button" class="nt new" id="r4"><span class="nn">4</span><b>Two sides at one time</b><span class="tag">New · ask 3b</span><span class="tx">The form sends no side, and the save picks it: the game’s own side if that is free, or else the first free side (your ruling of November 27, “the side follows the time”). A, one row for the field, “Field 1, side A or B”: the save picks, and the record then names the side. B, a row for each side: the form would have to send the side, which changes what the save accepts, and side B could still end up as A if the save’s rule is left alone.</span></button>
+        <button type="button" class="nt new" id="r5"><span class="nn">5</span><b>A slot a practice sits on</b><span class="tag">New · ask 3c</span><span class="tx">A game slot is “open” when no game holds it. A house league practice put on that diamond at that time by hand does not count. Pick that row and the line under Where refuses it in red (“League bookings can’t share a diamond”), and the ✓ waits. The same rule also counts that slot in the Open game slots figure, and Generate the rest can try to use it. A leaves such a slot off all three, so they agree. B keeps the rule as it is and lets the line say so.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · HOW TALL IT GETS -->
+  <section data-panel="tall" hidden>
+    <p class="lede">Bears vs Elks, Thu, Jul 8 at 6:00 p.m., opened with the pencil the next morning: the game has started, so the form asks for both scores. The window is drawn 760 pixels tall, about as much as a laptop leaves for it. Past that height the body scrolls under the head.</p>
+    <div class="stage">
+      <div class="row2">
+        <div><div class="lbl after">Ask 1 A · the door, closed<button type="button" class="pin" data-goto="t1">1</button></div><div data-w="tallA"></div></div>
+        <div><div class="lbl after">Ask 1 B · the list always open<button type="button" class="pin" data-goto="t2">2</button></div><div data-w="tallB"></div></div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt new" id="t1"><span class="nn">1</span><b>A score comes first</b><span class="tag">Ask 1 A</span><span class="tx">The scores and Notes stay in view with no scrolling. The list is one line until it is wanted.</span></button>
+        <button type="button" class="nt new" id="t2"><span class="nn">2</span><b>The list pushes the scores down</b><span class="tag">Ask 1 B</span><span class="tx">With the list always open, an admin entering a score scrolls past seven rows of open times to reach the score fields. After Show all, the body holds 27 rows. The list grows the body, and the body scrolls; the list never gets a scroll of its own inside the window.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · NOTHING TO LIST -->
+  <section data-panel="none" hidden>
+    <p class="lede">Only the part under Where is drawn: the rest of the form is as on tab 1. The words follow Practice time’s shipped empty state (“U12 has no practice time yet.” and “Give it some of house league’s time.”) and its door “+ Give U12 more time”. A league admin and an owner read different lines, because only the league admin is held to the division’s game time.</p>
+    <div class="stage">
+      <div class="row2" data-w="nones"></div>
+      <div class="finding"><b>Found while drawing, and wider than this window.</b> When the season’s game slots cannot be read, the schedule’s read gives back an empty list and nothing says it failed. The page cannot tell “no game time” from “could not read it”. Today that makes the Open game slots figure read 0 with no door, and Generate the rest drop out of Tools without a word. The form must not say “U10 has no open game time” on a failed read (specimen 5), and the fix that gives the form its answer can give the figure and Tools the same one (ask 5).</div>
+      <div class="notes">
+        <button type="button" class="nt new" id="e1"><span class="nn">1</span><b>No open time, a league admin</b><span class="tag">New</span><span class="tx">Every slot is held. The door opens House league’s time on U10, where a league admin gives the division more of house league’s time. A typed time would be refused, so the line does not offer one.</span></button>
+        <button type="button" class="nt new" id="e2"><span class="nn">2</span><b>No open time, an owner or admin</b><span class="tag">New</span><span class="tx">The same, plus one sentence: they can type any date, time and place, because the placing rule does not hold them to game time.</span></button>
+        <button type="button" class="nt new" id="e3"><span class="nn">3</span><b>A division never given game time</b><span class="tag">New</span><span class="tx">Practice time’s words, for games. On a plan without the club’s schedule there is no game time at all, so the form shows no list and no line, as today.</span></button>
+        <button type="button" class="nt new" id="e4"><span class="nn">4</span><b>Every open time is gone, mid-season</b><span class="tag">New</span><span class="tx">The slots left are in the past. Same as 1 and 2; “open” counts only slots that have not started.</span></button>
+        <button type="button" class="nt new" id="e5"><span class="nn">5</span><b>The open times could not be read</b><span class="tag">New</span><span class="tx">Said as a read that failed, with Try again. The ✓ still works: the save checks the time on the server either way.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · THE REFUSAL AND THE DEAD ENDS -->
+  <section data-panel="refuse" hidden>
+    <div class="viewrow"><div class="vgroup"><span>Ask 4</span><div class="seg" data-grp="a4"><button type="button" aria-pressed="true" data-val="A">A · Recommended</button><button type="button" aria-pressed="false" data-val="B">B</button></div></div></div>
+    <p class="lede">A league admin (the club’s plan has the club’s schedule) types Tue, Jul 27 at 6:00 p.m. on Diamond 1 for Elks vs Wolves. Tuesday is U12’s game time, not U10’s, and the save refuses it. Today’s refusal is the shipped sentence at the top of the form, after the press. Below it are two other doors that end at the same sentence, or at a record with no form. <b>Done when</b> the refusal can be answered from the same window.</p>
+    <div class="stage">
+      <div class="row2">
+        <div><div class="lbl before">Before · the refusal as it ships<button type="button" class="pin gone" data-goto="f1">1</button></div><div class="fscroll" data-w="refBefore"></div></div>
+        <div><div class="lbl after">After · the refusal with the list beside it<button type="button" class="pin" data-goto="f2">2</button></div><div class="fscroll" data-w="refAfter"></div></div>
+      </div>
+      <div class="row2">
+        <div><div class="lbl before">Before · Put it back on, refused<button type="button" class="pin gone" data-goto="f3">3</button></div><div class="fscroll" data-w="backBefore"></div></div>
+        <div><div class="lbl after">After · per ask 4<button type="button" class="pin" data-goto="f4">4</button></div><div class="fscroll" data-w="backAfter"></div></div>
+      </div>
+      <div class="row2">
+        <div><div class="lbl before">Before · Schedule health’s “Give it a new date” on a game that is on<button type="button" class="pin gone" data-goto="f5">5</button></div><div class="fscroll" data-w="hBefore"></div></div>
+        <div><div class="lbl after">After · per ask 4<button type="button" class="pin" data-goto="f6">6</button></div><div class="fscroll" data-w="hAfter"></div></div>
+      </div>
+      <div><div class="lbl after">Add game, per ask 2 (recommended: the same door)<button type="button" class="pin" data-goto="f7">7</button></div><div class="fscroll" data-w="add"></div></div>
+      <div class="notes">
+        <button type="button" class="nt gone" id="f1"><span class="nn">1</span><b>“Pick one of its open times”, with none in sight</b><span class="tag">Today · G14</span><span class="tx">“That’s outside U10’s game time. Pick one of its open times, or give it more in House league’s time.” The sentence is right; the window has nothing to pick from. Only a league admin meets it, and only on a plan with the club’s schedule. The live line under Where does not warn before the press.</span></button>
+        <button type="button" class="nt new" id="f2"><span class="nn">2</span><b>The list opens with the refusal</b><span class="tag">New</span><span class="tx">The refusal stays where every error in this window is said. The list under Where opens by itself, behind the door of ask 1 A. A row picked clears the refusal, as typing does today. The words “Pick one of its open times” can then point at the list below; /marketing will settle the sentence.</span></button>
+        <button type="button" class="nt gone" id="f3"><span class="nn">3</span><b>Put it back on can be refused, and the record has no form</b><span class="tag">Today</span><span class="tx">Putting Wolves vs Bears back on places it again. If its old time is no longer on U10’s game time, a league admin gets the same refusal, said on the record. If another game took its old slot, the booking check refuses it by name. A cancelled game has no pencil and no new-date form, so neither can be answered here.</span></button>
+        <button type="button" class="nt new" id="f4"><span class="nn">4</span><b>A · the refusal opens the new-date form</b><span class="tag">New · ask 4</span><span class="tx">The same form as tab 1, opened by the refusal, with the list open and the refusal at its top. The ✓ puts the game back on at the time picked. B leaves Put it back on as it is: the admin postpones nothing, and has to cancel and add a new game instead.</span></button>
+        <button type="button" class="nt gone" id="f5"><span class="nn">5</span><b>The button says one thing and opens another</b><span class="tag">Today</span><span class="tx">Two Schedule health lines offer “Give it a new date”: “Lynx vs Elks, Thu, Jul 22, 6:00 p.m. · Diamond 2: the club’s permit no longer holds the park that day.” and “Lynx vs Elks still needs a date.” Both games are on, not postponed, and the window opens a new-date form only for a postponed game. So both land on the read record and the admin has to find the pencil.</span></button>
+        <button type="button" class="nt new" id="f6"><span class="nn">6</span><b>A · they land on the form with the list open</b><span class="tag">New · ask 4</span><span class="tx">For a game that is on, the button opens the pencil’s form with the list already showing. For the permit line, its quiet line under Where says why the time is wrong. B keeps today’s landing on the record.</span></button>
+        <button type="button" class="nt new" id="f7"><span class="nn">7</span><b>Add game gets the same door</b><span class="tag">New · ask 2</span><span class="tx">Add game meets the same refusal, so leaving it out would leave one dead end. Ruling 8 names moving and dating only, so this is an ask. The rows read Home and Away as they are picked, so changing a team changes what each row says.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · ON A PHONE -->
+  <section data-panel="phone" hidden>
+    <p class="lede">On a phone the window fills the screen, as it does today, with the ✓ in its head at 44 pixels. Each open time is one row: the day and time, then the diamond, then, only when a team plays that day, the amber line. Every row is at least 56 pixels tall, so each is easy to tap. <b>Open this page on your phone to judge it at true size.</b></p>
+    <div class="stage">
+      <div class="row2">
+        <div><div class="lbl after">Dating Elks vs Wolves, scrolled to the list<button type="button" class="pin" data-goto="p1">1</button></div><div data-w="phone"></div></div>
+        <div><div class="lbl after">After Show all, at the end of the list<button type="button" class="pin" data-goto="p2">2</button></div><div data-w="phoneEnd"></div></div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt new" id="p1"><span class="nn">1</span><b>A row is three lines</b><span class="tag">New</span><span class="tx">There is no room for four columns, so each fact gets its own line, the way By team’s phone rows put figures on rows. A row where both teams are free has no third line; “Its time before” is a quiet line of its own. The park is named once above the rows, as on a computer. Venue and Diamond stack, as they do on a phone today.</span></button>
+        <button type="button" class="nt new" id="p2"><span class="nn">2</span><b>Amber reads the same</b><span class="tag">New</span><span class="tx">The third line is amber where it is amber on a computer. The page scrolls; the head with its ✓ stays put.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · ASKS -->
+  <section data-panel="asks" hidden>
+    <p class="lede">Five asks. The first four are the ones the build prompt named. The fifth came up while drawing tab 5. Ruling 8, and what screen G settles (a row fills the four fields; a team that plays that day is amber and can still be picked; other times can still be typed where the placing rule allows), are not asked again. Pick one option for each, add a note if you want, then copy your answers back.</p>
+    <div class="asks">
+      <div class="ask" data-ask="1"><h3>1 · When the list shows</h3><p>Tabs 2 and 4. The pencil’s form is also how a score or a note is entered.</p>
+        <label><input type="radio" name="q1" id="q1a" value="A"><span><b>A.</b> Open in the new-date form. In the pencil’s form, behind a door under Where, “See U10’s open times”, which opens by itself on a refusal.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q1" id="q1b" value="B"><span><b>B.</b> Open in every game form.</span></label>
+        <label><input type="radio" name="q1" id="q1c" value="C"><span><b>C.</b> A new door on the record, “Move this game”, opens the form with the list. The pencil’s form has no list.</span></label>
+        <button type="button" class="see" data-see="move">See tab 2</button><textarea id="n1" aria-label="Notes on ask 1"></textarea></div>
+      <div class="ask" data-ask="2"><h3>2 · Add game</h3><p>Tab 6, specimen 7. Ruling 8 names moving and dating. Add game can be refused with the same sentence.</p>
+        <label><input type="radio" name="q2" id="q2a" value="A"><span><b>A.</b> Add game gets the same door as the pencil’s form, and the rows read the teams as they are picked.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q2" id="q2b" value="B"><span><b>B.</b> No list in Add game. A league admin who is refused there closes it and uses Generate the rest, or House league’s time.</span></label>
+        <button type="button" class="see" data-see="refuse">See tab 6</button><textarea id="n2" aria-label="Notes on ask 2"></textarea></div>
+      <div class="ask" data-ask="3"><h3>3 · Which times are listed</h3><p>Tab 3. Three cases screen G did not draw.</p>
+        <p><b>3a, a team in another game at that very time.</b></p>
+        <label><input type="radio" name="q3a" id="q3aa" value="A"><span><b>A.</b> Leave the row off. A typed time is still not refused.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q3a" id="q3ab" value="B"><span><b>B.</b> List it last, in amber, “Elks plays at this time”.</span></label>
+        <p><b>3b, both sides of one field open at one time.</b></p>
+        <label><input type="radio" name="q3b" id="q3ba" value="A"><span><b>A.</b> One row, “Field 1, side A or B”. The save picks the side, as you ruled on November 27, and the record names it.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q3b" id="q3bb" value="B"><span><b>B.</b> A row for each side, and the form sends the side picked. The save has to accept a side, which changes the rule you ruled.</span></label>
+        <p><b>3c, a game slot a house league practice sits on by hand.</b></p>
+        <label><input type="radio" name="q3c" id="q3ca" value="A"><span><b>A.</b> It is not open. Leave it off the list, the Open game slots figure and Generate the rest, so all three agree with what the save allows.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q3c" id="q3cb" value="B"><span><b>B.</b> List it as today’s rule does. Picking it shows the red line under Where and the ✓ waits.</span></label>
+        <button type="button" class="see" data-see="rows">See tab 3</button><textarea id="n3" aria-label="Notes on ask 3"></textarea></div>
+      <div class="ask" data-ask="4"><h3>4 · The two dead ends</h3><p>Tab 6, specimens 3 to 6.</p>
+        <label><input type="radio" name="q4" id="q4a" value="A"><span><b>A.</b> Both land on the form with the list. Put it back on, when refused, opens the new-date form with the refusal. Schedule health’s “Give it a new date” on a game that is on opens the pencil’s form with the list showing.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q4" id="q4b" value="B"><span><b>B.</b> Leave both as they are. This stage covers the game’s form only.</span></label>
+        <button type="button" class="see" data-see="refuse">See tab 6</button><textarea id="n4" aria-label="Notes on ask 4"></textarea></div>
+      <div class="ask" data-ask="5"><h3>5 · A failed read of the slots</h3><p>Tab 5, the finding. Today it reads as “no game time” everywhere.</p>
+        <label><input type="radio" name="q5" id="q5a" value="A"><span><b>A.</b> The read says when it failed. The form says so (specimen 5), the Open game slots figure shows a dash with “Couldn’t be read”, and Generate the rest stays in Tools and says why it can’t run.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q5" id="q5b" value="B"><span><b>B.</b> Only the form says so. The figure and Tools stay as they are.</span></label>
+        <button type="button" class="see" data-see="none">See tab 5</button><textarea id="n5" aria-label="Notes on ask 5"></textarea></div>
+      <div class="ask"><h3>Anything else</h3><textarea id="n6" aria-label="Other notes"></textarea></div>
+      <div class="ask"><h3>Not on the screen, and carried in</h3><p>One database change rides with this stage, and nobody sees it: a game moved by hand will take the division’s schedule lock, so it can’t land on the same slot as Generate the rest at the same moment. The database review settles it before it is built, and it is applied to the development database only on your word. Nothing else that changes a game’s date is touched (Generate the rest, Changes to send’s Undo, Close a place, the club’s send), and who may move a game, what is refused and when families are told stay as they are. The in-season trust plan has nothing that lists open times, so it doesn’t overlap.</p></div>
+      <div class="ask"><h3>About these drawings</h3><p id="designnote">Drawn from the controls that ship: the game’s record and its form (the ✓ in the head, Venue and Diamond on one row, the hint line, the score pair), the kit’s table, Practice time’s empty words and door, and the shipped refusal sentence. Every list is worked out from the walk season by the shipped open-slot rule. The /design check ran before this page reached you, and it changed these. The open times are drawn from the table Open game slots already ships, with its cell padding and a native pick column. The selected row has the kit’s olive tint. The column heading is Where, as in Open game slots. The doors (“See U10’s open times”, “Show all 27” and “Show fewer”) are the underlined text links this window already uses for “See the permit”, with no arrow. The empty states are Practice time’s: a plain line with its link under it, and no box. A failed read is the red notice Practice time uses. The refusal and the form’s labels use the kit’s 12-pixel size and its red. The record’s doors are the shipped text doors, one under another. The phone head has ← on the left and the ✓ on the right, with no ×, and Date, Time and End time stack, as they do today. The ✓ is drawn at full strength. Two choices it recommended are drawn and not asked. A dash replaces “Both teams free”, as you ruled for the Venue library’s table (“a dash for none”): “Both teams free” would fill 23 of 27 rows and hide the four that matter. The window stays at 640 pixels with short words (“Elks plays at 6:00 p.m.”, “Both play that day”, heading “That day”), and /marketing will settle those words.</p></div>
+      <div class="copyrow"><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" style="color:var(--muted)"></span></div>
+      <textarea id="out" readonly aria-label="Your answers, to paste back" hidden></textarea>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgB"></p><button type="button" class="close" id="dlgC">Close</button></dialog>
+
+<script>
+(function () {
+  /* ── The walk season's U10: Thursdays Jul 8 to Aug 26, 2027, 6:00 and 7:30 p.m., Diamond 1 and 2 (32 slots). ── */
+  var DAYS = ["Jul 8", "Jul 15", "Jul 22", "Jul 29", "Aug 5", "Aug 12", "Aug 19", "Aug 26"];
+  var TIMES = [["6:00", "7:30 p.m."], ["7:30", "9:00 p.m."]];
+  var SLOTS = [];
+  DAYS.forEach(function (d, di) { TIMES.forEach(function (t, ti) { [1, 2].forEach(function (f) { SLOTS.push({ di: di, ti: ti, f: f }); }); }); });
+  /* the six games the seed writes; a cancelled or postponed game holds no slot */
+  var GAMES = [
+    { id: "g1", di: 0, ti: 0, f: 1, h: "Bears", a: "Elks", st: "on" }, { id: "g2", di: 0, ti: 0, f: 2, h: "Lynx", a: "Wolves", st: "on" },
+    { id: "g3", di: 1, ti: 0, f: 1, h: "Bears", a: "Lynx", st: "on" }, { id: "g4", di: 1, ti: 0, f: 2, h: "Elks", a: "Wolves", st: "postponed" },
+    { id: "g5", di: 2, ti: 0, f: 1, h: "Wolves", a: "Bears", st: "cancelled" }, { id: "g6", di: 2, ti: 0, f: 2, h: "Lynx", a: "Elks", st: "on" }
+  ];
+  var CLOCK = ["6:00 p.m.", "7:30 p.m."];
+  function live(g) { return g.st === "on"; }
+  /* The rows for a game: open slots (no live game holds them; the game's own slot when it is on is where it is), each
+     said by what its two teams have that day. Order: both free, one plays, both play, same time; each by date. */
+  function rowsFor(game, sameTime) {
+    var others = GAMES.filter(function (g) { return live(g) && g.id !== game.id; });
+    var out = [];
+    SLOTS.forEach(function (s) {
+      if (others.some(function (g) { return g.di === s.di && g.ti === s.ti && g.f === s.f; })) return;
+      if (game.st === "on" && game.di === s.di && game.ti === s.ti && game.f === s.f) return;
+      var that = others.filter(function (g) { return g.di === s.di; });
+      var plays = function (t) { return that.filter(function (g) { return g.h === t || g.a === t; }); };
+      var hp = plays(game.h), ap = plays(game.a);
+      var at = function (list) { return list.some(function (g) { return g.ti === s.ti; }); };
+      var r = { di: s.di, ti: s.ti, f: s.f, old: game.st === "postponed" && game.di === s.di && game.ti === s.ti && game.f === s.f };
+      if (at(hp) || at(ap)) { r.k = 3; r.say = (at(hp) ? game.h : game.a) + " plays at this time"; }
+      else if (hp.length && ap.length) { r.k = 2; r.say = "Both play that day"; }
+      else if (hp.length || ap.length) { var t = hp.length ? game.h : game.a; var g = (hp[0] || ap[0]); r.k = 1; r.say = t + " plays at " + CLOCK[g.ti]; }
+      else { r.k = 0; r.say = ""; }
+      out.push(r);
+    });
+    out = out.filter(function (r) { return r.k < 3 || sameTime; });
+    out.sort(function (x, y) { return x.k - y.k || x.di - y.di || x.ti - y.ti || x.f - y.f; });
+    return out;
+  }
+  var EW = GAMES[3], LE = GAMES[5], BE = GAMES[0];
+
+  var ask = { 1: "A", "3a": "A", "3b": "A", "3c": "A", 4: "A", pub: "draft" };
+  var dn = '<svg class="ic"><use href="#down"/></svg>';
+  var icon = function (id) { return '<svg><use href="#' + id + '"/></svg>'; };
+
+  function head(o, phone) {
+    var btn = o.record === "read" ? '<span class="hb">' + icon("pencil") + '</span>' : o.record === "edit" ? '<span class="hb on">' + icon("check") + '</span>' : '';
+    if (phone) return '<div class="phd"><span class="hb bk">&larr;</span><div><span class="weye">' + o.eye + '</span><h4>' + o.title + '</h4></div><span class="sp"></span>' + btn + '</div>';
+    return '<div class="whd"><div><span class="weye">' + o.eye + '</span><h4>' + o.title + '</h4>' + (o.idl ? '<span class="idl">' + o.idl + '</span>' : '') + '</div><span class="sp"></span>' + btn + '<span class="hb">' + icon("x") + '</span></div>';
+  }
+  function fld(label, value, chg, extra) { return '<div class="fld"><span>' + label + '</span><span class="sel' + (chg ? ' chg' : '') + (extra || '') + '">' + value + '</span></div>'; }
+  function placeOf(r) { return r.side ? r.side : "Diamond " + r.f; }
+  function whenOf(r) { return "Thu, " + DAYS[r.di]; }
+  function timeOf(r) { return TIMES[r.ti][0] + "–" + TIMES[r.ti][1]; }
+
+  var PICK = 0;
+  /* the list: a kit table, one row a slot; picked = the row the fields hold */
+  function list(o) {
+    var nm = "pk" + (++PICK), rows = o.rows, shown = o.from != null ? rows.slice(o.from, o.from + (o.n || 7)) : rows.slice(0, o.n || 5);
+    var h = '<div class="ot' + (o.mark ? ' newbox' : '') + '"><div class="othd"><span class="t">Open times for U10</span><span class="c">' + (o.park || "All at Generate Walk Park") + '</span></div>';
+    h += '<div class="tw"><table class="kt"><thead><tr><th></th><th>Date</th><th>Time</th><th>Where</th><th>That day</th></tr></thead><tbody>';
+    if (o.from) h += '<tr><td colspan="5" class="q" style="font-size:12.5px;color:var(--p-dim)">' + o.from + ' rows above</td></tr>';
+    shown.forEach(function (r) {
+      var on = o.picked && r.di === o.picked.di && r.ti === o.picked.ti && r.f === o.picked.f;
+      h += '<tr class="' + (on ? 'on' : '') + '"><td><input type="radio" class="rdi" tabindex="-1" aria-hidden="true" name="' + nm + '"' + (on ? ' checked' : '') + '></td><td>' + whenOf(r) + (r.old ? '<span class="sub">Its time before</span>' : '') + '</td><td>' + timeOf(r) + '</td><td>' + placeOf(r) + '</td><td class="wrap ' + (r.k ? 'amb' : 'dash') + '">' + (r.say || "–") + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<span class="more">' + (o.all ? "Show fewer" : "Show all " + rows.length) + '</span>';
+    return h + '</div>';
+  }
+  function form(o) {
+    var h = '';
+    if (o.error) h += '<p class="err">' + o.error + '</p>';
+    h += '<p class="hint">' + (o.pub ? "Families hear about this when you send changes." : "Nobody is told: this schedule isn’t published yet.") + '</p>';
+    if (o.pub) h += '<dl class="facts"><div><dt>Home</dt><dd>' + o.h + '</dd></div><div><dt>Away</dt><dd>' + o.a + '</dd></div></dl><p class="hint">Home and away can’t change on a published game. To play a different match-up, cancel this game and add a new one.</p>';
+    else h += '<div class="pair">' + fld("Home team", o.h + dn) + fld("Away team", o.a + dn) + '</div>';
+    var c = !!o.chg;
+    h += '<div class="g3">' + fld("Date", o.date, c) + fld("Time", o.time, c) + fld("End time", o.end, c) + '</div>';
+    h += '<div class="wrow">' + fld("Venue", o.venue + dn, c) + fld("Diamond", o.dia + dn, c) + '</div>';
+    if (o.wline) h += o.wline;
+    if (o.listHtml) h += o.listHtml;
+    if (o.scores) h += '<div class="pair">' + fld(o.h + " score", "") + fld(o.a + " score", "") + '</div>';
+    h += '<div class="fld"><span>Notes</span><span class="sel ta"></span></div>';
+    return h;
+  }
+  function win(o) {
+    var cls = 'win' + (o.capped ? ' capped' : '');
+    var body = o.body != null ? o.body : form(o);
+    return '<div class="' + cls + '">' + head({ eye: "U10 · a game", title: o.title, record: o.record || "edit", waiting: o.waiting, idl: o.idl }) + '<div class="wbd">' + body + '</div>' + (o.foot ? '<div class="wft">' + o.foot + '</div>' : '') + '</div>';
+  }
+  var ROWS_EW = function () { return rowsFor(EW, ask["3a"] === "B"); };
+  var ROWS_LE = function () { return rowsFor(LE, ask["3a"] === "B"); };
+  var DOOR = '<span class="door">See U10’s open times</span>';
+  var EW_BASE = { title: "Elks vs Wolves", h: "Elks", a: "Wolves", date: "Jul 15, 2027", time: "6:00 p.m.", end: "7:30 p.m.", venue: "Generate Walk Park", dia: "Diamond 2" };
+  var LE_BASE = { title: "Lynx vs Elks", h: "Lynx", a: "Elks", date: "Jul 22, 2027", time: "6:00 p.m.", end: "7:30 p.m.", venue: "Generate Walk Park", dia: "Diamond 2" };
+  function extend(a, b) { var o = {}; for (var k in a) o[k] = a[k]; for (var j in b) o[j] = b[j]; return o; }
+  var REFUSAL = "That’s outside U10’s game time. Pick one of its open times, or give it more in House league’s time.";
+  function msg(lines, door, bad) { return '<div class="newbox"><div class="otmsg' + (bad ? ' bad" role="alert' : '') + '">' + lines.map(function (l) { return '<span>' + l + '</span>'; }).join("") + (door ? '<span><span class="lk">' + door + '</span></span>' : '') + '</div></div>'; }
+
+  var W = {
+    dateBefore: function () { return win(EW_BASE); },
+    dateAfter: function () { return win(extend(EW_BASE, { listHtml: list({ rows: ROWS_EW(), picked: EW, mark: true }) })); },
+    datePicked: function () { return win(extend(EW_BASE, { date: "Jul 29, 2027", dia: "Diamond 1", chg: true, waiting: true, listHtml: list({ rows: ROWS_EW(), picked: { di: 3, ti: 0, f: 1 }, mark: true }) })); },
+    moveBefore: function () { return win(extend(LE_BASE, { pub: ask.pub === "pub" })); },
+    moveAfter: function () {
+      var o = extend(LE_BASE, { pub: ask.pub === "pub" });
+      if (ask[1] === "A") o.listHtml = '<div class="newbox" style="display:inline-block;margin-bottom:14px">' + DOOR + '</div>';
+      if (ask[1] === "B") o.listHtml = list({ rows: ROWS_LE(), picked: LE, mark: true });
+      if (ask[1] === "C") o.listHtml = '';
+      return win(o) + (ask[1] === "C" ? '<p class="cap">C: the pencil’s form is unchanged.</p>' : '');
+    },
+    moveOpened: function () { return win(extend(LE_BASE, { pub: ask.pub === "pub", listHtml: list({ rows: ROWS_LE(), mark: true }) })); },
+    moveRecord: function () {
+      var body = '<dl class="rfacts"><dt>When</dt><dd>Thu, Jul 22, 2027 · 6:00–7:30 p.m.</dd><dt>Where</dt><dd>Generate Walk Park, Diamond 2</dd><dt>Home</dt><dd>Lynx</dd><dt>Away</dt><dd>Elks</dd><dt>Time from</dt><dd>Generate walk · house league, the club’s schedule</dd></dl>' +
+        '<div class="rdoors"><span class="ra newbox">' + icon("cal") + 'Move this game</span><span class="ra">' + icon("cal") + 'Postpone this game</span>' + (ask.pub === "pub" ? '<span class="ra">' + icon("ban") + 'Cancel this game</span>' : '<span class="ra del">Delete this game</span>') + '</div>';
+      return win({ title: "Lynx vs Elks", record: "read", body: body }) + '<p class="cap">The When line is today’s, unchanged by this stage. Only the Move this game door is new.</p>';
+    },
+    rowsAll: function () { var r = ROWS_EW(); return win(extend(EW_BASE, { body: '<p class="hint" style="color:var(--p-dim)">The form above the list is as on tab 1.</p>' + list({ rows: r, all: true, from: Math.max(0, r.length - 7), n: 7, mark: true }) })); },
+    sides: function () {
+      var rows = ask["3b"] === "A"
+        ? [{ di: 3, ti: 0, f: 1, side: "Field 1, side A or B", k: 0, say: "" }, { di: 3, ti: 0, f: 3, side: "Field 3", k: 0, say: "" }, { di: 3, ti: 1, f: 1, side: "Field 1, side A or B", k: 0, say: "" }]
+        : [{ di: 3, ti: 0, f: 1, side: "Field 1, side A", k: 0, say: "" }, { di: 3, ti: 0, f: 2, side: "Field 1, side B", k: 0, say: "" }, { di: 3, ti: 0, f: 3, side: "Field 3", k: 0, say: "" }];
+      return win(extend(EW_BASE, { body: '<p class="hint" style="color:var(--p-dim)">The form above the list is as on tab 1.</p>' + list({ rows: rows, all: true, mark: true, park: "All at Riverside Park", placeHead: "Field" }) }));
+    },
+    byhand: function () {
+      var rows = ROWS_EW();
+      if (ask["3c"] === "B") {
+        var wl = '<div class="wl refuse newbox">' + icon("ban") + '<span><b>Diamond 1 already has Bears practice, 6:00–7:30 p.m.</b> League bookings can’t share a diamond: change the time or the diamond.</span></div>';
+        return win(extend(EW_BASE, { date: "Jul 29, 2027", dia: "Diamond 1", chg: true, waiting: true, wline: wl, listHtml: list({ rows: rows, picked: { di: 3, ti: 0, f: 1 } }) }));
+      }
+      rows = ROWS_EW().filter(function (r) { return !(r.di === 3 && r.ti === 0 && r.f === 1); });
+      return win(extend(EW_BASE, { listHtml: list({ rows: rows, picked: EW, mark: true }) })) + '<p class="cap">A: Thu, Jul 29 at 6:00 p.m. on Diamond 1 holds a Bears practice added by hand, so it is not listed, and the list says Show all 26. Open game slots counts 26 too.</p>';
+    },
+    tallA: function () {
+      var o = { title: "Bears vs Elks", h: "Bears", a: "Elks", date: "Jul 8, 2027", time: "6:00 p.m.", end: "7:30 p.m.", venue: "Generate Walk Park", dia: "Diamond 1", scores: true, capped: true, listHtml: DOOR };
+      return win(o);
+    },
+    tallB: function () {
+      var o = { title: "Bears vs Elks", h: "Bears", a: "Elks", date: "Jul 8, 2027", time: "6:00 p.m.", end: "7:30 p.m.", venue: "Generate Walk Park", dia: "Diamond 1", scores: true, capped: true,
+        listHtml: list({ rows: rowsFor(BE, false), mark: true }) };
+      return win(o);
+    },
+    nones: function () {
+      var items = [
+        ["1 · No open time, a league admin", ["<b>U10 has no open game time.</b>"], "+ Give U10 more time"],
+        ["2 · No open time, an owner or admin", ["<b>U10 has no open game time.</b>", "You can still type any date, time and place."], "+ Give U10 more time"],
+        ["3 · Never given game time", ["<b>U10 has no game time yet.</b>"], "Give it some of house league’s time."],
+        ["4 · Mid-season, every slot left has passed", ["<b>U10 has no open game time left this season.</b>"], "+ Give U10 more time"],
+        ["5 · The open times could not be read", ["<b>U10’s open times couldn’t be read.</b>", "You can still save: the time is checked when you do."], "Try again", true]
+      ];
+      return items.map(function (it, i) {
+        return '<div><div class="lbl after">' + it[0] + '<button type="button" class="pin" data-goto="e' + (i + 1) + '">' + (i + 1) + '</button></div><div class="win" style="width:420px"><div class="wbd" style="padding:14px 18px 4px">' + msg(it[1], it[2], it[3]) + '</div></div></div>';
+      }).join("");
+    },
+    refBefore: function () { return win(extend(EW_BASE, { date: "Jul 27, 2027", time: "6:00 p.m.", dia: "Diamond 1", error: REFUSAL })); },
+    refAfter: function () { return win(extend(EW_BASE, { date: "Jul 27, 2027", time: "6:00 p.m.", dia: "Diamond 1", error: REFUSAL, listHtml: list({ rows: ROWS_EW(), mark: true }) })); },
+    backBefore: function () {
+      var body = '<p class="err">' + REFUSAL + '</p><dl class="rfacts"><dt>When</dt><dd>Thu, Jul 22, 2027 · 6:00–7:30 p.m.</dd><dt>Where</dt><dd>Generate Walk Park, Diamond 1</dd><dt>Home</dt><dd>Wolves</dd><dt>Away</dt><dd>Bears</dd></dl><div class="rdoors"><span class="ra">' + icon("undo") + 'Put it back on</span><span class="ra del">Delete this game</span></div>';
+      return win({ title: "Wolves vs Bears", record: "none", idl: "Cancelled", body: body });
+    },
+    backAfter: function () {
+      if (ask[4] === "B") return W.backBefore() + '<p class="cap">B: as today.</p>';
+      var g = { id: "g5", di: 2, ti: 0, f: 1, h: "Wolves", a: "Bears", st: "on" };
+      return win({ title: "Wolves vs Bears", h: "Wolves", a: "Bears", date: "Jul 22, 2027", time: "6:00 p.m.", end: "7:30 p.m.", venue: "Generate Walk Park", dia: "Diamond 1", error: REFUSAL, listHtml: list({ rows: rowsFor(g, false), mark: true }) });
+    },
+    hBefore: function () {
+      var body = '<dl class="rfacts"><dt>When</dt><dd>Thu, Jul 22, 2027 · 6:00–7:30 p.m.</dd><dt>Where</dt><dd>Generate Walk Park, Diamond 2</dd><dt>Home</dt><dd>Lynx</dd><dt>Away</dt><dd>Elks</dd></dl><div class="rdoors"><span class="ra">' + icon("cal") + 'Postpone this game</span><span class="ra del">Delete this game</span></div>';
+      return win({ title: "Lynx vs Elks", record: "read", body: body });
+    },
+    hAfter: function () {
+      if (ask[4] === "B") return W.hBefore() + '<p class="cap">B: as today; the admin presses the pencil.</p>';
+      var wl = '<div class="wl" style="color:var(--p-ink2)">' + icon("cal") + '<span>The club’s permit no longer holds Generate Walk Park on Thu, Jul 22.</span></div>';
+      return win(extend(LE_BASE, { wline: wl, listHtml: list({ rows: ROWS_LE(), mark: true }) }));
+    },
+    add: function () {
+      var o = { title: "Add game", record: "none", h: "Bears", a: "Lynx", date: "", time: "6:00 p.m.", end: "", venue: "", dia: "", listHtml: '<div class="newbox" style="display:inline-block;margin-bottom:14px">' + DOOR + '</div>',
+        foot: '<span class="fs"></span><span class="btn">Cancel</span><span class="btn lime">Create game</span>' };
+      return win(o);
+    },
+    phone: function () { return phone(false); },
+    phoneEnd: function () { return phone(true); }
+  };
+  function phone(end) {
+    var rows = ROWS_EW();
+    var pick = rows.slice(end ? rows.length - 6 : 0, end ? rows.length : 5);
+    var h = '';
+    if (!end) {
+      h += '<div class="g3">' + fld("Date", "Jul 15, 2027") + fld("Time", "6:00 p.m.") + fld("End time", "7:30 p.m.") + '</div>';
+      h += '<div class="wrow">' + fld("Venue", "Generate Walk Park" + dn) + fld("Diamond", "Diamond 2" + dn) + '</div>';
+    } else h += '<p class="hint" style="color:var(--p-dim)">' + (rows.length - 6) + ' rows above</p>';
+    h += '<div class="newbox"><div class="othd"><span class="t">Open times for U10</span><span class="c">All at Generate Walk Park</span></div><div class="prs">';
+    pick.forEach(function (r) {
+      var on = !end && r.di === EW.di && r.ti === EW.ti && r.f === EW.f;
+      h += '<div class="pr' + (on ? ' on' : '') + '"><input type="radio" class="rdi" tabindex="-1" aria-hidden="true" name="ph' + (end ? 1 : 0) + '"' + (on ? ' checked' : '') + '><span class="a">' + whenOf(r) + ', ' + timeOf(r) + '</span><span class="b">' + placeOf(r) + '</span>' + (r.old ? '<span class="s">Its time before</span>' : '') + (r.k ? '<span class="b amb">' + r.say + '</span>' : '') + '</div>';
+    });
+    h += '</div>' + (end ? '' : '<span class="more">Show all ' + rows.length + '</span>') + '</div>';
+    if (end) h += '<div class="fld" style="margin-top:14px"><span>Notes</span><span class="sel ta"></span></div>';
+    return '<div class="phw">' + head({ eye: "U10 · a game", title: "Elks vs Wolves", record: "edit" }, true) + '<div class="phb">' + (end ? '' : '<p class="hint">Nobody is told: this schedule isn’t published yet.</p>') + h + '</div></div>';
+  }
+  function render() {
+    document.querySelectorAll("[data-w]").forEach(function (el) { el.innerHTML = W[el.dataset.w] ? W[el.dataset.w]() : ""; });
+  }
+  render();
+
+  var KEY = "sched-s5-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+
+  var tabs = document.querySelectorAll(".stabs [data-tab]");
+  function show(name, keep) {
+    if (!document.querySelector('[data-panel="' + name + '"]')) return;
+    tabs.forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === name)); });
+    document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    if (!keep) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
+    put("tab", name);
+  }
+  tabs.forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.tab); window.scrollTo(0, 0); }); });
+  var start = (location.hash || "").slice(1) || get("tab");
+  if (start) show(start, true);
+  window.addEventListener("hashchange", function () { show((location.hash || "").slice(1), true); });
+  document.querySelectorAll("[data-see]").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.see); window.scrollTo(0, 0); }); });
+
+  var SEG_ASK = { a1: "1", a3a: "3a", a3b: "3b", a3c: "3c", a4: "4", pub: "pub" };
+  function filterIn(grp, val) { document.querySelectorAll('[data-in="' + grp + '"]').forEach(function (el) { el.hidden = el.dataset.on.split(" ").indexOf(val) < 0; }); }
+  document.querySelectorAll(".seg[data-grp]").forEach(function (seg) {
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      var grp = seg.dataset.grp;
+      filterIn(grp, b.dataset.val);
+      if (SEG_ASK[grp]) { ask[SEG_ASK[grp]] = b.dataset.val; render(); }
+    });
+  });
+  filterIn("a1", "A");
+
+  var dlg = document.getElementById("dlg");
+  document.getElementById("dlgC").addEventListener("click", function () { dlg.close(); });
+  function openNote(n) {
+    document.getElementById("dlgT").textContent = n.querySelector("b").textContent + " · " + n.querySelector(".tag").textContent;
+    document.getElementById("dlgB").textContent = n.querySelector(".tx").textContent;
+    if (dlg.showModal) dlg.showModal();
+  }
+  document.addEventListener("click", function (e) {
+    var pin = e.target.closest("[data-goto]");
+    if (pin) {
+      e.preventDefault(); e.stopPropagation();
+      var n = document.getElementById(pin.dataset.goto); if (!n) return;
+      openNote(n);
+      n.classList.add("flash"); setTimeout(function () { n.classList.remove("flash"); }, 1400);
+      return;
+    }
+    var nt = e.target.closest(".nt");
+    if (nt) openNote(nt);
+  });
+
+  document.querySelectorAll(".asks input[type=radio]").forEach(function (r) {
+    var v = get(r.name); if (v === r.value) r.checked = true;
+    r.addEventListener("change", function () { if (r.checked) put(r.name, r.value); });
+  });
+  ["n1", "n2", "n3", "n4", "n5", "n6"].forEach(function (id) {
+    var t = document.getElementById(id); if (!t) return; var v = get(id); if (v) t.value = v;
+    t.addEventListener("input", function () { put(id, t.value); });
+  });
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Scheduling Stage 5 drawings: my answers", ""];
+    document.querySelectorAll("[data-ask]").forEach(function (a) {
+      var picks = [].map.call(a.querySelectorAll("input:checked"), function (c) { return (c.name.length > 2 ? c.name.slice(1) + " " : "") + c.value; });
+      var note = a.querySelector("textarea");
+      lines.push(a.querySelector("h3").textContent + ": " + (picks.length ? picks.join(", ") : "(not answered)") + (note && note.value.trim() ? " | " + note.value.trim() : ""));
+    });
+    var other = document.getElementById("n6").value.trim();
+    if (other) { lines.push(""); lines.push("Notes: " + other); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
