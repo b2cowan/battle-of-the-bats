@@ -7076,7 +7076,7 @@ const coachesHelp: HelpPageContent = {
               <p>Trades are off to start, so the club turns them on for a schedule first. Then <strong>Trade this practice</strong> shows on a practice from that schedule that is still to come, for anyone who can change the team&rsquo;s schedule. It sits above <strong>Hand back this practice</strong>, and the club&rsquo;s sentence on the practice adds <em>You can trade it with another team on this schedule.</em></p>
               <HelpSteps>
                 <li>Open the practice and choose <strong>Trade this practice</strong>.</li>
-                <li>In <strong>Trade for which time?</strong>, pick the practice you want, then <strong>Next</strong>. Each shows the team, day, time and field.</li>
+                <li>In <strong>Trade for which time?</strong>, pick the practice you want, then <strong>Next</strong>. Each shows the team, day, time and field. With more than 15 times to choose from, the list opens on the week of your practice: use the arrows for other weeks, or pick one team under <strong>Team</strong> to see all of its times.</li>
                 <li>In <strong>Offer (the team) this trade?</strong>, check <strong>You give</strong> and <strong>You get</strong>.</li>
                 <li>Choose <strong>This practice only</strong> or <strong>Every week</strong>. Every week pairs each week at the same day and time to the end of the schedule. A week that can&rsquo;t pair is named before you send, and left out.</li>
                 <li>If you like, add a note. The other team&rsquo;s coaches see it, so say why in a few words and don&rsquo;t name a child or give health or family details.</li>

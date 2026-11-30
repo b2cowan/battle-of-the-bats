@@ -10,6 +10,7 @@ import { readClubPlaces, type ClubPlaces } from './permit-lookup';
 import { clubPlaceWords } from './club-schedule-words';
 import { notifyFamiliesOfGameUpdate } from './family-notify';
 import { formatShortWeekdayDate, orgDayKey } from './timezone';
+import { sortPickRows } from './club-schedule-trade-pick';
 import { joinWithAnd } from './utils';
 import { maskOf } from './field-parts';
 import { tellBuilders } from './club-schedule-send';
@@ -430,6 +431,15 @@ export async function coachTradeMarks(p: { orgId: string; teamId: string; userId
   return out;
 }
 
+/** A schedule as the pick list names it. Added time's own name is stored joined to its schedule's (mig 491's trigger), so
+ *  the window reads the schedule's and says the two as two lines (no dotted facts, owner 2026-11-26). */
+async function scheduleWords(orgId: string, row: { name: string; part_of_schedule_id: string | null; part_label: string | null }): Promise<Pick<TradePickView, 'scheduleName' | 'scheduleAdded'>> {
+  if (!row.part_of_schedule_id) return { scheduleName: row.name, scheduleAdded: null };
+  const { data, error } = await supabaseAdmin.from('club_schedules').select('name').eq('org_id', orgId).eq('id', row.part_of_schedule_id).single();
+  if (error) throw error;
+  return { scheduleName: data.name as string, scheduleAdded: row.part_label };
+}
+
 /** "TRADE FOR WHICH TIME?" (Ask 2 A, T4): the other teams' practices this one could trade for — each its team's name, time
  *  and field only — and how many other times on the schedule can't. Sweeps first (a coach read of trades). */
 export async function tradePickList(orgId: string, teamId: string, eventId: string): Promise<TradeResult<{ view: TradePickView }>> {
@@ -439,15 +449,17 @@ export async function tradePickList(orgId: string, teamId: string, eventId: stri
   const [r, places] = await Promise.all([tradeChoices(orgId, teamId, eventId, scheduleId), readClubPlaces(orgId)]);
   if (!r.ok) return r;
   const { world, teams, loaded } = r.room;
+  // The club has taken this practice's time off and not sent that yet: there is no time to give (the door doesn't show).
+  if (!world.slots.has(r.give.slotId)) return { ok: false, code: 'not_a_practice' };
   const names = new Map(teams.map(t => [t.id, t.name]));
   const at = (slotId: string) => timeOf(places, world.slots.get(slotId)!);
-  const rows = r.choices.map(c => ({ eventId: c.id, teamName: names.get(c.teamId) ?? '', ...at(c.slotId) }));
+  const rows = sortPickRows(r.choices.map(c => ({ eventId: c.id, teamName: names.get(c.teamId) ?? '', ...at(c.slotId) })));
   const others = world.practices.filter(x => x.teamId !== teamId && x.status === 'scheduled' && world.slots.has(x.slotId)
     && Date.parse(x.startsAt) > world.nowMs).length - rows.length;
   return {
     ok: true,
     view: {
-      scheduleName: loaded.row.name, teamName: names.get(teamId) ?? '', billed: world.billed, others: Math.max(0, others),
+      ...await scheduleWords(orgId, loaded.row), teamName: names.get(teamId) ?? '', billed: world.billed, others: Math.max(0, others),
       give: at(r.give.slotId), rows,
     },
   };

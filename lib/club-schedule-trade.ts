@@ -167,12 +167,17 @@ export async function readTradeWorld(orgId: string, scheduleId: string, opts: { 
   };
 }
 
-/** The schedule a club practice's slot is on (null: not a club practice). */
+/** The schedule a club practice's slot is on (null: not a club practice). Two reads: a practice's slot is deliberately no
+ *  foreign key (mig 326), so the API cannot embed the slot in the practice's read. */
 export async function scheduleOfPractice(orgId: string, eventId: string): Promise<string | null> {
-  const { data, error } = await supabaseAdmin.from('rep_team_events').select('club_schedule_slot_id, club_schedule_slots ( schedule_id )')
+  const practice = await supabaseAdmin.from('rep_team_events').select('club_schedule_slot_id')
     .eq('id', eventId).eq('org_id', orgId).maybeSingle();
-  if (error) throw error;
-  return (data?.club_schedule_slots as { schedule_id?: string } | null)?.schedule_id ?? null;
+  if (practice.error) throw practice.error;
+  const slotId = practice.data?.club_schedule_slot_id as string | null | undefined;
+  if (!slotId) return null;
+  const slot = await supabaseAdmin.from('club_schedule_slots').select('schedule_id').eq('id', slotId).eq('org_id', orgId).maybeSingle();
+  if (slot.error) throw slot.error;
+  return (slot.data?.schedule_id as string | undefined) ?? null;
 }
 
 /** What the trade breaks of the club's same-time rules, for the builders' notice (T6). Warns, never refuses (R7). */

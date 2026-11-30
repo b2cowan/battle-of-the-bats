@@ -1,7 +1,7 @@
 'use client';
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import { HandBackAskedPill, MoneyAskedPill, notOnWord } from './ClubSlotParts';
-import { TradePill } from './ClubTradeParts';
+import { TradePill } from './ClubTradePill';
 import type { TradeMark } from '@/lib/club-schedule-trade-words';
 import Link from 'next/link';
 import { Calendar, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Plus, TriangleAlert, Trophy } from 'lucide-react';
@@ -847,7 +847,7 @@ export function CalendarViewSwitch<V extends CalendarViewMode>({ views, value, o
  * 2026", the year dropped on a phone; "October 2026". Every calendar draws it — the coach's schedule, a team's schedule
  * (admin) and the club Calendar (whose List is a week, so it passes 'week') — white boxes, as the switch (§289).
  */
-export function ScheduleDateNav({ view, cursor, onStep, range }: {
+export function ScheduleDateNav({ view, cursor, onStep, range, ends }: {
   view: 'week' | 'month'; cursor: string; onStep: (dir: -1 | 1) => void;
   /**
    * A range of the caller's own instead of the cursor's week — the club scheduler's grid (Club Tier 11a, Ask 27): a
@@ -855,8 +855,10 @@ export function ScheduleDateNav({ view, cursor, onStep, range }: {
    * stop at the schedule's own ends (absent there, never a dead press).
    */
   range?: { long: string; short: string; canBack: boolean; canForward: boolean; prevLabel: string; nextLabel: string };
+  /** The cursor's own week or month, with arrows that stop (absent, as at a range's end): the coach's trade list. */
+  ends?: { canBack: boolean; canForward: boolean };
 }) {
-  const back = range ? range.canBack : true, forward = range ? range.canForward : true;
+  const back = (range ?? ends)?.canBack ?? true, forward = (range ?? ends)?.canForward ?? true;
   return (
     <div className={styles.calNav}>
       {/* At a range's end the arrow is ABSENT — hidden in place so the dates never shift (absent beats disabled). */}

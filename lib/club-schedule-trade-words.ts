@@ -61,7 +61,7 @@ export interface TradeMark {
 export interface TradeChoiceRow extends TradeTime { eventId: string; teamName: string }
 
 /** "Trade for which time?" (the trade route's GET): the coach's own practice, the rows, and how many other times can't. */
-export interface TradePickView { scheduleName: string; teamName: string; billed: boolean; others: number; give: TradeTime; rows: TradeChoiceRow[] }
+export interface TradePickView { scheduleName: string; scheduleAdded: string | null; teamName: string; billed: boolean; others: number; give: TradeTime; rows: TradeChoiceRow[] }
 
 /** The offer's "Every week" choice (the route's GET ?take), null when only this practice can trade. */
 export interface TradeWeeklyChoice { days: string[]; leftOut: { day: string; reason: TradeLeftOutReason }[] }
@@ -124,7 +124,10 @@ export const TRADE_WORDS = {
   // ── Pick a time (tab 2 B, tab 6) ──
   pickTitle: 'Trade for which time?',
   yourPractice: 'Your practice',
-  pickSub: (scheduleName: string) => `Times on ${scheduleName} you could trade for`,
+  schedule: 'Schedule',
+  allTeams: 'All teams', allDates: 'All dates',
+  weekNone: 'No times to trade this week.',
+  chosen: 'Chosen', chosenWhen: (when: string) => `on ${when}`,
   pickCaption: (teamName: string, billed: boolean, others: number) =>
     `Listed: other teams’ practices of the same length, on the same share of a field and shared by as many teams${billed ? ', at the same price' : ''}, at a time ${teamName} is free and on a field open to them.`
     + (others > 0 ? ` Not listed: ${pluralize(others, 'other practice')} still to come on this schedule, which can’t trade for this one.` : ''),

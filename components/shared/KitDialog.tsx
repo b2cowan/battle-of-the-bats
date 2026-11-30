@@ -187,6 +187,7 @@ export default function KitDialog({
   raised = false,
   followKeyboard = false,
   progress,
+  pinned,
   aside,
   dirty = false,
   discardAsk,
@@ -262,6 +263,9 @@ export default function KitDialog({
   followKeyboard?: boolean;
   /** A form in steps: the step bar under the head (see the header; Stage 5). */
   progress?: { at: number; of: number };
+  /** What stays put between the head and the scrolling body: the controls of a long list the body holds (the coach's
+   *  "Trade for which time?", 2026-11-30). The window's title and × stay in the head. */
+  pinned?: ReactNode;
   /** A live preview beside a form at 1280 and wider (see the header; Stage 5). */
   aside?: ReactNode;
   /** Something is typed that closing would lose: ×, ←, Cancel, Escape and Back ask in the foot first (see the header). */
@@ -470,6 +474,7 @@ export default function KitDialog({
           </div>
         )}
         <KitReasonSlot.Provider value={reason}>
+          {pinned != null && <div className={styles.pinned}>{pinned}</div>}
           <div className={styles.bodyWrap} data-has-status={status != null || undefined}>
             {/* Any change in the body quiets the reason beside the button: it was about what was there before. Not a
                 change inside a window nested in this body (the event form's Add a place): that window has its own

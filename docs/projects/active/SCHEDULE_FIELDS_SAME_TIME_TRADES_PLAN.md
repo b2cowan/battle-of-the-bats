@@ -2152,6 +2152,48 @@ check flags lines outside this work.
 
 **Release condition (unchanged): 4C and 4D go to production together, after database change 567 (run the EDITED file).**
 
+### Stage 4 follow-up — the pick list when many teams could trade
+
+Raised by the owner 2026-11-30 ("what would this look like if there were 20 other teams I could trade with?"). The
+shipped list is one row for every date of every team, with no filter: at 20 teams and 120 times, measured in the drawing,
+about 8 windows of scrolling on a computer and 10 screens on a phone; a week at a time, about 2 and 3.
+Drawing: `SCHEDULE_COACH_TRADES_LONG_LIST_DRAWINGS.html`, https://claude.ai/artifact/GZTHNQ7ZStqwUUpZ8SX7Cg.
+
+**Ruled (owner, 2026-11-30), all as recommended:**
+1. **A long list opens on the week of the coach's practice**, with a Team filter (not on a list of teams).
+2. **Picking a team shows all of that team's dates** (not only that week's).
+3. **A short list, 15 times or fewer, shows whole**, with no week arrows and no filter.
+
+**Drawn on those tabs, not asked separately:** the week arrows are the schedule calendar's date row (`ScheduleDateNav`)
+and the filter is the reports' one-choice pill (`SingleSelectDropdown`, `restQuiet`); your practice, the arrows and the
+filter stay put while the list scrolls; day headings replace the Day column in the week view, rows by start time then
+team name; the foot names the chosen time only while its row isn't listed; "Schedule" becomes a labelled line in place of
+the bold "Times on … you could trade for" (long and short lists); a week with no time says "No times to trade this week."
+
+- [x] Drawing, with the `/design` pass on the rendered pages
+- [x] Asks 1–3 ruled
+- [x] Build (owner 2026-11-30: "build it now, and rename the test schedules too"), on dev 2026-11-30. No database
+      change. `lib/club-schedule-trade-pick.ts` (which rows; tests), `components/coaches/ClubTradePickList.tsx`,
+      `ClubTradePill.tsx` (moved, so the list can use the calendar's date row without an import loop), a `pinned` slot on
+      the shared window (`KitDialog`, passed through `QuestionShell` with `steady`), the coach's help article's pick step.
+      A practice on added time names its schedule and "Time added …" on two lines (the stored name joins them with a dot).
+      The trade walk's test schedules and permit lost their dots (renamed in place on dev; §597's ledger entry, walk page
+      and fixture match, its step B2 says the two labelled lines).
+- [x] Looked at in the real window on dev at 1280 and 390, the long list fed to that browser only (120 rows): week view
+      about 2 windows of scrolling on a computer and 3 screens on a phone; scroll reset after a week step fixed there.
+- [x] `/simplify`, `/review` and the commit (owner 2026-11-30: "run /simplify and then /review and commit"). Cleanup:
+      the window's own level change scrolls a new list to its top; the calendar's week step and date row (a new `ends`
+      prop) are reused; rows sorted once, by the route; added time reads its schedule's name instead of cutting it from the
+      stored one. Review fixes: Escape with the Team menu open closes the menu, not the window; a pick leaves the keyboard
+      on the pill; a refusal clears when the week or team changes; below 360 px the Team pill wraps (it ran off a 320 px
+      screen); a practice whose time the club took off, unsent, is refused rather than failing. In the same commit, the
+      pick list's practice-to-schedule lookup (two reads: the committed one-read form fails, there being no foreign key).
+- [ ] Owner's browser look at a long list (no test data holds more than 15 times)
+
+**Left from the review, not built:** on a phone turned sideways (844 × 390) the pinned lines leave one time visible.
+Three older behaviours of the window: a typed note is dropped without a question after the back arrow and a close; a
+"changed" refusal returns to the list without reading it again; the Next button becomes Send the offer in place.
+
 ### Stage 5 — Give and take, the bill follows (T2, T3)
 Migration only if Stage 4's record needs it.
 - [ ] Drawing: give and take as a trade with one side empty; what each coach is told it costs before agreeing; the

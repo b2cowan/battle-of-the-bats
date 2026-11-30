@@ -192,6 +192,11 @@
   .edit { width: var(--tap-min, 44px); height: var(--tap-min, 44px); margin: -0.4rem -0.5rem -0.4rem 0; }
 }
 
+/* `pinned`: stays put under the head while the body scrolls, ruled off from it. The body starts flush under the rule,
+   so a heading pinned inside it (a table's) meets the rule with nothing showing through above. */
+.pinned { padding: 0.4rem var(--kit-dialog-side) 0.65rem; border-bottom: 1px solid var(--home-line); }
+.panel .pinned + .bodyWrap > .body { padding-top: 0; }
+
 .body {
   flex: 1;
   min-height: 0;

@@ -1,0 +1,408 @@
+<title>Trade List at Twenty Teams</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: the house drawings page. Sticky tab row, one section at a time, each screen at true size (coach window 640 on a 760-tall computer screen, phone 390 by 780). */
+:root {
+  --doc-bg:#E9ECEF; --doc-card:#F7F8F9; --doc-ink:#1B2127; --doc-dim:#4F5963; --doc-line:#C9D0D6;
+  --doc-accent:#1F5F8B; --doc-new:#0F6B3E; --doc-new-soft:#D6EEE0; --doc-chg:#8A4B00; --doc-chg-soft:#F6E3C8;
+  --font-ui:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  --font-display:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;
+  /* The product's warm portal. Frames keep these in both themes: a specimen, not the page. */
+  --paper:#F8F4ED; --card:#FFFFFF; --ink:#241E15; --ink-soft:#4A4235; --dim:#615A54;
+  --line:rgba(70,55,30,.12); --line-strong:rgba(70,55,30,.20); --fill:rgba(70,55,30,.08);
+  --olive:#57651E; --olive-soft:rgba(87,101,30,.10); --olive-edge:rgba(87,101,30,.3);
+  --scrim:rgba(36,30,21,.34);
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --doc-bg:#14181C; --doc-card:#1D2328; --doc-ink:#E8ECEF; --doc-dim:#9AA5AF; --doc-line:#333C44;
+  --doc-accent:#7DB8E0; --doc-new:#6FD39B; --doc-new-soft:#17301F; --doc-chg:#F0B968; --doc-chg-soft:#3A2A12; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --doc-bg:#14181C; --doc-card:#1D2328; --doc-ink:#E8ECEF; --doc-dim:#9AA5AF; --doc-line:#333C44;
+  --doc-accent:#7DB8E0; --doc-new:#6FD39B; --doc-new-soft:#17301F; --doc-chg:#F0B968; --doc-chg-soft:#3A2A12; color-scheme:dark; }
+*{box-sizing:border-box}
+body{background:var(--doc-bg);color:var(--doc-ink);font-family:var(--font-ui);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--doc-bg)}
+.wrap{max-width:1200px;margin:0 auto}
+h1{font-size:1.35rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:.95rem;margin:0 0 .2rem}
+p{margin:0 0 .6rem;max-width:72ch}
+.top{padding-top:14px}
+.top .sub{color:var(--doc-dim);font-size:.85rem;margin:.15rem 0 .6rem;max-width:100ch}
+.tabs{display:flex;gap:2px;overflow-x:auto;position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--doc-bg);border-bottom:1px solid var(--doc-line)}
+.tab{font:inherit;font-weight:600;font-size:.88rem;padding:.55rem .8rem;background:transparent;color:var(--doc-dim);border:0;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;min-height:44px}
+.tab[aria-selected="true"]{color:var(--doc-ink);border-bottom-color:var(--doc-accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--doc-accent);outline-offset:2px}
+section.pane{display:none;padding-top:6px}
+section.pane.on{display:block}
+.lede{font-size:.95rem;margin-top:14px;max-width:90ch}
+.view{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:.85rem;color:var(--doc-dim);flex-wrap:wrap}
+.track{display:inline-flex;background:#fff;border:1px solid var(--doc-line);border-radius:999px;padding:3px}
+.track button{font:600 .82rem var(--font-ui);border:0;background:transparent;color:#4F5963;border-radius:999px;padding:.35rem .8rem;min-height:36px;cursor:pointer}
+.track button[aria-pressed="true"]{background:#DCEAF5;color:#12324A}
+.scroller{overflow-x:auto;border:1px solid var(--doc-line);border-radius:10px;background:var(--doc-card);padding:16px;margin-top:12px}
+.row{display:flex;gap:22px;align-items:flex-start;width:max-content}
+.flab{font:700 11px/1.3 var(--font-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--doc-dim);margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.tag{font:700 .66rem/1.4 var(--font-mono);letter-spacing:.07em;text-transform:uppercase;padding:.15rem .5rem;border-radius:4px;border:0;cursor:pointer;min-height:24px}
+.tag.new{background:var(--doc-new-soft);color:var(--doc-new)}
+.tag.chg{background:var(--doc-chg-soft);color:var(--doc-chg)}
+.tag.same-t{background:var(--doc-line);color:var(--doc-ink)}
+.expl{display:none;margin-top:10px;background:var(--doc-card);border:1px solid var(--doc-accent);border-radius:10px;padding:10px 14px;font-size:.88rem;max-width:90ch}
+.expl.on{display:block}
+.legend{display:grid;gap:8px;margin-top:14px}
+.li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:.88rem;align-items:start;padding:3px}
+.li p{margin:0;max-width:88ch}
+.li.flash{background:var(--doc-chg-soft);border-radius:6px}
+.mk,.mk2{width:22px;height:22px;border-radius:50%;border:0;background:var(--doc-accent);color:#fff;font:700 12px var(--font-ui);display:grid;place-items:center;cursor:pointer;position:relative;padding:0}
+.mk{position:absolute;z-index:30;box-shadow:0 0 0 3px rgba(31,95,139,.25)}
+.mk::after,.mk2::after{content:"";position:absolute;inset:-11px}
+.meas{margin-top:12px;background:var(--doc-chg-soft);border-radius:8px;padding:.55rem .8rem;font-size:.9rem;max-width:90ch}
+.diff .same{opacity:.22}
+
+/* ───── product frames ───── */
+.screen{width:760px;height:760px;flex:none;background:var(--scrim),var(--paper);border:1px solid var(--line-strong);border-radius:12px;display:grid;place-items:center;font:14px/1.45 var(--font-ui);color:var(--ink);position:relative}
+.screen{background:linear-gradient(var(--scrim),var(--scrim)),var(--paper)}
+.ph{width:390px;height:780px;flex:none;background:var(--card);border:1px solid var(--line-strong);border-radius:20px;overflow:hidden;font:14px/1.45 var(--font-ui);color:var(--ink);position:relative;display:flex;flex-direction:column}
+.kd{width:640px;max-height:720px;background:var(--card);border:1px solid var(--olive-edge);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.kh{padding:1.1rem 1.5rem .4rem;display:flex;align-items:flex-start;gap:.6rem}
+.kh .t{flex:1;min-width:0}
+.eb{display:block;font:700 11px/1.3 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.2rem}
+.tl{display:block;font-size:16px;font-weight:700}
+.x{width:32px;height:32px;display:grid;place-items:center;color:var(--ink-soft);font-size:18px}
+.ph .kh{padding:6px 8px;align-items:center;border-bottom:1px solid var(--line);min-height:56px}
+.ph .x{width:44px;height:44px;font-size:22px}
+.ph .eb{margin:0}
+.pin{padding:.4rem 1.5rem .65rem;border-bottom:1px solid var(--line);position:relative}
+.ph .pin{padding:.6rem 1rem}
+.kb{padding:0 1.5rem 1rem;overflow-y:auto;min-height:0;flex:1}
+.ph .kb{padding:0 1rem 1rem}
+.kb.plain{padding-top:.6rem}
+.kf{border-top:1px solid var(--line);padding:.85rem 1.5rem;display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:.6rem;position:relative}
+.ph .kf{padding:.7rem 1rem}
+.said{margin-right:auto;flex:1 1 14rem;min-width:0;font-size:12px;color:var(--ink-soft)}
+.said b{color:var(--ink)}
+.btn{font:600 14px var(--font-ui);min-height:34px;padding:.35rem .9rem;border-radius:6px;border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--dim)}
+.btn[data-off]{opacity:.45}
+.ph .btn{min-height:44px}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.25rem 1rem;margin:0}
+.facts dt{font-size:12px;font-weight:650;color:var(--dim);align-self:baseline}
+.facts dd{margin:0;font-size:14px;font-weight:650;align-self:baseline}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.65rem;min-height:34px}
+.ph .bar{min-height:44px}
+.cal{display:flex;align-items:center;gap:.75rem}
+.ph .cal{gap:.4rem}
+.cal button[data-step]{width:34px;height:34px;display:grid;place-items:center;background:#fff;border:1px solid var(--line-strong);border-radius:6px;color:var(--ink-soft);cursor:pointer;font:600 18px var(--font-ui);padding:0}
+.ph .cal button[data-step]{width:44px;height:44px}
+.cal button[data-off]{visibility:hidden}
+.ph .said{flex-basis:100%}
+.cal span{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;min-width:10.5rem;white-space:nowrap}
+.ph .cal span{min-width:7.2rem;font-size:15px}
+.allw{font-size:14px;color:var(--ink-soft)}
+.pillw{position:relative;margin-left:auto}
+.pill{display:inline-flex;align-items:center;gap:.35rem;background:#fff;border:1px solid var(--line-strong);border-radius:8px;padding:.3rem .6rem;font:400 13px var(--font-ui);color:var(--ink-soft);cursor:pointer;min-height:34px;white-space:nowrap}
+.ph .pill{min-height:44px}
+.pill b{color:var(--ink);font-weight:600}
+.pill.on{background:var(--olive-soft);border-color:var(--olive-edge)}
+.pill i{font-style:normal;font-size:10px;color:var(--dim)}
+.panel{position:absolute;right:0;top:calc(100% + 4px);z-index:20;min-width:190px;max-height:320px;overflow-y:auto;background:#fff;border:1px solid var(--line-strong);border-radius:10px;box-shadow:0 8px 24px rgba(36,30,21,.22);padding:.4rem}
+.opt{display:block;width:100%;text-align:left;border:0;background:none;font:400 14px var(--font-ui);color:var(--ink-soft);padding:.35rem .4rem .35rem 1.35rem;border-radius:6px;position:relative;cursor:pointer;min-height:32px}
+.opt:hover{background:var(--fill)}
+.opt[aria-pressed="true"]{color:var(--ink);font-weight:600}
+.opt[aria-pressed="true"]::before{content:"";position:absolute;left:.5rem;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:var(--olive)}
+.dim{position:absolute;inset:0;background:var(--scrim);z-index:15;border:0}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 12px);overflow-y:auto;z-index:16;background:#fff;border-radius:18px 18px 0 0;padding:0 .6rem 14px;box-shadow:0 -10px 30px rgba(0,0,0,.28)}
+.grab{position:sticky;top:0;background:#fff;padding:8px 0 6px;z-index:1}
+.grab::before{content:"";display:block;width:38px;height:4px;border-radius:2px;background:var(--line-strong);margin:0 auto 8px}
+.grab span{display:block;padding:0 .6rem;font:700 12px var(--font-display);letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+.sheet .opt{min-height:44px}
+table.pt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.pt th{padding:.4rem .6rem;text-align:left;font:700 13px var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line)}
+.pt.stick th{position:sticky;top:0;background:#fff;z-index:2}
+.pt td{padding:.45rem .6rem;border-bottom:1px solid var(--line)}
+.pt td:first-child,.pt th:first-child{width:28px;padding-right:0}
+.pt tr.r{cursor:pointer}
+.pt tr.on td{background:var(--olive-soft)}
+.pt tr.dayrow td{position:sticky;top:31px;z-index:1;background:var(--paper);padding:.3rem .6rem;font:700 12px var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);width:auto}
+.pt .tm{font-weight:700}
+input[type=radio]{accent-color:var(--olive);margin:0;width:15px;height:15px}
+.band{margin:0;padding:.6rem 0 .3rem;font:700 12px var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:#fff}
+.stickb .band{position:sticky;top:0;z-index:2}
+.pk{display:flex;align-items:center;gap:.6rem;min-height:44px;padding:.5rem .7rem;border:1px solid var(--line);margin-top:-1px;background:#fff;cursor:pointer}
+.grp .pk:first-child{border-radius:8px 8px 0 0;margin-top:0}
+.grp .pk:last-child{border-radius:0 0 8px 8px}
+.grp .pk:only-child{border-radius:8px}
+.pk.on{background:var(--olive-soft);border-color:var(--olive);position:relative;z-index:1}
+.pk .m{flex:1;min-width:0}
+.pk .m b{display:block;font-size:14px;font-weight:600}
+.pk .m small{display:block;font-size:12px;color:var(--dim)}
+.pk .who{font-weight:700;white-space:nowrap}
+.yours{margin:0 0 .75rem;color:var(--ink-soft)}
+.yours b{color:var(--ink);font-weight:650}
+.psub{margin:0 0 .4rem;font-weight:650}
+.capn{margin:.75rem 0 0;font-size:12px;color:var(--dim);max-width:none}
+.empty{margin:1rem 0 0;color:var(--ink-soft)}
+.teamrow{display:flex;align-items:center;gap:.6rem;min-height:48px;padding:.4rem .7rem;border:1px solid var(--line);margin-top:-1px;width:100%;background:#fff;font:inherit;color:var(--ink);text-align:left}
+.teamrow b{flex:1;font-weight:700}
+.teamrow span{color:var(--dim);font-size:12px}
+.teamrow i{font-style:normal;color:var(--dim);font-size:18px}
+
+.asks{display:grid;gap:12px;margin-top:14px}
+.ask{background:var(--doc-card);border:1px solid var(--doc-line);border-radius:10px;padding:12px 14px}
+.ask ul{margin:.3rem 0 .4rem 1.1rem;padding:0;font-size:.88rem}
+.ask li{margin-bottom:.3rem}
+.ask .rec{font-size:.86rem;color:var(--doc-new);font-weight:600;margin:0 0 .5rem}
+.choose{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;font-size:.9rem}
+.choose label{display:inline-flex;align-items:center;gap:.4rem;min-height:36px;cursor:pointer}
+.paste{display:grid;gap:.5rem;margin-top:14px;max-width:700px}
+.paste textarea{width:100%;min-height:120px;font:13px/1.5 var(--font-mono);padding:.6rem .7rem;border:1px solid var(--doc-line);border-radius:8px;background:var(--doc-card);color:var(--doc-ink)}
+.copy{font:600 .88rem var(--font-ui);padding:.5rem .9rem;border-radius:8px;border:1px solid var(--doc-accent);background:var(--doc-accent);color:var(--doc-bg);cursor:pointer;justify-self:start;min-height:44px}
+.copied{font-size:.85rem;color:var(--doc-new)}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Trade List at Twenty Teams</h1>
+    <p class="sub">The “Trade for which time?” window when 13U AAA could trade with 20 other teams. Made-up teams and times, at true size. The windows on tabs 2 and 3 work: step the weeks, pick a team, choose a time.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-p="today" aria-selected="true">1 Today</button>
+    <button class="tab" role="tab" data-p="week" aria-selected="false">2 A week at a time</button>
+    <button class="tab" role="tab" data-p="team" aria-selected="false">3 One team</button>
+    <button class="tab" role="tab" data-p="first" aria-selected="false">4 Team first</button>
+    <button class="tab" role="tab" data-p="short" aria-selected="false">5 Short list</button>
+    <button class="tab" role="tab" data-p="asks" aria-selected="false">6 Asks</button>
+  </nav>
+
+  <section class="pane on" id="p-today">
+    <p class="lede"><b>What ships now, filled with 20 teams.</b> Each practises once a week for six weeks, and all 120 times could trade. Scroll inside either window.</p>
+    <div class="meas" id="meas" aria-live="polite">Measuring…</div>
+    <div class="scroller"><div class="row">
+      <div><p class="flab">Computer <button class="tag same-t" data-note="Drawn from the shipped window: the same table, sentence and note. Only the number of teams is new.">Ships today</button></p><div class="screen"><div data-win="today" data-dev="desk"></div></div></div>
+      <div><p class="flab">Phone <button class="tag same-t" data-note="The shipped phone list: month headings, then one card per date. The headings scroll away with the rows.">Ships today</button></p><div class="ph" data-win="today" data-dev="phone"></div></div>
+    </div></div>
+    <div class="expl"></div>
+  </section>
+
+  <section class="pane" id="p-week">
+    <p class="lede"><b>Proposed: it opens on the week of your practice.</b> 20 rows instead of 120, under day headings. Your practice, the week arrows and the Team filter stay put while the list scrolls.</p>
+    <div class="view">View <span class="track" role="group" aria-label="View"><button data-view="all" aria-pressed="true">Everything</button><button data-view="diff" aria-pressed="false">Show only what differs</button></span></div>
+    <div class="scroller"><div class="row">
+      <div><p class="flab">Computer <button class="tag new" data-note="The week arrows are the schedule calendar’s own date row. The Team filter is the same pill the reports use, quiet until a team is picked.">New</button></p><div class="screen"><div data-win="week" data-dev="desk" data-marks="1"></div></div></div>
+      <div><p class="flab">Phone <button class="tag chg" data-note="The shipped cards, now under day headings instead of month headings, with the same arrows and filter pinned above them.">Restyled</button></p><div class="ph" data-win="week" data-dev="phone"></div></div>
+    </div></div>
+    <div class="scroller"><div class="row">
+      <div><p class="flab">Computer, one week later <button class="tag new" data-note="The pick from Jan 12 is kept while you look at another week. Because its row is no longer listed, the foot names it.">New</button></p><div class="screen"><div data-win="later" data-dev="desk"></div></div></div>
+      <div><p class="flab">Phone, one week later <button class="tag new" data-note="On a phone the sentence takes its own row above the buttons, as the product’s windows already do with a sentence in the foot.">New</button></p><div class="ph" data-win="later" data-dev="phone"></div></div>
+    </div></div>
+    <div class="expl"></div>
+    <div class="legend">
+      <div class="li" id="w1"><button class="mk2" data-n="w1">1</button><p><b>The schedule becomes a labelled line.</b> It replaces the bold sentence “Times on … you could trade for”, so any name a club types reads cleanly.</p></div>
+      <div class="li" id="w2"><button class="mk2" data-n="w2">2</button><p><b>One week at a time.</b> The arrows stop at the first and last week that has a time. At either end the arrow is hidden and the dates don’t move, as on the schedule’s calendar. A week in the middle with none says “No times to trade this week.”</p></div>
+      <div class="li" id="w3"><button class="mk2" data-n="w3">3</button><p><b>Team filter.</b> All teams until you pick one. Tab 3 shows what happens then.</p></div>
+      <div class="li" id="w4"><button class="mk2" data-n="w4">4</button><p><b>Day headings replace the Day column.</b> Within a day, rows run by start time, then team name (today, teams at the same time are in no order).</p></div>
+      <div class="li" id="w5"><button class="mk2" data-n="w5">5</button><p><b>Your choice is never out of sight when it counts.</b> While its row is listed, the lit row says it. Step to another week (second pair above) and the foot names it, so Next never acts on a time you can’t see.</p></div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-team">
+    <p class="lede"><b>Picking a team shows every date that team could trade.</b> This is for a coach who has already talked to the other coach. The week arrows step aside, since all the dates are listed.</p>
+    <div class="scroller"><div class="row">
+      <div><p class="flab">Computer, 15U AAA picked <button class="tag new" data-note="With one team picked, the Team column would repeat the same name on every row, so the Day column takes its place.">New</button></p><div class="screen"><div data-win="team" data-dev="desk"></div></div></div>
+      <div><p class="flab">Phone, 15U AAA picked <button class="tag chg" data-note="Month headings return, as the list ships today. The team’s name is in the filter, not on each card.">Restyled</button></p><div class="ph" data-win="team" data-dev="phone"></div></div>
+    </div></div>
+    <div class="scroller"><div class="row">
+      <div><p class="flab">Computer, filter open <button class="tag same-t" data-note="The shipped one-choice dropdown. With 21 rows it scrolls inside itself.">Shipped control</button></p><div class="screen"><div data-win="open" data-dev="desk"></div></div></div>
+      <div><p class="flab">Phone, filter open <button class="tag same-t" data-note="On a phone the same control rises as the portal’s sheet from the foot of the screen.">Shipped control</button></p><div class="ph" data-win="open" data-dev="phone"></div></div>
+    </div></div>
+    <div class="expl"></div>
+  </section>
+
+  <section class="pane" id="p-first">
+    <p class="lede"><b>The other way round (Ask 1, choice B).</b> The window opens on the teams. Tapping one shows its dates, as on tab 3, with a back arrow. Good when coaches agree first. Harder when the question is “what else is there on Saturday?”</p>
+    <div class="scroller"><div class="row">
+      <div><p class="flab">Computer <button class="tag new" data-note="A new first view. One row per team with how many of its dates could trade.">New</button></p><div class="screen"><div data-win="first" data-dev="desk"></div></div></div>
+      <div><p class="flab">Phone <button class="tag new" data-note="The same list on a phone. Twenty teams take about two screens.">New</button></p><div class="ph" data-win="first" data-dev="phone"></div></div>
+    </div></div>
+    <div class="expl"></div>
+  </section>
+
+  <section class="pane" id="p-short">
+    <p class="lede"><b>A short list stays whole.</b> With 15 times or fewer there are no arrows and no filter. Your screenshot’s six dates would otherwise become six weeks of one row each. The only change is at the top: the bold sentence goes, and your practice and the schedule become two labelled lines.</p>
+    <div class="view">View <span class="track" role="group" aria-label="View"><button data-view="all" aria-pressed="true">Everything</button><button data-view="diff" aria-pressed="false">Show only what differs</button></span></div>
+    <div class="scroller"><div class="row">
+      <div><p class="flab">Computer <button class="tag chg" data-note="The shipped table. The bold sentence is gone and the schedule is a labelled line under your practice.">Restyled</button></p><div class="screen"><div data-win="short" data-dev="desk"></div></div></div>
+      <div><p class="flab">Phone <button class="tag chg" data-note="The shipped cards and month headings, with the same one change at the top.">Restyled</button></p><div class="ph" data-win="short" data-dev="phone"></div></div>
+    </div></div>
+    <div class="expl"></div>
+  </section>
+
+  <section class="pane" id="p-asks">
+    <p class="lede"><b>Three asks.</b> Each starts on my recommendation. Choose, copy the summary and paste it in the chat. Nothing is built until you rule and say to build.</p>
+    <div class="asks">
+      <div class="ask"><h3>Ask 1. What the window opens on, when the list is long</h3>
+        <ul><li><b>A. The week of your practice</b>, with a Team filter (tabs 2 and 3).</li><li><b>B. The list of teams</b>, then that team’s dates (tab 4).</li></ul>
+        <p class="rec">Recommend A. I am assuming the usual need is “I can’t make Thursday, what else is there around then?”, and the filter still covers a coach who knows the team. If coaches mostly agree between themselves first, choose B.</p>
+        <div class="choose" role="radiogroup" aria-label="Ask 1"><label><input type="radio" name="a1" value="A" checked> A</label><label><input type="radio" name="a1" value="B"> B</label></div></div>
+      <div class="ask"><h3>Ask 2. Picking a team</h3>
+        <ul><li><b>A. Shows all of that team’s dates</b> (tab 3).</li><li><b>B. Stays on the week</b>, showing only that team.</li></ul>
+        <p class="rec">Recommend A. One team has about one practice a week, so B would show one row and make you step through the weeks.</p>
+        <div class="choose" role="radiogroup" aria-label="Ask 2"><label><input type="radio" name="a2" value="A" checked> A</label><label><input type="radio" name="a2" value="B"> B</label></div></div>
+      <div class="ask"><h3>Ask 3. Short lists</h3>
+        <ul><li><b>A. 15 times or fewer show whole</b>, with no arrows or filter (tab 5).</li><li><b>B. Always the same window</b>, whatever the length.</li></ul>
+        <p class="rec">Recommend A. The cost is that a coach can meet two forms of the window as a season runs down. B is consistent but poor for a small club.</p>
+        <div class="choose" role="radiogroup" aria-label="Ask 3"><label><input type="radio" name="a3" value="A" checked> A</label><label><input type="radio" name="a3" value="B"> B</label></div></div>
+    </div>
+    <div class="paste"><textarea id="sum" readonly aria-label="Your answers"></textarea><button class="copy" id="copy">Copy answers</button><span class="copied" id="copied" aria-live="polite"></span></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var TEAMS=['15U AAA','9U A','11U AA','13U A','10U AA','16U AA','12U A','18U AAA','9U AAA','14U AA','11U A','15U AA','10U A','16U AAA','9U AA','12U AA','14U AAA','11U AAA','18U AA','13U AA'];
+  var E='6:00–7:30 p.m.',L='7:30–9:00 p.m.',M1='9:00–10:30 a.m.',M2='10:30 a.m.–12:00 p.m.';
+  /* [day offset from Monday, order within day, time, field] — 20 weekly slots; 13U AAA holds Thursday 6:00 on Field 2. */
+  var SLOTS=[[0,1,E,1],[0,1,E,2],[0,2,L,1],[0,2,L,2],[1,1,E,1],[1,1,E,2],[1,2,L,1],[1,2,L,2],[2,1,E,1],[2,1,E,2],[2,2,L,1],[2,2,L,2],[3,1,E,1],[3,2,L,1],[3,2,L,2],[5,1,M1,1],[5,1,M1,2],[5,2,M2,1],[6,1,M1,1],[6,2,M2,1]];
+  var DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var WEEKS=[['Jan',11],['Jan',18],['Jan',25],['Feb',1],['Feb',8],['Feb',15]];
+  var RANGE=['Jan 11 – 17','Jan 18 – 24','Jan 25 – 31','Feb 1 – 7','Feb 8 – 14','Feb 15 – 21'];
+  var rows=[];
+  WEEKS.forEach(function(w,wi){SLOTS.forEach(function(s,i){
+    var date=w[1]+s[0];
+    rows.push({id:wi+'-'+i,week:wi,month:w[0]==='Jan'?'January 2027':'February 2027',day:DN[s[0]]+', '+w[0]+' '+date,sort:wi*1000+s[0]*10+s[1],time:s[2],field:'Field '+s[3],team:TEAMS[i]});
+  });});
+  var byName=function(a,b){return a.team.localeCompare(b.team,'en',{numeric:true});};
+  rows.sort(function(a,b){return a.sort-b.sort||byName(a,b);});
+  var short=['Jan 12','Jan 19','Jan 26','Feb 2','Feb 9','Feb 16'].map(function(d,i){return {id:'s'+i,month:d.indexOf('Jan')===0?'January 2027':'February 2027',day:'Tue, '+d,time:E,field:'Field 1',team:'15U AAA'};});
+  var SCHED='Winter dome 2026–27',YOURS='Thu, Jan 14, 6:00–7:30 p.m., Field 2';
+  var NOTE='Listed: other teams’ practices of the same length, on the same share of a field and shared by as many teams, at a time 13U AAA is free and on a field open to them.';
+
+  function radio(g,r,on){return '<input type="radio" name="'+g+'" data-pick="'+r.id+'"'+(on?' checked':'')+' aria-label="'+r.day+', '+r.time+', '+r.field+', '+r.team+'">';}
+  /* Computer table: cols is the list of columns after the radio; dayBands groups by day. */
+  function table(g,list,cols,sel,bands,stick){
+    var head={day:'Day',time:'Time',field:'Field',team:'Team'};
+    var h='<table class="pt'+(stick?' stick':'')+'"><thead><tr><th aria-label="Choose"></th>'+cols.map(function(c){return '<th>'+head[c]+'</th>';}).join('')+'</tr></thead>';
+    var last=null,open=false;
+    list.forEach(function(r){
+      if(bands&&r.day!==last){h+=(open?'</tbody>':'')+'<tbody><tr class="dayrow"><td colspan="'+(cols.length+1)+'">'+r.day+'</td></tr>';last=r.day;open=true;}
+      else if(!open){h+='<tbody>';open=true;}
+      h+='<tr class="r'+(sel===r.id?' on':'')+'" data-row="'+r.id+'"><td>'+radio(g,r,sel===r.id)+'</td>'+cols.map(function(c){return '<td'+(c==='team'?' class="tm"':'')+'>'+r[c]+'</td>';}).join('')+'</tr>';
+    });
+    return h+(open?'</tbody>':'')+'</table>';
+  }
+  /* Phone cards: grouped by `key`; `full` says the day on the card; `who` shows the team. */
+  function cards(g,list,sel,key,full,who){
+    var h='',last=null;
+    list.forEach(function(r){
+      if(r[key]!==last){h+=(last===null?'':'</div></div>')+'<div><p class="band">'+r[key]+'</p><div class="grp">';last=r[key];}
+      h+='<label class="pk'+(sel===r.id?' on':'')+'">'+radio(g,r,sel===r.id)+'<span class="m"><b>'+(full?r.day+', ':'')+r.time+'</b><small>'+r.field+'</small></span>'+(who?'<span class="who">'+r.team+'</span>':'')+'</label>';
+    });
+    return h+(last===null?'':'</div></div>');
+  }
+  function mk(n,style){return '<button class="mk" data-n="'+n+'" style="'+style+'" aria-label="Note '+n.slice(1)+'">'+n.slice(1)+'</button>';}
+
+  var seq=0;
+  function mount(el){
+    var kind=el.dataset.win,phone=el.dataset.dev==='phone',marks=!!el.dataset.marks,g='g'+(++seq);
+    var s={week:0,team:(kind==='team'||kind==='open')?'15U AAA':null,open:kind==='open',sel:null};
+    if(kind==='week'||kind==='later')s.sel='0-4';
+    if(kind==='later')s.week=1;
+    if(kind==='open')s.team=null;
+    if(kind==='team')s.sel='1-0';
+    var box=el;
+    if(!phone){box=document.createElement('div');box.className='kd';el.appendChild(box);if(kind!=='today'&&kind!=='short'){box.style.height='720px';}}
+    function find(){return (kind==='short'?short:rows).filter(function(r){return r.id===s.sel;})[0];}
+    function draw(){
+      var old=box.querySelector('.kb'),top=old?old.scrollTop:0;
+      var head=phone
+        ?'<div class="kh same"><span class="x">←</span><span class="t"><span class="eb">13U AAA</span><span class="tl">Trade for which time?</span></span></div>'
+        :'<div class="kh same"><span class="t"><span class="eb">13U AAA</span><span class="tl">Trade for which time?</span></span><span class="x">✕</span></div>';
+      var yours=phone?'Thu, Jan 14, 6:00–7:30 p.m.<br>Field 2':YOURS;
+      var facts='<dl class="facts"><dt>Your practice</dt><dd>'+yours+'</dd><dt>Schedule</dt><dd>'+SCHED+'</dd></dl>';
+      var pin='',body='',foot='',sheet='';
+      var cur=find();
+      var btns='<span class="btn ghost same">Cancel</span><span class="btn same"'+(cur?'':' data-off')+'>Next</span>';
+
+      if(kind==='today'){
+        body='<div class="kb plain"><p class="yours">Your practice: <b>'+YOURS+'</b></p><p class="psub">Times on '+SCHED+' you could trade for</p>'+(phone?cards(g,rows,s.sel,'month',true,true):table(g,rows,['day','time','field','team'],s.sel,false,false))+'<p class="capn">'+NOTE+'</p></div>';
+        foot='<div class="kf">'+btns+'</div>';
+      } else if(kind==='short'){
+        body='<div class="kb plain"><div style="margin-bottom:.75rem">'+facts+'</div><div class="same">'+(phone?cards(g,short,s.sel,'month',true,true):table(g,short,['day','time','field','team'],s.sel,false,false))+'<p class="capn">'+NOTE+'</p></div></div>';
+        foot='<div class="kf">'+btns+'</div>';
+      } else if(kind==='first'){
+        pin='<div class="pin">'+facts+'</div>';
+        var list=TEAMS.slice().sort(function(a,b){return a.localeCompare(b,'en',{numeric:true});});
+        body='<div class="kb plain"><div>'+list.map(function(t){return '<button type="button" class="teamrow"><b>'+t+'</b><span>6 times</span><i>›</i></button>';}).join('')+'</div><p class="capn">'+NOTE+'</p></div>';
+        foot='<div class="kf"><span class="btn ghost">Cancel</span></div>';
+      } else {
+        var shown=rows.filter(function(r){return s.team?r.team===s.team:r.week===s.week;});
+        var opts=['All teams'].concat(TEAMS.slice().sort(function(a,b){return a.localeCompare(b,'en',{numeric:true});})).map(function(t){var on=(s.team||'All teams')===t;return '<button type="button" class="opt" data-team="'+t+'" aria-pressed="'+on+'">'+t+'</button>';}).join('');
+        var pill='<span class="pillw"><button type="button" class="pill'+(s.team?' on':'')+'" data-open aria-expanded="'+s.open+'">'+(s.team?'Team <b>'+s.team+'</b>':'Team')+' <i>▾</i></button>'+(s.open&&!phone?'<div class="panel" role="group" aria-label="Team">'+opts+'</div>':'')+(marks?mk('w3','right:-12px;top:-10px'):'')+'</span>';
+        var left=s.team?'<span class="allw">All dates</span>'
+          :'<span class="cal rel" style="position:relative"><button type="button" data-step="-1" aria-label="Previous week"'+(s.week===0?' data-off':'')+'>‹</button><span>'+RANGE[s.week]+(phone?'':', 2027')+'</span><button type="button" data-step="1" aria-label="Next week"'+(s.week===5?' data-off':'')+'>›</button>'+(marks?mk('w2','right:-26px;top:-8px'):'')+'</span>';
+        pin='<div class="pin">'+facts+'<div class="bar">'+left+pill+'</div>'+(marks?mk('w1','right:6px;top:6px'):'')+'</div>';
+        var inner;
+        if(phone) inner='<div class="stickb">'+(s.team?cards(g,shown,s.sel,'month',true,false):cards(g,shown,s.sel,'day',false,true))+'</div>';
+        else inner=s.team?table(g,shown,['day','time','field'],s.sel,false,true):table(g,shown,['time','field','team'],s.sel,true,true);
+        body='<div class="kb">'+inner+'<p class="capn same">'+NOTE+'</p></div>';
+        /* The foot names the pick only while its row isn't in the list: otherwise the lit row already says it. */
+        var said=cur&&shown.indexOf(cur)<0?'<span class="said">Chosen: <b>'+cur.team+'</b> on '+cur.day+', '+cur.time+'</span>':'';
+        foot='<div class="kf">'+said+btns+(marks?mk('w5','left:6px;top:-10px'):'')+'</div>';
+        if(s.open&&phone)sheet='<button type="button" class="dim" data-open aria-label="Close"></button><div class="sheet" role="dialog" aria-label="Team"><div class="grab"><span>Team</span></div>'+opts+'</div>';
+      }
+      box.innerHTML=head+pin+body+foot+sheet+(marks?mk('w4','left:2px;top:'+(phone?190:178)+'px'):'');
+      if(old)box.querySelector('.kb').scrollTop=top;
+    }
+    box.addEventListener('click',function(e){
+      var t=e.target.closest('[data-step],[data-team],[data-open],[data-row]');
+      if(!t)return;
+      if(t.dataset.step){s.week=Math.max(0,Math.min(5,s.week+ +t.dataset.step));draw();box.querySelector('.kb').scrollTop=0;}
+      else if(t.dataset.team){s.team=t.dataset.team==='All teams'?null:t.dataset.team;s.open=false;draw();box.querySelector('.kb').scrollTop=0;}
+      else if(t.hasAttribute('data-open')){s.open=!s.open;draw();}
+      else if(t.dataset.row){s.sel=t.dataset.row;draw();}
+    });
+    box.addEventListener('change',function(e){if(e.target.dataset.pick){s.sel=e.target.dataset.pick;draw();}});
+    draw();
+  }
+  document.querySelectorAll('[data-win]').forEach(mount);
+
+  function measure(){
+    var d=document.querySelector('#p-today .screen .kb'),p=document.querySelector('#p-today .ph .kb');
+    if(!d||!d.clientHeight)return;
+    var f=function(el){return Math.round(el.scrollHeight/el.clientHeight);};
+    document.getElementById('meas').innerHTML='<b>Measured in this drawing:</b> about <b>'+f(d)+' windows</b> of scrolling on a computer and about <b>'+f(p)+' screens</b> on a phone. Your practice, the column headings and the closing note all scroll out of view.';
+  }
+  function show(name){
+    if(!document.getElementById('p-'+name))name='today';
+    document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.p===name);});
+    document.querySelectorAll('.pane').forEach(function(s){s.classList.toggle('on',s.id==='p-'+name);});
+    if(name==='today')measure();
+  }
+  document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){show(t.dataset.p);try{history.replaceState(null,'','#'+t.dataset.p);}catch(e){}window.scrollTo(0,0);});});
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1));});
+  document.querySelectorAll('[data-view]').forEach(function(b){b.addEventListener('click',function(){
+    var pane=b.closest('.pane');pane.classList.toggle('diff',b.dataset.view==='diff');
+    pane.querySelectorAll('[data-view]').forEach(function(o){o.setAttribute('aria-pressed',o===b);});
+  });});
+  document.addEventListener('click',function(e){
+    var tag=e.target.closest('.tag');
+    if(tag){var x=tag.closest('.pane').querySelector('.expl');x.textContent=tag.dataset.note;x.classList.add('on');return;}
+    var m=e.target.closest('[data-n]');
+    if(m){var li=document.getElementById(m.dataset.n);if(li){li.classList.add('flash');li.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTimeout(function(){li.classList.remove('flash');},1800);}}
+  });
+  function summary(){
+    var v=function(n){return document.querySelector('input[name="'+n+'"]:checked').value;};
+    document.getElementById('sum').value='Trade list at twenty teams\nAsk 1 (what it opens on): '+v('a1')+'\nAsk 2 (picking a team): '+v('a2')+'\nAsk 3 (short lists): '+v('a3');
+  }
+  document.querySelectorAll('.choose input').forEach(function(i){i.addEventListener('change',summary);});
+  summary();
+  document.getElementById('copy').addEventListener('click',function(){
+    var t=document.getElementById('sum'),done=document.getElementById('copied');
+    var fall=function(){t.select();done.textContent='Selected. Copy it from the box.';};
+    try{navigator.clipboard.writeText(t.value).then(function(){done.textContent='Copied.';},fall);}catch(e){fall();}
+  });
+  show(location.hash.slice(1)||'today');
+  window.addEventListener('load',measure);
+})();
+</script>

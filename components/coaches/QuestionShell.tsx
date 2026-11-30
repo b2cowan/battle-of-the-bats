@@ -80,6 +80,8 @@ export default function QuestionShell({
   busy = false,
   wide = false,
   widest = false,
+  steady = false,
+  pinned,
   leaveGuard,
   raised = false,
   dirty = false,
@@ -115,6 +117,10 @@ export default function QuestionShell({
   wide?: boolean;
   /** The 800px window — a review table whose rows carry several fields and a reason each (Bring in a schedule). */
   widest?: boolean;
+  /** One height from open, the body scrolling inside it (KitDialog's `steady`): a list that refills as it is narrowed. */
+  steady?: boolean;
+  /** What stays put between the head and the scrolling body (KitDialog's `pinned`): a long list's controls. */
+  pinned?: ReactNode;
   /** Typed work the ROUTE guard protects (a link, a reload), the message in its own words. Its `dirty` is the window's
    *  own `dirty` unless a caller says otherwise (a form whose state outlives its window). Link clicks are intercepted
    *  only while the tab is on screen (see UnsavedChangesGuard's `interceptClicks`). */
@@ -179,6 +185,8 @@ export default function QuestionShell({
         busy={busy}
         size={!isForm ? undefined : widest ? 'wide' : wide ? 'medium' : undefined}
         raised={raised}
+        steady={isForm && steady}
+        pinned={isForm && pinned ? <div className={coach.windowBody}>{pinned}</div> : undefined}
         dirty={isForm && dirty}
         footer={footer}
         footerStart={footerStart}

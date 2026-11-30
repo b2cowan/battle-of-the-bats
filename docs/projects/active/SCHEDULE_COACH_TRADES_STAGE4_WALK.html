@@ -101,9 +101,9 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
     <ul class="plain">
       <li><b>Restart the dev server first</b> (<code>npm run dev</code>, wait for “Ready”). Session 4E changed shared parts of the product, and a server started before it shows the old words.</li>
       <li><b>The walk's data is already made.</b> To make it again from scratch (safe to rerun; it only touches what this walk made and never changes a password): <pre>node .probe/trades-walk/fixture.mjs</pre></li>
-      <li>It makes <b>Trade Walk Park</b> (Field 1, Field 2) and a finished club schedule, <b>Trade walk · rep practices</b>, Jan 11 to Feb 21, 2027, with coach trades <b>off</b>. 15U AAA practises <b>Tuesdays</b> 6:00 to 7:30 p.m. on Field 1: Jan 12, Jan 19, Jan 26, Feb 2, Feb 9, Feb 16. 13U AAA practises <b>Thursdays</b> 6:00 to 7:30 p.m. on Field 2: Jan 14, Jan 21, Feb 4, Feb 11, Feb 18 (<b>no practice on Jan 28</b>).</li>
+      <li>It makes <b>Trade Walk Park</b> (Field 1, Field 2) and a finished club schedule, <b>Trade walk rep practices</b>, Jan 11 to Feb 21, 2027, with coach trades <b>off</b>. 15U AAA practises <b>Tuesdays</b> 6:00 to 7:30 p.m. on Field 1: Jan 12, Jan 19, Jan 26, Feb 2, Feb 9, Feb 16. 13U AAA practises <b>Thursdays</b> 6:00 to 7:30 p.m. on Field 2: Jan 14, Jan 21, Feb 4, Feb 11, Feb 18 (<b>no practice on Jan 28</b>).</li>
       <li>15U AAA also has <b>a game on Thu, Feb 4, 6:15 p.m.</b>, so it can't take 13U AAA's Feb 4 practice. 15U AAA <b>handed Feb 9 back and took it back</b>; that time trades like any other.</li>
-      <li>It also makes a second schedule, <b>Trade walk · house league</b>, that holds no rep team, with <b>added time</b> that holds 16U AA (walk G), and the login for Casey Lin, an admin whose seat leaves out Rep Teams.</li>
+      <li>It also makes a second schedule, <b>Trade walk house league</b>, that holds no rep team, with <b>added time</b> that holds 16U AA (walk G), and the login for Casey Lin, an admin whose seat leaves out Rep Teams.</li>
       <li>When you are done, tell me. I take the walk's data away again (the foot of this page says what goes).</li>
     </ul>
   </section>
@@ -128,7 +128,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
     <h2 id="clean-h">When you are done: what I take away</h2>
     <p>Nothing here is for you to do. I run the same file with <code>--teardown</code>:</p>
     <pre>node .probe/trades-walk/fixture.mjs --teardown</pre>
-    <p>It removes the two “Trade walk …” schedules (with their added time, slots, trades and the practices made from them), 15U AAA's walk game, the Feb 9 hand-back record, the permit “Trade walk · rep time”, and last Trade Walk Park with its two fields. Casey Lin's login and seat stay for the next walk. No other venue, schedule, team or account is touched, and no password is.</p>
+    <p>It removes the two “Trade walk …” schedules (with their added time, slots, trades and the practices made from them), 15U AAA's walk game, the Feb 9 hand-back record, the permit “Trade walk rep time”, and last Trade Walk Park with its two fields. Casey Lin's login and seat stay for the next walk. No other venue, schedule, team or account is touched, and no password is.</p>
   </section>
 
   <section class="card" aria-labelledby="sum-h">
@@ -154,9 +154,9 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    "passes": "The Tools hint reads Off, then On; the window says, inside itself, that trades are on; the keyboard never leaves the window.",
    "notIn": "Turning trades off with an offer open is walk F.",
    "who": "Morgan Ellis, uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
-   "where": S + " (the schedule Trade walk · rep practices).",
+   "where": S + " (the schedule Trade walk rep practices).",
    "steps": [
-   { "d": "Open the schedule page at the address above.", "s": "<b>Trade walk · rep practices<\/b>. On Tue, Jan 12, Field 1 holds 15U AAA; on Thu, Jan 14, Field 2 holds 13U AAA." },
+   { "d": "Open the schedule page at the address above.", "s": "<b>Trade walk rep practices<\/b>. On Tue, Jan 12, Field 1 holds 15U AAA; on Thu, Jan 14, Field 2 holds 13U AAA." },
    { "d": "Open <b>Tools<\/b>.", "s": "An item <b>Coach trades…<\/b> with the hint <b>Off<\/b>." },
    { "d": "Press <b>Coach trades…<\/b>.", "s": "A window <b>Coach trades<\/b> with the switch <b>Coaches can trade practices<\/b> (off) and under it: “A coach can offer to trade a practice for another team’s practice of the same length and share of a field on this schedule. When that team’s coach accepts, both practices move, and the club is told each time.” <b>Trades<\/b> says “No trades yet.” and <b>Open offers<\/b> says “No open offers.”" },
    { "d": "Press <b>Tab<\/b> eight or ten times.", "s": "The focus moves through the window's own controls and comes round again. It never lands on the page behind the window." },
@@ -171,7 +171,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    "where": "http://localhost:3000/uat-rep-club/coaches/teams/7474b814-4f13-42b5-bbcf-336edd33d30c/schedule (13U AAA's Schedule), at phone width.",
    "steps": [
    { "d": "Open 13U AAA's Schedule and open the practice on <b>Thu, Jan 14<\/b>.", "s": "A <b>Trade this practice<\/b> button above <b>Hand back<\/b>, and the club's sentence ends “You can trade it with another team on this schedule.”" },
-   { "d": "Tap <b>Trade this practice<\/b>.", "s": "<b>Trade for which time?<\/b> lists six 15U AAA practices, Tuesdays 6:00 to 7:30 p.m. on Field 1: Jan 12, Jan 19, Jan 26, Feb 2, <b>Feb 9<\/b> (the time handed back and taken back) and Feb 16. The caption reads “Listed: other teams’ practices of the same length, on the same share of a field and shared by as many teams, at a time 13U AAA is free and on a field open to them.” and says nothing about a price or about practices not listed." },
+   { "d": "Tap <b>Trade this practice<\/b>.", "s": "<b>Trade for which time?<\/b> shows <b>Your practice<\/b> and <b>Schedule<\/b> (Trade walk rep practices) on two labelled lines, then lists six 15U AAA practices with no week arrows and no Team filter, Tuesdays 6:00 to 7:30 p.m. on Field 1: Jan 12, Jan 19, Jan 26, Feb 2, <b>Feb 9<\/b> (the time handed back and taken back) and Feb 16. The caption reads “Listed: other teams’ practices of the same length, on the same share of a field and shared by as many teams, at a time 13U AAA is free and on a field open to them.” and says nothing about a price or about practices not listed." },
    { "d": "Tap <b>Tue, Jan 12<\/b>, then <b>Next<\/b>.", "s": "<b>Offer 15U AAA this trade?<\/b> with <b>You give<\/b> (your Thursday, Jan 14, Field 2) and <b>You get<\/b> (their Tuesday, Jan 12, Field 1)." },
    { "d": "Choose <b>Every week<\/b>.", "s": "It says 4 weeks, and two lines: “Not Jan 26: one of the teams has no practice that week.” and “Not Feb 2: the other team can’t trade that week.” Nothing says what 15U AAA has on that week." },
    { "d": "Press <b>Cancel<\/b> (send nothing).", "s": "Back on the practice, unchanged: no pill, the <b>Trade this practice<\/b> button still there." }
@@ -196,7 +196,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    "who": "Priya Nair (steps 1–6) and Jordan Reyes (step 7), password UATPassword2026!.",
    "where": "13U AAA's Schedule and the bell, at phone width.",
    "steps": [
-   { "d": "As Priya, open the bell.", "s": "Under <b>Needs attention<\/b>: <b>15U AAA offers to trade practices<\/b>, “Trade walk · rep practices: their Tuesdays at 6:00 p.m. for your Thursdays at 6:00 p.m.”" },
+   { "d": "As Priya, open the bell.", "s": "Under <b>Needs attention<\/b>: <b>15U AAA offers to trade practices<\/b>, “Trade walk rep practices: their Tuesdays at 6:00 p.m. for your Thursdays at 6:00 p.m.”" },
    { "d": "Open that notice.", "s": "Rows: <b>From<\/b> 15U AAA (Jordan Reyes), <b>You give<\/b> your Thursdays, 6:00–7:30 p.m., <b>You get<\/b> their Tuesdays, 6:00–7:30 p.m., <b>Practices<\/b> 4 each, <b>Answer by<\/b> Tue, Jan 12, 6:00 p.m. <b>Jordan's note is not in it.<\/b>" },
    { "d": "Open 13U AAA's practice on <b>Thu, Jan 14<\/b>.", "s": "The amber pill <b>Trade offer<\/b> and the offer: “15U AAA offers their Tuesdays, 6:00–7:30 p.m. on Field 1, for your Thursdays. 4 weeks, Jan 14 – Feb 18, but not Jan 28 and Feb 4.”, the note “Tuesdays clash with our gym time”, “Offered <i>today’s date</i> by Jordan Reyes. Nothing either team owes changes. It ends on Tue, Jan 12, 6:00 p.m. if it isn’t answered.”, and <b>Decline<\/b> and <b>Accept the trade<\/b>." },
    { "d": "Tap <b>Accept the trade<\/b>.", "s": "A small window <b>Accept the trade?<\/b>: <b>Yours<\/b> “Move to Tuesdays, 6:00–7:30 p.m.”, “Field 1, Jan 12 – Feb 16, but not Jan 26 and Feb 2”; <b>15U AAA’s<\/b> “Move to your Thursdays, 6:00 p.m.”; and a line ending “Arrival times move with the practices. Nothing you owe changes.”" },
@@ -211,7 +211,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    "who": "Morgan Ellis, uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
    "where": S + ", and the bell.",
    "steps": [
-   { "d": "Open the bell.", "s": "<b>15U AAA and 13U AAA traded practices<\/b>, “Trade walk · rep practices: 4 practices each, from Tue, Jan 12. Nothing either team owes changes.”" },
+   { "d": "Open the bell.", "s": "<b>15U AAA and 13U AAA traded practices<\/b>, “Trade walk rep practices: 4 practices each, from Tue, Jan 12. Nothing either team owes changes.”" },
    { "d": "Open that notice.", "s": "A <b>Now<\/b> row with two teams (15U AAA on Thursdays, 6:00–7:30 p.m., Field 2, was Tuesdays at 6:00 p.m.; 13U AAA on Tuesdays, 6:00–7:30 p.m., Field 1, was Thursdays at 6:00 p.m.), <b>From<\/b> Jordan Reyes (15U AAA), and who answered (Priya Nair). <b>No Breaks row, and no note anywhere.<\/b>" },
    { "d": "Reload the schedule page and find Tue, Jan 12 on Field 1.", "s": "The time shows 13U AAA with the lock and a small two-arrow mark. Holding the pointer on it says it was traded with 15U AAA." },
    { "d": "Click that time.", "s": "The time's window has a <b>Traded<\/b> row: “Traded with 15U AAA on <i>today’s date</i>; it was 15U AAA’s.”" },
@@ -241,9 +241,9 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    "passes": "The page opens and Tools has no Coach trades… item.",
    "notIn": "The words a member kept out of Rep Teams sees on a schedule that holds rep teams itself (not changed in Stage 4).",
    "who": "Casey Lin, uat-club-admin-norep@uat-rep-club.local, password UATPassword2026!.",
-   "where": "http://localhost:3000/uat-rep-club/admin/schedules/544d2cd7-371a-4c98-9f89-2850f5a698bb (Trade walk · house league).",
+   "where": "http://localhost:3000/uat-rep-club/admin/schedules/544d2cd7-371a-4c98-9f89-2850f5a698bb (Trade walk house league).",
    "steps": [
-   { "d": "Open the address above and open <b>Tools<\/b>.", "s": "The schedule <b>Trade walk · house league<\/b> opens; its Tools menu has <b>no Coach trades…<\/b> item." }
+   { "d": "Open the address above and open <b>Tools<\/b>.", "s": "The schedule <b>Trade walk house league<\/b> opens; its Tools menu has <b>no Coach trades…<\/b> item." }
    ] }
 ];
   var CALLS = [];

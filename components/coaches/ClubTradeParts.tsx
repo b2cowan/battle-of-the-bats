@@ -4,34 +4,31 @@
  * https://claude.ai/artifact/WybPavKnAkEzyn56YnC6h4, tabs 2–4 and 6). Built from Hand back's shipped parts (ClubSlotParts:
  * the rare door, the choices, the facts, QuestionShell's form and question kinds).
  *
- *   TradePill          — the amber waiting pill: "Trade offered" (the offering team) · "Trade offer" (the team asked).
  *   TradeOfferCallout  — the asked team's practice, under the when line: what is offered, the note (read live from the
  *                        offer — /legal), when it ends, Decline · Accept the trade.
  *   TradeWaiting       — the offering team's practice, at the end of the body: the pill and the waiting sentence.
  *   TradedLine         — after a trade, the quiet line under the place: "Traded with 13U AA on Nov 28; it was …".
- *   TradeWindow        — "Trade for which time?" (a list under month bands on a phone, a table in the 640 window), then
- *                        "Offer {team} this trade?" (this practice only / every week, the note, Send the offer).
+ *   TradeWindow        — "Trade for which time?" (ClubTradePickList; a long list a week at a time, with a Team filter),
+ *                        then "Offer {team} this trade?" (this practice only / every week, the note, Send the offer).
  *   TradeAnswerQuestion — Accept · Decline · Withdraw, the portal's question window (a small centred card on a phone). A
  *                        refusal is the window's reason line; the page says the sentence after.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import QuestionShell, { QuestionCancel, QuestionReason } from './QuestionShell';
 import LoadingState from '@/components/shared/LoadingState';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import own from './ClubSlot.module.css';
 import t from './ClubTrade.module.css';
-import { formatMonthYear, utcToZonedInputs } from '@/lib/timezone';
+import { PickBar, PickFacts, PickRows } from './ClubTradePickList';
+import { TradePill } from './ClubTradePill';
 import {
-  TRADE_WORDS as W, tradeDay, tradeRange, tradeWhen,
-  type TradeChoiceRow, type TradeMark, type TradeOpenMark, type TradePickView, type TradeWeeklyChoice,
+  TRADE_WORDS as W, tradeWhen,
+  type TradeMark, type TradeOpenMark, type TradePickView, type TradeWeeklyChoice,
 } from '@/lib/club-schedule-trade-words';
+import { pickPage, pickTeams } from '@/lib/club-schedule-trade-pick';
 import type { TradeCadence } from '@/lib/club-schedule-trade-rules';
 
 const tradeUrl = (orgSlug: string, teamId: string, eventId: string) => `/api/coaches/${orgSlug}/teams/${teamId}/events/${eventId}/trade`;
-
-export function TradePill({ side }: { side: 'offered' | 'asked' }) {
-  return <span className={`${styles.badge} ${styles.badgePending}`}>{side === 'offered' ? W.offeredPill : W.offerPill}</span>;
-}
 
 export function TradeOfferCallout({ open, onAccept, onDecline }: { open: TradeOpenMark; onAccept: () => void; onDecline: () => void }) {
   return (
@@ -76,6 +73,10 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  /** A long list's week (its Monday; null: the week of the coach's practice) and its team ('' = all). Held here so the
+   *  offer's back arrow returns to them. */
+  const [week, setWeek] = useState<string | null>(null);
+  const [team, setTeam] = useState('');
 
   useEffect(() => {
     let live = true;
@@ -89,15 +90,6 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
   }, [url]);
 
   const choice = view?.rows.find(r => r.eventId === picked) ?? null;
-  const months = useMemo(() => {
-    const out: { month: string; rows: TradeChoiceRow[] }[] = [];
-    for (const r of view?.rows ?? []) {
-      const m = formatMonthYear(utcToZonedInputs(r.startsAt).date);
-      if (out[out.length - 1]?.month !== m) out.push({ month: m, rows: [] });
-      out[out.length - 1].rows.push(r);
-    }
-    return out;
-  }, [view]);
 
   /** Not while the chosen time's choices are being read (the second view would pair one time with another's weeks). A
    *  note was written to the team picked before it, and its coaches see it: another team's time starts it empty. */
@@ -185,8 +177,25 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
     );
   }
 
+  const page = view ? pickPage(view.rows, view.give.startsAt, week, team) : null;
+  // The foot names the chosen time only while its row isn't listed: otherwise the lit row already says it.
+  const unseen = choice && page && !page.rows.some(r => r.eventId === choice.eventId) ? choice : null;
+
   return (
-    <QuestionShell open onClose={onClose} ariaLabel={W.pickTitle} title={W.pickTitle} eyebrow={view?.teamName || undefined} busy={busy} wide levelKey="pick"
+    <QuestionShell open onClose={onClose} ariaLabel={W.pickTitle} title={W.pickTitle} eyebrow={view?.teamName || undefined} busy={busy} wide
+      // A new week or team is a new level of the window, so its list starts at the top.
+      levelKey={`pick:${week ?? ''}:${team}`}
+      // A long list holds one height, so the window never resizes as weeks and teams change.
+      steady={!!page?.long}
+      pinned={view && page?.long ? (
+        <>
+          <PickFacts view={view} />
+          {/* The bar sits outside the body, so it clears a refusal itself: the reason was about the list before. */}
+          <PickBar page={page} teams={pickTeams(view.rows)} team={team}
+            onWeek={w => { setWeek(w); setError(''); }} onTeam={name => { setTeam(name); setError(''); }} />
+        </>
+      ) : undefined}
+      footerStart={unseen ? <span>{W.chosen}: <b>{unseen.teamName}</b> {W.chosenWhen(tradeWhen(unseen))}</span> : undefined}
       // Nothing to pick: Cancel alone (/ux 2026-11-29 — a Next that can never work is a dead end).
       footer={view ? (
         <>
@@ -198,47 +207,12 @@ export function TradeWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
       ) : undefined}>
       <div className={`${styles.formBody} ${own.questionBody}`}>
         {!view && !error && <LoadingState inline label={W.loading} />}
-        {view && (
+        {view && page && (
           <>
-            <p className={t.yours}>{W.yourPractice}: <b>{tradeWhen(view.give)}, {view.give.place}</b></p>
-            {view.rows.length ? (
-              <>
-                <p className={t.sub}>{W.pickSub(view.scheduleName)}</p>
-                {/* A phone: the rows under month bands. */}
-                <div className={t.pickList} role="radiogroup" aria-label={W.pickSub(view.scheduleName)}>
-                  {months.map(m => (
-                    <div key={m.month}>
-                      <p className={t.band} role="heading" aria-level={3}>{m.month}</p>
-                      <div className={t.pickGroup}>
-                        {m.rows.map(r => (
-                          <label key={r.eventId} className={t.pick} data-on={picked === r.eventId || undefined}>
-                            <input type="radio" name="trade-pick" value={r.eventId} checked={picked === r.eventId} onChange={() => pick(r.eventId)} />
-                            <span className={t.pickMain}><b>{tradeWhen(r)}</b><small>{r.place}</small></span>
-                            <span className={t.pickTeam}>{r.teamName}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                {/* The 640 window: the facts become columns (tab 6). */}
-                <table className={t.pickTable}>
-                  <thead><tr><th aria-label="Choose" /><th>{W.colDay}</th><th>{W.colTime}</th><th>{W.colField}</th><th>{W.colTeam}</th></tr></thead>
-                  <tbody>
-                    {view.rows.map(r => (
-                      <tr key={r.eventId} data-on={picked === r.eventId || undefined} onClick={() => pick(r.eventId)}>
-                        <td><input type="radio" name="trade-pick-wide" value={r.eventId} checked={picked === r.eventId} onChange={() => pick(r.eventId)}
-                          aria-label={`${tradeWhen(r)}, ${r.place}, ${r.teamName}`} /></td>
-                        <td>{tradeDay(r.startsAt)}</td>
-                        <td>{tradeRange(r)}</td>
-                        <td>{r.place}</td>
-                        <td className={t.teamCell}>{r.teamName}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </>
-            ) : <p className={own.what}>{W.pickNone}</p>}
+            {!page.long && <PickFacts view={view} />}
+            {view.rows.length
+              ? <PickRows page={page} picked={picked} onPick={pick} />
+              : <p className={own.what}>{W.pickNone}</p>}
             <p className={t.caption}>{W.pickCaption(view.teamName, view.billed, view.others)}</p>
           </>
         )}
