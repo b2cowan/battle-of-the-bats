@@ -56821,7 +56821,7 @@
         "kind": "CHECK",
         "table_name": "photo_placements",
         "detail": "photo_placements_taken_down_source_check",
-        "check_clause": "((taken_down_source IS NULL) OR (taken_down_source = ANY (ARRAY['club'::text, 'platform'::text, 'answer'::text])))"
+        "check_clause": "((taken_down_source IS NULL) OR (taken_down_source = ANY (ARRAY['club'::text, 'platform'::text, 'answer'::text, 'season'::text])))"
       },
       {
         "kind": "CHECK",
