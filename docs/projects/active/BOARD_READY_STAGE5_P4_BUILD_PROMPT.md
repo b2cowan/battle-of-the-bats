@@ -235,7 +235,7 @@ Who's coming with payment states and Mark received → the Club events books hea
 
 ## Session 3: card and bank payment
 
-**BUILT on dev 2026-12-01** (walk §608, `BOARD_READY_STAGE5_P4_S3_WALK.html`; migration 581 on dev). What was built, the three
+**BUILT on dev 2026-12-01, committed `07f0fdd41`** (walk §608, `BOARD_READY_STAGE5_P4_S3_WALK.html`; migration 581 on dev). What was built, the three
 owner rulings of the day, the build choices and what the reviews changed are in `BOARD_READY_PLAN.md` Stage 5 under "Part 4
 Session 3 BUILT". The list below is what Session 3 was asked; kept for the record. **Session 4 starts from there** — its "Left,
 said out loud" list is Session 4's to pick up (a club's own Stripe refund on an event payment, a reversed debit's notices, the

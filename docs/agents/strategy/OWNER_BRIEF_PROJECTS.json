@@ -153,7 +153,7 @@
       "files": ["BOARD_READY_PLAN.md","BOARD_READY_PROMPTS_INDEX.md","BOARD_READY_PM_BRIEF.md","BOARD_READY_STAGE6_P3B_COMMIT_PLAN.md","BOARD_READY_STAGE6_P3B_PAYOUTS_BANK_CHECK_PLAN.md","BOARD_READY_STAGE6_P3B_PAYOUTS_BANK_CHECK_PM_BRIEF.md","BOARD_READY_STAGE6_FIXES_BUILD_PROMPT.md","BOARD_READY_STAGE5_P1_BUILD_PROMPT.md","BOARD_READY_STAGE5_P2_BUILD_PROMPT.md"], "ledger": ["Board Ready"],
       "goals": ["board"], "lane": "next", "order": 11, "phase": "Building",
       "stage": "Now: sign-up forms and sponsorships are live; free club events are built and walked (§600), waiting for the release; paid events steps 2 and 3 of 5 (held spots; card and bank debit) are built behind their own switch; refund wording per source is built → Next: refunds and receipts, opening paid events, team sign-ups, then people and documents, then camps and clinics.",
-      "next": "Your move: say commit for card and bank payment, then walk §608 and answer its two calls (its bank walk needs a staging push). §607 still owed. Then refunds and receipts.",
+      "next": "Your move: walk §608 (committed 07f0fdd41; its bank walk needs a staging push) and answer its two calls. §607 still owed. Then refunds and receipts.",
       "remains": "Release: database changes first; date the policy that day, turn team photos on, you send the notice. Our fee record before any club connects payouts live; new payments terms before paid events open. Left: rest of paid events, team sign-ups, people and documents, camps, security questionnaire, roadmap republish, smaller held items.",
       "waitsOn": [], "finishesAfter": ["gst-hst","club-communications","roadmap"],
       "youOwe": [] },

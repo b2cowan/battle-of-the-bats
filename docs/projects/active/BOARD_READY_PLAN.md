@@ -2229,7 +2229,7 @@ credit record of it waits for ruling 12's fee record, which paid events can't op
 Session 4; until then the paid email is the family's copy, and it is the only email at landing (no second receipt). The card
 page's spots stay counted a few minutes past Stripe's 30-minute page, so a payment made in time isn't refunded for a slow webhook.
 
-**Part 4 Session 3 BUILT on dev 2026-12-01** (build prompt "Session 3"; walk §608 https://claude.ai/artifact/Tz8nPUiifrpGB6cFWaUuxv, `BOARD_READY_STAGE5_P4_S3_WALK.html`, 36 boxes, two owner calls). Migration **581**, on dev at the
+**Part 4 Session 3 BUILT on dev 2026-12-01, committed `07f0fdd41`** (build prompt "Session 3"; walk §608 https://claude.ai/artifact/Tz8nPUiifrpGB6cFWaUuxv, `BOARD_READY_STAGE5_P4_S3_WALK.html`, 36 boxes, two owner calls). Migration **581**, on dev at the
 owner's yes: card and bank debit on `club_event_payments` (rail, fee payer, the fee and the GST/HST inside a family-paid fee, the landing's
 lines, a `clearing` state, `ended_by 'unpaid'`), the `online_payments` **event** flow (check, shape, guard, one page per record), the
 `club_event_refunds` table (our late-payment refund), the Club events heading's **Payment processing** item, and one event arm each in the
