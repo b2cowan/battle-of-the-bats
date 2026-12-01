@@ -45,7 +45,7 @@
 
 /* Stage 11d (specimen 2): the practice's end while its ask waits — the amber pill over what was asked. */
 .asked { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
-.askedLine { margin: 0; font-size: var(--type-body); line-height: 1.5; color: var(--text-primary); }
+.askedLine { margin: 0; font-size: var(--type-body); line-height: 1.5; color: var(--text-secondary); }
 /* A phone: the status ends the sheet's body, a hairline above it like the rows it follows (owner 2026-10-13). */
 .askedInBody { margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--home-line); }
 
@@ -56,6 +56,8 @@
 .handedBackEnd { gap: 0.6rem; }
 .said { margin: 0; font-size: var(--type-body); line-height: 1.5; color: var(--text-primary); }
 .said > :first-child { margin-right: 0.4rem; vertical-align: 1px; }
+/* A waiting late ask speaks in the waiting states' softer ink (`.askedLine`); what has happened stays full ink. */
+.said.saidWaiting { color: var(--text-secondary); }
 .doors { display: flex; flex-wrap: wrap; gap: 0.25rem 1.4rem; }
 .doors:empty { display: none; }
 @media (max-width: 640px) {

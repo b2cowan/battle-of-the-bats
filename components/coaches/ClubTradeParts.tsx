@@ -6,7 +6,8 @@
  *
  *   TradeOfferCallout  — the asked team's practice, under the when line: what is offered, the note (read live from the
  *                        offer — /legal), when it ends, Decline · Accept the trade.
- *   TradeWaiting       — the offering team's practice, at the end of the body: the pill and the waiting sentence.
+ *   TradeWaiting       — the offering team's practice: the pill and the waiting sentence, over Withdraw the offer (at a
+ *                        desk the head of the practice's end; on a phone the end of the body).
  *   TradedLine         — after a trade, the quiet line under the place: "Traded with 13U AA on Nov 28; it was …".
  *   TradeWindow        — "Trade for which time?" (ClubTradePickList; a long list a week at a time, with a Team filter),
  *                        then "Offer {team} this trade?" (this practice only / every week, the note, Send the offer).
@@ -27,6 +28,7 @@ import {
 } from '@/lib/club-schedule-trade-words';
 import { pickPage, pickTeams, startingCadence } from '@/lib/club-schedule-trade-pick';
 import type { TradeCadence } from '@/lib/club-schedule-trade-rules';
+import { keepDatesTogether } from '@/lib/utils';
 
 const tradeUrl = (orgSlug: string, teamId: string, eventId: string) => `/api/coaches/${orgSlug}/teams/${teamId}/events/${eventId}/trade`;
 
@@ -96,14 +98,15 @@ export function TradeOfferCallout({ open, onAccept, onDecline }: { open: TradeOp
   );
 }
 
-export function TradeWaiting({ open }: { open: TradeOpenMark }) {
+/** Where a waiting hand-back ask says itself, in its shapes (ClubSlot.module.css): at a desk the head of the practice's
+ *  end, under its one hairline; on a phone (`inBody`) the end of the sheet's body, over the pinned foot. */
+export function TradeWaiting({ open, inBody = false }: { open: TradeOpenMark; inBody?: boolean }) {
   return (
-    // Where a waiting hand-back ask says itself, in its shapes (ClubSlot.module.css).
-    <div className={`${own.asked} ${own.askedInBody}`}>
+    <div className={`${own.asked}${inBody ? ` ${own.askedInBody}` : ''}`}>
       <TradePill side="offered" give={open.kind === 'give'} />
-      <p className={own.askedLine}>{open.kind === 'give'
+      <p className={own.askedLine}>{keepDatesTogether(open.kind === 'give'
         ? G.waitingSentence({ ...open, weekly: open.cadence === 'weekly' && open.myDays.length > 1 })
-        : W.waitingSentence(open)}</p>
+        : W.waitingSentence(open))}</p>
     </div>
   );
 }

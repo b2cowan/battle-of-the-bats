@@ -109,6 +109,11 @@ const TO_12 = (hour24: number): number => hour24 % 12 || 12;
  */
 export const endSentence = (s: string): string => (/[.!?]$/.test(s.trimEnd()) ? s.trimEnd() : `${s.trimEnd()}.`);
 
+const DATE_OR_CLOCK = /(?:(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat),\s)?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s\d{1,2}\b(?:,\s\d{4})?(?:,\s\d{1,2}:\d{2}\s[ap]\.m\.)?|\d{1,2}:\d{2}\s[ap]\.m\./g;
+
+/** A sentence for the screen whose dates and times never break across lines: "Tue, Jan 12, 6:00 p.m." wraps as one. */
+export const keepDatesTogether = (s: string): string => s.replace(DATE_OR_CLOCK, found => found.replace(/\s/g, '\u00a0'));
+
 /** "6 p.m." — an hour on its own, for axis ticks and hour rulers. */
 export function formatHour(hour24: number): string {
   return `${TO_12(hour24)} ${PERIOD(hour24)}`;

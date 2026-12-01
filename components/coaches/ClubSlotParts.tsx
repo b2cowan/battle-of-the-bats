@@ -34,7 +34,8 @@
  *   LateAskQuestion — Ask the club for money back? (C3): the practices and the figure, read, never chosen; Cancel · Ask
  *                     the club. Both are the portal's question windows (nothing lime, nothing red).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { keepDatesTogether } from '@/lib/utils';
 import { ArrowLeftRight, ArrowRight, ClipboardList, DollarSign, LogIn, Undo2 } from 'lucide-react';
 import QuestionShell, { QuestionCancel, QuestionReason } from './QuestionShell';
 import LoadingState from '@/components/shared/LoadingState';
@@ -93,7 +94,7 @@ export function HandedBackEnd({ handBack, thisDay, teamName, canSchedule, canMon
   return (
     <div className={`${own.end} ${own.handedBackEnd}`}>
       {waiting && late ? (
-        <p className={own.said}><MoneyAskedPill />{H.lateAskedLine({ askedOn: late.askedOn, cents: late.cents, count: late.count, on: handBack.on })}</p>
+        <p className={`${own.said} ${own.saidWaiting}`}><MoneyAskedPill />{keepDatesTogether(H.lateAskedLine({ askedOn: late.askedOn, cents: late.cents, count: late.count, on: handBack.on }))}</p>
       ) : (
         <p className={own.said}>{handedBackSentence({ ...handBack, thisDay, canMoney, teamName })}</p>
       )}
@@ -122,12 +123,12 @@ export function HandBackAskStatus({ ask, inBody = false }: { ask: ClubSourceAskV
   return (
     <div className={`${own.asked}${inBody ? ` ${own.askedInBody}` : ''}`}>
       <HandBackAskedPill />
-      <p className={own.askedLine}>{H.askedLine({ askedOn: ask.askedAt.slice(0, 10), count: ask.count, first: ask.first, last: ask.last, cents: ask.cents })}</p>
+      <p className={own.askedLine}>{keepDatesTogether(H.askedLine({ askedOn: ask.askedAt.slice(0, 10), count: ask.count, first: ask.first, last: ask.last, cents: ask.cents }))}</p>
     </div>
   );
 }
 
-export function ClubPracticeEnd({ canHandBack, onHandBack, ask = null, askInBody = false, onWithdraw, trade = null, onTrade, onWithdrawTrade, onGive }: {
+export function ClubPracticeEnd({ canHandBack, onHandBack, ask = null, askInBody = false, onWithdraw, trade = null, waiting = null, onTrade, onWithdrawTrade, onGive }: {
   canHandBack: boolean;
   onHandBack: () => void;
   /** Stage 11d: the waiting ask this practice is in — Withdraw the ask replaces Hand back while it waits. */
@@ -138,6 +139,8 @@ export function ClubPracticeEnd({ canHandBack, onHandBack, ask = null, askInBody
   onWithdraw?: () => void;
   /** Club schedules Stage 4 (drawing tab 2 A, tab 4): the practice's trade state, for whoever can change the schedule. */
   trade?: TradeMark | null;
+  /** The offering team's waiting sentence at a desk, over Withdraw the offer; null on a phone, where it ends the body. */
+  waiting?: ReactNode;
   onTrade?: () => void;
   onWithdrawTrade?: () => void;
   /** Stage 5 (drawing tab 2, Ask 2 A): "Give to another team" — its own door, between Trade and Hand back. */
@@ -150,6 +153,7 @@ export function ClubPracticeEnd({ canHandBack, onHandBack, ask = null, askInBody
   if (open) {
     return (
       <div className={own.end}>
+        {waiting}
         {open.side === 'offered' && onWithdrawTrade && (
           <button type="button" className={own.handBack} onClick={onWithdrawTrade}>
             <Undo2 size={14} aria-hidden /> {TRADE_WORDS.withdrawDoor}

@@ -1360,6 +1360,11 @@ export default function ScheduleEventSheet({
         onTakeBack={() => setTakingBack(true)} onAskLater={() => setAskingLater(true)} onWithdraw={() => setWithdrawingAsk(true)} />
     </div>
   ) : null;
+  // Club schedules Stage 4: the offering team's waiting sentence. At a desk it heads the practice's end, over Withdraw the
+  // offer and under one hairline, as a waiting hand-back ask does; on a phone it ends the body (tab 4, frame 1).
+  const offered = canAddEvents && clubSource?.trade?.open?.side === 'offered' ? clubSource.trade.open : null;
+  const tradeWaiting = offered ? <TradeWaiting open={offered} inBody={isPhone} /> : null;
+  const tradeWaitingBlock = isPhone ? tradeWaiting : null;
   const actionsBlock = handedBackBlock ?? (canAddEvents ? (
     <div className={`${styles.slideOverActions}${isPhone ? ` ${styles.slideOverFoot} ${styles.modalFooter}` : ''}`}>
       {cancelAsk ? (
@@ -1381,6 +1386,7 @@ export default function ScheduleEventSheet({
           ask={clubSource.ask ?? null} askInBody={isPhone} onWithdraw={capabilities && canWriteMoney(capabilities) ? () => setWithdrawingAsk(true) : undefined}
           // Club schedules Stage 4: Trade this practice above Hand back; Withdraw the offer while it waits (tab 2 A, tab 4).
           trade={clubSource.trade ?? null} onTrade={() => setTradeWindow('offer')} onWithdrawTrade={() => setTradeWindow('withdraw')}
+          waiting={isPhone ? null : tradeWaiting}
           // Stage 5 (drawing tab 2, Ask 2 A): Give to another team, its own door between Trade and Hand back.
           onGive={() => setTradeWindow('give')} />
       ) : mirroredGame ? (
@@ -1432,8 +1438,6 @@ export default function ScheduleEventSheet({
     ? <TradeOfferCallout open={trade.open} onAccept={() => setTradeWindow('accept')} onDecline={() => setTradeWindow('decline')} /> : null;
   const tradedBlock = trade?.traded && !trade.open ? <TradedLine traded={trade.traded} /> : null;
   const summary = <>{titleBlock}{whenLine}{closedBlock}{tradeCallout}{whereBlock}{placeNote}{tradedBlock}{sourceBlock}{movedBlock}</>;
-  // The offering team's waiting sentence ends the body (tab 4, frame 1), where a waiting hand-back ask says itself.
-  const tradeWaitingBlock = trade?.open?.side === 'offered' ? <TradeWaiting open={trade.open} /> : null;
   // A phone (Stage 11d, owner 2026-10-13): a waiting ask's status ends the body — it is the record's state, not an action —
   // and the pinned foot keeps Withdraw the ask and the club's sentence, Hand back's own weight.
   // (A LATE ask waits on a handed-back practice, whose own end says it — part C — so this is the ticked ask's alone.)

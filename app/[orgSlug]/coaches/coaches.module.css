@@ -6726,7 +6726,7 @@ a.noteAbout:hover, a.noteAbout:focus-visible { color: var(--text-primary); borde
   text-decoration: none;
 }
 .slideOverMapLink:hover { text-decoration: underline; }
-.slideOverNotes { margin: 0 0 0.25rem; font-size: var(--type-body); color: var(--text-tertiary); line-height: 1.45; white-space: pre-wrap; }
+.slideOverNotes { margin: 0.75rem 0 0.25rem; font-size: var(--type-body); color: var(--text-tertiary); line-height: 1.45; white-space: pre-wrap; }
 
 /* Full-height bottom sheet is the DEFAULT .modalOverlay presentation @640 (Coach Portal
    Batch 1 — polarity flip, D1, 2026-07-28). Before this, a modal had to opt IN via
