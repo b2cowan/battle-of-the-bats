@@ -294,7 +294,7 @@ describe('billing rail — a cancelled subscription stops working', () => {
       // Club Tier Stage 11d part C (2026-10-16): Take it back and the late money ask share ONE reading of a club practice.
       'resolveClubPractice',         // lib/club-practice-route.ts:22 → getAuthContext (requireOrgSlug: true)
       // Club schedules Stage 5, Session 5C (2026-11-30): a give's taker answers on the offer — the same reading without an event.
-      'resolveClubTeam',             // lib/club-practice-route.ts:19 → getAuthContext (requireOrgSlug: true)
+      'resolveCoachClubTeam',        // lib/club-practice-route.ts → getAuthContext (requireOrgSlug: true)
     ];
 
     // ⚠ SCOPE LIMIT, STATED SO IT IS NOT MISTAKEN FOR COVERAGE: only `[orgSlug]` routes. The FREE

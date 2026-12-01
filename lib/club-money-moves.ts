@@ -311,10 +311,13 @@ export async function clubApproveRequest(ctx: AuthContextWithRole, p: {
   const [, request] = await Promise.all([
     tellTeamMoneyPeople({
       org: ctx.org, teamId: c.team.id, actorUserId: ctx.user.id, event: 'club_request_approved',
-      ...CLUB_MONEY_NOTICE.approved({
-        orgName: ctx.org.name, amount: Number(c.row.amount), what: c.row.description,
-        toTeam: c.row.request_type === 'charge_to_org',
-      }),
+      // A send's (or a coach trade's) request is recorded as paid, never "your request approved" (CLUB_MONEY_NOTICE.sendPaid).
+      ...(c.row.club_schedule_send_id
+        ? CLUB_MONEY_NOTICE.sendPaid({ orgName: ctx.org.name, what: c.row.description })
+        : CLUB_MONEY_NOTICE.approved({
+          orgName: ctx.org.name, amount: Number(c.row.amount), what: c.row.description,
+          toTeam: c.row.request_type === 'charge_to_org',
+        })),
       metadata: { requestId: c.row.id },
     }),
     rereadRequest(c.row.id),
@@ -384,7 +387,10 @@ export async function clubReverseRequest(ctx: AuthContextWithRole, p: {
   const [, request] = await Promise.all([
     tellTeamMoneyPeople({
       org: ctx.org, teamId: c.team.id, actorUserId: ctx.user.id, event: 'club_request_reversed',
-      ...CLUB_MONEY_NOTICE.reversed({ orgName: ctx.org.name, amount: Number(c.row.amount), what: c.row.description, reason: reason.value }),
+      // Reversing a send's request leaves the club still owing it (it goes back to Accepted · to pay).
+      ...(c.row.club_schedule_send_id
+        ? CLUB_MONEY_NOTICE.sendUndone({ orgName: ctx.org.name, what: c.row.description, reason: reason.value })
+        : CLUB_MONEY_NOTICE.reversed({ orgName: ctx.org.name, amount: Number(c.row.amount), what: c.row.description, reason: reason.value })),
       metadata: { requestId: c.row.id },
     }),
     rereadRequest(c.row.id),

@@ -145,13 +145,19 @@ export function ClubPracticeEnd({ canHandBack, onHandBack, ask = null, askInBody
 }) {
   const open = trade?.open ?? null;
   // While an offer is open (tab 4 note 2): the offering team keeps one door, Withdraw the offer; the team asked answers on
-  // the offer's callout; neither can hand it back or offer it again (Ask 9). The club's sentence drops its second half.
+  // the offer's callout and may still hand the practice back, which ends the offer (Stage 5, /review R6, ruled 3A).
+  // Neither can offer it again (Ask 9). The club's sentence drops its second half.
   if (open) {
     return (
       <div className={own.end}>
         {open.side === 'offered' && onWithdrawTrade && (
           <button type="button" className={own.handBack} onClick={onWithdrawTrade}>
             <Undo2 size={14} aria-hidden /> {TRADE_WORDS.withdrawDoor}
+          </button>
+        )}
+        {open.side === 'asked' && !ask && canHandBack && (
+          <button type="button" className={own.handBack} onClick={onHandBack}>
+            <Undo2 size={14} aria-hidden /> {SCHEDULE_WORDS.handBackDoor}
           </button>
         )}
         <p className={styles.formHint}>{SCHEDULE_WORDS.onlyTheClub}</p>

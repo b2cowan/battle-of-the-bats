@@ -40,7 +40,7 @@ import { readListedEvents } from '@/lib/club-events-server';
 import { withoutClubMoney } from '@/lib/club-hand-back-money';
 import { scheduleHeadcounts } from '@/lib/family-availability-coach';
 import { clubSchedulerOn } from '@/lib/club-schedule-gate';
-import { coachPracticeOffers, coachTradeMarks } from '@/lib/club-schedule-trade-coach';
+import { coachPracticeOffers, coachTradeMarks, type Sweeps } from '@/lib/club-schedule-trade-coach';
 
 async function resolveCoachContext(orgSlug: string, teamId: string) {
   const ctx = await getAuthContext({ orgSlug, requireOrgSlug: true });
@@ -144,12 +144,13 @@ export const GET = withObservability(async (req: Request,
   const trading = canManageSchedule(capabilities) && programYear.status === 'active' && clubSchedulerOn(ctx.org.planId);
   // Stage 5 (Ask 3 A): the team's money write decides the give door, an offer that moves money and its "Your bill" line.
   const canMoney = canWriteMoney(capabilities);
+  const swept: Sweeps = new Map();
   const [clubTrades, practiceOffers] = trading ? await Promise.all([
     // A trade read failing never costs the coach their schedule: the page shows no trade doors until the next read.
-    coachTradeMarks({ orgId: ctx.org.id, teamId, userId: ctx.user.id, events, sources: clubSources, canMoney }).catch(e => { console.error('[events] the trade read failed (the schedule went):', e); return null; }),
+    coachTradeMarks({ orgId: ctx.org.id, teamId, userId: ctx.user.id, events, sources: clubSources, canMoney, swept }).catch(e => { console.error('[events] the trade read failed (the schedule went):', e); return null; }),
     // Stage 5 (Ask 9 A): another team's practice offered to this one — the dashed rows on their days. Only for someone who may
     // answer it; never on the families' schedule, a feed, attendance or a count (this is the coach's read alone).
-    coachPracticeOffers({ orgId: ctx.org.id, teamId, canMoney }).catch(e => { console.error('[events] the practice-offer read failed (the schedule went):', e); return []; }),
+    coachPracticeOffers({ orgId: ctx.org.id, teamId, canMoney, swept }).catch(e => { console.error('[events] the practice-offer read failed (the schedule went):', e); return []; }),
   ]) : [null, []];
   const lineupStatusByEvent = lineupReadiness?.statusByEvent ?? null;
   // D11: beside the badge, how many innings still need a decision — a Ready lineup may carry open

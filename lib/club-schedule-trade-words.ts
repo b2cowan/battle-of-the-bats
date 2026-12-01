@@ -13,7 +13,7 @@
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 import { endSentence, formatTime, formatTimeRange, joinWithAnd, pluralize, possessive } from './utils';
-import { formatShortWeekdayDate, utcToZonedInputs } from './timezone';
+import { formatShortWeekdayDate, formatStoredDate, utcToZonedInputs } from './timezone';
 import { FACT_LABELS, factLine, factRow, noticeFacts, type FactLine, type NoticeFacts } from './notification-facts';
 import { dayRange, shortDay } from './club-hand-back-words';
 import { fmt } from './coach-money-summary';
@@ -51,6 +51,9 @@ export interface TradeOpenMark {
   bill?: TradeBillLine | null;
   /** The offer moves money (its figure isn't 0) — whether or not the bill line could be read (/review 2026-11-30). */
   money?: boolean;
+  /** The club has billed the schedule; absent when it couldn't be read. An uneven offer on an unbilled one says who pays
+   *  when it does (Session 5E's words pass). */
+  billed?: boolean;
 }
 
 /** A practice's trade state, for whoever can change the team's schedule. */
@@ -138,6 +141,20 @@ const LEFT_OUT: Record<TradeLeftOutReason, string> = {
   needs_money_access: 'that week would change what your team owes',
   kind_off: 'that week can’t trade',
 };
+/** The same reasons as the GIVE window reads them (Session 5E's words pass): only those that said "trade" differ. */
+const GIVE_LEFT_OUT: Record<TradeLeftOutReason, string> = {
+  ...LEFT_OUT,
+  other_team: 'the other team can’t take it that week',
+  started: 'that week can’t be given',
+  season_closed: 'that week can’t be given',
+  not_a_practice: 'that week can’t be given',
+  same_team: 'that week can’t be given',
+  kind_off: 'that week can’t be given',
+};
+
+/** An uneven offer on a schedule the club hasn't billed: money does change once it bills, so never "nothing changes". */
+const UNBILLED_UNEVEN = 'The club hasn’t billed this schedule. Whoever has each practice when it does pays for it.';
+const unbilledUneven = (o: TradeOpenMark) => o.kind === 'uneven' && o.billed === false;
 
 export const TRADE_WORDS = {
   // ── The door and the club's sentence (tab 2 A) ──
@@ -174,9 +191,9 @@ export const TRADE_WORDS = {
   weeklyHint: (p: { give: string; take: string; teamName: string; days: readonly string[] }) =>
     `Your ${tradeWeekdays(p.give)} at ${tradeClock(p.give)} for ${possessive(p.teamName)} ${tradeWeekdays(p.take)} at ${tradeClock(p.take)}, ${dayRange(p.days)}, ${pluralize(p.days.length, 'week')}`,
   /** The weeks a weekly trade leaves out, one sentence per reason: "Not Feb 13: one of the teams has no practice that week." */
-  leftOutLines: (leftOut: readonly { day: string; reason: TradeLeftOutReason }[]): string[] => {
+  leftOutLines: (leftOut: readonly { day: string; reason: TradeLeftOutReason }[], give = false): string[] => {
     const by = new Map<string, string[]>();
-    for (const w of leftOut) { const r = LEFT_OUT[w.reason]; (by.get(r) ?? by.set(r, []).get(r)!).push(w.day); }
+    for (const w of leftOut) { const r = (give ? GIVE_LEFT_OUT : LEFT_OUT)[w.reason]; (by.get(r) ?? by.set(r, []).get(r)!).push(w.day); }
     return [...by].map(([reason, days]) => `Not ${dayList(days)}: ${reason}.`);
   },
   noteLabel: (teamName: string) => `A note (optional). ${possessive(teamName)} coaches will see this.`,
@@ -194,9 +211,12 @@ export const TRADE_WORDS = {
     const weeks = `${pluralize(o.myDays.length, 'week')}, ${dayRange(o.myDays)}${o.notDays.length ? `, but not ${dayList(o.notDays)}` : ''}.`;
     return `${o.otherTeam} offers their ${tradeWeekdays(o.theirs.startsAt)}, ${theirs}, for your ${tradeWeekdays(o.mine.startsAt)}. ${weeks}`;
   },
-  // Stage 5: "Nothing either team owes changes" only where it is true (like for like, or a schedule with no bill).
-  calloutSub: (o: TradeOpenMark) =>
-    endSentence(`Offered ${onDay(o.offeredAt)}${o.offeredBy ? ` by ${o.offeredBy}` : ''}.${!o.money ? ' Nothing either team owes changes.' : ''} It ends on ${tradeDay(o.lapsesAt)}, ${tradeClock(o.lapsesAt)} if it isn’t answered`),
+  // Stage 5: "Nothing either team owes changes" only where it is true (like for like, or an uneven offer that moves
+  // nothing on a billed schedule).
+  calloutSub: (o: TradeOpenMark) => {
+    const owed = unbilledUneven(o) ? ` ${UNBILLED_UNEVEN}` : o.money ? '' : ' Nothing either team owes changes.';
+    return endSentence(`Offered ${onDay(o.offeredAt)}${o.offeredBy ? ` by ${o.offeredBy}` : ''}.${owed} It ends on ${tradeDay(o.lapsesAt)}, ${tradeClock(o.lapsesAt)} if it isn’t answered`);
+  },
   decline: 'Decline',
   accept: 'Accept the trade',
 
@@ -227,7 +247,7 @@ export const TRADE_WORDS = {
   /** `familiesTold`: the team's schedule is open to its families (`notifyFamiliesOfGameUpdate`'s own gate) — only then are
    *  they told (/ux 2026-11-29: the window promised a message that a closed schedule never sends). */
   acceptLead: (o: TradeOpenMark, familiesTold: boolean) =>
-    `Families who answered for ${o.cadence === 'one' ? tradeDay(o.mine.startsAt) : `your ${tradeWeekdays(o.mine.startsAt)}`} keep their answers and change them if ${oneWeekday(o.theirs.startsAt)} doesn’t suit.${familiesTold ? ' Your families are told the practices moved.' : ''} Arrival times move with the practices.${o.money ? '' : ' Nothing you owe changes.'}`,
+    `Families who answered for ${o.cadence === 'one' ? tradeDay(o.mine.startsAt) : `your ${tradeWeekdays(o.mine.startsAt)}`} keep their answers and change them if ${oneWeekday(o.theirs.startsAt)} doesn’t suit.${familiesTold ? ' Your families are told the practices moved.' : ''} Arrival times move with the practices.${unbilledUneven(o) ? ` ${UNBILLED_UNEVEN}` : o.money ? '' : ' Nothing you owe changes.'}`,
   notYet: 'Not yet',
   accepting: 'Accepting…',
   acceptedNotice: (o: TradeOpenMark) =>
@@ -248,7 +268,7 @@ export const TRADE_WORDS = {
   failed: 'That didn’t go through. Try again.',
 
   // ── A practice in an open offer can't be handed back or asked about (4B's owed item 3) ──
-  inOffer: 'This practice is in a trade offer. Withdraw it, or answer it, first.',
+  inOffer: 'This practice is in an offer, so it can’t be handed back until the offer is answered, withdrawn or ends.',
   /** Ask 13 A: the club's plan no longer carries its schedules. */
   noScheduler: 'Your club’s plan no longer includes club schedules, so this practice can’t change here.',
 } as const;
@@ -264,31 +284,37 @@ export const refusalForReader = (code: string, aboutTeam: string | null | undefi
   (ABOUT_A_TEAM.has(code) && aboutTeam !== readerTeam ? 'cant_trade' : code);
 
 /** A refusal, said (tab 3 D, "The other reasons, one sentence each"). `team`: the team the refusal is about; `day`: the
- *  week that failed (a weekly trade) — the words name them when they're known. */
-export function tradeRefusalWords(code: string, p: { team?: string | null; day?: string | null; offeringTeam?: string | null; weekly?: boolean; making?: boolean } = {}): string {
+ *  week that failed (a weekly trade) — the words name them when they're known. `give`: the offer is a give, which holds one
+ *  team's practices and is never called a trade (Session 5E's words pass). */
+export function tradeRefusalWords(code: string, p: { team?: string | null; day?: string | null; offeringTeam?: string | null; weekly?: boolean; making?: boolean; give?: boolean } = {}): string {
+  const give = !!p.give;
   // While an offer is still being made there is no offer to have ended (/review 2026-11-29).
   if (p.making) {
-    if (code === 'practice_changed' || code === 'not_as_sent') return 'One of these practices changed, so this trade can’t be offered.';
-    if (code === 'started') return 'One of these practices has already started, so it can’t trade.';
-    if (code === 'not_found' || code === 'not_a_practice') return 'This practice can’t be traded right now.';
+    if (code === 'practice_changed' || code === 'not_as_sent') return give ? 'This practice changed, so it can’t be offered.' : 'One of these practices changed, so this trade can’t be offered.';
+    if (code === 'started') return give ? 'This practice has already started, so it can’t be given.' : 'One of these practices has already started, so it can’t trade.';
+    if (code === 'not_found' || code === 'not_a_practice') return give ? 'This practice can’t be given right now.' : 'This practice can’t be traded right now.';
   }
   const team = p.team ?? 'One of the teams';
   const when = p.day ? ` on ${formatShortWeekdayDate(p.day)}` : ' then';
-  const fix = p.weekly && p.offeringTeam ? ` Decline it, or ask ${p.offeringTeam} for a trade without that week.` : '';
+  const fix = !(p.weekly && p.offeringTeam) ? ''
+    : give ? ` Decline it, or ask ${p.offeringTeam} to send the offer again.`
+    : ` Decline it, or ask ${p.offeringTeam} for a trade without that week.`;
   switch (code) {
     case 'busy': case 'leftover': return `${team} isn’t free${when}.${fix}`;
     case 'kept_out': return `That field${p.day ? ` on ${formatShortWeekdayDate(p.day)}` : ' at that time'} is kept for another group.${fix}`;
-    case 'handed_back': return `${team} can’t take that time in a trade.${fix}`;
+    case 'handed_back': return `${team} can’t take that time${give ? '' : ' in a trade'}.${fix}`;
     case 'not_like_for_like': return `The two times are no longer alike${p.day ? ` on ${formatShortWeekdayDate(p.day)}` : ''}, so they can’t trade.${fix}`;
-    case 'unsent_change': return 'The club is changing one of these practices, so they can’t trade until the club sends the change.';
+    case 'unsent_change': return give ? 'The club is changing this practice, so it can’t be given until the club sends the change.'
+      : 'The club is changing one of these practices, so they can’t trade until the club sends the change.';
     // T4: either practice may be the other team's, so its hand-back ask or other offer is never named (Session 4E words pass).
-    case 'waiting_ask': case 'in_a_trade': case 'cant_trade': return 'One of these practices can’t trade right now.';
+    case 'waiting_ask': case 'in_a_trade': case 'cant_trade': return give ? 'This practice can’t be given right now.' : 'One of these practices can’t trade right now.';
     // ⚖ Never "the club changed" (club_changed covers a coach's own edit too).
-    case 'practice_changed': case 'not_as_sent': return 'One of these practices changed, so the offer has ended.';
+    case 'practice_changed': case 'not_as_sent': return give ? 'The practice changed, so the offer has ended.' : 'One of these practices changed, so the offer has ended.';
     // Session 5D: either switch (the like-for-like one, or gives and uneven trades) — the refusal doesn't know which.
     case 'switched_off': return 'The club has turned this kind of offer off for this schedule.';
     case 'lapsed': case 'started': return 'The first practice in it has already started, so the offer has ended.';
-    case 'not_final': return 'The club is changing this schedule, so practices can’t trade right now.';
+    case 'not_final': return give ? 'The club is changing this schedule, so practices can’t be given or taken right now.'
+      : 'The club is changing this schedule, so practices can’t trade right now.';
     case 'changed': return 'The schedule changed while you were deciding. Try again.';
     case 'season_closed': return 'This practice isn’t on the team’s current season.';
     case 'not_open': case 'not_found': case 'not_a_practice': return 'This offer is no longer open.';
@@ -297,12 +323,12 @@ export function tradeRefusalWords(code: string, p: { team?: string | null; day?:
     case 'needs_money_access': return 'This would change what your team owes, so it needs someone who can change the team’s money.';
     case 'kind_off': return 'The club doesn’t allow this kind of offer on this schedule.';
     case 'repriced': return 'What a practice in it costs changed while it waited, so the offer has ended.';
-    case 'over_cap': return 'This would take more off a bill than the team was billed for this schedule, so it can’t go ahead. Ask the club.';
-    case 'year_closed': return 'The club has closed the year this bill counts in, so this can’t change it. Ask the club.';
+    case 'over_cap': return 'This would take more off your bill than this schedule has left to give back, so it can’t go ahead. Ask the club.';
+    case 'year_closed': return 'The club has closed the fiscal year this bill counts in, so this can’t change it. Ask the club.';
     case 'not_priced': return 'The club hasn’t priced this time on its bill yet, so it can’t move between bills. Ask the club.';
     case 'line_not_found': case 'not_a_cost_line': return 'The club’s budget line for this schedule has changed, so this can’t go ahead. Ask the club.';
     case 'bad_cadence': return 'Choose this practice only or every week.';
-    default: return 'This trade can’t go ahead.';
+    default: return give ? 'This offer can’t go ahead.' : 'This trade can’t go ahead.';
   }
 }
 
@@ -376,7 +402,9 @@ export const TRADE_NOTICES = {
   club: (f: TradeNoticeFacts & { offeredBy: string | null; acceptedBy: string | null; breakLines: readonly string[];
     /** Stage 5 (Session 5D; drawing tab 7): the kind, whether money moved, each team's bill line (MONEY — sent only to the
      *  club's money people, and dropped on read from anyone who no longer is) and each team now over or under its share. */
-    kind?: TradeKind; money?: boolean; billLines?: readonly FactLine[]; shareLines?: readonly FactLine[] }): NoticeWords => {
+    kind?: TradeKind; money?: boolean; billLines?: readonly FactLine[]; shareLines?: readonly FactLine[];
+    /** False: the club hadn't billed the schedule when the offer was made. */
+    billed?: boolean }): NoticeWords => {
     if (f.kind === 'give') return CLUB_GIVE_NOTICE(f);
     const weekly = f.cadence === 'weekly' && f.giveDays.length > 1;
     // The earlier of the two days first: a weekly trade starts from it, and one practice each names both when they differ.
@@ -387,7 +415,7 @@ export const TRADE_NOTICES = {
     return {
       title: `${f.offeringTeam} and ${f.askedTeam} traded practices`,
       // Stage 5: an uneven trade on a billed schedule changes what each team owes — the sentence only where it is true.
-      body: `${f.scheduleName}: ${each}.${f.money ? '' : ' Nothing either team owes changes.'}`,
+      body: `${f.scheduleName}: ${each}.${f.kind === 'uneven' && f.billed === false ? ` ${UNBILLED_UNEVEN}` : f.money ? '' : ' Nothing either team owes changes.'}`,
       facts: noticeFacts([
         // The offering team now has the asked team's time, and the asked team the offering team's.
         factRow(FACT_LABELS.now, null, { list: { lines: [line(f.offeringTeam, f.take, f.give), line(f.askedTeam, f.give, f.take)], noun: { one: 'team', many: 'teams' }, stacked: true } }),
@@ -455,12 +483,14 @@ export const CLUB_TRADE_NOTICE_LINES = {
 export const TRADE_OWED_NOTICE = (p: { kind: 'give' | 'uneven'; team: string; otherTeam: string; cents: number; first: TradeTime; weekly: boolean; days: readonly string[] }): NoticeWords => ({
   title: `The club owes ${p.team} money`,
   body: p.kind === 'give'
-    ? `They gave ${p.otherTeam} ${p.weekly && p.days.length > 1 ? 'practices' : 'a practice'} they had paid for.`
-    : `They traded practices with ${p.otherTeam} after paying for theirs.`,
+    ? `${p.team} gave ${p.otherTeam} ${p.weekly && p.days.length > 1 ? 'practices' : 'a practice'} it had paid or marked as sent.`
+    : p.weekly && p.days.length > 1
+      ? `${p.team} had paid, or marked as sent, practices it then traded to ${p.otherTeam} for ones that cost less.`
+      : `${p.team} had paid, or marked as sent, a practice it then traded to ${p.otherTeam} for one that costs less.`,
   facts: noticeFacts([
     factRow(FACT_LABELS.team, p.team),
     factRow(FACT_LABELS.amount, dollars(p.cents), { lead: true, money: true }),
-    factRow(FACT_LABELS.for, requestForWords(p.kind, p.otherTeam), { detail: p.weekly && p.days.length > 1 ? dayRange(p.days) : tradeDay(p.first.startsAt) }),
+    factRow(FACT_LABELS.for, requestForWords(p.kind, p.otherTeam, p.weekly && p.days.length > 1), { detail: p.weekly && p.days.length > 1 ? dayRange(p.days) : tradeDay(p.first.startsAt) }),
   ], 'Open the request to record paying it.'),
 });
 
@@ -481,8 +511,13 @@ export interface RequestTrade {
 
 /** The request window's words for a trade's request (drawing tab 7, "The request"). */
 export const REQUEST_TRADE_WORDS = {
-  /** "The club owes 15U AAA $108.00": the coach asked for nothing (the shipped title said they did). */
-  title: (teamName: string, amount: string) => `The club owes ${teamName} ${amount}`,
+  /** "The club owes 15U AAA $108.00" while it waits to be paid, then what happened to it. The coach asked for nothing (the
+   *  shipped title said they did). Null for any other status: the window's ordinary title. */
+  title: (teamName: string, amount: string, status: string): string | null => (
+    status === 'accepted' ? `The club owes ${teamName} ${amount}`
+      : status === 'approved' ? `The club paid ${teamName} ${amount}`
+      : status === 'credited' ? `The club took ${amount} off what ${teamName} owes`
+      : null),
   forDetail: (t: RequestTrade) => [
     t.first ? (t.days.length > 1 ? `${tradeWeekdays(t.first.startsAt)}, ${tradeRange(t.first)}, ${dayRange(t.days)}` : tradeWhen(t.first)) : null,
     t.scheduleName || null,
@@ -492,20 +527,11 @@ export const REQUEST_TRADE_WORDS = {
   agreedDetail: (t: RequestTrade) => `${t.agreedTeams[0]} and ${t.agreedTeams[1]}${t.agreedAt ? `, ${onDay(t.agreedAt)}` : ''}`,
 } as const;
 
-/** The request's "For" (drawing tab 7): what the club owes the team for. */
-export const requestForWords = (kind: 'give' | 'uneven', otherTeam: string) =>
-  (kind === 'give' ? `A practice given to ${otherTeam}` : `A practice traded with ${otherTeam}`);
-
-/**
- * THE OFFER NOBODY ON THE TEAM CAN ANSWER (Session 5D; owner ruling 2026-11-30, "yes, add it in 5D"). An offer that moves
- * money reaches only a coach who may change both the team's schedule and its money (Ask 3 A); where the team has none, its
- * head coach is told an offer is waiting — and nothing more: no amount, no due date, no note, no team's bill (/legal). It
- * names only the offering team and the practice's day, and opens the team's schedule, never the offer.
- */
-export const TRADE_NEEDS_MONEY_NOTICE = (p: { offeringTeam: string; scheduleName: string; firstStartsAt: string; give: boolean }): NoticeWords => ({
-  title: `${p.offeringTeam} sent your team ${p.give ? 'a practice offer' : 'a trade offer'}`,
-  body: `${p.scheduleName}: ${tradeDay(p.firstStartsAt)}. It would change what your team owes, so only a coach who can change both the team’s schedule and its money can see and answer it, and no coach on your team can do both.`,
-});
+/** The request's "For" (drawing tab 7): what the club owes the team for. `weekly`: more than one week. */
+export const requestForWords = (kind: 'give' | 'uneven', otherTeam: string, weekly = false) => {
+  if (weekly) return kind === 'give' ? `Practices given to ${otherTeam}` : `Practices traded with ${otherTeam}`;
+  return kind === 'give' ? `A practice given to ${otherTeam}` : `A practice traded with ${otherTeam}`;
+};
 
 // ── The club's side (Session 4D; drawing tab 5 B and C) ──────────────────────────────────────────────────────────────
 
@@ -537,10 +563,10 @@ export interface ClubTradesView { on: boolean; gives: boolean; money: boolean; m
 
 export const CLUB_TRADE_WORDS = {
   tool: 'Coach trades…',
-  /** The Tools hint (tab 5 B): "On: 1 trade, 1 open offer", "On", "Off". */
+  /** The Tools hint (tab 5 B): "On: 1 made, 1 open offer", "On", "Off". */
   hint: (on: boolean, made: number, open: number) => {
     if (!on) return 'Off';
-    const parts = [made ? pluralize(made, 'trade') : '', open ? pluralize(open, 'open offer') : ''].filter(Boolean);
+    const parts = [made ? `${made} made` : '', open ? pluralize(open, 'open offer') : ''].filter(Boolean);
     return parts.length ? `On: ${parts.join(', ')}` : 'On';
   },
   title: 'Coach trades',
@@ -548,7 +574,7 @@ export const CLUB_TRADE_WORDS = {
   switchHint: 'A coach can offer to trade a practice for another team’s practice of the same length, share of a field and price on this schedule. When that team’s coach accepts, both practices move, and the club is told each time.',
   // ── Stage 5, Session 5D (drawing tab 7): the second switch, off to start on every schedule (Ask 8 A) ──
   givesName: 'Coaches can give practices and make uneven trades',
-  givesHint: 'A coach can give a practice to another team, or trade for one at a different price. Where the schedule is billed, both bills change when the other coach agrees. The club is told each time.',
+  givesHint: 'A coach can give a practice to another team, or trade for one that isn’t alike. Where the club has billed the time, any difference moves between the two bills when the other coach agrees, and the club may owe a team that has already paid. The club is told each time.',
   givesOn: 'Gives and uneven trades are on for this schedule.',
   givesOff: 'Gives and uneven trades are off for this schedule.',
   givesOffTitle: 'Turn gives and uneven trades off?',
@@ -567,12 +593,10 @@ export const CLUB_TRADE_WORDS = {
   giveTeams: (r: ClubTradeRow) => `${r.offeringTeam} to ${r.askedTeam}`,
   /** /ux: the switch is on before the schedule is final, when no coach can offer yet. */
   notFinal: 'Coaches can offer trades once this schedule is final.',
-  made: 'Trades',
+  made: 'Made',
   open: 'Open offers',
   colTeams: 'Teams', colPractices: 'Practices', colAgreed: 'Agreed', colOffered: 'Offered',
   madeTeams: (r: ClubTradeRow) => `${r.offeringTeam} and ${r.askedTeam}`,
-  openTeams: (r: ClubTradeRow) => `${r.offeringTeam} to ${r.askedTeam}`,
-  each: (n: number) => `${n} each`,
   /** "Sundays 9:00 a.m. for Saturdays 6:00 p.m." / "Tue, Jan 19 for Sun, Jan 24". */
   which: (r: ClubTradeRow) => (r.kind === 'give'
     // A give has one side: "Tue, Jan 26" / "Tuesdays 6:00 p.m." (Session 5D).
@@ -583,7 +607,7 @@ export const CLUB_TRADE_WORDS = {
   day: (iso: string) => onDay(iso),
   agreedBy: (r: ClubTradeRow) => (r.by ? `${r.by}, ${r.askedTeam}` : r.askedTeam),
   ends: (iso: string) => `Ends ${tradeDay(iso)}, ${tradeClock(iso)}`,
-  noneMade: 'No trades yet.',
+  noneMade: 'Nothing made yet.',
   noneOpen: 'No open offers.',
   loading: 'Loading the trades…',
   failed: 'The trades couldn’t be read. Try again.',
@@ -602,9 +626,9 @@ export const CLUB_TRADE_WORDS = {
   slotTraded: 'Traded',
   /** "Traded with 11U AA on Nov 28; it was 11U AA's." */
   slotLine: (fromTeam: string, at: string) => `Traded with ${fromTeam} on ${onDay(at)}; it was ${possessive(fromTeam)}.`,
-  /** Session 5D: a give's slot — "Given" / "Given by 15U AAA on Jan 5; it was 15U AAA's." */
+  /** Session 5D: a give's slot — "Given" / "Given by 15U AAA on Jan 5." */
   slotGiven: 'Given',
-  slotGivenLine: (fromTeam: string, at: string) => `Given by ${fromTeam} on ${onDay(at)}; it was ${possessive(fromTeam)}.`,
+  slotGivenLine: (fromTeam: string, at: string) => `Given by ${fromTeam} on ${onDay(at)}.`,
 } as const;
 
 /**
@@ -613,14 +637,18 @@ export const CLUB_TRADE_WORDS = {
  * The bill is named without a middle dot (the 5B–5E build prompt). Working words until Stage 5's /marketing pass (5E).
  */
 export const TRADE_MONEY_WORDS = {
-  /** The billed team's new bill: "Winter dome 2026–27, traded time 2027-01-05" (the date as Send's corrections name theirs). */
-  billName: (schedule: string, today: string) => `${schedule}, traded time ${today}`,
+  /** The billed team's new bill: "Winter dome 2026–27, practice taken Jan 5, 2027" ("practice traded" for an uneven
+   *  trade; "practices" for more than one week). `today`: the accept's day. */
+  billName: (schedule: string, kind: 'give' | 'uneven', today: string, weekly = false) =>
+    `${schedule}, ${weekly ? 'practices' : 'practice'} ${kind === 'give' ? 'taken' : 'traded'} ${formatStoredDate(today)}`,
   /** The credit's reason on the credited team's payments. */
-  creditReason: (kind: 'give' | 'uneven', otherTeam: string) =>
-    kind === 'give' ? `Practice given to ${otherTeam}` : `Practice traded with ${otherTeam}`,
+  creditReason: (kind: 'give' | 'uneven', otherTeam: string, weekly = false) => {
+    const what = weekly ? 'Practices' : 'Practice';
+    return kind === 'give' ? `${what} given to ${otherTeam}` : `${what} traded with ${otherTeam}`;
+  },
   /** The request the club records paying, when the credited team had already paid (drawing tab 3: "Practice given: …"). */
-  requestName: (kind: 'give' | 'uneven', schedule: string) =>
-    kind === 'give' ? `Practice given: ${schedule}` : `Practice traded: ${schedule}`,
+  requestName: (kind: 'give' | 'uneven', schedule: string, weekly = false) =>
+    `${weekly ? 'Practices' : 'Practice'} ${kind === 'give' ? 'given' : 'traded'}: ${schedule}`,
 } as const;
 
 // ── Stage 5, Session 5C: the coach's side of give and take ───────────────────────────────────────────────────────────
@@ -659,7 +687,7 @@ export const BILL_WORDS = {
   detail: (b: TradeBillLine): string => {
     if (b.state === 'unbilled') return 'The club hasn’t billed this schedule. Whoever has the practice when it does pays for it.';
     if (b.state === 'more') return b.dues.length ? `Due ${joinWithAnd([...b.dues].sort().map(shortDay))}` : '';
-    if (!b.takes.length) return 'You’ve paid your bill, so the club records paying this back to your team.';
+    if (!b.takes.length) return 'Your bill has no payment left to take this off, so the club records paying it back to your team.';
     const days = b.takes.map(t => t.dueDate);
     if (b.owedCents > 0) {
       const taken = b.cents - b.owedCents;
@@ -695,9 +723,8 @@ export function differenceWords(d: { minutes: number; part: number | null; teams
 /** A give, said for the coach (drawing tabs 2, 4 and 5). Working words until Stage 5's one words pass (5E). */
 export const GIVE_WORDS = {
   door: 'Give to another team',
-  /** The club's sentence's second sentence when both doors show / the give door alone. */
+  /** The club's sentence's second sentence when both doors show. */
   canTradeOrGive: 'You can trade it or give it to another team on this schedule.',
-  canGive: 'You can give it to another team on this schedule.',
   // ── Which team (tab 2, frame 3) ──
   teamTitle: 'Give it to which team?',
   teamCaption: (others: number) =>
@@ -709,10 +736,11 @@ export const GIVE_WORDS = {
   youGive: 'You give',
   weeklyHint: (p: { give: string; days: readonly string[] }) =>
     `Your ${tradeWeekdays(p.give)} at ${tradeClock(p.give)}, ${dayRange(p.days)}, ${pluralize(p.days.length, 'week')}`,
-  /** `familiesTold`: only where the team's schedule is open to families (/legal). `money`: a bill changes. */
-  offerLead: (teamName: string, money: boolean, familiesTold: boolean) =>
-    `If a ${teamName} coach says yes, the practice is theirs${money ? ', both bills change' : ''}, the club is told${familiesTold ? ' and your families are told it’s off' : ''}. Your plan and attendance answers stay with your team. Until then it stays yours.`,
-  sentNotice: (teamName: string) => `Offer sent to ${teamName}. The practice stays yours until they answer.`,
+  /** `familiesTold`: only where the team's schedule is open to families (/legal). `money`: a bill changes. `weekly`:
+   *  more than one week goes. */
+  offerLead: (teamName: string, money: boolean, familiesTold: boolean, weekly = false) =>
+    `If a ${teamName} coach says yes, ${weekly ? 'the practices are' : 'the practice is'} theirs${money ? ', both bills change' : ''}, the club is told${familiesTold ? ` and your families are told ${weekly ? 'they’re' : 'it’s'} off` : ''}. Your plan and attendance answers stay with your team. Until then ${weekly ? 'they stay' : 'it stays'} yours.`,
+  sentNotice: (teamName: string, weekly = false) => `Offer sent to ${teamName}. ${weekly ? 'The practices stay' : 'The practice stays'} yours until they answer.`,
   // ── While it waits (tab 5, frame 1) ──
   offeredPill: 'Give offered',
   waitingSentence: (o: { byMe: boolean; offeredBy: string | null; otherTeam: string; offeredAt: string; lapsesAt: string; weekly: boolean }) =>
@@ -726,19 +754,19 @@ export const GIVE_WORDS = {
   rowName: (fromTeam: string) => `${possessive(fromTeam)} practice`,
   monthName: (fromTeam: string) => `Offer: ${fromTeam}`,
   rowFrom: (fromTeam: string, place: string) => `From ${fromTeam}${place ? `, ${place}` : ''}`,
-  cellTitle: (fromTeam: string, place: string) => `Practice offer from ${fromTeam}${place ? ` · ${place}` : ''}`,
+  cellTitle: (fromTeam: string, place: string) => `Practice offer from ${fromTeam}${place ? `, ${place}` : ''}`,
   pageTitle: (fromTeam: string) => `${possessive(fromTeam)} practice`,
   callout: (fromTeam: string, weekly: boolean) => (weekly ? `${fromTeam} offers you these practices.` : `${fromTeam} offers you this practice.`),
   calloutSub: (o: { offeredAt: string; offeredBy: string | null; lapsesAt: string }) =>
     endSentence(`Offered on ${onDay(o.offeredAt)}${o.offeredBy ? ` by ${o.offeredBy}` : ''}. It ends on ${tradeDay(o.lapsesAt)}, ${tradeClock(o.lapsesAt)} if it isn’t answered`),
   weeks: (days: readonly string[]) => `${pluralize(days.length, 'week')}, ${dayRange(days)}`,
-  take: 'Take the practice',
-  takeTitle: 'Take this practice?',
+  take: (weekly = false) => (weekly ? 'Take the practices' : 'Take the practice'),
+  takeTitle: (weekly = false) => (weekly ? 'Take these practices?' : 'Take this practice?'),
   takeYours: 'Yours',
   takeLine: (when: string) => `Add ${when}`,
   /** `familiesTold`: only where this team's schedule is open to families (/legal, Ask 10 A). */
-  takeLead: (fromTeam: string, familiesTold: boolean) =>
-    `${fromTeam} and the club are told.${familiesTold ? ' Your families are told a practice was added.' : ''}`,
+  takeLead: (fromTeam: string, familiesTold: boolean, weekly = false) =>
+    `${fromTeam} and the club are told.${familiesTold ? ` Your families are told ${weekly ? 'practices were' : 'a practice was'} added.` : ''}`,
   taking: 'Taking…',
   takenNotice: (fromTeam: string, weekly: boolean) => `Taken. ${weekly ? 'The practices are' : 'The practice is'} yours now; ${fromTeam} and the club are told.`,
   declineTitle: (fromTeam: string) => `Decline ${possessive(fromTeam)} offer?`,
@@ -779,7 +807,7 @@ export const GIVE_NOTICES = {
     title: `${p.by} took ${possessive(p.offeringTeam)} ${p.weekly && p.days.length > 1 ? 'practices' : 'practice'}`,
     body: endSentence(p.weekly && p.days.length > 1 ? `Your team has practices on ${tradeWeekdays(p.first.startsAt)} at ${tradeClock(p.first.startsAt)}, ${dayRange(p.days)}` : `Your team has a practice on ${tradeDay(p.first.startsAt)}, ${tradeClock(p.first.startsAt)}`),
   }),
-  declined: (askedTeam: string): NoticeWords => ({ title: `${askedTeam} declined your practice`, body: 'It stays yours.' }),
+  declined: (askedTeam: string): NoticeWords => ({ title: `${askedTeam} declined your practice offer`, body: 'Your practices stay as they are.' }),
   withdrawn: (offeringTeam: string): NoticeWords => ({ title: `${offeringTeam} withdrew its practice offer`, body: 'Nothing changes.' }),
   endedTitle: (side: 'offered' | 'asked', otherTeam: string) =>
     (side === 'offered' ? `Your practice offer to ${otherTeam} ended` : `${possessive(otherTeam)} practice offer ended`),
@@ -788,10 +816,10 @@ export const GIVE_NOTICES = {
 /** The pick list's caption when it holds uneven rows (tab 6; the 5C drawing, tab 4). */
 export const unevenCaption = (teamName: string, column: 'bill' | 'differs' | null | undefined, others: number, billed = false) =>
   `Listed: other teams’ practices at a time ${teamName} is free and on a field open to them.`
-  + (column === 'bill' ? ' The amount is the difference to your bill.' : column === 'differs' && !billed ? ' The club hasn’t billed this schedule, so nothing either team owes changes.' : '')
+  + (column === 'bill' ? ' The amount is the difference to your bill.' : column === 'differs' && !billed ? ` ${UNBILLED_UNEVEN}` : '')
   + (others > 0 ? ` Not listed: ${pluralize(others, 'other practice')} still to come on this schedule, which can’t trade for this one.` : '');
 
 /** The uneven trade's offer lead (tab 6): no promise that nothing owed changes. `money`: a bill changes; `billed`: the
  *  schedule has a bill. */
-export const unevenOfferLead = (teamName: string, money: boolean, billed: boolean) =>
-  `If a ${teamName} coach says yes, both practices move${money ? ', both bills change' : ''} and the club is told.${!billed ? ' The club hasn’t billed this schedule, so whoever has each practice when it does pays for it.' : ''} Until then your practices stay as they are.`;
+export const unevenOfferLead = (teamName: string, money: boolean, billed: boolean, weekly = false) =>
+  `If a ${teamName} coach says yes, ${weekly ? 'both teams’ practices move' : 'both practices move'}${money ? ', both bills change' : ''} and the club is told.${!billed ? ' The club hasn’t billed this schedule, so whoever has each practice when it does pays for it.' : ''} Until then your practices stay as they are.`;

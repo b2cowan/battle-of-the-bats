@@ -48,7 +48,7 @@ import { EVENT_LABELS, countedAttendanceStatus } from '@/lib/coach-schedule-voca
 import ScheduleImportSheet from '@/components/coaches/ScheduleImportSheet';
 import { GAME_EVENT_TYPES, chosenDayAfterStep, dayStr, errorMessage, fmtDate, isLineupEvent, sortDayEvents, stepScheduleCursor } from '@/lib/coach-schedule-view';
 import {
-  CalendarViewSwitch, ScheduleDateNav, ScheduleEventChip, ScheduleListView, ScheduleMonthView, ScheduleWeekView,
+  CalendarViewSwitch, PracticeOfferChip, ScheduleDateNav, ScheduleEventChip, ScheduleListView, ScheduleMonthView, ScheduleWeekView,
   type ScheduleRowDecor, type ScheduleViewData,
 } from '@/components/coaches/ScheduleCalendarViews';
 import ScheduleEventSheet, { deleteEventRequest } from '@/components/coaches/ScheduleEventSheet';
@@ -192,7 +192,7 @@ export default function CoachesSchedulePage({
   const [sheetView, setSheetView] = useState<SheetView | null>(null);
   // Mobile month view: a tapped day with >1 event opens this bottom-sheet day list (a single
   // event opens its detail directly). Desktop keeps the in-cell text chips, so this stays null.
-  const [daySheet, setDaySheet] = useState<{ dateKey: string; events: RepTeamEvent[] } | null>(null);
+  const [daySheet, setDaySheet] = useState<{ dateKey: string; events: RepTeamEvent[]; offers: PracticeOfferRow[] } | null>(null);
   /** The open add / edit form, seeded — null when none is open (it mounts fresh on every open). */
   const [formInit, setFormInit] = useState<ScheduleFormInit | null>(null);
   const [addTypeMenuOpen, setAddTypeMenuOpen] = useState(false);
@@ -656,11 +656,11 @@ export default function CoachesSchedulePage({
   }
 
   // "+N more" in a month cell (and any future day tap): a single event opens its detail
-  // straight away; several open a day list (bottom-sheet) so the coach can pick one.
-  function openDay(dateKey: string, dayEvents: RepTeamEvent[]) {
-    if (dayEvents.length === 0) return;
-    if (dayEvents.length === 1) { openEvent(dayEvents[0]); return; }
-    setDaySheet({ dateKey, events: dayEvents });
+  // straight away; several — or any with an offered practice — open a day list (bottom-sheet) so the coach can pick one.
+  function openDay(dateKey: string, dayEvents: RepTeamEvent[], dayOffers: PracticeOfferRow[]) {
+    if (dayEvents.length === 0 && dayOffers.length === 0) return;
+    if (dayEvents.length === 1 && dayOffers.length === 0) { openEvent(dayEvents[0]); return; }
+    setDaySheet({ dateKey, events: dayEvents, offers: dayOffers });
   }
 
   /**
@@ -1058,6 +1058,11 @@ export default function CoachesSchedulePage({
               </button>
             </div>
             <div className={styles.calEventList}>
+              {/* Offers lead, as they do in the cell. */}
+              {daySheet.offers.map(o => (
+                <PracticeOfferChip key={`po-${o.tradeId}-${o.week}`} row={o} dayKey={daySheet.dateKey}
+                  onOpen={tradeId => { setDaySheet(null); setOpenOffer(tradeId); }} />
+              ))}
               {sortDayEvents(daySheet.events).map(e => (
                 <ScheduleEventChip key={e.id} event={e} decor={rowDecor} dayKey={daySheet.dateKey} />
               ))}

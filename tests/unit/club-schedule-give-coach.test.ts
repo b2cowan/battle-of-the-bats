@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { functionBody, readCode } from './_source-code.ts';
+import { between, functionBody, readCode } from './_source-code.ts';
 import { slotDifference, type TradeSlot } from '../../lib/club-schedule-trade-rules.ts';
 import { creditApplication } from '../../lib/club-money-figures.ts';
 import {
@@ -56,7 +56,9 @@ describe('/review 2026-11-30 recorded items, fixed', () => {
     const views = readCode('components/coaches/ScheduleCalendarViews.tsx');
     assert.match(views, /const shownOffers = dayOffers\.slice\(0, 3\);\s*const eventRoom = 3 - shownOffers\.length;/);
     assert.match(views, /dayEvents\.slice\(0, eventRoom\)/);
-    assert.match(views, /\+\{dayEvents\.length - eventRoom\} more/);
+    // Session 5E (R11): the "+N more" counts the offers the three leave out too.
+    assert.match(views, /const hidden = \(dayOffers\.length - shownOffers\.length\) \+ Math\.max\(0, dayEvents\.length - eventRoom\);/);
+    assert.match(views, /\+\{hidden\} more/);
   });
   it('a notice opened while already on the Schedule opens the offer (the address is followed, not read once)', () => {
     const page = readCode('app/[orgSlug]/coaches/teams/[teamId]/schedule/page.tsx');
@@ -80,7 +82,7 @@ describe('"Your bill", in the four bill states (drawing tab 3)', () => {
   });
   it('C · paid in full', () => {
     assert.equal(BILL_WORDS.head(C), 'The club owes you $108.00');
-    assert.equal(BILL_WORDS.detail(C), 'You’ve paid your bill, so the club records paying this back to your team.');
+    assert.equal(BILL_WORDS.detail(C), 'Your bill has no payment left to take this off, so the club records paying it back to your team.');
   });
   it('D · not billed yet', () => {
     assert.equal(BILL_WORDS.head(D), 'Nothing changes');
@@ -115,8 +117,9 @@ describe('the unbilled uneven list says what differs (the 5C drawing, tab 4; Ask
   it('never an amount (it shows without money access)', () => {
     for (const s of [slot(9, 60, 3, 2), slot(9, 120, 0, 1)]) assert.doesNotMatch(differenceWords(slotDifference(mine, s)), /\$/);
   });
-  it('the caption and the lead say no money moves on an unbilled schedule', () => {
-    assert.match(unevenCaption('15U AAA', 'differs', 0), /The club hasn’t billed this schedule, so nothing either team owes changes\./);
+  it('the caption and the lead say who pays when an unbilled schedule is billed', () => {
+    assert.match(unevenCaption('15U AAA', 'differs', 0), /The club hasn’t billed this schedule\. Whoever has each practice when it does pays for it\./);
+    assert.doesNotMatch(unevenCaption('15U AAA', 'differs', 0), /nothing either team owes/);
     assert.match(unevenCaption('15U AAA', 'bill', 0), /The amount is the difference to your bill\./);
     assert.match(unevenOfferLead('9U A', false, false), /whoever has each practice when it does pays for it/);
     assert.match(unevenOfferLead('9U A', true, true), /both bills change/);
@@ -145,7 +148,7 @@ describe('words that became false when money moves (Session 5A\'s list)', () => 
   });
   it('the accepted notice\'s preference description no longer promises it', () => {
     assert.doesNotMatch(NOTIFICATION_EVENT_DESCRIPTIONS.club_schedule_trade_accepted, /Nothing either team owes changes/);
-    assert.match(NOTIFICATION_EVENT_DESCRIPTIONS.family_game_update, /adds a practice/);
+    assert.match(NOTIFICATION_EVENT_DESCRIPTIONS.family_game_update, /gets a practice from another team/);
   });
 });
 
@@ -236,10 +239,12 @@ describe('the routes (read as source)', () => {
   const offer = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/practice-offers/[tradeId]/route.ts');
   const events = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/route.ts');
   it('every route gates on the schedule write and the scheduler, and reads the money write (Ask 3 A)', () => {
+    const gate = between(readCode('lib/club-practice-route.ts'), 'function gateTradeRoute', 'function resolveCoachClubTeam');
+    assert.match(gate, /denyUnless\(canManageSchedule\(r\.capabilities\)/);
+    assert.match(gate, /clubSchedulerOn\(r\.ctx\.org\.planId\)/);
+    assert.match(gate, /canMoney: canWriteMoney\(r\.capabilities\)/);
     for (const src of [trade, give, offer]) {
-      assert.match(src, /denyUnless\(canManageSchedule\(r\.capabilities\)/);
-      assert.match(src, /clubSchedulerOn\(r\.ctx\.org\.planId\)/);
-      assert.match(src, /canMoney: canWriteMoney\(r\.capabilities\)/);
+      assert.match(functionBody(src, 'resolve'), /return r\.ok \? gateTradeRoute\(r\) : r;/);
       assert.doesNotMatch(src, /searchParams\.get\('(year|season)'\)/);
     }
   });
@@ -250,8 +255,11 @@ describe('the routes (read as source)', () => {
     assert.match(offer, /acceptTrade\(\{ \.\.\.p, canMoney: r\.canMoney \}\)/);
   });
   it('decline and withdraw of a money offer need the money write too (the build default)', () => {
-    assert.match(trade, /if \(await moneyBlocked\(r\.ctx\.org\.id, tradeId, r\.canMoney\)\) return refuse\('needs_money_access'\);[\s\S]*?declineTrade/);
-    assert.match(trade, /moneyBlocked\(r\.ctx\.org\.id, tradeId, r\.canMoney\)\) return refuse\('needs_money_access'\);\s*const out = await withdrawTrade/);
+    // /review R7: to anyone else it is "no longer open", never a sign the offer exists — accept included.
+    assert.match(trade, /if \(await moneyBlocked\(r\.ctx\.org\.id, tradeId, r\.canMoney\)\) return refuse\('not_open'\);[\s\S]*?declineTrade/);
+    assert.match(trade, /moneyBlocked\(r\.ctx\.org\.id, tradeId, r\.canMoney\)\) return refuse\('not_open'\);\s*const out = await withdrawTrade/);
+    assert.match(trade, /acceptTrade\([^)]*\);[^;]*?if \(!out\.ok && out\.code === 'needs_money_access'\) return refuse\('not_open'\);\s*if \(!out\.ok\) return refuse/);
+    assert.doesNotMatch(trade, /refuse\('needs_money_access'\)/);
     // The taker without the money access: "no longer open", as the page and the notice say (/review 2026-11-30).
     assert.match(offer, /Number\(t\.asked_pays_cents\) !== 0 && !r\.canMoney\) return refuse\('not_open'\)/);
   });
@@ -265,7 +273,7 @@ describe('the routes (read as source)', () => {
   });
   it('the schedule\'s read passes the money write and carries the offered practices (live season only)', () => {
     assert.match(events, /canMoney = canWriteMoney\(capabilities\)/);
-    assert.match(events, /coachPracticeOffers\(\{ orgId: ctx\.org\.id, teamId, canMoney \}\)/);
+    assert.match(events, /coachPracticeOffers\(\{ orgId: ctx\.org\.id, teamId, canMoney, swept \}\)/);
     assert.match(events, /const trading = canManageSchedule\(capabilities\) && programYear\.status === 'active' && clubSchedulerOn/);
   });
   it('an offer that moves money reaches only coaches with the money write', () => {

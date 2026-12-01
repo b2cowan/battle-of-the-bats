@@ -24,7 +24,7 @@ import {
   clubRequestMethods, requestMethodAsFiled, requestMethodLabel, requestPaidFacts, requestPaidOn,
   type ClubMoneyInMeaning, type ClubRequest, type ClubRequestType,
 } from '@/lib/coach-club-money';
-import { tournamentToday, formatStoredDate } from '@/lib/timezone';
+import { tournamentToday, formatStoredDate, orgDayKey } from '@/lib/timezone';
 import { clubBillFigures, clubInstallmentDue, clubInstallmentLeftTeamOn, clubInstallmentReceivedOn, clubInstallmentState, requestIsSettled, requestWaitsOnClub } from '@/lib/club-money-figures';
 import { HAND_BACK_WORDS as HB, waitingOnClubCaption } from '@/lib/club-hand-back-words';
 import { coachSentLine, howItCame, methodWord } from '@/lib/club-money-words';
@@ -361,7 +361,7 @@ function ClubFilingControl({
 function StatusBadge({ status, on, paid = false }: { status: string; on?: string | null; paid?: boolean }) {
   const chip = STATUS_CHIP[status] ?? { cls: 'badgeDraft', label: status };
   // "Credited Oct 14" — a credit's day is its whole answer (specimen 5). "Paid" — an approval the club recorded paying (13d-10).
-  const label = status === 'credited' && on ? HB.statusCredited(on.slice(0, 10)) : paid ? 'Paid' : chip.label;
+  const label = status === 'credited' && on ? HB.statusCredited(orgDayKey(on)) : paid ? 'Paid' : chip.label;
   return (
     <span className={`${styles.badge} ${styles[chip.cls]}`}>
       {requestWaitsOnClub(status) && <Clock size={11} aria-hidden />} {label}
@@ -746,6 +746,10 @@ export function ClubPanel({
   /* The window's THIRD mode, named once: a WRITER reading a decided request. Every field is a fact,
      and the one thing still live is the team's own filing (with the money-in answer) — D3. */
   const filingIsLive = readOnly && canWriteMoney;
+  /* A hand-back's request, or a schedule send's or coach trade's, is money back for the bill: set by the step that raised
+     it and refused any other answer (the filing route and the database). So the money-in answer reads as a fact, and only
+     the word it files under stays live. */
+  const meaningFixed = !!(editing?.clubHandBackId || editing?.clubScheduleSendId);
 
   /* ⚠⚠ WHILE A SAVE OR A WITHDRAW IS IN FLIGHT THE WINDOW CANNOT BE DISMISSED — not by the X, not by
      the overlay, not by Cancel (review 2026-08-16, carried in whole).
@@ -904,6 +908,8 @@ export function ClubPanel({
       earlierSeason: earlier.length > 0 && new Set(earlier.map(e => e.season.id)).size === 1 ? earlier[0].season.name : null,
       waiting: pending.reduce((s, r) => s + r.amount, 0),
       waitingCount: pending.length,
+      /** What no one has decided yet: the requests' group line (an accepted one waits only to be paid). */
+      undecided: pending.filter(r => r.status !== 'accepted').reduce((s, r) => s + r.amount, 0),
       // Stage 5 (drawing tab 3, note 2): an ACCEPTED request is decided — it waits only to be paid.
       waitingCaption: waitingOnClubCaption({
         undecided: pending.filter(r => r.status !== 'accepted').length,
@@ -1835,7 +1841,7 @@ export function ClubPanel({
                         <span className={styles.clubGroupName}>What we&apos;ve asked the club</span>
                         <span className={styles.clubGroupMeta}>
                           {requests.length} {requests.length === 1 ? 'request' : 'requests'}
-                          {standing.waiting > 0.005 && <> · {fmt(standing.waiting)} waiting on a decision</>}
+                          {standing.undecided > 0.005 && <> · {fmt(standing.undecided)} waiting on a decision</>}
                           {filter !== 'all' && <> · {shownRequests.length} of {requests.length} shown</>}
                         </span>
                         </div>
@@ -1885,7 +1891,7 @@ export function ClubPanel({
                             {/* Stage 11d: a hand-back's request names its schedule and when it was asked (specimen 2). */}
                             {r.handBack && (
                               <span className={styles.listRowSub}>
-                                {HB.rowSub(r.handBack.scheduleName, r.createdAt.slice(0, 10), null)}
+                                {HB.rowSub(r.handBack.scheduleName, orgDayKey(r.createdAt), null)}
                                 {r.status === 'accepted' && r.handBack.creditedCents ? ` · ${HB.creditedPart(r.handBack.creditedCents)}` : ''}
                               </span>
                             )}
@@ -2338,7 +2344,7 @@ export function ClubPanel({
               {/* ⚠ For a WRITER reading a decided request the ask is not a fact here — it is the
                   live half of the filing control below, where answering it can still re-file the
                   money. A read-only coach sees the value. */}
-              {formType === 'charge_to_org' && !filingIsLive && (
+              {formType === 'charge_to_org' && (!filingIsLive || meaningFixed) && (
                 <div className={`${styles.field} ${styles.formGridFull}`}>
                   <label className={styles.label} htmlFor="club-meaning">
                     {CLUB_MONEY_IN_ASK.label} {!readOnly && '*'}
@@ -2411,17 +2417,18 @@ export function ClubPanel({
                     key={liveEditing.id}
                     onBusyChange={setFilingBusy}
                     stored={toSelection(liveEditing)}
-                    ask={liveEditing.requestType === 'charge_to_org'
+                    ask={liveEditing.requestType === 'charge_to_org' && !meaningFixed
                       ? { value: liveEditing.moneyInMeaning, id: 'club-meaning' }
                       : undefined}
                     selectId="club-item"
                     categories={categories}
-                    direction={meaning => clubRequestItemDirection({ requestType: liveEditing.requestType, moneyInMeaning: meaning })}
+                    direction={meaning => clubRequestItemDirection({ requestType: liveEditing.requestType, moneyInMeaning: meaningFixed ? liveEditing.moneyInMeaning : meaning })}
                     orgSlug={orgSlug}
                     teamId={teamId}
                     save={(sel, meaning) => writeFiling({
                       url: `/api/coaches/${orgSlug}/teams/${teamId}/payment-requests/${liveEditing.id}/filing`,
-                      body: { budgetItemId: sel?.itemId ?? null, moneyInMeaning: meaning },
+                      // With no ask the control holds no answer: the row's own goes back unchanged.
+                      body: { budgetItemId: sel?.itemId ?? null, moneyInMeaning: meaningFixed ? liveEditing.moneyInMeaning : meaning },
                       failure: 'Failed to file this request.',
                     })}
                     onFailure={setFormError}

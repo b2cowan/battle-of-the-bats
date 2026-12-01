@@ -23,7 +23,7 @@ import { REQUEST_TRADE_WORDS as RT, requestForWords, type RequestTrade } from '@
 import { REQUEST_DIRECTION_WORD, UNLINKED_APPROVAL, lockedRecordWords, methodWord, requestStatusWord } from '@/lib/club-money-words';
 import fy from './FiscalYear.module.css';
 import { clubMoneyInWord, requestMethodLabel } from '@/lib/coach-club-money';
-import { formatShortWeekdayDate, tournamentToday } from '@/lib/timezone';
+import { formatShortWeekdayDate, orgDayKey, tournamentToday } from '@/lib/timezone';
 import { HAND_BACK_WORDS as HB, shortDay } from '@/lib/club-hand-back-words';
 import { requestIsSettled } from '@/lib/club-money-figures';
 import { DUES_PAYMENT_METHODS, type DuesPaymentMethod } from '@/lib/types';
@@ -81,8 +81,8 @@ export function decisionLine(r: RequestRow): string | null {
   if (r.status === 'denied') return `Declined ${day(r.reviewedAt)}${r.denialReason ? ` · “${r.denialReason}”` : ''}`;
   if (r.status === 'reversed') return `Reversed ${day(r.reversedAt)}${r.reversedReason ? ` · “${r.reversedReason}”` : ''}`;
   // Stage 11d: a hand-back the club accepted (it still pays), and one settled whole by a credit.
-  if (r.status === 'accepted') return HB.acceptedToPay((r.reviewedAt ?? r.createdAt).slice(0, 10));
-  if (r.status === 'credited') return HB.statusCredited((r.reviewedAt ?? r.createdAt).slice(0, 10));
+  if (r.status === 'accepted') return HB.acceptedToPay(orgDayKey(r.reviewedAt ?? r.createdAt));
+  if (r.status === 'credited') return HB.statusCredited(orgDayKey(r.reviewedAt ?? r.createdAt));
   return null;
 }
 
@@ -111,10 +111,11 @@ export function RequestWindow({ r, canMove, onAsk, onClose }: {
   const eyebrow = waiting
     ? `Payment request · waiting ${r.waitingDays === 0 ? 'since today' : `${r.waitingDays} ${r.waitingDays === 1 ? 'day' : 'days'}`}`
     : `Payment request · ${requestStatusWord(r.status).toLowerCase()}`;
-  // Stage 5, Session 5D (drawing tab 7): a give's or uneven trade's request — the coach asked for nothing; the club owes it.
+  // Stage 5, Session 5D (drawing tab 7): a give's or uneven trade's request — the coach asked for nothing; the club owes it,
+  // and the title says what has happened to it since.
   const trade = !out ? r.trade ?? null : null;
-  const title = out ? `${r.teamName} pays the club ${money(r.amount)}`
-    : trade ? RT.title(r.teamName, money(r.amount)) : `${r.teamName} asks the club for ${money(r.amount)}`;
+  const title = (trade ? RT.title(r.teamName, money(r.amount), r.status) : null)
+    ?? (out ? `${r.teamName} pays the club ${money(r.amount)}` : `${r.teamName} asks the club for ${money(r.amount)}`);
   const budget = [r.budgetCategoryName, r.budgetItemName].filter(Boolean).join(' › ');
   const decided = decisionLine(r);
   return (
@@ -151,7 +152,7 @@ export function RequestWindow({ r, canMove, onAsk, onClose }: {
       <Facts rows={[
         ['Direction', out ? `${REQUEST_DIRECTION_WORD.payment_to_org} — ${r.teamName} pays the club` : `${REQUEST_DIRECTION_WORD.charge_to_org} — the club pays ${r.teamName}`],
         trade
-          ? ['For', <>{requestForWords(trade.kind, trade.otherTeam)}{RT.forDetail(trade) && <span className={repKit.cellSub}>{RT.forDetail(trade)}</span>}</>]
+          ? ['For', <>{requestForWords(trade.kind, trade.otherTeam, trade.days.length > 1)}{RT.forDetail(trade) && <span className={repKit.cellSub}>{RT.forDetail(trade)}</span>}</>]
           : ['For', r.description],
         handBackLine(r) ? [HB.factSundays(r.handBack?.weekday ?? null), handBackLine(r)!] : null,
         // A trade's request was filed by the step, not by a coach answering the question.
@@ -159,7 +160,7 @@ export function RequestWindow({ r, canMove, onAsk, onClose }: {
         budget ? ['In the team’s budget', budget] : null,
         trade
           ? [RT.agreedLabel, <>{RT.agreedBy(trade)}<span className={repKit.cellSub}>{RT.agreedDetail(trade)}</span></>]
-          : ['Asked by', `${r.askedBy ?? 'A coach'} · ${day(r.createdAt)}`],
+          : ['Asked by', <>{r.askedBy ?? 'A coach'}<span className={repKit.cellSub}>{day(r.createdAt)}</span></>],
         // What the coach answered, by direction (13d-9); a request filed under the old question reads "(as filed)".
         r.paymentMethod ? [requestMethodLabel(r, 'club'), methodWord(r.paymentMethod) ?? r.paymentMethod] : null,
         decided ? ['Decided', decided] : null,
@@ -225,7 +226,7 @@ export function ApproveWindow({ r, q, onClose, onDone }: {
     <KitDialog
       kind="form"
       size="medium"
-      eyebrow={paying ? HB.recordPayingEyebrow((r.reviewedAt ?? r.createdAt).slice(0, 10)) : `${r.teamName} · ${r.description}`}
+      eyebrow={paying ? HB.recordPayingEyebrow(orgDayKey(r.reviewedAt ?? r.createdAt)) : `${r.teamName} · ${r.description}`}
       title={out ? `Confirm ${amount} received from ${r.teamName}?` : paying ? HB.recordPayingTitle(r.teamName, Math.round(r.amount * 100)) : `Approve and pay ${r.teamName} ${amount}?`}
       onClose={onClose}
       busy={busy}

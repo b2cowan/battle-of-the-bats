@@ -80,8 +80,8 @@ describe('the club\'s one notice (drawing tab 5 D; owner 2026-11-29: the shared 
 
 describe('the window\'s words (tab 5 B and C)', () => {
   it('the Tools hint says where it stands', () => {
-    assert.equal(W.hint(true, 1, 1), 'On: 1 trade, 1 open offer');
-    assert.equal(W.hint(true, 2, 0), 'On: 2 trades');
+    assert.equal(W.hint(true, 1, 1), 'On: 1 made, 1 open offer');
+    assert.equal(W.hint(true, 2, 0), 'On: 2 made');
     assert.equal(W.hint(true, 0, 0), 'On');
     assert.equal(W.hint(false, 3, 0), 'Off');
   });

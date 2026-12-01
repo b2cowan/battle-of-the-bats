@@ -117,7 +117,7 @@ const NOTICE_NEW_USES: readonly { texts: readonly string[]; newUse: (dateText: s
     // 2026-11-30): sent the day the versions take effect, the day both switches open (lib/club-photos-switch.ts, lib/events-open.ts).
     // ⚠ Photos open that day only if the release also turns the photo switch on (CLUB_PHOTOS_ENABLED).
     texts: [
-      '2d58a52f6391026565ab49b0eb9a7a9656e72b4baf6d580ddf54c8c1fa48af6b', // privacy
+      '80f60e9fe9681ccfb532fcdc8bee2188bf670e4479dcfc9f80f123132adc3467', // privacy
       '9d447e9ef5cef8e1df3b50f92de7b777dedca851195f499a0641ccb0127592e3', // terms
       'b51e8503f3cc46635dc2adc754a168c8777c4679595d5fcc30a324507bac09c8', // data-terms
     ],

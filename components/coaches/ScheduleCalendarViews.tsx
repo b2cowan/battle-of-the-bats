@@ -447,6 +447,7 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
  * Opens the offer.
  */
 export function PracticeOfferChip({ row, dayKey, listRow, month, onOpen }: { row: PracticeOfferRow; dayKey?: string; listRow?: boolean; month?: boolean; onOpen?: (tradeId: string) => void }) {
+  // dot-join-ok: the list's date column, a day and its time (C8, as every row beside it).
   const lead = dayKey ? fmtTime(row.startsAt) : `${dayWords(dayStr(row.startsAt))} · ${fmtTime(row.startsAt)}`;
   const pill = <TradePill side="asked" give />;
   const open = () => onOpen?.(row.tradeId);
@@ -703,8 +704,9 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
   /** The touch Month (≤768, C6): the tapped day, whose rows sit under the grid. */
   selectedDay: string;
   onSelectDay: (key: string) => void;
-  /** "+N more" in a cell: one event opens it, several open the day list. */
-  onOpenDay: (key: string, dayEvents: RepTeamEvent[]) => void;
+  /** "+N more" in a cell: one event opens it, several open the day list. `dayOffers`: the day's offered practices, which
+   *  the list shows beside its events. */
+  onOpenDay: (key: string, dayEvents: RepTeamEvent[], dayOffers: PracticeOfferRow[]) => void;
 }) {
   const { events, tryoutSessions, unmirroredGames, sport, tryoutsHref, decor } = data;
   const today = tournamentToday();
@@ -755,9 +757,11 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
         const dayGames = unmirroredGames.filter(g => g.gameDate === key);
         const dayClub = (data.clubEvents ?? []).filter(c => c.day === key);
         const dayOffers = offersOn(data, key);
-        // The desk cell's three: offers first, then the team's own events (the "+N more" counts what's left of those).
+        // The desk cell's three: offers first, then the team's own events (the "+N more" counts what's left of both).
         const shownOffers = dayOffers.slice(0, 3);
         const eventRoom = 3 - shownOffers.length;
+        // What the cell's three leave out, offers and events alike.
+        const hidden = (dayOffers.length - shownOffers.length) + Math.max(0, dayEvents.length - eventRoom);
         const isToday = key === today;
         const isSelected = key === selectedDay;
         // The cell's accessible name on the touch Month, where the chips are dots: the day, in a sentence, and what
@@ -776,7 +780,7 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
               type="button"
               className={styles.calMonthDayBtn}
               aria-pressed={isSelected}
-              aria-label={`${longDay}${onDay ? ` · ${onDay} event${onDay === 1 ? '' : 's'}` : ''}${dayOffers.length ? ` · ${dayOffers.length} practice offer${dayOffers.length === 1 ? '' : 's'}` : ''}`}
+              aria-label={`${longDay}${onDay ? `, ${onDay} event${onDay === 1 ? '' : 's'}` : ''}${dayOffers.length ? `, ${dayOffers.length} practice offer${dayOffers.length === 1 ? '' : 's'}` : ''}`}
               onClick={() => onSelectDay(key)}
             />
             <span className={styles.calMonthDots} aria-hidden>
@@ -832,13 +836,13 @@ export function ScheduleMonthView({ data, curMonth, selectedDay, onSelectDay, on
                   />
                 );
               })}
-              {dayEvents.length > eventRoom && (
+              {hidden > 0 && (
                 <button
                   type="button"
                   className={styles.calMonthMoreDots}
-                  onClick={() => onOpenDay(key, dayEvents)}
+                  onClick={() => onOpenDay(key, dayEvents, dayOffers)}
                 >
-                  +{dayEvents.length - eventRoom} more
+                  +{hidden} more
                 </button>
               )}
               {dayGames.slice(0, 2).map(g => (

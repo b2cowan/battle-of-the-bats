@@ -8,11 +8,20 @@
  *   · A team picked: all of that team's times, whatever the week (ask 2).
  */
 import { orgWeekKey } from './timezone';
+import type { TradeCadence } from './club-schedule-trade-rules';
 
 /** The longest list that shows whole (ask 3). */
 export const PICK_LIST_WHOLE_MAX = 15;
 
 type Row = { startsAt: string; teamName: string };
+
+/**
+ * THE CHOICE AN OFFER OPENS ON, the trade's window and the give's (drawing tab 1): "Every week" only where it is offered
+ * and neither choice moves money, so a coach never moves a season's money by default. Read from the amounts the offer is
+ * sent with, never from whether a bill line came back: a failed read leaves the line out, and a week can net zero.
+ */
+export const startingCadence = (weekly: boolean, cents: Readonly<Record<TradeCadence, number>>): TradeCadence =>
+  (weekly && cents.one === 0 && cents.weekly === 0 ? 'weekly' : 'one');
 
 const byName = new Intl.Collator('en', { numeric: true }).compare;
 

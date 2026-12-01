@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  askedPaysCents, giveOfferRows, giveTeams, giveWeeks, giveWhy, pairKind, pairRefusal, tradeCandidates, tradeInstallments, tradeWeeks,
+  askedPaysCents, giveOfferRows, giveTeams, giveWeeks, giveWhy, pairKind, pairRefusal, tradeCandidates, tradeInstallments, tradeWeeks, trimToRoom,
   type TeamBusy, type TradePractice, type TradeSlot, type TradeWorld,
 } from '../../lib/club-schedule-trade-rules.ts';
 import { paymentPeriods, priceTheBill, slotFigure, type BillSlot, type KeptRates } from '../../lib/club-schedule-bill.ts';
 import { slotKeyOf, type Slot } from '../../lib/club-schedule-engine.ts';
-import { mondayOfDay, zonedWallClockToUtc } from '../../lib/timezone.ts';
+import { addCalendarDays, mondayOfDay, zonedWallClockToUtc } from '../../lib/timezone.ts';
 import { weekdayOf } from '../../lib/permit-time.ts';
 import { billingTestLoader } from './_billing-test-loader.ts';
 
@@ -189,6 +189,80 @@ describe('the weeks of a give, and what its offer records', () => {
   });
 });
 
+describe('R1 (the close): a give BRINGS BACK the taker\'s cancelled practice on the slot (mig 574, /dba ruling 3)', () => {
+  // G's worked-on Tuesdays went to T and stayed on G's schedule as cancelled; T now gives them back.
+  const slots = TUESDAYS.map(t => ({ ...t, teams: [TAKER] }));
+  const withOld = (w: TradeWorld, status: string): TradeWorld => ({ ...w, practices: [...w.practices,
+    ...slots.map(s => ({ ...ev(w, s.id, TAKER), id: `old-${s.id}`, teamId: GIVER, programYearId: `season-${GIVER}`, status }))] });
+  const w = withOld(worldOf(slots), 'cancelled');
+  it('a give back is allowed, one practice or every week', () => {
+    assert.equal(giveWhy(w, ev(w, 'tue0', TAKER), GIVER, GIVES_ON), null);
+    const r = giveWeeks(w, ev(w, 'tue0', TAKER), GIVER, 'weekly', GIVES_ON);
+    assert.ok(r.ok && r.gives.length === 4 && r.leftOut.length === 0);
+    assert.ok(giveTeams(w, ev(w, 'tue0', TAKER), [GIVER], GIVES_ON).teams.includes(GIVER));
+  });
+  it('a practice of the taker\'s that is still on is refused', () => {
+    const live = withOld(worldOf(slots), 'scheduled');
+    assert.equal(giveWhy(live, ev(live, 'tue0', TAKER), GIVER, GIVES_ON)?.code, 'leftover');
+  });
+  it('a trade, like or uneven, still refuses a cancelled one (it moves practices in place)', () => {
+    for (const take of [{ ...THURSDAYS[0] }, { ...SATURDAY, teams: [GIVER] }]) {
+      const mine = { ...take, teams: [GIVER] };
+      const t = withOld(worldOf([...slots, mine]), 'cancelled');
+      assert.equal(pairRefusal(t, ev(t, 'tue0', TAKER), ev(t, mine.id, GIVER), GIVES_ON), 'leftover', mine.id);
+    }
+  });
+});
+
+describe('R3 (ruled 1A): the offered figure is trimmed to the credited team\'s room, by no more than a cent a row', () => {
+  it('past the room by a cent a row or less: the room, either way round', () => {
+    assert.equal(trimToRoom(21600, 21599, 2), 21599);
+    assert.equal(trimToRoom(21600, 21598, 2), 21598);
+    assert.equal(trimToRoom(-21600, 21599, 2), -21599);
+  });
+  it('past it by more, with no room, or within it: unchanged', () => {
+    assert.equal(trimToRoom(21600, 21597, 2), 21600);
+    assert.equal(trimToRoom(2, 0, 2), 2);
+    assert.equal(trimToRoom(21600, 21600, 2), 21600);
+    assert.equal(trimToRoom(21600, 99999, 2), 21600);
+  });
+  const periods = paymentPeriods('monthly', { firstDue: '2027-01-01', dates: null, lastDay: '2027-03-20' });
+  const items = [{ day: '2027-02-09', cents: 10800 }, { day: '2027-03-02', cents: 2 }];
+  it('the excess comes off the last payment', () =>
+    assert.deepEqual(tradeInstallments(items.map(i => ({ ...i, cents: 10800 })), periods, '2027-01-05', 21598),
+      [{ installmentNumber: 1, amount: 108, dueDate: '2027-02-01' }, { installmentNumber: 2, amount: 107.98, dueDate: '2027-03-01' }]));
+  it('a last payment it empties is left off', () =>
+    assert.deepEqual(tradeInstallments(items, periods, '2027-01-05', 10800), [{ installmentNumber: 1, amount: 108, dueDate: '2027-02-01' }]));
+});
+
+describe('R15: a weekly uneven offer and the money write are judged on the net', () => {
+  // Every pair is 90 minutes ($108.00) or an hour ($72.00). The chosen pair is uneven by its part of the field only.
+  const run = (id: string, day: string, long: boolean, team: string) =>
+    ({ id, day, end: long ? '19:30' : '19:00', teams: [team], cents: long ? 10800 : 7200, facility: team === GIVER ? 'field-1' : 'field-2' });
+  const weekly = (long: { a: boolean[]; b: boolean[] }, money: boolean) => {
+    const mine = ['2027-01-26', '2027-02-02', '2027-02-09'].map((day, i) => run(`a${i}`, day, long.a[i], GIVER));
+    const theirs = ['2027-01-28', '2027-02-04', '2027-02-11'].map((day, i) => ({ ...run(`b${i}`, day, long.b[i], TAKER), ...(i === 0 ? { mask: 1 } : {}) }));
+    const w = worldOf([...mine, ...theirs]);
+    const r = tradeWeeks(w, ev(w, 'a0', GIVER), ev(w, 'b0', TAKER), 'weekly', { ...GIVES_ON, money });
+    assert.ok(r.ok);
+    return { w, r: r as Extract<typeof r, { ok: true }> };
+  };
+  it('weeks that differ but net to nothing all stay, without the money write', () => {
+    // Week 1 moves $36.00 one way, week 2 the other.
+    const { w, r } = weekly({ a: [true, true, false], b: [true, false, true] }, false);
+    assert.equal(r.pairs.length, 3);
+    assert.equal(askedPaysCents(w, r.pairs), 0);
+  });
+  it('weeks that together move money are left out for a coach without it, so the offer moves none', () => {
+    const long = { a: [true, true, true], b: [true, false, false] };
+    const { w, r } = weekly(long, false);
+    assert.deepEqual(r.pairs.map(p => p.week), [0]);
+    assert.deepEqual(r.leftOut.map(x => [x.week, x.reason]), [[1, 'needs_money_access'], [2, 'needs_money_access']]);
+    assert.equal(askedPaysCents(w, r.pairs), 0);
+    assert.equal(weekly(long, true).r.pairs.length, 3);
+  });
+});
+
 describe('P1: when the billed team pays (ruled 2026-11-30)', () => {
   // Payments every month from Jan 1: Jan 1, Feb 1, Mar 1.
   const periods = paymentPeriods('monthly', { firstDue: '2027-01-01', dates: null, lastDay: '2027-03-20' });
@@ -346,6 +420,57 @@ describe('the required money tests: a give, then an unrelated club change sent',
     assert.equal(money.correction.losses.size, 0);
     assert.ok(Math.abs(money.correction.gains.get(OTHER)! - figure(uExtra)) <= 1);
   });
+});
+
+describe('R3: after a TRIMMED give and give back, a later Send moves no cent beyond the club\'s own change', () => {
+  // G (15U AAA) gives its whole share of N weekly Tuesdays to T, which holds nothing else; T then gives them all back.
+  // Each slot's figure is rounded on its own, a share once. Send re-measures a team only when the club changes its time,
+  // so the club's change here is one more 90-minute practice ($56.06) for that team.
+  const periods = paymentPeriods('monthly', { firstDue: '2027-05-01', dates: null, lastDay: '2027-12-31' });
+  const season = (weeks: number) => {
+    const sent = Array.from({ length: weeks }, (_, i) => mslot(`g${i}`, addCalendarDays('2027-05-04', 7 * i), 'f1', '18:00', '19:30', [GIVER]));
+    const bs: BillSlot[] = sent.map(r => ({ day: r.s.day, startMs: r.s.startMs, endMs: r.s.endMs, weight: 1, teamIds: r.teams, permitId: MPERMIT }));
+    const b = priceTheBill(bs, { hourOf: () => MHOUR, mode: 'one_rate', amount: null, teamOrder: MTEAMS })!;
+    const share = b.shares.get(GIVER)!;
+    const full = sent.reduce((n, r) => n + slotFigure({ startMs: r.s.startMs, endMs: r.s.endMs, weight: 1, teams: 1, scale: b.rates.get(MPERMIT)! }).cents, 0);
+    return { sent, share, full, kept: { scale: b.rate, byPermit: b.rates } as KeptRates };
+  };
+  type Base = Record<string, number>;
+  /** The step's baseline (mig 574; tests/sql/coach-gives-fixture.sql case 13 holds it): the billed team up by the money,
+   *  the credited team down by the rows' full figure, never below 0. */
+  const step = (v: Base, payer: string, payee: string, money: number, full: number): Base =>
+    ({ ...v, [payer]: (v[payer] ?? 0) + money, [payee]: Math.max(0, (v[payee] ?? 0) - full) });
+  /** The club adds a practice for `team`, which then holds `holder`'s side of the season, and sends the change. */
+  const clubAdds = (s: ReturnType<typeof season>, holder: string, team: string, before: Base) => {
+    const rows = s.sent.map(r => ({ ...r, teams: [holder] }));
+    const now = contextOf([...rows, mslot('x', '2027-11-25', 'f1', '18:00', '19:30', [team])]);
+    const plan = send.planChanges(now, practicesOf(rows));
+    const m = send.changesMoney(now, plan, s.kept, before, [], { periods, today: '2027-05-02' });
+    return { gains: Object.fromEntries(m.correction.gains), losses: Object.fromEntries(m.correction.losses) };
+  };
+  for (const [weeks, share, full] of [[3, 16817, 16818], [10, 56055, 56060], [20, 112110, 112120]]) {
+    const s = season(weeks);
+    const money = trimToRoom(s.full, s.share, weeks);
+    const given = step({ [GIVER]: s.share }, TAKER, GIVER, money, s.full);
+    // The give back: the room is what the taker was billed, so the same trim.
+    const backMoney = trimToRoom(s.full, money, weeks);
+    const back = step(given, GIVER, TAKER, backMoney, s.full);
+    const only = (team: string) => ({ gains: { [team]: 5606 }, losses: {} });
+    it(`${weeks} weeks: share ${share}, slots ${full}; both ways the money is the share`, () => {
+      assert.deepEqual([s.share, s.full, money, backMoney], [share, full, share, share]);
+      assert.deepEqual([given, back], [{ [GIVER]: 0, [TAKER]: share }, { [GIVER]: share, [TAKER]: 0 }]);
+    });
+    it(`${weeks} weeks, given: the payer and the giver are each billed the club's change alone`, () => {
+      assert.deepEqual(clubAdds(s, TAKER, TAKER, given), only(TAKER));
+      assert.deepEqual(clubAdds(s, TAKER, GIVER, given), only(GIVER));
+    });
+    it(`${weeks} weeks, given back: each is billed the club's change alone`, () => {
+      assert.deepEqual(clubAdds(s, GIVER, GIVER, back), only(GIVER));
+      assert.deepEqual(clubAdds(s, GIVER, TAKER, back), only(TAKER));
+    });
+    it(`${weeks} weeks: raised by the rows' full figure instead, the payer would be handed cents it never paid`, () =>
+      assert.equal(clubAdds(s, TAKER, TAKER, step({ [GIVER]: s.share }, TAKER, GIVER, s.full, s.full)).gains[TAKER], 5606 - (full - share)));
+  }
 });
 
 describe('the hand-back cases for a give (Ask 6 A, as Stage 4)', () => {

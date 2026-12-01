@@ -70,6 +70,8 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
       org: r.ctx.org, teamId, teamName: r.team.name, teamGroupId: r.team.groupId ?? null, actorUserId: r.ctx.user.id, event: r.event, scope: body.scope,
     });
     if (!asked.ok) return NextResponse.json({ error: asked.error, code: asked.code }, { status: asked.status });
+    // Coach trades (Stage 5, /review R6): an offer that asked this team for one of these practices ends now.
+    await sweepAndTell({ orgId: r.ctx.org.id });
     return NextResponse.json(asked);
   }
   const out = await handBack({

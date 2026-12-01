@@ -9,14 +9,13 @@ import { notify } from './notify';
 import { readClubPlaces, type ClubPlaces } from './permit-lookup';
 import { clubPlaceWords } from './club-schedule-words';
 import { notifyFamiliesOfGameUpdate, type EventFacts } from './family-notify';
-import { isVisibleToFamilies } from './family-access';
 import { formatShortWeekdayDate, orgDayKey } from './timezone';
 import { sortPickRows } from './club-schedule-trade-pick';
 import { joinWithAnd } from './utils';
 import { maskOf } from './field-parts';
 import { tellBuilders } from './club-schedule-send';
 import type { RuleBreak } from './club-schedule-rules-kept';
-import { billLineFor, readTradeWorld, scheduleOfPractice, setCoachGives, setCoachTrades, sweepTrades, tradeChoices, type TradeGiven, type TradeMoney, type TradeMove, type TradeResult, type TradeRoom } from './club-schedule-trade';
+import { billLineOrNone, readTradeWorld, scheduleOfPractice, setCoachGives, setCoachTrades, sweepTrades, tradeChoices, type TradeGiven, type TradeMoney, type TradeMove, type TradeResult, type TradeRoom } from './club-schedule-trade';
 import { loadSchedule, scheduleView } from './club-schedule-server';
 import { clubAccountingUserIds, clubMoneyLinks } from './club-money-notify';
 import {
@@ -24,7 +23,7 @@ import {
   type TradeCadence, type TradeEndReason, type TradeKind, type TradePractice, type TradeSlot,
 } from './club-schedule-trade-rules';
 import {
-  CLUB_TRADE_NOTICE_LINES, GIVE_NOTICES, TRADE_NEEDS_MONEY_NOTICE, TRADE_NOTICES, TRADE_OWED_NOTICE, differenceWords, tradeUntil, type ClubTradeRow, type ClubTradesView, type PracticeOfferRow, type PracticeOfferView,
+  CLUB_TRADE_NOTICE_LINES, GIVE_NOTICES, TRADE_NOTICES, TRADE_OWED_NOTICE, differenceWords, tradeUntil, type ClubTradeRow, type ClubTradesView, type PracticeOfferRow, type PracticeOfferView,
   type RequestTrade, type TradeBillLine, type TradeMark, type TradeNoticeFacts, type TradeOpenMark, type TradePickView, type TradeTime, type tradeRefusalWords,
 } from './club-schedule-trade-words';
 import type { NotificationEventType, Organization, RepTeamEvent } from './types';
@@ -76,11 +75,11 @@ async function teamNames(ids: readonly string[]): Promise<Map<string, string>> {
 
 /** One team's notice, opened on its practice. Returns who was told. */
 async function tellTeam(p: { org: Org; teamId: string; exclude: readonly string[]; eventType: NotificationEventType; words: { title: string; body: string; facts?: unknown }; eventId: string | null; metadata: Record<string, unknown>;
-  /** Only coaches who may also change the team's money (an offer that moves money). */
-  money?: boolean;
+  /** Only coaches who may also change the team's money (an offer that moves money). Every sender says which. */
+  money: boolean;
   /** A give's taker has no practice to open: its offer page (`?offer=`). */
   offerId?: string }): Promise<string[]> {
-  const userIds = await scheduleManagers(p.teamId, p.exclude, !!p.money);
+  const userIds = await scheduleManagers(p.teamId, p.exclude, p.money);
   if (!userIds.length) return [];
   const base = `/${p.org.slug}/coaches/teams/${p.teamId}`;
   await notify({
@@ -89,29 +88,6 @@ async function tellTeam(p: { org: Org; teamId: string; exclude: readonly string[
     metadata: { ...p.metadata, teamId: p.teamId, ...(p.words.facts ? { facts: p.words.facts } : {}) },
   });
   return userIds;
-}
-
-/**
- * THE OFFER NOBODY ON THE TEAM CAN ANSWER (Session 5D; owner ruling 2026-11-30). The team's active head coach(es), never
- * the person who acted, by bell and push: a KNOW notice (`club_schedule_trade_needs_money` — the reader can't answer the
- * offer, so it is nothing for their Needs attention to wait on). It opens the team's schedule, never the offer: the offer
- * window answers a coach without the money access "no longer open". Best-effort.
- */
-async function tellHeadCoachNobodyCan(p: { org: Org; teamId: string; exclude: readonly string[]; meta: Record<string, unknown>; words: { title: string; body: string } }): Promise<void> {
-  try {
-    // "No coach on your team can do both" must be true: a coach on both teams who may answer it (the one who offered,
-    // left out of the offer's notice) is a coach who can (/review 5D).
-    if ((await scheduleManagers(p.teamId, [], true)).length) return;
-    const staff = await listActiveStaffForTeams([p.teamId]);
-    const userIds = [...new Set(staff.filter(m => m.coachRole === 'head_coach').map(m => m.userId))].filter(id => !p.exclude.includes(id));
-    if (!userIds.length) return;
-    await notify({
-      orgId: p.org.id, eventType: 'club_schedule_trade_needs_money', title: p.words.title, body: p.words.body, userIds, excludeUserIds: [...p.exclude],
-      link: `/${p.org.slug}/coaches/teams/${p.teamId}/schedule`, metadata: { ...p.meta, teamId: p.teamId },
-    });
-  } catch (e) {
-    console.error('[club-schedule-trade] the head coach\'s "nobody can answer" notice failed (the offer stands):', e);
-  }
 }
 
 /** A coach's NAME only — never the email the shared namer falls back to: it crosses to the other team (/legal: the
@@ -125,11 +101,11 @@ interface TradeRead {
   id: string; org_id: string; schedule_id: string; offering_team_id: string; asked_team_id: string; cadence: TradeCadence;
   state: string; offered_by: string | null; offered_at: string; closed_at: string | null; lapses_at: string; note: string | null;
   /** Stage 5 (mig 574). */
-  kind: TradeKind; asked_pays_cents: number | string;
+  kind: TradeKind; asked_pays_cents: number | string; billed_at_offer: boolean;
 }
 interface SlotRead { trade_id: string; week: number; side: 'offered' | 'asked'; team_id: string; event_id: string; slot_id: string | null; starts_at: string; ends_at: string }
 
-const TRADE_COLS = 'id, org_id, schedule_id, offering_team_id, asked_team_id, cadence, state, offered_by, offered_at, closed_at, lapses_at, note, kind, asked_pays_cents';
+const TRADE_COLS = 'id, org_id, schedule_id, offering_team_id, asked_team_id, cadence, state, offered_by, offered_at, closed_at, lapses_at, note, kind, asked_pays_cents, billed_at_offer';
 /** An offer moves money (Ask 3 A: only people with the team's money write send, answer or see it). */
 const movesMoney = (t: Pick<TradeRead, 'asked_pays_cents'>) => Number(t.asked_pays_cents) !== 0;
 const SLOT_COLS = 'trade_id, week, side, team_id, event_id, slot_id, starts_at, ends_at';
@@ -154,6 +130,18 @@ const timeOf = (places: ClubPlaces, s: TradeSlot): TradeTime =>
 /** The places a run of practices is on, each once ("Field 2 and Field 3"): a weekly trade's weeks needn't share one. */
 const placesOf = (rows: readonly SlotRead[], placeOf: (slotId: string | null) => string): string =>
   joinWithAnd([...new Set(rows.map(r => placeOf(r.slot_id)).filter(Boolean))]);
+
+/** Where each of these club slots is, by id — for a read that holds no room. */
+async function readSlotPlaces(orgId: string, slotIds: readonly (string | null)[], places: ClubPlaces): Promise<(slotId: string | null) => string> {
+  const rows = await fetchAllIn<{ id: string; org_venue_id: string; facility_id: string | null; section_mask: number | null }>(
+    [...new Set(slotIds.filter((x): x is string => !!x))], (c, a, b) => supabaseAdmin
+      .from('club_schedule_slots').select('id, org_venue_id, facility_id, section_mask').eq('org_id', orgId).in('id', c).order('id').range(a, b));
+  const slotOf = new Map(rows.map(s => [s.id, s]));
+  return slotId => {
+    const s = slotId ? slotOf.get(slotId) : undefined;
+    return s ? tradePlace(places, { venueId: s.org_venue_id, facilityId: s.facility_id, sectionMask: maskOf(s.section_mask) }) : '';
+  };
+}
 
 /** A trade's notice facts from its record (the copied times — the first pair's, on every place the run uses) and, when
  *  given, the room's places. */
@@ -180,19 +168,13 @@ export async function tellOffered(p: { org: Org; tradeId: string; actorUserId: s
     const f = noticeFacts(t, rows, schedule, names, placeOf);
     const meta = { tradeId: t.id, scheduleId: t.schedule_id };
     const money = movesMoney(t);
-    // Session 5D (owner 2026-11-30): an offer that moves money reaches only the asked team's coaches who may change both its
-    // schedule and its money; where none can, its head coach is told one is waiting — no amount, date, note or bill.
-    const nobodyCan = (told: readonly string[]) => (money && !told.length
-      ? tellHeadCoachNobodyCan({ org: p.org, teamId: t.asked_team_id, exclude: [p.actorUserId], meta,
-        words: TRADE_NEEDS_MONEY_NOTICE({ offeringTeam: f.offeringTeam, scheduleName: schedule, firstStartsAt: t.kind === 'give' ? f.give.startsAt : f.take.startsAt, give: t.kind === 'give' }) })
-      : Promise.resolve());
     if (t.kind === 'give') {
       // Stage 5: the taker has no practice of its own in it — the notice opens the offer page. No amount in it (/legal).
       const weekly = t.cadence === 'weekly' && f.giveDays.length > 1;
       await Promise.all([
         tellTeam({ org: p.org, teamId: t.asked_team_id, exclude: [p.actorUserId], eventType: 'club_schedule_trade_offered', money, offerId: t.id,
           words: GIVE_NOTICES.offered({ offeringTeam: f.offeringTeam, scheduleName: schedule, first: f.give, days: f.giveDays, offeredBy: nameOf(p.actorUserId), lapsesAt: t.lapses_at, weekly }),
-          eventId: null, metadata: meta }).then(nobodyCan),
+          eventId: null, metadata: meta }),
         tellTeam({ org: p.org, teamId: t.offering_team_id, exclude: [p.actorUserId], eventType: 'club_schedule_trade_sent', money,
           words: GIVE_NOTICES.sent({ by: nameOf(p.actorUserId) ?? 'A coach', askedTeam: f.askedTeam, first: f.give, weekly, days: f.giveDays }),
           eventId: firstEvent(rows, 'offered'), metadata: meta }),
@@ -201,7 +183,7 @@ export async function tellOffered(p: { org: Org; tradeId: string; actorUserId: s
     }
     await Promise.all([
       tellTeam({ org: p.org, teamId: t.asked_team_id, exclude: [p.actorUserId], eventType: 'club_schedule_trade_offered', money,
-        words: TRADE_NOTICES.offered({ ...f, offeredBy: nameOf(p.actorUserId), lapsesAt: t.lapses_at }), eventId: firstEvent(rows, 'asked'), metadata: meta }).then(nobodyCan),
+        words: TRADE_NOTICES.offered({ ...f, offeredBy: nameOf(p.actorUserId), lapsesAt: t.lapses_at }), eventId: firstEvent(rows, 'asked'), metadata: meta }),
       tellTeam({ org: p.org, teamId: t.offering_team_id, exclude: [p.actorUserId], eventType: 'club_schedule_trade_sent', money,
         words: TRADE_NOTICES.sent({ ...f, by: nameOf(p.actorUserId) ?? 'A coach' }), eventId: firstEvent(rows, 'offered'), metadata: meta }),
     ]);
@@ -237,11 +219,8 @@ export async function tellAccepted(p: { org: Org; tradeId: string; actorUserId: 
     } catch (e) {
       console.error('[club-schedule-trade] the accept\'s coach notices failed (the trade landed):', e);
     }
-    // Where each moved practice now is: a weekly run needn't stay at one place. Unread, the message still goes.
-    const placed = await fetchAllIn<{ id: string; location: string | null }>(p.moved.map(m => m.eventId), (c, a, b) => supabaseAdmin
-      .from('rep_team_events').select('id, location').eq('org_id', p.org.id).in('id', c).order('id').range(a, b))
-      .catch(e => { console.error('[club-schedule-trade] the places of the moved practices could not be read:', e); return []; });
-    const locationOf = new Map(placed.map(r => [r.id, r.location ?? '']));
+    // Where each moved practice now is: a weekly run needn't stay at one place.
+    const locationOf = await eventLocations(p.org.id, p.moved.map(m => m.eventId));
     // Ask 8 A: each team's families, once for the run — their own team's new day, time and place, and "and every week after,
     // until {date}" for a weekly trade. ⚖ Session 4C: no bell here for anyone this team's trade notice reached (a coach who
     // is also a linked parent on the team used to get the coach copy beside the trade notice).
@@ -291,22 +270,36 @@ async function tellGiven(p: { org: Org; actorUserId: string; given?: readonly Tr
   } catch (e) {
     console.error('[club-schedule-trade] the give\'s coach notices failed (the give landed):', e);
   }
-  // Each run says its own last week (/review 2026-11-30: the taker's could end on a week it didn't get).
-  const until = (run: readonly TradeGiven[]) => (weekly && run.length > 1
-    ? tradeUntil(run[run.length - 1].startsAt, { exceptDays: skippedDays(orgDayKey(run[0].startsAt), run.map(g => g.week)) })
+  // Each run says its own last week (/review 2026-11-30: the taker's could end on a week it didn't get), and that some
+  // weeks are somewhere else when its practices aren't all at one place (Session 5E, R2).
+  const until = (run: readonly TradeGiven[], placeOf: (g: TradeGiven) => string | undefined) => (weekly && run.length > 1
+    ? tradeUntil(run[run.length - 1].startsAt, {
+      exceptDays: skippedDays(orgDayKey(run[0].startsAt), run.map(g => g.week)),
+      otherPlaces: new Set(run.map(placeOf)).size > 1,
+    })
     : undefined);
   // Only a practice the step took off (cancelled, or deleted as nobody had worked on it) is "off" for its families.
   const off = given.filter(g => g.fate === 'cancelled' || g.fate === 'deleted');
   const facts = off.length ? p.giverFacts?.get(off[0].eventId) : undefined;
   if (facts) {
+    // The giver's places from the facts read before the step.
     await notifyFamiliesOfGameUpdate({ eventId: off[0].eventId, event: facts, kind: 'cancelled', actorUserId: p.actorUserId,
-      untilWords: until(off), skipBellUserIds: reached.get(t.offering_team_id) });
+      untilWords: until(off, g => p.giverFacts?.get(g.eventId)?.location ?? ''), skipBellUserIds: reached.get(t.offering_team_id) });
   }
   const taken = given.filter(g => g.takenEventId);
   if (taken.length) {
+    const locationOf = await eventLocations(p.org.id, taken.map(g => g.takenEventId!));
     await notifyFamiliesOfGameUpdate({ eventId: taken[0].takenEventId!, kind: 'added', actorUserId: p.actorUserId,
-      untilWords: until(taken), skipBellUserIds: reached.get(t.asked_team_id) });
+      untilWords: until(taken, g => locationOf.get(g.takenEventId!)), skipBellUserIds: reached.get(t.asked_team_id) });
   }
+}
+
+/** Where each of these practices is now, by id. Unread, the families' message still goes (it names no "other place"). */
+async function eventLocations(orgId: string, eventIds: readonly string[]): Promise<Map<string, string>> {
+  const placed = await fetchAllIn<{ id: string; location: string | null }>([...eventIds], (c, a, b) => supabaseAdmin
+    .from('rep_team_events').select('id, location').eq('org_id', orgId).in('id', c).order('id').range(a, b))
+    .catch(e => { console.error('[club-schedule-trade] the places of the moved practices could not be read:', e); return []; });
+  return new Map(placed.map(r => [r.id, r.location ?? '']));
 }
 
 /** A give's practices' facts, read before the accept (the step deletes a given practice nobody worked on). */
@@ -336,24 +329,16 @@ export async function tellClubOfTrade(p: { org: Organization; tradeId: string; a
     const read = await readTrade(p.org.id, p.tradeId);
     if (!read) return;
     const { trade: t, rows, schedule } = read;
-    const slotIds = [...new Set(rows.map(r => r.slot_id).filter((x): x is string => !!x))];
     const ruleTeams = p.breaks.flatMap(b => [b.teamId, ...b.others]);
     const teams = [t.offering_team_id, t.asked_team_id];
-    const [names, nameOf, places, slots, shares, dues] = await Promise.all([
+    const [names, nameOf, placeOf, shares, dues] = await Promise.all([
       teamNames([...teams, ...ruleTeams]),
       coachNames(p.org.id, [t.offered_by, p.actorUserId]),
-      readClubPlaces(p.org.id),
-      fetchAllIn<{ id: string; org_venue_id: string; facility_id: string | null; section_mask: number | null }>(slotIds, (c, a, b) => supabaseAdmin
-        .from('club_schedule_slots').select('id, org_venue_id, facility_id, section_mask').eq('org_id', p.org.id).in('id', c).order('id').range(a, b)),
+      readClubPlaces(p.org.id).then(places => readSlotPlaces(p.org.id, rows.map(r => r.slot_id), places)),
       // T6: a give or an uneven trade can leave a team over or under its share; like for like never changes a count.
       t.kind === 'like' ? Promise.resolve(null) : sharesNow(p.org.id, t.schedule_id, teams),
       p.money ? payerDues(p.org.id, p.money) : Promise.resolve([] as string[]),
     ]);
-    const slotOf = new Map(slots.map(s => [s.id, s]));
-    const placeOf = (id: string | null) => {
-      const s = id ? slotOf.get(id) : undefined;
-      return s ? tradePlace(places, { venueId: s.org_venue_id, facilityId: s.facility_id, sectionMask: maskOf(s.section_mask) }) : '';
-    };
     const f = noticeFacts(t, rows, schedule, names, placeOf);
     const nameOfTeam = (id: string) => names.get(id) ?? 'A team';
     const shareLines = (shares ?? []).filter(s => s.over > 0 || s.short > 0)
@@ -363,7 +348,7 @@ export async function tellClubOfTrade(p: { org: Organization; tradeId: string; a
       CLUB_TRADE_NOTICE_LINES.credited(nameOfTeam(p.money.payeeTeamId), p.money.credited, p.money.toPay),
     ] : [];
     const base = {
-      ...f, offeredBy: nameOf(t.offered_by), acceptedBy: nameOf(p.actorUserId), kind: t.kind, money: movesMoney(t), shareLines,
+      ...f, offeredBy: nameOf(t.offered_by), acceptedBy: nameOf(p.actorUserId), kind: t.kind, money: movesMoney(t), billed: t.billed_at_offer, shareLines,
       breakLines: tradeBreakLines(p.breaks, nameOfTeam, formatShortWeekdayDate),
     };
     const words = TRADE_NOTICES.club(base);
@@ -508,7 +493,7 @@ export async function tellEnded(tradeIds: readonly string[], exclude: readonly s
         const w = TRADE_NOTICES.ended({ reason, otherTeam, side, lapsesAt, kind: t.kind });
         return t.kind === 'give' ? { ...w, title: GIVE_NOTICES.endedTitle(side, otherTeam) } : w;
       };
-      const money = Number(t.asked_pays_cents) !== 0;
+      const money = movesMoney(t);
       try {
         await tellTeam({ org, teamId: t.offering_team_id, exclude, eventType: 'club_schedule_trade_ended', eventId: null, metadata: meta, money,
           words: words('offered', names.get(t.asked_team_id) ?? 'the team', t.lapses_at) });
@@ -558,6 +543,17 @@ export async function sweepTradesDaily(): Promise<{ clubs: number; ended: number
 
 // ── The practice page's read ───────────────────────────────────────────────────────────────────────────────────
 
+/** The sweeps one request has started, by schedule. */
+export type Sweeps = Map<string, ReturnType<typeof sweepAndTell>>;
+/** A schedule's sweep, joined if this request already started it — so a second reader waits for it to commit. */
+function sweepOnce(swept: Sweeps | undefined, orgId: string, scheduleId: string) {
+  const started = swept?.get(scheduleId);
+  if (started) return started;
+  const sweep = sweepAndTell({ orgId, scheduleId });
+  swept?.set(scheduleId, sweep);
+  return sweep;
+}
+
 /**
  * EACH CLUB PRACTICE'S TRADE STATE, for whoever can change the team's schedule (the caller gates). Only schedules with
  * trades on, final and a practice still to come are read in full (one `readTradeWorld` each) — no other practice has a
@@ -567,7 +563,9 @@ export async function sweepTradesDaily(): Promise<{ clubs: number; ended: number
 export async function coachTradeMarks(p: { orgId: string; teamId: string; userId: string; events: readonly RepTeamEvent[]; sources: Readonly<Record<string, { scheduleId: string }>>;
   /** Stage 5 (Ask 3 A): the reader may change the team's money — the give door where it moves money, an offer that moves
    *  money, and the "Your bill" line. */
-  canMoney?: boolean }): Promise<Record<string, TradeMark>> {
+  canMoney?: boolean;
+  /** Shared with `coachPracticeOffers` in one Schedule load, so a schedule is swept once. */
+  swept?: Sweeps }): Promise<Record<string, TradeMark>> {
   const club = p.events.filter(e => e.clubScheduleSlotId);
   if (!club.length) return {};
   const canMoney = !!p.canMoney;
@@ -588,7 +586,7 @@ export async function coachTradeMarks(p: { orgId: string; teamId: string; userId
   // Also a schedule since switched off or reopened that still has a trade on one of these practices.
   const traded = new Set(mine.map(r => r.event_id));
   const toSweep = [...new Set([...on, ...club.filter(e => traded.has(e.id)).map(scheduleOf).filter(Boolean)])];
-  await Promise.all(toSweep.map(scheduleId => sweepAndTell({ orgId: p.orgId, scheduleId })));
+  await Promise.all(toSweep.map(scheduleId => sweepOnce(p.swept, p.orgId, scheduleId)));
 
   const nowMs = Date.now();
   const upcoming = new Set(club.filter(e => e.status !== 'cancelled' && Date.parse(e.startsAt) > nowMs).map(scheduleOf));
@@ -612,8 +610,9 @@ export async function coachTradeMarks(p: { orgId: string; teamId: string; userId
   for (const r of allRows) (byTrade.get(r.trade_id) ?? byTrade.set(r.trade_id, []).get(r.trade_id)!).push(r);
 
   const out: Record<string, TradeMark> = {};
-  /** The asked team's bill line, by offer: a weekly offer's weeks share one read. */
+  /** The asked team's bill line, by offer: a weekly offer's weeks share one read, and offers are read side by side. */
   const billOf = new Map<string, Promise<TradeBillLine | null>>();
+  const billsSaid: Promise<void>[] = [];
   for (const ev of club) {
     const room = roomOf.get(scheduleOf(ev));
     const practice = room?.world.practices.find(x => x.id === ev.id);
@@ -650,6 +649,7 @@ export async function coachTradeMarks(p: { orgId: string; teamId: string; userId
           note: mySide === 'asked' ? t.note : null,
           kind: t.kind,
           money: movesMoney(t),
+          billed: room?.world.billed,
         };
         // The asked team's "Your bill" (tab 6: the callout and Accept), for a reader with the money access — at the prices
         // as they stand now (the offer ends `repriced` if they moved: Ask 7 A). Read once per offer, however many weeks.
@@ -660,12 +660,9 @@ export async function coachTradeMarks(p: { orgId: string; teamId: string; userId
               give: at(rows.find(r => r.week === week && r.side === 'offered')?.event_id ?? ''),
               take: at(rows.find(r => r.week === week && r.side === 'asked')?.event_id ?? '') ?? null,
             })).filter((x): x is { give: TradePractice; take: TradePractice | null } => !!x.give);
-            billOf.set(t.id, billLineFor(p.orgId, room, p.teamId, true, Number(t.asked_pays_cents), weeks).catch(e => {
-              console.error('[club-schedule-trade] the offer\'s bill line could not be read:', e);
-              return null;
-            }));
+            billOf.set(t.id, billLineOrNone(p.orgId, room, p.teamId, true, Number(t.asked_pays_cents), weeks));
           }
-          open.bill = await billOf.get(t.id)!;
+          billsSaid.push(billOf.get(t.id)!.then(bill => { open.bill = bill; }));
         }
         mark.open = open;
         mark.door = null;
@@ -683,6 +680,7 @@ export async function coachTradeMarks(p: { orgId: string; teamId: string; userId
     }
     if (mark.door || mark.open || mark.traded || mark.give) out[ev.id] = mark;
   }
+  await Promise.all(billsSaid);
   return out;
 }
 
@@ -691,11 +689,11 @@ export async function coachTradeMarks(p: { orgId: string; teamId: string; userId
  * dashed rows. Only for someone who may answer it (the caller gates on the schedule write; here, the money write where it
  * moves money). Sweeps the schedules first (a coach read of trades), so a stale offer never shows.
  */
-export async function coachPracticeOffers(p: { orgId: string; teamId: string; canMoney: boolean }): Promise<PracticeOfferRow[]> {
+export async function coachPracticeOffers(p: { orgId: string; teamId: string; canMoney: boolean; swept?: Sweeps }): Promise<PracticeOfferRow[]> {
   const open = await fetchAll<TradeRead>((a, b) => supabaseAdmin.from('club_schedule_trades').select(TRADE_COLS).eq('org_id', p.orgId)
     .eq('asked_team_id', p.teamId).eq('kind', 'give').eq('state', 'open').order('id').range(a, b));
   if (!open.length) return [];
-  await Promise.all([...new Set(open.map(t => t.schedule_id))].map(scheduleId => sweepAndTell({ orgId: p.orgId, scheduleId })));
+  await Promise.all([...new Set(open.map(t => t.schedule_id))].map(scheduleId => sweepOnce(p.swept, p.orgId, scheduleId)));
   const still = (await fetchAllIn<TradeRead>(open.map(t => t.id), (c, a, b) => supabaseAdmin.from('club_schedule_trades').select(TRADE_COLS)
     .eq('org_id', p.orgId).eq('state', 'open').in('id', c).order('id').range(a, b))).filter(t => !movesMoney(t) || p.canMoney);
   if (!still.length) return [];
@@ -704,16 +702,12 @@ export async function coachPracticeOffers(p: { orgId: string; teamId: string; ca
     teamNames(still.map(t => t.offering_team_id)),
     readClubPlaces(p.orgId),
   ]);
-  const slots = await fetchAllIn<{ id: string; org_venue_id: string; facility_id: string | null; section_mask: number | null }>(
-    [...new Set(rows.map(r => r.slot_id).filter((x): x is string => !!x))], (c, a, b) => supabaseAdmin
-      .from('club_schedule_slots').select('id, org_venue_id, facility_id, section_mask').eq('org_id', p.orgId).in('id', c).order('id').range(a, b));
-  const slotOf = new Map(slots.map(s => [s.id, s]));
+  const placeOf = await readSlotPlaces(p.orgId, rows.map(r => r.slot_id), places);
   return rows.filter(r => r.side === 'offered').map(r => {
     const t = still.find(x => x.id === r.trade_id)!;
-    const s = r.slot_id ? slotOf.get(r.slot_id) : undefined;
     return {
       tradeId: t.id, week: r.week, startsAt: r.starts_at, endsAt: r.ends_at, fromTeam: names.get(t.offering_team_id) ?? 'Another team',
-      place: s ? tradePlace(places, { venueId: s.org_venue_id, facilityId: s.facility_id, sectionMask: maskOf(s.section_mask) }) : '',
+      place: placeOf(r.slot_id),
     };
   }).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 }
@@ -723,20 +717,20 @@ export async function coachPracticeOffers(p: { orgId: string; teamId: string; ca
  * read live), when it ends, and — for someone with the team's money access — what taking it does to their bill. Null: no
  * open give to this team (or one that moves money, for a reader without the money access).
  */
-export async function practiceOfferView(p: { orgId: string; teamId: string; tradeId: string; canMoney: boolean }): Promise<PracticeOfferView | null> {
+export async function practiceOfferView(p: { orgId: string; teamId: string; tradeId: string; canMoney: boolean;
+  /** The taking team's schedule is open to its families (the route reads it from the team). */
+  familiesTold: boolean }): Promise<PracticeOfferView | null> {
   const read = await readTrade(p.orgId, p.tradeId);
   if (!read) return null;
   const { trade: t, rows, schedule } = read;
   if (t.asked_team_id !== p.teamId || t.kind !== 'give' || t.state !== 'open') return null;
   if (movesMoney(t) && !p.canMoney) return null;
-  const [room, names, places, nameOf, team] = await Promise.all([
+  const [room, names, places, nameOf] = await Promise.all([
     readTradeWorld(p.orgId, t.schedule_id, { exceptTradeId: t.id }),
     teamNames([t.offering_team_id]),
     readClubPlaces(p.orgId),
     coachNames(p.orgId, [t.offered_by]),
-    supabaseAdmin.from('rep_teams').select('schedule_visibility').eq('org_id', p.orgId).eq('id', p.teamId).maybeSingle(),
   ]);
-  if (team.error) throw team.error;
   const run = rows.filter(r => r.side === 'offered').sort((a, b) => a.week - b.week);
   if (!run.length) return null;
   const slot = (id: string | null) => (id ? room?.world.slots.get(id) : undefined);
@@ -748,12 +742,9 @@ export async function practiceOfferView(p: { orgId: string; teamId: string; trad
     offeredAt: t.offered_at, offeredBy: nameOf(t.offered_by), lapsesAt: t.lapses_at, note: t.note,
     // A failed read of the bill never keeps the taker from the offer (they can still decline): the line is left out.
     bill: room && p.canMoney && room.world.billed
-      ? await billLineFor(p.orgId, room, p.teamId, true, Number(t.asked_pays_cents), weeks).catch(e => {
-        console.error('[club-schedule-trade] the offer page\'s bill line could not be read:', e);
-        return null;
-      })
+      ? await billLineOrNone(p.orgId, room, p.teamId, true, Number(t.asked_pays_cents), weeks)
       : room && !room.world.billed ? { state: 'unbilled' } : null,
-    familiesTold: isVisibleToFamilies((team.data as { schedule_visibility: string | null } | null)?.schedule_visibility ?? null),
+    familiesTold: p.familiesTold,
   };
 }
 

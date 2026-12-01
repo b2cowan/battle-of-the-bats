@@ -75,12 +75,13 @@ function capFigures<T extends { cents: number }>(figures: readonly T[], room: nu
 }
 
 /** Where an ask's request is filed: the bill's own word (the team's split) and the schedule's club line — the ask with
- *  its tick and the late ask alike. Null when the team has no share of the bill. */
-async function askFiling(allocationId: string, billLineId: string | null, teamId: string): Promise<{ budgetItemId: string; budgetCategoryId: string; budgetLineId: string } | null> {
-  const { data: split, error } = await supabaseAdmin.from('rep_allocation_splits')
-    .select('budget_item_id, budget_category_id').eq('allocation_id', allocationId).eq('team_id', teamId).maybeSingle();
-  if (error) throw error;
-  return split ? { budgetItemId: split.budget_item_id ?? '', budgetCategoryId: split.budget_category_id ?? '', budgetLineId: billLineId ?? '' } : null;
+ *  its tick and the late ask alike. The team's split on the schedule's first bill (`allocationId`), else on any bill of
+ *  the schedule's pool: a team billed only by a trade or a Send correction can be given money back too (/review R4; the
+ *  trade's own rule, `moneyTerms`). Null when the team has no share of any of them. */
+async function askFiling(orgId: string, scheduleId: string, allocationId: string, billLineId: string | null, teamId: string): Promise<{ budgetItemId: string; budgetCategoryId: string; budgetLineId: string } | null> {
+  const { splits } = await schedulePoolInstallments(orgId, scheduleId, teamId);
+  const split = splits.find(s => s.allocationId === allocationId) ?? splits[0];
+  return split ? { budgetItemId: split.budgetItemId ?? '', budgetCategoryId: split.budgetCategoryId ?? '', budgetLineId: billLineId ?? '' } : null;
 }
 
 // ── The offer (Ask 1) ────────────────────────────────────────────────────────────────────────────
@@ -127,7 +128,8 @@ export async function askHandBack(p: {
   const found = await practiceSeries(p.org.id, p.teamId, p.event);
   if (!found) return fail(409, 'changed', W.refuse.changed);
   if (found.askedSlots.has(p.event.clubScheduleSlotId)) return fail(409, 'asked', W.refuse.changed);
-  // Club schedules Stage 4: a practice in an open coach trade is withdrawn or answered first.
+  // Club schedules Stage 4: a practice this team is OFFERING is withdrawn first. One it was asked for may be asked about,
+  // which ends that offer (Stage 5, /review R6: the route's sweep).
   if (found.tradedEvents.has(p.event.id)) return fail(409, 'in_a_trade', TRADE_WORDS.inOffer);
   const practices = scopePractices(found, p.event, scope);
   if (!practices.length) return fail(409, 'changed', W.refuse.changed);
@@ -143,7 +145,7 @@ export async function askHandBack(p: {
   const figures = capFigures(priced.figures, room);
   if (sumCents(figures) <= 0) return fail(409, 'nothing', W.refuse.nothing);
 
-  const filing = await askFiling(row.allocation_id!, row.bill_line_id, p.teamId);
+  const filing = await askFiling(p.org.id, found.scheduleId, row.allocation_id!, row.bill_line_id, p.teamId);
   if (!filing) return fail(409, 'not_billed', W.refuse.notBilled);
   const weekday = commonWeekday(figures.map(f => f.startsAt));
   const { data, error } = await supabaseAdmin.rpc('club_hand_back_ask', {
@@ -607,7 +609,7 @@ export async function askLater(p: {
   const { data: row, error: rowErr } = await supabaseAdmin.from('club_schedules').select('allocation_id, bill_line_id')
     .eq('id', offer.scheduleId).eq('org_id', p.org.id).maybeSingle();
   if (rowErr) throw rowErr;
-  const filing = row?.allocation_id ? await askFiling(row.allocation_id as string, (row.bill_line_id as string | null) ?? null, p.teamId) : null;
+  const filing = row?.allocation_id ? await askFiling(p.org.id, offer.scheduleId, row.allocation_id as string, (row.bill_line_id as string | null) ?? null, p.teamId) : null;
   if (!filing) return fail(409, 'not_billed', W.refuse.notBilled);
   const { data, error } = await supabaseAdmin.rpc('club_hand_back_ask_later', {
     p_org: p.org.id, p_team: p.teamId, p_actor: p.actorUserId, p_hand_back: offer.handBackId,

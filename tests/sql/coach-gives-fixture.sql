@@ -25,7 +25,13 @@
 --      offer waited ends it in the sweep (`repriced`); a refused accept writes nothing;
 --  10. an UNEVEN trade: both practices move in place, the difference billed and credited;
 --  11. a LEFTOVER comes back: a give back to a team whose practice was kept as cancelled brings that practice back;
---  12. each switch off ends its own offers only; the send claim is not held back by a trade's row and refuses 'trade'.
+--  12. each switch off ends its own offers only; the send claim is not held back by a trade's row and refuses 'trade';
+--  13. THE TRIM (/review R3): a whole-share weekly give a cent past the giver's room is offered and moved at the room,
+--      that figure and no other; billed and credited the same cents; the taker's baseline up by that money, the giver's
+--      down by the rows' full figure; the club's total unchanged to the cent;
+--  14. past the room by more than a cent a row: refused whole (`over_cap`), and no trim of it accepted (`bad_rows`);
+--  15. the room falling below the offered figure while the offer waits: `over_cap` at accept, nothing written;
+--  16. the team ASKED may ask money back for its practice, or hand it back (/review R6): the sweep ends that offer.
 
 create or replace function pg_temp.give_fx_slot(p_org uuid, p_sched uuid, p_venue uuid, p_team uuid, p_year uuid,
                                                 p_at timestamptz, p_minutes integer, p_words text,
@@ -74,6 +80,8 @@ declare
   v_today date := (now() at time zone 'America/Toronto')::date;
   v_ok integer := 0;
   v_money jsonb;
+  v_w uuid; v_x uuid; v_y uuid; v_yw uuid; v_yx uuid; v_yy uuid; v_trim uuid; v_trade2 uuid; v_ask jsonb;
+  w1 record; w2 record; x1 record; x2 record; x3 record; x4 record; y1 record; y2 record; y3 record; s1 record; s2 record;
 begin
   select id into v_user from auth.users order by created_at limit 1;
   select id into v_word from budget_items where org_id is null and direction = 'out' order by id limit 1;
@@ -384,6 +392,143 @@ begin
   if v_res->>'code' is distinct from 'bad_kind' then raise exception 'COACH GIVES FIXTURE FAIL 12: a claim of a trade (%)', v_res; end if;
   v_ok := v_ok + 1;
 
-  raise exception 'COACH GIVES FIXTURE OK: %/12', v_ok;
+  -- 13. the trim: three more teams, each billed a cent or three short of two $108.00 practices (a share is rounded once,
+  -- its slots each on their own), on a schedule of its own billed with no budget line.
+  insert into rep_teams (org_id, name, slug) values (v_org, '12U A', 'give-fx-w-' || substr(md5(random()::text), 1, 6)) returning id into v_w;
+  insert into rep_teams (org_id, name, slug) values (v_org, '12U B', 'give-fx-x-' || substr(md5(random()::text), 1, 6)) returning id into v_x;
+  insert into rep_teams (org_id, name, slug) values (v_org, '12U C', 'give-fx-y-' || substr(md5(random()::text), 1, 6)) returning id into v_y;
+  insert into rep_program_years (team_id, org_id, name, year, status) values (v_w, v_org, '2027 Season', 2027, 'active') returning id into v_yw;
+  insert into rep_program_years (team_id, org_id, name, year, status) values (v_x, v_org, '2027 Season', 2027, 'active') returning id into v_yx;
+  insert into rep_program_years (team_id, org_id, name, year, status) values (v_y, v_org, '2027 Season', 2027, 'active') returning id into v_yy;
+  v_res := club_allocation_create(v_org, v_user, 'CHECK trim bill', null, 'time', jsonb_build_array(
+    jsonb_build_object('teamId', v_w, 'programYearId', v_yw, 'amount', 215.99, 'splitValue', 3, 'paymentSchedule', 'standard',
+      'installments', jsonb_build_array(jsonb_build_object('installmentNumber', 1, 'amount', 215.99, 'dueDate', v_today + 20))),
+    jsonb_build_object('teamId', v_x, 'programYearId', v_yx, 'amount', 215.97, 'splitValue', 3, 'paymentSchedule', 'standard',
+      'installments', jsonb_build_array(jsonb_build_object('installmentNumber', 1, 'amount', 215.97, 'dueDate', v_today + 20))),
+    jsonb_build_object('teamId', v_y, 'programYearId', v_yy, 'amount', 215.99, 'splitValue', 3, 'paymentSchedule', 'standard',
+      'installments', jsonb_build_array(jsonb_build_object('installmentNumber', 1, 'amount', 215.99, 'dueDate', v_today + 20)))));
+  if not coalesce((v_res->>'ok')::boolean, false) then raise exception 'COACH GIVES FIXTURE FAIL 13: the bill (%)', v_res; end if;
+  v_alloc := (v_res->>'allocationId')::uuid;
+  insert into club_schedules (org_id, name, state, starts_on, ends_on, coach_gives_on, bill_scale, allocation_id, bill_plan, bill_first_due, bill_amount)
+    values (v_org, 'CHECK trim', 'final', v_today - 30, v_today + 150, true, 120, v_alloc, 'one', v_today + 20, 647.95) returning id into v_trim;
+  insert into club_schedule_sends (org_id, schedule_id, kind, sent_at, landed_at, team_values, allocation_id)
+    values (v_org, v_trim, 'final', now() - interval '20 days', now() - interval '20 days',
+            -- (12U A's baseline sits two cents above its bill, so the full figure shows on it past the floor at 0)
+            jsonb_build_object(v_w::text, 21601, v_x::text, 21597, v_y::text, 21599), v_alloc);
+  select * into w1 from pg_temp.give_fx_slot(v_org, v_trim, v_venue, v_w, v_yw, v_day + interval '70 days', 90, 'CHECK trim');
+  select * into w2 from pg_temp.give_fx_slot(v_org, v_trim, v_venue, v_w, v_yw, v_day + interval '77 days', 90, 'CHECK trim');
+  select version into v_ver from club_schedules where id = v_trim;
+  v_net := pg_temp.give_fx_net(v_org, v_trim);
+  v_money := v_money || jsonb_build_object('cents', jsonb_build_object(w1.ev::text, 10800, w2.ev::text, 10800));
+  v_ask := jsonb_build_array(pg_temp.give_fx_row(0, 'offered', w1.slot, w1.ev, 10800), pg_temp.give_fx_row(1, 'offered', w2.slot, w2.ev, 10800));
+  v_res := club_schedule_trade_offer(v_org, v_trim, v_user, v_ver, v_w, v_t, 'give', 'weekly', null, v_ask, 21600, true);
+  if v_res->>'code' is distinct from 'over_cap' then raise exception 'COACH GIVES FIXTURE FAIL 13: untrimmed past the room (%)', v_res; end if;
+  v_res := club_schedule_trade_offer(v_org, v_trim, v_user, v_ver, v_w, v_t, 'give', 'weekly', null, v_ask, 21598, true);
+  if v_res->>'code' is distinct from 'changed' then raise exception 'COACH GIVES FIXTURE FAIL 13: under the room (%)', v_res; end if;
+  v_res := club_schedule_trade_offer(v_org, v_trim, v_user, v_ver, v_w, v_t, 'give', 'weekly', null, v_ask, 21597, true);
+  if v_res->>'code' is distinct from 'bad_rows' then raise exception 'COACH GIVES FIXTURE FAIL 13: trimmed by more than a cent a row (%)', v_res; end if;
+  v_res := club_schedule_trade_offer(v_org, v_trim, v_user, v_ver, v_w, v_t, 'give', 'weekly', null, v_ask, 21601, true);
+  if v_res->>'code' is distinct from 'bad_rows' then raise exception 'COACH GIVES FIXTURE FAIL 13: more than the rows (%)', v_res; end if;
+  v_res := club_schedule_trade_offer(v_org, v_trim, v_user, v_ver, v_w, v_t, 'give', 'weekly', null, v_ask, -21599, true);
+  if v_res->>'code' is distinct from 'bad_rows' then raise exception 'COACH GIVES FIXTURE FAIL 13: the wrong way round (%)', v_res; end if;
+  v_res := club_schedule_trade_offer(v_org, v_trim, v_user, v_ver, v_w, v_t, 'give', 'weekly', null, v_ask, 21599, true);
+  if not coalesce((v_res->>'ok')::boolean, false) then raise exception 'COACH GIVES FIXTURE FAIL 13: the trimmed offer (%)', v_res; end if;
+  v_trade := (v_res->>'tradeId')::uuid;
+  if (select asked_pays_cents from club_schedule_trades where id = v_trade) <> 21599
+     or (select sum(cents) from club_schedule_trade_slots where trade_id = v_trade) <> 21600 then
+    raise exception 'COACH GIVES FIXTURE FAIL 13: the figure or the rows'; end if;
+  v_res := club_schedule_trade_accept(v_org, v_t, v_user, v_trade, v_ver, v_money || jsonb_build_object(
+             'installments', jsonb_build_array(jsonb_build_object('installmentNumber', 1, 'amount', 216, 'dueDate', v_today + 20))));
+  if v_res->>'code' is distinct from 'bad_rows' or (select state from club_schedule_trades where id = v_trade) <> 'open' then
+    raise exception 'COACH GIVES FIXTURE FAIL 13: payments untrimmed (%)', v_res; end if;
+  v_res := club_schedule_trade_accept(v_org, v_t, v_user, v_trade, v_ver, v_money || jsonb_build_object(
+             'installments', jsonb_build_array(jsonb_build_object('installmentNumber', 1, 'amount', 215.99, 'dueDate', v_today + 20))));
+  if not coalesce((v_res->>'ok')::boolean, false) then raise exception 'COACH GIVES FIXTURE FAIL 13: the trimmed accept (%)', v_res; end if;
+  v_send := (v_res->'money'->>'sendId')::uuid;
+  if (v_res->'money'->>'cents')::bigint <> 21599 or (v_res->'money'->>'credited')::bigint <> 21599 or (v_res->'money'->>'toPay')::bigint <> 0
+     or not exists (select 1 from rep_allocation_splits where allocation_id = (v_res->'money'->>'allocationId')::uuid and team_id = v_t and amount = 215.99)
+     or not exists (select 1 from club_schedule_sends where id = v_send
+                      and (team_values->>v_w::text)::bigint = 1          -- 21601 less the rows' 21600, not the money's 21599
+                      and (team_values->>v_t::text)::bigint = 21599      -- the money billed, not the rows' 21600
+                      and (billed->>v_t::text)::bigint = 21599)          -- the money, trimmed
+     or club_hand_back_room(v_org, v_trim, v_w, null) <> 0 then
+    raise exception 'COACH GIVES FIXTURE FAIL 13: what moved (%)', v_res->'money'; end if;
+  if pg_temp.give_fx_net(v_org, v_trim) <> v_net then raise exception 'COACH GIVES FIXTURE FAIL 13: the club''s total moved'; end if;
+  v_ok := v_ok + 1;
+
+  -- 14. too large: 12U B is three cents short on two rows
+  select * into x1 from pg_temp.give_fx_slot(v_org, v_trim, v_venue, v_x, v_yx, v_day + interval '71 days', 90, 'CHECK trim');
+  select * into x2 from pg_temp.give_fx_slot(v_org, v_trim, v_venue, v_x, v_yx, v_day + interval '78 days', 90, 'CHECK trim');
+  select version into v_ver from club_schedules where id = v_trim;
+  v_ask := jsonb_build_array(pg_temp.give_fx_row(0, 'offered', x1.slot, x1.ev, 10800), pg_temp.give_fx_row(1, 'offered', x2.slot, x2.ev, 10800));
+  v_res := club_schedule_trade_offer(v_org, v_trim, v_user, v_ver, v_x, v_u, 'give', 'weekly', null, v_ask, 21600, true);
+  if v_res->>'code' is distinct from 'over_cap' or (v_res->>'teamId')::uuid <> v_x then raise exception 'COACH GIVES FIXTURE FAIL 14: too large (%)', v_res; end if;
+  v_res := club_schedule_trade_offer(v_org, v_trim, v_user, v_ver, v_x, v_u, 'give', 'weekly', null, v_ask, 21597, true);
+  if v_res->>'code' is distinct from 'bad_rows' then raise exception 'COACH GIVES FIXTURE FAIL 14: its trim (%)', v_res; end if;
+  if exists (select 1 from club_schedule_trades where offering_team_id = v_x) then raise exception 'COACH GIVES FIXTURE FAIL 14: a refusal wrote'; end if;
+  v_ok := v_ok + 1;
+
+  -- 15. the room falls while it waits: 12U C asks one cent back on a practice outside the offer
+  select * into y1 from pg_temp.give_fx_slot(v_org, v_trim, v_venue, v_y, v_yy, v_day + interval '72 days', 90, 'CHECK trim');
+  select * into y2 from pg_temp.give_fx_slot(v_org, v_trim, v_venue, v_y, v_yy, v_day + interval '79 days', 90, 'CHECK trim');
+  select * into y3 from pg_temp.give_fx_slot(v_org, v_trim, v_venue, v_y, v_yy, v_day + interval '86 days', 90, 'CHECK trim');
+  select version into v_ver from club_schedules where id = v_trim;
+  v_ask := jsonb_build_array(pg_temp.give_fx_row(0, 'offered', y1.slot, y1.ev, 10800), pg_temp.give_fx_row(1, 'offered', y2.slot, y2.ev, 10800));
+  v_res := club_schedule_trade_offer(v_org, v_trim, v_user, v_ver, v_y, v_u, 'give', 'weekly', null, v_ask, 21599, true);
+  if not coalesce((v_res->>'ok')::boolean, false) then raise exception 'COACH GIVES FIXTURE FAIL 15: the offer (%)', v_res; end if;
+  v_trade := (v_res->>'tradeId')::uuid;
+  v_res := club_hand_back_ask(v_org, v_trim, v_y, v_user, 'one', jsonb_build_array(pg_temp.give_fx_row(0, 'offered', y3.slot, y3.ev, 1)),
+                              jsonb_build_object('programYearId', v_yy, 'description', 'CHECK ask'));
+  if not coalesce((v_res->>'ok')::boolean, false) then raise exception 'COACH GIVES FIXTURE FAIL 15: the ask (%)', v_res; end if;
+  -- an ask on a practice OUTSIDE the offer ends nothing
+  perform club_schedule_trade_sweep(v_org, v_trim);
+  if (select state from club_schedule_trades where id = v_trade) <> 'open' then raise exception 'COACH GIVES FIXTURE FAIL 15: an ask elsewhere ended it'; end if;
+  select version into v_ver from club_schedules where id = v_trim;
+  v_res := club_schedule_trade_accept(v_org, v_u, v_user, v_trade, v_ver, v_money || jsonb_build_object(
+             'cents', jsonb_build_object(y1.ev::text, 10800, y2.ev::text, 10800),
+             'installments', jsonb_build_array(jsonb_build_object('installmentNumber', 1, 'amount', 215.99, 'dueDate', v_today + 20))));
+  if v_res->>'code' is distinct from 'over_cap' or (select state from club_schedule_trades where id = v_trade) <> 'open'
+     or not exists (select 1 from club_schedule_slot_teams where slot_id = y1.slot and team_id = v_y)
+     or exists (select 1 from rep_allocation_credits where team_id = v_y) then
+    raise exception 'COACH GIVES FIXTURE FAIL 15: the room fell (%)', v_res; end if;
+  perform club_schedule_trade_withdraw(v_org, v_y, v_user, v_trade);
+  v_ok := v_ok + 1;
+
+  -- 16. the team asked (13U AAA, billed on this schedule only by the trade above) asks money back for its practice in one
+  -- offer and hands back its practice in another: neither step refuses it, and the sweep ends each offer
+  perform club_schedule_trades_set(v_org, v_trim, v_user, true);
+  select * into x3 from pg_temp.give_fx_slot(v_org, v_trim, v_venue, v_x, v_yx, v_day + interval '93 days', 90, 'CHECK trim');
+  select * into s1 from pg_temp.give_fx_slot(v_org, v_trim, v_venue, v_t, v_yt, v_day + interval '94 days', 90, 'CHECK trim');
+  select * into x4 from pg_temp.give_fx_slot(v_org, v_trim, v_venue, v_x, v_yx, v_day + interval '100 days', 90, 'CHECK trim');
+  select * into s2 from pg_temp.give_fx_slot(v_org, v_trim, v_venue, v_t, v_yt, v_day + interval '101 days', 90, 'CHECK trim');
+  select version into v_ver from club_schedules where id = v_trim;
+  v_res := club_schedule_trade_offer(v_org, v_trim, v_user, v_ver, v_x, v_t, 'like', 'one', null,
+             jsonb_build_array(pg_temp.give_fx_row(0, 'offered', x3.slot, x3.ev, 10800), pg_temp.give_fx_row(0, 'asked', s1.slot, s1.ev, 10800)), 0, true);
+  if not coalesce((v_res->>'ok')::boolean, false) then raise exception 'COACH GIVES FIXTURE FAIL 16: the first offer (%)', v_res; end if;
+  v_trade := (v_res->>'tradeId')::uuid;
+  v_res := club_schedule_trade_offer(v_org, v_trim, v_user, v_ver, v_x, v_t, 'like', 'one', null,
+             jsonb_build_array(pg_temp.give_fx_row(0, 'offered', x4.slot, x4.ev, 10800), pg_temp.give_fx_row(0, 'asked', s2.slot, s2.ev, 10800)), 0, true);
+  if not coalesce((v_res->>'ok')::boolean, false) then raise exception 'COACH GIVES FIXTURE FAIL 16: the second offer (%)', v_res; end if;
+  v_trade2 := (v_res->>'tradeId')::uuid;
+  perform club_schedule_trade_sweep(v_org, v_trim);
+  if (select count(*) from club_schedule_trades where id in (v_trade, v_trade2) and state = 'open') <> 2 then
+    raise exception 'COACH GIVES FIXTURE FAIL 16: ended before anything happened'; end if;
+  v_res := club_hand_back_ask(v_org, v_trim, v_t, v_user, 'one', jsonb_build_array(pg_temp.give_fx_row(0, 'offered', s1.slot, s1.ev, 100)),
+                              jsonb_build_object('programYearId', v_yt, 'description', 'CHECK ask'));
+  if not coalesce((v_res->>'ok')::boolean, false) then raise exception 'COACH GIVES FIXTURE FAIL 16: the asked team''s ask (%)', v_res; end if;
+  v_res := club_schedule_trade_sweep(v_org, v_trim);
+  if (select ended_reason from club_schedule_trades where id = v_trade) is distinct from 'club_changed'
+     or (select state from club_schedule_trades where id = v_trade2) <> 'open'
+     or exists (select 1 from club_schedule_trade_slots where trade_id = v_trade and is_open) then
+    raise exception 'COACH GIVES FIXTURE FAIL 16: the money ask did not end its offer alone (%)', v_res; end if;
+  v_res := club_schedule_hand_back(v_org, v_t, v_user, v_trim, 'one', jsonb_build_array(pg_temp.give_fx_row(0, 'offered', s2.slot, s2.ev, 10800)));
+  if not coalesce((v_res->>'ok')::boolean, false) or jsonb_array_length(v_res->'slots') <> 1 then
+    raise exception 'COACH GIVES FIXTURE FAIL 16: the asked team''s hand back (%)', v_res; end if;
+  perform club_schedule_trade_sweep(v_org, v_trim);
+  if (select ended_reason from club_schedule_trades where id = v_trade2) is distinct from 'club_changed' then
+    raise exception 'COACH GIVES FIXTURE FAIL 16: the hand back did not end its offer'; end if;
+  v_ok := v_ok + 1;
+
+  raise exception 'COACH GIVES FIXTURE OK: %/16', v_ok;
 end;
 $fixture$;

@@ -1623,11 +1623,13 @@ export default function ScheduleEventSheet({
           sheet and the page says the sentence once; a refusal is the window's reason line, and closing after one reads the
           season again (the offer is no longer what was asked). */}
       {tradeWindow === 'offer' && clubSource && (
-        <TradeWindow orgSlug={orgSlug} teamId={teamId} eventId={ev.id} onClose={() => setTradeWindow(null)}
+        <TradeWindow orgSlug={orgSlug} teamId={teamId} eventId={ev.id}
+          onClose={refused => { setTradeWindow(null); if (refused) void refresh(); }}
           onDone={text => { setTradeWindow(null); finishClubMove(text); }} />
       )}
       {tradeWindow === 'give' && clubSource && (
-        <GiveWindow orgSlug={orgSlug} teamId={teamId} eventId={ev.id} onClose={() => setTradeWindow(null)}
+        <GiveWindow orgSlug={orgSlug} teamId={teamId} eventId={ev.id}
+          onClose={refused => { setTradeWindow(null); if (refused) void refresh(); }}
           onDone={text => { setTradeWindow(null); finishClubMove(text); }} />
       )}
       {tradeWindow && tradeWindow !== 'offer' && tradeWindow !== 'give' && trade?.open && (

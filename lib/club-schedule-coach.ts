@@ -242,9 +242,9 @@ export interface PracticeSeries {
   series: ClubPractice[];
   /** Slots of the schedule already in a WAITING ask (Stage 11d): their ask answers for them — never handed back twice. */
   askedSlots: Set<string>;
-  /** The team's practices in an OPEN coach trade (Club schedules Stage 4, Session 4C): left out of the series, and a hand
-   *  back or a money ask on one is refused — the offer is withdrawn or answered first (the asked coach would otherwise
-   *  meet it late, as the accept's `waiting_ask`). */
+  /** The team's practices it is OFFERING in an open coach trade (Club schedules Stage 4, Session 4C): left out of the
+   *  series, and a hand back or a money ask on one is refused — the offer is withdrawn first. A practice the team was
+   *  ASKED for stays its own to hand back or ask about, which ends that offer (Stage 5, /review R6, ruled 3A). */
   tradedEvents: Set<string>;
 }
 
@@ -267,9 +267,10 @@ export async function practiceSeries(orgId: string, teamId: string, event: RepTe
     fetchAll<{ slot_id: string }>((a, b) => supabaseAdmin.from('club_schedule_hand_back_slots')
       .select('slot_id, club_schedule_hand_backs!inner ( schedule_id )').eq('org_id', orgId).eq('waiting', true)
       .eq('club_schedule_hand_backs.schedule_id', scheduleId).order('id').range(a, b)),
-    // The team's practices in an open coach trade (Stage 4) — by the team (`club_schedule_trade_slots_team_idx`).
+    // The practices the team is offering in an open coach trade (Stage 4; /review R6: its own side only) — by the team
+    // (`club_schedule_trade_slots_team_idx`).
     fetchAll<{ event_id: string }>((a, b) => supabaseAdmin.from('club_schedule_trade_slots')
-      .select('event_id').eq('org_id', orgId).eq('team_id', teamId).eq('is_open', true).order('id').range(a, b)),
+      .select('event_id').eq('org_id', orgId).eq('team_id', teamId).eq('side', 'offered').eq('is_open', true).order('id').range(a, b)),
   ]);
   const askedSlots = new Set(waiting.map(w => w.slot_id));
   const tradedEvents = new Set(traded.map(t => t.event_id));

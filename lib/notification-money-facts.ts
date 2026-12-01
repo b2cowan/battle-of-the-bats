@@ -17,7 +17,7 @@ import type { OrgRole } from './types';
  * such row. A notice left with no rows keeps its paragraph (the body), as one sent before facts existed does.
  *
  * ⚠ Only the opened rows: a notice's title and body are said when it is sent, so a sender never puts the figure there for
- * anyone it may not reach (the money people's own notice names its amount in its title, to money people only).
+ * anyone it may not reach (the money people's own notice keeps its amount in a `money` fact row, never in its title).
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 

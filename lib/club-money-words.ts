@@ -20,7 +20,7 @@ import { formatStoredDate } from './timezone';
 import { fmt } from './coach-money-summary';
 import { sumMoney } from './club-money-figures';
 import { MONTH_NAMES_LONG, formatMonthLong, type MonthKey } from './coach-budget-months';
-import { joinWithAnd, pluralize, possessive } from './utils';
+import { endSentence, joinWithAnd, pluralize, possessive } from './utils';
 import { FACT_LABELS, factRow, noticeFacts } from './notification-facts';
 import type { CarriedIn } from './club-team-needs';
 
@@ -296,6 +296,17 @@ export const CLUB_MONEY_NOTICE = {
   reversed: (p: { orgName: string; amount: number; what: string; reason: string }) => ({
     title: `${p.orgName} reversed a ${fmt(p.amount)} approval`,
     body: `${p.what}. You can file a new request.${reasonLine(p.reason)}`,
+  }),
+  /* A request the club raised itself — a schedule send's, or a coach give's or uneven trade's: the coach filed nothing, so
+     neither notice says "your request", and neither carries the amount (a title and body go by email and push; /legal,
+     Club schedules Stage 5, Session 5E). The coach reads it on Money › Club. */
+  sendPaid: (p: { orgName: string; what: string }) => ({
+    title: `${p.orgName} recorded paying your team`,
+    body: endSentence(p.what),
+  }),
+  sendUndone: (p: { orgName: string; what: string; reason: string }) => ({
+    title: `${p.orgName} undid a payment to your team`,
+    body: `${endSentence(p.what)} The club still owes it.${reasonLine(p.reason)}`,
   }),
   /** To the club's accounting people (the Accounting rows). */
   /** `team_money_sent` (Notifications read at a glance, Stage 2): the one line names what it pays and when it was sent;

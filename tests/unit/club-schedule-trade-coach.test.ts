@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { functionBody, readCode } from './_source-code.ts';
+import { between, functionBody, readCode } from './_source-code.ts';
 import { pairRefusal, pairWhy, skippedDays, tradeDoor, type TradePractice, type TradeSlot, type TradeWorld } from '../../lib/club-schedule-trade-rules.ts';
 import { TRADE_NOTICES, TRADE_WORDS, tradeRefusalWords, tradeUntil, type TradeOpenMark } from '../../lib/club-schedule-trade-words.ts';
 import { SETTLED_WORDS } from '../../lib/needs-attention-words.ts';
@@ -144,8 +145,10 @@ describe('who and where (read as source)', () => {
   it('the trade route: the live-season practice, the schedule permission and the club’s plan (T5)', () => {
     const resolve = functionBody(ROUTE, 'resolve');
     assert.match(resolve, /resolveClubPractice\(orgSlug, teamId, eventId\)/);
-    assert.match(resolve, /canManageSchedule\(r\.capabilities\)/);
-    assert.match(resolve, /clubSchedulerOn\(r\.ctx\.org\.planId\)/);
+    assert.match(resolve, /gateTradeRoute\(r\)/);
+    const gate = between(readCode('lib/club-practice-route.ts'), 'function gateTradeRoute', 'function resolveCoachClubTeam');
+    assert.match(gate, /canManageSchedule\(r\.capabilities\)/);
+    assert.match(gate, /clubSchedulerOn\(r\.ctx\.org\.planId\)/);
     for (const m of ['GET', 'POST', 'PATCH', 'DELETE']) assert.match(ROUTE, new RegExp(`export const ${m} = [\\s\\S]*?await resolve\\(orgSlug, teamId, eventId\\)`), m);
     // No year is read (the coach-history guard holds the rule; this keeps the route out of its list).
     assert.doesNotMatch(ROUTE, /searchParams\.get\('year'\)|programYearId/);
@@ -162,12 +165,22 @@ describe('who and where (read as source)', () => {
     assert.equal(hb.match(/if \(!clubSchedulerOn\(r\.ctx\.org\.planId\)\) return noScheduler\(\);/g)?.length, 2, 'hand back: GET and POST');
     assert.equal(tb.match(/if \(!clubSchedulerOn\(r\.ctx\.org\.planId\)\) return noScheduler\(\);/g)?.length, 2, 'take back: GET and POST');
   });
-  it('a practice in an open trade is left out of a hand-back and refused (4B’s owed item 3)', () => {
+  it('a practice the team is OFFERING is left out of a hand-back and refused (4B’s owed item 3; /review R6, ruled 3A)', () => {
     const coach = readCode('lib/club-schedule-coach.ts');
-    assert.match(functionBody(coach, 'practiceSeries'), /\.from\('club_schedule_trade_slots'\)[\s\S]*\.eq\('is_open', true\)/);
+    assert.match(functionBody(coach, 'practiceSeries'), /\.from\('club_schedule_trade_slots'\)[\s\S]*\.eq\('side', 'offered'\)\.eq\('is_open', true\)/);
     assert.match(functionBody(coach, 'practiceSeries'), /!tradedEvents\.has\(p\.id\)/);
     assert.match(functionBody(coach, 'handBack'), /found\.tradedEvents\.has\(p\.event\.id\)[\s\S]*'in_a_trade'/);
     assert.match(functionBody(readCode('lib/club-hand-back.ts'), 'askHandBack'), /found\.tradedEvents\.has\(p\.event\.id\)[\s\S]*'in_a_trade'/);
+  });
+  it('R6: the team asked keeps Hand back, and either way of handing it back ends the offer', () => {
+    const door = between(readCode('components/coaches/ClubSlotParts.tsx'), 'function ClubPracticeEnd', 'type Scope');
+    assert.match(door, /open\.side === 'asked' && !ask && canHandBack && \(\s*<button[^>]*onClick=\{onHandBack\}/);
+    // A plain hand back changes the practice, which the sweep reads; a money ask leaves it standing, so the sweep reads
+    // the waiting ask of the practice's own team.
+    const hb = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/hand-back/route.ts');
+    assert.match(hb, /await askHandBack\([\s\S]*?await sweepAndTell\(\{ orgId: r\.ctx\.org\.id \}\);\s*return NextResponse\.json\(asked\);/);
+    const sql = readFileSync('supabase/migrations/574_a_coach_gives_a_practice_and_the_bill_follows.sql', 'utf8');
+    assert.match(sql, /w\.slot_id = r\.slot_id and w\.waiting\s*join club_schedule_hand_backs h on h\.id = w\.hand_back_id and h\.team_id = r\.team_id\s*where r\.trade_id = v_t\.id\) then 'club_changed'/);
   });
 });
 
@@ -178,7 +191,7 @@ describe('the sweep is not optional (4B’s owed items 1 and 2)', () => {
     ['app/api/admin/events/[eventId]/field-time/route.ts', 1], // a club event's hold
     ['app/api/admin/events/route.ts', 1],                   // an event made with field time
     ['app/api/admin/accounting/hand-backs/[id]/route.ts', 2], // a hand-back's answer, accept and decline
-    ['app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/hand-back/route.ts', 1], // a coach's own hand back
+    ['app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/hand-back/route.ts', 2], // a coach's own hand back, and a money ask
     ['app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/take-back/route.ts', 1], // and taking it back
   ];
   for (const [file, n] of sweeps) {
@@ -186,7 +199,9 @@ describe('the sweep is not optional (4B’s owed items 1 and 2)', () => {
   }
   it('every coach read of trades sweeps first: the schedule read and the pick list', () => {
     const lib = readCode('lib/club-schedule-trade-coach.ts');
-    assert.match(functionBody(lib, 'coachTradeMarks'), /await Promise\.all\(toSweep\.map\(scheduleId => sweepAndTell\(\{ orgId: p\.orgId, scheduleId \}\)\)\);[\s\S]*readTradeWorld/);
+    assert.match(functionBody(lib, 'coachTradeMarks'), /await Promise\.all\(toSweep\.map\(scheduleId => sweepOnce\(p\.swept, p\.orgId, scheduleId\)\)\);[\s\S]*readTradeWorld/);
+    assert.match(functionBody(lib, 'coachPracticeOffers'), /sweepOnce\(p\.swept, p\.orgId, scheduleId\)[\s\S]*\.eq\('state', 'open'\)/);
+    assert.match(functionBody(lib, 'sweepOnce'), /const sweep = sweepAndTell\(\{ orgId, scheduleId \}\);/);
     assert.match(functionBody(lib, 'tradePickList'), /await sweepAndTell\([\s\S]*tradeChoices\(/);
   });
   it('the sweep sends the "ended" notices and never throws', () => {
@@ -215,7 +230,7 @@ describe('the security page (the /legal wording, shipped with the pick list)', (
   it('says what a coach sees where the club turns trades on', () => {
     const coach = SECURITY_ROLES_ROWS.find(r => r[0] === 'Coach')![1];
     // Stage 5, Session 5D: the /legal wording with gives and uneven trades (a coach with money access sees their own bill).
-    assert.equal(coach, "Their own team in the Coaches Portal. Where the club turns on practice trades, the team, day, time and field of other teams' practices (and, for a coach who sees their team's money, what taking one would change on their own bill), and nothing else club-wide");
+    assert.equal(coach, "Their own team in the Coaches Portal. Where the club lets teams trade or give practices, the team, day, time and field of other teams' practices, and which teams are free to take one of theirs (and, for a coach who can change their team's money, what taking or giving one would change on their own bill), and nothing else club-wide");
   });
 });
 
@@ -238,10 +253,13 @@ describe('the Stage 4 close’s /review fixes (Session 4E, owner 2026-11-29: "fi
     assert.match(na, /if \(t\.state === 'open' && Date\.parse\(t\.lapses_at\) <= nowMs\) Object\.assign\(t, \{ state: 'ended', ended_reason: 'lapsed'/);
   });
   it('a refusal about a team’s own business leaves the route as one neutral code; its words come from the real one (/legal)', () => {
-    const route = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/trade/route.ts');
+    const shared = readCode('lib/club-practice-route.ts');
     // Stage 5 (/review 2026-11-30): plus `cant_trade`, what `refusalForReader` makes of the other team's cap or season.
-    assert.match(route, /new Set\(\['busy', 'leftover', 'handed_back', 'waiting_ask', 'in_a_trade', 'cant_trade'\]\)/);
-    assert.match(route, /error: tradeRefusalWords\(code, words\), code: TEAMS_OWN_BUSINESS\.has\(code\) \? 'cant_trade' : code/);
+    assert.match(shared, /new Set\(\['busy', 'leftover', 'handed_back', 'waiting_ask', 'in_a_trade', 'cant_trade'\]\)/);
+    assert.match(shared, /error: tradeRefusalWords\(code, words\), code: TEAMS_OWN_BUSINESS\.has\(code\) \? 'cant_trade' : code/);
+    for (const route of ['events/[eventId]/trade', 'events/[eventId]/give', 'practice-offers/[tradeId]']) {
+      assert.match(readCode(`app/api/coaches/[orgSlug]/teams/[teamId]/${route}/route.ts`), /import \{[^}]*refuseTrade[^}]*\} from '@\/lib\/club-practice-route';/, route);
+    }
   });
   it('the weekly preview gives a coach only their own team’s reasons (T4)', () => {
     assert.match(readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/trade/route.ts'), /leftOut: leftOutForCoach\(preview\.leftOut, teamId\)/);

@@ -16,8 +16,8 @@
  *   · TRADEABLE (Asks 2, 4, 6, 7, 9 A; T6, T8): a future, live practice of the team's live season, still on its slot as the
  *     team was sent it, the team still holding it, no unsent club change on the slot, no waiting money-back ask on it, in
  *     no other open trade; the receiving team not handed back that time and still paying for it (case 3), with no practice
- *     of its own already on it (fact 2, /dba ruling 2), free at that time across everything on its schedule, and the
- *     field not kept for another group. A slot house league, a club event or nobody holds never trades (T8): only a
+ *     of its own already on it (fact 2, /dba ruling 2; a give brings a CANCELLED one back instead), free at that time
+ *     across everything on its schedule, and the field not kept for another group. A slot house league, a club event or nobody holds never trades (T8): only a
  *     team's practice on a slot it holds is a side.
  *
  * The SQL step re-checks what SQL can under the schedule's lock; this file decides what it can't (like for like, a field
@@ -165,15 +165,18 @@ export function tradeDoor(w: TradeWorld, p: TradePractice): 'trade' | 'changing'
   return p.status === 'scheduled' && Date.parse(p.startsAt) > w.nowMs && w.unsentSlotIds.has(p.slotId) ? 'changing' : null;
 }
 
-/** Can `teamId` take `slot`, giving up `pair` (the two practices of this pair, which move)? */
-function receiveRefusal(w: TradeWorld, teamId: string, slot: TradeSlot, pair: readonly string[]): TradeRefusal | null {
+/** Can `teamId` take `slot`, giving up `pair` (the two practices of this pair, which move)? `give`: a give brings the
+ *  receiving team's own CANCELLED practice on the slot back (mig 574, /dba ruling 3), so only a live one refuses it; a
+ *  trade moves practices in place and refuses any (567's ruling 2). */
+function receiveRefusal(w: TradeWorld, teamId: string, slot: TradeSlot, pair: readonly string[], give = false): TradeRefusal | null {
   // Case 3: a landed record counts while the team doesn't hold the slot, an accepted one always (measureWithHandBacks).
   if (w.handBacks.some(h => h.slotId === slot.id && h.teamId === teamId && h.handedBack && (h.state === 'landed' || h.state === 'accepted'))) return 'handed_back';
   const season = w.liveSeason(teamId);
   // Fact 2, and a team already on the slot without a live practice there (/review 2026-11-29: its holder row would be
   // inserted twice; the step refuses the same).
   if (slot.teamIds.includes(teamId)) return 'leftover';
-  if (w.practices.some(p => p.slotId === slot.id && p.teamId === teamId && p.programYearId === season)) return 'leftover';
+  if (w.practices.some(p => p.slotId === slot.id && p.teamId === teamId && p.programYearId === season
+    && !(give && p.status === 'cancelled'))) return 'leftover';
   if (w.keptOut(teamId, slot)) return 'kept_out';
   if (w.busy(teamId).some(b => !pair.includes(b.id) && b.startMs < slot.endMs && b.endMs > slot.startMs)) return 'busy';
   return null;
@@ -245,6 +248,19 @@ export function askedPaysCents(w: TradeWorld, weeks: readonly { give: TradePract
   return n;
 }
 
+/**
+ * THE OFFERED FIGURE (/review R3, ruled 2026-11-30, 1A "move the slightly smaller amount on both bills"). Each slot's
+ * figure is rounded on its own while a team's share is rounded once, so a team giving away its whole share can come out a
+ * cent or so past what it was billed less what it got back (P2's cap, `room`). Past it by no more than a cent for each
+ * moved slot row, with room left, the offer carries the room instead (both bills the same cents; the rows keep each
+ * slot's true figure). Anything larger stays as it is, and the step refuses it. Never more than billed. The step checks
+ * the trim itself (mig 574).
+ */
+export function trimToRoom(askedPays: number, room: number, slotRows: number): number {
+  const over = Math.abs(askedPays) - room;
+  return room > 0 && over > 0 && over <= slotRows ? Math.sign(askedPays) * room : askedPays;
+}
+
 /** Why the system ended an open trade (mig 567's `ended_reason`). */
 export type TradeEndReason = 'lapsed' | 'club_changed' | 'switched_off' | 'repriced';
 
@@ -283,7 +299,8 @@ export function tradeWeeks(w: TradeWorld, give: TradePractice, take: TradePracti
   // The chosen pair decides the kind. Picked from a like pair, Stage 4's rule (unalike weeks left out); picked from an
   // uneven pair, every week that passes the other checks is in it.
   const kind = pairKind(w, give, take);
-  const weekAllow: TradeAllow = kind === 'like' ? { like: true, uneven: false } : { like: true, uneven: true, money: allowOf(allow).money };
+  // Ask 3 A is judged on the offer's NET figure, so no week is refused for money on its own (see the end).
+  const weekAllow: TradeAllow = kind === 'like' ? { like: true, uneven: false } : { like: true, uneven: true };
   const pairs: TradePair[] = [{ week: 0, give, take }];
   const leftOut: TradeWeekLeftOut[] = [];
   if (cadence === 'one') return { ok: true, kind, pairs, leftOut };
@@ -305,6 +322,13 @@ export function tradeWeeks(w: TradeWorld, give: TradePractice, take: TradePracti
     if (why) { leftOut.push({ week: k, day, reason: why.code, teamId: why.teamId }); continue; }
     used.add(g.id); used.add(t.id);
     pairs.push({ week: k, give: g, take: t });
+  }
+  // Without the team's money write, weeks that TOGETHER would move money are cut to the ones that move none (the chosen
+  // pair is one: it passed above). Weeks that differ but net to nothing all stay.
+  if (!allowOf(allow).money && askedPaysCents(w, pairs) !== 0) {
+    const moves = pairs.filter(p => askedPaysCents(w, [p]) !== 0);
+    const cut: TradeWeekLeftOut[] = moves.map(p => ({ week: p.week, day: [zonedAt(p.give).date, zonedAt(p.take).date].sort()[0], reason: 'needs_money_access', teamId: null }));
+    return { ok: true, kind, pairs: pairs.filter(p => !moves.includes(p)), leftOut: [...leftOut, ...cut].sort((a, b) => a.week - b.week) };
   }
   return { ok: true, kind, pairs, leftOut };
 }
@@ -339,7 +363,7 @@ export function giveWhy(w: TradeWorld, give: TradePractice, toTeam: string, allo
   const x = w.slots.get(give.slotId)!;
   if (!w.liveSeason(toTeam)) return { code: 'season_closed', teamId: toTeam, atMs: x.startMs };
   if (slotCentsOf(w, x) !== 0 && !a.money) return { code: 'needs_money_access', teamId: null, atMs: x.startMs };
-  const g = receiveRefusal(w, toTeam, x, [give.id]);
+  const g = receiveRefusal(w, toTeam, x, [give.id], true);
   return g ? { code: g, teamId: toTeam, atMs: x.startMs } : null;
 }
 
@@ -394,9 +418,10 @@ export function giveOfferRows(w: TradeWorld, gives: readonly GiveWeek[]) {
  * its day, as Send the changes dates a gain, and ONLY a date already passed moves to the next payment date still ahead —
  * none ahead: `today` + 14 days. Payments due the same day are one. `items` are the billed team's net cents per practice
  * it gains (an uneven week can net below zero: then the whole amount is one payment, on the first item's date). `total`
- * must be their sum and above 0.
+ * must be their sum and above 0. `cents`: what the payments add up to where the offer's figure was trimmed under that sum
+ * (`trimToRoom`) — the excess comes off the last payment.
  */
-export function tradeInstallments(items: readonly { day: string; cents: number }[], periods: readonly { due: string; from: string; until: string | null }[], today: string):
+export function tradeInstallments(items: readonly { day: string; cents: number }[], periods: readonly { due: string; from: string; until: string | null }[], today: string, cents?: number):
   { installmentNumber: number; amount: number; dueDate: string }[] {
   const total = items.reduce((n, i) => n + i.cents, 0);
   if (total <= 0 || !items.length) return [];
@@ -413,7 +438,14 @@ export function tradeInstallments(items: readonly { day: string; cents: number }
   } else {
     for (const i of items) if (i.cents > 0) byDue.set(dueFor(i.day), (byDue.get(dueFor(i.day)) ?? 0) + i.cents);
   }
-  return [...byDue].sort(([a], [b]) => a.localeCompare(b)).map(([dueDate, c], k) => ({ installmentNumber: k + 1, amount: c / 100, dueDate }));
+  const dues = [...byDue].sort(([a], [b]) => a.localeCompare(b));
+  let excess = cents === undefined ? 0 : total - cents;
+  for (let i = dues.length - 1; i >= 0 && excess > 0; i--) {
+    const off = Math.min(excess, dues[i][1]);
+    dues[i] = [dues[i][0], dues[i][1] - off];
+    excess -= off;
+  }
+  return dues.filter(([, c]) => c > 0).map(([dueDate, c], k) => ({ installmentNumber: k + 1, amount: c / 100, dueDate }));
 }
 
 /**

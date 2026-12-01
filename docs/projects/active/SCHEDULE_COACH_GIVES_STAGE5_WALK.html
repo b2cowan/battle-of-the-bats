@@ -1,0 +1,684 @@
+<title>Give and take walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk §606 · Club schedules · Stage 5</span>
+    <h1>Club schedules · Stage 5 · A coach gives a practice and the bill follows</h1>
+    <p class="lead">One purpose: a rep coach can give a practice to another team, or offer a trade between practices that cost different amounts, and the club’s bills follow when the other coach agrees.</p>
+    <p class="lead">10 walks, 49 steps, <b>in order</b>. Written Nov 30, 2026. This computer, test data.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code> on this computer. <b>Not the staging site.</b> The club is <b>UAT Rep Club</b>.</dd>
+      <dt>Club owner</dt><dd>Morgan Ellis · <code>uat-club-owner@uat-rep-club.local</code> · password <code>UATPassword2026!</code></dd>
+      <dt>15U AAA head coach</dt><dd>Jordan Reyes · <code>uat-club-coach-15aaa@uat-rep-club.local</code> · password <code>UATPassword2026!</code></dd>
+      <dt>13U AAA head coach</dt><dd>Priya Nair · <code>uat-club-coach-13aaa@uat-rep-club.local</code> · password <code>UATPassword2026!</code></dd>
+      <dt>15U AAA assistant, no money</dt><dd>Riley Assistant · <code>uat-club-assistant-15aaa@uat-rep-club.local</code> · password <code>UATPassword2026!</code></dd>
+    </dl>
+    <p class="lead">Test sign-ins. Keep this page private. Use a separate browser profile or private window for each person.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>This walk can send real email.</b> When 13U AAA takes the practice (walk D), 15U AAA’s families are emailed that it is off. On this computer’s test data those family addresses are variations of one Gmail inbox. If that inbox isn’t a test inbox of yours, stop before walk D.</li>
+      <li>The dev server was restarted for this stage and the walk’s data is already made. Phone width means 390 pixels in the browser’s device toolbar.</li>
+      <li>The schedule is <b>Give walk rep practices</b> (Jan and Feb 2027, both switches off). 15U AAA: Tuesdays on Field 1 at $150 each, $900, <b>paid</b>. 13U AAA: Thursdays on Field 2 at $100 each, $600, <b>not paid</b>. Payments due Jan 4 and Feb 1.</li>
+      <li>These teams also hold other walks’ practices on other days. Use only the Tuesdays and Thursdays at <b>Give Walk Park</b>.</li>
+      <li><i>today</i> in a step means the day you walk it.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Not in this walk</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done: what I take away</h2>
+    <p>Nothing here is for you to do. I remove the walk’s schedule, its venue, permit, practices, bills, requests and offers. No login or password is touched.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "club-schedules-stage5-give-take-walk-v1";
+  var PAGE = "Club schedules · Stage 5 · A coach gives a practice and the bill follows (§606)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "The club turns gives on",
+  "job": "Club owner · computer width",
+  "forText": "The second switch lets coaches give a practice away or trade for one that isn’t alike. It is off until the club turns it on.",
+  "passes": "Both switches start off, only the second is turned on, and the window says so.",
+  "notIn": "Turning a switch off with offers open.",
+  "who": "Morgan Ellis, uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/admin/schedules/2cfdcfb5-f8c1-49a4-abe0-8cd20c13c1af\" target=\"_blank\" rel=\"noopener\">http://localhost:3000/uat-rep-club/admin/schedules/2cfdcfb5-f8c1-49a4-abe0-8cd20c13c1af</a>",
+  "steps": [
+   {
+    "d": "Open the schedule at the address above, then open <b>Tools</b>.",
+    "s": "<b>Coach trades…</b> with the hint <b>Off</b>."
+   },
+   {
+    "d": "Press <b>Coach trades…</b>.",
+    "s": "<b>Coaches can trade practices</b> and <b>Coaches can give practices and make uneven trades</b>, both off. “Nothing made yet.” and “No open offers.”"
+   },
+   {
+    "d": "Turn on the <b>second</b> switch only.",
+    "s": "“Gives and uneven trades are on for this schedule.”"
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "A give that only lowers a bill",
+  "job": "13U AAA coach · phone width · look, then cancel",
+  "forText": "A team that still owes money sees what a give would take off its bill before sending anything.",
+  "passes": "The window names the payment that would come down, and Cancel sends nothing.",
+  "notIn": "Sending this one.",
+  "who": "Priya Nair (13U AAA), uat-club-coach-13aaa@uat-rep-club.local, password UATPassword2026!.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/7474b814-4f13-42b5-bbcf-336edd33d30c/schedule?day=2027-01-12\" target=\"_blank\" rel=\"noopener\">http://localhost:3000/uat-rep-club/coaches/teams/7474b814-4f13-42b5-bbcf-336edd33d30c/schedule?day=2027-01-12</a>",
+  "steps": [
+   {
+    "d": "Open the practice on <b>Thu, Jan 14</b>.",
+    "s": "<b>Trade this practice</b>, <b>Give to another team</b> and <b>Hand back this practice</b>. The line ends “You can trade it or give it to another team on this schedule.”"
+   },
+   {
+    "d": "Press <b>Give to another team</b>.",
+    "s": "<b>Give it to which team?</b> with 15U AAA."
+   },
+   {
+    "d": "Choose 15U AAA, then <b>Next</b>.",
+    "s": "<b>Give 15U AAA this practice?</b> <b>Your bill</b> “$100.00 less”, “Comes off your Feb 1 payment: $300.00 becomes $200.00, as your bill stands today.”"
+   },
+   {
+    "d": "Press <b>Cancel</b>.",
+    "s": "Back on the practice, with the same three buttons."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "A paid-up team gives a practice",
+  "job": "15U AAA coach · phone width",
+  "forText": "15U AAA has paid its whole bill, so giving a practice away means the club will owe it money.",
+  "passes": "The coach is told the club will owe $150.00 before sending, and the practice then shows the offer waiting.",
+  "notIn": "Every week (shown, not sent).",
+  "who": "Jordan Reyes (15U AAA), uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule?day=2027-01-12\" target=\"_blank\" rel=\"noopener\">http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule?day=2027-01-12</a>",
+  "steps": [
+   {
+    "d": "Open the practice on <b>Tue, Jan 12</b>.",
+    "s": "The note “Bring the hitting net.” and the same three buttons."
+   },
+   {
+    "d": "Press <b>Give to another team</b>.",
+    "s": "<b>Your practice</b> Tue, Jan 12, 6:00–7:30 p.m., Field 1, and 13U AAA in the list."
+   },
+   {
+    "d": "Choose 13U AAA, then <b>Next</b>.",
+    "s": "<b>This practice only</b> is selected. <b>Every week</b> reads “Your Tuesdays at 6:00 p.m., Jan 12 – Feb 16, 6 weeks”. <b>Your bill</b>: “The club owes you $150.00”, “Your bill has no payment left to take this off, so the club records paying it back to your team.”"
+   },
+   {
+    "d": "Read the foot of the window.",
+    "s": "“If a 13U AAA coach says yes, the practice is theirs, both bills change, the club is told and your families are told it’s off. Your plan and attendance answers stay with your team. Until then it stays yours.”"
+   },
+   {
+    "d": "Type <b>We’re away that night.</b> in the note.",
+    "s": "The note is headed “A note (optional). 13U AAA’s coaches will see this.” with “Say why in a few words. Don’t name a child or give health or family details.”"
+   },
+   {
+    "d": "Press <b>Send the offer</b>.",
+    "s": "“Offer sent to 13U AAA. The practice stays yours until they answer.”"
+   },
+   {
+    "d": "Open Tue, Jan 12 again.",
+    "s": "<b>Give offered</b>, a sentence ending “The offer ends on Tue, Jan 12, 6:00 p.m.”, and <b>Withdraw the offer</b>. No Hand back button."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "The other coach takes it",
+  "job": "13U AAA coach · phone width",
+  "forText": "The asked coach finds the offer on their own Schedule and in the bell, sees the price, and takes it.",
+  "passes": "No notice shows an amount; the offer page does; after Take the practice it is on 13U AAA’s Schedule.",
+  "notIn": "Declining.",
+  "who": "Priya Nair (13U AAA), uat-club-coach-13aaa@uat-rep-club.local, password UATPassword2026!.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/7474b814-4f13-42b5-bbcf-336edd33d30c/schedule?day=2027-01-12\" target=\"_blank\" rel=\"noopener\">http://localhost:3000/uat-rep-club/coaches/teams/7474b814-4f13-42b5-bbcf-336edd33d30c/schedule?day=2027-01-12</a>",
+  "steps": [
+   {
+    "d": "Look at Tue, Jan 12 on your Schedule.",
+    "s": "A dashed entry for <b>15U AAA’s practice</b>, Field 1, marked <b>Practice offer</b>. (Month view: a dashed amber ring on the day.)"
+   },
+   {
+    "d": "Open the bell, then the notice <b>15U AAA offers you a practice</b>.",
+    "s": "<b>From</b> 15U AAA, Jordan Reyes. <b>You get</b> Tue, Jan 12. <b>Answer by</b> Tue, Jan 12, 6:00 p.m. “Open the offer to take it or decline it.” <b>No dollar amount.</b>"
+   },
+   {
+    "d": "Press <b>Open Schedule</b>.",
+    "s": "“15U AAA offers you this practice.”, the note, <b>Your bill</b> “$150.00 more”, “Due Jan 4”, and <b>Decline</b> / <b>Take the practice</b>."
+   },
+   {
+    "d": "Press <b>Take the practice</b>.",
+    "s": "<b>Take this practice?</b> with the day, the bill again and “15U AAA and the club are told. Your families are told a practice was added.”"
+   },
+   {
+    "d": "Press <b>Take the practice</b> in that window.",
+    "s": "“Taken. The practice is yours now; 15U AAA and the club are told.”"
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "Both schedules and both bills",
+  "job": "Both coaches · computer width",
+  "forText": "The practice and the money now read the same way from both sides.",
+  "passes": "13U AAA has a new $150.00 bill; 15U AAA is owed $150.00 and keeps its note on a cancelled practice.",
+  "notIn": "Paying the new bill.",
+  "who": "Priya Nair (13U AAA), uat-club-coach-13aaa@uat-rep-club.local, password UATPassword2026!. Then Jordan Reyes (15U AAA), uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/7474b814-4f13-42b5-bbcf-336edd33d30c/schedule?day=2027-01-12\" target=\"_blank\" rel=\"noopener\">http://localhost:3000/uat-rep-club/coaches/teams/7474b814-4f13-42b5-bbcf-336edd33d30c/schedule?day=2027-01-12</a> and <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule?day=2027-01-12\" target=\"_blank\" rel=\"noopener\">http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule?day=2027-01-12</a>",
+  "steps": [
+   {
+    "d": "As Priya, open Tue, Jan 12.",
+    "s": "“From 15U AAA on <i>today</i>; it was theirs.” Jordan’s note about the net is <b>not</b> there."
+   },
+   {
+    "d": "Open <b>Money</b>, then <b>Club</b>.",
+    "s": "A new $150.00 bill, “Give walk rep practices, practice taken <i>today’s date</i>”, due Jan 4, beside the $600.00 bill."
+   },
+   {
+    "d": "As Jordan, open Tue, Jan 12.",
+    "s": "<b>Cancelled</b>, “Given to 13U AAA on <i>today</i>.”, and the note still there."
+   },
+   {
+    "d": "Open <b>Money</b>, then <b>Club</b>.",
+    "s": "<b>Waiting on the club</b> $890.00, “3 requests: 2 to be decided, 1 to be paid to you”. Row <b>Practice given: Give walk rep practices</b>, “Accepted · to be paid”. The requests heading says “$740.00 waiting on a decision”. The $900.00 bill still reads Paid."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "The club sees it and pays",
+  "job": "Club owner · computer width",
+  "forText": "The club gets one notice, sees the give on its schedule, and records paying the team it owes.",
+  "passes": "The amounts match on every screen, and the coach’s payment notice carries no amount.",
+  "notIn": "A payment that is partly credited.",
+  "who": "Morgan Ellis, uat-club-owner@uat-rep-club.local, password UATPassword2026!. Step 11 onward: Jordan Reyes (15U AAA), uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/admin/schedules/2cfdcfb5-f8c1-49a4-abe0-8cd20c13c1af\" target=\"_blank\" rel=\"noopener\">http://localhost:3000/uat-rep-club/admin/schedules/2cfdcfb5-f8c1-49a4-abe0-8cd20c13c1af</a>",
+  "steps": [
+   {
+    "d": "Open the bell, then <b>15U AAA gave 13U AAA a practice</b>.",
+    "s": "<b>Now</b> 13U AAA, Tue, Jan 12. <b>Bills</b>: 13U AAA billed $150.00, the club owes 15U AAA $150.00. <b>Shares</b>: 15U AAA 1 short of its share, 13U AAA 1 over its share."
+   },
+   {
+    "d": "Press <b>Open the schedule</b>, go to the week of Jan 11 and hover the small arrows on Tue, Jan 12.",
+    "s": "“Given by 15U AAA on <i>today</i>.”"
+   },
+   {
+    "d": "Click that slot.",
+    "s": "A <b>Given</b> row with the same sentence."
+   },
+   {
+    "d": "Open <b>Tools</b>, then <b>Coach trades…</b>.",
+    "s": "Tools hint “On: 1 made”. Under <b>Made</b>: 15U AAA to 13U AAA, 1 given, $150.00, 13U AAA pays, Priya Nair."
+   },
+   {
+    "d": "Close it and click <b>The bill</b> figure.",
+    "s": "<b>Fair shares</b> shows $750.00 for 15U AAA and $750.00 for 13U AAA."
+   },
+   {
+    "d": "Open the bell, then <b>The club owes 15U AAA money</b> under Needs attention.",
+    "s": "“15U AAA gave 13U AAA a practice it had paid or marked as sent.” Amount $150.00."
+   },
+   {
+    "d": "Press <b>Open the request</b>.",
+    "s": "<b>The club owes 15U AAA $150.00</b>, agreed by Jordan Reyes and Priya Nair, “Accepted <i>today</i> · to pay”. Only <b>Record $150.00 paid</b>: no Approve or Decline."
+   },
+   {
+    "d": "Press <b>Record $150.00 paid</b>.",
+    "s": "<b>Record paying 15U AAA $150.00</b>, today’s date, “$150.00 out” on the general ledger."
+   },
+   {
+    "d": "Choose <b>E-transfer</b>, then press <b>Record $150.00 paid</b>.",
+    "s": "“$150.00 to 15U AAA is recorded. Their coaches are told.”"
+   },
+   {
+    "d": "Open that request under <b>Decided</b>.",
+    "s": "Its title is now <b>The club paid 15U AAA $150.00</b>."
+   },
+   {
+    "d": "As Jordan, open the bell.",
+    "s": "“UAT Rep Club recorded paying your team”, “Practice given: Give walk rep practices.” <b>No amount</b> in it."
+   },
+   {
+    "d": "Press <b>Open Money</b>.",
+    "s": "The row reads <b>Paid</b>. Waiting on the club $740.00, “2 requests, not yet decided”."
+   }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "An uneven trade is offered",
+  "job": "13U AAA coach, then the owner · computer width",
+  "forText": "A trade between practices that cost different amounts says what it does to the bill.",
+  "passes": "Every Tuesday is listed at $50.00 more, and the club sees the open offer with the same figure.",
+  "notIn": "Accepting it, and sending every week.",
+  "who": "Priya Nair (13U AAA), uat-club-coach-13aaa@uat-rep-club.local, password UATPassword2026!. Last step: Morgan Ellis, uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/7474b814-4f13-42b5-bbcf-336edd33d30c/schedule?day=2027-01-12\" target=\"_blank\" rel=\"noopener\">http://localhost:3000/uat-rep-club/coaches/teams/7474b814-4f13-42b5-bbcf-336edd33d30c/schedule?day=2027-01-12</a>",
+  "steps": [
+   {
+    "d": "As Priya, open Thu, Jan 14 and press <b>Trade this practice</b>.",
+    "s": "15U AAA’s Tuesdays Jan 19 to Feb 16, each “$50.00 more” in a <b>Your bill</b> column."
+   },
+   {
+    "d": "Choose <b>Jan 19</b>, then <b>Next</b>.",
+    "s": "<b>Offer 15U AAA this trade?</b> <b>Your bill</b> “$50.00 more”, “Due Jan 4”."
+   },
+   {
+    "d": "Look at <b>Every week</b> and the foot of the window.",
+    "s": "5 weeks, “Not Feb 18: one of the teams has no practice that week.” Foot: “If a 15U AAA coach says yes, both practices move, both bills change and the club is told. Until then your practices stay as they are.”"
+   },
+   {
+    "d": "Leave <b>This practice only</b> selected and press <b>Send the offer</b>.",
+    "s": "“Offer sent to 15U AAA. Your practices stay as they are until they answer.”"
+   },
+   {
+    "d": "Open Thu, Jan 14 again.",
+    "s": "<b>Trade offered</b>, and a sentence ending “The offer ends on Thu, Jan 14, 6:00 p.m.”"
+   },
+   {
+    "d": "As the owner, open the schedule’s <b>Coach trades…</b> window.",
+    "s": "Under <b>Open offers</b>: 13U AAA to 15U AAA, <b>Would move</b> $50.00, 13U AAA pays."
+   }
+  ]
+ },
+ {
+  "id": "H",
+  "title": "A coach without money access",
+  "job": "15U AAA assistant · computer width",
+  "forText": "A coach who can’t change the team’s money is not shown an offer that moves money.",
+  "passes": "No offer and no amount anywhere for this coach.",
+  "notIn": "Same-price uneven trades.",
+  "who": "Riley Assistant (15U AAA, can change the schedule, no money access), uat-club-assistant-15aaa@uat-rep-club.local, password UATPassword2026!.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule?day=2027-01-12\" target=\"_blank\" rel=\"noopener\">http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule?day=2027-01-12</a>",
+  "steps": [
+   {
+    "d": "Open Tue, Jan 19.",
+    "s": "Only <b>Hand back this practice</b>. No offer, no pill, no amount, and no offer notice in the bell."
+   },
+   {
+    "d": "Open Tue, Jan 26 and press <b>Trade this practice</b>.",
+    "s": "No Give button, and an empty list: “No other team’s practice on this schedule can trade for this one.” <b>This is the owner call at the foot of the page.</b> Then close the window."
+   }
+  ]
+ },
+ {
+  "id": "I",
+  "title": "The asked team hands it back",
+  "job": "15U AAA head coach · computer width",
+  "forText": "The team being offered a trade can still hand its practice back, and that ends the offer.",
+  "passes": "The hand-back goes through and the practice reads Handed back.",
+  "notIn": "Asking for the money back (it is offered, left unticked).",
+  "who": "Jordan Reyes (15U AAA), uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule?day=2027-01-12\" target=\"_blank\" rel=\"noopener\">http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule?day=2027-01-12</a>",
+  "steps": [
+   {
+    "d": "Open the bell, then <b>13U AAA offers to trade practices</b>, then <b>Open Schedule</b>.",
+    "s": "Jan 19 with 13U AAA’s offer, <b>Your bill</b> “The club owes you $50.00”, Accept the trade, and <b>Hand back this practice</b> below."
+   },
+   {
+    "d": "Press <b>Hand back this practice</b>.",
+    "s": "<b>Hand back which practices?</b> The window does not say the offer will end."
+   },
+   {
+    "d": "Choose <b>This practice only</b>.",
+    "s": "The money tick reads “Ask the club for $150.00 back”. Leave it unticked."
+   },
+   {
+    "d": "Press <b>Hand back</b>.",
+    "s": "“1 practice handed back. The club can give the time to another team.” Jan 19 reads <b>Handed back</b>."
+   }
+  ]
+ },
+ {
+  "id": "J",
+  "title": "What the offering coach reads",
+  "job": "13U AAA coach · computer width",
+  "forText": "The coach whose offer ended is told plainly, without the other team’s business.",
+  "passes": "One notice, and Jan 14 is back to normal.",
+  "notIn": "Nothing.",
+  "who": "Priya Nair (13U AAA), uat-club-coach-13aaa@uat-rep-club.local, password UATPassword2026!.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/7474b814-4f13-42b5-bbcf-336edd33d30c/schedule?day=2027-01-12\" target=\"_blank\" rel=\"noopener\">http://localhost:3000/uat-rep-club/coaches/teams/7474b814-4f13-42b5-bbcf-336edd33d30c/schedule?day=2027-01-12</a>",
+  "steps": [
+   {
+    "d": "Open the bell.",
+    "s": "“Your trade offer to 15U AAA ended”, “One of the practices in it changed.”"
+   },
+   {
+    "d": "Open Thu, Jan 14.",
+    "s": "No offer pill or waiting sentence, and all three buttons are back."
+   }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": "1",
+  "q": "A coach without money access sees a Trade button that leads to an empty list (walk H)",
+  "why": "With only the second switch on, every trade here would change a bill, so this coach can never send one. The list’s small print also describes matching practices, which need the first switch. I recommend hiding the button there, as the Give button already is.",
+  "opts": [
+   [
+    "A",
+    "Hide the Trade button there (recommended)"
+   ],
+   [
+    "B",
+    "Keep it as built"
+   ]
+  ]
+ }
+];
+  var NOTIN = [
+ "Accepting an uneven trade, and sending a give or a trade every week. The automatic tests hold both.",
+ "Declining, withdrawing, an offer running out, and an offer ended because a switch was turned off.",
+ "A bill that is partly paid (part comes off, part is owed back), and the refusals (a closed fiscal year, more than can be given back, a price that changed).",
+ "The budget line after a paid team gives: that fix is not built yet.",
+ "Email and phone notifications, and the wording of the families’ messages.",
+ "Phone width for walks E to J. The layout check was not run.",
+ "Older wording, unchanged: after the payment is recorded, the request’s decision line still starts “Approved”."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "How would you change it?"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "How would you change call " + c.id);
+      how.hidden = true; /*0*/
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      var CALL_OPTS = c.opts;
+      CALL_OPTS.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          how.hidden = true; /*1*/
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      c.opts.forEach(function (op) { if (op[0] === a) label = op[1]; });
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>

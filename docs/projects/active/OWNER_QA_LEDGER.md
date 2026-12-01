@@ -29512,3 +29512,16 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** a replaced photo a parent asked FieldLogicHQ about (tests); a replaced photo from a closed season; the phone’s Back in the written-No window (a guard test); the nightly deletion; phone width. The rendered layout check ran on the coach’s call-ups screen only.
 <!-- /§605 -->
+
+## §606 · Club schedules · Stage 5 · A coach gives a practice and the bill follows — **where a club turns on gives and uneven trades for a schedule, a rep coach gives a practice to another team or offers a trade between practices that cost different amounts; when the other coach accepts, the money moves between the two bills, a team that had paid is owed it and the club records paying it; a coach without money access is not shown a money offer; the team being offered a trade can hand its practice back, which ends the offer**
+<!-- §606 -->
+**Walk published 2026-11-30.** [Interactive walk](https://claude.ai/artifact/2JRKX1h2hQ4uAGyvwA2baS) (walks A–J, 49 steps; one owner call) · [repository HTML](SCHEDULE_COACH_GIVES_STAGE5_WALK.html). Database change 574 is on dev (re-applied at the close). Stage 5's committed sessions: `1f451352c`, `336427ecb`, `4f1f5c821`, `0f7177e64`; Session 5E (the close) was committed 2026-12-01. Plan: `SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md`, "Session 5E".
+
+**Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data). **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local`, `uat-club-coach-15aaa@uat-rep-club.local` (Jordan Reyes), `uat-club-coach-13aaa@uat-rep-club.local` (Priya Nair), `uat-club-assistant-15aaa@uat-rep-club.local` (Riley, money off).
+
+**Data:** `node .probe/trades-walk/fixture-s5.mjs` (dev guard, needs the dev server; `--teardown` removes, `--counts` reads back) makes Give Walk Park and the final, billed schedule "Give walk rep practices" (15U AAA Tuesdays at $150, paid; 13U AAA Thursdays at $100, unpaid; both switches off). ⚠ A rebuild changes the schedule's address in the page. ⚠ Walk D's accept emails 15U AAA's dev family links (plus-addresses on one inbox).
+
+**Checked before publishing:** the walk's writes were played on dev through the product's routes (rehearsal, then the data rebuilt) and the quoted sentences traced to the code. Nothing was walked in a browser. Two defects the rehearsal found were fixed first (the requests line counted an agreed request as undecided; request dates read in UTC).
+
+**Left out:** accepting an uneven trade; a weekly give or trade; decline, withdraw, lapse and switch-off endings; a partly credited give; the refusals; the budget line after a paid give (R5, not built); email, push and family wording; phone width for walks E–J; the layout check (not run).
+<!-- /§606 -->

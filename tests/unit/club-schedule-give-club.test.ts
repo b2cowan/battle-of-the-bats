@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readCode } from './_source-code.ts';
 import {
-  CLUB_TRADE_NOTICE_LINES as L, CLUB_TRADE_WORDS as W, REQUEST_TRADE_WORDS as RT, TRADE_NEEDS_MONEY_NOTICE, TRADE_NOTICES, TRADE_OWED_NOTICE,
+  CLUB_TRADE_NOTICE_LINES as L, CLUB_TRADE_WORDS as W, REQUEST_TRADE_WORDS as RT, TRADE_NOTICES, TRADE_OWED_NOTICE,
   tradeRefusalWords, type ClubTradeRow, type RequestTrade, type TradeNoticeFacts,
 } from '../../lib/club-schedule-trade-words.ts';
 import { FACT_LABELS, factsHaveMoney, metaWithoutMoney, readNoticeFacts } from '../../lib/notification-facts.ts';
@@ -130,7 +130,7 @@ describe('the money people\'s notice (drawing tab 7; Ask 4 A)', () => {
     // The amount never in the title: it goes by email and push and can't be checked again on open (/review 5D).
     assert.equal(n.title, 'The club owes 15U AAA money');
     assert.doesNotMatch(`${n.title} ${n.body}`, /\$/);
-    assert.equal(n.body, 'They gave 13U AAA a practice they had paid for.');
+    assert.equal(n.body, '15U AAA gave 13U AAA a practice it had paid or marked as sent.');
     const read = readNoticeFacts({ facts: n.facts })!;
     assert.deepEqual(read.rows.map(r => r.label), ['Team', 'Amount', 'For']);
     assert.equal(read.rows[1].money, true);
@@ -151,28 +151,6 @@ describe('the money people\'s notice (drawing tab 7; Ask 4 A)', () => {
     assert.match(span(coach, 'tellOwed'), /clubAccountingUserIds\(p\.org,/);
     assert.match(span(coach, 'tellOwed'), /link: clubMoneyLinks\.requests\(p\.org\.slug, req\.id as string\)/);
     assert.match(span(coach, 'tellClubOfTrade'), /if \(p\.money && p\.money\.toPay > 0 && t\.kind !== 'like'\)/);
-  });
-});
-
-describe('the offer nobody on the team can answer (owner 2026-11-30)', () => {
-  it('names the offering team and the day — no amount, date due, note or bill', () => {
-    const n = TRADE_NEEDS_MONEY_NOTICE({ offeringTeam: '15U AAA', scheduleName: 'Winter dome 2026–27', firstStartsAt: at('2027-01-26', '18:00'), give: true });
-    assert.equal(n.title, '15U AAA sent your team a practice offer');
-    assert.match(n.body, /^Winter dome 2026–27: Tue, Jan 26\. /);
-    assert.doesNotMatch(JSON.stringify(n), /\$|due|note|bill/i);
-  });
-  it('a know kind, to the head coach only when the money offer reached nobody, opening the schedule (never the offer)', () => {
-    const k = 'club_schedule_trade_needs_money' as const;
-    assert.equal(NOTIFICATION_CATEGORY[k], 'know');
-    assert.ok(!(NEEDS_ATTENTION_KINDS as readonly string[]).includes(k));
-    assert.ok(NOTIFICATION_EVENT_LABELS[k] && NOTIFICATION_EVENT_DESCRIPTIONS[k] && EVENT_ICONS[k] && PUSH_DEFAULT_ON_EVENTS.has(k));
-    assert.match(readCode('app/(consumer)/account/notifications/AccountNotificationsClient.tsx'), /'club_schedule_trade_needs_money'/);
-    const coach = readCode('lib/club-schedule-trade-coach.ts');
-    assert.match(span(coach, 'tellOffered'), /money && !told\.length/);
-    const head = span(coach, 'tellHeadCoachNobodyCan');
-    assert.match(head, /m\.coachRole === 'head_coach'/);
-    assert.match(head, /link: `\/\$\{p\.org\.slug\}\/coaches\/teams\/\$\{p\.teamId\}\/schedule`/);
-    assert.doesNotMatch(head, /offer=/);
   });
 });
 
@@ -214,7 +192,7 @@ describe('the club\'s window (drawing tab 7)', () => {
     assert.equal(tradeRefusalWords('switched_off'), 'The club has turned this kind of offer off for this schedule.');
   });
   it('the slot window and grid say "Given by" for a give', () => {
-    assert.equal(W.slotGivenLine('15U AAA', at('2027-01-05', '16:31')), 'Given by 15U AAA on Jan 5; it was 15U AAA’s.');
+    assert.equal(W.slotGivenLine('15U AAA', at('2027-01-05', '16:31')), 'Given by 15U AAA on Jan 5.');
     assert.match(span(readCode('lib/club-schedule-server.ts'), 'tradedSlots'), /t\.kind === 'give' \? \{ given: true \} : \{\}/);
     assert.match(readCode('components/admin/kit/club/schedules/ScheduleWindows.tsx'), /slot\.traded\.given/);
   });
@@ -227,7 +205,10 @@ describe('the request (drawing tab 7, "The request")', () => {
     agreedBy: ['Jordan Reyes', 'Priya Nair'], agreedTeams: ['15U AAA', '13U AAA'], agreedAt: at('2027-01-05', '16:31'),
   };
   it('titled for what it is, with For and Agreed by as drawn', () => {
-    assert.equal(RT.title('15U AAA', '$108.00'), 'The club owes 15U AAA $108.00');
+    assert.equal(RT.title('15U AAA', '$108.00', 'accepted'), 'The club owes 15U AAA $108.00');
+    assert.equal(RT.title('15U AAA', '$108.00', 'approved'), 'The club paid 15U AAA $108.00');
+    assert.equal(RT.title('15U AAA', '$108.00', 'credited'), 'The club took $108.00 off what 15U AAA owes');
+    for (const other of ['pending', 'denied', 'reversed']) assert.equal(RT.title('15U AAA', '$108.00', other), null, other);
     assert.equal(RT.forDetail(t), 'Tue, Jan 26, 6:00–7:30 p.m., Winter dome 2026–27');
     assert.equal(RT.agreedBy(t), 'Jordan Reyes and Priya Nair');
     assert.equal(RT.agreedDetail(t), '15U AAA and 13U AAA, Jan 5');
@@ -235,7 +216,7 @@ describe('the request (drawing tab 7, "The request")', () => {
   });
   it('the window uses them only for a trade\'s request', () => {
     const win = readCode('components/admin/kit/club/money/RequestWindows.tsx');
-    assert.match(win, /trade \? RT\.title\(r\.teamName, money\(r\.amount\)\) : `\$\{r\.teamName\} asks the club for/);
+    assert.match(win, /\(trade \? RT\.title\(r\.teamName, money\(r\.amount\), r\.status\) : null\)\s*\?\? \(out \? [^\n]*`\$\{r\.teamName\} asks the club for/);
     assert.match(readCode('app/api/admin/accounting/payment-requests/route.ts'), /tradesForRequests\(ctx\.org\.id, rawRows\)/);
   });
 });

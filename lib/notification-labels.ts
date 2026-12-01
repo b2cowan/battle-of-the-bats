@@ -95,7 +95,7 @@ export const NOTIFICATION_EVENT_LABELS: Record<NotificationEventType, string> = 
   club_schedule_handed_back:         'A team handed back club time',
   club_schedule_taken_back:          'A team took back club time',
   // Club schedules Stage 4, Session 4D — the club's one notice of a coach trade. Working words until the /marketing pass.
-  club_schedule_traded:              'Two teams traded practices',
+  club_schedule_traded:              'A team traded or gave practices',
   // Club Tier Stage 11d — a hand-back that asks for money back (mig 328). Words are /marketing's drafts.
   club_hand_back_asked:              'A team asks for money back for time it hands back',
   club_hand_back_withdrawn:          'A team withdrew a hand-back',
@@ -104,13 +104,12 @@ export const NOTIFICATION_EVENT_LABELS: Record<NotificationEventType, string> = 
   club_hand_back_unasked:            'Practices handed back without asking for money',
   // Club schedules Stage 4 — coaches trade practices (mig 567). Working words until the stage's /marketing pass.
   club_schedule_trade_offered:       'Another team offers a trade or a practice',
-  club_schedule_trade_sent:          'Your team offered a trade',
-  club_schedule_trade_accepted:      'A trade was accepted',
-  club_schedule_trade_declined:      'A trade offer was declined',
-  club_schedule_trade_withdrawn:     'A trade offer was withdrawn',
-  club_schedule_trade_ended:         'A trade offer ended',
-  club_schedule_trade_owed:          'The club owes a team for a practice it gave',
-  club_schedule_trade_needs_money:   'An offer waits for someone who can change your team’s money',
+  club_schedule_trade_sent:          'Your team offered a trade or a practice',
+  club_schedule_trade_accepted:      'A trade or practice offer was accepted',
+  club_schedule_trade_declined:      'A trade or practice offer was declined',
+  club_schedule_trade_withdrawn:     'A trade or practice offer was withdrawn',
+  club_schedule_trade_ended:         'A trade or practice offer ended',
+  club_schedule_trade_owed:          'The club owes a team for practice time it gave or traded',
   // Free coach header parity (2026-10-13) — a free coach's own notices (TEAM_COACH_EVENTS below).
   team_coach_registered:             'Your team’s registration',
   team_coach_accepted:               'Your team was accepted',
@@ -145,7 +144,7 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   chat_mention:                      'Someone @mentions you in a tournament chat (always delivered).',
   tryout_offer_response:             'A tryout family accepts or declines an offer via their link — you confirm the roster spot.',
   // Club schedules Stage 5 (Ask 10 A; the /legal lead): another team gave the team a practice — families are told it was added.
-  family_game_update:                'A team you follow as family moves a game, cancels one, puts one back on, or adds a practice.',
+  family_game_update:                'A team you follow as family moves a game or practice, cancels one, puts one back on, or gets a practice from another team.',
   family_availability_reminder:      'Your child’s coach asked whether your player is coming to an event you haven’t answered.',
   family_availability_response:      'When a family says Out, or changes an answer in the 48 hours before an event.',
   assistant_coach_joined:            'An assistant coach you invited accepted and joined the team.',
@@ -205,12 +204,11 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   // Stage 5 (Session 5C): the same notices carry a give and an uneven trade. Working words until 5E's /marketing pass.
   club_schedule_trade_offered:       'Another team on your club’s schedule offers to trade practices with yours, or offers yours one of its practices. Answer it on your practice or the offer.',
   club_schedule_trade_sent:          'Another coach on your team offered a trade, or one of your practices, to a team on the club’s schedule.',
-  club_schedule_trade_accepted:      'A trade or a practice offered between your team and another was accepted: the practices moved, and where the club billed the time, both bills changed.',
-  club_schedule_trade_declined:      'The team you offered a trade to declined it. Your practices stay as they are.',
-  club_schedule_trade_withdrawn:     'The team that offered yours a trade withdrew it. Nothing changes.',
+  club_schedule_trade_accepted:      'A trade or a practice offer between your team and another was accepted: the practices moved, and any difference in cost moved between the two bills.',
+  club_schedule_trade_declined:      'The team you sent an offer to declined it. Your practices stay as they are.',
+  club_schedule_trade_withdrawn:     'The team that sent yours an offer withdrew it. Nothing changes.',
   club_schedule_trade_ended:         'An offer ended before it was accepted: it wasn’t answered in time, a practice in it changed or its price did, or the club turned that kind of offer off.',
   club_schedule_trade_owed:          'A team gave away, or traded down, practices it had already paid for, so the club owes it the difference. Record paying it from the request.',
-  club_schedule_trade_needs_money:   'Another team sent yours an offer that would change what your team owes, and no coach on your team can change both its schedule and its money, so nobody can see or answer it.',
   team_coach_registered:             'Your team’s registration reached a tournament’s organizer, or went on its waitlist.',
   team_coach_accepted:               'A tournament’s organizer accepted your team.',
   team_coach_declined:               'A tournament’s organizer declined your team.',
@@ -400,10 +398,8 @@ export const PUSH_DEFAULT_ON_EVENTS: ReadonlySet<NotificationEventType> = new Se
   'club_schedule_trade_declined',
   'club_schedule_trade_withdrawn',
   'club_schedule_trade_ended',
-  // Stage 5, Session 5D: the club owes a team after a give (rare; the money people record it), and an offer nobody on the
-  // team may answer (rare, and it lapses on a date).
+  // Stage 5, Session 5D: the club owes a team after a give (rare; the money people record it).
   'club_schedule_trade_owed',
-  'club_schedule_trade_needs_money',
 ]);
 
 /**
@@ -538,10 +534,8 @@ export const NOTIFICATION_CATEGORY = {
   club_schedule_trade_declined:       'know',
   club_schedule_trade_withdrawn:      'know',
   club_schedule_trade_ended:          'know',
-  // Stage 5, Session 5D: the club owes a team — waits on the money people recording the payment. The head coach's notice
-  // that nobody on the team may answer an offer is news: they can't answer it, so nothing of theirs is waited on.
+  // Stage 5, Session 5D: the club owes a team — waits on the money people recording the payment.
   club_schedule_trade_owed:           'act',
-  club_schedule_trade_needs_money:    'know',
   club_money_received:                'know',
   club_money_undone:                  'know',
   club_request_approved:              'know',

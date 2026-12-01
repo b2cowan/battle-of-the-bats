@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
-import { canManageSchedule, canWriteMoney, denyUnless } from '@/lib/coach-capabilities';
-import { noScheduler, resolveClubTeam } from '@/lib/club-practice-route';
-import { clubSchedulerOn } from '@/lib/club-schedule-gate';
+import { gateTradeRoute, refuseTrade, resolveCoachClubTeam } from '@/lib/club-practice-route';
+import { isVisibleToFamilies } from '@/lib/family-access';
 import { acceptTrade, declineTrade } from '@/lib/club-schedule-trade';
 import { giverFactsBefore, practiceOfferView, refusedAccept, sweepAndTell, tellAccepted, tellAnswered, tellClubOfTrade } from '@/lib/club-schedule-trade-coach';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { refusalForReader, tradeRefusalWords } from '@/lib/club-schedule-trade-words';
+import { refusalForReader } from '@/lib/club-schedule-trade-words';
 
 // ---------------------------------------------------------------------------
 // A PRACTICE ANOTHER TEAM OFFERS THIS ONE (Club schedules Stage 5, Session 5C; drawing tab 4, Ask 9 A). A give holds none of
@@ -22,18 +21,13 @@ import { refusalForReader, tradeRefusalWords } from '@/lib/club-schedule-trade-w
 
 type Params = { params: Promise<{ orgSlug: string; teamId: string; tradeId: string }> };
 
-async function resolve(orgSlug: string, teamId: string) {
-  const r = await resolveClubTeam(orgSlug, teamId);
-  if (!r.ok) return r;
-  const denied = denyUnless(canManageSchedule(r.capabilities), 'You cannot change this schedule.');
-  if (denied) return { ok: false as const, error: denied };
-  if (!clubSchedulerOn(r.ctx.org.planId)) return { ok: false as const, error: noScheduler() };
-  return { ...r, canMoney: canWriteMoney(r.capabilities) };
-}
+/** Every offer answered here is a give, so a refusal is said in give words (Session 5E's words pass). */
+const refuse = (code: string, words: Parameters<typeof refuseTrade>[1] = {}) => refuseTrade(code, { ...words, give: true });
 
-const TEAMS_OWN_BUSINESS: ReadonlySet<string> = new Set(['busy', 'leftover', 'handed_back', 'waiting_ask', 'in_a_trade', 'cant_trade']);
-const refuse = (code: string, words: Parameters<typeof tradeRefusalWords>[1] = {}) =>
-  NextResponse.json({ error: tradeRefusalWords(code, words), code: TEAMS_OWN_BUSINESS.has(code) ? 'cant_trade' : code }, { status: 409 });
+async function resolve(orgSlug: string, teamId: string) {
+  const r = await resolveCoachClubTeam(orgSlug, teamId);
+  return r.ok ? gateTradeRoute(r) : r;
+}
 
 export const GET = withObservability(async (_req: Request, { params }: Params) => {
   const { orgSlug, teamId, tradeId } = await params;
@@ -45,7 +39,7 @@ export const GET = withObservability(async (_req: Request, { params }: Params) =
   // Only this team's own give is read — and swept — here (/review 2026-11-30: never another team's schedule by its id).
   if (!t || t.asked_team_id !== teamId || t.kind !== 'give') return refuse('not_open');
   await sweepAndTell({ orgId: r.ctx.org.id, scheduleId: t.schedule_id as string });
-  const view = await practiceOfferView({ orgId: r.ctx.org.id, teamId, tradeId, canMoney: r.canMoney });
+  const view = await practiceOfferView({ orgId: r.ctx.org.id, teamId, tradeId, canMoney: r.canMoney, familiesTold: isVisibleToFamilies(r.team.scheduleVisibility) });
   if (!view) return refuse('not_open');
   return NextResponse.json(view);
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/practice-offers/[tradeId]' });

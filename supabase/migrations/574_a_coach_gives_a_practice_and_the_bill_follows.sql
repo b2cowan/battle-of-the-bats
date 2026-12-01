@@ -26,8 +26,9 @@
 --   club_schedule_sends.kind                gains 'trade': THE TRADE'S MONEY ROW (/dba 2026-11-30, Option S). One landed row
 --                                           per accept that moved money: its allocation is the billed team's new bill (so
 --                                           club_schedule_bill_pool, club_hand_back_room and every TS pool reader take it
---                                           with no change), its team_values the latest baseline ± the cents (so the next
---                                           Send the changes neither bills nor credits the trade again), and the credit's
+--                                           with no change), its team_values the latest baseline, the billed team up by
+--                                           the money and the credited team down by the moved rows' full figure (so the
+--                                           next Send the changes neither bills nor credits the trade again), and the credit's
 --                                           send_id and the owed-back request's club_schedule_send_id point at it (so the
 --                                           request guard, the one-source check, club_request_reverse and the routes treat
 --                                           it as a club-sourced request, as a send's). House league's "new since the last
@@ -44,7 +45,9 @@
 --   club_schedule_trade_accept(…)           NEW SIGNATURE (p_money): ends `repriced` (Ask 7 A); a give moves the slot to the
 --                                           taker, retires the giver's practice and writes the taker a clean one; the money
 --                                           step (below) in the same transaction.
---   club_schedule_trade_sweep(…)            the switch per kind; 'repriced' when the billed state changed.
+--   club_schedule_trade_sweep(…)            the switch per kind; 'repriced' when the billed state changed; 'club_changed' also
+--                                           when a team in the offer has a waiting money-back ask on one of its own
+--                                           practices in it (the team asked may ask: /review R6, owner 2026-11-30).
 --   club_schedule_trades_set(…)             off ends LIKE offers only.
 --   club_schedule_gives_set(…)              NEW. The second switch; off ends give and uneven offers. Trades made stay.
 --   notifications_*_needs_attention_idx     + 'club_schedule_trade_owed' (Session 5D's money people's notice; the list is the
@@ -59,11 +62,22 @@
 --   2 · the billed team's NEW bill on the schedule's bill line ("{schedule}, traded time {date}", one split, its payments by
 --       P1 from the server), past over_line, filed under its word (club_bill_file_shares, as every bill writer).
 --   3 · the trade's money row (kind 'trade', landed, sent_at = clock_timestamp()), its team_values = the latest landed
---       final/changes/bill/trade row's ± the cents: the billed team up, the credited team down, never below 0 (a rounding
---       cent; ⚖ decided in Session 5B, within the ruled cent), never a key removed (a missing key reads "new to the bill").
+--       final/changes/bill/trade row's: the billed team up by the MONEY billed; the credited team down by the moved rows'
+--       FULL figure, never below 0 (a rounding cent; ⚖ decided in Session 5B, within the ruled cent); the two differ only
+--       on a trimmed offer. Never a key removed (a missing key reads "new to the bill").
 --   4 · the credited team's credit off its unpaid, unsent payments on the schedule's bills, latest first
 --       (club_credit_apply); the rest an `accepted` charge_to_org request (Ask 4 A: nothing to approve, only the payment
 --       to record), its season the team's running one.
+--   ⚖ THE TRIM (/review R3, owner 2026-11-30, 1A "move the slightly smaller amount on both bills"). Each row's figure is
+--     rounded on its own, a team's share once, so a team giving its whole share can come out a cent or so past its room
+--     (club_hand_back_room). An offer may then carry the ROOM instead of the rows' sum: only when the sum is past the room
+--     by no more than 1 cent per row. The offer step checks the figure IS the room (more room now: `changed`; less:
+--     `over_cap`), the accept that it is within a cent a row of the rows' sum and still within the room (`over_cap`); the
+--     same trimmed cents are billed, and credited or owed back. The rows keep each slot's true figure (Ask 7 A compares
+--     them). THE BASELINE: the billed team's rises by the trimmed money (Send measures a team with one rounded share,
+--     which the money matches; the rows' sum would credit it cents it never paid at its next re-measure); the credited
+--     team's falls by the rows' full sum, summed here from the stored rows, to no less than 0. A larger excess is
+--     refused `over_cap`, as before.
 --   ⚖ A trade never writes club_schedule_bill_rates (a permit's first kept rate is a Send's; the server refuses a money
 --     offer on a slot whose permit has none).
 --
@@ -112,7 +126,7 @@ create index if not exists club_schedule_trades_send_idx on public.club_schedule
 comment on column public.club_schedule_trades.kind is
   'like (Stage 4: same length, part, teams and price) | uneven (a chosen pair that is not like for like) | give (one side empty: the asked team gives nothing). Mig 574.';
 comment on column public.club_schedule_trades.asked_pays_cents is
-  'Signed cents the ASKED team''s bill goes up by when accepted (the offering team''s goes down by the same; negative the other way); 0 = no money moves. The moved slots'' own figures at the bill''s kept rate, netted across the weeks. What both coaches were shown. Mig 574.';
+  'Signed cents the ASKED team''s bill goes up by when accepted (the offering team''s goes down by the same; negative the other way); 0 = no money moves. The moved slots'' own figures at the bill''s kept rate, netted across the weeks; where rounding alone puts that past what the credited team can still be given back (at most a cent per moved row), that room instead. What both coaches were shown. Mig 574.';
 comment on column public.club_schedule_trades.billed_at_offer is
   'The schedule had a bill when the offer was made. A give or uneven offer whose schedule is billed (or unbilled) since ends ''repriced''. Meaningless on a like row. Mig 574.';
 comment on column public.club_schedule_trades.send_id is
@@ -299,7 +313,8 @@ $$;
 -- ── 5. The offer ─────────────────────────────────────────────────────────────────────────────────────────────────────
 -- p_rows: [{ week, side ('offered'|'asked'), slotId, eventId, startsAt, endsAt, slotTeams, pricedMinutes, cents }], worked
 -- out by the server on a read of the schedule at p_version. A give has `offered` rows only, one per week; like and uneven
--- one of each per week. p_asked_pays_cents: Σ offered cents − Σ asked cents on a billed schedule, else 0.
+-- one of each per week. p_asked_pays_cents: Σ offered cents − Σ asked cents on a billed schedule, else 0 — or that sum
+-- trimmed to the credited team's room (the header's THE TRIM).
 drop function if exists public.club_schedule_trade_offer(uuid, uuid, uuid, integer, uuid, uuid, text, text, jsonb);
 create or replace function public.club_schedule_trade_offer(p_org uuid, p_schedule uuid, p_actor uuid, p_version integer,
                                                             p_offering_team uuid, p_asked_team uuid, p_kind text, p_cadence text,
@@ -316,6 +331,8 @@ declare
   v_team   uuid;
   v_first  timestamptz;
   v_sum    bigint;
+  v_due    bigint;
+  v_pays   bigint := coalesce(p_asked_pays_cents, 0);
   v_money  jsonb;
   v_rows   integer := jsonb_array_length(coalesce(p_rows, '[]'::jsonb));
 begin
@@ -341,7 +358,9 @@ begin
   -- The figure both coaches are shown is the rows' own (T2: the same cents both sides); nothing moves on no bill.
   select coalesce(sum(case when r->>'side' = 'offered' then coalesce((r->>'cents')::bigint, 0) else -coalesce((r->>'cents')::bigint, 0) end), 0)
     into v_sum from jsonb_array_elements(p_rows) r;
-  if coalesce(p_asked_pays_cents, 0) <> (case when p_billed and p_kind <> 'like' then v_sum else 0 end) then
+  -- Or that figure trimmed (THE TRIM): the same way round, smaller, by no more than a cent a row.
+  v_due := case when p_billed and p_kind <> 'like' then v_sum else 0 end;
+  if v_pays <> v_due and (v_pays = 0 or sign(v_pays) <> sign(v_due) or abs(v_due) - abs(v_pays) not between 1 and v_rows) then
     return jsonb_build_object('ok', false, 'code', 'bad_rows');
   end if;
 
@@ -371,6 +390,11 @@ begin
   -- A give's taker needs a running season (it gets a practice, and on a bill a share).
   if p_kind = 'give' and rep_team_live_season(p_asked_team) is null then
     return jsonb_build_object('ok', false, 'code', 'season_closed', 'teamId', p_asked_team);
+  end if;
+  -- A trimmed figure is the credited team's room and nothing else: more room than that now, and the read is stale. (Less,
+  -- and the cap below refuses it.)
+  if v_pays <> v_due and club_hand_back_room(p_org, p_schedule, case when v_pays > 0 then p_offering_team else p_asked_team end, null) > abs(v_pays) then
+    return jsonb_build_object('ok', false, 'code', 'changed', 'version', v_s.version);
   end if;
   if coalesce(p_asked_pays_cents, 0) <> 0 then
     v_money := club_schedule_trade_money_refusal(p_org, p_schedule,
@@ -436,6 +460,8 @@ declare
   v_inst     jsonb;
   v_n        integer;
   v_sum      bigint;
+  v_due      bigint;                              -- the moved rows' own figure, signed (the money's may be trimmed under it)
+  v_rows     integer;
   v_first    date;
   v_hours    numeric;
   v_refusal  jsonb;
@@ -543,6 +569,13 @@ begin
     v_payee := case when v_t.asked_pays_cents > 0 then v_t.offering_team_id else v_t.asked_team_id end;
     v_payer_season := rep_team_live_season(v_payer);
     v_payee_season := rep_team_live_season(v_payee);
+    -- The figure is the rows' own, or that trimmed by no more than a cent a row (the offer step held a trimmed one to the
+    -- room; the cap below holds it again).
+    select coalesce(sum(case when r.side = 'offered' then r.cents else -r.cents end), 0), count(*) into v_due, v_rows
+      from club_schedule_trade_slots r where r.trade_id = p_trade;
+    if sign(v_t.asked_pays_cents) <> sign(v_due) or abs(v_due) - v_cents not between 0 and v_rows then
+      return jsonb_build_object('ok', false, 'code', 'bad_rows');
+    end if;
     -- The billed team's payments (P1, from the server) add up to the cents exactly, each above 0 on a real date.
     v_inst := coalesce(p_money->'installments', '[]'::jsonb);
     v_n := case when jsonb_typeof(v_inst) = 'array' then jsonb_array_length(v_inst) else 0 end;
@@ -613,8 +646,9 @@ begin
     v_alloc := (v_res->>'allocationId')::uuid;
     perform club_bill_file_shares(v_alloc);
 
-    -- 2 · The baseline: the latest landed final, changes, bill or trade row's values, the billed team up and the credited
-    -- team down by the cents (never below 0; no key removed).
+    -- 2 · The baseline: the latest landed final, changes, bill or trade row's values, the billed team up by the money
+    -- billed (v_cents), the credited team down by the moved rows' full figure (v_due, summed above from the stored rows,
+    -- never the client's). Never below 0; no key removed.
     select coalesce(team_values, '{}'::jsonb) into v_values from club_schedule_sends
      where schedule_id = v_t.schedule_id and org_id = p_org and landed_at is not null
        and kind in ('final', 'changes', 'bill', 'trade')
@@ -622,7 +656,7 @@ begin
     v_values := coalesce(v_values, '{}'::jsonb);
     v_values := v_values
       || jsonb_build_object(v_payer::text, coalesce((v_values->>v_payer::text)::bigint, 0) + v_cents)
-      || jsonb_build_object(v_payee::text, greatest(0, coalesce((v_values->>v_payee::text)::bigint, 0) - v_cents));
+      || jsonb_build_object(v_payee::text, greatest(0, coalesce((v_values->>v_payee::text)::bigint, 0) - abs(v_due)));
 
     -- 3 · The trade's money row, landed.
     insert into club_schedule_sends (org_id, schedule_id, kind, sent_at, sent_by, team_ids, landed_at, team_values, billed,
@@ -729,7 +763,7 @@ begin
 end;
 $$;
 
--- ── 7. The sweep: the switch per kind, and a billed state that changed under a give or uneven offer ──────────────────
+-- ── 7. The sweep: the switch per kind, a billed state that changed under a give or uneven offer, and a money-back ask ─
 create or replace function public.club_schedule_trade_sweep(p_org uuid default null, p_schedule uuid default null)
 returns jsonb
 language plpgsql
@@ -758,6 +792,12 @@ begin
                       and (r.slot_id is null
                            or not club_schedule_trade_row_stands(v_t.org_id, r.team_id, r.slot_id, r.event_id,
                                                                  r.starts_at, r.ends_at, r.slot_teams))) then 'club_changed'
+      -- /review R6: the team asked may ask money back for its own practice in the offer. The practice stands while the ask
+      -- waits, so the ask is read here: the offer ends. (The offering side can't ask; the offer step refuses a waiting one.)
+      when exists (select 1 from club_schedule_trade_slots r
+                    join club_schedule_hand_back_slots w on w.slot_id = r.slot_id and w.waiting
+                    join club_schedule_hand_backs h on h.id = w.hand_back_id and h.team_id = r.team_id
+                    where r.trade_id = v_t.id) then 'club_changed'
       -- Ask 7 A: a give or uneven offer whose schedule was billed (or its bill taken off) while it waited. A figure that
       -- changed with no billing change is the server's arithmetic: the accept ends it.
       when v_t.kind <> 'like' and v_t.billed_now <> v_t.billed_at_offer then 'repriced'

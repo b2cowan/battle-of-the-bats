@@ -639,7 +639,7 @@ export async function teamAccountRead(
   carried: CarriedIn | null;
 }> {
   const reqP = fetchAll<Record<string, any>>((a, b) =>
-    supabaseAdmin.from('rep_team_payment_requests').select('*')
+    supabaseAdmin.from('rep_team_payment_requests').select('*, club_schedule_sends ( kind )')
       .eq('org_id', orgId).eq('team_id', teamId).order('created_at').order('id').range(a, b));
   // The slowest read here (a season's settlement per waiting request) needs only the requests, so it starts with them.
   const heldP = reqP.then(rows => seasonsHoldingPayout(rows.filter(r => requestWaitsOnClub(r.status)).map(r => r.program_year_id)));
@@ -705,7 +705,7 @@ export async function teamAccountRead(
   // The statement prints WHO recorded a payment (C17), and Needs you who asked: names, never ids, on the way out.
   const [rows, nameOf, yearOf, asks] = await Promise.all([
     teamsWithTheClub(orgId, loop, today, waiting),
-    resolvePersonNamer(orgId, [...computed.seasons.flatMap(s => s.rows.map(r => r.recordedBy ?? null)), ...waitingRows.map(r => r.created_by ?? null)]),
+    resolvePersonNamer(orgId, [...computed.seasons.flatMap(s => s.rows.map(r => r.recordedBy ?? null)), ...waitingRows.map(askerId)]),
     allocationYears(orgId, loop, setting, owingBills),
     // A waiting hand-back ask's live figure (`requestAskedAmount`), as Payment requests and the request's window read it.
     askIds.length ? askSummaries(orgId, askIds) : Promise.resolve(new Map<string, { state: string; cents: number }>()),
@@ -725,7 +725,7 @@ export async function teamAccountRead(
       return {
         id: r.id, status: r.status, description: r.description, filedOn,
         amount: requestAskedAmount(Number(r.amount), r.club_hand_back_id ? asks.get(r.club_hand_back_id) : null),
-        askedBy: nameOf(r.created_by ?? null), holdingPayout: held.has(r.program_year_id), closedYear: closed(fiscalYearOf(filedOn, setting)),
+        askedBy: nameOf(askerId(r)), holdingPayout: held.has(r.program_year_id), closedYear: closed(fiscalYearOf(filedOn, setting)),
       };
     }),
   });
@@ -753,6 +753,12 @@ export interface ClubRequestRow extends ClubRequest {
   locked: boolean;
 }
 
+/** Who asked for a request, as the club's screens name them: nobody for a coach trade's own request (its send's kind
+ *  `trade`) — the accept's step filed it, so its `created_by` is the coach who accepted, often the other team's. */
+function askerId(r: Record<string, any>): string | null {
+  return r.club_schedule_sends?.kind === 'trade' ? null : r.created_by ?? null;
+}
+
 /**
  * The club's payment requests, waiting first. `holdingPayout` is the coach's own close-out rule
  * (`closeOutBlockers` → `clubRequestsHoldPayout`), computed from the team's settlement for the
@@ -767,7 +773,7 @@ export async function clubRequests(
 ): Promise<ClubRequestRow[]> {
   const rows = await fetchAll<Record<string, any>>((a, b) => {
     let q = supabaseAdmin.from('rep_team_payment_requests')
-      .select('*, rep_teams ( name, group_id ), budget_items ( name ), budget_categories ( name )')
+      .select('*, rep_teams ( name, group_id ), budget_items ( name ), budget_categories ( name ), club_schedule_sends ( kind )')
       .eq('org_id', orgId).order('created_at').order('id');
     if (opts.teamId) q = q.eq('team_id', opts.teamId);
     if (opts.requestId) q = q.eq('id', opts.requestId);
@@ -776,7 +782,7 @@ export async function clubRequests(
   const visible = rows.filter(r => !scope || scope.has(r.team_id));
 
   const [nameOf, holding, setting] = await Promise.all([
-    resolvePersonNamer(orgId, visible.flatMap(r => [r.created_by, r.reviewed_by, r.reversed_by])),
+    resolvePersonNamer(orgId, visible.flatMap(r => [askerId(r), r.reviewed_by, r.reversed_by])),
     seasonsHoldingPayout(visible.filter(r => requestWaitsOnClub(r.status)).map(r => r.program_year_id)),
     loadFiscalSetting(orgId),
   ]);
@@ -789,7 +795,7 @@ export async function clubRequests(
       ...mapClubRequest(r, { item: r.budget_items?.name ?? null, category: r.budget_categories?.name ?? null }),
       teamId: r.team_id as string,
       teamName: r.rep_teams?.name ?? 'A team',
-      askedBy: nameOf(r.created_by),
+      askedBy: nameOf(askerId(r)),
       decidedBy: nameOf(r.reviewed_by),
       reversedByName: nameOf(r.reversed_by),
       waitingDays: pending ? Math.max(0, daysBetweenDateStrings(orgDayKey(r.created_at), today)) : null,

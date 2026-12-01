@@ -2603,6 +2603,8 @@ const coachesHelp: HelpPageContent = {
               <p><strong>Money you&apos;ve asked for isn&apos;t yours yet.</strong> A request awaiting an answer stays out of your cash on hand and out of your budget — but it does show on the <strong>Ledger&apos;s Timeline</strong> when <strong>Scheduled</strong> is on in its Status filter, at the foot of the list marked as undecided, so you can plan around it knowing the club may still say no.</p>
               <p><strong>Say how the money should move.</strong> A request from the club asks <strong>How should the club pay you?</strong> (Cash, E-transfer, Cheque or Other); one to the club asks <strong>How are you paying the club?</strong>, which adds Card. It&apos;s optional, and the club&apos;s treasurer starts from your answer when they pay it or confirm it arrived. A request made before this question existed shows <strong>Payment method (as filed)</strong>, in your own words.</p>
               <p><strong>Once the club answers, the ask locks — your own filing never does.</strong> A declined row shows the decision and its date beside the status, and the club&apos;s written reason right on the row. An approved one reads <strong>Paid</strong> with the day the money moved, and its window says how: <em>$120.00 by e-transfer on Oct 19, 2026</em> with the reference under it, or for money you sent, <em>The club received it on …</em> with how and the reference. A request approved before the club recorded that still reads <strong>Approved</strong> with its date. Press <strong>Details</strong> to read it in full with what was asked, when you raised it, and how the money moves — as facts now, because that is what they acted on. What stays live in there is the part that was always yours: what it files under, and whether money from the club was new money or money back. The button on a request says what it will do — <strong>Edit</strong> while the club hasn&apos;t answered, <strong>Details</strong> once it has — so nothing has to be pressed to find out.</p>
+              {/* dot-join-ok: the request status label, quoted as the screen shows it */}
+              <p>Money the club owes your team after a practice you gave or traded had been paid for is a request as well, reading <strong>Accepted &middot; to be paid</strong> until the club records paying it (see <a href="#club-practice-trades-t-bill">Your bill: what a give or an uneven trade costs</a>).</p>
               <p>A hand-back that asked the club for money back, at the time or later, is a request too (see <a href="#club-schedule-practices-t-money-back">Asking the club for money back</a>). Its figure is worked out from the practices, so it has no Edit: withdraw it from the practice or the request. Once the club answers it reads <strong>Credited</strong>, with the day, when the figure came off what you owe: the bill gains a <strong>Credited</strong> figure, and the payment it lowered reads <em>$864.00 less a $432.00 credit</em>. Or it reads <strong>Accepted &middot; to be paid</strong> when the club owes you the money and has still to record paying it.</p>
               <HelpNote variant="warning" title="Loose ends stop a season closing">A request the club never answered will <strong>block your season close-out</strong>, beside the families who still owe. The club is told when one is holding up your payout, and the close-out list says when they were told. Seasons are independent here — last season&apos;s Club screen isn&apos;t somewhere you can go back to — so an unanswered request would simply vanish. Chase the club, or withdraw it, and the season closes.</HelpNote>
               <p><strong>What the club reads of your money is short, and the Club screen ends by saying so.</strong> A quiet line at its foot names it: the club sees what you owe it, your requests, your cash on hand and what you pay the payees it shares. On its Families page it also sees each family&apos;s dues: what&apos;s owed, credited, paid and handed back, and when a reminder last reached them. It never sees your other spending or the rest of your books.</p>
@@ -7074,7 +7076,7 @@ const coachesHelp: HelpPageContent = {
             <>
               <p>Can&rsquo;t use a practice? Open it and choose <strong>Hand back this practice</strong>, then which: <strong>This practice only</strong>, <strong>This &amp; future</strong>, or <strong>All practices</strong> from that schedule. It asks first, and the window says what happens: <em>The club can give the time to another team. Until the club gives it away, you can take it back.</em></p>
               <p>Every practice you hand back stays on your schedule, its title struck through with a grey <strong>Handed back</strong> pill beside it, and nothing on it is lost. The time goes back to the club, which is told.</p>
-              <p>A practice that is in an open trade offer can&rsquo;t be handed back until the offer is withdrawn or answered (see <a href="#club-practice-trades-t-offer">Trading a practice with another team</a>).</p>
+              <p>A practice your team is offering to another team can&rsquo;t be handed back until the offer is answered, withdrawn or ends, and <strong>This &amp; future</strong> and <strong>All practices</strong> leave it out. A practice another team has asked you for in a trade can be handed back, and that ends their offer (see <a href="#club-practice-trades-t-after">When an offer goes through, or ends</a>).</p>
               <p>When the club billed your team for that time, you can ask for the money back in the same step (see <a href="#club-schedule-practices-t-money-back">Asking the club for money back</a>), or later from the practice (see <a href="#club-schedule-practices-t-changed">Changed your mind?</a>).</p>
             </>
           ),
@@ -7173,16 +7175,21 @@ const coachesHelp: HelpPageContent = {
     },
     {
       id: 'club-practice-trades',
-      heading: 'Trading a club practice with another team',
-      summary: 'When your club turns trades on, you can offer a practice from its schedule to another team for one of theirs. Both move only if their coach says yes.',
+      heading: 'Trading or giving a club practice',
+      summary: 'Where your club allows it, offer a practice from its schedule to another team: for one of theirs, or as a give. Nothing moves until their coach says yes.',
       keywords: [
         'trade', 'trades', 'swap', 'switch practices', 'trade this practice', 'trade for which time', 'offer', 'offer a trade', 'send the offer',
         'accept', 'accept the trade', 'decline', 'withdraw', 'withdraw the offer', 'every week', 'this practice only', 'weekly trade',
         'trade offer', 'trade offered', 'traded with', 'note', 'coach trades', 'trade with another team', 'club turned trades off',
+        // Give and take (Club schedules Stage 5, 2026-11-30).
+        'give', 'gives', 'give a practice', 'give to another team', 'give it to which team', 'give away a practice', 'practice offer', 'give offered',
+        'take the practice', 'take the practices', 'given to', 'dashed practice', 'dashed row', 'uneven trade', 'different length', 'different price',
+        'your bill', 'costs more', 'costs less', 'the club owes you', 'credit', 'payment due', 'money access', 'who can accept', 'who can send',
+        'practice added', 'get a practice back',
       ],
-      searchText: 'trade this practice trade for which time offer this trade you give you get this practice only every week an optional note say why in a few words send the offer trade offer trade offered withdraw the offer decline accept the trade traded with the club is changing this practice swap practice times with another team same length same share of a field whole field side a side b same price club turned trades on off needs attention notice bell push email notification settings an offer ends when the first practice starts a practice in it changes or the club turns trades off one open offer per practice this practice is in a trade offer withdraw it or answer it first hand back money back families keep their answers arrival times move nothing either team owes changes',
+      searchText: 'trade this practice trade for which time offer this trade you give you get this practice only every week an optional note say why in a few words send the offer trade offer trade offered withdraw the offer decline accept the trade traded with the club is changing this practice swap practice times with another team same length same share of a field whole field side a side b same price compared with yours shorter longer half a field shared by teams club turned trades off gives and uneven trades on off give to another team give it to which team give this practice offer sent the practice stays yours until they answer practice offer take the practice take this practice take the practices decline keep it waiting give offered given to from team it was theirs your bill nothing changes more less due payment the club owes you your bill has no payment left to take this off the club records paying it back to your team practices given practices traded practice taken practice traded money club payment request accepted to be paid recorded paying your team undid a payment the club still owes it fiscal year closed ask the club needs attention notice bell push email notification settings an offer ends when the first practice starts a practice in it changes the club turns it off the price changes one open offer per practice this practice is in an offer so it can’t be handed back until the offer is answered withdrawn or ends hand back money back families keep their answers families told a practice was added cancelled arrival times move schedule view edit money view edit head coach team manager assistant coach treasurer',
       content: (
-        <p>Some clubs let their teams swap practices with each other. Where yours has, a practice from its schedule can be traded for another team&rsquo;s, and nothing moves until that team&rsquo;s coach accepts.</p>
+        <p>Some clubs let their teams swap practices, or pass one to another team. Where yours has, a practice from its schedule can be traded for another team&rsquo;s or given to them, and nothing moves until that team&rsquo;s coach says yes.</p>
       ),
       subtopics: [
         {
@@ -7190,16 +7197,16 @@ const coachesHelp: HelpPageContent = {
           title: 'Trading a practice with another team',
           content: (
             <>
-              <p>Trades are off to start, so the club turns them on for a schedule first. Then <strong>Trade this practice</strong> shows on a practice from that schedule that is still to come, for anyone who can change the team&rsquo;s schedule. It sits above <strong>Hand back this practice</strong>, and the club&rsquo;s sentence on the practice adds <em>You can trade it with another team on this schedule.</em></p>
+              <p>Trades and gives are off to start, so the club turns them on for a schedule first. With either on, <strong>Trade this practice</strong> shows on a practice from that schedule that is still to come, for anyone who can change the team&rsquo;s schedule. It sits above <strong>Hand back this practice</strong>, and the club&rsquo;s sentence on the practice adds <em>You can trade it with another team on this schedule</em>, or <em>You can trade it or give it to another team on this schedule</em> where you can also <a href="#club-practice-trades-t-give">give it away</a>.</p>
               <HelpSteps>
                 <li>Open the practice and choose <strong>Trade this practice</strong>.</li>
                 <li>In <strong>Trade for which time?</strong>, pick the practice you want, then <strong>Next</strong>. Each shows the team, day, time and field. With more than 15 times to choose from, the list opens on the week of your practice: use the arrows for other weeks, or pick one team under <strong>Team</strong> to see all of its times.</li>
-                <li>In <strong>Offer (the team) this trade?</strong>, check <strong>You give</strong> and <strong>You get</strong>.</li>
-                <li>Choose <strong>This practice only</strong> or <strong>Every week</strong>. Every week pairs each week at the same day and time to the end of the schedule. A week that can&rsquo;t pair is named before you send, and left out.</li>
+                <li>In <strong>Offer (the team) this trade?</strong>, check <strong>You give</strong> and <strong>You get</strong>, and <strong>Your bill</strong> if it shows.</li>
+                <li>Choose <strong>This practice only</strong> or <strong>Every week</strong>. Every week pairs each week at the same day and time to the end of the schedule. A week that can&rsquo;t pair is named before you send, and left out. An offer that moves money starts on <strong>This practice only</strong>.</li>
                 <li>If you like, add a note. The other team&rsquo;s coaches see it, so say why in a few words and don&rsquo;t name a child or give health or family details.</li>
                 <li>Choose <strong>Send the offer</strong>.</li>
               </HelpSteps>
-              <p>Nothing either team owes changes, and until they answer, both practices stay as they are. One offer can be open on a practice at a time.</p>
+              <p>Until they answer, your practices stay as they are. One offer can be open on a practice at a time. A like-for-like trade changes nothing either team owes; an <a href="#club-practice-trades-t-bill">uneven one on a billed schedule</a> does.</p>
             </>
           ),
         },
@@ -7208,8 +7215,67 @@ const coachesHelp: HelpPageContent = {
           title: 'Which times are listed',
           content: (
             <>
-              <p>The list shows only other teams&rsquo; practices that could really trade for yours: the same length, the same share of a field (a whole field for a whole field, a side for a side), shared by as many teams, and at the same price on a schedule with a bill. They have to be at a time your team is free, on a field open to your team. A practice on the club&rsquo;s added time trades only within that added time.</p>
+              <p>The trade list shows only other teams&rsquo; practices your team could really get: at a time you are free, on a field open to your team, with the other team able to take yours. Which kinds show depends on what the club has turned on for the schedule.</p>
+              <HelpDefs>
+                <HelpDef term="Like for like">The same length, the same share of a field (a whole field for a whole field, a side for a side), shared by as many teams, and at the same price on a schedule with a bill. The club&rsquo;s trades switch allows these.</HelpDef>
+                <HelpDef term="Uneven">Any other pair. The club&rsquo;s switch for gives and uneven trades allows these. With that switch on and trades off, only uneven times are listed.</HelpDef>
+                <HelpDef term="Your bill">The last column, when an uneven time is listed on a billed schedule and you can change the team&rsquo;s money: <strong>Same price</strong>, or the amount more or less.</HelpDef>
+                <HelpDef term="Compared with yours">The last column otherwise, in words: <em>30 min shorter</em>, <em>Half a field</em>, <em>The same</em>.</HelpDef>
+              </HelpDefs>
+              <p>Without that money access, a trade that would change what your team owes isn&rsquo;t listed. A practice on the club&rsquo;s added time trades only within that added time.</p>
               <HelpNote variant="info" title="A practice the club is changing">While the club is changing a practice, it shows <strong>The club is changing this practice</strong> in place of the trade door. You can trade it once the club sends the change.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-practice-trades-t-give',
+          title: 'Giving a practice to another team',
+          content: (
+            <>
+              <p>A give hands one of your practices to another team on the same club schedule and asks for nothing back. <strong>Give to another team</strong> sits between <strong>Trade this practice</strong> and <strong>Hand back this practice</strong> when the club has turned on gives and uneven trades. On a billed schedule where the give would move money, it shows only if you can change both the team&rsquo;s schedule and its money.</p>
+              <HelpSteps>
+                <li>Open the practice and choose <strong>Give to another team</strong>.</li>
+                <li>In <strong>Give it to which team?</strong>, pick a team, then <strong>Next</strong>. Only teams that are free then and can use the field are listed, with a count of those that can&rsquo;t.</li>
+                <li>In <strong>Give (the team) this practice?</strong>, choose <strong>This practice only</strong> or <strong>Every week</strong>, and check <strong>Your bill</strong> if it shows. When money moves, it starts on <strong>This practice only</strong>.</li>
+                <li>If you like, add a note for their coaches.</li>
+                <li>Choose <strong>Send the offer</strong>.</li>
+              </HelpSteps>
+              <p>The practice stays yours until they answer. It shows the <strong>Give offered</strong> pill, when you offered it and when the offer ends, with <strong>Withdraw the offer</strong>.</p>
+              <p>Once they take it, your plan and attendance answers stay with your team. A practice your team had worked on stays on your schedule, cancelled, reading <em>Given to (team) on (date)</em>; one nobody had touched leaves your schedule. A team can be given back time it gave.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-practice-trades-t-bill',
+          title: 'Your bill: what a give or an uneven trade costs',
+          content: (
+            <>
+              <p>When the club has billed the schedule and the two sides of an offer aren&rsquo;t worth the same, the difference moves from one team&rsquo;s bill to the other&rsquo;s when the offer is accepted. <strong>Your bill</strong> shows your own team&rsquo;s side before you send or accept, only to someone who can change the team&rsquo;s money.</p>
+              <HelpDefs>
+                <HelpDef term="More">The amount and its due date. It arrives on <strong>Money &rsaquo; Club</strong> as a new bill, named for the schedule and the day (<em>practice taken</em> or <em>practice traded</em>). A payment date already passed moves to the next one still ahead, or 14 days after the acceptance if none is.</HelpDef>
+                <HelpDef term="Less">It comes off payments you haven&rsquo;t paid or sent, latest first, and shows what each becomes as your bill stands today.</HelpDef>
+                {/* dot-join-ok: the request status label, quoted as the screen shows it */}
+                <HelpDef term="The club owes you">What no payment is left to take off, the club records paying to your team. It is a request on <strong>Money &rsaquo; Club</strong> reading <strong>Accepted &middot; to be paid</strong>, and counts under <strong>Waiting on the club</strong> until then.</HelpDef>
+                <HelpDef term="Nothing changes">The club hasn&rsquo;t billed the schedule. Whoever has the practice when it does pays for it.</HelpDef>
+              </HelpDefs>
+              <p>An offer that comes out a cent or so over what a team was billed moves the slightly smaller amount. An offer that would take off more than the schedule has left to give back can&rsquo;t go ahead, nor can one touching a bill in a closed fiscal year; ask the club.</p>
+              <p>When the club records paying you, you get <em>(Club) recorded paying your team</em>. If it undoes that payment, the notice says the club still owes it. Neither shows an amount.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-practice-trades-t-offered',
+          title: 'When another team offers you a practice',
+          content: (
+            <>
+              <p>A practice another team wants to give you shows on its day as a dashed row marked <strong>Practice offer</strong>, in the list, week and month views (a month on a computer reads <em>Offer: (team)</em>). Every week of a weekly offer shows. It isn&rsquo;t yours yet, so your families don&rsquo;t see it and nothing counts it.</p>
+              <p>Select the row, or the notice under <strong>Needs attention</strong>. The window shows the day, time, field and any note, <strong>Your bill</strong> where money moves, and when the offer ends.</p>
+              <HelpDefs>
+                <HelpDef term="Take the practice">Asks once more, then adds the practice to your schedule. A weekly offer reads <strong>Take the practices</strong>.</HelpDef>
+                <HelpDef term="Decline">Asks once more, tells the other team, and changes nothing.</HelpDef>
+              </HelpDefs>
+              <p>The practice you take starts clean: none of the other team&rsquo;s plan, notes or attendance comes with it. It reads <em>From (team) on (date); it was theirs.</em></p>
+              <HelpNote variant="info" title="An offer that moves money">Only a coach who can change both the team&rsquo;s schedule and its money sees it and its notice. A coach without the money access who follows a link to it reads <em>This offer is no longer open.</em></HelpNote>
             </>
           ),
         },
@@ -7218,23 +7284,43 @@ const coachesHelp: HelpPageContent = {
           title: 'When another team offers you a trade',
           content: (
             <>
-              <p>The coaches of the asked team get a notice under <strong>Needs attention</strong>, by bell and push. It is by email only if you turn that on in your notification settings. Open the practice: it shows the <strong>Trade offer</strong> pill, the offer, and any note, with two buttons.</p>
+              <p>The coaches of the asked team who may answer get a notice under <strong>Needs attention</strong>, by bell and push. It is by email only if you turn that on in your notification settings. Open the practice: it shows the <strong>Trade offer</strong> pill, the offer, any note, <strong>Your bill</strong> where money moves, and two buttons.</p>
               <HelpDefs>
-                <HelpDef term="Accept the trade">Asks once more, then moves both practices at once.</HelpDef>
+                <HelpDef term="Accept the trade">Asks once more, then moves the practices on both teams at once.</HelpDef>
                 <HelpDef term="Decline">Tells the other team and leaves your practices as they are.</HelpDef>
-                <HelpDef term="Withdraw the offer">On the practice you offered, which shows <strong>Trade offered</strong> while it waits. The other team no longer sees the offer.</HelpDef>
+                <HelpDef term="Withdraw the offer">For the team that sent it, on the practice it offered, which shows <strong>Trade offered</strong> while it waits. The other team no longer sees the offer.</HelpDef>
               </HelpDefs>
+              <p>The practice you were asked for stays yours to hand back, or to ask about for money back. Doing either ends the offer.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-practice-trades-t-who',
+          title: 'Who can send and answer an offer',
+          content: (
+            <>
+              <p>Offers show only to coaches who can change the team&rsquo;s schedule. What else it takes depends on whether the offer changes what a team owes.</p>
+              <HelpDefs>
+                <HelpDef term="No money moves">Anyone whose <strong>Schedule</strong> access is View + edit can send, accept, decline and withdraw. That covers a like-for-like trade, and any offer on a schedule the club hasn&rsquo;t billed.</HelpDef>
+                <HelpDef term="Money moves">It takes <strong>Schedule</strong> and <strong>Money</strong> both set to View + edit: to send it, see it and its notices, accept, decline or withdraw it. Your team&rsquo;s head coach always has both.</HelpDef>
+              </HelpDefs>
+              <p>Amounts and due dates show only to someone who can change the team&rsquo;s money, and never in a notice, push or email about an offer. A coach never sees the other team&rsquo;s bill or payments.</p>
+              <p>The head coach sets access on <a href="#premium-staff">Staff</a>.</p>
             </>
           ),
         },
         {
           id: 'club-practice-trades-t-after',
-          title: 'What happens when a trade goes through, or ends',
+          title: 'What happens when an offer goes through, or ends',
           content: (
             <>
-              <p>On accept, both practices move at once, and arrival times move with them. Families who already answered keep their answers and can change them. They are told the practice moved, but only where the team&rsquo;s schedule is open to families. Both coaches and the club are told, and nothing either team owes changes. The practice then reads <em>Traded with (team) on (date); it was (day, time).</em></p>
-              <p>An unanswered offer ends at the start of its first practice, when a practice in it changes, or when the club turns trades off. The team that offered is told; when the club turns trades off, both teams are.</p>
-              <HelpNote variant="info" title="While an offer is open">A practice in an open offer can&rsquo;t be handed back, or asked about for money back. It says <em>This practice is in a trade offer. Withdraw it, or answer it, first.</em></HelpNote>
+              <p>On accept, everything moves at once. The coaches who could see the offer are told, and so is the club. Families hear only where their own team&rsquo;s schedule is open to families, about their own team alone, once for a weekly offer:</p>
+              <HelpDefs>
+                <HelpDef term="A trade">Both teams&rsquo; families are told the practice moved. Arrival times move with the practices, and families who already answered keep their answers and can change them. The practice reads <em>Traded with (team) on (date); it was (day, time).</em></HelpDef>
+                <HelpDef term="A give">The giving team&rsquo;s families are told the practice is cancelled. The other team&rsquo;s are told a practice was added.</HelpDef>
+              </HelpDefs>
+              <p>An unanswered offer ends at the start of its first practice, when a practice in it changes, when what a practice in it costs changes, or when the club turns that kind of offer off. The team that offered is told; both teams are told when the club turns it off or a price changes. If you pay your bill while an offer waits, it still goes through, and the club owes you whatever can no longer come off a payment.</p>
+              <HelpNote variant="info" title="Hand back while an offer is open">A practice your team is offering can&rsquo;t be handed back, or asked about for money back. It says <em>This practice is in an offer, so it can&rsquo;t be handed back until the offer is answered, withdrawn or ends.</em> A practice another team asked you for can be, and that ends the offer.</HelpNote>
             </>
           ),
         },
@@ -7242,31 +7328,40 @@ const coachesHelp: HelpPageContent = {
       faqs: [
         {
           id: 'faq-club-practice-trade-door',
-          question: 'Why can’t I see Trade this practice?',
+          question: 'Why can’t I see Trade this practice or Give to another team?',
           answer: (
-            <p>It shows only when the club has turned trades on for that schedule (they are off to start), on a practice from that schedule that is still to come, and only if you can change the team&rsquo;s schedule. While the club is changing the practice, it reads <strong>The club is changing this practice</strong> until the club sends the change.</p>
+            <p>Each shows only when the club has turned it on for that schedule (both are off to start), on a practice from that schedule that is still to come, and only if you can change the team&rsquo;s schedule. A give that would move money also needs the team&rsquo;s money access, and a time the club hasn&rsquo;t priced on its bill can&rsquo;t be given. While the club is changing the practice, it reads <strong>The club is changing this practice</strong> until the club sends the change. A practice already in an open offer has neither.</p>
           ),
-          answerText: 'It shows only when the club has turned trades on for that schedule (they are off to start), on a practice from that schedule that is still to come, and only if you can change the team’s schedule. While the club is changing the practice, it reads The club is changing this practice until the club sends the change.',
-          keywords: ['trade this practice missing', 'no trade button', 'trades off', 'club turned trades on', 'the club is changing this practice'],
+          answerText: 'Each shows only when the club has turned it on for that schedule (both are off to start), on a practice from that schedule that is still to come, and only if you can change the team’s schedule. A give that would move money also needs the team’s money access, and a time the club hasn’t priced on its bill can’t be given. While the club is changing the practice, it reads The club is changing this practice until the club sends the change. A practice already in an open offer has neither.',
+          keywords: ['trade this practice missing', 'no trade button', 'trades off', 'club turned trades on', 'the club is changing this practice', 'no give button', 'give to another team missing'],
           popular: true,
         },
         {
           id: 'faq-club-practice-trade-families',
-          question: 'What happens to my families when a trade goes through?',
+          question: 'What do my families hear when a trade or a give goes through?',
           answer: (
-            <p>Both practices move at once, and arrival times move with them. Families who already answered keep their answers and can change them. They are told the practice moved, but only where your team&rsquo;s schedule is open to families. Nothing your team owes changes.</p>
+            <p>Only where your team&rsquo;s schedule is open to families, and only about your own team. After a trade, that the practice moved: arrival times move with it, and families who already answered keep their answers and can change them. After a give, that a practice is cancelled if you gave it, or that one was added if you took it. A weekly offer is one message.</p>
           ),
-          answerText: 'Both practices move at once, and arrival times move with them. Families who already answered keep their answers and can change them. They are told the practice moved, but only where your team’s schedule is open to families. Nothing your team owes changes.',
-          keywords: ['trade families', 'families told', 'attendance answers', 'arrival time', 'practice moved'],
+          answerText: 'Only where your team’s schedule is open to families, and only about your own team. After a trade, that the practice moved: arrival times move with it, and families who already answered keep their answers and can change them. After a give, that a practice is cancelled if you gave it, or that one was added if you took it. A weekly offer is one message.',
+          keywords: ['trade families', 'families told', 'attendance answers', 'arrival time', 'practice moved', 'practice added', 'practice cancelled', 'give families'],
         },
         {
           id: 'faq-club-practice-trade-missing-time',
-          question: 'Why isn’t a time I want in the trade list?',
+          question: 'Why isn’t a time or a team I want in the list?',
           answer: (
-            <p>Only practices that could really trade for yours are listed: the same length, the same share of a field, shared by as many teams, and at the same price on a schedule with a bill. Your team must be free at that time, and the field open to it. A practice on the club&rsquo;s added time trades only within that added time.</p>
+            <p>Only what could really happen is listed. The team receiving a time must be free then and the field open to it, and the practice must be unchanged by the club and in no other offer or money-back ask. Like-for-like times need the same length, share of a field, number of teams and, on a billed schedule, price; other times show only where the club allows uneven trades and, if money moves, only with the team&rsquo;s money access. A practice on the club&rsquo;s added time stays within that added time.</p>
           ),
-          answerText: 'Only practices that could really trade for yours are listed: the same length, the same share of a field, shared by as many teams, and at the same price on a schedule with a bill. Your team must be free at that time, and the field open to it. A practice on the club’s added time trades only within that added time.',
-          keywords: ['trade list', 'time not listed', 'trade for which time', 'same length', 'same price', 'added time'],
+          answerText: 'Only what could really happen is listed. The team receiving a time must be free then and the field open to it, and the practice must be unchanged by the club and in no other offer or money-back ask. Like-for-like times need the same length, share of a field, number of teams and, on a billed schedule, price; other times show only where the club allows uneven trades and, if money moves, only with the team’s money access. A practice on the club’s added time stays within that added time.',
+          keywords: ['trade list', 'time not listed', 'team not listed', 'trade for which time', 'give it to which team', 'same length', 'same price', 'uneven', 'added time'],
+        },
+        {
+          id: 'faq-club-practice-give-or-hand-back',
+          question: 'What is the difference between giving a practice and handing it back?',
+          answer: (
+            <p>A give goes to one team you choose, and only if their coach takes it. A hand-back returns the time to the club, which can give it to anyone. With a give, any money moves between the two teams&rsquo; bills when they take it; with a hand-back, you <a href="#club-schedule-practices-t-money-back">ask the club for it</a> and the club decides.</p>
+          ),
+          answerText: 'A give goes to one team you choose, and only if their coach takes it. A hand-back returns the time to the club, which can give it to anyone. With a give, any money moves between the two teams’ bills when they take it; with a hand-back, you ask the club for it and the club decides.',
+          keywords: ['give or hand back', 'difference', 'give away', 'return time', 'money back'],
         },
       ],
     },

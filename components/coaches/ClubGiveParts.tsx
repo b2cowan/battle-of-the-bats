@@ -6,7 +6,7 @@
  *
  *   GiveWindow          — "Give it to which team?" (only teams that could take it, names only), then "Give {team} this
  *                         practice?": this practice only / every week, "Your bill" (the reader's own, money access only),
- *                         the note, Send the offer. When money moves it starts on "This practice only".
+ *                         the note, Send the offer. When either choice moves money it starts on "This practice only".
  *   PracticeOfferWindow — the taker's offer, opened from its dashed row or the notice: the giving team's practice, the note,
  *                         "Your bill", when it ends, Decline · Take the practice; each asked once more.
  */
@@ -16,10 +16,11 @@ import LoadingState from '@/components/shared/LoadingState';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import own from './ClubSlot.module.css';
 import t from './ClubTrade.module.css';
-import { BillFacts } from './ClubTradeParts';
+import { BillFacts, CadenceChoices, OfferNote } from './ClubTradeParts';
 import { TradePill } from './ClubTradePill';
+import { startingCadence } from '@/lib/club-schedule-trade-pick';
 import {
-  GIVE_WORDS as G, TRADE_WORDS as W, tradeDay, tradeWhen, tradeWeekdays, tradeRange,
+  BILL_WORDS, GIVE_WORDS as G, TRADE_WORDS as W, tradeDay, tradeWhen, tradeWeekdays, tradeRange,
   type PracticeOfferView, type TradeBillLine, type TradeTime, type TradeWeeklyChoice,
 } from '@/lib/club-schedule-trade-words';
 import type { TradeCadence } from '@/lib/club-schedule-trade-rules';
@@ -28,11 +29,13 @@ const giveUrl = (orgSlug: string, teamId: string, eventId: string) => `/api/coac
 const offerUrl = (orgSlug: string, teamId: string, tradeId: string) => `/api/coaches/${orgSlug}/teams/${teamId}/practice-offers/${tradeId}`;
 
 interface GiveList { scheduleName: string; teamName: string; give: TradeTime; teams: { id: string; name: string }[]; cant: number }
-interface GiveRead { weekly: TradeWeeklyChoice | null; billed: boolean; bill: Record<TradeCadence, TradeBillLine | null>; cents: Record<TradeCadence, number>; familiesTold: boolean }
+interface GiveRead { weekly: TradeWeeklyChoice | null; bill: Record<TradeCadence, TradeBillLine | null>; cents: Record<TradeCadence, number>; familiesTold: boolean }
 
 /** "Give it to which team?", then "Give {team} this practice?" — one window, its second view behind a back arrow. */
 export function GiveWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
-  orgSlug: string; teamId: string; eventId: string; onClose: () => void; onDone: (text: string) => void;
+  orgSlug: string; teamId: string; eventId: string;
+  /** `refused`: something was refused while it was open, so the page reads the practice again. */
+  onClose: (refused: boolean) => void; onDone: (text: string) => void;
 }) {
   const url = giveUrl(orgSlug, teamId, eventId);
   const [list, setList] = useState<GiveList | null>(null);
@@ -43,13 +46,17 @@ export function GiveWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [reads, setReads] = useState(0);
+  const [refused, setRefused] = useState(false);
+  const readAgain = () => setReads(n => n + 1);
+  /** The picked team while the list still holds it. */
+  const chosen = list?.teams.find(x => x.id === to?.id) ?? null;
 
   useEffect(() => {
     let live = true;
     fetch(url).then(async r => {
       const data = await r.json().catch(() => ({}));
       if (!live) return;
-      if (!r.ok) { setError(data.error ?? W.failed); if (r.status < 500) setList(null); return; }
+      if (!r.ok) { setError(data.error ?? W.failed); if (r.status === 409) setRefused(true); if (r.status < 500) setList(null); return; }
       setList(data as GiveList);
     }).catch(() => { if (live) setError(W.failed); });
     return () => { live = false; };
@@ -63,21 +70,22 @@ export function GiveWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
   }
 
   async function next() {
-    if (!to || busy) return;
+    if (!to || !chosen || busy) return;
     setBusy(true); setError('');
     try {
       const r = await fetch(`${url}?to=${encodeURIComponent(to.id)}`);
       const data = await r.json().catch(() => ({}));
       // Refused: the list is read again and the pick cleared — the team may no longer be in it (/review 2026-11-30).
-      if (!r.ok) { setError(data.error ?? W.failed); setBusy(false); if (r.status === 409) { setTo(null); setReads(n => n + 1); } return; }
+      if (!r.ok) { setError(data.error ?? W.failed); setBusy(false); if (r.status === 409) { setRefused(true); setTo(null); setNote(''); readAgain(); } return; }
       const got = data as GiveRead;
-      // When money moves the offer starts on "This practice only" (drawing tab 1); otherwise as a swap starts.
-      const money = !!got.bill.one && got.bill.one.state !== 'unbilled';
-      setCadence(got.weekly && !money ? 'weekly' : 'one');
+      setCadence(startingCadence(!!got.weekly, got.cents));
       setRead({ ...got, to: to.id });
     } catch { setError(W.failed); }
     setBusy(false);
   }
+
+  /** More than one week goes (a weekly choice is only there when more than one can). */
+  const weekly = cadence === 'weekly' && !!read?.weekly;
 
   async function send() {
     if (!to || !read || busy) return;
@@ -88,18 +96,20 @@ export function GiveWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
       const data = await r.json().catch(() => ({}));
       if (!r.ok) {
         setError(data.error ?? W.failed); setBusy(false);
-        if (data.code === 'changed') { setRead(null); setReads(n => n + 1); }
+        if (r.status === 409) setRefused(true);
+        if (data.code === 'changed') { setRead(null); readAgain(); }
         return;
       }
-      onDone(G.sentNotice(to.name));
+      onDone(G.sentNotice(to.name, weekly));
     } catch { setError(W.failed); setBusy(false); }
   }
 
   if (read && to && list && read.to === to.id) {
     const bill = read.bill[cadence];
-    const money = !!bill && bill.state !== 'unbilled';
+    const money = read.cents[cadence] !== 0;
     return (
-      <QuestionShell open onClose={onClose} onBack={() => { setRead(null); setError(''); }} backLabel={G.teamTitle}
+      // Back from a refused offer reads the teams again, as the refusal may be about one of them.
+      <QuestionShell open onClose={() => onClose(refused)} onBack={() => { setRead(null); setError(''); if (error) readAgain(); }} backLabel={G.teamTitle}
         ariaLabel={G.offerTitle(to.name)} title={G.offerTitle(to.name)} busy={busy} dirty={!!note.trim()} wide levelKey="give-offer"
         footer={<>
           <QuestionCancel className={styles.btnGhost}>{W.cancel}</QuestionCancel>
@@ -110,30 +120,13 @@ export function GiveWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
             <dt>{G.youGive}</dt>
             <dd>{tradeWhen(list.give)}<small>{list.give.place}</small></dd>
           </dl>
-          <div className={own.choices} role="radiogroup" aria-label={G.offerTitle(to.name)}>
-            <label className={own.choice} data-on={cadence === 'one' || undefined}>
-              <input type="radio" name="give-cadence" value="one" checked={cadence === 'one'} onChange={() => setCadence('one')} />
-              <span><b>{W.cadence.one}</b><small>{tradeDay(list.give.startsAt)}</small></span>
-            </label>
-            {read.weekly && (
-              <label className={own.choice} data-on={cadence === 'weekly' || undefined}>
-                <input type="radio" name="give-cadence" value="weekly" checked={cadence === 'weekly'} onChange={() => setCadence('weekly')} />
-                <span>
-                  <b>{W.cadence.weekly}</b>
-                  <small>{G.weeklyHint({ give: list.give.startsAt, days: read.weekly.days })}</small>
-                  {W.leftOutLines(read.weekly.leftOut).map(line => <small key={line} className={t.cardHint}>{line}</small>)}
-                </span>
-              </label>
-            )}
-          </div>
+          <CadenceChoices name="give-cadence" label={G.offerTitle(to.name)} cadence={cadence} onPick={setCadence} give
+            oneHint={tradeDay(list.give.startsAt)}
+            weekly={read.weekly && { hint: G.weeklyHint({ give: list.give.startsAt, days: read.weekly.days }), leftOut: read.weekly.leftOut }} />
           {/* Your own bill, never theirs (drawing tab 2, note 3): it changes with the choice above it. */}
           {bill && <BillFacts bill={bill} />}
-          <div className={`${styles.field} ${t.noteField}`}>
-            <label className={styles.label} htmlFor="give-note">{W.noteLabel(to.name)}</label>
-            <textarea id="give-note" className={styles.textarea} maxLength={200} rows={3} value={note} onChange={e => setNote(e.target.value)} />
-            <p className={t.noteHint}>{W.noteHint}</p>
-          </div>
-          <p className={t.lead}>{G.offerLead(to.name, money, read.familiesTold)}</p>
+          <OfferNote id="give-note" teamName={to.name} value={note} onChange={setNote} />
+          <p className={t.lead}>{G.offerLead(to.name, money, read.familiesTold, weekly)}</p>
           <QuestionReason className={styles.errorText}>{error}</QuestionReason>
         </div>
       </QuestionShell>
@@ -141,12 +134,12 @@ export function GiveWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
   }
 
   return (
-    <QuestionShell open onClose={onClose} ariaLabel={G.teamTitle} title={G.teamTitle} eyebrow={list?.teamName || undefined} busy={busy} wide
+    <QuestionShell open onClose={() => onClose(refused)} ariaLabel={G.teamTitle} title={G.teamTitle} eyebrow={list?.teamName || undefined} busy={busy} wide
       dirty={!!note.trim()} levelKey="give-teams"
       footer={list ? (
         <>
           <QuestionCancel className={styles.btnGhost}>{W.cancel}</QuestionCancel>
-          {list.teams.length > 0 && <button type="button" className={styles.btnSecondary} onClick={() => void next()} disabled={busy || !to}>{W.next}</button>}
+          {list.teams.length > 0 && <button type="button" className={styles.btnSecondary} onClick={() => void next()} disabled={busy || !chosen}>{W.next}</button>}
         </>
       ) : undefined}>
       <div className={`${styles.formBody} ${own.questionBody}`}>
@@ -214,16 +207,18 @@ export function PracticeOfferWindow({ orgSlug, teamId, tradeId, onClose, onDone 
 
   const when = view ? (view.weekly ? `${tradeWeekdays(view.first.startsAt)}, ${tradeRange(view.first)}` : tradeWhen(view.first)) : '';
   const billShown = view?.bill && view.bill.state !== 'unbilled' ? view.bill : null;
+  // On a schedule the club hasn't billed there is no "Your bill": the taker is told who pays when it does.
+  const unbilled = view?.bill?.state === 'unbilled' ? BILL_WORDS.detail(view.bill) : null;
 
   if (ask && view) {
     const accept = ask === 'accept';
-    const title = accept ? G.takeTitle : G.declineTitle(view.fromTeam);
+    const title = accept ? G.takeTitle(view.weekly) : G.declineTitle(view.fromTeam);
     return (
       <QuestionShell kind="question" open onClose={() => { if (refused) onClose(true); else { setAsk(null); setError(''); } }} ariaLabel={title} title={title} busy={busy}
         footer={<>
           <QuestionCancel className={styles.btnGhost}>{accept ? W.notYet : W.declineKeep}</QuestionCancel>
           <button type="button" className={accept ? styles.btnPrimary : styles.btnSecondary} onClick={() => void answer(ask)} disabled={busy || refused}>
-            {busy ? (accept ? G.taking : W.declining) : (accept ? G.take : W.decline)}
+            {busy ? (accept ? G.taking : W.declining) : (accept ? G.take(view.weekly) : W.decline)}
           </button>
         </>}>
         <div className={own.questionBody}>
@@ -235,7 +230,8 @@ export function PracticeOfferWindow({ orgSlug, teamId, tradeId, onClose, onDone 
               </dl>
               {/* Repeated because this is the press that bills the team (drawing tab 4, "Asked once more"). */}
               {billShown && <BillFacts bill={billShown} />}
-              <p className={own.what}>{G.takeLead(view.fromTeam, view.familiesTold)}</p>
+              {unbilled && <p className={own.what}>{unbilled}</p>}
+              <p className={own.what}>{G.takeLead(view.fromTeam, view.familiesTold, view.weekly)}</p>
             </>
           ) : <p className={own.what}>{G.declineWhat(view.fromTeam)}</p>}
           <QuestionReason className={styles.errorText}>{error}</QuestionReason>
@@ -258,10 +254,11 @@ export function PracticeOfferWindow({ orgSlug, teamId, tradeId, onClose, onDone 
               <p className={t.calloutLine}><b>{G.callout(view.fromTeam, view.weekly)}</b></p>
               {view.note && <p className={t.quote}>{view.note}</p>}
               {billShown && <BillFacts bill={billShown} />}
+              {unbilled && <p className={t.calloutSub}>{unbilled}</p>}
               <p className={t.calloutSub}>{G.calloutSub(view)}</p>
               <div className={t.calloutActions}>
                 <button type="button" className={styles.btnSecondary} onClick={() => setAsk('decline')}>{W.decline}</button>
-                <button type="button" className={styles.btnPrimary} onClick={() => setAsk('accept')}>{G.take}</button>
+                <button type="button" className={styles.btnPrimary} onClick={() => setAsk('accept')}>{G.take(view.weekly)}</button>
               </div>
             </div>
             <dl className={t.facts}>

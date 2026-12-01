@@ -3612,7 +3612,6 @@ export type NotificationEventType =
   | 'club_schedule_trade_ended'     // an offer ended unanswered: it lapsed, a practice in it changed, or trades were turned off
   // Club schedules Stage 5, Session 5D:
   | 'club_schedule_trade_owed'        // the club's money people: a give or uneven trade left the club owing a team that had paid (act-on-it: record paying it)
-  | 'club_schedule_trade_needs_money' // a team's head coach: an offer that moves money waits, and no coach on the team may answer it (know)
   // Free coach header parity (owner 2026-10-13, B1) — a FREE coach's own notices about their team in another
   // club's tournament. Filed under the HOST club (`org_id` is NOT NULL) but never read by any club's bell:
   // `TEAM_COACH_EVENTS` (lib/notification-labels.ts) is excluded from every org-scoped read and is the only
