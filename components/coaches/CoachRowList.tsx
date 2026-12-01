@@ -93,6 +93,9 @@ type RowBase = {
   caption?: ReactNode;
   /** A second caption that carries the row's meaning — a recap, a note; reads a step up, italic. */
   note?: ReactNode;
+  /** A short count that belongs to the row (the Schedule's who-is-coming): at the row's end before the trail on a desk,
+   *  at the right of the date's line on a phone, where the trail stays beside the name. */
+  count?: ReactNode;
   trail?: ReactNode;
   door?: CoachRowDoor | null;
   className?: string;
@@ -124,7 +127,7 @@ export type CoachRowProps =
   | (Omit<RowBase, 'beside' | 'door'> & RowActions & { as?: 'static' });
 
 export function CoachRow(props: CoachRowProps) {
-  const { mark, lead, leadKind = 'date', title, titleWeight, caption, note, trail, door, className, beside, actions } = props;
+  const { mark, lead, leadKind = 'date', title, titleWeight, caption, note, count, trail, door, className, beside, actions } = props;
   const opens = props.as === 'link' || props.as === 'button';
   const rowClass = `${styles.rowListRow}${opens ? ` ${styles.rowListDoor}` : ''}${className ? ` ${className}` : ''}`;
   const inner = (
@@ -136,6 +139,7 @@ export function CoachRow(props: CoachRowProps) {
         {caption != null && <span className={styles.rowListCaption}>{caption}</span>}
         {note != null && <span className={styles.rowListCaption} data-meaning>{note}</span>}
       </span>
+      {count != null && <span className={styles.rowListCount}>{count}</span>}
       {(trail != null || door) && (
         <span className={styles.rowListTrail}>
           {trail}

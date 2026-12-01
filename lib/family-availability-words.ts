@@ -183,6 +183,10 @@ export const FAMILY_AVAILABILITY_COACH_WORDS = {
   },
   /** Ask 7, in the danger word style: outs leave fewer players than the field needs. */
   short: (c: { total: number; out: number }) => `${c.out} out · at most ${c.total - c.out} can play`,
+  /** The Schedule list's count at the row's end (owner 2026-12-01): one figure; who is out or maybe is in the opened event. */
+  rowCount: (c: { total: number; in: number; out: number; maybe: number }) =>
+    (c.in > 0 ? `${c.in} of ${c.total} in` : c.out > 0 ? `${c.out} out` : c.maybe > 0 ? `${c.maybe} maybe` : null),
+  rowShort: (c: { total: number; out: number }) => `${c.out} out, at most ${c.total - c.out} can play`,
   /** The parts the event window's Attendance row and the room's card share: families, not the book. */
   familyParts: (f: { answered: number; haveNot: number; noParent?: number }) =>
     [

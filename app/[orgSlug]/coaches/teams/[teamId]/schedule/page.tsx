@@ -812,12 +812,12 @@ export default function CoachesSchedulePage({
       trade: clubTrades[e.id] ?? null,
     } : null;
   };
-  /** "9 of 13 in · 1 out · 1 maybe", or the red "5 out · at most 8 can play" (Stage 4b, asks 7 and 8). */
+  /** "9 of 13 in", or the red "5 out, at most 8 can play" (Stage 4b, asks 7 and 8; shortened 2026-12-01). */
   const headcountFor = (e: RepTeamEvent) => {
     const c = familyHeadcounts?.[e.id];
     if (!c) return null;
     const short = isShort(c, sportPack.fieldPositions.length);
-    const words = short ? FAMILY_AVAILABILITY_COACH_WORDS.short(c) : FAMILY_AVAILABILITY_COACH_WORDS.headcount(c);
+    const words = short ? FAMILY_AVAILABILITY_COACH_WORDS.rowShort(c) : FAMILY_AVAILABILITY_COACH_WORDS.rowCount(c);
     return words ? { words, short } : null;
   };
   const rowDecor: ScheduleRowDecor = {

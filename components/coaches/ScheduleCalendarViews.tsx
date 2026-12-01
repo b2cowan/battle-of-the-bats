@@ -6,6 +6,7 @@ import { GIVE_WORDS, type PracticeOfferRow, type TradeMark } from '@/lib/club-sc
 import Link from 'next/link';
 import { Calendar, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Plus, TriangleAlert, Trophy } from 'lucide-react';
 import { EVENT_ICONS, EVENT_COLORS } from '@/components/coaches/eventTypeMark';
+import { EVENT_LABELS } from '@/lib/coach-schedule-vocab';
 import CoachEmptyState from '@/components/coaches/CoachEmptyState';
 import { CoachRowList, CoachRowBand, CoachRow } from '@/components/coaches/CoachRowList';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
@@ -152,8 +153,9 @@ export function CellChip({ as, href, onClick, colour, time, states, name, flag, 
 // A tryout session projected onto the calendar — read-only, visually distinct from a game (dashed
 // rail, clipboard, muted text), links to the Tryouts tab rather than opening the event editor.
 //
-// ⚠ THE DISTINCTNESS IS THE DASHED RAIL AND THE MUTED TEXT — NOT A DIFFERENT ROW SHAPE (owner, 2026-08-24). The
-// list row carries its day like every row around it, and its clipboard sits in the lead-mark slot.
+// ⚠ THE DISTINCTNESS IS THE DASHED RAIL AND THE MUTED TEXT IN A CELL — NOT A DIFFERENT ROW SHAPE (owner, 2026-08-24).
+// The list row carries its day like every row around it, its clipboard sits in the lead-mark slot, and its place sits
+// in the detail column like every row's (owner, 2026-12-01).
 function TryoutChip({ session, sport, dayKey, href, listRow }: { session: RepTryoutSession; sport: string; dayKey?: string; href: string | null; listRow?: boolean }) {
   // ⚠ A session is a real moment now, read in the CLUB's zone like every event beside it — see
   // lib/tryout-session-label for why it used to be sliced, and why that was wrong.
@@ -162,15 +164,18 @@ function TryoutChip({ session, sport, dayKey, href, listRow }: { session: RepTry
   // A day-scoped view already carries the date in its heading; the flat list leads with the day (C8).
   const lead = dayKey ? time : [dayWords(day), time].filter(Boolean).join(' · ');
   const place = [session.label, session.location, surfaceLabel(sport, session.fieldNumber)].filter(Boolean).join(' · ');
-  // The LIST view's face (standard §3.10, F-26): the clipboard is the one lead mark and the muted name carries the
-  // distinctness the dashed rail carries in a cell.
+  // The LIST view's face (standard §3.10, F-26): the clipboard is the one lead mark; the detail is where it is, or the
+  // session's own label when it has no place (the label shows on the Tryouts tab the row opens).
   if (listRow) {
+    const where = [session.location, surfaceLabel(sport, session.fieldNumber)].filter(Boolean).join(', ') || session.label;
     const face = {
+      className: styles.schedRow,
       'data-day': day,
       mark: <ClipboardList size={12} aria-hidden />,
       lead, leadKind: dayKey ? 'time' as const : 'date-time' as const,
-      title: <span className={styles.eventChipOpp}>Tryout{place ? ` · ${place}` : ''}</span>,
+      title: 'Tryout',
       titleWeight: 'plain' as const,
+      caption: where || undefined,
     };
     return href
       ? <CoachRow as="link" href={href} tooltip="Tryout — opens your Tryouts tab" {...face} />
@@ -191,9 +196,9 @@ function TryoutChip({ session, sport, dayKey, href, listRow }: { session: RepTry
 
 /**
  * A CLUB EVENT ON THIS TEAM'S SCHEDULE (E12; Part 2 Session 1 rulings 4, 5, 11) — read-only: the club practice row's
- * construction ("Rep year-end banquet · From Riverdale Minor Ball", the suffix grey), its own outlined grey mark (no program's
- * colour), the same in List, Week and Month and on a phone. A cancelled one is struck with the quiet Cancelled right after its
- * name, the suffix left as it is, as a cancelled club practice reads. It opens the read-only sheet (no door).
+ * construction ("Rep year-end banquet" and "From Riverdale Minor Ball": the list gives the source its column, a cell trails
+ * it in grey), its own outlined grey mark (no program's colour). A cancelled one is struck with the quiet Cancelled right
+ * after its name, the source left as it is, as a cancelled club practice reads. It opens the read-only sheet (no door).
  */
 function ClubEventChip({ row, dayKey, listRow, onOpen }: { row: ClubEventDay; dayKey?: string; listRow?: boolean; onOpen?: (e: TeamClubEvent) => void }) {
   const e = row.event;
@@ -211,10 +216,9 @@ function ClubEventChip({ row, dayKey, listRow, onOpen }: { row: ClubEventDay; da
       <span className={styles.notOnTitle}>
         <span className={styles.notOnName}>{e.name}</span>
         <span className={styles.eventChipCancelled}>{CW.cancelled}</span>
-        <span className={styles.eventChipOpp}>{from}</span>
       </span>
-    ) : named;
-    const face = { 'data-day': row.day, mark, lead, leadKind: dayKey ? 'time' as const : 'date-time' as const, title, titleWeight: 'plain' as const };
+    ) : e.name;
+    const face = { className: styles.schedRow, 'data-day': row.day, mark, lead, leadKind: dayKey ? 'time' as const : 'date-time' as const, title, titleWeight: 'plain' as const, caption: from };
     return onOpen
       ? <CoachRow as="button" onClick={() => onOpen(e)} aria-haspopup="dialog" tooltip={label} {...face} />
       : <CoachRow as="static" {...face} />;
@@ -245,8 +249,11 @@ function TournamentGameChip({ game, dayKey, listRow }: { game: CoachScheduleTour
   // The name and the trail (a live score, or the final score and result) are built ONCE so the
   // calendar cell's chip and the list view's row cannot drift apart — the same shape EventChip
   // takes below.
+  const matchup = <>{homeAwayWord(game.homeAway === 'home')} {game.opponentName}</>;
+  const tag = <span className={styles.tournamentChipTag}>Tournament</span>;
   const title = (
-    <>{homeAwayWord(game.homeAway === 'home')} {game.opponentName}<span className={styles.eventChipOpp}> · </span><span className={styles.tournamentChipTag}>Tournament</span></>
+    // dot-join-ok: a calendar cell's chip, as it shipped; the list gives the tag its own column.
+    <>{matchup}<span className={styles.eventChipOpp}> · </span>{tag}</>
   );
   const trail = game.phase === 'live' ? (
     <span className={styles.eventChipResult} style={{ color: 'var(--danger)' }}>
@@ -264,8 +271,9 @@ function TournamentGameChip({ game, dayKey, listRow }: { game: CoachScheduleTour
   if (listRow) {
     const face = {
       mark: <Trophy size={12} style={{ color: 'var(--warning)' }} aria-hidden />,
+      className: styles.schedRow,
       lead, leadKind: dayKey ? 'time' as const : 'date-time' as const,
-      title, titleWeight: 'plain' as const,
+      title: matchup, titleWeight: 'plain' as const, caption: tag,
       trail,
       'data-day': game.gameDate ?? undefined,
     };
@@ -379,15 +387,21 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
       {clubSource && <span className={styles.eventChipOpp}> · {SCHEDULE_COACH_WORDS.sourceLead} {clubSource.scheduleName}</span>}
     </>
   );
-  // The list row's title: the struck title, the quiet pill right after it (Ask 14), then where it came from, unstruck
-  // (the drawing strikes "Practice" and keeps its source readable — /design D-1, 2026-10-16).
+  // The list row's title: the name (a game's opponent beside it, no dot), and for a row that isn't happening the strike
+  // with the quiet pill right after it (Ask 14). Where it came from has its own column, unstruck (/design D-1,
+  // 2026-10-16; the column: owner, 2026-12-01).
+  // dot-join-ok: takes the shared suffix's dot OFF for the list.
+  const listName = <>{event.name}{oppSuffix && <span className={styles.eventChipOpp}>{oppSuffix.replace(' · ', ' ')}</span>}</>;
   const listTitle = notOn ? (
     <span className={styles.notOnTitle}>
-      <span className={styles.notOnName}>{event.name}{oppSuffix && <span className={styles.eventChipOpp}>{oppSuffix}</span>}</span>
+      <span className={styles.notOnName}>{listName}</span>
       <span className={styles.eventChipCancelled}>{notOn}</span>
-      {clubSource && <span className={styles.eventChipOpp}>{SCHEDULE_COACH_WORDS.sourceLead} {clubSource.scheduleName}</span>}
     </span>
-  ) : name;
+  ) : listName;
+  // Stage 5 (drawing tab 5): a practice this team gave away stays struck, saying to whom — in place of its source.
+  const listDetail = cancelled && clubSource?.trade?.traded?.kind === 'given'
+    ? GIVE_WORDS.givenLine(clubSource.trade.traded.otherTeam, clubSource.trade.traded.at)
+    : clubSource ? `${SCHEDULE_COACH_WORDS.sourceLead} ${clubSource.scheduleName}` : undefined;
   // The LIST view's face (standard §3.10, F-26 — owner-ruled 2026-09-16): one row in one frame,
   // the type icon as the one lead mark (the colour edge stays in the calendar cell, K-21), the
   // date-time as a date column, the name as a record read (400). The row is a real button that
@@ -397,6 +411,7 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
       <CoachRow
         as="button"
         onClick={onClick}
+        className={styles.schedRow}
         data-day={event.startsAt ? dayStr(event.startsAt) : undefined}
         // No whole-row fade (C1b: the fade was spent — the struck title is already the caption's grey); the strike and
         // the pill say it.
@@ -405,14 +420,11 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
         leadKind={span ? 'text' : dayKey ? 'time' : 'date-time'}
         title={listTitle}
         titleWeight="plain"
-        // Who is coming (Stage 4b): the row's caption, so a phone joins it to the date with " ·" and a desk sets it under the
-        // title. Only the shortfall is coloured, in the event window's Out word style (ask 7).
-        caption={headcount
+        caption={listDetail}
+        // Who is coming (Stage 4b): the row's count. Only the shortfall is coloured, in the event window's Out word style (ask 7).
+        count={headcount
           ? <span className={styles.sheetDoorTone} data-tone={headcount.short ? 'out' : undefined}>{headcount.words}</span>
-          // Stage 5 (drawing tab 5): a practice this team gave away stays struck, saying to whom.
-          : cancelled && clubSource?.trade?.traded?.kind === 'given'
-            ? GIVE_WORDS.givenLine(clubSource.trade.traded.otherTeam, clubSource.trade.traded.at)
-            : undefined}
+          : undefined}
         trail={<>{mismatchMark}{states}</>}
         beside={gameDayHref ? <Link href={gameDayHref} className={styles.gdEntryBtn}>Game day</Link> : undefined}
       />
@@ -443,7 +455,8 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
 /**
  * ANOTHER TEAM'S PRACTICE OFFERED TO THIS ONE (Club schedules Stage 5, Ask 9 A; the 5C drawing, approved 2026-11-30). It must
  * never read as booked: the whole edge dashed in the waiting colour, no kind's colour, the amber "Practice offer" pill on its
- * time line (a desk Month hides pills, so its name says "Offer: 15U AAA"). The list row is the Stage 5 drawing's dashed row.
+ * time line (a desk Month hides pills, so its name says "Offer: 15U AAA"). The list row is the Stage 5 drawing's dashed row
+ * in the list's columns: "Practice", then who it is from (owner, 2026-12-01); the field is in the opened offer.
  * Opens the offer.
  */
 export function PracticeOfferChip({ row, dayKey, listRow, month, onOpen }: { row: PracticeOfferRow; dayKey?: string; listRow?: boolean; month?: boolean; onOpen?: (tradeId: string) => void }) {
@@ -451,11 +464,13 @@ export function PracticeOfferChip({ row, dayKey, listRow, month, onOpen }: { row
   const lead = dayKey ? fmtTime(row.startsAt) : `${dayWords(dayStr(row.startsAt))} · ${fmtTime(row.startsAt)}`;
   const pill = <TradePill side="asked" give />;
   const open = () => onOpen?.(row.tradeId);
+  const Icon = EVENT_ICONS.practice;
   if (listRow) {
     return (
-      <CoachRow as="button" onClick={open} className={styles.rowListOffer} data-day={dayStr(row.startsAt)}
-        lead={lead} leadKind={dayKey ? 'time' : 'date-time'} title={GIVE_WORDS.rowName(row.fromTeam)} titleWeight="plain"
-        caption={GIVE_WORDS.rowFrom(row.fromTeam, row.place)} trail={pill} />
+      <CoachRow as="button" onClick={open} className={`${styles.schedRow} ${styles.rowListOffer}`} data-day={dayStr(row.startsAt)}
+        // The practice icon in the mark's own grey, never the kind's colour: nothing is booked.
+        mark={<Icon size={12} aria-hidden />} lead={lead} leadKind={dayKey ? 'time' : 'date-time'} title={EVENT_LABELS.practice} titleWeight="plain"
+        caption={GIVE_WORDS.rowFrom(row.fromTeam)} trail={pill} />
     );
   }
   return (

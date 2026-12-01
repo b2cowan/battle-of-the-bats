@@ -104,9 +104,11 @@ describe('4 · a row that isn\'t happening (Ask 14): struck, a filled quiet pill
   it('the list row\'s title is the struck name and the pill, both words (Handed back, Cancelled), every event kind', () => {
     assert.match(readCode(PARTS), /export const notOnWord = \(handedBack: boolean \| undefined\) => \(handedBack \? C\.handedBack : STATE_WORDS\.cancelled\);/);
     assert.match(views, /const notOn = cancelled \? notOnWord\(clubSource\?\.handedBack\) : null;/);
-    // /design D-1: only the title is struck, the pill right after it, then where it came from — unstruck.
-    assert.match(views, /<span className=\{styles\.notOnName\}>\{event\.name\}[^\n]*<\/span>\s*<span className=\{styles\.eventChipCancelled\}>\{notOn\}<\/span>\s*\{clubSource && <span className=\{styles\.eventChipOpp\}>/);
+    // /design D-1: only the title is struck, the pill right after it; where it came from is unstruck, in the row's
+    // detail column (owner, 2026-12-01).
+    assert.match(views, /<span className=\{styles\.notOnName\}>\{listName\}<\/span>\s*<span className=\{styles\.eventChipCancelled\}>\{notOn\}<\/span>/);
     assert.match(views, /title=\{listTitle\}/);
+    assert.match(views, /caption=\{listDetail\}/);
     assert.match(views, /!listRow && <span className=\{styles\.eventChipCancelled\}>\{notOn\}<\/span>/, 'never a second copy at the row\'s end');
     assert.match(views, /cancelled \? notOnWord\(decor\.clubSourceOf\?\.\(e\)\?\.handedBack\) : null/, 'the desk Month cell\'s title says it too');
     assert.doesNotMatch(views, /className=\{cancelled \? styles\.rowListMuted/, 'the row is never faded (C1b)');

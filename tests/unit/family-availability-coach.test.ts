@@ -36,6 +36,13 @@ describe('ask 8 — one count per player, read from the record alone (one attend
     assert.equal(CW.headcount({ total: 13, in: 2, out: 0, maybe: 0 }), '2 of 13 in');
     assert.equal(CW.headcount({ total: 13, in: 0, out: 0, maybe: 0 }), null, 'never “0 in”');
   });
+  it('the Schedule list’s count is one figure: who is in, else who is out, else maybe', () => {
+    assert.equal(CW.rowCount({ total: 13, in: 9, out: 1, maybe: 1 }), '9 of 13 in');
+    assert.equal(CW.rowCount({ total: 13, in: 0, out: 2, maybe: 1 }), '2 out');
+    assert.equal(CW.rowCount({ total: 13, in: 0, out: 0, maybe: 3 }), '3 maybe');
+    assert.equal(CW.rowCount({ total: 13, in: 0, out: 0, maybe: 0 }), null, 'never “0 in”');
+    assert.equal(CW.rowShort({ total: 13, out: 5 }), '5 out, at most 8 can play');
+  });
 });
 
 describe('ask 7 — the red row counts OUTS against the sport’s field positions', () => {

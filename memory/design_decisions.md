@@ -7,6 +7,11 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-01 — THE COACH SCHEDULE LIST: WHERE A ROW CAME FROM HAS ITS OWN COLUMN (owner: “go with A on all three”, drawing https://claude.ai/artifact/7zkpiiMpLzzg5eevHQiCp5)
+**Decision:** (1) on a computer every list row is one line: date, name, then one detail (the club schedule, club or team it is from; a tryout’s place; who a given practice went to), then the row’s end; between phone and computer the detail sits under the name. (2) The attendance count is at the row’s end, shortened to one figure (“9 of 13 in”; short: “5 out, at most 8 can play”); the rest is in the opened event. (3) On a phone the date and count share line two and the detail takes line three. A waiting practice offer uses the same columns, named “Practice”, with the grey practice icon; its field is in the opened offer. Week and Month cells keep their wording.
+**Why:** two facts in one dotted line broke the 2026-11-26 list rule and made the offer row the odd one out.
+**Applies to:** `components/coaches/ScheduleCalendarViews.tsx` (the coach’s list and the club admin’s view of a team schedule).
+
 ### 2026-12-01 — A FORM THAT NEEDS A LIBRARY VENUE WEARS THE SAME VENUE BOX (owner: "build it now", on the recommendation)
 **Decision:** a club event, a permit's block of time (add and edit) and house league's own time use the one Venue field's
 box and list: type to find by name or address, "Club venues" over bold names with address and facility count. Typed places
