@@ -6,6 +6,7 @@ import { RecordDelete, repKit } from '../../RepKit';
 import { PickField } from '../../PermitWindows';
 import { AddVenueWindow } from '../../VenueLibraryWindows';
 import VenuePicker from '../../events/VenuePicker';
+import { clubVenueOptions } from '@/lib/where-field';
 import DateInput from '@/components/shared/DateInput';
 import TimeInput from '@/components/shared/TimeInput';
 import { endMinFor } from '@/lib/date-field';
@@ -27,7 +28,7 @@ import s from './LeagueTime.module.css';
  * facilities, days, hours, the slot length and the dates — New schedule's row of hours, with no name, changeover or dates off.
  * The server answers as the fields change (lib/league-own-time-server.ts): the count, the slots another booking holds (left
  * out, listed), and a permitted place (a league admin: refused by the permit's name, with Ask for time; an owner or an admin:
- * the club's time from the permit, the olive note). The venue comes from the shipped Venue picker, and "＋ Add a venue"
+ * the club's time from the permit, the olive note). The venue comes from the library-only Venue box, and "＋ Add a venue"
  * raises the library's own Add venue over the form (S1·2's pattern).
  *
  * ⚖ A hook, not a window: the level is drawn inside House league's time's one KitDialog (its head, foot and Back), so its
@@ -85,6 +86,7 @@ export function useOwnTimeLevel(p: {
   const venueOf = useMemo(() => new Map((venues ?? []).map(v => [v.id, v])), [venues]);
   const venue = venueOf.get(draft.venueId) ?? null;
   const venueName = venue?.name ?? own?.time.venueName ?? '';
+  const venueOptions = useMemo(() => clubVenueOptions(venues ?? []), [venues]);
   // None ticked is every facility at the venue (the shipped Facilities field's "every"): the server needs them named.
   const sent = useMemo<OwnTimeForm>(() => ({
     ...draft, facilityIds: draft.facilityIds.length ? draft.facilityIds : (venue?.facilities ?? []).map(f => f.id),
@@ -121,7 +123,6 @@ export function useOwnTimeLevel(p: {
   const set = (patch: Partial<OwnTimeDraft>) => { setError(null); onDraft({ ...draft, ...patch }); };
   const ready = !!preview && previewFor === key && complete(draft);
   const changed = own ? !sameDraft(draft, ownTimeDraftOf(own.time)) : true;
-
   const write = useCallback(async (body: Record<string, unknown>) => {
     setBusy(true);
     setError(null);
@@ -203,7 +204,7 @@ export function useOwnTimeLevel(p: {
       <div className={s.ownPair}>
         <div className={ck.field}>
           <label className={ck.label} htmlFor="own-time-venue">Venue<span className={repKit.req} aria-hidden>*</span></label>
-          <VenuePicker id="own-time-venue" venues={(venues ?? []).filter(v => v.isActive !== false)} value={draft.venueId}
+          <VenuePicker id="own-time-venue" venues={venueOptions} value={draft.venueId}
             onChange={venueId => set({ venueId, facilityIds: [] })} onAddVenue={() => setAddingVenue(true)} />
         </div>
         <PickField id="own-time-facs" label="Facilities"

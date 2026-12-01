@@ -41,6 +41,26 @@ import styles from './WhereField.module.css';
 /** The source pill's dot — the tag chips' own: blue the club's, olive the team's own. A typed name is neither: no dot. */
 const SOURCE_DOT = { club: pill.tagComboDotOrg, place: pill.tagComboDotOwn } as const;
 
+/** What a club's Venue box says before anything is typed — here and in the library-only picker (`VenuePicker`). */
+export const FIND_A_VENUE = 'Type to find a venue…';
+/** The heading over a club's own venues in that list. */
+export const CLUB_VENUES = 'Club venues';
+
+/**
+ * A club venue's row in the Venue list: its name over its address and facility count — "6 fields" at the dome,
+ * "3 diamonds" at the park, each venue counted in its own facilities' word. The library-only picker draws it too.
+ */
+export function ClubVenueText({ venue: v, sport }: { venue: ClubVenueOption; sport?: string | null }) {
+  const word = facilityWordAt(v.facilities.flatMap(f => (f.kind ? [f.kind] : [])), sport).toLowerCase();
+  const count = v.facilities.length ? pluralize(v.facilities.length, word, word === 'facility' ? 'facilities' : `${word}s`) : '';
+  return (
+    <span className={styles.optText}>
+      <span className={styles.optName}>{v.name}</span>
+      <span className={styles.optSub}>{[v.address, count].filter(Boolean).join(' · ')}</span>
+    </span>
+  );
+}
+
 export interface WhereFieldClasses {
   field?: string;
   label?: string;
@@ -56,7 +76,7 @@ export default function WhereField({
   onChange,
   clubVenues,
   inClub,
-  clubGroupLabel = 'Club venues',
+  clubGroupLabel = CLUB_VENUES,
   places,
   usualFacilityByVenue,
   onOpen,
@@ -208,7 +228,7 @@ export default function WhereField({
               id={venueId}
               className={classes.input}
               value={value.location}
-              placeholder={inClub ? 'Type to find a venue…' : places ? 'Type to find or add a place…' : 'Type a venue'}
+              placeholder={inClub ? FIND_A_VENUE : places ? 'Type to find or add a place…' : 'Type a venue'}
               autoComplete="off"
               role="combobox"
               aria-expanded={open && hasList}
@@ -222,17 +242,7 @@ export default function WhereField({
             {listShown && (
               <div id={`${venueId}-list`} ref={listRef} role="listbox" className={styles.list}>
                 {venues.length > 0 && <div className={styles.group}>{clubGroupLabel}</div>}
-                {venues.map((v, vi) => {
-                  // "6 fields" at the dome, "3 diamonds" at the park — each venue counted in its own facilities' word.
-                  const word = facilityWordAt(v.facilities.flatMap(f => (f.kind ? [f.kind] : [])), sport).toLowerCase();
-                  const count = v.facilities.length ? pluralize(v.facilities.length, word, word === 'facility' ? 'facilities' : `${word}s`) : '';
-                  return row(vi, { kind: 'venue', venue: v }, (
-                    <span className={styles.optText}>
-                      <span className={styles.optName}>{v.name}</span>
-                      <span className={styles.optSub}>{[v.address, count].filter(Boolean).join(' · ')}</span>
-                    </span>
-                  ));
-                })}
+                {venues.map((v, vi) => row(vi, { kind: 'venue', venue: v }, <ClubVenueText venue={v} sport={sport} />))}
                 {placeRows.length > 0 && <div className={styles.group}>Your places</div>}
                 {placeRows.map((p, pi) => {
                   const n = p.count ?? 0;

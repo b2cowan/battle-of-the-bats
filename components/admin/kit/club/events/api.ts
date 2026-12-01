@@ -11,8 +11,9 @@ import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import type { ClubEvent, ClubEventDraft, EventFieldErrors } from '@/lib/club-events';
 import type { HeldLine } from '@/lib/club-event-field-time';
 import type { EventListing, ListingOptions } from '@/lib/club-event-listing';
+import type { ClubVenueOption } from '@/lib/types';
 
-export type EventVenue = { id: string; name: string; address: string | null };
+export type EventVenue = ClubVenueOption;
 
 /** A venue just added from "＋ Add a venue", put in the Where list in its name order. */
 export const withVenue = (venues: readonly EventVenue[], v: EventVenue): EventVenue[] =>

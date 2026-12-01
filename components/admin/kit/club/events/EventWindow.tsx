@@ -267,7 +267,7 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
   const aria = (f: EventField) => (err(f) ? { 'aria-invalid': true as const, 'aria-describedby': `ev-${f}-err` } : {});
   const typed = JSON.stringify(draft) !== JSON.stringify(BLANK);
   const several = draft.severalDays;
-  const current = event?.venueId ? { id: event.venueId, name: event.location, address: event.locationAddress } : null;
+  const current = event?.venueId ? { id: event.venueId, name: event.location } : null;
 
   const fields = (
     <div className={css.form}>

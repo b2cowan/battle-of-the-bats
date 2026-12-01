@@ -52,12 +52,6 @@
 .holdInput { width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
 .policyText { margin: 0; white-space: pre-wrap; color: var(--text-primary); font-size: var(--type-body); }
 
-/* The Where picker's button wears the field's look (PayeeCombobox's input); the list's second line is the address. */
-.pickerButton { display: flex; align-items: center; width: 100%; text-align: left; cursor: pointer; }
-.pickerValue { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); }
-.pickerPlaceholder { flex: 1; min-width: 0; color: var(--text-tertiary); }
-.pickerSub { display: block; font-size: var(--type-support); color: var(--text-tertiary); font-weight: 400; }
-
 /* One event's card: facts as label and value, the second line quiet under the first. */
 /* Baseline: the label is a step smaller than its value, so top-aligned it rode high on every row. */
 .facts { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-items: baseline; gap: 0.65rem 1rem; margin: 0; }
@@ -121,8 +115,6 @@
   .choiceRow { min-height: var(--tap-min, 44px); }
   .editButton { width: var(--tap-min, 44px); height: var(--tap-min, 44px); }
   .addButton { min-height: var(--tap-min, 44px); }
-  /* The Where list's rows (the shared picker's .option sets no phone floor): a venue with no address and ＋ Add a venue too. */
-  .pickerOption { min-height: var(--tap-min, 44px); }
   .fieldRow { min-height: var(--tap-min, 44px); align-items: center; }
   .listingTick { min-height: var(--tap-min, 44px); }
   /* A card's own door (Edit questions): a full tap on a phone (it drew at 20px; /ux 390, Part 3 Session 3). */

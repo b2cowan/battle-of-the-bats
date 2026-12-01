@@ -11,7 +11,7 @@
 import { surfaceLabel } from './sports.ts';
 import { filterPlaces, placeKey } from './coach-places.ts';
 import { VENUE_FACILITY_SEPARATOR, formatVenueLocation } from './venue-label.ts';
-import type { ClubVenueOption, FacilityType, OrgVenue, RepTeamPlace } from './types';
+import type { ClubVenueOption, FacilityType, RepTeamPlace } from './types';
 
 /** Where a booking is, as the field holds it. `source` says which book the venue came from. */
 export interface WhereValue {
@@ -169,8 +169,15 @@ export function matchClubVenue(
 // Programs whose bookings point at the library directly (house league)
 // ---------------------------------------------------------------------------
 
+/** A library venue as either read hands it over (the tournament's `OrgVenue`, the library page's `LibraryVenue`). */
+type LibrarySource = {
+  id: string; name: string; address?: string | null; isActive?: boolean;
+  /** `facilityType`: the library page's read types it as plain text. */
+  facilities?: readonly { id: string; name: string; displayOrder: number; facilityType: string }[];
+};
+
 /** The org library as the Venue field offers it: active venues, their facilities in the club's order. */
-export function clubVenueOptions(venues: readonly OrgVenue[]): ClubVenueOption[] {
+export function clubVenueOptions(venues: readonly LibrarySource[]): ClubVenueOption[] {
   return venues
     .filter(v => v.isActive !== false)
     .map(v => ({
@@ -178,7 +185,7 @@ export function clubVenueOptions(venues: readonly OrgVenue[]): ClubVenueOption[]
       name: v.name,
       address: v.address ?? null,
       facilities: [...(v.facilities ?? [])].sort((a, b) => a.displayOrder - b.displayOrder)
-        .map(f => ({ id: f.id, name: f.name, kind: f.facilityType })),
+        .map(f => ({ id: f.id, name: f.name, kind: f.facilityType as FacilityType })),
     }));
 }
 

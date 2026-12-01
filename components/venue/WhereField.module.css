@@ -78,6 +78,8 @@
 .optAct { color: var(--home-olive, var(--logic-lime)); font-weight: 650; }
 .optFoot { color: var(--text-secondary); font-size: var(--type-support, 0.8125rem); }
 .sep { height: 1px; margin: 4px 0; background: var(--home-line, var(--border-2)); }
+/* The library-only picker's "nothing matches" row. Two classes, to win over the admin window's `.body p` margin. */
+.list .none { margin: 0; padding: 10px 12px; font-size: var(--type-support, 0.8125rem); color: var(--home-dim, var(--text-tertiary)); }
 
 /* ── The line under the row ── one shape, four inks (amber saves anyway · red can't save · quiet isn't checked). */
 /* `.where .line`, two classes: the admin window's `.body p` rule (KitDialog) sets every paragraph's margin and wins over one. */

@@ -236,10 +236,11 @@ describe('the issuer list ends with "Manage payees…", as the Ledger\'s does (o
 
 describe('Add permit\'s Venue field ends with "＋ Add a venue" (Scheduling end to end S1·2, owner 2026-11-27)', () => {
   const code = readCode('components/admin/kit/club/PermitWindows.tsx');
-  it('a block\'s Venue field is the club event window\'s place picker, active venues offered, an archived one shown as chosen', () => {
+  it('a block\'s Venue field is the library-only Venue box the event window wears, active venues offered, an archived one shown as chosen', () => {
     const fields = functionBody(code, 'PermitFields');
     assert.doesNotMatch(fields, /<select id=\{`\$\{idPrefix\}-b\$\{i\}-venue`\}/, 'the native list is gone');
     assert.match(fields, /<VenuePicker id=\{venueField\} venues=\{activeVenues\}/);
+    assert.match(fields, /activeVenues = useMemo\(\(\) => clubVenueOptions\(venues\)/, 'archived venues are never offered');
     assert.match(fields, /current=\{v && !v\.isActive \? v : null\}/);
     assert.doesNotMatch(fields, /<label className=\{ck\.field\} htmlFor=\{venueField\}/, 'never a label wrapped round the picker');
   });

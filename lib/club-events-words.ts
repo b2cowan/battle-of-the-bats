@@ -121,7 +121,7 @@ export const EVENTS_WORDS = {
     timePlaceholder: 'Choose a time',
     where: 'Where',
     whereHint: 'From your Venue library.',
-    wherePlaceholder: 'Choose a venue',
+    noVenueMatch: 'No venue matches that.',
     addVenue: '＋ Add a venue',
     shownTo: 'Shown to',
     about: 'About it',

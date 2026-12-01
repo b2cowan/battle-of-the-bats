@@ -39,6 +39,7 @@ import MoneySummaryBand, { type MoneyTile } from '@/components/coaches/MoneySumm
 import PayeeCombobox, { type PayeeSelection } from '@/components/accounting/PayeeCombobox';
 import PayeesWindow from './money/PayeesWindow';
 import VenuePicker from './events/VenuePicker';
+import { clubVenueOptions } from '@/lib/where-field';
 import { AddVenueWindow } from './VenueLibraryWindows';
 import { followPayeeChange, type PayeeChange } from '@/lib/expense-payee';
 import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
@@ -290,7 +291,7 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
     set({ blocks: draft.blocks.map(b => (b.key === key ? { ...b, ...patch } : b)) });
   const facilities = useMemo(() => facilitiesOf(venues), [venues]);
   const venueOf = (id: string) => venues.find(v => v.id === id);
-  const activeVenues = useMemo(() => venues.filter(v => v.isActive), [venues]);
+  const activeVenues = useMemo(() => clubVenueOptions(venues), [venues]);
   const multiVenue = new Set(draft.blocks.map(x => x.venueId)).size > 1;
   const lines = useBudgetLines(q, draft.startsOn, money);
   const teams = useTeams(q, draft.heldFor === 'team');
@@ -402,9 +403,9 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
         return (
           <div key={b.key} className={own.block}>
             <div className={own.blockWhere}>
-              {/* The club event window's place picker (S1·2, owner 2026-11-27): each active venue's name over its address; a
-                  venue archived since that the block still holds shows as chosen. Not a <label> around it — a label
-                  forwards every option's press to the field's button. */}
+              {/* The library-only Venue box the event window wears (S1·2, owner 2026-11-27): type to find an active venue; a
+                  venue archived since that the block still holds shows as chosen. Not a <label> around it: a label
+                  would forward a press inside the picker's list to its box. */}
               <div className={ck.field}>
                 <label className={ck.label} htmlFor={venueField}>Venue<span className={repKit.req} aria-hidden>*</span></label>
                 <VenuePicker id={venueField} venues={activeVenues} value={b.venueId}

@@ -193,6 +193,16 @@ describe('one way to say where, on every form (Ask 13)', () => {
       assert.ok(forms.includes(f), `${f} no longer asks where its own way — move it to WEARS_THE_FIELD`);
     }
   });
+  it('the library-only Venue box (a club event, a permit, own time) is the same box and list, never a look of its own', () => {
+    // Owner, 2026-12-01: it had been drawn as a button over a plain list — no search, no heading, no count.
+    const picker = readCode('components/admin/kit/club/events/VenuePicker.tsx');
+    assert.match(picker, /from '@\/components\/venue\/WhereField\.module\.css'/);
+    assert.match(picker, /<ClubVenueText venue=\{v\}/, 'the same row: name over address and count');
+    assert.match(picker, /role="combobox"/);
+    assert.match(picker, /placeholder=\{FIND_A_VENUE\}/);
+    assert.match(picker, /filterPlaces\(venues, query \?\? ''\)/, 'type to find by name or address, the field\'s one rule');
+    assert.doesNotMatch(picker, /slice\(0, 8\)|venueListGroups/, 'with no typed fallback, every matching venue is listed');
+  });
   it('"Location" is retired as a label on the forms that wear the field (one spelling: Venue)', () => {
     for (const f of WEARS_THE_FIELD) assert.doesNotMatch(readCode(f), />\s*Location\s*<\/label>|aria-label="Location"/, f);
   });

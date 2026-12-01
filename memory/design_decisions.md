@@ -7,6 +7,17 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-01 — A FORM THAT NEEDS A LIBRARY VENUE WEARS THE SAME VENUE BOX (owner: "build it now", on the recommendation)
+**Decision:** a club event, a permit's block of time (add and edit) and house league's own time use the one Venue field's
+box and list: type to find by name or address, "Club venues" over bold names with address and facility count. Typed places
+are off (the booking must stand on a library venue), "＋ Add a venue" stays where it was, and the multi-facility tick box
+beside it is unchanged. The New schedule window's dropdown was not part of this.
+**Built so (not separately ruled):** every matching venue is listed (no eight-row cap); leaving the box with unmatched
+words puts the chosen venue back; the list opens on a press, typing or ↓, not on focus.
+**Why:** the 2026-10-08 "one way to say where" rule; the newer picker had been copied from step to step without being
+compared with it, and a needed difference in rules never justified a different look or losing search.
+**Applies to:** `components/admin/kit/club/events/VenuePicker.tsx`, `components/venue/WhereField.tsx`.
+
 ### 2026-11-29 — A CLUB PHOTO'S WINDOW HOLDS ITS ACTS IN THE FOOT (owner, from a screenshot of a taken-down photo: "why is choose it again not in the bottom nav with close?" → the recommendation → "yes, make the change")
 **Decision:** in a photo's own window on the club's Photos tab, Choose it again, Keep it in Photos and Take it down stand
 in the foot. With one act the foot is Close and the act; with two it is the two acts and no Close (the × closes); with

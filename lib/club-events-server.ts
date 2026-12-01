@@ -25,7 +25,8 @@ import { getActiveRepProgramYear } from './db';
 import { orgDayKey } from './timezone';
 import { eventPagePath, isEventSlug, publicEventState } from './club-event-public';
 import { publicClubRefusal } from './public-club-access';
-import type { Organization } from './types';
+import type { ClubVenueOption, FacilityType, Organization } from './types';
+import { clubVenueOptions } from './where-field';
 
 type Row = {
   id: string; name: string; kind: ClubEventKind; starts_on: string; ends_on: string; all_day: boolean;
@@ -172,11 +173,23 @@ export async function deleteClubEvent(orgId: string, id: string): Promise<boolea
   return (data?.length ?? 0) > 0;
 }
 
-/** The club's active venues for the window's Where list (name over address; archived ones are hidden). */
-export async function readEventVenues(orgId: string): Promise<{ id: string; name: string; address: string | null }[]> {
-  const rows = await fetchAll<{ id: string; name: string; address: string | null }>((a, b) => supabaseAdmin.from('org_venues')
-    .select('id, name, address').eq('org_id', orgId).eq('is_active', true).order('name').order('id').range(a, b));
-  return rows.map(r => ({ id: r.id, name: r.name, address: r.address ?? null }));
+/** The club's active venues for the window's Where list (name over address and facility count; archived ones are hidden).
+ *  `venueId`: that one venue alone (the one just added). */
+export async function readEventVenues(orgId: string, venueId?: string): Promise<ClubVenueOption[]> {
+  type VenueRow = {
+    id: string; name: string; address: string | null;
+    org_venue_facilities: { id: string; name: string; facility_type: FacilityType; display_order: number }[] | null;
+  };
+  const rows = await fetchAll<VenueRow>((a, b) => {
+    const q = supabaseAdmin.from('org_venues')
+      .select('id, name, address, org_venue_facilities(id, name, facility_type, display_order)')
+      .eq('org_id', orgId).eq('is_active', true);
+    return (venueId ? q.eq('id', venueId) : q).order('name').order('id').range(a, b);
+  });
+  return clubVenueOptions(rows.map(r => ({
+    id: r.id, name: r.name, address: r.address,
+    facilities: (r.org_venue_facilities ?? []).map(f => ({ id: f.id, name: f.name, facilityType: f.facility_type, displayOrder: f.display_order })),
+  })));
 }
 
 // ── Field time (Part 2, mig 562): the slots an event holds ──────────────────────────────────────────────────────────
