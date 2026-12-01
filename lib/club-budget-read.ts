@@ -5,7 +5,7 @@ import { fetchAll, fetchAllIn } from './supabase-paging';
 import { getBookTotals, getClubOwnedLedgers } from './db';
 import { loadClubLoop, seasonsHoldingPayout, type ClubLoop } from './club-money-reads';
 import { teamCashHeld } from './club-team-cash';
-import { carriedOpening, clubMovement, clubYearSpan, collectedByBook, isClubBook, openingBalance, requestWaitsOnClub, sumMoney } from './club-money-figures';
+import { carriedOpening, clubMovement, clubYearSpan, collectedByBook, isClubBook, openingBalance, requestWaitsOnClub, sumMoney, type LineMoneyBack } from './club-money-figures';
 import {
   buildClubPlan, buildClubReport, buildBoardSummary, withPeriodViews,
   type ClubAllocationFacts, type ClubBook, type ClubBookLineFacts, type ClubPlan, type ClubPlanLineFacts, type ClubPlanWithPeriods,
@@ -127,6 +127,18 @@ export async function loadRequests(orgId: string): Promise<YearRequest[]> {
   }));
 }
 
+/** The money back a line's Allocated takes off (`lineAllocated`): the requests only the club's own schedule steps
+ *  raise (a hand-back's or a send's, mig 328; the database's copy filters the same way, mig 582), filed on a line —
+ *  every line's, or one's. Its status is `lineAllocated`'s to judge. */
+export async function loadLineMoneyBack(orgId: string, lineId?: string): Promise<LineMoneyBack[]> {
+  const rows = await fetchAll<{ budget_line_id: string; status: string; amount: number | string }>((a, b) => {
+    const q = supabaseAdmin.from('rep_team_payment_requests').select('budget_line_id, status, amount')
+      .eq('org_id', orgId).or('club_hand_back_id.not.is.null,club_schedule_send_id.not.is.null');
+    return (lineId ? q.eq('budget_line_id', lineId) : q.not('budget_line_id', 'is', null)).order('id').range(a, b);
+  });
+  return rows.map(r => ({ budgetLineId: r.budget_line_id, status: r.status, amount: Number(r.amount) }));
+}
+
 /**
  * The books the club owns (never a team's), each with its all-time Balance, and the year's OPENING: the year
  * before's stored closing when that year is closed (THE CARRY, Ask 4 — locked), else every book's posted sums
@@ -213,12 +225,13 @@ export async function loadCategoryOrder(orgId: string): Promise<Record<string, n
 export async function loadYear(orgId: string, year: FiscalYear, setting: FiscalSetting) {
   const booksP = loadClubBooks(orgId, year, setting);
   const loopP = loadClubLoop(orgId, null);
-  const [lines, loop, allocations, requests, booksNow, bookLines, pendingLines, categoryOrder] = await Promise.all([
+  const [lines, loop, allocations, requests, booksNow, bookLines, pendingLines, categoryOrder, moneyBack] = await Promise.all([
     loadPlanLines(year), loopP, loopP.then(l => allocationsOf(orgId, l, setting)), loadRequests(orgId), booksP,
     booksP.then(b => loadBookLines(b.books, clubYearSpan(year))), booksP.then(b => loadPendingLines(b.books)), loadCategoryOrder(orgId),
+    loadLineMoneyBack(orgId),
   ]);
   return {
-    lines, loop, allocations, requests, books: booksNow.books, bookLines, pendingLines, categoryOrder,
+    lines, loop, allocations, requests, books: booksNow.books, bookLines, pendingLines, categoryOrder, moneyBack,
     openingBalance: booksNow.opening, openingCarried: booksNow.openingCarried, setting,
   };
 }
@@ -230,12 +243,12 @@ export async function loadYear(orgId: string, year: FiscalYear, setting: FiscalS
 export async function readClubPlan(
   orgId: string, year: FiscalYear, setting: FiscalSetting, today: string = tournamentToday(), scope: PromiseLike<TeamScope> | TeamScope = null,
 ): Promise<ClubPlanWithPeriods & { openingCarried: boolean }> {
-  const [lines, allocations, categoryOrder, books, seen] = await Promise.all([
+  const [lines, allocations, categoryOrder, books, seen, moneyBack] = await Promise.all([
     loadPlanLines(year), loadClubLoop(orgId, null).then(l => allocationsOf(orgId, l, setting)),
-    loadCategoryOrder(orgId), loadClubBooks(orgId, year, setting), scope,
+    loadCategoryOrder(orgId), loadClubBooks(orgId, year, setting), scope, loadLineMoneyBack(orgId),
   ]);
   return {
-    ...withPeriodViews(buildClubPlan({ year, today, lines, allocations, categoryOrder, openingBalance: books.opening, scope: seen }), lines, categoryOrder),
+    ...withPeriodViews(buildClubPlan({ year, today, lines, allocations, moneyBack, categoryOrder, openingBalance: books.opening, scope: seen }), lines, categoryOrder),
     openingCarried: books.openingCarried,
   };
 }
@@ -246,7 +259,7 @@ export async function readClubYear(
 ): Promise<{ plan: ClubPlan; report: ClubReport; rows: Awaited<ReturnType<typeof loadYear>> }> {
   const [rows, seen] = await Promise.all([loadYear(orgId, year, setting), scope]);
   return {
-    plan: buildClubPlan({ year, today, lines: rows.lines, allocations: rows.allocations, categoryOrder: rows.categoryOrder, openingBalance: rows.openingBalance, scope: seen }),
+    plan: buildClubPlan({ year, today, lines: rows.lines, allocations: rows.allocations, moneyBack: rows.moneyBack, categoryOrder: rows.categoryOrder, openingBalance: rows.openingBalance, scope: seen }),
     report: buildClubReport({ year, today, ...rows, scope: seen }),
     rows,
   };

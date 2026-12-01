@@ -48,7 +48,7 @@ import {
   clubActualMovement, closingBalance, countsAsActual, headroom, isClubBook, isPassedOnTax, lineAllocated, netForYear, notAllocated, offPlan,
   otherBooksMovement, owedByTheTeams, planned, spent, sumMoney, teamsCashTotal, teamsWithMoneyLate, teamsWithRequestWaiting,
   waitingOnYou, clubInstallmentDue, requestWaitsOnClub,
-  type ClubBookMovementFacts, type ClubInstallmentFacts, type CountAndAmount, type TeamCashHeld,
+  type ClubBookMovementFacts, type ClubInstallmentFacts, type CountAndAmount, type LineMoneyBack, type TeamCashHeld,
 } from './club-money-figures';
 import { fiscalQuarters, fiscalYearMonths, fiscalYearOf, type FiscalSetting, type FiscalYear } from './club-fiscal-year';
 import { carriedIn, earlierYearLines, type CarriedIn, type EarlierYearLine, type YearBill } from './club-team-needs';
@@ -310,7 +310,8 @@ export interface ClubPlan {
   /** The fiscal year the plan is for (its key, name, span, close, and whether it is locked). */
   year: FiscalYear;
   revenue: {
-    /** The row nobody types: the Allocated column's total read as income, with its allocations. */
+    /** The row nobody types: the year's allocations as billed, read as income. Not the Allocated column's total, which
+     *  takes off credits and money back. */
     fromTheTeams: { planned: number; allocations: PlanAllocationRow[]; periods: ClubPlanPeriod[] };
     categories: PlanCategory[];
     total: number;
@@ -345,6 +346,8 @@ export function buildClubPlan(input: {
   lines: readonly ClubPlanLineFacts[];
   /** Every allocation the club has made (those drawn from the year's cost lines are read). */
   allocations: readonly ClubAllocationFacts[];
+  /** What the club owes teams back, or has paid back, on its lines (comes off each line's Allocated). */
+  moneyBack: readonly LineMoneyBack[];
   categoryOrder: Readonly<Record<string, number>>;
   openingBalance: number;
   scope?: TeamScope;
@@ -358,7 +361,7 @@ export function buildClubPlan(input: {
   const lineRow = (l: ClubPlanLineFacts): PlanLineRow => {
     const isCost = l.direction === 'out';
     const mine = drawnBy.get(l.id) ?? [];
-    const allocated = isCost ? lineAllocated(l.id, mine) : null;
+    const allocated = isCost ? lineAllocated(l.id, mine, input.moneyBack) : null;
     const billed = isCost ? clubBillFigures(mine.flatMap(installmentsOf), today) : null;
     return {
       id: l.id, description: l.description, notes: l.notes,
@@ -974,7 +977,8 @@ export function buildBoardSummary(input: {
     const theirs = requestsBy.get(t.teamId) ?? [];
     return {
       ...t,
-      // Allocated reads billed less credited (Stage 11d — `lineAllocated`'s rule, per team).
+      // A team's Allocated reads billed less credited (Stage 11d). Money the club owes or paid back comes off the
+      // LINE's figure only (`lineAllocated`), never a team's.
       allocated: sumMoney(mine.flatMap(x => [{ amount: x.amount }, { amount: -x.credited }])),
       collected: f.collected,
       outstanding: f.outstanding,

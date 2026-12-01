@@ -345,7 +345,7 @@ const books3b = Object.keys(openingByBook).map(id => ({ id, kind: kindOf[id], na
 const opening3b = Object.values(openingByBook).reduce((a, b) => a + b, 0);
 const order = { 'c-fields': 2, 'c-off': 3, 'c-gear': 4, 'c-events': 6, 'c-admin': 7, 'c-ins': 8, 'c-spon': 10, [TEAM_SUPPORT_WORD_IDS.categoryId]: 11 };
 
-const plan = buildClubPlan({ year: YEAR, today: TODAY, lines: planLines, allocations, categoryOrder: order, openingBalance: opening3b });
+const plan = buildClubPlan({ year: YEAR, today: TODAY, lines: planLines, allocations, moneyBack: [], categoryOrder: order, openingBalance: opening3b });
 // Cash on hand's caption is today's: every pending line on the Club books, whatever its date — last year's
 // uncleared cheque included (it is not in the year's lines).
 const priorPending = [BL({ date: '2025-12-20', amount: 75, type: 'expense', status: 'pending', w: W.umpires })];
@@ -611,7 +611,7 @@ check('3c Months · Cash: this month (February) closes on Cash on hand', rep26.m
 check('3c Cash on hand = every book the club owns, today', rep26.band.cashOnHand, sCash);
 
 // 10c. Quarters from September, named by their months; both views close where the List closes.
-const plan26 = buildClubPlan({ year: Y26, today: TODAY_S, lines: sPlan26, allocations: sAllocations, categoryOrder: order, openingBalance: sOpen26 });
+const plan26 = buildClubPlan({ year: Y26, today: TODAY_S, lines: sPlan26, allocations: sAllocations, moneyBack: [], categoryOrder: order, openingBalance: sOpen26 });
 const sPlannedIn = sPlan26.filter(l => l.direction === 'in').reduce((x, l) => x + Math.round(l.totalAmount * 100), 0) / 100 + plan26.revenue.fromTheTeams.planned;
 const sPlannedOut = sPlan26.filter(l => l.direction === 'out').reduce((x, l) => x + Math.round(l.totalAmount * 100), 0) / 100;
 check('3c the plan closes on the carried opening + revenue − expenses', plan26.closingBalance, (Math.round(sClosing25 * 100) + Math.round(sPlannedIn * 100) - Math.round(sPlannedOut * 100)) / 100);
@@ -676,7 +676,7 @@ const SHORT = { firstMonth: 9, rows: [
 const YS = fiscalYearOf('2027-03-01', SHORT);
 shapeIf3c('short year', YS.months < 12);
 const shortPlan = [PL('X-diamond', W.diamond, 2400, 'out', [['2027-02-15', 1200], ['2027-07-15', 1200]]), PL('X-spon', W.sponsors, 1000, 'in', [['2027-08-31', 1000]])];
-const planS = buildClubPlan({ year: YS, today: '2027-03-01', lines: shortPlan, allocations: [], categoryOrder: order, openingBalance: 5000 });
+const planS = buildClubPlan({ year: YS, today: '2027-03-01', lines: shortPlan, allocations: [], moneyBack: [], categoryOrder: order, openingBalance: 5000 });
 const viewsS = withPeriodViews(planS, shortPlan, order).periodView;
 check('3c short year: eight months', JSON.stringify(fiscalYearMonths(YS)), JSON.stringify(naiveMonths('2027-01-01', 8)));
 check('3c short year: eight dated month columns', viewsS.months.columns.filter(c => !c.unscheduled).length, 8);

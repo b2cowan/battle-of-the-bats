@@ -236,6 +236,22 @@ begin
                       and program_year_id = v_yg and budget_line_id = v_line and description = 'Practice given: Winter dome') then
     raise exception 'COACH GIVES FIXTURE FAIL 4: the request (%)', v_res->'money'; end if;
   if pg_temp.give_fx_net(v_org, v_sched) <> v_net then raise exception 'COACH GIVES FIXTURE FAIL 4: the club''s total moved'; end if;
+  -- mig 582 (R5): the money owed comes off the line, so a paid-up team's give leaves it at its total, not past it
+  if club_line_allocated(v_line) <> (select total_amount from org_budget_lines where id = v_line) then
+    raise exception 'COACH GIVES FIXTURE FAIL 4: the line''s allocated (%)', club_line_allocated(v_line); end if;
+  perform set_config('app.club_money_step', 'on', true);
+  update rep_team_payment_requests set status = 'approved' where club_schedule_send_id = v_send;
+  if club_line_allocated(v_line) <> (select total_amount from org_budget_lines where id = v_line) then
+    raise exception 'COACH GIVES FIXTURE FAIL 4: paid back stopped counting (%)', club_line_allocated(v_line); end if;
+  update rep_team_payment_requests set status = 'pending' where club_schedule_send_id = v_send;
+  if club_line_allocated(v_line) <> (select total_amount + 108 from org_budget_lines where id = v_line) then
+    raise exception 'COACH GIVES FIXTURE FAIL 4: a waiting ask counted (%)', club_line_allocated(v_line); end if;
+  update rep_team_payment_requests set status = 'accepted', club_schedule_send_id = null where club_schedule_send_id = v_send;
+  if club_line_allocated(v_line) <> (select total_amount + 108 from org_budget_lines where id = v_line) then
+    raise exception 'COACH GIVES FIXTURE FAIL 4: a request no schedule step raised counted (%)', club_line_allocated(v_line); end if;
+  update rep_team_payment_requests set club_schedule_send_id = v_send
+   where team_id = v_g and budget_line_id = v_line and status = 'accepted' and club_schedule_send_id is null;
+  perform set_config('app.club_money_step', '', true);
   if coalesce(current_setting('app.club_trade_over_line', true), '') <> '' or coalesce(current_setting('app.club_money_step', true), '') <> '' then
     raise exception 'COACH GIVES FIXTURE FAIL 4: a step setting was left on'; end if;
   v_res := club_allocation_create(v_org, v_user, 'CHECK beyond the line', v_line, 'fixed', jsonb_build_array(jsonb_build_object(

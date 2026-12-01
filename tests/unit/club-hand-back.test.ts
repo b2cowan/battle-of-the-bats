@@ -182,7 +182,7 @@ describe('the team\'s statement (Ask 6): a Credit row of its own, the Billed row
 
 describe('every figure that reads a bill reads billed less credited (Ask 6)', () => {
   it('a line\'s Allocated nets its credits (Not allocated grows by the open time)', () => {
-    assert.equal(lineAllocated('dome', [{ sourceBudgetLineId: 'dome', splits: [{ amount: 2700, credited: 432 }, { amount: 2700, credited: 0 }] }]), 4968);
+    assert.equal(lineAllocated('dome', [{ sourceBudgetLineId: 'dome', splits: [{ amount: 2700, credited: 432 }, { amount: 2700, credited: 0 }] }], []), 4968);
   });
   it('waiting on the club: unanswered or accepted-to-pay; Credited is closed', () => {
     assert.equal(requestWaitsOnClub('pending'), true);

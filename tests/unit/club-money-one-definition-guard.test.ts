@@ -248,4 +248,22 @@ describe('a credit reaches every reader of a bill (Stage 11d)', () => {
     const mig = readCode('supabase/migrations/328_a_hand_back_may_ask_for_money_back.sql');
     assert.match(mig, /create or replace function public\.club_line_allocated[\s\S]*?from rep_allocation_credits c/i);
   });
+  it('Allocated takes off money owed or paid back, in both copies, over the same requests (mig 582)', () => {
+    assert.match(functionBody(readCode('lib/club-money-figures.ts'), 'lineAllocated'), /requestPaysBack\(r\.status\)\) c -= cents\(r\.amount\)/);
+    assert.match(functionBody(readCode('lib/club-money-figures.ts'), 'requestPaysBack'), /status === 'accepted' \|\| status === 'approved'/);
+    const mig = readCode('supabase/migrations/582_money_owed_back_comes_off_a_lines_allocated.sql');
+    assert.match(mig, /r\.status in \('accepted', 'approved'\)/);
+    assert.match(mig, /num_nonnulls\(r\.club_hand_back_id, r\.club_schedule_send_id\) > 0/);
+    assert.match(mig, /from rep_allocation_credits c/);
+    assert.match(mig, /r\.budget_line_id = p_line/);
+    assert.match(mig, /- coalesce\(\(select sum\(r\.amount\)/);
+    assert.match(readCode('lib/club-budget-read.ts'), /club_hand_back_id\.not\.is\.null,club_schedule_send_id\.not\.is\.null/);
+  });
+  it('the money back reaches every reader of the line\'s figure: the plan, the year, and the send\'s room check', () => {
+    const read = readCode('lib/club-budget-read.ts');
+    assert.match(functionBody(read, 'readClubPlan'), /loadLineMoneyBack\(orgId\)[\s\S]*?buildClubPlan\(\{[^}]*\bmoneyBack,/);
+    assert.match(functionBody(read, 'loadYear'), /loadLineMoneyBack\(orgId\)/);
+    assert.match(functionBody(read, 'readClubYear'), /moneyBack: rows\.moneyBack/);
+    assert.match(functionBody(readCode('lib/club-schedule-send.ts'), 'lineAllocatedCents'), /loadLineMoneyBack\(orgId, lineId\)[\s\S]*\}\)\), moneyBack\)\)/);
+  });
 });

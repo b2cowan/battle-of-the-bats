@@ -22,6 +22,7 @@ import { addCalendarDays, isCalendarDate, mondayOfDay, timesInZoneSentence, tour
 import { fiscalYearOf } from './club-fiscal-year';
 import { isClosedYearError, loadFiscalSetting } from './club-fiscal-year-server';
 import { lineAllocated, sumMoney } from './club-money-figures';
+import { loadLineMoneyBack } from './club-budget-read';
 import { previewCredit, schedulePoolInstallments } from './club-money-reads';
 import { HAND_BACK_WORDS, type CreditMove } from './club-hand-back-words';
 import { moneySectionHref } from './coach-money-links';
@@ -356,15 +357,19 @@ async function billBlockers(c: Context, canMoney: boolean, totalCents: number, f
 
 /** What a line has already allocated, in cents — the one definition (`lineAllocated`), over the line's allocations. */
 async function lineAllocatedCents(orgId: string, lineId: string): Promise<number> {
-  // Billed less credited (Stage 11d): a credit hands the time's cost back to the line.
-  const allocs = await fetchAll<{ id: string; rep_allocation_splits: { amount: number | string; rep_allocation_installments: { credited_amount: number | string }[] | null }[] | null }>((a, b) => supabaseAdmin
-    .from('rep_cost_allocations').select('id, rep_allocation_splits ( amount, rep_allocation_installments ( credited_amount ) )').eq('org_id', orgId).eq('source_budget_line_id', lineId).order('id').range(a, b));
+  // Billed less credited (Stage 11d) and less what the club owes or has paid back (Stage 5 R5): either hands the
+  // time's cost back to the line.
+  const [allocs, moneyBack] = await Promise.all([
+    fetchAll<{ id: string; rep_allocation_splits: { amount: number | string; rep_allocation_installments: { credited_amount: number | string }[] | null }[] | null }>((a, b) => supabaseAdmin
+      .from('rep_cost_allocations').select('id, rep_allocation_splits ( amount, rep_allocation_installments ( credited_amount ) )').eq('org_id', orgId).eq('source_budget_line_id', lineId).order('id').range(a, b)),
+    loadLineMoneyBack(orgId, lineId),
+  ]);
   return toCents(lineAllocated(lineId, allocs.map(a => ({
     sourceBudgetLineId: lineId,
     splits: (a.rep_allocation_splits ?? []).map(s => ({
       amount: Number(s.amount), credited: sumMoney((s.rep_allocation_installments ?? []).map(i => ({ amount: Number(i.credited_amount) }))),
     })),
-  }))));
+  })), moneyBack));
 }
 
 // ── Send the changes: the difference between the slots and the practices the teams were sent ──────

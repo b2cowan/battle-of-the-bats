@@ -2827,8 +2827,43 @@ refused even ones. This replaces "each switch works on its own" (Ask 8 A's two s
 **Walk §606 PASSED 2026-12-01, 50 of 50** (owner paste-back, no notes; detail in the Owner QA Ledger).
 
 **⚖ R5 RULED 2026-12-01 (owner: "A"):** the budget line's own "allocated" figure drops by what the club owes back
-(not B, where the figure stays and only Send the changes allows for it). **Not built; no go to build yet.** What the
-build touches is under "R5 (first ruling 2)" above.
+(not B, where the figure stays and only Send the changes allows for it). What the build touches is under "R5 (first
+ruling 2)" above.
+
+**R5 BUILT 2026-12-01** (owner: "build the budget line fix now"), reviewed and committed the same day ("yes, run
+/review then commit").
+- **Rule:** a line's Allocated = shares less credits less the requests a hand-back or a send raised (a trade or give is a
+  send), filed on the line, `accepted` or `approved`. Paid counts too, or recording the payment would put the line back
+  over. Not counted: `pending`, `credited` (the credits say it), `denied`, `reversed`, unlinked.
+- **Two copies:** `lineAllocated` (with `loadLineMoneyBack`) and `club_line_allocated` (mig 582, on dev). Every reader of
+  the line's figure follows: Budget, its export, the line's window, Budget vs. Actual, Bill from, New allocation, the
+  schedule's bill warning, the send blockers, and the database's three room checks. The trade's way past a full line stays
+  (its bill is written before its credit and request).
+- **Unchanged:** Allocations, From the teams and Collected (as billed); the Teams tab (billed less credits).
+- **Help:** the club scheduler's note and FAQ about a line billed over its total replaced; the Budget article.
+- **Checks:** unit suite 20,809 of 20,823 (6 skipped; the 8 failures are in club events, payouts, team move, page layout,
+  budget words and a seed script); typecheck clean; both SQL fixtures on dev (gives 16/16 with a new line assertion,
+  trades 8/8); both club money checks; the walk club's dome line reads 24,300 on screen and in the database. No browser
+  walk, no layout check.
+- **With the owner:** the line window lists each allocation as billed, so the list can add to more than Allocated (the
+  walk club's dome line: 27,108 against 24,300; credits already did this). A quiet line saying why is not drawn.
+
+**`/review` (2026-12-01, high-risk; lenses: money, database and security, knock-on effects, words and tests). No
+fault found in the new rule's arithmetic on the normal paths; both copies agree.** Fixed before the commit: the wiring
+into the plan, the year and the send's room check is now pinned; the SQL fixture proves paid counts and a waiting or
+unlinked request does not (16/16 on dev); three stale comments, the data dictionary, the manual-step note and one
+too-narrow help sentence.
+
+| # | Sev | Finding | State |
+|---|---|---|---|
+| F1 | High | A Send the changes loss has no cap (`club_schedule_apply_changes`, mig 553; every other money-back writer asks `club_hand_back_room`). Time added while **Bill the corrections** was off still joins the baseline, so taking it away later owes the team money it was never billed. Older money fault (on any release carrying 11d); 582 now also takes it off the line, so a line can read below what is billed, even below zero, and be billed past its total. Confirmed by reading; not reproduced. | **Owner call 1** |
+| F2 | Medium | NEW with 582: a hand-back accept or send loss where nothing is left to credit raises a request on a CLOSED year's line, and that year's Allocated now drops after the close. Applying 582 also restates a closed line already carrying one. Trades refuse a closed year. | **Owner call 2** |
+| F3 | Low | `club_budget_line_join` (318) does not re-point `club_schedules.bill_line_id`, so after a first-month join a schedule bills off-plan and its money back lowers no line. Older. | Recorded |
+| F4 | Low | One send with a gain and a loss on a full line is still refused: the blockers and the step bill before settling the loss. Older. | Recorded |
+| F5 | Low | A closed year's line with money still owed reads "the club paid it". | With call 2 |
+| F6 | Low | The Budget's expense band reads "None of it allocated to teams yet" when every allocation is netted to zero. | Recorded |
+| F7 | Advisory | "{line} has $X billed to teams" (first-month split refusal) now quotes Allocated, not what was billed. | Recorded |
+| F8 | Advisory | The atomicity check's mutation list stops at mig 331 (it mutates 318's `club_allocation_create`, not 574's); the arithmetic check passes no money back. Checks left unchanged. | Recorded |
 
 ### Stage 6 — The Close
 - [ ] `/simplify`, `/review`, `/docs` (the scheduler and coach help articles), one `/marketing` pass per stage for the

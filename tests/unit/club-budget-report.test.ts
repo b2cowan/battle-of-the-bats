@@ -186,17 +186,34 @@ describe('the plan: Allocated, Not allocated, From the teams (C11, Ask 4b)', () 
   const a1 = allocation('a1', { shares: [6075, 6075], paid: [true, true] });
   const a2 = allocation('a2', { shares: [925, 925] });
   it('a line carries any number of allocations; Allocated is every one\'s shares added up', () => {
-    assert.equal(lineAllocated('line-diamond', [a1, a2].map(a => ({ sourceBudgetLineId: a.sourceBudgetLineId, splits: a.splits }))), 14000);
-    const plan = buildClubPlan({ year: YEAR, today: TODAY, lines, allocations: [a1, a2], categoryOrder: {}, openingBalance: 0 });
+    assert.equal(lineAllocated('line-diamond', [a1, a2].map(a => ({ sourceBudgetLineId: a.sourceBudgetLineId, splits: a.splits })), []), 14000);
+    const plan = buildClubPlan({ year: YEAR, today: TODAY, lines, allocations: [a1, a2], moneyBack: [], categoryOrder: {}, openingBalance: 0 });
     const row = plan.expenses.categories[0].lines[0];
     assert.deepEqual([row.allocated, row.notAllocated, row.collected, row.allocations.length], [14000, 0, 12150, 2]);
+  });
+  it('money the club owes back, or has paid back, comes off the line it is filed on (Stage 5 R5, owner 2026-12-01)', () => {
+    // A paid-up team gives $150 of time away: the taker's new bill goes on the line, the giver is owed it.
+    const take = allocation('take', { shares: [150] });
+    const back = (status: string, budgetLineId = 'line-diamond') => ({ budgetLineId, status, amount: 150 });
+    const read = (moneyBack: ReturnType<typeof back>[]) => {
+      const plan = buildClubPlan({ year: YEAR, today: TODAY, lines, allocations: [a1, take], moneyBack, categoryOrder: {}, openingBalance: 0 });
+      const row = plan.expenses.categories[0].lines[0];
+      return [row.allocated, row.notAllocated, plan.expenses.allocated, plan.revenue.fromTheTeams.planned];
+    };
+    assert.deepEqual(read([]), [12300, 1700, 12300, 12300]);
+    // Owed and paid read alike, so recording the payment moves nothing. From the teams stays as billed.
+    assert.deepEqual(read([back('accepted')]), [12150, 1850, 12150, 12300]);
+    assert.deepEqual(read([back('approved')]), [12150, 1850, 12150, 12300]);
+    // An unanswered ask, one a credit settled whole, a declined or reversed one, and another line's: not taken off.
+    for (const s of ['pending', 'credited', 'denied', 'reversed']) assert.deepEqual(read([back(s)]), read([]), s);
+    assert.deepEqual(read([back('accepted', 'line-other')]), read([]));
   });
   it('Not allocated is Planned − Allocated, never below zero (a line billed above its total before the floor reads $0)', () => {
     assert.equal(notAllocated(14000, 12150), 1850);
     assert.equal(notAllocated(6000, 6750), 0);
   });
   it('From the teams is never stored: it is the year\'s allocations, dated by their installments, and a money-in line bills nobody', () => {
-    const plan = buildClubPlan({ year: YEAR, today: TODAY, lines, allocations: [a1], categoryOrder: {}, openingBalance: 21762 });
+    const plan = buildClubPlan({ year: YEAR, today: TODAY, lines, allocations: [a1], moneyBack: [], categoryOrder: {}, openingBalance: 21762 });
     assert.equal(plan.revenue.fromTheTeams.planned, 12150);
     assert.deepEqual(plan.revenue.fromTheTeams.periods.map(p => p.date), ['2026-05-15', '2026-05-15']);
     const sponsor = plan.revenue.categories[0].lines[0];
@@ -205,7 +222,7 @@ describe('the plan: Allocated, Not allocated, From the teams (C11, Ask 4b)', () 
     assert.equal(plan.closingBalance, 21762 + 17150 - 14000, 'the plan closes on opening + net');
   });
   it('By period: the coach\'s own period view fed the plan; From the teams lands on its due months', () => {
-    const plan = buildClubPlan({ year: YEAR, today: TODAY, lines, allocations: [a1], categoryOrder: {}, openingBalance: 0 });
+    const plan = buildClubPlan({ year: YEAR, today: TODAY, lines, allocations: [a1], moneyBack: [], categoryOrder: {}, openingBalance: 0 });
     const { months, quarters } = withPeriodViews(plan, lines, {}).periodView;
     // The year's twelve months, always — the club's plan opens on its first day whatever is dated.
     assert.deepEqual(months.columns.filter(c => !c.unscheduled).map(c => c.key)[0], '2026-01');
@@ -227,7 +244,7 @@ describe('a team outside the reader\'s groups is counted, never named (B11, as 3
   const a1 = allocation('a1', { shares: [600, 600] });
   const scope = new Set(['team-0']);
   it('the plan: an allocation names only the reader\'s teams and counts the rest; its figures stay the club\'s', () => {
-    const plan = buildClubPlan({ year: YEAR, today: TODAY, lines, allocations: [a1], categoryOrder: {}, openingBalance: 0, scope });
+    const plan = buildClubPlan({ year: YEAR, today: TODAY, lines, allocations: [a1], moneyBack: [], categoryOrder: {}, openingBalance: 0, scope });
     const row = plan.expenses.categories[0].lines[0];
     assert.deepEqual([row.allocations[0].teamNames, row.allocations[0].otherTeams, row.allocated], [['Team 0'], 1, 1200]);
   });
