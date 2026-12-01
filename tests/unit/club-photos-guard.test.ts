@@ -830,8 +830,15 @@ describe('the fixes ruled on walks §601 and §602 (2026-11-30)', () => {
     assert.equal(w.offReplaced('Nov 30', w.whyReplaced(true)),
       'Off the site since Nov 30: it was replaced by another banner photo. It comes back only if you choose it again.');
     assert.doesNotMatch(w.offReplaced('Nov 30', w.whyReplaced(true)), /social media/);
-    // One a parent asked about keeps the told sentence.
-    assert.match(readCode(WINDOWS), /\(detail\.told \? W\.offSinceTold : W\.offReplaced\)\(day\(s\.since\), W\.whyReplaced\(s\.place === 'banner'\)\)/);
+    // One a parent asked about keeps the told sentence; one a player in it has since said No to gets the social line back.
+    assert.match(readCode(WINDOWS),
+      /\(detail\.told \? W\.offSinceTold : detail\.replacedSaidNo \? W\.offSince : W\.offReplaced\)\(day\(s\.since\), W\.whyReplaced\(s\.place === 'banner'\)\)/);
+    assert.equal(w.offSince('Nov 30', w.whyReplaced(false)),
+      'Off the site since Nov 30: it was replaced by another team photo. It comes back only if you choose it again. If you posted it on your own social media pages, that post is yours to take down.');
+    // Asked of every replaced team photo, a past season's included, without listing anyone it wasn't already listing.
+    const detail = functionBody(club(), 'clubPhotoDetail');
+    assert.match(detail, /const replaced = status\.kind === 'off_replaced' && !!photo\.team_id;\s+const read = asked \|\| replaced \? await holdsOf\(orgId, photo\) : null;\s+const held = asked \? read : null;/);
+    assert.match(detail, /const replacedSaidNo = replaced && !!read\?\.holds\.some\(h => h\.why === 'said_no'\);/);
     // Our console still reads it as the club's own take-down.
     assert.match(readCode('lib/club-photos-staff.ts'), /pl\.taken_down_source === 'club' \|\| pl\.taken_down_source === 'replaced' \? 'club_took_down'/);
   });

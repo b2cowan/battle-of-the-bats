@@ -470,6 +470,8 @@ export interface ClubPhotoDetail {
   nobody: boolean;
   /** Our staff told the club a parent asked for it to come down (and haven't put it back): it can't go back by the club's hand. */
   told: boolean;
+  /** A replaced team photo someone still counted in it says No to: the social media line comes back (2026-11-30). */
+  replacedSaidNo: boolean;
   /** A coach sent it (the club's own upload has no sender on a team's staff). */
   fromCoach: boolean;
   /** What the window offers (the server checks each again). `place`: a kept team photo never yet on a page goes on its team's
@@ -576,8 +578,12 @@ export async function clubPhotoDetail(orgId: string, photoId: string): Promise<C
   const current = chooseAgain || place ? await onAPageNow(orgId, photo) : false;
   // A held photo's window names who holds it; one that can go (back) on the site says it waits while anyone in it isn't Yes.
   const asked = !!photo.team_id && (status.kind === 'held' || (current && (chooseAgain || place)));
-  const held = asked ? await holdsOf(orgId, photo) : null;
+  // A replaced photo is read too, for one thing: has someone counted in it said No since? Past season or not, listed or not.
+  const replaced = status.kind === 'off_replaced' && !!photo.team_id;
+  const read = asked || replaced ? await holdsOf(orgId, photo) : null;
+  const held = asked ? read : null;
   const holds = held?.holds ?? [];
+  const replacedSaidNo = replaced && !!read?.holds.some(h => h.why === 'said_no');
   const nobody = held?.counted === 0;
   const offered = current && !nobody; // a page can draw it, and someone is counted
   // The untick after the pick (4c): offered where the window lists who holds it back, never on a photo our staff told the
@@ -589,7 +595,7 @@ export async function clubPhotoDetail(orgId: string, photoId: string): Promise<C
     id: photo.id, teamId: photo.team_id, team: photo.team_id ? teams.get(photo.team_id) ?? null : null,
     kind: photoEventKind(photo), label: photo.event_label ?? '',
     on: photo.event_on, photoLabel: photo.label, sender: photo.sent_by_user_id ? who[photo.sent_by_user_id] ?? null : null,
-    sentOn: orgDayKey(photo.created_at), width: photo.width, height: photo.height, clears: clearsOn(photo.clear_after), status, holds, nobody, told,
+    sentOn: orgDayKey(photo.created_at), width: photo.width, height: photo.height, clears: clearsOn(photo.clear_after), status, holds, nobody, told, replacedSaidNo,
     fromCoach: !!photo.sent_by_staff_membership_id,
     can: {
       place: place && offered,

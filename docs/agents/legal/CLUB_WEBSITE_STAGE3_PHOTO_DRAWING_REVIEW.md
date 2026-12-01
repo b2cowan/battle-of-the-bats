@@ -325,3 +325,7 @@ moves).
 - **The 90-day date:** now matches §9 ("deleted 90 days after that no") for a placed photo that isn't showing; a photo already
   off its page keeps its 12 months, as §9 says.
 - **Change blanks the parent's name, email and date:** stops one parent's details being recorded against another child.
+  (As built after /review: they clear when a different player is picked.)
+- **Ruled the same day** (owner: "yes add the line back"): a replaced team photo carries the social media sentence once a
+  player counted in it says No. It is the sentence the other off-the-site lines already use, shown only to the people §5
+  lets see answers, naming nobody. No policy change.

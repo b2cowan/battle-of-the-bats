@@ -564,7 +564,8 @@ Delegate the broad reading; open the lines a conclusion turns on yourself.
 
 > **2026-11-30: built, committed (`de424f71a`, `2c4eeea12`) and its walk published** (plan Progress, "Item 4h built" and "Item
 > 4h's walk published"): mig 576 on dev; walk Owner QA Ledger §602 (`setup.cjs --4h`, after §601), passed 32 of 32 on
-> 2026-11-30, both calls ruled A; their fixes built the same day (plan Progress, "The §601 and §602 fixes built").
+> 2026-11-30, both calls ruled A; their fixes built the same day (plan Progress, "The §601 and §602 fixes built");
+> their walk is Owner QA Ledger §605 (`setup.cjs --fixes`).
 
 ## Session 3F schedule — the clear-out runs every night (shared automation: only on the owner's word in THAT session)
 

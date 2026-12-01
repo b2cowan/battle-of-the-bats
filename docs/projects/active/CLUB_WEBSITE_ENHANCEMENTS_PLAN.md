@@ -2547,6 +2547,12 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   older than this change, not fixed:** the written-No window's Change works while the record is saving; a refused placing's
   line can stay after a refused or already-done untick; "It comes back only if you choose it again" shows where Choose it
   again isn't offered (a past season, everyone unticked).
+- 2026-11-30 — **The social media line returns after a No, and walk §605 published**
+  (https://claude.ai/artifact/WQrP3gy6c9WzPTdBtcYKcx; owner: "yes add the line back, then write the short walk"). A replaced **team**
+  photo carries the social media sentence again once a player counted in it says No, a past season's included; nobody is
+  listed who wasn't already. Walks A–D, 31 steps, no calls; the Marten Lake setup gained `--fixes`. Rehearsed on dev,
+  screens read on the server, steps checked against the code by a second reader. Photo and policy tests 271/271, typecheck
+  clean. /legal §18 addendum: no change to the policy. **Owed:** the walk's pass.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

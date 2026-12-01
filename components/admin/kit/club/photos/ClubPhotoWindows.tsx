@@ -338,7 +338,7 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
             )}
             {s.kind === 'off_replaced' && (
               <Callout tone="warn">
-                {(detail.told ? W.offSinceTold : W.offReplaced)(day(s.since), W.whyReplaced(s.place === 'banner'))}
+                {(detail.told ? W.offSinceTold : detail.replacedSaidNo ? W.offSince : W.offReplaced)(day(s.since), W.whyReplaced(s.place === 'banner'))}
                 <span className={css.calloutSmall}>{W.clears(dayWithYear(detail.clears))}</span>
               </Callout>
             )}

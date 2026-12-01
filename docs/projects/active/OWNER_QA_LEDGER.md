@@ -29484,3 +29484,18 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** the release of unpaid spots and its email (the background job, a day or more later: the fixture proves it); card and bank payment (Session 3); refunds, the cancel window, a moved date, Ask to withdraw and the receipt (Session 4); the policy versions and opening (Session 5); a phone-width layout check of every screen (walk D’s last step reads the phone).
 <!-- /§603 -->
+
+## §605 · Club website · Stage 3 · The photo fixes from walks §601 and §602 — **a replaced team photo or banner says it was replaced, with no social media line until a player counted in it says No; the written-No window keeps typing with its player and dates a photo truthfully, year included; a refused placing’s red line goes after an untick; the coach’s call-up Remove question is corrected; behind the photo switch, off on production**
+<!-- §605 -->
+**Walk published 2026-11-30.** [Interactive walk](https://claude.ai/artifact/WQrP3gy6c9WzPTdBtcYKcx) (walks A–D, 31 steps; no owner calls) · [repository HTML](CLUB_WEBSITE_STAGE3_FIXES_WALK.html). Fixes `92206186b` (migration 579, on dev); the social media line was ruled and built with this walk.
+
+**Where:** this computer, `http://localhost:3000` (dev data; `CLUB_PHOTOS_ENABLED=true` in `.env.local`). **Sign in** (`UATPassword2026!`): `marten-owner@photo-walk.example.test` (walks A–C), `marten-coach@photo-walk.example.test` (Robin Hale, U19 head coach; walk D, a private window).
+
+**Data:** `node .probe/club-photos-3f/setup.cjs --fixes` (ran 2026-11-30; it replaces §602’s state on the Marten Lake club). By hand in the setup, and said in the walk: the U13 team photo and the banner replaced with newer ones; Lena Fox called up on U11, counted in U11’s page photo, then removed; Max Silva a U19 call-up, Robin Hale the U19 head coach.
+
+**Checked before publishing:** the walk’s writes were played on dev through the product’s own functions (`.probe/club-photos-3f/rehearse-fixes.cjs`, reset afterwards), the screens were read on the running server as the owner and the coach (`smoke-fixes.mjs`, reads only), and a second reader checked all 31 steps against the code (the banner rows’ titles carry a date; fixed). Nothing was walked in a browser.
+
+**Walks:** A a replaced team photo and banner, then the social media line after a No (9) · B the written-No window: the year, typing kept or cleared, the 90-day date and the photo showing it (13) · C the red line goes after an untick (5) · D the coach’s Remove question (4).
+
+**Left out:** a replaced photo a parent asked FieldLogicHQ about (tests); a replaced photo from a closed season; the phone’s Back in the written-No window (a guard test); the nightly deletion; phone width. The rendered layout check ran on the coach’s call-ups screen only.
+<!-- /§605 -->
