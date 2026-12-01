@@ -762,10 +762,16 @@ export const GIVE_WORDS = {
   monthName: (fromTeam: string) => `Offer: ${fromTeam}`,
   rowFrom: (fromTeam: string) => `From ${fromTeam}`,
   cellTitle: (fromTeam: string, place: string) => `Practice offer from ${fromTeam}${place ? `, ${place}` : ''}`,
-  pageTitle: (fromTeam: string) => `${possessive(fromTeam)} practice`,
-  callout: (fromTeam: string, weekly: boolean) => (weekly ? `${fromTeam} offers you these practices.` : `${fromTeam} offers you this practice.`),
-  calloutSub: (o: { offeredAt: string; offeredBy: string | null; lapsesAt: string }) =>
-    endSentence(`Offered on ${onDay(o.offeredAt)}${o.offeredBy ? ` by ${o.offeredBy}` : ''}. It ends on ${tradeDay(o.lapsesAt)}, ${tradeClock(o.lapsesAt)} if it isn’t answered`),
+  /** The offer window's title, and the notice's (one sentence in both places). */
+  offersYou: (fromTeam: string, several: boolean) => `${fromTeam} offers you ${several ? 'practices' : 'a practice'}`,
+  /** Under the note: who sent it (the team where no person is named) and when. */
+  noteBy: (o: { fromTeam: string; offeredAt: string; offeredBy: string | null }) => `${o.offeredBy ?? o.fromTeam}, ${onDay(o.offeredAt)}`,
+  /** The same, with no note to sit under. */
+  offeredLine: (o: { offeredAt: string; offeredBy: string | null }) =>
+    endSentence(`Offered${o.offeredBy ? ` by ${o.offeredBy}` : ''} on ${onDay(o.offeredAt)}`),
+  whenLabel: 'When',
+  answerBy: FACT_LABELS.answerBy,
+  answerByTime: (lapsesAt: string) => `${tradeDay(lapsesAt)}, ${tradeClock(lapsesAt)}`,
   weeks: (days: readonly string[]) => `${pluralize(days.length, 'week')}, ${dayRange(days)}`,
   take: (weekly = false) => (weekly ? 'Take the practices' : 'Take the practice'),
   takeTitle: (weekly = false) => (weekly ? 'Take these practices?' : 'Take this practice?'),
@@ -791,7 +797,7 @@ export const GIVE_WORDS = {
 export const GIVE_NOTICES = {
   /** To the taking team's coaches who may answer it (Needs attention). The push names teams and the day only. */
   offered: (p: { offeringTeam: string; scheduleName: string; first: TradeTime; days: readonly string[]; offeredBy: string | null; lapsesAt: string; weekly: boolean }): NoticeWords => ({
-    title: `${p.offeringTeam} offers you ${p.weekly && p.days.length > 1 ? 'practices' : 'a practice'}`,
+    title: GIVE_WORDS.offersYou(p.offeringTeam, p.weekly && p.days.length > 1),
     body: endSentence(`${p.scheduleName}: ${p.weekly && p.days.length > 1 ? `${tradeWeekdays(p.first.startsAt)} at ${tradeClock(p.first.startsAt)}, ${dayRange(p.days)}` : `${tradeDay(p.first.startsAt)}, ${tradeClock(p.first.startsAt)}`}`),
     facts: noticeFacts([
       factRow(FACT_LABELS.from, p.offeringTeam, { detail: p.offeredBy }),

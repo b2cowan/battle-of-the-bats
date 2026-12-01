@@ -7,8 +7,10 @@
  *   GiveWindow          — "Give it to which team?" (only teams that could take it, names only), then "Give {team} this
  *                         practice?": this practice only / every week, "Your bill" (the reader's own, money access only),
  *                         the note, Send the offer. When either choice moves money it starts on "This practice only".
- *   PracticeOfferWindow — the taker's offer, opened from its dashed row or the notice: the giving team's practice, the note,
- *                         "Your bill", when it ends, Decline · Take the practice; each asked once more.
+ *   PracticeOfferWindow — the taker's offer, opened from its dashed row or the notice: titled "{team} offers you a
+ *                         practice", who sent it over any note, ONE facts list (When, Field, Schedule, Your bill, Answer
+ *                         by), and Decline · Take the practice in the foot; each asked once more. No card and no Cancel
+ *                         (owner 2026-12-01, over drawing tab 4's callout).
  */
 import { useEffect, useState } from 'react';
 import QuestionShell, { QuestionCancel, QuestionReason } from './QuestionShell';
@@ -16,8 +18,7 @@ import LoadingState from '@/components/shared/LoadingState';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import own from './ClubSlot.module.css';
 import t from './ClubTrade.module.css';
-import { BillFacts, CadenceChoices, OfferNote } from './ClubTradeParts';
-import { TradePill } from './ClubTradePill';
+import { BillFacts, BillRow, CadenceChoices, OfferNote } from './ClubTradeParts';
 import { startingCadence } from '@/lib/club-schedule-trade-pick';
 import {
   BILL_WORDS, GIVE_WORDS as G, TRADE_WORDS as W, tradeDay, tradeWhen, tradeWeekdays, tradeRange,
@@ -240,33 +241,41 @@ export function PracticeOfferWindow({ orgSlug, teamId, tradeId, onClose, onDone 
     );
   }
 
-  const title = view ? G.pageTitle(view.fromTeam) : G.offerPill;
+  const title = view ? G.offersYou(view.fromTeam, view.weekly) : G.offerPill;
   return (
+    // Two acts in the foot and no Cancel (the × closes); no foot while there is nothing to answer.
     <QuestionShell open onClose={() => onClose(refused)} ariaLabel={title} title={title} busy={busy} wide levelKey="practice-offer"
-      footer={<QuestionCancel className={styles.btnGhost}>{W.cancel}</QuestionCancel>}>
+      footer={view ? (
+        <>
+          <button type="button" className={styles.btnSecondary} onClick={() => setAsk('decline')}>{W.decline}</button>
+          <button type="button" className={styles.btnPrimary} onClick={() => setAsk('accept')}>{G.take(view.weekly)}</button>
+        </>
+      ) : undefined}>
       <div className={`${styles.formBody} ${own.questionBody}`}>
         {!view && !error && <LoadingState inline label={G.loading} />}
+        {/* No plan or attendance doors — it isn't theirs yet. */}
         {view && (
           <>
-            <p className={t.offerWhen}><TradePill side="asked" give /> <span>{when}</span></p>
-            {/* The offer callout trades already use (tab 4): no plan or attendance doors — it isn't theirs yet. */}
-            <div className={t.callout} role="note">
-              <p className={t.calloutLine}><b>{G.callout(view.fromTeam, view.weekly)}</b></p>
-              {view.note && <p className={t.quote}>{view.note}</p>}
-              {billShown && <BillFacts bill={billShown} />}
-              {unbilled && <p className={t.calloutSub}>{unbilled}</p>}
-              <p className={t.calloutSub}>{G.calloutSub(view)}</p>
-              <div className={t.calloutActions}>
-                <button type="button" className={styles.btnSecondary} onClick={() => setAsk('decline')}>{W.decline}</button>
-                <button type="button" className={styles.btnPrimary} onClick={() => setAsk('accept')}>{G.take(view.weekly)}</button>
+            {view.note ? (
+              <div className={t.fromNote}>
+                <p>“{view.note}”</p>
+                <p className={t.fromNoteBy}>{G.noteBy(view)}</p>
               </div>
+            ) : <p className={t.offeredBy}>{G.offeredLine(view)}</p>}
+            <div>
+              <dl className={t.facts}>
+                <dt>{G.whenLabel}</dt>
+                <dd>{when}{view.weekly && <small>{G.weeks(view.days)}</small>}</dd>
+                <dt>{W.colField}</dt>
+                <dd>{view.first.place}</dd>
+                <dt>{W.schedule}</dt>
+                <dd>{view.scheduleName}</dd>
+                {billShown && <BillRow bill={billShown} />}
+                <dt>{G.answerBy}</dt>
+                <dd>{G.answerByTime(view.lapsesAt)}</dd>
+              </dl>
+              {unbilled && <p className={own.what}>{unbilled}</p>}
             </div>
-            <dl className={t.facts}>
-              <dt>{W.colField}</dt>
-              <dd>{view.first.place}{view.weekly && <small>{G.weeks(view.days)}</small>}</dd>
-              <dt>{W.schedule}</dt>
-              <dd>{view.scheduleName}</dd>
-            </dl>
           </>
         )}
         <QuestionReason className={styles.errorText}>{error}</QuestionReason>

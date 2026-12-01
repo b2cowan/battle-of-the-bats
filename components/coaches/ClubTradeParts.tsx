@@ -33,15 +33,20 @@ import { keepDatesTogether } from '@/lib/utils';
 const tradeUrl = (orgSlug: string, teamId: string, eventId: string) => `/api/coaches/${orgSlug}/teams/${teamId}/events/${eventId}/trade`;
 
 /** "Your bill" (Stage 5, drawing tab 3): what an offer does to the reader's own bill — only ever passed for someone with the
- *  team's money access. */
-export function BillFacts({ bill }: { bill: TradeBillLine }) {
+ *  team's money access. One row of a facts list the window already has. */
+export function BillRow({ bill }: { bill: TradeBillLine }) {
   const detail = BILL_WORDS.detail(bill);
   return (
-    <dl className={t.facts}>
+    <>
       <dt>{BILL_WORDS.label}</dt>
       <dd>{BILL_WORDS.head(bill)}{detail && <small>{detail}</small>}</dd>
-    </dl>
+    </>
   );
+}
+
+/** The same row as a list of its own, where no other facts sit with it. */
+export function BillFacts({ bill }: { bill: TradeBillLine }) {
+  return <dl className={t.facts}><BillRow bill={bill} /></dl>;
 }
 
 /** "This practice only" or "Every week", with the weeks the weekly choice leaves out — the trade's offer and the give's. */

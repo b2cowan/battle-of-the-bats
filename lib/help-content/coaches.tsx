@@ -7269,7 +7269,7 @@ const coachesHelp: HelpPageContent = {
           content: (
             <>
               <p>A practice another team wants to give you shows on its day as a dashed row marked <strong>Practice offer</strong>, in the list, week and month views (a month on a computer reads <em>Offer: (team)</em>). Every week of a weekly offer shows. It isn&rsquo;t yours yet, so your families don&rsquo;t see it and nothing counts it.</p>
-              <p>Select the row, or the notice under <strong>Needs attention</strong>. The window shows the day, time, field and any note, <strong>Your bill</strong> where money moves, and when the offer ends.</p>
+              <p>Select the row, or the notice under <strong>Needs attention</strong>. The window is titled <em>(team) offers you a practice</em>. It shows who sent it and any note, then <strong>When</strong>, <strong>Field</strong>, <strong>Schedule</strong>, <strong>Your bill</strong> where money moves, and <strong>Answer by</strong>, the time the offer ends. Answer with the two buttons at the bottom, or close the window to leave the offer waiting.</p>
               <HelpDefs>
                 <HelpDef term="Take the practice">Asks once more, then adds the practice to your schedule. A weekly offer reads <strong>Take the practices</strong>.</HelpDef>
                 <HelpDef term="Decline">Asks once more, tells the other team, and changes nothing.</HelpDef>

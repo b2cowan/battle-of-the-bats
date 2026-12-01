@@ -24,6 +24,17 @@ words puts the chosen venue back; the list opens on a press, typing or ↓, not 
 compared with it, and a needed difference in rules never justified a different look or losing search.
 **Applies to:** `components/admin/kit/club/events/VenuePicker.tsx`, `components/venue/WhereField.tsx`.
 
+### 2026-12-01 — THE PRACTICE OFFER WINDOW IS ONE LIST OF FACTS WITH ITS TWO ACTS IN THE FOOT (owner, from a screenshot → the recommendation → "build it")
+**Decision:** the window a coach answers a given practice in is titled "{team} offers you a practice" (the notice's own
+words). The note comes first under a left rule with who sent it and the day (with no note, one quiet line says both).
+Then one facts list: When, Field, Schedule, Your bill, Answer by. Decline and Take the practice stand in the foot, no
+Cancel (the × closes). No card, no amber edge, no pill. A facts label sits on its value's first line, on every trade and
+give window. The trade offer keeps its card on the practice page, with room between its note and "Your bill".
+**Why:** the card was borrowed from the trade offer, where it separates the offer from the practice around it; in a window
+that is only the offer it was a box in a box that split the facts around the buttons and said the offer three times.
+Replaces Stage 5 drawing tab 4's "The offer".
+**Applies to:** `components/coaches/ClubGiveParts.tsx` (`PracticeOfferWindow`), `ClubTrade.module.css`.
+
 ### 2026-11-29 — A CLUB PHOTO'S WINDOW HOLDS ITS ACTS IN THE FOOT (owner, from a screenshot of a taken-down photo: "why is choose it again not in the bottom nav with close?" → the recommendation → "yes, make the change")
 **Decision:** in a photo's own window on the club's Photos tab, Choose it again, Keep it in Photos and Take it down stand
 in the foot. With one act the foot is Close and the act; with two it is the two acts and no Close (the × closes); with
