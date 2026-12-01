@@ -216,8 +216,8 @@ describe('the words, verbatim (§14.1)', () => {
     assert.equal(W.coachesSub(true), 'Invited only when you publish teams.');
   });
   test('always empty and the foot', () => {
-    assert.equal(W.empty(false), 'Always starts empty: registrations and payments, ratings, games and scores, practices, emails and notices, and the club’s time. The club gives the new season its time, as it does every season.');
-    assert.equal(W.empty(true), 'Always starts empty: registrations, payments, ratings, games, practices, emails and the club’s time.');
+    assert.equal(W.empty(false), 'Always starts empty: registrations and payments, ratings, games and scores, practices, emails and notices, and house league’s time. The club gives the new season its time, or you add your own, as for every season.');
+    assert.equal(W.empty(true), 'Always starts empty: registrations, payments, ratings, games, practices, emails and house league’s time.');
     assert.equal(W.foot, 'Families are not emailed.');
   });
   test('the new season: banner and marks', () => {
@@ -229,13 +229,13 @@ describe('the words, verbatim (§14.1)', () => {
     assert.equal(W.markMoved(364), 'Moved 52 weeks');
     assert.equal(W.ageLineMoved(1), 'birth years moved up one year');
     assert.equal(W.noTime, 'The club hasn’t given this season any time yet.');
-    assert.equal(W.noTimeOwner, 'This season has no time yet. Games and practices can be made once you give house league some of the club’s time.');
-    assert.equal(W.noTimePhone, 'This season has no time yet. New schedule opens on a computer.');
-    assert.equal(W.giveTimeDoor, 'Give house league time');
+    // Stage 6 (ruling 12, S6·9): the owner's door opens the season's short form, on a phone too.
+    assert.equal(W.noTimeOwner, 'This season has no time yet. Give it time from the club’s permits, or add time at a place the club holds no permit for.');
+    assert.equal(W.giveTimeDoor, 'Give this season time');
     // Stage 13d (A3): a league admin can't open Schedules, so they ASK — the "Ask for time" button replaced the sentence
     // that told them to ask; a season given time but not divided says so, with a door to House league's time.
     assert.ok(!('noTimeHowLeagueAdmin' in W), 'the button replaced the sentence (13d)');
-    assert.equal(W.timeNotDivided, 'The club has given this season time. None of it is divided into games or practices yet.');
+    assert.equal(W.timeNotDivided, 'This season has time. None of it is divided into games or practices yet.');
     assert.equal(W.timeNotDividedDoor, 'House league’s time →');
   });
 });

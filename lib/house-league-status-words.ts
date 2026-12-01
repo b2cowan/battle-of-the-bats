@@ -2,6 +2,7 @@ import { formatStoredDate, tournamentToday } from './timezone';
 import { publicSeasonState, registrationDay } from './house-league-season';
 import { clubDay, type RegState } from './league-registration-state';
 import type { LeagueSeasonStatus } from './types';
+import { OWN_TIME_WORDS } from './league-own-time';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -66,6 +67,8 @@ export type MoveFacts = {
   friendRequests?: boolean;
   /** Board Ready Stage 4 Part 3 (ruling 10): the sign-up form asks a health or a file question; the clock removes them. */
   formRemoves?: boolean;
+  /** Scheduling end to end Stage 6 (S6·12): the season's own time with anything after today — the finish ends it. */
+  ownTimeEnds?: readonly { venueName: string; practices: number }[];
 };
 
 export type MoveWords = {
@@ -190,6 +193,8 @@ export function moveWords(move: StatusMove, f: MoveFacts, today: string = tourna
           ...(f.friendRequests ? ['Friend requests and friend codes are deleted.'] : []),
           // Board Ready Stage 4 Part 3 (ruling 10): the clock, said where the clock starts.
           ...(f.formRemoves ? ['Family files and health answers are removed 90 days after the season is finished.'] : []),
+          // Scheduling end to end Stage 6 (S6·12): the finish ends the season's own time from tomorrow, as Remove does.
+          ...(f.ownTimeEnds ?? []).map(o => OWN_TIME_WORDS.finishEnds(o.venueName, o.practices)),
           NOT_EMAILED,
         ],
         looseEnds: [...ahead, ...(end ? [end] : [])],

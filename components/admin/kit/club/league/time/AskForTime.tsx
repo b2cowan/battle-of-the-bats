@@ -25,7 +25,6 @@ export default function AskForTime({ api, orgQuery, askedAt }: {
   const [mine, setMine] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [given, setGiven] = useState(false);
   const asked = mine ?? askedAt;
 
   async function ask() {
@@ -34,14 +33,12 @@ export default function AskForTime({ api, orgQuery, askedAt }: {
     const res = await fetch(`${api}/time-ask${orgQuery}`, { method: 'POST' }).catch(() => null);
     const data = res ? await res.json().catch(() => null) as { askedAt?: string | null; code?: string } | null : null;
     setBusy(false);
-    if (data?.code === 'given') { setGiven(true); return; }
-    // An ask made a moment ago elsewhere reads as asked, not as a failure.
+    // An ask made a moment ago elsewhere reads as asked, not as a failure. A season that has time asks too (S6·6).
     const at = res?.ok || data?.code === 'asked_recently' ? data?.askedAt ?? null : null;
     if (!at) { setFailed(true); return; }
     setMine(at);
   }
 
-  if (given) return <span className={`${s.ask} ${s.said}`}>{W.given}</span>;
   if (asked && !canAskAgain(asked)) {
     return <span className={`${s.ask} ${s.said}`}>{W.asked(asked)} {W.seen}</span>;
   }

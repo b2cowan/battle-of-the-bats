@@ -1,21 +1,23 @@
-# Scheduling, end to end — build prompt, Stages 1 to 5
+# Scheduling, end to end — build prompt, Stages 1 to 6
 
 **Rulings:** the owner ruled all 17 asks "as recommended" on 2026-11-27, and then said to kick off Stages 1 and 2. That
 was the go for those two stages. **Stage 3:** "yes, give me the stage 3 prompt" (2026-11-27) is the go for Session C,
 which starts with its drawing and asks; nothing is built until they are ruled. **Stage 4:** "give me the stage 4 prompt"
 (2026-11-28) is the go for Session D, on the same terms: its drawing and asks first. **Stage 5:** "yes, commit it, and
 give me the Stage 5 prompt" (2026-11-29) is the go for Session E, on the same terms; its five asks were ruled the same
-day, all A ("I agree with your recommendations, write up the build prompt"), which is the go to build them. Stages 6 to 8
-have no go.
+day, all A ("I agree with your recommendations, write up the build prompt"), which is the go to build them. **Stage 6:**
+"commit, then give me the Stage 6 prompt" (2026-11-30) is the go for Session F, which starts with the storage review, the
+drawing and its asks; its nine asks were ruled the same day, all A ("I agree with your recommendations, write up the
+build prompt"), which is the go to build them. Stages 7 and 8 have no go.
 **Plan of record:** [SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md). Read §2, §2.1, §2.2, §4, the stage you
 are running in §5, and §6 before anything else. **PM brief:** [SCHEDULING_END_TO_END_PM_BRIEF.md](SCHEDULING_END_TO_END_PM_BRIEF.md).
 **Drawings (binding as far as they go):** https://claude.ai/artifact/BJDG47ant8E6a2VLHkfa7G, source
 `SCHEDULING_END_TO_END_WALK.html` beside this file. It is a large page: open only the screens your stage names (search the
 source for `data-draw-show="b"` for Stage 1, and `data-bdraw-show="e"` and `data-bdraw-show="g"` for Stage 2).
 
-Five sessions, each in a fresh chat. **Session A is Stage 1. Session B is Stage 2. Session C is Stage 3. Session D is
-Stage 4. Session E is Stage 5.** Each starts once the one before it is committed (A `ac93c5c91`, B `342998282`, C
-`16708c640`, D `6f7c0ce3c`): they work in the house league season's Schedule tab.
+Six sessions, each in a fresh chat. **Session A is Stage 1. Session B is Stage 2. Session C is Stage 3. Session D is
+Stage 4. Session E is Stage 5. Session F is Stage 6.** Each starts once the one before it is committed (A `ac93c5c91`, B
+`342998282`, C `16708c640`, D `6f7c0ce3c`, E `6c52d54b3`): they work in the house league season's Schedule tab.
 
 ## What every session here keeps to
 
@@ -712,6 +714,544 @@ the layout screen for the game's form (build prompt "Tests and checks"), the dev
 
 ---
 
+## Session F — Stage 6: time of its own
+
+Plan §5 Stage 6 (rulings 10, 11, 12), §3.2 (F12, F18), §2.1 (the narrowed amendment of 2026-10-27), §2.2 question 1, and
+§6's row on real venues. Closes F12 and F18. Done when a league with a school field builds its season without the club's
+schedule, and a league on a town permit still cannot take time the club has not given.
+
+### What the person sees and does differently (as ruled and drawn so far)
+
+A league admin opens House league's time, presses a door at its foot, **Add time of our own**, and gives a place, days,
+slot length, hours and dates. A line counts the slots. The time joins as **Not given yet**, goes to a division like any
+other, and Generate games and Practice time work from it: one way to build a schedule, not two. A place the club holds a
+permit for answers with the permit's name and **Ask for time**. Adding one game or practice by hand follows the same
+line. A club one person runs reaches the short form from the season.
+
+### What the code does today (read 2026-11-30; a helper read widely, ✓ = opened by the session that wrote this)
+
+`SEASON` = the season's pages under `app/[orgSlug]/admin/house-league/seasons/[seasonId]`; `HLAPI` = the routes under
+`app/api/admin/house-league/seasons/[seasonId]`.
+
+**Where time comes from**
+- ✓ Only the club's schedule. "Give it to house league" (`app/api/admin/schedules/route.ts:129-160`) saves a schedule
+  and sends it final in one step. It needs a name (`:103`). ⚠ A slot another booking holds is **left out without a word**
+  (`:137`).
+- ✓ A typed place is impossible: every row of hours needs a venue from the library (`lib/club-schedule-server.ts:1515`).
+  A row needs **no** permit (`:1526-1529`).
+- Lead: a draft gives nothing; a live, future, final slot is given (`lib/league-time-server.ts:51-56`); "Not given yet"
+  is a slot with no use row (`:174-178`); time not yet divided counts for **every season whose dates hold it** (`:75-76`).
+
+**The permit test**
+- ✓ `permitAnswer` (`lib/permit-time.ts:217-281`) answers `none`, `inside` or `outside` for one booking. `outside` is a
+  venue the club holds, at another weekday, hour or facility, on a date off, or after the permits ended. Only later permits
+  read `none`. Parts of a field are ignored: a permit holds whole fields.
+- Lead: nothing refuses on this answer today. `lib/permit-lookup.ts:272-291` has forms that swallow a failed read: a
+  refusal must not use them. No helper answers for a repeating block (`placesHeld`, `permit-time.ts:139`, expands one).
+
+**Who may do what**
+- ✓ `lib/house-league-access.ts:118-123`: `placeAnywhere` = a runner on a plan without the club's scheduler, or an owner
+  or admin; `askForTime` = a runner with the scheduler who is not a builder; `giveTime` = an owner or admin with it.
+- ✓ ⚠ **A league admin can add a permit** (`lib/venue-library.ts:28-32`, `app/api/admin/org/permits/route.ts:191`), so
+  the permit test can be changed by the person it limits. Lead: the same for editing or removing one, and for adding a
+  second venue with the same name.
+
+**Placing by hand**
+- ✓ A league admin's game on a scheduler plan must be on the division's game time; a typed place and a game with no date
+  are refused, including where the club holds no permit (`lib/league-game-place.ts:41-48`).
+- ✓ The live line under Where asks with `placeAnywhere: true` (`HLAPI/venue-check/route.ts:120`), so it never states that
+  refusal. Stage 5's list opens when the save is refused: Stage 6 changes when that happens.
+- ✓ A practice has no placing rule: only a booking clash on a picked field blocks it (`HLAPI/practices/route.ts`).
+- ✓ A practice made from a club slot is locked: "Only the club can move or remove this practice"
+  (`HLAPI/practices/[practiceId]/route.ts:43-44`).
+
+**What assumes the club gave the time** (the reads themselves need no permit; lead: House league's time, Generate games,
+Practice time, the open times list and the Overview summary would pick a no-permit schedule up unchanged)
+- ✓ The window's words: "Given by the club in …", "Only an owner or an admin changes how much time house league has.",
+  "Give it some from one of the club's permits" (`lib/league-time.ts:603-623`).
+- ✓ ⚠ **Ask for time is refused once the season has any time** (`lib/league-time-handoff-server.ts:224`). The drawn
+  refusal offers Ask for time to a season that may already have some. Lead: the ask names no place or time.
+- ✓ The practice lock above. Lead: a final send rings the time-given bell and clears the ask
+  (`lib/club-schedule-send.ts:1223-1224`).
+
+**Ruling 12 is partly shipped**
+- ✓ An owner's "Give house league time" opens New schedule with House league ticked, on the Schedules page
+  (`lib/league-time-handoff.ts:149-158`; the Overview's notice in `SEASON/page.tsx`, a computer only). Open it before you
+  say what is left to build. The plan's F12 line is older than this.
+
+**Other work in the same files (at writing)**
+- `SEASON/page.tsx`, `lib/help-content/house-league.tsx` and `lib/help-content/org.tsx` hold other sessions' uncommitted
+  lines. The club schedules' give and take (`SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md`, its Stage 5) is in build and
+  touches the scheduler's words and help. Take the next free migration number when you write one.
+
+### Blocking gate
+
+1. **`/dba` first: where own time is stored.** The plan recommends a club schedule that house league owns, final when it
+   is added, with no permit. Argue it against the readers, the practice lock, the bell, the ask, the every-season rule and
+   the write it needs (inferred: a house-league route, since the schedules route is owner and admin only). The standing
+   rule is one model of time (`CLUB_PERMITS_AND_SCHEDULER_PLAN.md` line 219).
+2. **Publish the Stage 6 drawing**, through `/design`, and get its asks ruled. The starting points are the second window
+   of screen G on the walk page (`data-bdraw-show="g"`, "Add time of our own", note g2) and step one of
+   `data-draw-show="a"` for ruling 12 (its checklist is Stage 7's, not yours). Draw from the shipped House league's time
+   window, each specimen beside what ships today:
+   - The door, the form, the slot count, the added time in the list as Not given yet.
+   - Slots another booking already holds: how many are left out, and which.
+   - A place the club holds a permit for, for a league admin and for an owner, with Ask for time on a season that has time.
+   - A venue not in the library yet.
+   - Changing or removing time already added, with and without games on it.
+   - One game and one practice added by hand, allowed and refused.
+   - The one-person club, from the season.
+   - A plan without the club's scheduler, if it can open any of this.
+   - A 390px phone. Tell the owner to open the page on their phone.
+3. **Say where the drawing and the code disagree.** The drawn form has no name (the code requires one), no separate
+   facility, no changeover and no dates off. "Checked against every other booking" does not say what happens to a held
+   slot. The drawn sentence "It comes from one of the club's permits" stops being true.
+4. **Asks to bring.** Settle what the code or an earlier ruling already settles, and say that you did. Bring the rest as
+   owner calls, each with a recommendation argued on the drawing. Candidates:
+   - **What "a permitted place" is.** Ruling 10 says place ("On a permitted place they use only the time the club gave");
+     the plan's bullet says place **and time** inside a permit. Venue, facility, weekday and hour, ended permits, dates
+     off; and whether a repeating block is refused whole or loses dates.
+   - **Plan §2.2 question 1:** time typed into a club schedule without a permit, not given to house league.
+   - Whether a league admin can change or remove their own time, and move a practice on it.
+   - A league admin adding or changing permits, or a second venue of the same name.
+   - A typed place on a single game or practice, which no permit test can match.
+   - A practice on permitted ground: any house league time or only the division's practice time, and what happens to
+     practices and series that already exist.
+   - A permit added or widened later over time already added.
+   - Whether the time belongs to one season or to every season in its dates, as club time does today.
+   - Whether the club sees it in Schedules, who is told, and what happens to Ask for time.
+   - An owner or admin using "Add time of our own" on permitted ground.
+5. **Do not re-ask rulings 10, 11 or 12.** Never revive the old "when and where" generator (ruling 11).
+6. **Give the owner a plain-language summary**, then stop. No code until the asks are ruled.
+
+### Before the build starts
+
+**The gate above is closed.** The storage is settled (`/dba` Finding #62, below and in the review log). The drawing is
+published (https://claude.ai/artifact/KSpdVGo2yvorHoCa3XsnjU, source `SCHEDULING_STAGE6_DRAWINGS.html` beside this file)
+and binding. Its nine asks were ruled on 2026-11-30, all A: read S6·1 to S6·9 in the plan, §5 Stage 6, before anything
+below. Do not re-ask them, rulings 10 to 12, or what the drawing settled without asking (its tab 9's first box). The
+drawing's "About these drawings" lists which shipped control each part is drawn from: build from those. Walk §598
+(Stage 5) passed 35 of 35, so nothing earlier is owed first. Give the owner the plain-language summary, updated for the
+rulings, before writing code. **The build is large: split it at the numbered steps below if the context runs deep**, and
+record where it stands in Progress before handing on.
+
+**Leads to open before building on them (2026-11-30; ✓ = opened by the session that wrote this):**
+- ✓ **The permits route has one write handler** (`app/api/admin/org/permits/route.ts:186` POST, gated `:191` on
+  `canSaveVenueLibrary`, which passes a league admin, `lib/venue-library.ts:28-32`). Every permit write (add, change,
+  renew, delete, the budget line) goes through it: read its actions before choosing where S6·5's gate sits. The permit's
+  document route (`permits/document`) is a second door.
+- ✓ **The Venue library refuses two FACILITIES of one name, not two venues** (`app/api/admin/org/venues/route.ts:234-235`).
+  S6·5's same-name rule is new. Count existing duplicates on dev and production (counts only, never rows) before deciding
+  between a route check and a unique index.
+- ✓ **A practice takes a typed place today** (`HLAPI/practices/route.ts:112`, `locationText`). S6·4b refuses it for a
+  league admin; the edit path (`practices/[practiceId]`) too.
+- ✓ **Three doors read the give-time address** (`giveTimeHref`): the season Overview's callout (`SEASON/page.tsx:310`) and
+  the Schedule page's two House league's time mounts (`schedule/page.tsx:1120`, `:1426`, passed as `schedulesHref`).
+  S6·9 changes what they open; the Schedules page's own `?new=1&league=1` stays for New schedule.
+- Lead: **what the final send does for house league** (`lib/club-schedule-send.ts:1213-1245`: `tellHouseLeague`,
+  `tellTimeGiven`, the send log's `heldHouseLeagueSlotIds`). A season's own schedule skips the bell and the ask (S6·6);
+  an owner's permit time (S6·9) is the club's and keeps both.
+- Lead: **how the club's Send the changes removes a slot that house league has used** (games keep their date and lose the
+  link? practices removed?). S6·3 reuses that, not a second removal path.
+- Lead: **how a hand practice could be matched to the division's practice time** (S6·4a). Games match by
+  `gameSlotsAt` (`lib/league-season-calendar.ts`); find or add the practice twin. A hand practice is CHECKED against the
+  time, never linked to a slot (a link would bring back the club's lock).
+- Lead: **every season delete path**, for the FK's ON DELETE (Finding #62: never SET NULL).
+- Lead: **which UAT or walk login is a league admin.** Stage 5's walk needed one (its record says what it used).
+
+### What to build
+
+1. **The migration (S6·2, Finding #62).** `club_schedules.league_season_id` with its index, same-org trigger, the CHECKs
+   (not a part, never `in_review`) and the ON DELETE the season paths allow. `/dba` reviews the written SQL; apply to dev
+   only at the owner's word. Data dictionary, snapshots and a production step in `MANUAL_PROD_STEPS.json`, same unit.
+2. **The one definition learns the season.** `liveHouseLeagueSlots` and every function built on it take the season where
+   they know it (`houseLeagueSlotRows`, `houseLeagueSlotCount`, `seasonTimeFacts`, `seasonGameSlots`, and through them
+   Generate games, Practice time, the open times list and the Overview summary): a season's own schedule counts only for
+   that season. Readers with no season (the club calendar, the clash pool, the builder, Find the time) keep reading every
+   final schedule, which is what holds the school field against double booking. One test pins it both ways.
+3. **The permit test (S6·1), one pure tested function** beside `permitAnswer` in `lib/permit-time.ts`: for a venue and a
+   set of dates, the permit (name, last day) that holds the venue on any of them, any weekday, hour or facility, dates off
+   included; ended and later permits do not count. A server read that throws on failure (never the swallowing forms in
+   `lib/permit-lookup.ts:272-291`). The form, the hand placing and the venue-check line all ask it.
+4. **The write: a new house-league route** (add, change, remove), gated on `run`, the scheduler plan and a live season,
+   never `resolveScheduler`. It takes Venue, Facilities, Days, From, Until, Each slot, First day, Last day; builds the
+   slots the way "give it all to house league" does (`app/api/admin/schedules/route.ts:129-160`, ✓); answers a preview
+   for the form's live line (the count, and every slot left out with what holds it); and saves and finalizes through the
+   one send path. A league admin on a permitted place is refused with the permit's name. An owner or an admin
+   (`giveTime`) on a permitted place gives the CLUB's time from the permit (no season mark, the permit recorded on the
+   rows, the bell rings as today); anywhere else, their time is the season's own like anyone's. The name is made from the
+   place and the season. Change and remove follow S6·3 through the club's own change path, with the question's counts
+   from the server.
+5. **House league's time (the drawing's tabs 1, 2, 3, 5, 8).** The door at the body's foot (RecordAction: "Add time of
+   our own" for whoever runs the season; "Give house league time" for an owner or an admin, which replaces the window's
+   "Give house league more time" door to Schedules, S6·9). The form as a new level, on New schedule's row controls (the
+   Venue picker with "＋ Add a venue" and the library's `AddVenueWindow` raised over it, as `PermitWindows.tsx:1260-1263`
+   does), the count line, the amber held-slots box, the permit answer with `AskForTime`, the owner's olive note. The
+   season's own section: "Your own time at {place}", the place's name the door to change it. The foot sentence. The
+   empty state gains the door. The read carries which sources are the season's own.
+6. **The practice lock (S6·3):** a practice on the season's own time is not `from_club`; it moves and is removed like one
+   placed by hand. The club's time keeps "Only the club can move or remove this practice."
+7. **Placing by hand (ruling 10, S6·4).** `placeGame` (`lib/league-game-place.ts:48`, ✓): a league admin off the
+   division's game time is free where the permit test answers none, refused by the permit's name where it answers a
+   permit, and refused for a typed place. Practices, added and edited: a league admin on a permitted place must be on the
+   division's practice time (checked, never linked); a typed place is refused; existing practices are never re-checked.
+   The venue-check line (`HLAPI/venue-check/route.ts:120`, ✓ asks `placeAnywhere: true` today) asks with the real answer,
+   so the amber line says it before the press; the red refusal after it is the save's, and Stage 5's list opens with it.
+8. **Permits and venues (S6·5).** Permit writes (every action, and the document upload) for an owner or an admin only, on
+   the server and in the Permits screens (a league admin reads; no Add permit, pencil, Renew or Delete). Venues: a second
+   venue with the same name is refused, on add and on rename.
+9. **Ask for time (S6·6).** `askForTime` (`lib/league-time-handoff-server.ts:224`) drops its `given` refusal and keeps the
+   week. Adding own time rings nothing and clears no ask. The Schedules list marks a season's own schedule as house
+   league's own (and names the season).
+10. **From the season (ruling 12, S6·9).** The Overview callout's owner button, "Give this season time", opens the
+    season's House league's time on the form, on a phone too (the phone sentence goes for this door). The league admin's
+    callout is unchanged.
+11. **The words (`/marketing`) and the help (`/docs`).** Every sentence on the drawing is a placeholder: the door names,
+    the form's hint, the count, the held-slots box, the permit answer, the owner's note, the section line, the foot
+    sentence, the question, the hand-placing lines, the callout, the Schedules mark, the permit and venue refusals. Help:
+    `lib/help-content/house-league.tsx` ("House league's time", "Generate a house league schedule", places and limits)
+    and `lib/help-content/org.tsx` (permits: who manages them; the Venue library's same-name rule). Both files hold other
+    sessions' uncommitted lines: commit only ours.
+
+### Tests and checks
+
+- Units: the permit test (a venue with a permit on another weekday, hour or facility is refused; a date off is refused;
+  after an ended permit and before a later one is free; a venue never permitted is free); the slot count (Saturdays
+  Jun 5 to Aug 28, 9:00 a.m. to 12:00 p.m., 60 minutes = 39; Tuesdays Jun 1 to Aug 31 = 14); held slots left out and
+  listed; a season's own time unseen by another season and the club's time unchanged; the practice lock lifted only on
+  own time; `placeGame` and the practice placing for a league admin and an owner (free, permit, typed); permit writes
+  refused for a league admin; a second venue of one name refused; an ask on a season with time; the bell and the ask
+  untouched by own time.
+- A SQL fixture for the migration (the trigger, the CHECKs, the ON DELETE), as Stage 5's.
+- Guard tests that pin these files (find them by grepping `tests/unit` for the paths you change; Stage 5's list is a
+  start: `house-league-game-window-guard`, `club-stage6a-guard`, `club-stage13c-b-guard`).
+- `npm run verify:changed`; `npm run typecheck` (shared modules change); `npm run check:dictionary` with the migration.
+- Layout check on House league's time with the form open, at three widths (`--only=`; add the screen if none opens it;
+  ask before repairing a sign-in).
+- Walk data: a school venue with no permit, a permit with a day the club has not given, a rep booking on the school field
+  for the held-slots box, and a league admin login. Restart the dev server before the owner's browser pass.
+
+### Not in this session
+
+The steps on the Schedule tab and the club's setup page (Stage 7). A game length for a division, rep home games, a
+Schedules permission and telling rep families (Stage 8). The tournament and rep game forms. Changing what Stage 5 lists.
+
+### Close (after the build, which the rulings open)
+
+`/simplify`, then `/review`, then `/dba` on any migration, `/design` on the phone form, `/marketing`, `/docs`. Write the
+owner's walk as a checkable artifact and add its section to the QA ledger. Move the board line and add Stage 6's record
+to the plan. Ask before committing, and before applying anything to a database.
+
+### The storage review (`/dba`, 2026-11-30; accepted with the rulings, Finding #62 in the review log)
+
+**Recommended: the plan's club schedule, plus one column.** Own time is a `club_schedules` row, final when added, with no
+permit (`org_time_blocks.permit_id` and `from_permit_id` both null, the "typed by hand" shape the CHECK
+`org_time_blocks_one_owner` already allows), its slots held by `club_schedule_slot_programs` = `house_league`. Every reader
+keeps working with no change: `liveHouseLeagueSlots` (`lib/league-time-server.ts:51-56`, ✓) reads final + house league +
+future, with no permit test; the club's builder and Find the time count its final slots as taken
+(`lib/club-schedule-server.ts:584-601`, ✓); rep coaches never see it (`lib/club-schedule-coach.ts:163-169`, lead).
+**The one column:** `club_schedules.league_season_id uuid null`, FK → `league_seasons(id)`, same-org trigger (the
+`club_schedules_part_check` pattern), partial index where not null. Null = the club's time, as today. Set = the season's
+own. Without it nothing can tell own time from club time, and four things go wrong: the window's "Given by the club in"
+(`lib/league-time.ts:605`), the practice lock (`HLAPI/practices/[practiceId]/route.ts:43-45`, ✓, any slot-linked practice
+is 409 `from_club`), the time-given bell and the ask clearing on the final send (`lib/club-schedule-send.ts:1218-1224`,
+lead), and the every-season rule (`houseLeagueSlotCount`, `league-time-server.ts:75-90`, ✓). The one definition gains the
+season: `.or(league_season_id is null, = season)`. **Rejected:** a separate league-time table (a second model of time:
+the clash pool, the builder and Find the time would stop seeing the field; standing rule
+`CLUB_PERMITS_AND_SCHEDULER_PLAN.md` line 219). **Write path:** a new `HLAPI` route gated on `run` and the scheduler plan,
+never `resolveScheduler` (owner/admin only, `club-schedule-server.ts:132-147`); it reuses `readTimeBody` /
+`buildEngineInput` / `saveScheduleStep` and finalizes through the one send path with the bell and the ask skipped for a
+season's own schedule; the permit refusal reads permits with a read that throws (never `lib/permit-lookup.ts:272-291`'s
+swallowing forms). The name is made (place · season); check `club_schedules` name uniqueness at the build. **Open for the
+migration review:** ON DELETE for the season FK (never SET NULL, which would turn own time into club time). Next free
+migration at writing: 575.
+
+### Progress (tick as you go)
+
+- [x] Plan, both screens and today's windows read; every lead built on opened
+- [x] `/dba` on where own time is stored (above)
+- [x] Stage 6 drawing published, through `/design` — https://claude.ai/artifact/KSpdVGo2yvorHoCa3XsnjU (round 2, after
+  `/design`), source `SCHEDULING_STAGE6_DRAWINGS.html`. Nine asks; settled on the page and not asked: the storage, no
+  plan carries house league without the scheduler, the name/facilities/changeover/dates off, a venue not in the library
+  (the shipped Venue picker + raised Add venue, S1·2), and the reading of ruling 12's "short form" as this form.
+- [x] Asks ruled (owner 2026-11-30, "I agree with your recommendations, write up the build prompt": S6·1 to S6·9 all A,
+  recorded in plan §5 Stage 6; the go to build)
+- [x] Summary to the owner (2026-11-30)
+- [x] Summary to the owner, updated for the rulings, before code (2026-11-30)
+- [x] 1 The migration — mig 575 written, `/dba` "apply-ready" (Finding #62's migration review: ON DELETE **CASCADE**, from the
+  delete paths; RESTRICT would break the preview club's clear), **applied to dev 2026-11-30 at the owner's word**;
+  `tests/sql/season-own-time-fixture.sql` 10/10 on dev; dictionary, snapshots and `MANUAL_PROD_STEPS.json` done
+- [x] 2 The one definition learns the season · [x] 3 The permit test
+- [x] 4 The write route (+ mig 577, `/dba` Finding #63, applied to dev 2026-11-30, fixture 13/13) · [x] 5 House league's time · [x] 6 The practice lock
+- [x] 7 Placing by hand · [x] 8 Permits and venues · [x] 9 Ask for time, the Schedules mark and S6·10 (read-only in
+  Schedules, ruled 2026-11-30) · [x] 10 From the season
+- [x] Checks (fifth session: typecheck clean; `verify:changed` 20,637 tests, the one failure the seed script's
+  `club-schedule-parts-guard` from Stage 3; lint clean on our hunks; layout `admin-hl-time` + `admin-hl-time-own` (new screens)
+  clean at 361/768/1440 after the source links and the place button got the 44px floor at ≤768) · [x] `/simplify` (2026-11-30, fourth session; four reviewers, Stage 6 hunks only. **Fixed:** the dead
+  `giveTimeHref` / `giveHouseLeagueTimeHref` and the season + time reads' `door` (`readTimeAskDoor`, two queries a load for an
+  owner) removed, the `door` type fields and `canHouseLeague` imports with them; a route **census** in `league-own-time.test.ts`
+  (every write route under `app/api/admin/schedules/**` calls `seasonOwnRefusal` or is listed with its reason — New schedule,
+  Find the time); the form's preview aborts a superseded request and waits 500 ms; `readOwnTimeForm` uses `isClock`,
+  `isCalendarDate` (2026-02-31 now refused) and `SETTINGS_LIMITS.slotMinutes`; `refusal` exported from `club-schedule-server`
+  and reused; the removal's quadratic split is one pass. **Skipped, recorded:** `plan()`'s second `buildEngineInput` on the
+  owner's permit path and the removal's made-up form (a `plan()` restructure); `'preview-remove'` as its own action; the
+  form's `preview`/`previewFor` pair; one mapper for own time's stored row (3 hand mappings); the "Each slot" list differing
+  from New schedule's; `KIND_WORD`; `timeHandoffFor` returning the empty handoff itself; the venue-check's repeated permit /
+  team / division reads (pre-existing shape, one more read added). **⚠ For `/review`:** a coach's practice read still says
+  "From {schedule}" by a bare `club_schedule_slot_id` test (`lib/house-league-coach.ts:461`), so a practice on own time — which
+  the admin can now move — may read as the club's to a coach.) · [x] `/review` (2026-11-30, fifth session; high-risk tier, four lenses, see "Where the build
+  stands" below) · [x] S6·11 + S6·12 built, tested, words, help, re-reviewed (sixth session, below) · [x] `/design` on the
+  built form and phone (sixth session, below) · [x] `/marketing` (2026-11-30,
+  fourth session; owner "accept all": the door is **"Add your own time"** — "your own time" in House league's time, "house
+  league's own time" in Schedules; five shipped neighbours that said only the club gives time corrected: `SF.timeNotDivided`,
+  `SF.empty`, `LEAGUE_TIME_WORDS.foot` / `noneGivenLeagueAdmin`, `noneLeftLeagueAdmin`; `notSent` now "wasn't added" (the
+  draft is deleted first). **Widened at the owner's word ("fix both now"):** Generate games' nothing-to-give door opens the
+  season's form for everyone who runs the season (owner/admin "Give house league (more) time", league admin "Add your own
+  time"), on a phone too, and Generate reopens on close; `schedulesHref` gone from `GenerateGamesWindow`, the two
+  "…then come back here" hints reworded. `giveTimeHref` and the season reads' `door` now have no product caller —
+  `/simplify` to judge.) · [x] `/docs` (2026-11-30, fourth session: `house-league.tsx` — permissions lines, "No club time
+  yet", Generate games' warning + `faq-house-league-cant-generate`, the placing limit, House league's time's section with
+  new subtopics `house-league-time-t-none` (split from `t-given`), `-t-own`, `-t-own-permit`, `-t-own-change`, the practice
+  lock line; `org.tsx` — `permits-t-who` + `faq-permits-team-groups` (id kept), the Venue library's same-name rule, the
+  Schedules house-league doors + the own-time mark, new `club-schedules-t-house-league-doors`. No anchor renamed. Help-shots
+  unaffected. ⚠ Both files hold other sessions' lines: stage ours by hunk.)
+- [x] Walk written and in the ledger (§604, https://claude.ai/artifact/5LqfaHDA77wgB3skWhtfeq, source
+  `SCHEDULING_END_TO_END_STAGE6_WALK.html`; data `.probe/own-time-walk/setup.mjs`, DEV only, run at the owner's word) ·
+  [x] Board line and plan record (2026-11-30) · [ ] Owner's walk · [ ] Owner's word to commit
+
+### Where the build stands (2026-11-30, the SIXTH build session; Stage 6 committed at the owner's word)
+
+**Read this first.** S6·11 and S6·12 are BUILT, `/design` is DONE, the walk is published and in the ledger (§604), the board
+line and the plan record are written. **Committed 2026-11-30 at the owner's word** (git log: "Scheduling end to end Stage 6");
+the walk's data was set up on dev the same day (`.probe/own-time-walk/setup.mjs`; `--teardown` after the walk). That commit
+also ADOPTED, at the owner's word, an unrecorded 2026-11-27 Overview change our button sat inside: the two "no time" lines
+are the kit's notice cards, and Schedules moves under the figures from the first published division (S2·8 as amended).
+What is left: the owner's walk (§604). Also fixed while checking the walk: adding a practice that a placing rule
+refuses titled its message "That diamond is already booked" (the add path; the edit path was already right) — now only a
+codeless 409 is a clash.
+- **S6·11:** `onPracticeTime` (`lib/league-season-calendar.ts`) merges the division's practice slots on one venue + facility
+  into stretches (touching or overlapping slots join; any gap, a changeover included, breaks one) and accepts a practice
+  inside one stretch. Games unchanged. The refusal's words already say "on U12's practice time": unchanged.
+  `tests/unit/practice-time-stretch.test.ts` (8).
+- **S6·12:** the ONE finish path is the season PATCH `active → completed` (helper census, opened: route `ALLOWED_TRANSITIONS`;
+  nothing finishes a season by date; `archived` is legacy). `endOwnTimeForFinish` (end of `lib/league-own-time-server.ts`)
+  runs `removeOwnTime` — preview, then remove — for each of the season's own final schedules BEFORE `updateLeagueSeason`
+  (a finished season's give-back is refused, `season_closed`); never throws; logs; returns the places not ended →
+  `ownTimeNotEnded` in the PATCH answer → the Complete window states "{season} is complete", the amber `finishNotEnded`,
+  and one Done. A time another request already ended is never said as not ended (`endedAlready`). The GET adds
+  `ownTimeEnds` (Overview, active season, `changeStatus`) → one "What changes" bullet (`finishEnds`). Route `maxDuration`
+  120. **Fixed on the way (pre-existing, made worse):** `updateLeagueSeason` (`lib/db.ts`) ignored its write error, so a
+  failed Complete answered "done" — it now throws. Words through `/marketing` (finishEnds and Done kept; finishNotEnded
+  says "your" and names Remove this time); the two after-finish titles are `/design`'s, said plainly. Help: the placing
+  limit (back-to-back slots), "Change or remove your own time" (completing ends it; Reopen doesn't bring it back), and
+  "Closing out a season".
+- **Re-review (S6·11/12 hunks only, high-risk tier, four lenses):** no Critical/High. Fixed: the double-Complete false
+  "couldn't be ended"; the silent status write; `maxDuration`; a place with no name ("at  ends"); the after-finish window
+  still showing the question's body; the parts guard's new line (`parts-ok:` — own time never has a part). **Recorded, not
+  fixed:** the end runs before the status write, so a failed write leaves the season running without the time (accepted
+  at the summary); the status write is not conditional on `active` (a Reopen racing a slow Complete); a save-then-send
+  failure inside Remove leaves the time clipped but unsent on a season that then locks (Reopen → Remove recovers it);
+  `ownTimeFinishing` reads each own schedule on every Overview load of an active season (one or two schedules in
+  practice); parts of a field are ignored by the practice check (house league never splits a field).
+- **`/design` (built form + phone; `check:layout` `admin-hl-time` / `admin-hl-time-own` at 361/390/1440 clean, but it renders
+  only the blank Add form — the walk covers held, refused, change and phone-permit states):** fixed — refusals in the foot's
+  reason slot (`DialogReason`), not the top of a scrolling body; the change form's foot counts changes ("1 change" /
+  "Nothing is saved yet.", drawing tab 5); the registrar's place name is plain bold, not a fake link; the owner's permit
+  note is the kit's neutral notice (no second olive); notes on two lines; the count line in the secondary ink; hint spacing;
+  `ck.select`; the Complete window states after the finish. **Not done:** the drawing's olive ring on a changed field (the
+  shared pickers take no class; owner call if wanted); Ask for time full width on a phone (the shipped Stage 13d phone
+  behaviour, kept).
+- **Files this sixth session touched (add to the commit list):** `lib/league-season-calendar.ts`, `lib/db.ts` (ONE hunk, the
+  status write; the file holds another session's lines), `lib/house-league-status-words.ts`, `SeasonStatusWindow.tsx`,
+  `tests/unit/practice-time-stretch.test.ts` (new), `tests/unit/house-league-season-page.test.ts`, plus edits to files already
+  listed (the season route and page, `lib/league-own-time*.ts`, `OwnTimeLevel.tsx`, `HouseLeagueTimeWindow.tsx`,
+  `LeagueTime.module.css`, `league-own-time.test.ts`, `house-league.tsx`).
+
+### Where the build stood (2026-11-30, end of the FIFTH build session)
+
+**Read this first (then).** `/review` is DONE (four lenses: correctness, security, data, regression; no Critical or High).
+**Fixed:** a send that throws after the add's save now takes the draft away; change and remove require the version they
+read, and re-read it just before the give-back (`stillAt`: the give-back cannot be undone, so a stale write gives nothing
+back; the window is narrowed to the give-back itself, not closed — a database function doing both would close it); an add
+starting today leaves out slots already begun; a practice's pencil re-checks only the practices whose time or place changed
+(a notes-only edit of an older practice is never refused, S6·4b); the placing test reads the TEAM's division first (add and
+edit); the admin's practice window says "· your own time" for own time, never "· the club's schedule" (`fromOwnValue`,
+words to `/marketing`); one season's page no longer opens another season's own time by address (`readLeagueClubSchedule`);
+a season's own time no longer stops the one-permit pre-fill (`readTimeAskDoor` + the Schedules page); a league admin on an
+empty Permits page with no venue gets the plain card, never "come back for the permit"; a bare `?add=1` arms nothing; the
+form never stays busy if the re-read after a save fails; `MANUAL_PROD_STEPS.json`'s 575/577 notes say what is applied.
+**Refuted or settled:** events cannot take own time (mig 562 refuses a held slot); a game with no place was refused before
+Stage 6 too; the held box naming a rep practice is the ruled drawing's own specimen; an owner's change onto a permit is
+refused by the build's settled rule; the coach's practice line names the place and season, never "the club's".
+**Ruled at hand-off (owner 2026-11-30, both as recommended; plan §5 Stage 6, S6·11 and S6·12), NOT YET BUILT:**
+(S6·11) a league admin's practice on a permitted place may span back-to-back practice slots of its division on one field,
+inside one unbroken stretch — today `onPracticeTime` (`lib/league-season-calendar.ts`) asks for ONE slot; (S6·12) finishing a
+season ends its own time from tomorrow through the same path as Remove (`removeOwnTime`'s give-back then take-off) — find
+every path that finishes a season (status → finished/archived, and any early finish) before choosing where it hooks; a failed
+end must not block finishing the season, and must be seen (logged, and named to the person if the screen can say it).
+**Advisory, recorded:** the give-back-then-save gap above; a draft season's own time goes with the draft when it is deleted
+(Finding #62's CASCADE, no warning on the delete); the owner's club time from a permit is stamped with the permit without
+clipping to its dates (as the club's New schedule); the 575 trigger's part rule is INSERT-only (the app never updates a part
+link); `readClubPlaces` admits an archived venue by id. **Next:** build S6·11 and S6·12 (with tests and their help lines,
+words through `/marketing`, a re-review of those hunks only), then `/design` on the built form and phone, then the walk +
+ledger, the board line + plan record, the owner's word to commit. Restart the dev server before the owner's browser pass.
+**Files this fifth session touched (add to the commit list):** `scripts/layout-screens.mjs`, `LeagueTime.module.css`,
+`lib/league-club-schedule-server.ts`, `lib/league-practice-time.ts`, `PracticeWindow.tsx`, `app/[orgSlug]/admin/permits/page.tsx`,
+`tests/unit/permit-stage1.test.ts`, plus edits to files already listed.
+
+### Where the build stood (2026-11-30, end of the FOURTH build session)
+
+**Read this first.** Item 5 (words, help) and `/simplify` are DONE — see Progress for each. **Next: `/review`**, then the rest
+of the Close in order: `/design` on the built form and phone, the layout check, the walk + ledger, the board line + plan
+record, the owner's word to commit. Unit tests of every touched file pass (223; the one failure is the seed script's
+`club-schedule-parts-guard`, from before this stage); typecheck clean; lint 0 errors. **Files this fourth session touched
+(add to the commit list):** `lib/league-time.ts`, `lib/league-game-generator.ts`, `lib/house-league-start-from.ts`,
+`lib/league-time-handoff.ts`, `components/admin/kit/club/league/schedule/GenerateGamesWindow.tsx`,
+`app/api/admin/house-league/seasons/[seasonId]/route.ts` and `…/time/route.ts`, `tests/unit/club-scheduler-screens-guard`,
+`house-league-start-from`, `schedules-s1-group-s-guard`, `league-own-time` tests, both help files, plus the files already
+listed. Restart the dev server before the owner's browser pass.
+
+### Where the build stood (2026-11-30, end of the THIRD build session)
+
+**Read this first (then).** Items 1 to 4 of the second session's "Left" list below are DONE (each struck through, with what was
+done). Mig 577 is applied to dev (Finding #63; fixture 13/13). **What is left is item 5 and the Close:** the words
+(`/marketing`: `OWN_TIME_WORDS` incl. the three Schedules lines, `PLACING_WORDS`, `VENUE_NAME_WORDS`, the Overview's two `SF`
+lines), the help (`/docs`: House league's time, own time, placing limits; permits are an owner's or an admin's; the Venue
+library's same-name rule; a season's own time reads in Schedules and changes in House league's time), then Session F's
+Close in order (`/simplify`, `/review`, `/design` on the built form and phone, layout check, walk + ledger, board line + plan
+record, the owner's word to commit). `npm test`'s `club-schedule-parts-guard` "no reader … leaves a part" failure is the
+seed script's, from before this stage (not ours). Snapshots were refreshed by the apply hook (commit them with ours).
+**Committing:** our files only, by explicit pathspec; the prompt's own list of files touched across the three sessions is
+in the records below plus this session's: `supabase/migrations/577_…`, `tests/sql/season-own-time-fixture.sql`,
+`tests/unit/league-own-time.test.ts`, `lib/club-schedule-server.ts`, `lib/league-own-time.ts`, the five
+`app/api/admin/schedules/**` routes, both Schedules pages, `HouseLeagueTimeWindow.tsx`, the two re-pinned guards,
+`DATA_DICTIONARY.md`, `DB_ARCHITECTURE_REVIEW.md`, the plan and this prompt.
+
+### Where the build stood (2026-11-30, end of the SECOND build session)
+
+**The first session's record follows this one.** Steps 4, 5 and 10 are built on dev, typecheck clean (the only
+errors left are other sessions' files: `events/[eventId]/give` + `trade` routes, `club-photos-sweep.test.ts`), lint clean on
+our files, and `tests/unit/league-own-time.test.ts` (new) plus the re-pinned guards pass (112/112 in the four files run).
+- **Mig 577: applied to dev 2026-11-30 (third session, Finding #63); what follows is as it stood then.** It was written, not
+  applied, and needed `/dba` on the text, then the
+  owner's word for dev.** Found at the build: mig 575's trigger refuses the season mark on an UPDATE, and `club_schedule_save`
+  never wrote it on the insert, so own time could not be saved. 577 is 544's save exactly plus `league_season_id` from
+  `p_data.leagueSeasonId` on the insert. Its `MANUAL_PROD_STEPS.json` entry is in (after 575). **Until it is applied, "Add time
+  of our own" refuses** (`addOwnTime` checks the mark landed and deletes the draft otherwise — without that check the time
+  would have been saved as the CLUB's). The SQL fixture (`tests/sql/season-own-time-fixture.sql`) gains a case for it then.
+  576 is another session's (photos).
+- **4, the write route:** `app/api/admin/house-league/seasons/[seasonId]/time/own/route.ts` (POST `action` = `preview` | `add` |
+  `change` | `remove`; `preview` + `remove: true` for the removal's question), gated `run` + `clubSchedulerOn`, never
+  `resolveScheduler`. Rules in `lib/league-own-time-server.ts`; form, answers and words in `lib/league-own-time.ts`
+  (`OWN_TIME_WORDS`, placeholders). Settled at the build, not asked: held slots are left out AND not saved (only house league's
+  slots go to the save); a change takes effect from TOMORROW (`keepingFor` with tomorrow as "today", so nothing that already
+  started is given back or moved); a removal with nothing from today back DELETES the schedule row, else it ends the time today;
+  First day before today, or days outside the season's dates, are refused in words; on a change only NEW days are asked the
+  permit test (S6·7), and a change onto a permitted date is refused for everyone (an owner gives the club's time by an ADD);
+  the name is "{venue} · {season}". The send runs as a scheduler with no money and no rep teams (`schedulerOf`).
+- **5, the window:** `components/admin/kit/club/league/time/OwnTimeLevel.tsx` (new; a hook drawn inside the one KitDialog) +
+  `HouseLeagueTimeWindow.tsx`: the level `own`, the door at the body's foot (RecordAction, "Add time of our own" / "Give house
+  league time"), "Your own time at {place}" with the place the door to change it, the foot sentence, the empty state's door;
+  `schedulesHref` is GONE from the window (props now `canAddOwn`, `givesTime`, `seasonStart`, `seasonEnd`, `openAdd`). The read
+  carries `own` per source (`readLeagueTime` → `LeagueOwnTime`). Styles at the end of `LeagueTime.module.css`.
+- **10:** the Overview's owner callout → `…/schedule?time=1&add=1` on a phone too (the phone sentence `noTimePhone` is gone);
+  the Schedule page reads `add=1`. **Generate games' own "Give house league time" door (schedule page, `GenerateGamesWindow`
+  `schedulesHref`) still opens New schedule in Schedules — left deliberately (no ruling names it); say so to the owner.**
+- Re-pinned: `schedules-s1-group-s-guard`, `club-scheduler-screens-guard` (two asserts), `house-league-start-from.test.ts`.
+
+**Left, in this order:**
+1. ~~`/dba` on mig 577's text → the owner's word to apply it to dev → the fixture case.~~ **Done 2026-11-30 (third build
+   session):** `/dba` Finding #63, apply-ready after one change (search_path `public, pg_temp`); **applied to dev at the
+   owner's word**; fixture 13/13 on dev (case 8: the save marks, a later save never moves the mark, `''` is the club's time);
+   dictionary line updated. "Add time of our own" now saves on dev.
+2. ~~Step 2's owed guard: no-season readers (club calendar, clash pool, builder, Find the time) never filter `league_season_id`.~~
+   **Done 2026-11-30:** `tests/unit/league-own-time.test.ts` "whose time, both ways" (the one definition's filter; five
+   no-season readers — `club-schedule-others-server`, `engineContext`, `permit-free-time-server`, `permit-server`,
+   `club-calendar` — never name the season, and the builder, Find the time and the Used line still read every schedule's
+   slots). 19/19.
+3. ~~Step 9's rest: the Schedules list marks a season's own schedule (names the season), and `/dba` advisory (a): the club's
+   Schedules actions a season's own schedule cannot take (send for review, Add time as a part, a bill, Start from a copy) are
+   absent or worded.~~ **Done 2026-11-30, and widened by an owner ruling (S6·10, asked at the build, A as recommended; in
+   the plan §5 Stage 6):** the screen offered more than the advisory named. Settings and Regenerate would have sent a change
+   through the club's Send the changes, which postpones published games and deletes draft ones (against S6·3). So a
+   season's own time is READ in Schedules: the list marks it ("House league's own time for {season}", desk and phone),
+   the screen renders no write door (`canChange = !isPhone && !ownSeason`), shows no changes band and no bill, and an olive
+   callout says "This is {season}'s own time. Change it in House league's time." with **Open House league's time**
+   (`ownTimeHref`). The server refuses every club-side write with that sentence (`seasonOwnRefusal`, 409 `season_own`:
+   the PATCH, the send's preview and POST, the regenerate preview, the trades switch, and `partParent`), **never in
+   `sendSchedule`** (own time's own route sends through it). New schedule never offers it as a copy (picker and save
+   filter `league_season_id is null`). The read: `ownSeasons` + `ScheduleListRow.leagueSeason` +
+   `ScheduleView.schedule.leagueSeason`. Pinned in `league-own-time.test.ts` (24/24); re-pinned
+   `club-schedule-parts-guard` (copy filter) and `club-scheduler-screens-guard` (`canChange`, the bill door). Typecheck clean,
+   lint clean on our files. Words (`schedulesMark`, `schedulesReadOnly`, `schedulesDoor`) are placeholders in
+   `OWN_TIME_WORDS`. Lead left: an event's field time on an own-time slot (events let club slots go) was not looked at.
+4. ~~The window's header comment still describes the old k4 door to Schedules: rewrite it in the Close.~~ **Done
+   2026-11-30** (the one door at the body's foot, S6·9; no door to Schedules).
+5. Step 11 (words, help) and the Close. Placeholder words now also include `OWN_TIME_WORDS` and the Overview's two `SF` lines.
+   Layout check `--only=` House league's time with the form open (add the screen if none opens it). The walk's data needs a
+   school venue with no permit, a permit with a day the club has not given, a rep booking on the school field, and a league
+   admin login. Restart the dev server before the owner's browser pass (new files, shared modules changed).
+
+### The first build session's record (2026-11-30)
+
+**Built on dev, uncommitted, typecheck clean, its guard tests green.** Steps 1–3 and 6–8 are done, and step 9 except the
+Schedules mark. `npm test` has two failures that are NOT this work: `club-schedule-parts-guard` (it flags
+`scripts/seed-generate-walk.mjs`, committed with Stage 3) and `org-billing-access-guard` (another session's untracked
+`practice-offers` coach route).
+- **2:** `liveHouseLeagueSlots(orgId, seasonId, …)` filters `seasonTimeFilter(seasonId)` on `club_schedules`; every caller
+  passes the season. `ownTimeSlotIds` (new) answers which slots are the season's own. `seasonGameSlots` takes a `kind`
+  ('practices' for S6·4a). **Still owed: the "one test pins it both ways"** (a guard that no-season readers — the club
+  calendar, the clash pool, the builder, Find the time — never filter `league_season_id`).
+- **3:** `permitHoldingPlace` (pure, `lib/permit-time.ts`, 7 tests in `tests/unit/permit-holding-place.test.ts`) and
+  `placeHeldByPermit` (`lib/permit-lookup.ts`, throws on a failed read, returns `{ id, name, endsOn, venueName }`).
+- **6:** the `[practiceId]` route lifts the `from_club` lock for an own-time slot (`ownTimeSlotIds`; a failed read keeps the
+  lock); `updatePractices` clears the link only through `leavesOwnSlot`. The practices GET marks `ownTime: true`;
+  `PracticeWindow` treats only the club's time as locked (own time reads From and gets the pencil and Cancel).
+- **7:** `placeGame` (league admin off game time): typed place → `typed_place`; free where `placeHeldByPermit` is null;
+  else `PLACING_WORDS.gameOnPermit` with code `outside_time` (opens Stage 5's list). `placePractices` (new) for the add
+  and the edit routes (division = the practice's, else its team's; checked with `onPracticeTime`, never linked; a practice
+  with no place at all stays free). The venue-check route returns `placing` with the real `placeAnywhere`;
+  `useLeagueLine` draws it amber with the game window's "See {division}'s open times" door, and **never** holds the ✓
+  (drawing tab 6, note 3). Words: `PLACING_WORDS` in `lib/league-schedule-words.ts` (placeholders).
+- **8:** `canChangePermits` (owner/admin) gates every permits POST action and the document upload; the GET's `canSave` is
+  now that (so Add permit, the pencil, Renew and Delete go for a league admin and a "Run tournaments" holder, as the owner
+  was told); the file still opens for the library's savers and the money seats (`canOpenFile`, a new field on the window
+  read). Venues: `venueNameRefusal` + `VENUE_NAME_WORDS` + `isVenueNameTaken` (`lib/venue-library-server.ts`) on add
+  (`addLibraryVenue`, so the Events "＋ Add a venue" too) and on rename; `org_venues_name_once` is the floor.
+- **9 (part):** `askForTime` drops `given` (the route, `AskForTime` and the word are gone too); This morning's card shows
+  every open ask until the club's send answers it (S6·6's consequence: it used to hide a season that had time); a season's
+  own schedule's final send has no handoff (`row.league_season_id` in `club-schedule-send.ts`), so no bell and no ask
+  cleared. `ScheduleRow` / `SCHEDULE_COLUMNS` carry `league_season_id`.
+
+**Left, in this order:**
+- **4, the write route.** Settled at this session's lead-opening, not re-asked:
+  - **Removing (S6·3)** goes FIRST through the season's own give-back (`league_slot_uses_apply` to Not given yet:
+    practices still to come are deleted, past ones stay; games keep their date and lose `slot_use_id` by the FK's SET NULL),
+    THEN takes the slots off through `sendSchedule(…, 'changes', …)` (run `previewSend` first for its `leagueSeen`
+    fingerprint, `lib/club-schedule-send.ts:798`; it unlinks past practices before deleting a slot, mig 553:318).
+  - ⚠ **Never send a removal straight through "Send the changes":** its league half POSTPONES a published game and DELETES a
+    draft one (`lib/club-schedule-league-plan.ts:175-205`, mig 553:270-296), which S6·3 does not allow.
+  - **The add** reuses `readTimeBody` → `buildEngineInput` → `draftToSave` → `saveScheduleStep` → `loadSchedule` →
+    `sendSchedule('final', { version, teamIds: [] })`, as `app/api/admin/schedules/route.ts:113-160` does, with
+    `league_season_id` written on the insert (find where `saveScheduleStep` / `club_schedule_save` takes the row's
+    columns; the database's save function may need the column passed).
+  - **The preview's held slots:** `built.input.held.get(s.key)` gives `ownerName` and `kind`
+    (`lib/club-schedule-engine.ts:243`; words `heldLine`, `lib/club-schedule-words.ts:325`).
+  - **The name** is "{place} · {season}" (no name rule on `club_schedules`; 1–120 characters).
+- **5, House league's time:** the drawing's tabs 1, 2, 3, 5 and 8, from the shipped controls named on its "About these
+  drawings". The read must carry which sources are the season's own (`readLeagueTime` groups by schedule:
+  add `own: boolean` from `league_season_id`).
+- **9 (rest):** the Schedules list marks a season's own schedule (and names the season); **`/dba` advisory (a)**: the club's
+  Schedules actions a season's own schedule cannot take (send for review, Add time as a part, a bill, Start from a copy)
+  must be absent or worded, because the database refuses them with bare errors.
+- **10:** the Overview callout's owner door → the season's House league's time opened on the form (`?time=1&add=1` or
+  similar), on a phone too; the three `giveTimeHref` doors (`SEASON/page.tsx:310`, `schedule/page.tsx:1120`, `:1426`) and
+  their guard (`tests/unit/schedules-s1-group-s-guard.test.ts:48-87`).
+- **11, then the Close.** Placeholder words so far: `PLACING_WORDS`, `VENUE_NAME_WORDS`. The help must say permits are an
+  owner's or an admin's, and the Venue library's same-name rule.
+
+---
+
 ## To start a session
 
 Paste one of these into a fresh chat.
@@ -740,6 +1280,19 @@ Paste one of these into a fresh chat.
 > Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run **Session E** (Stage 5: moving a game).
 > Start with its blocking gate. Stop and hand me the drawing and its asks before you write any code.
 
+> Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and continue **Session F** (Stage 6: time of its own) from
+> "Where the build stands (… THIRD build session)". Items 1–4 are done and mig 577 is applied to dev. Do item 5 (`/marketing`
+> on every placeholder line it names, then `/docs`), then Session F's Close in its order. Every step is built and
+> uncommitted, and other sessions have uncommitted lines in the same files: commit only ours, by explicit pathspec, and ask
+> me before committing. If the context runs deep, stop at a Close step and record where the build stands.
+
+> Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and continue **Session F** (Stage 6: time of its own) from
+> "Where the build stands (… FOURTH build session)". The words, the help and `/simplify` are done. Run `/review` on Stage 6's
+> hunks only (Progress names what `/simplify` left for it), then the rest of Session F's Close in its order. Everything is
+> uncommitted, and other sessions have uncommitted lines in the same files: commit only ours, by explicit pathspec and by
+> hunk where a file is shared, and ask me before committing. If the context runs deep, stop at a Close step and record where
+> the build stands.
+
 > Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run the **build of Session E** (Stage 5: moving a
 > game). Its drawing is published and all five asks are ruled: go to "Before the build starts", give me the summary,
 > then build. Run `/dba` on the hand move's lock before writing the migration, and apply it to dev only when I say so.
@@ -756,3 +1309,19 @@ Paste one of these into a fresh chat.
 > the board line and add Stage 5's record to the plan, correcting its stale line references. Several shared files hold other
 > sessions' lines: commit only ours, and ask me before committing.
 
+> Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run **Session F** (Stage 6: time of its own).
+> Start with its blocking gate: `/dba` on where our own time is stored, then the drawing and its asks. Stop and hand them
+> to me before you write any code.
+
+> Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run the **build of Session F** (Stage 6: time of
+> its own). Its drawing is published and all nine asks are ruled: go to "Before the build starts", open its leads, give me
+> the summary, then build. Run `/dba` on the migration's SQL before applying it, and apply it to dev only when I say so.
+> If the context runs deep, stop at a numbered step and record where the build stands. Follow its Close, and ask me
+> before committing.
+
+
+> Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and **continue the build of Session F** (Stage 6: time
+> of its own). Mig 575 is applied to dev; steps 1–3 and 6–8 are built and uncommitted. Start at Session F's "Where the
+> build stands" and build what is left in its order (4 the write route, 5 House league's time, the rest of 9, 10, 11).
+> If the context runs deep, stop at a numbered step and record where the build stands. Follow its Close, and ask me
+> before committing.

@@ -208,6 +208,8 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
     occurrence: editing && placing ? { date: draft.date, startTime: draft.time, endTime: draft.endTime } : null,
     excludeGameId: game?.id ?? null, divisionId: game?.divisionId ?? divisionId,
     onSeePermit,
+    // Stage 6 (drawing tab 6, note 3): the placing line's door to the division's open times, where the window has them.
+    openTimesDoor: openTimes ? { label: OW.door(divisionName), onOpen: () => setTimesOpen(true) } : null,
   });
   /** A re-date has to be given a date and a time: a game put back on with neither is still waiting for one. */
   const undated = mode === 'redate' && (!draft.date || !draft.time);

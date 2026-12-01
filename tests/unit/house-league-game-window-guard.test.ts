@@ -168,7 +168,9 @@ describe('5. the permit line and "See the permit" (9d-2a step 7, frames b4, c3, 
     assert.match(w, /const permit = canRun \? booking\?\.permit \?\? null : null;/);
     assert.match(w, /\{permit && <WhereLine tone="quiet" mark="clock" rest=\{permitLine\(permit, sport\)\} door=\{<SeePermitDoor permitId=\{permit\.permitId\} onOpen=\{onSeePermit\} \/>\} \/>\}/);
     // the form's live line gets the same door
-    assert.match(w, /useLeagueLine\(\{[\s\S]*?onSeePermit,\s*\}\);/);
+    assert.match(w, /useLeagueLine\(\{[\s\S]*?onSeePermit,[\s\S]*?\}\);/);
+    // Stage 6 (drawing tab 6, note 3): the placing line's door to the open times, where the window has them.
+    assert.match(w, /openTimesDoor: openTimes \? \{ label: OW\.door\(divisionName\), onOpen: \(\) => setTimesOpen\(true\) \} : null,/);
   });
   it('the page opens Stage 10\'s permit window RAISED over the window that asked, which waits underneath', () => {
     const page = readCode(PAGE);

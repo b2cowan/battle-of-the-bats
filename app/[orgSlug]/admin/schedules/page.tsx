@@ -44,6 +44,7 @@ import sch from '@/components/admin/kit/club/schedules/Schedules.module.css';
 import { SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W } from '@/lib/club-schedule-words';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 import { scheduleDates, type ScheduleListRow } from '@/lib/club-schedule-view';
+import { OWN_TIME_WORDS } from '@/lib/league-own-time';
 import { NEW_SCHEDULE_ON_A_COMPUTER, timeAskDoor, timeAskHref, type TimeAskDoor } from '@/lib/league-time-handoff';
 
 /** `leaguePlan`: the plan carries house league. `repTeams`: this member opens Rep Teams (S1·5: what a schedule is, by what the club has). */
@@ -100,6 +101,8 @@ export default function SchedulesPage() {
 
   const rows = useMemo(() => read?.schedules ?? [], [read]);
   const canNew = !!read && !read.nothingToSchedule && !isPhone;
+  // A season's own time is not the club's schedule (Stage 6): it never stops the one permit being chosen.
+  const clubSchedules = rows.filter(row => !row.leagueSeason).length;
   const doorTried = useRef(false);
   useEffect(() => {
     if (!read || doorTried.current || !slug || search.get('new') !== '1') return;
@@ -114,14 +117,14 @@ export default function SchedulesPage() {
       // A failed or malformed answer opens New schedule with no permit chosen: never a page left on its loading state (/review).
       let door: TimeAskDoor = { kind: 'new', permitId: null };
       try {
-        if (r?.ok) door = timeAskDoor({ permitIds: r.data.permits.map(p => p.id), schedules: rows.length });
+        if (r?.ok) door = timeAskDoor({ permitIds: r.data.permits.map(p => p.id), schedules: clubSchedules });
       } catch { /* the fallback above stands */ }
       // Permits, told why (`?for=league`). The doors decide this before the click now (owner 2026-11-27); this is the fallback.
       if (door.kind === 'permits') { router.replace(timeAskHref(`/${slug}/admin`, door)); return; }
       if (door.kind === 'new') setDoorPermit(door.permitId);
       setNewOpen(true);
     })();
-  }, [leagueStart, startPermitParam, read, canNew, slug, q, rows.length, router, pathname, search]);
+  }, [leagueStart, startPermitParam, read, canNew, slug, q, clubSchedules, router, pathname, search]);
   const href = (id: string) => `/${slug}/admin/schedules/${id}`;
 
   const newButton = canNew ? (
@@ -176,6 +179,8 @@ export default function SchedulesPage() {
                         <Link href={href(r.id)} className={repKit.nameLink} onClick={e => e.stopPropagation()}>{r.name}</Link>
                         <ScheduleStateChip state={r.state} changed={r.changedSinceSent} />
                       </span>
+                      {/* S6·10: a house league season's own time, marked and named (it opens read-only). */}
+                      {r.leagueSeason && <span className={repKit.cellSub} data-season-own>{OWN_TIME_WORDS.schedulesMark(r.leagueSeason.name)}</span>}
                       {r.places.length > 0 && <span className={repKit.cellSub}>{r.places.join(' · ')}</span>}
                     </td>
                     <td>{scheduleDates(r.startsOn, r.endsOn)}</td>
@@ -203,6 +208,7 @@ export default function SchedulesPage() {
                     title={<span className={sch.nameLine}>{r.name}<ScheduleStateChip state={r.state} changed={r.changedSinceSent} /></span>}
                     caption={(
                       <>
+                        {r.leagueSeason && <span className={sch.capLine} data-season-own>{OWN_TIME_WORDS.schedulesMark(r.leagueSeason.name)}</span>}
                         <span className={sch.capLine}>{[r.places[0], scheduleDates(r.startsOn, r.endsOn)].filter(Boolean).join(' · ')}</span>
                         <span className={sch.capLine}>
                           {r.band === 'ended' && r.lastSent ? W.phoneSent(formatStoredDate(r.lastSent.at), r.lastSent.by) : W.phoneTeams(r.teams, r.handedOut)}

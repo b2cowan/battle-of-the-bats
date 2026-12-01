@@ -9,7 +9,7 @@ import { HOUSE_LEAGUE } from './club-schedule-holders';
 import { maskProp } from './field-parts';
 import {
   groupLeagueTime, seasonHoldsSlot, LEAGUE_TIME_REFUSALS as R,
-  type LeagueTime, type LeagueTimeChange, type LeagueTimeSchedule, type LeagueTimeSlot, type LeagueUseKind,
+  type LeagueOwnTime, type LeagueTime, type LeagueTimeChange, type LeagueTimeSchedule, type LeagueTimeSlot, type LeagueUseKind,
 } from './league-time';
 import type { SeasonGameSlot } from './league-season-calendar';
 import type { LeagueSeason } from './types';
@@ -47,20 +47,43 @@ const inSeason = (season: Pick<LeagueSeason, 'seasonStartDate' | 'seasonEndDate'
 /**
  * THE ONE DEFINITION of "house league's time": live slots of final schedules the program holds, still to come. The rows
  * read and the head count both start here, so they can never count two different sets.
+ * ⚖ WHOSE TIME (Scheduling end to end Stage 6, S6·2, owner 2026-11-30; /dba Finding #62): a schedule a season added as its
+ * own (`club_schedules.league_season_id`) is that season's alone — another season never sees it. The club's time (no
+ * season) keeps the every-season rule below. Every caller here knows its season. Readers with NO season (the club calendar,
+ * the clash pool, the builder, Find the time) never come through here: they read every final schedule, own time included,
+ * which is what keeps a school field from being booked twice.
  */
-function liveHouseLeagueSlots(orgId: string, select: string, head?: { count: 'exact'; head: true }) {
+function liveHouseLeagueSlots(orgId: string, seasonId: string, select: string, head?: { count: 'exact'; head: true }) {
   return supabaseAdmin.from('club_schedule_slots')
-    .select(`${select}, club_schedule_slot_programs!inner(program), club_schedules!inner(state)`, head)
+    .select(`${select}, club_schedule_slot_programs!inner(program), club_schedules!inner(state, league_season_id)`, head)
     .eq('org_id', orgId).is('removed_at', null).gt('starts_at', new Date().toISOString())
-    .eq('club_schedule_slot_programs.program', HOUSE_LEAGUE).eq('club_schedules.state', 'final');
+    .eq('club_schedule_slot_programs.program', HOUSE_LEAGUE).eq('club_schedules.state', 'final')
+    .or(seasonTimeFilter(seasonId), { referencedTable: 'club_schedules' });
+}
+
+/** S6·2 as a filter on the schedule: the club's time, or this season's own. Exported for its guard test. */
+export function seasonTimeFilter(seasonId: string): string {
+  return `league_season_id.is.null,league_season_id.eq.${seasonId}`;
+}
+
+/**
+ * WHICH OF THESE SLOTS ARE THIS SEASON'S OWN TIME (S6·3): a practice on them moves and is removed like one placed by hand,
+ * never "Only the club can move or remove this practice". A failed read throws: the caller keeps the club's lock.
+ */
+export async function ownTimeSlotIds(orgId: string, seasonId: string, slotIds: readonly string[]): Promise<Set<string>> {
+  if (!slotIds.length) return new Set();
+  const rows = await fetchAllIn<{ id: string }>(slotIds, (c, a, b) => supabaseAdmin
+    .from('club_schedule_slots').select('id, club_schedules!inner(league_season_id)')
+    .eq('org_id', orgId).in('id', c).eq('club_schedules.league_season_id', seasonId).order('id').range(a, b));
+  return new Set(rows.map(r => r.id));
 }
 
 /** House league's live slots of final schedules, still to come, inside the season (ids alone when `ids` narrows it). */
 export async function houseLeagueSlotRows(orgId: string, season: LeagueSeason, ids?: readonly string[]): Promise<SlotRow[]> {
   const columns = 'id, schedule_id, block_id, org_venue_id, facility_id, section_mask, starts_at, ends_at';
   const rows = ids
-    ? await fetchAllIn<SlotRow>(ids, (c, a, b) => liveHouseLeagueSlots(orgId, columns).in('id', c).order('id').range(a, b))
-    : await fetchAll<SlotRow>((a, b) => liveHouseLeagueSlots(orgId, columns).order('id').range(a, b));
+    ? await fetchAllIn<SlotRow>(ids, (c, a, b) => liveHouseLeagueSlots(orgId, season.id, columns).in('id', c).order('id').range(a, b))
+    : await fetchAll<SlotRow>((a, b) => liveHouseLeagueSlots(orgId, season.id, columns).order('id').range(a, b));
   return rows.filter(r => inSeason(season, utcToZonedInputs(r.starts_at).date));
 }
 
@@ -80,8 +103,8 @@ export async function houseLeagueSlotCount(orgId: string, season: Pick<LeagueSea
   const from = season.seasonStartDate ? zonedWallClockToUtc(season.seasonStartDate, '00:00') : null;
   const until = season.seasonEndDate ? zonedWallClockToUtc(addCalendarDays(season.seasonEndDate, 1), '00:00') : null;
   const head = { count: 'exact', head: true } as const;
-  let all = liveHouseLeagueSlots(orgId, 'id', head);
-  let others = liveHouseLeagueSlots(orgId, 'id, league_slot_uses!inner(season_id)', head).neq('league_slot_uses.season_id', season.id);
+  let all = liveHouseLeagueSlots(orgId, season.id, 'id', head);
+  let others = liveHouseLeagueSlots(orgId, season.id, 'id, league_slot_uses!inner(season_id)', head).neq('league_slot_uses.season_id', season.id);
   if (from) { all = all.gte('starts_at', from); others = others.gte('starts_at', from); }
   if (until) { all = all.lt('starts_at', until); others = others.lt('starts_at', until); }
   const [a, b] = await Promise.all([all, others]);
@@ -133,10 +156,12 @@ export async function usesOf(orgId: string, slotIds: readonly string[]) {
  * THE SEASON'S GAME TIME, slot by slot, PAST ONES TOO (9d-2a step 4): what a game's "Time from {schedule}" is matched
  * against (`gameSlotOf`, an exact start and facility — a game has no slot link until 9d-2b). Unlike the window's read it
  * has no `now` filter: a game played last week still came from the club's schedule. Live slots of final schedules only.
+ * `kind` 'practices' reads the division's practice time the same way (Stage 6, S6·4a: a hand practice on the club's ground is
+ * CHECKED against it, never linked).
  */
-export async function seasonGameSlots(orgId: string, seasonId: string): Promise<SeasonGameSlot[]> {
+export async function seasonGameSlots(orgId: string, seasonId: string, kind: LeagueUseKind = 'games'): Promise<SeasonGameSlot[]> {
   const uses = await fetchAll<{ slot_id: string; division_id: string }>((a, b) => supabaseAdmin
-    .from('league_slot_uses').select('slot_id, division_id').eq('org_id', orgId).eq('season_id', seasonId).eq('kind', 'games')
+    .from('league_slot_uses').select('slot_id, division_id').eq('org_id', orgId).eq('season_id', seasonId).eq('kind', kind)
     .order('slot_id').range(a, b));
   if (!uses.length) return [];
   const division = new Map(uses.map(u => [u.slot_id, u.division_id]));
@@ -165,9 +190,29 @@ export async function readLeagueTime(orgId: string, season: LeagueSeason): Promi
   const mine = rows.filter(r => seasonHoldsSlot(holder, utcToZonedInputs(r.starts_at).date, uses.get(r.id)?.season_id ?? null));
   const scheduleIds = [...new Set(mine.map(r => r.schedule_id))];
   const schedules = scheduleIds.length
-    ? await fetchAllIn<{ id: string; name: string; starts_on: string; ends_on: string }>(scheduleIds, (c, a, b) => supabaseAdmin
-      .from('club_schedules').select('id, name, starts_on, ends_on').eq('org_id', orgId).in('id', c).order('id').range(a, b))
+    ? await fetchAllIn<{ id: string; name: string; starts_on: string; ends_on: string; league_season_id: string | null; version: number; settings: { slotMinutes?: unknown } | null }>(scheduleIds, (c, a, b) => supabaseAdmin
+      .from('club_schedules').select('id, name, starts_on, ends_on, league_season_id, version, settings').eq('org_id', orgId).in('id', c).order('id').range(a, b))
     : [];
+  // Stage 6 (S6·3): the season's own time opens its change form on its one row of hours.
+  const ownIds = schedules.filter(x => x.league_season_id === season.id).map(x => x.id);
+  const ownBlocks = ownIds.length
+    ? await fetchAllIn<{ schedule_id: string; org_venue_id: string; weekdays: number[]; start_time: string; end_time: string; sort_order: number; org_time_block_facilities: { facility_id: string }[] | null }>(ownIds, (c, a, b) => supabaseAdmin
+      .from('org_time_blocks').select('schedule_id, org_venue_id, weekdays, start_time, end_time, sort_order, org_time_block_facilities(facility_id)')
+      .eq('org_id', orgId).in('schedule_id', c).order('schedule_id').order('sort_order').range(a, b))
+    : [];
+  const ownOf = (id: string): LeagueOwnTime | undefined => {
+    const row = schedules.find(x => x.id === id);
+    const b = ownBlocks.find(x => x.schedule_id === id);
+    if (!row || row.league_season_id !== season.id || !b) return undefined;
+    const minutes = Number(row.settings?.slotMinutes);
+    return {
+      venueId: b.org_venue_id, venueName: places.venueName.get(b.org_venue_id) ?? '',
+      facilityIds: [...new Set((b.org_time_block_facilities ?? []).map(f => f.facility_id))],
+      weekdays: [...(b.weekdays ?? [])].map(Number).sort((x, y) => x - y),
+      startTime: String(b.start_time).slice(0, 5), endTime: String(b.end_time).slice(0, 5),
+      slotMinutes: Number.isInteger(minutes) ? minutes : 60, startsOn: row.starts_on, endsOn: row.ends_on, version: row.version,
+    };
+  };
   const slots = mine.map((r): LeagueTimeSlot => {
     const start = utcToZonedInputs(r.starts_at), end = utcToZonedInputs(r.ends_at);
     const u = uses.get(r.id);
@@ -189,6 +234,9 @@ export async function readLeagueTime(orgId: string, season: LeagueSeason): Promi
       placeOf: (v, f) => (f ? places.facilityName.get(f) : null) ?? places.venueName.get(v) ?? '',
       venueOf: v => places.venueName.get(v) ?? '',
       sectionsOf: f => places.sectionsOf.get(f) ?? 1,
+    }).map(src => {
+      const own = ownOf(src.scheduleId);
+      return own ? { ...src, own } : src;
     }),
     divisions: divisionList,
     practices,

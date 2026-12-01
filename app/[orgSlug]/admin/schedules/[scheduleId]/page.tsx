@@ -9,6 +9,7 @@
 
 import { Fragment, useCallback, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { OWN_TIME_WORDS, ownTimeHref } from '@/lib/league-own-time';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { AlertTriangle, ChevronRight, MoreHorizontal, Undo2 } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
@@ -386,7 +387,10 @@ export default function SchedulePage() {
   const draft = s.state === 'draft';
   const review = s.state === 'in_review';
   const final = s.state === 'final';
-  const canChange = !isPhone;
+  // ⚖ S6·10 (owner 2026-11-30): a house league season's own time is READ here and changed only in that season's House
+  // league's time (the server refuses every change from here) — so no write door renders, and one line says where to go.
+  const ownSeason = s.leagueSeason;
+  const canChange = !isPhone && !ownSeason;
 
   // ── The head's facts ──
   // The first line is the schedule's OWN time (its places, its dates); each added part says its own on the line below.
@@ -450,6 +454,12 @@ export default function SchedulePage() {
         </ul>
       </div>
       {!isPhone && <button type="button" className="btn btn-lime" onClick={() => setWin({ kind: 'send', start: 'final' })}>{W.finalize}</button>}
+    </div>
+  );
+  const ownCallout = ownSeason && (
+    <div className={`${sch.callout} ${sch.calloutOlive}`} data-season-own>
+      <div className={sch.calloutBody}><b>{OWN_TIME_WORDS.schedulesReadOnly(ownSeason.name)}</b></div>
+      <Link className="btn btn-outline" href={ownTimeHref(slug, ownSeason.id)}>{OWN_TIME_WORDS.schedulesDoor}</Link>
     </div>
   );
   // The schedule's own changes, then each unsent part's new practices (Phase 8) — what Send the changes will send.
@@ -823,8 +833,9 @@ export default function SchedulePage() {
       )}
       {failed && <LoadFailed title={failed.text} onRetry={() => void load()} />}
       {reviewCallout}
+      {ownCallout}
       <ScheduleAttention asks={v.asks} slots={v.slots} places={v.places} canMoney={v.canMoney}
-        changed={final && s.changedSinceSent} sentOn={formatStoredDate(s.sent?.at ?? '', { withYear: false })}
+        changed={final && s.changedSinceSent && !ownSeason} sentOn={formatStoredDate(s.sent?.at ?? '', { withYear: false })}
         changeTeams={changeTeams} partNotes={partNotes} outside={outsideRows} onAnswer={id => setWin({ kind: 'answer', id })}
         onSend={() => setWin({ kind: 'send', start: 'changes' })}
         unbilledParts={unbilledSent} onBillPart={own.canMoney && canChange ? id => setWin({ kind: 'bill', partId: id }) : undefined}
@@ -961,7 +972,7 @@ export default function SchedulePage() {
               schedule finalized WITHOUT one can still be billed (Send the bill; the schedule stays final) — if any rep team holds
               time on it (a schedule given wholly to house league has nothing to bill). */}
           <FairSharesTeams model={fairOwn} nameOf={nameOf} colourOf={colourOf}
-            onBill={own.canMoney && (!final || !!own.bill || own.slots.some(x => x.teamIds.some(id => teamById.has(id)))) ? () => setWin({ kind: 'bill' }) : undefined} />
+            onBill={own.canMoney && !ownSeason && (!final || !!own.bill || own.slots.some(x => x.teamIds.some(id => teamById.has(id)))) ? () => setWin({ kind: 'bill' }) : undefined} />
         </KitDialog>
       )}
       {/* An added part's bill (Session 3, drawing tab 5): opened from Send the changes' "Bill it…", it goes back there. */}

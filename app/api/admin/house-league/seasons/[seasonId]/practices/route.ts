@@ -11,6 +11,8 @@ import { withObservability } from '@/lib/observability';
 import { zonedWallClockToUtc } from '@/lib/timezone';
 import { clashReportForLeagueRows } from '@/lib/venue-clash-lookup';
 import { generateOccurrences } from '@/lib/league-practice-series';
+import { placePractices, placingDivision } from '@/lib/league-game-place';
+import { houseLeagueAccess } from '@/lib/house-league-access';
 
 // The series generator moved to `lib/league-practice-series.ts` (Club Tier Stage 6a) — the window's live check
 // expands a series with the SAME function, so its line names exactly the dates this route writes.
@@ -19,11 +21,11 @@ import { generateOccurrences } from '@/lib/league-practice-series';
 async function verifyTeamInSeason(teamId: string, seasonId: string) {
   const { data } = await supabaseAdmin
     .from('league_teams')
-    .select('id, name')
+    .select('id, name, division_id')
     .eq('id', teamId)
     .eq('season_id', seasonId)
     .single();
-  return data;
+  return data as { id: string; name: string; division_id: string | null } | null;
 }
 
 export const GET = withObservability(async (req: NextRequest,
@@ -53,19 +55,24 @@ export const GET = withObservability(async (req: NextRequest,
   } catch {
     return NextResponse.json({ error: 'We couldn’t load the practices.' }, { status: 500 });
   }
-  // A practice handed out from the club's time reads "From {schedule}" (Stage 11b Part 4, h2): its slot's schedule.
+  // A practice handed out from the club's time reads "From {schedule}" (Stage 11b Part 4, h2): its slot's schedule. One on the
+  // season's OWN time (Scheduling end to end Stage 6, S6·3) is marked so the window offers the pencil and Cancel.
   const slotIds = [...new Set(practices.map(p => p.clubScheduleSlotId).filter((x): x is string => !!x))];
-  const scheduleOf = new Map<string, string>();
+  const scheduleOf = new Map<string, { name: string; own: boolean }>();
   if (slotIds.length) {
-    const { data } = await supabaseAdmin.from('club_schedule_slots').select('id, club_schedules!inner(name)')
+    const { data } = await supabaseAdmin.from('club_schedule_slots').select('id, club_schedules!inner(name, league_season_id)')
       .eq('org_id', ctx.org.id).in('id', slotIds);
-    for (const r of (data ?? []) as { id: string; club_schedules: { name: string } | { name: string }[] }[]) {
+    type S = { name: string; league_season_id: string | null };
+    for (const r of (data ?? []) as { id: string; club_schedules: S | S[] }[]) {
       const s = Array.isArray(r.club_schedules) ? r.club_schedules[0] : r.club_schedules;
-      if (s?.name) scheduleOf.set(r.id, s.name);
+      if (s?.name) scheduleOf.set(r.id, { name: s.name, own: s.league_season_id === seasonId });
     }
   }
   return NextResponse.json({
-    practices: practices.map(p => (p.clubScheduleSlotId ? { ...p, fromSchedule: scheduleOf.get(p.clubScheduleSlotId) ?? null } : p)),
+    practices: practices.map(p => {
+      const from = p.clubScheduleSlotId ? scheduleOf.get(p.clubScheduleSlotId) : undefined;
+      return p.clubScheduleSlotId ? { ...p, fromSchedule: from?.name ?? null, ...(from?.own ? { ownTime: true } : {}) } : p;
+    }),
   });
 }, { route: '/api/admin/house-league/seasons/[seasonId]/practices' });
 
@@ -137,6 +144,17 @@ export const POST = withObservability(async (req: NextRequest,
     const endsAt = endTime ? (resolveEndInstant(scheduledAt, scheduledDate, endTime) ?? `${scheduledDate}T${endTime}:00`) : null;
     inputs.push({ orgId: ctx.org.id, seasonId, divisionId, teamId, scheduledAt, endsAt, orgVenueId, orgVenueFacilityId, location, notes });
   }
+
+  // ⚖ Where it may go (Scheduling end to end Stage 6, ruling 10, S6·4a, S6·4b): a league admin's practice on the club's
+  // ground sits on the division's practice time, and a typed place is refused. Checked as it is added; never re-checked.
+  const placing = await placePractices({
+    // The team's own division first: the practice is the team's, so is the time it may sit on (/review 2026-11-30).
+    orgId: ctx.org.id, seasonId, ...(await placingDivision(team.division_id ?? divisionId ?? null)),
+    occurrences: inputs.flatMap(i => (i.scheduledAt ? [{ startsAt: i.scheduledAt, endsAt: i.endsAt }] : [])),
+    orgVenueId, orgVenueFacilityId, location,
+    placeAnywhere: houseLeagueAccess(ctx, ctx.org, season).placeAnywhere,
+  });
+  if (placing) return NextResponse.json({ error: placing.refusal, code: placing.code }, { status: 409 });
 
   // One booking pool: a practice occupying a surface blocks a game on it, and vice versa.
   // A structured clash (picked field) blocks the save — for a series, the message names the

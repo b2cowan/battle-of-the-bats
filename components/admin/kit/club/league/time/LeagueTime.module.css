@@ -140,7 +140,41 @@ p.lineNote { margin: -0.6rem 0 0.9rem calc(15px + 0.5rem); }
 .useLabel { font-weight: 650; color: var(--text-primary); margin-bottom: 0.25rem; }
 .sourceLink { color: var(--text-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
-/* Touch widths: the line's door is a full tap target (check:layout @361/768, 2026-11-16). */
+/* Touch widths: the line's door is a full tap target (check:layout @361/768, 2026-11-16), and so are the doors named in
+   a source's sentence — the club's schedule and the season's own place (Stage 6, check:layout 2026-11-30). */
 @media (max-width: 768px) {
-  .lineDoor { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+  .lineDoor, .sourceLink, .ownPlace { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+}
+
+/* ── Add your own time (Scheduling end to end Stage 6; drawing SCHEDULING_STAGE6_DRAWINGS.html tabs 1–5, 8) ── */
+.ownForm { display: flex; flex-direction: column; gap: 0.25rem; }
+/* New schedule's row of hours: Venue and Facilities; Days, From, Until; Each slot, First day, Last day. */
+.ownPair { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 0.75rem; }
+.ownThree { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 0.75rem; align-items: end; }
+/* The count is a plain line (nothing is wrong); amber is kept for times already taken (drawing tab 1, note 5). */
+/* The sentence in the secondary ink, the count in the primary (/design 2026-11-30: the drawing's weight on the house scale,
+   which has no 13px step — body size is kept). */
+.ownCount { margin: 0.5rem 0 0; color: var(--text-secondary); }
+.ownCount b { color: var(--text-primary); }
+/* The hint stands apart from the Venue label below it (the drawing's 12px). */
+.ownForm > .ownHint { margin-bottom: 0.5rem; }
+/* A note's bold line and its sentence on two lines, as the drawing's notes are. */
+.ownNoteTitle { display: block; }
+.ownNoteSub { display: block; color: var(--text-secondary); }
+.ownHeld { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+.ownHeld li { margin: 0.1rem 0; }
+.ownAsk { margin-top: 0.5rem; }
+/* The place's name is the door to change the season's own time, as the club's schedule name is to its schedule. */
+.ownPlace {
+  padding: 0; border: 0; background: none; font: inherit; cursor: pointer;
+  color: var(--text-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  /* Stacked, with From/Until and First/Last kept side by side (tab 8, note 2). */
+  .ownPair { grid-template-columns: minmax(0, 1fr); }
+  .ownThree { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ownThree > :first-child { grid-column: 1 / -1; }
+  /* AskForTime brings its own phone margin. */
+  .ownAsk { margin-top: 0; }
 }

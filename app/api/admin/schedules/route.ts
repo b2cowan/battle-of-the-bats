@@ -59,8 +59,9 @@ export const GET = withObservability(async (req: Request) => {
     readClubPlaces(orgId),
     readPermitTimes(orgId, {}),
     fetchAll<{ id: string; name: string; starts_on: string; ends_on: string }>((a, b) => supabaseAdmin.from('club_schedules')
-      // An added part (Phase 8) is never a schedule to start from: its parent is.
-      .select('id, name, starts_on, ends_on').eq('org_id', orgId).is('part_of_schedule_id', null).order('starts_on', { ascending: false }).range(a, b)),
+      // An added part (Phase 8) is never a schedule to start from: its parent is. Nor is a house league season's own time
+      // (S6·10): a copy would turn it into a club draft.
+      .select('id, name, starts_on, ends_on').eq('org_id', orgId).is('part_of_schedule_id', null).is('league_season_id', null).order('starts_on', { ascending: false }).range(a, b)),
     fetchAll<{ id: string; name: string; display_order: number | null }>((a, b) => supabaseAdmin.from('rep_team_groups')
       .select('id, name, display_order').eq('org_id', orgId).order('display_order').order('name').range(a, b)),
   ]);
@@ -112,7 +113,7 @@ export const POST = withObservability(async (req: Request) => {
   const [asked, from, part] = await Promise.all([
     readScheduleRequest(orgId, body, { houseLeague: r.houseLeague, repTeams: r.repTeams, leaguePlan: r.leaguePlan }),
     // "Last year's schedule" — one of THIS club's (a plain link, never another club's id).
-    fromSchedule ? supabaseAdmin.from('club_schedules').select('id').eq('id', fromSchedule).eq('org_id', orgId).maybeSingle() : null,
+    fromSchedule ? supabaseAdmin.from('club_schedules').select('id').eq('id', fromSchedule).eq('org_id', orgId).is('league_season_id', null).maybeSingle() : null,
     partOf ? partParent(orgId, r, body.partOf) : null,
   ]);
   if (!asked.ok) return asked.response;

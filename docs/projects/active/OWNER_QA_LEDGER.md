@@ -29485,6 +29485,19 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Left out:** the release of unpaid spots and its email (the background job, a day or more later: the fixture proves it); card and bank payment (Session 3); refunds, the cancel window, a moved date, Ask to withdraw and the receipt (Session 4); the policy versions and opening (Session 5); a phone-width layout check of every screen (walk D’s last step reads the phone).
 <!-- /§603 -->
 
+## §604 · Scheduling end to end · Stage 6 · Time of its own — **a season adds its own time at a place the club holds no permit for (a school field), a permitted place stays the club’s, a league admin places by hand by the same rule, and completing a season ends its own time**
+<!-- §604 -->
+**Walk published 2026-11-30.** [Interactive walk](https://claude.ai/artifact/5LqfaHDA77wgB3skWhtfeq) (walks A–I, 50 steps; no owner calls in the walk) · [repository HTML](SCHEDULING_END_TO_END_STAGE6_WALK.html). **Database:** migs 575 and 577 (applied to dev 2026-11-30; production before the promote that ships Stage 6). Drawing: https://claude.ai/artifact/KSpdVGo2yvorHoCa3XsnjU (asks S6·1–S6·9 ruled A 2026-11-30; S6·10 at the build, S6·11 and S6·12 at `/review`, all A). Plan: `SCHEDULING_END_TO_END_PLAN.md` §5 Stage 6.
+
+**Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data). **Sign in** (`UATPassword2026!`): `uat-club-league-admin@uat-rep-club.local` (league admin: walks A–F and I), `uat-club-owner@uat-rep-club.local` (club owner: walks G and H).
+
+**Data:** `node --env-file=.env.local .probe/own-time-walk/setup.mjs` (DEV only; on `seed-generate-walk.mjs`'s season "Generate walk league 2027": the season running, a 15U AAA practice at Westfield School on Sat Aug 28, three Tuesday slots at Generate Walk Park Diamond 2 given to U8's practice time, an Ants practice on one). It clears what an earlier run left; `--teardown` after the walk.
+
+**Walks:** A add own time at the school field as a league admin (8) · B a permitted place: refused by the permit's name, Ask for time on a season with time (4) · C change time with a game on it, the question, Remove's question (9) · D placing by hand: a game at the school, a game and a practice on the permit, a typed place, a practice across two back-to-back slots (10) · E a practice on the club's time stays the club's (1) · F permits read-only and the Venue library's same-name refusal (3) · G the owner's Give house league time, the Schedules mark and its read-only schedule (6) · H completing the season ends its own time; Reopen doesn't bring it back (5) · I a phone's width (4)
+
+**Left out:** a practice on the season's own time (needs Practice time's hand-out; unit tests hold the lifted lock); the Complete window's message when ending own time fails (unit tests); a permit added later over own time (S6·7); a second ask inside a week; the registrar's plain-text place name; another season never seeing this own time; "＋ Add a venue" from inside the form; New schedule never offering own time as a copy.
+<!-- /§604 -->
+
 ## §605 · Club website · Stage 3 · The photo fixes from walks §601 and §602 — **a replaced team photo or banner says it was replaced, with no social media line until a player counted in it says No; the written-No window keeps typing with its player and dates a photo truthfully, year included; a refused placing’s red line goes after an untick; the coach’s call-up Remove question is corrected; behind the photo switch, off on production**
 <!-- §605 -->
 **Walk published 2026-11-30.** [Interactive walk](https://claude.ai/artifact/WQrP3gy6c9WzPTdBtcYKcx) (walks A–D, 31 steps; no owner calls) · [repository HTML](CLUB_WEBSITE_STAGE3_FIXES_WALK.html). Fixes `92206186b` (migration 579, on dev); the social media line was ruled and built with this walk.

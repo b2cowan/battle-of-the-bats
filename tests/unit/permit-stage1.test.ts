@@ -73,8 +73,10 @@ describe('no venue, no permit (W1–W3)', () => {
     assert.equal(W.emptyNoVenueTitle, 'Add a venue first');
     assert.equal(W.emptyNoVenueBody, 'A permit holds time at one of the club’s venues. Add the park or gym with its diamonds, fields or courts, then come back for the permit.');
     assert.equal(W.venueLibraryDoor, 'Venue library');
-    assert.match(page, /venues && venues\.length === 0/);
-    assert.match(page, /action=\{permits\?\.canSave \? <Link href=\{`\/\$\{slug\}\/admin\/org\/venues`\} className="btn btn-outline">/);
+    // Savers only (an owner or an admin since Scheduling end to end S6·5): a reader is never told to add a permit, so the whole
+    // card is a saver's and a reader gets the plain one (/review 2026-11-30).
+    assert.match(page, /venues && venues\.length === 0 && permits\.canSave \?/);
+    assert.match(page, /action=\{<Link href=\{`\/\$\{slug\}\/admin\/org\/venues`\} className="btn btn-outline">/);
   });
   it('with a venue the empty year ends on what a permit is for', () => {
     assert.ok(W.emptyBodyReady.startsWith(W.emptyBody));

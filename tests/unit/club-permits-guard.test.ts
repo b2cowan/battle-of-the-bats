@@ -102,7 +102,9 @@ describe('who reads a permit, and who reads its money (owner, 10a build)', () =>
     const lib = readCode('lib/venue-library.ts');
     assert.match(lib, /if \(!member\.role \|\| member\.role === 'coach'\) return false;\s*return canOpenPermitDocument\(/);
     // And the window sends no name or size to anyone who cannot open it, whatever the read rule becomes.
-    assert.match(readCode('lib/permit-server.ts'), /canOpenPermitDocument\(opts\.canSave, opts\.canMoney\) && !fileShut\s*\? \{ name: p\.document\.name[^}]*\}\s*: \{ name: null, size: null/);
+    // Stage 6 (S6·5): who opens the file is its own answer (`canOpenFile`), apart from who changes the permit.
+    assert.match(readCode('lib/permit-server.ts'), /opts\.canOpenFile && !fileShut\s*\? \{ name: p\.document\.name[^}]*\}\s*: \{ name: null, size: null/);
+    assert.match(readCode('app/api/admin/org/permits/route.ts'), /const canOpenFile = canOpenPermitDocument\(canSaveVenueLibrary\(ctx\.role, ctx\.capabilities\), canMoney\);/);
   });
   it('a member limited to some team groups (leftover calls 1 + 2, owner 2026-11-19)', () => {
     const scope = readCode('lib/permit-group-scope.ts');
@@ -115,7 +117,7 @@ describe('who reads a permit, and who reads its money (owner, 10a build)', () =>
     assert.match(route, /teamOutsideGroups\(read\.draft\.heldForTeamId\)/);
     assert.match(route, /teamOutsideGroups\(permit\.heldForTeamId, read\.draft\.heldForTeamId\)/);
     assert.equal((route.match(/await teamOutsideGroups\(permit\.heldForTeamId\);/g) ?? []).length, 2, 'renew and delete both ask');
-    assert.match(route, /readPermitWindow\(orgId, id, \{ setting, canSave, canMoney, fileOutsideGroups \}\)/);
+    assert.match(route, /readPermitWindow\(orgId, id, \{ setting, canSave, canMoney, canOpenFile, fileOutsideGroups \}\)/);
     const doc = readCode('app/api/admin/org/permits/document/route.ts');
     assert.match(doc.slice(doc.indexOf('export const GET'), doc.indexOf('export const POST')), /permitFileOutsideGroups\(g\.ctx, g\.ctx\.org\.id, g\.permit\.held_for_team_id\)\) return forbidden\(\);/);
     assert.match(doc, /permitChangeOutsideGroups\(g\.ctx, g\.ctx\.org\.id, \[g\.permit\.held_for_team_id\]\)/);

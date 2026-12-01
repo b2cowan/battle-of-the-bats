@@ -120,6 +120,39 @@ export function gameSlotsAt(g: GameAt, slots: readonly SeasonGameSlot[]): Season
       || maskRank(a.sectionMask) - maskRank(b.sectionMask));
 }
 
+/**
+ * IS A HAND PRACTICE ON ITS DIVISION'S PRACTICE TIME? (Scheduling end to end Stage 6, S6·4a, the mirror of games.) On the
+ * club's ground a league admin's practice must sit inside the division's practice time: the same venue and facility,
+ * starting no earlier and ending no later. It is CHECKED, never linked (a link would bring back the club's lock).
+ * A practice with no end is checked at its start.
+ * ⚖ S6·11 (owner 2026-11-30): it may span back-to-back slots of that time, inside ONE UNBROKEN STRETCH. Slots join only
+ *   where one ends exactly as (or after) the next begins; a gap — a changeover the club left between slots included — is
+ *   time the division was not given, and breaks the stretch. Games are unchanged (one slot each).
+ */
+export function onPracticeTime(
+  p: { divisionId: string | null; startsAt: string; endsAt: string | null; orgVenueId: string | null; orgVenueFacilityId: string | null },
+  slots: readonly SeasonGameSlot[],
+): boolean {
+  if (!p.divisionId || !p.orgVenueId) return false;
+  const start = Date.parse(p.startsAt);
+  const end = p.endsAt ? Date.parse(p.endsAt) : start;
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return false;
+  const here = slots
+    .filter(s => s.divisionId === p.divisionId && s.venueId === p.orgVenueId
+      && (s.facilityId ?? null) === (p.orgVenueFacilityId ?? null) && !!s.endsAt)
+    .map(s => ({ from: Date.parse(s.startsAt), to: Date.parse(s.endsAt!) }))
+    .filter(s => Number.isFinite(s.from) && Number.isFinite(s.to) && s.to > s.from)
+    .sort((a, b) => a.from - b.from);
+  // Walk the stretches in order: each is the slots that touch or overlap, end to start.
+  let from = NaN, to = NaN;
+  for (const s of here) {
+    if (Number.isFinite(to) && s.from <= to) { to = Math.max(to, s.to); continue; }
+    if (Number.isFinite(from) && from <= start && end <= to) return true;
+    from = s.from; to = s.to;
+  }
+  return Number.isFinite(from) && from <= start && end <= to;
+}
+
 /** `gameSlotOf` for many games: the slots are keyed once, so each game is a lookup, not a scan that parses every slot's start.
  *  The part is in the key: a game on the whole field (a hand move: house league never splits a field) matches no side's
  *  slot, and side A never matches side B's. */

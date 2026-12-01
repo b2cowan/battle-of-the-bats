@@ -104,7 +104,8 @@ describe('the venue permit file', () => {
     assert.match(code, /canOpenPermitDocument\(canSaveVenueLibrary\(g\.ctx\.role, g\.ctx\.capabilities\), canMoveClubMoney\(g\.ctx, g\.ctx\.org\)\)/);
   });
   it('the window draws the name as text, not a button, for a reader who cannot open it', () => {
-    assert.match(readCode('components/admin/kit/club/PermitWindows.tsx'), /canOpenPermitDocument\(canSave, money\)/);
+    // Stage 6 (S6·5): the read says who opens the file, apart from who changes the permit.
+    assert.match(readCode('components/admin/kit/club/PermitWindows.tsx'), /!!read\?\.canOpenFile && view\.document\.name !== null/);
   });
   it('the permits "For: One team" list honours the group limit', () => {
     const code = readCode('app/api/admin/org/permits/route.ts');

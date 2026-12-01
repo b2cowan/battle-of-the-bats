@@ -1038,10 +1038,14 @@ export async function previewSend(sctx: SchedulerCtx, asked: LoadedSchedule, kin
   // House league's half (Stage 11b Part 5): only a final schedule's changes move its practices.
   // Stage 13d (A1, A2), beside it: the house league time this send gives or takes back, per season — the WHO IS TOLD line and
   // the bells read this one answer. A failed read is no line and no bell, never a failed preview.
+  // ⚖ A season's OWN time tells no one (Scheduling end to end Stage 6, S6·6): its send has no handoff, so no
+  // `house_league_time_given` bell rings and no open ask is cleared. The club's time from a permit (S6·9) keeps both.
   const [half, timeHandoff] = await Promise.all([
     kind === 'changes' && row.state === 'final' ? leagueHalf(c) : Promise.resolve(null),
-    timeHandoffFor({ orgId: c.orgId, kind, state: row.state, senderId: c.senderId, slots: c.loaded.slots, places: c.places, lastTold: practicesTold })
-      .catch(e => { console.error('[club-schedule-send] house league’s time could not be read for the send:', e); return null; }),
+    row.league_season_id
+      ? Promise.resolve({ told: null })
+      : timeHandoffFor({ orgId: c.orgId, kind, state: row.state, senderId: c.senderId, slots: c.loaded.slots, places: c.places, lastTold: practicesTold })
+        .catch(e => { console.error('[club-schedule-send] house league’s time could not be read for the send:', e); return null; }),
   ]);
   // House league's half of every member (a part's own changes can move its league practices too): one list in the window,
   // one fingerprint the press must find; each member's step and its families' notices take its own half.

@@ -4,7 +4,7 @@ import { clearSettled } from '@/lib/needs-attention';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import {
   draftToSave, editSlotsStep, familyOthers, familyRepTeamsRefusal, familyTeamTwice, keepingFor, loadFamilyRoot, loadSchedule, readParts, requestOnStored, timeWithoutPermit, pricePermitOf, readBill, readClubTeams, readName, readRequestPrices, readScheduleRequest,
-  repTeamsRefusal, resolveScheduler, roomChecker, saveScheduleStep, schedulePermitIds, schedulePrices, scheduleView, savedForHouseLeague, schedulerRefusal, timePayload,
+  repTeamsRefusal, resolveScheduler, seasonOwnRefusal, roomChecker, saveScheduleStep, schedulePermitIds, schedulePrices, scheduleView, savedForHouseLeague, schedulerRefusal, timePayload,
   type ScheduleRequest, type ServerKeeping,
 } from '@/lib/club-schedule-server';
 import { changesSummary, sendLog } from '@/lib/club-schedule-send';
@@ -133,6 +133,9 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   if (!loaded) return schedulerRefusal(404, 'not_found', R.notFound);
   const closed = repTeamsRefusal(r, loaded);
   if (closed) return closed;
+  // S6·10: a house league season's own time changes only in House league's time.
+  const own = await seasonOwnRefusal(orgId, loaded);
+  if (own) return own;
   const version = Number(body.version);
   if (!Number.isInteger(version) || version !== loaded.row.version) return schedulerRefusal(409, 'changed', R.changed, { version: loaded.row.version });
 

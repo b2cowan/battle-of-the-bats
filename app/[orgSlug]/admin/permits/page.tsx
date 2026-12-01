@@ -7,7 +7,7 @@
  *   the place   — "Permits" in the rail between Calendar and Schedules (`kitPermitsLink`), the More sheet's lone row; the
  *                 pinned bar names it and, a one-page place, draws no tab row.
  *   the toolbar — the Fiscal year pill (the year a permit STARTS in, Ask 2), then Export (Excel, the house format) and
- *                 "+ Add permit", the one lime, for savers (`canSaveVenueLibrary`). A year with no permits has nothing to export,
+ *                 "+ Add permit", the one lime, for an owner or an admin (`canChangePermits`, S6·5). A year with no permits has nothing to export,
  *                 so Export is absent there, never a dead button (§296 W1).
  *   the table   — Permit (issuer · reference under it) · Where · Dates · A week · Used ("51.5 of 80 h" under it) · Cost · a
  *                 chevron, in bands In use now · Starts later · Ended. ⚖ A permit's MONEY reads only to those who hold the
@@ -311,11 +311,12 @@ export default function PermitsPage() {
             they land on (the current one), never a past year picked from the pill, and only to someone who can add the permit it
             asks for (a typed address never tells a reader to add one) (/review). */}
         {search.get('for') === 'league' && permits.year.current && permits.canSave && <Callout role="note">{PERMITS_FOR_LEAGUE_WHY}</Callout>}
-        {venues && venues.length === 0 ? (
+        {venues && venues.length === 0 && permits.canSave ? (
           // No venue, no permit (W1–W3): the Venue library is the way in, as an outline door for those who can add a permit —
-          // Add permit stays the screen's one lime, and nobody else is shown a door they cannot use.
+          // Add permit stays the screen's one lime. Someone who only reads permits (a league admin, S6·5) is never told to add
+          // one: they get the plain card below (/review 2026-11-30).
           <EmptyCard icon={<FileClock size={28} aria-hidden />} title={PW.emptyNoVenueTitle}
-            action={permits?.canSave ? <Link href={`/${slug}/admin/org/venues`} className="btn btn-outline">{PW.venueLibraryDoor}</Link> : undefined}>
+            action={<Link href={`/${slug}/admin/org/venues`} className="btn btn-outline">{PW.venueLibraryDoor}</Link>}>
             {PW.emptyNoVenueBody}
           </EmptyCard>
         ) : (

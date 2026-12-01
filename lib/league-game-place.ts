@@ -1,7 +1,13 @@
 import 'server-only';
 import { seasonGameSlots } from './league-time-server';
-import { gameSlotsAt } from './league-season-calendar';
-import { CHANGES_TO_SEND_WORDS as W } from './league-schedule-words';
+import { gameSlotsAt, onPracticeTime } from './league-season-calendar';
+import { CHANGES_TO_SEND_WORDS as W, PLACING_WORDS as PW } from './league-schedule-words';
+import { placeHeldByPermit } from './permit-lookup';
+import { utcToZonedInputs } from './timezone';
+
+/** Why a hand placing was refused: `outside_time` (off the division's time on the club's ground, or no date) opens Stage 5's
+ *  open times; `typed_place` (no venue from the library) does not. */
+export type PlacingCode = 'outside_time' | 'typed_place';
 import { supabaseAdmin } from './supabase-admin';
 import { maskOf } from './field-parts';
 import { readSlotsUsedByHand } from './league-open-times-server';
@@ -16,6 +22,11 @@ import { usedByOther } from './league-team-facts';
  *   · A league admin on a plan with the club's schedule places a game ONLY on its division's game time: anything else is
  *     refused, in words that point at House league's time (dividing it is the league admin's own job, 9d2·15).
  * Asked only when a game's when or where changes and it is on: a score, a note, a postpone or a cancel places nothing.
+ * ⚖ RULING 10, NARROWED (Scheduling end to end Stage 6, S6·1, S6·4b, owner 2026-11-30): a league admin's game OFF the
+ *   division's game time is free where the club holds no permit (a school field: no link, the booking check still runs), and
+ *   refused on a permitted place by the permit's name (`placeHeldByPermit`, a read that throws). A typed place is refused:
+ *   no permit test can match it. The refusal carries its code: `outside_time` opens Stage 5's open times, `typed_place`
+ *   does not.
  *
  * ⚖ THE SIDE FOLLOWS THE TIME (owner 2026-11-27, the 2E part 1 review's question A). The pickers offer whole fields (round 2
  * Ask 1 A: house league never splits a field), so the part comes from the club time the game lands on, as the generator
@@ -37,7 +48,7 @@ export async function placeGame(p: {
   /** The game being moved: its own link never makes its time taken. Absent on a new game. */
   gameId?: string;
   placeAnywhere: boolean;
-}): Promise<{ slotUseId: string | null; sectionMask: number } | { refusal: string }> {
+}): Promise<{ slotUseId: string | null; sectionMask: number } | { refusal: string; code: PlacingCode }> {
   const kept = maskOf(p.sectionMask);
   // A typed place, or no date: it cannot be on the club's time.
   const slots = p.scheduledAt && p.orgVenueId ? await seasonGameSlots(p.orgId, p.seasonId) : [];
@@ -45,7 +56,15 @@ export async function placeGame(p: {
     divisionId: p.divisionId, scheduledAt: p.scheduledAt, orgVenueId: p.orgVenueId, orgVenueFacilityId: p.orgVenueFacilityId,
     sectionMask: kept,
   }, slots);
-  if (!here.length) return p.placeAnywhere ? { slotUseId: null, sectionMask: kept } : { refusal: W.outsideTime(p.divisionName) };
+  if (!here.length) {
+    if (p.placeAnywhere) return { slotUseId: null, sectionMask: kept };
+    if (!p.orgVenueId) return { refusal: PW.typedPlace, code: 'typed_place' };
+    if (!p.scheduledAt) return { refusal: W.outsideTime(p.divisionName), code: 'outside_time' };
+    const permit = await placeHeldByPermit(p.orgId, p.orgVenueId, [utcToZonedInputs(p.scheduledAt).date]);
+    return permit
+      ? { refusal: PW.gameOnPermit(permit.venueName, permit.name, p.divisionName), code: 'outside_time' }
+      : { slotUseId: null, sectionMask: kept };
+  }
   // Choosing a side never fails the save: if the bookings by hand cannot be read, the side is chosen from the games alone,
   // and the booking check that follows keeps its own policy (/review 2026-11-30).
   const [held, used] = here.length > 1
@@ -62,6 +81,44 @@ export async function placeGame(p: {
   const free = (s: { slotId: string }) => !held.has(s.slotId) && !usedByOther(used.get(s.slotId), p.gameId);
   const slot = here.find(free) ?? here.find(s => !held.has(s.slotId)) ?? here[0];
   return { slotUseId: slot.slotId, sectionMask: maskOf(slot.sectionMask) };
+}
+
+/**
+ * WHERE A PRACTICE MAY GO (Scheduling end to end Stage 6, ruling 10, S6·1, S6·4a, S6·4b; the mirror of `placeGame`). Asked
+ * when a practice (or a series) is added, or moved — never of practices that already stand. For whoever may place anywhere,
+ * nothing. For a league admin on a plan with the club's scheduler: a typed place is refused; where the club holds no permit
+ * the practice is free; on a permitted place every date must sit on the division's practice time (checked, never linked),
+ * else it is refused by the permit's name. The words are the live line's and the save's alike.
+ */
+export async function placePractices(p: {
+  orgId: string;
+  seasonId: string;
+  divisionId: string | null;
+  divisionName: string;
+  occurrences: readonly { startsAt: string; endsAt: string | null }[];
+  orgVenueId: string | null;
+  orgVenueFacilityId: string | null;
+  /** The typed place, when no venue was picked (a practice with no place at all stands nowhere a permit holds). */
+  location: string | null;
+  placeAnywhere: boolean;
+}): Promise<{ refusal: string; code: PlacingCode } | null> {
+  if (p.placeAnywhere || !p.occurrences.length) return null;
+  if (!p.orgVenueId) return p.location?.trim() ? { refusal: PW.typedPlace, code: 'typed_place' } : null;
+  const permit = await placeHeldByPermit(p.orgId, p.orgVenueId, p.occurrences.map(o => utcToZonedInputs(o.startsAt).date));
+  if (!permit) return null;
+  const slots = p.divisionId ? await seasonGameSlots(p.orgId, p.seasonId, 'practices') : [];
+  const fits = p.occurrences.every(o => onPracticeTime({
+    divisionId: p.divisionId, startsAt: o.startsAt, endsAt: o.endsAt, orgVenueId: p.orgVenueId, orgVenueFacilityId: p.orgVenueFacilityId,
+  }, slots));
+  return fits ? null : { refusal: PW.practiceOnPermit(permit.venueName, permit.name, p.divisionName), code: 'outside_time' };
+}
+
+/** The division a practice's placing is asked about, with its name for the words (Stage 6, S6·4a). */
+export async function placingDivision(divisionId: string | null): Promise<{ divisionId: string | null; divisionName: string }> {
+  if (!divisionId) return { divisionId: null, divisionName: '' };
+  const { data, error } = await supabaseAdmin.from('league_divisions').select('name').eq('id', divisionId).maybeSingle();
+  if (error) throw new Error(`Couldn't read the practice's division: ${error.message}`);
+  return { divisionId, divisionName: (data?.name as string | undefined) ?? '' };
 }
 
 /** The slots another live game already sits on (its link): a part holds one game. */

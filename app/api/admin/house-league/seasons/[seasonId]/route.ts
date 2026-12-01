@@ -16,7 +16,7 @@ import type { LeagueSeason, LeagueSeasonStatus, Organization } from '@/lib/types
 import { withObservability } from '@/lib/observability';
 import { cutoffFor } from '@/lib/born-years';
 import { newerSeasons, openRegistrationRefusal } from '@/lib/house-league-season';
-import { canHouseLeague, isFinishedLeagueSeason } from '@/lib/house-league-access';
+import { isFinishedLeagueSeason } from '@/lib/house-league-access';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { registrationOwes, seasonCharges } from '@/lib/league-price';
 import { isCalendarDate } from '@/lib/timezone';
@@ -27,10 +27,14 @@ import { clearingCentsByReg } from '@/lib/league-debits';
 import { seedLeagueSeasonBudget } from '@/lib/house-league-budget';
 import { clubSchedulerOn } from '@/lib/club-schedule-gate';
 import { seasonTimeFacts } from '@/lib/league-time-server';
-import { readTimeAsk, readTimeAskDoor } from '@/lib/league-time-handoff-server';
+import { readTimeAsk } from '@/lib/league-time-handoff-server';
 import { removeSeasonFormFiles, seasonFormFacts } from '@/lib/club-form-server';
 import { seasonScheduleSummary } from '@/lib/league-schedule-summary-server';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
+import { endOwnTimeForFinish, ownTimeFinishing } from '@/lib/league-own-time-server';
+
+// Completing a season ends its own time first (S6·12): a give-back, a save and a send per own schedule, in one request.
+export const maxDuration = 120;
 
 // Two steps go back (Club Tier Stage 9a; owner 2026-10-24): Reopen registration only while registration is closed and play
 // has not started, and Reopen a finished season (completed or archived) back to running. A finished season is locked
@@ -78,15 +82,11 @@ export const GET = withObservability(async (_req: Request,
     // (the program's own time, a head count of what the time window reads), and has the league admin DIVIDED any of it
     // (a slot use)? Asked only where the club's schedule exists, and not of a finished season. A failed count is null.
     // Stage 13d (A3): and when did the season last ask for time ("Asked Nov 13"; a failed read is no ask, never a wrong one).
-    // And where "Give house league time" opens, decided here so the door goes there on the click (owner 2026-11-27); a failed
-    // read is no door, and the link falls back to Schedules, which picks by the same rule. Only for whoever builds schedules (the
-    // door is theirs): a registrar is kept out of Permits, so the season read never tells them what permits the club holds (/review).
+    // Scheduling end to end Stage 6 (S6·9): the owner's "Give this season time" opens the season's own form, so the read no
+    // longer carries where the club's Schedules would give time (the door the 2026-11-27 read decided).
     schedulerOn && !isFinishedLeagueSeason(season)
-      ? Promise.all([
-        seasonTimeFacts(ctx!.org.id, season), readTimeAsk(ctx!.org.id, seasonId),
-        canHouseLeague(ctx!, ctx!.org, 'giveTime') ? readTimeAskDoor(ctx!.org.id).catch(() => null) : null,
-      ])
-        .then(([facts, askedAt, door]) => ({ ...facts, askedAt, door }), () => null)
+      ? Promise.all([seasonTimeFacts(ctx!.org.id, season), readTimeAsk(ctx!.org.id, seasonId)])
+        .then(([facts, askedAt]) => ({ ...facts, askedAt }), () => null)
       : Promise.resolve(null),
   ]);
 
@@ -140,12 +140,17 @@ export const GET = withObservability(async (_req: Request,
   // (`schedules=1`, the Overview: every season tab reads this route) and not while the season is getting ready (the
   // section is hidden then); a failed read is null and the section says it couldn't load.
   const wantsSchedules = new URL(_req.url).searchParams.get('schedules') === '1';
-  const [form, schedules] = await Promise.all([
+  const [form, schedules, ownTimeEnds] = await Promise.all([
     seasonFormFacts(season.id).catch(() => null),
     !wantsSchedules || season.status === 'draft' ? Promise.resolve(null)
       : seasonScheduleSummary(ctx!.org.id, season, divisions.map(d => d.id), teams.map(t => ({ id: t.id, divisionId: t.divisionId })),
         schedulerOn && !isFinishedLeagueSeason(season))
         .catch(e => { console.error('[league-season] the schedules summary failed:', e); return null; }),
+    // Scheduling end to end Stage 6 (S6·12): the Complete window says what finishing ends — the season's own time with
+    // anything after today. The Overview only, a running season, someone who can complete it. A failed read is no line.
+    wantsSchedules && season.status === 'active' && !houseLeagueRefusal(ctx, 'changeStatus')
+      ? ownTimeFinishing(ctx!, season).catch(e => { console.error('[league-season] own time at the finish could not be read:', e); return null; })
+      : Promise.resolve(null),
   ]);
   return NextResponse.json({
     season,
@@ -175,6 +180,7 @@ export const GET = withObservability(async (_req: Request,
     // which second sentence is the page's, from the one gate's answer (an owner or an admin gives the time).
     clubTime: timeUses,
     schedules,
+    ...(ownTimeEnds?.length ? { ownTimeEnds } : {}),
   });
 }, { route: '/api/admin/house-league/seasons/[seasonId]' });
 
@@ -323,6 +329,11 @@ export const PATCH = withObservability(async (req: Request,
     }
   }
 
+  // Scheduling end to end Stage 6 (S6·12): completing the season ends its own time from tomorrow, the way Remove does —
+  // BEFORE the status moves (a finished season's give-back is refused). It never blocks the finish: what it could not end is
+  // logged and named in the answer (`ownTimeNotEnded`), and the Complete window says it.
+  const ownTimeNotEnded = season.status === 'active' && patch.status === 'completed'
+    ? await endOwnTimeForFinish(ctx!, season) : [];
   await updateLeagueSeason(seasonId, ctx!.org.id, patch);
   // Registration opened: the season's starting budget on the club's plan (Club Tier 9b-2, 9b·11 — each division's size ×
   // its price, in the fiscal year sign-ups open; mig 371). Once, never over the treasurer's own line; a closed year or a
@@ -331,7 +342,7 @@ export const PATCH = withObservability(async (req: Request,
     await seedLeagueSeasonBudget(seasonId);
   }
   const updated = await getLeagueSeasonById(seasonId, ctx!.org.id);
-  return NextResponse.json(updated);
+  return NextResponse.json(ownTimeNotEnded.length ? { ...updated, ownTimeNotEnded } : updated);
 }, { route: '/api/admin/house-league/seasons/[seasonId]' });
 
 // A season is deleted only while it is a shell (owner, 2026-10-25): it has not opened registration, and no family, team, game

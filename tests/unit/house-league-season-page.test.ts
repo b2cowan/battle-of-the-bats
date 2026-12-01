@@ -160,7 +160,9 @@ describe('3 · the season’s page', () => {
     assert.match(page, /<SeasonStatusWindow/);
     assert.doesNotMatch(page, /method: 'PATCH'/);
     const win = readCode('components/admin/kit/club/league/SeasonStatusWindow.tsx');
-    assert.match(win, /footerStart=\{<span className=\{repKit\.footNote\}>\{w\.foot\}<\/span>\}/, 'the foot: sentence left');
+    // The foot: sentence left (Scheduling end to end S6·12: after a finish whose own time could not be ended, the window
+    // says so and its one button is Done, with no sentence).
+    assert.match(win, /footerStart=\{notEnded \? undefined : <span className=\{repKit\.footNote\}>\{w\.foot\}<\/span>\}/, 'the foot: sentence left');
     assert.match(win, /kind="form"/, 'a phone gets the full-screen window');
   });
   it('Complete and Reopen are rare doors ending the body; Close / Reopen registration sit on the Registration block', () => {
@@ -219,12 +221,14 @@ describe('"The club hasn\'t given this season any time yet" only when it hasn\'t
     // The window's rows and the head count start from ONE definition of house league's time, so the sets cannot differ.
     // Stage 13d-7 A: two head counts from it — all of it, less what ANOTHER season has divided (the window's own rule).
     assert.match(count, /const head = \{ count: 'exact', head: true \} as const;/);
-    assert.match(count, /let all = liveHouseLeagueSlots\(orgId, 'id', head\);/);
-    assert.match(count, /let others = liveHouseLeagueSlots\(orgId, 'id, league_slot_uses!inner\(season_id\)', head\)\.neq\('league_slot_uses\.season_id', season\.id\);/);
+    // Stage 6 (S6·2): the one definition knows the season, so a season's own time counts for it alone.
+    assert.match(count, /let all = liveHouseLeagueSlots\(orgId, season\.id, 'id', head\);/);
+    assert.match(count, /let others = liveHouseLeagueSlots\(orgId, season\.id, 'id, league_slot_uses!inner\(season_id\)', head\)\.neq\('league_slot_uses\.season_id', season\.id\);/);
     const rows = server.slice(server.indexOf('export async function houseLeagueSlotRows'), server.indexOf('export async function houseLeagueSlotCount'));
-    assert.match(rows, /liveHouseLeagueSlots\(orgId, columns\)/);
+    assert.match(rows, /liveHouseLeagueSlots\(orgId, season\.id, columns\)/);
     const shared = server.slice(server.indexOf('function liveHouseLeagueSlots'), server.indexOf('export async function houseLeagueSlotRows'));
-    for (const f of [/\.is\('removed_at', null\)/, /\.gt\('starts_at', /, /\.eq\('club_schedule_slot_programs\.program', HOUSE_LEAGUE\)/, /\.eq\('club_schedules\.state', 'final'\)/]) {
+    for (const f of [/\.is\('removed_at', null\)/, /\.gt\('starts_at', /, /\.eq\('club_schedule_slot_programs\.program', HOUSE_LEAGUE\)/, /\.eq\('club_schedules\.state', 'final'\)/,
+      /\.or\(seasonTimeFilter\(seasonId\), \{ referencedTable: 'club_schedules' \}\)/]) {
       assert.match(shared, f, `the same set the time window reads: ${f}`);
     }
   });

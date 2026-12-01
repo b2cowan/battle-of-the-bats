@@ -102,6 +102,18 @@ export interface LeagueTimeSource {
   /** The venues house league holds time at, in this schedule. */
   venues: string[];
   stretches: LeagueTimeStretch[];
+  /** Scheduling end to end Stage 6 (S6·2, S6·3): the season's OWN time — "Your own time at {place}", the place's name the door
+   *  to change it, with the form's values. Absent: the club's time ("Given by the club in …"), changed only in the club's
+   *  schedule. Added by the server read (`readLeagueTime`). */
+  own?: LeagueOwnTime;
+}
+
+/** A season's own time, as its change form opens on it (one row of hours; lib/league-own-time.ts). */
+export interface LeagueOwnTime {
+  venueId: string; venueName: string; facilityIds: string[]; weekdays: number[];
+  startTime: string; endTime: string; slotMinutes: number; startsOn: string; endsOn: string;
+  /** The schedule's version: a change or a removal that saw another is refused `changed`. */
+  version: number;
 }
 
 /** A practice still to come on one of the window's slots — what giving that time back would remove. */
@@ -607,19 +619,20 @@ export const LEAGUE_TIME_WORDS = {
   hoursLine: 'Hours add up across facilities: 3 hours on 2 facilities is 6.',
   notGiven: 'Not given yet',
   giveItTo: 'Give it to',
-  foot: 'Only an owner or an admin changes how much time house league has.',
+  foot: 'Only an owner or an admin gives house league the club’s time.',
   done: 'Done',
   close: 'Close',
   /** k4, adapted to this window (owner 2026-10-27): a league admin when the club gave nothing — no link. ⚖ 13c C6 = A
    *  (owner 2026-11-08): no "in Schedules" — shown only to a reader who cannot open Schedules; 13d adds "Ask for time". */
-  noneGivenLeagueAdmin: 'The club hasn’t given house league any time yet. An owner or an admin gives it.',
+  noneGivenLeagueAdmin: 'The club hasn’t given house league any time yet. An owner or an admin gives the club’s time.',
   /** k4's owner-or-admin sentence and door, where they are true here: everything divided (the door ends the body). */
   noneLeftClub: 'House league has no time left to give.',
   giveMore: 'Give house league more time',
   /** [marketing] An owner or an admin when the club gave nothing (/ux + /design 2026-10-27: "no time left" and "more"
    *  were k4's words for a different moment). The sentence is the league admin's first, the lime door names the act. */
   noneGivenClub: 'The club hasn’t given house league any time yet.',
-  noneGivenClubHint: 'Give it some from one of the club’s permits, then come back here.',
+  /** Stage 6 (owner 2026-11-30): the door opens the season's form, which takes both, and Generate opens again after it. */
+  noneGivenClubHint: 'Give it time from the club’s permits, or add time at a place the club holds no permit for.',
   giveSome: 'Give house league time',
   nothingSaved: 'Nothing is saved yet.',
   /** [marketing] a division that is no longer the season's, still holding a piece. */

@@ -1,0 +1,869 @@
+<title>Scheduling Stage 6 Drawings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: the house drawings sheet (owner 2026-10-28). Sticky numbered tabs, one section on screen at a time, a View row
+   where a tab compares, product frames at true size in the shipped warm theme with clickable numbered notes. Cool slate
+   chrome so the warm frames read as specimens, not as the page. Controls drawn from the components that ship. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --new: #2D5B86; --re: #7A4E12; --same: #6B7480; --gone: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  /* the product's shipped warm tokens (fixed: a specimen looks the same in either theme) */
+  --p-paper: #F8F4ED; --p-card: #FFFFFF; --p-ink: #241E15; --p-ink2: #4A4235; --p-dim: #615A54;
+  --p-line: rgba(70, 55, 30, 0.12); --p-line2: rgba(70, 55, 30, 0.20); --p-fill: rgba(70, 55, 30, 0.06);
+  --p-olive: #57651E; --p-olive-soft: rgba(87, 101, 30, 0.10); --p-olive-08: rgba(87, 101, 30, 0.08);
+  --p-lime: #D9F99D; --p-amber: #6B4105; --p-red: #B03A22;
+  --p-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.doc { max-width: 1680px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
+.dochead { display: grid; gap: 4px; margin-bottom: 12px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.dochead h1 { margin: 0; font-size: 24px; line-height: 1.2; text-wrap: balance; }
+.dochead p { margin: 0; color: var(--muted); max-width: 96ch; }
+.stabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--rule);
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.stabs::-webkit-scrollbar { display: none; }
+.stabs button { border: 0; background: none; color: var(--muted); cursor: pointer; white-space: nowrap; font: 600 14px/1 var(--doc-font); padding: 14px 12px 12px; border-bottom: 2px solid transparent; }
+.stabs button:hover { color: var(--fg); }
+.stabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.viewrow { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 12px 0 4px; }
+.vgroup { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vgroup > span { font: 600 11px/1 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 2px; }
+.seg button { border: 0; background: none; color: var(--muted); cursor: pointer; font: 600 13px/1 var(--doc-font); padding: 8px 11px; border-radius: 6px; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.lede { margin: 14px 0; max-width: 100ch; }
+.lede b { font-weight: 600; }
+.stage { display: grid; gap: 22px; align-items: start; }
+.fscroll { overflow-x: auto; max-width: 100%; padding-bottom: 6px; }
+.notes { min-width: 0; display: grid; gap: 8px; align-content: start; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.nt { text-align: left; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); border-radius: 10px; padding: 10px 12px; cursor: pointer;
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font: 14px/1.5 var(--doc-font); }
+.nt:hover { border-color: var(--accent); }
+.nt.flash { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
+.nn { grid-row: span 3; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--doc-mono); color: #fff; background: var(--same); }
+.nt.new .nn { background: var(--new); } .nt.re .nn { background: var(--re); } .nt.gone .nn { background: var(--gone); }
+:root[data-theme="dark"] .nn, :root[data-theme="dark"] .pin { color: #14171A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nn, :root:not([data-theme="light"]) .pin { color: #14171A; } }
+.nt b { font-weight: 600; }
+.nt .tx { color: var(--muted); font-size: 13.5px; }
+.tag { justify-self: start; align-self: start; font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--rule); color: var(--same); }
+.nt.new .tag { color: var(--new); border-color: var(--new); } .nt.re .tag { color: var(--re); border-color: var(--re); } .nt.gone .tag { color: var(--gone); border-color: var(--gone); }
+.pin { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 0; cursor: pointer; vertical-align: middle;
+  font: 700 11px/1 var(--doc-mono); color: #fff; background: var(--new); margin: 0 4px; flex: none; }
+.pin.re { background: var(--re); } .pin.same { background: var(--same); } .pin.gone { background: var(--gone); }
+.lbl { font: 600 11px/1.4 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.lbl.after { color: var(--new); } .lbl.before { color: var(--gone); }
+.cap { font-size: 13px; color: var(--muted); margin-top: 6px; max-width: 80ch; }
+.row2 { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+.row2 > div { min-width: 0; }
+.finding { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--re); border-radius: 8px; padding: 10px 14px; max-width: 100ch; font-size: 14px; }
+.finding b { font-weight: 600; }
+
+/* ── the window (KitDialog form, size medium = 640px; a record's head holds the ✓ beside ×) ── */
+.ic { width: 15px; height: 15px; flex: none; vertical-align: -3px; }
+.win { background: var(--p-card); border-radius: 12px; border: 1px solid var(--p-line2); font: 14px/1.45 var(--p-sans); color: var(--p-ink); width: 640px; display: flex; flex-direction: column; }
+.win b { font-weight: 650; }
+.whd { display: flex; align-items: flex-start; gap: 8px; padding: 18px 22px 14px; border-bottom: 1px solid var(--p-line); }
+.whd h4 { margin: 0; font: 700 19px/1.25 var(--p-sans); }
+.whd .idl { display: block; margin-top: 3px; font-size: 13px; color: var(--p-ink2); }
+.weye { display: block; font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); margin-bottom: 4px; }
+.whd .sp { flex: 1; }
+.hb { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; color: var(--p-dim); flex: none; }
+.hb svg { width: 18px; height: 18px; }
+.hb.on { color: var(--p-olive); }
+.hb.off { opacity: 0.5; }
+.wbd { padding: 14px 24px 18px; min-height: 0; }
+.wft { display: flex; align-items: center; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--p-line); }
+.wft .fs { flex: 1; color: var(--p-ink2); font-size: 13px; min-width: 0; }
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; border: 1px solid var(--p-line2); border-radius: 6px; padding: 0 14px; font: 700 13px/1 var(--p-sans); background: var(--p-card); color: var(--p-ink); white-space: nowrap; }
+.btn.lime { background: var(--p-lime); border-color: transparent; }
+.win.capped { height: 760px; }
+.win.capped .wbd { flex: 1; overflow: auto; }
+/* fields (ClubKit .field / .select / .input) */
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.g3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 0 12px; }
+.wrow { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 12px; }
+.fld { display: grid; gap: 4px; min-width: 0; margin-bottom: 12px; }
+.fld > span:first-child { font-weight: 650; font-size: 12px; color: var(--p-ink2); }
+.sel { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--p-line2); border-radius: 8px; padding: 8px 12px; background: var(--p-card); white-space: nowrap; font-size: 14px; min-height: 38px; overflow: hidden; }
+.sel .ic { width: 13px; height: 13px; color: var(--p-ink2); }
+.sel.chg { border-color: var(--p-olive); box-shadow: 0 0 0 2px var(--p-olive-soft); }
+.sel.ta { min-height: 58px; align-items: flex-start; color: var(--p-dim); }
+.hint { color: var(--p-dim); font-size: 12px; margin: 0 0 12px; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 0 0 6px; }
+.facts dt { font-size: 12px; font-weight: 600; color: var(--p-dim); }
+.facts dd { margin: 0; font-weight: 600; }
+/* LeagueTime .facts: a 6.5rem label column, 12px secondary labels */
+.rfacts { display: grid; grid-template-columns: 104px 1fr; gap: 8px 12px; margin: 0 0 4px; }
+.rfacts dt { color: var(--p-ink2); font-size: 12px; font-weight: 600; padding-top: 2px; }
+.rfacts dd { margin: 0; }
+/* RepKit .formError: 12px, danger */
+.err { color: var(--p-red); font-size: 12px; line-height: 1.45; margin: 0 0 14px; }
+.wl { display: flex; gap: 7px; align-items: flex-start; font-size: 12px; line-height: 1.45; margin: -5px 0 12px; }
+.wl svg { width: 14px; height: 14px; flex: none; margin-top: 1px; }
+.wl.refuse { color: var(--p-red); }
+.wl.refuse b { color: var(--p-red); }
+/* RecordAction / RecordDelete: borderless text doors, one under another, ending the body */
+.rdoors { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 16px; }
+.ra { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; font: 600 14px/1 var(--p-sans); color: var(--p-ink); }
+.ra svg { width: 13px; height: 13px; color: var(--p-ink2); }
+.ra.del { color: var(--p-red); }
+/* ClubKit .link: olive, 650, underlined, text only */
+.lk { color: var(--p-olive); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+/* NEW: the open times (the RepKit table OpenGameSlotsWindow ships, with a pick column) */
+.ot { margin: 2px 0 14px; }
+.othd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 6px; }
+.othd .t { font-weight: 650; font-size: 14px; }
+.othd .c { font-size: 12px; color: var(--p-dim); }
+.door { display: inline-block; color: var(--p-olive); font-weight: 650; font-size: 14px; margin: -2px 0 14px; text-decoration: underline; text-underline-offset: 2px; }
+.tw { border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); overflow: hidden; }
+table.kt { width: 100%; border-collapse: collapse; font-size: 14px; }
+.kt th { text-align: left; font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); padding: 8px 16px; border-bottom: 1px solid var(--p-line2); white-space: nowrap; }
+.kt td { padding: 7px 16px; border-bottom: 1px solid var(--p-line); white-space: nowrap; vertical-align: top; }
+.kt th:first-child, .kt td:first-child { width: 44px; padding-left: 16px; padding-right: 0; }
+.kt td.wrap { white-space: normal; }
+.kt tr:last-child td { border-bottom: 0; }
+.kt tr.on td { background: var(--p-olive-soft); }
+.kt .amb { color: var(--p-amber); font-weight: 650; }
+.kt .dash { color: var(--p-dim); }
+.kt .sub { display: block; font-size: 12px; color: var(--p-dim); }
+.rdi { width: 18px; height: 18px; margin: 0; vertical-align: -4px; accent-color: var(--p-olive); pointer-events: none; }
+.more { display: inline-block; margin-top: 8px; color: var(--p-olive); font-weight: 650; font-size: 14px; text-decoration: underline; text-underline-offset: 2px; }
+/* Practice time's empty state: a plain line, its door under it */
+.otmsg { display: grid; gap: 8px; font-size: 14px; margin: 0 0 14px; }
+/* a failed read: ck.notice ck.noticeBad */
+.otmsg.bad { border: 1px solid rgba(176, 58, 34, 0.35); background: rgba(176, 58, 34, 0.06); border-radius: 8px; padding: 10px 13px; gap: 4px; }
+.notice { border: 1px solid rgba(131, 80, 6, 0.30); background: rgba(131, 80, 6, 0.08); border-radius: 8px; padding: 10px 13px; font-size: 14px; display: grid; gap: 3px; }
+.newbox { outline: 2px solid var(--new); outline-offset: 3px; border-radius: 8px; }
+.ruler { font: 600 10.5px/1 var(--doc-mono); color: var(--gone); letter-spacing: 0.05em; text-transform: uppercase; }
+/* phone (a form fills the phone: 844px, the body scrolls; a record's ✓ is in its head) */
+.phw { width: 390px; height: 844px; background: var(--p-card); border: 1px solid var(--p-line2); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; font: 14px/1.45 var(--p-sans); color: var(--p-ink); }
+.phd { display: flex; gap: 4px; align-items: flex-start; padding: 12px 10px 10px 16px; border-bottom: 1px solid var(--p-line); }
+.phd h4 { margin: 0; font: 700 17px/1.25 var(--p-sans); }
+.phd .sp { flex: 1; }
+.phd .hb { width: 44px; height: 44px; }
+.phd .bk { margin-left: -10px; font-size: 20px; color: var(--p-ink2); }
+.phb { flex: 1; overflow: auto; padding: 14px 20px; }
+.phb .pair, .phb .wrow, .phb .g3 { grid-template-columns: 1fr; }
+.phb .sel { min-height: 44px; }
+.phb .door, .phb .more { min-height: 44px; display: flex; align-items: center; margin-block: 0; }
+.prs { border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.pr { display: grid; grid-template-columns: 24px 1fr; gap: 1px 10px; padding: 10px 12px; border-top: 1px solid var(--p-line); min-height: 56px; align-content: center; }
+.pr:first-child { border-top: 0; }
+.pr .rdi { grid-row: span 3; margin-top: 2px; }
+.pr.on { background: var(--p-olive-soft); }
+.pr .a { font-weight: 650; }
+.pr .b { font-size: 14px; color: var(--p-ink2); }
+.pr .s { font-size: 12px; color: var(--p-dim); }
+.pr .b.amb { color: var(--p-amber); font-weight: 650; }
+/* asks */
+.asks { display: grid; gap: 12px; max-width: 1000px; }
+.ask { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.ask h3 { margin: 0; font-size: 16px; }
+.ask p { margin: 0; color: var(--muted); }
+.ask p b { color: var(--fg); font-weight: 600; }
+.ask label { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.ask label input { margin-top: 4px; flex: none; accent-color: var(--accent); }
+.ask label b { font-weight: 600; }
+.ask .rc { font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--new); margin-left: 6px; }
+.ask .see { justify-self: start; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 6px; padding: 5px 10px; font: 600 12.5px var(--doc-font); cursor: pointer; }
+.ask textarea { width: 100%; min-height: 52px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--doc-font); padding: 8px 10px; resize: vertical; }
+.copyrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+#out { width: 100%; min-height: 150px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+dialog { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--fg); max-width: 560px; padding: 18px 20px; }
+dialog::backdrop { background: rgba(10, 15, 20, 0.45); }
+dialog h3 { margin: 0 0 6px; font-size: 17px; }
+dialog p { margin: 0 0 10px; color: var(--muted); }
+dialog .close { margin-top: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 8px; padding: 7px 14px; font: 600 13px var(--doc-font); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ── Stage 6 additions: House league's time as it ships (LeagueTime.module.css + the kit's list rows) ── */
+.srcp { color: var(--p-dim); font-size: 12.5px; margin: 0 0 12px; }
+.srcp a, .srcp .sl { color: var(--p-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.stt { margin: 0 0 6px; font-size: 12.5px; font-weight: 650; color: var(--p-ink2); }
+.klist { border: 1px solid var(--p-line); border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+.krow { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--p-line); min-height: 52px; }
+.krow:first-child { border-top: 0; }
+.krow .m { flex: 1; min-width: 0; }
+.krow .t { font-weight: 650; display: block; }
+.krow .d { display: block; font-size: 12.5px; color: var(--p-dim); line-height: 1.4; }
+.krow .h { font-size: 12.5px; color: var(--p-ink2); white-space: nowrap; }
+.krow .chev { color: var(--p-dim); width: 16px; height: 16px; }
+/* /design round 1: neutral notice = ClubKit .notice (olive-soft); amber stays for what needs attention */
+.nnote { border: 1px solid rgba(87, 101, 30, 0.22); background: var(--p-olive-08); border-radius: 8px; padding: 10px 13px; font-size: 14px; display: grid; gap: 3px; }
+.nnote .s { color: var(--p-ink2); font-size: 13px; }
+.cnt { margin: 0; font-size: 13px; color: var(--p-ink2); }
+.cnt b { color: var(--p-ink); }
+.req { color: var(--p-red); font-style: normal; margin-left: 2px; }
+.btn.dis { opacity: 0.5; }
+.btn.sm { min-height: 30px; padding: 0 11px; font-size: 12.5px; }
+.wl.amb { color: var(--p-amber); }
+.ra.tap { min-height: 44px; }
+.vp { border: 1px solid var(--p-line2); border-radius: 8px; background: var(--p-card); box-shadow: 0 6px 18px rgba(40, 30, 10, 0.14); padding: 4px; margin: -6px 0 12px; width: 300px; }
+.vp div { padding: 7px 10px; border-radius: 6px; display: grid; }
+.vp small { font-size: 12px; color: var(--p-dim); }
+.vp hr { border: 0; border-top: 1px solid var(--p-line); margin: 4px 0; }
+.vp .add { font-weight: 650; }
+.over { position: relative; }
+.over .raised { position: absolute; left: 70px; top: 90px; box-shadow: 0 18px 48px rgba(40, 30, 10, 0.28); width: 560px; }
+.over .under { opacity: 0.55; }
+.facl { border: 1px solid var(--p-line); border-radius: 8px; margin-bottom: 12px; }
+.facl div { padding: 8px 12px; border-top: 1px solid var(--p-line); font-size: 14px; }
+.facl div:first-child { border-top: 0; }
+.facl .lk { display: block; }
+.mbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; border: 1px solid var(--p-line2); border-radius: 6px; padding: 0 10px; font: 650 12.5px/1 var(--p-sans); background: var(--p-card); white-space: nowrap; }
+.mbtn .ic { width: 12px; height: 12px; }
+.moreb { margin-top: 4px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.back { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1 var(--p-sans); color: var(--p-ink2); margin-bottom: 6px; }
+.count { border: 1px solid var(--p-line); background: var(--p-fill); border-radius: 8px; padding: 10px 13px; font-size: 14px; display: grid; gap: 3px; margin-top: 2px; }
+.count .s { color: var(--p-ink2); font-size: 13px; }
+.notice .s { color: var(--p-ink2); font-size: 13px; }
+.notice .act { justify-self: start; margin-top: 6px; }
+.held { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: var(--p-ink2); }
+.ok { border: 1px solid rgba(87, 101, 30, 0.30); background: var(--p-olive-08); border-radius: 8px; padding: 10px 13px; font-size: 14px; display: grid; gap: 3px; }
+.btn.red { background: var(--p-red); border-color: transparent; color: #fff; }
+.qwin { width: 416px; }
+.callout { background: var(--p-card); border: 1px solid var(--p-line2); border-left: 3px solid var(--p-olive); border-radius: 10px; padding: 12px 14px; display: flex; gap: 14px; align-items: center; font: 14px/1.45 var(--p-sans); color: var(--p-ink); width: 720px; }
+.callout .m { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.callout .lk { font-size: 13.5px; }
+.menuopen { border: 1px solid var(--p-line2); border-radius: 8px; background: var(--p-card); box-shadow: 0 6px 18px rgba(40, 30, 10, 0.14); padding: 4px; margin: -6px 0 12px; width: 300px; }
+.menuopen div { padding: 8px 10px; border-radius: 6px; font-size: 14px; }
+.menuopen .on { background: var(--p-olive-soft); }
+.menuopen hr { border: 0; border-top: 1px solid var(--p-line); margin: 4px 0; }
+.menuopen .add { color: var(--p-olive); font-weight: 650; }
+.wherebox { width: 640px; background: var(--p-card); border: 1px solid var(--p-line2); border-radius: 12px; padding: 16px 22px 6px; font: 14px/1.45 var(--p-sans); color: var(--p-ink); }
+.phf { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--p-line); }
+.phf .btn { min-height: 44px; }
+.phb .pair2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.carried { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; max-width: 1000px; }
+.carried h3 { margin: 0; font-size: 16px; }
+.carried p { margin: 0; color: var(--muted); }
+.carried p b { color: var(--fg); font-weight: 600; }
+.carried ul { margin: 0; padding-left: 20px; color: var(--muted); display: grid; gap: 4px; }
+.carried li b { color: var(--fg); font-weight: 600; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="calplus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8M16 2v4M8 2v4M3 10h18M19 16v6M16 19h6"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 7v5l3 2"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m15 6-6 6 6 6"/></symbol>
+</svg>
+
+<div class="doc">
+  <header class="dochead">
+    <span class="eyebrow">Scheduling, end to end · Stage 6 · Time of its own · drawings for ruling</span>
+    <h1>A league builds its season on a school field, and still can’t take the town’s diamonds</h1>
+    <p>Rulings 10, 11 and 12 are settled and not asked again. Screen G’s second window is the starting point, and every window here is drawn from House league’s time as it ships. The season is Summer 2027 (Jun 1 to Aug 31) with U8, U10 and U12. The club’s Summer diamonds 2027 permit holds Lions Park, Diamonds 1 and 2, Monday to Thursday, 6:00 to 9:00 p.m., from May 1 to Sep 30. The club gave this season Tuesdays and Thursdays; Mondays and Wednesdays are still the club’s. St. Anne School’s field is in the Venue library and on no permit. Nothing is built. Every new sentence is a placeholder until /marketing reads it. This is round 2: the /design check has been applied (see the last tab).</p>
+  </header>
+
+  <nav class="stabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-tab="form" aria-selected="true">1 · The door and the form</button>
+    <button type="button" role="tab" data-tab="held" aria-selected="false">2 · Times already taken</button>
+    <button type="button" role="tab" data-tab="permit" aria-selected="false">3 · A place on a permit</button>
+    <button type="button" role="tab" data-tab="venue" aria-selected="false">4 · A place not in the library</button>
+    <button type="button" role="tab" data-tab="change" aria-selected="false">5 · Changing or removing it</button>
+    <button type="button" role="tab" data-tab="hand" aria-selected="false">6 · One game or practice by hand</button>
+    <button type="button" role="tab" data-tab="season" aria-selected="false">7 · From the season</button>
+    <button type="button" role="tab" data-tab="phone" aria-selected="false">8 · On a phone</button>
+    <button type="button" role="tab" data-tab="asks" aria-selected="false">9 · Asks</button>
+  </nav>
+
+  <!-- 1 · THE DOOR AND THE FORM -->
+  <section data-panel="form">
+    <div class="viewrow"><div class="vgroup"><span>View</span><div class="seg" data-grp="v1"><button type="button" aria-pressed="true" data-val="all">Before and after</button><button type="button" aria-pressed="false" data-val="after">Only the new windows</button></div></div></div>
+    <p class="lede">A league admin opens <b>House league’s time</b> from Tools. Today the window lists only what the club gave. Stage 6 adds a door at the foot of its body. The door opens a level of the same window (as a division’s piece does, with ← back to House league’s time). Saving adds the time as <b>Not given yet</b>, and from there it is given to a division like any other row.</p>
+    <div class="stage">
+      <div class="row2">
+        <div data-in="v1" data-on="all"><div class="lbl before">Before · House league’s time as it ships<button type="button" class="pin gone" data-goto="a1">1</button></div><div class="fscroll">
+          <div class="win">
+            <div class="whd"><div><span class="weye">Summer 2027</span><h4>House league’s time</h4></div><span class="sp"></span><span class="hb"><svg><use href="#x"/></svg></span></div>
+            <div class="wbd">
+              <p class="srcp">Given by the club in <span class="sl">Summer diamonds 2027</span> · Jun 1 to Aug 31 · Lions Park. Hours add up across facilities: 3 hours on 2 facilities is 6.</p>
+              <p class="stt">Tue and Thu · 6:00–9:00 p.m. · Diamond 1 and Diamond 2</p>
+              <div class="klist">
+                <div class="krow"><div class="m"><span class="t">U10 games</span><span class="d">Tue · 6:00–9:00 p.m. · Diamond 1 and Diamond 2</span></div><span class="h">6 hours a week</span><svg class="chev"><use href="#right"/></svg></div>
+                <div class="krow"><div class="m"><span class="t">U12 games</span><span class="d">Thu · 6:00–9:00 p.m. · Diamond 1</span></div><span class="h">3 hours a week</span><svg class="chev"><use href="#right"/></svg></div>
+                <div class="krow"><div class="m"><span class="t">Not given yet</span><span class="d">Thu · 6:00–9:00 p.m. · Diamond 2</span></div><span class="h">3 hours a week</span><span class="mbtn">Give it to <svg class="ic"><use href="#down"/></svg></span></div>
+              </div>
+            </div>
+            <div class="wft"><span class="fs">Only an owner or an admin changes how much time house league has.</span><span class="btn lime">Done</span></div>
+          </div></div></div>
+        <div><div class="lbl after">After · the door ends the body<button type="button" class="pin" data-goto="a2">2</button><button type="button" class="pin re" data-goto="a3">3</button><button type="button" class="pin" data-goto="a7">7</button></div><div class="fscroll">
+          <div class="win">
+            <div class="whd"><div><span class="weye">Summer 2027</span><h4>House league’s time</h4></div><span class="sp"></span><span class="hb"><svg><use href="#x"/></svg></span></div>
+            <div class="wbd">
+              <p class="srcp">Given by the club in <span class="sl">Summer diamonds 2027</span> · Jun 1 to Aug 31 · Lions Park. Hours add up across facilities: 3 hours on 2 facilities is 6.</p>
+              <p class="stt">Tue and Thu · 6:00–9:00 p.m. · Diamond 1 and Diamond 2</p>
+              <div class="klist">
+                <div class="krow"><div class="m"><span class="t">U10 games</span><span class="d">Tue · 6:00–9:00 p.m. · Diamond 1 and Diamond 2</span></div><span class="h">6 hours a week</span><svg class="chev"><use href="#right"/></svg></div>
+                <div class="krow"><div class="m"><span class="t">U12 games</span><span class="d">Thu · 6:00–9:00 p.m. · Diamond 1</span></div><span class="h">3 hours a week</span><svg class="chev"><use href="#right"/></svg></div>
+                <div class="krow"><div class="m"><span class="t">Not given yet</span><span class="d">Thu · 6:00–9:00 p.m. · Diamond 2</span></div><span class="h">3 hours a week</span><span class="mbtn">Give it to <svg class="ic"><use href="#down"/></svg></span></div>
+              </div>
+              <div class="moreb"><span class="ra"><svg><use href="#calplus"/></svg>Add time of our own</span></div>
+            </div>
+            <div class="wft"><span class="fs">The club’s time changes in the club’s schedule. Time of your own changes here.</span><span class="btn lime">Done</span></div>
+          </div></div></div>
+      </div>
+      <div class="row2">
+        <div><div class="lbl after">The level the door opens<button type="button" class="pin" data-goto="a4">4</button><button type="button" class="pin" data-goto="a5">5</button></div><div class="fscroll">
+          <div class="win">
+            <div class="whd"><div><span class="back"><svg class="ic"><use href="#left"/></svg>House league’s time</span><h4>Add time of our own</h4></div><span class="sp"></span><span class="hb"><svg><use href="#x"/></svg></span></div>
+            <div class="wbd">
+              <p class="hint">For a place the club holds no permit for, such as a school field the league books itself.</p>
+              <div class="pair">
+                <div class="fld"><span>Venue<i class="req">*</i></span><span class="sel">St. Anne School<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>Facilities</span><span class="sel">Field<svg class="ic"><use href="#down"/></svg></span></div>
+              </div>
+              <div class="g3">
+                <div class="fld"><span>Days<i class="req">*</i></span><span class="sel">Sat<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>From<i class="req">*</i></span><span class="sel">9:00 a.m.<svg class="ic"><use href="#clock"/></svg></span></div>
+                <div class="fld"><span>Until<i class="req">*</i></span><span class="sel">12:00 p.m.<svg class="ic"><use href="#clock"/></svg></span></div>
+              </div>
+              <div class="g3">
+                <div class="fld"><span>Each slot</span><span class="sel">60 minutes<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>First day</span><span class="sel">Sat, Jun 5<svg class="ic"><use href="#cal"/></svg></span></div>
+                <div class="fld"><span>Last day</span><span class="sel">Sat, Aug 28<svg class="ic"><use href="#cal"/></svg></span></div>
+              </div>
+              <p class="cnt"><b>39 slots: 3 each Saturday, 13 Saturdays.</b> They join house league’s time as Not given yet.</p>
+            </div>
+            <div class="wft"><span class="fs">Checked against every booking at St. Anne School.</span><span class="btn">Cancel</span><span class="btn lime">Add 39 slots</span></div>
+          </div></div></div>
+        <div><div class="lbl after">Saved: the window, with the time added<button type="button" class="pin" data-goto="a6">6</button></div><div class="fscroll">
+          <div class="win">
+            <div class="whd"><div><span class="weye">Summer 2027</span><h4>House league’s time</h4></div><span class="sp"></span><span class="hb"><svg><use href="#x"/></svg></span></div>
+            <div class="wbd">
+              <p class="srcp">Given by the club in <span class="sl">Summer diamonds 2027</span> · Jun 1 to Aug 31 · Lions Park. Hours add up across facilities: 3 hours on 2 facilities is 6.</p>
+              <p class="stt">Tue and Thu · 6:00–9:00 p.m. · Diamond 1 and Diamond 2</p>
+              <div class="klist">
+                <div class="krow"><div class="m"><span class="t">U10 games</span><span class="d">Tue · 6:00–9:00 p.m. · Diamond 1 and Diamond 2</span></div><span class="h">6 hours a week</span><svg class="chev"><use href="#right"/></svg></div>
+                <div class="krow"><div class="m"><span class="t">U12 games</span><span class="d">Thu · 6:00–9:00 p.m. · Diamond 1</span></div><span class="h">3 hours a week</span><svg class="chev"><use href="#right"/></svg></div>
+                <div class="krow"><div class="m"><span class="t">Not given yet</span><span class="d">Thu · 6:00–9:00 p.m. · Diamond 2</span></div><span class="h">3 hours a week</span><span class="mbtn">Give it to <svg class="ic"><use href="#down"/></svg></span></div>
+              </div>
+              <p class="srcp">Your own time at <span class="sl">St. Anne School</span> · Jun 5 to Aug 28</p>
+              <p class="stt">Sat · 9:00 a.m.–12:00 p.m. · Field</p>
+              <div class="klist">
+                <div class="krow"><div class="m"><span class="t">Not given yet</span><span class="d">Sat · 9:00 a.m.–12:00 p.m. · Field</span></div><span class="h">3 hours a week</span><span class="mbtn">Give it to <svg class="ic"><use href="#down"/></svg></span></div>
+              </div>
+              <div class="moreb"><span class="ra"><svg><use href="#calplus"/></svg>Add time of our own</span></div>
+            </div>
+            <div class="wft"><span class="fs">The club’s time changes in the club’s schedule. Time of your own changes here.</span><span class="btn lime">Done</span></div>
+          </div></div></div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt gone" id="a1"><span class="nn">1</span><b>Only the club’s time, and no way to add any</b><span class="tag">Today</span><span class="tx">The window lists what the club gave, one section per club schedule. A league admin with a school field has nowhere to put it. On a plan with the club’s scheduler, a game typed at the school is refused, because it is not on the division’s game time.</span></button>
+        <button type="button" class="nt new" id="a2"><span class="nn">2</span><b>The door ends the body</b><span class="tag">New · ruling 11</span><span class="tx">A borderless text door with an icon, under the last list. It is the same kind of door the shipped “Give house league more time” is (a rare door ends the body), so the window keeps Done as its one lime. Whoever runs the season sees it: a league admin, an owner or an admin. The registrar reads the window and has no door.</span></button>
+        <button type="button" class="nt re" id="a3"><span class="nn">3</span><b>The foot’s sentence stops being true</b><span class="tag">Reworded</span><span class="tx">“Only an owner or an admin changes how much time house league has” is false once a league admin can add time. The placeholder says which time changes where. /marketing settles it.</span></button>
+        <button type="button" class="nt new" id="a4"><span class="nn">4</span><b>The short form, drawn from New schedule’s row of hours</b><span class="tag">New · screen G, corrected</span><span class="tx">Screen G drew one Place field. The code needs a venue and its fields, so Venue and Fields are the two controls New schedule’s row ships (Fields picks one, several, or every field there). Days is New schedule’s multi-pick. There is no name to type (the code requires one, so it is made from the place and the season), no changeover and no dates off. A day the field is closed is taken off later, by Change or Close a place.</span></button>
+        <button type="button" class="nt new" id="a5"><span class="nn">5</span><b>The count, and the lime names it</b><span class="tag">New</span><span class="tx">The count is a plain line under the fields, not screen G’s amber notice, because nothing is wrong. It updates as the fields change. The lime says how many slots it adds (“Add 39 slots”), so the count and the button never disagree. Until a venue, days and hours are chosen the lime shows faded, the shipped face for a button that waits a moment. The foot line says the booking check runs; tab 2 shows what it does with a time already taken.</span></button>
+        <button type="button" class="nt new" id="a6"><span class="nn">6</span><b>It joins as Not given yet</b><span class="tag">New · ruling 11</span><span class="tx">Its own section, under the club’s. The place’s name is the door to change it (tab 5), the way the club’s schedule name is the door to that schedule today. Its row gives to a division with the same Give it to, and the division’s piece shows it beside the club’s time. Generate games, Practice time and the open times list read it the same way, so there is one way to build a schedule.</span></button>
+        <button type="button" class="nt new" id="a7"><span class="nn">7</span><b>One door, named for who presses it</b><span class="tag">New · ask 9</span><span class="tx">A league admin reads “Add time of our own”. An owner or an admin is the club, and for them the same form also gives the club’s time from a permit (tab 3), so their door reads “Give house league time”, the shipped words. When everything is divided, the shipped “Give house league more time”, which opens Schedules, is folded into this one door rather than drawn as a second one. New schedule in Schedules stays the way to hand time to rep teams and house league together. /marketing settles both names.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · TIMES ALREADY TAKEN -->
+  <section data-panel="held" hidden>
+    <p class="lede">The U13 Hawks, a rep team, practise at St. Anne School on Sat, Jun 19 from 9:00 to 11:00 a.m. Two of the 39 slots fall inside that practice. Today the club’s own “give it all to house league” leaves a slot like that out and says nothing. Here the form says how many are left out, and which, before anything is saved.</p>
+    <div class="stage">
+      <div class="row2">
+        <div><div class="lbl after">Some times are taken<button type="button" class="pin" data-goto="h1">1</button></div><div class="fscroll">
+          <div class="win">
+            <div class="whd"><div><span class="back"><svg class="ic"><use href="#left"/></svg>House league’s time</span><h4>Add time of our own</h4></div><span class="sp"></span><span class="hb"><svg><use href="#x"/></svg></span></div>
+            <div class="wbd">
+              <p class="hint">For a place the club holds no permit for, such as a school field the league books itself.</p>
+              <div class="pair">
+                <div class="fld"><span>Venue<i class="req">*</i></span><span class="sel">St. Anne School<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>Facilities</span><span class="sel">Field<svg class="ic"><use href="#down"/></svg></span></div>
+              </div>
+              <div class="g3">
+                <div class="fld"><span>Days<i class="req">*</i></span><span class="sel">Sat<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>From<i class="req">*</i></span><span class="sel">9:00 a.m.<svg class="ic"><use href="#clock"/></svg></span></div>
+                <div class="fld"><span>Until<i class="req">*</i></span><span class="sel">12:00 p.m.<svg class="ic"><use href="#clock"/></svg></span></div>
+              </div>
+              <div class="g3">
+                <div class="fld"><span>Each slot</span><span class="sel">60 minutes<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>First day</span><span class="sel">Sat, Jun 5<svg class="ic"><use href="#cal"/></svg></span></div>
+                <div class="fld"><span>Last day</span><span class="sel">Sat, Aug 28<svg class="ic"><use href="#cal"/></svg></span></div>
+              </div>
+              <div class="notice"><b>37 of the 39 slots are free.</b><span class="s">2 are left out because another booking has them:</span>
+                <ul class="held"><li>Sat, Jun 19, 9:00 and 10:00 a.m.: U13 Hawks practice</li></ul></div>
+            </div>
+            <div class="wft"><span class="fs">Checked against every booking at St. Anne School.</span><span class="btn">Cancel</span><span class="btn lime">Add 37 slots</span></div>
+          </div></div></div>
+        <div><div class="lbl after">Every time is taken<button type="button" class="pin" data-goto="h2">2</button></div><div class="fscroll">
+          <div class="win">
+            <div class="whd"><div><span class="back"><svg class="ic"><use href="#left"/></svg>House league’s time</span><h4>Add time of our own</h4></div><span class="sp"></span><span class="hb"><svg><use href="#x"/></svg></span></div>
+            <div class="wbd">
+              <p class="hint">For a place the club holds no permit for, such as a school field the league books itself.</p>
+              <div class="pair">
+                <div class="fld"><span>Venue<i class="req">*</i></span><span class="sel">St. Anne School<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>Facilities</span><span class="sel">Field<svg class="ic"><use href="#down"/></svg></span></div>
+              </div>
+              <div class="g3">
+                <div class="fld"><span>Days<i class="req">*</i></span><span class="sel">Sat<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>From<i class="req">*</i></span><span class="sel">9:00 a.m.<svg class="ic"><use href="#clock"/></svg></span></div>
+                <div class="fld"><span>Until<i class="req">*</i></span><span class="sel">11:00 a.m.<svg class="ic"><use href="#clock"/></svg></span></div>
+              </div>
+              <div class="g3">
+                <div class="fld"><span>Each slot</span><span class="sel">60 minutes<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>First day</span><span class="sel">Sat, Jun 19<svg class="ic"><use href="#cal"/></svg></span></div>
+                <div class="fld"><span>Last day</span><span class="sel">Sat, Jun 19<svg class="ic"><use href="#cal"/></svg></span></div>
+              </div>
+              <div class="notice"><b>None of these times is free.</b><span class="s">Another booking has every slot: Sat, Jun 19, 9:00 and 10:00 a.m., U13 Hawks practice. Pick other days or hours.</span></div>
+            </div>
+            <div class="wft"><span class="fs">Checked against every booking at St. Anne School.</span><span class="btn">Cancel</span></div>
+          </div></div></div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt new" id="h1"><span class="nn">1</span><b>How many, and which</b><span class="tag">New · build prompt gate 3</span><span class="tx">Screen G’s foot said “Checked against every other booking” and not what happens to a slot that is taken. A taken slot is left out, as the club’s path does today, and the box turns amber and lists each one with what holds it: a rep event, a tryout, another schedule’s time, or a house league game or practice. Past five, the list folds to “and 9 more”. The lime counts only the free slots.</span></button>
+        <button type="button" class="nt new" id="h2"><span class="nn">2</span><b>Nothing left to add</b><span class="tag">New</span><span class="tx">No lime that would add nothing: Add is absent and Cancel stays outline, as every level of this window draws Cancel. The amber box says why and what to change, and Add comes back as soon as a free time is chosen.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · A PLACE ON A PERMIT -->
+  <section data-panel="permit" hidden>
+    <div class="viewrow"><div class="vgroup"><span>Ask 1 · what a permitted place is</span><div class="seg" data-grp="q1v"><button type="button" aria-pressed="true" data-val="A">A · Recommended</button><button type="button" aria-pressed="false" data-val="B">B</button></div></div></div>
+    <p class="lede">The league admin picks <b>Lions Park, Diamond 2</b>, Saturdays 9:00 a.m. to 12:00 p.m. The club’s Summer diamonds 2027 permit holds Lions Park Monday to Thursday, 6:00 to 9:00 p.m., from May 1 to Sep 30. Saturday is not on the permit. Ask 1 is whether Saturday at Lions Park is still a permitted place. <b>A</b>: yes, a venue on a permit is the club’s for the permit’s dates, whatever the day or hour. <b>B</b>: no, only the permit’s own days and hours count.</p>
+    <div class="stage">
+      <div class="row2">
+        <div><div class="lbl after">A league admin, on a season that already has the club’s time<button type="button" class="pin" data-goto="p1">1</button><button type="button" class="pin" data-goto="p2">2</button></div><div class="fscroll">
+          <div class="win">
+            <div class="whd"><div><span class="back"><svg class="ic"><use href="#left"/></svg>House league’s time</span><h4>Add time of our own</h4></div><span class="sp"></span><span class="hb"><svg><use href="#x"/></svg></span></div>
+            <div class="wbd">
+              <p class="hint">For a place the club holds no permit for, such as a school field the league books itself.</p>
+              <div class="pair">
+                <div class="fld"><span>Venue<i class="req">*</i></span><span class="sel">Lions Park<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>Facilities</span><span class="sel">Diamond 2<svg class="ic"><use href="#down"/></svg></span></div>
+              </div>
+              <div class="g3">
+                <div class="fld"><span>Days<i class="req">*</i></span><span class="sel">Sat<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>From<i class="req">*</i></span><span class="sel">9:00 a.m.<svg class="ic"><use href="#clock"/></svg></span></div>
+                <div class="fld"><span>Until<i class="req">*</i></span><span class="sel">12:00 p.m.<svg class="ic"><use href="#clock"/></svg></span></div>
+              </div>
+              <div class="g3">
+                <div class="fld"><span>Each slot</span><span class="sel">60 minutes<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>First day</span><span class="sel">Sat, Jun 5<svg class="ic"><use href="#cal"/></svg></span></div>
+                <div class="fld"><span>Last day</span><span class="sel">Sat, Aug 28<svg class="ic"><use href="#cal"/></svg></span></div>
+              </div>
+              <div data-in="q1v" data-on="A"><div class="notice"><b>Lions Park is on the club’s Summer diamonds 2027 permit until Sep 30.</b><span class="s">Time there comes from the club. Ask for it, and an owner or an admin is told.</span><span class="act btn">Ask for time</span></div></div>
+              <div data-in="q1v" data-on="B" hidden><p class="cnt"><b>39 slots: 3 each Saturday, 13 Saturdays.</b> They join house league’s time as Not given yet.</p></div>
+            </div>
+            <div data-in="q1v" data-on="A"><div class="wft"><span class="fs"></span><span class="btn">Cancel</span></div></div>
+            <div data-in="q1v" data-on="B" hidden><div class="wft"><span class="fs">Checked against every booking at Lions Park.</span><span class="btn">Cancel</span><span class="btn lime">Add 39 slots</span></div></div>
+          </div></div>
+          <p class="cap" data-in="q1v" data-on="B" hidden>Under B the same form with Monday to Thursday, 6:00 p.m. picked would be refused with the same box, because that is inside the permit.</p></div>
+        <div><div class="lbl after">An owner or an admin, on the permit’s own days and hours<button type="button" class="pin" data-goto="p3">3</button></div><div class="fscroll">
+          <div class="win">
+            <div class="whd"><div><span class="back"><svg class="ic"><use href="#left"/></svg>House league’s time</span><h4>Give house league time</h4></div><span class="sp"></span><span class="hb"><svg><use href="#x"/></svg></span></div>
+            <div class="wbd">
+              <p class="hint">From one of the club’s permits, or at a place the club holds no permit for, such as a school field.</p>
+              <div class="pair">
+                <div class="fld"><span>Venue<i class="req">*</i></span><span class="sel">Lions Park<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>Facilities</span><span class="sel">Diamond 1 and Diamond 2<svg class="ic"><use href="#down"/></svg></span></div>
+              </div>
+              <div class="g3">
+                <div class="fld"><span>Days<i class="req">*</i></span><span class="sel">Wed<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>From<i class="req">*</i></span><span class="sel">6:00 p.m.<svg class="ic"><use href="#clock"/></svg></span></div>
+                <div class="fld"><span>Until<i class="req">*</i></span><span class="sel">9:00 p.m.<svg class="ic"><use href="#clock"/></svg></span></div>
+              </div>
+              <div class="g3">
+                <div class="fld"><span>Each slot</span><span class="sel">90 minutes<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>First day</span><span class="sel">Wed, Jun 2<svg class="ic"><use href="#cal"/></svg></span></div>
+                <div class="fld"><span>Last day</span><span class="sel">Wed, Aug 25<svg class="ic"><use href="#cal"/></svg></span></div>
+              </div>
+              <div class="nnote"><b>From the club’s Summer diamonds 2027 permit.</b><span class="s">52 slots: 4 each Wednesday (2 on each diamond), 13 Wednesdays. This gives house league that time, as Not given yet.</span></div>
+            </div>
+            <div class="wft"><span class="fs">Checked against every booking at Lions Park.</span><span class="btn">Cancel</span><span class="btn lime">Give 52 slots</span></div>
+          </div></div></div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt new" id="p1"><span class="nn">1</span><b>The permit answers, by name</b><span class="tag">New · ruling 10</span><span class="tx">The check runs as the fields change, so the answer comes before any press. The box names the permit and its last day. Add is absent, not greyed, because the answer will not change while the place is this one; Cancel stays outline. The same answer is checked again on the server when the time is added, from a read that refuses on failure rather than letting a failed read through.</span></button>
+        <button type="button" class="nt new" id="p2"><span class="nn">2</span><b>Ask for time, on a season that already has time</b><span class="tag">New · ask 6</span><span class="tx">Today Ask for time is refused once a season has any of the club’s time, and this season has Tuesdays and Thursdays. The drawing offers it anyway, because a league admin who needs more diamond time has nowhere else to say so. That needs the ask’s refusal changed (ask 6). The ask still names no place or time; it tells the owner and admins that this season wants time.</span></button>
+        <button type="button" class="nt new" id="p3"><span class="nn">3</span><b>The owner is the club, so the form gives</b><span class="tag">New · ask 9, ruling 12</span><span class="tx">An owner or an admin gives the club’s time, so for them the form is titled “Give house league time”. On a permitted place it gives house league the time from the permit, recorded as the club’s, exactly as New schedule’s “give it all to house league” does today. Here that is the Wednesdays the club has not given yet. This is the short form ruling 12 sends a one-person club to (tab 7). Off the permit’s days or hours, the shipped amber “outside the permit” line shows and the lime still works, because across programs the club warns and never blocks.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · A PLACE NOT IN THE LIBRARY -->
+  <section data-panel="venue" hidden>
+    <p class="lede">St. Anne School is not in the Venue library yet. A place has to be a venue in the library, because the booking check and the permit test both work by venue, and a typed place can be checked by neither. A league admin can already add venues. The product already has a way to add one from inside a form: Add permit and an event’s window both use it, so this is drawn to that and not asked.</p>
+    <div class="stage">
+      <div class="row2">
+        <div><div class="lbl after">The Venue picker, as Add permit ships it<button type="button" class="pin same" data-goto="v1">1</button></div><div class="fscroll">
+          <div class="win">
+            <div class="whd"><div><span class="back"><svg class="ic"><use href="#left"/></svg>House league’s time</span><h4>Add time of our own</h4></div><span class="sp"></span><span class="hb"><svg><use href="#x"/></svg></span></div>
+            <div class="wbd">
+              <p class="hint">For a place the club holds no permit for, such as a school field the league books itself.</p>
+              <div class="pair">
+                <div class="fld"><span>Venue<i class="req">*</i></span><span class="sel chg">Choose a venue<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>Facilities</span><span class="sel">Choose a venue first</span></div>
+              </div>
+              <div class="vp"><div>Lions Park<small>40 Lions Park Rd.</small></div><div>Riverside Park<small>12 River St.</small></div><div>Westside Arena<small>900 Westside Dr.</small></div><hr><div class="add">＋ Add a venue</div></div>
+            </div>
+            <div class="wft"><span class="fs"></span><span class="btn">Cancel</span><span class="btn lime dis">Add slots</span></div>
+          </div></div></div>
+        <div><div class="lbl after">The Venue library’s Add venue, raised over the form<button type="button" class="pin same" data-goto="v2">2</button></div><div class="fscroll" style="padding-bottom:120px">
+          <div class="over">
+            <div class="win under">
+              <div class="whd"><div><span class="back"><svg class="ic"><use href="#left"/></svg>House league’s time</span><h4>Add time of our own</h4></div><span class="sp"></span><span class="hb"><svg><use href="#x"/></svg></span></div>
+              <div class="wbd" style="min-height:300px"><p class="hint">For a place the club holds no permit for, such as a school field the league books itself.</p></div>
+              <div class="wft"><span class="fs"></span><span class="btn">Cancel</span><span class="btn lime dis">Add slots</span></div>
+            </div>
+            <div class="win raised">
+              <div class="whd"><div><h4>Add venue</h4></div><span class="sp"></span><span class="hb"><svg><use href="#x"/></svg></span></div>
+              <div class="wbd">
+                <div class="fld"><span>Name<i class="req">*</i></span><span class="sel">St. Anne School</span></div>
+                <div class="fld"><span>Address</span><span class="sel">120 Main St. E.</span></div>
+                <div class="fld"><span>Facilities</span></div>
+                <div class="facl"><div>Field</div><div><span class="lk">＋ Add a facility</span></div></div>
+              </div>
+              <div class="wft"><span class="fs"></span><span class="btn">Cancel</span><span class="btn lime">Add venue</span></div>
+            </div>
+          </div></div></div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt same" id="v1"><span class="nn">1</span><b>The shipped Venue picker</b><span class="tag">Unchanged · settled by S1·2</span><span class="tx">Each venue’s name over its address, ending with “＋ Add a venue”, the picker Add permit uses since your ruling of November 27 and an event’s window uses too. Places the club holds a permit for are listed like the others; picking one gets tab 3’s answer. Until a venue, days and hours are chosen, Add shows faded, the shipped face for a button that waits a moment.</span></button>
+        <button type="button" class="nt same" id="v2"><span class="nn">2</span><b>The library’s own Add venue, over the form</b><span class="tag">Unchanged</span><span class="tx">The Venue library’s own window (Name, Address, a bookings contact and notes below, and its Facilities list), raised over the form, so the days and hours already typed are kept. It saves through the library’s own rule, which already lets a league admin add a venue. Closing it returns to the form with the new venue chosen. Drawn short here; the shipped window is taller.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · CHANGING OR REMOVING IT -->
+  <section data-panel="change" hidden>
+    <p class="lede">Mid-season the school says the field is taken in August. The league admin presses <b>St. Anne School</b> on its line in House league’s time. U10 has 8 games on the time and U8 has 6 practices still to come on it.</p>
+    <div class="stage">
+      <div class="row2">
+        <div><div class="lbl after">The place’s name opens the same form, filled in<button type="button" class="pin" data-goto="c1">1</button></div><div class="fscroll">
+          <div class="win">
+            <div class="whd"><div><span class="back"><svg class="ic"><use href="#left"/></svg>House league’s time</span><h4>St. Anne School</h4><span class="idl">Your own time · 39 slots</span></div><span class="sp"></span><span class="hb"><svg><use href="#x"/></svg></span></div>
+            <div class="wbd">
+              <div class="pair">
+                <div class="fld"><span>Venue<i class="req">*</i></span><span class="sel">St. Anne School<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>Facilities</span><span class="sel">Field<svg class="ic"><use href="#down"/></svg></span></div>
+              </div>
+              <div class="g3">
+                <div class="fld"><span>Days<i class="req">*</i></span><span class="sel">Sat<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>From<i class="req">*</i></span><span class="sel">9:00 a.m.<svg class="ic"><use href="#clock"/></svg></span></div>
+                <div class="fld"><span>Until<i class="req">*</i></span><span class="sel">12:00 p.m.<svg class="ic"><use href="#clock"/></svg></span></div>
+              </div>
+              <div class="g3">
+                <div class="fld"><span>Each slot</span><span class="sel">60 minutes<svg class="ic"><use href="#down"/></svg></span></div>
+                <div class="fld"><span>First day</span><span class="sel">Sat, Jun 5<svg class="ic"><use href="#cal"/></svg></span></div>
+                <div class="fld"><span>Last day</span><span class="sel chg">Sat, Jul 31<svg class="ic"><use href="#cal"/></svg></span></div>
+              </div>
+              <p class="cnt"><b>27 slots: 3 each Saturday, 9 Saturdays.</b> 12 come off. If games or practices are on them, Save asks first.</p>
+              <div class="rdoors"><span class="ra del"><svg><use href="#trash"/></svg>Remove this time</span></div>
+            </div>
+            <div class="wft"><span class="fs">1 change</span><span class="btn">Cancel</span><span class="btn lime">Save</span></div>
+          </div></div></div>
+        <div><div class="lbl after">The question, on Save or Remove<button type="button" class="pin" data-goto="c2">2</button></div><div class="fscroll">
+          <div class="win qwin">
+            <div class="whd"><div><h4>Take the 4 Saturdays in August off?</h4></div></div>
+            <div class="wbd">
+              <p>That time, 12 slots at St. Anne School, leaves house league’s time.</p>
+              <div class="nnote"><span>U10 has 3 games on it. They stay where they are and stop being on U10’s game time. U8 has 2 practices still to come on it, and saving removes them.</span></div>
+            </div>
+            <div class="wft"><span class="fs"></span><span class="btn">Cancel</span><span class="btn red">Save and remove 2 practices</span></div>
+          </div>
+          <div class="win qwin" style="margin-top:16px">
+            <div class="whd"><div><h4>Remove the time at St. Anne School?</h4></div></div>
+            <div class="wbd"><p>Nothing is on it yet. Its 39 slots leave house league’s time.</p></div>
+            <div class="wft"><span class="fs"></span><span class="btn">Cancel</span><span class="btn red">Remove</span></div>
+          </div></div></div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt new" id="c1"><span class="nn">1</span><b>One form to add and to change</b><span class="tag">New · ask 3</span><span class="tx">The place’s name in the list opens the form with its values, titled by the place. The count line says what the change takes off; the question at Save says what is on it, so the two never repeat each other. “Remove this time” is the shipped red text door that ends a body. Only time of your own has Change; the club’s time still changes only in the club’s schedule.</span></button>
+        <button type="button" class="nt new" id="c2"><span class="nn">2</span><b>The question names what goes</b><span class="tag">New · ask 3</span><span class="tx">The same shape as the shipped “Give back…?” question in this window: practices still to come are removed, past ones stay. A game is not removed: it keeps its date and place, which the field still holds by the game’s own booking, and it stops being on the division’s game time. With nothing on the time, the question is one line.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · ONE GAME OR PRACTICE BY HAND -->
+  <section data-panel="hand" hidden>
+    <div class="viewrow"><div class="vgroup"><span>Ask 4a · a practice on a permitted place</span><div class="seg" data-grp="q5v"><button type="button" aria-pressed="true" data-val="A">A · Recommended</button><button type="button" aria-pressed="false" data-val="B">B</button><button type="button" aria-pressed="false" data-val="C">C</button></div></div></div>
+    <p class="lede">A league admin adds one game, and then one practice, by hand. Only the part of each form under the date is drawn; the rest is as it ships. Ruling 10 settles games: free anywhere the club holds no permit, and on a permitted place only on the division’s game time. A practice has no placing rule today.</p>
+    <div class="stage">
+      <div class="row2">
+        <div><div class="lbl before">Before · a game at the school, refused today<button type="button" class="pin gone" data-goto="b1">1</button></div><div class="fscroll"><div class="wherebox">
+          <div class="pair"><div class="fld"><span>Venue</span><span class="sel">St. Anne School<svg class="ic"><use href="#down"/></svg></span></div><div class="fld"><span>Field</span><span class="sel">Field<svg class="ic"><use href="#down"/></svg></span></div></div>
+          <p class="err">That’s outside U10’s game time. Pick one of its open times, or give it more in House league’s time.</p></div></div></div>
+        <div><div class="lbl after">After · the same game is saved<button type="button" class="pin" data-goto="b2">2</button></div><div class="fscroll"><div class="wherebox">
+          <div class="pair"><div class="fld"><span>Venue</span><span class="sel">St. Anne School<svg class="ic"><use href="#down"/></svg></span></div><div class="fld"><span>Field</span><span class="sel">Field<svg class="ic"><use href="#down"/></svg></span></div></div>
+          <p class="hint">Sat, Jul 10, 9:00 a.m. Nothing else is booked there then.</p></div></div></div>
+      </div>
+      <div class="row2">
+        <div><div class="lbl after">A game at Lions Park on a Saturday, before the press<button type="button" class="pin" data-goto="b3">3</button></div><div class="fscroll"><div class="wherebox">
+          <div class="pair"><div class="fld"><span>Venue</span><span class="sel">Lions Park<svg class="ic"><use href="#down"/></svg></span></div><div class="fld"><span>Diamond</span><span class="sel">Diamond 2<svg class="ic"><use href="#down"/></svg></span></div></div>
+          <p class="wl amb">Lions Park is on the club’s Summer diamonds 2027 permit. Pick one of U10’s open times there, or ask the club for more time.</p>
+          <p class="door" style="margin-top:0">See U10’s open times</p></div>
+          <p class="cap">Pressing ✓ anyway gets the same words in red at the top of the form, where every refusal in this window is said, and the open times open by themselves (Stage 5).</p></div></div>
+        <div><div class="lbl after">A practice at Lions Park on a Saturday, per ask 4a<button type="button" class="pin" data-goto="b4">4</button></div><div class="fscroll"><div class="wherebox">
+          <div class="pair"><div class="fld"><span>Venue</span><span class="sel">Lions Park<svg class="ic"><use href="#down"/></svg></span></div><div class="fld"><span>Diamond</span><span class="sel">Diamond 2<svg class="ic"><use href="#down"/></svg></span></div></div>
+          <div data-in="q5v" data-on="A"><p class="wl amb">Lions Park is on the club’s Summer diamonds 2027 permit. A practice there goes on U10’s practice time, or ask the club for more time.</p></div>
+          <div data-in="q5v" data-on="B" hidden><p class="wl amb">Lions Park is on the club’s Summer diamonds 2027 permit. A practice there goes on house league’s time, or ask the club for more time.</p></div>
+          <div data-in="q5v" data-on="C" hidden><p class="hint">Saved, as today. No placing rule for a practice.</p></div>
+        </div></div></div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt gone" id="b1"><span class="nn">1</span><b>The school is refused as if it were the club’s</b><span class="tag">Today · F18</span><span class="tx">On a plan with the club’s scheduler, a league admin’s game must sit on the division’s game time, even where the club holds no permit at all. A typed place and a game with no date are refused too.</span></button>
+        <button type="button" class="nt new" id="b2"><span class="nn">2</span><b>Free where the club holds no permit</b><span class="tag">New · ruling 10</span><span class="tx">The game is saved with no link to any time, as an owner’s game off game time is today. The booking check still runs on the field. A typed place (not a venue in the library) stays refused for a league admin, because no permit test can match it (ask 4b). The St. Anne specimen says Field and the Lions Park one says Diamond: the label follows the kind of facility, as it does today.</span></button>
+        <button type="button" class="nt new" id="b3"><span class="nn">3</span><b>A permitted place, by name</b><span class="tag">New · ruling 10</span><span class="tx">The live line under Where says it in amber before the press, naming the permit, with Stage 5’s door to the open times. Today that line never does, because it asks as if the admin could place anywhere. Red is kept for the refusal after the press, as it ships.</span></button>
+        <button type="button" class="nt new" id="b4"><span class="nn">4</span><b>Practices follow the same line</b><span class="tag">New · ask 4a</span><span class="tx">A: on a permitted place a practice goes on the division’s practice time, the mirror of games. B: any of house league’s time there. C: practices stay free, as today. Practices and series that already exist are never re-checked or moved; the rule applies when one is added or moved.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · FROM THE SEASON -->
+  <section data-panel="season" hidden>
+    <p class="lede">Ruling 12: in a club one person runs, “Give this season time” opens from the season, straight into the short form. Today the button on the season’s Overview opens the club’s Schedules page with New schedule, on a computer only. After, it opens House league’s time on the level from tabs 1 and 3, on the season’s own page, on a phone as well.</p>
+    <div class="stage">
+      <div><div class="lbl before">Before · an owner, on the season’s Overview<button type="button" class="pin gone" data-goto="s1">1</button></div><div class="fscroll">
+        <div class="callout"><div class="m"><span>This season has no time yet. Games and practices can be made once you give house league some of the club’s time.</span></div><span class="btn sm">Give house league time</span></div></div></div>
+      <div><div class="lbl after">After · an owner or an admin<button type="button" class="pin" data-goto="s2">2</button></div><div class="fscroll">
+        <div class="callout"><div class="m"><span>This season has no time yet. Give it time from the club’s permits, or at a place of your own.</span></div><span class="btn sm">Give this season time</span></div></div></div>
+      <div><div class="lbl after">After · a league admin, the callout unchanged; the door is in the window<button type="button" class="pin" data-goto="s3">3</button></div><div class="fscroll">
+        <div class="callout"><div class="m"><span>The club hasn’t given this season any time yet.</span></div><span class="btn sm">Ask for time</span></div></div>
+        <div class="fscroll" style="margin-top:12px">
+          <div class="win">
+            <div class="whd"><div><span class="weye">Summer 2027</span><h4>House league’s time</h4></div><span class="sp"></span><span class="hb"><svg><use href="#x"/></svg></span></div>
+            <div class="wbd">
+              <p>The club hasn’t given house league any time yet. An owner or an admin gives it.</p>
+              <p style="margin:8px 0 0"><span class="btn sm">Ask for time</span></p>
+              <div class="moreb" style="margin-top:12px"><span class="ra"><svg><use href="#calplus"/></svg>Add time of our own</span></div>
+            </div>
+            <div class="wft"><span class="fs"></span><span class="btn lime">Close</span></div>
+          </div></div></div>
+      <div class="notes">
+        <button type="button" class="nt gone" id="s1"><span class="nn">1</span><b>A trip to Schedules, a computer only</b><span class="tag">Today · F12</span><span class="tx">The button opens the club’s Schedules page with New schedule open and House league ticked: the full scheduler, with its drafts, to give one season some time. On a phone it is a sentence saying New schedule opens on a computer. Part of ruling 12 shipped in Stage 1 (the button lands in the right place); what is left is the short form.</span></button>
+        <button type="button" class="nt new" id="s2"><span class="nn">2</span><b>The short form, in the season</b><span class="tag">New · ruling 12</span><span class="tx">The button opens House league’s time on the form, here on the season’s page. It is tab 3’s owner form, “Give house league time”: a permitted place gives the club’s time from the permit, and a school field adds the season’s own. The phone gets the button too, because the short form fits a phone (tab 8). New schedule in Schedules stays for a club that hands time to rep teams and house league together. The sentence “It comes from one of the club’s permits” on the walk’s step one stops being true and is not used.</span></button>
+        <button type="button" class="nt new" id="s3"><span class="nn">3</span><b>A league admin: the door lives in the window</b><span class="tag">New · ruling 11</span><span class="tx">The Overview’s callout keeps its one button, Ask for time, as it ships. A callout with two doors would be a new shape. House league’s time, empty, keeps today’s sentence and Ask for time, and gains the same text door that ends its body everywhere else. Stage 7’s steps on the Schedule tab will name both ways in.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · ON A PHONE -->
+  <section data-panel="phone" hidden>
+    <p class="lede">On a phone the window fills the screen, as House league’s time does today: ← on the left and no ×, the level’s title alone, and the foot’s buttons at their own width on the 44-pixel floor. The time and date fields open the phone’s own pickers, which show the phone’s own clock, so they cannot read “9:00 a.m.” the way the computer does. <b>Open this page on your phone to judge it at true size.</b></p>
+    <div class="stage">
+      <div class="row2">
+        <div><div class="lbl after">House league’s time, with the time added<button type="button" class="pin" data-goto="m0">1</button></div>
+          <div class="phw">
+            <div class="phd"><div><span class="weye">Summer 2027</span><h4>House league’s time</h4></div><span class="sp"></span></div>
+            <div class="phb">
+              <p class="srcp">Given by the club in <span class="sl">Summer diamonds 2027</span> · Jun 1 to Aug 31 · Lions Park.</p>
+              <div class="klist">
+                <div class="krow"><div class="m"><span class="t">U10 games</span><span class="d">Tue · 6:00–9:00 p.m. · Diamond 1 and Diamond 2</span><span class="d">6 hours a week</span></div><svg class="chev"><use href="#right"/></svg></div>
+                <div class="krow"><div class="m"><span class="t">U12 games</span><span class="d">Thu · 6:00–9:00 p.m. · Diamond 1</span><span class="d">3 hours a week</span></div><svg class="chev"><use href="#right"/></svg></div>
+              </div>
+              <p class="srcp" style="min-height:44px;display:flex;align-items:center">Your own time at&nbsp;<span class="sl">St. Anne School</span>&nbsp;· Jun 5 to Aug 28</p>
+              <div class="klist">
+                <div class="krow"><div class="m"><span class="t">Not given yet</span><span class="d">Sat · 9:00 a.m.–12:00 p.m. · Field</span><span class="d">3 hours a week</span></div><span class="mbtn" style="min-height:44px">Give it to <svg class="ic"><use href="#down"/></svg></span></div>
+              </div>
+              <div class="moreb"><span class="ra tap"><svg><use href="#calplus"/></svg>Add time of our own</span></div>
+            </div>
+            <div class="phf"><span class="btn lime">Done</span></div>
+          </div></div>
+        <div><div class="lbl after">Add time of our own, at 390 pixels<button type="button" class="pin" data-goto="m1">2</button></div>
+          <div class="phw">
+            <div class="phd"><span class="hb bk"><svg><use href="#left"/></svg></span><div><h4>Add time of our own</h4></div><span class="sp"></span></div>
+            <div class="phb">
+              <p class="hint">For a place the club holds no permit for, such as a school field the league books itself.</p>
+              <div class="fld"><span>Venue<i class="req">*</i></span><span class="sel">St. Anne School<svg class="ic"><use href="#down"/></svg></span></div>
+              <div class="fld"><span>Facilities</span><span class="sel">Field<svg class="ic"><use href="#down"/></svg></span></div>
+              <div class="fld"><span>Days<i class="req">*</i></span><span class="sel">Sat<svg class="ic"><use href="#down"/></svg></span></div>
+              <div class="pair2"><div class="fld"><span>From<i class="req">*</i></span><span class="sel">9:00 AM<svg class="ic"><use href="#clock"/></svg></span></div><div class="fld"><span>Until<i class="req">*</i></span><span class="sel">12:00 PM<svg class="ic"><use href="#clock"/></svg></span></div></div>
+              <div class="fld"><span>Each slot</span><span class="sel">60 minutes<svg class="ic"><use href="#down"/></svg></span></div>
+              <div class="pair2"><div class="fld"><span>First day</span><span class="sel">Jun 5, 2027<svg class="ic"><use href="#cal"/></svg></span></div><div class="fld"><span>Last day</span><span class="sel">Aug 28, 2027<svg class="ic"><use href="#cal"/></svg></span></div></div>
+              <p class="cnt"><b>39 slots: 3 each Saturday, 13 Saturdays.</b> They join house league’s time as Not given yet.</p>
+            </div>
+            <div class="phf"><span class="btn">Cancel</span><span class="btn lime">Add 39 slots</span></div>
+          </div></div>
+        <div><div class="lbl after">A place on a permit<button type="button" class="pin" data-goto="m2">3</button></div>
+          <div class="phw">
+            <div class="phd"><span class="hb bk"><svg><use href="#left"/></svg></span><div><h4>Add time of our own</h4></div><span class="sp"></span></div>
+            <div class="phb">
+              <p class="hint">For a place the club holds no permit for, such as a school field the league books itself.</p>
+              <div class="fld"><span>Venue<i class="req">*</i></span><span class="sel">Lions Park<svg class="ic"><use href="#down"/></svg></span></div>
+              <div class="fld"><span>Facilities</span><span class="sel">Diamond 2<svg class="ic"><use href="#down"/></svg></span></div>
+              <div class="fld"><span>Days<i class="req">*</i></span><span class="sel">Sat<svg class="ic"><use href="#down"/></svg></span></div>
+              <div class="pair2"><div class="fld"><span>From<i class="req">*</i></span><span class="sel">9:00 AM<svg class="ic"><use href="#clock"/></svg></span></div><div class="fld"><span>Until<i class="req">*</i></span><span class="sel">12:00 PM<svg class="ic"><use href="#clock"/></svg></span></div></div>
+              <div class="notice"><b>Lions Park is on the club’s Summer diamonds 2027 permit until Sep 30.</b><span class="s">Time there comes from the club. Ask for it, and an owner or an admin is told.</span><span class="act btn" style="min-height:44px">Ask for time</span></div>
+            </div>
+            <div class="phf"><span class="btn">Cancel</span></div>
+          </div></div>
+      </div>
+      <div class="notes">
+        <button type="button" class="nt new" id="m0"><span class="nn">1</span><b>The window, and its two new doors</b><span class="tag">New</span><span class="tx">The hours go under each row’s line, as they do on a phone today. The place’s name, “St. Anne School”, and “Add time of our own” each stand on the 44-pixel floor.</span></button>
+        <button type="button" class="nt new" id="m1"><span class="nn">2</span><b>Stacked, with pairs kept side by side</b><span class="tag">New</span><span class="tx">From and Until stay side by side, and so do First day and Last day, as New schedule’s row of hours keeps them on a phone. The count sits above the foot, so the number and “Add 39 slots” are on screen together once the last field is filled. The body scrolls; the head and the foot stay put.</span></button>
+        <button type="button" class="nt new" id="m2"><span class="nn">3</span><b>The answer replaces the rest</b><span class="tag">New</span><span class="tx">Once the place is a permitted one, the fields below Until are not drawn, so the box and Ask for time come into view without scrolling.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · ASKS -->
+  <section data-panel="asks" hidden>
+    <p class="lede"><b>Ruled 30 November 2026: all nine as recommended (A)</b>, in your words “I agree with your recommendations, write up the build prompt”. That is the go to build Stage 6. Rulings 10, 11 and 12 are not asked again, and the old “when and where” generator is not revived.</p>
+    <div class="asks">
+      <div class="carried"><h3>Settled by the code or a ruling, and not asked</h3>
+        <ul>
+          <li><b>Where your own time is kept</b> (the database review, done first). It is saved the way the club’s time is saved, as one of the club’s schedules, final the moment it is added, with no permit. That is why the calendar, the booking check, Generate games, Practice time, the open times list and the Overview all read it with no change. One new mark on it says which season added it. Without that mark the product cannot tell your time from the club’s, and four things would go wrong: the window would say “Given by the club”, a practice on it would be locked as the club’s, adding it would ring the “the club gave you time” bell to the person who added it, and it would count for every season whose dates hold it. A separate store for league time was weighed and turned down, because it would be a second model of time, and the booking check and the club’s scheduler would stop seeing the school field. The database change goes to the development database only on your word.</li>
+          <li><b>A plan without the club’s scheduler.</b> No plan has house league without the club’s scheduler (League Plus and both Club bands carry both). That branch of the code stays as it is and gets no drawing.</li>
+          <li><b>The name, facilities, changeover and dates off</b> (build prompt gate 3). The schedule’s name is made from the place and the season. Facilities is New schedule’s own control. There is no changeover and no dates off; a closed day comes off by changing the time or by Close a place.</li>
+          <li><b>A place not in the Venue library</b> (tab 4). The Venue picker’s “＋ Add a venue” opens the library’s own Add venue window over the form, as Add permit and an event’s window already do (your ruling of November 27 for Add permit). Nothing new to decide.</li>
+          <li><b>What ruling 12’s “short form” is.</b> This form. For an owner or an admin it is titled “Give house league time” and gives the club’s time on a permitted place (tab 3, specimen 3). If you meant something else by it, say so in the notes.</li>
+        </ul>
+      </div>
+      <div class="ask" data-ask="1"><h3>1 · What a permitted place is</h3><p>Tab 3. Ruling 10 says place; the plan’s bullet says place and time.</p>
+        <label><input type="radio" name="q1" id="q1a" value="A"><span><b>A.</b> A venue is the club’s on every date a permit there runs, whatever the day, hour or field, dates off included. A school field the club never permitted is free. Time that touches a permitted date is refused whole, naming the permit, never trimmed without a word.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q1" id="q1b" value="B"><span><b>B.</b> Only the permit’s own days, hours and fields are the club’s. Saturday at Lions Park is free when the permit holds Monday to Thursday.</span></label>
+        <button type="button" class="see" data-see="permit">See tab 3</button><textarea id="n1" aria-label="Notes on ask 1"></textarea></div>
+      <div class="ask" data-ask="2"><h3>2 · Whose time it is</h3><p>The club’s undivided time counts for every season whose dates hold it, by your ruling of November 13.</p>
+        <label><input type="radio" name="q2" id="q2a" value="A"><span><b>A.</b> Your own time belongs to the season that added it. Another season never sees it.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q2" id="q2b" value="B"><span><b>B.</b> Like the club’s time: every season whose dates hold it, until one divides it.</span></label>
+        <textarea id="n2" aria-label="Notes on ask 2"></textarea></div>
+      <div class="ask" data-ask="3"><h3>3 · Changing or removing it</h3><p>Tab 5.</p>
+        <label><input type="radio" name="q3" id="q3a" value="A"><span><b>A.</b> Whoever runs the season changes and removes their own time, after a question that names what is on it. Games stay where they are; practices still to come are removed. A practice on your own time can be moved or removed like one placed by hand, never “Only the club can move or remove this practice.”<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q3" id="q3b" value="B"><span><b>B.</b> Only an owner or an admin changes or removes it, as with the club’s time.</span></label>
+        <button type="button" class="see" data-see="change">See tab 5</button><textarea id="n3" aria-label="Notes on ask 3"></textarea></div>
+      <div class="ask" data-ask="4"><h3>4 · One game or practice by hand</h3><p>Tab 6. Games follow ruling 10.</p>
+        <p><b>4a, a practice on a permitted place.</b></p>
+        <label><input type="radio" name="q4a" id="q4aa" value="A"><span><b>A.</b> Only on the division’s practice time, the mirror of games. Existing practices and series are never re-checked.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q4a" id="q4ab" value="B"><span><b>B.</b> On any of house league’s time there.</span></label>
+        <label><input type="radio" name="q4a" id="q4ac" value="C"><span><b>C.</b> Practices stay free, as today.</span></label>
+        <p><b>4b, a typed place (not a venue in the library).</b></p>
+        <label><input type="radio" name="q4b" id="q4ba" value="A"><span><b>A.</b> Refused for a league admin, for games and practices alike, with a door to add the venue. An owner or an admin can still type one.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q4b" id="q4bb" value="B"><span><b>B.</b> Allowed, since no permit can match it.</span></label>
+        <button type="button" class="see" data-see="hand">See tab 6</button><textarea id="n4" aria-label="Notes on ask 4"></textarea></div>
+      <div class="ask" data-ask="5"><h3>5 · Who may change the permits</h3><p>A league admin can add, change and remove permits today, so the person ruling 10 limits can move the line. A second venue with the same name as a permitted one would also step around it.</p>
+        <label><input type="radio" name="q5" id="q5a" value="A"><span><b>A.</b> Only an owner or an admin adds, changes or removes a permit; a league admin reads them. A league admin keeps adding venues. The Venue library refuses a second venue with the same name.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q5" id="q5b" value="B"><span><b>B.</b> Leave both as they are and trust the league admin.</span></label>
+        <textarea id="n5" aria-label="Notes on ask 5"></textarea></div>
+      <div class="ask" data-ask="6"><h3>6 · Ask for time, and who is told</h3><p>Tab 3, note 2. Today an ask is refused once a season has any of the club’s time.</p>
+        <label><input type="radio" name="q6" id="q6a" value="A"><span><b>A.</b> Ask for time works on a season that has time (still once a week). Adding your own time tells no one and leaves an ask open. The club sees your time in Schedules, marked as house league’s own, and its own schedules treat those hours as taken.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q6" id="q6b" value="B"><span><b>B.</b> Ask for time stays first-time only. A league admin who needs more says so outside the product.</span></label>
+        <textarea id="n6" aria-label="Notes on ask 6"></textarea></div>
+      <div class="ask" data-ask="7"><h3>7 · A permit added later over your own time</h3><p>The club adds a permit at St. Anne School in July, over time the league already added.</p>
+        <label><input type="radio" name="q7" id="q7a" value="A"><span><b>A.</b> Nothing moves. Time already added stays the league’s. Only new time there is refused.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q7" id="q7b" value="B"><span><b>B.</b> The time from the permit’s first day on leaves house league, with its practices.</span></label>
+        <textarea id="n7" aria-label="Notes on ask 7"></textarea></div>
+      <div class="ask" data-ask="8"><h3>8 · The plan’s open question: a club schedule typed in with no permit</h3><p>An owner types the school gym into a club schedule for the rep teams, with no permit. Is the gym the club’s?</p>
+        <label><input type="radio" name="q8" id="q8a" value="A"><span><b>A.</b> The place stays free under ruling 10. The hours that schedule holds are taken, like any booking, which is what the booking check already does.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q8" id="q8b" value="B"><span><b>B.</b> A place the club schedules counts as permitted, permit or not.</span></label>
+        <textarea id="n8" aria-label="Notes on ask 8"></textarea></div>
+      <div class="ask" data-ask="9"><h3>9 · An owner or an admin on a permitted place</h3><p>Tab 3, specimen 3, and tab 7.</p>
+        <label><input type="radio" name="q9" id="q9a" value="A"><span><b>A.</b> The same form, titled “Give house league time” for them, gives house league the club’s time from the permit. It is ruling 12’s short form, and it takes the place of the window’s “Give house league more time” door to Schedules.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q9" id="q9b" value="B"><span><b>B.</b> The owner is refused like a league admin and gives the time in Schedules, as today.</span></label>
+        <button type="button" class="see" data-see="permit">See tab 3</button><textarea id="n9" aria-label="Notes on ask 9"></textarea></div>
+      <div class="ask"><h3>Anything else</h3><textarea id="n10" aria-label="Other notes"></textarea></div>
+      <div class="ask"><h3>About these drawings</h3><p id="designnote">Drawn from the controls that ship: House league’s time (its source line, stretch titles, list rows, Give it to and the › into a piece), its level with ← back, the shipped text doors, the “Give back…?” question, New schedule’s row of hours, and the season Overview’s callout. The /design check ran before this page reached you, and it changed these. The new styling now applies (round 1 had it outside the page’s styles). Every level keeps Cancel outline: where there is nothing to add, Add is absent and no lime stands in for it. Add shows faded while a venue, days and hours are still to choose. The count is a plain line, and amber is kept for times already taken. The confirm question uses the shipped neutral note at the shipped width, and the form no longer repeats what the question says. The labels are New schedule’s (Facilities, the required marks, the clock and calendar glyphs). The new section’s row has no tint. The place’s name is the door to change it, as the club’s schedule name is today. Tab 4 is redrawn from the shipped Venue picker and the library’s Add venue window, which settles round 1’s ask 4. On tab 6 the line before a press is amber, and red is kept for the refusal after it. On tab 7 the callout buttons are the shipped small outline, and the league admin’s callout keeps its one button. On tab 8 the phone head has ← and no ×, the time and date pairs stay side by side, the pickers are the phone’s own, and the window’s top level is drawn with its doors at 44 pixels. Two data errors were fixed: the owner’s specimen now uses Wednesdays, which the club has not given, and its count is right.</p></div>
+      <div class="copyrow"><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" style="color:var(--muted)"></span></div>
+      <textarea id="out" readonly aria-label="Your answers, to paste back" hidden></textarea>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgB"></p><button type="button" class="close" id="dlgC">Close</button></dialog>
+
+<script>
+(function () {
+  var KEY = "sched-s6-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+
+  var tabs = document.querySelectorAll(".stabs [data-tab]");
+  function show(name, keep) {
+    if (!document.querySelector('[data-panel="' + name + '"]')) return;
+    tabs.forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === name)); });
+    document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    if (!keep) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
+    put("tab", name);
+  }
+  tabs.forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.tab); window.scrollTo(0, 0); }); });
+  var start = (location.hash || "").slice(1) || get("tab");
+  if (start) show(start, true);
+  window.addEventListener("hashchange", function () { show((location.hash || "").slice(1), true); });
+  document.querySelectorAll("[data-see]").forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.see); window.scrollTo(0, 0); }); });
+
+  function filterIn(grp, val) { document.querySelectorAll('[data-in="' + grp + '"]').forEach(function (el) { el.hidden = el.dataset.on.split(" ").indexOf(val) < 0; }); }
+  document.querySelectorAll(".seg[data-grp]").forEach(function (seg) {
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      filterIn(seg.dataset.grp, b.dataset.val);
+    });
+  });
+  filterIn("v1", "all"); filterIn("q1v", "A"); filterIn("q5v", "A");
+
+  var dlg = document.getElementById("dlg");
+  document.getElementById("dlgC").addEventListener("click", function () { dlg.close(); });
+  function openNote(n) {
+    document.getElementById("dlgT").textContent = n.querySelector("b").textContent + " · " + n.querySelector(".tag").textContent;
+    document.getElementById("dlgB").textContent = n.querySelector(".tx").textContent;
+    if (dlg.showModal) dlg.showModal();
+  }
+  document.addEventListener("click", function (e) {
+    var pin = e.target.closest("[data-goto]");
+    if (pin) {
+      e.preventDefault(); e.stopPropagation();
+      var n = document.getElementById(pin.dataset.goto); if (!n) return;
+      openNote(n);
+      n.classList.add("flash"); setTimeout(function () { n.classList.remove("flash"); }, 1400);
+      return;
+    }
+    var nt = e.target.closest(".nt");
+    if (nt) openNote(nt);
+  });
+
+  document.querySelectorAll(".asks input[type=radio]").forEach(function (r) {
+    var v = get(r.name); if (v === r.value) r.checked = true;
+    r.addEventListener("change", function () { if (r.checked) put(r.name, r.value); });
+  });
+  ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10"].forEach(function (id) {
+    var t = document.getElementById(id); if (!t) return; var v = get(id); if (v) t.value = v;
+    t.addEventListener("input", function () { put(id, t.value); });
+  });
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Scheduling Stage 6 drawings: my answers", ""];
+    document.querySelectorAll("[data-ask]").forEach(function (a) {
+      var picks = [].map.call(a.querySelectorAll("input:checked"), function (c) { return (/^q\d+[a-z]$/.test(c.name) ? c.name.slice(1) + " " : "") + c.value; });
+      var note = a.querySelector("textarea");
+      lines.push(a.querySelector("h3").textContent + ": " + (picks.length ? picks.join(", ") : "(not answered)") + (note && note.value.trim() ? " | " + note.value.trim() : ""));
+    });
+    var other = document.getElementById("n10").value.trim();
+    if (other) { lines.push(""); lines.push("Notes: " + other); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

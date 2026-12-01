@@ -1,6 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from './supabase-admin';
+import { OWN_TIME_WORDS } from './league-own-time';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { getAuthContextWithRole, unauthorized, type AuthContextWithRole } from './api-auth';
 import { canMoveClubMoney, canOpenModule } from './member-access';
@@ -65,7 +66,7 @@ import { isLegalMask, maskOf, maskProp, partsOverlap, sortMasks, STORABLE_MASKS,
 
 const MAX_SLOTS = 6000;
 
-function refusal(status: number, code: string, error: string, extra: object = {}): Response {
+export function refusal(status: number, code: string, error: string, extra: object = {}): Response {
   return NextResponse.json({ error, code, ...extra }, { status });
 }
 
@@ -107,6 +108,30 @@ async function houseLeagueRuns(orgId: string): Promise<boolean> {
 export function repTeamsRefusal(s: SchedulerCtx, loaded: LoadedSchedule): Response | null {
   if (s.repTeams) return null;
   return touchesRepTeams(loaded) ? refusal(403, 'rep_teams_closed', R.repTeamsClosed) : null;
+}
+
+/** A house league season a schedule is the own time of (S6·10): its id and name, for the mark and the door. */
+export interface OwnSeason { id: string; name: string }
+
+/** The seasons these schedules are the own time of, by id. A failed read throws (never a mark silently dropped). */
+export async function ownSeasons(orgId: string, seasonIds: readonly string[]): Promise<Map<string, OwnSeason>> {
+  if (!seasonIds.length) return new Map();
+  const rows = await fetchAllIn<OwnSeason>([...new Set(seasonIds)], (c, a, b) => supabaseAdmin
+    .from('league_seasons').select('id, name').eq('org_id', orgId).in('id', c).order('id').range(a, b));
+  return new Map(rows.map(x => [x.id, { id: x.id, name: x.name }]));
+}
+
+/**
+ * S6·10 (owner 2026-11-30): a house league season's own time is read in the club's Schedules and changed ONLY in that
+ * season's House league's time — so S6·3 always holds (the club's Send the changes would postpone a published game and
+ * delete a draft one). Every club-side write refuses it, in words. Never put this in `sendSchedule`: House league's time
+ * adds and changes own time through it (lib/league-own-time-server.ts).
+ */
+export async function seasonOwnRefusal(orgId: string, loaded: LoadedSchedule): Promise<Response | null> {
+  const seasonId = loaded.row.league_season_id;
+  if (!seasonId) return null;
+  const season = (await ownSeasons(orgId, [seasonId])).get(seasonId);
+  return refusal(409, 'season_own', OWN_TIME_WORDS.schedulesReadOnly(season?.name ?? 'a house league season'));
 }
 
 /** The same door for what covers a schedule AND its added time at once (Coach trades, Session 4D /review): each part holds
@@ -262,8 +287,11 @@ export interface ScheduleRow {
   part_label: string | null;
   /** A part sent without a bill that the club marked "It's free" (mig 496): Needs attention's row stops showing for it. */
   bill_dismissed_at: string | null;
+  /** Set = that house league season's OWN time (mig 575, Scheduling end to end Stage 6, S6·2): no permit, no bill, never in
+   *  review; its final send rings no bell and clears no ask (S6·6). Null = the club's time. */
+  league_season_id: string | null;
 }
-const SCHEDULE_COLUMNS = 'id, org_id, name, state, starts_on, ends_on, settings, version, started_from_permit_id, started_from_schedule_id, reply_by, sent_at, sent_by, finalized_at, finalized_by, changed_since_sent, bill_line_id, bill_permit_id, bill_amount, bill_plan, bill_first_due, bill_dates, bill_scale, bill_price_mode, allocation_id, created_by, updated_by, created_at, updated_at, part_of_schedule_id, part_label, bill_dismissed_at';
+const SCHEDULE_COLUMNS = 'id, org_id, name, state, starts_on, ends_on, settings, version, started_from_permit_id, started_from_schedule_id, reply_by, sent_at, sent_by, finalized_at, finalized_by, changed_since_sent, bill_line_id, bill_permit_id, bill_amount, bill_plan, bill_first_due, bill_dates, bill_scale, bill_price_mode, allocation_id, created_by, updated_by, created_at, updated_at, part_of_schedule_id, part_label, bill_dismissed_at, league_season_id';
 
 export interface StoredSlot {
   id: string;
@@ -727,6 +755,8 @@ export async function partParent(orgId: string, s: SchedulerCtx, parentId: unkno
   if (!parent) return { ok: false, response: refusal(404, 'not_found', R.notFound) };
   const closed = repTeamsRefusal(s, parent);
   if (closed) return { ok: false, response: closed };
+  const own = await seasonOwnRefusal(orgId, parent);
+  if (own) return { ok: false, response: own };
   if (parent.row.part_of_schedule_id) return { ok: false, response: refusal(409, 'part_of_part', PART_WORDS.addToPart) };
   if (parent.row.state !== 'final') return { ok: false, response: refusal(409, 'not_final', PART_WORDS.addToDraft) };
   return { ok: true, parent, family };
@@ -1000,6 +1030,9 @@ export interface ScheduleView {
     settings: ScheduleSettings; startedFromPermitId: string | null; startedFromScheduleId: string | null;
     replyBy: string | null; changedSinceSent: boolean;
     sent: { at: string; by: string | null } | null; finalized: { at: string; by: string | null } | null;
+    /** S6·10: a house league season's own time (mig 575) — Schedules reads it, marked, and changes it only in House league's
+     *  time. Null = the club's time. */
+    leagueSeason: OwnSeason | null;
   };
   /** Each block with the permit it came from (`permitId`), so Settings… keeps every row's permit through a regenerate. */
   time: { blocks: ScheduleBlock[]; datesOff: DateOff[] };
@@ -1236,8 +1269,10 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
   const handedOut = stored.filter(s => s.teamIds.length > 0 && !eventKeys.has(s.key)).length;
   const clashes = slots.filter(s => held.has(s.key) && (assignments.get(s.key) ?? []).length).length;
   const placeIds = [...new Set(loaded.time.blocks.map(b => b.venueId))];
+  const leagueSeason = row.league_season_id ? (await ownSeasons(orgId, [row.league_season_id])).get(row.league_season_id) ?? null : null;
   return {
     schedule: {
+      leagueSeason,
       id: row.id, name: row.name, state: row.state, startsOn: row.starts_on, endsOn: row.ends_on, version: row.version,
       settings: loaded.settings, startedFromPermitId: row.started_from_permit_id, startedFromScheduleId: row.started_from_schedule_id,
       replyBy: row.reply_by, changedSinceSent: row.changed_since_sent,
@@ -1349,6 +1384,8 @@ export interface ScheduleListRow {
   places: string[]; teams: number; handedOut: number; open: number;
   /** It hands time to rep teams (its ticks or its slots) — a member who can't open Rep Teams isn't shown it (11b review). */
   repTeams: boolean;
+  /** S6·10: a house league season's own time, marked "House league's own · {season}". Null = the club's time. */
+  leagueSeason: OwnSeason | null;
   lastSent: { at: string; by: string | null } | null;
 }
 
@@ -1359,19 +1396,20 @@ export interface ScheduleListRow {
  */
 export async function scheduleList(orgId: string): Promise<ScheduleListRow[]> {
   // parts-ok: every row is read, and a part is folded into its parent below — never listed.
-  const all = await fetchAll<Pick<ScheduleRow, 'id' | 'name' | 'state' | 'starts_on' | 'ends_on' | 'settings' | 'changed_since_sent' | 'sent_at' | 'sent_by' | 'part_of_schedule_id'>>((a, b) => supabaseAdmin
-    .from('club_schedules').select('id, name, state, starts_on, ends_on, settings, changed_since_sent, sent_at, sent_by, part_of_schedule_id').eq('org_id', orgId).order('id').range(a, b));
+  const all = await fetchAll<Pick<ScheduleRow, 'id' | 'name' | 'state' | 'starts_on' | 'ends_on' | 'settings' | 'changed_since_sent' | 'sent_at' | 'sent_by' | 'part_of_schedule_id' | 'league_season_id'>>((a, b) => supabaseAdmin
+    .from('club_schedules').select('id, name, state, starts_on, ends_on, settings, changed_since_sent, sent_at, sent_by, part_of_schedule_id, league_season_id').eq('org_id', orgId).order('id').range(a, b));
   const rows = all.filter(r => !r.part_of_schedule_id);
   if (!rows.length) return [];
   const partsOf = new Map<string, typeof all>();
   for (const x of all) if (x.part_of_schedule_id) (partsOf.get(x.part_of_schedule_id) ?? partsOf.set(x.part_of_schedule_id, []).get(x.part_of_schedule_id)!).push(x);
   const ids = all.map(r => r.id);
-  const [blocks, slots, places] = await Promise.all([
+  const [blocks, slots, places, seasons] = await Promise.all([
     fetchAllIn<{ schedule_id: string; org_venue_id: string; org_time_block_facilities: BlockFacilityRow[] | null }>(ids, (c, a, b) => supabaseAdmin
       .from('org_time_blocks').select('schedule_id, org_venue_id, org_time_block_facilities(facility_id)').eq('org_id', orgId).in('schedule_id', c).order('id').range(a, b)),
     fetchAllIn<{ schedule_id: string; club_schedule_slot_teams: { team_id: string }[] | null; club_schedule_slot_programs: ProgramEmbed; club_schedule_slot_events: EventEmbed }>(ids, (c, a, b) => supabaseAdmin
       .from('club_schedule_slots').select(`schedule_id, ${HOLDER_EMBEDS}`).eq('org_id', orgId).in('schedule_id', c).is('removed_at', null).order('id').range(a, b)),
     readClubPlaces(orgId),
+    ownSeasons(orgId, rows.map(r => r.league_season_id).filter((x): x is string => !!x)),
   ]);
   const nameOf = await resolvePersonNamer(orgId, rows.map(r => r.sent_by));
   const today = tournamentToday();
@@ -1399,6 +1437,7 @@ export async function scheduleList(orgId: string): Promise<ScheduleListRow[]> {
       handedOut, open: Math.max(0, mine.length - handedOut),
       repTeams: teamsOnly(teamIds).length > 0 || mine.some(s => (s.club_schedule_slot_teams ?? []).length > 0),
       lastSent: r.sent_at ? { at: r.sent_at, by: nameOf(r.sent_by) } : null,
+      leagueSeason: r.league_season_id ? seasons.get(r.league_season_id) ?? null : null,
     };
   }).sort((a, b) => a.startsOn.localeCompare(b.startsOn) || a.name.localeCompare(b.name));
 }

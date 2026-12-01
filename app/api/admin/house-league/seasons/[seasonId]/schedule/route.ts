@@ -219,7 +219,7 @@ export const POST = withObservability(async (req: Request,
       orgVenueId: selection.orgVenueId, orgVenueFacilityId: selection.orgVenueFacilityId,
       placeAnywhere: houseLeagueAccess(ctx!, ctx!.org, season).placeAnywhere,
     });
-    if ('refusal' in placed) return NextResponse.json({ error: placed.refusal, code: 'outside_time' }, { status: 409 });
+    if ('refusal' in placed) return NextResponse.json({ error: placed.refusal, code: placed.code }, { status: 409 });
     slotUseId = placed.slotUseId;
     // The side follows the time (owner 2026-11-27): a whole field picked onto side time is that side, checked and written so.
     selection = onPart(selection, placed.sectionMask);

@@ -44,6 +44,8 @@ export async function readLeagueClubSchedule(p: {
 }): Promise<LeagueClubSchedule | null> {
   const loaded = await loadSchedule(p.orgId, p.scheduleId);
   if (!loaded || loaded.row.state !== 'final') return null;
+  // Another season's own time is never this season's to read (Scheduling end to end Stage 6, S6·2; /review 2026-11-30).
+  if (loaded.row.league_season_id && loaded.row.league_season_id !== p.season.id) return null;
   const live = loaded.slots.filter(s => !s.removed);
   if (!live.some(s => s.teamIds.includes(HOUSE_LEAGUE))) return null;
 

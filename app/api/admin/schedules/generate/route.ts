@@ -4,7 +4,7 @@ import { isUuid } from '@/lib/utils';
 import { maskProp } from '@/lib/field-parts';
 import { generateDrafts, seatCounts, seatSlots, shareTargets, slotsTeamsCanHold, teamSlotSizes, teamsCanHold } from '@/lib/club-schedule-engine';
 import {
-  buildEngineInput, familyOthers, hasPartOf, keepingFor, loadSchedule, partParent, partTimeRefusal, pricePermitOf, readRequestPrices, readScheduleRequest, repTeamsRefusal,
+  buildEngineInput, familyOthers, hasPartOf, keepingFor, loadSchedule, partParent, partTimeRefusal, pricePermitOf, readRequestPrices, readScheduleRequest, repTeamsRefusal, seasonOwnRefusal,
   resolveScheduler, schedulerRefusal, teamNamer,
 } from '@/lib/club-schedule-server';
 import { datesOffKeepingParks } from '@/lib/club-schedule-permit-rows';
@@ -51,6 +51,9 @@ export const POST = withObservability(async (req: Request) => {
   if (scheduleId && !loaded) return schedulerRefusal(404, 'not_found', R.notFound);
   const closed = loaded ? repTeamsRefusal(r, loaded) : null;
   if (closed) return closed;
+  // S6·10: a house league season's own time changes only in House league's time.
+  const own = loaded ? await seasonOwnRefusal(orgId, loaded) : null;
+  if (own) return own;
   const { teams, places, settings } = asked.value;
   // A saved schedule's date off whose request never said its parks (a tab from before mig 488) keeps the ones stored, so the
   // preview is cut exactly as the save will cut it — never widened to All venues (the regenerate's PATCH does the same).

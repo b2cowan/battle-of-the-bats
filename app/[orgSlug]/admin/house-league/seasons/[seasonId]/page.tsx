@@ -24,7 +24,7 @@ import { Check, ExternalLink, Minus } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { friendRequestsOn } from '@/lib/league-friends';
-import { ClubSection, EmptyCard, LoadFailed, PageLoading, repKit, useDeferredLoad } from '@/components/admin/kit/club/RepKit';
+import { Callout, ClubSection, EmptyCard, LoadFailed, PageLoading, repKit, useDeferredLoad } from '@/components/admin/kit/club/RepKit';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import SeasonStatusWindow from '@/components/admin/kit/club/league/SeasonStatusWindow';
@@ -51,8 +51,6 @@ import { pluralize } from '@/lib/utils';
 import type { LeagueSeason } from '@/lib/types';
 import Link from 'next/link';
 import AskForTime from '@/components/admin/kit/club/league/time/AskForTime';
-import { giveTimeHref, type TimeAskDoor } from '@/lib/league-time-handoff';
-import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { formatLeagueMoney, type SeasonMoney } from '@/lib/league-money';
 import { TILE_WORDS } from '@/lib/house-league-money-words';
 
@@ -79,11 +77,13 @@ interface SeasonDetail {
   money?: SeasonMoney;
   /** Has the club given this season any of its time (9f-2 mk.noTime), and has any of it been divided into a division's
    *  games or practices (Stage 13 fix-now 4)? Null where the club's schedule does not exist. */
-  clubTime?: { given: boolean; divided: boolean; askedAt?: string | null; door?: TimeAskDoor | null } | null;
+  clubTime?: { given: boolean; divided: boolean; askedAt?: string | null } | null;
   /** The Schedules table's rows by division (Scheduling end to end Stage 2); absent while getting ready, null on a failed read. */
   schedules?: Record<string, DivisionScheduleSummary> | null;
   /** Board Ready Stage 4: what the season's sign-up form holds (null when it didn't read). */
   form?: FormFacts | null;
+  /** Scheduling end to end Stage 6 (S6·12): the season's own time the Complete window says it ends (absent: none). */
+  ownTimeEnds?: { venueName: string; practices: number }[];
 }
 
 export default function SeasonOverviewPage() {
@@ -91,7 +91,6 @@ export default function SeasonOverviewPage() {
   const { seasonId } = useParams<{ seasonId: string }>();
   const orgSlug = currentOrg?.slug ?? '';
   const router = useRouter();
-  const isPhone = useIsPhone();
 
   const [detail, setDetail] = useState<SeasonDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -192,6 +191,7 @@ export default function SeasonOverviewPage() {
     reopen: detail.reopen,
     friendRequests: friendRequestsOn(currentOrg?.planId, season.friendRequestsMax),
     formRemoves: !!detail.form?.removesOnClock,
+    ownTimeEnds: detail.ownTimeEnds,
   };
   const teams = divisions.reduce((n, d) => n + d.teamCount, 0);
 
@@ -235,12 +235,16 @@ export default function SeasonOverviewPage() {
     seasonStatus: season.status, seasonId: season.id, summary, divisions, base: `/${orgSlug}/admin`,
     money: charges && detail.money && access?.readMoney ? { owing: detail.money.owing, owingPlayers: detail.money.owingPlayers } : null,
   };
-  // Schedules (Scheduling end to end Stage 2): hidden while getting ready; first, under the figures, once registration closed.
+  // Schedules (Scheduling end to end Stage 2): hidden while getting ready; first, under the figures, once registration has
+  // closed or a division's schedule is published.
   const schedules = season.status !== 'draft' && orgSlug
     ? <SchedulesBlock seasonId={season.id} orgSlug={orgSlug} divisions={divisions} summary={detail.schedules ?? null}
         finished={isFinishedLeagueSeason(season)} onRetry={() => void load()} /> : null;
   // Registration has closed: by its status, or by its close date passing while the status still says open.
-  const schedulesFirst = season.status !== 'draft' && (season.status !== 'registration_open' || regState === 'closedByDate');
+  // A published division counts too: families are reading it. A failed summary read can't say, so registration alone decides.
+  const anyPublished = Object.values(detail.schedules ?? {}).some(r => r.publishing);
+  const schedulesFirst = season.status !== 'draft'
+    && (season.status !== 'registration_open' || regState === 'closedByDate' || anyPublished);
 
   return (
     <div className={repKit.page}>
@@ -297,21 +301,22 @@ export default function SeasonOverviewPage() {
       {/* Stage 13d (A3, A6; drawing tab 3 note 1, tab 7 note 1): the league admin's "Ask for time" replaces "Ask an owner or an
           admin…", on a live or getting-ready season — beside the sentence on a desk, full width under it on a phone (never
           hidden with the second sentence). An owner or an admin gives time, so they keep their sentence and no button. */}
+      {/* Owner 2026-11-27: a notice, not a loose line — the kit's callout (white card, coloured edge), its button at the card's
+          right end level with the words and under them on a phone (§294). Both lines (owner's give, league admin's ask) alike. */}
       {showNoTime && (
-        <p className={s.timeNote}>
-          {!access?.askForTime
-            ? (isPhone ? SF.noTimePhone : <>{SF.noTimeOwner}{' '}<Link href={giveTimeHref(orgSlug, clubTime?.door)} className="btn btn-outline btn-sm">{SF.giveTimeDoor}</Link></>)
-            : <>{SF.noTime}{' '}<AskForTime
-                /* org-slug-ok: the control adds `orgQuery` to its one call */
-                api={`/api/admin/house-league/seasons/${seasonId}`} orgQuery={`?orgSlug=${encodeURIComponent(orgSlug)}`}
-                askedAt={clubTime?.askedAt ?? null} /></>}
-        </p>
+        !access?.askForTime
+          // Scheduling end to end Stage 6 (ruling 12, S6·9): the owner's door opens the season's own House league's time on
+          // its short form ("Give house league time"), on a phone too — no longer New schedule in Schedules.
+          ? <Callout role="note" action={<Link href={`/${orgSlug}/admin/house-league/seasons/${seasonId}/schedule?time=1&add=1`} className="btn btn-outline btn-sm">{SF.giveTimeDoor}</Link>}>{SF.noTimeOwner}</Callout>
+          : <Callout role="note" action={<AskForTime
+              /* org-slug-ok: the control adds `orgQuery` to its one call */
+              api={`/api/admin/house-league/seasons/${seasonId}`} orgQuery={`?orgSlug=${encodeURIComponent(orgSlug)}`}
+              askedAt={clubTime?.askedAt ?? null} />}>{SF.noTime}</Callout>
       )}
       {showUndivided && (
-        <p className={s.timeNote}>
-          {SF.timeNotDivided}{' '}
-          <Link href={`/${orgSlug}/admin/house-league/seasons/${seasonId}/schedule?time=1`} className={ck.link}>{SF.timeNotDividedDoor}</Link>
-        </p>
+        <Callout role="note" action={<Link href={`/${orgSlug}/admin/house-league/seasons/${seasonId}/schedule?time=1`} className={ck.link}>{SF.timeNotDividedDoor}</Link>}>
+          {SF.timeNotDivided}
+        </Callout>
       )}
       {moves.includes('start') && canMove && (
         <ClubSection
@@ -382,9 +387,11 @@ export default function SeasonOverviewPage() {
         </div>
       )}
 
-      {/* ⚖ SCHEDULES (Scheduling end to end Stage 2, ruling 9, S2·8): every division's schedule. Hidden while the season is
-          getting ready; under Divisions while registration is open; from the day it closes, straight under the figures,
-          because those are the weeks the schedules are built and the season's own facts have stopped changing. */}
+      {/* ⚖ SCHEDULES (Scheduling end to end Stage 2, ruling 9; S2·8 as amended by the owner 2026-11-27): every division's
+          schedule. Hidden while the season is getting ready; under Divisions while registration is open and every schedule
+          is still a draft; straight under the figures from the day registration closes (the weeks the schedules are built)
+          or from the first published division (families are reading it), whichever comes first. Saved drafts alone don't
+          move it, so early planning doesn't push the sign-up settings down. */}
       {schedulesFirst && schedules}
 
       {/* The season, then how it takes registrations, then the divisions inside it — the order a coach sets it up. */}

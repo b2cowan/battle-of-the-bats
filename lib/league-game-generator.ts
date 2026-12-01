@@ -769,9 +769,9 @@ export const GENERATE_WORDS = {
   giveTime: (division: string) => `Give ${division} this time`,
   givenFoot: (division: string) => `This time goes to ${division} as soon as you give it. The rest stays not given.`,
   giving: 'Giving…',
-  noneLeftLeagueAdmin: 'House league has no time left to give. An owner or an admin gives house league its time.',
+  noneLeftLeagueAdmin: 'House league has no time left to give. An owner or an admin gives house league the club’s time.',
   takeBack: 'Take time back from another division',
-  noneLeftClubHint: 'Give it more from one of the club’s permits, then come back here.',
+  noneLeftClubHint: 'Give it more from the club’s permits, or add time at a place the club holds no permit for.',
   nothingSaved: 'Nothing is saved.',
   nothingSavedYet: 'Nothing is saved yet.',
   // Step 2: how many, and when (tabs 1 and 2)

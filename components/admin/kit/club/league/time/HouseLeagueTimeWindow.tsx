@@ -1,7 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { CalendarPlus, ChevronRight, Undo2 } from 'lucide-react';
 import KitDialog, { DialogReason } from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
@@ -16,10 +15,11 @@ import {
   type LeagueTime, type LeagueTimeChange, type LeagueUse, type PiecePart, type PieceStage, type PieceStretch, type Tick,
 } from '@/lib/league-time';
 import { formatTimeRange } from '@/lib/utils';
-import { useIsPhone } from '@/lib/hooks/useIsPhone';
-import { NEW_SCHEDULE_ON_A_COMPUTER } from '@/lib/league-time-handoff';
+import { OWN_TIME_WORDS } from '@/lib/league-own-time';
 import s from './LeagueTime.module.css';
 import AskForTime from './AskForTime';
+import { blankOwnTime, ownTimeDraftOf, useOwnTimeLevel, type OwnTimeDraft } from './OwnTimeLevel';
+import type { LeagueOwnTime } from '@/lib/league-time';
 
 /**
  * HOUSE LEAGUE'S TIME (Club Tier Stage 11b Part 3, frame k2; words HOUSE_LEAGUE_STAGE9D2_11B_COPY.md). Everything the
@@ -36,29 +36,44 @@ import AskForTime from './AskForTime';
  * practices still to come asks first, in red, naming the teams — and never promises a notice (Part 5 tells them).
  * Choose parts… asks which piece in one small step, then opens it with nothing new ticked.
  *
- * ⚖ Nothing to give (k4, adapted 2026-10-27, then /ux + /design): the club gave nothing → a league admin reads who can
- * give it (no link); an owner or an admin reads the same fact with the lime Give house league time (the club's
- * Schedules). Everything divided is not empty: the divisions' rows show with no Not given yet, and an owner or an admin
- * gets k4's "no time left" with Give house league more time as the body's rare door.
+ * ⚖ Nothing to give (k4, adapted 2026-10-27, then /ux + /design; Scheduling end to end Stage 6, ruled 2026-11-30): the
+ * club gave nothing → the empty state says so, with Ask for time for a league admin, and the season's own door. Everything
+ * divided is not empty: the divisions' rows show with no Not given yet, and an owner or an admin reads k4's "no time left".
+ * ⚖ ONE DOOR AT THE BODY'S FOOT (ruling 11, S6·9; `OwnTimeLevel.tsx`): "Add your own time" for whoever runs the season,
+ * "Give house league time" for an owner or an admin. It opens the form as a level here: on a place the club holds a
+ * permit for, a league admin is refused by the permit's name (with Ask for time), and an owner or an admin gives the
+ * CLUB's time from that permit; anywhere else the time is the season's own. There is no door to the club's Schedules
+ * any more (it replaced "Give house league more time"). The season's own time reads "Your own time at {place}", the place
+ * the door to change or remove it (S6·3).
  * ⚖ A Save says what it saw (`from`, per slot): else the server refuses `changed` and the window reads again.
  */
 
 type Level =
   | { kind: 'top' }
   | { kind: 'choose'; pick: string | null }
-  | { kind: 'piece'; use: LeagueUse; stage: PieceStage };
+  | { kind: 'piece'; use: LeagueUse; stage: PieceStage }
+  /** Stage 6: Add your own time (own null), or the season's own time to change. The draft rides with the level. */
+  | { kind: 'own'; own: { scheduleId: string; time: LeagueOwnTime } | null; draft: OwnTimeDraft };
 
-export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, canDivide, canAsk, schedulesHref, openOn, onClose, onChanged }: {
+export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, seasonStart, seasonEnd, canDivide, canAsk, canAddOwn, givesTime, openOn, openAdd, onClose, onChanged }: {
   orgSlug: string;
   seasonId: string;
   seasonName: string;
+  /** The season's dates (Stage 6): the form's First day and Last day start inside them. */
+  seasonStart: string | null;
+  seasonEnd: string | null;
   /** Opens on this piece, House league's time behind it (Practice time's "+ Give U12 more time", Part 4). */
   openOn?: LeagueUse;
+  /** Opens on the Add time form, House league's time behind it (Stage 6, ruling 12: the season's "Give this season time"). */
+  openAdd?: boolean;
   /** Runs this season (owner, admin, league admin on a live season): Give it to and the piece's ticks show. */
   canDivide: boolean;
-  /** The door that gives house league time (`giveHouseLeagueTimeHref`), when this member builds schedules (an owner or an admin
-   *  on a plan with the scheduler). The value IS the door's href; on a phone, where New schedule is absent, no door is drawn. */
-  schedulesHref: string | null;
+  /** Stage 6 (ruling 11): whoever runs the season on a plan with the club's scheduler — the door "Add your own time" ends
+   *  the body, and the season's own time opens its change form. */
+  canAddOwn: boolean;
+  /** An owner or an admin (S6·9): the door reads "Give house league time", and on a permitted place the form gives the club's
+   *  time from the permit. It replaces the old door to Schedules. */
+  givesTime: boolean;
   /** Stage 13d (A3): the one gate's `askForTime` — the league admin's "Ask for time" beside the no-time sentence. */
   canAsk: boolean;
   onClose: () => void;
@@ -68,11 +83,10 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, c
   const [time, setTime] = useState<LeagueTime | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [levels, setLevels] = useState<Level[]>(() => (openOn ? [{ kind: 'top' }, { kind: 'piece', use: openOn, stage: {} }] : [{ kind: 'top' }]));
+  const [levels, setLevels] = useState<Level[]>(() => (openOn ? [{ kind: 'top' }, { kind: 'piece', use: openOn, stage: {} }]
+    : openAdd && canAddOwn ? [{ kind: 'top' }, { kind: 'own', own: null, draft: blankOwnTime(seasonStart, seasonEnd) }] : [{ kind: 'top' }]));
   /** The question on Save: the practices it would remove, and the changes waiting on the answer. */
   const [asking, setAsking] = useState<{ changes: LeagueTimeChange[]; teams: string[]; count: number; parts: number; all: boolean; minutes: number } | null>(null);
-  const router = useRouter();
-  const isPhone = useIsPhone();
   const url = `/api/admin/house-league/seasons/${seasonId}/time?orgSlug=${encodeURIComponent(orgSlug)}`;
 
   const load = useCallback(async () => {
@@ -88,7 +102,8 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, c
   const below = levels[levels.length - 2] ?? null;
   const divisionName = useMemo(() => new Map((time?.divisions ?? []).map(d => [d.id, d.name])), [time]);
   const labelOfUse = (u: LeagueUse) => houseLeagueUse(divisionName.get(u.divisionId) ?? W.aDivision, u.kind);
-  const levelLabel = (l: Level) => (l.kind === 'piece' ? labelOfUse(l.use) : l.kind === 'choose' ? W.choose.title : W.title);
+  const levelLabel = (l: Level) => (l.kind === 'piece' ? labelOfUse(l.use) : l.kind === 'choose' ? W.choose.title
+    : l.kind === 'own' ? (l.own?.time.venueName || (givesTime ? OWN_TIME_WORDS.titleGives : OWN_TIME_WORDS.title)) : W.title);
 
   const push = (l: Level) => { setFailed(null); setLevels(ls => [...ls, l]); };
   const up = () => { setFailed(null); setLevels(ls => (ls.length > 1 ? ls.slice(0, -1) : ls)); };
@@ -110,6 +125,26 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, c
   }
 
   const piece = useMemo(() => (time && level.kind === 'piece' ? leaguePiece(time.sources, level.use) : []), [time, level]);
+  // Stage 6: the Add your own time level (a hook: its parts are drawn in this one window).
+  const openOwn = (own: { scheduleId: string; time: LeagueOwnTime } | null) =>
+    push({ kind: 'own', own, draft: own ? ownTimeDraftOf(own.time) : blankOwnTime(seasonStart, seasonEnd) });
+  const ownLevel = useOwnTimeLevel({
+    active: level.kind === 'own' && !!time, orgSlug, seasonId,
+    own: level.kind === 'own' ? level.own : null,
+    draft: level.kind === 'own' ? level.draft : blankOwnTime(seasonStart, seasonEnd),
+    onDraft: draft => setLevels(ls => ls.map((l, i) => (i === ls.length - 1 && l.kind === 'own' ? { ...l, draft } : l))),
+    givesTime, canAsk, askedAt: time?.askedAt ?? null,
+    onBack: up,
+    onSaved: async () => { await load(); onChanged?.(); setLevels(ls => (ls.length > 1 ? ls.slice(0, -1) : ls)); },
+  });
+  /** The door that ends the body (ruling 11): one door, named for who presses it (S6·9). */
+  const ownDoor = canAddOwn && (
+    <div className={s.more}>
+      <RecordAction icon={<CalendarPlus size={13} aria-hidden />} disabled={busy} onClick={() => openOwn(null)}>
+        {givesTime ? OWN_TIME_WORDS.doorGives : OWN_TIME_WORDS.door}
+      </RecordAction>
+    </div>
+  );
   // The level's ticks against the time as it is now: another piece's Save may have taken what a tick here meant to take.
   const stage = level.kind === 'piece' ? pruneStage(piece, level.stage) : {};
 
@@ -137,7 +172,7 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, c
   }
 
   const empty = time !== null && time.sources.length === 0;
-  // Everything divided: an owner or an admin can give house league more (k4's own sentence, where it is true).
+  // Everything divided: an owner or an admin reads k4's "no time left" over the one door that gives more (S6·9).
   const allDivided = !!time && !empty && !hasNotGiven(time.sources);
   const staged = !!time && levels.some(l => l.kind === 'piece' && Object.keys(pruneStage(leaguePiece(time.sources, l.use), l.stage)).length > 0);
 
@@ -148,7 +183,13 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, c
   let footer: ReactNode;
   let footerStart: ReactNode = null;
 
-  if (level.kind === 'piece' && time) {
+  if (level.kind === 'own' && ownLevel) {
+    title = ownLevel.title;
+    identity = ownLevel.identity;
+    body = ownLevel.body;
+    footer = ownLevel.footer;
+    footerStart = ownLevel.footerStart;
+  } else if (level.kind === 'piece' && time) {
     const count = Object.keys(stage).length;
     const division = divisionName.get(level.use.divisionId) ?? W.aDivision;
     title = labelOfUse(level.use);
@@ -196,16 +237,14 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, c
     footer = <button type="button" className="btn btn-outline" onClick={onClose}>{W.close}</button>;
   } else {
     footer = empty
-      ? <>
-          <button type="button" className={schedulesHref ? 'btn btn-outline' : 'btn btn-lime'} onClick={onClose}>{W.close}</button>
-          {schedulesHref && !isPhone && <Link href={schedulesHref} className="btn btn-lime">{W.giveSome}</Link>}
-        </>
+      ? <button type="button" className="btn btn-lime" onClick={onClose}>{W.close}</button>
       : <button type="button" className="btn btn-lime" onClick={onClose}>{W.done}</button>;
-    footerStart = time && !empty ? <span>{W.foot}</span> : null;
+    // The club's time changes in the club's schedule; the season's own changes here (drawing tab 1, note 3).
+    footerStart = time && !empty ? <span>{canAddOwn ? OWN_TIME_WORDS.foot : W.foot}</span> : null;
     body = <>
       {!time && !failed && <LoadingState inline label="Loading house league’s time…" />}
-      {empty && (schedulesHref
-        ? <div className={s.empty}><p className={s.emptyNote}>{W.noneGivenClub}</p><p className={ck.hint}>{W.noneGivenClubHint}{isPhone ? ` ${NEW_SCHEDULE_ON_A_COMPUTER}` : ''}</p></div>
+      {empty && (givesTime
+        ? <div className={s.empty}><p className={s.emptyNote}>{W.noneGivenClub}</p></div>
         : <div className={s.empty}>
             <p className={s.emptyNote}>{W.noneGivenLeagueAdmin}</p>
             {/* Stage 13d (A3): the one gate's `askForTime` (a league admin, never the registrar) — no names (C6 A). */}
@@ -215,12 +254,22 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, c
           </div>)}
       {time && time.sources.map(source => (
         <section key={source.scheduleId} className={s.source}>
-          {/* The schedule's name is the door to the club's schedule, a week at a time (drawings tab 5, a). */}
-          <p className={ck.hint}>
-            {W.sourceLead}
-            <Link href={`/${orgSlug}/admin/house-league/seasons/${seasonId}/club-schedule/${source.scheduleId}`} className={s.sourceLink}>{source.name}</Link>
-            {W.sourceRest(source.dates, source.venues)}. {W.hoursLine}
-          </p>
+          {source.own
+            // Stage 6 (S6·3): the season's own time; the place's name is the door to change it (drawing tab 1, note 6).
+            ? <p className={ck.hint}>
+                {OWN_TIME_WORDS.sectionLead}
+                {canAddOwn
+                  ? <button type="button" className={s.ownPlace} disabled={busy} onClick={() => openOwn({ scheduleId: source.scheduleId, time: source.own! })}>{source.own.venueName}</button>
+                  // Not a door for a reader who can't change it (/design 2026-11-30): plain bold, never underlined.
+                  : <b>{source.own.venueName}</b>}
+                {' · '}{source.dates}
+              </p>
+            /* The schedule's name is the door to the club's schedule, a week at a time (drawings tab 5, a). */
+            : <p className={ck.hint}>
+                {W.sourceLead}
+                <Link href={`/${orgSlug}/admin/house-league/seasons/${seasonId}/club-schedule/${source.scheduleId}`} className={s.sourceLink}>{source.name}</Link>
+                {W.sourceRest(source.dates, source.venues)}. {W.hoursLine}
+              </p>}
           {source.stretches.map(stretch => (
             <div key={stretch.key} className={s.stretch}>
               <h3 className={s.stretchTitle}>{stretch.title}</h3>
@@ -256,28 +305,28 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, c
           ))}
         </section>
       ))}
-      {allDivided && schedulesHref && (
-        <div className={s.more}>
-          <p className={ck.hint}>{W.noneLeftClub}{isPhone ? ` ${NEW_SCHEDULE_ON_A_COMPUTER}` : ''}</p>
-          {!isPhone && <RecordAction icon={<CalendarPlus size={13} aria-hidden />} onClick={() => router.push(schedulesHref)}>{W.giveMore}</RecordAction>}
-        </div>
-      )}
+      {/* Everything divided: the owner's "no time left" sentence; the one door below gives more (S6·9 folds the old door to
+          Schedules into it). */}
+      {allDivided && givesTime && <p className={`${ck.hint} ${s.more}`}>{W.noneLeftClub}</p>}
+      {time && ownDoor}
     </>;
   }
 
-  const levelKey = level.kind === 'piece' ? `piece:${keyOfUse(level.use)}:${levels.length}` : `${level.kind}:${levels.length}`;
+  const levelKey = level.kind === 'piece' ? `piece:${keyOfUse(level.use)}:${levels.length}`
+    : level.kind === 'own' ? `own:${level.own?.scheduleId ?? 'new'}:${levels.length}` : `${level.kind}:${levels.length}`;
   const hasFoot = footer != null || footerStart != null;
 
   return (
     <>
       <KitDialog kind="form" size="medium" eyebrow={level.kind === 'top' ? seasonName : null} title={title} identity={identity}
-        onClose={onClose} busy={busy} dirty={staged} footer={footer} footerStart={footerStart}
+        onClose={onClose} busy={busy || !!ownLevel?.busy} dirty={staged || !!ownLevel?.dirty} footer={footer} footerStart={footerStart}
         back={below && time ? { label: levelLabel(below), onBack: up } : undefined} levelKey={levelKey}>
         {failed && (hasFoot && level.kind !== 'top'
           ? <DialogReason className={repKit.formError}>{failed}</DialogReason>
           : <p className={`${ck.notice} ${ck.noticeBad}`} role="alert">{failed}</p>)}
         {body}
       </KitDialog>
+      {ownLevel?.dialogs}
       {asking && level.kind === 'piece' && (
         <KitDialog kind="question" onClose={() => setAsking(null)} busy={busy}
           title={W.ask.title(divisionName.get(level.use.divisionId) ?? W.aDivision, level.use.kind, asking.parts, asking.all)}

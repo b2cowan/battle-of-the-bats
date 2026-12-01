@@ -184,7 +184,7 @@ export const PATCH = withObservability(async (req: Request,
       scheduledAt: eff.scheduledAt, orgVenueId: eff.orgVenueId, orgVenueFacilityId: eff.orgVenueFacilityId,
       ...maskProp(eff.sectionMask), gameId, placeAnywhere: houseLeagueAccess(ctx!, ctx!.org, season).placeAnywhere,
     });
-    if ('refusal' in placed) return NextResponse.json({ error: placed.refusal, code: 'outside_time' }, { status: 409 });
+    if ('refusal' in placed) return NextResponse.json({ error: placed.refusal, code: placed.code }, { status: 409 });
     patch.slotUseId = placed.slotUseId;
     if (placed.sectionMask !== eff.sectionMask) {
       // Another side's time: its part and its words (the stored line reads ", side B").

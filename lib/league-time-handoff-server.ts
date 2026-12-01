@@ -6,7 +6,7 @@ import { houseLeagueRunnerUserIds, orgOwnerUserIds } from './notify-recipients';
 import { boardNames } from './member-names';
 import { HOUSE_LEAGUE } from './club-schedule-holders';
 import { FINISHED_LEAGUE_SEASON_STATUSES } from './house-league-access';
-import { houseLeagueHeldSince, seasonTimeFacts, usesOf } from './league-time-server';
+import { houseLeagueHeldSince, usesOf } from './league-time-server';
 import { groupLeagueTime, leagueTimeMinutes, partsShapes, partsWords, placesWords, seasonHoldsSlot, type LeagueTimeSlot } from './league-time';
 import { maskProp, partFactor } from './field-parts';
 import { weekdayOf } from './permit-time';
@@ -39,8 +39,8 @@ import {
  *
  * ⚖ THE ASK (A3, A4, 13d-2 A): `league_season_time_asks` (mig 486, server-only: a season row is public past draft). One per
  * season, again after 7 days, by whoever the one gate lets ask (`askForTime`: a league admin — an owner or an admin GIVES
- * time). It waits on This morning until the season has time (`seasonTimeFacts`, the season line's own answer) or finishes;
- * the send that grows a season's time also deletes it, so an ask answered and later taken back never resurfaces. No Dismiss.
+ * time). It waits on This morning until the club's send grows the season's time (which deletes it, so an ask answered and
+ * later taken back never resurfaces) or the season finishes — a season that has time may ask for more (S6·6). No Dismiss.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
@@ -197,31 +197,32 @@ export async function readTimeAsk(orgId: string, seasonId: string): Promise<stri
   return (data as { asked_at: string } | null)?.asked_at ?? null;
 }
 
-/** Where the ask opens for someone who gives time: the club's permits and schedules, counted. The season's reads carry it too,
- *  so "Give house league time" opens the right place on the click (owner 2026-11-27). */
+/** Where the ask opens for someone who gives time: the club's permits and schedules, counted (This morning's card and the
+ *  ask's bell). A season's own time is not the club's schedule and never stops the one permit being chosen (Stage 6). */
 export async function readTimeAskDoor(orgId: string) {
   const [permits, schedules] = await Promise.all([
     supabaseAdmin.from('org_permits').select('id').eq('org_id', orgId).order('id').limit(2),
     // parts-ok: only none vs some matters, and a part has a parent.
-    supabaseAdmin.from('club_schedules').select('id', { count: 'exact', head: true }).eq('org_id', orgId),
+    supabaseAdmin.from('club_schedules').select('id', { count: 'exact', head: true }).eq('org_id', orgId).is('league_season_id', null),
   ]);
   if (permits.error) throw permits.error;
   if (schedules.error) throw schedules.error;
   return timeAskDoor({ permitIds: (permits.data ?? []).map(r => r.id as string), schedules: schedules.count ?? 0 });
 }
 
-type AskResult = { ok: true; askedAt: string } | { ok: false; status: number; code: 'given' | 'asked_recently'; askedAt?: string };
+type AskResult = { ok: true; askedAt: string } | { ok: false; status: number; code: 'asked_recently'; askedAt?: string };
 
 /**
- * ASK FOR TIME (A3). The route has already asked the one gate (`askForTime`). Refuses `given` when the season has time,
- * and `asked_recently` inside 7 days. The first ask is an insert (the season is the key, so two presses make one row); asking
- * again is an update only where the standing ask is 7 days old. Then one bell to the owner(s).
+ * ASK FOR TIME (A3). The route has already asked the one gate (`askForTime`). Refuses `asked_recently` inside 7 days. The
+ * first ask is an insert (the season is the key, so two presses make one row); asking again is an update only where the
+ * standing ask is 7 days old. Then one bell to the owner(s).
+ * ⚖ A SEASON WITH TIME ASKS TOO (Scheduling end to end Stage 6, S6·6, owner 2026-11-30): a league admin refused on the
+ * club's ground asks for MORE, so the old `given` refusal is gone. Still once a week, still naming no place or time.
  */
 export async function askForTime(p: {
   orgId: string; orgSlug: string; actorId: string;
   season: { id: string; name: string; seasonStartDate: string | null; seasonEndDate: string | null };
 }): Promise<AskResult> {
-  if ((await seasonTimeFacts(p.orgId, p.season)).given) return { ok: false, status: 409, code: 'given' };
   const now = Date.now();
   const at = new Date(now).toISOString();
   const cutoff = new Date(now - ASK_AGAIN_DAYS * DAY_MS).toISOString();
@@ -256,8 +257,10 @@ export async function askForTime(p: {
 }
 
 /**
- * THIS MORNING'S CARD (A4): the live or getting-ready seasons asking, with no time — the season line's own answer
- * (`seasonTimeFacts`), so the card clears by itself the moment a season has time. Null when nothing asks (one read).
+ * THIS MORNING'S CARD (A4): the live or getting-ready seasons asking. Null when nothing asks (one read).
+ * ⚖ AN ASK STANDS UNTIL THE CLUB ANSWERS IT (Scheduling end to end Stage 6, S6·6, owner 2026-11-30): a season that already
+ * has time may ask for more, and its own time leaves an open ask open, so the card no longer hides a season that has time.
+ * The club's final send that grows a season's time deletes its ask (`tellTimeGiven`); a finished season drops out here.
  */
 export async function readTimeAsksCard(orgId: string): Promise<TimeAsksCard | null> {
   const asks = await fetchAll<{ asked_at: string; league_seasons: SeasonRow | SeasonRow[] }>((a, b) => supabaseAdmin
@@ -267,10 +270,6 @@ export async function readTimeAsksCard(orgId: string): Promise<TimeAsksCard | nu
   const asking = asks.map(r => ({ askedAt: r.asked_at, season: Array.isArray(r.league_seasons) ? r.league_seasons[0] : r.league_seasons }))
     .filter(r => !!r.season);
   if (!asking.length) return null;
-  const [facts, door] = await Promise.all([
-    Promise.all(asking.map(({ season: s }) => seasonTimeFacts(orgId, { id: s.id, seasonStartDate: s.season_start_date, seasonEndDate: s.season_end_date }))),
-    readTimeAskDoor(orgId),
-  ]);
-  const waiting = asking.filter((_, i) => !facts[i].given);
-  return waiting.length ? { seasons: waiting.map(r => ({ name: r.season.name, askedAt: r.askedAt })), door } : null;
+  const door = await readTimeAskDoor(orgId);
+  return { seasons: asking.map(r => ({ name: r.season.name, askedAt: r.askedAt })), door };
 }

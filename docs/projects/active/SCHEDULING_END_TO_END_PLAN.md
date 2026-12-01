@@ -534,6 +534,9 @@ lists no open times, so nothing there overlaps (it stays on its own go).
   baseline entries no longer reproduce (left unpruned: the baseline is a shared check).
 
 ### Stage 6 — Time of its own
+**Go (owner 2026-11-30, "commit, then give me the Stage 6 prompt"):** Session F of the build prompt: the storage review,
+the drawing and its asks first. The build prompt also lists what the code does today, which is newer than the lines below.
+
 **Covers.** Rulings 10, 11, 12.
 - Where own time is stored is the first decision, with `/dba`. Recommended, to be argued there: it is a club schedule that
   house league owns, final when it is added, with no permit, so every reader that already works (the calendar, the clash
@@ -548,6 +551,84 @@ lists no open times, so nothing there overlaps (it stays on its own go).
 **Closes** F12, F18. **Owes:** owner question 1 of §2.2; the whole-window drawing with its states. **Gates:** `/dba`
 before the drawing, `/design`, `/marketing`, `/docs`, `/review`. **Done when** a league with a school field builds its
 season without the club's schedule, and a league on a town permit still cannot take time the club has not given.
+
+**Storage (`/dba` Finding #62, 2026-11-30):** own time is a club schedule, final when added, with no permit, held by house
+league, and marked with the season that added it (`club_schedules.league_season_id`). Every reader keeps working; the mark
+is what tells it from the club's time. A separate table was rejected (a second model of time).
+
+**Drawing (2026-11-30, round 2 after `/design`):** https://claude.ai/artifact/KSpdVGo2yvorHoCa3XsnjU, source
+`SCHEDULING_STAGE6_DRAWINGS.html`, binding. **Asks ruled 2026-11-30, all A** (owner: "I agree with your recommendations,
+write up the build prompt"). Do not re-ask:
+- **S6·1 A permitted place:** a venue is the club's on every date a permit there runs, whatever the day, hour or facility,
+  dates off included. A place the club never permitted is free. Time that touches a permitted date is refused whole,
+  naming the permit, never trimmed. (Answers ruling 10's "place" vs the old bullet's "place and time".)
+- **S6·2 Whose time:** own time belongs to the season that added it. Another season never sees it (the club's undivided
+  time keeps the every-season rule of 2026-11-13).
+- **S6·3 Changing or removing it:** whoever runs the season changes and removes their own time, after a question naming
+  what is on it. Games on it stay where they are and leave the division's game time; practices still to come are
+  removed, past ones stay. A practice on own time can be moved or removed like one placed by hand, never "Only the club
+  can move or remove this practice."
+- **S6·4a A practice by hand on a permitted place:** only on the division's practice time, the mirror of games. Existing
+  practices and series are never re-checked; the rule applies when one is added or moved.
+- **S6·4b A typed place:** refused for a league admin, for games and practices alike, with a door to add the venue. An
+  owner or an admin can still type one.
+- **S6·5 Permits and venues:** only an owner or an admin adds, changes or removes a permit; a league admin reads them and
+  keeps adding venues. The Venue library refuses a second venue with the same name.
+- **S6·6 Ask for time and who is told:** Ask for time works on a season that already has time (still once a week, still
+  naming no place). Adding own time tells no one and leaves an open ask open. The club sees own time in Schedules, marked
+  as house league's own; its own schedules treat those hours as taken.
+- **S6·7 A permit added later over own time:** nothing moves. Time already added stays the league's; only new time there
+  is refused.
+- **S6·8 (§2.2 question 1) A club schedule typed in with no permit:** the place stays free under ruling 10. The hours that
+  schedule holds are taken, like any booking, which the booking check already does.
+- **S6·9 An owner or an admin on a permitted place:** the same form, titled "Give house league time" for them, gives
+  house league the club's time from the permit. It is ruling 12's short form. It takes the place of the window's "Give
+  house league more time" door to Schedules.
+- **S6·10 A season's own time in the club's Schedules (owner 2026-11-30, asked at the build, A as recommended):** the
+  list marks it as house league's own and names the season. Opened there, it is read-only: one line names the season
+  ("This is {season}'s own time. Change it in House league's time.") with a door to that season's House league's time,
+  and the server refuses every club-side change to it with that sentence. One place to change it, so S6·3 always holds:
+  the club's Send the changes would postpone a published game and delete a draft one. Settled with it, not asked: it is
+  never offered as New schedule's copy to start from (a copy would turn own time into a club draft), and it has no
+  bill and no Add time as a part (S6·2's shape).
+- **S6·11 A practice longer than one slot (owner 2026-11-30, asked at `/review`, as recommended):** on a permitted place a
+  league admin's practice may span back-to-back practice slots of its division, on the same field, as long as it stays
+  inside one unbroken stretch of the division's practice time. The rule keeps practices on time the club gave, not on slot
+  edges. Games are unchanged.
+- **S6·12 A season that finishes early (owner 2026-11-30, asked at `/review`, as recommended):** finishing a season ends its
+  own time from tomorrow, the way Remove does: what is still to come is given back and taken off, past games and practices
+  stay, and the field is free for everyone else. The club's time is untouched.
+- Settled on the drawing, not asked: no plan has house league without the club's scheduler (that branch gets nothing);
+  the name is made from the place and the season, with no changeover and no dates off on the form; a venue not in the
+  library is added through the shipped Venue picker's "＋ Add a venue" and the library's own Add venue window raised over
+  the form (S1·2's pattern); the reading of ruling 12's "short form" as this form.
+
+Found while drawing: the club's "give it all to house league" leaves a slot another booking holds out without a word; a
+league admin can change the permits that limit them; Ask for time is refused on a season that has any time; the live line
+under Where never states a league admin's refusal before the press.
+
+**Built 2026-11-30 (Session F, six build sessions); walk §604 published 2026-11-30
+(https://claude.ai/artifact/5LqfaHDA77wgB3skWhtfeq), not yet walked; not committed.** **Closes F12 and F18** once walked. The
+build prompt's Session F Progress and "Where the build stands" sections hold the file list and each session's record.
+- **Storage:** own time is a club schedule marked with its season (`club_schedules.league_season_id`, mig 575, `/dba` Finding
+  #62, ON DELETE CASCADE) and saved through the one save (mig 577, Finding #63). Both applied to dev 2026-11-30; production
+  before the promote that ships this stage. The one definition of house league's time reads the club's time plus the
+  season's own (S6·2); readers with no season (the club calendar, the clash pool, the builder, Find the time) read every
+  final schedule, so a school field is never booked twice.
+- **The form** (S6·9, ruling 12): House league's time's door at the body's foot, "Add your own time" (whoever runs the season)
+  or "Give house league time" (an owner or an admin), opened from the Overview's callout and Generate games' nothing-to-give
+  door too, on a phone too. A preview counts the slots and lists every slot another booking holds (left out). A permitted
+  place refuses a league admin by the permit's name, with Ask for time (S6·1); an owner or an admin gives the club's time
+  from the permit there. Change and Remove (S6·3) give back first, then take off; a change takes effect from tomorrow.
+- **Placing by hand** (ruling 10, S6·4, S6·11): free at a place no permit holds, refused by the permit's name on a permitted
+  place off the division's time (a practice may span back-to-back practice slots on one field, inside one unbroken stretch);
+  a typed place refused for a league admin. The live line under Where says it before the press.
+- **Permits and venues** (S6·5): every permit write is an owner's or an admin's; a second venue of one name is refused.
+- **Ask for time and Schedules** (S6·6, S6·10): Ask for time works on a season with time; own time rings no bell; the club's
+  Schedules marks it "House league’s own time for {season}" and reads it only, with a door to House league's time.
+- **Completing a season** (S6·12): Complete the season (the one finish path) ends the season's own time from tomorrow
+  through Remove, before the status moves; the Complete window names it first; a failure never blocks the finish and is
+  said in the window. The season's status write now refuses loudly on a failed write (it was silent).
 
 ### Stage 7 — The path on the screen
 **Covers.** Ruling 14 and tab 6's screens A, B (the setup page) and C.

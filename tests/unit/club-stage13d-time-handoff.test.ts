@@ -150,9 +150,10 @@ describe('the ask is server-only (/review 2026-11-13: a season row is public pas
     assert.match(mig, /revoke all on public\.league_season_time_asks from anon, authenticated;/);
     assert.doesNotMatch(mig, /alter table public\.league_seasons add column/);
   });
-  it('the button never says "Try again" when the time has already come', () => {
-    const control = readCode('components/admin/kit/club/league/time/AskForTime.tsx');
-    assert.match(control, /if \(data\?\.code === 'given'\) \{ setGiven\(true\); return; \}/);
+  it('a season that has time asks too (Stage 6, S6·6): no "given" refusal anywhere', () => {
+    assert.doesNotMatch(readCode('components/admin/kit/club/league/time/AskForTime.tsx'), /'given'/);
+    assert.doesNotMatch(readCode('app/api/admin/house-league/seasons/[seasonId]/time-ask/route.ts'), /'given'/);
+    assert.doesNotMatch(readCode('lib/league-time-handoff-server.ts'), /code: 'given'/);
   });
 });
 
@@ -183,10 +184,9 @@ describe('"Ask for time" (A3, A6)', () => {
       assert.match(readCode(mount), /askForTime/, `${mount} reads the one field`);
     }
     const server = readCode('lib/league-time-handoff-server.ts');
-    // A conditional write: two presses (or two league admins) ask once; a season with time is refused.
+    // A conditional write: two presses (or two league admins) ask once; a season with time asks too (S6·6).
     assert.match(server, /if \(first\.error\.code !== '23505'\) throw first\.error;/, 'the season is the key: two presses make one row');
     assert.match(server, /\.eq\('season_id', p\.season\.id\)\.lte\('asked_at', cutoff\)/, 'asking again only where the ask is 7 days old');
-    assert.match(server, /if \(\(await seasonTimeFacts\(p\.orgId, p\.season\)\)\.given\) return \{ ok: false, status: 409, code: 'given' \};/);
     assert.match(server, /const cutoff = new Date\(now - ASK_AGAIN_DAYS \* DAY_MS\)\.toISOString\(\);/, 'the 7-day rule has one home');
   });
   it('the owner gets one bell when it is asked, never the asker', () => {
@@ -226,18 +226,18 @@ describe('"given" counts only time no other season has divided (13d-7 A)', () =>
   });
   it('the count reads the same rule, both halves from the one definition of house league’s time', () => {
     const src = readCode('lib/league-time-server.ts');
-    assert.match(src, /let others = liveHouseLeagueSlots\(orgId, 'id, league_slot_uses!inner\(season_id\)', head\)\.neq\('league_slot_uses\.season_id', season\.id\);/);
+    assert.match(src, /let others = liveHouseLeagueSlots\(orgId, season\.id, 'id, league_slot_uses!inner\(season_id\)', head\)\.neq\('league_slot_uses\.season_id', season\.id\);/);
     assert.match(src, /return Math\.max\(0, \(a\.count \?\? 0\) - \(b\.count \?\? 0\)\);/);
   });
 });
 
 describe('This morning: "House league asks for time" (A4)', () => {
-  it('reads seasons asking, live, with no time — the season line’s own count', () => {
+  it('reads seasons asking, live — every ask until the club answers it (Stage 6, S6·6: a season with time asks too)', () => {
     const server = readCode('lib/league-time-handoff-server.ts');
     assert.match(server, /\.from\('league_season_time_asks'\)\s*\.select\('asked_at, league_seasons!inner\(/);
     assert.match(server, /\.not\('league_seasons\.status', 'in', FINISHED\)/);
-    assert.match(server, /const waiting = asking\.filter\(\(_, i\) => !facts\[i\]\.given\);/);
-    // The season line, the ask and the card read one answer.
+    assert.match(server, /return \{ seasons: asking\.map\(r => \(\{ name: r\.season\.name, askedAt: r\.askedAt \}\)\), door \};/);
+    // The season line reads the one answer; the card waits on the ask itself (a season with time may ask, S6·6).
     assert.match(readCode('app/api/admin/house-league/seasons/[seasonId]/route.ts'), /seasonTimeFacts\(ctx!\.org\.id, season\)/);
   });
   it('goes to owners and admins only (the schedule builders), Accounting or not', () => {

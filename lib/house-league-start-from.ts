@@ -324,8 +324,8 @@ export const START_FROM_WORDS = {
   coachesSub: (phone: boolean) => (phone ? 'Invited only when you publish teams.'
     : 'Names and emails, on the same teams. Nobody is invited until you publish teams.'),
   empty: (phone: boolean) => (phone
-    ? 'Always starts empty: registrations, payments, ratings, games, practices, emails and the club’s time.'
-    : 'Always starts empty: registrations and payments, ratings, games and scores, practices, emails and notices, and the club’s time. The club gives the new season its time, as it does every season.'),
+    ? 'Always starts empty: registrations, payments, ratings, games, practices, emails and house league’s time.'
+    : 'Always starts empty: registrations and payments, ratings, games and scores, practices, emails and notices, and house league’s time. The club gives the new season its time, or you add your own, as for every season.'),
   foot: 'Families are not emailed.',
   /** §11 `mk.from`, `mk.moved`. */
   markFrom: (name: string) => `From ${name}`,
@@ -334,16 +334,16 @@ export const START_FROM_WORDS = {
   ageLineMoved: (years: number) => `birth years moved up ${yearsWord(years)}`,
   /** §11 `mk.noTime`'s first sentence: the product's own (`lib/league-time.ts`), said of this season. */
   noTime: 'The club hasn’t given this season any time yet.',
-  /** An owner or an admin, who gives the time (S1·3, W19, 2026-11-27): the sentence, then "Give house league time" at a desk. On a
-   *  phone, where New schedule is absent, the sentence is `noTimePhone` and there is no button. */
-  noTimeOwner: 'This season has no time yet. Games and practices can be made once you give house league some of the club’s time.',
-  noTimePhone: 'This season has no time yet. New schedule opens on a computer.',
-  giveTimeDoor: 'Give house league time',
+  /** An owner or an admin, who gives the time (S1·3, W19; Scheduling end to end Stage 6, ruling 12 + S6·9): the sentence, then
+   *  the button that opens the season's House league's time on its short form — on a phone too (the phone sentence went with
+   *  the trip to New schedule). Settled by /marketing, owner 2026-11-30 (drawing tab 7). */
+  noTimeOwner: 'This season has no time yet. Give it time from the club’s permits, or add time at a place the club holds no permit for.',
+  giveTimeDoor: 'Give this season time',
   /* A league admin cannot open Schedules (Stage 13 fix-now 4, F-O3-7): since 13d they ASK — "Ask for time" stands where
      "Ask an owner or an admin to give house league time." stood (lib/league-time-handoff.ts). */
   /** Given but not yet divided (Stage 13 fix-now 4): the club has given house league time in the season, and none of it is
    *  a division's games or practices yet. Read only by the people who divide it; its door opens House league's time. */
-  timeNotDivided: 'The club has given this season time. None of it is divided into games or practices yet.',
+  timeNotDivided: 'This season has time. None of it is divided into games or practices yet.',
   timeNotDividedDoor: 'House league’s time →',
 } as const;
 

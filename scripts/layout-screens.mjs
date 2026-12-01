@@ -514,6 +514,12 @@ async function openLeaguePracticeTime(page) {
   // The window reads its time, then plans: wait for the answer (or its empty line) before measuring.
   await page.waitForTimeout(1200);
 }
+/** House league's time, opened by its address (`?time=1`, and `&add=1` for the form, Scheduling end to end Stage 6): the
+ *  window reads its time before it draws, and the form asks for its first count. */
+async function waitForLeagueTime(page) {
+  await page.locator('[role="dialog"][aria-modal="true"]').waitFor({ state: 'attached', timeout: 15_000 });
+  await page.waitForTimeout(1200);
+}
 /** The RSVP sheet, raised from the first attendance row of the open event sheet (C3): a dialog
  *  over a dialog, scoped so the event sheet beneath its scrim is not reported as covered. */
 async function openRsvpSheet(page) {
@@ -1925,6 +1931,12 @@ export const SCREENS = [
   // medium window, its pinned headings, and the phone's rows.
   { id: 'admin-hl-practice-time', area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', scope: '[role="dialog"][aria-modal="true"]',
     path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/schedule`, interact: openLeaguePracticeTime },
+  // Scheduling end to end Stage 6 — House league's time, and its "Add your own time" form (the owner's door from the
+  // Overview opens it on the form).
+  { id: 'admin-hl-time', area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', scope: '[role="dialog"][aria-modal="true"]',
+    path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/schedule?time=1`, interact: waitForLeagueTime },
+  { id: 'admin-hl-time-own', area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', scope: '[role="dialog"][aria-modal="true"]',
+    path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/schedule?time=1&add=1`, interact: waitForLeagueTime },
   { id: 'admin-hl-standings',         area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/standings` },
   { id: 'admin-hl-teams',              area: 'house-league', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/house-league/seasons/${c.clubSeasonId}/teams` },
 

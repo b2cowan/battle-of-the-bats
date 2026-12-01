@@ -63,7 +63,7 @@ import type { DatesOffNotice } from '@/lib/permit-dates-off-view';
 import { clockOf } from '@/lib/club-calendar-view';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { kit } from '@/components/coaches/kit';
-import { canOpenPermitDocument, type LibraryVenue } from '@/lib/venue-library';
+import type { LibraryVenue } from '@/lib/venue-library';
 import own from './Permits.module.css';
 import vl from './VenueLibrary.module.css';
 import fy from './money/FiscalYear.module.css';
@@ -926,7 +926,7 @@ export function PermitWindow({
               <dd>
                 {view.document ? (
                   // ⚖ Trust close-out 9: a reader who cannot open the file reads "File attached" — the route sends no name or size.
-                  canOpenPermitDocument(canSave, money) && view.document.name !== null ? (
+                  !!read?.canOpenFile && view.document.name !== null ? (
                     <>
                       <button type="button" className={own.docDoor} onClick={() => void openDocument()}><FileText size={14} aria-hidden />{view.document.name}</button>
                       <span className={own.docMeta}>{fileSizeWords(view.document.size ?? 0)} · added {formatStoredDate(view.document.addedAt, { withYear: false })}</span>

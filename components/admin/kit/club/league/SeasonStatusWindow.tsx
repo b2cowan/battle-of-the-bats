@@ -6,6 +6,7 @@ import { repKit } from '../RepKit';
 import DateInput from '@/components/shared/DateInput';
 import { tournamentToday } from '@/lib/timezone';
 import { MOVE_TO, moveWords, type MoveFacts, type StatusMove } from '@/lib/house-league-status-words';
+import { OWN_TIME_WORDS } from '@/lib/league-own-time';
 import s from './LeagueSeason.module.css';
 
 /**
@@ -29,6 +30,7 @@ export default function SeasonStatusWindow({ move, seasonId, orgSlug, facts, sta
   const w = moveWords(move, facts);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notEnded, setNotEnded] = useState<string | null>(null);
   const today = tournamentToday();
   const reopening = move === 'reopenRegistration';
   // The field starts as the close date when it is still ahead, blank when it has passed (copy §5.4).
@@ -52,6 +54,9 @@ export default function SeasonStatusWindow({ move, seasonId, orgSlug, facts, sta
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setError(data.error ?? 'That didn’t go through. Try again.'); return; }
+      // Scheduling end to end Stage 6 (S6·12): the season completed, but its own time could not be ended — said here, and
+      // the window's one button closes it.
+      if (Array.isArray(data.ownTimeNotEnded) && data.ownTimeNotEnded.length) { setNotEnded(OWN_TIME_WORDS.finishNotEnded(data.ownTimeNotEnded)); return; }
       onDone();
     } catch {
       setError('That didn’t go through. Try again.');
@@ -60,24 +65,32 @@ export default function SeasonStatusWindow({ move, seasonId, orgSlug, facts, sta
     }
   }
 
-  const title = <><span className={s.deskOnly}>{w.title}</span><span className={s.phoneOnly}>{w.phoneTitle}</span></>;
+  // After a finish whose own time couldn't be ended the window states, never asks (/design 2026-11-30).
+  const deskTitle = notEnded ? OWN_TIME_WORDS.finishTitle(facts.seasonName) : w.title;
+  const title = <><span className={s.deskOnly}>{deskTitle}</span><span className={s.phoneOnly}>{notEnded ? OWN_TIME_WORDS.finishPhoneTitle : w.phoneTitle}</span></>;
   return (
     <KitDialog
       kind="form"
-      ariaLabel={w.title}
+      ariaLabel={deskTitle}
       title={title}
-      onClose={onClose}
+      onClose={notEnded ? onDone : onClose}
       busy={busy}
-      footerStart={<span className={repKit.footNote}>{w.foot}</span>}
-      footer={
-        <>
-          <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Cancel</button>
-          <button type="button" className="btn btn-lime" onClick={go} disabled={busy}>{busy ? w.busy : w.button}</button>
-        </>
-      }
+      footerStart={notEnded ? undefined : <span className={repKit.footNote}>{w.foot}</span>}
+      footer={notEnded
+        ? <button type="button" className="btn btn-lime" onClick={onDone}>{OWN_TIME_WORDS.finishDone}</button>
+        : (
+          <>
+            <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Cancel</button>
+            <button type="button" className="btn btn-lime" onClick={go} disabled={busy}>{busy ? w.busy : w.button}</button>
+          </>
+        )}
     >
       <p className={`${s.phoneOnly} ${s.windowName}`}>{facts.seasonName}</p>
+      {/* The season DID complete: amber, as the window's loose ends, never the red of a refusal. */}
+      {notEnded && <p className={s.looseEnd} role="alert">{notEnded}</p>}
       {error && <p className={repKit.formError} role="alert">{error}</p>}
+      {/* After the finish the question is answered: only what still needs doing stays. */}
+      {!notEnded && <>
       <p className={s.windowLead}>{w.lead}</p>
       {reopening && (
         <label className={ck.field}>
@@ -88,6 +101,7 @@ export default function SeasonStatusWindow({ move, seasonId, orgSlug, facts, sta
       )}
       <ul className={s.windowChanges}>{w.changes.map(c => <li key={c}>{c}</li>)}</ul>
       {w.looseEnds.map(l => <p key={l} className={s.looseEnd}>{l}</p>)}
+      </>}
     </KitDialog>
   );
 }

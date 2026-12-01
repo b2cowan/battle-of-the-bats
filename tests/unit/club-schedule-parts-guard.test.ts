@@ -51,7 +51,7 @@ describe('every list of schedules decides what an added part is', () => {
   });
 
   it('New schedule\'s "start from" picker never offers a part', () => {
-    assert.match(readSource('app/api/admin/schedules/route.ts'), /\.is\('part_of_schedule_id', null\)\.order\('starts_on'/);
+    assert.match(readSource('app/api/admin/schedules/route.ts'), /\.is\('part_of_schedule_id', null\)\.is\('league_season_id', null\)\.order\('starts_on'/);
   });
 
   it('Find the time counts the asker\'s whole family as its own time', () => {

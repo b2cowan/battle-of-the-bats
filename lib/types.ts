@@ -1143,6 +1143,9 @@ export interface LeaguePractice {
   clubScheduleSlotId: string | null;
   /** Its schedule's name ("From {schedule}"), when a route reads it alongside (the Practices view does). */
   fromSchedule?: string | null;
+  /** Its slot is the season's OWN time (Scheduling end to end Stage 6, S6·3; read alongside `fromSchedule`): it moves and
+   *  is removed like a practice placed by hand, never "Only the club can move or remove this practice". */
+  ownTime?: boolean;
   createdAt: string;
   updatedAt: string;
 }

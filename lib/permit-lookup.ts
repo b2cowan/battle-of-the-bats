@@ -19,7 +19,7 @@ import { effectiveOrgFactsForId } from './entitlement-grants';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { hasOrgVenueLibrary } from './plan-features';
 import { orgDayKey, addCalendarDays } from './timezone';
-import { clock, permitAnswer, type PermitOutsideIds, type PermitTime, type TimeBlock, type VenueFacilities, type DateOff } from './permit-time';
+import { clock, permitAnswer, permitHoldingPlace, type PermitOutsideIds, type PermitTime, type TimeBlock, type VenueFacilities, type DateOff } from './permit-time';
 import type { PermitOutside } from './permit-words';
 import type { ClubBooking } from './venue-clash';
 import { sectionsOf, type FieldSections } from './field-parts';
@@ -263,6 +263,27 @@ export async function checkClubPermits(
     if (a.kind === 'outside') out.set(p.key, namePermitOutside(a, p, times));
   }
   return out;
+}
+
+/** A permit that makes a place the club's, as a refusal names it. */
+export interface PlacePermit { id: string; name: string; endsOn: string; /** The club's name for the venue it holds. */ venueName: string }
+
+/**
+ * ⚖ IS THIS PLACE THE CLUB'S? (Scheduling end to end Stage 6, S6·1; the rule is `permitHoldingPlace`.) The permit that holds
+ * this venue on any of these club days, or null when it is free on every one. Asked by house league's own time, a league
+ * admin's game or practice by hand, and the live line under Where. ⚠ THROWS on a failed read: a refusal must never read clean
+ * when it could not look, so never the quiet forms below. Permits ride the Venue library's plans, as `checkClubPermits`.
+ */
+export async function placeHeldByPermit(orgId: string, venueId: string | null | undefined, days: readonly string[]): Promise<PlacePermit | null> {
+  if (!venueId || !days.length) return null;
+  const sorted = [...days].sort();
+  const [plan, times] = await Promise.all([
+    effectiveOrgFactsForId(orgId),
+    readPermitTimes(orgId, { venueIds: [venueId], fromDay: sorted[0], toDay: sorted[sorted.length - 1] }),
+  ]);
+  if (!hasOrgVenueLibrary(plan?.planId ?? null)) return null;
+  const p = permitHoldingPlace(venueId, sorted, times.permits);
+  return p ? { id: p.id, name: p.name, endsOn: p.endsOn, venueName: times.venueName.get(venueId) ?? '' } : null;
 }
 
 /**

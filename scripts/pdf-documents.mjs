@@ -1672,6 +1672,14 @@ export const NO_PDF_SCREENS = [
     reason: 'House league\'s Practice time offers no export at all; it reaches the renderers only through the field picker it borrows from the permit windows (Club schedules Stage 2E part 1), whose own entry is above.',
   },
   {
+    file: 'components/admin/kit/club/league/time/OwnTimeLevel.tsx',
+    reason: 'A season\'s own-time form (Scheduling end to end Stage 6) offers no export; it reaches the renderers only through the field picker it borrows from the permit windows, whose own entry is above.',
+  },
+  {
+    file: 'components/admin/kit/club/league/time/HouseLeagueTimeWindow.tsx',
+    reason: 'House league\'s time offers no export; it reaches the renderers only through its own-time form (Stage 6), whose entry is above.',
+  },
+  {
     file: 'app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx',
     reason: 'The season\'s schedule exports as a spreadsheet only; it reaches the renderers only through the permit window it opens from "See the permit" (House League 9d-2a step 7), whose own entry is above.',
   },

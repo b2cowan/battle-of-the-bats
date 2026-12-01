@@ -9,6 +9,20 @@ import { CLUB_EMAIL_CAP } from './families-words';
 
 const families = (n: number) => pluralize(n, 'family', 'families');
 
+/**
+ * PLACING ONE GAME OR PRACTICE BY HAND (Scheduling end to end Stage 6, ruling 10, S6·1, S6·4a, S6·4b; drawing tab 6). A
+ * league admin on a plan with the club's scheduler: free where the club holds no permit; on a permitted place only on the
+ * division's game (or practice) time, named by the permit; a typed place refused. The live line under Where says it in
+ * amber before the press, and the save's refusal says the same words in red. Settled by /marketing, owner 2026-11-30.
+ */
+export const PLACING_WORDS = {
+  gameOnPermit: (venue: string, permit: string, division: string) =>
+    `${venue} is on the club’s ${permit} permit. Pick one of ${possessive(division)} open times there, or ask the club for more time.`,
+  practiceOnPermit: (venue: string, permit: string, division: string) =>
+    `${venue} is on the club’s ${permit} permit. Put a practice there on ${possessive(division)} practice time, or ask the club for more time.`,
+  typedPlace: 'Pick the place from the venue list. If it isn’t there yet, add it to the Venue library first.',
+};
+
 /** e1 · e2: the draft, and Publish schedule. */
 export const SCHEDULE_PUBLISH_WORDS = {
   /** The state beside the page's title (redrawn 2026-10-31): the word alone, in the one state chip. */

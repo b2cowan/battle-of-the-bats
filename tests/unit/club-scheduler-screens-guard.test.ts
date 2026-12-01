@@ -110,7 +110,8 @@ describe('2 · the phone reads; the desk changes (P11-10)', () => {
   });
   it('a schedule’s changes — the drag, Tools’ changes, the slot window’s — wait for the desk', () => {
     const page = readCode(PAGE);
-    assert.match(page, /const canChange = !isPhone;/);
+    // Scheduling end to end S6·10: a house league season's own time is read here too (changed in House league's time).
+    assert.match(page, /const canChange = !isPhone && !ownSeason;/);
     // …and never while a change is saving (a drop then would be lost, /review).
     assert.match(page, /canDrag=\{canChange && !busy\}/);
     assert.match(page, /canChange=\{canChange\}/);
@@ -415,7 +416,7 @@ describe('13 · the ask on the schedule’s page; Fair shares B (Stage 11d part 
     assert.match(page, /<FairSharesBand model=\{fair\} onOpen=\{\(\) => setWin\(\{ kind: 'fair' \}\)\} onGaps=\{\(\) => setWin\(\{ kind: 'gaps' \}\)\} \/>/, 'the band’s tile opens the window');
     // Phase 8: the window is the schedule's OWN bill (fairOwn); the band above counts the family.
     assert.match(page, /\{win\?\.kind === 'fair' && fairOwn && \(\s*<KitDialog [^>]*title=\{v\.canMoney \? W\.fairBillTitle : W\.fairTitle\}/, 'titled for whether the bill is in it — the bill is a money reader’s, always (13c: even a finalized schedule with none can be billed)');
-    assert.match(page, /<FairSharesTeams model=\{fairOwn\} nameOf=\{nameOf\} colourOf=\{colourOf\}\s+onBill=\{own\.canMoney && \(!final \|\| !!own\.bill \|\| own\.slots\.some\(x => x\.teamIds\.some\(id => teamById\.has\(id\)\)\)\) \? \(\) => setWin\(\{ kind: 'bill' \}\) : undefined\} \/>/, 'a money reader’s door — not on a schedule given wholly to house league');
+    assert.match(page, /<FairSharesTeams model=\{fairOwn\} nameOf=\{nameOf\} colourOf=\{colourOf\}\s+onBill=\{own\.canMoney && !ownSeason && \(!final \|\| !!own\.bill \|\| own\.slots\.some\(x => x\.teamIds\.some\(id => teamById\.has\(id\)\)\)\) \? \(\) => setWin\(\{ kind: 'bill' \}\) : undefined\} \/>/, 'a money reader’s door — not on a schedule given wholly to house league');
     assert.doesNotMatch(readCode(`${KIT}/FairShares.tsx`), /onTeams/, 'no redundant Fair shares link beside the tab');
     assert.doesNotMatch(css, /\.body \{ display: grid; grid-template-columns: minmax\(0, 1fr\) 300px/, 'no 300 column beside the grid');
   });
@@ -500,7 +501,7 @@ describe('13 · the schedule page is the path (Club Tier 13c Session C — C4, C
     has(dismiss, 'bill_dismissed_at: new Date().toISOString(), bill_dismissed_by: actor', 'the record');
     has(dismiss, 'if (row.bill_dismissed_at) return NextResponse.json({ version: row.version });', 'a second press keeps the first record');
     assert.ok(!dismiss.includes('version: version + 1'), 'a record of a choice, not an edit: the version stays');
-    has(server, "part_label, bill_dismissed_at';", 'the schedule read selects the column');
+    has(server, "part_label, bill_dismissed_at, league_season_id';", 'the schedule read selects the column (and Stage 6’s season mark)');
     // C4: the sentence is the owner's, shown only to a sender without Accounting under a part whose bill is set.
     has(words, "billNeedsAccounting: 'Someone with the club’s Accounting sends this one.'", 'the owner’s sentence');
     has(send, "const who = !canMoney && p.billSet ? P.billNeedsAccounting : '';", 'only without Accounting, only with a bill set');
@@ -558,19 +559,23 @@ describe('13 · the schedule page is the path (Club Tier 13c Session C — C4, C
   it('the league admin’s sentence names no door they cannot open; whoever opens Schedules keeps theirs (C6 = A)', () => {
     const time = readCode('lib/league-time.ts');
     const gen = readCode('lib/league-game-generator.ts');
-    assert.match(time, /noneGivenLeagueAdmin: 'The club hasn’t given house league any time yet\. An owner or an admin gives it\.',/);
-    assert.match(gen, /noneLeftLeagueAdmin: 'House league has no time left to give\. An owner or an admin gives house league its time\.',/);
+    // Stage 6 (/marketing 2026-11-30): "the club's time", since a season can now add time of its own.
+    assert.match(time, /noneGivenLeagueAdmin: 'The club hasn’t given house league any time yet\. An owner or an admin gives the club’s time\.',/);
+    assert.match(gen, /noneLeftLeagueAdmin: 'House league has no time left to give\. An owner or an admin gives house league the club’s time\.',/);
     assert.doesNotMatch(time + gen, /LeagueAdmin: '[^']*in Schedules/);
     const timeWin = readCode('components/admin/kit/club/league/time/HouseLeagueTimeWindow.tsx');
     const genWin = readCode('components/admin/kit/club/league/schedule/GenerateGamesWindow.tsx');
-    assert.match(timeWin, /\{empty && \(schedulesHref\s*\? <div className=\{s\.empty\}><p className=\{s\.emptyNote\}>\{W\.noneGivenClub\}/, 'a reader who opens Schedules keeps today’s sentence and door');
-    assert.match(genWin, /\{schedulesHref\s*\? <><p className=\{s\.emptyNote\}>\{noneGiven \? LEAGUE_TIME_WORDS\.noneGivenClub/);
+    // Stage 6 (S6·9): an owner or an admin keeps the sentence; the door is the window's own form ("Give house league time").
+    assert.match(timeWin, /\{empty && \(givesTime\s*\? <div className=\{s\.empty\}><p className=\{s\.emptyNote\}>\{W\.noneGivenClub\}/, 'a reader who gives time keeps today’s sentence; the door ends the body');
+    assert.match(genWin, /\{givesTime\s*\? <><p className=\{s\.emptyNote\}>\{noneGiven \? LEAGUE_TIME_WORDS\.noneGivenClub/);
     // Stage 13d (A3, re-pinned from 13c's "no Ask for time button"): the sentence keeps its words and gains the ask beside it —
     // for whoever divides the time and can't open Schedules (never the registrar, never an owner or an admin, who give it).
     assert.match(timeWin, /\{canAsk && <AskForTime api=\{`\/api\/admin\/house-league\/seasons\/\$\{seasonId\}`\}/, 'the time window asks (13d)');
     assert.match(genWin, /\{canAsk && noneGiven && <AskForTime api=\{api\} orgQuery=\{orgQuery\} askedAt=\{time\.askedAt \?\? null\} \/>\}/, 'Generate games asks (13d)');
     const seasonPage = readCode('app/[orgSlug]/admin/house-league/seasons/[seasonId]/page.tsx');
-    assert.match(seasonPage, /\{!access\?\.askForTime\s*\? \(isPhone \? SF\.noTimePhone : <>\{SF\.noTimeOwner\}[\s\S]*?giveHouseLeagueTimeHref\(orgSlug\)[\s\S]*?: <>\{SF\.noTime\}\{' '\}<AskForTime\b/, 'the season line asks; the owner and admin read the S1·3 sentence and its door (13d)');
+    // Owner 2026-11-27: the line is a notice — the kit's callout, its button as the callout's action at the card's right end.
+    // Stage 6 (ruling 12): the owner's door opens the season's own House league's time on its form, on a phone too.
+    assert.match(seasonPage, /\{showNoTime && \(\s*!access\?\.askForTime\s*(?:\/\/[^\n]*\n\s*)*\? <Callout role="note" action=\{<Link href=\{`\/\$\{orgSlug\}\/admin\/house-league\/seasons\/\$\{seasonId\}\/schedule\?time=1&add=1`\}[\s\S]*?\{SF\.noTimeOwner\}<\/Callout>\s*: <Callout role="note" action=\{<AskForTime\b[\s\S]*?\{SF\.noTime\}<\/Callout>/, 'the season line asks; the owner and admin read the sentence and its door (13d, Stage 6)');
     assert.doesNotMatch(seasonPage, /<span className=\{s\.deskOnly\}>[^<]*<AskForTime/, 'the button is never hidden with the desk-only sentence on a phone');
   });
   it('the drafts’ short warning says why and goes back to the setting, only when the setting is why (hub tab 13)', () => {

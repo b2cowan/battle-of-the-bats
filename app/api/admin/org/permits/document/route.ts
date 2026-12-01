@@ -3,7 +3,7 @@ import { getAuthContextWithRole, unauthorized, forbidden } from '@/lib/api-auth'
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
-import { canSaveVenueLibrary, canOpenPermitDocument, canReadVenueLibrary } from '@/lib/venue-library';
+import { canChangePermits, canSaveVenueLibrary, canOpenPermitDocument, canReadVenueLibrary } from '@/lib/venue-library';
 import { canMoveClubMoney } from '@/lib/member-access';
 import { PERMIT_WORDS as W } from '@/lib/permit-words';
 import { isUuid } from '@/lib/utils';
@@ -76,7 +76,8 @@ export const POST = withObservability(async (req: Request) => {
   try {
     const g = await gate(req);
     if ('error' in g) return g.error;
-    if (!canSaveVenueLibrary(g.ctx.role, g.ctx.capabilities)) {
+    // ⚖ S6·5 (owner 2026-11-30): only an owner or an admin changes a permit, its file included.
+    if (!canChangePermits(g.ctx.role)) {
       return refusal(403, 'no_venue_permission', 'Your role can’t change the club’s permits. Ask your club’s owner or an admin.');
     }
     // Replacing the file changes the permit: the save's team-group rule (leftover call 1; the whole club's is outside a limit).

@@ -2494,11 +2494,14 @@ export async function updateLeagueSeason(
   if (input.owingAmberDays            !== undefined) patch.owing_amber_days            = input.owingAmberDays;
   if (input.registrationClosedAt      !== undefined) patch.registration_closed_at      = input.registrationClosedAt;
   if (input.status                    !== undefined) patch.status                      = input.status;
-  await supabaseAdmin
+  // A failed write throws (Scheduling end to end S6·12 /review 2026-11-30): it used to be ignored, so the season's route
+  // answered "done" for a season whose status never moved — after the finish had already ended its own time.
+  const { error } = await supabaseAdmin
     .from('league_seasons')
     .update(patch)
     .eq('id', seasonId)
     .eq('org_id', orgId);
+  if (error) throw error;
 }
 
 /**
@@ -2879,13 +2882,19 @@ export async function updatePractices(rows: {
   /** The part it keeps (`keptPart`: 0 on another field — house league never splits a field). */
   sectionMask: number;
   location: string | null; notes: string | null;
+  /** The season's OWN-time slot it leaves (Scheduling end to end Stage 6, S6·3): a practice on the season's own time moves
+   *  like one placed by hand, so the move clears its link to that slot. Only the route that proved the slot is the season's
+   *  own sets it; the club's time is never written here. */
+  leavesOwnSlot?: string | null;
 }[]): Promise<void> {
   const now = new Date().toISOString();
   for (const r of rows) {
-    const { error } = await supabaseAdmin.from('league_practices').update({
+    const q = supabaseAdmin.from('league_practices').update({
       scheduled_at: r.scheduledAt, ends_at: r.endsAt, org_venue_id: r.orgVenueId, org_venue_facility_id: r.orgVenueFacilityId,
       section_mask: r.sectionMask, location: r.location, notes: r.notes, updated_at: now,
-    }).eq('id', r.id).is('club_schedule_slot_id', null);
+      ...(r.leavesOwnSlot ? { club_schedule_slot_id: null } : {}),
+    }).eq('id', r.id);
+    const { error } = await (r.leavesOwnSlot ? q.eq('club_schedule_slot_id', r.leavesOwnSlot) : q.is('club_schedule_slot_id', null));
     if (error) throw new Error(`updatePractices failed: ${error.message}`);
   }
 }

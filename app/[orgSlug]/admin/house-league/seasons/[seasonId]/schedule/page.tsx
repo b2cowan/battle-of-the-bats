@@ -16,7 +16,6 @@ import {
 } from '@/lib/export';
 import { pluralize } from '@/lib/utils';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
-import { giveTimeHref, type TimeAskDoor } from '@/lib/league-time-handoff';
 import { monthWords } from '@/lib/calendar-recipe';
 import { EVENT_COLORS, EVENT_LABELS } from '@/lib/coach-schedule-vocab';
 import { EVENT_ICONS } from '@/components/coaches/eventTypeMark';
@@ -105,6 +104,8 @@ interface SeasonInfo {
   id: string; name: string; sport: string | null; status: string;
   /** Schedule health's two season rules (mig 412); games per team is each division's. */
   twiceInADayAllowed: boolean; homeAwayTolerance: number;
+  /** The season's dates (Stage 6): Add your own time's First day and Last day start inside them. */
+  seasonStartDate: string | null; seasonEndDate: string | null;
 }
 
 interface PracticeForm {
@@ -605,10 +606,19 @@ export default function SchedulePage() {
   // House league's time (Club Tier Stage 11b Part 3): the time line reads it; Tools, the line and `?time=1` (the club
   // schedule's "← House league's time" replays the open) open its window.
   const buildsSchedules = useBuildsSchedules();
-  // `door`: where Give house league time opens, decided by the read (owner 2026-11-27: no bounce through Schedules).
-  const [leagueTime, setLeagueTime] = useState<(LeagueTime & { door?: TimeAskDoor | null }) | null>(null);
+  // Stage 6: whoever runs the season, on the club's scheduler, adds time from House league's time's form — the window's
+  // foot door and Generate games' nothing-to-give door both open it (S6·9; owner 2026-11-30 for Generate's).
+  const canAddOwn = canManage && !!currentOrg && clubSchedulerOn(currentOrg.planId);
+  const [leagueTime, setLeagueTime] = useState<LeagueTime | null>(null);
   // The window mounts only once the season has loaded, so the server's render and the first client render agree.
   const [timeOpen, setTimeOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('time') === '1');
+  // Stage 6 (ruling 12): `?time=1&add=1` — the season Overview's "Give this season time" opens the window on its form.
+  // `add=1` means something only beside `time=1` (/review 2026-11-30): alone it never arms the next opening.
+  const [timeAdd, setTimeAdd] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const q = new URLSearchParams(window.location.search);
+    return q.get('time') === '1' && q.get('add') === '1';
+  });
   // Practice time (Part 4, frame h1): Tools › Practice time. Its "+ Give U12 more time" opens House league's time on that
   // piece (`timeOn`), and Practice time comes back when it closes (`backToPractice`).
   const [practiceTimeOpen, setPracticeTimeOpen] = useState(false);
@@ -620,7 +630,7 @@ export default function SchedulePage() {
     const res = await fetch(`/api/admin/house-league/seasons/${seasonId}/time${orgQuery}`, { cache: 'no-store' }).catch(() => null);
     // A failed re-read keeps the last good line rather than hiding it (/review).
     const data = res?.ok ? await res.json().catch(() => null) : null;
-    if (data) setLeagueTime(data as LeagueTime & { door?: TimeAskDoor | null });
+    if (data) setLeagueTime(data as LeagueTime);
   }, [seasonId, orgQuery]);
   useDeferredLoad(!!orgQuery, loadLeagueTime);
   // Tell the families (House League 9d-3, frames c1–c3): the step after a hand-out, and each division's amber count of
@@ -638,6 +648,7 @@ export default function SchedulePage() {
     if (params.get('time') !== '1') return;
     // Taken off the address before the window's own Back step stands on it, so a reload doesn't open it again.
     params.delete('time');
+    params.delete('add');
     const rest = params.toString();
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${rest ? `?${rest}` : ''}`);
   }, []);
@@ -651,6 +662,7 @@ export default function SchedulePage() {
     setSeason({
       id: s.id, name: s.name, sport: s.sport ?? null, status: s.status,
       twiceInADayAllowed: !!s.twiceInADayAllowed, homeAwayTolerance: s.homeAwayTolerance ?? 1,
+      seasonStartDate: s.seasonStartDate ?? null, seasonEndDate: s.seasonEndDate ?? null,
     });
     setDivisions(divs ?? []);
     // A notice's Open names the division the change is in (`?division=`); an unknown one falls back to the first.
@@ -1012,9 +1024,11 @@ export default function SchedulePage() {
     });
     setSaving(false);
     if (!res.ok) {
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      // A placing refusal (Stage 6: `outside_time`, `typed_place`) carries a code and is not a clash: only a codeless 409 is
+      // "already booked", as the edit path says it (/walk check 2026-11-30).
       showError(
-        res.status === 409 ? `That ${noun.toLowerCase()} is already booked` : 'Could not save practice',
+        res.status === 409 && !data?.code ? `That ${noun.toLowerCase()} is already booked` : 'Could not save practice',
         data.error ?? 'Unknown error',
       );
       return;
@@ -1117,9 +1131,14 @@ export default function SchedulePage() {
   // a window unmounted by that swap would stand and drop its Back step twice (/review 2026-10-27, ?time=1).
   const timeWindow = timeOpen && season ? (
     <HouseLeagueTimeWindow orgSlug={orgSlug} seasonId={seasonId} seasonName={season.name}
-      canDivide={canManage} canAsk={canAsk} schedulesHref={buildsSchedules ? giveTimeHref(orgSlug, leagueTime?.door) : null} openOn={timeOn ?? undefined}
+      seasonStart={season.seasonStartDate ?? null} seasonEnd={season.seasonEndDate ?? null}
+      canDivide={canManage} canAsk={canAsk} openOn={timeOn ?? undefined} openAdd={timeAdd}
+      // Stage 6: the door "Add your own time" (whoever runs the season, on the club's scheduler), named "Give house league
+      // time" for an owner or an admin (S6·9), which replaces the old door to Schedules.
+      canAddOwn={canAddOwn} givesTime={buildsSchedules}
       onClose={() => {
         setTimeOpen(false);
+        setTimeAdd(false);
         setTimeOn(null);
         if (backToPractice) { setBackToPractice(false); setPracticeTimeOpen(true); }
         if (backToGenerate) { setGenerate(backToGenerate); setBackToGenerate(null); }
@@ -1423,7 +1442,7 @@ export default function SchedulePage() {
           /* org-slug-ok: the window adds `orgQuery` (below) to every call it makes */
           api={`/api/admin/house-league/seasons/${seasonId}`}
           orgQuery={orgQuery}
-          schedulesHref={buildsSchedules ? giveTimeHref(orgSlug, leagueTime?.door) : null}
+          givesTime={buildsSchedules}
           canAsk={canAsk}
           practices={healthPractices}
           rules={healthRules}
@@ -1436,6 +1455,16 @@ export default function SchedulePage() {
             setTimeOn({ divisionId, kind: 'games' });
             setTimeOpen(true);
           }}
+          // Stage 6 (owner 2026-11-30): nothing to give opens the season's form (the door the window's foot has), and
+          // Generate comes back when House league's time closes.
+          onAddTime={canAddOwn ? (divisionId, choice) => {
+            setGenerate(null);
+            setBackToPractice(false);
+            setBackToGenerate({ divisionId, choice });
+            setTimeOn(null);
+            setTimeAdd(true);
+            setTimeOpen(true);
+          } : null}
           onSeePermit={setPermitOpen}
           onSaved={(said, permit, divisionId) => {
             setGenerate(null);

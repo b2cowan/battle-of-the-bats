@@ -34,12 +34,18 @@ interface LeagueCheckResult {
   /** The date OUTSIDE a permit the club holds at that venue (Club Tier Stage 10a, Ask 3), else null. */
   permit?: PermitOutside | null;
 }
-const readLeagueCheck = (json: unknown): LeagueCheckResult[] => {
-  const results = (json as { results?: unknown } | null)?.results;
-  return Array.isArray(results) ? results as LeagueCheckResult[] : [];
+/** The save's placing refusal, said before the press (Scheduling end to end Stage 6, ruling 10, S6·4): a league admin on
+ *  the club's ground off the division's time. Amber here; the save's own refusal is red. */
+interface LeaguePlacing { words: string; code: string }
+interface LeagueCheck { results: LeagueCheckResult[]; placing: LeaguePlacing | null }
+const readLeagueCheck = (json: unknown): LeagueCheck => {
+  const j = json as { results?: unknown; placing?: unknown } | null;
+  const placing = j?.placing && typeof (j.placing as LeaguePlacing).words === 'string' ? j.placing as LeaguePlacing : null;
+  return { results: Array.isArray(j?.results) ? j!.results as LeagueCheckResult[] : [], placing };
 };
-/** What Create compares with the line on screen: the cross-program findings, and a refusal. */
-const countLeagueCheck = (r: LeagueCheckResult[]) => r.reduce((n, x) => n + x.crossProgram.length + (x.refusal ? 1 : 0), 0);
+/** What Create compares with the line on screen: the cross-program findings, a refusal, and the placing answer. */
+const countLeagueCheck = (c: LeagueCheck) =>
+  c.results.reduce((n, x) => n + x.crossProgram.length + (x.refusal ? 1 : 0), 0) + (c.placing ? 1 : 0);
 
 /**
  * House league's window line (specimen 3, Asks 4–5): the league's own refusal in red under the field, before
@@ -68,14 +74,16 @@ export function useLeagueLine(opts: {
   teamId?: string | null;
   /** Opens the permit the quiet line is about (the game window's "See the permit"); absent = no door. */
   onSeePermit?: (permitId: string) => void;
+  /** The placing line's door to the division's open times (Stage 5's list; the game window's), with its words. */
+  openTimesDoor?: { label: string; onOpen: () => void } | null;
 }) {
-  const { checkPath, sport, where, venues, kind, occurrence, series, occurrences, excludeGameId, divisionId, excludePracticeIds, teamId, onSeePermit } = opts;
+  const { checkPath, sport, where, venues, kind, occurrence, series, occurrences, excludeGameId, divisionId, excludePracticeIds, teamId, onSeePermit, openTimesDoor } = opts;
   const ready = where.source === 'club' && !!where.orgVenueId && (
     series ? !!(series.startDate && series.endDate && series.startTime && series.endTime)
       : occurrences ? occurrences.length > 0 && occurrences.every(o => o.date && o.startTime)
         : !!(occurrence?.date && occurrence.startTime)
   );
-  const { result, checking, lineIsCurrent } = useClashCheck(
+  const { result: check, checking, lineIsCurrent } = useClashCheck(
     ready ? {
       path: checkPath,
       body: {
@@ -87,6 +95,8 @@ export function useLeagueLine(opts: {
     readLeagueCheck,
     countLeagueCheck,
   );
+  const result = check?.results ?? null;
+  const placing = check?.placing ?? null;
 
   const ctx = {
     sport, venueName: where.location, facilityName: where.orgVenueFacilityId ? where.fieldNumber : null,
@@ -111,10 +121,15 @@ export function useLeagueLine(opts: {
   const outside = permits.some(Boolean)
     ? (series || occurrences ? permitSeriesLine(permits, (result ?? []).map(r => r.date), sport, { nameTheDates: true }) : permitLine(permits[0], sport))
     : '';
+  // The placing answer (Stage 6): amber before the press, with Stage 5's door to the open times where the window has them.
+  // It never holds the ✓ (drawing tab 6, note 3): pressing anyway gets the save's refusal in red, and the open times open.
   return {
     refused: !!refusal,
-    line: refusal || cross || outside ? (
+    line: refusal || placing || cross || outside ? (
       <>
+        {placing && <WhereLine tone="warn" rest={placing.words}
+          door={openTimesDoor && placing.code === 'outside_time'
+            ? <button type="button" className={ck.link} onClick={openTimesDoor.onOpen}>{openTimesDoor.label}</button> : undefined} />}
         {refusal && <WhereLine tone="refuse" lead={refusal.lead} rest={refusal.rest} />}
         {cross && <WhereLine tone={cross.tone} lead={cross.lead} rest={cross.rest} />}
         {outside && <WhereLine tone="quiet" mark="clock" rest={outside}

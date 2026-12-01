@@ -14,9 +14,13 @@ import type { PermitOutside } from '@/lib/permit-words';
 import { generateOccurrences } from '@/lib/league-practice-series';
 import type { ClubBooking, ClashFinding } from '@/lib/venue-clash';
 import { maskProp } from '@/lib/field-parts';
-import { placeGame } from '@/lib/league-game-place';
+import { placeGame, placePractices, placingDivision, type PlacingCode } from '@/lib/league-game-place';
+import { houseLeagueAccess } from '@/lib/house-league-access';
 
 const MAX_OCCURRENCES = 60;
+
+/** The save's placing refusal, said before the press (Stage 6): amber under Where, red after it. */
+interface Placing { words: string; code: PlacingCode }
 
 /** House league's own refusal, as the window says it under the field (the words are `leagueRefusalLine`'s). */
 interface Refusal {
@@ -71,7 +75,14 @@ export const POST = withObservability(async (req: Request,
         endTime: typeof o.endTime === 'string' ? o.endTime : '',
       }));
   occurrences.splice(MAX_OCCURRENCES);
-  const blank = { results: occurrences.map(o => ({ date: o.date, refusal: null as Refusal | null, crossProgram: [] as ClashFinding[], permit: null as PermitOutside | null })) };
+  // ⚖ Where it may go, asked with the REAL answer (Scheduling end to end Stage 6, ruling 10, S6·4): a league admin reads the
+  // save's refusal in amber before the press. A failed read says nothing here; the save still asks. A typed place is never
+  // asked here (the window checks a library venue only); its refusal is the save's.
+  const placeAnywhere = houseLeagueAccess(ctx, ctx.org, season).placeAnywhere;
+  const blank = {
+    results: occurrences.map(o => ({ date: o.date, refusal: null as Refusal | null, crossProgram: [] as ClashFinding[], permit: null as PermitOutside | null })),
+    placing: null as Placing | null,
+  };
   if (!occurrences.length || !body.orgVenueId) return NextResponse.json(blank);
 
   const excludeGameIds = isUuid(body.excludeGameId) ? [body.excludeGameId] : [];
@@ -114,12 +125,26 @@ export const POST = withObservability(async (req: Request,
   // A game takes the side of the club time it lands on (the save's `placeGame`, owner 2026-11-27): ask about that side, so
   // the line never refuses side A when the save would put the game on a free side B.
   // The division is tied to THIS season first (the league scope rule, plan I01).
+  let placing: Placing | null = null;
   if (kind === 'game' && slots.length === 1 && slots[0].startsAt && await divisionInSeason(seasonId, body.divisionId)) {
-    const placed = await placeGame({
-      orgId: ctx.org.id, seasonId, divisionId: body.divisionId as string, divisionName: '', scheduledAt: slots[0].startsAt,
-      orgVenueId, orgVenueFacilityId, sectionMask: selection.value.sectionMask, gameId: excludeGameIds[0], placeAnywhere: true,
-    });
-    if (!('refusal' in placed)) { part = maskProp(placed.sectionMask); location = onPart(selection.value, placed.sectionMask).location; }
+    const placed = await placingDivision(body.divisionId as string).then(d => placeGame({
+      orgId: ctx.org.id, seasonId, divisionId: body.divisionId as string, divisionName: d.divisionName, scheduledAt: slots[0].startsAt,
+      orgVenueId, orgVenueFacilityId, sectionMask: selection.value.sectionMask, gameId: excludeGameIds[0], placeAnywhere,
+    })).catch(e => { console.error('[venue-check] the placing could not be read (the line says nothing):', e); return null; });
+    if (placed && 'refusal' in placed) placing = { words: placed.refusal, code: placed.code };
+    else if (placed) { part = maskProp(placed.sectionMask); location = onPart(selection.value, placed.sectionMask).location; }
+  }
+  if (kind === 'practice' && !placeAnywhere) {
+    const team = typeof body.teamId === 'string' && await teamsInSeason(seasonId, [body.teamId])
+      ? (await supabaseAdmin.from('league_teams').select('division_id').eq('id', body.teamId).maybeSingle()).data : null;
+    const divisionId = (typeof body.divisionId === 'string' && await divisionInSeason(seasonId, body.divisionId) ? body.divisionId : null)
+      ?? (team?.division_id as string | null | undefined) ?? null;
+    const placed = await placingDivision(divisionId).then(d => placePractices({
+      orgId: ctx.org.id, seasonId, ...d,
+      occurrences: slots.flatMap(s => (s.startsAt ? [{ startsAt: s.startsAt, endsAt: s.endsAt }] : [])),
+      orgVenueId, orgVenueFacilityId, location, placeAnywhere,
+    })).catch(e => { console.error('[venue-check] the placing could not be read (the line says nothing):', e); return null; });
+    if (placed) placing = { words: placed.refusal, code: placed.code };
   }
 
   // 1. House league's own rule — per occurrence, so a series' refusal is on the date it falls on.
@@ -162,5 +187,6 @@ export const POST = withObservability(async (req: Request,
       crossProgram: (proposed[i] && found.get(proposed[i]!.key)) || [],
       permit: (proposed[i] && outside.get(proposed[i]!.key)) || null,
     })),
+    placing,
   });
 }, { route: '/api/admin/house-league/seasons/[seasonId]/venue-check' });

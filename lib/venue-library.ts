@@ -32,6 +32,16 @@ export function canSaveVenueLibrary(role: OrgRole | string | null | undefined, c
 }
 
 /**
+ * ⚖ WHO CHANGES THE CLUB'S PERMITS (Scheduling end to end Stage 6, S6·5, owner 2026-11-30): the owner and admins only —
+ * add, change, renew, delete, the budget line and the file upload, on the server and in the Permits screens. A permit is
+ * what limits where a league admin places house league's games and practices (ruling 10), so the person it limits never
+ * changes it. Everyone else who reads the library reads the permits; the library's other savers keep adding venues.
+ */
+export function canChangePermits(role: OrgRole | string | null | undefined): boolean {
+  return role === 'owner' || role === 'admin';
+}
+
+/**
  * ⚖ WHO OPENS A PERMIT'S FILE (Board Ready W2 fix E, sweep 3 small finding): the file is the issuer's own copy and may state
  * the fee that the Venue library's screens hide from every seat without Accounting (owner 2026-10-11), so it opens for the
  * library's savers and the seats that hold the club's money — not for every reader of the library. The route checks it, and

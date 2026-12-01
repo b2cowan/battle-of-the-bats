@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
-import { familyRepTeamsRefusal, loadFamilyRoot, resolveScheduler, schedulerRefusal } from '@/lib/club-schedule-server';
+import { familyRepTeamsRefusal, loadFamilyRoot, resolveScheduler, schedulerRefusal, seasonOwnRefusal } from '@/lib/club-schedule-server';
 import { SCHEDULE_REFUSALS as R } from '@/lib/club-schedule-words';
 import { clubTradesView, familyScheduleIds, setScheduleTrades, sweepAndTell } from '@/lib/club-schedule-trade-coach';
 
@@ -26,9 +26,12 @@ import { clubTradesView, familyScheduleIds, setScheduleTrades, sweepAndTell } fr
 type Params = { params: Promise<{ scheduleId: string }> };
 
 /** The schedule the page is for (an added part's address reads the schedule it was added to), or a refusal. */
-async function familyOf(r: Exclude<Awaited<ReturnType<typeof resolveScheduler>>, { error: Response }>, asked: string): Promise<{ error: Response } | { ids: string[] }> {
+async function familyOf(r: Exclude<Awaited<ReturnType<typeof resolveScheduler>>, { error: Response }>, asked: string, write = false): Promise<{ error: Response } | { ids: string[] }> {
   const loaded = await loadFamilyRoot(r.ctx.org.id, asked);
   if (!loaded) return { error: schedulerRefusal(404, 'not_found', R.notFound) };
+  // S6·10: a house league season's own time changes only in House league's time.
+  const own = write ? await seasonOwnRefusal(r.ctx.org.id, loaded) : null;
+  if (own) return { error: own };
   const ids = await familyScheduleIds(r.ctx.org.id, loaded.row.id);
   const closed = await familyRepTeamsRefusal(r, loaded, ids.slice(1));
   return closed ? { error: closed } : { ids };
@@ -53,7 +56,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   const which = typeof body.gives === 'boolean' ? 'gives' as const : 'trades' as const;
   const on = which === 'gives' ? body.gives : body.on;
   if (typeof on !== 'boolean' || (which === 'gives' && body.on !== undefined)) return schedulerRefusal(400, 'bad_on', 'Turn trades on or off.');
-  const f = await familyOf(r, scheduleId);
+  const f = await familyOf(r, scheduleId, true);
   if ('error' in f) return f.error;
   const out = await setScheduleTrades({ orgId: r.ctx.org.id, ids: f.ids, actorUserId: r.ctx.user.id, on, which });
   if (!out.ok) return schedulerRefusal(out.code === 'not_found' ? 404 : 409, out.code, out.code === 'not_found' ? R.notFound : R.changed);

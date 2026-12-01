@@ -4,7 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { canMoveClubMoney } from '@/lib/member-access';
-import { canSaveVenueLibrary, canReadVenueLibrary } from '@/lib/venue-library';
+import { canChangePermits, canOpenPermitDocument, canSaveVenueLibrary, canReadVenueLibrary } from '@/lib/venue-library';
 import { addCalendarMonths, isCalendarDate, tournamentToday } from '@/lib/timezone';
 import { isUuid } from '@/lib/utils';
 import { fiscalYearOf, readFiscalYearParam } from '@/lib/club-fiscal-year';
@@ -88,8 +88,11 @@ export const GET = withObservability(async (req: Request) => {
   // (`canReadVenueLibrary`; a coaching login never). Staff, a scorekeeper and a registrar are refused every branch.
   if (!canReadVenueLibrary(ctx, ctx.org)) return forbidden();
   const orgId = ctx.org.id;
-  const canSave = canSaveVenueLibrary(ctx.role, ctx.capabilities);
+  // ⚖ S6·5: the window's pencil, Add permit, Renew and Delete are an owner's or an admin's; the file opens for the library's
+  // savers and the money seats, as before (a league admin reads permits, file included).
+  const canSave = canChangePermits(ctx.role);
   const canMoney = canMoveClubMoney(ctx, ctx.org);
+  const canOpenFile = canOpenPermitDocument(canSaveVenueLibrary(ctx.role, ctx.capabilities), canMoney);
   const today = tournamentToday();
   /** The reader's team-group limit (the scoped read above carries none): asked only for a role it can narrow; null = the
    *  member read failed. */
@@ -159,7 +162,7 @@ export const GET = withObservability(async (req: Request) => {
         const scoped = await limitedCtx();
         return !scoped || await permitFileOutsideGroups(scoped, orgId, teamId);
       };
-      const read = isUuid(id) ? await readPermitWindow(orgId, id, { setting, canSave, canMoney, fileOutsideGroups }) : null;
+      const read = isUuid(id) ? await readPermitWindow(orgId, id, { setting, canSave, canMoney, canOpenFile, fileOutsideGroups }) : null;
       if (!read) return refusal(404, 'permit_not_found', W.permitGone);
       // "Hand out this time in a schedule" is a door only where something can take the time (Scheduling end to end Stage 1,
       // W7): asked of those who build schedules alone, by the Schedules list's own test, and its failure draws the door as
@@ -188,7 +191,9 @@ export const POST = withObservability(async (req: Request) => {
   const ctx = await getAuthContextWithRole({ orgSlug: params.get('orgSlug') ?? undefined, requireOrgSlug: true });
   if (!ctx) return unauthorized();
   if (!hasOrgVenueLibrary(ctx.org.planId)) return refusal(403, 'plan_lacks_permits', W.planLocked);
-  if (!canSaveVenueLibrary(ctx.role, ctx.capabilities)) {
+  // ⚖ S6·5 (owner 2026-11-30): only an owner or an admin changes a permit — every action here, the read-only count included
+  // (it serves the permit form, which only they open).
+  if (!canChangePermits(ctx.role)) {
     return refusal(403, 'no_venue_permission', 'Your role can’t change the club’s permits. Ask your club’s owner or an admin.');
   }
   const orgId = ctx.org.id;

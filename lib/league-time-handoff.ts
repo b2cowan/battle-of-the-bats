@@ -102,8 +102,6 @@ export const TIME_HANDOFF_WORDS = {
     failed: 'The ask didn’t go. Try again.',
     asked: (askedAt: string) => `Asked ${formatStoredDate(askedAt, { withYear: false })}.`,
     seen: 'The owner and admins see it on their Overview.',
-    /** [marketing] The ask found time already given (since the page loaded): never "Try again". */
-    given: 'The club has given this season time. Reload to see it.',
   },
   /** The owner's and the admins' This morning card (drawing tab 3, note 3). */
   card: {
@@ -138,23 +136,8 @@ export function timeAskDoor(p: { permitIds: readonly string[]; schedules: number
   return { kind: 'new', permitId: null };
 }
 
-/**
- * "Give house league time" (Scheduling end to end Stage 1, ruling S1·3): every door that gives house league time opens this
- * one address. `league=1` opens New schedule with House league ticked and the rep teams not; the Schedules page then picks
- * the permit by `timeAskDoor`'s own rule (one permit and no schedule: that permit; no permit: Permits; otherwise none).
- */
-export function giveHouseLeagueTimeHref(orgSlug: string): string {
-  return `/${orgSlug}/admin/schedules?new=1&league=1`;
-}
-
-/**
- * A "Give house league time" door, decided BEFORE the click (owner 2026-11-27: the door used to open Schedules and bounce to
- * Permits a second or two later). The season's reads carry the club's door (`readTimeAskDoor`); a door whose read failed or
- * hasn't landed falls back to the one address, where the Schedules page picks by the same rule.
- */
-export function giveTimeHref(orgSlug: string, door: TimeAskDoor | null | undefined): string {
-  return door ? timeAskHref(`/${orgSlug}/admin`, door) : giveHouseLeagueTimeHref(orgSlug);
-}
+// Stage 6 (S6·9): `giveHouseLeagueTimeHref` and `giveTimeHref` are gone. Every house-league door that gives time now opens
+// the season's own form in House league's time; New schedule's own `?new=1&league=1` is the Schedules page's (`timeAskHref`).
 
 /** `?for=league` on Permits: the visitor came to give house league time and the club has no permit. */
 export const PERMITS_FOR_LEAGUE = 'for=league';

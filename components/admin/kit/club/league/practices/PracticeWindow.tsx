@@ -36,7 +36,10 @@ export default function PracticeWindow({ practice, teamName, divisionName, teamP
   onChangePracticeTime: () => void;
 }) {
   const [asking, setAsking] = useState<'one' | 'rest' | null>(null);
-  const fromClub = !!practice.clubScheduleSlotId;
+  // The season's OWN time is the season's to change (Scheduling end to end Stage 6, S6·3): its practice reads From and is
+  // changed like one placed by hand. Only the CLUB's time is locked.
+  const fromClub = !!practice.clubScheduleSlotId && !practice.ownTime;
+  const fromOwn = !!practice.clubScheduleSlotId && !!practice.ownTime;
   const live = practice.status !== 'cancelled';
   const series = !!practice.recurrenceGroupId;
   const editable = canRun && live && !fromClub;
@@ -81,6 +84,7 @@ export default function PracticeWindow({ practice, teamName, divisionName, teamP
         {practice.location && fact(W.where, practice.location)}
         {repeats && fact(W.repeats, repeats)}
         {fromClub && fact(W.from, W.fromValue(practice.fromSchedule))}
+        {fromOwn && fact(W.from, W.fromOwnValue(practice.fromSchedule))}
         {!fromClub && practice.notes && fact(W.notes, practice.notes)}
       </dl>
       {fromClub && <p className={ck.hint}>{W.onlyTheClub}</p>}

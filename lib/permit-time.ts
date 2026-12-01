@@ -280,6 +280,34 @@ export function permitAnswer(b: BookingPlace, permits: readonly PermitTime[], ve
   };
 }
 
+/**
+ * ⚖ WHOSE PLACE IS IT? (Scheduling end to end Stage 6, S6·1, owner 2026-11-30.) Ruling 10's "a permitted place", for house
+ * league's own time and a league admin's game or practice by hand: a VENUE is the club's on every date a permit there runs,
+ * whatever the weekday, hour or facility, dates off included. A place the club never permitted is free, and so is a date
+ * after its permits there ended or before a later one starts. Time that touches a permitted date is refused WHOLE, naming
+ * the permit, never trimmed — so the answer is one permit, not a list of dates. Unlike `permitAnswer` this never says
+ * "inside": a league admin on the club's ground takes only the time the club gave (the division's game or practice time),
+ * which is asked elsewhere.
+ * Returns the permit that holds the venue on the earliest date it touches (ties: the one that runs longest, then its id),
+ * or null when the place is free on every date.
+ */
+export function permitHoldingPlace<P extends Pick<PermitTime, 'id' | 'startsOn' | 'endsOn' | 'blocks'>>(
+  venueId: string | null | undefined,
+  days: readonly string[],
+  permits: readonly P[],
+): P | null {
+  if (!venueId || !days.length) return null;
+  const here = permits.filter(p => p.blocks.some(b => b.venueId === venueId));
+  if (!here.length) return null;
+  for (const day of [...new Set(days)].sort()) {
+    const running = here.filter(p => p.startsOn <= day && day <= p.endsOn);
+    if (running.length) {
+      return running.sort((a, b) => b.endsOn.localeCompare(a.endsOn) || a.id.localeCompare(b.id))[0];
+    }
+  }
+  return null;
+}
+
 // ── 2. What a permit holds, and what an hour of each field costs (Ask 21) ─────────────────────────────
 
 export interface BlockHeld {

@@ -766,6 +766,8 @@ export const PRACTICE_WINDOW_WORDS = {
   notes: 'Notes',
   /** "Maple Grove · summer 2027 · the club's schedule"; a slot the club has since removed names no schedule. */
   fromValue: (schedule: string | null | undefined) => (schedule ? `${schedule} ${SCHEDULE_COACH_WORDS.sourceTail}` : 'The club’s schedule'),
+  /** The season's own time (Scheduling end to end Stage 6): "Riverdale Park · Fall 2026 · your own time", never the club's. */
+  fromOwnValue: (schedule: string | null | undefined) => (schedule ? `${schedule} · your own time` : 'Your own time'),
   /** The Practices view's card. */
   fromCard: (schedule: string | null | undefined) => (schedule ? `From ${schedule}` : 'From the club’s schedule'),
   onlyTheClub: SCHEDULE_WORDS.onlyTheClub,

@@ -7,7 +7,7 @@ import type { FacilityType } from '@/lib/types';
 import { canSaveVenueLibrary, canReadVenueLibrary, duplicateFacilityName, splitLockedRefusal, VENUE_LIBRARY_WORDS } from '@/lib/venue-library';
 import {
   addLibraryVenue, carryWordsForward, facilitiesBooked, facilitiesWithPartsBooked, facilityHolds, libraryFacilityKind, libraryText,
-  readVenueUsage, venueHold, venueIsBooked,
+  readVenueUsage, venueHold, venueIsBooked, venueNameRefusal, isVenueNameTaken, VENUE_NAME_WORDS,
 } from '@/lib/venue-library-server';
 import { sectionsOf, type FieldSections } from '@/lib/field-parts';
 import { readVenuePermits } from '@/lib/permit-server';
@@ -199,6 +199,11 @@ export const POST = withObservability(async (req: Request) => {
     if (action === 'update-venue') {
       const name = text(data?.name);
       if (!name) return venueRefusal(400, 'name_required', VENUE_LIBRARY_WORDS.nameHeld);
+      // ⚖ One venue per name (S6·5): a rename onto another venue's name is refused, before anything is written.
+      if (name.trim().toLowerCase() !== String(existing.name).trim().toLowerCase()) {
+        const taken = await venueNameRefusal(orgId, name, id);
+        if (taken) return venueRefusal(409, 'venue_name_taken', taken);
+      }
       const address = text(data?.address);
       const notes = text(data?.notes);
       // Absent from an older page's save = keep what is stored (never cleared by a save that didn't send it).
@@ -313,6 +318,7 @@ export const POST = withObservability(async (req: Request) => {
       const { error: uErr } = await supabaseAdmin.from('org_venues')
         .update({ name, address, notes, ...(bookingsEmail !== undefined ? { bookings_email: bookingsEmail } : {}), updated_at: new Date().toISOString() })
         .eq('id', id).eq('org_id', orgId);
+      if (isVenueNameTaken(uErr)) return venueRefusal(409, 'venue_name_taken', VENUE_NAME_WORDS.taken(name));
       if (uErr) throw uErr;
       const [venue] = await withPartsBooked(await readVenues(orgId, { withArchived: true, venueId: id }));
       return NextResponse.json({ success: true, venue, created, carried });

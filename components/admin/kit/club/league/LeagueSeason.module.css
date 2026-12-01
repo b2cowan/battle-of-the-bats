@@ -220,4 +220,3 @@ select.fitSelect { width: auto; max-width: 100%; align-self: flex-start; }
 .stepMark:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
 /* The chip stays small; its tap area grows to the house floor. */
 .stepMark::after { content: ''; position: absolute; inset: -0.6rem -0.25rem; }
-.timeNote { margin: 0 0 1rem; font-size: var(--type-support); color: var(--text-secondary); }

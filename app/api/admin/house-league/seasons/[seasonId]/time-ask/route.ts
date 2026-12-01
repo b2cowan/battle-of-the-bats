@@ -22,6 +22,6 @@ export const POST = withObservability(async (req: NextRequest, { params }: { par
   const refused = houseLeagueRefusal(ctx, 'askForTime', season);
   if (refused) return refused;
   const r = await askForTime({ orgId: ctx.org.id, orgSlug: ctx.org.slug, actorId: ctx.user.id, season });
-  if (!r.ok) return NextResponse.json({ error: r.code === 'given' ? 'The club has given this season time already.' : 'This season asked less than a week ago.', code: r.code, askedAt: r.askedAt ?? null }, { status: r.status });
+  if (!r.ok) return NextResponse.json({ error: 'This season asked less than a week ago.', code: r.code, askedAt: r.askedAt ?? null }, { status: r.status });
   return NextResponse.json({ askedAt: r.askedAt });
 }, { route: '/api/admin/house-league/seasons/[seasonId]/time-ask' });

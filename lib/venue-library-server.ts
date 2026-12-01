@@ -40,6 +40,31 @@ export type LibraryVenueDraft = {
 };
 
 /**
+ * ⚖ ONE VENUE PER NAME (Scheduling end to end Stage 6, S6·5, owner 2026-11-30; mig 575's `org_venues_name_once` is the floor):
+ * the Venue library refuses a second venue with the same name — trimmed, any case, archived venues included (bring that one
+ * back instead) — on add and on rename. Two venues of one name made a permit test and a picker ambiguous.
+ * Returns the refusal's words, or null when the name is free. `exceptId` = the venue being renamed.
+ */
+export async function venueNameRefusal(orgId: string, name: string, exceptId?: string | null): Promise<string | null> {
+  const { data, error } = await supabaseAdmin.from('org_venues').select('id, name, is_active').eq('org_id', orgId);
+  if (error) throw error;
+  const key = name.trim().toLowerCase();
+  const twin = (data ?? []).find(v => v.id !== exceptId && String(v.name).trim().toLowerCase() === key);
+  if (!twin) return null;
+  return twin.is_active ? VENUE_NAME_WORDS.taken(String(twin.name)) : VENUE_NAME_WORDS.takenArchived(String(twin.name));
+}
+
+/** The words of the same-name refusal (settled by /marketing, owner 2026-11-30). */
+export const VENUE_NAME_WORDS = {
+  taken: (name: string) => `There’s already a venue called “${name}”. Give this one another name.`,
+  takenArchived: (name: string) => `“${name}” is already in the Venue library, archived. Bring it back instead of adding it again.`,
+};
+
+/** The database's floor said in the same words (a second add raced past the check). */
+export const isVenueNameTaken = (e: { code?: string; message?: string } | null | undefined) =>
+  e?.code === '23505' && /org_venues_name_once/.test(e.message ?? '');
+
+/**
  * ADD VENUE — the ONE add (Club Tier Stage 6b's "the four things every add a venue asks": Name, Address, its facilities,
  * Notes). The Venue library's route (behind its save rule) and the Events place's "＋ Add a venue" (Board Ready Stage 5 Part 1
  * ask 10, behind `opensEvents`: anyone who opens Events may add a venue this way) both call it, so a venue added from either
@@ -58,9 +83,12 @@ export async function addLibraryVenue(orgId: string, data: LibraryVenueDraft | n
   const bookingsEmail = libraryText(data?.bookingsEmail);
   const emailProblem = bookingsEmailProblem(bookingsEmail);
   if (emailProblem) return { ok: false, status: 400, code: 'bookings_email', error: emailProblem };
+  const taken = await venueNameRefusal(orgId, name);
+  if (taken) return { ok: false, status: 409, code: 'venue_name_taken', error: taken };
   const { data: venue, error } = await supabaseAdmin.from('org_venues').insert({
     org_id: orgId, name, address: libraryText(data?.address), notes: libraryText(data?.notes), bookings_email: bookingsEmail, is_active: true,
   }).select('id, name, address').single();
+  if (isVenueNameTaken(error)) return { ok: false, status: 409, code: 'venue_name_taken', error: VENUE_NAME_WORDS.taken(name) };
   if (error) throw error;
   if (facilities.length) {
     const { error: fErr } = await supabaseAdmin.from('org_venue_facilities').insert(facilities.map((f, i) => ({

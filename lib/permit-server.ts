@@ -142,6 +142,8 @@ export interface PermitView {
 
 export interface PermitWindowRead {
   canSave: boolean; canMoney: boolean; permit: PermitView;
+  /** Opens the file (S6·5: a league admin reads it, though only an owner or an admin changes the permit). */
+  canOpenFile: boolean;
   /** For a reader who builds schedules: the club has no rep team season running and no house-league season running, so
    *  "Hand out this time in a schedule" has nothing to hand to (the Schedules list's own test). Absent otherwise. */
   nothingToSchedule?: boolean;
@@ -289,6 +291,9 @@ export async function schedulesHandingOut(orgId: string, permitId: string): Prom
 
 export async function readPermitWindow(orgId: string, permitId: string, opts: {
   setting: FiscalSetting; canSave: boolean; canMoney: boolean;
+  /** Opens the permit's file (`canOpenPermitDocument` of the library's save rule and the money seats): a league admin reads the
+   *  file though only an owner or an admin changes a permit (S6·5). */
+  canOpenFile: boolean;
   /** A member limited to some team groups, reading a permit held for a team outside them (leftover call 2): the file stays shut. */
   fileOutsideGroups?: (heldForTeamId: string | null) => Promise<boolean>;
 }): Promise<PermitWindowRead | null> {
@@ -368,7 +373,7 @@ export async function readPermitWindow(orgId: string, permitId: string, opts: {
     // (or a size) can give the fee away. Every role that reads the library can open it, so what shuts it today is a team-group
     // limit (leftover call 2, owner 2026-11-19): a permit held for a team outside the reader's groups.
     document: !p.document ? null
-      : canOpenPermitDocument(opts.canSave, opts.canMoney) && !fileShut
+      : opts.canOpenFile && !fileShut
         ? { name: p.document.name, size: p.document.size, addedAt: p.document.addedAt, type: p.document.type }
         : { name: null, size: null, addedAt: p.document.addedAt, type: null },
     year: { key: year.key, name: year.name, locked: year.locked },
@@ -387,7 +392,7 @@ export async function readPermitWindow(orgId: string, permitId: string, opts: {
     view.budgetLine = line ? { id: line.id, name: line.description, yearKey: line.org_fiscal_years.first_day, yearName: line.org_fiscal_years.name } : null;
     view.prices = { fullHour: prices.fullHour, allFull: prices.allFull, fullFieldHours: prices.fullFieldHours };
   }
-  return { canSave: opts.canSave, canMoney: opts.canMoney, permit: view };
+  return { canSave: opts.canSave, canMoney: opts.canMoney, canOpenFile: opts.canOpenFile, permit: view };
 }
 
 // ── Each venue's Permits section (specimen 1's venue window) ───────────────────────────────────────────

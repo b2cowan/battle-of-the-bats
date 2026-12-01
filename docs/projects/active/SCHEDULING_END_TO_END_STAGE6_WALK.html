@@ -1,0 +1,206 @@
+<title>Scheduling Stage 6 Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The Stage 1 and 2 walks’ sheet, reused. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+</style>
+
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · §604 · Scheduling end to end · Stage 6 · 2026-11-30</span>
+    <h1>A league adds its own time at a school field; a permitted place stays the club’s</h1>
+    <p class="lede">Nine short walks, 50 steps. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Then copy your answers into the chat.</p>
+  </header>
+
+  <div class="bar"><span class="n" id="count">0 of 50</span><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" class="muted"></span></div>
+
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data), club <b>UAT Rep Club</b>. Restart the dev server once if it was started before today’s Stage 6 build.</li>
+      <li><b>Password for all logins:</b> <code>UATPassword2026!</code></li>
+      <li><b>The league admin</b> (walks A to F, and I): <code>uat-club-league-admin@uat-rep-club.local</code>. Runs the season, but only the owner or an admin gives the club’s time.</li>
+      <li><b>The owner</b> (walks G and H): <code>uat-club-owner@uat-rep-club.local</code>.</li>
+      <li><b>Set the data first.</b> In a terminal in the project folder run <code>node --env-file=.env.local .probe/own-time-walk/setup.mjs</code>. It must print <b>Ready</b> and the season’s address. It clears what an earlier walk left, so it can be run again. It makes: the season <b>Generate walk league 2027</b> (Jul 5 to Aug 29, 2027) <b>running</b>; a rep practice (15U AAA) at <b>Westfield School</b>, Sat Aug 28, 10:00 to 11:00 a.m.; three Tuesday slots of the club’s schedule at Generate Walk Park, Diamond 2 (Jul 13 at 6:00 and 7:30 p.m., Jul 20 at 6:00 p.m.) given to U8’s practice time, with an Ants practice on Jul 20. <b>Westfield School</b> has no permit; <b>Generate Walk Park</b> is on the club’s permit Jul 5 to Aug 29.</li>
+      <li><b>Stop check:</b> if the season’s address printed by the setup is not <code>2c810459-49ef-42a3-a771-5d1b33a82322</code>, use the printed one in every address below.</li>
+      <li><b>Games and practices you add</b> carry the note <b>s6walk</b>, so the setup can clear them. <b>Do the walks in order:</b> each starts where the one before left the season. Walk A makes the own time that C, G and H use; H takes it away.</li>
+      <li><b>After the walk:</b> run <code>node --env-file=.env.local .probe/own-time-walk/setup.mjs --teardown</code>.</li>
+      <li><b>Not in this walk:</b> a practice on the season’s own time (it needs Practice time’s hand-out; the pencil and Cancel on it); the message when ending own time fails at Complete; a permit added later over own time; Ask for time a second time inside a week; the registrar’s plain-text place name; another season never seeing this own time; “＋ Add a venue” from inside the form; and the Schedules page’s New schedule never offering own time as a copy. Unit tests hold these.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · Add your own time at the school field, as a league admin <span class="cnt">8 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">Sign in as <b>the league admin</b> and open <code>/uat-rep-club/admin/house-league/seasons/2c810459-49ef-42a3-a771-5d1b33a82322/schedule</code>.</span><span class="see">the Schedule page, with a quiet line under its title that ends in the link <b>House league’s time →</b>.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Press <b>House league’s time →</b>.</span><span class="see">a window <b>House league’s time</b> over the small heading <b>Generate walk league 2027</b>; a section that starts <b>Given by the club in Generate walk · house league</b>; no section called <b>Your own time at</b>. At the foot <b>The club’s time changes in the club’s schedule. Your own time changes here.</b> and <b>Done</b>. The last thing in the body is the link <b>Add your own time</b>.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Press <b>Add your own time</b>.</span><span class="see">a window titled <b>Add your own time</b> with <b>← House league’s time</b> above it and the line <b>For a place the club holds no permit for, such as a school field you book yourselves.</b> The boxes are Venue, Facilities (it reads <b>Choose a venue first</b>), Days, From, Until, Each slot (<b>60 minutes</b>), First day (Jul 5, 2027) and Last day (Aug 29, 2027). The foot has <b>Cancel</b> and a grey <b>Add slots</b>.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Fill the form: Venue <b>Westfield School</b>, Days <b>Sat</b>, From <b>9:00 a.m.</b>, Until <b>12:00 p.m.</b>.</span><span class="see">Facilities reads <b>The whole venue</b> and the foot says <b>Checked against every booking at Westfield School.</b></span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Wait one second after the last box, then read the lines under the boxes.</span><span class="see">an amber box: <b>23 of the 24 slots are free.</b> and under it <b>1 is left out because another booking has it:</b> with one line, <b>Aug 28, 2027, 10:00 a.m.: 15U AAA practice</b>. Under the box <b>23 slots over 8 days.</b> then <b>They join house league’s time as Not given yet.</b> The button reads <b>Add 23 slots</b>.</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Change <b>Last day</b> to <b>Sep 5, 2027</b>.</span><span class="see">the amber box and the count go. In the foot, beside <b>Cancel</b>, a red line: <b>Pick days inside the season, Jul 5, 2027 to Aug 29, 2027.</b> The button is grey again and reads <b>Add slots</b>.</span></div>
+    <div class="step" data-id="A7"><input type="checkbox" aria-label="A7 done"><span class="id">A7</span><span class="do">Change <b>Last day</b> to <b>Aug 21, 2027</b>.</span><span class="see">the red line goes. <b>21 slots: 3 each Saturday, 7 Saturdays.</b> then <b>They join house league’s time as Not given yet.</b> No amber box. The button reads <b>Add 21 slots</b>.</span></div>
+    <div class="step" data-id="A8"><input type="checkbox" aria-label="A8 done"><span class="id">A8</span><span class="do">Press <b>Add 21 slots</b>.</span><span class="see">you are back in House league’s time, with a new section <b>Your own time at Westfield School · Jul 5 – Aug 21, 2027</b> (the place’s name is a button). Under it the stretch <b>Sat · 9:00 a.m.–12:00 p.m. · Westfield School</b> and one row, <b>Not given yet</b>, <b>3 hours a week</b>, with <b>Give it to</b>.</span></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · A place the club holds a permit for is the club’s <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Press <b>Add your own time</b>.</span><span class="see">the same form, empty again: First day Jul 5, 2027, Last day Aug 29, 2027.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Fill the form: Venue <b>Generate Walk Park</b>, Days <b>Mon</b>, From <b>6:00 p.m.</b>, Until <b>7:30 p.m.</b>.</span><span class="see">an amber box: <b>Generate Walk Park is on the club’s Generate walk · house league time permit until Aug 29, 2027.</b> and under it <b>Time there comes from the club. Ask for it, and an owner or an admin is told.</b> with a button <b>Ask for time</b>. No count line. The foot has only <b>Cancel</b>: there is no Add button.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Press <b>Ask for time</b>.</span><span class="see">the button is replaced by <b>Asked</b> and today’s date, then <b>The owner and admins see it on their Overview.</b> Asking works although this season already has time.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Press <b>Cancel</b>.</span><span class="see">House league’s time again, with the <b>Your own time at Westfield School</b> section still there.</span></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · Change time that has a game on it, then ask about removing it <span class="cnt">9 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">On the Westfield row (<b>Not given yet</b>) press <b>Give it to</b>, then pick <b>U10 games</b>.</span><span class="see">the row now reads <b>U10 games</b>, <b>3 hours a week</b>, with a › in place of Give it to.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Press <b>Done</b>. On the Schedule page pick Division <b>U10</b>, press <b>Add Event › Game</b> and fill: Home <b>Bears</b>, Away <b>Lynx</b>, Date <b>Jul 17, 2027</b>, Time <b>11:00 a.m.</b>, End time <b>12:00 p.m.</b>, Venue <b>Westfield School</b>, Notes <b>s6walk</b>.</span><span class="see"><b>Add game</b>, with no line under Venue (the school has no permit) and the Field box greyed (the school has no facilities).</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Press <b>Create game</b>.</span><span class="see">the window closes and <b>Bears vs Lynx</b> is on the list for Sat, Jul 17. Nothing is refused: the game sits on U10’s own game time.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Press <b>House league’s time →</b>, then press <b>Westfield School</b> in the line <b>Your own time at Westfield School</b>.</span><span class="see">a window titled <b>Westfield School</b>, with <b>Your own time · 21 slots</b> under the title and the form filled in (Sat, 9:00 a.m. to 12:00 p.m., Jul 5 to Aug 21, 2027), <b>21 slots: 3 each Saturday, 7 Saturdays.</b>, a red link <b>Remove this time</b>, and in the foot <b>Nothing is saved yet.</b> with <b>Cancel</b> and a grey <b>Save</b>.</span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Change <b>Until</b> to <b>11:00 a.m.</b>.</span><span class="see"><b>14 slots: 2 each Saturday, 7 Saturdays.</b> then <b>7 slots come off. If games or practices are on them, Save asks first.</b> The foot says <b>1 change</b> and Save is lime.</span></div>
+    <div class="step" data-id="C6"><input type="checkbox" aria-label="C6 done"><span class="id">C6</span><span class="do">Press <b>Save</b>.</span><span class="see">a question <b>Take 7 slots off?</b> with <b>7 slots at Westfield School leave house league’s time.</b> and a boxed line <b>U10 has 1 game on it. It stays where it is, but the time leaves U10’s game time.</b> Buttons <b>Cancel</b> and a red <b>Save</b>.</span></div>
+    <div class="step" data-id="C7"><input type="checkbox" aria-label="C7 done"><span class="id">C7</span><span class="do">Press the red <b>Save</b>.</span><span class="see">back in House league’s time. The own time now reads <b>Sat · 9:00–11:00 a.m. · Westfield School</b>, row <b>U10 games</b>, <b>2 hours a week</b>.</span></div>
+    <div class="step" data-id="C8"><input type="checkbox" aria-label="C8 done"><span class="id">C8</span><span class="do">Press <b>Westfield School</b> again, then press <b>Remove this time</b>.</span><span class="see">a question <b>Remove the time at Westfield School?</b> with <b>Nothing is on it yet. Its 14 slots leave house league’s time.</b> (the game is no longer on this time). Buttons <b>Cancel</b> and a red <b>Remove</b>.</span></div>
+    <div class="step" data-id="C9"><input type="checkbox" aria-label="C9 done"><span class="id">C9</span><span class="do">Press <b>Cancel</b> in the question, then <b>Cancel</b> in the form.</span><span class="see">House league’s time, with the own time still there.</span></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · Placing a game or a practice by hand <span class="cnt">10 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Press <b>Done</b>. With Division <b>U10</b>, press <b>Add Event › Game</b>, fill: Home <b>Bears</b>, Away <b>Wolves</b>, Date <b>Jul 24, 2027</b>, Time <b>1:00 p.m.</b>, End time <b>2:00 p.m.</b>, Venue <b>Westfield School</b>, Notes <b>s6walk</b>, and press <b>Create game</b>.</span><span class="see">no line under Venue and no refusal: a league admin may place a game at a school field off game time. <b>Bears vs Wolves</b> is on Sat, Jul 24, and <b>Bears vs Lynx</b> is still on Sat, Jul 17.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Press <b>Add Event › Game</b> and fill: Home <b>Elks</b>, Away <b>Lynx</b>, Date <b>Jul 27, 2027</b>, Time <b>6:00 p.m.</b>, End time <b>7:30 p.m.</b>, Venue <b>Generate Walk Park</b>, Field <b>Diamond 1</b>, Notes <b>s6walk</b>.</span><span class="see">under Where an amber line <b>Generate Walk Park is on the club’s Generate walk · house league time permit. Pick one of U10’s open times there, or ask the club for more time.</b> with the link <b>See U10’s open times</b>. Create game stays lime.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Press <b>Create game</b>.</span><span class="see">the same sentence in red at the top of the form, and the list <b>Open times for U10</b> opens by itself under Where. No game is saved.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Press <b>✕</b>, then <b>Discard</b>.</span><span class="see">the window closes.</span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Press <b>Add Event › Game</b>, fill the same game (Elks, Lynx, Jul 27, 2027, 6:00 p.m. to 7:30 p.m., Notes <b>s6walk</b>), type <b>the back field</b> in Venue without picking from the list, and press <b>Create game</b>.</span><span class="see">in red: <b>Pick the place from the venue list. If it isn’t there yet, add it to the Venue library first.</b> The open times list does not open.</span></div>
+    <div class="step" data-id="D6"><input type="checkbox" aria-label="D6 done"><span class="id">D6</span><span class="do">Press <b>✕</b>, then <b>Discard</b>.</span><span class="see">the window closes.</span></div>
+    <div class="step" data-id="D7"><input type="checkbox" aria-label="D7 done"><span class="id">D7</span><span class="do">Pick Division <b>U8</b>, press <b>Add Event › Practice</b> and fill: Team <b>Bees</b>, Single, Date <b>Jul 13, 2027</b>, Start time <b>6:00 p.m.</b>, End time <b>9:15 p.m.</b>, Venue <b>Generate Walk Park</b>, Diamond 2, Notes <b>s6walk</b>.</span><span class="see">under Venue an amber line <b>Generate Walk Park is on the club’s Generate walk · house league time permit. Put a practice there on U8’s practice time, or ask the club for more time.</b> U8’s practice time that Tuesday is Diamond 2, 6:00 to 7:30 p.m. and 7:30 to 9:00 p.m.</span></div>
+    <div class="step" data-id="D8"><input type="checkbox" aria-label="D8 done"><span class="id">D8</span><span class="do">Press <b>Create practice</b>.</span><span class="see">a message window with the same sentence. Nothing is saved.</span></div>
+    <div class="step" data-id="D9"><input type="checkbox" aria-label="D9 done"><span class="id">D9</span><span class="do">Close the message and change <b>End time</b> to <b>9:00 p.m.</b>.</span><span class="see">the amber line goes: two back-to-back practice slots on one field hold one practice.</span></div>
+    <div class="step" data-id="D10"><input type="checkbox" aria-label="D10 done"><span class="id">D10</span><span class="do">Press <b>Create practice</b>.</span><span class="see"><b>Practices created</b> and <b>1 practice added successfully.</b> The Bees practice is on Tue, Jul 13, 6:00 to 9:00 p.m.</span></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · A practice on the club’s time stays the club’s <span class="cnt">1 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">With Division <b>U8</b> still picked, find <b>Ants practice</b> on Tue, Jul 20 in the list and press it.</span><span class="see">a window <b>Practice · Ants</b> under <b>U8 · a practice</b>: When <b>Tue, Jul 20 · 6:00–7:30 p.m.</b>, Where <b>Generate Walk Park, Diamond 2</b>, From <b>Generate walk · house league · the club’s schedule</b>. Under the facts <b>Only the club can move or remove this practice.</b> and a door <b>Change U8’s practice time</b>. No pencil and no <b>Cancel this practice</b>.</span></div>
+  </section>
+
+  <section class="card" data-walk="F">
+    <h2>F · Permits and venues, read as a league admin <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">Open <code>/uat-rep-club/admin/permits</code>.</span><span class="see">the page <b>Permits</b> with the club’s permits in a table, and no <b>Add permit</b> button.</span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Press the row <b>Generate walk · house league time</b> whose Where reads Generate Walk Park (an older row of the same name has no place: skip it).</span><span class="see">the permit’s window reads, with no pencil, no <b>Renew for next year</b> and no <b>Delete this permit</b>.</span></div>
+    <div class="step" data-id="F3"><input type="checkbox" aria-label="F3 done"><span class="id">F3</span><span class="do">Open <code>/uat-rep-club/admin/org/venues</code>, press <b>Add venue</b>, type <b>Westfield School</b> in Name, press <b>Add venue</b> in the window, then press <b>Cancel</b>.</span><span class="see">the window stays open with a red line <b>There’s already a venue called “Westfield School”. Give this one another name.</b></span></div>
+  </section>
+
+  <section class="card" data-walk="G">
+    <h2>G · The owner gives time, and sees the season’s own time <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="G1"><input type="checkbox" aria-label="G1 done"><span class="id">G1</span><span class="do">Sign out, sign in as <b>the owner</b>, open <code>/uat-rep-club/admin/house-league/seasons/2c810459-49ef-42a3-a771-5d1b33a82322/schedule</code> and press <b>House league’s time →</b>.</span><span class="see"><b>Your own time at Westfield School</b> (the name is a button). The last thing in the body is now <b>Give house league time</b>, where the league admin saw Add your own time.</span></div>
+    <div class="step" data-id="G2"><input type="checkbox" aria-label="G2 done"><span class="id">G2</span><span class="do">Press <b>Give house league time</b> and fill: Venue <b>Generate Walk Park</b>, Days <b>Mon</b>, From <b>6:00 p.m.</b>, Until <b>7:30 p.m.</b>, Each slot <b>90 minutes</b>.</span><span class="see">a window <b>Give house league time</b> with the line <b>From one of the club’s permits, or at a place the club holds no permit for, such as a school field.</b> A grey note: <b>From the club’s Generate walk · house league time permit.</b> then <b>16 slots: 2 each Monday, 8 Mondays. This gives house league that time, as Not given yet.</b> The foot says <b>Checked against every booking at Generate Walk Park.</b> and the button <b>Give 16 slots</b>. No Ask for time.</span></div>
+    <div class="step" data-id="G3"><input type="checkbox" aria-label="G3 done"><span class="id">G3</span><span class="do">Press <b>Cancel</b>. Nothing is given.</span><span class="see">House league’s time, as it was.</span></div>
+    <div class="step" data-id="G4"><input type="checkbox" aria-label="G4 done"><span class="id">G4</span><span class="do">Open <code>/uat-rep-club/admin/schedules</code>.</span><span class="see">a row <b>Westfield School · Generate walk league 2027</b> with <b>House league’s own time for Generate walk league 2027</b> under its name, next to <b>Generate walk · house league</b>.</span></div>
+    <div class="step" data-id="G5"><input type="checkbox" aria-label="G5 done"><span class="id">G5</span><span class="do">Press the Westfield School row.</span><span class="see">the schedule, with a note <b>This is house league’s own time for Generate walk league 2027. Change it in House league’s time.</b> and a button <b>Open House league’s time</b>.</span></div>
+    <div class="step" data-id="G6"><input type="checkbox" aria-label="G6 done"><span class="id">G6</span><span class="do">Press <b>Open House league’s time</b>.</span><span class="see">the season’s Schedule page with House league’s time open, showing <b>Your own time at Westfield School</b>.</span></div>
+  </section>
+
+  <section class="card" data-walk="H">
+    <h2>H · Completing the season ends its own time <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="H1"><input type="checkbox" aria-label="H1 done"><span class="id">H1</span><span class="do">Open <code>/uat-rep-club/admin/house-league/seasons/2c810459-49ef-42a3-a771-5d1b33a82322</code>, scroll to the end, find <b>Done with this season?</b> and press <b>Complete the season…</b>.</span><span class="see">a window <b>Complete Generate walk league 2027?</b> (<b>The season moves to Past seasons. What changes:</b>) with the line <b>Your own time at Westfield School ends after today.</b> and an amber <b>Its end date, Aug 29, 2027, is still ahead.</b> Buttons <b>Cancel</b> and <b>Complete season</b>.</span></div>
+    <div class="step" data-id="H2"><input type="checkbox" aria-label="H2 done"><span class="id">H2</span><span class="do">Press <b>Complete season</b>.</span><span class="see">the window closes and the Overview reads the season as finished.</span></div>
+    <div class="step" data-id="H3"><input type="checkbox" aria-label="H3 done"><span class="id">H3</span><span class="do">Open <code>/uat-rep-club/admin/schedules</code>.</span><span class="see"><b>Westfield School · Generate walk league 2027</b> is gone from the list. <b>Generate walk · house league</b>, the club’s time, is still there.</span></div>
+    <div class="step" data-id="H4"><input type="checkbox" aria-label="H4 done"><span class="id">H4</span><span class="do">Open the season’s Overview, press <b>Reopen the season…</b> (after <b>Need to change something?</b>), then press <b>Reopen season</b> in the window.</span><span class="see">the window <b>Reopen Generate walk league 2027?</b> says <b>The season comes back to Running now. What changes:</b>, and after the button the Overview reads the season as running again.</span></div>
+    <div class="step" data-id="H5"><input type="checkbox" aria-label="H5 done"><span class="id">H5</span><span class="do">Open the season’s Schedule page and press <b>House league’s time →</b>.</span><span class="see">no <b>Your own time at</b> section: the own time does not come back. <b>Given by the club in Generate walk · house league</b> is still there, and the last thing in the body is <b>Give house league time</b>.</span></div>
+  </section>
+
+  <section class="card" data-walk="I">
+    <h2>I · On a phone <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="I1"><input type="checkbox" aria-label="I1 done"><span class="id">I1</span><span class="do">Sign out, sign in as <b>the league admin</b>, make the browser narrower than 640 pixels, open <code>/uat-rep-club/admin/house-league/seasons/2c810459-49ef-42a3-a771-5d1b33a82322/schedule</code> and press the door in the quiet line.</span><span class="see">the line reads <b>From the club’s schedule · House league’s time →</b> and House league’s time fills the screen.</span></div>
+    <div class="step" data-id="I2"><input type="checkbox" aria-label="I2 done"><span class="id">I2</span><span class="do">Press <b>Add your own time</b> and fill: Venue <b>Generate Walk Park</b>, Days <b>Mon</b>, From <b>6:00 p.m.</b>, Until <b>7:00 p.m.</b>.</span><span class="see">the form fills the screen with the amber permit note and <b>Asked</b> with the day you pressed Ask for time in walk B (or the <b>Ask for time</b> button if that was cleared). Each slot, First day and Last day are not shown, and there is no Add button.</span></div>
+    <div class="step" data-id="I3"><input type="checkbox" aria-label="I3 done"><span class="id">I3</span><span class="do">Change <b>Venue</b> to <b>Westfield School</b>.</span><span class="see">Each slot, First day and Last day come back, with <b>8 slots: 1 each Monday, 8 Mondays.</b> and the button <b>Add 8 slots</b>.</span></div>
+    <div class="step" data-id="I4"><input type="checkbox" aria-label="I4 done"><span class="id">I4</span><span class="do">Tap <b>←</b>, and <b>Discard</b> if it asks.</span><span class="see">House league’s time. Nothing was added.</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your answers"></textarea>
+  </section>
+</div>
+<script>
+(function () {
+  var KEY = "s6walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["§604 Scheduling Stage 6 walk: " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length);
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

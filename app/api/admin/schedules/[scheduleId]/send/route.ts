@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
-import { loadSchedule, repTeamsRefusal, resolveScheduler, schedulerRefusal } from '@/lib/club-schedule-server';
+import { loadSchedule, repTeamsRefusal, resolveScheduler, schedulerRefusal, seasonOwnRefusal } from '@/lib/club-schedule-server';
 import { previewSend, sendSchedule, type SendKind } from '@/lib/club-schedule-send';
 import { SCHEDULE_REFUSALS as R } from '@/lib/club-schedule-words';
 import { carriesMoney } from '@/lib/club-schedule-money-audience';
@@ -40,6 +40,9 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
   if (!loaded) return schedulerRefusal(404, 'not_found', R.notFound);
   const closed = repTeamsRefusal(r, loaded);
   if (closed) return closed;
+  // S6·10: a house league season's own time changes only in House league's time.
+  const own = await seasonOwnRefusal(r.ctx.org.id, loaded);
+  if (own) return own;
   // A late bill's terms ride on the request (`bill=` JSON): nothing is stored until the POST lands. Terms that don't parse
   // read as none, and the preview refuses them in words ("Fill in the bill again.").
   let bill: unknown = null;
@@ -91,6 +94,9 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   if (!loaded) return schedulerRefusal(404, 'not_found', R.notFound);
   const closed = repTeamsRefusal(r, loaded);
   if (closed) return closed;
+  // S6·10: a house league season's own time changes only in House league's time.
+  const own = await seasonOwnRefusal(r.ctx.org.id, loaded);
+  if (own) return own;
   const out = await sendSchedule(r, loaded, kind, body);
   if (!out.ok) return out.response;
   // Coach trades (Stage 4, 4B's owed item 1): Send the changes moves practices — an open offer on one ends now. The whole

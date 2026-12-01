@@ -1,6 +1,5 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { AlertTriangle } from 'lucide-react';
 import KitDialog, { DialogCancel } from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
@@ -20,8 +19,7 @@ import s from '../time/LeagueTime.module.css';
 import g from './GenerateGames.module.css';
 import AskForTime from '../time/AskForTime';
 import GenerateDrafts from './GenerateDrafts';
-import { useIsPhone } from '@/lib/hooks/useIsPhone';
-import { NEW_SCHEDULE_ON_A_COMPUTER } from '@/lib/league-time-handoff';
+import { OWN_TIME_WORDS } from '@/lib/league-own-time';
 
 /**
  * GENERATE GAMES (House League Stage 9d-2a; Scheduling, end to end, Stage 3 — rulings 3 and 4, asks S3·1 to S3·10 of
@@ -66,8 +64,8 @@ const slotCount = (row: LeagueTimeRow) => row.parts.reduce((n, p) => n + p.slotI
 const limitValue = (l: WeekLimit) => (l == null ? 'none' : String(l));
 
 export default function GenerateGamesWindow({
-  seasonName, divisions, divisionId: first, choice: firstChoice, time, api, orgQuery, schedulesHref, canAsk, practices, rules, place,
-  onTimeChanged, onOpenTime, onSeePermit, onSaved, onClose,
+  seasonName, divisions, divisionId: first, choice: firstChoice, time, api, orgQuery, givesTime, canAsk, practices, rules, place,
+  onTimeChanged, onOpenTime, onAddTime, onSeePermit, onSaved, onClose,
 }: {
   seasonName: string;
   /** The divisions Generate can take: two teams or more, no games yet. */
@@ -80,8 +78,8 @@ export default function GenerateGamesWindow({
   /** `/api/admin/house-league/seasons/{id}`, and the org's `?orgSlug=`. */
   api: string;
   orgQuery: string;
-  /** The door that gives house league time, for an owner or an admin (k4's door); null for a league admin. */
-  schedulesHref: string | null;
+  /** An owner or an admin, who gives house league the club's time (k4's words); false for a league admin. */
+  givesTime: boolean;
   canAsk: boolean;
   /** The season's practices and rules, as the page's Schedule health reads them: the drafts are read by the same. */
   practices: readonly LeagueHealthPractice[];
@@ -90,12 +88,15 @@ export default function GenerateGamesWindow({
   onTimeChanged: () => Promise<unknown>;
   /** A door to House league's time on this division's game time; the page opens Generate again when it closes. */
   onOpenTime: (divisionId: string, choice: Partial<PlanChoice>) => void;
+  /** Stage 6 (S6·9, owner 2026-11-30 "fix both now"): nothing to give opens House league's time on its add form — "Give
+   *  house league time" for an owner or an admin, "Add your own time" for a league admin — on a phone too, and Generate
+   *  opens again when it closes. Null where the plan has no club scheduler (no own time to add). */
+  onAddTime: ((divisionId: string, choice: Partial<PlanChoice>) => void) | null;
   onSeePermit: (permitId: string) => void;
   /** `divisionId` is the division just generated: the page picks it, so its games are what is on screen after the save. */
   onSaved: (said: string, permit: { title: string; sentence: string } | null, divisionId: string) => void;
   onClose: () => void;
 }) {
-  const phone = useIsPhone();
   const [divisionId, setDivisionId] = useState(first);
   const [level, setLevel] = useState<Level>('time');
   const [choice, setChoice] = useState<Partial<PlanChoice>>(firstChoice ?? {});
@@ -321,26 +322,27 @@ export default function GenerateGamesWindow({
       footerStart = <span>{W.givenFoot(name)}</span>;
       footer = <>{cancel}<button type="button" className="btn btn-lime" disabled={busy || picked.size === 0} onClick={() => void giveAndGoOn()}>{busy ? W.giving : W.giveTime(name)}</button></>;
     } else {
-      // k4: nothing to give. An owner or an admin gives house league more; a league admin is told who can.
+      // k4: nothing to give. An owner or an admin gives house league more; a league admin is told who can. Stage 6: the
+      // lime door opens House league's time on its add form, for both (the old door went to the club's Schedules).
       const noneGiven = time.sources.length === 0;
+      const addDoor = givesTime ? (noneGiven ? LEAGUE_TIME_WORDS.giveSome : LEAGUE_TIME_WORDS.giveMore) : OWN_TIME_WORDS.door;
       body = <>
         {divisionLine}
         <div className={s.empty}>
-          {schedulesHref
+          {givesTime
             ? <><p className={s.emptyNote}>{noneGiven ? LEAGUE_TIME_WORDS.noneGivenClub : LEAGUE_TIME_WORDS.noneLeftClub}</p>
-                <p className={ck.hint}>{noneGiven ? LEAGUE_TIME_WORDS.noneGivenClubHint : W.noneLeftClubHint}</p>
-                {phone && <p className={ck.hint}>{NEW_SCHEDULE_ON_A_COMPUTER}</p>}</>
+                {onAddTime && <p className={ck.hint}>{noneGiven ? LEAGUE_TIME_WORDS.noneGivenClubHint : W.noneLeftClubHint}</p>}</>
             : <p className={s.emptyNote}>{noneGiven ? LEAGUE_TIME_WORDS.noneGivenLeagueAdmin : W.noneLeftLeagueAdmin}</p>}
           {canAsk && noneGiven && <AskForTime api={api} orgQuery={orgQuery} askedAt={time.askedAt ?? null} />}
-          {!schedulesHref && otherHolds && (
+          {!givesTime && otherHolds && (
             <button type="button" className={s.lineDoor} onClick={() => onOpenTime(division.id, choice)}>{W.takeBack}</button>
           )}
         </div>
       </>;
-      footerStart = <span>{schedulesHref ? LEAGUE_TIME_WORDS.nothingSaved : W.nothingSaved}</span>;
-      footer = schedulesHref
+      footerStart = <span>{givesTime ? LEAGUE_TIME_WORDS.nothingSaved : W.nothingSaved}</span>;
+      footer = onAddTime
         ? <><button type="button" className="btn btn-outline" onClick={onClose}>{W.close}</button>
-            {!phone && <Link href={schedulesHref} className="btn btn-lime">{noneGiven ? LEAGUE_TIME_WORDS.giveSome : LEAGUE_TIME_WORDS.giveMore}</Link>}</>
+            <button type="button" className="btn btn-lime" onClick={() => onAddTime(division.id, choice)}>{addDoor}</button></>
         : <button type="button" className="btn btn-lime" onClick={onClose}>{W.close}</button>;
     }
   } else if (level === 'questions') {
