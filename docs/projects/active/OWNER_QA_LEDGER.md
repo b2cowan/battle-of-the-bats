@@ -29569,3 +29569,26 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** a payment that arrives after its spots were gone (the database test); a refund the club makes in its own Stripe dashboard on an event payment, a reversed bank debit's notices, a card dispute (Session 4); the layout check (not run).
 <!-- /§608 -->
+
+## §609 · Club website · Stage 3 · An iPhone photo uploads on staging — **after the release that carries the new iPhone-photo reader, an owner uploads a real iPhone (.heic) picture as the club's logo on staging and it saves and shows; a file that only claims to be a photo is refused with words, never a crash**
+<!-- §609 -->
+**Result:** not walked. Added 2026-12-01 at the owner's word while releasing to production: the release went ahead without this check ("skip the heic upload check for this release, add it as a follow up qa walk to be done on staging"). The new reader (a separate package, `heic-decode`, kept out of the page bundles by a build-config change) is only used when a signed-in person uploads an iPhone picture, so nothing in the release probe could reach it: deployed dev's pages and logs were clean, but no .heic had been uploaded to a deployed build. If this fails on staging, only iPhone-format uploads are affected (every other picture goes through the older reader); production uploads of normal pictures are not.
+
+**Where:** staging, `https://dev.fieldlogichq.ca` (the dev branch's deployed build, dev data). **Sign in:** `uat-club-owner@uat-rep-club.local` (`UATPassword2026!`), the club with no payouts connected. If that club's Public site is off, use any club admin on staging; the steps are the same.
+
+**Files:** `.probe/club-photos-3d/iphone-style-sample.heic` (an iPhone-format picture) and `.probe/club-photos-3d/not-a-photo.jpg` (a text file named .jpg), or a real photo from your own iPhone (one saved as HEIC, the iPhone's default).
+
+**Walk (about 8 boxes):**
+- [ ] 1. On staging, signed in as above, open **Public site → Look** and find the club logo's Upload.
+- [ ] 2. Choose the sample .heic. It saves (no red line) and the logo shows, upright, not sideways or blank.
+- [ ] 3. Reload the page. The logo is still there.
+- [ ] 4. Open the club's public home page in a private window. The logo shows there too.
+- [ ] 5. Upload `not-a-photo.jpg`. It is refused with a plain line saying it isn't a picture. No error page.
+- [ ] 6. Upload a normal .png or .jpg logo. It saves as before (proves the older reader still works beside the new one).
+- [ ] 7. Put back the logo the club had.
+- [ ] 8. If the Photos row is on for a team on staging, send the same .heic from the coach's Photos page and see it appear in the club's To look at list. If the photo switch is off on staging, write "switch off" and leave this box.
+
+**Fail means:** a 500 or "Something went wrong" on step 2, or a saved logo that is blank. Then run `/release fix logs dev` and look for `heic` or `Cannot find module`. The likely cause is the build-config change that keeps the reader out of the page bundles (`serverExternalPackages` in `next.config.ts`); the likely fix is to take that one line out and redeploy (not tried).
+
+**Left out:** every other upload route (sponsor logo, banner, resources file, tournament logo) uses the same reader; this walk does the logo and, if on, the photo send, which is enough to prove the package loads in the deployed build.
+<!-- /§609 -->
