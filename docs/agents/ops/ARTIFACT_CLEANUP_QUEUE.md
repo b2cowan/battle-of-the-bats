@@ -9,11 +9,6 @@ _Nothing yet._
 
 ## Queue
 
-- 2026-07-21 [Warm Coaches Portal & Theme Picker — Ratification Mockups](https://claude.ai/artifact/XFpYhYPLJAn6qaY4HccydX)
-- 2026-07-21 [Warm Coaches Portal — Round 2 Hard Frames](https://claude.ai/artifact/Q9MERktjQjsqFFhDap1ho4)
-- 2026-07-22 [Tournament Seam Fixes — UX Mockups](https://claude.ai/artifact/WBQQdXKtJpGwG4fHF7GaC8)
-- 2026-07-22 [Seam P2 — Coach Schedule × Live Tournament Games](https://claude.ai/artifact/Ag5H6eVrqFusXuzBj7yEKt)
-- 2026-07-22 [WI-2C · Link registration to rep team — mockup](https://claude.ai/artifact/5FoYjnE1mw6xu64A1Mac29)
 - 2026-07-22 [The Flip — role navigation proposal](https://claude.ai/artifact/5SXMrUVKAreu6F8XhZcW6z)
 - 2026-07-22 [The Flip — Admin Header (proposed)](https://claude.ai/artifact/W7XWt3PQMqqVxBCeCTRP3Z)
 - 2026-07-23 [The Flip — Admin Header](https://claude.ai/artifact/A44ZKqFan6PPPuPW8d2BFb)
