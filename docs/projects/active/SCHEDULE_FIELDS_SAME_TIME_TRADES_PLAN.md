@@ -2469,6 +2469,7 @@ an unmoved baseline billing twice, a give back returning to the cent, an uneven 
 - A team's baseline after a give never goes below 0 (a rounding cent clamps; /dba said refuse — a refusal over one cent
   would be a coach-facing error nobody could act on, and it sits inside the ruled cent).
 - With only the second switch on, a like-for-like pair is not offered (each switch works on its own, read literally).
+  **Replaced 2026-12-01** by the owner: the second switch is an add-on to the first ("The second switch is an add-on", below).
 - A give's team list is the schedule's ticked teams (so a team with no share yet is among them).
 - The bill is named "{schedule}, traded time {date}" with the date as Send names its corrections (ISO); 5E's words pass.
 
@@ -2800,6 +2801,28 @@ with only the second switch on, a coach without money access still gets "Trade t
 list is empty and its caption describes like-for-like matches (`coachTradeMarks` sets the door whoever is asking;
 recommended: no door there, as the Give door). Older, left: after the payment is recorded the request's decision line
 reads "Approved … by …".
+
+#### The second switch is an add-on (owner 2026-12-01: "yes, make the add-on change")
+
+Raised from walk §606, walk A: with the first switch off and the second on, a club allowed gives and uneven trades and
+refused even ones. This replaces "each switch works on its own" (Ask 8 A's two switches stay).
+
+- **Rule:** gives and uneven trades never count without trades. `readTradeSwitches` (`lib/club-schedule-trade-rules.ts`) is
+  the one read of a schedule row; `tradeSwitchSteps` says what a flip sets: trades off turns both off (gives first); trades
+  coming on from off never brings gives with it; gives on sets gives only and is refused while trades are off ("Turn on
+  trades first.").
+- **Window:** the second switch is renamed **Also allow gives and uneven trades**, greyed and unavailable until trades are
+  on. "Turn trades off?" counts every open offer and says gives and uneven trades turn off too.
+- **No database change.** The database's own steps still read the two columns separately; the app keeps them in step.
+- **`/review` (2026-12-01, high-risk, four lenses; fixed before the commit).** A row storing gives on with trades off (old
+  rows on dev, or two admins flipping at once) let a free give or uneven offer be accepted past the rule, and left it
+  open. The accept now refuses it before the step, and the sweep switches that row's second switch off, ending the offers
+  with their notices. Also: gives on no longer writes trades; the club FAQ, the data dictionary and two comments
+  corrected; tests added. Left: the database could enforce the rule itself (a constraint or the steps reading both),
+  which closes the remaining window between two admins' clicks; and a window left open shows its last-read offer count.
+- **Walk §606's owner call (call 1) is closed:** its state can't be reached. A coach without money access can still open an
+  empty list where no practice matches like for like, as Stage 4 built it; the caption there is now true.
+- Help (coach and club articles) and walk §606 updated with it.
 
 ### Stage 6 — The Close
 - [ ] `/simplify`, `/review`, `/docs` (the scheduler and coach help articles), one `/marketing` pass per stage for the

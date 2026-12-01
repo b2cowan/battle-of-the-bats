@@ -12,7 +12,7 @@ import { isClosedYearError } from './club-fiscal-year-server';
 import { TRADE_MONEY_WORDS, type TradeBillLine } from './club-schedule-trade-words';
 import { liveSlots, loadSchedule, readBillTerms, readClubTeams, schedulePrices, type ClubTeam, type LoadedSchedule } from './club-schedule-server';
 import {
-  askedPaysCents, busyOf, giveOfferRows, giveTeams, giveWeeks, giveWhy, offerRows, pairWhy, readTradeCadence, tradeCandidates, tradeEdits,
+  readTradeSwitches, askedPaysCents, busyOf, giveOfferRows, giveTeams, giveWeeks, giveWhy, offerRows, pairWhy, readTradeCadence, tradeCandidates, tradeEdits,
   tradeInstallments, tradeWeeks, trimToRoom, unsentSlotIds,
   type GiveWeek, type TeamBusy, type TradeAllow, type TradeCadence, type TradeEndReason, type TradeHandBack, type TradeKind, type TradePair,
   type TradePractice, type TradeRefusal, type TradeSlot, type TradeWeekLeftOut, type TradeWorld,
@@ -197,9 +197,9 @@ export async function readTradeWorld(orgId: string, scheduleId: string, opts: { 
     const e = engineByKey.get(s.key)!;
     return { key: s.key, day: e.day, week: e.week, weekday: e.weekday, startClock: e.startClock, endClock: e.endClock, venueId: s.venueId, teamIds: s.teamIds };
   });
-  const sw = switchRow.data as { coach_trades_on?: boolean; coach_gives_on?: boolean } | null;
+  const sw = readTradeSwitches(switchRow.data as { coach_trades_on?: boolean; coach_gives_on?: boolean } | null);
   return {
-    world, loaded, teams, version: loaded.row.version, tradesOn: !!sw?.coach_trades_on, givesOn: !!sw?.coach_gives_on,
+    world, loaded, teams, version: loaded.row.version, tradesOn: sw.trades, givesOn: sw.gives,
     unpricedSlotIds: unpriced, breakSlots, keyOf,
   };
 }
@@ -237,7 +237,8 @@ async function roomFor(orgId: string, eventId: string, known?: string | null): P
   const room = await readTradeWorld(orgId, scheduleId);
   if (!room) return { ok: false, code: 'not_found' };
   if (room.loaded.row.state !== 'final') return { ok: false, code: 'not_final' };
-  if (!room.tradesOn && !room.givesOn) return { ok: false, code: 'switched_off' };
+  // Gives never count without trades (`readTradeSwitches`), so the first switch alone says whether there is a room.
+  if (!room.tradesOn) return { ok: false, code: 'switched_off' };
   const give = room.world.practices.find(p => p.id === eventId);
   if (!give) return { ok: false, code: 'not_a_practice' };
   return { ok: true, room, give };
@@ -460,6 +461,9 @@ export async function acceptTrade(p: { orgId: string; teamId: string; actorUserI
   ]);
   if (!room) return { ok: false, code: 'not_found' };
   const w = room.world;
+  // A give or uneven offer counts only with both switches on. The step reads the second alone, so it is never sent one the
+  // add-on rule has stopped: refused here, and ended with its notices by the next sweep (/review 2026-12-01).
+  if (kind !== 'like' && !room.givesOn) return { ok: false, code: 'switched_off' };
   const on = kind === 'like' ? room.tradesOn : room.givesOn;
   // The switch off or the schedule no longer final: the step ends the offer and says so (/review 2026-11-29: a pair's own
   // refusal answered first left the trade open until a sweep).
@@ -619,13 +623,42 @@ export interface EndedTrade { tradeId: string; orgId?: string; scheduleId?: stri
 export async function sweepTrades(scope: { orgId: string; scheduleId?: string } | Record<string, never> = {}): Promise<EndedTrade[]> {
   const { data, error } = await supabaseAdmin.rpc('club_schedule_trade_sweep', { p_org: scope.orgId ?? null, p_schedule: scope.scheduleId ?? null });
   if (error) throw error;
-  const ended = (data as EndedTrade[] | null) ?? [];
+  // After the sweep, and never throwing: what the sweep ended is returned whatever happens next.
+  const ended = [...((data as EndedTrade[] | null) ?? []), ...await endGivesWithoutTrades(scope)];
   if (ended.length) await clearSettled({ orgIds: ended.map(e => e.orgId), kinds: ['club_schedule_trade_offered'] });
   return ended;
 }
 
-/** THE SECOND SWITCH (Stage 5, Ask 8 A): gives and uneven offers. Off ends those open offers only (returned, for the
- *  notices); trades made stay. */
+/**
+ * GIVES STORED ON WITH TRADES OFF (/review 2026-12-01). The add-on rule lives here, not in the database: its sweep and
+ * steps read `coach_gives_on` alone, so such a row (left by two admins flipping at once, or from before the rule) would
+ * keep its give and uneven offers open under switches the page reads as off. Each is switched off through the second
+ * switch's own step, which ends those offers (returned, for the sweep's notices). `updated_by` is passed back: nobody
+ * switched it. Never throws; the next read tries again.
+ */
+async function endGivesWithoutTrades(scope: { orgId?: string; scheduleId?: string }): Promise<EndedTrade[]> {
+  const ended: EndedTrade[] = [];
+  try {
+    // parts-ok: by each row's own switches — a schedule's or an added part's.
+    const rows = await fetchAll<{ id: string; org_id: string; updated_by: string | null }>((a, b) => {
+      let q = supabaseAdmin.from('club_schedules').select('id, org_id, updated_by').eq('coach_gives_on', true).eq('coach_trades_on', false);
+      if (scope.orgId) q = q.eq('org_id', scope.orgId);
+      if (scope.scheduleId) q = q.eq('id', scope.scheduleId);
+      return q.order('id').range(a, b);
+    });
+    for (const s of rows) {
+      const r = await setCoachGives({ orgId: s.org_id, scheduleId: s.id, actorUserId: s.updated_by as string, on: false });
+      if (r.ok) ended.push(...r.ended.map(e => ({ ...e, orgId: s.org_id, scheduleId: s.id })));
+    }
+  } catch (e) {
+    console.error('[club-schedule-trade] gives stored without trades could not be switched off (the next read tries again):', e);
+  }
+  return ended;
+}
+
+/** THE SECOND SWITCH (Stage 5, Ask 8 A): gives and uneven offers, an add-on to the first (`tradeSwitchSteps` keeps the
+ *  two in step: set it through `setScheduleTrades`). Off ends those open offers only (returned, for the notices); trades
+ *  made stay. */
 export async function setCoachGives(p: { orgId: string; scheduleId: string; actorUserId: string; on: boolean }): Promise<TradeResult<{ on: boolean; ended: EndedTrade[] }>> {
   const { data, error } = await supabaseAdmin.rpc('club_schedule_gives_set', { p_org: p.orgId, p_schedule: p.scheduleId, p_actor: p.actorUserId, p_on: p.on });
   if (error) throw error;
@@ -635,7 +668,7 @@ export async function setCoachGives(p: { orgId: string; scheduleId: string; acto
 }
 
 /** THE SWITCH (T7, Ask 11 A): off ends the schedule's open LIKE-FOR-LIKE offers (returned, for the notices); trades made
- *  stay. Gives and uneven offers have their own switch (`setCoachGives`). */
+ *  stay. Gives and uneven offers end through their own step (`setCoachGives`), run first when this one goes off. */
 export async function setCoachTrades(p: { orgId: string; scheduleId: string; actorUserId: string; on: boolean }): Promise<TradeResult<{ on: boolean; ended: EndedTrade[] }>> {
   const { data, error } = await supabaseAdmin.rpc('club_schedule_trades_set', { p_org: p.orgId, p_schedule: p.scheduleId, p_actor: p.actorUserId, p_on: p.on });
   if (error) throw error;

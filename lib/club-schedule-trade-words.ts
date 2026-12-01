@@ -384,7 +384,7 @@ export const TRADE_NOTICES = {
   /** ⚖ Never "the club changed one of the practices" (the ruling over the drawing). */
   ended: (p: { reason: TradeEndReason; otherTeam: string; side: 'offered' | 'asked'; lapsesAt: string | null; kind?: TradeKind }): NoticeWords => ({
     title: p.side === 'offered' ? `Your trade offer to ${p.otherTeam} ended` : `${possessive(p.otherTeam)} trade offer ended`,
-    // Session 5D: a give or an uneven offer is ended by the club's SECOND switch, which is not "trades".
+    // Session 5D: a give or an uneven offer is ended by the club's SECOND switch, which turning trades off turns off too.
     body: p.reason === 'switched_off' ? (p.kind && p.kind !== 'like' ? 'The club turned off gives and uneven trades for this schedule.' : 'The club turned trades off for this schedule.')
       : p.reason === 'club_changed' ? 'One of the practices in it changed.'
       // Stage 5 (Ask 7 A): billed, or a practice's price changed, while it waited. T4: never whose bill, or what it was.
@@ -572,8 +572,10 @@ export const CLUB_TRADE_WORDS = {
   title: 'Coach trades',
   switchName: 'Coaches can trade practices',
   switchHint: 'A coach can offer to trade a practice for another team’s practice of the same length, share of a field and price on this schedule. When that team’s coach accepts, both practices move, and the club is told each time.',
-  // ── Stage 5, Session 5D (drawing tab 7): the second switch, off to start on every schedule (Ask 8 A) ──
-  givesName: 'Coaches can give practices and make uneven trades',
+  // ── Stage 5, Session 5D (drawing tab 7): the second switch, off to start on every schedule (Ask 8 A). An add-on to the
+  //    first (owner 2026-12-01): unavailable until trades are on. ──
+  givesName: 'Also allow gives and uneven trades',
+  givesNeeds: 'Turn on trades first.',
   givesHint: 'A coach can give a practice to another team, or trade for one that isn’t alike. Where the club has billed the time, any difference moves between the two bills when the other coach agrees, and the club may owe a team that has already paid. The club is told each time.',
   givesOn: 'Gives and uneven trades are on for this schedule.',
   givesOff: 'Gives and uneven trades are off for this schedule.',
@@ -616,9 +618,14 @@ export const CLUB_TRADE_WORDS = {
   turnedOff: 'Trades are off for this schedule.',
   // ── "Turn trades off?" (tab 5 C's note) ──
   offTitle: 'Turn trades off?',
-  offBody: (open: number) => (open
-    ? `${pluralize(open, 'open offer')} ${open === 1 ? 'ends' : 'end'}, and both teams’ coaches are told. Trades already made stay.`
-    : 'Coaches can no longer offer trades on this schedule. Trades already made stay.'),
+  /** `open`: every open offer, of any kind. `gives`: the second switch is on, and goes off with this one. */
+  offBody: (open: number, gives: boolean) => [
+    open
+      ? `${pluralize(open, 'open offer')} ${open === 1 ? 'ends' : 'end'}, and both teams’ coaches are told.`
+      : `Coaches can no longer offer trades${gives ? ' or gives' : ''} on this schedule.`,
+    gives ? 'Gives and uneven trades turn off too.' : '',
+    gives ? 'Trades and gives already made stay.' : 'Trades already made stay.',
+  ].filter(Boolean).join(' '),
   offKeep: 'Keep trades on',
   offGo: 'Turn off',
   // ── The traded slot (tab 5 A, note 1) ──
@@ -753,7 +760,7 @@ export const GIVE_WORDS = {
   /** The week and list row's name (the 5C drawing, tab 1); the month's (tab 2). */
   rowName: (fromTeam: string) => `${possessive(fromTeam)} practice`,
   monthName: (fromTeam: string) => `Offer: ${fromTeam}`,
-  rowFrom: (fromTeam: string, place: string) => `From ${fromTeam}${place ? `, ${place}` : ''}`,
+  rowFrom: (fromTeam: string) => `From ${fromTeam}`,
   cellTitle: (fromTeam: string, place: string) => `Practice offer from ${fromTeam}${place ? `, ${place}` : ''}`,
   pageTitle: (fromTeam: string) => `${possessive(fromTeam)} practice`,
   callout: (fromTeam: string, weekly: boolean) => (weekly ? `${fromTeam} offers you these practices.` : `${fromTeam} offers you this practice.`),

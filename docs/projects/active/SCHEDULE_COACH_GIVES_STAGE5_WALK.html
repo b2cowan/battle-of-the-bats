@@ -79,7 +79,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
     <span class="eyebrow">Walk §606 · Club schedules · Stage 5</span>
     <h1>Club schedules · Stage 5 · A coach gives a practice and the bill follows</h1>
     <p class="lead">One purpose: a rep coach can give a practice to another team, or offer a trade between practices that cost different amounts, and the club’s bills follow when the other coach agrees.</p>
-    <p class="lead">10 walks, 49 steps, <b>in order</b>. Written Nov 30, 2026. This computer, test data.</p>
+    <p class="lead">10 walks, 50 steps, <b>in order</b>. Written Nov 30, 2026. This computer, test data.</p>
     <p class="progress" id="progress">Checked 0 of 0</p>
   </header>
 
@@ -149,8 +149,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "id": "A",
   "title": "The club turns gives on",
   "job": "Club owner · computer width",
-  "forText": "The second switch lets coaches give a practice away or trade for one that isn’t alike. It is off until the club turns it on.",
-  "passes": "Both switches start off, only the second is turned on, and the window says so.",
+  "forText": "The second switch lets coaches give a practice away or trade for one that isn’t alike. It adds to the first, and both are off until the club turns them on.",
+  "passes": "Both switches start off, the second can’t be pressed until the first is on, and both end up on.",
   "notIn": "Turning a switch off with offers open.",
   "who": "Morgan Ellis, uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
   "where": "<a href=\"http://localhost:3000/uat-rep-club/admin/schedules/2cfdcfb5-f8c1-49a4-abe0-8cd20c13c1af\" target=\"_blank\" rel=\"noopener\">http://localhost:3000/uat-rep-club/admin/schedules/2cfdcfb5-f8c1-49a4-abe0-8cd20c13c1af</a>",
@@ -161,11 +161,15 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    },
    {
     "d": "Press <b>Coach trades…</b>.",
-    "s": "<b>Coaches can trade practices</b> and <b>Coaches can give practices and make uneven trades</b>, both off. “Nothing made yet.” and “No open offers.”"
+    "s": "<b>Coaches can trade practices</b> and <b>Also allow gives and uneven trades</b>, both off. The second is greyed, reads “Turn on trades first.” and can’t be pressed. “Nothing made yet.” and “No open offers.”"
    },
    {
-    "d": "Turn on the <b>second</b> switch only.",
-    "s": "“Gives and uneven trades are on for this schedule.”"
+    "d": "Turn on the <b>first</b> switch.",
+    "s": "“Trades are on for this schedule.” The second switch can now be pressed, and its line says what a coach can do."
+   },
+   {
+    "d": "Turn on the <b>second</b> switch.",
+    "s": "“Gives and uneven trades are on for this schedule.” Both are on."
    }
   ]
  },
@@ -409,7 +413,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    },
    {
     "d": "Open Tue, Jan 26 and press <b>Trade this practice</b>.",
-    "s": "No Give button, and an empty list: “No other team’s practice on this schedule can trade for this one.” <b>This is the owner call at the foot of the page.</b> Then close the window."
+    "s": "No Give button, and an empty list: “No other team’s practice on this schedule can trade for this one.” (The two teams’ practices differ in price, so none is an even trade.) Then close the window."
    }
   ]
  },
@@ -462,23 +466,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   ]
  }
 ];
-  var CALLS = [
- {
-  "id": "1",
-  "q": "A coach without money access sees a Trade button that leads to an empty list (walk H)",
-  "why": "With only the second switch on, every trade here would change a bill, so this coach can never send one. The list’s small print also describes matching practices, which need the first switch. I recommend hiding the button there, as the Give button already is.",
-  "opts": [
-   [
-    "A",
-    "Hide the Trade button there (recommended)"
-   ],
-   [
-    "B",
-    "Keep it as built"
-   ]
-  ]
- }
-];
+  var CALLS = [];
   var NOTIN = [
  "Accepting an uneven trade, and sending a give or a trade every week. The automatic tests hold both.",
  "Declining, withdrawing, an offer running out, and an offer ended because a switch was turned off.",

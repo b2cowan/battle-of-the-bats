@@ -3,6 +3,7 @@ import { withObservability } from '@/lib/observability';
 import { familyRepTeamsRefusal, loadFamilyRoot, resolveScheduler, schedulerRefusal, seasonOwnRefusal } from '@/lib/club-schedule-server';
 import { SCHEDULE_REFUSALS as R } from '@/lib/club-schedule-words';
 import { clubTradesView, familyScheduleIds, setScheduleTrades, sweepAndTell } from '@/lib/club-schedule-trade-coach';
+import { CLUB_TRADE_WORDS } from '@/lib/club-schedule-trade-words';
 
 // ---------------------------------------------------------------------------
 // "COACH TRADES…" — THE CLUB'S SIDE (Club schedules Stage 4, Session 4D; drawing SCHEDULE_COACH_TRADES_DRAWINGS.html tab 5).
@@ -19,7 +20,8 @@ import { clubTradesView, familyScheduleIds, setScheduleTrades, sweepAndTell } fr
 // and coaches). An added part's address reads its schedule's family, as the page does. No year is read
 // (tests/unit/coach-history-endpoint-guard.test.ts): a trade is an instrument of the live schedule. NO MONEY MOVES here. The
 // coaches' note is never read here.
-// Stage 5, Session 5D: PATCH { gives } is the second switch (gives and uneven trades, Ask 8 A); the Moved / Would move
+// Stage 5, Session 5D: PATCH { gives } is the second switch (gives and uneven trades, Ask 8 A), an add-on to the first
+// (owner 2026-12-01): refused while trades are off, and { on: false } turns both off. The Moved / Would move
 // figures are read only for a reader with the club's money access (`canMoney`), else never sent (/legal).
 // ---------------------------------------------------------------------------
 
@@ -59,6 +61,9 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   const f = await familyOf(r, scheduleId, true);
   if ('error' in f) return f.error;
   const out = await setScheduleTrades({ orgId: r.ctx.org.id, ids: f.ids, actorUserId: r.ctx.user.id, on, which });
-  if (!out.ok) return schedulerRefusal(out.code === 'not_found' ? 404 : 409, out.code, out.code === 'not_found' ? R.notFound : R.changed);
+  if (!out.ok) {
+    return schedulerRefusal(out.code === 'not_found' ? 404 : 409, out.code,
+      out.code === 'not_found' ? R.notFound : out.code === 'switched_off' ? CLUB_TRADE_WORDS.givesNeeds : R.changed);
+  }
   return NextResponse.json(await clubTradesView(r.ctx.org.id, f.ids, r.canMoney));
 }, { route: '/api/admin/schedules/[scheduleId]/trades' });

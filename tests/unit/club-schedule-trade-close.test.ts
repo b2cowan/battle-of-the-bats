@@ -41,6 +41,8 @@ interface World {
   room?: Record<string, number>;
   trade?: Record<string, unknown>;
   tradeRows?: Record<string, unknown>[];
+  /** The schedule row's two switches as stored (default: both on). */
+  switches?: { coach_trades_on: boolean; coach_gives_on: boolean };
   /** What the accept step answers (default: ok). */
   accept?: { data?: unknown; error?: { message: string } };
 }
@@ -49,7 +51,7 @@ function load(w: World) {
   const { kept } = priced(w.slots);
   const sent: { name: string; args: Record<string, unknown> }[] = [];
   const tables: Record<string, unknown[]> = {
-    club_schedules: [{ coach_trades_on: true, coach_gives_on: true }],
+    club_schedules: [{ id: 'sched', org_id: 'org', updated_by: 'admin', ...(w.switches ?? { coach_trades_on: true, coach_gives_on: true }) }],
     club_schedule_hand_back_slots: [],
     club_schedule_slots: [{ schedule_id: 'sched' }],
     club_schedule_trade_slots: w.tradeRows ?? [],
@@ -79,6 +81,8 @@ function load(w: World) {
       from,
       rpc: async (name: string, args: Record<string, unknown>) => {
         sent.push({ name, args });
+        if (name === 'club_schedule_trade_sweep') return { data: [], error: null };
+        if (name === 'club_schedule_gives_set') return { data: { ok: true, on: false, ended: [{ tradeId: 'trade-1', offeringTeamId: G, askedTeamId: T, reason: 'switched_off' }] }, error: null };
         if (name === 'club_schedule_trade_offer') return { data: { ok: true, tradeId: 'trade-1', lapsesAt: stored[0].startsAt }, error: null };
         return { data: w.accept?.data ?? (w.accept?.error ? null : { ok: true, version: 2, moved: [], given: [], money: null }), error: w.accept?.error ?? null };
       },
@@ -111,6 +115,7 @@ function load(w: World) {
     previewTrade: (...a: unknown[]) => Promise<{ ok: boolean; askedPaysCents?: number; pairs?: unknown[] }>;
     billLineFor: (...a: unknown[]) => Promise<{ state: string; cents: number } | null>;
     acceptTrade: (p: Record<string, unknown>) => Promise<{ ok: boolean; code?: string }>;
+    sweepTrades: (scope: Record<string, string>) => Promise<{ tradeId: string; reason: string; orgId?: string }[]>;
   };
   return { lib, sent, sentTo: (name: string) => sent.find(x => x.name === name)?.args };
 }
@@ -276,4 +281,27 @@ describe('R4: a money-back ask is filed under the team\'s share of any of the sc
     assert.equal(filed?.budgetItemId, 'item-1');
   });
   it('no share on any of them is still not billed', async () => assert.equal((await ask([])).r.code, 'not_billed'));
+});
+
+describe('gives stored on with trades off: nothing lands, and the sweep ends it (/review 2026-12-01)', () => {
+  const slots = [...GIVES, ...OTHERS.slice(0, 1)];
+  const orphan = { coach_trades_on: false, coach_gives_on: true };
+  const trade = { id: 'trade-1', schedule_id: 'sched', offering_team_id: G, asked_team_id: T, cadence: 'one', state: 'open', kind: 'give', asked_pays_cents: 0 };
+
+  it('an open give is refused on accept and never reaches the step, which reads the second switch alone', async () => {
+    const w = load({ slots, switches: orphan, trade });
+    const r = await w.lib.acceptTrade({ orgId: 'org', teamId: T, actorUserId: 'u', tradeId: 'trade-1', canMoney: true });
+    assert.deepEqual([r.ok, r.code], [false, 'switched_off']);
+    assert.equal(w.sentTo('club_schedule_trade_accept'), undefined);
+  });
+  it('no give is previewed', async () => {
+    const r = await load({ slots, switches: orphan }).lib.previewGive('org', G, 'ev-g0', T, 'one', true) as { ok: boolean; code?: string };
+    assert.deepEqual([r.ok, r.code], [false, 'switched_off']);
+  });
+  it('the sweep switches the second off, nobody new as who changed it, and returns what ended for the notices', async () => {
+    const w = load({ slots, switches: orphan });
+    const ended = await w.lib.sweepTrades({ orgId: 'org', scheduleId: 'sched' });
+    assert.deepEqual(w.sentTo('club_schedule_gives_set'), { p_org: 'org', p_schedule: 'sched', p_actor: 'admin', p_on: false });
+    assert.deepEqual(ended.map(e => [e.tradeId, e.reason, e.orgId]), [['trade-1', 'switched_off', 'org']]);
+  });
 });

@@ -10,9 +10,11 @@
  * stage. ⚖ The coaches' note is never here (the route doesn't read it). Off to start on every schedule (Ask 11 A).
  *
  * Stage 5, Session 5D (drawing SCHEDULE_GIVE_AND_TAKE_STAGE5_DRAWINGS.html tab 7): a SECOND switch, gives and uneven trades
- * (Ask 8 A; off to start), each switch saved and asked about on its own; gives listed in both tables; and the Moved / Would
- * move column with which team pays — drawn only for a reader with the club's money access (the route sends no figure
- * otherwise; /legal).
+ * (Ask 8 A; off to start); gives listed in both tables; and the Moved / Would move column with which team pays — drawn only
+ * for a reader with the club's money access (the route sends no figure otherwise; /legal).
+ *
+ * ⚖ THE SECOND SWITCH IS AN ADD-ON TO THE FIRST (owner 2026-12-01): unavailable ("Turn on trades first.") while trades are
+ * off, and turning trades off turns both off, asked once and counting every open offer.
  */
 import { useCallback, useState } from 'react';
 import KitDialog, { DialogCancel } from '../KitDialog';
@@ -80,9 +82,9 @@ export default function CoachTradesWindow({ q, scheduleId, scheduleName, final, 
   };
 
   if (asking && view) {
-    // Each switch ends only its own kinds' open offers (mig 574): the question counts those.
+    // The question counts what ends: the second switch its own kinds (mig 574), the first every open offer.
     const gives = asking === 'gives';
-    const open = view.open.filter(r => (r.kind === 'like') !== gives).length;
+    const open = gives ? view.open.filter(r => r.kind !== 'like').length : view.open.length;
     return (
       // The two windows are one KitDialog to React, so each names its level: the keyboard stays inside as one takes
       // the other's place.
@@ -91,7 +93,7 @@ export default function CoachTradesWindow({ q, scheduleId, scheduleName, final, 
           <DialogCancel>{gives ? W.givesOffKeep : W.offKeep}</DialogCancel>
           <button type="button" className="btn btn-danger" onClick={() => void save(asking, false)} disabled={saving}>{W.offGo}</button>
         </>)}>
-        <p>{gives ? W.givesOffBody(open) : W.offBody(open)}</p>
+        <p>{gives ? W.givesOffBody(open) : W.offBody(open, view.gives)}</p>
       </KitDialog>
     );
   }
@@ -102,9 +104,10 @@ export default function CoachTradesWindow({ q, scheduleId, scheduleName, final, 
       {failed ? <LoadFailed title={failed} onRetry={() => void load()} /> : !view ? <LoadingState inline label={W.loading} /> : (
         <>
           <SwitchRow id="coach-trades-on" name={W.switchName} hint={W.switchHint} on={view.on} disabled={saving} onChange={flip('trades')} />
-          <SwitchRow id="coach-gives-on" name={W.givesName} hint={W.givesHint} on={view.gives} disabled={saving} onChange={flip('gives')} />
+          <SwitchRow id="coach-gives-on" name={W.givesName} hint={view.on ? W.givesHint : W.givesNeeds} on={view.gives}
+            disabled={saving || !view.on} onChange={flip('gives')} />
           {/* /ux: on before Finalize is allowed (Ask 11 A: off to start), but no coach can offer until then — say so. */}
-          {(view.on || view.gives) && !final && <p className={ck.hint}>{W.notFinal}</p>}
+          {view.on && !final && <p className={ck.hint}>{W.notFinal}</p>}
           {error && <p className={ck.hint} role="alert">{error}</p>}
           <h3 className={sch.gapSec}>{W.made}</h3>
           <TradeTable rows={view.made} open={false} money={view.money} empty={W.noneMade} whenHead={W.colAgreed} whenSub={W.agreedBy} />

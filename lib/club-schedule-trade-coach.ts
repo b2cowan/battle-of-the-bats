@@ -19,7 +19,7 @@ import { billLineOrNone, readTradeWorld, scheduleOfPractice, setCoachGives, setC
 import { loadSchedule, scheduleView } from './club-schedule-server';
 import { clubAccountingUserIds, clubMoneyLinks } from './club-money-notify';
 import {
-  askedPaysCents, pairKind, skippedDays, slotDifference, tradeBreakLines, tradeDoor,
+  readTradeSwitches, tradeSwitchSteps, type TradeSwitches, askedPaysCents, pairKind, skippedDays, slotDifference, tradeBreakLines, tradeDoor,
   type TradeCadence, type TradeEndReason, type TradeKind, type TradePractice, type TradeSlot,
 } from './club-schedule-trade-rules';
 import {
@@ -579,8 +579,8 @@ export async function coachTradeMarks(p: { orgId: string; teamId: string; userId
     fetchAllIn<TradeRead>(scheduleIds, (c, a, b) => supabaseAdmin.from('club_schedule_trades').select(TRADE_COLS).eq('org_id', p.orgId)
       .eq('asked_team_id', p.teamId).eq('kind', 'give').eq('state', 'accepted').in('schedule_id', c).order('id').range(a, b)),
   ]);
-  // Either switch (Stage 5, Ask 8 A): with gives on alone, the Trade door offers the uneven list.
-  const on = schedules.filter(s => (s.coach_trades_on || s.coach_gives_on) && s.state === 'final').map(s => s.id);
+  // Trades on: the second switch (gives and uneven trades) never counts without it.
+  const on = schedules.filter(s => readTradeSwitches(s).trades && s.state === 'final').map(s => s.id);
 
   // Ending is on read (4B, /dba ruling 2): an offer that no longer stands is ended — and its notice sent — before it shows.
   // Also a schedule since switched off or reopened that still has a trade on one of these practices.
@@ -843,14 +843,14 @@ export async function familyScheduleIds(orgId: string, scheduleId: string): Prom
   return [scheduleId, ...(data ?? []).map(r => r.id as string)];
 }
 
-/** The switch as stored (off to start): on when ANY of these rows is on. A page whose added time differs from its
- *  schedule reads On, so turning it off sets every row (/review, Session 4D). */
-async function coachTradesOn(orgId: string, scheduleIds: readonly string[]): Promise<{ trades: boolean; gives: boolean }> {
+/** The switches as the page reads them (off to start): each on when ANY of these rows has it on. A page whose added time
+ *  differs from its schedule reads On, so turning it off sets every row (/review, Session 4D). */
+async function coachTradesOn(orgId: string, scheduleIds: readonly string[]): Promise<TradeSwitches> {
   // parts-ok: by id — each row's own switch, a schedule's or an added part's.
   const rows = await fetchAllIn<{ coach_trades_on: boolean | null; coach_gives_on: boolean | null }>([...scheduleIds], (c, a, b) => supabaseAdmin
     .from('club_schedules').select('coach_trades_on, coach_gives_on').eq('org_id', orgId).in('id', c).order('id').range(a, b));
-  // Session 5D: the second switch (gives and uneven trades, Ask 8 A) is read the same way, on its own.
-  return { trades: rows.some(r => !!r.coach_trades_on), gives: rows.some(r => !!r.coach_gives_on) };
+  const each = rows.map(readTradeSwitches);
+  return { trades: each.some(s => s.trades), gives: each.some(s => s.gives) };
 }
 
 /**
@@ -870,7 +870,7 @@ export async function inheritCoachTrades(p: { orgId: string; parentId: string; p
   }
 }
 
-/** THE TOOLS HINT (tab 5 B): the page's switches (on when either is), and how many trades and open offers the page has. */
+/** THE TOOLS HINT (tab 5 B): On or Off by the first switch (the second adds to it), and how many trades and open offers the page has. */
 export async function tradeHint(orgId: string, ids: readonly string[]): Promise<{ on: boolean; made: number; open: number }> {
   // Counts only: the trades made grow over a season, and the hint says only how many (a page is a few rows of ids).
   const count = async (state: 'open' | 'accepted') => {
@@ -880,7 +880,7 @@ export async function tradeHint(orgId: string, ids: readonly string[]): Promise<
     return n ?? 0;
   };
   const [on, made, open] = await Promise.all([coachTradesOn(orgId, ids), count('accepted'), count('open')]);
-  return { on: on.trades || on.gives, made, open };
+  return { on: on.trades, made, open };
 }
 
 /**
@@ -932,25 +932,30 @@ export async function clubTradesView(orgId: string, ids: readonly string[],
 }
 
 /**
- * THE SWITCH, FROM THE CLUB (T7, Ask 11 A): sets the schedule and every added part at once (owner 2026-11-29). Off ends
+ * THE SWITCHES, FROM THE CLUB (T7, Ask 11 A): sets the schedule and every added part at once (owner 2026-11-29). Off ends
  * their open offers, and both teams' coaches of each are told (`tellEnded` — never the person who switched). Trades made
- * stay. The notices are best-effort: the switch has landed.
+ * stay. The notices are best-effort: the switch has landed. The second switch is an add-on to the first (owner
+ * 2026-12-01): what one flip sets is `tradeSwitchSteps`; gives while trades are off is refused (`switched_off`).
  */
 export async function setScheduleTrades(p: { orgId: string; ids: readonly string[]; actorUserId: string; on: boolean;
   /** Session 5D: which switch — `trades` (like for like, the first) or `gives` (gives and uneven trades, the second, Ask 8
-   *  A). Each ends only its own kinds' open offers (mig 574). */
+   *  A). Gives off ends only gives and uneven offers; trades off ends every open offer. */
   which?: 'trades' | 'gives' }): Promise<TradeResult<object>> {
+  const steps = tradeSwitchSteps(p.which ?? 'trades', p.on, await coachTradesOn(p.orgId, p.ids));
+  if (!steps) return { ok: false, code: 'switched_off' };
   const ended: string[] = [];
-  const set = p.which === 'gives' ? setCoachGives : setCoachTrades;
   try {
     for (const [i, scheduleId] of p.ids.entries()) {
-      const r = await set({ orgId: p.orgId, scheduleId, actorUserId: p.actorUserId, on: p.on });
-      if (!r.ok) {
-        // Added time deleted since the ids were read is nothing to switch; the schedule itself gone is a refusal.
-        if (i > 0 && r.code === 'not_found') continue;
-        return r;
+      for (const [which, on] of steps) {
+        const set = which === 'gives' ? setCoachGives : setCoachTrades;
+        const r = await set({ orgId: p.orgId, scheduleId, actorUserId: p.actorUserId, on });
+        if (!r.ok) {
+          // Added time deleted since the ids were read is nothing to switch; the schedule itself gone is a refusal.
+          if (i > 0 && r.code === 'not_found') break;
+          return r;
+        }
+        ended.push(...r.ended.map(e => e.tradeId));
       }
-      ended.push(...r.ended.map(e => e.tradeId));
     }
   } finally {
     // What has ended has ended, even when a later row fails: switching again can't end it a second time, so its

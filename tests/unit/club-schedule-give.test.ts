@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  askedPaysCents, giveOfferRows, giveTeams, giveWeeks, giveWhy, pairKind, pairRefusal, tradeCandidates, tradeInstallments, tradeWeeks, trimToRoom,
+  readTradeSwitches, tradeSwitchSteps, askedPaysCents, giveOfferRows, giveTeams, giveWeeks, giveWhy, pairKind, pairRefusal, tradeCandidates, tradeInstallments, tradeWeeks, trimToRoom,
   type TeamBusy, type TradePractice, type TradeSlot, type TradeWorld,
 } from '../../lib/club-schedule-trade-rules.ts';
+import { CLUB_TRADE_WORDS as CW } from '../../lib/club-schedule-trade-words.ts';
 import { paymentPeriods, priceTheBill, slotFigure, type BillSlot, type KeptRates } from '../../lib/club-schedule-bill.ts';
 import { slotKeyOf, type Slot } from '../../lib/club-schedule-engine.ts';
 import { addCalendarDays, mondayOfDay, zonedWallClockToUtc } from '../../lib/timezone.ts';
@@ -59,7 +60,8 @@ describe('three kinds of offer (the 5B–5E rules; Ask 1 B, Ask 8 A)', () => {
   it('without the second switch, an uneven pair is refused as today (not like for like)', () =>
     assert.equal(pairRefusal(w, ev(w, 'tue0', GIVER), ev(w, 'sat', OTHER)), 'not_like_for_like'));
   it('with it, an uneven pair can trade', () => assert.equal(pairRefusal(w, ev(w, 'tue0', GIVER), ev(w, 'sat', OTHER), GIVES_ON), null));
-  it('with only the second switch, a like-for-like pair is not offered (each switch works on its own)', () =>
+  // The rule underneath still reads the two apart; the club's switches can't produce this (`readTradeSwitches`).
+  it('where like for like is not allowed, a like-for-like pair is refused', () =>
     assert.equal(pairRefusal(w, ev(w, 'tue0', GIVER), ev(w, 'thu0', TAKER), { like: false, uneven: true, give: true }), 'kind_off'));
   it('Ask 3 A: on a billed schedule, an uneven pair needs the team\'s money write', () =>
     assert.equal(pairRefusal(w, ev(w, 'tue0', GIVER), ev(w, 'sat', OTHER), { ...GIVES_ON, money: false }), 'needs_money_access'));
@@ -488,5 +490,29 @@ describe('the hand-back cases for a give (Ask 6 A, as Stage 4)', () => {
   it('case 2: a time the giver handed back and took back can be given (its old record closes in the step)', () => {
     const w = { ...w0, handBacks: [{ slotId: 'tue0', teamId: GIVER, state: 'landed', handedBack: true, waiting: false }] };
     assert.equal(giveWhy(w, ev(w, 'tue0', GIVER), TAKER, GIVES_ON), null);
+  });
+});
+
+describe('the second switch is an add-on to the first (owner 2026-12-01)', () => {
+  const off = { trades: false, gives: false };
+  const on = { trades: true, gives: false };
+  it('a row never reads gives on with trades off', () => {
+    assert.deepEqual(readTradeSwitches({ coach_trades_on: false, coach_gives_on: true }), off);
+    assert.deepEqual(readTradeSwitches({ coach_trades_on: true, coach_gives_on: true }), { trades: true, gives: true });
+    assert.deepEqual(readTradeSwitches(null), off);
+  });
+  it('gives can\'t be turned on while trades are off', () => assert.equal(tradeSwitchSteps('gives', true, off), null));
+  it('gives on never writes trades, so it can\'t undo another admin\'s "off"', () =>
+    assert.deepEqual(tradeSwitchSteps('gives', true, on), [['gives', true]]));
+  it('trades off turns both off, gives first', () =>
+    assert.deepEqual(tradeSwitchSteps('trades', false, { trades: true, gives: true }), [['gives', false], ['trades', false]]));
+  it('trades coming on never brings gives with it', () =>
+    assert.deepEqual(tradeSwitchSteps('trades', true, off), [['gives', false], ['trades', true]]));
+  it('gives off leaves trades alone', () =>
+    assert.deepEqual(tradeSwitchSteps('gives', false, { trades: true, gives: true }), [['gives', false]]));
+  it('turning trades off asks once, counting every open offer', () => {
+    assert.equal(CW.offBody(2, true), '2 open offers end, and both teams’ coaches are told. Gives and uneven trades turn off too. Trades and gives already made stay.');
+    assert.equal(CW.offBody(0, true), 'Coaches can no longer offer trades or gives on this schedule. Gives and uneven trades turn off too. Trades and gives already made stay.');
+    assert.equal(CW.offBody(1, false), '1 open offer ends, and both teams’ coaches are told. Trades already made stay.');
   });
 });

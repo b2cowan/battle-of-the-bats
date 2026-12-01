@@ -42,12 +42,41 @@ export type TradeKind = 'like' | 'uneven' | 'give';
 
 /**
  * WHAT A COACH MAY OFFER OR ACCEPT HERE (Ask 3 A, Ask 8 A). `like`: the schedule's first switch (`coach_trades_on`);
- * `uneven` and `give`: the second (`coach_gives_on`), each working on its own; `money`: the coach has the team's money
+ * `uneven` and `give`: the second, an add-on to the first (`readTradeSwitches`); `money`: the coach has the team's money
  * write, without which nothing that moves money is offered or accepted (they keep today's like-for-like list). Absent:
  * Stage 4's reading — like for like only, money allowed (a like-for-like pair moves none).
  */
 export interface TradeAllow { like?: boolean; uneven?: boolean; give?: boolean; money?: boolean }
 const allowOf = (a: TradeAllow = {}) => ({ like: a.like ?? true, uneven: a.uneven ?? false, give: a.give ?? false, money: a.money ?? true });
+
+/** A schedule's two switches. `gives` (gives and uneven trades) is never on without `trades` (like for like). */
+export interface TradeSwitches { trades: boolean; gives: boolean }
+
+/**
+ * THE SWITCHES AS THEY COUNT (owner 2026-12-01: the second switch is an ADD-ON to the first, so a club can never allow
+ * uneven trades and gives while refusing even ones). Every read of a schedule row goes through here: a row that stores
+ * gives on with trades off reads as both off.
+ */
+export function readTradeSwitches(row: { coach_trades_on?: boolean | null; coach_gives_on?: boolean | null } | null | undefined): TradeSwitches {
+  const trades = !!row?.coach_trades_on;
+  return { trades, gives: trades && !!row?.coach_gives_on };
+}
+
+/**
+ * WHAT ONE FLIP SETS, in the order the steps run; null when it can't be made (gives while trades are off). `now`: the
+ * switches as the page reads them. Trades off takes gives off with it, gives first, so a failure between the two never
+ * leaves gives without trades. Trades coming on from off clears any stored gives, so the second never arrives on by
+ * itself. Gives on sets gives only: it never writes trades, so it can't undo another admin's "off" made while it ran (a
+ * row left with gives and no trades is switched off by the next sweep).
+ */
+export function tradeSwitchSteps(which: keyof TradeSwitches, on: boolean, now: TradeSwitches): [keyof TradeSwitches, boolean][] | null {
+  if (which === 'trades') {
+    if (!on) return [['gives', false], ['trades', false]];
+    return now.trades ? [['trades', true]] : [['gives', false], ['trades', true]];
+  }
+  if (!on) return [['gives', false]];
+  return now.trades ? [['gives', true]] : null;
+}
 
 /** Why a pair can't trade. The routes (Session 4C) give each its words. */
 export type TradeRefusal =

@@ -169,8 +169,8 @@ describe('the club\'s window (drawing tab 7)', () => {
     assert.equal(W.movedPays('13U AAA'), '13U AAA pays');
     assert.equal(W.practices({ ...row, kind: 'like', count: 6 }, false), '6 each');
   });
-  it('the second switch, as drawn, and the first switch\'s hint says "and price"', () => {
-    assert.equal(W.givesName, 'Coaches can give practices and make uneven trades');
+  it('the second switch, named as an add-on, and the first switch\'s hint says "and price"', () => {
+    assert.equal(W.givesName, 'Also allow gives and uneven trades');
     assert.match(W.switchHint, /same length, share of a field and price/);
     assert.equal(W.givesOffBody(1), '1 open offer ends, and both teams’ coaches are told. Gives and trades already made stay.');
   });
@@ -185,8 +185,8 @@ describe('the club\'s window (drawing tab 7)', () => {
   it('a give is no longer dropped from the club\'s tables', () => {
     assert.match(span(readCode('lib/club-schedule-trade-coach.ts'), 'clubTradesView'), /if \(!give \|\| \(!take && t\.kind !== 'give'\)\) return null;/);
   });
-  it('each switch ends only its own kinds\' offers, and the ended notice says which switch', () => {
-    assert.match(span(readCode('lib/club-schedule-trade-coach.ts'), 'setScheduleTrades'), /const set = p\.which === 'gives' \? setCoachGives : setCoachTrades;/);
+  it('each step ends its own kinds\' offers, and the ended notice says which switch', () => {
+    assert.match(span(readCode('lib/club-schedule-trade-coach.ts'), 'setScheduleTrades'), /const set = which === 'gives' \? setCoachGives : setCoachTrades;/);
     assert.equal(TRADE_NOTICES.ended({ reason: 'switched_off', otherTeam: 'x', side: 'offered', lapsesAt: null, kind: 'give' }).body, 'The club turned off gives and uneven trades for this schedule.');
     assert.equal(TRADE_NOTICES.ended({ reason: 'switched_off', otherTeam: 'x', side: 'offered', lapsesAt: null, kind: 'like' }).body, 'The club turned trades off for this schedule.');
     assert.equal(tradeRefusalWords('switched_off'), 'The club has turned this kind of offer off for this schedule.');
