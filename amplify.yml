@@ -53,6 +53,11 @@ frontend:
         # console variables (owner 2026-11-10, for the prospect demo on staging). Production has no value, so the line writes
         # an empty one and the family app stays off. Without this line the console value never reaches the runtime.
         - echo "GUARDIAN_TIER_ENABLED=$GUARDIAN_TIER_ENABLED" >> .env.production
+        # Club photos (Club Website Stage 3, lib/club-photos-switch.ts): the literal 'true' opens every photo surface, on production only
+        # once the policy versions that describe photos are in force (they are from 2026-12-01). The owner turns it on (2026-12-01:
+        # "yes, turn photos on today") after the nightly clear-out (mig 571) exists there. No value ⇒ the line writes an empty one and
+        # photos stay off. Without this line the console value never reaches the runtime.
+        - echo "CLUB_PHOTOS_ENABLED=$CLUB_PHOTOS_ENABLED" >> .env.production
         # Two-step sign-in backup codes (Board Ready Part 2): the secret that keys each stored backup-code hash, so a copy of the
         # database alone cannot be searched for the codes. The VALUE lives only in the console (its own per branch, at least 32
         # characters, kept somewhere safe); this line just carries it to the runtime. Unset or shorter than 32 ⇒ new codes fall
