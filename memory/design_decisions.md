@@ -11,7 +11,8 @@ binding — weight them accordingly, and say so when citing one.
 **Decision:** a club event, a permit's block of time (add and edit) and house league's own time use the one Venue field's
 box and list: type to find by name or address, "Club venues" over bold names with address and facility count. Typed places
 are off (the booking must stand on a library venue), "＋ Add a venue" stays where it was, and the multi-facility tick box
-beside it is unchanged. The New schedule window's dropdown was not part of this.
+beside it is unchanged. The New schedule window's dropdown was not part of this. The event window's box is labelled
+**Venue**, not Where (owner, same day: "yes, rename it to Venue"); the read views still say Where, as game windows do.
 **Built so (not separately ruled):** every matching venue is listed (no eight-row cap); leaving the box with unmatched
 words puts the chosen venue back; the list opens on a press, typing or ↓, not on focus.
 **Why:** the 2026-10-08 "one way to say where" rule; the newer picker had been copied from step to step without being

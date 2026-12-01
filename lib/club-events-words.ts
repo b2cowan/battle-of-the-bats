@@ -119,7 +119,7 @@ export const EVENTS_WORDS = {
     timeEachDay: 'Time each day',
     to: 'to',
     timePlaceholder: 'Choose a time',
-    where: 'Where',
+    where: 'Venue',
     whereHint: 'From your Venue library.',
     noVenueMatch: 'No venue matches that.',
     addVenue: '＋ Add a venue',

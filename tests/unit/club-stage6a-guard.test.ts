@@ -208,6 +208,9 @@ describe('one way to say where, on every form (Ask 13)', () => {
     assert.match(own, /<AddVenueWindow q=\{q\.slice\(1\)\}/, 'the window writes its own "?"');
     assert.match(own, /current=\{own \? \{ id: own\.time\.venueId, name: own\.time\.venueName \} : null\}/);
   });
+  it('the event window labels it Venue, like every form that asks (owner, 2026-12-01)', () => {
+    assert.match(readCode('lib/club-events-words.ts'), /where: 'Venue',\s*whereHint/);
+  });
   it('"Location" is retired as a label on the forms that wear the field (one spelling: Venue)', () => {
     for (const f of WEARS_THE_FIELD) assert.doesNotMatch(readCode(f), />\s*Location\s*<\/label>|aria-label="Location"/, f);
   });
