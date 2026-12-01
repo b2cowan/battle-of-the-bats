@@ -2824,6 +2824,12 @@ refused even ones. This replaces "each switch works on its own" (Ask 8 A's two s
   empty list where no practice matches like for like, as Stage 4 built it; the caption there is now true.
 - Help (coach and club articles) and walk §606 updated with it.
 
+**Walk §606 PASSED 2026-12-01, 50 of 50** (owner paste-back, no notes; detail in the Owner QA Ledger).
+
+**⚖ R5 RULED 2026-12-01 (owner: "A"):** the budget line's own "allocated" figure drops by what the club owes back
+(not B, where the figure stays and only Send the changes allows for it). **Not built; no go to build yet.** What the
+build touches is under "R5 (first ruling 2)" above.
+
 ### Stage 6 — The Close
 - [ ] `/simplify`, `/review`, `/docs` (the scheduler and coach help articles), one `/marketing` pass per stage for the
       words below, `/demos` at the next cycle, the walks.

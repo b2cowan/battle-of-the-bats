@@ -29529,6 +29529,8 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** accepting an uneven trade; a weekly give or trade; decline, withdraw, lapse and switch-off endings; a partly credited give; the refusals; the budget line after a paid give (R5, not built); email, push and family wording; phone width for walks E–J; the layout check (not run).
 **Changed 2026-12-01 (owner):** the second switch is now an add-on to the first, named **Also allow gives and uneven trades**. Walk A has one more step (turn on both), and the walk's owner call is closed. Start walk A again. Plan: "The second switch is an add-on".
+
+**✅ PASSED 2026-12-01, 50 of 50** (owner paste-back; A 4/4, B 4/4, C 7/7, D 5/5, E 4/4, F 12/12, G 6/6, H 2/2, I 4/4, J 2/2; no notes came back with it). Step D3 was rewritten the same day for the redrawn offer window (`169be6f79`). The “Left out” items above stay unwalked.
 <!-- /§606 -->
 
 ## §607 · Board Ready · Refund wording per source — **a club keeps one refund policy and may write different words for tournaments, house league, sponsorships and club events; payers read the words for what they pay, open above the pay buttons; each online payment keeps them for its receipt and its dispute facts**
