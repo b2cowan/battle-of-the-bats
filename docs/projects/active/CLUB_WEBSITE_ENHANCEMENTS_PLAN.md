@@ -2553,6 +2553,9 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   listed who wasn't already. Walks A–D, 31 steps, no calls; the Marten Lake setup gained `--fixes`. Rehearsed on dev,
   screens read on the server, steps checked against the code by a second reader. Photo and policy tests 271/271, typecheck
   clean. /legal §18 addendum: no change to the policy. **Owed:** the walk's pass.
+- 2026-12-01 — **Walk §605 passed, 31 of 31** (owner paste-back, no notes; walks A–D). With it every §601 and §602 fix is
+  walked. Steps A6, A7, B4 and B11 were rewritten the same day for the foot line (§7 A6, narrowed). The walk's "Left out"
+  items stay unwalked.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

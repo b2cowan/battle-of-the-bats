@@ -29511,6 +29511,8 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Walks:** A a replaced team photo and banner, then the social media line after a No (9) · B the written-No window: the year, typing kept or cleared, the 90-day date and the photo showing it (13) · C the red line goes after an untick (5) · D the coach’s Remove question (4).
 
 **Left out:** a replaced photo a parent asked FieldLogicHQ about (tests); a replaced photo from a closed season; the phone’s Back in the written-No window (a guard test); the nightly deletion; phone width. The rendered layout check ran on the coach’s call-ups screen only.
+
+**✅ PASSED 2026-12-01, 31 of 31** (owner paste-back; A 9/9, B 13/13, C 5/5, D 4/4; no notes came back with it). Steps A6, A7, B4 and B11 were rewritten on 2026-12-01: the foot line of Record a change and the written-No window no longer lists the tick, and is grey, not amber (owner; plan §7 A6). The “Left out” items above stay unwalked.
 <!-- /§605 -->
 
 ## §606 · Club schedules · Stage 5 · A coach gives a practice and the bill follows — **where a club turns on gives and uneven trades for a schedule, a rep coach gives a practice to another team or offers a trade between practices that cost different amounts; when the other coach accepts, the money moves between the two bills, a team that had paid is owed it and the club records paying it; a coach without money access is not shown a money offer; the team being offered a trade can hand its practice back, which ends the offer**
