@@ -17,7 +17,9 @@ game window quietly went back to saving typed names by default when it was redes
 - Organizers: one extra step the first time they schedule at a new park; in return every game is checked and on the Timeline.
 - Families and teams: the public schedule names a real venue, consistently spelled.
 - Games already typed on live tournaments are untouched and keep the "typed by hand" Review panel to link them.
-- Coaches and house league: no change.
+- Coaches and house league: no change as planned. Your 24 Nov request to cover them too is not yet scoped; it goes into
+  the drawing, along with your 1 Dec example (house league's Add game window, a typed name that matches no venue and no way
+  to add it).
 
 ## Priority
 Small, quality goal. After the Stage 9 walk; drawing first, then build.

@@ -73,6 +73,15 @@ match/create rows. Run `/design` on it before hand-off. Open questions to put on
 - **Q3** — The Review panel's "Leave as typed text" for OLD games: keep (recommended — it only names what's already there) or
   remove so every old name must be linked?
 
+**An example the drawing covers (owner, 2026-12-01; goes with R4).** House league's **Add game** window, Venue box, with
+"the ba" typed, which matches no venue: the list closes with no row to add one, the words are saved, and the line under
+the box reads **Typed · Not checked for clashes**. The owner asked whether it should still offer "＋ Add a venue", or
+whether that waits for this project; nothing changed in that window, and the example was added here (*"commit it, and add
+my example to the venues plan"*). Questions it raises for the drawing: the row's words (S1's "Add '<text>' as a venue",
+or the "＋ Add a venue" other forms use), who sees it in a house league window, and what someone who can't add a venue
+sees. For comparison, since 2026-12-01 the club event window, Add permit and house league's "Add your own time" (library
+venues only) keep "＋ Add a venue" at the foot of the list when nothing matches; the permit's edit form offers no add.
+
 ### S1 — The game window and the phone move sheet
 - Tournament mode for the Where field: the list is the tournament's venues/diamonds (and, per Q2, the library); typing filters;
   no typed result. Last row "Add '<text>' as a venue" creates the venue (through the existing venue-create path, so the copy
