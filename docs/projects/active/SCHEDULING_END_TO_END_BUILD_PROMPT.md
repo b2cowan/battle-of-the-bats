@@ -1017,7 +1017,8 @@ migration at writing: 575.
   unaffected. ⚠ Both files hold other sessions' lines: stage ours by hunk.)
 - [x] Walk written and in the ledger (§604, https://claude.ai/artifact/5LqfaHDA77wgB3skWhtfeq, source
   `SCHEDULING_END_TO_END_STAGE6_WALK.html`; data `.probe/own-time-walk/setup.mjs`, DEV only, run at the owner's word) ·
-  [x] Board line and plan record (2026-11-30) · [ ] Owner's walk · [ ] Owner's word to commit
+  [x] Board line and plan record (2026-11-30) · [x] Owner's walk (§604 PASSED 50/50, 2026-12-01) · [x] Owner's word to
+  commit (`d51715541`, 2026-11-30)
 
 ### Where the build stands (2026-11-30, the SIXTH build session; Stage 6 committed at the owner's word)
 
@@ -1026,7 +1027,7 @@ line and the plan record are written. **Committed 2026-11-30 at the owner's word
 the walk's data was set up on dev the same day (`.probe/own-time-walk/setup.mjs`; `--teardown` after the walk). That commit
 also ADOPTED, at the owner's word, an unrecorded 2026-11-27 Overview change our button sat inside: the two "no time" lines
 are the kit's notice cards, and Schedules moves under the figures from the first published division (S2·8 as amended).
-What is left: the owner's walk (§604). Also fixed while checking the walk: adding a practice that a placing rule
+The walk (§604) PASSED 50/50 on 2026-12-01. Also fixed while checking the walk: adding a practice that a placing rule
 refuses titled its message "That diamond is already booked" (the add path; the edit path was already right) — now only a
 codeless 409 is a clash.
 - **S6·11:** `onPracticeTime` (`lib/league-season-calendar.ts`) merges the division's practice slots on one venue + facility

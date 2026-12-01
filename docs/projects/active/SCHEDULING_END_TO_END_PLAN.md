@@ -615,8 +615,8 @@ Found while drawing: the club's "give it all to house league" leaves a slot anot
 league admin can change the permits that limit them; Ask for time is refused on a season that has any time; the live line
 under Where never states a league admin's refusal before the press.
 
-**Built 2026-11-30 (Session F, six build sessions); walk §604 published 2026-11-30
-(https://claude.ai/artifact/5LqfaHDA77wgB3skWhtfeq), not yet walked; not committed.** **Closes F12 and F18** once walked. The
+**Built 2026-11-30 (Session F, six build sessions) and committed `d51715541` the same day; walk §604
+(https://claude.ai/artifact/5LqfaHDA77wgB3skWhtfeq) PASSED 50 of 50 on 2026-12-01.** **Closes F12 and F18.** The
 build prompt's Session F Progress and "Where the build stands" sections hold the file list and each session's record.
 - **Storage:** own time is a club schedule marked with its season (`club_schedules.league_season_id`, mig 575, `/dba` Finding
   #62, ON DELETE CASCADE) and saved through the one save (mig 577, Finding #63). Both applied to dev 2026-11-30; production

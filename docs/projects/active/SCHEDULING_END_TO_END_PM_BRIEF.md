@@ -91,7 +91,7 @@ the schedule by team.
   30 November and its nine asks ruled as recommended the same day, which is the go to build it. What it adds: a league
   admin adds time at a place the club holds no permit for, such as a school field, and builds from it like the club's
   time; a place on one of the club's permits stays the club's, with Ask for time offered instead; only an owner or an
-  admin manages permits; an owner gives a season time from the season itself, on a phone too. Stages 7 and 8 each need
-  their own go.
+  admin manages permits; an owner gives a season time from the season itself, on a phone too. It passed its walk (§604,
+  50 of 50) on 1 December. Stages 7 and 8 each need their own go.
 - How Milton's rep teams get their home-game diamonds today, which the home-game item waits on.
 - The smaller call listed in the plan (§2.2) was ruled with the Stage 6 drawing on 30 November.
