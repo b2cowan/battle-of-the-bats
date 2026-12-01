@@ -10,6 +10,7 @@ import { onceQuestions, perChildQuestions, type SignupQuestion } from '@/lib/clu
 import kit from './ClubKit.module.css';
 import css from './ClubEventSignup.module.css';
 import { PAID_WORDS as PW, fixedRefundLine } from '@/lib/club-event-paid-words';
+import { REFUND_PAY_WORDS } from '@/lib/refund-words';
 import { money } from '@/lib/club-event-price';
 import { formatShortWeekdayDate } from '@/lib/timezone';
 import type { PublicPrice } from '@/lib/club-event-signup';
@@ -112,15 +113,18 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
   const priced = create && !!p.price;
   const [check, setCheck] = useState<CheckView | null>(null);
   const [checkNote, setCheckNote] = useState('');
+  // The club changed the refund words after the family read them: said over the new ones.
+  const [wordsNote, setWordsNote] = useState('');
 
   const submit = async (ev: React.FormEvent | null, step: 'check' | 'hold' | 'plain' = priced ? 'check' : 'plain') => {
     ev?.preventDefault();
     if (busy || tooMany) return;
-    setBusy(true); setTop(''); setErrors({}); setCheckNote('');
+    setBusy(true); setTop(''); setErrors({}); setCheckNote(''); setWordsNote('');
     const body = create
       ? {
         people: people.map(x => ({ firstName: x.firstName, lastName: x.lastName, child: x.child })), contact, answers: answerList(), stamp: form.stamp, website: trap,
-        ...(step === 'check' ? { check: true } : step === 'hold' && check ? { expectTotal: check.totalCents, expectTax: check.taxCents } : {}),
+        ...(step === 'check' ? { check: true } : step === 'hold' && check
+          ? { expectTotal: check.totalCents, expectTax: check.taxCents, ...(check.free ? {} : { refundWords: check.policy }) } : {}),
       }
       : { coming: people.filter(x => x.coming).map(x => x.position), answers: answerList(), clear: [...cleared], stamp: form.stamp };
     try {
@@ -128,8 +132,14 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
       const data = await res.json().catch(() => ({})) as Record<string, unknown>;
       if (res.ok && data.check) { setCheck(data.check as CheckView); window.scrollTo({ top: 0 }); return; }
       if (res.ok) { p.onDone(data); return; }
-      // The price or tax changed between the check and the press: the new figures, said, never held at the old ones.
-      if (data.error === 'price_changed' && data.check) { setCheck(data.check as CheckView); setCheckNote(PW.checkStep.priceChanged); return; }
+      // The price, the tax or the refund words changed between the check and the press: shown as they are now, said, never
+      // held unread.
+      if ((data.error === 'price_changed' || data.error === 'refund_changed') && data.check) {
+        setCheck(data.check as CheckView);
+        if (data.error === 'price_changed') setCheckNote(PW.checkStep.priceChanged);
+        if (data.refundChanged) setWordsNote(REFUND_PAY_WORDS.changedHold(p.clubName));
+        return;
+      }
       setCheck(null);
       if (res.status === 429) setTop(SW.form.tooFast);
       else if (data.error === 'form_changed') {
@@ -181,8 +191,8 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
 
   if (check) {
     return (
-      <CheckStep check={check} clubName={p.clubName} note={checkNote} busy={busy}
-        onBack={() => { setCheck(null); setCheckNote(''); }} onGo={() => void submit(null, 'hold')} />
+      <CheckStep check={check} clubName={p.clubName} note={checkNote} wordsNote={wordsNote} busy={busy}
+        onBack={() => { setCheck(null); setCheckNote(''); setWordsNote(''); }} onGo={() => void submit(null, 'hold')} />
     );
   }
 
@@ -290,8 +300,8 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
  * figures are the server's, worked from the event as it is now; nothing is held until the press. A $0.00 total is free: no
  * hold, no policy, and the button reads "Sign up" (ruling 6).
  */
-function CheckStep({ check, clubName, note, busy, onBack, onGo }: {
-  check: CheckView; clubName: string; note: string; busy: boolean; onBack: () => void; onGo: () => void;
+function CheckStep({ check, clubName, note, wordsNote, busy, onBack, onGo }: {
+  check: CheckView; clubName: string; note: string; wordsNote: string; busy: boolean; onBack: () => void; onGo: () => void;
 }) {
   const C = PW.checkStep;
   return (
@@ -324,6 +334,7 @@ function CheckStep({ check, clubName, note, busy, onBack, onGo }: {
             <p className={css.personName}>{C.heldUntil(check.people.length, formatShortWeekdayDate(check.heldUntilDay))}</p>
             <p className={css.small}>{C.payBy(clubName)}</p>
           </section>
+          {wordsNote && <p className={formKit.globalError} role="alert">{wordsNote}</p>}
           <section className={`${kit.card} ${css.person}`}>
             <h3 className={css.personName}>{C.policy}</h3>
             <p className={css.policyText}>{check.policy}</p>

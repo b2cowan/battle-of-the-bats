@@ -18,6 +18,7 @@ import { tournamentToday } from '@/lib/timezone';
 import { emailDealInvoice } from '@/lib/sponsor-invoice-email';
 import { closeSponsorCheckout, openSponsorCheckout, sponsorCardFacts, sponsorFeeFor, unrecordedCardPayment } from '@/lib/sponsor-card-server';
 import { resolveTrustedAppOrigin } from '@/lib/app-origin';
+import { REFUND_PAY_WORDS } from '@/lib/refund-words';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,7 +40,8 @@ const P = DEAL_WORDS.page;
  *   · `payMethod: 'card'` (Part 3b, round 2 tab 1): the details are kept (Form received, no invoice yet) and the card page
  *     opens at the figure the button showed — the invoice is issued when the payment lands, at those figures, with the fee row
  *     when the Payouts card says the sponsor pays it. Answers 200 { url } (the page goes to the card page). Absent while the
- *     club doesn't take card (`sponsorCardFacts`): 409, and the cheque button is still there.
+ *     club doesn't take card (`sponsorCardFacts`): 409, and the cheque button is still there. `refundWords` is what the page
+ *     showed above the card button: different now = 409 { code: 'refund_changed', view }, checked before anything is kept.
  * Answers: 200 { view } (the page redraws as the thank-you); 400 { errors, missing }; 409 { code: 'form_changed', view }
  * or { code: 'closed', view }.
  */
@@ -115,8 +117,13 @@ export const POST = withObservability(async (req: Request, { params }: { params:
   const issuedOn = tournamentToday();
   const fig = dealFigures({ amount: deal.amount, chargeTax: deal.chargeTax, registered: settings.registered, province: business.value.province, on: issuedOn });
   const byCard = body.payMethod === 'card';
-  const card = byCard ? await sponsorCardFacts(org.id) : null;
+  const card = byCard ? await sponsorCardFacts(org) : null;
   if (byCard && !card) return NextResponse.json({ error: DEAL_WORDS.card.errOff, code: 'card_off', view: await fresh() }, { status: 409 });
+  // Paying by card accepts the refund words above the button: if they changed while the page sat open, the new ones are
+  // shown and the business presses again; what it typed stays on the page (refund wording per source; /legal M2).
+  if (card && body.refundWords !== card.refundPolicy) {
+    return NextResponse.json({ error: REFUND_PAY_WORDS.changed(org.name), code: 'refund_changed', view: await fresh() }, { status: 409 });
+  }
   const cardFee = card ? sponsorFeeFor(fig.total, card, fig.rate?.rate ?? null, false) : null;
   // The business is invoiced the figure its page showed (a club edit while the page sat open refreshes the page instead).
   // By card that is the button's total, the fee and its tax included when the sponsor pays it.

@@ -20,6 +20,7 @@ import { isAddressRefusal, useBillingAddressGate } from '@/components/billing/Bi
 import type { PayoutsState } from '@/lib/online-payment-account';
 import { SPONSOR_FEE_PAYERS, type OnlineFeePayer, type SponsorFeePayer } from '@/lib/online-payment-fee';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
+import { ownWordsLine, type RefundSource } from '@/lib/refund-words';
 import KitDialog from './KitDialog';
 import { askForCodeAgain, CODE_AGAIN_MANUAL_HEADER } from '@/components/shared/CodeAgainProvider';
 import { TWO_STEP_CODE_REFUSAL, TWO_STEP_FRESH_CODE } from '@/lib/code-again';
@@ -43,6 +44,10 @@ export type PayoutsView = {
   /** Who pays the card fee on a sponsorship: the club by default; the registration choice never decides it. */
   sponsorFeePayer?: SponsorFeePayer;
   refundPolicy: string;
+  /** Settings has the "Refund policy" card (League and Club): this card reads the policy only and points up to it. */
+  policyElsewhere?: boolean;
+  /** The sources with their own words, as that card has them; this card names them. */
+  ownWordSources?: RefundSource[];
   requirementsDue: number;
   deadline: string | null;
   /** Stripe still has card payments on (teams see Pay now) — "needs attention" then means "still on", not "paused". */
@@ -112,9 +117,20 @@ async function post(orgSlug: string, body: Record<string, unknown>, manualCode =
   return data;
 }
 
+/** The Settings "Refund policy" card, from this card: its heading, or its box to write the first policy in. */
+function goToRefundCard(write: boolean) {
+  const heading = document.getElementById('settings-refund');
+  if (!heading) return;
+  heading.scrollIntoView({ block: 'start' });
+  const box = write ? heading.closest('section')?.querySelector<HTMLTextAreaElement>('textarea[data-refund-policy]') : null;
+  (box ?? heading).focus({ preventScroll: true });
+}
+
 /** The page reads the card's view with everything else and hands it in (`loadPayouts`), so the card never appears a beat late. */
-export default function PayoutsCard({ orgSlug, clubName, home, initial }: {
+export default function PayoutsCard({ orgSlug, clubName, home, initial, policySaves = 0 }: {
   orgSlug: string; clubName: string; home: PayoutsHome; initial: PayoutsView | null;
+  /** Counts the saves on the Settings "Refund policy" card above: each one reads this card again. */
+  policySaves?: number;
 }) {
   // League and Club name families and teams; Tournament Plus names teams (copy 12a §20, 12b).
   const W = payoutsWords(home);
@@ -131,6 +147,18 @@ export default function PayoutsCard({ orgSlug, clubName, home, initial }: {
   const [termsWindow, setTermsWindow] = useState<'agree' | null>(null);
 
   const reload = useCallback(async () => { setView(await loadPayouts(orgSlug)); }, [orgSlug]);
+
+  // A save on the Refund policy card: read again, so the two cards never show different words. A failed read keeps what is
+  // shown (it never takes the card away).
+  useEffect(() => {
+    if (!policySaves) return;
+    let stale = false;
+    // The two fee choices are changed on this card only: a read that set off before one was saved never puts the old back.
+    void loadPayouts(orgSlug).then(v => {
+      if (v && !stale) setView(old => (old ? { ...v, feePayer: old.feePayer, sponsorFeePayer: old.sponsorFeePayer } : v));
+    });
+    return () => { stale = true; };
+  }, [policySaves, orgSlug]);
 
   // Back from Stripe: the browser restores this page from its cache with "Opening Stripe…" still on. Clear it.
   useEffect(() => {
@@ -206,7 +234,8 @@ export default function PayoutsCard({ orgSlug, clubName, home, initial }: {
   // A wound-down club (the plan no longer offers online payments) is not told a policy turns them back on (/review).
   const forPolicy = state === 'needs_attention' && !!view.pausedForPolicy && !view.windDown;
   const primary = () => {
-    if (forPolicy) setEditing(true);
+    if (forPolicy && view.policyElsewhere) goToRefundCard(true);
+    else if (forPolicy) setEditing(true);
     else if (state === 'not_set_up' || state === 'disconnected') setBefore(true);
     else if (state === 'taking_payments') void goToStripe('dashboard');
     else void goToStripe('continue');
@@ -235,7 +264,7 @@ export default function PayoutsCard({ orgSlug, clubName, home, initial }: {
   // The review's call: a card that is setting up or needs attention keeps its primary button while editing (it is the owner's
   // way forward); only the taking-payments card's "Open Stripe" steps aside. Disconnect steps aside in all three.
   // Paused for the policy: the button IS "write it", so it steps aside once the record is open.
-  const hidePrimary = editingRecord && (state === 'taking_payments' || forPolicy);
+  const hidePrimary = editingRecord && (state === 'taking_payments' || (forPolicy && !view.policyElsewhere));
 
   return (
     <>
@@ -443,6 +472,20 @@ function PayoutsRecord({ orgSlug, home, view, editing, onSaved, onTerms, clubNam
   );
   // 12d-1 words §3.4: the footnote under the record.
   const otherFees = <p className={`${ck.hint} ${pc.otherFees}`}>{W.record.otherFees}</p>;
+  // The policy as this card reads it where the Refund policy card writes it (2026-11-30, tab 2): the words, the sources with
+  // their own, and the way up. With no source words it reads as it always did; while editing it says where to change it.
+  const ownLine = view.policyElsewhere ? ownWordsLine(view.ownWordSources ?? []) : null;
+  const policyRead = (door: string | null) => (
+    <>
+      {view.refundPolicy ? view.refundPolicy : <span className={ck.hint}>{W.record.policyEmpty}</span>}
+      {door && (
+        <span className={`${ck.hint} ${pc.otherFees}`}>
+          {ownLine ? `${ownLine} ` : ''}
+          <button type="button" className={`${pc.linkButton} ${pc.policyDoor}`} onClick={() => goToRefundCard(false)}>{door}</button>
+        </span>
+      )}
+    </>
+  );
 
   if (!editing) {
     return (
@@ -464,7 +507,7 @@ function PayoutsRecord({ orgSlug, home, view, editing, onSaved, onTerms, clubNam
           )}
           <div className={pc.recordRow}>
             <dt>{W.record.policyLabel}</dt>
-            <dd>{view.refundPolicy ? view.refundPolicy : <span className={ck.hint}>{W.record.policyEmpty}</span>}</dd>
+            <dd>{policyRead(ownLine ? W.record.seePolicy : null)}</dd>
           </div>
           {view.terms && <TermsRow terms={view.terms} onTerms={onTerms} />}
         </dl>
@@ -535,6 +578,12 @@ function PayoutsRecord({ orgSlug, home, view, editing, onSaved, onTerms, clubNam
             </dd>
           </div>
         )}
+        {view.policyElsewhere ? (
+          <div className={pc.recordRow}>
+            <dt>{W.record.policyLabel}</dt>
+            <dd>{policyRead(W.record.changePolicy)}</dd>
+          </div>
+        ) : (
         <div className={pc.recordRow}>
           <dt id={policyId}>{W.record.policyLabel}</dt>
           <dd>
@@ -556,6 +605,7 @@ function PayoutsRecord({ orgSlug, home, view, editing, onSaved, onTerms, clubNam
             <p id={policyHintId} className={`${ck.hint} ${pc.fieldHint}`}>{blankRefused ? W.record.policyRequired : W.record.policyHint}</p>
           </dd>
         </div>
+        )}
         {view.terms && <TermsRow terms={view.terms} onTerms={onTerms} />}
       </dl>
       {otherFees}
@@ -569,8 +619,11 @@ function BeforeWindow({ orgSlug, home, clubName, view, onClose }: { orgSlug: str
   const W = payoutsWords(home);
   const [feePayer, setFeePayer] = useState<OnlineFeePayer>(view.feePayer);
   const [agreed, setAgreed] = useState(false);
-  // Required (owner 2026-11-17): written here, before Stripe. A reconnect starts from the club's earlier words.
-  const [policy, setPolicy] = useState(view.refundPolicy);
+  // Required (owner 2026-11-17): written here, before Stripe. A reconnect starts from the club's earlier words. Until the
+  // owner types here the box follows the card, which reads again after a save on the Refund policy card above: opening this
+  // window straight from that box must never send the old words back over the new ones.
+  const [typed, setTyped] = useState<string | null>(null);
+  const policy = typed ?? view.refundPolicy;
   const policyId = useId();
   const policyHintId = useId();
   const [busy, setBusy] = useState(false);
@@ -646,6 +699,8 @@ function BeforeWindow({ orgSlug, home, clubName, view, onClose }: { orgSlug: str
         </section>
         <fieldset className={pc.choice}>
           <legend className={ck.label}>{W.before.whoLabel}</legend>
+          {/* League and Club: what this choice covers, and that sponsorships have their own (2026-11-30, tab 3). */}
+          {home === 'club' && <p className={ck.hint}>{W.before.whoCovers(view.sponsorshipsOnPlan ? view.sponsorFeePayer ?? 'club' : null)}</p>}
           <label className={pc.choiceRow}>
             <input type="radio" name="before-fee-payer" checked={feePayer === 'family'} onChange={() => setFeePayer('family')} />
             <span><span className={pc.choiceName}>{W.before.whoTeams}</span><span className={ck.hint}>{W.before.whoTeamsHint}</span></span>
@@ -672,7 +727,7 @@ function BeforeWindow({ orgSlug, home, clubName, view, onClose }: { orgSlug: str
             maxLength={300}
             value={policy}
             placeholder={W.record.policyPlaceholder}
-            onChange={e => setPolicy(e.target.value)}
+            onChange={e => setTyped(e.target.value)}
           />
           <p id={policyHintId} className={`${ck.hint} ${pc.fieldHint}`}>{W.before.policyHint}</p>
         </section>

@@ -32,13 +32,14 @@
 .payButton { min-height: 44px; display: inline-flex; align-items: center; gap: 0.5rem; }
 .payRow > .payButton { border-radius: var(--radius-md); }
 .error { margin: 0; color: rgb(var(--danger-rgb)); }
-.link { align-self: flex-start; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; font-size: var(--type-support); }
-/* Public tournament pages Stage 7, A8: on the focused team pay page (TeamPayContent marks it; frame-only) the link gets a
-   44 px tap height. The negative margins hand back exactly what the taller box adds, so nothing on the page moves. */
-:global([data-pay-focused]) .link { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
-/* The sign-up confirmation centres its whole card; the button, its fee note and the policy link follow the rest of it. */
+/* The refund words, open above the buttons (refund wording per source, 2026-11-30, tab 5): whose they are, the words, and
+   the sentence that paying accepts them. */
+.policy { display: flex; flex-direction: column; gap: 0.15rem; }
+.policyTitle { margin: 0; font-size: var(--type-support); font-weight: 600; color: var(--pay-ink); }
+.policyText { margin: 0; font-size: var(--type-body); line-height: 1.45; color: var(--pay-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+.policyAccept { margin: 0.55rem 0 0; font-size: var(--type-support); line-height: 1.45; color: var(--pay-ink); }
+/* The sign-up confirmation centres its whole card; the button and its fee note follow the rest of it. */
 .centered .payRow { align-items: center; }
-.centered .link { align-self: center; }
 .owing { display: flex; flex-direction: column; gap: 0.9rem; }
 .owingLines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.2rem; color: var(--pay-soft); font-size: var(--type-support); }
 @media (max-width: 640px) { .payButton { width: 100%; justify-content: center; } }

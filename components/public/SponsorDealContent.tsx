@@ -29,7 +29,8 @@ import { addressLines } from '@/lib/coach-sponsor-invoice';
 import { CANADIAN_PROVINCES } from '@/lib/canadian-provinces';
 import { ORG_IMAGE_TYPES, ORG_LOGO_MAX_BYTES } from '@/lib/org-image-limits';
 import { money, ONLINE_EMAIL_WORDS, PAY_WORDS } from '@/lib/online-payment-words';
-import { openCheckout, usePaymentConfirming } from '@/components/public/PayBlock';
+import { openCheckout, usePaymentConfirming, useShownRefundWords } from '@/components/public/PayBlock';
+import { REFUND_PAY_WORDS as R } from '@/lib/refund-words';
 import type { SponsorPageView, SponsorBusinessPrefill } from '@/lib/sponsor-deal-view';
 import { DUES_PAYMENT_METHOD_LABEL } from '@/lib/types';
 import type { OwingAgain, OwingRow } from '@/lib/club-sponsor-invoice';
@@ -38,15 +39,16 @@ import css from './SponsorDeal.module.css';
 const P = DEAL_WORDS.page;
 const C = DEAL_WORDS.card;
 
-/** The club's refund policy under a label naming whose it is (owner 2026-11-27), said outright under the card button (owner 2026-11-24: a "Refund policy" link that opened one short
- *  sentence was a label repeating its own content; the policy is ≤300 characters, so it simply shows, which also meets /legal's
- *  "refund policy beside the card button" more strongly than a link did). */
+/** The refund words for a sponsorship under a label naming whose they are (owner 2026-11-27), open ABOVE the card button
+ *  with the sentence that paying accepts them (refund wording per source, 2026-11-30, tab 5; /legal M1). A sponsor who pays
+ *  the fee reads the same. */
 function RefundPolicy({ club, text }: { club: string; text: string | null }) {
   if (!text) return null;
   return (
     <>
       <p className={css.policyLabel}>{P.refundPolicyOf(club)}</p>
       <p className={css.policyText}>{text}</p>
+      <p className={css.policyAccept}>{R.accept(club)}</p>
     </>
   );
 }
@@ -187,6 +189,8 @@ function SponsorForm({ view, onView, province, setProvince, total, taxRow }: {
   const cardFee = card ? sponsorCardFee(Math.round(total * 100), card.sponsorPays ? 'sponsor' : 'club', taxRow?.rate ?? null, false) : null;
   const cardTotal = cardFee ? cardFee.totalCents / 100 : total;
   const [how, setHow] = useState<'card' | 'cheque'>('cheque');
+  // The club changed the refund words while the page was open: said over the new words, which the redrawn view carries.
+  const [wordsChanged, setWordsChanged] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -197,6 +201,7 @@ function SponsorForm({ view, onView, province, setProvince, total, taxRow }: {
     setSubmitting(true);
     leaving.current = false;
     setGlobalError(null);
+    setWordsChanged(null);
     try {
       const sent = (form?.questions ?? []).map(q => toAnswerIn(q.id, answers[q.id])).filter((x): x is AnswerIn => !!x);
       const res = await fetch(base, {
@@ -210,9 +215,10 @@ function SponsorForm({ view, onView, province, setProvince, total, taxRow }: {
           formStamp: form?.stamp ?? null,
           payMethod: pressed,
           expectedTotal: pressed === 'card' ? cardTotal : total,
+          ...(pressed === 'card' && card ? { refundWords: card.refundPolicy } : {}),
         }),
       });
-      const data = await res.json().catch(() => ({})) as { view?: SponsorPageView; url?: string; errors?: Record<string, string>; missing?: string[]; error?: string };
+      const data = await res.json().catch(() => ({})) as { view?: SponsorPageView; url?: string; errors?: Record<string, string>; missing?: string[]; error?: string; code?: string };
       // By card: the details are kept and the secure card page opens (the invoice is issued when the payment lands).
       // The page is leaving for the card page: the button stays disabled until it has (a second tap would open a second checkout).
       if (res.ok && data.url) { leaving.current = true; window.location.assign(data.url); return; }
@@ -225,7 +231,10 @@ function SponsorForm({ view, onView, province, setProvince, total, taxRow }: {
         const same = (id: string) => now.some(d => d.id === id && was.get(id) === d.versionId);
         const keep = (m: Record<string, boolean>) => Object.fromEntries(Object.entries(m).map(([id, v]) => [id, v && same(id)]));
         setTicked(keep); setOpened(keep);
-        onView(data.view); setGlobalError(data.error ?? P.errClosed); return;
+        onView(data.view);
+        if (data.code === 'refund_changed') setWordsChanged(data.error ?? null);
+        else setGlobalError(data.error ?? P.errClosed);
+        return;
       }
       setGlobalError(data.error ?? P.errFailed);
     } catch {
@@ -339,11 +348,12 @@ function SponsorForm({ view, onView, province, setProvince, total, taxRow }: {
         {globalError && <div className={formKit.globalError} role="alert">{globalError}</div>}
         {card && cardFee && (
           <div className={css.payRow}>
+            {wordsChanged && <p className={formKit.errorMsg} role="alert">{wordsChanged}</p>}
+            <RefundPolicy club={view.club.name} text={card.refundPolicy} />
             <button type="submit" data-pay="card" className={formKit.submitBtn} disabled={submitting || uploading}>
               <CreditCard size={18} aria-hidden /> {uploading ? QW.uploadingButton : submitting && how === 'card' ? C.opening : C.sendCard(cardTotal)}
             </button>
             {card.sponsorPays && <p className={css.payNote}>{C.feeNote(cardFee.feeCents / 100, cardFee.feeTaxCents / 100, taxRow?.kind ?? null)}</p>}
-            <RefundPolicy club={view.club.name} text={card.refundPolicy} />
           </div>
         )}
         <div className={css.payRow}>
@@ -535,21 +545,24 @@ function OwingSum({ again, total, owing }: { again: OwingAgain; total: number; o
 function PayInvoiceByCard({ club, token, owing, policy }: { club: string; token: string; owing: number; policy: string | null }) {
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const refund = useShownRefundWords(policy);
   async function pay() {
-    setOpening(true); setError(null);
-    const out = await openCheckout(`/api/public/sponsorship/${token}/pay`, { expectedTotal: owing });
+    setOpening(true); setError(null); refund.clearNote();
+    const out = await openCheckout(`/api/public/sponsorship/${token}/pay`, { expectedTotal: owing, refundWords: refund.words });
     if ('url' in out) { window.location.assign(out.url); return; }
+    if ('policyChanged' in out) { refund.changed(out.policyChanged); setOpening(false); return; }
     if ('changed' in out) { window.location.reload(); return; }
     setError(out.error);
     setOpening(false);
   }
   return (
     <div className={css.payRow}>
+      {refund.note && <p className={formKit.errorMsg} role="alert">{refund.note}</p>}
+      <RefundPolicy club={club} text={refund.words} />
       <button type="button" className={formKit.submitBtn} disabled={opening} onClick={() => void pay()}>
         <CreditCard size={18} aria-hidden /> {opening ? C.opening : C.payInvoice(owing)}
       </button>
       <p className={css.payNote}>{C.payInvoiceNote}</p>
-      <RefundPolicy club={club} text={policy} />
       {error && <p className={formKit.errorMsg} role="alert">{error}</p>}
     </div>
   );

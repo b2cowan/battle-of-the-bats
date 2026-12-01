@@ -31,7 +31,7 @@ const rec = (over: Partial<DisputeRecord> = {}): DisputeRecord => ({
   id: 'd1', status: 'needs_response', reason: 'fraudulent', amount: 150, held: 150, dueBy: '2026-11-11T23:59:00Z', answered: false,
   answeredAt: null, openedAt: '2026-11-01T15:00:00Z', closedAt: null, stripeFee: 15, feePaidFrom: 'club', stripeDisputeId: 'du_1',
   lostBookedAt: null, wonBackAt: null, openedEmailedAt: null, receiptNo: 1041, answererName: 'Sam Lee', youAnswer: false, canCopy: true,
-  showFee: false, factsList: '', factsText: '', refundedOn: null, children: [], paidAgain: [], owesAgain: '', book: 'season', ...over,
+  showFee: false, factsList: '', factsText: '', wordsNotKept: false, refundedOn: null, children: [], paidAgain: [], owesAgain: '', book: 'season', ...over,
 });
 
 describe('the Fee cell through a dispute’s life (words §1.1)', () => {
@@ -73,7 +73,7 @@ describe('Copy the facts (words §1.3): plain statements, every line dropped whe
       'For: Henry Kim, U11, 2026 Spring with Northfield Minor Ball.',
       'Registered Sep 14, 2026 by Grace Kim.',
       'The payer entered the card on Stripe’s secure payment page.',
-      'Refund policy shown beside Pay: “Full refund before the first game.”',
+      'Refund policy shown on the pay page before payment: “Full refund before the first game.”',
       'Receipt 1041 was emailed to grace.kim@example.ca on Oct 2, 2026.',
       'Contact: Northfield Minor Ball, registrar@northfield.ca.',
     ].join('\n'));

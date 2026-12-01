@@ -42,7 +42,8 @@ p.addressHint { margin: 0.1rem 0 0.75rem; }
 .payNote { margin: 0.5rem 0 0; font: 400 0.875rem/1.45 var(--club-text-face); color: var(--club-soft); }
 /* The club's refund policy: whose it is, then the sentence. */
 .policyLabel { margin: 0.75rem 0 0; font: 600 0.8125rem var(--club-text-face); color: var(--club-text); }
-.policyText { margin: 0.125rem 0 0; font: 400 0.875rem/1.45 var(--club-text-face); color: var(--club-soft); overflow-wrap: anywhere; }
+.policyText { margin: 0.125rem 0 0; font: 400 0.875rem/1.45 var(--club-text-face); color: var(--club-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+.policyAccept { margin: 0.55rem 0 0.75rem; font: 400 0.8125rem/1.45 var(--club-text-face); color: var(--club-text); }
 .payNotePhone { display: none; }
 @media (max-width: 640px) {
   .payNoteDesk { display: none; }

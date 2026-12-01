@@ -9,11 +9,6 @@ _Nothing yet._
 
 ## Queue
 
-- 2026-07-22 [The Flip — role navigation proposal](https://claude.ai/artifact/5SXMrUVKAreu6F8XhZcW6z)
-- 2026-07-22 [The Flip — Admin Header (proposed)](https://claude.ai/artifact/W7XWt3PQMqqVxBCeCTRP3Z)
-- 2026-07-23 [The Flip — Admin Header](https://claude.ai/artifact/A44ZKqFan6PPPuPW8d2BFb)
-- 2026-07-23 [The Flip — mobile pill shape options](https://claude.ai/artifact/YCE5dWyYx3bRSKB8KnjuAJ)
-- 2026-07-23 [The Flip P3 — Coach + Scorekeeper mockups](https://claude.ai/artifact/Bev3FcfvmdfN3GkVGHgsgs)
 - 2026-07-26 [A2 — Coach Portal in Consumer Chrome (Mockups)](https://claude.ai/artifact/NX8AJarqMFqx6YvF6PV5UK)
 - 2026-07-27 [A3 — Tournament Record: Four-Zone Regroup (Mockups R1)](https://claude.ai/artifact/419E4hJnDbKbmhVaTgLK1j)
 - 2026-07-27 [Free Coach Portal — B1 Quick Wins Mockups](https://claude.ai/artifact/XPRuXTywy2maPB8ndu2T4k)

@@ -8,6 +8,7 @@ import { getOrganizationBySlugForServer } from './server-organizations';
 import { canConnectPayouts, canRefundLeagueOnline, canRefundOnline, isPayoutsTreasurer } from './online-payment-access';
 import { factsFromStripe, factsFromRow, payoutsPath, payoutsState, pausedForRefundPolicy, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountRow } from './online-payment-account';
 import { sponsorshipsOpen } from './sponsorships-open';
+import { refundCardShows } from './refund-words';
 import { listDisputes, listRefunds, listStripeFeeLines, requestBankDebit, retrieveAccount, retrieveChargeWithFee, retrieveCheckout, retrieveDispute, retrievePaymentIntentMetadata, retrieveRefund, refundToCard } from './stripe-connect';
 import { chargeBalanceTransaction, disputeFeeCents, standaloneFeeOf, stripeFeeCents } from './online-payment-stripe-fees';
 import { disputeFromStripe, isDisputeOpen, isInquiry, refundBlockedByDispute } from './online-payment-dispute';
@@ -152,7 +153,8 @@ export async function syncPayoutsAccount(stripeAccountId: string): Promise<Payou
       org, userIds: await payoutsPeople(org), eventType: 'payouts_need_attention',
       subjectKey: 'stripeAccountId', subjectId: stripeAccountId,
       title: forPolicy ? W.policyNeedsTitle : W.stripeNeedsTitle,
-      body: forPolicy ? (teamsOnly ? W.policyNeedsBody : sponsorshipsOpen() ? W.policyNeedsBodySponsors : W.policyNeedsBodyFamilies)
+      // The policy line names where this club writes it: the Settings "Refund policy" card, or the Payouts card.
+      body: forPolicy ? (!refundCardShows(org) ? W.policyNeedsBody : sponsorshipsOpen() ? W.policyNeedsBodySponsors : W.policyNeedsBodyFamilies)
         : row.card_payments_status === 'active'
         ? W.stripeNeedsBodyStillOn(deadline)
         : teamsOnly ? W.stripeNeedsBodyPaused : W.stripeNeedsBodyPausedFamilies,

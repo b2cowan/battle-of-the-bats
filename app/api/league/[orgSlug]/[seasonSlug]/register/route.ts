@@ -341,7 +341,7 @@ export const POST = withObservability(async (req: Request,
   const signupUrl = leaguePayUrl(process.env.NEXT_PUBLIC_APP_URL ?? '', { orgSlug: org.slug, seasonSlug: season.slug, registrationId: placedKids[0].id!, version: 0 });
   const contactEmail = anyAccepted ? (await getClubSiteContent(org.id).catch(() => null))?.contactEmail ?? null : null;
   const [online, pay] = anyAccepted
-    ? await Promise.all([leagueMailLink(placedKids[0].id!).then(l => l.online), buildLeaguePayView(placedKids[0].id!, contactEmail)])
+    ? await Promise.all([leagueMailLink(placedKids[0].id!).then(l => l.online), buildLeaguePayView(placedKids[0].id!, contactEmail).catch(() => null)])
     : [null, null];
   // Each child's friend code, shown only while the club asks for friends (a read that fails shows none).
   const codes = friendMax > 0 ? await readFriendCodes(placedKids.map(r => r.id!)).catch(() => new Map<string, string | null>()) : new Map<string, string | null>();

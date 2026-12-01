@@ -37,6 +37,9 @@ import type { ClubEvent } from './club-events';
 import { formatShortWeekdayDate, tournamentToday } from './timezone';
 import { endSentence, formatTime } from './utils';
 import { paidEventsOpen } from './paid-events-open';
+import { refundSourceShows } from './refund-words';
+import { readRefundWords } from './refund-words-server';
+import type { EntitlementOrg } from './module-entitlements';
 import { heldUntilDay, isPriced, taxInside } from './club-event-price';
 import { PAID_WORDS as PW, fixedRefundLine } from './club-event-paid-words';
 import { markReleaseEmailed, readClubMailingAddress, releaseRunOutHolds, paidPlaceArgs, readBoxPricing, readPublicPaidTerms, readSignupMoney, type PublicPaidTerms, type SignupMoney } from './club-event-money-server';
@@ -83,7 +86,9 @@ const newReference = (): string => randomBytes(4).toString('hex').toUpperCase();
 
 /** `check`: a priced event's "Check your sign-up" press — everything is proved and the total said, nothing is placed.
  *  `expectTotal`: "Hold my spots" says the total the family read, so a price changed meanwhile is shown again, never charged. */
-export type PlaceBody = { people?: unknown; contact?: unknown; answers?: unknown; stamp?: unknown; check?: unknown; expectTotal?: unknown; expectTax?: unknown };
+export type PlaceBody = { people?: unknown; contact?: unknown; answers?: unknown; stamp?: unknown; check?: unknown; expectTotal?: unknown; expectTax?: unknown;
+  /** The refund words the check step showed (refund wording per source): different now = shown again, never held. */
+  refundWords?: unknown };
 
 /** The check step (Part 4 drawing tab 3), worked on the server from the event as it is now. */
 export type CheckView = {
@@ -137,14 +142,16 @@ function checkEventAnswers(questions: readonly SignupQuestion[], people: readonl
 export type PlaceResult =
   | { ok: true; ref: string; firstNames: string[]; email: string; token: string | null; emailSent: boolean; held: HeldView | null }
   | { ok: 'check'; check: CheckView }
-  | { ok: false; status: number; error: string; errors?: SignupDraftErrors & { answers?: Record<string, string> }; spotsLeft?: number; form?: Pick<SignupFormView, 'questions' | 'stamp'>; check?: CheckView };
+  | { ok: false; status: number; error: string; errors?: SignupDraftErrors & { answers?: Record<string, string> }; spotsLeft?: number; form?: Pick<SignupFormView, 'questions' | 'stamp'>; check?: CheckView;
+    /** The refund words changed since the family read them (with `check`, which carries the new ones). */
+    refundChanged?: boolean };
 
 /**
  * A family's sign-up (the form's press). Proves the people, the contact and the club's questions; then the database places
  * it inside the event's row lock (closed and full are its answers, never this file's guess). The confirmation email is
  * awaited in its own try: a sign-up that saved is never refused because the email didn't go.
  */
-export async function placeEventSignup(org: Org, event: ClubEvent, eventSlug: string, body: PlaceBody,
+export async function placeEventSignup(org: Org & EntitlementOrg, event: ClubEvent, eventSlug: string, body: PlaceBody,
   /** The per-recipient limit, asked once everything is proved: a refused press never spends one of the address's tries. */
   limit: (email: string) => Response | null): Promise<PlaceResult | { ok: 'limited'; response: Response }> {
   const people = checkSignupPeople(body.people, body.contact);
@@ -160,10 +167,20 @@ export async function placeEventSignup(org: Org, event: ClubEvent, eventSlug: st
   const priced = isPriced(event.paid);
   const terms = priced && paidEventsOpen() ? await readPublicPaidTerms(org.id, event) : null;
   if (priced && !terms) return { ok: false, status: 409, error: SW.form.nowClosed };
-  const check = terms ? checkView(terms, people.people, people.contact) : null;
+  // The refund words are the events' own where the club has them, else the club policy (lib/refund-words.ts).
+  const check = terms ? checkView(terms, await eventWords(org, terms), people.people, people.contact) : null;
   if (check && body.check === true) return { ok: 'check', check };
-  // The total AND the tax the family read (/accounting: a Taxable-to-Exempt change leaves the total and moves the tax).
-  if (check && (body.expectTotal !== check.totalCents || body.expectTax !== check.taxCents)) return { ok: false, status: 409, error: 'price_changed', check };
+  // The total AND the tax the family read (/accounting: a Taxable-to-Exempt change leaves the total and moves the tax), and
+  // the refund words it read (/legal M2; a $0.00 sign-up shows none).
+  if (check) {
+    const priceMoved = body.expectTotal !== check.totalCents || body.expectTax !== check.taxCents;
+    const wordsMoved = !check.free && body.refundWords !== check.policy;
+    if (priceMoved || wordsMoved) {
+      // "The club changed its refund policy" is said only to a family that was shown words (not one coming from a free step).
+      const toldOfChange = wordsMoved && typeof body.refundWords === 'string';
+      return { ok: false, status: 409, error: priceMoved ? 'price_changed' : 'refund_changed', check, ...(toldOfChange ? { refundChanged: true } : {}) };
+    }
+  }
   const limited = limit(people.contact.email);
   if (limited) return { ok: 'limited', response: limited };
   const ref = newReference();
@@ -174,16 +191,26 @@ export async function placeEventSignup(org: Org, event: ClubEvent, eventSlug: st
     p_answers: answers.answers,
   };
   // The seven-argument form only while open (mig 578); the six-argument one refuses a priced event as closed.
-  const paid = check ? { ...(await paidPlaceArgs(org.id)), expectTotal: check.totalCents, expectTax: check.taxCents } : null;
+  // The words are compared again inside the event's lock (mig 580, ES015) and kept with the fixed cancel-or-move line (M4).
+  const paid = check ? {
+    ...(await paidPlaceArgs(org.id)), expectTotal: check.totalCents, expectTax: check.taxCents,
+    useEventWords: refundSourceShows(org, 'event'), fixedLine: fixedRefundLine(org.name),
+    ...(check.free ? {} : { expectPolicy: check.policy }),
+  } : null;
   const { data, error } = await supabaseAdmin.rpc('club_event_signup_place', paid ? { ...args, p_paid: paid } : args);
   if (error) {
     if (error.code === 'ES001' || error.code === 'ES013') return { ok: false, status: 409, error: SW.form.nowClosed };
-    // The price or tax changed between this read and the lock: the family sees the new figures, never holds at them unread.
-    if (error.code === 'ES014') {
+    // The price, the tax or the refund words changed between this read and the lock: the family sees them as they are now,
+    // never holds at them unread.
+    if (error.code === 'ES014' || error.code === 'ES015') {
       const fresh = await readPublicPaidTerms(org.id, (await readClubEvent(org.id, event.id)) ?? event);
-      return fresh
-        ? { ok: false, status: 409, error: 'price_changed', check: checkView(fresh, people.people, people.contact) }
-        : { ok: false, status: 409, error: SW.form.nowClosed };
+      if (!fresh) return { ok: false, status: 409, error: SW.form.nowClosed };
+      const now = checkView(fresh, await eventWords(org, fresh), people.people, people.contact);
+      const wordsMoved = !!check && !check.free && !now.free && now.policy !== check.policy;
+      return {
+        ok: false, status: 409, error: error.code === 'ES014' ? 'price_changed' : 'refund_changed', check: now,
+        ...(wordsMoved || error.code === 'ES015' ? { refundChanged: true } : {}),
+      };
     }
     if (error.code === 'ES002') {
       const left = Number(error.details) || 0;
@@ -210,14 +237,18 @@ export async function placeEventSignup(org: Org, event: ClubEvent, eventSlug: st
   return { ok: true, ref, firstNames: people.people.map(p => p.firstName), email: people.contact.email, token, emailSent, held };
 }
 
-/** The check step's figures: each person's price, the total and the tax worked once inside it (ruling 29). */
-function checkView(terms: PublicPaidTerms, people: readonly { firstName: string; child: boolean }[], contact: { name: string; email: string }): CheckView {
+/** The refund words a family reads for a club event now. `terms` is never given without a club policy. */
+const eventWords = async (org: Org & EntitlementOrg, terms: PublicPaidTerms): Promise<string> =>
+  (await readRefundWords(org, 'event', terms.policy)) ?? terms.policy;
+
+/** The check step's figures: each person's price, the total and the tax worked once inside it (ruling 29), and the words. */
+function checkView(terms: PublicPaidTerms, policy: string, people: readonly { firstName: string; child: boolean }[], contact: { name: string; email: string }): CheckView {
   const rows = people.map(p => ({ firstName: p.firstName, child: p.child, cents: p.child ? terms.price.child : terms.price.adult }));
   const total = rows.reduce((n, r) => n + r.cents, 0);
   return {
     people: rows, contact, totalCents: total,
     taxCents: terms.tax ? taxInside(total, terms.tax.bp) : 0, taxName: terms.tax?.name ?? null,
-    free: total === 0, heldUntilDay: terms.heldUntilDay, policy: terms.policy,
+    free: total === 0, heldUntilDay: terms.heldUntilDay, policy,
   };
 }
 
@@ -242,7 +273,8 @@ async function sendHeldEmail(org: Org, event: ClubEvent, m: SignupMoney, to: { t
     warmEmailParagraph(escapeHtml(endSentence(`${event.name}, ${emailWhen(event)}${where ? `, ${where}` : ''}`))),
     warmEmailParagraph([...lines.map(escapeHtml), `<strong>${escapeHtml(HE.total(m.totalCents, m.taxCents, m.taxName))}</strong>`].join('<br>')),
     warmEmailParagraph(`<strong>${escapeHtml(HE.heldUntil(m.adults + m.children, formatShortWeekdayDate(heldUntilDay(m.heldUntil))))}</strong> ${escapeHtml(HE.howToPay(m.howToPay))}`),
-    warmEmailParagraph(`<strong>${escapeHtml(HE.policy)}</strong> ${escapeHtml(m.refundPolicy)} ${escapeHtml(fixedRefundLine(m.sellerName))}`),
+    // The words and the fixed line as this sign-up kept them (mig 580); one held before it reads the line as it is built.
+    warmEmailParagraph(`<strong>${escapeHtml(HE.policy)}</strong> ${escapeHtml(m.refundPolicy)} ${escapeHtml(m.refundFixedLine ?? fixedRefundLine(m.sellerName))}`),
     warmEmailButton(SW.email.button, href),
     warmEmailSmall(escapeHtml(PW.form.keepLine(m.sellerName))),
     warmEmailSmall(escapeHtml([HE.foot(to.ref, m.sellerName, address), m.taxNumber ? HE.gstNumber(formatGstNumber(m.taxNumber)) : ''].filter(Boolean).join(' '))),

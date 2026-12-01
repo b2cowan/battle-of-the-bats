@@ -1,6 +1,7 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { loadLeaguePayFacts, type LeaguePayFacts } from './league-pay-facts';
+import { readRefundWords } from './refund-words-server';
 import { leaguePayToken, leaguePayUrl, payLinkSecret } from './league-pay-link';
 import type { LeagueMailPay } from './email';
 import { LEAGUE_PAY_WORDS as LW } from './league-pay-words';
@@ -148,7 +149,7 @@ function kindOf(f: LeaguePayFacts): LeaguePayKind | null {
   }
 }
 
-export function viewFromFacts(f: LeaguePayFacts, token: string, receipts: LeaguePayReceipt[], contactEmail: string | null): LeaguePayView | null {
+export function viewFromFacts(f: LeaguePayFacts, token: string, receipts: LeaguePayReceipt[], contactEmail: string | null, refundPolicy: string | null): LeaguePayView | null {
   const kind = kindOf(f);
   if (!kind) return null;
   return {
@@ -162,7 +163,7 @@ export function viewFromFacts(f: LeaguePayFacts, token: string, receipts: League
     // as it is, the receipt goes to the address on file (the pay route's fallback).
     payerEmail: f.guardianEmail ? maskEmail(f.guardianEmail) : null,
     feePaidByPayer: f.account?.feePayer === 'family',
-    refundPolicy: f.account?.refundPolicy?.trim() || null,
+    refundPolicy,
     howToPay: f.season.howToPay?.trim() || null,
     lines: kind === 'owing'
       ? f.children.filter(c => c.owingCents > 0).map(c => ({
@@ -215,6 +216,10 @@ export async function buildLeaguePayView(registrationId: string, contactEmail: s
   // Signed at the anchor's current link version (mig 419), so the page's Pay carries the link that opened it.
   const token = leaguePayToken(registrationId, f.linkVersion);
   if (!token) return null;
-  const receipts = await receiptsFor(f.children);
-  return viewFromFacts(f, token, receipts, contactEmail);
+  const [receipts, refundPolicy] = await Promise.all([
+    receiptsFor(f.children),
+    // The words that apply to this payment (house league's own, else the club policy), read only where Pay is offered.
+    kindOf(f) === 'owing' ? readRefundWords(f.org, 'league', f.account?.refundPolicy) : null,
+  ]);
+  return viewFromFacts(f, token, receipts, contactEmail, refundPolicy);
 }

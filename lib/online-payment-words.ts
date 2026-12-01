@@ -149,10 +149,11 @@ export const ONLINE_NOTICE_WORDS = {
   policyNeedsTitle: 'Write a refund policy to turn online payments back on',
   policyNeedsBody:
     'Online payments are paused until your refund policy is written on the Payouts card. Teams see your “How to pay” text until then. Nothing already paid is affected.',
+  // A club with the Settings "Refund policy" card writes it there, not on the Payouts card (refund wording per source, 2026-11-30).
   policyNeedsBodyFamilies:
-    'Online payments are paused until your refund policy is written on the Payouts card. Families and teams see your “How to pay” text until then. Nothing already paid is affected.',
+    'Online payments are paused until your refund policy is written in Settings, under Refund policy. Families and teams see your “How to pay” text until then. Nothing already paid is affected.',
   policyNeedsBodySponsors:
-    'Online payments are paused until your refund policy is written on the Payouts card. Families, teams and sponsors see your “How to pay” text until then. Nothing already paid is affected.',
+    'Online payments are paused until your refund policy is written in Settings, under Refund policy. Families, teams and sponsors see your “How to pay” text until then. Nothing already paid is affected.',
   // Derived (not in the copy): Stripe asks ahead of a deadline while payments still work.
   stripeNeedsBodyStillOn: (byDeadline: string) =>
     `Stripe needs something more from you${byDeadline}. Online payments stay on until then. Nothing already paid is affected.`,
@@ -330,6 +331,8 @@ export const LEAGUE_ONLINE_NOTICE_WORDS = {
 
 /** The receipt email (§14) and the refund email (§17). */
 export const ONLINE_EMAIL_WORDS = {
+  /** A payment receipt's refund line, before the words the payment kept (refund wording per source, tab 6). */
+  receiptRefundLabel: 'Refund policy:',
   testPrefix: '[Test] ',
   receiptSubject: (receiptNo: string, clubName: string) => `Receipt ${receiptNo} from ${clubName}`,
   receiptThanks: (clubName: string, payerName: string | null) =>
@@ -453,6 +456,11 @@ export const PAYOUTS_WORDS = {
     whoClub: 'The club pays it',
     whoClubHint: 'The team pays the entry fee alone; the processing fee comes out of each payment.',
     whoChangeLater: 'You can change this later on the Payouts card.',
+    // League and Club only (2026-11-30, tab 3): what this choice covers. `sponsor` = who pays on a sponsorship now, on a plan
+    // that carries Sponsorships; null without it.
+    whoCovers: (sponsor: 'club' | 'sponsor' | null) => (sponsor
+      ? `This choice covers registrations, team fees and tournament entries. Sponsorships have their own setting on the Payouts card, where the ${sponsor === 'sponsor' ? 'sponsor' : 'club'} pays that fee now.`
+      : 'This choice covers registrations, team fees and tournament entries.'),
     moneyLabel: 'Where the money goes',
     moneyBody: 'Straight to your bank account through Stripe. FieldLogicHQ never holds it.',
     refundsLabel: 'Refunds',
@@ -490,6 +498,9 @@ export const PAYOUTS_WORDS = {
     policyPlaceholder: 'For example: refunded in full until a date, then not refunded.',
     policyEmpty: 'None written. Online payments are paused until one is.',
     policyRequired: 'A refund policy is required, so it can’t be left blank. Change the words instead.',
+    // Where the club has the Settings "Refund policy" card, this card reads the policy and points up to it (2026-11-30, tab 2).
+    seePolicy: 'See Refund policy',
+    changePolicy: 'Change it under Refund policy',
     edit: 'Edit payouts',
     done: 'Done',
   },
@@ -516,7 +527,9 @@ export const PAYOUTS_WORDS = {
     needsBodyPolicy: 'Online payments are paused: the owner needs to write a refund policy.',
     needsBodyStillOn: (deadline: string | null) =>
       deadline ? `Online payments are still on. Stripe needs something from the owner by ${deadline}.` : 'Online payments are still on. Stripe needs something from the owner.',
-    needsOwnerHint: (home: PayoutsHome) => `The owner fixes it in ${home === 'club' ? 'Settings › Payouts' : 'Settings & access › Payouts'}.`,
+    // `onRefundCard`: paused for the policy, and the club writes it on the Settings "Refund policy" card.
+    needsOwnerHint: (home: PayoutsHome, onRefundCard = false) =>
+      `The owner fixes it in ${onRefundCard ? 'Settings › Refund policy' : home === 'club' ? 'Settings › Payouts' : 'Settings & access › Payouts'}.`,
     offLead: 'Online payments are off',
     offBody: (date: string) => `The owner disconnected payouts on ${date}. Teams see the organizer’s payment instructions.`,
   },
@@ -537,7 +550,7 @@ const PAYOUTS_WORDS_FAMILIES = {
   title: { ...PAYOUTS_WORDS.title, not_set_up: 'Let families and teams pay online', taking_payments: 'Families and teams can pay online' },
   settingUpBody: (date: string) => `You started on ${date}. Families and teams keep seeing your “How to pay” text until setup is finished.`,
   needsBody: 'Stripe needs something more from you. Until then families and teams see your “How to pay” text instead of Pay now. Nothing already paid is affected.',
-  policyNeedsBody: 'Write your refund policy to turn them back on. Families and teams can read it beside Pay before they pay. Until then they see your “How to pay” text instead of Pay now. Nothing already paid is affected.',
+  policyNeedsBody: 'Write your refund policy to turn them back on. Payers read it before they pay, unless you write different words for what they’re paying for. Until then families and teams see your “How to pay” text instead of Pay now. Nothing already paid is affected.',
   disconnectedBody: (date: string, name: string | null) =>
     `Disconnected ${date}${name ? ` by ${name}` : ''}. Payments already made stay in your books; refunds of them are made in Stripe. Families and teams see your “How to pay” text.`,
   before: {
@@ -545,7 +558,7 @@ const PAYOUTS_WORDS_FAMILIES = {
     whoTeams: 'Families and teams pay it',
     whoTeamsHint: 'Added to what the family or team pays.',
     whoClubHint: 'Families and teams pay the fee alone; the processing fee comes out of each payment.',
-    policyHint: 'Families and teams can read it beside Pay before they pay. You can change it later on the Payouts card.',
+    policyHint: 'Payers read this before they pay, unless you write different words for what they’re paying for. You can change it later under Refund policy.',
   },
   record: {
     ...PAYOUTS_WORDS.record,
@@ -555,20 +568,17 @@ const PAYOUTS_WORDS_FAMILIES = {
       family: 'Added to what the family or team pays. You receive the full fee.',
       club: 'Families and teams pay the fee alone. The processing fee comes out of each payment and shows in your books as Payment processing.',
     },
-    policyHint: 'One or two sentences families and teams see beside Pay.',
+    policyHint: 'One or two sentences families and teams read before they pay.',
   },
   disconnect: { ...PAYOUTS_WORDS.disconnect, stops: 'Families and teams stop seeing Pay now right away, and pay links already emailed show your “How to pay” text instead.' },
   status: { ...PAYOUTS_WORDS.status, offBody: (date: string) => `The owner disconnected payouts on ${date}. Families and teams see the club’s payment instructions.` },
   quiet: { ...PAYOUTS_WORDS.quiet, line: 'Families and teams pay you directly, outside FieldLogicHQ.' },
 };
 
-/** A club's one refund policy is shown to its sponsors too (owner 2026-11-27), so the lines about it name them while clubs
- *  have Sponsorships. */
+/** A club's sponsors pay by card too (owner 2026-11-27), so the paused line names them while clubs have Sponsorships. */
 const PAYOUTS_WORDS_SPONSORS: typeof PAYOUTS_WORDS_FAMILIES = {
   ...PAYOUTS_WORDS_FAMILIES,
-  policyNeedsBody: 'Write your refund policy to turn them back on. Families, teams and sponsors can read it beside Pay before they pay. Until then they see your “How to pay” text instead of Pay now. Nothing already paid is affected.',
-  before: { ...PAYOUTS_WORDS_FAMILIES.before, policyHint: 'Families, teams and sponsors can read it beside Pay before they pay. You can change it later on the Payouts card.' },
-  record: { ...PAYOUTS_WORDS_FAMILIES.record, policyHint: 'One or two sentences families, teams and sponsors see beside Pay.' },
+  policyNeedsBody: 'Write your refund policy to turn them back on. Payers read it before they pay, unless you write different words for what they’re paying for. Until then families, teams and sponsors see your “How to pay” text instead of Pay now. Nothing already paid is affected.',
 };
 
 /** The Payouts words for where the card lives: 'club' (League and Club) names families and teams; 'tournament'
@@ -784,7 +794,6 @@ export const PAY_WORDS = {
   buttonBank: (total: string) => `Pay ${total} by bank debit`,
   buttonBankNote: (fee: string) => `Includes a ${fee} processing fee. Takes up to 5 business days.`,
   buttonBankNoteClubPays: 'Takes up to 5 business days.',
-  refundPolicyLink: 'Refund policy',
   otherWays: (how: string) => `Or pay another way: ${how}`,
   opening: 'Opening the secure payment page…',
   confirmingTitle: 'Confirming your payment',
@@ -1294,7 +1303,9 @@ export const DISPUTE_WORDS = {
   factsLead: (facts: string) => `Stripe asks for your side, with evidence. Copy the facts holds what we have: ${facts}.`,
   factSignup: (day: string, name: string) => `the sign-up on ${day} by ${name}`,
   factTeamSignup: (day: string, contact: string) => `the team’s registration on ${day} by ${contact}`,
-  factPolicy: 'the refund policy shown beside Pay',
+  // Only on a payment that kept its words (mig 580); otherwise the screen says why it isn't listed (ruled 2026-11-30).
+  factPolicy: 'the refund policy shown before payment',
+  factPolicyNotKept: 'The refund words this payer saw weren’t kept, so they aren’t included.',
   factReceipt: (receiptNo: string, email: string, day: string) => `receipt ${receiptNo} emailed to ${email} on ${day}`,
   onlyAnswerer: (name: string, emailedDay: string | null, team: boolean) =>
     `Only ${name}, who set up payouts, can sign in to Stripe.${emailedDay ? ` We emailed ${name} on ${emailedDay}.` : ''} If the ${team ? 'team' : 'family'} calls, they can withdraw it with their bank.`,
@@ -1394,7 +1405,8 @@ export function disputeFactsText(f: {
     `For: ${f.forLine}.`,
     f.registeredDay ? `Registered ${f.registeredDay}${f.registeredBy ? ` by ${f.registeredBy}` : ''}.` : null,
     'The payer entered the card on Stripe’s secure payment page.',
-    f.refundPolicy ? `Refund policy shown beside Pay: “${f.refundPolicy}”` : null,
+    // The words this payment kept, never today's policy (/legal M3).
+    f.refundPolicy ? `Refund policy shown on the pay page before payment: “${f.refundPolicy}”` : null,
     f.receiptEmailedDay && f.payerEmail ? `Receipt ${f.receiptNo} was emailed to ${f.payerEmail} on ${f.receiptEmailedDay}.` : null,
     `Contact: ${f.club}${f.contactEmail ? `, ${f.contactEmail}` : ''}.`,
   ].filter((l): l is string => !!l).join('\n');

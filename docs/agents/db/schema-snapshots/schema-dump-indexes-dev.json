@@ -1035,6 +1035,11 @@
     "indexdef": "CREATE UNIQUE INDEX club_refund_policies_pkey ON public.club_refund_policies USING btree (org_id)"
   },
   {
+    "tablename": "club_refund_source_words",
+    "indexname": "club_refund_source_words_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_refund_source_words_pkey ON public.club_refund_source_words USING btree (org_id, source)"
+  },
+  {
     "tablename": "club_schedule_bill_rates",
     "indexname": "club_schedule_bill_rates_org_idx",
     "indexdef": "CREATE INDEX club_schedule_bill_rates_org_idx ON public.club_schedule_bill_rates USING btree (org_id)"

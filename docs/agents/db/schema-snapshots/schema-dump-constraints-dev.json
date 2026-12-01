@@ -2160,6 +2160,46 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_refund_source_words",
+    "constraint_name": "club_refund_source_words_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_refund_source_words",
+    "constraint_name": "club_refund_source_words_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "org_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_refund_source_words",
+    "constraint_name": "club_refund_source_words_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "source",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_refund_source_words",
+    "constraint_name": "club_refund_source_words_updated_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "updated_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
     "table_name": "club_schedule_bill_rates",
     "constraint_name": "club_schedule_bill_rates_first_billed_send_id_fkey",
     "constraint_type": "FOREIGN KEY",

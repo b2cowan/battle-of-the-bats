@@ -30,8 +30,8 @@ import type { PayPageView, PayPageReceipt } from '@/lib/team-pay-view';
 import type { PayScope } from '@/lib/team-pay-options';
 import reg from '@/app/[orgSlug]/register/register.module.css';
 import {
-  ClearingState, ConfirmingState, NotFinishedState, PayButtons, PayError, PayFrame, PayerEmailField, PolicyAndOtherWays, ReceiptCard,
-  Receipts as ReceiptList, ReturnedNotice, ReversedNotice, TestLine, openCheckout, payBlockStyles as pb, payDollars as dollars, usePaymentConfirming,
+  ClearingState, ConfirmingState, NotFinishedState, OtherWays, PayButtons, PayError, PayFrame, PayerEmailField, ReceiptCard, RefundWords,
+  Receipts as ReceiptList, ReturnedNotice, ReversedNotice, TestLine, openCheckout, payBlockStyles as pb, payDollars as dollars, usePaymentConfirming, useShownRefundWords,
   type PayRail,
 } from './PayBlock';
 import styles from './TeamPay.module.css';
@@ -142,12 +142,14 @@ function Receipt({ r, view }: { r: PayPageReceipt; view: PayPageView }) {
   );
 }
 
-/** Deposit or full (A7), then Pay by card. The server re-reads the amount; a changed amount sends the team back here. */
+/** Deposit or full (A7), the refund words, then Pay by card. The server re-reads the amount (a changed one sends the team
+ *  back here) and the words (changed ones are shown in place, with why). */
 function Owing({ token, view }: { token: string; view: PayPageView }) {
   const [scope, setScope] = useState<PayScope | null>(view.preselected);
   const [email, setEmail] = useState(view.payerEmail ?? '');
   const [opening, setOpening] = useState<PayRail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const refund = useShownRefundWords(view.refundPolicy);
   const chosen = useMemo(() => view.choices.find(c => c.scope === scope) ?? view.choices[0], [scope, view.choices]);
   const deposit = view.choices.find(c => c.scope === 'deposit');
   const full = view.choices.find(c => c.scope === 'full');
@@ -159,9 +161,11 @@ function Owing({ token, view }: { token: string; view: PayPageView }) {
     if (totalCents == null) return;
     setOpening(rail);
     setError(null);
+    refund.clearNote();
     // The field opens on the masked address on file: left as it is, send none and the route uses the one on file.
-    const r = await openCheckout(`/api/pay/team/${token}`, { scope: chosen.scope, rail, totalCents, email: email === view.payerEmail ? '' : email });
+    const r = await openCheckout(`/api/pay/team/${token}`, { scope: chosen.scope, rail, totalCents, refundWords: refund.words, email: email === view.payerEmail ? '' : email });
     if ('url' in r) { window.location.assign(r.url); return; }
+    if ('policyChanged' in r) { refund.changed(r.policyChanged); setOpening(null); return; }
     if ('changed' in r) { window.location.reload(); return; }
     setError(r.error);
     setOpening(null);
@@ -200,13 +204,15 @@ function Owing({ token, view }: { token: string; view: PayPageView }) {
       ) : null}
 
       <PayerEmailField value={email} onChange={setEmail} disabled={opening !== null} />
+      <PayError message={refund.note} />
+      <RefundWords club={view.clubName} words={refund.words} />
       {chosen && (
         <PayButtons totalCents={chosen.totalCents} feeCents={chosen.feeCents} bankTotalCents={chosen.bankTotalCents}
           bankFeeCents={chosen.bankFeeCents} feePaidByPayer={view.feePaidByPayer} opening={opening}
           onPay={rail => void pay(rail)} buttonClass="btn btn-primary" bankButtonClass="btn btn-outline" />
       )}
       <PayError message={error} />
-      <PolicyAndOtherWays refundPolicy={view.refundPolicy} howToPay={view.howToPay} />
+      <OtherWays howToPay={view.howToPay} />
     </section>
   );
 }

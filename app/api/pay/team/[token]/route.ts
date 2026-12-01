@@ -14,6 +14,7 @@ import { BANK_DEBIT_WORDS as B, PAY_WORDS as W, SCOPE_LINE } from '@/lib/online-
 import type { PayScope } from '@/lib/team-pay-options';
 import { isMaskedEmail } from '@/lib/utils';
 import { previewWriteRefusal } from '@/lib/preview-write-refusal';
+import { readRefundWords, refundWordsChanged } from '@/lib/refund-words-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,13 +23,13 @@ export const dynamic = 'force-dynamic';
 const REUSE_MS = 23 * 60 * 60 * 1000;
 
 /**
- * The team's open payment page, answered as the route's response: the same page again when it is still open, young and
- * for this amount; "already paid" when it completed; "try again" when Stripe can't be read or won't close it; null when
+ * The team's open payment page, answered as the route's response: the same page again when it is still open, young, for
+ * this amount and keeping these refund words; "already paid" when it completed; "try again" when Stripe can't be read or won't close it; null when
  * there is none (or it is now closed and recorded so) and a new one may be opened.
  */
-async function openSessionFor(teamId: string, scope: PayScope, rail: 'card' | 'bank_debit', totalCents: number, teamName: string, clubName: string): Promise<Response | null> {
+async function openSessionFor(teamId: string, scope: PayScope, rail: 'card' | 'bank_debit', totalCents: number, words: string, teamName: string, clubName: string): Promise<Response | null> {
   const { data: open } = await supabaseAdmin.from('online_payments')
-    .select('id, scope, rail, total_amount, stripe_checkout_session_id, created_at, stripe_account_id')
+    .select('id, scope, rail, total_amount, stripe_checkout_session_id, created_at, stripe_account_id, refund_policy')
     .eq('team_id', teamId).eq('status', 'open').maybeSingle();
   if (!open?.stripe_checkout_session_id) return null;
   const account = open.stripe_account_id as string;
@@ -41,7 +42,7 @@ async function openSessionFor(teamId: string, scope: PayScope, rail: 'card' | 'b
   }
   const young = Date.now() - Date.parse(open.created_at as string) < REUSE_MS;
   if (session.status === 'open' && young && open.scope === scope && (open.rail ?? 'card') === rail
-    && Math.round(Number(open.total_amount) * 100) === totalCents && session.url) {
+    && Math.round(Number(open.total_amount) * 100) === totalCents && open.refund_policy === words && session.url) {
     return NextResponse.json({ url: session.url });
   }
   if (session.status === 'open') {
@@ -84,6 +85,12 @@ export const POST = withObservability(async (req: Request, { params }: { params:
   if (refusal) return NextResponse.json({ error: refusal }, { status: 409 });
   const choice = facts.options?.choices.find(c => c.scope === scope);
   const fee = choice ? (rail === 'bank_debit' ? choice.bankFee : choice.fee) : null;
+  // The refund words the page showed must be the words that apply now: otherwise the new ones are sent back to be read,
+  // and what a payment keeps is always the server's own text (refund wording per source; /legal M2). A team that can
+  // pay has a club policy (`takesPayments`), so the first guard only types it.
+  const words = await readRefundWords(facts.org, 'tournament', facts.account?.refundPolicy);
+  if (!words) return NextResponse.json({ error: W.error.couldntOpen }, { status: 409 });
+  if (body.refundWords !== words) return refundWordsChanged(facts.org.name, words);
   // The page showed one amount; the re-read must agree, or the team checks the new amount first. (A bank button whose
   // account no longer takes bank debit is the same: the page reloads without it.)
   if (!choice || !fee || fee.totalCents !== shownTotalCents) return NextResponse.json({ error: W.error.amountChanged, changed: true }, { status: 409 });
@@ -94,7 +101,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
 
   // An open session for this team: the same amount and young enough → the same page; otherwise close it first.
   // (Review 2026-10-25, H1.) A Stripe read that fails is NOT a closed session: answer "try again", never expire on doubt.
-  const reuse = await openSessionFor(teamId, scope, rail, fee.totalCents, facts.teamName, facts.org.name);
+  const reuse = await openSessionFor(teamId, scope, rail, fee.totalCents, words, facts.teamName, facts.org.name);
   if (reuse) return reuse;
 
   // The page is asked of Stripe FIRST and recorded after, under the one-open-per-team index, so two presses can never
@@ -147,11 +154,12 @@ export const POST = withObservability(async (req: Request, { params }: { params:
     rail,
     livemode: account.livemode,
     stripe_checkout_session_id: session.id,
+    refund_policy: words,
   });
   if (insertError) {
     // Another press recorded its page first: close ours before anyone sees it, and offer theirs.
     await expireCheckout(account.stripeAccountId, session.id);
-    const theirs = await openSessionFor(teamId, scope, rail, fee.totalCents, facts.teamName, facts.org.name);
+    const theirs = await openSessionFor(teamId, scope, rail, fee.totalCents, words, facts.teamName, facts.org.name);
     return theirs ?? NextResponse.json({ error: W.error.couldntOpen }, { status: 409 });
   }
   return NextResponse.json({ url: session.url });

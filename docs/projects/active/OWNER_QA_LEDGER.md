@@ -29525,3 +29525,20 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** accepting an uneven trade; a weekly give or trade; decline, withdraw, lapse and switch-off endings; a partly credited give; the refusals; the budget line after a paid give (R5, not built); email, push and family wording; phone width for walks E–J; the layout check (not run).
 <!-- /§606 -->
+
+## §607 · Board Ready · Refund wording per source — **a club keeps one refund policy and may write different words for tournaments, house league, sponsorships and club events; payers read the words for what they pay, open above the pay buttons; each online payment keeps them for its receipt and its dispute facts**
+<!-- §607 -->
+**Walk published 2026-12-01.** [Interactive walk](https://claude.ai/artifact/JNtFCLM87jt59hZ9HXoJmA) (walks A–E, 45 steps; two owner calls) · [repository HTML](BOARD_READY_REFUND_WORDING_WALK.html). Database change 580 is on dev (production before the release that carries the code, after 578). Drawing: https://claude.ai/artifact/Unshcw9wzmshfnRjcWpMgu (seven asks ruled as recommended 2026-11-30). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Refund wording per source BUILT".
+
+**Where:** this computer, `http://localhost:3000` (dev data, Stripe test mode). **Sign in:** `owner@dev.local` and `j10-club-admin@dev.local` (`devpass123`, Dev Club Org: walks A, B, E); `uat-club-owner@uat-rep-club.local` (walks C, D) and `uat-owner@uat-test-org.local` (walk D), `UATPassword2026!`.
+
+**Data:** `node scripts/seed-refund-words-walk.mjs` (dev only, Dev Club Org; it replaced that club’s refund wording). Walk E waits for dev to be pushed to staging (staging shares the database and receives Stripe’s test events).
+
+**Walks:** A the owner writes different words (15) · B what a payer reads before paying (9) · C a club event’s words (10) · D the setup window (4) · E after a payment: receipt and dispute facts (7)
+
+**Checked before publishing:** a second reader traced every step to the screens and the dev data (three steps corrected). Nothing was walked in a browser.
+
+**Left out:** the “weren’t kept” dispute line (no open dispute from before the change; unit test); a new business’s sponsor form keeping what was typed (unit test); bank debit; the Club events row hidden while paid events are closed (guard test); the sponsor receipt email; the layout check (not run).
+
+**Reviewed, fixed and committed 2026-12-01** (plan, "Cleanup, review and commit"). Walk step A1 now says the GST/HST card sits between the two cards on this computer; the page was republished.
+<!-- /§607 -->

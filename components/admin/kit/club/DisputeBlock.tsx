@@ -160,6 +160,7 @@ export default function DisputeBlock({ d, orgSlug, team, isPhone = false }: {
       {openFailed && <p className={css.err} role="alert">{D.openFailed}</p>}
       {copied === 'failed' && <p className={css.said} role="status">{isPhone ? R.copyFailed : R.copyFailedDesk}</p>}
       {d.canCopy && d.factsList && <p className={css.lead}>{D.factsLead(d.factsList)}</p>}
+      {d.wordsNotKept && <p className={css.lead}>{D.factPolicyNotKept}</p>}
       {!d.youAnswer && <p className={css.lead}>{D.onlyAnswerer(d.answererName, d.openedEmailedAt ? day(d.openedEmailedAt) : null, team)}</p>}
       {d.canCopy && !inquiry && <p className={css.lead}>{D.noRefund(team)}</p>}
     </section>

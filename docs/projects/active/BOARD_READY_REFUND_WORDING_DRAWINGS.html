@@ -1,0 +1,355 @@
+<title>Refund wording by source</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: sticky numbered tabs (one decision each), a View switch, true-size specimens with their explanation beside them. */
+:root{--bg:#f3f1ec;--panel:#fffdf9;--fg:#22211e;--mut:#605b52;--line:#d9d3c6;--accent:#57651e;--accent-soft:#e9ecd9;--new:#1d5a8c;--new-soft:#e2eef8;--chg:#835006;--chg-soft:#fbefd8;--code:#f0ece3;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171613;--panel:#211f1b;--fg:#ece8de;--mut:#aea89b;--line:#3a372f;--accent:#b9cd6a;--accent-soft:#2e331c;--new:#8cc4f0;--new-soft:#152b3d;--chg:#e5b566;--chg-soft:#3a2c11;--code:#2a2823;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171613;--panel:#211f1b;--fg:#ece8de;--mut:#aea89b;--line:#3a372f;--accent:#b9cd6a;--accent-soft:#2e331c;--new:#8cc4f0;--new-soft:#152b3d;--chg:#e5b566;--chg-soft:#3a2c11;--code:#2a2823;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:700 24px/1.2 "Space Grotesk",Inter,sans-serif;margin:0 0 4px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:70ch}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;margin-top:14px}
+nav.tabs button{flex:none;border:0;background:none;color:var(--mut);font:600 13px Inter,sans-serif;padding:11px 12px;border-bottom:3px solid transparent;cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.viewRow{display:flex;gap:10px;align-items:center;margin:14px 0 0;color:var(--mut);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:2px}
+.seg button{border:0;background:none;color:var(--mut);font:600 12px Inter,sans-serif;padding:5px 10px;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--fg)}
+.pane{padding-top:16px}
+.pane>p.say{max-width:72ch;margin:0 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;margin-bottom:26px}
+.spec{min-width:0;max-width:100%}
+.cap{font:700 11px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.explain{flex:1 1 240px;max-width:380px;color:var(--mut);font-size:13px}
+.explain b{color:var(--fg)}
+.explain ul{padding-left:18px;margin:6px 0}
+button.mk,button.q{border:0;cursor:pointer;font:700 10px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px}
+button.mk{background:var(--chg-soft);color:var(--chg)}
+button.mk.new{background:var(--new-soft);color:var(--new)}
+button.mk.same-k{background:var(--code);color:var(--mut)}
+button.q{background:var(--accent);color:var(--panel)}
+body.diff .same{opacity:.22}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Product specimens: always the shipped Warm light skin, whatever the page theme. */
+.adm{--c:#fff;--pg:#F8F4ED;--t1:#241E15;--t2:#4A4235;--t3:#615A54;--hl:rgba(70,55,30,.12);--hs:rgba(70,55,30,.20);--ol:#57651E;background:var(--pg);color:var(--t2);padding:16px;border-radius:10px;border:1px solid var(--line);width:744px;max-width:100%;font:14px/1.5 Inter,system-ui,sans-serif;color-scheme:light}
+.card{background:var(--c);border:1px solid var(--hl);border-radius:8px;padding:17.6px 20px;max-width:704px}
+.card h2{margin:0 0 9.6px;font-size:16px;font-weight:700;color:var(--t1)}
+.lab{display:block;font-size:12px;font-weight:650;color:var(--t2);margin-bottom:5px}
+.ta{display:block;width:100%;min-height:80px;padding:8px 10px;background:#F8F4ED;border:1px solid var(--hs);border-radius:6px;color:var(--t1);font:14px/1.5 Inter,sans-serif}
+.ta.short{min-height:62px}
+.ta.empty{color:var(--t3)}
+.hint{margin:5px 0 0;font-size:12px;line-height:1.45;color:var(--t3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:7px 14px;border-radius:6px;font:650 14px/1.25 Inter,sans-serif;border:1px solid var(--hs);background:var(--c);color:var(--t2);white-space:nowrap}
+.btn.lime{background:#D9F99D;border-color:#D9F99D;color:#241E15}
+.link{color:var(--ol);text-decoration:underline;font:inherit;background:none;border:0;padding:0}
+.srcHead{border-top:1px solid var(--hl);margin-top:16px;padding-top:12px}
+.srcRow{display:grid;grid-template-columns:minmax(8rem,10rem) 1fr;gap:4px 16px;padding:10px 0;border-top:1px solid var(--hl);align-items:start}
+.srcRow .n{color:var(--t1);font-weight:600;padding-top:6px}
+.srcRow .v{min-width:0}
+.same-line{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;color:var(--t3)}
+.rec{margin:0;border-top:1px solid var(--hl);padding-top:12px}
+.rec>div{display:grid;grid-template-columns:minmax(8rem,12rem) 1fr;gap:3px 16px;margin-bottom:8px}
+.rec dt{color:var(--t3)}.rec dd{margin:0;color:var(--t1)}
+.rec dd small{display:block;font-size:12px;color:var(--t3);margin-top:3px}
+.eyebrow{display:flex;gap:10px;align-items:center;margin-bottom:6px;font:700 11px "IBM Plex Mono",monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--t3)}
+.chip{font-size:10px;border:1px solid rgba(52,102,42,.3);background:rgba(52,102,42,.08);color:#34662A;border-radius:999px;padding:2px 8px}
+.win{background:#fff;border:1px solid rgba(87,101,30,.3);border-radius:12px;width:520px;max-width:100%;color:#4A4235;font:14px/1.5 Inter,sans-serif;color-scheme:light}
+.win header{display:flex;justify-content:space-between;padding:18px 24px 6px;font-size:16px;font-weight:700;color:#241E15}
+.win .body{padding:10px 24px 16px;display:grid;gap:16px}
+.win h3{margin:0;font-size:12px;font-weight:650;color:#4A4235}
+.win p{margin:3px 0 0}
+.win .hint{--t3:#615A54;color:#615A54}
+.radio{display:flex;gap:10px;padding:6px 0}.radio i{flex:none;width:14px;height:14px;border-radius:50%;border:1px solid #888;margin-top:4px}.radio i.on{border:4px solid #1668d6}
+.radio b{display:block;color:#241E15;font-weight:600}
+.win footer{display:flex;justify-content:flex-end;gap:10px;border-top:1px solid rgba(70,55,30,.12);padding:14px 24px}
+.win .ta{--hs:rgba(70,55,30,.20)}
+.win .btn,.win .link{--hs:rgba(70,55,30,.20);--c:#fff;--t2:#4A4235;--ol:#57651E}
+.fresh{background:rgba(29,90,140,.09);box-shadow:0 0 0 4px rgba(29,90,140,.09);border-radius:3px}
+
+.phone{--ink:#14233a;--soft:#4b5a70;--ln:#d5dce6;width:375px;max-width:100%;background:#fff;color:var(--soft);border:1px solid var(--line);border-radius:22px;overflow:hidden;font:14px/1.5 Inter,system-ui,sans-serif;color-scheme:light}
+.phone .top{background:#14335c;color:#fff;padding:14px 16px;font-weight:700}
+.phone .in{padding:16px;display:flex;flex-direction:column;gap:14px}
+.phone h4{margin:0;font-size:16px;color:var(--ink)}
+.lines{display:flex;flex-direction:column;gap:3px;font-size:12px}
+.lines span{display:flex;justify-content:space-between}
+.email{height:44px;border:1px solid #9aa8bb;border-radius:8px;padding:0 12px;display:flex;align-items:center;color:var(--ink)}
+.pay{min-height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:650;background:#14335c;color:#fff;border:1px solid #14335c}
+.pay.alt{background:#fff;color:#14335c}
+.note{font-size:12px;margin:3px 0 0}
+.pol b{display:block;color:var(--ink);font-size:13px}
+.pol p{margin:2px 0 0;font-size:14px;line-height:1.45}
+.accept{font-size:13px;color:var(--ink);margin:0}
+.u{text-decoration:underline;font-size:12px}
+.accept .u{font-size:13px}
+.err{color:#B03A22;margin:0}
+
+.mail{width:480px;max-width:100%;background:#fff;color:#3d3a34;border:1px solid var(--line);border-radius:10px;padding:18px;font:14px/1.55 Inter,sans-serif;color-scheme:light}
+pre.facts{margin:0;background:var(--code);border-radius:8px;padding:12px;white-space:pre-wrap;font:12px/1.7 "IBM Plex Mono",ui-monospace,monospace;width:520px;max-width:100%}
+pre.facts mark{background:var(--new-soft);color:var(--fg)}
+
+fieldset.ask{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:14px 16px;margin:0 0 14px;max-width:820px;min-width:0}
+fieldset.ask legend{font-weight:700;padding:0 6px}
+fieldset.ask label{display:flex;gap:10px;padding:6px 0;cursor:pointer}
+fieldset.ask input[type=radio]{margin-top:4px;accent-color:var(--accent)}
+fieldset.ask input[type=text]{width:100%;margin-top:6px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:13px Inter,sans-serif}
+.rec-tag{color:var(--accent);font-weight:700;font-size:12px}
+.copy{background:var(--accent);color:var(--panel);border:0;border-radius:8px;padding:10px 16px;font:700 14px Inter,sans-serif;cursor:pointer}
+pre#out{background:var(--code);border-radius:8px;padding:12px;white-space:pre-wrap;max-width:820px;font:12px/1.6 "IBM Plex Mono",ui-monospace,monospace}
+.fixed{max-width:820px;color:var(--mut)}
+.fixed li{margin-bottom:4px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);max-width:min(440px,92vw);padding:18px}
+dialog::backdrop{background:rgba(20,18,12,.4)}
+.viewRow[hidden]{display:none}
+.pen{margin-left:auto;font-size:16px;text-transform:none;color:var(--t2)}
+.other{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--t3)}
+.cardEnd{margin:10px 0 0;font-size:12px;color:var(--t3)}
+.invoice{display:flex;justify-content:space-between;color:var(--ink)}
+@media (max-width:640px){.adm{padding:10px}.card{padding:14px}.srcRow,.rec>div{grid-template-columns:1fr}.srcRow .n{padding-top:0}.srcRow .btn{width:100%;min-height:44px}.card .ta,.card .ta.short{min-height:104px}.win .body,.win header,.win footer{padding-left:16px;padding-right:16px}}
+</style>
+
+<div class="wrap">
+<h1>Refund wording by source</h1>
+<p class="lede">One club refund policy, with optional different words for tournaments, house league, sponsorships and club events. Nothing here is built. The words shown are examples; your answers are on the last tab.</p>
+
+<nav class="tabs" role="tablist">
+<button role="tab" data-t="t1">1 · Settings card</button>
+<button role="tab" data-t="t2">2 · Payouts card</button>
+<button role="tab" data-t="t3">3 · Setup window</button>
+<button role="tab" data-t="t4">4 · Event window</button>
+<button role="tab" data-t="t5">5 · Pay pages</button>
+<button role="tab" data-t="t6">6 · After payment</button>
+<button role="tab" data-t="t7">7 · Your answers</button>
+</nav>
+<div class="viewRow" id="viewRow">View
+<span class="seg"><button data-v="all" aria-pressed="true">Everything</button><button data-v="diff" aria-pressed="false">Show only what differs</button></span></div>
+
+<!-- 1 -->
+<section class="pane" id="t1">
+<p class="say">Settings › Refund policy. The club policy stays on top and stays required. Each source below it either uses that policy or has its own words. <button class="q" data-ask="1">Ask 1</button> <button class="q" data-ask="2">Ask 2</button> <button class="q" data-ask="4">Ask 4</button></p>
+<div class="row">
+<div class="spec"><div class="cap">Today <button class="mk same-k" data-note="The card as it ships: one box, saved when you leave it. A blank is refused. Today it exists only where paid events are open, which is your local copy.">as shipped</button></div>
+<div class="adm"><div class="card same"><h2>Refund policy</h2><textarea class="ta" readonly>Full refund until 14 days before it starts. After that, ask us.</textarea><p class="hint">One or two sentences. Families, teams and sponsors read it before they pay, for every paid event, registration and sponsorship. A change is for sign-ups and payments made after it. A refund policy is required once you take payments, so it can’t be left blank.</p></div></div></div>
+</div>
+<div class="row">
+<div class="spec"><div class="cap">A · Rows (recommended) · owner</div>
+<div class="adm"><div class="card"><h2>Refund policy</h2>
+<span class="lab">Club policy <button class="mk" data-note="The same box as today, now named. It is the words every source uses until the source has its own. Still required, still refuses a blank.">changed</button></span>
+<textarea class="ta same" readonly>Full refund until 14 days before it starts. After that, ask us.</textarea>
+<p class="hint"><span class="fresh">Payers read this before they pay, unless you write different words for what they’re paying for.</span> A change is for sign-ups and payments made after it. A refund policy is required once you take payments, so it can’t be left blank.</p>
+<p class="hint fresh">Say when someone gets money back, how much, whether the processing fee comes back, and what happens if you cancel. Your policy can’t take away rights a payer has under the law.</p>
+<div class="srcHead"><span class="lab">Different words (optional) <button class="mk new" data-note="New. A source shows only if your plan has it and it is open. Words written here replace the club policy for that source; a payer never sees both.">new</button></span></div>
+<div class="srcRow"><div class="n">Tournaments</div><div class="v same-line"><span>Uses your club policy</span><button class="btn">Write different words</button></div></div>
+<div class="srcRow"><div class="n">House league</div><div class="v"><textarea class="ta" readonly aria-label="House league refund words">Refunded until the first game, less $25. No refunds after the first game.</textarea><p class="hint"><button class="link">Use the club policy instead</button></p></div></div>
+<div class="srcRow"><div class="n">Sponsorships</div><div class="v"><textarea class="ta empty" readonly aria-label="Sponsorship refund words">For example: refundable until your logo is first published.</textarea><p class="hint">A refund made from a deal doesn’t include the processing fee. <button class="mk new" data-note="This box was just opened with Write different words. The grey text is a placeholder. Left blank, the row goes back to Uses your club policy.">just opened</button></p><p class="hint"><button class="link">Use the club policy instead</button></p></div></div>
+<div class="srcRow"><div class="n">Club events</div><div class="v same-line"><span>Uses your club policy</span><button class="btn">Write different words</button></div></div>
+</div></div></div>
+<div class="explain"><b>What changes for the owner</b><ul><li>Nothing, unless they want different words. A club that writes none behaves as it does today.</li><li>Boxes save when you leave them, as the card does now.</li><li>Club events appears only once paid events are open. No other screen names a source that isn’t showing here.</li><li>“Use the club policy instead” removes that source’s words. Clearing the box does the same.</li><li>When the events box is open it adds: “Families also read: ‘If UAT Rep Club cancels or moves this event, it refunds what you paid.’ Don’t write anything that says otherwise.”</li></ul><b>Admins</b> read the same card with no boxes and “The club owner changes it.” <b>Treasurers</b> still don’t see it.</div>
+</div>
+<div class="row">
+<div class="spec"><div class="cap">B · Every box open <button class="mk new" data-note="The other shape for Ask 1: all four boxes are always there, grey until written.">alternative</button></div>
+<div class="adm"><div class="card"><h2>Refund policy</h2><span class="lab">Club policy</span><textarea class="ta short same" readonly>Full refund until 14 days before it starts. After that, ask us.</textarea>
+<div class="srcHead"><span class="lab">Different words (optional)</span></div>
+<span class="lab">Tournaments</span><textarea class="ta short empty" readonly aria-label="Tournaments">Uses your club policy</textarea>
+<span class="lab" style="margin-top:12px">House league</span><textarea class="ta short" readonly aria-label="House league">Refunded until the first game, less $25. No refunds after the first game.</textarea>
+<span class="lab" style="margin-top:12px">Sponsorships</span><textarea class="ta short empty" readonly aria-label="Sponsorships">Uses your club policy</textarea>
+<span class="lab" style="margin-top:12px">Club events</span><textarea class="ta short empty" readonly aria-label="Club events">Uses your club policy</textarea>
+</div></div></div>
+<div class="explain">One click fewer to write words, but four boxes that most clubs leave empty, and a card about twice as tall above Payouts.</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="pane" id="t2" hidden>
+<p class="say">The Payouts card sits below the Refund policy card on the same page. Today both can edit the policy, and editing one leaves the other showing old words until the page reloads. Recommended: the Payouts card shows the policy, names the sources with their own words, and points up to the one place that edits it. <button class="q" data-ask="3">Ask 3</button></p>
+<div class="row">
+<div class="spec"><div class="cap">Reading · club taking payments</div>
+<div class="adm"><div class="card"><div class="eyebrow same">Payouts <span class="chip">Taking payments</span><span class="pen" aria-hidden="true">✎</span></div><h2 class="same">Families and teams can pay online</h2>
+<dl class="rec"><div class="same"><dt>Payouts go to</dt><dd>Your bank account, on Stripe’s schedule</dd></div><div class="same"><dt>Receipts say</dt><dd>“UAT Rep Club”</dd></div><div class="same"><dt>Processing fee on registrations</dt><dd>Families and teams pay it: it’s added to what they pay<small>3.5% + $1.50 per card payment · 2.5% + $1.00 per bank debit</small></dd></div><div class="same"><dt>Processing fee on sponsorships</dt><dd>The club pays it: it comes out of each payment</dd></div>
+<div><dt>Refund policy</dt><dd><span class="same">Full refund until 14 days before it starts. After that, ask us.</span><small class="fresh">House league and Sponsorships have their own words. <button class="link">See Refund policy</button></small></dd></div><div class="same"><dt>Payments terms</dt><dd>Agreed by Alex Chen on Nov 24, 2026, version of Nov 24, 2026 · <button class="link">Read the terms</button></dd></div></dl>
+<div class="same"><p class="other">The processing fee covers Stripe’s charge and FieldLogicHQ’s. Stripe takes more for a card issued outside your country, a currency conversion, a dispute or a returned bank debit. That comes out of your Stripe balance, so you may receive less on those payments.</p><p style="margin:12px 0 0"><span class="btn" style="background:#D9F99D;border-color:#D9F99D;color:#241E15">Open Stripe ↗</span></p><p class="cardEnd">Disconnect payouts</p></div></div></div></div>
+<div class="explain"><button class="mk" data-note="One line added under the words. It names only the sources with their own words, and the link scrolls up to the Refund policy card on the same page.">changed</button> With no source words, the reading card looks exactly as it does today.</div>
+</div>
+<div class="row">
+<div class="spec"><div class="cap">Editing (the pencil), recommended</div>
+<div class="adm"><div class="card"><div class="eyebrow same">Payouts <span class="chip">Taking payments</span><span class="pen" aria-hidden="true">✓</span></div><dl class="rec"><div class="same"><dt>Processing fee on registrations</dt><dd><div>◉ Families and teams pay it</div><div>○ The club pays it</div></dd></div><div><dt>Refund policy</dt><dd>Full refund until 14 days before it starts. After that, ask us.<small class="fresh">House league and Sponsorships have their own words. <button class="link">Change it under Refund policy</button></small> <button class="mk" data-note="Today this is a second text box for the same policy. Recommended: the pencil still changes the fee choices, and the policy is changed only on the Refund policy card above.">changed</button></dd></div></dl></div></div></div>
+<div class="explain">If the club has no policy at all, the card’s “Write the refund policy” button takes the owner to the Refund policy card.<br><br>A club on a tournament plan has no Refund policy card, so its Payouts card keeps the editor, as today.</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="pane" id="t3" hidden>
+<p class="say">“Before you set up payouts” now says what its fee choice covers, and that its refund box is the club policy. This is the second fix. No new choices are added to the window.</p>
+<div class="row">
+<div class="spec"><div class="cap">Club with Sponsorships</div>
+<div class="win"><header><span>Before you set up payouts</span><span aria-hidden="true">×</span></header>
+<div class="body">
+<div class="same"><h3>What it costs</h3><p>3.5% + $1.50 per card payment · 2.5% + $1.00 per bank debit</p><p class="hint">The fee notes, example and Stripe line stay as they are.</p></div>
+<div><h3>Who pays it</h3><p class="hint"><span class="fresh">This choice covers registrations, team fees and tournament entries. Sponsorships have their own setting on the Payouts card, where the club pays that fee now.</span> <button class="mk new" data-note="New sentence. It reads the club’s current sponsorship setting, so a club reconnecting that chose The sponsor pays it reads ‘where the sponsor pays that fee now’. A plan without Sponsorships shows the first sentence only.">new</button></p>
+<div class="same"><div class="radio"><i class="on"></i><span><b>Families and teams pay it</b><span class="hint">Added to what the family or team pays.</span></span></div><div class="radio"><i></i><span><b>The club pays it</b><span class="hint">Families and teams pay the fee alone; the processing fee comes out of each payment.</span></span></div><p class="hint">You can change this later on the Payouts card.</p></div></div>
+<div class="same"><h3>Where the money goes</h3><p>Straight to your bank account through Stripe. FieldLogicHQ never holds it.</p></div>
+<div><h3 class="same">Refunds</h3><p class="same">You set your own refund policy, and refunds come out of your Stripe balance.</p><p style="margin-top:8px"><span class="lab">Your refund policy</span></p><textarea class="ta short" readonly aria-label="Your refund policy">Full refund until 14 days before it starts. After that, ask us.</textarea><p class="hint"><span class="fresh">Payers read this before they pay, unless you write different words for what they’re paying for.</span> <span class="fresh">You can change it later under Refund policy.</span> <button class="mk" data-note="Replaces ‘Families, teams and sponsors can read it beside Pay before they pay’, which stops being true once a source has its own words.">changed</button></p></div>
+<div class="same hint">☐ I agree to the FieldLogicHQ payments terms for UAT Rep Club.</div>
+</div><footer><button class="btn">Cancel</button></footer></div></div>
+<div class="explain"><b>Tournament plan:</b> the window is unchanged. It has no sponsorships and one source.<br><br>Club events join the first sentence only when the next payments terms name them, which is already planned before paid events open.</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="pane" id="t4" hidden>
+<p class="say">The event window still shows the words read-only. It now shows whichever words apply to club events and says which they are.</p>
+<div class="row">
+<div class="spec"><div class="cap">Uses the club policy</div><div class="adm" style="width:420px"><div class="card"><span class="lab same">Refund policy</span><div class="same" style="color:#241E15">Full refund until 14 days before it starts. After that, ask us.</div><p class="hint same">Families also read: “If UAT Rep Club cancels or moves this event, it refunds what you paid.”</p><p class="hint"><span class="fresh">Your club policy. It covers every paid event.</span> <button class="link">Change in Settings</button></p></div></div></div>
+<div class="spec"><div class="cap">Club events have their own words</div><div class="adm" style="width:420px"><div class="card"><span class="lab same">Refund policy</span><div class="fresh" style="color:#241E15">Tickets are refunded until 7 days before the event.</div><p class="hint same">Families also read: “If UAT Rep Club cancels or moves this event, it refunds what you paid.”</p><p class="hint"><span class="fresh">Your club’s words for club events. They cover every paid event.</span> <button class="link">Change in Settings</button></p></div></div></div>
+</div>
+<div class="row">
+<div class="spec"><div class="cap">No club policy yet · owner</div><div class="adm" style="width:420px"><div class="card"><span class="lab same">Refund policy</span><p class="hint" style="margin:0 0 6px"><span class="fresh">Write your club policy.</span></p><textarea class="ta short same" readonly aria-label="Refund policy"></textarea><p class="hint"><span class="fresh">Paid events use it unless you write different words for club events in Settings. Anything else without its own words uses it too.</span></p><p style="margin:8px 0 0"><button class="btn same">Save the policy</button></p></div></div></div>
+<div class="explain"><button class="mk" data-note="Replaces ‘This is your whole club’s refund policy’ and ‘Changing it changes what people see beside Pay on every page’, which stop being true.">changed</button> “Change in Settings” stays the owner’s. Other staff read the same words without it. The club policy is required for paid sign-ups even when club events have their own words.</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="pane" id="t5" hidden>
+<p class="say">Today a team or family sees a small “Refund policy” link under the pay buttons. The legal review says a card payment page should show the words, or tie them to the act of paying, before the payer presses Pay. A sponsor already sees the words open, under the card button; A moves them above it. <button class="q" data-ask="5">Ask 5</button></p>
+<div class="row">
+<div class="spec"><div class="cap">C · Today</div><div class="phone"><div class="top">UAT Rep Club</div><div class="in">
+<h4 class="same">To pay now</h4><div class="lines same"><span><span>Maya, U11</span><span>$165.00</span></span></div><div class="same"><span class="note">Your email, for the receipt</span><div class="email">parent@example.com</div></div>
+<div class="same"><div class="pay">Pay $172.28 by card</div><p class="note">Includes a $7.28 processing fee.</p></div><div class="same"><div class="pay alt">Pay $170.13 by bank debit</div><p class="note">Includes a $5.13 processing fee. Takes up to 5 business days.</p></div>
+<div><span class="u">Refund policy</span></div></div></div></div>
+<div class="spec"><div class="cap">A · Words open, then Pay (recommended)</div><div class="phone"><div class="top">UAT Rep Club</div><div class="in">
+<h4 class="same">To pay now</h4><div class="lines same"><span><span>Maya, U11</span><span>$165.00</span></span></div><div class="same"><span class="note">Your email, for the receipt</span><div class="email">parent@example.com</div></div>
+<div class="pol fresh"><b>UAT Rep Club’s refund policy</b><p>Refunded until the first game, less $25. No refunds after the first game.</p></div>
+<p class="accept fresh">By paying, you accept UAT Rep Club’s refund policy above.</p>
+<div class="same"><div class="pay">Pay $172.28 by card</div><p class="note">Includes a $7.28 processing fee.</p></div><div class="same"><div class="pay alt">Pay $170.13 by bank debit</div><p class="note">Includes a $5.13 processing fee. Takes up to 5 business days.</p></div></div></div></div>
+<div class="spec"><div class="cap">B · Link inside the sentence</div><div class="phone"><div class="top">UAT Rep Club</div><div class="in">
+<h4 class="same">To pay now</h4><div class="lines same"><span><span>Maya, U11</span><span>$165.00</span></span></div><div class="same"><span class="note">Your email, for the receipt</span><div class="email">parent@example.com</div></div>
+<p class="accept fresh">By paying, you accept <span class="u">UAT Rep Club’s refund policy</span>.</p>
+<div class="same"><div class="pay">Pay $172.28 by card</div><p class="note">Includes a $7.28 processing fee.</p></div><div class="same"><div class="pay alt">Pay $170.13 by bank debit</div><p class="note">Includes a $5.13 processing fee. Takes up to 5 business days.</p></div></div></div></div>
+</div>
+<div class="row">
+<div class="spec"><div class="cap">Sponsor page, with A</div><div class="phone"><div class="top">UAT Rep Club</div><div class="in"><h4 class="same">How you’ll pay</h4><div class="invoice same"><span>Your invoice</span><span>$1,130.00</span></div>
+<div class="pol fresh"><b>UAT Rep Club’s refund policy</b><p>Full refund until 14 days before it starts. After that, ask us.</p></div><p class="accept fresh">By paying, you accept UAT Rep Club’s refund policy above.</p><div class="same"><div class="pay">Send and pay $1,130.00 by card</div></div><div class="same"><div class="pay alt">Send and get my invoice</div><p class="note">Your invoice comes by email, with how to pay.</p></div></div></div></div>
+<div class="spec"><div class="cap">The club changed the words while the page was open <button class="mk new" data-note="From the legal review: if the words changed between reading and pressing Pay, the page shows the new words and says why, and the payer presses again. On the sponsor form, what was typed stays.">new</button></div><div class="phone"><div class="top">UAT Rep Club</div><div class="in"><h4 class="same">To pay now</h4><div class="lines same"><span><span>Maya, U11</span><span>$165.00</span></span></div><div class="same"><span class="note">Your email, for the receipt</span><div class="email">parent@example.com</div></div><p class="err">UAT Rep Club changed its refund policy. Read it, then press Pay again.</p><div class="pol"><b>UAT Rep Club’s refund policy</b><p>Refunded until the first game, less $40. No refunds after the first game.</p></div><p class="accept">By paying, you accept UAT Rep Club’s refund policy above.</p><div class="pay same">Pay $172.28 by card</div></div></div></div>
+<div class="explain">The payer sees only the words for what they’re paying for. A sponsor paying an invoice already sent gets the same order above “Pay … by card”. A sponsor who pays the fee also reads it under the button.<br><br>The event “Check your sign-up” step already shows its words open. It gets the same “changed” message, and the acceptance sentence arrives with its card buttons in the next paid events step.<br><br>The amount line is simplified here; this piece doesn’t change it.</div>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="pane" id="t6" hidden>
+<p class="say">The first fix: each online payment keeps the words the payer saw. When a card is disputed, “Copy the facts” quotes those, never today’s policy. <button class="q" data-ask="6">Ask 6</button> <button class="q" data-ask="7">Ask 7</button></p>
+<div class="row">
+<div class="spec"><div class="cap">Copied facts · the payment kept its words</div>
+<pre class="facts"><span class="same">Registered Oct 2 by Dana Okafor.
+The payer entered the card on Stripe’s secure payment page.</span>
+<mark>Refund policy shown on the pay page before payment: “Refunded until the first game, less $25. No refunds after the first game.”</mark>
+<span class="same">Receipt 1042 was emailed to parent@example.com on Oct 2.
+Contact: UAT Rep Club, office@example.com.</span></pre></div>
+<div class="spec"><div class="cap">A payment made before this change</div>
+<pre class="facts"><span class="same">Registered Oct 2 by Dana Okafor.
+The payer entered the card on Stripe’s secure payment page.
+Receipt 1042 was emailed to parent@example.com on Oct 2.
+Contact: UAT Rep Club, office@example.com.</span></pre>
+<div class="adm" style="width:520px;margin-top:10px"><p style="margin:0" class="same">Stripe asks for your side, with evidence. Copy the facts holds what we have: …</p><p class="hint fresh">The refund words this payer saw weren’t kept, so they aren’t included.</p><p style="margin:8px 0 0" class="same"><button class="btn">Copy the facts</button></p></div></div>
+</div>
+<div class="row">
+<div class="spec"><div class="cap">Payment receipt email <button class="mk new" data-note="The legal review suggests it, so the payer has their own copy. Event sign-up emails already carry the words.">new</button></div><div class="mail"><div class="same">Receipt 1042 · $172.28 paid to UAT Rep Club</div><p class="fresh" style="margin:12px 0 0"><b>Refund policy:</b> Refunded until the first game, less $25. No refunds after the first game.</p></div></div>
+<div class="explain">For an event ticket, the copied facts also quote the fixed line, so “No refunds” is never quoted without “If the club cancels or moves this event, it refunds what you paid.” Production had no online payments on Nov 25, so few if any payments will lack their words.<br><br>The list on screen changes from “the refund policy shown beside Pay” to “the refund policy shown before payment”, and drops it when no words were kept. If you answer B or C on Ask 5, both lines say “linked on the pay page”.</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="pane" id="t7" hidden>
+<fieldset class="ask" id="a1"><legend>1 · Settings card shape</legend>
+<label><input type="radio" name="a1" value="A, rows" checked><span><b>Rows</b>: each source says “Uses your club policy” until you write its own words. <span class="rec-tag">Recommended</span></span></label>
+<label><input type="radio" name="a1" value="B, every box open"><span><b>Every box open</b>: four optional boxes always showing.</span></label><input type="text" id="n1" placeholder="Note (optional)" aria-label="Note for ask 1"></fieldset>
+<fieldset class="ask" id="a2"><legend>2 · Which sources appear</legend>
+<label><input type="radio" name="a2" value="Only what the plan has and what is open" checked><span><b>Only what the club’s plan has and what is open.</b> Club events appears when paid events open. A tournament plan keeps today’s single policy. <span class="rec-tag">Recommended</span></span></label>
+<label><input type="radio" name="a2" value="All four always"><span><b>All four, always.</b></span></label><input type="text" id="n2" placeholder="Note (optional)" aria-label="Note for ask 2"></fieldset>
+<fieldset class="ask" id="a3"><legend>3 · The policy on the Payouts card</legend>
+<label><input type="radio" name="a3" value="Read only, with the sources named" checked><span><b>Read only</b>, with a line naming the sources that have their own words and a link up to the Refund policy card. It is edited in one place; the setup window still writes it before payments start. <span class="rec-tag">Recommended</span></span></label>
+<label><input type="radio" name="a3" value="Editable on both cards, with the sources named"><span><b>Editable on both cards</b>, as today, with the same line. The two boxes are made to update each other.</span></label>
+<label><input type="radio" name="a3" value="Every source in full"><span><b>Every source’s words in full.</b> The same text twice on one page.</span></label><input type="text" id="n3" placeholder="Note (optional)" aria-label="Note for ask 3"></fieldset>
+<fieldset class="ask" id="a4"><legend>4 · When the Settings card appears on production</legend>
+<label><input type="radio" name="a4" value="With this piece" checked><span><b>With this piece</b>, whether or not paid events are open. Today the card is tied to paid events, so without this nobody on production could write source words yet. <span class="rec-tag">Recommended</span></span></label>
+<label><input type="radio" name="a4" value="With paid events"><span><b>Wait for paid events.</b></span></label><input type="text" id="n4" placeholder="Note (optional)" aria-label="Note for ask 4"></fieldset>
+<fieldset class="ask" id="a5"><legend>5 · How a payer reads the words before paying</legend>
+<label><input type="radio" name="a5" value="A, open above Pay" checked><span><b>A: open above the buttons, with “By paying, you accept…”.</b> No tick box. The page gets a few lines longer. <span class="rec-tag">Recommended, and the legal review’s must-fix</span></span></label>
+<label><input type="radio" name="a5" value="B, link in the sentence"><span><b>B: the sentence with a link to the words.</b> Shorter. It meets the card network rule as quoted; the review prefers open words, partly for Ontario’s “clear and prominent” test.</span></label>
+<label><input type="radio" name="a5" value="C, as today"><span><b>C: leave it as today.</b> The review advises against it.</span></label><input type="text" id="n5" placeholder="Note (optional)" aria-label="Note for ask 5"></fieldset>
+<fieldset class="ask" id="a6"><legend>6 · Disputes on payments made before this change</legend>
+<label><input type="radio" name="a6" value="Leave the line out and say so" checked><span><b>Leave the refund line out, and say so on screen.</b> <span class="rec-tag">Recommended</span></span></label>
+<label><input type="radio" name="a6" value="Leave it out silently"><span><b>Leave it out and say nothing.</b></span></label><input type="text" id="n6" placeholder="Note (optional)" aria-label="Note for ask 6"></fieldset>
+<fieldset class="ask" id="a7"><legend>7 · Refund words in the payment receipt email</legend>
+<label><input type="radio" name="a7" value="Add them" checked><span><b>Add them</b> to tournament, house league and sponsor receipts. <span class="rec-tag">Recommended</span></span></label>
+<label><input type="radio" name="a7" value="Not now"><span><b>Not now.</b></span></label><input type="text" id="n7" placeholder="Note (optional)" aria-label="Note for ask 7"></fieldset>
+
+<div class="fixed"><b>Will be built as follows unless you say otherwise</b><ul>
+<li>Only the owner writes any refund words. The club policy stays required.</li>
+<li>The words are kept at the moment the payment page opens, and never updated afterwards.</li>
+<li>A sponsor’s payment gets the sponsorship words, even for a deal on a tournament.</li>
+<li>If you choose read only on Ask 3, the legal review is asked again before the build: it assumed the policy stays editable on the Payouts card.</li>
+<li>The two processing fee choices don’t change. The review found no new terms version is needed for this.</li>
+<li>Help articles and other lines that say one policy covers everything are reworded in the same release.</li>
+</ul></div>
+<input type="text" id="n0" style="width:100%;max-width:820px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)" placeholder="Anything else (optional)" aria-label="Anything else">
+<p><button class="copy" id="copy">Copy my answers</button></p>
+<pre id="out"></pre>
+</section>
+</div>
+
+<dialog id="note"><p id="noteText" style="margin:0 0 14px"></p><form method="dialog"><button class="copy">Close</button></form></dialog>
+
+<script>
+(function(){
+var KEY='refund-wording-v1';
+var tabs=[].slice.call(document.querySelectorAll('nav.tabs button'));
+var panes=[].slice.call(document.querySelectorAll('section.pane'));
+function show(id){
+  if(!document.getElementById(id)||!/^t[1-7]$/.test(id))id='t1';
+  panes.forEach(function(p){p.hidden=p.id!==id});
+  tabs.forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.t===id))});
+  document.getElementById('viewRow').hidden=id==='t7';
+}
+tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(e){}window.scrollTo(0,0)})});
+window.addEventListener('hashchange',function(){show(location.hash.slice(1))});
+document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){
+  document.body.classList.toggle('diff',b.dataset.v==='diff');
+  document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+})});
+document.addEventListener('click',function(e){
+  var m=e.target.closest('button.mk');
+  if(m){document.getElementById('noteText').textContent=m.dataset.note;document.getElementById('note').showModal();return}
+  var q=e.target.closest('button.q');
+  if(q){show('t7');var f=document.getElementById('a'+q.dataset.ask);f.scrollIntoView({block:'center'});f.querySelector('input').focus({preventScroll:true})}
+});
+function build(){
+  var lines=['Refund wording by source, my answers:'];
+  for(var i=1;i<=7;i++){
+    var c=document.querySelector('input[name=a'+i+']:checked');
+    var n=document.getElementById('n'+i).value.trim();
+    lines.push(i+'. '+c.value+(n?' ('+n+')':''));
+  }
+  var o=document.getElementById('n0').value.trim();
+  if(o)lines.push('Also: '+o);
+  document.getElementById('out').textContent=lines.join('\n');
+  try{
+    var s={};document.querySelectorAll('#t7 input').forEach(function(x){if(x.type==='radio'){if(x.checked)s[x.name]=x.value}else s[x.id]=x.value});
+    localStorage.setItem(KEY,JSON.stringify(s));
+  }catch(e){}
+}
+try{
+  var s=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(s)document.querySelectorAll('#t7 input').forEach(function(x){if(x.type==='radio'){if(s[x.name]===x.value)x.checked=true}else if(s[x.id])x.value=s[x.id]});
+}catch(e){}
+document.getElementById('t7').addEventListener('input',build);
+document.getElementById('t7').addEventListener('change',build);
+document.getElementById('copy').addEventListener('click',function(){
+  build();var b=this,t=document.getElementById('out');
+  function sel(){var r=document.createRange();r.selectNodeContents(t);var g=getSelection();g.removeAllRanges();g.addRange(r);b.textContent='Selected. Press Ctrl+C'}
+  try{navigator.clipboard.writeText(t.textContent).then(function(){b.textContent='Copied'},sel)}catch(e){sel()}
+});
+build();show(location.hash.slice(1));
+})();
+</script>

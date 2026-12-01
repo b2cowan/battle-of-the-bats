@@ -39,6 +39,7 @@ import PrivacyPolicyCard, { loadPrivacyPolicy, type PrivacyPolicyView } from './
 import RefundPolicyCard, { loadRefundPolicy, type RefundPolicyView } from './RefundPolicyCard';
 import GstHstCard, { loadGstHst, type GstHstView } from './GstHstCard';
 import { paidEventsOpen } from '@/lib/paid-events-open';
+import { refundCardShows } from '@/lib/refund-words';
 import PageNotice, { useNotice } from './PageNotice';
 import ck from './ClubKit.module.css';
 import styles from './Settings.module.css';
@@ -66,10 +67,14 @@ export default function SettingsKit() {
   const [twoStep, setTwoStep] = useState<TwoStepSwitches | null>(null);
   const [twoStepLoaded, setTwoStepLoaded] = useState(false);
   const [privacy, setPrivacy] = useState<PrivacyPolicyView | null>(null);
-  // Paid club events (Board Ready Stage 5 Part 4, Session 2): the club's one refund policy and its GST/HST registration —
-  // read and drawn only while `paidEventsOpen()`; null otherwise (and while a read failed, which each card says itself).
+  // Paid club events (Board Ready Stage 5 Part 4, Session 2): the club's GST/HST registration — read and drawn only while
+  // `paidEventsOpen()`; null otherwise (and while a read failed, which the card says itself).
   const paid = paidEventsOpen();
+  // The refund policy and its words per source (Refund wording per source, 2026-11-30): wherever `refundCardShows`, paid
+  // events open or not. The Payouts card then reads the policy only, and is read again after each save here.
+  const refundShows = !!currentOrg && refundCardShows(currentOrg);
   const [refund, setRefund] = useState<RefundPolicyView | null>(null);
+  const [refundSaves, setRefundSaves] = useState(0);
   const [gst, setGst] = useState<GstHstView | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [name, setName] = useState('');
@@ -98,7 +103,7 @@ export default function SettingsKit() {
     // An admin reads the two-step card (ruled 2026-11-11) and changes the privacy link (ruled 2026-11-21); nothing else on
     // this page is theirs.
     if (userRole === 'admin') {
-      Promise.all([loadTwoStepSwitches(orgQuery), loadPrivacyPolicy(orgQuery), paid ? loadRefundPolicy(orgQuery) : null, paid ? loadGstHst(orgQuery) : null])
+      Promise.all([loadTwoStepSwitches(orgQuery), loadPrivacyPolicy(orgQuery), refundShows ? loadRefundPolicy(orgQuery) : null, paid ? loadGstHst(orgQuery) : null])
         .then(([t, p, r, g]) => { if (!stale) { setTwoStep(t); setPrivacy(p); setRefund(r); setGst(g); setTwoStepLoaded(true); } });
       return () => { stale = true; };
     }
@@ -118,7 +123,7 @@ export default function SettingsKit() {
       loadPayouts(slug),
       loadTwoStepSwitches(orgQuery),
       loadPrivacyPolicy(orgQuery),
-      paid ? loadRefundPolicy(orgQuery) : null,
+      refundShows ? loadRefundPolicy(orgQuery) : null,
       paid ? loadGstHst(orgQuery) : null,
     ])
       .then(([d, cutoffs, payoutsView, twoStepView, privacyView, refundView, gstView]: [OrgSettings, CardData | null, PayoutsView | null, TwoStepSwitches | null, PrivacyPolicyView | null, RefundPolicyView | null, GstHstView | null]) => {
@@ -126,7 +131,7 @@ export default function SettingsKit() {
       })
       .catch(() => { if (!stale) setLoadFailed(true); });
     return () => { stale = true; };
-  }, [orgQuery, slug, userRole, paid]);
+  }, [orgQuery, slug, userRole, paid, refundShows]);
 
   useEffect(() => {
     if (!orgQuery) return;
@@ -216,8 +221,8 @@ export default function SettingsKit() {
                 <div className={ck.noticeBody}>The settings didn’t load. Refresh the page to try again.</div>
               </div>
             )}
-            {/* Paid club events: the owner's refund policy, read here; the GST/HST card the admin changes. */}
-            {paid && <RefundPolicyCard orgQuery={orgQuery} initial={refund} canChange={false} />}
+            {/* The owner's refund policy, read here; with paid club events, the GST/HST card the admin changes. */}
+            {refundShows && <RefundPolicyCard orgQuery={orgQuery} clubName={currentOrg.name} initial={refund} canChange={false} />}
             {paid && <GstHstCard orgQuery={orgQuery} initial={gst} canChange />}
           </>
         )}
@@ -345,13 +350,16 @@ export default function SettingsKit() {
           </section>
           )}
 
-          {/* ── Paid club events (Board Ready Stage 5 Part 4): the one refund policy and the GST/HST registration, just before
-               Payouts, only while paid events are open ── */}
-          {paid && <RefundPolicyCard orgQuery={orgQuery} initial={refund} canChange />}
+          {/* ── The refund policy, just before Payouts (which reads it); with paid club events open, the GST/HST
+               registration between them ── */}
+          {refundShows && (
+            <RefundPolicyCard orgQuery={orgQuery} clubName={currentOrg.name} initial={refund} canChange
+              onSaved={() => setRefundSaves(n => n + 1)} />
+          )}
           {paid && <GstHstCard orgQuery={orgQuery} initial={gst} canChange />}
 
           {/* ── Payouts: the club's own Stripe account (Club Tier Stage 12a) — after the public-site door, before Delete ── */}
-          {payouts && <PayoutsCard orgSlug={slug} clubName={currentOrg?.name ?? ''} home="club" initial={payouts} />}
+          {payouts && <PayoutsCard orgSlug={slug} clubName={currentOrg?.name ?? ''} home="club" initial={payouts} policySaves={refundSaves} />}
 
           {/* ── Delete the organization ────────────────────────────────────────────────────── */}
           <section className={`${styles.card} ${styles.danger}`} aria-labelledby="settings-delete">

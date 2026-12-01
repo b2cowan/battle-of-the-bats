@@ -25,6 +25,8 @@ import { hasBillingLocation, requireBillingLocation } from '@/lib/billing-locati
 import { BILLING_LOCATION_WORDS, BILLING_REGION_CLOSED, isClosedRegion } from '@/lib/billing-location';
 import { requireFreshCode } from '@/lib/two-step-fresh';
 import { readClubRefundPolicy } from '@/lib/club-money-settings-server';
+import { readRefundSourceWords } from '@/lib/refund-words-server';
+import { REFUND_SOURCES, ownRefundWords, refundCardShows, type RefundSourceWords } from '@/lib/refund-words';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -110,6 +112,14 @@ export const GET = withObservability(async (req: Request) => {
   // 12d-2 (words §4.1, ask 11): the Disconnect window's counts — the owner's, while connected. One read for every ending.
   // A failed count leaves the window's counts out rather than failing the card (the window never says "nobody owes" then).
   const out = isOwner && facts && !facts.disconnectedAt ? await readOutstanding(ctx.org.id).catch(() => null) : null;
+  // Refund wording per source (2026-11-30): where Settings has the "Refund policy" card, this card reads the policy only and
+  // names the sources with their own words. A failed read leaves that one line off.
+  const policyElsewhere = refundCardShows(ctx.org);
+  const own: RefundSourceWords = policyElsewhere ? await readRefundSourceWords(ctx.org.id).catch(() => ({})) : {};
+  // Board Ready Stage 5 Part 4 (ruling 4): before an account is connected (or after one was disconnected) with no words of
+  // its own, "Before you set up payouts" starts from the club's one refund policy (Settings › Refund policy). A live account
+  // keeps reading its own row, which the migration's triggers keep equal to that policy. A read fallback only.
+  const refundPolicy = facts?.refundPolicy?.trim() ? facts.refundPolicy : ((!facts || facts.disconnectedAt) ? (await readClubRefundPolicy(ctx.org.id).catch(() => null)) ?? '' : '');
   return NextResponse.json({
     state: payoutsState(facts),
     isOwner,
@@ -123,10 +133,10 @@ export const GET = withObservability(async (req: Request) => {
     // on a plan that carries Sponsorships. The club pays it by default; the registration choice never decides it.
     sponsorshipsOnPlan: hasModuleEntitlement(ctx.org, 'module_sponsorships'),
     sponsorFeePayer: row?.sponsor_fee_payer ?? 'club',
-    // Board Ready Stage 5 Part 4 (ruling 4): before an account is connected (or after one was disconnected) with no words of
-    // its own, "Before you set up payouts" starts from the club's one refund policy (Settings › Refund policy). A live account
-    // keeps reading its own row, which the migration's triggers keep equal to that policy. A read fallback only.
-    refundPolicy: facts?.refundPolicy?.trim() ? facts.refundPolicy : ((!facts || facts.disconnectedAt) ? (await readClubRefundPolicy(ctx.org.id).catch(() => null)) ?? '' : ''),
+    refundPolicy,
+    policyElsewhere,
+    // None while there is no club policy: a source's words don't apply without one.
+    ownWordSources: REFUND_SOURCES.filter(source => !!ownRefundWords(ctx.org, source, refundPolicy, own)),
     requirementsDue: facts?.requirementsDue.length ?? 0,
     deadline: facts?.requirementsDeadline ?? null,
     paymentsOn: takesPayments(facts),

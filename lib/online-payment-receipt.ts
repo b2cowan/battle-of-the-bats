@@ -35,9 +35,11 @@ type OnlineForEmail = {
   base_amount: number; fee_amount: number; total_amount: number; fee_payer: 'family' | 'club'; livemode: boolean;
   card_brand: string | null; card_last4: string | null; receipt_no: number | null; paid_on: string | null;
   rail: 'card' | 'bank_debit'; bank_last4: string | null; clearing_at: string | null;
+  /** The refund words the payer was shown before paying (mig 580); null on a payment that kept none. */
+  refund_policy: string | null;
 };
 const ONLINE_EMAIL_COLUMNS =
-  'id, org_id, flow, team_id, scope, payer_email, base_amount, fee_amount, total_amount, fee_payer, livemode, card_brand, card_last4, receipt_no, paid_on, rail, bank_last4, clearing_at';
+  'id, org_id, flow, team_id, scope, payer_email, base_amount, fee_amount, total_amount, fee_payer, livemode, card_brand, card_last4, receipt_no, paid_on, rail, bank_last4, clearing_at, refund_policy';
 
 /**
  * The receipt's total line: the card, or (12c) the bank debit's account and the day it cleared, then the two dates.
@@ -50,6 +52,13 @@ function totalLines(op: OnlineForEmail): string[] {
     warmEmailParagraph(escapeHtml(D.receiptTotalBank(total, op.bank_last4, paidOn))),
     op.clearing_at ? warmEmailParagraph(escapeHtml(D.receiptBankDates(formatStoredDate(op.clearing_at), paidOn))) : '',
   ];
+}
+
+/** The receipt carries the refund words this payment kept, never today's policy; a payment that kept none carries no
+ *  line (refund wording per source, 2026-11-30; /legal M3). */
+function refundWordsLine(op: OnlineForEmail): string {
+  const words = op.refund_policy?.trim();
+  return words ? warmEmailParagraph(`<strong>${escapeHtml(E.receiptRefundLabel)}</strong> ${escapeHtml(words)}`) : '';
 }
 
 /** Claims the receipt (so two webhook deliveries send one), then sends it; a failed send releases the claim for a retry. */
@@ -102,6 +111,7 @@ async function sendLeagueReceipt(op: OnlineForEmail): Promise<void> {
     }),
     op.fee_payer === 'family' && Number(op.fee_amount) > 0 ? warmEmailParagraph(escapeHtml(E.receiptFee(money(Number(op.fee_amount))))) : '',
     ...totalLines(op),
+    refundWordsLine(op),
     ...facts.children.filter(c => c.status === 'waitlisted').map(c => warmEmailParagraph(escapeHtml(LW.receiptWaitlisted(`${c.firstName} ${c.lastName}`)))),
     // Signed-in family accounts Stage 1 (asks 2, 3): "Your sign-up" only while a balance is left; paid in full, the
     // receipt is in the email and it carries no link.
@@ -131,6 +141,7 @@ async function sendReceipt(op: OnlineForEmail): Promise<void> {
     warmEmailParagraph(escapeHtml(E.receiptLine([facts.teamName, facts.tournament.name, facts.divisionName ?? '', SCOPE_LINE[op.scope]], money(Number(op.base_amount))))),
     op.fee_payer === 'family' && Number(op.fee_amount) > 0 ? warmEmailParagraph(escapeHtml(E.receiptFee(money(Number(op.fee_amount))))) : '',
     ...totalLines(op),
+    refundWordsLine(op),
   ];
   // A payment can land after the organizer switched the event to "Not tracked here": the receipt then names no balance.
   const balance = tournamentTracksPayments(facts.tournament.settings) ? facts.options?.choices.find(c => c.scope === 'balance') : undefined;

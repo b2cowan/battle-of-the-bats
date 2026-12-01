@@ -11,6 +11,7 @@ import { invoiceStanding } from '@/lib/club-sponsor-invoice';
 import { readDealBusiness, readDealPayments } from '@/lib/club-sponsorship-deals-server';
 import { openSponsorCheckout, sponsorCardFacts, sponsorFeeFor } from '@/lib/sponsor-card-server';
 import { DEAL_WORDS } from '@/lib/club-sponsorship-deal-words';
+import { refundWordsChanged } from '@/lib/refund-words-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,9 +25,9 @@ const RETRY_LANDING_AFTER_MS = 60_000;
 /**
  * POST /api/public/sponsorship/[token]/pay — an INVOICED deal's link pays what is owing by card (Board Ready Stage 6 Part 3b;
  * owner call (3), 2026-11-23: "Their link still lets them pay by card", at the invoice total, the club paying the fee — an
- * issued invoice never gains a fee line). No sign-in: the link is the key, throttled. Body: { expectedTotal } (the button's
- * figure). Answers { url } (the card page), or 409 with the words while the club doesn't take card / nothing is owing /
- * the figure moved.
+ * issued invoice never gains a fee line). No sign-in: the link is the key, throttled. Body: { expectedTotal, refundWords }
+ * (the button's figure and the refund words above it). Answers { url } (the card page), or 409 with the words while the club
+ * doesn't take card / nothing is owing / the figure moved / the refund words changed (with the new ones).
  */
 export const POST = withObservability(async (req: Request, { params }: { params: Promise<{ token: string }> }) => {
   if (!onlinePaymentsOn()) return NextResponse.json({ error: C.errOff }, { status: 404 });
@@ -38,9 +39,11 @@ export const POST = withObservability(async (req: Request, { params }: { params:
   if ('failure' in at) return at.failure;
   const { org, deal } = at;
   if (deal.state !== 'invoiced' || !deal.invoice) return NextResponse.json({ error: DEAL_WORDS.page.errClosed, changed: true }, { status: 409 });
-  const facts = await sponsorCardFacts(org.id);
+  const facts = await sponsorCardFacts(org);
   if (!facts) return NextResponse.json({ error: C.errOff, changed: true }, { status: 409 });
-  const body = await req.json().catch(() => ({})) as { expectedTotal?: unknown };
+  const body = await req.json().catch(() => ({})) as { expectedTotal?: unknown; refundWords?: unknown };
+  // The refund words the page showed must be the words that apply now (/legal M2).
+  if (body.refundWords !== facts.refundPolicy) return refundWordsChanged(org.name, facts.refundPolicy);
   // What is owing is read here, from the payments recorded, never trusted from the page.
   const owingNow = invoiceStanding(deal.invoice.total, await readDealPayments(org.id, deal.id)).owing;
   if (owingNow <= 0) return NextResponse.json({ error: DEAL_WORDS.page.errClosed, changed: true }, { status: 409 });

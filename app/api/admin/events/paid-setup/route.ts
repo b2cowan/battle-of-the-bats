@@ -20,7 +20,7 @@ export const GET = withObservability(async (req: Request) => {
   const { ctx } = gate;
   const eventId = new URL(req.url).searchParams.get('eventId');
   try {
-    return NextResponse.json(await readPaidSetup({ id: ctx.org.id, name: ctx.org.name }, ctx.role, eventId && isUuid(eventId) ? eventId : null));
+    return NextResponse.json(await readPaidSetup(ctx.org, ctx.role, eventId && isUuid(eventId) ? eventId : null));
   } catch (err) {
     return captureAndJson(err, { error: 'That didn’t load. Try again.' }, 500);
   }

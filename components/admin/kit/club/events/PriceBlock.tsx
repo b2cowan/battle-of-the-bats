@@ -5,8 +5,8 @@
  * are open (the window asks `paidEventsOpen()`): Price (Free · One price · Adult and Child, $0.00 allowed), then for a priced
  * event GST/HST (a registered club only, Taxable by default with its two hints), Hold spots for and How families pay (a club
  * that records payments: every club until card payment arrives), and the club's ONE refund policy, read-only with "Change in
- * Settings" (ruling 4). With none yet, the owner writes it here (ruling 23); anyone else reads ruling 4's line, and the event
- * still saves. Every field saves with the window (as you go when editing).
+ * Settings" (ruling 4) — or club events' own words where the club wrote them (refund wording per source, 2026-11-30). With no
+ * club policy yet, the owner writes it here (ruling 23); anyone else reads ruling 4's line, and the event still saves. Every field saves with the window (as you go when editing).
  */
 import { useEffect, useState } from 'react';
 import ck from '../ClubKit.module.css';
@@ -169,7 +169,7 @@ export default function PriceBlock({ slug, draft, saved, setup, onChange, errLin
   );
 }
 
-/** The club's one refund policy, read-only (ruling 4); the owner writes the first one here (ruling 23). */
+/** The refund words that apply to club events, read-only (ruling 4); the owner writes the first club policy here (23). */
 function PolicyRead({ slug, setup, onSaved }: { slug: string; setup: PaidSetup; onSaved: () => void }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -179,10 +179,11 @@ function PolicyRead({ slug, setup, onSaved }: { slug: string; setup: PaidSetup; 
     return (
       <div className={ck.field}>
         <span className={ck.label}>{PW.window.policy}</span>
-        <p className={css.policyText}>{setup.policy}</p>
+        {/* The words that apply to club events: their own where the club wrote them, else the club policy. */}
+        <p className={css.policyText}>{setup.eventWords ?? setup.policy}</p>
         <p className={ck.hint}>{PW.window.familiesAlsoRead(setup.clubName)}</p>
         <p className={ck.hint}>
-          {PW.window.policyHint}{' '}
+          {setup.eventWords ? PW.window.ownPolicyHint : PW.window.policyHint}{' '}
           {setup.isOwner && <a href={`/${encodeURIComponent(slug)}/admin/org/settings`}>{PW.window.changeInSettings}</a>}
         </p>
       </div>
@@ -219,7 +220,7 @@ function PolicyRead({ slug, setup, onSaved }: { slug: string; setup: PaidSetup; 
       <p className={ck.hint}>{PW.window.ownerWritesAbove}</p>
       <textarea id="ev-policy" className={ck.textarea} rows={3} maxLength={REFUND_POLICY_MAX} value={text}
         onChange={e => { setText(e.target.value); setError(null); }} aria-describedby="ev-policy-under" />
-      <p className={ck.hint} id="ev-policy-under">{PW.window.ownerWritesUnder(setup.clubName)}</p>
+      <p className={ck.hint} id="ev-policy-under">{PW.window.ownerWritesUnder}</p>
       {error && <p className={css.fieldError} role="alert">{error}</p>}
       <div>
         <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void save()}>{PW.window.savePolicy}</button>

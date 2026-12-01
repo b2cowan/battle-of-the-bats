@@ -47,6 +47,31 @@
 .doorText .cardTitle { margin-bottom: 0.15rem; }
 @media (max-width: 640px) { .doorCard :global(.btn) { min-height: 44px; flex: 1 1 100%; justify-content: center; } }
 
+/* ── Refund policy: a row per source (Refund wording per source, 2026-11-30) ── */
+.srcHead { display: block; margin: 1rem 0 0; padding: 0.75rem 0 0.35rem; border-top: 1px solid var(--home-line); }
+.srcRow {
+  display: grid;
+  grid-template-columns: minmax(8rem, 10rem) 1fr;
+  gap: 0.25rem 1rem;
+  align-items: start;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--home-line);
+}
+.srcName { padding-top: 0.4rem; color: var(--text-primary); font-weight: 600; }
+.srcValue { min-width: 0; }
+.srcSame { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; color: var(--text-tertiary); }
+.srcWords { margin: 0; padding-top: 0.4rem; overflow-wrap: anywhere; }
+.srcHint { margin-top: 0.3rem; }
+@media (max-width: 640px) {
+  .srcRow { grid-template-columns: 1fr; }
+  .srcName, .srcWords { padding-top: 0; }
+  .srcSame :global(.btn) { min-height: 44px; width: 100%; justify-content: center; }
+  .srcValue textarea { min-height: 6.5rem; }
+}
+@media (max-width: 768px) {
+  .srcLink { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+}
+
 /* ── Delete ── */
 .danger { border-color: rgba(var(--danger-rgb), 0.3); }
 .dangerText { color: var(--home-live); }
@@ -126,4 +151,9 @@
 /* A link inside a notice is a full tap target on touch widths (check:layout @361/768, 2026-11-16). */
 @media (max-width: 768px) {
   .noticeLink { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+}
+
+/* The Payouts card scrolls up to the Refund policy heading: clear of the sticky bars. */
+.cardTitle[tabindex] {
+  scroll-margin-top: calc(var(--admin-topstrip-h, 0px) + var(--admin-header-h, 0px) + 0.75rem);
 }

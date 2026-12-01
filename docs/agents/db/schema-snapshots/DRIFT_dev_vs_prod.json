@@ -1,12 +1,12 @@
 {
-  "generated": "2026-11-30",
-  "total": 636,
+  "generated": "2026-12-01",
+  "total": 652,
   "counts": {
-    "tables": 21,
-    "columns": 266,
-    "indexes": 99,
-    "constraints": 114,
-    "rls": 136
+    "tables": 22,
+    "columns": 273,
+    "indexes": 100,
+    "constraints": 117,
+    "rls": 140
   },
   "items": [
     {
@@ -131,6 +131,10 @@
     },
     {
       "key": "check:only-dev:club_event_payments.club_event_payments_ref_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_refund_fixed_line_len",
       "sig": ""
     },
     {
@@ -282,6 +286,14 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:club_refund_source_words.club_refund_source_words_source_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_refund_source_words.club_refund_source_words_words_check",
+      "sig": ""
+    },
+    {
       "key": "check:only-dev:club_schedule_sends.club_schedule_sends_trade_landed",
       "sig": ""
     },
@@ -363,6 +375,10 @@
     },
     {
       "key": "check:only-dev:league_practice_rules.league_practice_rules_version_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payments.online_payments_refund_policy_len",
       "sig": ""
     },
     {
@@ -754,6 +770,10 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_payments.refund_fixed_line",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_payments.refund_policy",
       "sig": ""
     },
@@ -1034,6 +1054,26 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_refund_source_words.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_refund_source_words.source",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_refund_source_words.updated_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_refund_source_words.updated_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_refund_source_words.words",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_schedule_slot_events.created_at",
       "sig": ""
     },
@@ -1219,6 +1259,10 @@
     },
     {
       "key": "column:only-dev:league_practice_rules.version",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payments.refund_policy",
       "sig": ""
     },
     {
@@ -1786,6 +1830,18 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_refund_source_words.club_refund_source_words_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_refund_source_words.club_refund_source_words_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_refund_source_words.club_refund_source_words_updated_by_fkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_schedule_slot_events.club_schedule_slot_events_event_id_fkey",
       "sig": ""
     },
@@ -2202,6 +2258,10 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_refund_source_words_pkey",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:club_schedule_slot_events_event_idx",
       "sig": ""
     },
@@ -2503,6 +2563,10 @@
     },
     {
       "key": "table:only-dev:club_refund_policies",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_refund_source_words",
       "sig": ""
     },
     {

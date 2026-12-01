@@ -228,7 +228,8 @@ describe('/review 2026-11-23 — the rail’s edges', () => {
     const code = readCode('lib/sponsor-card-server.ts');
     assert.match(code, /const samePurpose = issues !== null && \(data\.sponsor_invoice != null\) === issues;/);
     assert.match(code, /if \(totalCents != null && samePurpose && session\.status === 'open'/);
-    assert.match(code, /openPageFor\(p\.dealId, p\.fee\.totalCents, issues\)/);
+    // …and keeping the same refund words (refund wording per source, 2026-11-30).
+    assert.match(code, /openPageFor\(p\.dealId, p\.fee\.totalCents, issues, words\)/);
   });
 
   it('withdrawing a deal closes its open card page first, as Send the invoice does', () => {

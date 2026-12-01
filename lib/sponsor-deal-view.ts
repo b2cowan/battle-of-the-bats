@@ -216,7 +216,7 @@ export async function buildSponsorPageView(orgSlug: string, token: string, opts:
   const standing = deal.invoice ? invoiceStanding(deal.invoice.total, deal.payments) : null;
   const ended = deal.state === 'withdrawn';
   // The card button: the club takes card now, and the deal can still take money (an open offer, or an invoice still owing).
-  const facts = !ended && (open || (deal.state === 'invoiced' && (standing?.owing ?? 0) > 0)) ? await sponsorCardFacts(org.id).catch(() => null) : null;
+  const facts = !ended && (open || (deal.state === 'invoiced' && (standing?.owing ?? 0) > 0)) ? await sponsorCardFacts(org).catch(() => null) : null;
   const received = !ended && deal.state !== 'paid' && !!(await unrecordedCardPayment(org.id, deal.id).catch(() => null));
   // The card named on the receipt: one still holding money; on a deal a refund ended, the one it refunded.
   const lastCard = [...deal.payments].reverse().find(x => !x.voided && (ended || !x.returned) && x.card)?.card ?? null;

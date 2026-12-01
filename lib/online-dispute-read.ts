@@ -27,6 +27,8 @@ type Pay = {
   id: string; flow: 'tournament_team' | 'league_signup'; team_id: string | null; tournament_id: string | null; season_id: string | null;
   receipt_no: number | null; total_amount: number; paid_on: string | null; card_last4: string | null; payer_email: string | null;
   receipt_emailed_at: string | null; livemode: boolean; scope: 'deposit' | 'balance' | 'full' | null; status: string;
+  /** The refund words this payer was shown, kept with the payment (mig 580); null on one that kept none. */
+  refund_policy: string | null;
 };
 type Reg = { id: string; player_first_name: string; player_last_name: string; guardian_first_name: string | null; guardian_last_name: string | null; registered_at: string | null; division_id: string | null; season_id: string };
 
@@ -47,14 +49,13 @@ export async function readDisputes(p: {
   if (!rows.length) return out;
   const payIds = [...new Set(rows.map(r => r.online_payment_id))];
 
-  const [{ data: payData }, { data: refunds }, { data: items }, { data: acct }, { data: org }, answerer, contact] = await Promise.all([
+  const [{ data: payData }, { data: refunds }, { data: items }, { data: org }, answerer, contact] = await Promise.all([
     supabaseAdmin.from('online_payments')
-      .select('id, flow, team_id, tournament_id, season_id, receipt_no, total_amount, paid_on, card_last4, payer_email, receipt_emailed_at, livemode, scope, status')
+      .select('id, flow, team_id, tournament_id, season_id, receipt_no, total_amount, paid_on, card_last4, payer_email, receipt_emailed_at, livemode, scope, status, refund_policy')
       .in('id', payIds),
     supabaseAdmin.from('online_payment_refunds').select('online_payment_id, succeeded_at').in('online_payment_id', payIds).eq('status', 'succeeded')
       .order('succeeded_at', { ascending: false }),
     supabaseAdmin.from('online_payment_items').select('online_payment_id, registration_id').in('online_payment_id', payIds).order('created_at'),
-    supabaseAdmin.from('org_payment_accounts').select('refund_policy').eq('org_id', p.orgId).maybeSingle(),
     supabaseAdmin.from('organizations').select('name').eq('id', p.orgId).maybeSingle(),
     disputeAnswerer(p.orgId),
     clubPublicContact(p.orgId),
@@ -89,7 +90,6 @@ export async function readDisputes(p: {
   const teams = new Map(((teamData ?? []) as Array<{ id: string; name: string; coach: string | null; registered_at: string | null; tournaments: { name: string } | { name: string }[] | null }>)
     .map(t => [t.id, t]));
   const club = (org?.name as string | undefined) ?? '';
-  const policy = ((acct?.refund_policy as string | null) ?? '').trim() || null;
   const firstNames = (ids: readonly string[]) => ids.map(id => regs.get(id)?.player_first_name ?? '').filter(Boolean);
 
   for (const op of pays.values()) {
@@ -103,6 +103,8 @@ export async function readDisputes(p: {
     if (!cur) continue;
     const { row, ...view } = cur;
     const amount = money(Number(op.total_amount));
+    // ⚖ The words THIS payment kept, never today's policy and never backfilled (/legal M3, ruled 2026-11-30).
+    const policy = op.refund_policy?.trim() || null;
     const receiptNo = String(op.receipt_no ?? '');
     let forLine: string; let payerName: string | null; let registeredDay: string | null; let registeredBy: string | null;
     let signupFact: string | null; let children: string[] = []; let owesAgain = '';
@@ -154,6 +156,7 @@ export async function readDisputes(p: {
       canCopy,
       showFee: youAnswer,
       factsList: canCopy ? childList(facts) : '',
+      wordsNotKept: canCopy && !policy,
       factsText: !canCopy ? '' : disputeFactsText({
         test: !op.livemode, receiptNo, amount, paidDay: day(op.paid_on, true) ?? '', cardLast4: op.card_last4,
         payerName, payerEmail: op.payer_email, forLine, registeredDay, registeredBy, refundPolicy: policy,

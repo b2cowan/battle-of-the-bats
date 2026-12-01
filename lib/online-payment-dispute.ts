@@ -119,6 +119,8 @@ export type DisputeRecord = DisputeView & {
   /** `{factsList}` (the sentence under the buttons) and the text "Copy the facts" puts on the clipboard (§1.3). */
   factsList: string;
   factsText: string;
+  /** This reader copies the facts and the payment kept no refund words: the screen says why they aren't listed. */
+  wordsNotKept: boolean;
   /** A payment refunded in full before the dispute (`dispute.refunded`). */
   refundedOn: string | null;
   /** The first names when one payment covered two or more children (`dispute.siblings`). */

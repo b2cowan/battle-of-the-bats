@@ -12,12 +12,14 @@
  *   clearing       12c: a bank debit on its way — no button, the place held, the club's contact (`ClearingState`)
  *   returned       12c: a bank debit that came back before it cleared — said above the owing block (`ReturnedNotice`)
  *   not taking payments / no longer payable — the flow's own words (each page keeps today's panel verbatim, A6)
+ *   the refund words — open above the buttons, accepted by paying (`RefundWords`)
  * Words are 12a's (`PAY_WORDS`); no rate is typed here.
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { CreditCard, Landmark } from 'lucide-react';
 import { BANK_DEBIT_WORDS as B, DEBIT_NOTICE_WORDS as DW, PAY_WORDS as W, cardLabel, money, paidAtLabel, reasonFull, receiptLabel } from '@/lib/online-payment-words';
 import { formatStoredDate, orgDayKey } from '@/lib/timezone';
+import { REFUND_PAY_WORDS as R } from '@/lib/refund-words';
 import styles from './PayBlock.module.css';
 
 const SLOW_AFTER_MS = 20_000;
@@ -217,29 +219,43 @@ export function PayError({ message }: { message: string | null }) {
   return message ? <p className={styles.error} role="alert">{message}</p> : null;
 }
 
-/** The club's refund policy and its "How to pay" text as the other way to pay. The policy is REQUIRED (owner 2026-11-17, over
- *  A9's "optional"): no pay page opens without one (`takesPayments`), so the link is always here; the guard only types it. */
-export function PolicyAndOtherWays({ refundPolicy, howToPay }: { refundPolicy: string | null; howToPay: string | null }) {
-  const [showPolicy, setShowPolicy] = useState(false);
+/** The refund words for what is being paid, OPEN above the pay buttons, and the sentence that paying accepts them (refund
+ *  wording per source, 2026-11-30; /legal M1: never behind a link). The words are REQUIRED (owner 2026-11-17): no pay page
+ *  opens without a club policy (`takesPayments`); the guard only types it. */
+export function RefundWords({ club, words }: { club: string; words: string | null }) {
+  if (!words) return null;
   return (
-    <>
-      {refundPolicy && (
-        <>
-          <button type="button" className={styles.link} onClick={() => setShowPolicy(s => !s)} aria-expanded={showPolicy}>{W.refundPolicyLink}</button>
-          {showPolicy && <p className={styles.note}>{refundPolicy}</p>}
-        </>
-      )}
-      {howToPay && <p className={styles.note}>{W.otherWays(howToPay)}</p>}
-    </>
+    <div className={styles.policy}>
+      <p className={styles.policyTitle}>{R.title(club)}</p>
+      <p className={styles.policyText}>{words}</p>
+      <p className={styles.policyAccept}>{R.accept(club)}</p>
+    </div>
   );
 }
 
-/** Open the flow's Checkout: POST the amount the page showed; a changed amount reloads the page (the server re-read). */
-export async function openCheckout(url: string, body: Record<string, unknown>): Promise<{ url: string } | { error: string } | { changed: true }> {
+/** The refund words on screen, and the line shown over new ones the club wrote while the page was open. */
+export function useShownRefundWords(initial: string | null) {
+  const [shown, setShown] = useState({ words: initial, note: null as string | null });
+  return {
+    ...shown,
+    clearNote: () => setShown(s => ({ ...s, note: null })),
+    changed: (c: { words: string; message: string }) => setShown({ words: c.words, note: c.message }),
+  };
+}
+
+/** The flow's "How to pay" text as the other way to pay. */
+export function OtherWays({ howToPay }: { howToPay: string | null }) {
+  return howToPay ? <p className={styles.note}>{W.otherWays(howToPay)}</p> : null;
+}
+
+/** Open the flow's Checkout: POST the amount and the refund words the page showed. A changed amount reloads the page (the
+ *  server re-read); changed words come back with their line, to be shown in place (`policyChanged`). */
+export async function openCheckout(url: string, body: Record<string, unknown>): Promise<{ url: string } | { error: string } | { changed: true } | { policyChanged: { words: string; message: string } }> {
   try {
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.url) return { url: data.url as string };
+    if (typeof data.refundWords === 'string' && typeof data.error === 'string') return { policyChanged: { words: data.refundWords, message: data.error } };
     if (data.changed) return { changed: true };
     return { error: (data.error as string | undefined) ?? W.error.couldntOpen };
   } catch {

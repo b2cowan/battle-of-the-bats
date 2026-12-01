@@ -3620,6 +3620,15 @@
         "column_default": "now()"
       },
       {
+        "table_name": "club_event_payments",
+        "pos": 34,
+        "column_name": "refund_fixed_line",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "club_event_signup_people",
         "pos": 1,
         "column_name": "id",
@@ -5503,6 +5512,51 @@
       {
         "table_name": "club_refund_policies",
         "pos": 4,
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_refund_source_words",
+        "pos": 1,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_refund_source_words",
+        "pos": 2,
+        "column_name": "source",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_refund_source_words",
+        "pos": 3,
+        "column_name": "words",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_refund_source_words",
+        "pos": 4,
+        "column_name": "updated_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_refund_source_words",
+        "pos": 5,
         "column_name": "updated_at",
         "data_type": "timestamp with time zone",
         "udt_name": "timestamptz",
@@ -17467,6 +17521,15 @@
         "column_name": "sponsor_invoice",
         "data_type": "jsonb",
         "udt_name": "jsonb",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payments",
+        "pos": 57,
+        "column_name": "refund_policy",
+        "data_type": "text",
+        "udt_name": "text",
         "is_nullable": "YES",
         "column_default": null
       },
@@ -38914,6 +38977,20 @@
         "constraint_name": "club_refund_policies_updated_by_fkey"
       },
       {
+        "table_name": "club_refund_source_words",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_refund_source_words_org_id_fkey"
+      },
+      {
+        "table_name": "club_refund_source_words",
+        "column_name": "updated_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_refund_source_words_updated_by_fkey"
+      },
+      {
         "table_name": "club_schedule_bill_rates",
         "column_name": "first_billed_send_id",
         "foreign_table": "club_schedule_sends",
@@ -46531,6 +46608,11 @@
         "indexdef": "CREATE UNIQUE INDEX club_refund_policies_pkey ON public.club_refund_policies USING btree (org_id)"
       },
       {
+        "tablename": "club_refund_source_words",
+        "indexname": "club_refund_source_words_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_refund_source_words_pkey ON public.club_refund_source_words USING btree (org_id, source)"
+      },
+      {
         "tablename": "club_schedule_bill_rates",
         "indexname": "club_schedule_bill_rates_org_idx",
         "indexdef": "CREATE INDEX club_schedule_bill_rates_org_idx ON public.club_schedule_bill_rates USING btree (org_id)"
@@ -53649,6 +53731,12 @@
       {
         "kind": "CHECK",
         "table_name": "club_event_payments",
+        "detail": "club_event_payments_refund_fixed_line_len",
+        "check_clause": "((refund_fixed_line IS NULL) OR ((char_length(btrim(refund_fixed_line)) >= 1) AND (char_length(btrim(refund_fixed_line)) <= 400)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
         "detail": "club_event_payments_refund_policy_check",
         "check_clause": "((char_length(btrim(refund_policy)) >= 1) AND (char_length(btrim(refund_policy)) <= 300))"
       },
@@ -54357,6 +54445,24 @@
       {
         "kind": "RLS",
         "table_name": "club_refund_policies",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_refund_source_words",
+        "detail": "club_refund_source_words_source_check",
+        "check_clause": "(source = ANY (ARRAY['tournament'::text, 'league'::text, 'sponsorship'::text, 'event'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_refund_source_words",
+        "detail": "club_refund_source_words_words_check",
+        "check_clause": "((char_length(btrim(words)) >= 1) AND (char_length(btrim(words)) <= 300))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_refund_source_words",
         "detail": "ENABLED",
         "check_clause": null
       },
@@ -57011,6 +57117,12 @@
         "table_name": "online_payments",
         "detail": "online_payments_rail_chk",
         "check_clause": "(rail = ANY (ARRAY['card'::text, 'bank_debit'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payments",
+        "detail": "online_payments_refund_policy_len",
+        "check_clause": "((refund_policy IS NULL) OR ((char_length(btrim(refund_policy)) >= 1) AND (char_length(btrim(refund_policy)) <= 300)))"
       },
       {
         "kind": "CHECK",

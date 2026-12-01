@@ -34,6 +34,8 @@ export type InvoiceMoment = 'issued' | 'revised' | 'paid';
 export function invoiceEmailHtml(e: {
   moment: InvoiceMoment; club: string; business: string; number: string; total: number; dueOn: string; paidOn: string | null;
   etransferTo: string | null; chequesPayableTo: string; mailingAddress: string; url: string; contactName: string | null; contactEmail: string;
+  /** The receipt of a card payment that kept the refund words it showed (mig 580); null or absent otherwise. */
+  refundWords?: string | null;
 }): string {
   const p = (text: string, style: string = WARM_EMAIL_STYLE.paragraph) => `<p style="${style}">${escText(text)}</p>`;
   const paid = e.moment === 'paid';
@@ -46,12 +48,34 @@ export function invoiceEmailHtml(e: {
     p(E.greeting(e.business)),
     p(paid ? E.paidLine(e.club, e.total, e.number, e.paidOn ?? '') : e.moment === 'revised' ? E.revisedLine(e.number, e.total, e.dueOn) : E.issuedLine(e.club, e.number, e.total, e.dueOn)),
     how.length ? `<p style="${WARM_EMAIL_STYLE.paragraph}"><strong>${escText(DEAL_WORDS.page.howToPay)}</strong><br>${how.map(escText).join('<br>')}</p>` : '',
+    paid && e.refundWords ? `<p style="${WARM_EMAIL_STYLE.paragraph}"><strong>${escText(ONLINE_EMAIL_WORDS.receiptRefundLabel)}</strong> ${escText(e.refundWords)}</p>` : '',
     warmEmailButton(escText(paid ? E.buttonReceipt : E.buttonInvoice), escText(e.url)),
     p(DEAL_WORDS.email.questions(e.contactName, e.contactEmail), WARM_EMAIL_STYLE.small),
     `<div style="${WARM_EMAIL_STYLE.footRule}">`,
     `<p style="${WARM_EMAIL_STYLE.finePrint}">${escText(DEAL_WORDS.email.sentBy(e.club, e.mailingAddress))}</p>`,
     '</div>',
   ].join('\n');
+}
+
+/**
+ * The refund words the receipt carries: those kept by the deal's newest card payment that still stands (not refunded away,
+ * voided, returned or lost in a dispute). Null for a deal paid another way, a card payment made before mig 580, or a failed
+ * read — then the receipt carries no line; today's policy is never put in its place (/legal M3).
+ */
+async function keptCardWords(orgId: string, dealId: string): Promise<string | null> {
+  const { data, error } = await supabaseAdmin.from('club_sponsor_deal_payments')
+    .select('online_payments!inner(refund_policy, status)')
+    .eq('org_id', orgId).eq('deal_id', dealId).not('online_payment_id', 'is', null)
+    .is('voided_at', null).is('returned_at', null).is('dispute_lost_at', null)
+    .order('recorded_at', { ascending: false }).limit(1).maybeSingle();
+  if (error) {
+    console.warn('[sponsorships] the kept refund words could not be read; the receipt goes without them:', dealId, error.code ?? 'no code');
+    return null;
+  }
+  type Kept = { refund_policy: string | null; status: string };
+  const row = (data as { online_payments: Kept | Kept[] | null } | null)?.online_payments ?? null;
+  const op = Array.isArray(row) ? row[0] : row;
+  return op && op.status !== 'refunded' ? op.refund_policy?.trim() || null : null;
 }
 
 /**
@@ -83,6 +107,7 @@ export async function emailDealInvoice(orgId: string, orgSlug: string, dealId: s
       total: deal.invoice.total, dueOn: deal.invoice.dueOn, paidOn: standing?.paidOn ?? null, etransferTo: settings.etransferTo,
       chequesPayableTo: settings.chequesPayableTo ?? org.name, mailingAddress, url,
       contactName: settings.contactEmail ? settings.contactName : null, contactEmail,
+      refundWords: moment === 'paid' ? await keptCardWords(orgId, dealId) : null,
     }), facts);
     const subject = moment === 'paid' ? E.subjectPaid(deal.invoice.number, org.name) : moment === 'revised' ? E.subjectRevised(deal.invoice.number, org.name) : E.subject(deal.invoice.number, org.name);
     const result = await sendEmail(to, subject, html, {

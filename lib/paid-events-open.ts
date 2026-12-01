@@ -11,7 +11,9 @@
  * While it is closed: no price, tax or refund-policy control appears and every free sign-up behaves exactly as before Part 4; a
  * PRICED event refuses sign-up and never falls back to free (held in the database too, by `club_event_signup_place` — staging
  * and older code share the dev database); no paid route answers; no Mark received, pay, refund or withdraw door renders; no paid
- * help shows; the Refund policy and GST/HST settings cards don't render; and no club is offered the Club events books heading.
+ * help shows; the GST/HST settings card doesn't render; and no club is offered the Club events books heading. The Refund policy
+ * card DOES render (refund wording per source, owner 2026-11-30: it holds every source's words), but while closed it has no Club
+ * events row, the server refuses events words, none are used (lib/refund-words.ts), and no line on it names paid events.
  * `tests/unit/paid-events-switch-guard.test.ts` fails the build if a door stops asking.
  *
  * ⚠ What the switch does NOT do: Part 4's database changes still travel with the next release, so every Part 4 migration is

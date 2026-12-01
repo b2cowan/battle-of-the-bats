@@ -17,8 +17,8 @@ import { possessive } from '@/lib/utils';
 import { LEAGUE_PAY_WORDS as LW, childList } from '@/lib/league-pay-words';
 import type { LeaguePayDebit, LeaguePayView } from '@/lib/league-pay-view';
 import {
-  ClearingState, ConfirmingState, NotFinishedState, PayButtons, PayError, PayFrame, PayerEmailField, PolicyAndOtherWays, ReceiptCard,
-  Receipts, ReturnedNotice, ReversedNotice, TestLine, openCheckout, payBlockStyles as pb, payDollars as dollars, usePaymentConfirming,
+  ClearingState, ConfirmingState, NotFinishedState, OtherWays, PayButtons, PayError, PayFrame, PayerEmailField, ReceiptCard,
+  Receipts, RefundWords, ReturnedNotice, ReversedNotice, TestLine, openCheckout, payBlockStyles as pb, payDollars as dollars, usePaymentConfirming, useShownRefundWords,
   type PayRail,
 } from './PayBlock';
 import kit from './ClubKit.module.css';
@@ -78,7 +78,8 @@ function LeagueReceipts({ pay }: { pay: LeaguePayView }) {
   );
 }
 
-/** What is owed, child by child, then Pay. The server re-reads the amount; a changed amount reloads the page. On Your
+/** What is owed, child by child, the refund words, then Pay. The server re-reads the amount (a changed one reloads the
+ *  page) and the words (changed ones are shown in place, so the register confirmation is never lost). On Your
  *  sign-up the heading is the page's section heading row above the card (standard R4, club round 2026-11-05: it fell to
  *  the 800-weight title face); the sign-up form's centred confirmation keeps it in the card
  *  (PayBlock's `.owing h2`, shared with the tournament pay page). */
@@ -86,15 +87,18 @@ function Owing({ pay, sectionHead }: { pay: LeaguePayView; sectionHead: boolean 
   const [email, setEmail] = useState(pay.payerEmail ?? '');
   const [opening, setOpening] = useState<PayRail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const refund = useShownRefundWords(pay.refundPolicy);
 
   async function go(rail: PayRail) {
     const totalCents = rail === 'bank_debit' ? pay.bankTotalCents : pay.totalCents;
     if (totalCents == null) return;
     setOpening(rail);
     setError(null);
+    refund.clearNote();
     // The field opens on the masked address on file; left as it is, no address is sent and the receipt goes to that one.
-    const r = await openCheckout(`/api/pay/league/${pay.token}`, { rail, totalCents, email: email === pay.payerEmail ? '' : email });
+    const r = await openCheckout(`/api/pay/league/${pay.token}`, { rail, totalCents, refundWords: refund.words, email: email === pay.payerEmail ? '' : email });
     if ('url' in r) { window.location.assign(r.url); return; }
+    if ('policyChanged' in r) { refund.changed(r.policyChanged); setOpening(null); return; }
     if ('changed' in r) { window.location.reload(); return; }
     setError(r.error);
     setOpening(null);
@@ -113,11 +117,13 @@ function Owing({ pay, sectionHead }: { pay: LeaguePayView; sectionHead: boolean 
         {pay.clearingLines.map(l => <li key={l.childName}>{B.lineClearing(l.childName, l.divisionName, dollars(l.cents))}</li>)}
       </ul>
       <PayerEmailField value={email} onChange={setEmail} disabled={opening !== null} />
+      <PayError message={refund.note} />
+      <RefundWords club={pay.clubName} words={refund.words} />
       <PayButtons totalCents={pay.totalCents} feeCents={pay.feeCents} bankTotalCents={pay.bankTotalCents} bankFeeCents={pay.bankFeeCents}
         feePaidByPayer={pay.feePaidByPayer} opening={opening} onPay={rail => void go(rail)}
         buttonClass={`${kit.btn} ${kit.btnPrimary}`} bankButtonClass={`${kit.btn} ${kit.btnOutline}`} />
       <PayError message={error} />
-      <PolicyAndOtherWays refundPolicy={pay.refundPolicy} howToPay={pay.howToPay} />
+      <OtherWays howToPay={pay.howToPay} />
     </>
   );
   return sectionHead ? (

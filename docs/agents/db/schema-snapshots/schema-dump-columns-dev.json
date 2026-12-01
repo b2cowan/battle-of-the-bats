@@ -3618,6 +3618,15 @@
     "ordinal_position": 33
   },
   {
+    "table_name": "club_event_payments",
+    "column_name": "refund_fixed_line",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 34
+  },
+  {
     "table_name": "club_event_signup_people",
     "column_name": "id",
     "data_type": "uuid",
@@ -5506,6 +5515,51 @@
     "is_nullable": "NO",
     "column_default": "now()",
     "ordinal_position": 4
+  },
+  {
+    "table_name": "club_refund_source_words",
+    "column_name": "org_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 1
+  },
+  {
+    "table_name": "club_refund_source_words",
+    "column_name": "source",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 2
+  },
+  {
+    "table_name": "club_refund_source_words",
+    "column_name": "words",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 3
+  },
+  {
+    "table_name": "club_refund_source_words",
+    "column_name": "updated_by",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 4
+  },
+  {
+    "table_name": "club_refund_source_words",
+    "column_name": "updated_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "NO",
+    "column_default": "now()",
+    "ordinal_position": 5
   },
   {
     "table_name": "club_schedule_bill_rates",
@@ -17467,6 +17521,15 @@
     "is_nullable": "YES",
     "column_default": null,
     "ordinal_position": 56
+  },
+  {
+    "table_name": "online_payments",
+    "column_name": "refund_policy",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 57
   },
   {
     "table_name": "online_refunds_unassigned",

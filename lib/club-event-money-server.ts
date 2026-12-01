@@ -18,6 +18,9 @@ import { PAID_WORDS as PW, type PayMethod } from './club-event-paid-words';
 import { heldUntilDay, holdEndsAt, isPriced, unitPrices } from './club-event-price';
 import { signupClosesAt, type BoxPricing, type PublicPrice } from './club-event-signup';
 import { paidEventsOpen } from './paid-events-open';
+import { ownRefundWords } from './refund-words';
+import { readRefundSourceWords } from './refund-words-server';
+import type { EntitlementOrg } from './module-entitlements';
 import type { ClubEvent } from './club-events';
 
 // ─── What the event window reads (ruling 5) ─────────────────────────────────────────────────────────────────────────
@@ -26,6 +29,8 @@ export type PaidSetup = {
   clubName: string;
   /** The club's one refund policy, or null before the owner writes it. */
   policy: string | null;
+  /** Club events' own words, where the club wrote them and they apply (lib/refund-words.ts); null: events use the policy. */
+  eventWords: string | null;
   /** The owner writes the policy (ruling 4); everyone else reads it. */
   isOwner: boolean;
   /** Registered for GST/HST on this day (ruling 10): only then does the window offer Taxable or Exempt. `rate` is null when the
@@ -38,9 +43,10 @@ export type PaidSetup = {
   hasAddress: boolean;
 };
 
-export async function readPaidSetup(org: { id: string; name: string }, role: string, eventId: string | null, today = tournamentToday()): Promise<PaidSetup> {
-  const [policy, gst, priced, address] = await Promise.all([
+export async function readPaidSetup(org: { id: string; name: string } & EntitlementOrg, role: string, eventId: string | null, today = tournamentToday()): Promise<PaidSetup> {
+  const [policy, own, gst, priced, address] = await Promise.all([
     readClubRefundPolicy(org.id),
+    readRefundSourceWords(org.id),
     readClubGstHst(org.id),
     eventId ? readPricedComing(org.id, eventId) : Promise.resolve(0),
     readClubMailingAddress(org.id),
@@ -48,6 +54,7 @@ export async function readPaidSetup(org: { id: string; name: string }, role: str
   const registered = gstRegisteredOn(gst, today);
   return {
     clubName: org.name, policy, isOwner: role === 'owner',
+    eventWords: ownRefundWords(org, 'event', policy, own),
     tax: registered ? { registered: true, rate: await readClubTaxRate(org.id, today) } : { registered: false },
     pricedComing: priced,
     hasAddress: !!address,
@@ -139,7 +146,10 @@ export type SignupMoney = {
   heldUntil: string;
   paidOn: string | null; paidMethod: PayMethod | null;
   releasedAt: string | null;
-  refundPolicy: string; howToPay: string; sellerName: string;
+  refundPolicy: string;
+  /** The cancel-or-move line kept with those words (mig 580); null on a sign-up held before it. */
+  refundFixedLine: string | null;
+  howToPay: string; sellerName: string;
   marks: { act: 'received' | 'undone'; by: string; at: string; on: string | null; method: PayMethod | null }[];
 };
 
@@ -148,9 +158,9 @@ type PaymentRow = {
   adult_count: number; child_count: number; adult_cents: number; child_cents: number; total_cents: number;
   tax_cents: number; tax_name: 'GST' | 'HST' | null; tax_number: string | null; held_until: string;
   paid_on: string | null; paid_method: PayMethod | null; released_at: string | null;
-  refund_policy: string; how_to_pay: string; seller_name: string;
+  refund_policy: string; refund_fixed_line: string | null; how_to_pay: string; seller_name: string;
 };
-const PAYMENT_COLUMNS = 'id, signup_id, state, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_number, held_until, paid_on, paid_method, released_at, refund_policy, how_to_pay, seller_name';
+const PAYMENT_COLUMNS = 'id, signup_id, state, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_number, held_until, paid_on, paid_method, released_at, refund_policy, refund_fixed_line, how_to_pay, seller_name';
 
 /** The state a record reads as now: a hold past its time is released (ruling 7: "free and read as ended the moment the hold
  *  ends"). */
@@ -162,7 +172,7 @@ const toMoney = (r: PaymentRow, marks: SignupMoney['marks'], now: number): Signu
   adults: r.adult_count, children: r.child_count, adultCents: r.adult_cents, childCents: r.child_cents, totalCents: r.total_cents,
   taxCents: r.tax_cents, taxName: r.tax_name, taxNumber: r.tax_number, heldUntil: r.held_until,
   paidOn: r.paid_on, paidMethod: r.paid_method, releasedAt: r.released_at,
-  refundPolicy: r.refund_policy, howToPay: r.how_to_pay, sellerName: r.seller_name, marks,
+  refundPolicy: r.refund_policy, refundFixedLine: r.refund_fixed_line, howToPay: r.how_to_pay, sellerName: r.seller_name, marks,
 });
 
 /** The money on these sign-ups (Who's coming, a sign-up's window, Your sign-up), keyed by sign-up. */

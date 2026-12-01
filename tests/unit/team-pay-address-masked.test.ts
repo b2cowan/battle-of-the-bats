@@ -32,7 +32,7 @@ describe('the team pay page masks the coach’s address', () => {
 
   it('the receipt field sends nothing while it still holds the masked value; a typed address is sent', () => {
     assert.match(PAGE, /useState\(view\.payerEmail \?\? ''\)/);
-    assert.match(PAGE, /openCheckout\(`\/api\/pay\/team\/\$\{token\}`, \{ scope: chosen\.scope, rail, totalCents, email: email === view\.payerEmail \? '' : email \}\)/);
+    assert.match(PAGE, /openCheckout\(`\/api\/pay\/team\/\$\{token\}`, \{ scope: chosen\.scope, rail, totalCents, refundWords: refund\.words, email: email === view\.payerEmail \? '' : email \}\)/);
   });
 
   it('the route refuses a masked address and falls back to the one on file, at Stripe and on the payment row', () => {

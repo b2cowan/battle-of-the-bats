@@ -87,6 +87,12 @@ take cards.
 
 2026-11-27: the event window's ask for the refund policy **says it covers every paid event**.
 
+2026-11-30, amends 23: the club's refund policy is now a default, with optional wording per source, club events being
+one. It is its own piece, with two payment fixes, drawn and **built before Session 3**: read the plan's "Refund wording
+per source", and don't start Session 3 until that piece is built (`BOARD_READY_REFUND_WORDING_BUILD_PROMPT.md`). The
+events Payments Terms version owed also takes the two refund-policy sentences in
+`docs/agents/legal/REFUND_WORDING_BY_SOURCE_REVIEW.md` ("Published documents" and the re-check's "Should").
+
 Words: "spots", never "places" (19A; the legal review's draft lines say "places"). "Public site", never "club site".
 Family pages wear the club's colour (the shipped club kit), never lime.
 
@@ -228,6 +234,57 @@ Who's coming with payment states and Mark received → the Club events books hea
   receipt (Session 4).
 
 ## Session 3: card and bank payment
+
+**Run it with:** *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P4_BUILD_PROMPT.md`, Session 3."* (updated 2026-11-30,
+after walk §603).
+
+**Start conditions (check each again; a fresh read beats this list):**
+1. Walk §603 PASSED 44 of 44 on 2026-11-30; its calls are ruled (plan Stage 5, "Walk §603's four calls").
+2. **The refund wording piece is BUILT** (plan Stage 5, "Refund wording per source"; drawing
+   https://claude.ai/artifact/Unshcw9wzmshfnRjcWpMgu, seven asks open on 2026-11-30). It makes an event's policy the club's
+   default or its club-events wording, and its fix (a) keeps the refund words with EVERY online payment. Session 3's card
+   payment reads and keeps the words through that piece; it never builds its own copy. **If that piece isn't built, stop
+   and say so.** (Built 2026-11-30, mig 580: the one rule is `lib/refund-words.ts`; an event payment passes its kept words
+   to `online_payments.refund_policy`, adds the acceptance sentence and a "changed" line naming the button pressed, and its
+   receipt and dispute facts quote `club_event_payments.refund_fixed_line` with the words. See the plan's build record.)
+3. Our own fee record (ruling 12, Club Stage 12): read its status on the board. Session 3 builds everything else; the
+   late-payment refund's return of our own fee (ruling 13) needs that record's credit record and stays unable to run until
+   it exists. Paid events can't open before it either (Session 5).
+4. Latest migration seen: 580. Take the next free number at build time; dev only at the owner's yes.
+5. Restate the plain-language UX summary (AGENCY_RULES.md) and give a task list before any code.
+
+**What Session 2 left for this session** (commit `68bdfc17c`; plan Stage 5 "Part 4 Session 2 BUILT" — read the code, not this list):
+- **Every club records payments today.** Session 3 introduces the card club (ruling 3): a club whose payouts account takes
+  charges offers ONLY paying at sign-up; a club that doesn't offers only Hold my spots. ⚠ The walk club (`uat-rep-club`) has
+  a payouts account, so it becomes a card club the moment this lands: the hold path needs a club without payouts in this
+  session's walk.
+- **The check step** (`CheckStep`): when families pay the processing fee, they pick card or bank debit, each with its own
+  total (ruling 3; the sponsorship pay block's shape, Stage 6 round 2 ask 1). The total and tax the family read are already
+  checked inside the database's lock (ES014): keep that for card.
+- **The money record** (`club_event_payments`, written only by mig 578's functions): `paid_method` allows e-transfer, cash,
+  cheque and other only — card and bank need a migration. A card page holds spots 30 minutes with no reminder (ruling 7);
+  abandoned card-page details go within a day (ruling 1); a clearing bank debit holds the spots, a failed one releases them
+  with its own email (/legal's words in the Session 1 asks review). The spot is held before any charge (/legal must-have 4);
+  a payment that lands after the spot is gone is refunded in full by itself and the payer emailed (ruling 7).
+- **`online_payments`** needs an `event` flow: its flow and shape checks, the insert guard, a key to the payment record, a
+  one-open index; and every trap under "Facts read from the code" (landing, refund permission, the Stripe cost line, the
+  receipt email, disputes, the platform admin list, endings) named and tested. Bank debit comes from house league's path;
+  sponsorship's is card only. Nothing about a person goes to Stripe (/legal must-have 5): the line is the event and counts.
+- **The Payments Terms:** a card-priced event is refused until the connected club agrees to the new version (ruling 11). That
+  version is written in Session 5, so the refusal reads its version constant.
+- **Books:** the Club events heading has only Event tickets today. Its Payment processing item arrives here with the card fee
+  (ruling 30), booked the way the club's Payouts fee choice says (/accounting).
+- **§603 call 1 (ruled 2026-11-30): the heading is made when a club FIRST PRICES an event**, not at the first Mark received as
+  built, so a treasurer can budget event tickets before money arrives. Today `club_event_money_word` (mig 578) is called only
+  by Mark received; make it at the first priced save too. Prices are written only while paid events are open, so it still
+  never shows while they're closed — keep that true (the guard test's "never seeded" check stays).
+- **§603 call 2 (ruled 2026-11-30): a GST/HST change shows on the owner's activity log.** The Settings card's route writes
+  `gst_hst_registration_changed` but it isn't in `AUDIT_LOG_ACTIONS` (`lib/member-audit.ts`); Sponsorships' Invoice details
+  switch changes the same fact and writes only `sponsorship_invoice_details_changed` — cover both doors.
+- **Who's coming:** How reads Card or Bank debit; a card or bank payment is never "undone" like a recorded one (refunds are
+  Session 4).
+- **The switch:** every new door (the checkout route, the webhook's event branch, the pay pages) asks `paidEventsOpen()` and
+  joins `tests/unit/paid-events-switch-guard.test.ts`.
 
 A new flow on the shipped online-payment path: checkout, the application fee, the webhook and landing, the fee payer's
 line, the late-payment automatic refund, disputes, the receipt of payment. On the late-payment refund FieldLogicHQ returns

@@ -7,7 +7,6 @@
  * /marketing still passes. No imports beyond the price module, so every surface reads one copy.
  */
 import { money } from './club-event-price';
-import { possessive } from './utils';
 
 const count = (n: number) => n.toLocaleString('en-CA');
 const people = (n: number) => `${count(n)} ${n === 1 ? 'person' : 'people'}`;
@@ -46,12 +45,14 @@ export const PAID_WORDS = {
     howToPayPlaceholder: 'E-transfer to treasurer@yourclub.ca. Put your reference in the message.', // (not drawn) the drawing's example, made the club's own
     howToPayHint: 'Families read this after they sign up.',
     policy: 'Refund policy',
-    policyHint: 'Your club’s one refund policy. It covers every paid event, registration and sponsorship.',
+    /** Under the words (refund wording per source, 2026-11-30, drawing tab 4): which words these are. */
+    policyHint: 'Your club policy. It covers every paid event.',
+    ownPolicyHint: 'Your club’s words for club events. They cover every paid event.',
     changeInSettings: 'Change in Settings',
     familiesAlsoRead: (club: string) => `Families also read: “${fixedRefundLine(club)}”`,
     /** No policy yet: the owner writes it here (ruling 23); anyone else reads ruling 4's line. */
-    ownerWritesAbove: 'This is your whole club’s refund policy.',
-    ownerWritesUnder: (club: string) => `This is ${possessive(club)} refund policy everywhere it takes payments. Changing it changes what people see beside Pay on every page.`,
+    ownerWritesAbove: 'Write your club policy.',
+    ownerWritesUnder: 'Paid events use it unless you write different words for club events in Settings. Anything else without its own words uses it too.',
     noPolicyOther: 'Your club has no refund policy yet. The club owner writes it, then this event’s sign-ups can open.',
     savePolicy: 'Save the policy', // (not drawn)
     /** The foot beside Add event: the prices (drawing tab 2). */

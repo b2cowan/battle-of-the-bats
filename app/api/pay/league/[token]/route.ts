@@ -15,6 +15,7 @@ import { BANK_DEBIT_WORDS as B, PAY_WORDS as W } from '@/lib/online-payment-word
 import { LEAGUE_PAY_WORDS as LW, childList } from '@/lib/league-pay-words';
 import { isMaskedEmail } from '@/lib/utils';
 import { previewWriteRefusal } from '@/lib/preview-write-refusal';
+import { readRefundWords, refundWordsChanged } from '@/lib/refund-words-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,14 +24,14 @@ export const dynamic = 'force-dynamic';
 const REUSE_MS = 23 * 60 * 60 * 1000;
 
 /**
- * The sign-up's open payment page, answered as the route's response: the same page again when it is still open, young and
- * for this amount; "already paid" when it completed; "try again" when Stripe can't be read or won't close it; null when
+ * The sign-up's open payment page, answered as the route's response: the same page again when it is still open, young, for
+ * this amount and keeping these refund words; "already paid" when it completed; "try again" when Stripe can't be read or won't close it; null when
  * there is none (or it is now closed and recorded so) and a new one may be opened. An open page older than the reuse
  * window is closed here too, so a missed "expired" event never holds the sign-up's one open slot (/review 2026-10-25).
  */
-async function openSessionFor(seasonId: string, signupKey: string, rail: 'card' | 'bank_debit', totalCents: number, who: string, club: string): Promise<Response | null> {
+async function openSessionFor(seasonId: string, signupKey: string, rail: 'card' | 'bank_debit', totalCents: number, who: string, club: string, words: string): Promise<Response | null> {
   const { data: open } = await supabaseAdmin.from('online_payments')
-    .select('id, rail, total_amount, stripe_checkout_session_id, created_at, stripe_account_id')
+    .select('id, rail, total_amount, stripe_checkout_session_id, created_at, stripe_account_id, refund_policy')
     .eq('flow', 'league_signup').eq('season_id', seasonId).eq('signup_key', signupKey).eq('status', 'open').maybeSingle();
   if (!open?.stripe_checkout_session_id) return null;
   const account = open.stripe_account_id as string;
@@ -43,7 +44,7 @@ async function openSessionFor(seasonId: string, signupKey: string, rail: 'card' 
   }
   const young = Date.now() - Date.parse(open.created_at as string) < REUSE_MS;
   if (session.status === 'open' && young && (open.rail ?? 'card') === rail
-    && Math.round(Number(open.total_amount) * 100) === totalCents && session.url) {
+    && Math.round(Number(open.total_amount) * 100) === totalCents && open.refund_policy === words && session.url) {
     return NextResponse.json({ url: session.url });
   }
   if (session.status === 'open') {
@@ -90,6 +91,12 @@ export const POST = withObservability(async (req: Request, { params }: { params:
     const contact = (await getClubSiteContent(facts.org.id).catch(() => null))?.contactEmail ?? null;
     return NextResponse.json({ error: leagueRefusalMessage(facts, contact) }, { status: 409 });
   }
+  // The refund words the page showed must be the words that apply now: otherwise the new ones are sent back to be read,
+  // and what a payment keeps is always the server's own text (refund wording per source; /legal M2). A family that can
+  // pay has a club policy (`takesPayments`), so the first guard only types it.
+  const words = await readRefundWords(facts.org, 'league', facts.account?.refundPolicy);
+  if (!words) return NextResponse.json({ error: W.error.couldntOpen }, { status: 409 });
+  if (body.refundWords !== words) return refundWordsChanged(facts.org.name, words);
   const fee = rail === 'bank_debit' ? facts.bankFee : facts.fee;
   const shares = rail === 'bank_debit' ? facts.bankShares : facts.shares;
   // The page showed one amount; the re-read must agree, or the family checks the new amount first. (A bank button whose
@@ -105,7 +112,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
   // in the club's record.
   const childOf = new Map(facts.children.map(c => [c.registrationId, c]));
   const whoFirst = childList(shares.map(s => childOf.get(s.registrationId)?.firstName ?? '').filter(Boolean));
-  const reuse = await openSessionFor(facts.season.id, facts.signupKey, rail, fee.totalCents, whoFirst, facts.org.name);
+  const reuse = await openSessionFor(facts.season.id, facts.signupKey, rail, fee.totalCents, whoFirst, facts.org.name, words);
   if (reuse) return reuse;
 
   // Asked of Stripe FIRST and recorded after, under the one-open-per-sign-up index (the team route's order, review H1).
@@ -157,6 +164,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
     p_fee_flat: toDollars(fee.flatCents),
     p_livemode: account.livemode,
     p_session: session.id,
+    p_refund_policy: words,
     p_rail: rail,
     p_items: shares.map(s => ({
       registrationId: s.registrationId, description: s.description,
@@ -166,7 +174,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
   if (openError) {
     // Another press recorded its page first (or a child changed in between): close ours before anyone sees it.
     await expireCheckout(account.stripeAccountId, session.id);
-    const theirs = await openSessionFor(facts.season.id, facts.signupKey, rail, fee.totalCents, whoFirst, facts.org.name);
+    const theirs = await openSessionFor(facts.season.id, facts.signupKey, rail, fee.totalCents, whoFirst, facts.org.name, words);
     return theirs ?? NextResponse.json({ error: W.error.couldntOpen }, { status: 409 });
   }
   return NextResponse.json({ url: session.url });

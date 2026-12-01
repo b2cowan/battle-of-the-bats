@@ -2063,7 +2063,8 @@ F1–F11 on the page). Reviews: `docs/agents/legal/BOARD_READY_STAGE5_P4_SESSION
    there with or without payouts; the Payouts card shows the same words. The event window shows it read-only with "Change
    in Settings" and says it is the whole club's; the words a family saw stay with its sign-up, and a later change is for
    later sign-ups. With none, the owner writes it in the window (ruling 23); anyone else reads "The club owner writes it,
-   then this event's sign-ups can open." The event still saves.
+   then this event's sign-ups can open." The event still saves. **Amended later on 2026-11-30:** the club's policy is
+   now the default, with optional wording per source ("Refund wording per source", below).
 5. **The price section:** as drawn: Free, One price, or Adult and Child (no other kinds in Part 4; $0.00 allowed); saves
    as the window already does. A price or tax change is for new sign-ups only. Free to paid with sign-ups is allowed (those
    signed up stay free); paid to free is refused while anyone with a price is coming. Spots and Sign up by as shipped, then
@@ -2134,6 +2135,86 @@ the club's policy when there is no account row (read-only fallback), and the ref
 payouts row and `club_refund_policies` (triggers) — safe with the switch closed. **Owner calls open:** §603's four. **Open for
 later sessions:** a moved date isn't blocked or told yet (Session 4; the fixed line promises a refund on a move); the policy
 sentences (/legal's list, Session 5); our own fee record (ruling 12, Club Stage 12).
+
+**⚖ Refund wording per source (owner, 2026-11-30, raised on walk §603; drawn and ruled below, not built).** *"yes, per-source refund
+wording with a club default"*. Ruled as recommended:
+- The club keeps its club-wide refund policy, and may write different words for each of four sources: tournaments, house
+  league, sponsorships and club events.
+- A source left blank uses the club's policy. Each payer sees only the words that apply to what they are paying for.
+- Per source only, not per individual tournament, season or event.
+
+This amends Part 4 ruling 4 (and ruling 23's "the club's one refund policy"). Ruling 4's other points were not
+discussed; the build's drawing has to say how each reads with four sources (the Settings card, the Payouts card, the
+setup window, the event window's "covers every paid event"). `/legal` reviews it with the build.
+
+**Order and scope (owner, 2026-11-30: *"yes, handle it that way with both fixes"*).** It is its own small piece, drawn
+first and **built before Part 4 Session 3** (card and bank payment for events). It includes two fixes:
+- (a) Keep the refund words with every online payment, so the facts prepared for a card dispute quote what the payer saw.
+  Today only event sign-ups keep them, and the facts text quotes the club's *current* policy as "shown beside Pay".
+- (b) The "Before you set up payouts" window says that its fee choice covers registrations and that sponsorships are set
+  separately.
+
+The two fee choices themselves are unchanged.
+
+**Drawn 2026-11-30; all seven asks ruled as recommended the same day** (owner: *"i agree wtih your recommendations on the
+design, go ahead and get the build prompt"*): https://claude.ai/artifact/Unshcw9wzmshfnRjcWpMgu (source
+`BOARD_READY_REFUND_WORDING_DRAWINGS.html`). Build prompt: `BOARD_READY_REFUND_WORDING_BUILD_PROMPT.md`.
+1. **Settings card:** rows; each source reads "Uses your club policy" until the owner writes different words.
+2. **Which sources appear:** only what the club's plan has and what is open. Club events appears when paid events open. A
+   tournament plan keeps today's single policy.
+3. **Payouts card:** read-only, naming the sources that have their own words, with a link up to the Refund policy card.
+   It is edited in one place; the setup window still writes it before payments start.
+4. **The Settings card on production:** with this piece, whether or not paid events are open.
+5. **Pay pages:** the words open above the buttons, then "By paying, you accept {Club}'s refund policy above." No tick box.
+6. **Disputes on payments made before this change:** the refund line is left out, and the screen says so.
+7. **Receipt emails:** the words are added to tournament, house league and sponsor payment receipts.
+
+Also built unless said otherwise, as the drawing's last tab listed them: only the owner writes any refund words and the
+club policy stays required; the words are kept when the payment page opens and never updated; a sponsor's payment gets the
+sponsorship words, even for a deal on a tournament; the two processing fee choices don't change and no new terms version
+is needed; help and other lines saying one policy covers everything are reworded in the same release.
+
+Legal review: `docs/agents/legal/REFUND_WORDING_BY_SOURCE_REVIEW.md`, re-checked 2026-11-30 for ruling 3 (no new terms
+version, on its three conditions). The design check is applied in the drawing.
+
+**Refund wording per source BUILT 2026-11-30** (build prompt above; walk §607
+`BOARD_READY_REFUND_WORDING_WALK.html`, five walks, two owner calls). Migration **580**, on dev:
+`club_refund_source_words`, `online_payments.refund_policy` (frozen by the guard), the house-league open's new optional
+argument, `club_event_payments.refund_fixed_line`, and the paid sign-up resolving and comparing the events words inside its
+lock (ES015); `tests/sql/refund-words-fixture.sql` 9/9 and the paid-event fixture 18/18 on dev. One rule,
+`lib/refund-words.ts`, answers which words apply and whether the Settings card shows (so the Payouts card's read-only
+rests on the same question). Tests: `tests/unit/refund-words.test.ts`; the paid-events switch guard changed deliberately
+(the refund policy route is no longer behind the switch; the Club events row, words and use stay closed).
+`/legal` on the built words: no must-fix, M1–M5 and the three re-check conditions met
+(`REFUND_WORDING_BY_SOURCE_REVIEW.md`, "Built words").
+**Build choices, said to the owner:** a source's words apply only while the Settings card can show that source (a club that
+loses a source, or drops to a tournament plan, shows payers the club policy; saved words are kept); the event check step's
+changed line reads "press Hold my spots again" (its button), not the drawn "press Pay again"; an open card page that kept
+no words, or other words, is closed and a new one opened; the box placeholders other than the sponsorship one are not drawn.
+**A sponsor card payment can leave no receipt email** (no club mailing address or sponsor contact, no business email, the
+deal not paid in full, or the payment not recorded); none was invented. /legal recommends sending one every time (walk
+call 1; older than this change).
+**Owed to /release:** (a) mig 580 is applied on production BEFORE the release that carries this code, after 578 (578 is
+already owed); (b) the Settings Refund policy card now appears on production with it, paid events open or not; (c) recount
+production online payments (counts only) for /legal M3; (d) the paid events switch stays closed.
+**For Part 4 Session 3** (/legal): the acceptance sentence and a "changed" line naming the check step's button come with the
+card buttons; event receipts and dispute facts quote the kept fixed line with the words.
+
+**Cleanup, review and commit 2026-12-01** (`BOARD_READY_REFUND_WORDING_CLEANUP_PROMPT.md`).
+- `/simplify`: the tournament and house-league pay facts no longer read the source words. Only the pay pages and pay
+  buttons do, so a failed read can't take a receipt or a pay-link email with it (the hand-off's open question). The
+  changed-words answer and the rule for a source's own words are each written once.
+- `/review` (four readers, no Critical or High). **Fixed:** the setup window could hold the old policy just after a
+  Settings save and write it back; the Settings card's "Saved" and "Couldn't save" after restored words or a superseded
+  save; the Payouts card named sources while there was no club policy, and its re-read could put back an old fee choice;
+  "changed its refund policy" was said to a family coming from a free check step; a saved house-league sign-up answered
+  with an error if the words couldn't be read; a sponsor's unreadable open card page was taken for none; "See Refund
+  policy" could land under the top bars; two release checks and two test gaps.
+- `/legal` re-checked the fixes: no must-fix (review file, "Re-check: the cleanup-session fixes").
+- **Left, known:** a sponsor form left open across the release says the policy changed until it is reloaded (no money
+  moves; cheque works); the database trims fewer kinds of blank than the app (no screen can save such words); a source
+  that disappears while Settings is open shows its refusal under the club policy box; tabbing out of an empty source box
+  drops keyboard focus. Not walked in a browser; no layout check.
 
 ### Stage 6 — Sponsorships (item 7)
 

@@ -1,6 +1,7 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { loadTeamPayFacts, type TeamPayFacts } from './team-pay-facts';
+import { readRefundWords } from './refund-words-server';
 import { refusalMessage } from './team-pay-refusal';
 
 export { refusalMessage };
@@ -180,13 +181,17 @@ export async function buildTeamPayView(token: string, at?: { orgSlug: string; to
   const tracked = tournamentTracksPayments(f.tournament.settings);
   // An event that does not track payments shows no fee, amount, due date or how-to-pay text — whatever was typed before.
   const howToPay = tracked ? (settings.payment_instructions ?? '').trim() || null : null;
-  const receipts = await receiptsFor(teamId);
   const kind: PayPageKind =
     f.refusal === 'clearing' ? 'clearing'
     : f.refusal === null ? 'owing'
       : f.refusal === 'switch_off' || f.refusal === 'not_taking_payments' || f.refusal === 'not_tracked' ? 'not_taking'
         : (f.refusal === 'nothing_owed' || f.refusal === 'our_team') ? (f.totalPaid > 0 ? 'already' : 'nothing')
           : 'refused';
+  const [receipts, refundPolicy] = await Promise.all([
+    receiptsFor(teamId),
+    // The words that apply to this payment (the tournaments' own, else the club policy), read only where Pay is offered.
+    kind === 'owing' ? readRefundWords(f.org, 'tournament', f.account?.refundPolicy) : null,
+  ]);
   return {
     kind,
     message: kind === 'refused' ? refusalMessage(f) : null,
@@ -196,7 +201,7 @@ export async function buildTeamPayView(token: string, at?: { orgSlug: string; to
     testMode: f.account ? !f.account.livemode : false,
     payerEmail: f.teamEmail ? maskEmail(f.teamEmail) : null,
     feePaidByPayer: f.account?.feePayer === 'family',
-    refundPolicy: f.account?.refundPolicy?.trim() || null,
+    refundPolicy,
     howToPay,
     choices: kind === 'owing' && f.options
       ? f.options.choices.map(c => ({
