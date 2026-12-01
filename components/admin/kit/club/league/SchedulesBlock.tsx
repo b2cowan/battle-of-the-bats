@@ -23,6 +23,7 @@ import { ClubRow, ClubRowList, ClubSection, LoadFailed, repKit } from '../RepKit
 import { BY_TEAM_WORDS } from '@/lib/league-by-team-words';
 import { hoursAWeek } from '@/lib/league-time';
 import { formatStoredDate, orgDayKey } from '@/lib/timezone';
+import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import type { DivisionScheduleSummary } from '@/lib/league-team-facts';
 import css from './schedule/ByTeam.module.css';
 import s from './LeagueSeason.module.css';
@@ -40,6 +41,7 @@ export default function SchedulesBlock({ seasonId, orgSlug, divisions, summary, 
   onRetry: () => void;
 }) {
   const router = useRouter();
+  const isPhone = useIsPhone();
   if (!summary) {
     return <ClubSection title={O.title}><LoadFailed title={O.loadFailed} onRetry={onRetry} /></ClubSection>;
   }
@@ -70,7 +72,7 @@ export default function SchedulesBlock({ seasonId, orgSlug, divisions, summary, 
   const amber = (on: boolean) => (on && !finished ? css.amber : undefined);
 
   return (
-    <ClubSection title={O.title}>
+    <ClubSection title={O.title} list={isPhone}>
       <div className={`${s.tableWrap} ${repKit.deskOnly}`}>
         <table className={repKit.table}>
           <thead>
@@ -105,7 +107,7 @@ export default function SchedulesBlock({ seasonId, orgSlug, divisions, summary, 
       </div>
       {/* A phone: one frame of rows, each the division, one fact, and on the right the one thing still to do. */}
       <div className={repKit.phoneOnly}>
-        <ClubRowList label={O.title}>
+        <ClubRowList inset label={O.title}>
           {rows.map(r => {
             const todo = r.noTime ? { text: O.noTimePhone, amber: true }
               : r.draft ? { text: O.draft, amber: true }

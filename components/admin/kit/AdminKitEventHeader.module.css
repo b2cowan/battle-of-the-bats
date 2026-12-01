@@ -142,6 +142,9 @@
 
 /* The place's status chip, last on the small line: snug to the words' line like the tournament's (`.meta .chip`). */
 .meta .metaChip { display: inline-flex; padding-block: 0; }
+/* A chip that holds a PAIR of pills (a wrapper holding two chips, a schedule that is Final and Changed since sent) may give way when the line is narrower
+   than it is (a phone: beside the back arrow, the pill and the "?"): the pills wrap instead of spilling past the bar. A single chip never shrinks. */
+.meta .metaChip:has(> span > span) { flex: 0 1 auto; min-width: 0; }
 .meta .metaChip > span { line-height: 1; padding-block: 0.05rem; }
 /* A schedule that is Final AND Changed since sent hands TWO pills in one wrapper; each is snug like a single one, so that
    state's small line is no taller than the others (2026-11-14). */
