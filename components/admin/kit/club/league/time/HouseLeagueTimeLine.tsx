@@ -7,9 +7,10 @@ import { divisionTimeLine, timeLineWords, LEAGUE_TIME_WORDS as W, type LeagueTim
 import s from './LeagueTime.module.css';
 
 /**
- * THE TIME LINE (Club Tier Stage 11b Part 3; drawings "The schedule page" c, ruled 2026-10-27 card 8): one quiet line under
- * the house-league Schedule page's title naming where the picked division's time comes from, ending in the door to House
- * league's time. Days and clocks only, no facilities; a clause only for what the division has. A phone reads one line.
+ * THE TIME LINE (Club Tier Stage 11b Part 3; drawings "The schedule page" c, ruled 2026-10-27 card 8): one quiet line on
+ * the house-league Schedule page naming where the picked division's time comes from, ending in the door to House
+ * league's time. It sits at the left of the actions' row; on a phone, one line on a row of its own under them.
+ * Days and clocks only, no facilities; a clause only for what the division has.
  *
  * ⚖ Shown only when the club has given house league time this season can divide, or the viewer builds Schedules (an
  * owner or an admin, so a division with none yet has a way to start). Otherwise ABSENT: a club that books by hand never
@@ -34,7 +35,7 @@ export default function HouseLeagueTimeLine({ time, divisionId, divisionName, on
   const words = timeLineWords(divisionTimeLine(time.sources, divisionId), divisionName);
   const door = <button type="button" className={s.lineDoor} onClick={onOpen}>{W.line.door}</button>;
   return (
-    <p className={s.line}>
+    <p className={`${s.line} ${s.timeLine}`}>
       <CalendarDays size={15} aria-hidden className={s.lineIcon} />
       <span className={s.lineDesk}>
         {words

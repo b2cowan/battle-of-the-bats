@@ -123,28 +123,28 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, raised = false, 
     const shown = found && found.q === needle ? found.players : null;
     return (
       <KitDialog kind="form" raised={raised} title={W.writtenNoTitle} identity={W.writtenNoSub} onClose={onClose} levelKey="find">
-        <SearchField value={query} onChange={setQuery} label={W.writtenNoSearch} layout="fill" autoFocus />
+        <div className={css.writtenNoSearch}>
+          <SearchField value={query} onChange={setQuery} label={W.writtenNoSearch} layout="fill" autoFocus />
+        </div>
         {needle.length === 0 && <p className={ck.hint}>{W.writtenNoEmpty}</p>}
         {findFailed && <Callout tone="bad" role="alert">{W.loadFailed}</Callout>}
         {needle.length > 0 && !shown && !findFailed && <LoadingState inline label={W.writtenNoLoading} />}
         {shown && shown.length === 0 && <p className={ck.hint} role="status">{W.writtenNoNoMatch}</p>}
         {shown && shown.length > 0 && (
-          <div className={css.writtenNoList}>
-            <ClubRowList label={W.writtenNoTitle}>
-              <ClubRowBand>{W.writtenNoFound(shown.length)}</ClubRowBand>
-              {shown.map(m => (
-                <ClubRow key={m.childId} as="button" chevron title={m.name} onClick={() => pickChild(m.childId)}
-                  caption={(
-                    <>
-                      {m.seasons.slice(0, SEASONS_SHOWN).map((s, i) => (
-                        <span key={i} className={css.captionLine}>{W.writtenNoSeasonLine(s.team, s.year, s.mark)}</span>
-                      ))}
-                      {m.seasons.length > SEASONS_SHOWN && <span className={css.captionLine}>{W.writtenNoMoreSeasons(m.seasons.length - SEASONS_SHOWN)}</span>}
-                    </>
-                  )} />
-              ))}
-            </ClubRowList>
-          </div>
+          <ClubRowList label={W.writtenNoTitle}>
+            <ClubRowBand>{W.writtenNoFound(shown.length)}</ClubRowBand>
+            {shown.map(m => (
+              <ClubRow key={m.childId} as="button" chevron title={m.name} onClick={() => pickChild(m.childId)}
+                caption={(
+                  <>
+                    {m.seasons.slice(0, SEASONS_SHOWN).map((s, i) => (
+                      <span key={i} className={css.captionLine}>{W.writtenNoSeasonLine(s.team, s.year, s.mark)}</span>
+                    ))}
+                    {m.seasons.length > SEASONS_SHOWN && <span className={css.captionLine}>{W.writtenNoMoreSeasons(m.seasons.length - SEASONS_SHOWN)}</span>}
+                  </>
+                )} />
+            ))}
+          </ClubRowList>
         )}
       </KitDialog>
     );

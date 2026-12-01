@@ -914,13 +914,12 @@ export async function clubTradesView(orgId: string, ids: readonly string[],
     const cents = Number(t.asked_pays_cents);
     // The figure both coaches were shown and the accept moved (signed: above 0 the asked team pays). An accepted trade's
     // figure is the one the step moved — a re-priced offer ends instead of landing at another figure (Ask 7 A).
-    const askedName = names.get(t.asked_team_id) ?? 'A team', offeringName = names.get(t.offering_team_id) ?? 'A team';
     return {
-      tradeId: t.id, offeringTeam: offeringName, askedTeam: askedName, cadence: t.cadence, kind: t.kind,
+      tradeId: t.id, offeringTeam: names.get(t.offering_team_id) ?? 'A team', askedTeam: names.get(t.asked_team_id) ?? 'A team', cadence: t.cadence, kind: t.kind,
       count: mine.filter(r => r.side === 'offered').length,
       giveStartsAt: give.starts_at, takeStartsAt: take?.starts_at ?? give.starts_at,
       at: open ? t.offered_at : t.closed_at ?? t.offered_at, by: open ? null : nameOf(t.closed_by), lapsesAt: open ? t.lapses_at : null,
-      ...(canMoney ? { moved: cents === 0 ? null : { cents: Math.abs(cents), payer: cents > 0 ? askedName : offeringName } } : {}),
+      ...(canMoney ? { moved: cents === 0 ? null : { cents: Math.abs(cents), payer: cents > 0 ? 'asked' as const : 'offering' as const } } : {}),
     };
   };
   const rowsIn = (state: 'open' | 'accepted') => trades.filter(t => t.state === state).map(toRow).filter((r): r is ClubTradeRow => !!r);

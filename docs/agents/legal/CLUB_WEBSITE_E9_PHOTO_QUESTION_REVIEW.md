@@ -1,4 +1,8 @@
 # The one photo question, for teams and for camps (Club Website ask E9)
+> **Superseded in part, 2026-11-29 (owner "yes"):** the Terms duty to take down a club's own social-media posts (items 3 and
+> 6 below, and lawyer's-eye flag 2 as to a promise in our words) is removed. A club's own social pages are outside
+> FieldLogicHQ. The family's question and its saved line are unchanged. Record: `CLUB_WEBSITE_STAGE3_PHOTO_DRAWING_REVIEW.md` §14.
+
 **Last verified:** 2026-11-25
 **Re-verify by:** 2027-11-25, or sooner on any of: the Stage 3 (photo shelf) build prompt; the Board Ready Stage 7 (camps) build prompt; the family app (guardian tier) switched on; the first Québec club; Bill C-36 passing second reading; the Québec statute text read from the primary source.
 **Depends on facts:** FieldLogicHQ is a service provider to the club for children's information; the club decides to publish and is responsible for consent; the guardian tier is switched off; a camp sign-up has no account (it is the "Your sign-up" link page); the published Privacy Policy and Data Terms are version 2026-11-24 and say children's information "is never shown on public pages".
@@ -25,7 +29,7 @@ Owner ruling E9 (2026-11-25, option A): the club website's Stage 3 owns ONE phot
 **3. Changing your mind.**
 - The family changes the answer on **Your sign-up** at any time the link works. Today a family can change answers only "until that child's teams are made" (`lib/help-content/house-league.tsx:377`, and the same help at 417). **This one answer must be exempt from that lock**, or the family loses the right to withdraw exactly when photos start appearing. A change from yes to no and from no to yes both ask a short confirm that states what happens.
 - **On the club's website:** a no, or a blank, hides the photo on the next page view (the rule is checked every time the page is served, as ruled 2026-11-24). Immediate, no club action.
-- **On the club's own social media:** the product cannot see or delete a post there. The club must take it down; our wording promises only that the club will, and the Terms put that duty on the club (item 6). The Stage 3 "photos that mention this camp or team" list should show the admin the posts to remove (those the product knows of: shelf photos marked "posted to social").
+- **On the club's own social media:** the product cannot see or delete a post there. The club must take it down; our wording promises only that the club will, and the Terms put that duty on the club (item 6). The Stage 3 "photos that mention this camp or team" list should show the admin the posts to remove (those the product knows of: shelf photos marked "posted to social"). *(Duty removed 2026-11-29: see the note at the top.)*
 - **Stored copy on the shelf:** hidden, not deleted, until the club deletes it or the 12-months-unused clock runs (4.5.3). The admin gets a one-tap "Delete". What no wording can do: recall copies other people saved or shared. The question says so (4.3.8: tell the person the implications of withdrawing).
 - **Where the link is dead** (a finished season's link stops working; a lost email): a parent writes to the club. The public page's line "Want a photo taken down? Contact {club}" and the admin's "Take down" (findings F1, F2 below) are the route. A club-recorded change is marked as such.
 - No number of days is set by PIPEDA for acting on a withdrawal; "straight away" on the website and "promptly" for social is the standard to hold.
@@ -98,8 +102,8 @@ All of this is part of the one new Privacy and Terms version already owed before
 - **Data Terms lines 38 and 138 and Privacy line 221** ("never shown on public pages"): the one exception, now worded to include a camp: "A photo is the one exception. Your organization may choose to publish a photo filed under a team or a camp; we show it only while the parent or guardian of every person your organization says is in it has said yes for that team or camp, we never put a name with it, and it comes down when an answer changes."
 - **Privacy §3, §5, §9:** the photo answer is recorded with the sign-up (the sentence shown, its version, the time, who it was recorded by, which can be the club); a family changes it any time on Your sign-up; it is kept as long as the sign-up and removed with it; uploaded photos are re-saved without location data; unused photos are kept at most 12 months (the owner's number).
 - **Data Terms §12 (sign-up answers):** adds the photo answer; **the club's duties:** ask only through the built-in question, never make it a condition of signing up, take down posts it made elsewhere when an answer changes, and use an answer only for the program it names.
-- **Terms "Public pages" (line 75) and "Your responsibilities":** photos added to the examples; the club is responsible for who is in a photo it publishes and for removing its own social media posts when asked.
-- **A promise to stay clear of:** the question says the club "will take down" what it posted on its own pages. We can only state that on the club's behalf, backed by the Terms duty above; the product must not suggest we do it.
+- **Terms "Public pages" (line 75) and "Your responsibilities":** photos added to the examples; the club is responsible for who is in a photo it publishes and for removing its own social media posts when asked. *(Duty removed 2026-11-29: see the note at the top.)*
+- **A promise to stay clear of:** the question says the club "will take down" what it posted on its own pages. We can only state that on the club's behalf, backed by the Terms duty above; the product must not suggest we do it. *(Duty removed 2026-11-29: see the note at the top.)*
 - Privacy §4 and the subprocessor list: no change for the club's own social posts (outside our product); the Instagram embed shape is unchanged from the A12 ruling (the club's picture from our copy plus a plain link).
 
 ## Findings for `/plan` (new or sharpened)
@@ -115,7 +119,7 @@ All of this is part of the one new Privacy and Terms version already owed before
 ## Lawyer's eye needed?
 Yes, one list, before the photo shelf ships:
 1. **One yes for the website and social media:** whether naming two places in one optional question is meaningful consent for a minor, or two questions are safer.
-2. **The club's promise to remove its own social posts** on withdrawal, said in our words on the club's behalf, and what we owe a parent who writes to us and not to the club.
+2. **The club's promise to remove its own social posts** on withdrawal, said in our words on the club's behalf, and what we owe a parent who writes to us and not to the club. *(No longer a promise in our words, 2026-11-29; see the note at the top.)*
 3. **An unverified guardian:** two parents who disagree; a no from either should win (the recommended behaviour, not checked by law); whether a link-holder's yes is enough evidence.
 4. **A club-recorded written yes** keyed in from paper.
 5. **The material-change route** for the Privacy Policy, Data Terms and Terms (notice, timing, fresh acceptance).

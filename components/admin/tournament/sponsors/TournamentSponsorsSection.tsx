@@ -80,8 +80,8 @@ export default function TournamentSponsorsSection({ orgSlug, tournamentId, advan
   return (
     <>
       <ClubSection id="sponsors" title={W.title} actions={add} list>
-        <p className={css.note}>{rows.length ? W.line : W.lineEmpty}</p>
-        {tournament.finished && <p className={css.note}>{W.finished}</p>}
+        <p className={css.sectionNote}>{rows.length ? W.line : W.lineEmpty}</p>
+        {tournament.finished && <p className={css.sectionNote}>{W.finished}</p>}
         {rows.length === 0 ? (
           <ClubRowList inset label={W.title}>
             <ClubRow title={<span className={ck.hint}>{W.empty}</span>} />
@@ -96,8 +96,8 @@ export default function TournamentSponsorsSection({ orgSlug, tournamentId, advan
             ))}
           </ClubRowList>
         )}
-        {data.showingCount > TOURNAMENT_STRIP_MAX && <p className={css.note}>{W.overFull(data.showingCount)}</p>}
-        <p className={css.note}>{tournamentOnly ? W.keptSolo : W.keptClub}{door && <> {door}</>}</p>
+        {data.showingCount > TOURNAMENT_STRIP_MAX && <p className={css.sectionNote}>{W.overFull(data.showingCount)}</p>}
+        <p className={css.sectionNote}>{tournamentOnly ? W.keptSolo : W.keptClub}{door && <> {door}</>}</p>
       </ClubSection>
       {open && (open === 'new' || openRow) && (
         <TournamentSponsorWindow key={open} api={api} tournamentName={tournament.name} tournamentOnly={tournamentOnly}

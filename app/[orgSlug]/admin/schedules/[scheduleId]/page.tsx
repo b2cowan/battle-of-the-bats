@@ -457,7 +457,7 @@ export default function SchedulePage() {
     </div>
   );
   const ownCallout = ownSeason && (
-    <div className={`${sch.callout} ${sch.calloutOlive}`} data-season-own>
+    <div className={`${sch.callout} ${sch.calloutOlive} ${sch.calloutLevel}`} data-season-own>
       <div className={sch.calloutBody}><b>{OWN_TIME_WORDS.schedulesReadOnly(ownSeason.name)}</b></div>
       <Link className="btn btn-outline" href={ownTimeHref(slug, ownSeason.id)}>{OWN_TIME_WORDS.schedulesDoor}</Link>
     </div>

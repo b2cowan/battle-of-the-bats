@@ -197,6 +197,9 @@ function readProjects(walks) {
 // checked: false = not yet truth-checked (ONE_BOARD_PLAN Session 2) — counted, not warned about.
 // The board's own rules are printed as warnings, so a broken board shows at the refresh.
 const MAX_NOW = 3;
+// The board says what is true now. Sessions were appending each day's history to these fields (owner, 2026-11-30:
+// "these are supposed to be brief"), so a longer one is a warning. History lives in the plan, the ledger and git.
+const TEXT_LIMITS = [['next', 'Next step', 200], ['stage', '"Where it stands" note', 400], ['remains', '"What is left" note', 400]];
 // A project's `roadmap` names the roadmap rows that cover its whole scope; a row's Status must fit the phase.
 const ROW_FITS_PHASE = {
   Planning: ['Not started', 'In progress'], Drawing: ['Not started', 'In progress'], 'Asks to rule': ['Not started', 'In progress'],
@@ -224,6 +227,8 @@ function buildBoard(projects, roadmapRows = []) {
     // "Walk owed" promises a walk to open; the owner's own hands-on test with no walk page is "Test owed".
     if (p.phase === 'Walk owed' && !p.walksOwed.length) warnings.push(`${p.name} reads Walk owed, but no walk is waiting in the ledger (publish it, record its result, or change the phase).`);
     if (!p.goals.length) warnings.push(`${p.name} serves no goal.`);
+    for (const [field, label, max] of TEXT_LIMITS)
+      if (p[field].length > max) warnings.push(`${p.name}: the ${label} is ${p[field].length} characters; the board allows ${max}. Replace it, don't add to it.`);
     for (const g of p.goals) if (!goalsDef.some((d) => d.id === g)) warnings.push(`${p.name} names an unknown goal "${g}".`);
     for (const w of p.waitsOn) {
       const dep = byId.get(w);

@@ -47,6 +47,8 @@
 .tickList li + li { border-top: 1px solid var(--home-line); }
 .tickRow { display: flex; align-items: flex-start; gap: 0.6rem; min-height: 44px; padding: 0.55rem 0.7rem; cursor: pointer; line-height: 1.35; }
 .tickRow input { margin-top: 0.15rem; flex: none; }
+/* A row's second line (why the team photo waits, a player's answer) stands under its name, never run onto it. */
+.tickRow > span > span { display: block; }
 .moreRow { width: 100%; min-height: 44px; padding: 0.55rem 0.7rem; text-align: left; background: none; border: none; color: var(--text-tertiary); cursor: pointer; font: inherit; }
 
 .textButton { align-self: flex-start; background: none; border: none; padding: 0.4rem 0; min-height: 44px; color: var(--home-olive-ink, var(--home-olive)); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
@@ -99,7 +101,8 @@
 .choices { border: none; margin: 0 0 0.9rem; padding: 0; display: flex; flex-direction: column; }
 
 /* ── A written No for a player not on the list (3F-2, 4b) ─────────────────────────────────────────────────────── */
-.writtenNoList { margin-top: 0.75rem; }
+/* The gap under the search box, whatever follows it: the opening line, no match, loading or the found list. */
+.writtenNoSearch { margin-bottom: 0.75rem; }
 .writtenNoDoor { margin-top: 0.75rem; }
 .captionLine { display: block; }
 /* The picked player: one button, as the photo From picker's picked row (PhotoFrom.module.css .pick), Change in olive. */

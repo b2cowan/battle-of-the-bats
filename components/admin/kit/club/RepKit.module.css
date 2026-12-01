@@ -86,7 +86,11 @@
   white-space: nowrap;
 }
 .sectionActions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-.sectionBody { padding: 0.4rem 1.1rem 1.05rem; }
+/* A worded button that shares the head with the pencil: beside it on a desk; on a phone, its own line under the
+   heading, so the pencil keeps the card's top-right corner (owner, 2026-11-27). */
+.sectionDoor { display: flex; margin-right: -0.25rem; }
+@media (max-width: 640px) { .sectionDoor { order: 1; flex-basis: 100%; margin-right: 0; } }
+.sectionBody{ padding: 0.4rem 1.1rem 1.05rem; }
 .sectionBodyEven { padding: 0.8rem 1.1rem; }
 /* A row list inside a section: the section paints the ground (never two painters); rows run edge to
    edge so their hover tint meets the card's border, and their text lines up with the heading. */

@@ -68,7 +68,7 @@ is ruled.
 - **E9 and P1–P5 = A** (teams and camps ask one question): optional, two choices, neither picked, blank = No; one Yes
   names the club's website and its own social pages, never posters, share images, sponsor places or downloads; camp and
   team answers are separate; the answer stays changeable after the answers lock while Your sign-up works, the site
-  hides the photo at once and the club takes down its own posts; fixed, versioned words.
+  hides the photo at once and the club takes down its own posts; fixed, versioned words. *(The Terms duty behind the club's posts was removed 2026-11-29.)*
 - **A12 (the middle path):** an Instagram post shows as the club's own picture with a link. It is **Stage 4's** to draw,
   but its picture passes this stage's photo rule.
 - **A9 is NOT final.** It reads "the banner stays computer-only", and the owner asked to see the banner on a phone both

@@ -1,5 +1,7 @@
 # PM brief — a game can't start before the games it depends on
 
+> **Closed by the owner 2026-11-30** (Public tournament pages). What was still open: `../active/TOURNAMENT_FOLLOW_UPS_PLAN.md`.
+
 **Priority:** Normal. Stage 9 of the public tournament pages project. Drawn and ruled 2026-11-18; nothing built.
 
 **What it is.** The tournament schedule refuses to save a game that starts before a game it waits for has ended — a

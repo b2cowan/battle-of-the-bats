@@ -552,13 +552,16 @@ export interface ClubTradeRow {
   lapsesAt: string | null;
   /** Stage 5 (Session 5D): a give has no `take` side (`takeStartsAt` repeats the give's). */
   kind: TradeKind;
-  /** MONEY (Session 5D; drawing tab 7's Moved / Would move): what the trade moves and which team pays; null = nothing.
-   *  Absent for a reader without the club's money access (the column isn't drawn). */
-  moved?: { cents: number; payer: string } | null;
+  /** MONEY (Session 5D; drawing tab 7): what the trade moves and which of its two teams pays (the window puts the figure
+   *  on that team's line); null = nothing. Absent for a reader without the club's money access (the column isn't drawn). */
+  moved?: { cents: number; payer: TradePayer } | null;
 }
 
+/** The side of a trade that pays: the team that offered, or the team asked. */
+export type TradePayer = 'offering' | 'asked';
+
 /** "Coach trades…" (the trades route's GET): the two switches and the two tables, across the schedule and its added time.
- *  `money`: the reader has the club's money access (the Moved column). */
+ *  `money`: the reader has the club's money access (the Pays column). */
 export interface ClubTradesView { on: boolean; gives: boolean; money: boolean; made: ClubTradeRow[]; open: ClubTradeRow[] }
 
 export const CLUB_TRADE_WORDS = {
@@ -584,31 +587,41 @@ export const CLUB_TRADE_WORDS = {
     ? `${pluralize(open, 'open offer')} ${open === 1 ? 'ends' : 'end'}, and both teams’ coaches are told. Gives and trades already made stay.`
     : 'Coaches can no longer give practices or make uneven trades on this schedule. Those already made stay.'),
   givesOffKeep: 'Keep them on',
-  // ── The Moved / Would move column (money access only) ──
-  colMoved: 'Moved', colWouldMove: 'Would move',
-  movedNothing: 'Nothing',
-  movedPays: (team: string) => `${team} pays`,
-  movedCents: (cents: number) => dollars(cents),
-  /** "1 given" (made) / "1 offered" (open) for a give; "6 each" for a trade. */
-  practices: (r: ClubTradeRow, open: boolean) => (r.kind === 'give' ? `${r.count} ${open ? 'offered' : 'given'}` : `${r.count} each`),
-  /** A give's teams read as one handing to the other, made or open. */
-  giveTeams: (r: ClubTradeRow) => `${r.offeringTeam} to ${r.askedTeam}`,
   /** /ux: the switch is on before the schedule is final, when no coach can offer yet. */
   notFinal: 'Coaches can offer trades once this schedule is final.',
+  // ── The two lists (owner 2026-12-01, "Coach Trades list drawings": 800 wide; open offers first; one line per team; the
+  //    amount over the paying team's name; an open offer leads with when it ends; two lines of practices) ──
   made: 'Made',
   open: 'Open offers',
-  colTeams: 'Teams', colPractices: 'Practices', colAgreed: 'Agreed', colOffered: 'Offered',
-  madeTeams: (r: ClubTradeRow) => `${r.offeringTeam} and ${r.askedTeam}`,
-  /** "Sundays 9:00 a.m. for Saturdays 6:00 p.m." / "Tue, Jan 19 for Sun, Jan 24". */
-  which: (r: ClubTradeRow) => (r.kind === 'give'
-    // A give has one side: "Tue, Jan 26" / "Tuesdays 6:00 p.m." (Session 5D).
-    ? (r.cadence === 'weekly' && r.count > 1 ? `${tradeWeekdays(r.giveStartsAt)} ${tradeClock(r.giveStartsAt)}` : tradeDay(r.giveStartsAt))
-    : r.cadence === 'weekly' && r.count > 1
-      ? `${tradeWeekdays(r.giveStartsAt)} ${tradeClock(r.giveStartsAt)} for ${tradeWeekdays(r.takeStartsAt)} ${tradeClock(r.takeStartsAt)}`
-      : TRADE_WORDS.oneHint(r.giveStartsAt, r.takeStartsAt)),
+  colAgreed: 'Agreed', colEnds: 'Ends', colTeams: 'Teams', colPractices: 'Practices',
+  /** The money column (money access only). */
+  colPays: 'Pays', colWouldPay: 'Would pay',
+  movedNothing: 'Nothing',
+  movedCents: (cents: number) => dollars(cents),
+  /** The second team's line: a give, and any open offer, reads as one team to the other; a trade made as "A / and B". */
+  secondTeam: (r: ClubTradeRow, open: boolean) => `${r.kind === 'give' || open ? 'to' : 'and'} ${r.askedTeam}`,
+  /** A row's two lines: "Tue, Jan 19" / "for Sun, Jan 24"; weekly "6 Sundays at 9:00 a.m." / "for 6 Saturdays at 6:00 p.m.".
+   *  A give has one side, so its second line says "Given" ("Offered" while it waits). */
+  practiceLines: (r: ClubTradeRow, open: boolean): [string, string] => {
+    const weekly = r.cadence === 'weekly' && r.count > 1;
+    const time = (iso: string) => (weekly ? `${r.count} ${tradeWeekdays(iso)} at ${tradeClock(iso)}` : tradeDay(iso));
+    return [time(r.giveStartsAt), r.kind === 'give' ? (open ? 'Offered' : 'Given') : `for ${time(r.takeStartsAt)}`];
+  },
   day: (iso: string) => onDay(iso),
-  agreedBy: (r: ClubTradeRow) => (r.by ? `${r.by}, ${r.askedTeam}` : r.askedTeam),
-  ends: (iso: string) => `Ends ${tradeDay(iso)}, ${tradeClock(iso)}`,
+  /** An open offer's end, in its column's two lines. */
+  endsDay: (iso: string) => tradeDay(iso),
+  endsTime: (iso: string) => tradeClock(iso),
+  // A phone's block: the same facts as sentences.
+  cardPays: (cents: number, open: boolean) => `${open ? 'would pay' : 'pays'} ${dollars(cents)}`,
+  cardPractices: (r: ClubTradeRow, open: boolean) => {
+    const [first, second] = CLUB_TRADE_WORDS.practiceLines(r, open);
+    return r.kind === 'give' ? `${second}: ${first}` : `${first} ${second}`;
+  },
+  cardAgreed: (r: ClubTradeRow) => `Agreed ${onDay(r.at)}${r.by ? ` by ${r.by}` : ''}`,
+  cardEnds: (iso: string) => `Ends ${tradeDay(iso)}, ${tradeClock(iso)}`,
+  /** The made list shows its newest; the rest open in place. */
+  showAll: (count: number) => `Show all ${count}`,
+  showNewest: (count: number) => `Show the ${count} newest`,
   noneMade: 'Nothing made yet.',
   noneOpen: 'No open offers.',
   loading: 'Loading the trades…',

@@ -275,6 +275,12 @@
 .footReason { flex: 1 1 12rem; min-width: 0; }
 .footReason:empty,
 .footReasonQuiet { display: none; }
+/* ONE MESSAGE IN THE FOOT (owner, 2026-11-30, Add your own time): while a refusal shows, the foot's standing sentence
+   steps aside and the refusal takes its place. All three never fit beside each other (the note and the reason took the
+   row and the buttons wrapped under them). The note is back when the reason quiets. A left slot that holds a door or a
+   control stays, and so does one that is itself a refusal. */
+.foot:has(> .footReason:not(:empty):not(.footReasonQuiet))
+  > .footStart:not(:has(> :not(span, p), button, a, input, select, [role="alert"])) { display: none; }
 /* Two classes, so it wins over the money kit's error row (`.formError`, one class) whatever the bundle order. */
 .foot .footReason > * {
   display: flex;

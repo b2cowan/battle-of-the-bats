@@ -9,11 +9,6 @@ _Nothing yet._
 
 ## Queue
 
-- 2026-07-28 [B2.3 — Schedule-change alerts](https://claude.ai/artifact/Lj1zMpZGgnRmvffqPmMugk)
-- 2026-07-28 [Coach Portal Batch 2 — Mockups](https://claude.ai/artifact/RMCpmzi8UB1D24TD7CTuAK)
-- 2026-07-28 [Coach Portal Batch 1 — Mockups](https://claude.ai/artifact/V4ri1M5Q8PyK5KnJ4XuyTR)
-- 2026-07-28 [B2.2 — What you're set up to receive](https://claude.ai/artifact/SwYFsKuL22qndZ5c5iTF3L)
-- 2026-07-28 [B2.1 — "Schedule updated" bar placement](https://claude.ai/artifact/6DEzbLboNWUPc5dnAN62gf)
 - 2026-07-29 [Coach Sign-ups & Chat — Step 1 Mockups](https://claude.ai/artifact/SWDjD2AbD6q4RKH7HPHhNw)
 - 2026-07-29 [Coach Portal Batch 4 — Tournament Games Get Real Tools — Mockups](https://claude.ai/artifact/DgzJetQTi99kSP2kn87nff)
 - 2026-07-29 [Coach Portal Batch 3 — Season's End Mockups](https://claude.ai/artifact/UQk39RzYnQKLCyyPAoQpq8)

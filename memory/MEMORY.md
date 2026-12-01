@@ -4,6 +4,7 @@
 
 - **Both public demos are RETIRED** (owner 2026-11-25; plan `docs/projects/active/RETIRE_PUBLIC_DEMOS_PLAN.md`). Any demo or sandbox instruction or ruling in these notes is history: build no demo work. The prospect demo and club previews are separate and stay.
 
+- [Sponsors on a tournament](design_decisions.md) — owner 2026-11-27, all nine A: the club home's strip full width at the foot of the Overview, 20 at most; a Sponsors section on the tournament's Public site page; "Manage tournament branding and sponsors" decides who changes it; a no-club org gets a Sponsors page; "4 places" in the club list.
 - [Closed places: days and ticks](design_decisions.md) — owner 2026-11-27 "build it as sketched": the Venue library box has a heading per day and ticks; "Reopen 4 places" opens one window, one email per coach; nothing starts ticked; the venue table adds "Closed tomorrow".
 - [Closed places, summarized](design_decisions.md) — owner 2026-11-26, S1–S6 all A: a wider closure speaks for a narrower one on the site; a day's heading and a row per park; five rows, then "Show N more places"; the Venue library one box, a row per park; Reopen several diamonds in one press, one email per coach.
 

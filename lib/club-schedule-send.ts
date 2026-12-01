@@ -24,6 +24,7 @@ import { isClosedYearError, loadFiscalSetting } from './club-fiscal-year-server'
 import { lineAllocated, sumMoney } from './club-money-figures';
 import { loadLineMoneyBack } from './club-budget-read';
 import { previewCredit, schedulePoolInstallments } from './club-money-reads';
+import { handBackRoom } from './club-hand-back-reads';
 import { HAND_BACK_WORDS, type CreditMove } from './club-hand-back-words';
 import { moneySectionHref } from './coach-money-links';
 import { toCents } from './coach-register';
@@ -763,6 +764,18 @@ interface TeamMeasure { minutes: Map<string, number>; values: Map<string, number
 /** A rate the step keeps (`club_schedule_bill_rates`, mig 489): cents per full-field minute. */
 interface KeptRateRow { permitId: string; permitName: string; scale: number }
 
+/** Each loss held to what the club can still give that team back on this schedule (`club_hand_back_room`: billed, less
+ *  credited, owed back or asked for); a team with nothing left is no money loss at all. Time added while "Bill the
+ *  corrections" was off joins the baseline, so a loss can be larger than anything the team was charged. */
+async function withinTheBill(orgId: string, scheduleId: string, losses: ReadonlyMap<string, number>): Promise<Map<string, number>> {
+  const held = new Map<string, number>();
+  await Promise.all([...losses].map(async ([teamId, cents]) => {
+    const most = Math.min(cents, await handBackRoom(orgId, scheduleId, teamId, null));
+    if (most > 0) held.set(teamId, most);
+  }));
+  return held;
+}
+
 /** How a team's lost time settles (Ask 8): off what it still owes on the schedule's bills, latest payment first; the rest
  *  owed back by the club. The step writes the same application (`club_credit_apply`). */
 async function lostTime(orgId: string, scheduleId: string, teamId: string, cents: number, c: Context): Promise<{ lost: LostTime; locked: string | null }> {
@@ -921,7 +934,8 @@ export async function previewSend(sctx: SchedulerCtx, asked: LoadedSchedule, kin
       const money = changesMoney(c, plan, kept, before, await readHandBacks(c.orgId, row.id), { periods, today });
       rates = rateRows(money.fresh);
       const now = money.now;
-      correction = money.correction;
+      // ⚖ A loss never gives back more than the schedule billed the team (owner 2026-12-01; the step caps it too, mig 583).
+      correction = { gains: money.correction.gains, losses: await withinTheBill(c.orgId, row.id, money.correction.losses) };
       // Ask 8: a team that LOST time is credited off what it owes (the rest owed back) — worded here, written in the step.
       for (const [t, cents] of correction.losses) {
         const settled = await lostTime(c.orgId, row.id, t, cents, c);

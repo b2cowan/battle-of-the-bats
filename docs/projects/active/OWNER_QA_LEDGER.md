@@ -29319,7 +29319,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Owner calls RULED 2026-11-29, both A as recommended** (owner: "A and A"): 1A an event over several days keeps one row on its first day, even once it folds into "Show earlier weeks"; 2A a second event of the same name keeps the readable "-2".
 
-**CLOSED 2026-11-29 on the owner's word** ("I'm done the walk, mark it as closed"), after a paste-back of 27 of 27 ticked (A 6/6, B 6/6, C 5/5, D 2/2, E 5/5, F 3/3; no notes). Recorded closed, not passed: dev reads up to 1:56 p.m. show walk A's picnic never saved again after it was made at 1:48 p.m. (not renamed, cancelled or deleted), so there is no saved change for C1, C3, C5, E4 or F2. The paste-back carried no answer to the two owner calls (this walk's "Copy the summary" leaves them out); both were ruled afterwards, above. The "Left out" items above stay unwalked.
+**Result:** WALKED 2026-11-29 · **CLOSED on the owner's word** ("I'm done the walk, mark it as closed"; confirmed completed again 2026-12-01), after a paste-back of 27 of 27 ticked (A 6/6, B 6/6, C 5/5, D 2/2, E 5/5, F 3/3; no notes). Recorded closed, not passed: dev reads up to 1:56 p.m. show walk A's picnic never saved again after it was made at 1:48 p.m. (not renamed, cancelled or deleted), so there is no saved change for C1, C3, C5, E4 or F2. The paste-back carried no answer to the two owner calls (this walk's "Copy the summary" leaves them out); both were ruled afterwards, above. The "Left out" items above stay unwalked.
 <!-- /§593 -->
 
 ## §594 · Scheduling end to end · Stage 4 · Practices you can see first — **under Practice time's result line, a row for each team of the practices the hand-out is about to give: Practices, a column for each start time (Earliest, In between and Latest past three), Weeks off while a team misses a week, amber on By team's own test, the team's night and place under its name only when the teams differ, and the dates on a quiet line above; it changes with every setting and rule; on a phone each team is a row of figures; no table when nothing would be handed out**
@@ -29472,7 +29472,9 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 ## §603 · Board Ready Stage 5 · Part 4 · Session 2 · Paid events: a price, held spots, Mark received — **a club owner writes the club’s one refund policy and its GST/HST registration in Settings; an event takes a price (one, or Adult and Child) with its tax, how long spots are held and how families pay; a signed-out family sees the price, checks its sign-up, holds its spots and gets its own copy by email; the registrar marks the payment received (and undoes it); the treasurer finds it under Club events in the books; a free event is unchanged; all behind the paid events switch, off everywhere but this computer**
 <!-- §603 -->
-**Walk published 2026-11-30.** [Interactive walk](https://claude.ai/artifact/DTiQidAzDyetwWfVY27XSw) (walks A–F, 44 steps; four owner calls) · [repository HTML](BOARD_READY_STAGE5_P4_S2_WALK.html). Migration 578 on dev.
+**PASSED 44 of 44 on 2026-11-30** (owner: "Yes, all 44 steps passed"). Calls ruled (plan Stage 5, "Walk §603's four calls"): 1 the Club events heading is made when a club first prices an event (not the recommendation) · 2 a GST/HST change shows on the owner’s activity log · 3 the two exact lines stay · 4 paid sign-ups wait for the mailing address. Calls 1 and 2 are built in Part 4 Session 3. Raised on the walk and ruled the same day: refund wording per source, its own piece before Session 3.
+
+**Walk published 2026-11-30.** [Interactive walk](https://claude.ai/artifact/DTiQidAzDyetwWfVY27XSw) (walks A–F, 44 steps; four owner calls) · [repository HTML](BOARD_READY_STAGE5_P4_S2_WALK.html). Committed `68bdfc17c`. Migration 578 on dev.
 
 **Where:** this computer, `http://localhost:3000` (dev data; paid events open only here). **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (A, B), `uat-club-registrar@uat-rep-club.local` (D), `uat-club-treasurer@uat-rep-club.local` (E); a private window for the family (C, F).
 
@@ -29483,6 +29485,10 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Calls:** 1 the Club events heading is made at a club’s first Mark received (rec A; a club can’t budget event tickets before) · 2 two drawn lines made exact by `/legal` (the hold hint, the policy card) (rec A) · 3 paid sign-ups wait for the club’s mailing address (rec A) · 4 a GST/HST change on the owner’s activity log (rec A: show it)
 
 **Left out:** the release of unpaid spots and its email (the background job, a day or more later: the fixture proves it); card and bank payment (Session 3); refunds, the cancel window, a moved date, Ask to withdraw and the receipt (Session 4); the policy versions and opening (Session 5); a phone-width layout check of every screen (walk D’s last step reads the phone).
+
+**Result 2026-11-30: A–E PASSED, 42 of 42** (owner paste-back; A 6/6, B 9/9, C 11/11, D 12/12, E 4/4; no notes came back). **Walk F (a free event is unchanged, 2 steps) is still owed:** no ticks, no verdict.
+
+**The four calls, answered 2026-11-30 in chat** (the page’s “Copy the summary” leaves the calls out): 1 the Club events heading is made when a club **first puts a price on an event** (changes the build) · 2 keep the exact wording · 3 require the mailing address · 4 show a GST/HST change on the owner’s activity log (not yet built). Detail: `BOARD_READY_PLAN.md` Stage 5, “Walk §603’s four calls”.
 <!-- /§603 -->
 
 ## §604 · Scheduling end to end · Stage 6 · Time of its own — **a season adds its own time at a place the club holds no permit for (a school field), a permitted place stays the club’s, a league admin places by hand by the same rule, and completing a season ends its own time**
@@ -29528,6 +29534,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Checked before publishing:** the walk's writes were played on dev through the product's routes (rehearsal, then the data rebuilt) and the quoted sentences traced to the code. Nothing was walked in a browser. Two defects the rehearsal found were fixed first (the requests line counted an agreed request as undecided; request dates read in UTC).
 
 **Left out:** accepting an uneven trade; a weekly give or trade; decline, withdraw, lapse and switch-off endings; a partly credited give; the refusals; the budget line after a paid give (R5, not built); email, push and family wording; phone width for walks E–J; the layout check (not run).
+
 **Changed 2026-12-01 (owner):** the second switch is now an add-on to the first, named **Also allow gives and uneven trades**. Walk A has one more step (turn on both), and the walk's owner call is closed. Start walk A again. Plan: "The second switch is an add-on".
 
 **✅ PASSED 2026-12-01, 50 of 50** (owner paste-back; A 4/4, B 4/4, C 7/7, D 5/5, E 4/4, F 12/12, G 6/6, H 2/2, I 4/4, J 2/2; no notes came back with it). Step D3 was rewritten the same day for the redrawn offer window (`169be6f79`). The “Left out” items above stay unwalked.

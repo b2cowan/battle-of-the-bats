@@ -56,6 +56,10 @@
 .rowCaption { display: block; font-size: var(--type-support); color: var(--text-tertiary); }
 .chevronCell { width: 1.5rem; color: var(--text-tertiary); text-align: right; }
 .note { margin: 0.6rem 0 0; font-size: var(--type-support); color: var(--text-tertiary); }
+/* A note inside a list section (`ClubSection list`): the body has no side padding, since the rows pad themselves, so
+   the note takes the rows' own inset to line up with the heading, and keeps clear of the card's foot when it ends it. */
+.sectionNote { composes: note; padding: 0 1.1rem; }
+.sectionNote:last-child { margin-bottom: 0.6rem; }
 /* A door at the end of a quiet note (a tournament's Sponsors section: "… Sponsorships ›"): a thumb target on a phone and
    a tablet, as the kit's own quiet-item link is. */
 .noteDoor { display: inline-flex; align-items: center; gap: 0.15rem; }

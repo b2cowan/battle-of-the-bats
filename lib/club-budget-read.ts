@@ -129,14 +129,21 @@ export async function loadRequests(orgId: string): Promise<YearRequest[]> {
 
 /** The money back a line's Allocated takes off (`lineAllocated`): the requests only the club's own schedule steps
  *  raise (a hand-back's or a send's, mig 328; the database's copy filters the same way, mig 582), filed on a line —
- *  every line's, or one's. Its status is `lineAllocated`'s to judge. */
+ *  every line's, or one's. Its status, and whether it was owed by the line's year's close (mig 583), are
+ *  `lineAllocated`'s to judge. */
 export async function loadLineMoneyBack(orgId: string, lineId?: string): Promise<LineMoneyBack[]> {
-  const rows = await fetchAll<{ budget_line_id: string; status: string; amount: number | string }>((a, b) => {
-    const q = supabaseAdmin.from('rep_team_payment_requests').select('budget_line_id, status, amount')
+  const rows = await fetchAll<Record<string, any>>((a, b) => {
+    const q = supabaseAdmin.from('rep_team_payment_requests')
+      .select('budget_line_id, status, amount, created_at, club_schedule_hand_backs ( closed_at ), org_budget_lines ( org_fiscal_years ( closed_at ) )')
       .eq('org_id', orgId).or('club_hand_back_id.not.is.null,club_schedule_send_id.not.is.null');
     return (lineId ? q.eq('budget_line_id', lineId) : q.not('budget_line_id', 'is', null)).order('id').range(a, b);
   });
-  return rows.map(r => ({ budgetLineId: r.budget_line_id, status: r.status, amount: Number(r.amount) }));
+  return rows.map(r => ({
+    budgetLineId: r.budget_line_id, status: r.status, amount: Number(r.amount),
+    // A hand-back's request is made when the coach ASKS; the money is owed from the club's Accept (the ask's close).
+    owedFrom: r.club_schedule_hand_backs?.closed_at ?? r.created_at,
+    lineClosedAt: r.org_budget_lines?.org_fiscal_years?.closed_at ?? null,
+  }));
 }
 
 /**

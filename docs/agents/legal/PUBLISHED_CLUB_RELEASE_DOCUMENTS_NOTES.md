@@ -491,6 +491,15 @@ photo never carries" now opens "On the club's website, a player's name is never 
 moved with it; record: `CLUB_WEBSITE_STAGE3_PHOTO_DRAWING_REVIEW.md` §10. **Once the notice is sent, a wording change is a new
 version with its own notice.**
 
+**Also changed after freezing, each before production and before the notice, each file's hash and the notice's key moved
+with it (record: the same review file):**
+- **2026-11-28, Session 3D (§11):** Privacy §5 and the Terms match the sender's tick; Privacy §9 deletes the record of a
+  full-storage send after 90 days.
+- **2026-11-28, Session 3E (§12, §13):** the tryout line in Privacy says "while the team is being picked"; Privacy §9 deletes
+  a photo our staff took off after 90 days; the Privacy "Photos" paragraph covers the club's own upload.
+- **2026-11-29 (§14):** Terms §4 drops the duty to take down a club's own social posts and says they are outside
+  FieldLogicHQ; Privacy §5 says to ask the club to have one removed.
+
 **How it takes effect (owner rulings 2026-11-27, Session 3A2).** The version in force is now COMPUTED from the date (the newest
 registered version dated today or earlier, Toronto day). A version with a later date is UPCOMING: readable at its own address
 (`/legal/privacy/2027-01-11` and the others) with "Takes effect {date}" under the title, named by one line on the page in force

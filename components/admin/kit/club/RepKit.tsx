@@ -31,13 +31,15 @@ export { styles as repKit };
 
 /** A section in the portal's shape: a card with its heading inside, a count beside it, actions right. */
 export function ClubSection({
-  id, title, meta, actions, list = false, even = false, children, className,
+  id, title, meta, door, actions, list = false, even = false, children, className,
 }: {
   id?: string;
   title?: ReactNode;
   /** FACTS only (a count) — never a control; controls go in `actions`. */
   meta?: ReactNode;
   actions?: ReactNode;
+  /** A worded button that shares the head with `actions` (a pencil): left of it on a desk, under the heading on a phone. */
+  door?: ReactNode;
   /** The body is a row list: rows run edge to edge and the section paints their ground. */
   list?: boolean;
   /** An untitled body holding one short note (an empty state): equal padding top and bottom, since the default
@@ -53,6 +55,7 @@ export function ClubSection({
         <div className={styles.sectionHead}>
           <h2 id={headingId} className={styles.sectionTitle}>{title}</h2>
           {meta != null && <span className={styles.sectionMeta}>{meta}</span>}
+          {door != null && <div className={styles.sectionDoor}>{door}</div>}
           {actions != null && <div className={styles.sectionActions}>{actions}</div>}
         </div>
       )}

@@ -23,8 +23,9 @@
   .calloutActions > button { min-height: var(--tap-min, 44px); flex: 1; }
 }
 
-/* The "Traded with …" line, in the moved-note slot under the place (tab 4, frame 2): quiet. */
-.traded { margin: 0.35rem 0 0; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
+/* The "Traded with …" line, in the moved-note slot under the place (tab 4, frame 2): quiet. It keeps the sheet's gap
+   below it — the club's source note under it has no top margin of its own (owner, 2026-12-01). */
+.traded { margin: 0.35rem 0 0.6rem; font-size: var(--type-support); line-height: 1.45; color: var(--text-tertiary); }
 
 /* A door that can't be used yet (Ask 4 A: "The club is changing this practice"): Hand back's shape, dimmed. */
 .doorOff { opacity: 0.55; cursor: default; }

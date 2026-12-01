@@ -57,6 +57,9 @@ owed opens the walk. If the browser refuses the clipboard, the line appears sele
   cannot hide. Once it goes quiet it stays on the page only while `TODO.md` has an open line naming its file;
   otherwise it is counted as settled and left off.
 - **Counts, never percentages.** Progress is "n of m live", one square per roadmap item.
+- **Short entries** (owner, 2026-11-30). On every open project, Next step is at most 200 characters and the "where it
+  stands" and "what is left" notes at most 400; a longer one prints a ⚠ line. The page shows the text whole, so the fix
+  is on the board: replace it, and keep history in the project's plan, the QA ledger and git.
 
 ## Known limits (2026-11-14)
 

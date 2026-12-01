@@ -1033,6 +1033,11 @@ export default function SchedulePage() {
       <TabActions
         lede={selectedDiv && scheduleRead === 'ok' && divGames.length > 0 ? <SchedulePublishTag published={!!divPublishing} /> : undefined}
       >
+          {/* The time line (Stage 11b Part 3): where this division's time comes from, and the door to House league's time.
+              First in the row, so the buttons keep the right end (its own sheet puts it under them on a phone). */}
+          {leagueTime && selectedDivId && showTimeLine(leagueTime, buildsSchedules) && (
+            <HouseLeagueTimeLine time={leagueTime} divisionId={selectedDivId} divisionName={divName} onOpen={openLeagueTime} />
+          )}
           <span className={cal.viewPhone}>
             <CoachToolbarMenu label={`Change view · ${VIEW_WORD[shownView]}`} icon={<ViewGlyph size={20} aria-hidden />} variant="glyph" drawerOnPhone drawerTitle="View">
               {PHONE_VIEWS.map(v => {
@@ -1073,14 +1078,10 @@ export default function SchedulePage() {
           {phone && addMenu}
       </TabActions>
 
-      {/* The header's block, loudest first (redrawn 2026-10-31): the one thing owed, then the quiet facts. The state (Draft ·
-          Published) is the chip beside the title. */}
+      {/* Under the actions' row, loudest first (redrawn 2026-10-31): the one thing owed, then the quiet facts. The state
+          (Draft · Published) is the chip at that row's left. */}
       {/* 9d-3, frame c3: this division's teams whose families haven't been sent their practice times · Tell the families. */}
       {canManage && selectedDivId && <PracticeTellReminder teams={tellReminders[selectedDivId] ?? 0} onOpen={() => setTellOpen(true)} />}
-      {/* The time line (Stage 11b Part 3): where this division's time comes from, and the door to House league's time. */}
-      {leagueTime && selectedDivId && showTimeLine(leagueTime, buildsSchedules) && (
-        <HouseLeagueTimeLine time={leagueTime} divisionId={selectedDivId} divisionName={divName} onOpen={openLeagueTime} />
-      )}
       {selectedDiv && scheduleRead === 'ok' && divGames.length > 0 && (
         <SchedulePublishLine divisionName={divName} teamsPublished={divTeamsPublished}
           publishing={divPublishing} canRun={canManage} missedHref={`/${orgSlug}/admin/house-league/seasons/${seasonId}/notifications`} />

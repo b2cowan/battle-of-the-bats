@@ -145,7 +145,7 @@ export default function ChildPage({ orgSlug, childId }: { orgSlug: string; child
           onSplit={message => { setSplitting(false); setSaid(message); void load(); }} />
       )}
 
-      <ClubSection title={W.seasons} list={isPhone}>
+      <ClubSection title={W.seasons} list={isPhone && seasons.length > 0}>
         {seasons.length === 0 ? <p className={repKit.dim}>{W.noSeasons}</p> : isPhone ? (
           <ClubRowList inset label={W.seasons}>
             {seasons.map(r => (

@@ -226,12 +226,8 @@ export function RegistrationBlock({ season, canEdit, orgSlug, onSaved, door, cha
     <ClubSection
       id="registration-block"
       title="Registration"
-      actions={(door || canEdit) ? (
-        <>
-          {door}
-          {canEdit && <EditToggle editing={editing} what="registration settings" onClick={() => (editing ? (!held && setEditing(false)) : start())} />}
-        </>
-      ) : undefined}
+      door={door}
+      actions={canEdit ? <EditToggle editing={editing} what="registration settings" onClick={() => (editing ? (!held && setEditing(false)) : start())} /> : undefined}
     >
       {!editing ? (
         <dl className={s.facts}>

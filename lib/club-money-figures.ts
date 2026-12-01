@@ -705,16 +705,22 @@ export function planned(lines: readonly { totalAmount: number }[]): number {
 
 /** A request the club's own schedule steps raised (a hand-back's, or a send's — a coach's trade or give is a send),
  *  filed on a budget line: money the club gives back for time it billed. The loader reads no other request
- *  (`loadLineMoneyBack`, lib/club-budget-read.ts). */
-export interface LineMoneyBack { budgetLineId: string; status: string; amount: number }
+ *  (`loadLineMoneyBack`, lib/club-budget-read.ts). Two instants: when it became owed (a hand-back's, the club's
+ *  Accept; a send's or a trade's, when it was raised), and when the line's fiscal year was closed (null while open). */
+export interface LineMoneyBack { budgetLineId: string; status: string; amount: number; owedFrom: string; lineClosedAt: string | null }
+
+/** ⚖ A CLOSED YEAR READS AS IT CLOSED (owner 2026-12-01): money that became owed after the line's year closed comes off
+ *  nothing. Reopening the year counts it all again. */
+const owedByTheClose = (r: Pick<LineMoneyBack, 'owedFrom' | 'lineClosedAt'>) =>
+  r.lineClosedAt === null || Date.parse(r.owedFrom) <= Date.parse(r.lineClosedAt);
 
 /**
  * ALLOCATED. What the club billed its teams from a line, less what it credited back (Stage 11d, Ask 6 — every
  * figure that reads a bill reads billed less credited), less what it owes a team back or has paid back for schedule
  * time (owner 2026-12-01, Stage 5 R5 "A"; `requestPaysBack`): the teams' shares of every allocation drawn from that
- * line, less the credits against them, less that money. A line can carry any number of allocations. Either way the
+ * line, less the credits against them, less that money (a closed year's line, only what was owed by its close). A line can carry any number of allocations. Either way the
  * time's cost is the club's again, so Not allocated grows by it (the Answer window's quiet line says so before
- * Accept). The database's copy of the rule is `club_line_allocated` (mig 582).
+ * Accept). The database's copy of the rule is `club_line_allocated` (migs 582, 583).
  *
  * ⚠ Only the LINE's figure. A bill's, a team's and From the teams stay as billed.
  */
@@ -728,7 +734,7 @@ export function lineAllocated(
     if (a.sourceBudgetLineId !== lineId) continue;
     for (const s of a.splits) c += cents(s.amount) - cents(s.credited);
   }
-  for (const r of moneyBack) if (r.budgetLineId === lineId && requestPaysBack(r.status)) c -= cents(r.amount);
+  for (const r of moneyBack) if (r.budgetLineId === lineId && requestPaysBack(r.status) && owedByTheClose(r)) c -= cents(r.amount);
   return dollars(c);
 }
 

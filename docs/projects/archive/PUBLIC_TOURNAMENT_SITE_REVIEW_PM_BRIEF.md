@@ -1,12 +1,14 @@
 # PM brief — Public tournament pages: easy to read in a parking lot, and a door to the club
 
+> **Closed by the owner 2026-11-30** (Public tournament pages). What was still open: `../active/TOURNAMENT_FOLLOW_UPS_PLAN.md`.
+
 **Status:** Stages 0–5 implemented; Stage 5 owner walk §432 passed 2026-10-31. Stage 6 implementation and manual
 review completed 2026-10-31; owner walk §435 PASSED 68/68 on 2026-11-01 (Stage 6 closed).
 Priority: Stage 7 closed 2026-11-01; Stage 1a (look ownership) drawn and ruled 2026-11-02, build next.
 **Stage 6 implementation:** committed `295ebce8a` on dev 2026-10-31 (all parts combined). Owner walk §435 passed 2026-11-01.
 Plan: `PUBLIC_TOURNAMENT_SITE_REVIEW_PLAN.md`. Mockups: the review hub (Claude Artifact).
 
-## Tournament emails wear the page's look (drawn and ruled 2026-11-28; built: Parts 1–2 committed 2ccdb39a1, Part 3 2026-11-29; walk §596 next)
+## Tournament emails wear the page's look (drawn and ruled 2026-11-28; built: Parts 1–2 committed 2ccdb39a1, Part 3 2026-11-29; walk §596 passed 38 of 38 on 2026-11-30)
 
 **Since the build (2026-11-29):** a coach's reply reaches the contact the event's settings show (the owner unless another member is picked), and a line under that contact tells the organizer where replies go, in amber when they won’t reach the organizer. With no contact at all, the accepted and declined emails name none rather than FieldLogicHQ support.
 

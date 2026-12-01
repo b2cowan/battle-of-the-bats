@@ -55,9 +55,10 @@
 .bandValue.bandValueQuiet { color: var(--text-secondary); }
 /* Final beside the amber Changed since sent: two pills, one small gap, never wrapping (the strip's chips do not give way). */
 .stateChips { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: nowrap; }
-/* Fair shares B: the four figures in ONE row above the toolbar, each tile as wide as its figure needs (sidebar hub,
-   screen 6) — the band stays one joined band, hairlines between. */
-.bandAcross { display: inline-grid; grid-template-columns: repeat(4, auto); }
+/* Fair shares B: the figures in ONE row above the toolbar, each tile as wide as its figure needs (sidebar hub,
+   screen 6) — the band stays one joined band, hairlines between. One column per tile, however many it is given
+   (a fixed four dropped Who's coming's fifth figure to a second row). */
+.bandAcross { display: inline-grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; }
 .bandAcross .bandTile { min-width: 9rem; padding: 0.5rem 1rem 0.5rem 0.75rem; border-bottom: 0; border-right: 1px solid var(--home-line); }
 .bandAcross .bandTile:last-child { border-right: 0; }
 /* The top line's permit door (C4): the shipped .door, inline in the line — it keeps the line's size on a computer; on a
@@ -302,6 +303,8 @@
   font-size: var(--type-body); line-height: 1.45; color: var(--text-primary);
 }
 .calloutOlive { border-left-color: var(--home-olive); }
+/* A one-sentence note with a button: the words sit level with it, with even space over and under (owner 2026-12-01). */
+.calloutLevel { align-items: center; }
 .calloutBody { flex: 1; min-width: 16rem; }
 .calloutBody ul { margin: 0.35rem 0 0.3rem; padding-left: 1.1rem; color: var(--text-secondary); }
 .calloutBody li { margin: 0.12rem 0; }
@@ -660,9 +663,12 @@ details.chGroup[open] .chToggle > span + span { display: inline; }
 .prowOpen { color: var(--text-tertiary); font-weight: 500; }
 .pquiet { margin: 0 0 0.6rem; padding: 0.5rem 0.75rem; border: 1px dashed var(--home-line-strong); border-radius: 8px; font-size: var(--type-support); color: var(--text-tertiary); }
 
-/* The same four across below 1,100 (the sidebar hub: "Same at ≤1100"), each tile narrower. */
+/* The same row across below 1,100 (the sidebar hub: "Same at ≤1100"), each tile narrower. */
 @media (max-width: 1100px) {
   .bandAcross .bandTile { min-width: 7rem; }
+  /* Five or more have no floor, so they share a narrow card (labels wrap) instead of running past its edge. */
+  .bandAcross .bandTile:first-child:nth-last-child(n + 5),
+  .bandAcross .bandTile:first-child:nth-last-child(n + 5) ~ .bandTile { min-width: 0; }
 }
 @media (max-width: 768px) {
   .settings input, .settings select { min-height: var(--tap-min, 44px); }
@@ -673,6 +679,7 @@ details.chGroup[open] .chToggle > span + span { display: inline; }
   .dayRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
   .dayRow > :first-child { grid-column: 1 / -1; }
   .callout { flex-direction: column; }
+  .calloutLevel { align-items: flex-start; }
   .callout :global(.btn) { min-height: var(--tap-min, 44px); width: 100%; justify-content: center; }
   .logRow { min-height: var(--tap-min, 44px); }
   .pickRow { min-height: var(--tap-min, 44px); }

@@ -17,13 +17,14 @@ This file is the **index** of open work: **one line per project**. **A project's
 - [ ] **House league** — status on the board · plan [HOUSE_LEAGUE_STAGE9_PLAN.md](docs/projects/active/HOUSE_LEAGUE_STAGE9_PLAN.md)
 - [ ] **Board Ready** — status on the board · plan [BOARD_READY_PLAN.md](docs/projects/active/BOARD_READY_PLAN.md)
 - [ ] **Release safety** — status on the board · plan [RELEASE_PROCESS_HARDENING_PLAN.md](docs/projects/active/RELEASE_PROCESS_HARDENING_PLAN.md)
+- [ ] **Morning stack health check** — status on the board · plan [STACK_HEALTH_CHECK_PLAN.md](docs/projects/active/STACK_HEALTH_CHECK_PLAN.md)
 - [ ] **One board (this page)** — status on the board · plan [ONE_BOARD_PLAN.md](docs/projects/active/ONE_BOARD_PLAN.md)
 - [ ] **Product roadmap (the version shown to the board)** — status on the board · record [PRODUCT_ROADMAP.md](docs/agents/strategy/PRODUCT_ROADMAP.md)
 - [ ] **Business email addresses** — status on the board · plan [BUSINESS_EMAIL_ADDRESSES_PLAN.md](docs/projects/active/BUSINESS_EMAIL_ADDRESSES_PLAN.md)
 - [ ] **Revenue readiness** — status on the board · plan [REVENUE_ACCOUNTING_READINESS_PLAN.md](docs/projects/active/REVENUE_ACCOUNTING_READINESS_PLAN.md)
 - [ ] **Navigation across the three portals** — status on the board · plan [ADMIN_NAV_EVALUATION_PLAN.md](docs/projects/active/ADMIN_NAV_EVALUATION_PLAN.md)
 - [ ] **Platform support console** — status on the board · plan [PLATFORM_ADMIN_SUPPORT_CONSOLE_PLAN.md](docs/projects/active/PLATFORM_ADMIN_SUPPORT_CONSOLE_PLAN.md)
-- [ ] **Public tournament pages** — status on the board · plan [PUBLIC_TOURNAMENT_SITE_REVIEW_PLAN.md](docs/projects/active/PUBLIC_TOURNAMENT_SITE_REVIEW_PLAN.md)
+- [ ] **Tournament follow-up fixes** — status on the board · plan [TOURNAMENT_FOLLOW_UPS_PLAN.md](docs/projects/active/TOURNAMENT_FOLLOW_UPS_PLAN.md)
 - [ ] **Owner bookkeeping** — status on the board · plan [BOOKKEEPING_OWNER_EXPERIENCE_PLAN.md](docs/projects/active/BOOKKEEPING_OWNER_EXPERIENCE_PLAN.md)
 - [ ] **Quiet teams and far-off tournaments** — status on the board · plan [QUIET_TEAMS_AND_NEXT_UP_HORIZON_PLAN.md](docs/projects/active/QUIET_TEAMS_AND_NEXT_UP_HORIZON_PLAN.md)
 - [ ] **One window** — status on the board · plan [ONE_WINDOW_PLAN.md](docs/projects/active/ONE_WINDOW_PLAN.md)
@@ -43,6 +44,8 @@ This file is the **index** of open work: **one line per project**. **A project's
 - [ ] **Scheduling, end to end: building a house league schedule** — status on the board · plan [SCHEDULING_END_TO_END_PLAN.md](docs/projects/active/SCHEDULING_END_TO_END_PLAN.md)
 
 ## Chores
+
+- [ ] **Retired tournament branding settings** — drop the settings no page reads any more (six on a tournament, the club card style) and stop accepting the card style; no visible change (`/db`; plan [PUBLIC_TOURNAMENT_STAGE8_PLAN.md](docs/projects/archive/PUBLIC_TOURNAMENT_STAGE8_PLAN.md))
 
 - [ ] **Installed app: no copies of private pages or files** — the phone app must keep no copy of a private page, a club photo or a sponsor's file; the fix has to be on production before club photos are switched on (owner 2026-11-30; plan [INSTALLED_APP_PRIVATE_COPIES_PLAN.md](docs/projects/active/INSTALLED_APP_PRIVATE_COPIES_PLAN.md)).
 

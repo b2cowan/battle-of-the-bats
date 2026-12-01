@@ -90,17 +90,20 @@ describe('the window\'s words (tab 5 B and C)', () => {
     assert.equal(W.offBody(2, false), '2 open offers end, and both teams’ coaches are told. Trades already made stay.');
     assert.match(W.offBody(0, false), /Trades already made stay\.$/);
   });
-  it('a row says its practices, and who agreed it', () => {
+  it('a row says its teams, its practices, and who agreed it', () => {
     const row: ClubTradeRow = {
       tradeId: 't', offeringTeam: '13U AA', askedTeam: '11U AA', cadence: 'weekly', count: 9,
       giveStartsAt: at('2027-01-10', '09:00'), takeStartsAt: at('2027-01-16', '18:00'),
       at: at('2026-11-28', '16:31'), by: 'Sam Patel', lapsesAt: null, kind: 'like',
     };
-    assert.equal(W.madeTeams(row), '13U AA and 11U AA');
-    assert.equal(W.which(row), 'Sundays 9:00 a.m. for Saturdays 6:00 p.m.');
-    assert.equal(W.agreedBy(row), 'Sam Patel, 11U AA');
-    assert.equal(W.which({ ...row, cadence: 'one', count: 1 }), 'Sun, Jan 10 for Sat, Jan 16');
-    assert.equal(W.ends(at('2027-01-19', '19:00')), 'Ends Tue, Jan 19, 7:00 p.m.');
+    assert.equal(W.secondTeam(row, false), 'and 11U AA');
+    assert.equal(W.secondTeam(row, true), 'to 11U AA');
+    assert.deepEqual(W.practiceLines(row, false), ['9 Sundays at 9:00 a.m.', 'for 9 Saturdays at 6:00 p.m.']);
+    assert.deepEqual(W.practiceLines({ ...row, cadence: 'one', count: 1 }, false), ['Sun, Jan 10', 'for Sat, Jan 16']);
+    assert.equal(W.cardPractices({ ...row, cadence: 'one', count: 1 }, false), 'Sun, Jan 10 for Sat, Jan 16');
+    assert.equal(W.cardAgreed(row), 'Agreed Nov 28 by Sam Patel');
+    assert.equal(W.cardAgreed({ ...row, by: null }), 'Agreed Nov 28');
+    assert.equal(W.cardEnds(at('2027-01-19', '19:00')), 'Ends Tue, Jan 19, 7:00 p.m.');
   });
   it('the traded slot\'s line', () => {
     assert.equal(W.slotLine('11U AA', at('2026-11-28', '16:31')), 'Traded with 11U AA on Nov 28; it was 11U AA’s.');

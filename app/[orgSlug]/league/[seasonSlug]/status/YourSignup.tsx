@@ -312,7 +312,8 @@ export default function YourSignup({
                               <span style={{ color: 'var(--club-text)', textAlign: 'right' }}>{'code' in a ? FW.codeLine(a.code) : a.name}</span>
                             </div>
                           )) : (
-                            <div style={row}>
+                            // Baseline, because "Add a friend" keeps a 44px tap target that would drop the value below its label.
+                            <div style={{ ...row, alignItems: 'baseline' }}>
                               <span style={{ color: 'var(--club-soft)' }}>{FW.playsWith}</span>
                               <span style={{ color: 'var(--club-soft)', textAlign: 'right' }}>
                                 {FW.noOne}{fr.open && <> <button type="button" className={reg.linkButton} onClick={() => openFriends(r)}>{FW.addOne}</button></>}

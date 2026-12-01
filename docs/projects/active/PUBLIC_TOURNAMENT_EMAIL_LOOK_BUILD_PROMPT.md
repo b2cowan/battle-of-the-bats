@@ -206,10 +206,11 @@ and it is fixed; the four calls below ruled and built; check `git log` for the c
   fired. `/docs`: the tournaments guide (`team-emails-look-and-replies`, the contact paragraph, `faq-public-contact`; it
   pointed at a Contacts page that no longer exists). `/design`: the eight preview emails match the drawing.
 - Walk §596: https://claude.ai/artifact/S18Aehdizp9V6bwdbDidNG; fixture `scripts/seed-tournament-email-look-walk.mjs`;
-  the dev preview gained the two no-contact emails.
+  the dev preview gained the two no-contact emails. **PASSED 38 of 38 on 2026-11-30** (owner paste-back).
 - ⚖ Three calls from the hand-off, RULED 2026-11-29 as recommended (owner: "go with your recommendations on the three"):
   (1) a contact member who has left the organization stays the contact and keeps receiving replies: its own fix, routed to
-  `/plan`, not built here; (2) the line says "won't reach you", never "won't reach anyone", because such replies land at
+  `/plan`, not built here (planned 2026-11-30, `TOURNAMENT_CONTACT_STANDING_PLAN.md`, which corrects the wording: removal
+  clears the pick; the gap is a suspended or never-accepted contact); (2) the line says "won't reach you", never "won't reach anyone", because such replies land at
   FieldLogicHQ's sending address (which forwards to our inbox; the drawing called it a mailbox nobody reads) — the club
   family emails' own "won't reach anyone" line is not this work's; (3) the drawing's accepted email shows a Coaches Portal
   line the builder has not had since before this work: the drawing is wrong, no line added.

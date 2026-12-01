@@ -194,7 +194,7 @@ describe('the plan: Allocated, Not allocated, From the teams (C11, Ask 4b)', () 
   it('money the club owes back, or has paid back, comes off the line it is filed on (Stage 5 R5, owner 2026-12-01)', () => {
     // A paid-up team gives $150 of time away: the taker's new bill goes on the line, the giver is owed it.
     const take = allocation('take', { shares: [150] });
-    const back = (status: string, budgetLineId = 'line-diamond') => ({ budgetLineId, status, amount: 150 });
+    const back = (status: string, budgetLineId = 'line-diamond') => ({ budgetLineId, status, amount: 150, owedFrom: '2026-03-01T12:00:00+00:00', lineClosedAt: null as string | null });
     const read = (moneyBack: ReturnType<typeof back>[]) => {
       const plan = buildClubPlan({ year: YEAR, today: TODAY, lines, allocations: [a1, take], moneyBack, categoryOrder: {}, openingBalance: 0 });
       const row = plan.expenses.categories[0].lines[0];
@@ -207,6 +207,11 @@ describe('the plan: Allocated, Not allocated, From the teams (C11, Ask 4b)', () 
     // An unanswered ask, one a credit settled whole, a declined or reversed one, and another line's: not taken off.
     for (const s of ['pending', 'credited', 'denied', 'reversed']) assert.deepEqual(read([back(s)]), read([]), s);
     assert.deepEqual(read([back('accepted', 'line-other')]), read([]));
+    // A closed year reads as it closed (owner 2026-12-01): only money owed by the close comes off.
+    const shut = (owedFrom: string) => ({ ...back('accepted'), owedFrom, lineClosedAt: '2027-01-15T09:00:00.5+00:00' });
+    assert.deepEqual(read([shut('2027-01-15T09:00:00.4+00:00')]), read([back('accepted')]));
+    assert.deepEqual(read([shut('2027-01-15T09:00:00.6+00:00')]), read([]));
+    assert.deepEqual(read([{ ...shut('2027-02-01T00:00:00+00:00'), status: 'approved' }]), read([]), 'paid after the close, owed after it');
   });
   it('Not allocated is Planned − Allocated, never below zero (a line billed above its total before the floor reads $0)', () => {
     assert.equal(notAllocated(14000, 12150), 1850);

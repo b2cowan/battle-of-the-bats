@@ -2856,14 +2856,47 @@ too-narrow help sentence.
 
 | # | Sev | Finding | State |
 |---|---|---|---|
-| F1 | High | A Send the changes loss has no cap (`club_schedule_apply_changes`, mig 553; every other money-back writer asks `club_hand_back_room`). Time added while **Bill the corrections** was off still joins the baseline, so taking it away later owes the team money it was never billed. Older money fault (on any release carrying 11d); 582 now also takes it off the line, so a line can read below what is billed, even below zero, and be billed past its total. Confirmed by reading; not reproduced. | **Owner call 1** |
-| F2 | Medium | NEW with 582: a hand-back accept or send loss where nothing is left to credit raises a request on a CLOSED year's line, and that year's Allocated now drops after the close. Applying 582 also restates a closed line already carrying one. Trades refuse a closed year. | **Owner call 2** |
+| F1 | High | A Send the changes loss has no cap (`club_schedule_apply_changes`, mig 553; every other money-back writer asks `club_hand_back_room`). Time added while **Bill the corrections** was off still joins the baseline, so taking it away later owes the team money it was never billed. Older money fault (on any release carrying 11d); 582 now also takes it off the line, so a line can read below what is billed, even below zero, and be billed past its total. Confirmed by reading; not reproduced. | Ruled A, built (below) |
+| F2 | Medium | NEW with 582: a hand-back accept or send loss where nothing is left to credit raises a request on a CLOSED year's line, and that year's Allocated now drops after the close. Applying 582 also restates a closed line already carrying one. Trades refuse a closed year. | Ruled A, built (below) |
 | F3 | Low | `club_budget_line_join` (318) does not re-point `club_schedules.bill_line_id`, so after a first-month join a schedule bills off-plan and its money back lowers no line. Older. | Recorded |
 | F4 | Low | One send with a gain and a loss on a full line is still refused: the blockers and the step bill before settling the loss. Older. | Recorded |
-| F5 | Low | A closed year's line with money still owed reads "the club paid it". | With call 2 |
+| F5 | Low | A closed year's line with money still owed reads "the club paid it". | Still reads so for money owed before the close |
 | F6 | Low | The Budget's expense band reads "None of it allocated to teams yet" when every allocation is netted to zero. | Recorded |
 | F7 | Advisory | "{line} has $X billed to teams" (first-month split refusal) now quotes Allocated, not what was billed. | Recorded |
 | F8 | Advisory | The atomicity check's mutation list stops at mig 331 (it mutates 318's `club_allocation_create`, not 574's); the arithmetic check passes no money back. Checks left unchanged. | Recorded |
+
+**⚖ Both calls RULED A and BUILT 2026-12-01** (owner: "A on both, build them"; mig 583, on dev). Uncommitted until his word.
+- **Call 1:** a Send the changes loss is held to `club_hand_back_room` (billed less credited, owed back or waiting asks),
+  in the preview (`withinTheBill`) and in the step. A team with nothing left gets the schedule change and no money line,
+  and no longer holds the send for someone without Accounting.
+- **Call 2:** a closed year's line takes off only money owed by the close: a hand-back's from the Accept (its
+  `closed_at`), a send's or trade's from the request's `created_at`. Reopening counts it all. Both copies.
+- **⚠ Left, told to the owner with the build:** the cap stops a team getting back MORE THAN IT WAS BILLED IN ALL. It does
+  not stop every over-credit: billed $600, given $400 unbilled (the setting off), then losing $400 is still owed $400,
+  because the unbilled time joins the baseline. Closing it means changing how the baseline remembers unbilled time.
+- **Checks:** gives fixture 18/18 (new steps 17, 18), trades 8/8, part send 5/5, bill rates 6/6; both club money checks;
+  typecheck; unit suite 20,811 of 20,825 (the same 8 failures elsewhere); the walk club's dome line unchanged on screen
+  and in the database; three send previews open (none had a loss, so the app's cap was not exercised on screen). No
+  browser walk. `tests/sql/schedule-parts-fixture.sql` (step 5) and `schedule-part-save-fixture.sql` (step 4) fail on
+  dev: they call neither changed function and date from 2026-11-17. Not investigated.
+
+#### After §606 — the Coach trades window's lists (built 2026-12-01)
+
+Owner's words on the shipped Made table: a long list "would look crammed … with too much wrapping". Drawn first
+([Coach Trades list drawings](https://claude.ai/artifact/CwwWGKRsswK1s199Lg3pYR), long list, long team names), then
+**ruled 2026-12-01, "agreed with all 3, go ahead and build it"**:
+- **A:** the figure sits on the paying team's line under **Pays** (**Would pay**); no team is named twice.
+- **B:** an open offer leads with when it ends; the offered date is no longer shown.
+- **C:** the window is **800** wide (the `wide` size).
+Built with the drawing's other changes: open offers above made; one line per team; two lines of practices (weekly: "6
+Sundays at 9:00 a.m."); the 10 newest made with **Show all**; space above both headings; a phone reads each trade as a
+block. One departure: an open give's second line says **Offered** (the drawing showed "Given" before it was). Help
+article updated with it. §606's two quotes of the old table stay as walked.
+
+**⚖ A replaced, 2026-12-01 (owner: "yes, make the change").** On the built list the owner read a paying second team's
+figure as slipped down into the row's grey line. Now the amount is on the row's first line under **Pays** (**Would
+pay**) with the paying team's name under it, so the team is named twice. A phone is unchanged ("pays" beside the team).
+**Nothing** sits on the first line too.
 
 ### Stage 6 — The Close
 - [ ] `/simplify`, `/review`, `/docs` (the scheduler and coach help articles), one `/marketing` pass per stage for the

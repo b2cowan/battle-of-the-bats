@@ -43,7 +43,7 @@ $repoRoot = Split-Path -Parent (Split-Path -Parent $PSCommandPath)
 # Who opens where. Order = tile order (left-to-right, top-to-bottom).
 # Email set = the window is signed in automatically as that person on every run; no Email = stays signed out.
 $personas = @(
-  @{ Key = 'owner';  Email = 'b2cowan+owner@gmail.com';   Next = "/$org/admin";              Note = 'Owner (Jordan Whitfield, President)' }
+  @{ Key = 'owner';  Email = 'b2cowan+owner@gmail.com';   Next = "/$org/admin";              Note = 'Owner (Robert Cowan, President)' }
   @{ Key = 'admin';  Email = 'b2cowan+hladmin@gmail.com'; Next = "/$org/admin/house-league"; Note = 'League admin (Kelly Barrett)' }
   @{ Key = 'coach';  Email = 'b2cowan+coach@gmail.com';   Next = '/discover';                Note = 'House-league coach (Ryan Delaney)' }
   @{ Key = 'public'; Email = $null;                       Next = "/$org/league/$season";     Note = 'Public, signed OUT - never sign in here' }

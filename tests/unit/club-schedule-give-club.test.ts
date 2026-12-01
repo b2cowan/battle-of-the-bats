@@ -158,16 +158,18 @@ describe('the club\'s window (drawing tab 7)', () => {
   const row: ClubTradeRow = {
     tradeId: 't', offeringTeam: '15U AAA', askedTeam: '13U AAA', cadence: 'one', count: 1, kind: 'give',
     giveStartsAt: at('2027-01-26', '18:00'), takeStartsAt: at('2027-01-26', '18:00'), at: at('2027-01-05', '16:31'), by: 'Priya Nair', lapsesAt: null,
-    moved: { cents: 10800, payer: '13U AAA' },
+    moved: { cents: 10800, payer: 'asked' },
   };
-  it('a give reads as one team to another, "1 given" on its day; the money column says who pays', () => {
-    assert.equal(W.giveTeams(row), '15U AAA to 13U AAA');
-    assert.equal(W.practices(row, false), '1 given');
-    assert.equal(W.practices(row, true), '1 offered');
-    assert.equal(W.which(row), 'Tue, Jan 26');
+  it('a give reads as one team to another, its day over "Given"; the figure goes with the side that pays', () => {
+    assert.equal(W.secondTeam(row, false), 'to 13U AAA');
+    assert.deepEqual(W.practiceLines(row, false), ['Tue, Jan 26', 'Given']);
+    assert.deepEqual(W.practiceLines(row, true), ['Tue, Jan 26', 'Offered']);
+    assert.deepEqual(W.practiceLines({ ...row, cadence: 'weekly', count: 6 }, false), ['6 Tuesdays at 6:00 p.m.', 'Given']);
+    assert.equal(W.cardPractices(row, false), 'Given: Tue, Jan 26');
     assert.equal(W.movedCents(row.moved!.cents), '$108.00');
-    assert.equal(W.movedPays('13U AAA'), '13U AAA pays');
-    assert.equal(W.practices({ ...row, kind: 'like', count: 6 }, false), '6 each');
+    assert.equal(W.cardPays(10800, false), 'pays $108.00');
+    assert.equal(W.cardPays(10800, true), 'would pay $108.00');
+    assert.match(span(readCode('lib/club-schedule-trade-coach.ts'), 'clubTradesView'), /payer: cents > 0 \? 'asked' as const : 'offering' as const/);
   });
   it('the second switch, named as an add-on, and the first switch\'s hint says "and price"', () => {
     assert.equal(W.givesName, 'Also allow gives and uneven trades');

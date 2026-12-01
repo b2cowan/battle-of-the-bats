@@ -300,9 +300,75 @@ its own application fee and the club carries only Stripe's cost (ruling 13, logg
 
 ## Session 4: money going back, and the receipt
 
-The cancel window and its email, refunds to card and bank, the by-hand refund list, the date-move notice, Ask to
-withdraw (and the club's answer), credit notes, "Receipt for event tickets" and "Email me my link", the clean-up as ruled
-in Session 1.
+**Run it with:** *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P4_BUILD_PROMPT.md`, Session 4."* (written 2026-12-01,
+after Session 3 was committed `07f0fdd41`).
+
+**Open the session by telling the owner, in plain words and before any reading or code, these three things:**
+1. **What Session 4 accomplishes** (the list under "What Session 4 builds", said as what a family and a club can now do).
+2. **Whether it waits for a walk** — read the QA ledger first and say what you find, then recommend; the owner decides:
+   - **Walk §608** (Session 3, card and bank debit; https://claude.ai/artifact/Tz8nPUiifrpGB6cFWaUuxv). Session 4 changes the same
+     code paths (the landing, the refunds, the club's sign-up window), so a problem the walk finds would be reworked twice.
+     **Recommend walking §608 walks A–E before building** (about 30 minutes on this computer; seed with
+     `node scripts/seed-event-card-walk.mjs`). Walk F (bank debit) needs dev pushed to staging and need not hold Session 4. If
+     §608 is not walked, say so and ask: walk first, or build now and accept the rework risk (pre-customer, the owner has
+     allowed building ahead of QA before). Never treat an old walk as a gate by itself (owner rule).
+   - **Walk §607** (refund wording per source) is NOT a gate: Session 4's receipt and credit notes quote the kept words, so
+     mention it only as useful context if it is still unwalked.
+   - Its two owner calls (what a failed bank debit keeps; the club's phone on the copy): build what was ruled, or ask.
+3. **What needs drawing first** (see "Drawn, and not drawn" below), and the plain-language UX summary AGENCY_RULES.md requires,
+   then the task list. No code before the owner has had these.
+
+**Start conditions (check each again):**
+1. Session 3 committed `07f0fdd41` (record `6b26e7769`). Migration 581 is on dev. Latest migration seen: 581 — take the next free
+   number at build time; dev only at the owner's yes.
+2. Our own fee record (ruling 12, Club Stage 12): read its board line. Club refunds keep our application fee (Session 3's guard
+   test holds that only the late-payment refund returns it); the fee record's credit pair is not Session 4's unless ruled.
+3. Read the plan's Stage 5 "Part 4 Session 1" rulings 1, 6, 8 and 9 (withdrawing, the doors that delete, cancel and move), the
+   accounting rulings on refunds (credit note on a taxable refund, the receipt reissued net, the fee line back only if the club
+   ticks it), "Part 4 Session 3 BUILT" (especially "Left, said out loud"), and both Session 3 reviews:
+   `docs/agents/legal/BOARD_READY_STAGE5_P4_SESSION3_CARD_REVIEW.md` and
+   `docs/agents/accounting/BOARD_READY_STAGE5_P4_SESSION3_CARD_REVIEW.md` (their after-build sections list Session 4's items).
+4. Broad reading goes to helpers (CLAUDE.md); argue from the code, not this list.
+
+**What Session 4 builds** (the plan's words win):
+- **Cancel** (ruling 9): one window that shows who paid and how and what the fees cost the club; refunds card and bank the way
+  they came (a failed or pending refund moves to Refund by hand by itself); puts recorded payments on **Refund by hand** (each
+  "Mark refunded" writes the books reversal and its credit note); ends held sign-ups; always sends the email, in its three
+  wordings. Put it back reopens sign-ups; refunded ones stay ended with no email. **Lifts Session 2's guard** (Cancel, Take off
+  the list and Delete refused once money moved; the database's ES022/ES030) as each door gets its refund.
+- **Move** (ruling 9): a new day, start time or place on an event with priced sign-ups waits for "Move it and tell them"; the
+  notice goes to standing sign-ups and lets any family ask to withdraw. A free event's move stays silent.
+- **Refund and take off the list** (ruling 8): on a paid sign-up, card and bank back the way they came, recorded payments onto
+  Refund by hand, one email to the contact; the refund and credit note written before the names go; the payment record stays.
+- **Ask to withdraw** (rulings 6, 25): the family ticks one person or everyone, no box to write in; the club sees its fee cost
+  before it refunds, decides, and its answer is emailed. A part refund gets its own credit note; the receipt is reissued for
+  what's left; the family's processing-fee line comes back only if the club ticks it.
+- **"Receipt for event tickets"** (ruling 31, /accounting's receipt fields) and **"Email me my link"**; the receipt link lasts 30
+  days past the event; reissued, never edited. Session 3 deliberately shows no receipt link yet.
+- **The clean-up as ruled** (ruling 1) for paid sign-ups, and the records that must outlive it.
+- **Session 3's leftovers** ("Left, said out loud" in the plan): a refund the club makes in its own Stripe dashboard on an event
+  payment is booked (today it is only logged); a bank debit reversed after it cleared tells the club and the family (/legal
+  SHOULD 7 words) and settles the sign-up's state; a reversed payment's sign-up state; the lost-dispute lock order (re-create
+  mig 534's dispute function taking the event record before the payment); a retry sweep for a late refund still pending a day on
+  and for a family's copy that didn't send; a cap on a clearing bank debit (house league's overdue rule is the pattern); the
+  cancelled-event variant of the late-payment email.
+
+**Drawn, and not drawn.** The Session 1 drawing (https://claude.ai/artifact/3Ktbf2ZJqgX3YTQ3RWdSSR) has tab 5 "Changes and
+withdrawing", tab 6 "Doors that delete" and tab 7 "Cancel and move"; the round 2 drawing (https://claude.ai/artifact/AZ7sSezJQzbStt7zCiJ2CA)
+has the receipt. Both are older than the shipped Session 2–3 screens (Who's coming, the sign-up window, Your sign-up, the
+card and bank states). **Check each piece against the shipped screen first.** What no drawing covers — at least the Refund by
+hand list, the club's answer to Ask to withdraw, the credit note's own screen or document, "Email me my link", and how the
+cancel window reads with card, bank, clearing and recorded payments together — is drawn in ONE Artifact page (house layout,
+before/after against the shipped screens, true size, desktop and phone, one numbered ask per open point with a recommendation,
+`/design` before hand-off) and ruled by the owner **before** the code for that piece. A piece fully drawn and ruled can be built
+while the rest is drawn.
+
+**Reviews:** `/legal` and `/accounting` before the code (refunds, credit notes, the receipt, every new email) and after it.
+Every new email's words come from `/legal`; "spots", never "places".
+
+**Closing:** as "Closing each build session" below, plus: the paid-events switch guard covers every new door; the shipped
+house league, tournament team and sponsorship refunds are untouched (their suites pass); hand `/release` (a) the migration's
+production step and (b) any live payment code touched.
 
 ## Session 5: open it
 

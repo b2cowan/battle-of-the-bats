@@ -88,7 +88,7 @@ describe('a tournament\'s 20 (§7a ruling 6)', () => {
 
   it('past 20 by a paid deal\'s place, the section warns and never blocks (the strip slices)', () => {
     const section = readCode('components/admin/tournament/sponsors/TournamentSponsorsSection.tsx');
-    assert.match(section, /data\.showingCount > TOURNAMENT_STRIP_MAX && <p className=\{css\.note\}>\{W\.overFull\(data\.showingCount\)\}/);
+    assert.match(section, /data\.showingCount > TOURNAMENT_STRIP_MAX && <p className=\{css\.sectionNote\}>\{W\.overFull\(data\.showingCount\)\}/);
   });
 });
 

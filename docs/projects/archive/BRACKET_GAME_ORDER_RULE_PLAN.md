@@ -1,5 +1,7 @@
 # Bracket game-order rule — a game cannot start before the games it depends on
 
+> **Closed by the owner 2026-11-30** (Public tournament pages). What was still open: `../active/TOURNAMENT_FOLLOW_UPS_PLAN.md`.
+
 **Status:** on the board (Owner Morning Brief).
 **History (not kept current):** RULED 2026-10-29 (owner), not started. Parked until the weekly usage refreshes (weekend of 2026-11-01); nothing built, nothing investigated beyond the trigger below.
 

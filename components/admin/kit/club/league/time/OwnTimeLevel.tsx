@@ -59,6 +59,9 @@ export function useOwnTimeLevel(p: {
   active: boolean;
   orgSlug: string;
   seasonId: string;
+  /** The season's dates: the days First day and Last day can pick. */
+  seasonStart: string | null;
+  seasonEnd: string | null;
   /** The season's own schedule being changed (null: adding). */
   own: { scheduleId: string; time: LeagueOwnTime } | null;
   draft: OwnTimeDraft;
@@ -123,6 +126,16 @@ export function useOwnTimeLevel(p: {
   const set = (patch: Partial<OwnTimeDraft>) => { setError(null); onDraft({ ...draft, ...patch }); };
   const ready = !!preview && previewFor === key && complete(draft);
   const changed = own ? !sameDraft(draft, ownTimeDraftOf(own.time)) : true;
+  // The calendars offer only what the server takes (lib/league-own-time-server.ts `plan`): inside the season, from today on
+  // an add; a change keeps its stored first day, even one before the season starts. A typed or phone-picked day outside
+  // is still the server's to refuse.
+  const today = tournamentToday();
+  const seasonFirst = p.seasonStart ?? undefined;
+  const lastPick = p.seasonEnd ?? undefined;
+  const firstPick = own
+    ? (seasonFirst && own.time.startsOn < seasonFirst ? own.time.startsOn : seasonFirst)
+    : (seasonFirst && seasonFirst > today ? seasonFirst : today);
+
   const write = useCallback(async (body: Record<string, unknown>) => {
     setBusy(true);
     setError(null);
@@ -235,11 +248,12 @@ export function useOwnTimeLevel(p: {
           </label>
           <label className={ck.field} htmlFor="own-time-first">
             <span className={ck.label}>First day</span>
-            <DateInput id="own-time-first" className={ck.input} value={draft.startsOn} onChange={v => set({ startsOn: v })} />
+            <DateInput id="own-time-first" className={ck.input} value={draft.startsOn} min={firstPick} max={lastPick} onChange={v => set({ startsOn: v })} />
           </label>
           <label className={ck.field} htmlFor="own-time-last">
             <span className={ck.label}>Last day</span>
-            <DateInput id="own-time-last" className={ck.input} value={draft.endsOn} min={draft.startsOn || undefined} onChange={v => set({ endsOn: v })} />
+            <DateInput id="own-time-last" className={ck.input} value={draft.endsOn} min={draft.startsOn || firstPick} max={lastPick}
+              rangeStart={draft.startsOn || undefined} onChange={v => set({ endsOn: v })} />
           </label>
         </div>
       )}

@@ -129,7 +129,7 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, s
   const openOwn = (own: { scheduleId: string; time: LeagueOwnTime } | null) =>
     push({ kind: 'own', own, draft: own ? ownTimeDraftOf(own.time) : blankOwnTime(seasonStart, seasonEnd) });
   const ownLevel = useOwnTimeLevel({
-    active: level.kind === 'own' && !!time, orgSlug, seasonId,
+    active: level.kind === 'own' && !!time, orgSlug, seasonId, seasonStart, seasonEnd,
     own: level.kind === 'own' ? level.own : null,
     draft: level.kind === 'own' ? level.draft : blankOwnTime(seasonStart, seasonEnd),
     onDraft: draft => setLevels(ls => ls.map((l, i) => (i === ls.length - 1 && l.kind === 'own' ? { ...l, draft } : l))),

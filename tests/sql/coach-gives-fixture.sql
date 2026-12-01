@@ -31,7 +31,11 @@
 --      down by the rows' full figure; the club's total unchanged to the cent;
 --  14. past the room by more than a cent a row: refused whole (`over_cap`), and no trim of it accepted (`bad_rows`);
 --  15. the room falling below the offered figure while the offer waits: `over_cap` at accept, nothing written;
---  16. the team ASKED may ask money back for its practice, or hand it back (/review R6): the sweep ends that offer.
+--  16. the team ASKED may ask money back for its practice, or hand it back (/review R6): the sweep ends that offer;
+--  17. mig 583: a CLOSED year's line takes off only money owed by its close — a send's from when it was raised, a
+--      hand-back's from the club's Accept, not from the coach's ask;
+--  18. mig 583: SEND THE CHANGES credits and owes a team no more than the schedule billed it, and nothing once that is
+--      all given back.
 
 create or replace function pg_temp.give_fx_slot(p_org uuid, p_sched uuid, p_venue uuid, p_team uuid, p_year uuid,
                                                 p_at timestamptz, p_minutes integer, p_words text,
@@ -545,6 +549,63 @@ begin
     raise exception 'COACH GIVES FIXTURE FAIL 16: the hand back did not end its offer'; end if;
   v_ok := v_ok + 1;
 
-  raise exception 'COACH GIVES FIXTURE OK: %/16', v_ok;
+  -- 17. the old year was closed in step 8; money filed on its line before and after that close
+  declare
+    v_shut timestamptz; v_base numeric; v_req uuid; v_hb uuid;
+  begin
+    select closed_at into v_shut from org_fiscal_years where id = v_old_year;
+    if v_shut is null then raise exception 'COACH GIVES FIXTURE FAIL 17: the old year isn''t closed'; end if;
+    v_base := club_line_allocated(v_old_line);
+    perform set_config('app.club_money_step', 'on', true);
+    insert into rep_team_payment_requests (org_id, team_id, program_year_id, request_type, amount, description, status,
+                                           money_in_meaning, budget_line_id, created_by, club_schedule_send_id, created_at)
+      values (v_org, v_g, v_yg, 'charge_to_org', 7, 'CHECK after the close', 'accepted', 'reimbursement', v_old_line, v_user,
+              v_send, v_shut + interval '1 minute') returning id into v_req;
+    if club_line_allocated(v_old_line) <> v_base then
+      raise exception 'COACH GIVES FIXTURE FAIL 17: owed after the close counted (%)', club_line_allocated(v_old_line); end if;
+    update rep_team_payment_requests set created_at = v_shut - interval '1 minute' where id = v_req;
+    if club_line_allocated(v_old_line) <> v_base - 7 then
+      raise exception 'COACH GIVES FIXTURE FAIL 17: owed before the close did not count (%)', club_line_allocated(v_old_line); end if;
+    -- a hand-back: asked before the close, accepted after it
+    v_hb := (v_ask->>'handBackId')::uuid;
+    if v_hb is null then select club_hand_back_id into v_hb from rep_team_payment_requests where org_id = v_org and club_hand_back_id is not null limit 1; end if;
+    if v_hb is null then raise exception 'COACH GIVES FIXTURE FAIL 17: no hand-back to read'; end if;
+    update club_schedule_hand_backs set state = 'accepted', closed_by = v_user, closed_at = v_shut + interval '1 minute',
+           accepted_cents = 500, credited_cents = 0, to_pay_cents = 500 where id = v_hb;
+    update rep_team_payment_requests set status = 'accepted', amount = 5, budget_line_id = v_old_line, created_at = v_shut - interval '1 day'
+     where club_hand_back_id = v_hb;
+    if club_line_allocated(v_old_line) <> v_base - 7 then
+      raise exception 'COACH GIVES FIXTURE FAIL 17: accepted after the close counted (%)', club_line_allocated(v_old_line); end if;
+    update club_schedule_hand_backs set closed_at = v_shut - interval '1 minute' where id = v_hb;
+    if club_line_allocated(v_old_line) <> v_base - 12 then
+      raise exception 'COACH GIVES FIXTURE FAIL 17: accepted before the close did not count (%)', club_line_allocated(v_old_line); end if;
+    perform set_config('app.club_money_step', '', true);
+    v_ok := v_ok + 1;
+  end;
+
+  -- 18. Send the changes takes more from 13U AAA than it was ever billed: only what it was billed comes back
+  declare
+    v_room bigint; v_run uuid; v_back bigint; v_pass integer;
+  begin
+    v_room := club_hand_back_room(v_org, v_sched, v_t, null);
+    if v_room <= 0 then raise exception 'COACH GIVES FIXTURE FAIL 18: nothing billed to give back'; end if;
+    for v_pass in 1..2 loop
+      insert into club_schedule_sends (org_id, schedule_id, kind, sent_by) values (v_org, v_sched, 'changes', v_user) returning id into v_run;
+      select version into v_ver from club_schedules where id = v_sched;
+      v_res := club_schedule_apply_changes(v_org, v_sched, v_user, v_ver, '[]'::jsonb, '[]'::jsonb, '{}'::uuid[], null, v_run,
+                 jsonb_build_object('teamValues', '{}'::jsonb, 'today', v_today),
+                 jsonb_build_array(jsonb_build_object('teamId', v_t, 'cents', v_room + 50000, 'reason', 'CHECK lost',
+                   'request', jsonb_build_object('programYearId', v_yt, 'description', 'CHECK lost', 'budgetLineId', v_line))));
+      if not coalesce((v_res->>'ok')::boolean, false) then raise exception 'COACH GIVES FIXTURE FAIL 18: the send (%)', v_res; end if;
+      v_back := coalesce((select round(sum(amount) * 100)::bigint from rep_allocation_credits where send_id = v_run), 0)
+              + coalesce((select round(sum(amount) * 100)::bigint from rep_team_payment_requests where club_schedule_send_id = v_run), 0);
+      if v_back <> (case when v_pass = 1 then v_room else 0 end) then
+        raise exception 'COACH GIVES FIXTURE FAIL 18: pass % gave back % of a room of %', v_pass, v_back, v_room; end if;
+      if club_hand_back_room(v_org, v_sched, v_t, null) <> 0 then raise exception 'COACH GIVES FIXTURE FAIL 18: room left'; end if;
+    end loop;
+    v_ok := v_ok + 1;
+  end;
+
+  raise exception 'COACH GIVES FIXTURE OK: %/18', v_ok;
 end;
 $fixture$;
