@@ -30,7 +30,7 @@ import { tournamentToday } from './timezone';
  * (Board Ready Stage 5 Part 3 joined this version) — the guard test fails while it names a date that isn't a registered
  * version of all three. null would mean "not frozen", which keeps photos off everywhere a live key runs.
  */
-export const PHOTO_POLICY_VERSION: string | null = '2027-01-11';
+export const PHOTO_POLICY_VERSION: string | null = '2026-12-01';
 
 type Env = Record<string, string | undefined>;
 

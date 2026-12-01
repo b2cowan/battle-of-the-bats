@@ -227,11 +227,11 @@ describe('the family’s question (Session 3C)', () => {
   it('Your sign-up’s photo answer has its own path and never takes the teams-made lock (P4, /db trap 4)', () => {
     const src = readCode('app/api/league/[orgSlug]/[seasonSlug]/photo-answer/route.ts');
     assert.doesNotMatch(src, /answersOpen|teamsMade/, 'the photo answer must stay changeable after the teams are made');
-    // A family can change its answer at any time while the page works, the season's end included (Privacy 2027-01-11).
+    // A family can change its answer at any time while the page works, the season's end included (Privacy 2026-12-01).
     assert.doesNotMatch(src, /door\.finished|isFinishedLeagueSeason/, 'the photo answer must stay changeable after the season ends');
     assert.doesNotMatch(read('app/api/league/[orgSlug]/[seasonSlug]/form/answers/route.ts'), /photo/i);
   });
-  it('a family’s own answer keeps no email (Privacy 2027-01-11: only a written answer keeps one)', () => {
+  it('a family’s own answer keeps no email (Privacy 2026-12-01: only a written answer keeps one)', () => {
     assert.match(answersCode, /guardian_email: record\.by === 'club' \?/);
     assert.match(answersCode, /export type FamilyAnswerRecord = \{ by: 'family' \};/);
   });

@@ -25,7 +25,7 @@ export const PHOTO_SENDER_TICK_VERSION = '2026-11-27';
 export const PHOTO_NO_ONE_RECOGNIZABLE_VERSION = '2026-11-27';
 
 /** A written No's version (3F-2, 4b; /legal MUST-FIX 1, L1 A 2026-11-30). It is not a reply to the photo question, so the stored
- *  words are the sentence the club confirmed (the tick), with this version: Privacy 2027-01-11 §5 "the sentence the club confirmed". */
+ *  words are the sentence the club confirmed (the tick), with this version: Privacy 2026-12-01 §5 "the sentence the club confirmed". */
 export const PHOTO_WRITTEN_NO_VERSION = 'written-no 2026-11-30';
 /** The written No's tick, stored as the words of each answer row it writes. */
 export function photoWrittenNoTick(first: string): string {

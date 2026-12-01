@@ -38,7 +38,7 @@ export type PhotoAnswerSubject =
   | { tryoutRegistrationId: string }
   | { rosterPlayerId: string };
 
-/** A family's own answer keeps no email: the sign-up already holds it (Privacy 2027-01-11: only a WRITTEN answer keeps one). */
+/** A family's own answer keeps no email: the sign-up already holds it (Privacy 2026-12-01: only a WRITTEN answer keeps one). */
 export type FamilyAnswerRecord = { by: 'family' };
 export type ClubAnswerRecord = {
   by: 'club'; userId: string; writtenGuardianName: string; writtenOn: string /* YYYY-MM-DD */; guardianEmail: string | null;

@@ -16,8 +16,9 @@
  * list of companies join, Terms and Privacy follow), 2026-11-24 (the Payments Terms publish; the Terms, Privacy Policy and Data
  * Terms carry the sentences that name them — `docs/agents/legal/PUBLISHED_CLUB_RELEASE_DOCUMENTS_NOTES.md`), 2026-11-28 (the
  * sponsorship version: a business paying a sponsorship by card, in the Payments Terms, the Privacy Policy, the Terms and the Data
- * Terms; same notes file), 2027-01-11 (PROVISIONAL, UPCOMING: the club photos version of the Terms, the Privacy Policy and the Data
- * Terms, frozen 2026-11-27 in Club Website Stage 3 Session 3A2; the release that carries it sets its real date). Each later version
+ * Terms; same notes file), 2026-12-01 (the club photos and club events version of the Terms, the Privacy Policy and the Data
+ * Terms, frozen 2026-11-27 in Club Website Stage 3 Session 3A2 as 2027-01-11 and renamed to its promote day, 2026-12-01: zero
+ * days, owner 2026-11-30; once production serves it, never rename it again). Each later version
  * was a minor change: the version in force moved, `oldestAccepted` stayed 2026-11-22, nobody
  * accepts the Terms or the Privacy Policy again (a connected club is asked to agree to a new Payments Terms version).
  *
@@ -91,7 +92,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       // UPCOMING — the club photos and club events version (Session 3A2; Board Ready Stage 5 Part 3 joined it 2026-11-30, owner: one release,
       // one version). PROVISIONAL date: the release that first takes it to production sets the
       // real one (its own promote day: zero days, owner 2026-11-30) before production serves it; then the notice email names it.
-      { version: '2027-01-11', sha256: '9d447e9ef5cef8e1df3b50f92de7b777dedca851195f499a0641ccb0127592e3' },
+      { version: '2026-12-01', sha256: '9d447e9ef5cef8e1df3b50f92de7b777dedca851195f499a0641ccb0127592e3' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -102,7 +103,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       { version: '2026-11-23', sha256: '013c2bca8c15ce6f3fb7507449412ee75c41e46e4dbf40e068e74c8abf6b4423' },
       { version: '2026-11-24', sha256: '4799eb1df81bf71c26aad6416161c39b4ef106de800a118da6f045df1457f3d5' },
       { version: '2026-11-28', sha256: '6953b37f794439f3e97f54a030fb83326ef5fa006132c2b7ac63d0669f77b379' },
-      { version: '2027-01-11', sha256: '80f60e9fe9681ccfb532fcdc8bee2188bf670e4479dcfc9f80f123132adc3467' }, // UPCOMING, provisional (above)
+      { version: '2026-12-01', sha256: '80f60e9fe9681ccfb532fcdc8bee2188bf670e4479dcfc9f80f123132adc3467' }, // the club photos and club events version, dated its promote day (zero days, owner 2026-11-30)
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -140,7 +141,7 @@ export const DATA_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-23', sha256: '23d88e4ae12c751b9513dffb7d31f01953ca3923998afb9f1d096af24e4af358' },
   { version: '2026-11-24', sha256: '6f3ca5d077558a46ee3cf257370bc4c0ec6e4f10794f7aa709af794e92b35c2d' },
   { version: '2026-11-28', sha256: 'b19c83f15ee4cfafe14250164a6be8c994cca3569920a3f81747e0611b42387d' },
-  { version: '2027-01-11', sha256: 'b51e8503f3cc46635dc2adc754a168c8777c4679595d5fcc30a324507bac09c8' }, // UPCOMING, provisional (the Terms')
+  { version: '2026-12-01', sha256: 'b51e8503f3cc46635dc2adc754a168c8777c4679595d5fcc30a324507bac09c8' }, // the Terms' date, its promote day
 ];
 export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-24', sha256: '3fe278cb35e129f806c10a3cfca96fcde3bc87e35612e4cf9f1701cd3d20d951' },

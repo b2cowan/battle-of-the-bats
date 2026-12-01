@@ -35,7 +35,7 @@ export const POST = withObservability(async (req: Request,
   const child = door.childOf(body.child);
   if (!child) return NextResponse.json({ error: P.failed }, { status: 404 });
   // Open for as long as Your sign-up's link opens (P4, drawing c1; the link ends a while after the season does): the
-  // season's photos stay up after it, and a family can change its answer at any time (Privacy 2027-01-11). The write asks
+  // season's photos stay up after it, and a family can change its answer at any time (Privacy 2026-12-01). The write asks
   // the same "is it asked here" as the form.
   const saved = await appendFamilyPhotoAnswers(door.org.id, door.org.name, [{
     subject: { leagueRegistrationId: child.id }, answer,
