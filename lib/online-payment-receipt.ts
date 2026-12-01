@@ -69,6 +69,9 @@ export async function sendOnlineReceiptOnce(onlinePaymentId: string): Promise<vo
     .eq('id', onlinePaymentId)
     .is('receipt_emailed_at', null)
     .in('status', ['paid', 'partly_refunded', 'refunded'])
+    // A paid club event's family gets its own copy (lib/club-event-card-server.ts, ruling 27), never this receipt, and its
+    // payment is never claimed here: a claim with no send would read "sent" (Part 4 Session 3).
+    .neq('flow', 'event')
     .select(ONLINE_EMAIL_COLUMNS)
     .maybeSingle();
   const op = data as OnlineForEmail | null;

@@ -14,7 +14,7 @@ import { fetchAllIn } from './supabase-paging';
 import { tournamentToday } from './timezone';
 import { cache } from 'react';
 import { gstRegisteredOn, readClubGstHst, readClubRefundPolicy, readClubTaxRate, type ClubTaxRate } from './club-money-settings-server';
-import { PAID_WORDS as PW, type PayMethod } from './club-event-paid-words';
+import { PAID_WORDS as PW, type PaidHow, type PayMethod } from './club-event-paid-words';
 import { heldUntilDay, holdEndsAt, isPriced, unitPrices } from './club-event-price';
 import { signupClosesAt, type BoxPricing, type PublicPrice } from './club-event-signup';
 import { paidEventsOpen } from './paid-events-open';
@@ -22,6 +22,8 @@ import { ownRefundWords } from './refund-words';
 import { readRefundSourceWords } from './refund-words-server';
 import type { EntitlementOrg } from './module-entitlements';
 import type { ClubEvent } from './club-events';
+import type { EventPayWay } from './club-event-card';
+import type { OnlineFeePayer } from './online-payment-fee';
 
 // ─── What the event window reads (ruling 5) ─────────────────────────────────────────────────────────────────────────
 
@@ -41,6 +43,9 @@ export type PaidSetup = {
   pricedComing: number;
   /** The club's mailing address is on its public site: the family's copy names the seller's address (/legal SHOULD 3). */
   hasAddress: boolean;
+  /** Session 3: how the club is paid, added by the paid-setup route (`readEventCardClub`): `records` (Hold my spots, How
+   *  families pay) or `card` (at the press; `why` says what a connected club waits for before paid sign-ups open). */
+  way?: { kind: 'records' } | { kind: 'card'; ready: boolean; why: 'paused' | 'terms' | null; feePayer: 'family' | 'club'; bank: boolean };
 };
 
 export async function readPaidSetup(org: { id: string; name: string } & EntitlementOrg, role: string, eventId: string | null, today = tournamentToday()): Promise<PaidSetup> {
@@ -63,9 +68,19 @@ export async function readPaidSetup(org: { id: string; name: string } & Entitlem
 
 async function readPricedComing(orgId: string, eventId: string): Promise<number> {
   const { data, error } = await supabaseAdmin.from('club_event_payments').select('signup_id, adult_count, child_count, state')
-    .eq('org_id', orgId).eq('event_id', eventId).in('state', ['held', 'paid']);
+    .eq('org_id', orgId).eq('event_id', eventId).in('state', ['held', 'clearing', 'paid']);
   if (error) throw error;
   return (data ?? []).filter(r => r.signup_id).reduce((n, r) => n + Number(r.adult_count) + Number(r.child_count), 0);
+}
+
+/** Families on the card or bank page now (Session 3, owner ruling 2026-12-01 ask 3): counted in Spots left, not yet in the
+ *  list. Their sign-ups and their people. */
+export async function readPayingNow(orgId: string, eventId: string): Promise<{ signups: number; people: number }> {
+  const { data, error } = await supabaseAdmin.from('club_event_payments').select('adult_count, child_count')
+    .eq('org_id', orgId).eq('event_id', eventId).eq('state', 'held').not('rail', 'is', null).gt('held_until', new Date().toISOString());
+  if (error) throw error;
+  const rows = (data ?? []) as { adult_count: number; child_count: number }[];
+  return { signups: rows.length, people: rows.reduce((n, r) => n + Number(r.adult_count) + Number(r.child_count), 0) };
 }
 
 /** The rate a sign-up's database call carries while paid events are open (mig 578 `p_paid`): the club's province today, or
@@ -87,12 +102,21 @@ export type PublicPaidTerms = {
   /** When a hold made now ends, and the day the family reads ("held until Mon, Apr 19"). */
   heldUntil: string;
   heldUntilDay: string;
+  /** Session 3: a club whose payouts are connected takes the money at the press (ruling 3): who pays the fee, and whether
+   *  bank debit is on. Null: the family holds its spots and pays the club directly. */
+  pay: { feePayer: OnlineFeePayer; bank: boolean } | null;
 };
 
-export async function readPublicPaidTerms(orgId: string, event: ClubEvent, today = tournamentToday()): Promise<PublicPaidTerms | null> {
+/**
+ * `way` is how the club is paid (lib/club-event-card-server.ts `readEventCardClub`; passed in so this file never imports the
+ * card door). A connected club that can't take a paid sign-up now (paused, or terms not agreed) reads closed — never Hold my
+ * spots instead (/legal Session 3 item 7). A card club needs no How families pay.
+ */
+export async function readPublicPaidTerms(orgId: string, event: ClubEvent, way: EventPayWay, today = tournamentToday()): Promise<PublicPaidTerms | null> {
   if (!isPriced(event.paid)) return null;
   const units = unitPrices(event.paid);
-  if (!units || !event.paid.howToPay) return null;
+  if (way.kind === 'card' && !way.ready) return null;
+  if (!units || (way.kind === 'records' && !event.paid.howToPay)) return null;
   const club = await readClubPaidFacts(orgId, today);
   if (!club.policy || !club.address) return null;
   let tax: PublicPaidTerms['tax'] = null;
@@ -104,6 +128,7 @@ export async function readPublicPaidTerms(orgId: string, event: ClubEvent, today
   return {
     price: { adult: units.adult, child: units.child, one: event.paid.kind === 'one', taxed: !!tax },
     tax, policy: club.policy, heldUntil, heldUntilDay: heldUntilDay(heldUntil),
+    pay: way.kind === 'card' ? { feePayer: way.feePayer, bank: way.bank } : null,
   };
 }
 
@@ -115,10 +140,10 @@ const readClubPaidFacts = cache(async (orgId: string, today: string) => {
 });
 
 /** The box's pricing (`signupBox`): free, closed (the switch, or not ready), or the price. */
-export async function readBoxPricing(orgId: string, event: ClubEvent): Promise<BoxPricing> {
+export async function readBoxPricing(orgId: string, event: ClubEvent, way: EventPayWay): Promise<BoxPricing> {
   if (!isPriced(event.paid)) return null;
   if (!paidEventsOpen()) return 'closed';
-  return (await readPublicPaidTerms(orgId, event))?.price ?? 'closed';
+  return (await readPublicPaidTerms(orgId, event, way))?.price ?? 'closed';
 }
 
 /** The club's mailing address (its public site's contact), one line: the seller's address in a paid email's foot. */
@@ -131,7 +156,7 @@ export async function readClubMailingAddress(orgId: string): Promise<string | nu
 
 // ─── The records ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type PaymentState = 'held' | 'paid' | 'released' | 'ended';
+export type PaymentState = 'held' | 'clearing' | 'paid' | 'released' | 'ended';
 
 /** A sign-up's money as the club and the family read it. `state` is as READ: a hold past its time reads `released` at once
  *  (ruling 7), whatever the job has done. */
@@ -144,8 +169,13 @@ export type SignupMoney = {
   totalCents: number;
   taxCents: number; taxName: 'GST' | 'HST' | null; taxNumber: string | null;
   heldUntil: string;
-  paidOn: string | null; paidMethod: PayMethod | null;
+  paidOn: string | null; paidMethod: PaidHow | null;
   releasedAt: string | null;
+  /** Session 3: paid at the press (card | bank_debit), what the family was charged (the fee in when it paid it), and when the
+   *  hold started (a debit's start). Null rail: paid to the club directly. */
+  rail: 'card' | 'bank_debit' | null; chargeCents: number; startedAt: string;
+  /** A lost dispute or a debit reversed after it cleared took it back (mig 581). */
+  reversedAt: string | null;
   refundPolicy: string;
   /** The cancel-or-move line kept with those words (mig 580); null on a sign-up held before it. */
   refundFixedLine: string | null;
@@ -157,10 +187,11 @@ type PaymentRow = {
   id: string; signup_id: string | null; state: PaymentState; price_kind: 'one' | 'adult_child';
   adult_count: number; child_count: number; adult_cents: number; child_cents: number; total_cents: number;
   tax_cents: number; tax_name: 'GST' | 'HST' | null; tax_number: string | null; held_until: string;
-  paid_on: string | null; paid_method: PayMethod | null; released_at: string | null;
-  refund_policy: string; refund_fixed_line: string | null; how_to_pay: string; seller_name: string;
+  paid_on: string | null; paid_method: PaidHow | null; released_at: string | null;
+  rail: 'card' | 'bank_debit' | null; fee_payer: 'family' | 'club' | null; fee_cents: number; created_at: string; reversed_at: string | null;
+  refund_policy: string; refund_fixed_line: string | null; how_to_pay: string | null; seller_name: string;
 };
-const PAYMENT_COLUMNS = 'id, signup_id, state, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_number, held_until, paid_on, paid_method, released_at, refund_policy, refund_fixed_line, how_to_pay, seller_name';
+const PAYMENT_COLUMNS = 'id, signup_id, state, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_number, held_until, paid_on, paid_method, released_at, refund_policy, refund_fixed_line, how_to_pay, seller_name, rail, fee_payer, fee_cents, created_at, reversed_at';
 
 /** The state a record reads as now: a hold past its time is released (ruling 7: "free and read as ended the moment the hold
  *  ends"). */
@@ -172,7 +203,8 @@ const toMoney = (r: PaymentRow, marks: SignupMoney['marks'], now: number): Signu
   adults: r.adult_count, children: r.child_count, adultCents: r.adult_cents, childCents: r.child_cents, totalCents: r.total_cents,
   taxCents: r.tax_cents, taxName: r.tax_name, taxNumber: r.tax_number, heldUntil: r.held_until,
   paidOn: r.paid_on, paidMethod: r.paid_method, releasedAt: r.released_at,
-  refundPolicy: r.refund_policy, refundFixedLine: r.refund_fixed_line, howToPay: r.how_to_pay, sellerName: r.seller_name, marks,
+  rail: r.rail, chargeCents: r.total_cents + (r.fee_payer === 'family' ? r.fee_cents : 0), startedAt: r.created_at, reversedAt: r.reversed_at,
+  refundPolicy: r.refund_policy, refundFixedLine: r.refund_fixed_line, howToPay: r.how_to_pay ?? '', sellerName: r.seller_name, marks,
 });
 
 /** The money on these sign-ups (Who's coming, a sign-up's window, Your sign-up), keyed by sign-up. */

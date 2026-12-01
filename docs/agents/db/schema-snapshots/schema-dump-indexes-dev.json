@@ -641,6 +641,11 @@
   },
   {
     "tablename": "club_event_payments",
+    "indexname": "club_event_payments_online_uniq",
+    "indexdef": "CREATE UNIQUE INDEX club_event_payments_online_uniq ON public.club_event_payments USING btree (online_payment_id) WHERE (online_payment_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_event_payments",
     "indexname": "club_event_payments_org_idx",
     "indexdef": "CREATE INDEX club_event_payments_org_idx ON public.club_event_payments USING btree (org_id, created_at)"
   },
@@ -653,6 +658,31 @@
     "tablename": "club_event_payments",
     "indexname": "club_event_payments_signup_id_key",
     "indexdef": "CREATE UNIQUE INDEX club_event_payments_signup_id_key ON public.club_event_payments USING btree (signup_id)"
+  },
+  {
+    "tablename": "club_event_refunds",
+    "indexname": "club_event_refunds_late_uniq",
+    "indexdef": "CREATE UNIQUE INDEX club_event_refunds_late_uniq ON public.club_event_refunds USING btree (online_payment_id) WHERE (reason = 'late_payment'::text)"
+  },
+  {
+    "tablename": "club_event_refunds",
+    "indexname": "club_event_refunds_org_idx",
+    "indexdef": "CREATE INDEX club_event_refunds_org_idx ON public.club_event_refunds USING btree (org_id, created_at)"
+  },
+  {
+    "tablename": "club_event_refunds",
+    "indexname": "club_event_refunds_payment_idx",
+    "indexdef": "CREATE INDEX club_event_refunds_payment_idx ON public.club_event_refunds USING btree (payment_id)"
+  },
+  {
+    "tablename": "club_event_refunds",
+    "indexname": "club_event_refunds_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_refunds_pkey ON public.club_event_refunds USING btree (id)"
+  },
+  {
+    "tablename": "club_event_refunds",
+    "indexname": "club_event_refunds_stripe_uniq",
+    "indexdef": "CREATE UNIQUE INDEX club_event_refunds_stripe_uniq ON public.club_event_refunds USING btree (stripe_refund_id) WHERE (stripe_refund_id IS NOT NULL)"
   },
   {
     "tablename": "club_event_signup_people",
@@ -3203,6 +3233,11 @@
     "tablename": "online_payments",
     "indexname": "online_payments_one_open_per_team",
     "indexdef": "CREATE UNIQUE INDEX online_payments_one_open_per_team ON public.online_payments USING btree (team_id) WHERE ((status = ANY (ARRAY['open'::text, 'clearing'::text])) AND (team_id IS NOT NULL))"
+  },
+  {
+    "tablename": "online_payments",
+    "indexname": "online_payments_one_per_event_record",
+    "indexdef": "CREATE UNIQUE INDEX online_payments_one_per_event_record ON public.online_payments USING btree (club_event_payment_id) WHERE (club_event_payment_id IS NOT NULL)"
   },
   {
     "tablename": "online_payments",

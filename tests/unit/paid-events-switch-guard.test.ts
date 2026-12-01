@@ -16,6 +16,7 @@ import { PAID_EVENTS_OPEN, paidEventsOpen } from '../../lib/paid-events-open.ts'
 import { signupBox } from '../../lib/club-event-signup.ts';
 import { refundCardShows, refundSourceShows, refundSourcesShown, refundWordsFor } from '../../lib/refund-words.ts';
 import { FREE_EVENT } from '../../lib/club-event-price.ts';
+import { EVENT_TICKETS_TERMS_VERSION, eventTermsAgreed } from '../../lib/club-event-card.ts';
 import { NO_SIGNUP, type ClubEvent } from '../../lib/club-events.ts';
 
 const read = (p: string) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
@@ -62,8 +63,10 @@ describe('while closed, a priced event refuses sign-up and never falls back to f
     const money = code('lib/club-event-money-server.ts');
     assert.match(money, /if \(!paidEventsOpen\(\)\) return 'closed';/);
     const signup = code('lib/club-event-signup-server.ts');
-    assert.match(signup, /const terms = priced && paidEventsOpen\(\) \? await readPublicPaidTerms\(org\.id, event\) : null;/);
-    assert.match(signup, /if \(priced && !terms\) return \{ ok: false, status: 409, error: SW\.form\.nowClosed \};/);
+    // Session 3: how the club is paid is read only while open; with no way there are no terms, and a priced event is closed.
+    assert.match(signup, /const way = priced && paidEventsOpen\(\) \? await readEventCardClub\(org\.id\) : null;/);
+    assert.match(signup, /const terms = way \? await readPublicPaidTerms\(org\.id, event, way\) : null;/);
+    assert.match(signup, /if \(priced && !terms\) return \{ ok: false, status: 409, error: way\?\.kind === 'card' \? PW\.online\.notOpenYet : SW\.form\.nowClosed \};/);
     assert.match(signup, /const moneyOf = paidEventsOpen\(\) \? await readSignupMoney/);
   });
   it('the database holds it too: the six-argument place (older code, staging) refuses a priced event as closed', () => {
@@ -113,11 +116,31 @@ describe('every paid door asks the one question (source holds)', () => {
     assert.match(code('components/admin/kit/club/events/WhosComing.tsx'), /const m = paidEventsOpen\(\) \? s\.money : null;/);
     assert.match(code('lib/admin-kit-nav.ts'), /role === 'treasurer' && paidEventsOpen\(\)/);
   });
-  it('no club is offered the Club events books heading: it is never seeded, only made by a Mark received', () => {
-    const mig = read('supabase/migrations/578_a_club_event_takes_a_price_and_holds_spots.sql');
-    const outsideFunctions = mig.replace(/\$\$[\s\S]*?\$\$/g, '');
-    assert.doesNotMatch(outsideFunctions, /insert into (public\.)?budget_(categories|items)/i);
-    assert.match(mig, /select w\.category_id, w\.tickets_item_id into v_cat, v_item from club_event_money_word\(p_org\) w;/);
+  it('no club is offered the Club events books heading: it is never seeded, only made by a priced save or a payment', () => {
+    for (const f of ['578_a_club_event_takes_a_price_and_holds_spots.sql', '581_a_club_event_is_paid_by_card_or_bank.sql']) {
+      const mig = read(`supabase/migrations/${f}`);
+      const outsideFunctions = mig.replace(/\$\$[\s\S]*?\$\$/g, '');
+      assert.doesNotMatch(outsideFunctions, /insert into (public\.)?budget_(categories|items)/i, f);
+    }
+    // Walk §603 call 1: made at the club's first priced save — and prices are written only while open (priceColumns, above).
+    assert.match(code('lib/club-events-server.ts'), /if \(!written \|\| !paidEventsOpen\(\) \|\| written\.price_kind === 'free'\) return;/);
+  });
+  it('Session 3: every card and bank door asks the one question', () => {
+    const page = code('app/[orgSlug]/events/[eventSlug]/your-sign-up/[token]/page.tsx');
+    assert.match(page, /const back = paidEventsOpen\(\) && onlinePaymentsOn\(\) \? await readEventReturn\(sp, orgSlug, eventSlug\) : null;/);
+    assert.match(page, /if \(sp\.left === '1' && paidEventsOpen\(\)\)/);
+    assert.match(code('app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/route.ts'), /if \(body\?\.action === 'left'\) \{\s+if \(!paidEventsOpen\(\)\) return /);
+    // A payment page opens only on a record the press held, and that press reads a card club only while open (above).
+    assert.match(code('lib/club-event-signup-server.ts'), /if \(charge && !check\?\.free\) \{/);
+  });
+  it('Session 3: a connected club is refused until it agrees to terms naming event tickets, except on the local dev server', () => {
+    assert.equal(EVENT_TICKETS_TERMS_VERSION, null, 'no version names event tickets until Session 5 writes it');
+    assert.equal(eventTermsAgreed('2026-11-28', false), false, 'the version in force today does not cover them');
+    assert.equal(eventTermsAgreed(null, false), false);
+    assert.equal(eventTermsAgreed(null, true), true, 'the local dev server on the dev database (owner ruling 2026-12-01 ask 1)');
+    assert.match(code('lib/club-event-card-server.ts'), /if \(!eventTermsAgreed\(row\.terms_version\)\) return \{ kind: 'card', ready: false, why: 'terms'/);
+    // Refused, never Hold my spots instead (/legal Session 3 item 7).
+    assert.match(code('lib/club-event-money-server.ts'), /if \(way\.kind === 'card' && !way\.ready\) return null;/);
   });
   it('no paid help shows yet (Session 5 adds it, hidden by condition)', () => {
     assert.doesNotMatch(read('lib/help-content/org.tsx'), /Hold my spots|Mark received on an event|Club events heading/);

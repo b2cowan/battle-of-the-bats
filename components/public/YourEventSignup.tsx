@@ -17,7 +17,7 @@ import type { MySignup } from '@/lib/club-event-signup-server';
 import css from './ClubEventSignup.module.css';
 import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
 import { heldUntilDay } from '@/lib/club-event-price';
-import { formatShortWeekdayDate } from '@/lib/timezone';
+import { formatShortWeekdayDate, orgDayKey } from '@/lib/timezone';
 
 /**
  * YOUR SIGN-UP (Board Ready Stage 5 Part 3 Session 3; ruling 5; drawing tab 6). First names only, ever. Each person's card with
@@ -74,9 +74,11 @@ export default function YourEventSignup(p: {
   const coming = m.state === 'coming';
   const names = joinWithAnd(m.people.filter(x => x.coming).map(x => x.firstName));
   // Part 4 (drawing tab 5, ruling 6): a paid sign-up changes answers only, and doesn't end here (Ask to withdraw is Session 4).
-  const paid = m.money?.state === 'paid';
+  // Session 3: a debit still clearing is money on its way — answers only, and no Can't come anymore, as paid.
+  const paid = m.money?.state === 'paid' || m.money?.state === 'clearing';
   const canEnd = p.canEnd && !paid;
   const heldDay = m.money ? formatShortWeekdayDate(heldUntilDay(m.money.heldUntil)) : '';
+  const online = m.money?.rail ?? null;
 
   const end = async () => {
     setBusy(true); setError('');
@@ -118,18 +120,29 @@ export default function YourEventSignup(p: {
       {head}
       {p.cancelled && <p className={`${kit.list} ${kit.edge} ${css.state}`} role="status">{PUBLIC_EVENT_WORDS.cancelled(p.clubName)}</p>}
       {m.state === 'released'
-        ? <p className={`${kit.list} ${css.state}`} role="status">{PW.mine.released(p.clubName, heldDay)}</p>
+        ? <p className={`${kit.list} ${css.state}`} role="status">{online === 'bank_debit'
+          ? PW.online.mine.failed(p.clubName, formatShortWeekdayDate(orgDayKey(m.money?.releasedAt ?? m.money?.heldUntil ?? new Date().toISOString())))
+          : PW.mine.released(p.clubName, heldDay)}</p>
         : !coming && <p className={`${kit.list} ${css.state}`} role="status">{SW.mine.ended(p.clubName)}</p>}
-      {coming && m.money?.state === 'held' && (
+      {coming && m.money?.state === 'held' && !online && (
         <div className={`${kit.card} ${css.person}`}>
           <p className={css.personName}>{PW.mine.heldUntil(heldDay, m.money.totalCents)}</p>
           <p className={css.small}>{m.money.howToPay}</p>
         </div>
       )}
-      {coming && paid && m.money && (
+      {coming && m.money?.state === 'clearing' && (
         <div className={`${kit.card} ${css.person}`}>
-          <p className={css.personName}>{PW.mine.paid}</p>
-          {m.money.paidOn && <p className={css.small}>{PW.mine.paidOn(m.money.totalCents, formatShortWeekdayDate(m.money.paidOn))}</p>}
+          <p className={css.personName}>{PW.online.mine.clearingHeld}</p>
+          <p className={css.small}>{PW.online.mine.clearing(m.money.chargeCents, formatShortWeekdayDate(orgDayKey(m.money.startedAt)))}</p>
+        </div>
+      )}
+      {coming && m.money?.state === 'paid' && (
+        <div className={`${kit.card} ${css.person}`}>
+          <p className={css.personName}>{m.money.reversedAt ? PW.online.mine.reversedTitle : PW.mine.paid}</p>
+          {m.money.paidOn && <p className={css.small}>{online
+            ? PW.online.mine.paid(m.money.chargeCents, online, formatShortWeekdayDate(m.money.paidOn))
+            : PW.mine.paidOn(m.money.totalCents, formatShortWeekdayDate(m.money.paidOn))}</p>}
+          {m.money.reversedAt && <p className={css.small}>{PW.online.mine.reversed(p.clubName)}</p>}
         </div>
       )}
       <p className={css.small}>{SW.mine.reference(m.ref)}</p>

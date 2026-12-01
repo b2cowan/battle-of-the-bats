@@ -29546,3 +29546,16 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Reviewed, fixed and committed 2026-12-01** (plan, "Cleanup, review and commit"). Walk step A1 now says the GST/HST card sits between the two cards on this computer; the page was republished.
 <!-- /§607 -->
+
+## §608 · Board Ready · Paid events by card or bank debit (Part 4 Session 3) — **at a club whose payouts are connected, a family pays when it signs up, one button per way to pay with its own total; the spots are held while it pays; a payment that arrives too late is refunded by us; the club sees Card, Bank debit, Clearing and "paying now"**
+<!-- §608 -->
+**Walk published 2026-12-01.** [Interactive walk](https://claude.ai/artifact/Tz8nPUiifrpGB6cFWaUuxv) (36 boxes) · [repository HTML](BOARD_READY_STAGE5_P4_S3_WALK.html) (walks A–F; two owner calls). Database change 581 is on dev (production before the release that carries the code, after 578 and 580). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Part 4 Session 3 BUILT".
+
+**Where:** this computer, `http://localhost:3000` (dev data, Stripe test mode). **Sign in:** `owner@dev.local` and `p3-treasurer@dev.local` (`devpass123`, Dev Club Org); `uat-club-owner@uat-rep-club.local` (`UATPassword2026!`, a club with no payouts connected); a signed-out family in a private window.
+
+**Data:** `node scripts/seed-event-card-walk.mjs` (dev only, Dev Club Org: two new priced events each run; it changes nothing else). Walk F (bank debit) waits for dev to be pushed to staging (staging receives Stripe's test events).
+
+**Checked before writing:** the database's own test (15 cases), 861 unit tests, the type check, and a probe on the running server (the check step's figures, the card press opening Stripe's page with only the event and counts, and leaving it). Nothing was walked in a browser.
+
+**Left out:** a payment that arrives after its spots were gone (the database test); a refund the club makes in its own Stripe dashboard on an event payment, a reversed bank debit's notices, a card dispute (Session 4); the layout check (not run).
+<!-- /§608 -->

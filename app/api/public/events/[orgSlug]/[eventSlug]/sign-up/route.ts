@@ -3,6 +3,7 @@ import { withObservability } from '@/lib/observability';
 import { throttlePublicForm, throttlePublicFormRecipient } from '@/lib/public-form-throttle';
 import { readClubEventPage } from '@/lib/club-event-public-server';
 import { placeEventSignup } from '@/lib/club-event-signup-server';
+import { resolveTrustedAppOrigin } from '@/lib/app-origin';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,10 +32,14 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   const found = await readClubEventPage(orgSlug, eventSlug);
   if (!found) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-  const placed = await placeEventSignup(found.org, found.event, eventSlug, body, email => throttlePublicFormRecipient(email));
+  // Part 4 Session 3: Stripe sends the family back to the browser's own trusted origin (never the server's internal address).
+  const placed = await placeEventSignup(found.org, found.event, eventSlug, body, email => throttlePublicFormRecipient(email),
+    resolveTrustedAppOrigin(req));
   if (placed.ok === 'limited') return placed.response;
   // Part 4: a priced event's "Check your sign-up" press — proved and totalled, nothing placed.
   if (placed.ok === 'check') return NextResponse.json({ check: placed.check });
+  // Part 4 Session 3: the spots are held and the payment page is open (a club that takes cards).
+  if (placed.ok === 'pay') return NextResponse.json({ pay: placed.url });
   if (!placed.ok) {
     return NextResponse.json({ error: placed.error, errors: placed.errors, spotsLeft: placed.spotsLeft, form: placed.form, check: placed.check, refundChanged: placed.refundChanged }, { status: placed.status });
   }

@@ -64,6 +64,17 @@ const priceColumns = (p: CheckedEventDraft['paid'], draft: ClubEventDraft) => (p
   tax_class: p.taxClass, hold_days: p.holdDays, how_to_pay: p.howToPay,
 } : {});
 
+/**
+ * Walk §603 call 1 (owner 2026-11-30): the books heading Club events is made when a club FIRST PRICES an event, so a treasurer can
+ * budget ticket money before any arrives — never seeded, and never while paid events are closed (prices are written only while
+ * they are open: `priceColumns`). The database makes it once (`club_event_money_word`, mig 578/581); after that it only reads.
+ */
+async function headingOnFirstPrice(orgId: string, written: Row | null): Promise<void> {
+  if (!written || !paidEventsOpen() || written.price_kind === 'free') return;
+  const { error } = await supabaseAdmin.rpc('club_event_money_word', { p_org: orgId });
+  if (error) console.error('[club-events] the Club events books heading was not made (the first Mark received or payment makes it):', error.message);
+}
+
 /** The database's two refusals of a save that would strand the people coming (mig 569 `club_events_signups_guard`), worded. */
 function signupRefusal(error: { code?: string; details?: string | null }): EventFieldErrors | null {
   if (error.code === 'ES010') return { shownTo: W.check.peopleSignedUp(Number(error.details) || 0) };
@@ -119,6 +130,7 @@ export async function addClubEvent(orgId: string, userId: string | null, draft: 
     shown_to: v.shownTo, about: v.about, created_by: userId, ...signupColumns(v.signup), ...priceColumns(v.paid, draft),
   }).select(COLUMNS).single();
   if (error) throw error;
+  await headingOnFirstPrice(orgId, data as Row);
   return { ok: true, event: mapRow(data as Row) };
 }
 
@@ -160,6 +172,7 @@ export async function changeClubEvent(orgId: string, id: string, draft: ClubEven
     if (refused) return { ok: false, errors: refused };
     throw error;
   }
+  await headingOnFirstPrice(orgId, (data as Row | null) ?? null);
   return data ? { ok: true, event: mapRow(data as Row) } : { ok: false, notFound: true };
 }
 

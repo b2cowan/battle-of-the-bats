@@ -108,3 +108,8 @@
 .backButton:hover { text-decoration: underline; }
 .facts dt.checkTotal, .facts dd.checkTotal { padding-top: 6px; border-top: 1px solid var(--club-line, rgba(0, 0, 0, 0.12)); font-weight: 700; color: var(--club-text); }
 .policyText { margin: 6px 0 0; font: 400 0.9375rem/1.5 var(--club-text-face); color: var(--club-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Part 4 Session 3 (ruling 3): one button per way to pay, each with its own total and its line under it (the shipped pay
+   block's shape: no radio, no tinted choice). */
+.payWays { display: flex; flex-direction: column; gap: 14px; }
+.payWay { display: flex; flex-direction: column; gap: 4px; }
+.payWay > p { margin: 0; }

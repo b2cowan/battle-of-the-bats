@@ -1271,6 +1271,16 @@
   },
   {
     "table_name": "club_event_money_words",
+    "constraint_name": "club_event_money_words_processing_item_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "processing_item_id",
+    "foreign_table": "budget_items",
+    "foreign_column": "id",
+    "delete_rule": "NO ACTION",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_money_words",
     "constraint_name": "club_event_money_words_tickets_item_id_fkey",
     "constraint_type": "FOREIGN KEY",
     "column_name": "tickets_item_id",
@@ -1351,12 +1361,42 @@
   },
   {
     "table_name": "club_event_payments",
+    "constraint_name": "club_event_payments_cost_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "cost_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_payments",
     "constraint_name": "club_event_payments_event_id_fkey",
     "constraint_type": "FOREIGN KEY",
     "column_name": "event_id",
     "foreign_table": "club_events",
     "foreign_column": "id",
     "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_payments",
+    "constraint_name": "club_event_payments_fee_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "fee_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_payments",
+    "constraint_name": "club_event_payments_online_payment_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "online_payment_id",
+    "foreign_table": "online_payments",
+    "foreign_column": "id",
+    "delete_rule": "NO ACTION",
     "update_rule": "NO ACTION"
   },
   {
@@ -1394,6 +1434,76 @@
     "constraint_name": "club_event_payments_signup_id_key",
     "constraint_type": "UNIQUE",
     "column_name": "signup_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_event_payments",
+    "constraint_name": "club_event_payments_tax_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "tax_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_payments",
+    "constraint_name": "club_event_payments_tickets_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "tickets_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_refunds",
+    "constraint_name": "club_event_refunds_cost_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "cost_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_refunds",
+    "constraint_name": "club_event_refunds_online_payment_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "online_payment_id",
+    "foreign_table": "online_payments",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_refunds",
+    "constraint_name": "club_event_refunds_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_refunds",
+    "constraint_name": "club_event_refunds_payment_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "payment_id",
+    "foreign_table": "club_event_payments",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_refunds",
+    "constraint_name": "club_event_refunds_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
     "foreign_table": null,
     "foreign_column": null,
     "delete_rule": null,
@@ -6678,6 +6788,16 @@
     "foreign_column": null,
     "delete_rule": null,
     "update_rule": null
+  },
+  {
+    "table_name": "online_payments",
+    "constraint_name": "online_payments_club_event_payment_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "club_event_payment_id",
+    "foreign_table": "club_event_payments",
+    "foreign_column": "id",
+    "delete_rule": "NO ACTION",
+    "update_rule": "NO ACTION"
   },
   {
     "table_name": "online_payments",

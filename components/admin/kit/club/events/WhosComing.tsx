@@ -154,6 +154,8 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
           {tiles.map(t => <ClubRow key={t.key} title={t.label} trail={<span className={wc.figure}>{t.value}</span>} />)}
         </ClubRowList>
       </div>
+      {/* Session 3 (owner ruling 2026-12-01 ask 3): families on the card page, in Spots left, not yet in the list. */}
+      {!!data.money?.payingNow && <p className={wc.empty} role="status">{PW.whosComing.payingNow(data.money.payingNow)}</p>}
 
       {coming.length === 0 ? (removed ? null : <p className={wc.empty}>{W.empty}</p>) : isPhone ? (
         <div className={`${wc.rows} ${wc.ruled}`}>
@@ -294,9 +296,10 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
   // Part 4 (rulings 7 and 8): money on the sign-up. Mark received while held, or after the release (back on only while spots
   // remain: the server says); undo a Mark received; Take off the list stays until Session 4 on a paid one.
   const m = paidEventsOpen() ? s.money : null;
-  const canReceive = !!m && (m.state === 'held' || (m.state === 'released' && s.state !== 'not_coming')) && !e.cancelledAt;
-  const canUndo = !!m && m.state === 'paid';
-  const paidStays = !!m && m.state === 'paid';
+  // Session 3: a card or bank payment is Stripe's answer — never marked or undone by hand (ES038; refunds are Session 4).
+  const canReceive = !!m && !m.rail && (m.state === 'held' || (m.state === 'released' && s.state !== 'not_coming')) && !e.cancelledAt;
+  const canUndo = !!m && !m.rail && m.state === 'paid';
+  const paidStays = !!m && (m.state === 'paid' || m.state === 'clearing');
 
   if (receiving && m) {
     return <ReceiveWindow slug={slug} event={e} signup={s} money={m} onClose={() => setReceiving(false)} onDone={onDone} />;
@@ -367,7 +370,9 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
             <dd>
               <PaymentPill signup={s} long />
               <span className={css.factSub}>
-                {m.state === 'paid' && m.paidOn && m.paidMethod ? PW.whosComing.window.paidOn(formatShortWeekdayDate(m.paidOn), PW.whosComing.how[m.paidMethod])
+                {m.state === 'paid' && m.paidOn && m.paidMethod && m.rail ? `${PW.whosComing.window.paidOn(formatShortWeekdayDate(m.paidOn), PW.whosComing.how[m.paidMethod])}. ${PW.whosComing.window.paysOnline(PW.whosComing.how[m.rail])}`
+                  : m.state === 'clearing' ? PW.whosComing.window.clearingSince(formatShortWeekdayDate(orgDayKey(m.startedAt)))
+                  : m.state === 'paid' && m.paidOn && m.paidMethod ? PW.whosComing.window.paidOn(formatShortWeekdayDate(m.paidOn), PW.whosComing.how[m.paidMethod])
                   : m.state === 'released' ? PW.whosComing.window.releasedOn(formatShortWeekdayDate(heldUntilDay(m.heldUntil)))
                     : PW.whosComing.window.paysDirect}
               </span>
@@ -376,6 +381,7 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
                   {k.act === 'received' ? PW.whosComing.window.marked(k.by, formatShortWeekdayDate(orgDayKey(k.at))) : PW.whosComing.window.undone(k.by, formatShortWeekdayDate(orgDayKey(k.at)))}
                 </span>
               ))}
+              {m.reversedAt && <span className={css.factSub}>{PW.whosComing.window.reversed}</span>}
               {paidStays && <span className={css.factSub}>{PW.refuse.takeOffNote}</span>}
             </dd>
           </>
@@ -459,7 +465,9 @@ async function postSignupAct(slug: string, eventId: string, signupId: string, bo
 function PaymentPill({ signup: s, long = false }: { signup: ClubSignup; long?: boolean }) {
   const m = s.money;
   if (!m || m.state === 'ended') return <>{PW.whosComing.noHow}</>;
+  if (m.state === 'paid' && m.reversedAt) return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{PW.whosComing.reversedPill}</span>;
   if (m.state === 'paid') return <span className={`${repKit.chip} ${repKit.chipGood}`}>{PW.whosComing.paidPill}</span>;
+  if (m.state === 'clearing') return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{PW.whosComing.clearingPill}</span>;
   if (m.state === 'held') {
     const d = heldUntilDay(m.heldUntil);
     return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{long ? PW.whosComing.window.heldUntil(formatShortWeekdayDate(d)) : PW.whosComing.heldUntilPill(day(d))}</span>;
@@ -471,6 +479,7 @@ function PaymentPill({ signup: s, long = false }: { signup: ClubSignup; long?: b
 function phoneCaption(s: ClubSignup): string {
   const n = comingPeople(s).length;
   if (s.money?.state === 'held') return PW.whosComing.phoneHeld(n, day(heldUntilDay(s.money.heldUntil)));
+  if (s.money?.state === 'clearing') return PW.whosComing.phoneClearing(n);
   if (s.money?.state === 'paid') return PW.whosComing.phonePaid(n);
   return W.phoneSub(n, day(s.createdAt));
 }

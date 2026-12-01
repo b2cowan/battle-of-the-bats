@@ -12,8 +12,12 @@ const count = (n: number) => n.toLocaleString('en-CA');
 const people = (n: number) => `${count(n)} ${n === 1 ? 'person' : 'people'}`;
 const spots = (n: number) => `${count(n)} ${n === 1 ? 'spot' : 'spots'}`;
 
+/** How a club marks money it was paid directly (the Mark received window's picker). */
 export type PayMethod = 'etransfer' | 'cash' | 'cheque' | 'other';
 export const PAY_METHODS = ['etransfer', 'cash', 'cheque', 'other'] as const satisfies readonly PayMethod[];
+/** How a sign-up was paid: by the club's mark, or online at the press (Session 3, mig 581). */
+export type PaidHow = PayMethod | 'card' | 'bank_debit';
+export type PayRail = 'card' | 'bank_debit';
 
 /** The ruled fixed line under every refund policy a family reads (ruling 9, amending 23). */
 export const fixedRefundLine = (club: string) => `If ${club} cancels or moves this event, it refunds what you paid.`;
@@ -161,11 +165,16 @@ export const PAID_WORDS = {
     heldUntilPill: (shortDay: string) => `Held until ${shortDay}`,
     paidPill: 'Paid',
     releasedPill: 'Released', // (not drawn)
-    how: { etransfer: 'E-transfer', cash: 'Cash', cheque: 'Cheque', other: 'Other' } as Record<PayMethod, string>,
+    how: { etransfer: 'E-transfer', cash: 'Cash', cheque: 'Cheque', other: 'Other', card: 'Card', bank_debit: 'Bank debit' } as Record<PaidHow, string>,
+    clearingPill: 'Clearing', // (not drawn) a bank debit, up to 5 business days
+    reversedPill: 'Reversed', // (not drawn) a lost dispute or a debit the bank reversed; Session 4 decides the sign-up
+    /** Owner ruling 2026-12-01 (Session 3 ask 3): families on the card page, counted in Spots left, not yet in the list. */
+    payingNow: (n: number) => `${count(n)} ${n === 1 ? 'sign-up' : 'sign-ups'} paying now`,
     noHow: '—',
     released: (n: number) => `Released (${count(n)})`,
     phoneHeld: (n: number, shortDay: string) => `${people(n)}, held until ${shortDay}`,
     phonePaid: (n: number) => `${people(n)}, paid`,
+    phoneClearing: (n: number) => `${people(n)}, bank debit clearing`, // (not drawn)
     window: {
       amount: 'Amount',
       includesTax: (cents: number, name: string) => `Includes ${money(cents)} ${name}`,
@@ -174,11 +183,131 @@ export const PAID_WORDS = {
       paysDirect: 'Pays the club directly',
       releasedOn: (day: string) => `Released on ${day}, unpaid`, // (not drawn)
       paidOn: (day: string, how: string) => `Paid ${day} (${how.toLowerCase()})`, // (not drawn)
+      paysOnline: (how: string) => `Paid online by ${how.toLowerCase()} at sign-up`, // (not drawn)
+      clearingSince: (day: string) => `Bank debit clearing since ${day}`, // (not drawn)
+      reversed: 'This payment was taken back (a lost card dispute or a returned bank debit). Its book lines are reversed.', // (not drawn)
       markReceived: 'Mark received',
       undo: 'Undo Mark received', // (not drawn)
       marked: (who: string, day: string) => `Marked received by ${who} on ${day}`, // (not drawn)
       undone: (who: string, day: string) => `Undone by ${who} on ${day}`, // (not drawn)
     },
+  },
+  /**
+   * PAID AT THE PRESS, by card or bank debit (Session 3; Session 1 ruling 3; owner rulings 2026-12-01). Every family-facing line
+   * is /legal's final wording (docs/agents/legal/BOARD_READY_STAGE5_P4_SESSION3_CARD_REVIEW.md, "Final words"). Card brand and
+   * last four appear in the family's copy email ONLY (/legal SHOULD 3): never on the link page, the club's window or an export.
+   */
+  online: {
+    /** The event window, a club whose payouts are connected (drawing tab 2, D:496). */
+    window: {
+      how: 'By card or bank debit when they sign up.',
+      howCardOnly: 'By card when they sign up.', // (not drawn) a club whose bank debit isn't on
+      feeFamily: 'Families pay the processing fee. That’s your Payouts setting.',
+      feeClub: 'Your club pays the processing fee. That’s your Payouts setting.', // (not drawn)
+      termsOwner: 'you agree to the Payments Terms for event tickets on the Payouts card',
+      termsOther: 'the club owner agrees to the Payments Terms for event tickets on the Payouts card',
+      paused: 'your Payouts card takes payments again', // (not drawn) Stripe paused the account's card payments
+    },
+    /** The check step's buttons (/legal 5; ruling 3: each its own total). */
+    check: {
+      pay: (charge: number, rail: 'card' | 'bank_debit') => `Sign up and pay ${money(charge)} by ${rail === 'card' ? 'card' : 'bank debit'}`,
+      paying: 'Opening the payment page…', // (not drawn)
+      includesFee: (fee: number) => `Includes a ${money(fee)} processing fee.`,
+      held30: 'Your spots are held for 30 minutes while you pay.',
+      bankHow: 'You approve the debit by signing in to your bank. It clears in up to 5 business days, and your spots are held while it does. We’ll email you when it clears.',
+      changed: (club: string) => `${club} changed its refund policy. Read it, then press Sign up and pay again.`,
+      cad: 'All amounts are in Canadian dollars.',
+      couldntOpen: 'The payment page didn’t open. Nothing was charged. Try again in a minute.', // (not drawn)
+    },
+    /** Back from Stripe's page (/legal 5). */
+    back: {
+      paidTitle: 'You’re signed up',
+      paid: (charge: number, email: string) => `Your payment of ${money(charge)} went through. We sent your copy to ${email}.`,
+      confirming: (email: string) => `We’re confirming your payment. Your spots are held, and we’ll email your copy to ${email} as soon as it’s done.`,
+      noEmail: 'We couldn’t email your copy. Open your sign-up now and bookmark it.',
+      /** The same lines without "We sent your copy", for when it didn't go (/legal after-build MUST 2: replace, never append). */
+      paidNoCopy: (charge: number) => `Your payment of ${money(charge)} went through.`,
+      bankNoCopy: 'Your bank debit has started. Your spots are held while it clears, up to 5 business days.',
+      /** A late payment whose refund Stripe hasn't accepted (or refused): never "refunded" (/legal MUST 5). (not drawn) */
+      lateNotYet: (event: string, club: string) => `We could not hold your spots for ${event}, so no sign-up was made. ${club} will refund your payment in full. Questions? Contact ${club}.`,
+      bankTitle: 'You’re signed up. Your payment is clearing.', // (not drawn) the bank copy's heading
+      bank: (email: string) => `Your bank debit has started. Your spots are held while it clears, up to 5 business days. We sent your copy to ${email} and will email you when it clears.`,
+      leftTitle: 'Nothing was charged', // (not drawn)
+      left: 'You left before paying, so nothing was charged and no sign-up was made. Your spots are free again. We delete what you typed within a day.',
+      backToEvent: 'Back to the event', // (not drawn)
+    },
+    /** Your sign-up (/legal 5). Never a card's last four here (a bearer link). */
+    mine: {
+      paid: (charge: number, rail: 'card' | 'bank_debit', day: string) => `Paid. ${money(charge)} by ${rail === 'card' ? 'card' : 'bank debit'} on ${day}.`,
+      clearing: (charge: number, day: string) => `${money(charge)} by bank debit, started ${day}. Banks take up to 5 business days. We’ll email you when it clears.`,
+      clearingHeld: 'Your spots are held.',
+      failed: (club: string, day: string) => `Your bank payment didn’t go through, so your spots went back on ${day}. Nothing is owed. If you have questions, contact ${club}.`,
+      reversed: (club: string) => `This payment was taken back by your bank or card company. Contact ${club} about your sign-up.`, // (not drawn) Session 4 decides the rest
+      reversedTitle: 'Payment taken back', // (not drawn) in place of "Paid" once a payment was reversed
+    },
+    /** The family's copy, paid (ruling 27, /legal must-have 1; /legal 1). */
+    paidEmail: {
+      subject: (event: string) => `Signed up and paid: ${event}`,
+      heading: 'You’re signed up',
+      fee: (fee: number) => `Processing fee: ${money(fee)}`,
+      total: (charge: number, tax: number, name: string | null) => (tax > 0 && name ? `Total ${money(charge)}, which includes ${money(tax)} ${name}.` : `Total ${money(charge)}.`),
+      paidBy: (day: string, card: string) => `Paid on ${day} by ${card}.`,
+      /** A debit that settled before its "completed" arrived gets the paid copy: by bank debit, never "by card" (/legal MUST 3). */
+      paidByBank: (day: string, last4: string | null) => `Paid on ${day} by bank debit${last4 ? ` from the account ending ${last4}` : ''}.`,
+      signedUpBy: (name: string) => `Signed up by ${name}.`,
+      linkNote: 'This email is your copy. The Your sign-up link stops working 30 days after the event.',
+      because: 'you signed up for this event',
+    },
+    /** The bank copy at the press, and the one line when it clears (owner ruling 2026-12-01 ask 2; /legal 2). */
+    bankEmail: {
+      subject: (event: string) => `Signed up, payment clearing: ${event}`,
+      heading: 'You’re signed up. Your payment is clearing.',
+      payLine: (charge: number, last4: string | null, day: string) =>
+        `Payment: ${money(charge)} by bank debit${last4 ? ` from the account ending ${last4}` : ''}, started ${day}. Banks take up to 5 business days to clear it. Your spots are held while it clears. We’ll email you when it clears. If it doesn’t go through, your spots go back and we’ll tell you.`,
+      clearedSubject: (event: string) => `Payment cleared: ${event}`,
+      cleared: (charge: number, club: string, event: string, day: string) =>
+        `Your ${money(charge)} bank payment to ${club} for ${event} cleared on ${day}. Your sign-up is paid. Keep the email we sent when you signed up as your copy.`,
+    },
+    /** A bank debit that didn't go through (/legal 3). Never "Pay now", "receipt" or "owes again" (/legal MUST 1). */
+    failedEmail: {
+      subject: (event: string) => `Your bank payment didn’t go through: ${event}`,
+      body: (charge: number, event: string, day: string, reason: string | null, club: string) =>
+        `Your bank returned your ${money(charge)} payment for ${event} on ${day}${reason ? `: ${reason}` : ''}. Nothing was taken from your account, and nothing is owed to ${club} for it. Your spots were released, so this sign-up has ended.`,
+      questions: (contact: string | null) => (contact ? `Questions? Write to ${contact}.` : 'Questions? Reply to this email.'),
+      because: 'you signed up for this event',
+    },
+    /** The payment that arrived after its spots were gone (ruling 7; /legal 3, sent only once Stripe accepted the refund). */
+    lateEmail: {
+      subject: (event: string) => `Your payment for ${event} was refunded`,
+      body: (event: string, charge: number, rail: 'card' | 'bank_debit') => (rail === 'card'
+        ? `We could not hold your spots for ${event}, so we have refunded your payment of ${money(charge)} in full, back to the card you paid with. Your card company decides when it shows. No sign-up was made.`
+        : `We could not hold your spots for ${event}, so we have refunded your payment of ${money(charge)} in full, back to the bank account you paid from. It takes about 3 business days to appear. No sign-up was made.`),
+      because: 'you paid for spots at this event',
+      /** Stripe refused the refund (or it failed later): the payer is told to write to the club (/legal MUST 5). (not drawn) */
+      failedSubject: (event: string) => `About your payment for ${event}`,
+      failedBody: (event: string, charge: number, club: string) =>
+        `We could not hold your spots for ${event}, so no sign-up was made, and we couldn’t refund your payment of ${money(charge)} automatically. ${club} will refund it to you.`,
+    },
+    /** The owners' notice (/legal 4): no payer's name or email. The fee sentence only when our fee was returned. */
+    lateNotice: {
+      title: (event: string) => `A late payment for ${event} was refunded`,
+      body: (charge: number, n: number, club: string, rail: 'card' | 'bank_debit', feeBack: boolean) =>
+        `A payment of ${money(charge)} for ${spots(n)} arrived after the spots were released, so we refunded it in full to the ${rail === 'card' ? 'card' : 'bank account'} it came from. No sign-up was made. Stripe’s own fee on the payment is not returned and comes out of ${club}’s balance.${feeBack ? ' FieldLogicHQ’s fee was returned.' : ''} Nothing for you to do.`,
+      failedTitle: (event: string) => `Refund a late payment for ${event}`, // (not drawn) /legal MUST 5
+      failedBody: (charge: number, n: number, reason: string) =>
+        `A payment of ${money(charge)} for ${spots(n)} arrived after the spots were released. We couldn’t refund it (${reason}). Refund it in full from your Stripe dashboard. No sign-up was made.`, // (not drawn)
+    },
+    /** A card dispute on an event payment, to the person who answers disputes and the owners (not drawn; Session 4 owns the
+     *  sign-up's state after a loss). */
+    dispute: {
+      title: (event: string) => `A card payment for ${event} is disputed`, // (not drawn) its rows are the shared DISPUTE_WORDS.item's
+      lostTitle: (event: string) => `A disputed payment for ${event} was lost`, // (not drawn)
+      lost: (amount: string, receipt: string) => ({ body: `The bank took back ${amount} (receipt ${receipt}). The book lines are reversed. The sign-up is still on Who’s coming: decide whether it stays.` }), // (not drawn)
+    },
+    /** The event's box when only families still paying fill it (/legal MUST 7, SHOULD 4). */
+    fullForNow: 'Full for now. A spot opens if a family doesn’t finish paying.',
+    /** A connected club that hasn't agreed (/legal item 7): the public page. */
+    notOpenYet: 'Sign-ups for this event aren’t open yet.',
   },
   /** The Mark received window: house league's shipped window, with the event's words (not drawn beyond its title). */
   receive: {

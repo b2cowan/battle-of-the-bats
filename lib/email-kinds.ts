@@ -172,6 +172,14 @@ export const EMAIL_KINDS = {
   // the one email when unpaid spots are released.
   club_event_spots_held:                { klass: 'family', label: 'Club event spots held' },
   club_event_spots_released:            { klass: 'family', label: 'Club event spots released' },
+  // Board Ready Stage 5 Part 4 Session 3 (ruling 27; owner ruling 2026-12-01): paid at the press, by card or bank debit — the
+  // family's copy (paid, or clearing), the one line when a debit clears, a debit that didn't go through, and a late payment
+  // FieldLogicHQ refunded in full.
+  club_event_signed_up_paid:            { klass: 'family', label: 'Club event signed up and paid' },
+  club_event_signed_up_clearing:        { klass: 'family', label: 'Club event signed up, payment clearing' },
+  club_event_payment_cleared:           { klass: 'family', label: 'Club event payment cleared' },
+  club_event_bank_payment_failed:       { klass: 'family', label: 'Club event bank payment didn’t go through' },
+  club_event_late_payment_refunded:     { klass: 'family', label: 'Club event late payment refunded' },
   league_waitlist_promoted:             { klass: 'family', label: 'Waitlist spot opened' },
   league_registration_approved:         { klass: 'family', label: 'League registration accepted' },
   league_registration_waitlisted:       { klass: 'family', label: 'League waitlist' },

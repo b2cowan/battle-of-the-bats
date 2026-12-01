@@ -42,7 +42,9 @@ import { readRefundWords } from './refund-words-server';
 import type { EntitlementOrg } from './module-entitlements';
 import { heldUntilDay, isPriced, taxInside } from './club-event-price';
 import { PAID_WORDS as PW, fixedRefundLine } from './club-event-paid-words';
-import { markReleaseEmailed, readClubMailingAddress, releaseRunOutHolds, paidPlaceArgs, readBoxPricing, readPublicPaidTerms, readSignupMoney, type PublicPaidTerms, type SignupMoney } from './club-event-money-server';
+import { markReleaseEmailed, readClubMailingAddress, releaseRunOutHolds, paidPlaceArgs, readBoxPricing, readPayingNow, readPublicPaidTerms, readSignupMoney, type PublicPaidTerms, type SignupMoney } from './club-event-money-server';
+import { eventCharge, type EventCharge, type PayRail } from './club-event-card';
+import { openEventPage, readEventCardClub } from './club-event-card-server';
 import { randomBytes } from 'crypto';
 import { canonicalAppOrigin } from './app-origin';
 
@@ -70,9 +72,13 @@ export async function readSignupBox(event: ClubEvent, orgId: string, now = new D
   if (!event.signup.on) return signupBox(event, 0, now, await anySignup(event.id));
   // Once closed, the count and the price change nothing: the club home asks this for every event on Open now.
   if (now >= signupClosesAt(event)) return signupBox(event, 0, now);
-  const pricing = await readBoxPricing(orgId, event);
+  const priced = isPriced(event.paid) && paidEventsOpen();
+  const pricing = await readBoxPricing(orgId, event, priced ? await readEventCardClub(orgId) : { kind: 'records' });
   if (event.signup.spots == null) return signupBox(event, 0, now, false, pricing);
-  return signupBox(event, await readPeopleComing(event.id), now, undefined, pricing);
+  const box = signupBox(event, await readPeopleComing(event.id), now, undefined, pricing);
+  // Session 3 (/legal MUST 7): full only while families are on the card page reads "Full for now", never "Sold out".
+  if (box.kind === 'full' && priced && (await readPayingNow(orgId, event.id)).people > 0) return { ...box, forNow: true };
+  return box;
 }
 
 /** The club's questions as the family meets them (no counts, no draft-board mark), or none before the form exists. */
@@ -88,7 +94,9 @@ const newReference = (): string => randomBytes(4).toString('hex').toUpperCase();
  *  `expectTotal`: "Hold my spots" says the total the family read, so a price changed meanwhile is shown again, never charged. */
 export type PlaceBody = { people?: unknown; contact?: unknown; answers?: unknown; stamp?: unknown; check?: unknown; expectTotal?: unknown; expectTax?: unknown;
   /** The refund words the check step showed (refund wording per source): different now = shown again, never held. */
-  refundWords?: unknown };
+  refundWords?: unknown;
+  /** Session 3: the button pressed at a club that takes cards ("card" | "bank_debit"), and the cents it said. */
+  rail?: unknown; expectCharge?: unknown };
 
 /** The check step (Part 4 drawing tab 3), worked on the server from the event as it is now. */
 export type CheckView = {
@@ -101,6 +109,8 @@ export type CheckView = {
   free: boolean;
   heldUntilDay: string;
   policy: string;
+  /** Session 3: a club that takes cards — one button per way to pay, each with its own figures (ruling 3). Null: Hold my spots. */
+  pay: null | { card: EventCharge; bank: EventCharge | null };
 };
 
 /** After "Hold my spots" (drawing tab 3's last screen). */
@@ -142,6 +152,8 @@ function checkEventAnswers(questions: readonly SignupQuestion[], people: readonl
 export type PlaceResult =
   | { ok: true; ref: string; firstNames: string[]; email: string; token: string | null; emailSent: boolean; held: HeldView | null }
   | { ok: 'check'; check: CheckView }
+  /** Session 3: the spots are held and Stripe's page is open — the browser goes there. */
+  | { ok: 'pay'; url: string }
   | { ok: false; status: number; error: string; errors?: SignupDraftErrors & { answers?: Record<string, string> }; spotsLeft?: number; form?: Pick<SignupFormView, 'questions' | 'stamp'>; check?: CheckView;
     /** The refund words changed since the family read them (with `check`, which carries the new ones). */
     refundChanged?: boolean };
@@ -153,7 +165,9 @@ export type PlaceResult =
  */
 export async function placeEventSignup(org: Org & EntitlementOrg, event: ClubEvent, eventSlug: string, body: PlaceBody,
   /** The per-recipient limit, asked once everything is proved: a refused press never spends one of the address's tries. */
-  limit: (email: string) => Response | null): Promise<PlaceResult | { ok: 'limited'; response: Response }> {
+  limit: (email: string) => Response | null,
+  /** Session 3: where Stripe sends the family back (the browser's own trusted origin), for a club that takes cards. */
+  origin: string | null = null): Promise<PlaceResult | { ok: 'limited'; response: Response }> {
   const people = checkSignupPeople(body.people, body.contact);
   const form = await readEventSignupForm(event.id);
   if (typeof body.stamp === 'string' && body.stamp !== form.stamp) return { ok: false, status: 409, error: 'form_changed', form: { questions: form.questions, stamp: form.stamp } };
@@ -165,15 +179,24 @@ export async function placeEventSignup(org: Org & EntitlementOrg, event: ClubEve
   // Part 4: a priced event takes a sign-up only while paid events are open and it is ready (its terms read now); otherwise it
   // is closed — it never falls back to free (the database refuses the same, ES001 / ES013).
   const priced = isPriced(event.paid);
-  const terms = priced && paidEventsOpen() ? await readPublicPaidTerms(org.id, event) : null;
-  if (priced && !terms) return { ok: false, status: 409, error: SW.form.nowClosed };
+  // Session 3 (ruling 3): a club whose payouts are connected takes the money at the press; one that can't now is closed.
+  const way = priced && paidEventsOpen() ? await readEventCardClub(org.id) : null;
+  const terms = way ? await readPublicPaidTerms(org.id, event, way) : null;
+  if (priced && !terms) return { ok: false, status: 409, error: way?.kind === 'card' ? PW.online.notOpenYet : SW.form.nowClosed };
   // The refund words are the events' own where the club has them, else the club policy (lib/refund-words.ts).
   const check = terms ? checkView(terms, await eventWords(org, terms), people.people, people.contact) : null;
   if (check && body.check === true) return { ok: 'check', check };
+  // The button pressed: a card club offers only paying (one of its buttons); any other offers only Hold my spots.
+  const rail: PayRail | null = body.rail === 'card' || body.rail === 'bank_debit' ? body.rail : null;
+  const charge = check?.pay && rail ? (rail === 'card' ? check.pay.card : check.pay.bank) : null;
+  if (check && !check.free && (check.pay ? !charge : rail !== null)) {
+    return { ok: false, status: 409, error: 'price_changed', check };
+  }
   // The total AND the tax the family read (/accounting: a Taxable-to-Exempt change leaves the total and moves the tax), and
-  // the refund words it read (/legal M2; a $0.00 sign-up shows none).
+  // the refund words it read (/legal M2; a $0.00 sign-up shows none); at a card club, the button's own charge too.
   if (check) {
-    const priceMoved = body.expectTotal !== check.totalCents || body.expectTax !== check.taxCents;
+    const priceMoved = body.expectTotal !== check.totalCents || body.expectTax !== check.taxCents
+      || (!!charge && body.expectCharge !== charge.chargeCents);
     const wordsMoved = !check.free && body.refundWords !== check.policy;
     if (priceMoved || wordsMoved) {
       // "The club changed its refund policy" is said only to a family that was shown words (not one coming from a free step).
@@ -196,6 +219,8 @@ export async function placeEventSignup(org: Org & EntitlementOrg, event: ClubEve
     ...(await paidPlaceArgs(org.id)), expectTotal: check.totalCents, expectTax: check.taxCents,
     useEventWords: refundSourceShows(org, 'event'), fixedLine: fixedRefundLine(org.name),
     ...(check.free ? {} : { expectPolicy: check.policy }),
+    // Session 3 (mig 581): the charge and the fee's tax are worked again inside the lock and frozen on the record.
+    ...(charge && !check.free ? { rail: charge.rail, feePayer: charge.feePayer, feeCents: charge.feeCents, expectCharge: charge.chargeCents } : {}),
   } : null;
   const { data, error } = await supabaseAdmin.rpc('club_event_signup_place', paid ? { ...args, p_paid: paid } : args);
   if (error) {
@@ -203,7 +228,7 @@ export async function placeEventSignup(org: Org & EntitlementOrg, event: ClubEve
     // The price, the tax or the refund words changed between this read and the lock: the family sees them as they are now,
     // never holds at them unread.
     if (error.code === 'ES014' || error.code === 'ES015') {
-      const fresh = await readPublicPaidTerms(org.id, (await readClubEvent(org.id, event.id)) ?? event);
+      const fresh = await readPublicPaidTerms(org.id, (await readClubEvent(org.id, event.id)) ?? event, way ?? { kind: 'records' });
       if (!fresh) return { ok: false, status: 409, error: SW.form.nowClosed };
       const now = checkView(fresh, await eventWords(org, fresh), people.people, people.contact);
       const wordsMoved = !!check && !check.free && !now.free && now.policy !== check.policy;
@@ -221,6 +246,17 @@ export async function placeEventSignup(org: Org & EntitlementOrg, event: ClubEve
   }
   const signupId = data as string;
   const token = eventSignupToken(signupId, 0);
+  // Session 3: the spots are held (35 minutes); the page opens now. Nothing is emailed until Stripe says it is paid (card) or
+  // the debit has started (bank): a family that never finishes gets nothing (/legal 1d). Any failure makes no sign-up.
+  if (charge && !check?.free) {
+    if (!token || !origin) {
+      const { data: rec } = await supabaseAdmin.from('club_event_payments').select('id').eq('signup_id', signupId).maybeSingle();
+      if (rec) await supabaseAdmin.rpc('club_event_online_unpaid', { p_org: org.id, p_payment: rec.id as string });
+      return { ok: false, status: 503, error: PW.online.check.couldntOpen };
+    }
+    const page = await openEventPage({ org, eventSlug, signupId, token, origin });
+    return page.ok ? { ok: 'pay', url: page.url } : { ok: false, status: 503, error: page.error };
+  }
   // A sign-up that holds spots has a money record (mig 578); one that totals $0.00 is free and has none (ruling 6).
   const money = terms ? (await readSignupMoney(org.id, [signupId])).get(signupId) ?? null : null;
   let emailSent = false;
@@ -245,10 +281,17 @@ const eventWords = async (org: Org & EntitlementOrg, terms: PublicPaidTerms): Pr
 function checkView(terms: PublicPaidTerms, policy: string, people: readonly { firstName: string; child: boolean }[], contact: { name: string; email: string }): CheckView {
   const rows = people.map(p => ({ firstName: p.firstName, child: p.child, cents: p.child ? terms.price.child : terms.price.adult }));
   const total = rows.reduce((n, r) => n + r.cents, 0);
+  const tax = terms.tax ? taxInside(total, terms.tax.bp) : 0;
+  const bp = terms.tax?.bp ?? null;
+  // Session 3 (ruling 3): each way to pay with its own total; the fee's tax inside a family-paid fee (/accounting Q1).
+  const pay = terms.pay && total > 0 ? {
+    card: eventCharge(total, tax, bp, terms.pay.feePayer, 'card'),
+    bank: terms.pay.bank ? eventCharge(total, tax, bp, terms.pay.feePayer, 'bank_debit') : null,
+  } : null;
   return {
     people: rows, contact, totalCents: total,
-    taxCents: terms.tax ? taxInside(total, terms.tax.bp) : 0, taxName: terms.tax?.name ?? null,
-    free: total === 0, heldUntilDay: terms.heldUntilDay, policy,
+    taxCents: tax, taxName: terms.tax?.name ?? null,
+    free: total === 0, heldUntilDay: terms.heldUntilDay, policy, pay,
   };
 }
 
@@ -346,7 +389,7 @@ export type MySignup = {
   people: MySignupPerson[];
   /** Part 4: a paid sign-up's money as the family reads it (its own record; no staff names), or null for a free one. A hold
    *  past its time reads released at once (ruling 7). */
-  money: Pick<SignupMoney, 'state' | 'totalCents' | 'taxCents' | 'taxName' | 'heldUntil' | 'paidOn' | 'howToPay' | 'sellerName'> | null;
+  money: Pick<SignupMoney, 'state' | 'totalCents' | 'taxCents' | 'taxName' | 'heldUntil' | 'paidOn' | 'howToPay' | 'sellerName' | 'rail' | 'chargeCents' | 'startedAt' | 'reversedAt' | 'releasedAt'> | null;
   /** The answers, keyed as the form keys them (`answerKey`). A health answer's words never reach this page, which needs no
    *  sign-in (/legal, as house league): it is only `hidden` ("Answered"), kept unless the family replaces or clears it. */
   answers: Record<string, { hidden?: true; text?: string; choiceIds?: string[]; bool?: boolean; date?: string }>;
@@ -424,6 +467,8 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
       money: m ? {
         state: m.state, totalCents: m.totalCents, taxCents: m.taxCents, taxName: m.taxName, heldUntil: m.heldUntil, paidOn: m.paidOn,
         howToPay: m.howToPay, sellerName: m.sellerName,
+        // Session 3: paid at the press — how, what was charged, when it started; never a card's last four (a bearer link).
+        rail: m.rail, chargeCents: m.chargeCents, startedAt: m.startedAt, reversedAt: m.reversedAt, releasedAt: m.releasedAt,
       } : null,
       // First names only, ever (ruling 5, /legal): the last name never leaves the server on the family's page.
       people: people.map(p => ({ position: p.position, firstName: p.first_name, child: p.is_child, coming: p.coming })),
@@ -557,7 +602,7 @@ export type WhosComing = {
   /** The clean-up's record once it ran (ruling 6: the club keeps the count). */
   removed: { count: number; on: string } | null;
   /** Part 4 (drawing tab 4): the figures' Paid and Held, unpaid, in cents, over the sign-ups coming; null with no priced one. */
-  money: { paidCents: number; heldCents: number } | null;
+  money: { paidCents: number; heldCents: number; /** Session 3: sign-ups on the card or bank page now (ask 3). */ payingNow: number } | null;
   health: { asked: boolean; readable: boolean };
 };
 
@@ -625,12 +670,20 @@ export async function readWhosComing(event: ClubEvent, healthReadable: boolean, 
     fetchAll<PersonRow>((a, b) => supabaseAdmin.from('club_event_signup_people')
       .select(PERSON_COLUMNS).eq('event_id', event.id).order('signup_id').order('position').range(a, b)),
   ]);
-  const kept = rows.filter((r): r is ClubSignupRow & { state: 'coming' | 'not_coming' | 'released' } => r.state !== 'taken_off' && !!r.contact_email);
+  const named = rows.filter((r): r is ClubSignupRow & { state: 'coming' | 'not_coming' | 'released' } => r.state !== 'taken_off' && !!r.contact_email);
   // Part 4: the money on these sign-ups, only while paid events are open (closed, none can have been taken here).
-  const moneyOf = paidEventsOpen() ? await readSignupMoney(orgId, kept.map(r => r.id), true) : new Map<string, SignupMoney>();
+  const moneyOf = paidEventsOpen() ? await readSignupMoney(orgId, named.map(r => r.id), true) : new Map<string, SignupMoney>();
+  // Session 3 (owner ruling 2026-12-01 ask 3): a family still on the card or bank page is counted in Spots left and said as one
+  // quiet line, never listed — it joins the list once paid (or clearing), and is gone if it leaves.
+  const payingNow = (r: (typeof named)[number]) => { const m = moneyOf.get(r.id); return !!m?.rail && m.state === 'held'; };
+  const kept = named.filter(r => !payingNow(r));
   const stateOf = (r: (typeof kept)[number]): ClubSignup['state'] => (r.state === 'coming' && moneyOf.get(r.id)?.state === 'released' ? 'released' : r.state);
   const isComing = (r: (typeof kept)[number]) => stateOf(r) === 'coming';
-  const sum = (s: 'paid' | 'held') => kept.filter(isComing).reduce((n, r) => n + (moneyOf.get(r.id)?.state === s ? moneyOf.get(r.id)!.totalCents : 0), 0);
+  // Held, unpaid also counts a bank debit still clearing: the club hasn't received it yet.
+  const sum = (s: 'paid' | 'held') => kept.filter(isComing).reduce((n, r) => {
+    const m = moneyOf.get(r.id);
+    return n + (m && (m.state === s || (s === 'held' && m.state === 'clearing')) ? m.totalCents : 0);
+  }, 0);
   const peopleOf = new Map<string, ClubSignupPerson[]>();
   for (const p of people) {
     const mine = peopleOf.get(p.signup_id) ?? [];
@@ -649,7 +702,7 @@ export async function readWhosComing(event: ClubEvent, healthReadable: boolean, 
       answers: answers.get(r.id) ?? {},
     })),
     removed: event.signup.removedAt ? { count: event.signup.removedCount ?? 0, on: event.signup.removedAt } : null,
-    money: moneyOf.size ? { paidCents: sum('paid'), heldCents: sum('held') } : null,
+    money: moneyOf.size ? { paidCents: sum('paid'), heldCents: sum('held'), payingNow: named.filter(r => payingNow(r) && r.state === 'coming').length } : null,
     health: { asked: form.questions.some(q => q.health), readable: healthReadable },
   };
 }
@@ -700,6 +753,10 @@ export async function sendLinkAgain(org: Org, event: ClubEvent, signupId: string
   if (!slug || !token) return { ok: false, status: 503, error: CW.notSent };
   // A sign-up with spots held gets its own copy again (/legal SHOULD 4), never the free "You're signed up".
   const money = (await readSignupMoney(org.id, [row.id])).get(row.id) ?? null;
+  // Session 3 (/review 2026-12-01 finding 10): a family still on the card page has no copy to send again (it gets its own once
+  // Stripe answers); one paid or clearing online is sent its copy again through the card door, never the held email.
+  if (money?.rail && money.state === 'held') return { ok: false, status: 409, error: CW.notSent };
+  if (money?.rail && (money.state === 'paid' || money.state === 'clearing')) return { ok: false, status: 409, error: CW.notSent };
   const to = { to: row.contact_email, ref: row.ref, token, eventSlug: slug };
   const sent = await (money?.state === 'held' ? sendHeldEmail(org, event, money, to) : sendSignupConfirmation(org, event, to)).catch(() => false);
   return sent ? { ok: true } : { ok: false, status: 503, error: CW.notSent };
@@ -721,11 +778,15 @@ export type NoticeResult = { sent: number; failed: number };
  */
 export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancelled' | 'back_on', today = tournamentToday()): Promise<NoticeResult> {
   if (!eventStillEmails(event, today)) return { sent: 0, failed: 0 };
-  const rows = (await readEventSignupRows(event.id)).filter(r => r.state === 'coming' && r.contact_email);
-  if (!rows.length) return { sent: 0, failed: 0 };
+  const coming = (await readEventSignupRows(event.id)).filter(r => r.state === 'coming' && r.contact_email);
+  if (!coming.length) return { sent: 0, failed: 0 };
   // Part 4 (/legal 2026-11-30 MUST-FIX 1): a sign-up with spots held, unpaid, is never told "There's nothing you need to do" —
   // its cancel notice says nothing is owed and to reply if it already paid. (A paid one can't be cancelled until Session 4.)
-  const moneyOf = kind === 'cancelled' ? await readSignupMoney(org.id, rows.map(r => r.id)) : new Map<string, SignupMoney>();
+  const moneyOf = await readSignupMoney(org.id, coming.map(r => r.id));
+  // Session 3 (/review finding 9, /legal 1d): a family still on the card page made no sign-up and is never emailed; if it pays
+  // after the cancel, its payment is refunded in full as late.
+  const rows = coming.filter(r => { const m = moneyOf.get(r.id); return !(m?.rail && m.state === 'held'); });
+  if (!rows.length) return { sent: 0, failed: 0 };
   const [slug, face] = await Promise.all([eventAddress(org.id, event.id), readClubEmailOrg(org.id).then(systemMailFace)]);
   const N = SW.notice[kind];
   // Once "Can't come anymore" has gone, the put-back notice offers only a look.
@@ -734,7 +795,7 @@ export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancel
   const subject = N.subject(event.name);
   const messages = rows.flatMap(r => {
     const token = slug ? eventSignupToken(r.id, r.link_version) : null;
-    const held = moneyOf.has(r.id) && moneyOf.get(r.id)!.state !== 'paid';
+    const held = kind === 'cancelled' && moneyOf.has(r.id) && moneyOf.get(r.id)!.state !== 'paid';
     const mine = held ? { ...words, body: PW.cancelHeld(org.name, event.name, emailWhen(event)) } : words;
     return token && slug
       ? [{ to: r.contact_email!, subject, html: signupMailHtml(org, face, { ref: r.ref, token, eventSlug: slug }, mine) }]

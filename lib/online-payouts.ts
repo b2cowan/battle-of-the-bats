@@ -103,7 +103,7 @@ function sourceOf(bt: Stripe.BalanceTransaction): { sourceId: string | null; sou
 }
 
 type PaymentRowForEntries = {
-  id: string; flow: 'tournament_team' | 'league_signup' | 'sponsorship'; rail: 'card' | 'bank_debit'; status: string; processing_cost_entry_id: string | null;
+  id: string; flow: 'tournament_team' | 'league_signup' | 'sponsorship' | 'event'; rail: 'card' | 'bank_debit'; status: string; processing_cost_entry_id: string | null;
   // Stripe-owned pricing Stage 3 (mig 501).
   stripe_extra_entry_id: string | null; dispute_fee_entry_id: string | null; reversal_fee_entry_id: string | null;
 };
@@ -175,6 +175,18 @@ async function entryIndex(orgId: string, payments: readonly PaymentRowForEntries
   for (const r of sponsorRows) {
     for (const id of [r.income_entry_id, r.tax_entry_id, r.fee_income_entry_id]) push(pay, r.online_payment_id, id);
   }
+  // Part 4 Session 3 (mig 581): a club event's payment keeps its lines on its record (the tickets, a passed-on fee, the tax),
+  // and our own late-payment refund its one cost line — read here, never through the team or league tables.
+  const eventIds = payments.filter(p => p.flow === 'event').map(p => p.id);
+  const [eventRows, eventRefundRows] = await Promise.all([
+    fetchAllIn<{ online_payment_id: string; tickets_entry_id: string | null; fee_entry_id: string | null; tax_entry_id: string | null }>(eventIds, (c, a, b) =>
+      supabaseAdmin.from('club_event_payments').select('online_payment_id, tickets_entry_id, fee_entry_id, tax_entry_id')
+        .eq('org_id', orgId).in('online_payment_id', c).order('id').range(a, b)),
+    fetchAllIn<{ stripe_refund_id: string; cost_entry_id: string | null }>(refundIds, (c, a, b) =>
+      supabaseAdmin.from('club_event_refunds').select('stripe_refund_id, cost_entry_id')
+        .eq('org_id', orgId).in('stripe_refund_id', c).order('stripe_refund_id').range(a, b)),
+  ]);
+  for (const r of eventRows) for (const id of [r.tickets_entry_id, r.fee_entry_id, r.tax_entry_id]) push(pay, r.online_payment_id, id);
   // The card-fee cost line is the payment's `processing_cost_entry_id` (mig 530), pushed once just below.
   for (const p of payments) { push(pay, p.id, p.processing_cost_entry_id); push(pay, p.id, p.stripe_extra_entry_id); }
   // Stage 3: a dispute's fee and a family-paid fee taken back with the payment leave with the dispute's withdrawal.
@@ -189,6 +201,7 @@ async function entryIndex(orgId: string, payments: readonly PaymentRowForEntries
   const refunds: Record<string, string[]> = {};
   for (const r of refundRows) { push(refunds, r.stripe_refund_id, r.refund_entry_id); push(refunds, r.stripe_refund_id, r.processing_cost_entry_id); }
   for (const r of sponsorRefundRows) { push(refunds, r.stripe_refund_id, r.income_entry_id); push(refunds, r.stripe_refund_id, r.tax_entry_id); push(refunds, r.stripe_refund_id, r.fee_refund_entry_id); }
+  for (const r of eventRefundRows) push(refunds, r.stripe_refund_id, r.cost_entry_id);
   const reversals: Record<string, string[]> = {};
   for (const e of teamReturned) push(reversals, e.source_entity_id, e.id);
   for (const e of leagueReturned) { const op = regOf.get(e.source_entity_id); if (op) push(reversals, op, e.id); }
@@ -234,7 +247,7 @@ async function ourIndex(orgId: string, bts: readonly BtIn[], withEntries = false
   const byIdWanted = [...new Set([...Object.values(refundMap), ...Object.values(disputeMap)])];
   const cols = 'id, flow, rail, scope, receipt_no, stripe_charge_id, stripe_payment_intent_id, stripe_dispute_id, tournament_id, team_id, sponsor_deal_id, description, status, processing_cost_entry_id, stripe_extra_entry_id, dispute_fee_entry_id, reversal_fee_entry_id';
   type Row = {
-    id: string; flow: 'tournament_team' | 'league_signup' | 'sponsorship'; rail: 'card' | 'bank_debit'; scope: 'deposit' | 'balance' | 'full' | null;
+    id: string; flow: 'tournament_team' | 'league_signup' | 'sponsorship' | 'event'; rail: 'card' | 'bank_debit'; scope: 'deposit' | 'balance' | 'full' | null;
     receipt_no: number | null; stripe_charge_id: string | null; stripe_payment_intent_id: string | null; stripe_dispute_id: string | null;
     tournament_id: string | null; team_id: string | null; sponsor_deal_id: string | null; description: string; status: string; processing_cost_entry_id: string | null;
     stripe_extra_entry_id: string | null; dispute_fee_entry_id: string | null; reversal_fee_entry_id: string | null;
@@ -281,6 +294,10 @@ async function ourIndex(orgId: string, bts: readonly BtIn[], withEntries = false
     } else if (r.flow === 'sponsorship') {
       who = (r.sponsor_deal_id && dealName.get(r.sponsor_deal_id)) || r.description;
       what = PAYOUT_LINE_WORDS.sponsorship;
+    } else if (r.flow === 'event') {
+      // Part 4 Session 3: the payment's own line is the event and its counts, never a person (/legal must-have 5).
+      who = r.description;
+      what = PAYOUT_LINE_WORDS.event;
     } else {
       const kids = itemRows.filter(i => i.online_payment_id === r.id).map(i => (i.registration_id && regName.get(i.registration_id)) || null)
         .filter((k): k is { first: string; last: string } => !!k && !!(k.first || k.last));

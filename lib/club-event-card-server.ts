@@ -1,0 +1,514 @@
+import 'server-only';
+/**
+ * A PAID CLUB EVENT PAID AT THE PRESS — the server's door (Board Ready Stage 5 Part 4 Session 3; Session 1 rulings 1, 3, 7, 11
+ * and 13; owner rulings 2026-12-01; mig 581). It decides whether a club takes cards for its events, opens the one Stripe page a
+ * sign-up pays on, and sends what the family and the owners are told once Stripe has answered. The landing itself lives in
+ * lib/online-payment-landing.ts (`landEvent`), which calls the email and refund steps here; nothing here imports it.
+ *
+ *   · ruling 3 — a club whose payouts are connected offers ONLY paying at sign-up; one that isn't offers only Hold my spots.
+ *     A connected club whose card payments are paused, or that hasn't agreed to terms naming event tickets (ruling 11), takes
+ *     no paid sign-up at all — never Hold my spots instead (/legal item 7).
+ *   · /legal must-have 4 — the spots are held BEFORE the page opens (the database's place, 36 minutes); the page closes at 32.
+ *   · /legal must-have 5 — Stripe gets the event and the counts, ids in the metadata, the contact's email for its own page
+ *     (/legal item 6: the shipped flows' rule), never an attendee's name, a meal or an allergy.
+ *   · ruling 7 / 13 — a payment that arrives after its spots are gone is refunded in full by FieldLogicHQ, our application fee
+ *     returned, the payer and the owners told only once Stripe has accepted the refund (/legal MUST 5).
+ */
+import { randomUUID } from 'crypto';
+import { cache } from 'react';
+import type Stripe from 'stripe';
+import { supabaseAdmin } from './supabase-admin';
+import { hasPlanFeature } from './plan-features';
+import type { OrgPlan } from './types';
+import { onlinePaymentsOn } from './online-payments-switch';
+import { factsFromRow, takesBankDebit, takesPayments, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountRow } from './online-payment-account';
+import { canOpen, toDollars, type OnlineFeePayer } from './online-payment-fee';
+import { createCheckout, expireCheckout, listRefunds, refundToCard, retrieveChargeWithFee } from './stripe-connect';
+import { stripeFeeCents } from './online-payment-stripe-fees';
+import { eventCharge, eventTermsAgreed, stripeLine, type PayRail } from './club-event-card';
+import { eventSignupPath, eventSignupToken } from './club-event-signup-link';
+import { PAID_WORDS as PW, fixedRefundLine } from './club-event-paid-words';
+import { readClubMailingAddress } from './club-event-money-server';
+import { readClubEvent } from './club-events-server';
+import { eventDayLine, type ClubEvent } from './club-events';
+import { escapeHtml } from './email';
+import { sendTransactionalEmail } from './platform-email-templates';
+import { readClubEmailOrg, systemMailFace } from './club-email-context';
+import { warmEmailButton, warmEmailDocument, warmEmailHeading, warmEmailParagraph, warmEmailSmall } from './email-envelope-warm';
+import { accountNoticeFootnoteHtml } from './family-mail-footer';
+import { formatGstNumber } from './club-sponsorships';
+import { canonicalAppOrigin } from './app-origin';
+import { formatShortWeekdayDate, orgDayKey, tournamentToday } from './timezone';
+import { endSentence, formatTime } from './utils';
+import { notify } from './notify';
+import { cardLabel } from './online-payment-words';
+import { getClubSiteContent } from './club-page-meta';
+
+const OW = PW.online;
+
+// ─── Does this club take cards for its events? ──────────────────────────────────────────────────────────────────────
+
+export type EventCardClub =
+  /** Not connected: the family holds its spots and pays the club directly (Session 2). */
+  | { kind: 'records' }
+  | { kind: 'card'; ready: true; stripeAccountId: string; livemode: boolean; feePayer: OnlineFeePayer; bank: boolean }
+  /** Connected, but no paid sign-up can open: card payments paused, or the terms naming event tickets not agreed. */
+  | { kind: 'card'; ready: false; why: 'paused' | 'terms'; feePayer: OnlineFeePayer; bank: boolean };
+
+/** Read once per request (the club home asks every priced event's box). The plan is read here, so every caller passes the id. */
+export const readEventCardClub = cache(async (orgId: string): Promise<EventCardClub> => {
+  if (!onlinePaymentsOn()) return { kind: 'records' };
+  const [{ data: org, error: orgError }, { data, error }] = await Promise.all([
+    supabaseAdmin.from('organizations').select('plan_id').eq('id', orgId).maybeSingle(),
+    supabaseAdmin.from('org_payment_accounts').select(`${PAYOUTS_ACCOUNT_COLUMNS}, terms_version`).eq('org_id', orgId).maybeSingle(),
+  ]);
+  if (orgError) throw orgError;
+  if (error) throw error;
+  if (!org?.plan_id || !hasPlanFeature(org.plan_id as OrgPlan, 'online_payments')) return { kind: 'records' };
+  const row = data as (PayoutsAccountRow & { terms_version: string | null }) | null;
+  if (!row || row.disconnected_at) return { kind: 'records' };
+  const facts = factsFromRow(row)!;
+  const bank = takesBankDebit(facts);
+  if (!takesPayments(facts)) return { kind: 'card', ready: false, why: 'paused', feePayer: facts.feePayer, bank };
+  if (!eventTermsAgreed(row.terms_version)) return { kind: 'card', ready: false, why: 'terms', feePayer: facts.feePayer, bank };
+  return { kind: 'card', ready: true, stripeAccountId: row.stripe_account_id, livemode: !!row.livemode, feePayer: facts.feePayer, bank };
+});
+
+// ─── The record, as this module reads it ────────────────────────────────────────────────────────────────────────────
+
+type OnlineRecord = {
+  id: string; org_id: string; event_id: string | null; signup_id: string | null; ref: string; event_name: string; event_starts_on: string;
+  contact_name: string | null; contact_email: string | null; price_kind: 'one' | 'adult_child'; adult_count: number; child_count: number;
+  adult_cents: number; child_cents: number; total_cents: number; tax_cents: number; tax_name: 'GST' | 'HST' | null; tax_rate_bp: number | null;
+  tax_number: string | null; seller_name: string; refund_policy: string; refund_fixed_line: string | null; state: string;
+  rail: PayRail | null; fee_payer: OnlineFeePayer | null; fee_cents: number; fee_tax_cents: number; paid_on: string | null;
+  online_payment_id: string | null; copy_emailed_at: string | null; cleared_emailed_at: string | null;
+};
+const RECORD_COLUMNS = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_rate_bp, tax_number, seller_name, refund_policy, refund_fixed_line, state, rail, fee_payer, fee_cents, fee_tax_cents, paid_on, online_payment_id, copy_emailed_at, cleared_emailed_at';
+
+async function readRecord(id: string): Promise<OnlineRecord | null> {
+  const { data, error } = await supabaseAdmin.from('club_event_payments').select(RECORD_COLUMNS).eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data as OnlineRecord | null;
+}
+
+const chargeOf = (m: Pick<OnlineRecord, 'total_cents' | 'fee_cents' | 'fee_payer'>) => m.total_cents + (m.fee_payer === 'family' ? m.fee_cents : 0);
+
+// ─── Opening the page ───────────────────────────────────────────────────────────────────────────────────────────────
+
+export type OpenedPage = { ok: true; url: string } | { ok: false; error: string };
+
+/**
+ * The one Stripe page for a sign-up the database just held (club_event_signup_place with its rail). Asked of Stripe first and
+ * recorded after (the shipped order); any failure closes what opened and makes no sign-up (club_event_online_unpaid).
+ */
+export async function openEventPage(p: {
+  org: { id: string; name: string; slug: string }; eventSlug: string; signupId: string; token: string; origin: string;
+}): Promise<OpenedPage> {
+  const { data } = await supabaseAdmin.from('club_event_payments').select(RECORD_COLUMNS).eq('signup_id', p.signupId).maybeSingle();
+  const m = data as OnlineRecord | null;
+  if (!m?.rail || !m.fee_payer) return { ok: false, error: OW.check.couldntOpen };
+  const unpaid = () => supabaseAdmin.rpc('club_event_online_unpaid', { p_org: p.org.id, p_payment: m.id });
+  const club = await readEventCardClub(p.org.id);
+  if (club.kind !== 'card' || !club.ready) { await unpaid(); return { ok: false, error: OW.notOpenYet }; }
+  const c = eventCharge(m.total_cents, m.tax_cents, m.tax_rate_bp, m.fee_payer, m.rail);
+  // The fee the database froze is the one the button showed (both worked by the same rule); a page never opens at another.
+  if (c.feeCents !== m.fee_cents || c.chargeCents !== chargeOf(m) || !canOpen({ feeCents: c.feeCents, totalCents: c.chargeCents, applicationFeeCents: c.applicationFeeCents })) {
+    await unpaid();
+    return { ok: false, error: OW.check.couldntOpen };
+  }
+  const id = randomUUID();
+  const line = stripeLine(m.event_name, m.adult_count, m.child_count, m.price_kind === 'one');
+  const back = `${p.origin}${eventSignupPath(p.org.slug, p.eventSlug, p.token)}`;
+  let session: Stripe.Checkout.Session;
+  try {
+    session = await createCheckout({
+      accountId: club.stripeAccountId,
+      currency: 'cad',
+      rail: m.rail,
+      lines: [
+        { name: line, amountCents: m.total_cents },
+        ...(m.fee_payer === 'family' ? [{ name: 'Processing fee', amountCents: m.fee_cents }] : []),
+      ],
+      applicationFeeCents: c.applicationFeeCents,
+      payerEmail: m.contact_email,
+      successUrl: `${back}?paid={CHECKOUT_SESSION_ID}`,
+      cancelUrl: `${back}?left=1`,
+      description: line,
+      // Ids and the rail only (/accounting Q7, /legal must-have 5).
+      metadata: { online_payment_id: id, club_event_payment_id: m.id, org_id: p.org.id, flow: 'event', rail: m.rail },
+      idempotencyKey: `checkout:${id}`,
+      // 32 minutes: Stripe's floor is 30 (a minute's margin on its clock); the spots are held 36 (the webhook's slack).
+      expiresAt: Math.floor(Date.now() / 1000) + 32 * 60,
+    });
+  } catch {
+    await unpaid();
+    return { ok: false, error: OW.check.couldntOpen };
+  }
+  const { error } = await supabaseAdmin.rpc('club_event_online_open', {
+    p_id: id, p_org: p.org.id, p_payment: m.id, p_stripe_account: club.stripeAccountId, p_description: line,
+    p_payer_email: m.contact_email, p_application_fee: toDollars(c.applicationFeeCents), p_fee_pct: c.pctBps / 100,
+    p_fee_flat: toDollars(c.flatCents), p_livemode: club.livemode, p_session: session.id,
+  });
+  if (error || !session.url) {
+    await expireCheckout(club.stripeAccountId, session.id).catch(() => null);
+    await unpaid();
+    return { ok: false, error: OW.check.couldntOpen };
+  }
+  return { ok: true, url: session.url };
+}
+
+/**
+ * The family pressed Back on Stripe's page (`?left=1`): the page is closed first (one that completed meanwhile is the
+ * landing's to answer), then no sign-up is made. Idempotent; answers whether the spots went back now.
+ */
+export async function leaveEventPage(orgId: string, signupId: string): Promise<boolean> {
+  const { data } = await supabaseAdmin.from('club_event_payments').select('id, state, rail, online_payment_id').eq('org_id', orgId).eq('signup_id', signupId).maybeSingle();
+  if (!data?.rail || data.state !== 'held') return false;
+  if (data.online_payment_id) {
+    const { data: op } = await supabaseAdmin.from('online_payments').select('stripe_account_id, stripe_checkout_session_id, status')
+      .eq('id', data.online_payment_id as string).maybeSingle();
+    if (op?.status === 'open' && op.stripe_checkout_session_id) {
+      try { await expireCheckout(op.stripe_account_id as string, op.stripe_checkout_session_id as string); }
+      catch { return false; } // still open, or paid meanwhile: its own end, or its landing, answers it
+      await supabaseAdmin.from('online_payments').update({ status: 'expired', updated_at: new Date().toISOString() })
+        .eq('id', data.online_payment_id as string).eq('status', 'open');
+    } else if (op && op.status !== 'expired') return false;
+  }
+  const { data: gone, error } = await supabaseAdmin.rpc('club_event_online_unpaid', { p_org: orgId, p_payment: data.id as string });
+  if (error) throw error;
+  return gone === true;
+}
+
+/** Stripe closed the page unpaid (`checkout.session.expired`): no sign-up is made, now rather than at the hold's end. */
+export async function eventPageExpired(onlinePaymentId: string): Promise<void> {
+  const { data } = await supabaseAdmin.from('online_payments').select('org_id, club_event_payment_id').eq('id', onlinePaymentId).maybeSingle();
+  if (!data?.club_event_payment_id) return;
+  await supabaseAdmin.rpc('club_event_online_unpaid', { p_org: data.org_id as string, p_payment: data.club_event_payment_id as string });
+}
+
+// ─── What the family is told ────────────────────────────────────────────────────────────────────────────────────────
+
+type MailOrg = { id: string; name: string; slug: string };
+
+async function orgOf(orgId: string): Promise<MailOrg | null> {
+  const { data } = await supabaseAdmin.from('organizations').select('id, name, slug').eq('id', orgId).maybeSingle();
+  return (data as MailOrg | null) ?? null;
+}
+
+function emailWhen(e: ClubEvent): string {
+  const day = eventDayLine(e);
+  return e.allDay || !e.startTime ? day : `${day} at ${formatTime(e.startTime)}`;
+}
+
+/** The lines as counts (never names), the held email's own words. */
+function countLines(m: OnlineRecord): string[] {
+  const HE = PW.heldEmail;
+  return m.price_kind === 'one'
+    ? [HE.line(m.adult_count + m.child_count, 'person', m.adult_cents)]
+    : [m.adult_count ? HE.line(m.adult_count, 'adult', m.adult_cents) : '', m.child_count ? HE.line(m.child_count, 'child', m.child_cents) : ''].filter(Boolean);
+}
+
+/** The signed Your sign-up link for this record's sign-up, or null when the sign-up is gone. */
+async function signupHref(org: MailOrg, m: OnlineRecord): Promise<string | null> {
+  if (!m.signup_id || !m.event_id) return null;
+  const [{ data }, { data: address }] = await Promise.all([
+    supabaseAdmin.from('club_event_signups').select('link_version').eq('id', m.signup_id).maybeSingle(),
+    supabaseAdmin.from('club_event_addresses').select('slug').eq('org_id', org.id).eq('event_id', m.event_id).maybeSingle(),
+  ]);
+  if (!data || !address?.slug) return null;
+  const token = eventSignupToken(m.signup_id, Number(data.link_version ?? 0));
+  return token ? `${canonicalAppOrigin().replace(/\/$/, '')}${eventSignupPath(org.slug, address.slug as string, token)}` : null;
+}
+
+async function send(key: 'club_event_signed_up_paid' | 'club_event_signed_up_clearing' | 'club_event_payment_cleared' | 'club_event_bank_payment_failed' | 'club_event_late_payment_refunded',
+  org: MailOrg, to: string, subject: string, body: string[], because: string, eventName: string): Promise<boolean> {
+  const face = await readClubEmailOrg(org.id).then(systemMailFace);
+  const html = warmEmailDocument([
+    ...body,
+    accountNoticeFootnoteHtml({ clubName: org.name, reason: because, replyLine: face?.replyLine ?? null }),
+  ].join('\n'), face?.club ?? null);
+  const sent = await sendTransactionalEmail({
+    key, orgId: org.id, to, vars: { eventName }, defaultSubject: subject, defaultHtml: html,
+    family: face ? { face, reason: because } : undefined, builtInOnly: true,
+  });
+  return !!sent && sent.status !== 'provider_error';
+}
+
+/**
+ * THE FAMILY'S COPY, sent once and only when true (/legal MUST 4): "Signed up and paid" once the card payment is recorded paid,
+ * "Signed up, payment clearing" at the bank press. It stands alone (ruling 27): the event, the lines as counts, the fee, the
+ * total and the tax in it, the pay line, who signed up, the refund words with the fixed line, the keep line, the seller.
+ * Claimed first; a send that didn't go releases the claim, so the next landing or replay tries again (/legal SHOULD 2).
+ */
+export async function sendEventCopyOnce(paymentId: string, card?: { brand: string | null; last4: string | null }, bankLast4?: string | null): Promise<boolean> {
+  const m = await readRecord(paymentId);
+  if (!m?.rail || !m.contact_email || m.copy_emailed_at || !(m.state === 'paid' || m.state === 'clearing')) return false;
+  if (m.rail === 'card' && m.state !== 'paid') return false;
+  const { data: claimed } = await supabaseAdmin.from('club_event_payments').update({ copy_emailed_at: new Date().toISOString() })
+    .eq('id', m.id).is('copy_emailed_at', null).select('id');
+  if (!claimed?.length) return false;
+  let sent = false;
+  try {
+    const org = await orgOf(m.org_id);
+    const event = org && m.event_id ? await readClubEvent(org.id, m.event_id) : null;
+    if (org && event) {
+      const address = await readClubMailingAddress(org.id);
+      const href = await signupHref(org, m);
+      const charge = chargeOf(m);
+      const where = [event.location, event.locationAddress].filter(Boolean).join(', ');
+      const E = OW.paidEmail;
+      const clearing = m.state === 'clearing';
+      const today = formatShortWeekdayDate(tournamentToday());
+      const paidDay = formatShortWeekdayDate(m.paid_on ?? tournamentToday());
+      const payLine = clearing
+        ? OW.bankEmail.payLine(charge, bankLast4 ?? null, today)
+        // A debit that settled before its "completed" arrived is paid by bank debit, never "by card" (/legal after-build MUST 3).
+        : m.rail === 'bank_debit' ? E.paidByBank(paidDay, bankLast4 ?? null)
+          : E.paidBy(paidDay, card?.brand || card?.last4 ? cardLabel(card.brand, card.last4) : 'card');
+      sent = await send(clearing ? 'club_event_signed_up_clearing' : 'club_event_signed_up_paid', org, m.contact_email,
+        clearing ? OW.bankEmail.subject(event.name) : E.subject(event.name), [
+          warmEmailHeading(escapeHtml(clearing ? OW.bankEmail.heading : E.heading)),
+          warmEmailParagraph(`<strong>${escapeHtml(PW.heldEmail.keep)}</strong>`),
+          warmEmailParagraph(escapeHtml(endSentence(`${event.name}, ${emailWhen(event)}${where ? `, ${where}` : ''}`))),
+          warmEmailParagraph([
+            ...countLines(m).map(escapeHtml),
+            ...(m.fee_payer === 'family' ? [escapeHtml(E.fee(m.fee_cents))] : []),
+            `<strong>${escapeHtml(E.total(charge, m.tax_cents + m.fee_tax_cents, m.tax_name))}</strong>`,
+            escapeHtml(OW.check.cad),
+          ].join('<br>')),
+          warmEmailParagraph(escapeHtml(payLine) + (m.contact_name ? `<br>${escapeHtml(E.signedUpBy(m.contact_name))}` : '')),
+          warmEmailParagraph(`<strong>${escapeHtml(PW.heldEmail.policy)}</strong> ${escapeHtml(m.refund_policy)} ${escapeHtml(m.refund_fixed_line ?? fixedRefundLine(m.seller_name))}`),
+          ...(href ? [warmEmailButton('Your sign-up', href)] : []),
+          warmEmailSmall(escapeHtml(E.linkNote)),
+          warmEmailSmall(escapeHtml(PW.form.keepLine(m.seller_name))),
+          warmEmailSmall(escapeHtml([PW.heldEmail.foot(m.ref, m.seller_name, address), m.tax_number ? PW.heldEmail.gstNumber(formatGstNumber(m.tax_number)) : ''].filter(Boolean).join(' '))),
+        ], E.because, event.name);
+    }
+  } catch (e) {
+    console.error('[club-event-card] the family’s copy did not send:', e instanceof Error ? e.message : String(e));
+  }
+  if (!sent) await supabaseAdmin.from('club_event_payments').update({ copy_emailed_at: null }).eq('id', m.id);
+  return sent;
+}
+
+/** "Payment cleared: {event}" — the one line when a bank debit lands (owner ruling 2026-12-01 ask 2). Once. */
+export async function sendEventClearedOnce(paymentId: string): Promise<void> {
+  const m = await readRecord(paymentId);
+  if (m?.rail !== 'bank_debit' || m.state !== 'paid' || !m.contact_email || m.cleared_emailed_at) return;
+  const { data: claimed } = await supabaseAdmin.from('club_event_payments').update({ cleared_emailed_at: new Date().toISOString() })
+    .eq('id', m.id).is('cleared_emailed_at', null).select('id');
+  if (!claimed?.length) return;
+  let sent = false;
+  try {
+    const org = await orgOf(m.org_id);
+    if (org) {
+      sent = await send('club_event_payment_cleared', org, m.contact_email, OW.bankEmail.clearedSubject(m.event_name), [
+        warmEmailParagraph(escapeHtml(OW.bankEmail.cleared(chargeOf(m), org.name, m.event_name, formatShortWeekdayDate(m.paid_on ?? tournamentToday())))),
+      ], OW.paidEmail.because, m.event_name);
+    }
+  } catch (e) {
+    console.error('[club-event-card] the cleared email did not send:', e instanceof Error ? e.message : String(e));
+  }
+  if (!sent) await supabaseAdmin.from('club_event_payments').update({ cleared_emailed_at: null }).eq('id', m.id);
+}
+
+/** A bank debit that didn't go through (/legal 3, MUST 1): exactly one email, never "Pay now", "receipt" or "owes again". The
+ *  database stamped the record's release email as sent (its own goes instead), so this is the one. */
+export async function sendEventDebitFailed(onlinePaymentId: string): Promise<void> {
+  try {
+    const { data: op } = await supabaseAdmin.from('online_payments').select('club_event_payment_id, returned_at, return_reason, total_amount')
+      .eq('id', onlinePaymentId).maybeSingle();
+    const m = op?.club_event_payment_id ? await readRecord(op.club_event_payment_id as string) : null;
+    if (!m?.contact_email) return;
+    const org = await orgOf(m.org_id);
+    if (!org) return;
+    const contact = (await getClubSiteContent(org.id).catch(() => null))?.contactEmail ?? null;
+    const reason = (op?.return_reason as string | null) ?? null;
+    const F = OW.failedEmail;
+    await send('club_event_bank_payment_failed', org, m.contact_email, F.subject(m.event_name), [
+      warmEmailParagraph(escapeHtml(F.body(Math.round(Number(op?.total_amount ?? 0) * 100), m.event_name,
+        formatShortWeekdayDate(orgDayKey((op?.returned_at as string | null) ?? new Date().toISOString())), reasonWords(reason), org.name))),
+      warmEmailParagraph(escapeHtml(F.questions(contact))),
+    ], F.because, m.event_name);
+  } catch (e) {
+    console.error('[club-event-card] the debit-failed email did not send:', e instanceof Error ? e.message : String(e));
+  }
+}
+
+const reasonWords = (r: string | null): string | null =>
+  (r === 'insufficient_funds' ? 'there wasn’t enough money in the account'
+    : r === 'account_closed' ? 'the account is closed'
+    : r === 'invalid_account' ? 'the bank couldn’t find the account'
+    : r === 'not_authorized' ? 'the account holder didn’t authorize it' : null);
+
+// ─── The late payment: refunded in full by FieldLogicHQ (ruling 7, ruling 13) ───────────────────────────────────────
+
+type RefundRow = {
+  id: string; org_id: string; payment_id: string; online_payment_id: string; amount_cents: number; status: string;
+  stripe_refund_id: string | null; fee_returned_cents: number | null; payer_emailed_at: string | null; owners_told_at: string | null;
+};
+
+/** An answer Stripe GAVE (a refusal), as opposed to a lost connection that may still have made the refund. */
+const stripeRefused = (e: unknown): boolean =>
+  ['StripeInvalidRequestError', 'StripeCardError', 'StripePermissionError'].includes((e as { type?: string } | null)?.type ?? '');
+
+/**
+ * Make the late payment's refund (idempotent on its row: Stripe's idempotency key is the row's id). Throws on a passing
+ * failure so Stripe's event is redelivered and this runs again (/legal MUST 5: "retry"); a refusal Stripe gave is recorded
+ * failed and the owners told to refund it by hand. `payerEmail` is Stripe's page's address (the record forgot its contact).
+ */
+export async function refundLatePayment(refundId: string, payerEmail: string | null): Promise<void> {
+  const { data } = await supabaseAdmin.from('club_event_refunds').select('*').eq('id', refundId).maybeSingle();
+  const r = data as RefundRow | null;
+  if (!r || r.status === 'failed') return;
+  const { data: op } = await supabaseAdmin.from('online_payments')
+    .select('id, stripe_account_id, stripe_payment_intent_id, stripe_charge_id, application_fee_amount, fee_amount, rail, payer_email')
+    .eq('id', r.online_payment_id).maybeSingle();
+  if (!op?.stripe_payment_intent_id) return;
+  const to = payerEmail ?? (op.payer_email as string | null);
+  if (r.status === 'pending' && !r.stripe_refund_id) {
+    let refund: Stripe.Refund;
+    // A refund already made for this row (a crash after Stripe's answer, retried past its 24-hour idempotency key) is adopted,
+    // never refused as "already refunded" (/review 2026-12-01 finding 6).
+    const made = (await listRefunds(op.stripe_account_id as string, op.stripe_payment_intent_id as string).catch(() => []))
+      .find(x => x.metadata?.club_event_refund_id === r.id);
+    try {
+      refund = made ?? await refundToCard({
+        accountId: op.stripe_account_id as string, paymentIntentId: op.stripe_payment_intent_id as string,
+        amountCents: r.amount_cents, refundId: r.id, refundApplicationFee: true,
+        metadata: { club_event_refund_id: r.id, online_payment_id: r.online_payment_id, reason: 'late_payment' },
+      });
+    } catch (e) {
+      if (!stripeRefused(e)) throw e;
+      await settle(r.id, null, 'failed', 'Stripe refused the refund', null);
+      await tellRefundFailedOnce(r.id, to);
+      return;
+    }
+    const appCents = Math.round(Number(op.application_fee_amount ?? 0) * 100);
+    await supabaseAdmin.from('club_event_refunds').update({ stripe_refund_id: refund.id, fee_returned_cents: appCents }).eq('id', r.id);
+    await settleFromStripe(r.id, refund, op);
+  }
+  await tellPayerOnce(r.id, to);
+  await tellOwnersOnce(r.id, true);
+}
+
+/** Stripe's answer on a late refund (its create, or a later refund event). Stripe's kept fee is the club's cost on success. */
+async function settleFromStripe(refundId: string, refund: Stripe.Refund,
+  op: { stripe_account_id: unknown; stripe_charge_id: unknown; fee_amount: unknown; application_fee_amount: unknown }): Promise<void> {
+  const status = refund.status === 'succeeded' ? 'succeeded' : refund.status === 'failed' || refund.status === 'canceled' ? 'failed' : 'pending';
+  let kept: number | null = null;
+  if (status === 'succeeded') {
+    // Stripe's own fee on the charge, read from its balance transaction; else the standard part we stored (fee − ours).
+    const charge = op.stripe_charge_id ? await retrieveChargeWithFee(op.stripe_account_id as string, op.stripe_charge_id as string).catch(() => null) : null;
+    kept = stripeFeeCents(charge?.balance_transaction as Stripe.BalanceTransaction | null)
+      ?? Math.round((Number(op.fee_amount ?? 0) - Number(op.application_fee_amount ?? 0)) * 100);
+  }
+  await settle(refundId, refund.id, status, status === 'failed' ? 'Stripe could not complete the refund' : null, kept);
+  if (status === 'failed') {
+    const { data: op2 } = await supabaseAdmin.from('club_event_refunds').select('online_payment_id').eq('id', refundId).maybeSingle();
+    const { data: pay } = op2 ? await supabaseAdmin.from('online_payments').select('payer_email').eq('id', op2.online_payment_id as string).maybeSingle() : { data: null };
+    await tellRefundFailedOnce(refundId, (pay?.payer_email as string | null) ?? null);
+  }
+}
+
+/**
+ * A late refund Stripe refused, or one that failed after it was accepted (/legal after-build MUST 4): its OWN claim, so an
+ * earlier "refunded" notice never silences it. The owners are asked to refund it by hand; the payer is told to expect it from
+ * the club, never that it was refunded. Once.
+ */
+async function tellRefundFailedOnce(refundId: string, to: string | null): Promise<void> {
+  const { data: claimed } = await supabaseAdmin.from('club_event_refunds').update({ failure_told_at: new Date().toISOString() })
+    .eq('id', refundId).is('failure_told_at', null).select('id');
+  if (!claimed?.length) return;
+  const f = await refundFacts(refundId);
+  if (!f) return;
+  await notifyOwners(f, false, false);
+  if (to) {
+    const contact = (await getClubSiteContent(f.org.id).catch(() => null))?.contactEmail ?? null;
+    const L = OW.lateEmail;
+    await send('club_event_late_payment_refunded', f.org, to, L.failedSubject(f.m.event_name), [
+      warmEmailParagraph(escapeHtml(L.failedBody(f.m.event_name, f.r.amount_cents, f.org.name))),
+      warmEmailParagraph(escapeHtml(OW.failedEmail.questions(contact))),
+    ], L.because, f.m.event_name).catch(() => false);
+  }
+}
+
+async function settle(refundId: string, stripeRefundId: string | null, status: 'pending' | 'succeeded' | 'failed', reason: string | null, kept: number | null): Promise<void> {
+  const { error } = await supabaseAdmin.rpc('club_event_late_refund_settle', {
+    p_refund: refundId, p_stripe_refund: stripeRefundId, p_status: status, p_reason: reason, p_stripe_kept_cents: kept,
+  });
+  if (error) throw error;
+}
+
+/** A refund event on a flow = event payment (lib/online-payment-landing.ts `applyRefundEvent`): our own late refund settles;
+ *  anything else is a club's refund made in Stripe, Session 4's to book — it never falls to the team or league writer. */
+export async function settleEventRefundEvent(refund: Stripe.Refund): Promise<boolean> {
+  let { data } = await supabaseAdmin.from('club_event_refunds').select('id, online_payment_id, status').eq('stripe_refund_id', refund.id).maybeSingle();
+  // An event that beat the create's answer (/review 2026-12-01 finding 5): matched by our own id on the refund, then keeps Stripe's.
+  const ours = refund.metadata?.club_event_refund_id;
+  if (!data && typeof ours === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ours)) {
+    ({ data } = await supabaseAdmin.from('club_event_refunds').select('id, online_payment_id, status').eq('id', ours).maybeSingle());
+    if (data) await supabaseAdmin.from('club_event_refunds').update({ stripe_refund_id: refund.id }).eq('id', data.id as string).is('stripe_refund_id', null);
+  }
+  if (!data) return false;
+  if (data.status === 'succeeded') return true;
+  const { data: op } = await supabaseAdmin.from('online_payments').select('stripe_account_id, stripe_charge_id, fee_amount, application_fee_amount')
+    .eq('id', data.online_payment_id as string).maybeSingle();
+  if (op) await settleFromStripe(data.id as string, refund, op);
+  return true;
+}
+
+async function refundFacts(refundId: string) {
+  const { data: r } = await supabaseAdmin.from('club_event_refunds').select('*').eq('id', refundId).maybeSingle();
+  if (!r) return null;
+  const m = await readRecord(r.payment_id as string);
+  const { data: op } = await supabaseAdmin.from('online_payments').select('rail').eq('id', r.online_payment_id as string).maybeSingle();
+  const org = m ? await orgOf(m.org_id) : null;
+  return m && org ? { r: r as RefundRow & { failure_reason: string | null }, m, org, rail: ((op?.rail as PayRail | null) ?? 'card') } : null;
+}
+
+/** "Your payment for {event} was refunded" — once Stripe accepted the refund (pending or succeeded), never before. */
+async function tellPayerOnce(refundId: string, to: string | null): Promise<void> {
+  if (!to) return;
+  const f = await refundFacts(refundId);
+  if (!f || f.r.status === 'failed' || !f.r.stripe_refund_id || f.r.payer_emailed_at) return;
+  const { data: claimed } = await supabaseAdmin.from('club_event_refunds').update({ payer_emailed_at: new Date().toISOString() })
+    .eq('id', refundId).is('payer_emailed_at', null).select('id');
+  if (!claimed?.length) return;
+  const contact = (await getClubSiteContent(f.org.id).catch(() => null))?.contactEmail ?? null;
+  const L = OW.lateEmail;
+  const sent = await send('club_event_late_payment_refunded', f.org, to, L.subject(f.m.event_name), [
+    warmEmailParagraph(escapeHtml(L.body(f.m.event_name, f.r.amount_cents, f.rail))),
+    warmEmailParagraph(escapeHtml(OW.failedEmail.questions(contact))),
+  ], L.because, f.m.event_name).catch(() => false);
+  if (!sent) await supabaseAdmin.from('club_event_refunds').update({ payer_emailed_at: null }).eq('id', refundId);
+}
+
+/** The owners' notice (/legal 4), once per refund Stripe accepted: no payer's name or email. */
+async function tellOwnersOnce(refundId: string, feeBack: boolean): Promise<void> {
+  const f = await refundFacts(refundId);
+  if (!f || f.r.owners_told_at || f.r.status === 'failed') return;
+  const { data: claimed } = await supabaseAdmin.from('club_event_refunds').update({ owners_told_at: new Date().toISOString() })
+    .eq('id', refundId).is('owners_told_at', null).select('id');
+  if (!claimed?.length) return;
+  await notifyOwners(f, true, feeBack);
+}
+
+async function notifyOwners(f: NonNullable<Awaited<ReturnType<typeof refundFacts>>>, accepted: boolean, feeBack: boolean): Promise<void> {
+  const refundId = f.r.id;
+  const { data: owners } = await supabaseAdmin.from('organization_members').select('user_id')
+    .eq('organization_id', f.org.id).eq('status', 'active').eq('role', 'owner'); // ⚠ organization_id: this table predates org_id
+  const userIds = [...new Set(((owners ?? []) as { user_id: string | null }[]).map(o => o.user_id).filter((u): u is string => !!u))];
+  if (!userIds.length) return;
+  const n = f.m.adult_count + f.m.child_count;
+  const N = OW.lateNotice;
+  await notify({
+    orgId: f.org.id, userIds, eventType: 'event_late_refund',
+    title: accepted ? N.title(f.m.event_name) : N.failedTitle(f.m.event_name),
+    body: accepted ? N.body(f.r.amount_cents, n, f.org.name, f.rail, feeBack && (f.r.fee_returned_cents ?? 0) > 0)
+      : N.failedBody(f.r.amount_cents, n, 'Stripe refused it'),
+    link: `/${f.org.slug}/admin/events`,
+    metadata: { clubEventRefundId: refundId },
+  });
+}

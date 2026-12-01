@@ -2132,9 +2132,25 @@ review's six (the total and tax checked inside the lock, ES014; a save without t
 lands on a gone sign-up; an undone, re-released hold is told again; a real day only). **Owed to /release:** (a) mig 578 joins the
 production steps and is applied BEFORE whatever release carries this code; (b) live payment code touched: the payouts GET reads
 the club's policy when there is no account row (read-only fallback), and the refund policy now mirrors both ways between the
-payouts row and `club_refund_policies` (triggers) — safe with the switch closed. **Owner calls open:** §603's four. **Open for
+payouts row and `club_refund_policies` (triggers) — safe with the switch closed. **Owner calls:** §603's four, ruled
+(below). **Open for
 later sessions:** a moved date isn't blocked or told yet (Session 4; the fixed line promises a refund on a move); the policy
 sentences (/legal's list, Session 5); our own fee record (ruling 12, Club Stage 12).
+
+**⚖ Walk §603's four calls (owner, 2026-11-30, answered in chat after the walk).** The first two below are **not built**,
+and when to build them is not ruled.
+1. **The Club events books heading is made when a club first puts a price on an event** (not the walk's recommendation,
+   which was the first Mark received, as built), so a treasurer can budget ticket money before any arrives. It still never
+   shows while paid events are closed. Today `club_event_money_word` (migration 578) is called only by Mark received.
+2. **A GST/HST registration change shows on the club owner's activity log.** To build: `gst_hst_registration_changed` is
+   written by the Settings card but is not in `AUDIT_LOG_ACTIONS` (`lib/member-audit.ts`); Sponsorships' Invoice details
+   switch changes the same fact and writes only `sponsorship_invoice_details_changed`, so the build has to cover that door.
+3. **The two exact lines stay** (the hold hint, the policy card). As built.
+4. **Paid sign-ups wait for the club's mailing address.** As built.
+
+**Walk §603 PASSED 44 of 44 on 2026-11-30** (owner, confirming call 1 as "when a club first prices an event" the same day).
+Calls 1 and 2 are written into Part 4 Session 3's prompt as part of that session (recommended 2026-11-30: Session 3 changes
+the same heading when it adds the card fee's word; strike them there if the owner places them elsewhere).
 
 **⚖ Refund wording per source (owner, 2026-11-30, raised on walk §603; drawn and ruled below, not built).** *"yes, per-source refund
 wording with a club default"*. Ruled as recommended:
@@ -2199,6 +2215,64 @@ already owed); (b) the Settings Refund policy card now appears on production wit
 production online payments (counts only) for /legal M3; (d) the paid events switch stays closed.
 **For Part 4 Session 3** (/legal): the acceptance sentence and a "changed" line naming the check step's button come with the
 card buttons; event receipts and dispute facts quote the kept fixed line with the words.
+
+**⚖ Part 4 Session 3 started 2026-12-01; three asks RULED as recommended the same day** (owner, in the build chat):
+1. **Testing card before the new Payments Terms exist:** on the local dev server only, the terms check treats a connected club as
+   having agreed to the version that names event tickets (the same seam the paid-events switch uses). Production and staging
+   refuse a card-priced event until the club agrees; a guard test holds it.
+2. **Bank debit emails:** the full family's copy goes at the press, saying the debit clears in up to 5 business days; when it
+   clears, a one-line "Payment cleared: {event}"; a failed one sends its release email.
+3. **While a family is on the card page:** Spots left counts them, and one quiet line under Who's coming's figures reads
+   "{n} sign-up paying now". They join the list only once paid; the line goes if they leave.
+**Build choices said to the owner:** the late-payment refund returns our application fee through Stripe (ruling 13); our own
+credit record of it waits for ruling 12's fee record, which paid events can't open without. "Receipt for event tickets" stays
+Session 4; until then the paid email is the family's copy, and it is the only email at landing (no second receipt). The card
+page's spots stay counted a few minutes past Stripe's 30-minute page, so a payment made in time isn't refunded for a slow webhook.
+
+**Part 4 Session 3 BUILT on dev 2026-12-01** (build prompt "Session 3"; walk §608 https://claude.ai/artifact/Tz8nPUiifrpGB6cFWaUuxv, `BOARD_READY_STAGE5_P4_S3_WALK.html`, 36 boxes, two owner calls). Migration **581**, on dev at the
+owner's yes: card and bank debit on `club_event_payments` (rail, fee payer, the fee and the GST/HST inside a family-paid fee, the landing's
+lines, a `clearing` state, `ended_by 'unpaid'`), the `online_payments` **event** flow (check, shape, guard, one page per record), the
+`club_event_refunds` table (our late-payment refund), the Club events heading's **Payment processing** item, and one event arm each in the
+shared `online_payments_guard`, `online_payment_cost_out`, `online_payment_lock_for_cost` and `online_payment_reverse`.
+`tests/sql/club-event-card-fixture.sql` 15/15 on dev (with the paid fixture 18/18 and the refund-words fixture 9/9).
+**What a family meets at a club whose payouts are connected:** Check your sign-up ends with one button per way to pay, each with its own
+total (the fee line when the family pays it), the refund words open above with "By paying, you accept…"; the spots are held 36 minutes and
+Stripe's page closes at 32 (32/36 after the /legal re-check: Stripe's 30-minute floor with a margin); Stripe gets the event and the counts,
+ids in its metadata and the contact's email for its own page, never an attendee's name. Back from Stripe: "You're signed up" (card), or
+"…Your payment is clearing" (bank debit); leaving the page closes it and makes no sign-up. The family's copy goes once it is true (card: once
+paid; bank: at the press, then "Payment cleared"); a failed debit sends its one email; a payment that arrives after its spots were gone (or
+that the database could not record) is refunded in full by us, our application fee returned (ruling 13), the payer and the owners told only
+once Stripe accepted it. A connected club that hasn't agreed to terms naming event tickets — every club, until Session 5 writes that version —
+is refused, never offered Hold my spots; on the local dev server it passes (ruling 1 of this session).
+**The club:** the event window says "By card or bank debit when they sign up" and who pays the fee, with no Hold spots for or How families
+pay; Who's coming reads Card / Bank debit, a Clearing pill, "{n} sign-up paying now", and no Mark received or Undo on an online payment.
+**Books (/accounting Q1–Q6):** Event tickets net of tax; the passed-on fee net of its tax only when it carries tax; one GST/HST collected
+line; Payment processing = the whole fee when the club pays it or the fee was booked as income; a lost dispute or a reversed debit reverses
+by visible expense lines and a win books them back; a late refund books Stripe's kept fee as the club's one Payment processing line.
+**§603 calls built:** the Club events heading is made at a club's first priced save; a GST/HST change is on the owner's activity log from
+Settings and from Sponsorships' Invoice details.
+**Shared payment code live today, made safe (owed to /release as (b)):** every flow-dependent step names the event branch first — the
+landing, a debit's clearing and return, the receipt email (never claims an event payment), refunds, disputes and their reminders, the
+page's end, the payout lines, the platform admin's dispute list; `createCheckout` takes an optional expiry and `refundToCard` an optional
+"return our fee" (only the late-payment refund sets it; the guard test holds both). House league, tournament teams and sponsorships read
+exactly as before (861 tests across the payments, events and notification suites).
+**Applied from the reviews:** /legal after-build MUST 1–4 (the late screen says "refunded" only once Stripe accepted; the return line
+replaces, never appends, "we couldn't email your copy"; a debit that settled early is "Paid … by bank debit"; a late refund that fails
+later has its own claim and tells the payer to expect it from the club); the adversarial review's 1, 2, 5–10 (an unrecordable payment is
+refunded; lateness is judged by when the family PAID, and the release waits for Stripe's page to close; a refund event matched by our own
+id; a refund Stripe already made is adopted; the return page answers only for its own event; one failed-debit email; families still on
+the card page get no cancel or put-back notice, and no "Send the link again").
+**Left, said out loud (Session 4 unless noted):** a refund the club makes in its own Stripe dashboard on an event payment is logged, not
+booked; a bank debit reversed after it cleared reverses the books but tells nobody yet; a lost-dispute webhook racing the Stripe-fee
+booking can deadlock once and retry (the shared dispute function locks the payment before the record; a fix re-creates mig 534's function);
+no sweep yet retries a late refund still pending a day on, or the family's copy that didn't send; a clearing debit has no cap (house
+league's overdue sweep covers teams and children only); the cancelled-event variant of the late email; a reversed payment's sign-up state.
+**Owner calls (walk §608):** what a failed bank debit keeps (names and answers on the 90-day clean-up, as built, or within a day); the club's
+phone on the family's copy.
+**Owed to /release:** (a) mig 581 joins the production steps after 578 and 580 and is applied BEFORE whatever release carries this code, the
+free events release included; (b) the four shared money functions and the two Stripe helpers above change on production with it, safe for
+every other flow; (c) the paid events switch stays closed; (d) Session 5 publishes the policy lines /legal listed (Privacy §5, §6, §9 after a
+clean production run of the hold release, §11; Payments Terms §2/§9, §4, §6 incl. the late refund and our returned fee).
 
 **Cleanup, review and commit 2026-12-01** (`BOARD_READY_REFUND_WORDING_CLEANUP_PROMPT.md`).
 - `/simplify`: the tournament and house-league pay facts no longer read the source words. Only the pay pages and pay

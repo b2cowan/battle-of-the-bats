@@ -132,6 +132,8 @@ export const PAYOUT_LINE_WORDS = {
   feeBack: 'FieldLogicHQ’s fee returned',
   // Derived, owed to /marketing: what a sponsor's card payment is called on a payout line (the business is the "who").
   sponsorship: 'Sponsorship',
+  // Part 4 Session 3, owed to /marketing: a paid club event's payment (its event and counts are the "who").
+  event: 'Club event',
   dispute: 'Dispute',
   disputeWon: 'Dispute won',
   // Derived, owed to /marketing: a Stripe fee taken from the club's own balance (12d-1 ruling 5).

@@ -4,6 +4,8 @@ import { throttlePublicForm } from '@/lib/public-form-throttle';
 import { readClubEventPage } from '@/lib/club-event-public-server';
 import { changeEventSignup, endEventSignupByFamily, openEventSignup, type MySignup } from '@/lib/club-event-signup-server';
 import { EVENT_SIGNUP_WORDS as SW, signupTakesChanges } from '@/lib/club-event-signup';
+import { leaveEventPage } from '@/lib/club-event-card-server';
+import { paidEventsOpen } from '@/lib/paid-events-open';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,6 +48,11 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   const at = await opened(req, params);
   if ('failure' in at) return at.failure;
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
+  // Part 4 Session 3: back from Stripe's page unpaid ("?left=1"): the page closes and no sign-up is made (/legal 1d).
+  if (body?.action === 'left') {
+    if (!paidEventsOpen()) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    return NextResponse.json({ ok: true, left: await leaveEventPage(at.found.org.id, at.mine.id) });
+  }
   if (body?.action !== 'cant_come') return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
   if (at.mine.state !== 'coming') return NextResponse.json({ error: SW.mine.noLonger }, { status: 410 });
   const r = await endEventSignupByFamily(at.found.org, at.mine);

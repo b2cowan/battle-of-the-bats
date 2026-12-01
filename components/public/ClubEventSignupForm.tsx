@@ -15,6 +15,7 @@ import { money } from '@/lib/club-event-price';
 import { formatShortWeekdayDate } from '@/lib/timezone';
 import type { PublicPrice } from '@/lib/club-event-signup';
 import type { CheckView } from '@/lib/club-event-signup-server';
+import type { PayRail } from '@/lib/club-event-card';
 
 /**
  * A CLUB EVENT'S SIGN-UP FORM (Board Ready Stage 5 Part 3 Session 3; ruling 5; drawing tab 5). Each person: first name, last name
@@ -116,30 +117,39 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
   // The club changed the refund words after the family read them: said over the new ones.
   const [wordsNote, setWordsNote] = useState('');
 
-  const submit = async (ev: React.FormEvent | null, step: 'check' | 'hold' | 'plain' = priced ? 'check' : 'plain') => {
+  const submit = async (ev: React.FormEvent | null, step: 'check' | 'hold' | 'plain' = priced ? 'check' : 'plain', rail: PayRail | null = null) => {
     ev?.preventDefault();
     if (busy || tooMany) return;
     setBusy(true); setTop(''); setErrors({}); setCheckNote(''); setWordsNote('');
+    // Session 3: at a club that takes cards, the button pressed is the rail, with the charge it said.
+    const charge = rail && check?.pay ? (rail === 'card' ? check.pay.card : check.pay.bank) : null;
     const body = create
       ? {
         people: people.map(x => ({ firstName: x.firstName, lastName: x.lastName, child: x.child })), contact, answers: answerList(), stamp: form.stamp, website: trap,
         ...(step === 'check' ? { check: true } : step === 'hold' && check
-          ? { expectTotal: check.totalCents, expectTax: check.taxCents, ...(check.free ? {} : { refundWords: check.policy }) } : {}),
+          ? { expectTotal: check.totalCents, expectTax: check.taxCents, ...(check.free ? {} : { refundWords: check.policy }),
+            ...(charge ? { rail: charge.rail, expectCharge: charge.chargeCents } : {}) } : {}),
       }
       : { coming: people.filter(x => x.coming).map(x => x.position), answers: answerList(), clear: [...cleared], stamp: form.stamp };
+    let leaving = false;
     try {
       const res = await fetch(p.postUrl, { method: create ? 'POST' : 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({})) as Record<string, unknown>;
       if (res.ok && data.check) { setCheck(data.check as CheckView); window.scrollTo({ top: 0 }); return; }
+      // The spots are held and Stripe's page is open: the browser goes there (the button stays busy).
+      if (res.ok && typeof data.pay === 'string') { leaving = true; window.location.assign(data.pay); return; }
       if (res.ok) { p.onDone(data); return; }
       // The price, the tax or the refund words changed between the check and the press: shown as they are now, said, never
       // held unread.
       if ((data.error === 'price_changed' || data.error === 'refund_changed') && data.check) {
-        setCheck(data.check as CheckView);
+        const fresh = data.check as CheckView;
+        setCheck(fresh);
         if (data.error === 'price_changed') setCheckNote(PW.checkStep.priceChanged);
-        if (data.refundChanged) setWordsNote(REFUND_PAY_WORDS.changedHold(p.clubName));
+        if (data.refundChanged) setWordsNote(fresh.pay ? PW.online.check.changed(p.clubName) : REFUND_PAY_WORDS.changedHold(p.clubName));
         return;
       }
+      // The payment page didn't open (nothing was held or charged): said on the check step, which stays.
+      if (check && res.status === 503) { setTop(typeof data.error === 'string' ? data.error : PW.online.check.couldntOpen); return; }
       setCheck(null);
       if (res.status === 429) setTop(SW.form.tooFast);
       else if (data.error === 'form_changed') {
@@ -154,7 +164,7 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
     } catch {
       setTop(SW.form.failed);
     } finally {
-      setBusy(false);
+      if (!leaving) setBusy(false);
     }
   };
 
@@ -191,8 +201,8 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
 
   if (check) {
     return (
-      <CheckStep check={check} clubName={p.clubName} note={checkNote} wordsNote={wordsNote} busy={busy}
-        onBack={() => { setCheck(null); setCheckNote(''); setWordsNote(''); }} onGo={() => void submit(null, 'hold')} />
+      <CheckStep check={check} clubName={p.clubName} note={checkNote} wordsNote={wordsNote} busy={busy} top={top}
+        onBack={() => { setCheck(null); setCheckNote(''); setWordsNote(''); }} onGo={rail => void submit(null, 'hold', rail)} />
     );
   }
 
@@ -300,15 +310,18 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
  * figures are the server's, worked from the event as it is now; nothing is held until the press. A $0.00 total is free: no
  * hold, no policy, and the button reads "Sign up" (ruling 6).
  */
-function CheckStep({ check, clubName, note, wordsNote, busy, onBack, onGo }: {
-  check: CheckView; clubName: string; note: string; wordsNote: string; busy: boolean; onBack: () => void; onGo: () => void;
+function CheckStep({ check, clubName, note, wordsNote, busy, top, onBack, onGo }: {
+  check: CheckView; clubName: string; note: string; wordsNote: string; busy: boolean; top: string; onBack: () => void; onGo: (rail: PayRail | null) => void;
 }) {
   const C = PW.checkStep;
+  const O = PW.online.check;
+  const pay = check.free ? null : check.pay;
   return (
     <div className={css.checkStep}>
       <button type="button" className={css.backButton} onClick={onBack}>← {C.back}</button>
       <h2 className={css.checkTitle}>{C.title}</h2>
       {note && <p className={formKit.globalError} role="alert">{note}</p>}
+      {top && <p className={formKit.globalError} role="alert">{top}</p>}
       <section className={`${kit.card} ${css.person}`}>
         <dl className={css.facts}>
           {check.people.map((x, i) => (
@@ -328,23 +341,43 @@ function CheckStep({ check, clubName, note, wordsNote, busy, onBack, onGo }: {
           <dd>{check.contact.email}<br />{check.contact.name}</dd>
         </dl>
       </section>
+      {!check.free && !pay && (
+        <section className={`${kit.card} ${css.person}`}>
+          <p className={css.personName}>{C.heldUntil(check.people.length, formatShortWeekdayDate(check.heldUntilDay))}</p>
+          <p className={css.small}>{C.payBy(clubName)}</p>
+        </section>
+      )}
       {!check.free && (
         <>
-          <section className={`${kit.card} ${css.person}`}>
-            <p className={css.personName}>{C.heldUntil(check.people.length, formatShortWeekdayDate(check.heldUntilDay))}</p>
-            <p className={css.small}>{C.payBy(clubName)}</p>
-          </section>
           {wordsNote && <p className={formKit.globalError} role="alert">{wordsNote}</p>}
           <section className={`${kit.card} ${css.person}`}>
             <h3 className={css.personName}>{C.policy}</h3>
             <p className={css.policyText}>{check.policy}</p>
             <p className={css.policyText}>{fixedRefundLine(clubName)}</p>
+            {/* Session 3 (refund wording ruling 5): the acceptance sentence, above the pay buttons. No tick box. */}
+            {pay && <p className={css.policyText}>{REFUND_PAY_WORDS.accept(clubName)}</p>}
           </section>
         </>
       )}
-      <button type="button" className={formKit.submitBtn} disabled={busy} onClick={onGo}>
-        {busy ? C.holding : check.free ? C.freeGo : C.hold}
-      </button>
+      {pay ? (
+        // Session 3 (ruling 3): one button per way to pay, each with its own total (the shipped pay block's shape).
+        <div className={css.payWays}>
+          {[pay.card, pay.bank].filter((w): w is NonNullable<typeof w> => !!w).map(w => (
+            <div key={w.rail} className={css.payWay}>
+              <button type="button" className={formKit.submitBtn} disabled={busy} onClick={() => onGo(w.rail)}>
+                {busy ? O.paying : O.pay(w.chargeCents, w.rail)}
+              </button>
+              {w.feePayer === 'family' && <p className={css.small}>{O.includesFee(w.feeCents)}</p>}
+              {w.rail === 'bank_debit' && <p className={css.small}>{O.bankHow}</p>}
+            </div>
+          ))}
+          <p className={css.small}>{O.held30} {O.cad}</p>
+        </div>
+      ) : (
+        <button type="button" className={formKit.submitBtn} disabled={busy} onClick={() => onGo(null)}>
+          {busy ? C.holding : check.free ? C.freeGo : C.hold}
+        </button>
+      )}
       <p className={css.small}>{C.seller(clubName)}</p>
     </div>
   );

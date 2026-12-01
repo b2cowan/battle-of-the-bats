@@ -2338,6 +2338,20 @@ the studio and mirrored to the platform audit log.
 <!-- dict:col:club_event_payments.ended_by -->
 <!-- dict:col:club_event_payments.created_at -->
 <!-- dict:col:club_event_payments.updated_at -->
+<!-- dict:col:club_event_payments.rail -->
+<!-- dict:col:club_event_payments.fee_payer -->
+<!-- dict:col:club_event_payments.fee_cents -->
+<!-- dict:col:club_event_payments.fee_tax_cents -->
+<!-- dict:col:club_event_payments.online_payment_id -->
+<!-- dict:col:club_event_payments.tickets_entry_id -->
+<!-- dict:col:club_event_payments.fee_entry_id -->
+<!-- dict:col:club_event_payments.tax_entry_id -->
+<!-- dict:col:club_event_payments.cost_entry_id -->
+<!-- dict:col:club_event_payments.copy_emailed_at -->
+<!-- dict:col:club_event_payments.cleared_emailed_at -->
+<!-- dict:col:club_event_payments.reversed_at -->
+<!-- dict:col:club_event_payments.reversal_entry_ids -->
+**Paid at the press (mig 581, Part 4 Session 3 — a club whose payouts are connected; rulings 3, 7, 13; owner rulings 2026-12-01; /accounting `BOARD_READY_STAGE5_P4_SESSION3_CARD_REVIEW.md` Q1–Q6):** **`rail`** (`card | bank_debit`; NULL = the club is paid directly and marks it received) / **`fee_payer`** (`family | club`, frozen at the press from the Payouts choice; set ⇔ `rail`) / **`fee_cents`** (the processing fee whoever pays it, `lib/online-payment-fee.ts` on the tickets total and the rail) / **`fee_tax_cents`** (the GST/HST INSIDE a family-paid fee on a taxable sign-up: `club_event_tax_inside(charge) − tax_cents`, never added on top; 0 otherwise) / **`online_payment_id`** (FK → `online_payments`, unique: one page per record — a second try is a new sign-up) / **`tickets_entry_id`**, **`fee_entry_id`**, **`tax_entry_id`**, **`cost_entry_id`** (the landing's lines, all FK → `accounting_entries` SET NULL: Event tickets net of tax; the passed-on fee net of its tax under Event tickets ONLY when it carries tax; one GST/HST collected line for the tickets' and the fee's tax; Payment processing = the whole fee, when the club pays it or the fee was booked as income — so an exempt family-paid sign-up books the tickets alone, house league's net) / **`copy_emailed_at`**, **`cleared_emailed_at`** (the family's copy and a debit's "Payment cleared" line, claimed then sent; the server's only UPDATE grant) / **`reversed_at`**, **`reversal_entry_ids`** (a lost card dispute or a debit reversed after it cleared: `online_payment_reverse`'s event arm wrote visible expense lines; cleared by `club_event_dispute_won`, which books the income back). `how_to_pay` is nullable since mig 581 (CHECK `club_event_payments_online_whole`: set unless `rail`). **States:** `clearing` (a bank debit that finished Stripe's page: its spots stay held, never released; Cancel, delete and paid-to-free are refused while it clears); `paid_method` takes `card | bank_debit` (= `rail`); `ended_by` takes `unpaid` (an online hold that ended unpaid: the family left, the page closed, its 35 minutes ran out, or a late payment — its sign-up, people and answers are DELETED and its contact cleared: no sign-up is made, /legal 1d). **The hold:** an online press holds 35 minutes (Stripe's page closes at 31). **Writers since mig 581:** `club_event_signup_place` (`p_paid.rail`, `feePayer`, `feeCents`, `expectCharge`: the charge and the fee's tax worked inside the lock, ES014), `club_event_online_open` (ES039), `club_event_online_unpaid`, `club_event_online_clearing`, `club_event_online_land` (in time: paid and booked; late: a `club_event_refunds` row), `club_event_online_returned`, `club_event_holds_release` (an online hold that ran out is ended `unpaid`, never emailed), `club_event_payment_received` (refuses an online record, ES038). The clean-up keeps the payer of any PAID record (`state = 'paid'`), however paid.
 **`id`** (PK) / **`org_id`** (FK CASCADE) / **`event_id`** (FK SET NULL) / **`signup_id`** (FK SET NULL, unique) / **`event_name`** / **`event_starts_on`** (as at sign-up) / **`ref`** (the sign-up's reference) / **`contact_name`** / **`contact_email`** (the payer, kept with the payment record, ruling 1; both NULL together — CHECK `club_event_payments_contact_whole` — once the clean-up has run on a record NEVER marked received: `club_event_signup_sweep` clears them when it removes the event's sign-ups, /legal 2026-11-30 MUST-FIX 2) / **`price_kind`** (`one | adult_child`; One price stores its price in both unit columns) / **`adult_count`** / **`child_count`** (0–50) / **`adult_cents`** / **`child_cents`** (unit prices as at sign-up) / **`total_cents`** (tax included) / **`tax_class`** (`taxable | exempt | none` — none: not registered that day) / **`tax_name`** (`GST | HST`, taxable only) / **`tax_rate_bp`** (rate in hundredths of a percent, 1300 = 13%; taxable only) / **`tax_cents`** (round half up of total × rate ÷ (1 + rate)) / **`tax_number`** (the club's, registered only; CHECK `club_event_payments_tax_whole`) / **`seller_name`** / **`refund_policy`** (the words that applied to the sign-up: Club events' own where the club wrote them, else the club policy; mig 580, refund wording per source) / **`refund_fixed_line`** (mig 580, /legal M4: the "If {club} cancels or moves this event, it refunds what you paid." line the family read with them, kept so the two are quoted together; nullable — a sign-up held before mig 580 or by older code has none, and the held email then builds the line) / **`how_to_pay`** (all as the family read them) / **`state`** / **`held_until`** / **`paid_on`** / **`paid_method`** (`etransfer | cash | cheque | other`; both set iff `paid`) / **`released_at`** / **`release_emailed_at`** (the one "Spots released" email) / **`ended_at`** / **`ended_by`** (both set iff `ended`) / **`created_at`** / **`updated_at`**.
 
 ### Every Mark received and undo: `club_event_payment_marks`
@@ -2370,7 +2384,37 @@ the studio and mirrored to the platform audit log.
 <!-- dict:col:club_event_money_words.category_id -->
 <!-- dict:col:club_event_money_words.tickets_item_id -->
 <!-- dict:col:club_event_money_words.created_at -->
-**`org_id`** (PK, FK CASCADE) / **`category_id`** (FK → `budget_categories`, NO ACTION) / **`tickets_item_id`** (FK → `budget_items`, NO ACTION) / **`created_at`**.
+<!-- dict:col:club_event_money_words.processing_item_id -->
+**`org_id`** (PK, FK CASCADE) / **`category_id`** (FK → `budget_categories`, NO ACTION) / **`tickets_item_id`** (FK → `budget_items`, NO ACTION) / **`processing_item_id`** (mig 581: the heading's **Payment processing** item, `out`, FK → `budget_items` NO ACTION; filled by `club_event_money_word` on its next call for a row made before it) / **`created_at`**.
+**Since mig 581** the heading is made at the club's **first priced save** too (walk §603 call 1: `lib/club-events-server.ts` calls `club_event_money_word` after a save that writes a price, and prices are written only while paid events are open), so a treasurer can budget event tickets before money arrives. `club_event_cost_out` writes a club event's money-out lines under Club events › Payment processing (the card fee, Stripe's extra, a dispute's or a failed debit's fee, and Stripe's kept fee on a late-payment refund).
+
+### Our own refund of a late event payment: `club_event_refunds`
+<!-- dict:table:club_event_refunds -->
+
+**Purpose (mig 581, Part 4 Session 3; rulings 7 and 13):** a refund of a paid club event's online payment. Session 3 makes only one kind, `reason = 'late_payment'`: a card or bank payment that arrived after its spots were gone (the hold ran out, the family left the page, the event was cancelled) is refunded IN FULL (the family's processing fee included) by FieldLogicHQ with **our application fee returned** (Stripe's `refund_application_fee`, ruling 13); Stripe keeps its own fee, which is the club's one Payment processing line once Stripe says it succeeded. Never a sign-up: no tickets, tax, credit note or receipt. One per online payment (partial UNIQUE). Read-only to `service_role` plus UPDATE of the two email stamps and Stripe's ids/fee figures; every other write is `club_event_online_land` (opens it) or `club_event_late_refund_settle` (Stripe's answer). Session 4 widens `reason` for the club's own refunds. **For ruling 12's fee record (not built):** `fee_returned_cents` and `livemode` are kept here for its credit record.
+
+<!-- dict:col:club_event_refunds.id -->
+<!-- dict:col:club_event_refunds.org_id -->
+<!-- dict:col:club_event_refunds.payment_id -->
+<!-- dict:col:club_event_refunds.online_payment_id -->
+<!-- dict:col:club_event_refunds.reason -->
+<!-- dict:col:club_event_refunds.amount_cents -->
+<!-- dict:col:club_event_refunds.status -->
+<!-- dict:col:club_event_refunds.stripe_refund_id -->
+<!-- dict:col:club_event_refunds.fee_returned_cents -->
+<!-- dict:col:club_event_refunds.stripe_fee_refund_id -->
+<!-- dict:col:club_event_refunds.fee_return_error -->
+<!-- dict:col:club_event_refunds.stripe_kept_cents -->
+<!-- dict:col:club_event_refunds.cost_entry_id -->
+<!-- dict:col:club_event_refunds.failure_reason -->
+<!-- dict:col:club_event_refunds.refunded_on -->
+<!-- dict:col:club_event_refunds.payer_emailed_at -->
+<!-- dict:col:club_event_refunds.owners_told_at -->
+<!-- dict:col:club_event_refunds.livemode -->
+<!-- dict:col:club_event_refunds.created_at -->
+<!-- dict:col:club_event_refunds.succeeded_at -->
+<!-- dict:col:club_event_refunds.failed_at -->
+**`id`** (PK) / **`org_id`** (FK CASCADE) / **`payment_id`** (FK → `club_event_payments` CASCADE) / **`online_payment_id`** (FK → `online_payments` CASCADE) / **`reason`** (`late_payment`) / **`amount_cents`** (the whole charge) / **`status`** (`pending | succeeded | failed`; CHECK `club_event_refunds_settled`) / **`stripe_refund_id`** (unique) / **`fee_returned_cents`** (our application fee returned with it) / **`stripe_fee_refund_id`** / **`fee_return_error`** / **`stripe_kept_cents`** (Stripe's fee it kept: the charge's balance transaction, else fee − application fee) / **`cost_entry_id`** (that Payment processing line) / **`failure_reason`** / **`refunded_on`** / **`payer_emailed_at`** (the payer told, only after Stripe accepted) / **`owners_told_at`** (the `event_late_refund` notice) / **`livemode`** / **`created_at`** / **`succeeded_at`** / **`failed_at`**.
 
 ### The club's one refund policy: `club_refund_policies`
 <!-- dict:table:club_refund_policies -->
@@ -10328,7 +10372,7 @@ one test-mode invoice was voided in Stripe before the drop. Historical tax recor
 **`stripe_account_id`** (text, NOT NULL) — the connected account the Checkout was opened on. **Not an FK** to `org_payment_accounts`: the account row may be gone after a disconnect, and the payment keeps the id it was taken on.
 
 <!-- dict:col:online_payments.flow -->
-**`flow`** (text, NOT NULL, CHECK `tournament_team` | `league_signup`) — what kind of thing is being paid: a tournament team's entry (12a) or a house-league sign-up's fees (mig 374, gotcha 12). The shape of each is `online_payments_flow_shape_chk`.
+**`flow`** (text, NOT NULL, CHECK `tournament_team` | `league_signup` | `sponsorship` | `event`) — what kind of thing is being paid: a tournament team's entry (12a), a house-league sign-up's fees (mig 374, gotcha 12), a sponsorship deal (mig 530) or a paid club event's sign-up (mig 581: `club_event_payment_id` set, scope `full`, card or bank debit; opened only by `club_event_online_open`, landed only by `club_event_online_land`; every shared step — the cost line, its lock, the reversal, the receipt email, refunds, disputes, the page's end, the payout lines — takes its own event branch). The shape of each is `online_payments_flow_shape_chk`.
 
 <!-- dict:col:online_payments.tournament_id -->
 <!-- dict:col:online_payments.team_id -->
@@ -10379,6 +10423,8 @@ one test-mode invoice was voided in Stripe before the drop. Historical tax recor
 <!-- dict:col:online_payments.currency -->
 **`currency`** (char(3), NOT NULL, default `'CAD'`, CHECK `= 'CAD'`) — ledgers are CAD-only; another currency is a deliberate, visible migration.
 
+<!-- dict:col:online_payments.club_event_payment_id -->
+**`club_event_payment_id`** (uuid, FK → `club_event_payments` NO ACTION, partial UNIQUE `online_payments_one_per_event_record`; migration 581) — the paid club event sign-up's money record a `flow = 'event'` payment pays; NULL on every other flow (the shape CHECK). Frozen by `online_payments_guard` (▶ 581). Its refund words are the record's own (`refund_policy` copied at the open). A late one (landed after its spots were gone) stays `landed_at` NULL with `land_error 'late_payment: …'`, is refunded in full by `club_event_refunds`, and reads `refunded` once Stripe says so.
 <!-- dict:col:online_payments.refund_policy -->
 **`refund_policy`** (text, nullable, 1–300 `online_payments_refund_policy_len`; migration 580, refund wording per source) — **the refund words this payer was shown on the pay page before paying** (the source's own, else the club policy; `lib/refund-words.ts`), written when the Checkout record is made (the team route's insert, `online_payment_league_open`'s `p_refund_policy`, the sponsor opener) from the SERVER's own text after the press matched what the page showed. **Frozen** by `online_payments_guard` (▶ 580): never updated, never backfilled. An open page is handed back only when it keeps the words that apply now. The receipt email carries it and "Copy the facts" quotes it ("shown on the pay page before payment"), never today's policy. **NULL** on a payment opened before mig 580 or by older code: no line is quoted, and the dispute screen says the words weren't kept.
 

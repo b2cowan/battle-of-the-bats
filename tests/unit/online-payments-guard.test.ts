@@ -174,8 +174,16 @@ describe('the landing is the only way an online payment reaches a team’s recor
   });
 
   it('FieldLogicHQ’s fee is never refunded (owner 2026-10-25, plan §0c)', () => {
+    // Except ONE refund (Board Ready Stage 5 Part 4 ruling 13, owner 2026-11-30, BUSINESS_DECISIONS.md): when FieldLogicHQ refunds a
+    // paid club event's payment that arrived after its spots were gone, our fee comes back (the failure is our hold's). The opt-in
+    // lives in stripe-connect.ts and its one caller is the late-payment refund; every refund a club makes keeps our fee.
     for (const f of appCode()) {
       const code = readCode(f);
+      if (f === 'lib/stripe-connect.ts') {
+        assert.match(code, /\.\.\.\(args\.refundApplicationFee \? \{ refund_application_fee: true \} : \{\}\)/);
+        continue;
+      }
+      if (f !== 'lib/club-event-card-server.ts') assert.doesNotMatch(code, /refundApplicationFee: true/, `${f} refunds the application fee`);
       assert.doesNotMatch(code, /refund_application_fee/, `${f} refunds the application fee`);
       assert.doesNotMatch(code, /applicationFees\.createRefund/, `${f} refunds the application fee`);
     }

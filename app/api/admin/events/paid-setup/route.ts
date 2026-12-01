@@ -3,6 +3,7 @@ import { withObservability, captureAndJson } from '@/lib/observability';
 import { requireEvents } from '@/lib/club-events-auth';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { readPaidSetup } from '@/lib/club-event-money-server';
+import { readEventCardClub } from '@/lib/club-event-card-server';
 import { isUuid } from '@/lib/utils';
 
 /**
@@ -20,7 +21,14 @@ export const GET = withObservability(async (req: Request) => {
   const { ctx } = gate;
   const eventId = new URL(req.url).searchParams.get('eventId');
   try {
-    return NextResponse.json(await readPaidSetup(ctx.org, ctx.role, eventId && isUuid(eventId) ? eventId : null));
+    // Session 3 (ruling 3): how this club is paid — a connected club takes the money at the press (and needs no How families
+    // pay); one that can't now (paused, or the event-tickets terms not agreed) says what it waits for.
+    const [setup, way] = await Promise.all([
+      readPaidSetup(ctx.org, ctx.role, eventId && isUuid(eventId) ? eventId : null),
+      readEventCardClub(ctx.org.id),
+    ]);
+    return NextResponse.json({ ...setup, way: way.kind === 'records' ? { kind: 'records' }
+      : { kind: 'card', ready: way.ready, why: way.ready ? null : way.why, feePayer: way.feePayer, bank: way.bank } });
   } catch (err) {
     return captureAndJson(err, { error: 'That didn’t load. Try again.' }, 500);
   }

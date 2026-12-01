@@ -34,6 +34,8 @@ import { GROUP_UNSCOPED_ROLES } from './member-access';
 import { syncDealPlace } from './club-sponsorship-deals-server';
 import { emailDealInvoice, emailDealRefund, emailDealRefundCancelled } from './sponsor-invoice-email';
 import { DEAL_WORDS } from './club-sponsorship-deal-words';
+import { eventPageExpired, refundLatePayment, sendEventClearedOnce, sendEventCopyOnce, sendEventDebitFailed, settleEventRefundEvent } from './club-event-card-server';
+import { PAID_WORDS as EVENT_PAID_WORDS } from './club-event-paid-words';
 
 /**
  * THE LANDING (Club Tier Stage 12a). The one module through which an online payment reaches a team's record and a
@@ -45,8 +47,10 @@ import { DEAL_WORDS } from './club-sponsorship-deal-words';
  * when it re-reads a session the webhook has not landed yet, and by the refund route.
  */
 
-/** The three things a card payment can be for (mig 530 `online_payments_flow_chk`). */
-type OnlineFlow = 'tournament_team' | 'league_signup' | 'sponsorship';
+/** The four things a card payment can be for (mig 581 `online_payments_flow_chk`). An `event` payment (a paid club event's
+ *  sign-up, Board Ready Stage 5 Part 4 Session 3) takes its own branch at every step below and never falls through to the team
+ *  or league writer: `landEvent`, the clearing and return steps, refunds, disputes and the page's end. */
+type OnlineFlow = 'tournament_team' | 'league_signup' | 'sponsorship' | 'event';
 
 type MemberRow = { user_id: string; role: OrgRole; capabilities: Record<string, boolean> | null };
 
@@ -324,8 +328,30 @@ async function startClearing(opId: string, card: ReturnType<typeof cardOf>, tell
     p_online_payment: opId, p_payment_intent: card.intent, p_bank_last4: card.bankLast4,
   });
   if (error) throw new Error(error.message);
+  // Part 4 Session 3: a paid club event's debit holds its spots while it clears, and the family's copy goes now (owner ruling
+  // 2026-12-01) — never the house-league "debit started" email. Asked on every delivery: the record's step is idempotent.
+  if (await isEventPayment(opId)) {
+    const { data: step, error: stepError } = await supabaseAdmin.rpc('club_event_online_clearing', { p_online_payment: opId });
+    if (stepError) throw new Error(stepError.message);
+    if (step === 'clearing' || step === 'already') {
+      const pay = await eventRecordOf(opId);
+      if (pay) await sendEventCopyOnce(pay, undefined, card.bankLast4);
+    }
+    return moved === true;
+  }
   if (moved === true && tell) await sendDebitStartedEmail(opId);
   return moved === true;
+}
+
+/** Is this online payment a paid club event's (flow = event)? */
+async function isEventPayment(opId: string): Promise<boolean> {
+  const { data } = await supabaseAdmin.from('online_payments').select('flow').eq('id', opId).maybeSingle();
+  return data?.flow === 'event';
+}
+
+async function eventRecordOf(opId: string): Promise<string | null> {
+  const { data } = await supabaseAdmin.from('online_payments').select('club_event_payment_id').eq('id', opId).maybeSingle();
+  return (data?.club_event_payment_id as string | null) ?? null;
 }
 
 /**
@@ -356,6 +382,15 @@ async function markReturned(opId: string, session: Stripe.Checkout.Session): Pro
     p_online_payment: opId, p_reason: bankReturnReason(code), p_detail: code,
   });
   if (error) throw new Error(error.message);
+  // Part 4 Session 3: a paid club event's debit that didn't go through releases its spots, and the family gets the event's one
+  // email (/legal MUST 1) — never the house-league "Pay now" email, and no desk notice keyed on registrations.
+  if (await isEventPayment(opId)) {
+    const { data: released, error: relError } = await supabaseAdmin.rpc('club_event_online_returned', { p_online_payment: opId });
+    if (relError) throw new Error(relError.message);
+    // Once: the record's release answers true exactly once (/review finding 8: never two "didn't go through" emails).
+    if (released === true) await sendEventDebitFailed(opId);
+    return;
+  }
   if (moved === true) {
     await sendDebitReturnedEmail(opId);
     await afterDebitBack(opId, 'returned'); // 12c Part 6: the desk's notice, any decision made while it cleared
@@ -618,6 +653,7 @@ async function afterDisputeApplied(onlinePaymentId: string, out: { disputeId: st
   // copy would block the dispute's own and the club would never hear "don't refund" (B-3, owner 2026-11-25).
   if (isDisputeOpen(d.status) && !isInquiry(d.status)) await clearSettled({ orgIds: [op.org_id], kinds: ['card_disputed'] });
   if (op.flow === 'sponsorship') { await afterSponsorDispute(org, op, d); return; }
+  if (op.flow === 'event') { await afterEventDispute(org, op, d); return; }
   if (isDisputeOpen(d.status)) {
     await raiseDisputed(org, op, d);
     if (!d.opened_emailed_at) await sendDisputeOpenedEmail(org, op, d);
@@ -763,7 +799,7 @@ export async function sendDisputeReminders(now: Date = new Date()): Promise<numb
       const op = opData as DisputedPay | null;
       if (!org || !op || !answerer.email) continue;
       // The reminder email is worded for a team or a child. A sponsor's dispute has its notice (open, lost, won) and no email yet.
-      if (op.flow === 'sponsorship') continue;
+      if (op.flow === 'sponsorship' || op.flow === 'event') continue;
       const who = await disputeWho(op);
       const html = disputeReminderEmailHtml({
         club: org.name, forWhom: who.many ?? who.name, record: who.many ? null : who.record, receiptNo: String(op.receipt_no ?? ''),
@@ -953,6 +989,8 @@ export async function landCheckoutSession(stripeAccountId: string, sessionId: st
   if (!op || op.stripe_account_id !== stripeAccountId) return 'unknown';
   // Part 3b: a sponsor's card payment owes only its place and its receipt on a replay (each once-only).
   if (op.landed_at && op.flow === 'sponsorship') { await afterSponsorLanding(op.id); return 'already'; }
+  // Part 4 Session 3: a club event's payment owes only the family's copy (and a debit's "cleared" line) on a replay.
+  if (op.landed_at && op.flow === 'event') { await afterEventLanding(op.id, null); return 'already'; }
   if (op.landed_at) {
     // A replay still owes any child's notice a crash after the landing's commit missed (raiseLeagueUnrecorded), and the
     // answer a desk gave while the debit cleared plus the receipt (review 2026-10-26: a crash between the landing's commit
@@ -993,6 +1031,9 @@ export async function landCheckoutSession(stripeAccountId: string, sessionId: st
   await writeCardCountry(op.id, card);
   // Part 3b (mig 530): a sponsor's card payment lands on its deal through its own function, never the team writer.
   if (op.flow === 'sponsorship') return landSponsorship(op, paidAt, card, mismatch, session);
+  // Part 4 Session 3 (mig 581): a paid club event's sign-up, through its own function — in time it is paid and booked; late,
+  // it is refunded in full by us. Never the team or league writer.
+  if (op.flow === 'event') return landEvent(op, paidAt, card, mismatch, session);
   if (op.flow === 'league_signup') {
     const result = await landLeague(op, paidAt, card, mismatch);
     await bookDisputesLostBeforeLanding(stripeAccountId, op.id).catch(lostBookingFailed);
@@ -1440,8 +1481,10 @@ export async function keepOverpayment(p: { onlinePaymentId: string; reason: stri
 /** A Checkout Session expired unpaid: the payment closes, so the team can open a new one. Bound to the account the event came
  *  from, like every sibling here: another connected account's event can never close this club's open payment. */
 export async function expireCheckoutSession(sessionId: string, stripeAccountId: string): Promise<void> {
-  await supabaseAdmin.from('online_payments').update({ status: 'expired', updated_at: new Date().toISOString() })
-    .eq('stripe_checkout_session_id', sessionId).eq('stripe_account_id', stripeAccountId).eq('status', 'open');
+  const { data: closed } = await supabaseAdmin.from('online_payments').update({ status: 'expired', updated_at: new Date().toISOString() })
+    .eq('stripe_checkout_session_id', sessionId).eq('stripe_account_id', stripeAccountId).eq('status', 'open').select('id, flow');
+  // Part 4 Session 3: a club event's page that closed unpaid makes no sign-up — its spots go back now, not at the hold's end.
+  for (const row of (closed ?? []) as Array<{ id: string; flow: string }>) if (row.flow === 'event') await eventPageExpired(row.id);
 }
 
 // ── A refund ────────────────────────────────────────────────────────────────────────────────────
@@ -1805,6 +1848,12 @@ export async function applyRefundEvent(stripeAccountId: string, refund: Stripe.R
   if (op.stripe_account_id !== stripeAccountId) return;
   // Part 3b: a sponsor's card refund lives in club_sponsor_deal_refunds, never online_payment_refunds.
   if (op.flow === 'sponsorship') { await applySponsorRefundEvent(op, refund); return; }
+  // Part 4 Session 3: a club event's refund is our own late-payment refund (club_event_refunds). Anything else is a refund the
+  // club made in its Stripe dashboard: Session 4 books those; it never falls to the team or league writer.
+  if (op.flow === 'event') {
+    if (!(await settleEventRefundEvent(refund))) console.error('[online-payment-landing] a refund made in Stripe on a club event payment is not booked yet (Part 4 Session 4):', refund.id, op.id);
+    return;
+  }
   // Ours carries our refund's id in its metadata (set when we asked Stripe), or Stripe's id once recorded. A refund made
   // in the club's own Stripe dashboard has neither and is never taken for one of ours.
   // The metadata is the club's to write (a dashboard refund can carry anything), and it goes into a filter string: only a
@@ -2093,6 +2142,101 @@ async function landSponsorship(op: OnlineRow, paidAt: string, card: ReturnType<t
   // A refund made in the club's Stripe dashboard before this payment landed is looked at now, as the team and league landings do.
   if (!landed.already) await reconcileDashboardRefunds(op.stripe_account_id, op.id).catch(e => console.error('[online-payment-landing] a sponsor payment landed, but the refunds made in Stripe before it were not read:', op.id, e instanceof Error ? e.message : String(e)));
   return landed.already ? 'already' : 'landed';
+}
+
+/**
+ * Land a paid club event's payment (Part 4 Session 3, `club_event_online_land`, mig 581). IN TIME: the record is paid and
+ * booked, then the family's copy goes once (a card's "Signed up and paid"; a debit's "Payment cleared" line, its copy having
+ * gone at the press). LATE (the hold ran out, the family left, the event was cancelled): no sign-up, and FieldLogicHQ refunds it
+ * in full with our fee returned (rulings 7 and 13), telling the payer and the owners once Stripe has accepted. A figure Stripe
+ * took that the page didn't ask for is stamped "not recorded" for a person, as every flow does. Answers `not_recorded` for a late
+ * payment too: the return page reads the record's own state.
+ */
+async function landEvent(op: OnlineRow, paidAt: string, card: ReturnType<typeof cardOf>, mismatch: string | null, session: Stripe.Checkout.Session): Promise<'landed' | 'already' | 'not_recorded'> {
+  const { data, error } = mismatch
+    ? { data: null, error: { message: mismatch } }
+    : await supabaseAdmin.rpc('club_event_online_land', {
+      p_online_payment: op.id, p_paid_at: paidAt, p_payment_intent: card.intent, p_charge: card.charge, p_brand: card.brand, p_last4: card.last4,
+    });
+  if (error) {
+    if (isTransientDbError(error)) throw new Error(`Club event payment landing will retry: ${error.message}`);
+    await supabaseAdmin.rpc('online_payment_land_failed', {
+      p_online_payment: op.id, p_paid_at: paidAt, p_payment_intent: card.intent, p_charge: card.charge, p_brand: card.brand,
+      p_last4: card.last4, p_error: error.message,
+    });
+    console.error('[online-payment-landing] a club event payment was not recorded; it is refunded in full:', op.id, error.message);
+    // /review 2026-12-01 finding 1: no family is left paid with no sign-up — it is refunded in full, the payer and owners told.
+    const { data: refundId, error: refundError } = await supabaseAdmin.rpc('club_event_online_refund_unrecorded', { p_online_payment: op.id });
+    if (refundError) throw new Error(`Club event payment not recorded, and its refund didn't open: ${refundError.message}`);
+    if (refundId) await refundLatePayment(refundId as string, session.customer_details?.email ?? null);
+    return 'not_recorded';
+  }
+  const res = data as { already: boolean; late?: boolean; refundId?: string };
+  if (res.late && res.refundId) {
+    await refundLatePayment(res.refundId, session.customer_details?.email ?? null);
+    return 'not_recorded';
+  }
+  await afterEventLanding(op.id, card);
+  await recordStripeFee(op.id, session);
+  await bookDisputesLostBeforeLanding(op.stripe_account_id, op.id).catch(lostBookingFailed);
+  return res.already ? 'already' : 'landed';
+}
+
+/** After a club event's payment landed: the card's copy, or the debit's "cleared" line (and its copy, if the press's never
+ *  went: a debit that settled before its "completed" arrived). Each once; never throws — the money stands. */
+async function afterEventLanding(onlinePaymentId: string, card: ReturnType<typeof cardOf> | null): Promise<void> {
+  try {
+    const [pay, { data: op }] = await Promise.all([
+      eventRecordOf(onlinePaymentId),
+      supabaseAdmin.from('online_payments').select('rail, card_brand, card_last4, bank_last4').eq('id', onlinePaymentId).maybeSingle(),
+    ]);
+    if (!pay || !op) return;
+    if (op.rail === 'bank_debit') {
+      await sendEventCopyOnce(pay, undefined, (op.bank_last4 as string | null) ?? card?.bankLast4 ?? null);
+      await sendEventClearedOnce(pay);
+    } else {
+      await sendEventCopyOnce(pay, { brand: card?.brand ?? (op.card_brand as string | null), last4: card?.last4 ?? (op.card_last4 as string | null) });
+    }
+  } catch (e) {
+    console.error('[online-payment-landing] the steps after a club event payment landed did not finish:', onlinePaymentId, e instanceof Error ? e.message : String(e));
+  }
+}
+
+/**
+ * A card dispute on a club event's payment: a win after a loss puts its lines back (`club_event_dispute_won`); while open, the
+ * person who answers disputes hears it (the shipped `card_disputed` item, which settles itself); once lost, they and the owners
+ * do. No family is emailed (ask 2), and no reminder email (its words are a team's or a child's).
+ */
+async function afterEventDispute(org: Organization, op: DisputedPay, d: DisputeRow): Promise<void> {
+  if (d.won_back_at) {
+    const { error } = await supabaseAdmin.rpc('club_event_dispute_won', { p_online_payment: op.id });
+    if (error) throw new Error(error.message);
+  }
+  const { data: rec } = await supabaseAdmin.from('club_event_payments').select('event_name').eq('online_payment_id', op.id).maybeSingle();
+  const event = (rec?.event_name as string | undefined) ?? op.description.split(':')[0];
+  const answerer = await disputeAnswerer(org.id);
+  const receipt = String(op.receipt_no ?? '');
+  const link = `/${org.slug}/admin/events`;
+  const DW2 = EVENT_PAID_WORDS.online.dispute;
+  if (isDisputeOpen(d.status)) {
+    await raiseOnce({
+      org, userIds: answerer.ids, eventType: 'card_disputed', subjectKey: 'onlineDisputeId', subjectId: d.id, link,
+      title: DW2.title(event),
+      // The shared dispute rows (who answers, by when, what Stripe holds): an event payment has no named payer.
+      ...DISPUTE_WORDS.item({ payer: null, receiptNo: receipt, amount: formatMoney(Number(d.amount)), reason: d.reason, held: formatMoney(disputeHeld(d)),
+        inquiry: isInquiry(d.status), due: disputeDue(d.due_by, { clock: true }), dueDay: disputeDue(d.due_by), answers: null }),
+      extra: { answerer: 'yes', ...(isInquiry(d.status) ? { inquiry: 'yes' } : {}) },
+    });
+  }
+  if (d.lost_booked_at && !d.won_back_at && !(await disputeLostRaised(op.org_id, d.id))) {
+    const members = await activeMembers(org.id);
+    const owners = members.filter(m => m.role === 'owner').map(m => m.user_id);
+    await raiseOnce({
+      org, userIds: [...new Set([...answerer.ids, ...owners])], eventType: 'card_dispute_lost', subjectKey: 'onlineDisputeId', subjectId: d.id, link,
+      title: DW2.lostTitle(event), ...DW2.lost(formatMoney(Number((d.taken_back ?? {}).amount ?? d.amount)), receipt),
+    });
+  }
+  await clearSettled({ orgIds: [op.org_id], kinds: ['card_disputed', 'card_dispute_lost'] });
 }
 
 /** After a sponsor's card payment landed: the place (and its logo) up, then the "Paid in full" receipt — claimed first, so the

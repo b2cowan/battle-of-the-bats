@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-01",
-  "total": 652,
+  "total": 721,
   "counts": {
-    "tables": 22,
-    "columns": 273,
-    "indexes": 100,
-    "constraints": 117,
-    "rls": 140
+    "tables": 23,
+    "columns": 310,
+    "indexes": 107,
+    "constraints": 129,
+    "rls": 152
   },
   "items": [
     {
@@ -28,6 +28,14 @@
     {
       "key": "check:changed:club_schedule_sends.club_schedule_sends_kind_check",
       "sig": "(kind = ANY (ARRAY['review'::text, 'final'::text, 'changes'::text, 'bill'::text, 'trade'::text])) :: (kind = ANY (ARRAY['review'::text, 'final'::text, 'changes'::text, 'bill'::text]))"
+    },
+    {
+      "key": "check:changed:online_payments.online_payments_flow_chk",
+      "sig": "(flow = ANY (ARRAY['tournament_team'::text, 'league_signup'::text, 'sponsorship'::text, 'event'::text])) :: (flow = ANY (ARRAY['tournament_team'::text, 'league_signup'::text, 'sponsorship'::text]))"
+    },
+    {
+      "key": "check:changed:online_payments.online_payments_flow_shape_chk",
+      "sig": "(((flow = 'tournament_team'::text) AND (season_id IS NULL) AND (signup_key IS NULL) AND (sponsor_deal_id IS NULL) AND (sponsor_fee_tax IS NULL) AND (sponsor_invoice IS NULL) AND (club_event_payment_id IS NULL)) OR ((flow = 'league_signup'::text) AND (tournament_id IS NULL) AND (team_id IS NULL) AND (signup_key IS NOT NULL) AND ((char_length(signup_key) >= 1) AND (char_length(signup_key) <= 64)) AND (scope = 'full'::text) AND (sponsor_deal_id IS NULL) AND (sponsor_fee_tax IS NULL) AND (sponsor_invoice IS NULL) AND (club_event_payment_id IS NULL)) OR ((flow = 'sponsorship'::text) AND (tournament_id IS NULL) AND (team_id IS NULL) AND (season_id IS NULL) AND (signup_key IS NULL) AND (scope = 'full'::text) AND (rail = 'card'::text) AND (club_event_payment_id IS NULL) AND ((sponsor_fee_tax IS NULL) OR ((sponsor_fee_tax >= (0)::numeric) AND (fee_payer = 'family'::text))) AND ((sponsor_invoice IS NULL) OR (jsonb_typeof(sponsor_invoice) = 'object'::text))) OR ((flow = 'event'::text) AND (tournament_id IS NULL) AND (team_id IS NULL) AND (season_id IS NULL) AND (signup_key IS NULL) AND (sponsor_deal_id IS NULL) AND (sponsor_fee_tax IS NULL) AND (sponsor_invoice IS NULL) AND (scope = 'full'::text) AND (club_event_payment_id IS NOT NULL))) :: (((flow = 'tournament_team'::text) AND (season_id IS NULL) AND (signup_key IS NULL) AND (sponsor_deal_id IS NULL) AND (sponsor_fee_tax IS NULL) AND (sponsor_invoice IS NULL)) OR ((flow = 'league_signup'::text) AND (tournament_id IS NULL) AND (team_id IS NULL) AND (signup_key IS NOT NULL) AND ((char_length(signup_key) >= 1) AND (char_length(signup_key) <= 64)) AND (scope = 'full'::text) AND (sponsor_deal_id IS NULL) AND (sponsor_fee_tax IS NULL) AND (sponsor_invoice IS NULL)) OR ((flow = 'sponsorship'::text) AND (tournament_id IS NULL) AND (team_id IS NULL) AND (season_id IS NULL) AND (signup_key IS NULL) AND (scope = 'full'::text) AND (rail = 'card'::text) AND ((sponsor_fee_tax IS NULL) OR ((sponsor_fee_tax >= (0)::numeric) AND (fee_payer = 'family'::text))) AND ((sponsor_invoice IS NULL) OR (jsonb_typeof(sponsor_invoice) = 'object'::text))))"
     },
     {
       "key": "check:changed:platform_plan_module_entitlements.platform_plan_module_entitlements_module_check",
@@ -118,6 +126,10 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:club_event_payments.club_event_payments_online_whole",
+      "sig": ""
+    },
+    {
       "key": "check:only-dev:club_event_payments.club_event_payments_paid_method_check",
       "sig": ""
     },
@@ -127,6 +139,10 @@
     },
     {
       "key": "check:only-dev:club_event_payments.club_event_payments_price_kind_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_rail_check",
       "sig": ""
     },
     {
@@ -171,6 +187,38 @@
     },
     {
       "key": "check:only-dev:club_event_payments.club_event_payments_total_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_refunds.club_event_refunds_amount_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_refunds.club_event_refunds_failure_reason_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_refunds.club_event_refunds_fee_return_error_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_refunds.club_event_refunds_fee_returned_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_refunds.club_event_refunds_reason_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_refunds.club_event_refunds_settled",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_refunds.club_event_refunds_status_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_refunds.club_event_refunds_stripe_kept_cents_check",
       "sig": ""
     },
     {
@@ -630,6 +678,10 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_money_words.processing_item_id",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_money_words.tickets_item_id",
       "sig": ""
     },
@@ -706,11 +758,23 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_payments.cleared_emailed_at",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_payments.contact_email",
       "sig": ""
     },
     {
       "key": "column:only-dev:club_event_payments.contact_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.copy_emailed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.cost_entry_id",
       "sig": ""
     },
     {
@@ -738,6 +802,22 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_payments.fee_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.fee_entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.fee_payer",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.fee_tax_cents",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_payments.held_until",
       "sig": ""
     },
@@ -747,6 +827,10 @@
     },
     {
       "key": "column:only-dev:club_event_payments.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.online_payment_id",
       "sig": ""
     },
     {
@@ -763,6 +847,10 @@
     },
     {
       "key": "column:only-dev:club_event_payments.price_kind",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.rail",
       "sig": ""
     },
     {
@@ -786,6 +874,14 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_payments.reversal_entry_ids",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.reversed_at",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_payments.seller_name",
       "sig": ""
     },
@@ -806,6 +902,10 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_payments.tax_entry_id",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_payments.tax_name",
       "sig": ""
     },
@@ -818,11 +918,103 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_payments.tickets_entry_id",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_payments.total_cents",
       "sig": ""
     },
     {
       "key": "column:only-dev:club_event_payments.updated_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.amount_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.cost_entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.failed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.failure_reason",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.failure_told_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.fee_return_error",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.fee_returned_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.livemode",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.online_payment_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.owners_told_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.payer_emailed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.payment_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.reason",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.refunded_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.status",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.stripe_fee_refund_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.stripe_kept_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.stripe_refund_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.succeeded_at",
       "sig": ""
     },
     {
@@ -1259,6 +1451,10 @@
     },
     {
       "key": "column:only-dev:league_practice_rules.version",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payments.club_event_payment_id",
       "sig": ""
     },
     {
@@ -1710,6 +1906,10 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_event_money_words.club_event_money_words_processing_item_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_event_money_words.club_event_money_words_tickets_item_id_fkey",
       "sig": ""
     },
@@ -1742,7 +1942,19 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_cost_entry_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_event_payments.club_event_payments_event_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_fee_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_online_payment_id_fkey",
       "sig": ""
     },
     {
@@ -1759,6 +1971,34 @@
     },
     {
       "key": "constraint:only-dev:club_event_payments.club_event_payments_signup_id_key",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_tax_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_tickets_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_refunds.club_event_refunds_cost_entry_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_refunds.club_event_refunds_online_payment_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_refunds.club_event_refunds_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_refunds.club_event_refunds_payment_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_refunds.club_event_refunds_pkey",
       "sig": ""
     },
     {
@@ -1931,6 +2171,10 @@
     },
     {
       "key": "constraint:only-dev:league_practice_rules.league_practice_rules_updated_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:online_payments.online_payments_club_event_payment_id_fkey",
       "sig": ""
     },
     {
@@ -2194,6 +2438,10 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_event_payments_online_uniq",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:club_event_payments_org_idx",
       "sig": ""
     },
@@ -2203,6 +2451,26 @@
     },
     {
       "key": "index:only-dev:club_event_payments_signup_id_key",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_refunds_late_uniq",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_refunds_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_refunds_payment_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_refunds_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_refunds_stripe_uniq",
       "sig": ""
     },
     {
@@ -2351,6 +2619,10 @@
     },
     {
       "key": "index:only-dev:league_practice_rules_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:online_payments_one_per_event_record",
       "sig": ""
     },
     {
@@ -2547,6 +2819,10 @@
     },
     {
       "key": "table:only-dev:club_event_payments",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_event_refunds",
       "sig": ""
     },
     {

@@ -334,7 +334,8 @@ describe('a paid event sign-up compares the words and keeps them with the fixed 
   it('the form sends the words it showed and says when they changed', () => {
     const form = readCode('components/public/ClubEventSignupForm.tsx');
     assert.match(form, /refundWords: check\.policy/);
-    assert.match(form, /if \(data\.refundChanged\) setWordsNote\(REFUND_PAY_WORDS\.changedHold\(p\.clubName\)\);/);
+    // Part 4 Session 3: the changed line names the button the family pressed (Hold my spots, or Sign up and pay) — /legal M2.
+    assert.match(form, /if \(data\.refundChanged\) setWordsNote\(fresh\.pay \? PW\.online\.check\.changed\(p\.clubName\) : REFUND_PAY_WORDS\.changedHold\(p\.clubName\)\);/);
   });
 });
 

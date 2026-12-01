@@ -188,10 +188,13 @@ describe('the audit log reads as sentences (specimen 11)', () => {
   });
 
   // Board Ready P8c (owner 2026-11-19): the owner's log also lists a team's pay link emailed, replaced or stopped.
-  it('the owner\'s log lists the member changes, the three pay-link actions, the two form actions and the privacy link, nothing else', () => {
+  it('the owner\'s log lists the member changes, the three pay-link actions, the two form actions, the privacy link and the GST/HST registration, nothing else', () => {
     // Board Ready Stage 4 Part 3 (rulings 6 and 13): a family's file opened, and the export that carries health answers.
     // Board Ready 4.P (owner 2026-11-21, "Show it on the log"): the club's privacy-policy link added, changed or removed.
-    assert.deepEqual([...AUDIT_LOG_ACTIONS], [...MEMBER_AUDIT_ACTIONS, 'pay_link_emailed', 'pay_link_replaced', 'pay_link_stopped', 'club_form_file_opened', 'club_form_health_exported', 'privacy_policy_link_changed']);
+    // Board Ready Stage 5 Part 4 walk §603 call 2 (owner 2026-11-30): a GST/HST registration change, from either door.
+    assert.deepEqual([...AUDIT_LOG_ACTIONS], [...MEMBER_AUDIT_ACTIONS, 'pay_link_emailed', 'pay_link_replaced', 'pay_link_stopped', 'club_form_file_opened', 'club_form_health_exported', 'privacy_policy_link_changed', 'gst_hst_registration_changed']);
+    assert.equal(auditChangeSentence('gst_hst_registration_changed', { change: 'registered' }), 'Registered for GST/HST');
+    assert.equal(auditChangeSentence('gst_hst_registration_changed', { change: 'unregistered' }), 'No longer registered for GST/HST');
     assert.deepEqual([...PAY_LINK_AUDIT_ACTIONS], ['pay_link_emailed', 'pay_link_replaced', 'pay_link_stopped']);
     assert.ok(!AUDIT_LOG_ACTIONS.some(a => a.startsWith('plan_') || a.includes('cancel') || a.includes('billing') || a.startsWith('family_')));
     assert.ok(isPayLinkAuditAction('pay_link_stopped'));

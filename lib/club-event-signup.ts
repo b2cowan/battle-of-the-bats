@@ -95,7 +95,9 @@ export type SignupBox =
   | { kind: 'none' }
   | { kind: 'open'; spotsLeft: number | null; byDay: string; byTime: string | null; price: PublicPrice | null }
   /** `soldOut`: a priced event reads "Sold out" (Part 4 ruling 24); a free one keeps "This event is full." */
-  | { kind: 'full'; soldOut: boolean }
+  | { kind: 'full'; soldOut: boolean;
+    /** Session 3 (/legal MUST 7): full only because families are on the card page — "Full for now", never "Sold out". */
+    forNow?: boolean }
   | { kind: 'closed'; onDay: string | null };
 
 /** A priced event's price on its page (Part 4 drawing tab 3): the unit prices (One price is both), and whether tax is inside

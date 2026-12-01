@@ -38,8 +38,13 @@ export function usePaidSetup(slug: string, eventId: string | null, enabled: bool
 export function paidNotReady(draft: ClubEventDraft, setup: PaidSetup | null): string | null {
   if (!draft.signupsOn || draft.priceKind === 'free' || !setup) return null;
   const missing: string[] = [];
+  const card = setup.way?.kind === 'card' ? setup.way : null;
   if (!setup.policy) missing.push(PW.window.notReady.policy);
-  if (!draft.howToPay.trim()) missing.push(PW.window.notReady.howToPay);
+  // Session 3: a club that takes cards needs no How families pay; one that can't take them now says what it waits for
+  // (/legal Session 3 item 7) — it never falls back to Hold my spots.
+  if (!card && !draft.howToPay.trim()) missing.push(PW.window.notReady.howToPay);
+  if (card?.why === 'terms') missing.push(setup.isOwner ? PW.online.window.termsOwner : PW.online.window.termsOther);
+  if (card?.why === 'paused') missing.push(PW.online.window.paused);
   if (draft.taxClass !== 'exempt' && setup.tax.registered && !setup.tax.rate) missing.push(PW.window.notReady.tax);
   if (!setup.hasAddress) missing.push(PW.window.notReady.address);
   if (!missing.length) return null;
@@ -140,6 +145,16 @@ export default function PriceBlock({ slug, draft, saved, setup, onChange, errLin
             </fieldset>
           )}
 
+          {setup?.way?.kind === 'card' ? (
+            // Session 3 (drawing tab 2, D:496): a club whose payouts are connected — paid at the press, the fee as its Payouts card says.
+            <div className={ck.field}>
+              <span className={ck.label}>{PW.window.howToPay}</span>
+              <p className={ck.hint} style={{ marginTop: 0 }}>
+                {setup.way.bank ? PW.online.window.how : PW.online.window.howCardOnly}{' '}
+                {setup.way.feePayer === 'family' ? PW.online.window.feeFamily : PW.online.window.feeClub}
+              </p>
+            </div>
+          ) : (
           <div className={css.twoCol}>
             <div className={ck.field}>
               <label className={ck.label} htmlFor="ev-hold">{PW.window.holdFor}</label>
@@ -161,6 +176,7 @@ export default function PriceBlock({ slug, draft, saved, setup, onChange, errLin
               {errLine('howToPay')}
             </div>
           </div>
+          )}
 
           {setup && <PolicyRead slug={slug} setup={setup} onSaved={onPolicySaved} />}
         </>

@@ -7,6 +7,7 @@ import { isGstNumber, normalizeGstNumber } from '@/lib/club-sponsorships';
 import { SPONSORSHIPS_WORDS as SW } from '@/lib/club-sponsorships-words';
 import { tournamentToday } from '@/lib/timezone';
 import { writeOrgAudit } from '@/lib/org-audit';
+import { GST_HST_AUDIT_ACTION } from '@/lib/member-audit';
 
 /**
  * ORGANIZATION › SETTINGS › GST/HST — "Registered for GST/HST", its number and the day it took effect (Board Ready Stage 5
@@ -88,6 +89,6 @@ export const PATCH = withObservability(async (req: Request) => {
   try { saved = await saveClubGstHst(ctx.org.id, ctx.user.id, next); } catch (err) { return captureAndJson(err, { error: 'We couldn’t save that. Try again.' }, 500); }
 
   const change = !next.registered ? 'unregistered' : before.registered ? 'changed' : 'registered';
-  await writeOrgAudit(ctx.org.id, ctx.user.id, null, 'gst_hst_registration_changed', { change });
+  await writeOrgAudit(ctx.org.id, ctx.user.id, null, GST_HST_AUDIT_ACTION, { change });
   return NextResponse.json({ gstHst: saved });
 }, { route: '/api/admin/org-settings/gst-hst' });

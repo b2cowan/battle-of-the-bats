@@ -2,23 +2,24 @@
 
 **Generated:** 2026-12-01 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 652 divergence(s)** across dev/prod.
+**⚠️ 721 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 22 | 0 | — |
-| Columns | 273 | 0 | 0 |
-| Indexes | 98 | 0 | 2 |
-| Constraints | 117 | 0 | — |
-| RLS / CHECK | 134 | 0 | 0 (RLS state) |
+| Tables | 23 | 0 | — |
+| Columns | 310 | 0 | 0 |
+| Indexes | 105 | 0 | 2 |
+| Constraints | 129 | 0 | — |
+| RLS / CHECK | 144 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (22)
+### Only in DEV (23)
 - `club_event_addresses`
 - `club_event_listings`
 - `club_event_money_words`
 - `club_event_payment_marks`
 - `club_event_payments`
+- `club_event_refunds`
 - `club_event_signup_people`
 - `club_event_signups`
 - `club_events`
@@ -41,7 +42,7 @@
 _none_
 
 ## Columns
-### Only in DEV (273)
+### Only in DEV (310)
 - `club_event_addresses.created_at`
 - `club_event_addresses.event_id`
 - `club_event_addresses.org_id`
@@ -57,6 +58,7 @@ _none_
 - `club_event_money_words.category_id`
 - `club_event_money_words.created_at`
 - `club_event_money_words.org_id`
+- `club_event_money_words.processing_item_id`
 - `club_event_money_words.tickets_item_id`
 - `club_event_payment_marks.act`
 - `club_event_payment_marks.amount_cents`
@@ -76,36 +78,71 @@ _none_
 - `club_event_payments.adult_count`
 - `club_event_payments.child_cents`
 - `club_event_payments.child_count`
+- `club_event_payments.cleared_emailed_at`
 - `club_event_payments.contact_email`
 - `club_event_payments.contact_name`
+- `club_event_payments.copy_emailed_at`
+- `club_event_payments.cost_entry_id`
 - `club_event_payments.created_at`
 - `club_event_payments.ended_at`
 - `club_event_payments.ended_by`
 - `club_event_payments.event_id`
 - `club_event_payments.event_name`
 - `club_event_payments.event_starts_on`
+- `club_event_payments.fee_cents`
+- `club_event_payments.fee_entry_id`
+- `club_event_payments.fee_payer`
+- `club_event_payments.fee_tax_cents`
 - `club_event_payments.held_until`
 - `club_event_payments.how_to_pay`
 - `club_event_payments.id`
+- `club_event_payments.online_payment_id`
 - `club_event_payments.org_id`
 - `club_event_payments.paid_method`
 - `club_event_payments.paid_on`
 - `club_event_payments.price_kind`
+- `club_event_payments.rail`
 - `club_event_payments.ref`
 - `club_event_payments.refund_fixed_line`
 - `club_event_payments.refund_policy`
 - `club_event_payments.release_emailed_at`
 - `club_event_payments.released_at`
+- `club_event_payments.reversal_entry_ids`
+- `club_event_payments.reversed_at`
 - `club_event_payments.seller_name`
 - `club_event_payments.signup_id`
 - `club_event_payments.state`
 - `club_event_payments.tax_cents`
 - `club_event_payments.tax_class`
+- `club_event_payments.tax_entry_id`
 - `club_event_payments.tax_name`
 - `club_event_payments.tax_number`
 - `club_event_payments.tax_rate_bp`
+- `club_event_payments.tickets_entry_id`
 - `club_event_payments.total_cents`
 - `club_event_payments.updated_at`
+- `club_event_refunds.amount_cents`
+- `club_event_refunds.cost_entry_id`
+- `club_event_refunds.created_at`
+- `club_event_refunds.failed_at`
+- `club_event_refunds.failure_reason`
+- `club_event_refunds.failure_told_at`
+- `club_event_refunds.fee_return_error`
+- `club_event_refunds.fee_returned_cents`
+- `club_event_refunds.id`
+- `club_event_refunds.livemode`
+- `club_event_refunds.online_payment_id`
+- `club_event_refunds.org_id`
+- `club_event_refunds.owners_told_at`
+- `club_event_refunds.payer_emailed_at`
+- `club_event_refunds.payment_id`
+- `club_event_refunds.reason`
+- `club_event_refunds.refunded_on`
+- `club_event_refunds.status`
+- `club_event_refunds.stripe_fee_refund_id`
+- `club_event_refunds.stripe_kept_cents`
+- `club_event_refunds.stripe_refund_id`
+- `club_event_refunds.succeeded_at`
 - `club_event_signup_people.coming`
 - `club_event_signup_people.created_at`
 - `club_event_signup_people.event_id`
@@ -215,6 +252,7 @@ _none_
 - `league_practice_rules.updated_at`
 - `league_practice_rules.updated_by`
 - `league_practice_rules.version`
+- `online_payments.club_event_payment_id`
 - `online_payments.refund_policy`
 - `photo_answers.answer`
 - `photo_answers.child_id`
@@ -323,7 +361,7 @@ _none_
 _none_
 
 ## Indexes
-### Only in DEV (98)
+### Only in DEV (105)
 - `club_event_addresses_one_per_event`
 - `club_event_addresses_pkey`
 - `club_event_listings_division_idx`
@@ -338,9 +376,15 @@ _none_
 - `club_event_payment_marks_pkey`
 - `club_event_payments_event_idx`
 - `club_event_payments_held_idx`
+- `club_event_payments_online_uniq`
 - `club_event_payments_org_idx`
 - `club_event_payments_pkey`
 - `club_event_payments_signup_id_key`
+- `club_event_refunds_late_uniq`
+- `club_event_refunds_org_idx`
+- `club_event_refunds_payment_idx`
+- `club_event_refunds_pkey`
+- `club_event_refunds_stripe_uniq`
 - `club_event_signup_people_event_idx`
 - `club_event_signup_people_org_idx`
 - `club_event_signup_people_pkey`
@@ -378,6 +422,7 @@ _none_
 - `club_schedules_league_season_idx`
 - `league_practice_rules_org_idx`
 - `league_practice_rules_pkey`
+- `online_payments_one_per_event_record`
 - `org_venues_name_once`
 - `photo_answers_child_idx`
 - `photo_answers_league_idx`
@@ -435,7 +480,7 @@ _none_
   - prod: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (117)
+### Only in DEV (129)
 - `club_event_addresses.club_event_addresses_event_id_fkey`
 - `club_event_addresses.club_event_addresses_org_id_fkey`
 - `club_event_addresses.club_event_addresses_pkey`
@@ -448,6 +493,7 @@ _none_
 - `club_event_money_words.club_event_money_words_category_id_fkey`
 - `club_event_money_words.club_event_money_words_org_id_fkey`
 - `club_event_money_words.club_event_money_words_pkey`
+- `club_event_money_words.club_event_money_words_processing_item_id_fkey`
 - `club_event_money_words.club_event_money_words_tickets_item_id_fkey`
 - `club_event_payment_marks.club_event_payment_marks_by_user_fkey`
 - `club_event_payment_marks.club_event_payment_marks_income_entry_id_fkey`
@@ -456,11 +502,21 @@ _none_
 - `club_event_payment_marks.club_event_payment_marks_pkey`
 - `club_event_payment_marks.club_event_payment_marks_tax_entry_id_fkey`
 - `club_event_payment_marks.club_event_payment_marks_undoes_mark_id_fkey`
+- `club_event_payments.club_event_payments_cost_entry_id_fkey`
 - `club_event_payments.club_event_payments_event_id_fkey`
+- `club_event_payments.club_event_payments_fee_entry_id_fkey`
+- `club_event_payments.club_event_payments_online_payment_id_fkey`
 - `club_event_payments.club_event_payments_org_id_fkey`
 - `club_event_payments.club_event_payments_pkey`
 - `club_event_payments.club_event_payments_signup_id_fkey`
 - `club_event_payments.club_event_payments_signup_id_key`
+- `club_event_payments.club_event_payments_tax_entry_id_fkey`
+- `club_event_payments.club_event_payments_tickets_entry_id_fkey`
+- `club_event_refunds.club_event_refunds_cost_entry_id_fkey`
+- `club_event_refunds.club_event_refunds_online_payment_id_fkey`
+- `club_event_refunds.club_event_refunds_org_id_fkey`
+- `club_event_refunds.club_event_refunds_payment_id_fkey`
+- `club_event_refunds.club_event_refunds_pkey`
 - `club_event_signup_people.club_event_signup_people_event_id_fkey`
 - `club_event_signup_people.club_event_signup_people_org_id_fkey`
 - `club_event_signup_people.club_event_signup_people_pkey`
@@ -504,6 +560,7 @@ _none_
 - `league_practice_rules.league_practice_rules_pkey`
 - `league_practice_rules.league_practice_rules_season_id_fkey`
 - `league_practice_rules.league_practice_rules_updated_by_fkey`
+- `online_payments.online_payments_club_event_payment_id_fkey`
 - `photo_answers.photo_answers_child_id_fkey`
 - `photo_answers.photo_answers_league_registration_id_fkey`
 - `photo_answers.photo_answers_org_id_fkey`
@@ -561,7 +618,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (134)
+### CHECK only in DEV (144)
 - `club_event_addresses.club_event_addresses_slug_shape`
 - `club_event_listings.club_event_listings_scope_check`
 - `club_event_listings.club_event_listings_shape`
@@ -583,9 +640,11 @@ _none_
 - `club_event_payments.club_event_payments_ended_whole`
 - `club_event_payments.club_event_payments_event_name_check`
 - `club_event_payments.club_event_payments_how_to_pay_check`
+- `club_event_payments.club_event_payments_online_whole`
 - `club_event_payments.club_event_payments_paid_method_check`
 - `club_event_payments.club_event_payments_paid_whole`
 - `club_event_payments.club_event_payments_price_kind_check`
+- `club_event_payments.club_event_payments_rail_check`
 - `club_event_payments.club_event_payments_ref_check`
 - `club_event_payments.club_event_payments_refund_fixed_line_len`
 - `club_event_payments.club_event_payments_refund_policy_check`
@@ -597,6 +656,14 @@ _none_
 - `club_event_payments.club_event_payments_tax_rate_bp_check`
 - `club_event_payments.club_event_payments_tax_whole`
 - `club_event_payments.club_event_payments_total_cents_check`
+- `club_event_refunds.club_event_refunds_amount_cents_check`
+- `club_event_refunds.club_event_refunds_failure_reason_check`
+- `club_event_refunds.club_event_refunds_fee_return_error_check`
+- `club_event_refunds.club_event_refunds_fee_returned_cents_check`
+- `club_event_refunds.club_event_refunds_reason_check`
+- `club_event_refunds.club_event_refunds_settled`
+- `club_event_refunds.club_event_refunds_status_check`
+- `club_event_refunds.club_event_refunds_stripe_kept_cents_check`
 - `club_event_signup_people.club_event_signup_people_first_name_check`
 - `club_event_signup_people.club_event_signup_people_last_name_check`
 - `club_event_signup_people.club_event_signup_people_position_check`
