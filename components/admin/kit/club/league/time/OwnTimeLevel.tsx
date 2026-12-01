@@ -205,6 +205,7 @@ export function useOwnTimeLevel(p: {
         <div className={ck.field}>
           <label className={ck.label} htmlFor="own-time-venue">Venue<span className={repKit.req} aria-hidden>*</span></label>
           <VenuePicker id="own-time-venue" venues={venueOptions} value={draft.venueId}
+            current={own ? { id: own.time.venueId, name: own.time.venueName } : null}
             onChange={venueId => set({ venueId, facilityIds: [] })} onAddVenue={() => setAddingVenue(true)} />
         </div>
         <PickField id="own-time-facs" label="Facilities"
@@ -279,7 +280,8 @@ export function useOwnTimeLevel(p: {
   const dialogs = <>
     {addingVenue && (
       // The library's own add (its route, its save rule), raised over the form so the days and hours stay typed.
-      <AddVenueWindow q={q} raised onClose={() => setAddingVenue(false)}
+      // ⚠ Without the "?": the window writes its own before the query ("??orgSlug" was refused, /review 2026-12-01).
+      <AddVenueWindow q={q.slice(1)} raised onClose={() => setAddingVenue(false)}
         onAdded={v => {
           setVenues(list => [...(list ?? []).filter(x => x.id !== v.id), v].sort((a, b) => a.name.localeCompare(b.name)));
           set({ venueId: v.id, facilityIds: [] });

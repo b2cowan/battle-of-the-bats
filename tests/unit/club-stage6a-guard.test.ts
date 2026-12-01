@@ -203,6 +203,11 @@ describe('one way to say where, on every form (Ask 13)', () => {
     assert.match(picker, /filterPlaces\(venues, query \?\? ''\)/, 'type to find by name or address, the field\'s one rule');
     assert.doesNotMatch(picker, /slice\(0, 8\)|venueListGroups/, 'with no typed fallback, every matching venue is listed');
   });
+  it('house league\'s own time hands Add venue a bare query, and keeps a stored venue named when it isn\'t offered', () => {
+    const own = readCode('components/admin/kit/club/league/time/OwnTimeLevel.tsx');
+    assert.match(own, /<AddVenueWindow q=\{q\.slice\(1\)\}/, 'the window writes its own "?"');
+    assert.match(own, /current=\{own \? \{ id: own\.time\.venueId, name: own\.time\.venueName \} : null\}/);
+  });
   it('"Location" is retired as a label on the forms that wear the field (one spelling: Venue)', () => {
     for (const f of WEARS_THE_FIELD) assert.doesNotMatch(readCode(f), />\s*Location\s*<\/label>|aria-label="Location"/, f);
   });
