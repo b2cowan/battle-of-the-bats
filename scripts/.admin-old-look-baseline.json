@@ -6,8 +6,8 @@
     "kitScope": 68
   },
   "app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx": {
-    "kx": 4,
-    "helpers": 6
+    "kx": 1,
+    "helpers": 3
   },
   "app/[orgSlug]/admin/house-league/seasons/[seasonId]/standings/page.tsx": {
     "kx": 5,

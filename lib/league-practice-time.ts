@@ -781,14 +781,32 @@ export const PRACTICE_WINDOW_WORDS = {
   scopeNext: 'Edit',
   /** Back to the practice, read first (the × closes the window). */
   scopeCancel: 'Cancel',
-  /** The edit form (today's practice form, opened to edit). */
-  editTitle: (team: string) => `Edit practice — ${team}`,
+  /** Add a practice, and the pencil's form (`PracticeFormWindow`). */
+  form: {
+    addTitle: 'Add practice',
+    team: 'Team',
+    kind: 'How often',
+    single: 'Single',
+    series: 'Recurring series',
+    date: 'Date',
+    dayOfWeek: 'Day of week',
+    fromDate: 'From date',
+    toDate: 'To date',
+    startTime: 'Start time',
+    endTime: 'End time',
+    cancel: 'Cancel',
+    create: 'Create practice',
+    createSeries: 'Create series',
+    saving: 'Saving…',
+  },
   editRestHint: 'Each practice keeps its own date. The time, place and notes change for this one and the ones after it.',
-  save: 'Save',
   saved: (n: number) => `${pluralize(n, 'practice')} changed.`,
+  couldNotSave: 'Couldn’t save. Try again.',
+  dropped: 'The connection dropped. Check it and try again.',
   refusals: {
     cancelled: 'This practice is cancelled, so it can’t move.',
     badTime: 'Pick a date and a start time.',
+    badSeries: 'Pick a first date, a last date, a start time and an end time.',
   },
 } as const;
 

@@ -147,7 +147,8 @@ describe('the tournament mirror is skipped (S6-06)', () => {
 /** Every form that asks where an event is today. */
 const WEARS_THE_FIELD = [
   'components/coaches/ScheduleEventForm.tsx',
-  'app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx',
+  // House league's practice window (Add, and the pencil's form): the page's own practice form became it, 2026-12-01.
+  'components/admin/kit/club/league/practices/PracticeFormWindow.tsx',
   // House league's game window (9d-2a step 4: the page's Edit Game form became the read-first window).
   'components/admin/kit/club/league/schedule/GameWindow.tsx',
   'components/rep-teams/TryoutDayCard.tsx',
@@ -182,7 +183,7 @@ describe('one way to say where, on every form (Ask 13)', () => {
     assert.deepEqual(unknown, [], `a form asks where an event is in its own shape — wear components/venue/WhereField.tsx:\n  ${unknown.join('\n  ')}`);
   });
   it('the forms that wear it do', () => {
-    for (const f of WEARS_THE_FIELD) assert.match(readCode(f), /<(WhereField|LeagueWhere)\b/, `${f} must wear the Venue field`);
+    for (const f of WEARS_THE_FIELD) assert.match(readCode(f), /<WhereField\b/, `${f} must wear the Venue field`);
   });
   it('the not-yet list only shrinks, and holds nothing stale', () => {
     assert.deepEqual(Object.keys(WHERE_NOT_YET).sort(), [
@@ -280,7 +281,7 @@ describe('the surface word is never written in (owner wording ruling, 2026-10-08
 // ── 6. What the /review found (2026-10-08) ─────────────────────────────────────────────────────
 
 describe('the review\'s fixes hold (Stage 6a /review, 2026-10-08)', () => {
-  const HL_PAGE = 'app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx';
+  const HL_PRACTICE = 'components/admin/kit/club/league/practices/PracticeFormWindow.tsx';
   const EVENT_PATCH = 'app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/route.ts';
   const IMPORT = 'app/api/coaches/[orgSlug]/teams/[teamId]/events/import/route.ts';
 
@@ -288,10 +289,11 @@ describe('the review\'s fixes hold (Stage 6a /review, 2026-10-08)', () => {
     // The save now starts after an awaited read, not inside the press: a form that waits on the check before it
     // marks itself saving must disable on `checking`, or a double press writes the game (or the series) twice.
     assert.match(readCode('components/venue/useClashCheck.ts'), /if \(inFlight\.current\) return false;/);
-    const hl = readCode(HL_PAGE);
-    assert.equal((hl.match(/onClick=\{async \(\) => \{ if \(await lineIsCurrent\(\)\)/g) ?? []).length, 1, 'house league\'s practice Create button');
-    // The practice form's also waits for its team (9d-2a step 3: Add › A practice asks which team).
-    assert.equal((hl.match(/disabled=\{saving \|\| refused \|\| checking \|\| !form\.teamId\}/g) ?? []).length, 1, 'it disables while the check is out');
+    const pw = readCode(HL_PRACTICE);
+    assert.match(functionBody(pw, 'save'), /if \(blocked \|\| saving\) return;[\s\S]*if \(!\(await lineIsCurrent\(\)\)\) return;/, 'house league\'s practice save asks the check first');
+    // The practice window's also waits for its team (9d-2a step 3: Add › A practice asks which team).
+    assert.match(pw, /const blocked = refused \|\| checking \|\| !draft\.teamId;/);
+    assert.match(pw, /disabled=\{saving \|\| blocked\}/, 'it disables while the check is out');
     // The game's window (9d-2a step 4) marks itself saving in `write`, after it asks the check: Create and ✓ disable on
     // `checking` meanwhile, and `save` returns while a write is out.
     const gw = readCode('components/admin/kit/club/league/schedule/GameWindow.tsx');
@@ -350,7 +352,7 @@ const SHOWS_THE_PERMIT: Record<string, RegExp> = {
   'components/coaches/ScheduleEventForm.tsx': /permitSeriesLine\([\s\S]*permitLine\([\s\S]*<WhereLine tone="quiet" mark="clock"[\s\S]*permitDateMark\(/,
   // House league's practice and series windows, through the one live line (`useLeagueLine`, which 9d-2a step 4 moved beside
   // the game window so both wear it — the line itself is checked below). (The older generator's after-save summary went with it, S1·F19.)
-  'app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx': /useLeagueLine\(/,
+  'components/admin/kit/club/league/practices/PracticeFormWindow.tsx': /useLeagueLine\([\s\S]*<WhereField\b[\s\S]*line=\{line\}/,
   // House league's game window: the same live line, under its Venue field.
   'components/admin/kit/club/league/schedule/GameWindow.tsx': /useLeagueLine\([\s\S]*<WhereField\b[\s\S]*line=\{line\}/,
   // The tryout day.

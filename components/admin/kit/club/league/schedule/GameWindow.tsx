@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Ban, CalendarPlus, CalendarX2, RotateCcw } from 'lucide-react';
 import KitDialog from '../../KitDialog';
@@ -9,6 +9,7 @@ import WhereField, { WhereLine } from '@/components/venue/WhereField';
 import DateInput from '@/components/shared/DateInput';
 import TimeInput from '@/components/shared/TimeInput';
 import { endFollowingStart } from '@/lib/date-field';
+import { ADD_START_TIME, type AddDefaults } from '@/lib/league-add-defaults';
 import { formatInOrgZone, utcToZonedInputs } from '@/lib/timezone';
 import { formatTime, formatTimeRange } from '@/lib/utils';
 import { fieldNounFor } from '@/lib/sports';
@@ -71,10 +72,10 @@ interface Draft {
   notes: string;
 }
 
-function draftOf(game: LeagueGame | null, teams: readonly LeagueTeam[], venues: ClubVenueOption[]): Draft {
+function draftOf(game: LeagueGame | null, teams: readonly LeagueTeam[], venues: ClubVenueOption[], add?: AddDefaults): Draft {
   if (!game) {
     return {
-      homeTeamId: teams[0]?.id ?? '', awayTeamId: teams[1]?.id ?? '', date: '', time: '18:00', endTime: '',
+      homeTeamId: teams[0]?.id ?? '', awayTeamId: teams[1]?.id ?? '', date: add?.date ?? '', time: add?.startTime ?? ADD_START_TIME, endTime: add?.endTime ?? '',
       where: EMPTY_WHERE, homeScore: '', awayScore: '', notes: '',
     };
   }
@@ -125,9 +126,11 @@ type WriteReply = { warnings?: string[]; sent?: { families: number; reached: num
 /** A write's answer: what it saved, or that it failed — with the refusal's words when it was about where the game lands. */
 type Wrote = { ok: true; data: WriteReply } | { ok: false; placement: string | null };
 
-export default function GameWindow({ game, score = null, booking, divisionId, divisionName, published, teams, venues, sport, api, orgQuery, checkPath, orgSlug, canRun, opensToRedate, openTimes = null, resume = null, onSeePermit, onChanged, onCreated, onDeleted, onClose }: {
+export default function GameWindow({ game, score = null, booking, divisionId, divisionName, published, teams, venues, sport, api, orgQuery, checkPath, orgSlug, canRun, opensToRedate, openTimes = null, resume = null, addDefaults, onSeePermit, onChanged, onCreated, onDeleted, onClose }: {
   /** The game, or null for Add › A game. */
   game: LeagueGame | null;
+  /** What Add starts filled in with (`addBookingDefaults`); its `openOn` is also where an empty date's calendar opens. */
+  addDefaults?: AddDefaults;
   /** Who entered its score (9e-3); null: no score, or a club score from before the record. */
   score?: GameScoreRecord | null;
   /** The game as the views draw it: its place's words and "Time from" (`gameSlotOf`). */
@@ -175,8 +178,11 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   });
   /** The open times, behind their door in the pencil's form and Add game (S5·1, S5·2); always open in Give it a new date. */
   const [timesOpen, setTimesOpen] = useState(!!opensToRedate || !!resume);
-  const [draft, setDraft] = useState<Draft>(() => resume?.draft ?? draftOf(game, teams, venues));
+  const [draft, setDraft] = useState<Draft>(() => resume?.draft ?? draftOf(game, teams, venues, addDefaults));
   const [seed, setSeed] = useState<Draft>(() => resume?.seed ?? draft);
+  /** The start as it was before the box was emptied: the end still follows it (Add fills the end in, so an end left
+   *  behind a new, later start would save a game running into the next day). */
+  const clearedStart = useRef('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -458,11 +464,16 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
         <div className={g.three}>
           <label className={ck.field}>
             <span className={ck.label}>{W.date}</span>
-            <DateInput className={ck.input} value={draft.date} onChange={v => set('date', v)} />
+            <DateInput className={ck.input} value={draft.date} openOn={addDefaults?.openOn} onChange={v => set('date', v)} />
           </label>
           <label className={ck.field}>
             <span className={ck.label}>{W.time}</span>
-            <TimeInput className={ck.input} value={draft.time} onChange={v => { setDraft(d => ({ ...d, time: v, endTime: endFollowingStart(d.time, v, d.endTime) })); setError(null); }} />
+            <TimeInput className={ck.input} value={draft.time} onChange={v => {
+              const was = draft.time || clearedStart.current;
+              clearedStart.current = v ? '' : was;
+              setDraft(d => ({ ...d, time: v, endTime: v ? endFollowingStart(was, v, d.endTime) : d.endTime }));
+              setError(null);
+            }} />
           </label>
           <label className={ck.field}>
             <span className={ck.label}>{W.endTime}</span>

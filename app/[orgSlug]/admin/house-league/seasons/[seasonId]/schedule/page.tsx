@@ -2,14 +2,12 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import { CalendarClock, CalendarDays, CalendarPlus, CalendarRange, Clock, CloudRain, List, MoreHorizontal, Plus, RotateCcw, Users, X, Wand2 } from 'lucide-react';
-import Link from 'next/link';
 import { useOrg } from '@/lib/org-context';
 import { ORG_TIME_ZONE, mondayOfDay, orgDayKey, utcToZonedInputs, tournamentToday } from '@/lib/timezone';
 import { useHouseLeagueAccess, useSeasonAccess } from '@/components/admin/kit/useHouseLeagueSeasons';
 import { fieldNounFor } from '@/lib/sports';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
-import WhereField from '@/components/venue/WhereField';
-import { EMPTY_WHERE, clubVenueOptions, whereLibraryBody, whereOfLibraryRow, type WhereValue } from '@/lib/where-field';
+import { clubVenueOptions } from '@/lib/where-field';
 import {
   downloadXLSX, generateCSV, downloadCSVBlob, downloadICSFromInstants, houseLeagueCalendarEntries,
   buildFilename, serializeRows, serializeHeaders, type ExportColumnDef,
@@ -61,7 +59,6 @@ import { clubSchedulerOn } from '@/lib/club-schedule-gate';
 import { GENERATE_WORDS, type PlanChoice } from '@/lib/league-game-generator';
 import GenerateRestWindow from '@/components/admin/kit/club/league/schedule/GenerateRestWindow';
 import StartOverWindow from '@/components/admin/kit/club/league/schedule/StartOverWindow';
-import { useLeagueLine } from '@/components/admin/kit/club/league/schedule/useLeagueLine';
 import cal from '@/components/admin/kit/club/ClubCalendar.module.css';
 import coach from '@/app/[orgSlug]/coaches/coaches.module.css';
 import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
@@ -72,6 +69,8 @@ import { LEAGUE_TIME_WORDS, type LeagueTime, type LeagueUse } from '@/lib/league
 import PracticeTimeWindow from '@/components/admin/kit/club/league/time/PracticeTimeWindow';
 import PracticeTellWindow, { PracticeTellReminder } from '@/components/admin/kit/club/league/time/PracticeTellWindow';
 import PracticeWindow from '@/components/admin/kit/club/league/practices/PracticeWindow';
+import PracticeFormWindow, { type PracticeEdit, type PracticeSaved } from '@/components/admin/kit/club/league/practices/PracticeFormWindow';
+import { addBookingDefaults, divisionGameMinutes } from '@/lib/league-add-defaults';
 import { PRACTICE_TIME_WORDS, PRACTICE_WINDOW_WORDS } from '@/lib/league-practice-time';
 import { TabActions } from '@/components/admin/kit/club/PlaceFrame';
 import { LoadFailed, NoticePill, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
@@ -79,11 +78,8 @@ import { NotYours } from '@/components/admin/kit/club/NotYours';
 import { useKitButtons, useKitStyle } from '@/components/admin/AdminKitProvider';
 import { KIT_SURFACE } from '@/components/admin/kit/kit-inline';
 import styles from '../../../house-league.module.css';
-import type { ClubVenueOption, LeagueDivision, LeagueTeam, LeagueGame, LeagueGameStatus, LeaguePractice, OrgVenue } from '@/lib/types';
+import type { LeagueDivision, LeagueTeam, LeagueGame, LeagueGameStatus, LeaguePractice, OrgVenue } from '@/lib/types';
 import LoadingState from '@/components/shared/LoadingState';
-import DateInput from '@/components/shared/DateInput';
-import TimeInput from '@/components/shared/TimeInput';
-import { endFollowingStart } from '@/lib/date-field';
 import { fieldPartName, parkFieldWords, sectionsOf } from '@/lib/field-parts';
 
 // ── Export definition ─────────────────────────────────────────────────────────
@@ -106,20 +102,6 @@ interface SeasonInfo {
   twiceInADayAllowed: boolean; homeAwayTolerance: number;
   /** The season's dates (Stage 6): Add your own time's First day and Last day start inside them. */
   seasonStartDate: string | null; seasonEndDate: string | null;
-}
-
-interface PracticeForm {
-  /** The team it is for — chosen on Add (the schedule draws every team's practices together), fixed on an edit. */
-  teamId: string;
-  recurring: boolean;
-  scheduledDate: string;
-  dayOfWeek: string;
-  startDate: string;
-  endDate: string;
-  startTime: string;
-  endTime: string;
-  where: WhereValue;
-  notes: string;
 }
 
 interface FeedbackState {
@@ -151,61 +133,6 @@ const STATUS_LABELS: Record<LeagueGameStatus, string> = {
   cancelled: 'Cancelled',
 };
 
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
-// ── Where (Club Tier Stage 6a, Ask 13) ────────────────────────────────────────
-
-/*
- * ⚰ `FieldPicker`, `venueKeyFor` and `decodeVenueKey` (→ 2026-10-08, Club Tier Stage 6a, Ask 13): one select of
- * "venue — surface" with "(any surface)" rows and "Somewhere else (type it)". Every form that asks where now wears
- * the ONE Venue field (`components/venue/WhereField.tsx`): Venue (the club's venues, then typed words), then the
- * facility under the season's sport word with "Not set" first — the old "(any surface)". House league's one pick
- * became two; the venue it uses every night is the short second pick. Reading a stored booking back into the field
- * and writing it out (one line of text beside the library links) are the field module's (`lib/where-field.ts`).
- */
-
-/** The Venue field on house league's windows (the old look keeps its own control classes). */
-function LeagueWhere({
-  venues, sport, value, onChange, orgSlug, canManage, disabled, line, idPrefix,
-}: {
-  venues: ClubVenueOption[];
-  sport: string | null | undefined;
-  value: WhereValue;
-  onChange: (next: WhereValue) => void;
-  orgSlug: string;
-  canManage: boolean;
-  disabled?: boolean;
-  line?: React.ReactNode;
-  idPrefix: string;
-}) {
-  const noun = fieldNounFor(sport);
-  const inClub = venues.length > 0;
-  return (
-    <div className={`${styles.field} ${styles.formGridFull}`}>
-      <WhereField
-        idPrefix={idPrefix}
-        sport={sport}
-        value={value}
-        onChange={onChange}
-        clubVenues={venues}
-        inClub={inClub}
-        disabled={disabled}
-        classes={{ field: styles.field, label: styles.label, input: styles.input, select: styles.select, hint: styles.hint }}
-        line={line}
-        footHint={!inClub && canManage ? (
-          <p className={styles.hint}>
-            Typed locations can&apos;t be checked for double-bookings.{' '}
-            <Link href={`/${orgSlug}/admin/org/venues`} style={{ color: 'var(--logic-lime)' }}>
-              Set up your {noun.toLowerCase()}s once
-            </Link>{' '}
-            to pick them from a list.
-          </p>
-        ) : null}
-      />
-    </div>
-  );
-}
-
 const BTN_PRIMARY: React.CSSProperties = {
   background: 'var(--logic-lime)', color: '#1a1f2e', border: 'none',
   borderRadius: '2px', padding: '0.4rem 0.85rem', fontSize: '0.82rem', fontWeight: 700,
@@ -225,177 +152,6 @@ const BTN_DANGER: React.CSSProperties = {
 };
 // The kit's buttons wear these while the Admin Design Continuity switch is on (useKitButtons).
 const LEGACY_BUTTONS = { primary: BTN_PRIMARY, secondary: BTN_SECONDARY, danger: BTN_DANGER };
-/** Create, greyed while the league refuses the slot (specimen 3) or is still checking it: these buttons are styled
- *  inline, so `disabled` alone changes nothing anyone can see. */
-const REFUSED_LOOK: React.CSSProperties = { opacity: 0.45, cursor: 'not-allowed' };
-
-// ── Practice Modal ────────────────────────────────────────────────────────────
-
-function PracticeModal({
-  team,
-  teams,
-  venues,
-  sport,
-  checkPath,
-  orgSlug,
-  saving,
-  editing,
-  onSave,
-  onClose,
-}: {
-  /** The practice's team on an edit; null on Add, which asks (`teams`). */
-  team: LeagueTeam | null;
-  /** Add's choice of team: the division's (9d-2a step 3 — Add › A practice). */
-  teams: LeagueTeam[];
-  venues: ClubVenueOption[];
-  sport: string | null | undefined;
-  checkPath: string;
-  orgSlug: string;
-  saving: boolean;
-  /** A hand-booked practice opened to edit (Stage 11b Part 4, h2's pencil): this one, or this one and the rest of its
-   *  series — `reach` is each practice it moves and its club day (asked first, so the line checks exactly them). */
-  editing?: { practice: LeaguePractice; scope: 'one' | 'rest'; reach: { id: string; date: string }[] } | null;
-  onSave: (form: PracticeForm) => Promise<void>;
-  onClose: () => void;
-}) {
-  const B = useKitButtons(LEGACY_BUTTONS);
-  const today = tournamentToday();
-  const [form, setForm] = useState<PracticeForm>(() => {
-    const p = editing?.practice;
-    const start = p?.scheduledAt ? utcToZonedInputs(p.scheduledAt) : null;
-    const end = p?.endsAt ? utcToZonedInputs(p.endsAt) : null;
-    return {
-      teamId: team?.id ?? teams[0]?.id ?? '',
-      recurring: false,
-      scheduledDate: start?.date || today,
-      dayOfWeek: '2',
-      startDate: today,
-      endDate: today,
-      startTime: start?.time || '18:00',
-      endTime: p ? (end?.time ?? '') : '20:00',
-      where: p ? whereOfLibraryRow(p, venues) : EMPTY_WHERE,
-      notes: p?.notes ?? '',
-    };
-  });
-  const rest = editing?.scope === 'rest';
-  const title = editing && team ? PRACTICE_WINDOW_WORDS.editTitle(team.name) : 'Add practice';
-
-  function set(k: keyof PracticeForm, v: string | boolean) {
-    setForm(f => ({ ...f, [k]: v }));
-  }
-
-  // The line under the field (Club Tier Stage 6a): a series is checked date by date — the same dates the save will
-  // write — and its refusal names the date; another program's booking names its dates in amber. An edit checks the
-  // dates it reaches, leaving out the practices it moves.
-  const { refused, line, checking, lineIsCurrent } = useLeagueLine({
-    checkPath, sport, where: form.where, venues, kind: 'practice', teamId: form.teamId,
-    series: !editing && form.recurring
-      ? { dayOfWeek: Number(form.dayOfWeek), startDate: form.startDate, endDate: form.endDate, startTime: form.startTime, endTime: form.endTime }
-      : null,
-    occurrence: rest || (!editing && form.recurring) ? null : { date: form.scheduledDate, startTime: form.startTime, endTime: form.endTime },
-    occurrences: rest ? editing!.reach.map(r => ({ date: r.date, startTime: form.startTime, endTime: form.endTime })) : null,
-    excludePracticeIds: editing ? editing.reach.map(r => r.id) : null,
-  });
-
-  return (
-    <div className={styles.modalOverlay} onPointerDown={e => e.target === e.currentTarget && !saving && onClose()}>
-      <div className={styles.modal} role="dialog" aria-modal="true" aria-label={title}>
-        <div className={styles.modalHeader}>
-          <h2 className={styles.modalTitle}>{title}</h2>
-          <button className={styles.modalCloseBtn} onClick={onClose} disabled={saving}><X size={18} /></button>
-        </div>
-
-        {rest && <p style={{ fontSize: '0.88rem', color: 'var(--white-60)', marginBottom: '1rem' }}>{PRACTICE_WINDOW_WORDS.editRestHint}</p>}
-
-        {!editing && (
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="hl-practice-team">Team</label>
-            <select id="hl-practice-team" className={styles.select} value={form.teamId} onChange={e => set('teamId', e.target.value)}>
-              {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </select>
-          </div>
-        )}
-
-        {!editing && <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
-          <button
-            style={{ ...(!form.recurring ? B.primary : B.secondary), flex: 1 }}
-            onClick={() => set('recurring', false)}
-          >
-            Single
-          </button>
-          <button
-            style={{ ...(form.recurring ? B.primary : B.secondary), flex: 1 }}
-            onClick={() => set('recurring', true)}
-          >
-            Recurring series
-          </button>
-        </div>}
-
-        <div className={styles.formGrid}>
-          {rest ? null : !form.recurring ? (
-            <div className={styles.field}>
-              <label className={styles.label}>Date</label>
-              <DateInput className={styles.input} value={form.scheduledDate} onChange={v => set('scheduledDate', v)} />
-            </div>
-          ) : (
-            <>
-              <div className={`${styles.field} ${styles.formGridFull}`}>
-                <label className={styles.label}>Day of week</label>
-                <select className={styles.select} value={form.dayOfWeek} onChange={e => set('dayOfWeek', e.target.value)}>
-                  {DAY_NAMES.map((n, i) => <option key={i} value={String(i)}>{n}</option>)}
-                </select>
-              </div>
-              <div className={styles.field}>
-                <label className={styles.label}>From date</label>
-                <DateInput className={styles.input} value={form.startDate} onChange={v => set('startDate', v)} />
-              </div>
-              <div className={styles.field}>
-                <label className={styles.label}>To date</label>
-                <DateInput className={styles.input} value={form.endDate} onChange={v => set('endDate', v)} />
-              </div>
-            </>
-          )}
-          <div className={styles.field}>
-            <label className={styles.label}>Start time</label>
-            <TimeInput className={styles.input} value={form.startTime}
-              onChange={v => setForm(f => ({ ...f, startTime: v, endTime: endFollowingStart(f.startTime, v, f.endTime) }))} />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label}>End time</label>
-            <TimeInput className={styles.input} value={form.endTime} onChange={v => set('endTime', v)} />
-          </div>
-        </div>
-
-        <LeagueWhere
-          idPrefix="hl-practice"
-          venues={venues}
-          sport={sport}
-          value={form.where}
-          onChange={w => setForm(f => ({ ...f, where: w }))}
-          orgSlug={orgSlug}
-          canManage
-          line={line}
-        />
-
-        <div className={styles.field}>
-          <label className={styles.label}>Notes <span style={{ fontWeight: 400, opacity: 0.5 }}>(optional)</span></label>
-          <textarea className={styles.textarea} value={form.notes} onChange={e => set('notes', e.target.value)} rows={2} />
-        </div>
-
-        <div className={styles.modalFooter}>
-          <button style={B.secondary} onClick={onClose} disabled={saving}>Cancel</button>
-          <button
-            style={refused || checking ? { ...B.primary, ...REFUSED_LOOK } : B.primary}
-            onClick={async () => { if (await lineIsCurrent()) await onSave(form); }}
-            disabled={saving || refused || checking || !form.teamId}
-          >
-            {saving ? 'Saving…' : editing ? PRACTICE_WINDOW_WORDS.save : form.recurring ? 'Create series' : 'Create practice'}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // ── Cancel practice modal ─────────────────────────────────────────────────────
 
@@ -588,8 +344,10 @@ export default function SchedulePage() {
   const [activePractice, setActivePractice] = useState<LeaguePractice | null>(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
   // A practice's window, read first (Part 4, h2), and its pencil's form (a hand-booked practice, this one or the rest).
-  const [openPractice, setOpenPractice] = useState<LeaguePractice | null>(null);
-  const [editingPractice, setEditingPractice] = useState<{ practice: LeaguePractice; scope: 'one' | 'rest'; reach: { id: string; date: string }[] } | null>(null);
+  const [openPracticeId, setOpenPracticeId] = useState<string | null>(null);
+  const [editingPractice, setEditingPractice] = useState<PracticeEdit | null>(null);
+  /** Each division's saved practice length (Practice time), for what Add a practice ends on. */
+  const [practiceMinutes, setPracticeMinutes] = useState<Record<string, number>>({});
 
   const [feedback, setFeedback] = useState<FeedbackState>({ isOpen: false, title: '', message: '' });
   /** A thing that just happened ("Published Oct 28 · 7 families emailed."): the portal's fading pill, never a window. */
@@ -701,6 +459,7 @@ export default function SchedulePage() {
     setChanges(g.changes ?? {});
     setScoreRecords(new Map(Object.entries((g.scores ?? {}) as Record<string, GameScoreRecord>)));
     setPractices(p.practices ?? []);
+    setPracticeMinutes(p.practiceMinutes ?? {});
     setNowMs(Date.now());
     setScheduleRead('ok');
   }, [seasonId, orgQuery, beginRead]);
@@ -722,6 +481,7 @@ export default function SchedulePage() {
   const teamMap = useMemo(() => new Map(teams.map(t => [t.id, t])), [teams]);
   const teamName = useMemo(() => new Map(teams.map(t => [t.id, t.name])), [teams]);
   /** The division's teams — its games' and its practices' (a practice belongs to its team's division). */
+  const openPractice = practices.find(p => p.id === openPracticeId) ?? null;
   const divTeams = useMemo(() => teams.filter(t => t.divisionId === selectedDivId), [teams, selectedDivId]);
   const divGames = useMemo(() => games.filter(g => g.divisionId === selectedDivId), [games, selectedDivId]);
   const divPractices = useMemo(() => practices.filter(p => teamMap.get(p.teamId)?.divisionId === selectedDivId), [practices, teamMap, selectedDivId]);
@@ -923,7 +683,7 @@ export default function SchedulePage() {
   /** A booking opens its own window: a game its game window, a practice its practice window (h2). */
   const openBooking = (b: SeasonBooking) => {
     if (b.source.kind === 'game') setGameWindow({ id: b.source.game.id });
-    else setOpenPractice(b.source.practice);
+    else setOpenPracticeId(b.source.practice.id);
   };
   const pickView = (v: SeasonView) => { jumpTo.current = null; setView(v); };
   const step = (dir: -1 | 1) => { jumpTo.current = null; setCursorPick(stepCursor(span, cursor, dir)); };
@@ -968,81 +728,25 @@ export default function SchedulePage() {
 
   // ── Practice CRUD ──────────────────────────────────────────────────────────
 
-  /** h2's pencil saved: this hand-booked practice, or it and the rest of its series (each keeping its date). */
-  async function handleEditPractice(form: PracticeForm) {
-    if (!editingPractice) return;
-    setSaving(true);
-    const res = await fetch(`/api/admin/house-league/seasons/${seasonId}/practices/${editingPractice.practice.id}${orgQuery}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'edit', scope: editingPractice.scope,
-        scheduledDate: form.scheduledDate, startTime: form.startTime, endTime: form.endTime || null,
-        ...whereLibraryBody(form.where), notes: form.notes,
-      }),
-    }).catch(() => null);
-    setSaving(false);
-    const data = res ? await res.json().catch(() => null) : null;
-    if (!res?.ok) {
-      showError(res?.status === 409 && !data?.code ? `That ${noun.toLowerCase()} is already booked` : 'Could not save practice', data?.error ?? 'Unknown error');
-      // A series that moved part of the way before a failure reads as it now is (/review).
-      void loadSchedule();
-      return;
-    }
-    setEditingPractice(null);
-    if (Array.isArray(data?.warnings) && data.warnings.length) {
-      setFeedback({ isOpen: true, title: PRACTICE_WINDOW_WORDS.saved(data.count ?? 1), message: `Possible clash: ${data.warnings[0]}` });
-    }
+  /** Add a practice saved. */
+  async function practicesAdded({ count, warning }: PracticeSaved) {
+    setShowPracticeModal(false);
+    setFeedback({
+      isOpen: true, title: 'Practices created',
+      message: `${count} practice${count !== 1 ? 's' : ''} added successfully.${warning ? ` Possible clash: ${warning}` : ''}`,
+    });
     await reload();
   }
 
-  async function handleSavePractice(form: PracticeForm) {
-    if (editingPractice) return handleEditPractice(form);
-    setSaving(true);
-    const body: Record<string, unknown> = {
-      teamId:     form.teamId,
-      divisionId: teamMap.get(form.teamId)?.divisionId ?? (selectedDivId || null),
-      recurring:  form.recurring,
-      startTime:  form.startTime,
-      endTime:    form.endTime || null,
-      ...whereLibraryBody(form.where),
-      notes:      form.notes || null,
-    };
-
-    if (form.recurring) {
-      body.dayOfWeek = Number(form.dayOfWeek);
-      body.startDate = form.startDate;
-      body.endDate   = form.endDate;
-    } else {
-      body.scheduledDate = form.scheduledDate;
-    }
-
-    const res = await fetch(`/api/admin/house-league/seasons/${seasonId}/practices${orgQuery}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    setSaving(false);
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      // A placing refusal (Stage 6: `outside_time`, `typed_place`) carries a code and is not a clash: only a codeless 409 is
-      // "already booked", as the edit path says it (/walk check 2026-11-30).
-      showError(
-        res.status === 409 && !data?.code ? `That ${noun.toLowerCase()} is already booked` : 'Could not save practice',
-        data.error ?? 'Unknown error',
-      );
-      return;
-    }
-    const { count, warnings } = await res.json();
-    setShowPracticeModal(false);
-    const warningNote = Array.isArray(warnings) && warnings.length
-      ? ` Possible clash: ${warnings[0]}`
-      : '';
-    setFeedback({
-      isOpen: true, title: 'Practices created',
-      message: `${count} practice${count !== 1 ? 's' : ''} added successfully.${warningNote}`,
-    });
+  /** The pencil's ✓ saved: the season reads again and the practice reads first, as a game does. A save with a clash
+   *  to say shows that instead (two windows never open at once: each takes a Back step of its own). */
+  async function practiceEdited({ count, warning }: PracticeSaved) {
+    if (!editingPractice) return;
+    const { id } = editingPractice.practice;
     await reload();
+    setEditingPractice(null);
+    if (warning) setFeedback({ isOpen: true, title: PRACTICE_WINDOW_WORDS.saved(count), message: `Possible clash: ${warning}` });
+    else setOpenPracticeId(id);
   }
 
   async function handleCancelPractice(scope: 'one' | 'remaining' | 'all') {
@@ -1600,6 +1304,10 @@ export default function SchedulePage() {
           opensToRedate={gameWindow !== 'create' && !!gameWindow.redate}
           openTimes={gameOpenTimes}
           resume={gameResume}
+          addDefaults={season ? addBookingDefaults({
+            seasonStart: season.seasonStartDate, seasonEnd: season.seasonEndDate, today,
+            minutes: divisionGameMinutes(gameSlots, selectedDivId, nowMs),
+          }) : undefined}
           onSeePermit={setPermitOpen}
           onChanged={reload}
           onCreated={warning => {
@@ -1620,17 +1328,24 @@ export default function SchedulePage() {
           permitId={permitOpen} onChanged={reload} onClose={() => setPermitOpen(null)} />
       )}
 
-      {/* Add › A practice: the form asks its team (the division's). */}
-      {showPracticeModal && (
-        <PracticeModal
-          team={null}
+      {/* Add › A practice: the window asks its team (the division's). */}
+      {showPracticeModal && season && (
+        <PracticeFormWindow
           teams={divTeams}
+          divisionId={selectedDivId}
+          divisionName={divName}
           venues={clubVenues}
           sport={season?.sport}
+          /* org-slug-ok: the window adds `orgQuery` (below) to every call it makes */
+          api={`/api/admin/house-league/seasons/${seasonId}/practices`}
+          orgQuery={orgQuery}
           checkPath={checkPath}
           orgSlug={orgSlug}
-          saving={saving}
-          onSave={handleSavePractice}
+          seasonStart={season.seasonStartDate}
+          seasonEnd={season.seasonEndDate}
+          practiceMinutes={practiceMinutes[selectedDivId]}
+          onSaved={practicesAdded}
+          onChanged={reload}
           onClose={() => setShowPracticeModal(false)}
         />
       )}
@@ -1640,7 +1355,7 @@ export default function SchedulePage() {
         <PracticeWindow practice={openPractice} teamName={teamMap.get(openPractice.teamId)?.name ?? 'Team'}
           divisionName={divisions.find(d => d.id === teamMap.get(openPractice.teamId)?.divisionId)?.name ?? divName}
           teamPractices={practices.filter(x => x.teamId === openPractice.teamId)} canRun={canManage}
-          onClose={() => setOpenPractice(null)}
+          onClose={() => setOpenPracticeId(null)}
           onEdit={scope => {
             const p = openPractice;
             const day = (x: LeaguePractice) => (x.scheduledAt ? utcToZonedInputs(x.scheduledAt).date : '');
@@ -1650,11 +1365,11 @@ export default function SchedulePage() {
                   && x.scheduledAt && x.scheduledAt >= p.scheduledAt!)
                 .sort((a, b) => a.scheduledAt!.localeCompare(b.scheduledAt!)).map(x => ({ id: x.id, date: day(x) }))
               : [{ id: p.id, date: day(p) }];
-            setOpenPractice(null);
+            setOpenPracticeId(null);
             setEditingPractice({ practice: p, scope, reach });
           }}
-          onCancel={() => { setActivePractice(openPractice); setOpenPractice(null); setShowCancelModal(true); }}
-          onChangePracticeTime={() => { setOpenPractice(null); setPracticeTimeOpen(true); }} />
+          onCancel={() => { setActivePractice(openPractice); setOpenPracticeId(null); setShowCancelModal(true); }}
+          onChangePracticeTime={() => { setOpenPracticeId(null); setPracticeTimeOpen(true); }} />
       )}
 
       {/* Schedule health's window (d2–d4): the whole season; its doors close it on the schedule or open the game. */}
@@ -1698,22 +1413,28 @@ export default function SchedulePage() {
       )}
 
       {/* A hand-booked practice's form, opened to edit */}
-      {editingPractice && teamMap.get(editingPractice.practice.teamId) && (
-        <PracticeModal
+      {editingPractice && season && teamMap.get(editingPractice.practice.teamId) && (
+        <PracticeFormWindow
           team={teamMap.get(editingPractice.practice.teamId)!}
           teams={[]}
+          divisionId={selectedDivId}
+          divisionName={divisions.find(d => d.id === teamMap.get(editingPractice.practice.teamId)?.divisionId)?.name ?? divName}
           venues={clubVenues}
           sport={season?.sport}
+          /* org-slug-ok: the window adds `orgQuery` (below) to every call it makes */
+          api={`/api/admin/house-league/seasons/${seasonId}/practices`}
+          orgQuery={orgQuery}
           checkPath={checkPath}
           orgSlug={orgSlug}
-          saving={saving}
+          seasonStart={season.seasonStartDate}
+          seasonEnd={season.seasonEndDate}
           editing={editingPractice}
-          onSave={handleSavePractice}
+          onSaved={practiceEdited}
+          onUnchanged={() => { setOpenPracticeId(editingPractice.practice.id); setEditingPractice(null); }}
+          onChanged={reload}
           onClose={() => setEditingPractice(null)}
         />
       )}
-
-      {/* Practice cancel modal */}
       {showCancelModal && activePractice && (
         <CancelPracticeModal
           practice={activePractice}

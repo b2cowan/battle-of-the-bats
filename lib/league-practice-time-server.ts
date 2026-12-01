@@ -37,6 +37,18 @@ import { readPracticesNow, readTold } from './league-practice-tell-server';
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  */
 
+/** Each division's SAVED practice length, by division (Add a practice ends on it). A division with none saved is absent.
+ *  It only fills a form in, so a read that fails answers nothing and the practices still show. */
+export async function seasonPracticeMinutes(orgId: string, seasonId: string): Promise<Record<string, number>> {
+  const { data, error } = await supabaseAdmin.from('league_practice_time').select('division_id, practice_minutes')
+    .eq('org_id', orgId).eq('season_id', seasonId);
+  if (error) {
+    console.error('[league-practice-time] the practice lengths could not be read:', error);
+    return {};
+  }
+  return Object.fromEntries((data ?? []).map(r => [r.division_id as string, r.practice_minutes as number]));
+}
+
 /** THE WINDOW: a division's practice time still to come, its teams and its settings. Null when the division isn't the
  *  season's. */
 export async function readPracticeTime(orgId: string, season: LeagueSeason, divisionId: string, withTold = false,

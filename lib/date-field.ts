@@ -107,6 +107,18 @@ export function parseTypedDate(text: string, yearHint: number): string | null {
   return null;
 }
 
+/**
+ * A date typed into an empty field that looks AHEAD (a season that hasn't begun): one with no year is the next such day
+ * from today, so "Dec 15" before a spring season is this December and "Jul 5" is next July (and "Feb 29" the next
+ * year that has one, when it is the following year). A typed year stands.
+ */
+export function parseDateAhead(text: string, today: string): string | null {
+  const year = Number(today.slice(0, 4));
+  const read = parseTypedDate(text, year);
+  if (read && read >= today) return read;
+  return parseTypedDate(text, year + 1) ?? read;
+}
+
 /* ── Times ────────────────────────────────────────────────────────────────────────────────────────── */
 
 const HHMM = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/;

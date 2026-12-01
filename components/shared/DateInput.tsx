@@ -21,7 +21,7 @@ import { tournamentToday } from '@/lib/timezone';
 import { useDeskPicker } from '@/lib/hooks/useDeskPicker';
 import {
   LONG_MONTHS, SHORT_MONTHS, WEEKDAYS, WEEKDAY_NAMES, addDays, addMonths, dateParts, formatFieldDate, inRange,
-  isoDate, longDateLabel, mondayOfDay, monthGrid, parseTypedDate,
+  isoDate, longDateLabel, mondayOfDay, monthGrid, parseDateAhead, parseTypedDate,
 } from '@/lib/date-field';
 import { FieldShell, NativeField, useTypedField, type FieldProps } from './TypedField';
 import styles from './DateInput.module.css';
@@ -35,6 +35,9 @@ export const DATE_PLACEHOLDER = 'Choose a date';
 export type DateInputProps = FieldProps & {
   /** The paired START when this is an end date: shades the range in the calendar. Pass `min` too to refuse earlier days. */
   rangeStart?: string;
+  /** Where an EMPTY desk calendar opens, for a season that hasn't begun; a date typed without a year then means the
+   *  next such day. It fills nothing in and refuses nothing. The device's own picker on touch can't be told. */
+  openOn?: string;
 };
 
 export default function DateInput(props: DateInputProps) {
@@ -43,7 +46,7 @@ export default function DateInput(props: DateInputProps) {
 }
 
 function DeskDateInput(props: DateInputProps) {
-  const { min, max, rangeStart, required, disabled, placeholder = DATE_PLACEHOLDER } = props;
+  const { min, max, rangeStart, openOn, required, disabled, placeholder = DATE_PLACEHOLDER } = props;
   const [open, setOpen] = useState(false);
   const [focusPanel, setFocusPanel] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -51,8 +54,14 @@ function DeskDateInput(props: DateInputProps) {
 
   const field = useTypedField({
     ...props,
-    // A typed date with no year takes the field's year, else this year (today is read only when that is needed).
-    parse: (text, stored) => parseTypedDate(text, dateParts(stored)?.y ?? dateParts(tournamentToday())!.y),
+    // A typed date with no year takes the field's year; in an empty field that opens ahead (`openOn`) the next such
+    // day; else this year (today is read only when that is needed).
+    parse: (text, stored) => {
+      const own = dateParts(stored)?.y;
+      if (own) return parseTypedDate(text, own);
+      const today = tournamentToday();
+      return openOn ? parseDateAhead(text, today) : parseTypedDate(text, dateParts(today)!.y);
+    },
     problem: stored => stored === null ? 'Enter a date like Oct 25, 2026.'
       : min && stored < min ? `Choose a date on or after ${formatFieldDate(min)}.`
       : max && stored > max ? `Choose a date on or before ${formatFieldDate(max)}.`
@@ -123,6 +132,7 @@ function DeskDateInput(props: DateInputProps) {
         min={min}
         max={max}
         rangeStart={rangeStart}
+        openOn={openOn}
         required={required}
         focusDay={focusPanel}
         onPick={next => { field.pick(next); close(true); }}
@@ -134,7 +144,7 @@ function DeskDateInput(props: DateInputProps) {
 
 /** The calendar itself: which month is on screen and which day has the keyboard. */
 function CalendarPanel({
-  id, panelRef, value, min, max, rangeStart, required, focusDay, onPick, onClear,
+  id, panelRef, value, min, max, rangeStart, openOn, required, focusDay, onPick, onClear,
 }: {
   id: string;
   panelRef: RefObject<HTMLDivElement | null>;
@@ -142,6 +152,7 @@ function CalendarPanel({
   min?: string;
   max?: string;
   rangeStart?: string;
+  openOn?: string;
   required?: boolean;
   /** Put the keyboard on the focused day (opened from the keyboard, or an arrow pressed in the box). */
   focusDay: boolean;
@@ -150,9 +161,10 @@ function CalendarPanel({
 }) {
   const [today] = useState(tournamentToday);
   const anchor = rangeStart && dateParts(rangeStart) ? rangeStart : '';
-  // Opens on the picked day; an empty end date opens on its start; else today, kept inside the bounds.
+  // Opens on the picked day; an empty end date opens on its start; else where the host says (`openOn`); else today,
+  // kept inside the bounds.
   const [cursor, setCursor] = useState(() =>
-    value || anchor || (min && today < min ? min : max && today > max ? max : today));
+    value || anchor || (openOn && dateParts(openOn) ? openOn : '') || (min && today < min ? min : max && today > max ? max : today));
   const [view, setView] = useState<'days' | 'months'>('days');
   const [keyboardHere, setKeyboard] = useState(false);
   // The keyboard is on the days once an arrow reached them, here or from the box.

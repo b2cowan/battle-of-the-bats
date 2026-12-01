@@ -93,6 +93,6 @@ describe('the saves and the live line read that one rule', () => {
     assert.match(check, /setTimeout\(\(\) => setUnanswered\(key\), GIVE_UP_MS\)/);
     // Back on a question that failed before, the button is held again.
     assert.match(check, /if \(asked !== key\) \{ setAsked\(key\); setUnanswered\(null\); \}/);
-    assert.match(readCode('app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx'), /style=\{refused \|\| checking \?/);
+    assert.match(readCode('components/admin/kit/club/league/practices/PracticeFormWindow.tsx'), /const blocked = refused \|\| checking \|\|/);
   });
 });

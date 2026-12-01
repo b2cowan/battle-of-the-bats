@@ -13,6 +13,7 @@ import { clashReportForLeagueRows } from '@/lib/venue-clash-lookup';
 import { generateOccurrences } from '@/lib/league-practice-series';
 import { placePractices, placingDivision } from '@/lib/league-game-place';
 import { houseLeagueAccess } from '@/lib/house-league-access';
+import { seasonPracticeMinutes } from '@/lib/league-practice-time-server';
 
 // The series generator moved to `lib/league-practice-series.ts` (Club Tier Stage 6a) — the window's live check
 // expands a series with the SAME function, so its line names exactly the dates this route writes.
@@ -73,6 +74,7 @@ export const GET = withObservability(async (req: NextRequest,
       const from = p.clubScheduleSlotId ? scheduleOf.get(p.clubScheduleSlotId) : undefined;
       return p.clubScheduleSlotId ? { ...p, fromSchedule: from?.name ?? null, ...(from?.own ? { ownTime: true } : {}) } : p;
     }),
+    practiceMinutes: await seasonPracticeMinutes(ctx.org.id, seasonId),
   });
 }, { route: '/api/admin/house-league/seasons/[seasonId]/practices' });
 
