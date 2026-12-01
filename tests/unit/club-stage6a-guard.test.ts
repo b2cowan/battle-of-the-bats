@@ -362,7 +362,8 @@ describe('the permit\'s answer rides every check and every form that asks where 
     for (const [f, shows] of Object.entries(SHOWS_THE_PERMIT)) assert.match(readCode(f), shows, f);
     // The move sheet's line: the timeline's note, from the move's own reply.
     assert.match(readCode('app/[orgSlug]/admin/tournaments/schedule/page.tsx'), /setPermitNote\(reply\.permitLine[\s\S]*<WhereLine tone="quiet" mark="clock" rest=\{permitNote\}/);
-    // House league's one live line (its game, practice and series windows): a date or a series outside the permit.
+    // House league's one live line (its game, practice and series windows): a date or a series outside the permit. Left
+    // out under the placing refusal alone (owner 2026-12-01; `league-booking-moved.test.ts` pins that).
     assert.match(readCode('components/admin/kit/club/league/schedule/useLeagueLine.tsx'), /permitSeriesLine\([\s\S]*permitLine\([\s\S]*<WhereLine tone="quiet" mark="clock"/);
   });
   it('the clash check is the Venue library\'s and checks the plan itself — every caller, the save replies included', () => {

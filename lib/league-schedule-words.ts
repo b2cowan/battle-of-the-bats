@@ -13,7 +13,7 @@ const families = (n: number) => pluralize(n, 'family', 'families');
  * PLACING ONE GAME OR PRACTICE BY HAND (Scheduling end to end Stage 6, ruling 10, S6·1, S6·4a, S6·4b; drawing tab 6). A
  * league admin on a plan with the club's scheduler: free where the club holds no permit; on a permitted place only on the
  * division's game (or practice) time, named by the permit; a typed place refused. The live line under Where says it in
- * amber before the press, and the save's refusal says the same words in red. Settled by /marketing, owner 2026-11-30.
+ * red with Create greyed (owner 2026-12-01); the save's refusal says the same words. Settled by /marketing, owner 2026-11-30.
  */
 export const PLACING_WORDS = {
   gameOnPermit: (venue: string, permit: string, division: string) =>

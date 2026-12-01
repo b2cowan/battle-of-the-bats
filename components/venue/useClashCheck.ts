@@ -17,17 +17,29 @@ import type { PermitOutside } from '@/lib/permit-words';
  * `checking` is true while Save's own check is out. A form disables its Save on it: the save now starts after an
  * awaited read rather than inside the press, so without it a double press would create the booking twice. A press
  * that lands while a check is out answers false (the same press, never a second save).
+ *
+ * `pending` is true while the line for what is now on the form hasn't answered yet. Only a form whose line can REFUSE
+ * holds its Save on it (house league, `useLeagueLine`), so the button never reads as ready in the gap before the red
+ * line. It ends on the answer, on a failed read, or after `GIVE_UP_MS`: the hold never outlasts a check that can't
+ * answer. (A press still waits for its own read, `checking`.)
  */
+const GIVE_UP_MS = 6000;
+
 export function useClashCheck<T>(
   request: { path: string; body: unknown } | null,
   read: (json: unknown) => T,
   count: (result: T) => number,
   delayMs = 350,
-): { result: T | null; checking: boolean; lineIsCurrent: () => Promise<boolean> } {
+): { result: T | null; pending: boolean; checking: boolean; lineIsCurrent: () => Promise<boolean> } {
   const [state, setState] = useState<{ key: string; result: T } | null>(null);
+  /** The question that got no answer (failed, or too slow). An answer that arrives late still shows. */
+  const [unanswered, setUnanswered] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const inFlight = useRef(false);
   const key = request ? JSON.stringify([request.path, request.body]) : null;
+  // A new question starts unheard: one that went unanswered before is held again when the form comes back to it.
+  const [asked, setAsked] = useState(key);
+  if (asked !== key) { setAsked(key); setUnanswered(null); }
   const latest = useRef({ request, read, count, key });
   // Kept current after every render; declared before the debounce, so it runs first.
   useEffect(() => { latest.current = { request, read, count, key }; });
@@ -43,14 +55,21 @@ export function useClashCheck<T>(
   useEffect(() => {
     if (key === null) return;
     let live = true;
+    const giveUp = setTimeout(() => setUnanswered(key), GIVE_UP_MS);
     const t = setTimeout(() => {
-      run().then(result => { if (live) setState({ key, result }); })
-        .catch(() => { /* offline or refused — no line, never an error on the form */ });
+      run().then(result => {
+        if (!live) return;
+        clearTimeout(giveUp);
+        setState({ key, result });
+      })
+        // Offline or refused — no line, never an error on the form.
+        .catch(() => { if (live) setUnanswered(key); });
     }, delayMs);
-    return () => { live = false; clearTimeout(t); };
+    return () => { live = false; clearTimeout(t); clearTimeout(giveUp); };
   }, [key, delayMs, run]);
 
   const result = key !== null && state?.key === key ? state.result : null;
+  const pending = key !== null && state?.key !== key && unanswered !== key;
 
   const lineIsCurrent = useCallback(async (): Promise<boolean> => {
     if (key === null) return true;
@@ -72,7 +91,7 @@ export function useClashCheck<T>(
     }
   }, [key, result, run]);
 
-  return { result, checking, lineIsCurrent };
+  return { result, pending, checking, lineIsCurrent };
 }
 
 /** The coach's check answers one list of findings per date it was asked about (`…/venue-clashes`). */

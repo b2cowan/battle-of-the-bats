@@ -8,6 +8,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { divisionInSeason, teamsInSeason } from '@/lib/league-season-scope';
 import { withObservability } from '@/lib/observability';
 import { zonedWallClockToUtc } from '@/lib/timezone';
+import { gameIsAsked, practiceDatesAsked } from '@/lib/league-booking-moved';
 import { bookingOfLeagueRow, checkClubClashes } from '@/lib/venue-clash-lookup';
 import { checkClubPermitsQuietly } from '@/lib/permit-lookup';
 import type { PermitOutside } from '@/lib/permit-words';
@@ -19,8 +20,17 @@ import { houseLeagueAccess } from '@/lib/house-league-access';
 
 const MAX_OCCURRENCES = 60;
 
-/** The save's placing refusal, said before the press (Stage 6): amber under Where, red after it. */
+/** The save's placing refusal, said before the press (Stage 6): red under Where, Create and ✓ greyed (2026-12-01). */
 interface Placing { words: string; code: PlacingCode }
+
+/** A game or practice as it stands, before the edit being checked. */
+interface Standing {
+  id: string; status: string; scheduled_at: string | null; ends_at: string | null;
+  org_venue_id: string | null; org_venue_facility_id: string | null; location: string | null; section_mask: number | null;
+}
+const standingAt = (r: Standing) => ({
+  startsAt: r.scheduled_at, endsAt: r.ends_at, orgVenueId: r.org_venue_id, orgVenueFacilityId: r.org_venue_facility_id, location: r.location,
+});
 
 /** House league's own refusal, as the window says it under the field (the words are `leagueRefusalLine`'s). */
 interface Refusal {
@@ -76,7 +86,7 @@ export const POST = withObservability(async (req: Request,
       }));
   occurrences.splice(MAX_OCCURRENCES);
   // ⚖ Where it may go, asked with the REAL answer (Scheduling end to end Stage 6, ruling 10, S6·4): a league admin reads the
-  // save's refusal in amber before the press. A failed read says nothing here; the save still asks. A typed place is never
+  // save's refusal before the press. A failed read says nothing here; the save still asks. A typed place is never
   // asked here (the window checks a library venue only); its refusal is the save's.
   const placeAnywhere = houseLeagueAccess(ctx, ctx.org, season).placeAnywhere;
   const blank = {
@@ -91,12 +101,14 @@ export const POST = withObservability(async (req: Request,
     ? (body.excludePracticeIds as unknown[]).filter((x): x is string => typeof x === 'string').slice(0, MAX_OCCURRENCES) : [];
 
   // A game or practice being edited keeps its part while it stays on its field (the save's rule, `keptPart`): ask about
-  // that ground. A series edit asks about its first date's part.
+  // that ground. A series edit asks about its first date's part. The rows as they stand also say what the edit moves.
   const editedIds = kind === 'practice' ? excludePracticeIds : excludeGameIds;
-  const editing = editedIds.length
-    ? (await supabaseAdmin.from(kind === 'practice' ? 'league_practices' : 'league_games').select('org_venue_facility_id, section_mask')
-      .in('id', editedIds).eq('season_id', seasonId).order('scheduled_at').limit(1).maybeSingle()).data
-    : null;
+  const standing = (editedIds.length
+    ? (await supabaseAdmin.from(kind === 'practice' ? 'league_practices' : 'league_games')
+      .select('id, status, scheduled_at, ends_at, org_venue_id, org_venue_facility_id, location, section_mask')
+      .in('id', editedIds).eq('season_id', seasonId).order('scheduled_at')).data ?? []
+    : []) as Standing[];
+  const editing = standing[0] ?? null;
   const selection = await resolveLeagueVenueSelection({
     orgId: ctx.org.id,
     orgVenueId: typeof body.orgVenueId === 'string' ? body.orgVenueId : null,
@@ -126,7 +138,12 @@ export const POST = withObservability(async (req: Request,
   // the line never refuses side A when the save would put the game on a free side B.
   // The division is tied to THIS season first (the league scope rule, plan I01).
   let placing: Placing | null = null;
-  if (kind === 'game' && slots.length === 1 && slots[0].startsAt && await divisionInSeason(seasonId, body.divisionId)) {
+  // ⚖ Only what the save would ask (`league-booking-moved`): a booking being added, or one this edit moves. A game coming
+  // back on is placed again. An edit whose rows couldn't be read says nothing; the save still asks.
+  if (kind === 'game' && slots.length === 1 && slots[0].startsAt
+    && gameIsAsked(editedIds.length > 0, editing && { ...standingAt(editing), status: editing.status },
+      { startsAt: slots[0].startsAt, orgVenueId, orgVenueFacilityId })
+    && await divisionInSeason(seasonId, body.divisionId)) {
     const placed = await placingDivision(body.divisionId as string).then(d => placeGame({
       orgId: ctx.org.id, seasonId, divisionId: body.divisionId as string, divisionName: d.divisionName, scheduledAt: slots[0].startsAt,
       orgVenueId, orgVenueFacilityId, sectionMask: selection.value.sectionMask, gameId: excludeGameIds[0], placeAnywhere,
@@ -139,9 +156,11 @@ export const POST = withObservability(async (req: Request,
       ? (await supabaseAdmin.from('league_teams').select('division_id').eq('id', body.teamId).maybeSingle()).data : null;
     const divisionId = (typeof body.divisionId === 'string' && await divisionInSeason(seasonId, body.divisionId) ? body.divisionId : null)
       ?? (team?.division_id as string | null | undefined) ?? null;
-    const placed = await placingDivision(divisionId).then(d => placePractices({
+    // Every team has a division: none here means the team couldn't be read, so the line says nothing (the save still asks).
+    const placed = !divisionId ? null : await placingDivision(divisionId).then(d => placePractices({
       orgId: ctx.org.id, seasonId, ...d,
-      occurrences: slots.flatMap(s => (s.startsAt ? [{ startsAt: s.startsAt, endsAt: s.endsAt }] : [])),
+      occurrences: practiceDatesAsked(slots, excludePracticeIds, standing.map(r => ({ ...standingAt(r), id: r.id })),
+        { orgVenueId, orgVenueFacilityId, location }),
       orgVenueId, orgVenueFacilityId, location, placeAnywhere,
     })).catch(e => { console.error('[venue-check] the placing could not be read (the line says nothing):', e); return null; });
     if (placed) placing = { words: placed.refusal, code: placed.code };

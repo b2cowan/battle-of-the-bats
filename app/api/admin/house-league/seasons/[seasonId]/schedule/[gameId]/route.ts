@@ -10,7 +10,7 @@ import { withObservability } from '@/lib/observability';
 import { zonedWallClockToUtc } from '@/lib/timezone';
 import { clashReportForLeagueRows, emptyReport } from '@/lib/venue-clash-lookup';
 import { invalidGamePatch, scoreRuleStatus } from '@/lib/league-game-patch';
-import { sameMs } from '@/lib/league-game-changes';
+import { gameStartOrPlaceMoved } from '@/lib/league-booking-moved';
 import { houseLeagueAccess } from '@/lib/house-league-access';
 import { placeGame } from '@/lib/league-game-place';
 import { OPEN_TIMES_WORDS } from '@/lib/league-open-times';
@@ -175,9 +175,10 @@ export const PATCH = withObservability(async (req: Request,
   // (a score, a note, an end time, put back on) keeps its link, even one outside every use: it says nothing.
   // A game coming back on (from postponed or cancelled) is placed again: moving it while it was off checked nothing.
   // Placed BEFORE the booking check: the side follows the time (owner 2026-11-27), so the check reads the side it lands on.
-  const moved = slotRevived || !sameMs(eff.scheduledAt, game.scheduled_at)
-    || (eff.orgVenueId ?? null) !== (game.org_venue_id ?? null) || (eff.orgVenueFacilityId ?? null) !== (game.org_venue_facility_id ?? null)
-    || (patch.location !== undefined && (patch.location ?? null) !== (game.location ?? null));
+  const moved = slotRevived || gameStartOrPlaceMoved(
+    { startsAt: game.scheduled_at, orgVenueId: game.org_venue_id, orgVenueFacilityId: game.org_venue_facility_id },
+    { startsAt: eff.scheduledAt, orgVenueId: eff.orgVenueId, orgVenueFacilityId: eff.orgVenueFacilityId },
+  ) || (patch.location !== undefined && (patch.location ?? null) !== (game.location ?? null));
   if (moved && holdsSlot) {
     const placed = await placeGame({
       orgId: ctx!.org.id, seasonId, divisionId: game.division_id, divisionName: division.name,

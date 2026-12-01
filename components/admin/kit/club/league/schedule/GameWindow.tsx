@@ -47,8 +47,9 @@ import g from './GameWindow.module.css';
  * ⚖ DELETE BEFORE PUBLISHING, CANCEL AFTER (9d2·9, `gameWindowDoors`). On a published division Postpone and Cancel ask
  * once and offer both ways (f5): with the other changes, or this one now. Home and away read as facts on a published game.
  * ⚖ EVERY PRESS CARRIES WHAT THE WINDOW SAW (`seen`): a game changed since it opened is refused, not written over.
- * Where a game may go is the server's (`placeGame`, 9d2b·B): a league admin's move off the division's game time comes
- * back as the form's error.
+ * Where a game may go is the server's (`placeGame`, 9d2b·B): a league admin's move off the division's game time is said
+ * once, in red under Venue with the button greyed (`useLeagueLine`, owner 2026-12-01); the save still refuses one that
+ * slips past, as the form's error.
  * ⚖ WHO ENTERED THE SCORE (9e-3, COPY §8.1): a coach's score reads "Coach entered" or "Reported" with who and when
  * (and the note), and whoever runs the season has Keep {7–4} and Correct the score (owner 2026-11-03: Keep on both). The
  * pencil's ✓ with no change on such a score is a Keep too. Correct is the pencil: its save stamps "Corrected by".
@@ -203,13 +204,15 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   // recorded, not moved, so an old clash never holds the ✓ (the route skips its own re-check the same way).
   const placing = creating || mode === 'redate' || draft.date !== seed.date || draft.time !== seed.time || draft.endTime !== seed.endTime
     || JSON.stringify(draft.where) !== JSON.stringify(seed.where);
-  const { refused, line, checking, lineIsCurrent } = useLeagueLine({
+  /** Add game and the pencil's form: the open times show in Give it a new date, or once their door is pressed. */
+  const timesShowing = mode === 'redate' || timesOpen;
+  const { refused, placingSaid, line, checking, lineIsCurrent } = useLeagueLine({
     checkPath, sport, where: draft.where, venues, kind: 'game',
     occurrence: editing && placing ? { date: draft.date, startTime: draft.time, endTime: draft.endTime } : null,
     excludeGameId: game?.id ?? null, divisionId: game?.divisionId ?? divisionId,
     onSeePermit,
     // Stage 6 (drawing tab 6, note 3): the placing line's door to the division's open times, where the window has them.
-    openTimesDoor: openTimes ? { label: OW.door(divisionName), onOpen: () => setTimesOpen(true) } : null,
+    openTimesDoor: openTimes && !timesShowing ? { label: OW.door(divisionName), onOpen: () => setTimesOpen(true) } : null,
   });
   /** A re-date has to be given a date and a time: a game put back on with neither is still waiting for one. */
   const undated = mode === 'redate' && (!draft.date || !draft.time);
@@ -417,7 +420,9 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   }
 
   const fact = (label: string, value: ReactNode) => <div><dt>{label}</dt><dd>{value}</dd></div>;
-  const errorLine = error && <p className={repKit.formError} role="alert">{error}</p>;
+  // Said once (owner 2026-12-01): a placing refusal the line under Venue is already saying (Put it back on's, or a save
+  // that went while the live check couldn't answer) is not repeated at the top.
+  const errorLine = error && error !== placingSaid && <p className={repKit.formError} role="alert">{error}</p>;
 
   // ── Add › A game, and the pencil's form ─────────────────────────────────────────────────────────────────────
   if (editing) {
@@ -485,7 +490,7 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
         />
         {/* S5·1, S5·2: open in Give it a new date; behind a text door in the pencil's form and Add game, which opens by
             itself when a save is refused. */}
-        {openTimes && (mode === 'redate' || timesOpen ? (
+        {openTimes && (timesShowing ? (
           <OpenTimesList divisionName={divisionName} rows={timeRows} empty={timesEmpty} failed={openTimes.failed}
             placeAnywhere={openTimes.placeAnywhere} picked={pickedRow} place={openTimes.place}
             teamName={team} onPick={pickRow} onRetry={openTimes.onRetry}

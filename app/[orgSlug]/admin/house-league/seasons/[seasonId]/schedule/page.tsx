@@ -225,8 +225,8 @@ const BTN_DANGER: React.CSSProperties = {
 };
 // The kit's buttons wear these while the Admin Design Continuity switch is on (useKitButtons).
 const LEGACY_BUTTONS = { primary: BTN_PRIMARY, secondary: BTN_SECONDARY, danger: BTN_DANGER };
-/** Create, greyed while the league refuses the slot (specimen 3): these buttons are styled inline, so `disabled` alone
- *  changes nothing anyone can see. */
+/** Create, greyed while the league refuses the slot (specimen 3) or is still checking it: these buttons are styled
+ *  inline, so `disabled` alone changes nothing anyone can see. */
 const REFUSED_LOOK: React.CSSProperties = { opacity: 0.45, cursor: 'not-allowed' };
 
 // ── Practice Modal ────────────────────────────────────────────────────────────
@@ -385,7 +385,7 @@ function PracticeModal({
         <div className={styles.modalFooter}>
           <button style={B.secondary} onClick={onClose} disabled={saving}>Cancel</button>
           <button
-            style={refused ? { ...B.primary, ...REFUSED_LOOK } : B.primary}
+            style={refused || checking ? { ...B.primary, ...REFUSED_LOOK } : B.primary}
             onClick={async () => { if (await lineIsCurrent()) await onSave(form); }}
             disabled={saving || refused || checking || !form.teamId}
           >

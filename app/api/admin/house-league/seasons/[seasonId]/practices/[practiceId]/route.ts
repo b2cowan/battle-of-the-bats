@@ -12,6 +12,7 @@ import { keptPart } from '@/lib/league-venue';
 import { maskProp } from '@/lib/field-parts';
 import { ownTimeSlotIds } from '@/lib/league-time-server';
 import { placePractices, placingDivision } from '@/lib/league-game-place';
+import { practiceMoved } from '@/lib/league-booking-moved';
 import { houseLeagueAccess } from '@/lib/house-league-access';
 
 /**
@@ -79,8 +80,6 @@ type Target = {
   id: string; scheduled_at: string | null; ends_at: string | null; notes: string | null;
   org_venue_id: string | null; org_venue_facility_id: string | null; location: string | null; section_mask: number | null;
 };
-/** An instant, compared as one (a stored timestamp and a built one spell the same moment differently). */
-const at = (v: string | null) => (v ? Date.parse(v) : null);
 
 /** The pencil's save: this practice, or this one and the rest of its series (each keeping its own date). */
 async function editPractice(
@@ -147,10 +146,10 @@ async function editPractice(
   // its time and place) is not asked at all (/review 2026-11-30).
   const moved = rows.filter((r, i) => {
     const t = moving[i];
-    // A picked place is its venue and field (its text is a label of their names, which a rename changes); a typed one is its text.
-    return r.orgVenueId !== (t.org_venue_id ?? null) || r.orgVenueFacilityId !== (t.org_venue_facility_id ?? null)
-      || (!r.orgVenueId && (r.location ?? null) !== (t.location?.trim() || null))
-      || at(r.scheduledAt) !== at(t.scheduled_at) || at(r.endsAt) !== at(t.ends_at);
+    return practiceMoved({
+      startsAt: t.scheduled_at, endsAt: t.ends_at,
+      orgVenueId: t.org_venue_id, orgVenueFacilityId: t.org_venue_facility_id, location: t.location,
+    }, { ...r, startsAt: r.scheduledAt });
   });
   const placing = moved.length ? await placePractices({
     orgId, seasonId: place.seasonId, ...(await placingDivision((team?.division_id as string | null | undefined) ?? practice.division_id ?? null)),

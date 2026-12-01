@@ -35,7 +35,7 @@ interface LeagueCheckResult {
   permit?: PermitOutside | null;
 }
 /** The save's placing refusal, said before the press (Scheduling end to end Stage 6, ruling 10, S6·4): a league admin on
- *  the club's ground off the division's time. Amber here; the save's own refusal is red. */
+ *  the club's ground off the division's time. */
 interface LeaguePlacing { words: string; code: string }
 interface LeagueCheck { results: LeagueCheckResult[]; placing: LeaguePlacing | null }
 const readLeagueCheck = (json: unknown): LeagueCheck => {
@@ -48,8 +48,10 @@ const countLeagueCheck = (c: LeagueCheck) =>
   c.results.reduce((n, x) => n + x.crossProgram.length + (x.refusal ? 1 : 0), 0) + (c.placing ? 1 : 0);
 
 /**
- * House league's window line (specimen 3, Asks 4–5): the league's own refusal in red under the field, before
+ * House league's window line (specimen 3, Asks 4–5): the league's own refusals in red under the field, before
  * Create (Create greyed) — what it refuses is unchanged — and another program's booking in amber, never blocking.
+ * ⚖ A REFUSAL IS SAID ONCE (owner 2026-12-01, over Stage 6's drawing, tab 6 note 3): the placing answer reads like the
+ * double booking — here, in red, with the button greyed — rather than amber here and then again after the press.
  * The check runs as soon as a date, a time and one of the club's venues are set, and again on any change; Create
  * asks once more first (the hook's one rule). The words are `lib/venue-clash-words.ts`'s.
  */
@@ -83,7 +85,7 @@ export function useLeagueLine(opts: {
       : occurrences ? occurrences.length > 0 && occurrences.every(o => o.date && o.startTime)
         : !!(occurrence?.date && occurrence.startTime)
   );
-  const { result: check, checking, lineIsCurrent } = useClashCheck(
+  const { result: check, pending, checking, lineIsCurrent } = useClashCheck(
     ready ? {
       path: checkPath,
       body: {
@@ -121,22 +123,26 @@ export function useLeagueLine(opts: {
   const outside = permits.some(Boolean)
     ? (series || occurrences ? permitSeriesLine(permits, (result ?? []).map(r => r.date), sport, { nameTheDates: true }) : permitLine(permits[0], sport))
     : '';
-  // The placing answer (Stage 6): amber before the press, with Stage 5's door to the open times where the window has them.
-  // It never holds the ✓ (drawing tab 6, note 3): pressing anyway gets the save's refusal in red, and the open times open.
+  // The placing answer (Stage 6): with Stage 5's door to the open times, where the window has them and they aren't showing.
   return {
-    refused: !!refusal,
+    refused: !!refusal || !!placing,
+    /** The placing sentence on screen, so a window whose save came back with it doesn't say it a second time. */
+    placingSaid: placing?.words ?? null,
     line: refusal || placing || cross || outside ? (
       <>
-        {placing && <WhereLine tone="warn" rest={placing.words}
+        {placing && <WhereLine tone="refuse" rest={placing.words}
           door={openTimesDoor && placing.code === 'outside_time'
             ? <button type="button" className={ck.link} onClick={openTimesDoor.onOpen}>{openTimesDoor.label}</button> : undefined} />}
         {refusal && <WhereLine tone="refuse" lead={refusal.lead} rest={refusal.rest} />}
         {cross && <WhereLine tone={cross.tone} lead={cross.lead} rest={cross.rest} />}
-        {outside && <WhereLine tone="quiet" mark="clock" rest={outside}
+        {/* Not under the placing refusal (owner 2026-12-01): "the park is on the club's permit" over "outside the club's
+            permit" read as a disagreement, and the permit's hours don't help someone who may only use the division's time. */}
+        {outside && !placing && <WhereLine tone="quiet" mark="clock" rest={outside}
           door={<SeePermitDoor permitId={theOnePermit(permits)} onOpen={onSeePermit} />} />}
       </>
     ) : null,
-    checking,
+    // Create and ✓ also wait for the first answer: this line can refuse, so the button isn't ready until it has spoken.
+    checking: checking || pending,
     lineIsCurrent,
   };
 }

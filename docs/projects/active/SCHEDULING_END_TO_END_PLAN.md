@@ -598,6 +598,14 @@ write up the build prompt"). Do not re-ask:
 - **S6·12 A season that finishes early (owner 2026-11-30, asked at `/review`, as recommended):** finishing a season ends its
   own time from tomorrow, the way Remove does: what is still to come is given back and taken off, past games and practices
   stay, and the field is free for everyone else. The club's time is untouched.
+- **S6·13 A placing refusal is said once (owner 2026-12-01, on walk §604; replaces drawing tab 6, note 3):** the line
+  under Where is red and greys Create or ✓, in the game and practice windows alike; its door to the open times hides once
+  the list shows. The drawing's amber line, live button and second copy after the press are gone (the two copies were
+  never drawn together). Because the line now holds the button, it speaks only where the save would refuse: a booking
+  being added or moved (`lib/league-booking-moved.ts`, read by both saves and the live check). The save's own refusal
+  stays as the backstop. Same day, same walk: Create and ✓ are also held until the live check answers (released by a
+  failed check, or after 6 seconds), and the permit's quiet "outside the club's permit" line is left out under the
+  placing refusal (the two read as a disagreement); it still shows beside a double booking and on every other form.
 - Settled on the drawing, not asked: no plan has house league without the club's scheduler (that branch gets nothing);
   the name is made from the place and the season, with no changeover and no dates off on the form; a venue not in the
   library is added through the shipped Venue picker's "＋ Add a venue" and the library's own Add venue window raised over
@@ -622,7 +630,8 @@ build prompt's Session F Progress and "Where the build stands" sections hold the
   from the permit there. Change and Remove (S6·3) give back first, then take off; a change takes effect from tomorrow.
 - **Placing by hand** (ruling 10, S6·4, S6·11): free at a place no permit holds, refused by the permit's name on a permitted
   place off the division's time (a practice may span back-to-back practice slots on one field, inside one unbroken stretch);
-  a typed place refused for a league admin. The live line under Where says it before the press.
+  a typed place refused for a league admin. The live line under Where says it before the press, in red with the button
+  greyed (S6·13, 2026-12-01; §604's D2, D3 and D7–D9 rewritten for it).
 - **Permits and venues** (S6·5): every permit write is an owner's or an admin's; a second venue of one name is refused.
 - **Ask for time and Schedules** (S6·6, S6·10): Ask for time works on a season with time; own time rings no bell; the club's
   Schedules marks it "House league’s own time for {season}" and reads it only, with a door to House league's time.
