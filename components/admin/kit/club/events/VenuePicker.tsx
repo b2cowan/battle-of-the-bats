@@ -3,13 +3,12 @@
  * THE VENUE BOX WHERE ONLY A LIBRARY VENUE WILL DO (owner, 2026-12-01): a club event (Board Ready Stage 5, ask 10), a
  * permit's block of time (Scheduling end to end S1·2) and house league's own time (Stage 6). It is the one Venue field's
  * box and list (`components/venue/WhereField.tsx`, Club Tier 6a Ask 13) — type to find by name or address, "Club venues"
- * over the same rows — with three differences, because the booking must stand on a venue in the library: typed words
- * are never saved (leaving the box puts the chosen venue back, unless they spell a venue's whole name), every matching
- * venue is listed (a form with no typed fallback must let the whole library be browsed), and there is no facility box
- * (a permit and own time tick several, beside it).
+ * over the same rows, every match listed — with two differences, because the booking must stand on a venue in the
+ * library: typed words are never saved (leaving the box puts the chosen venue back, unless they spell a venue's whole
+ * name), and there is no facility box (a permit and own time tick several, beside it).
  *
- * "＋ Add a venue" is the list's foot where the host passes `onAddVenue` (it raises the library's own Add venue window
- * over itself); the permit's edit form passes none. A stored booking whose venue was archived since keeps it, shown as
+ * "＋ Add a venue" is the list's foot, pinned under the scrolling venues, where the host passes `onAddVenue` (it raises
+ * the library's own Add venue window over itself); the permit's edit form passes none. A stored booking whose venue was archived since keeps it, shown as
  * chosen. The list opens on a press, on typing or on ↓ — never on focus alone, so a window that puts the keyboard here,
  * or hands it back after Add venue, doesn't drop the list over itself.
  */
@@ -54,7 +53,10 @@ export default function VenuePicker({ id, venues, value, current, onChange, onAd
   useFieldMenu(listShown, inputRef, listRef, () => { setOpen(false); setActiveIdx(-1); });
   // Every venue is listed, so the highlighted row can sit below the fold: keep it in view.
   useEffect(() => {
-    if (activeIdx >= 0) listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+    if (activeIdx < 0) return;
+    const on = listRef.current?.querySelector('[aria-selected="true"]');
+    // The foot row is pinned in view already: scrolling to it would only move the venues.
+    if (on && !on.closest('[data-foot]')) on.scrollIntoView({ block: 'nearest' });
   }, [activeIdx, query]);
   // Back to reading the chosen venue with the keyboard still in the box (a pick, Escape): the name is selected, so the
   // next keystroke starts a search instead of adding to it.
@@ -149,12 +151,11 @@ export default function VenuePicker({ id, venues, value, current, onChange, onAd
           ))}
           {matches.length === 0 && venues.length > 0 && <p className={list.none} role="status">{W.window.noVenueMatch}</p>}
           {onAddVenue && (
-            <>
-              {venues.length > 0 && <div className={list.sep} />}
+            <div className={list.foot} role="presentation" data-foot>
               <button {...option(addIdx)} className={optClass(addIdx, list.optAct)} onClick={add}>
                 {W.window.addVenue}
               </button>
-            </>
+            </div>
           )}
         </div>
       )}

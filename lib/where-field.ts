@@ -132,7 +132,8 @@ export function typeVenue(w: WhereValue, text: string): WhereValue {
 /**
  * What the Venue list offers, by group, for what is typed: the club's venues first — ONLY in a club with a Venue
  * library (a team outside a club sees exactly the picker as built: its own places) — then the team's own places.
- * Eight of each at most, as the built picker shows.
+ * EVERY match, never a first few (2026-12-01): a list cut at eight looked complete, so a club's ninth venue read as
+ * never added. The list scrolls; typing narrows it.
  */
 export function venueListGroups<P extends Pick<RepTeamPlace, 'name' | 'address'>>(opts: {
   inClub: boolean;
@@ -141,8 +142,8 @@ export function venueListGroups<P extends Pick<RepTeamPlace, 'name' | 'address'>
   query: string;
 }): { venues: ClubVenueOption[]; places: P[] } {
   // One search rule for both groups — the place book's (name or address, trim + case-fold).
-  const venues = opts.inClub ? filterPlaces(opts.clubVenues, opts.query).slice(0, 8) : [];
-  const places = opts.places ? filterPlaces(opts.places, opts.query).slice(0, 8) : [];
+  const venues = opts.inClub ? filterPlaces(opts.clubVenues, opts.query) : [];
+  const places = opts.places ? filterPlaces(opts.places, opts.query) : [];
   return { venues, places };
 }
 

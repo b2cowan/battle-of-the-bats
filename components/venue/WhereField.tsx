@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, Ban, Clock, MapPin, Plus, Settings2 } from 'lucide-react';
 import { claimEscape } from '@/components/coaches/escapeOwnership';
 import { facilityWordAt, fieldNounFor, surfaceLabel } from '@/lib/sports';
@@ -22,8 +22,9 @@ import styles from './WhereField.module.css';
  * Two fields, in this order, with these labels, everywhere an event's place is entered:
  *   **Venue** — a search box (type to find, by name or address). Its list is grouped: the program's venues first
  *     (the club's, read-only — a coach never edits the library), then a coach's own places ("Your places"), then
- *     whatever is typed, which saves as words and says it isn't checked. The foot rows are each program's own
- *     (a coach's "＋ Add … as a place" and "Manage places…"); the field only renders the rows its host passes.
+ *     whatever is typed, which saves as words and says it isn't checked. The list names every match and scrolls;
+ *     under it, pinned, at most one foot row of the program's own (a coach's "＋ Add … as a place" while a new name
+ *     is typed, else "Manage places…"); the field only renders a row its host passes.
  *   **The facility, under its own word** (never written in) — the picked club venue's facilities with "Not set"
  *     first, opening on the one this team used there last, labelled by the kinds the club recorded for them
  *     (`facilityWordAt`: "Field" at a dome, "Facility" where kinds mix — owner, 2026-10-11); for a typed venue or a
@@ -143,19 +144,28 @@ export default function WhereField({
   const exactPlace = places ? matchPlace(places, q) : null;
   const canAdd = !!onAddPlace && q.length > 0 && !exactPlace && value.source !== 'club';
 
-  // One flat list for the arrow keys: venues, places, then the foot rows.
+  // One flat list for the arrow keys: venues, places, then the foot row.
   type Opt = { kind: 'venue'; venue: ClubVenueOption } | { kind: 'place'; place: RepTeamPlace } | { kind: 'add' } | { kind: 'manage' };
+  // ONE foot row, pinned under the scrolling list: "Add …" while the typed name is no place of theirs, else "Manage
+  // places…" (clearing the box brings it back).
+  const foot: Opt | null = canAdd ? { kind: 'add' } : onManagePlaces ? { kind: 'manage' } : null;
   const opts: Opt[] = [
     ...venues.map(venue => ({ kind: 'venue' as const, venue })),
     ...placeRows.map(place => ({ kind: 'place' as const, place })),
-    ...(canAdd ? [{ kind: 'add' as const }] : []),
-    ...(onManagePlaces ? [{ kind: 'manage' as const }] : []),
+    ...(foot ? [foot] : []),
   ];
   const hasList = opts.length > 0;
   // The list hangs over the window the field sits in, never cut off by it (§80 ruling; see the hook). Found 2026-10-09
   // (§284): flipped above the field in the coach's Add practice window, its top rows ran under the window's own top.
   const listShown = open && !disabled && hasList;
   useFieldMenu(listShown, inputRef, listRef, () => { setOpen(false); setActiveIdx(-1); });
+  // The whole book is listed, so the arrow keys' row can sit below the fold: keep it in view.
+  useEffect(() => {
+    if (activeIdx < 0) return;
+    const on = listRef.current?.querySelector('[aria-selected="true"]');
+    // The foot row is pinned in view already: scrolling to it would only move the venues.
+    if (on && !on.closest('[data-foot]')) on.scrollIntoView({ block: 'nearest' });
+  }, [activeIdx]);
 
   const pickedVenue = value.source === 'club' && value.orgVenueId ? clubVenues.find(v => v.id === value.orgVenueId) ?? null : null;
   // The label follows the picked venue's facilities ("Field" at a dome, "Facility" where kinds mix — owner, 2026-10-11).
@@ -197,10 +207,9 @@ export default function WhereField({
     : venueSourceLine(value.source, value.locationAddress, inClub);
   const venueId = `${idPrefix}-venue`;
   const facilityId = `${idPrefix}-facility`;
-  // Each row's place in the flat list the arrow keys walk: venues, places, then the foot rows.
+  // Each row's place in the flat list the arrow keys walk: venues, places, then the foot row.
   const placeStart = venues.length;
-  const addIdx = placeStart + placeRows.length;
-  const manageIdx = addIdx + (canAdd ? 1 : 0);
+  const footIdx = placeStart + placeRows.length;
   const row = (i: number, o: Opt, body: ReactNode, extra?: string) => {
     return (
       <button
@@ -259,9 +268,13 @@ export default function WhereField({
                     </>
                   ));
                 })}
-                {(canAdd || onManagePlaces) && <div className={styles.sep} />}
-                {canAdd && row(addIdx, { kind: 'add' }, <><Plus size={14} aria-hidden /> Add “{q}” as a place</>, styles.optAct)}
-                {onManagePlaces && row(manageIdx, { kind: 'manage' }, <><Settings2 size={14} aria-hidden /> Manage places…</>, styles.optFoot)}
+                {foot && (
+                  <div className={styles.foot} role="presentation" data-foot>
+                    {foot.kind === 'add'
+                      ? row(footIdx, foot, <><Plus size={14} aria-hidden /> Add “{q}” as a place</>, styles.optAct)
+                      : row(footIdx, foot, <><Settings2 size={14} aria-hidden /> Manage places…</>, styles.optFoot)}
+                  </div>
+                )}
               </div>
             )}
           </div>

@@ -77,7 +77,17 @@
 .optCount { margin-left: auto; font-size: var(--type-support, 0.75rem); color: var(--home-dim, var(--text-tertiary)); white-space: nowrap; }
 .optAct { color: var(--home-olive, var(--logic-lime)); font-weight: 650; }
 .optFoot { color: var(--text-secondary); font-size: var(--type-support, 0.8125rem); }
-.sep { height: 1px; margin: 4px 0; background: var(--home-line, var(--border-2)); }
+/* The list's action ("Add … as a place", "Manage places…", "＋ Add a venue") stays at its bottom while the venues
+   scroll above it (owner, 2026-12-01): the list names every venue, so a row at the true end could be a hundred rows
+   down. One row only — the shortest list (132px, `useFieldMenu`) has no room for two. */
+.foot {
+  position: sticky; bottom: 0;
+  padding: 4px 0;
+  background: var(--home-card, var(--card-bg));
+}
+.foot:not(:first-child) { margin-top: 4px; border-top: 1px solid var(--home-line, var(--border-2)); }
+/* The foot sits on the list's own edge, and a row the arrow keys scroll to stops above it. */
+.list:has(> .foot) { padding-bottom: 0; scroll-padding-bottom: 3.75rem; }
 /* The library-only picker's "nothing matches" row. Two classes, to win over the admin window's `.body p` margin. */
 .list .none { margin: 0; padding: 10px 12px; font-size: var(--type-support, 0.8125rem); color: var(--home-dim, var(--text-tertiary)); }
 

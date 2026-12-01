@@ -232,6 +232,12 @@ describe('a team outside a club sees no Club venues group', () => {
     assert.deepEqual(g.venues.map(v => v.name), ['Lions Park']);
     assert.deepEqual(g.places.map(p => p.name), ['Lions Park']);
   });
+  it('both groups list every match — a list cut short reads as a venue that was never added', () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ id: `v${i}`, name: `Park ${i}`, address: null, facilities: [] }));
+    const g = venueListGroups({ inClub: true, clubVenues: many, places: many, query: '' });
+    assert.equal(g.venues.length, 12);
+    assert.equal(g.places.length, 12);
+  });
   it('"in a club" is the plan carrying the library AND an active venue — never the plan alone', () => {
     assert.equal(hasOrgVenueLibrary('team'), false);
     assert.equal(hasOrgVenueLibrary('tournament_plus'), false);
