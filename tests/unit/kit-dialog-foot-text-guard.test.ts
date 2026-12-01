@@ -113,6 +113,11 @@ describe('a sentence in a window\'s foot sits at its left (owner, 2026-10-12)', 
     assert.match(cssRule(css, '.footEnd'), /margin-left:\s*auto/);
   });
 
+  it('a short sentence asks only for the room its words take, so it stays beside the buttons (owner, 2026-12-01)', () => {
+    const css = stripComments(readSource('components/shared/KitDialog.module.css'));
+    assert.match(css, /\.footStart:has\(> :is\(span, p\)\):not\(:has\(> \[role="alertdialog"\]\)\) \{ max-width: max-content; \}/);
+  });
+
   it('the scanner sees a sentence among the buttons, and not a button\'s own label', () => {
     const offender = `<KitDialog kind="form" title="x" onClose={c} footer={<><span className={s.footNote}>300 slots</span><button type="button">Go</button></>}>`;
     assert.equal(sentenceIn(kitDialogFooters(offender)[0]), '<span className={s.footNote}>');

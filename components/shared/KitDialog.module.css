@@ -228,6 +228,9 @@
    clear gap above the buttons (owner, 2026-11-20). A door or button alone keeps its natural width. */
 .foot:has(> .footStart > :is(span, p)) { row-gap: 0.85rem; }
 .footStart:has(> :is(span, p)) { flex: 1 1 14rem; min-width: 0; }
+/* …and it never asks for more room than its words take: the 14rem alone sent a three-word line to its own row when
+   217px stood free beside the buttons (owner, 2026-12-01, Record a change). A docked confirmation keeps the whole row. */
+.footStart:has(> :is(span, p)):not(:has(> [role="alertdialog"])) { max-width: max-content; }
 /* `footerAbove`: the foot's own first row, full width, the amber callout's face (never red), the body's size; the
    buttons wrap to the row under it (Bank check S3, D3). */
 .footAbove {

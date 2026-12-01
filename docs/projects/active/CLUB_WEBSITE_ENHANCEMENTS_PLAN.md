@@ -825,7 +825,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
     **A4** a no-answer player's line is one the record can back: "Left blank on the tryout form", "No tryout this season"
     or "Call-up" (the roster stores a returning player and a coach's add the same way, `source = admin_manual`).
   - *Recording:* **A5** an optional email box ("Leave it blank for a paper answer"), keeping Privacy's "name and email"
-    sentence true · **A6** neither answer picked to start; the foot says what's missing · **A7** "Copy the question" copies
+    sentence true · **A6** neither answer picked to start; the foot says what's missing (narrowed 2026-12-01, owner: the line never lists the tick, whose box sits right above it; it is grey, not amber) · **A7** "Copy the question" copies
     a roster question line ("Photos that include your child, on the {team} for {year}"), the approved paragraph, the
     optional paragraph /legal requires ("This is optional. If you don't reply, or you reply No, photos that include your
     child won't be shown. It makes no difference to your child's place on the team. You can change your answer any time by

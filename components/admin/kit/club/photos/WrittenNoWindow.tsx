@@ -161,8 +161,8 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, raised = false, 
   const allNo = !!player && open.length === 0;
   const missing: string[] = [];
   if (!name.trim()) missing.push(W.missingName);
-  if (!tick) missing.push(W.missingTick);
-  const ready = !!player && !allNo && missing.length === 0;
+  // The tick is never listed: its unticked box sits right above the foot (owner, 2026-12-01).
+  const ready = !!player && !allNo && missing.length === 0 && tick;
   const send = async () => {
     if (!ready || !player) return;
     setBusy(true); setError(null);
@@ -177,7 +177,7 @@ export default function WrittenNoWindow({ orgSlug, openOnPlace, raised = false, 
     <KitDialog kind="form" raised={raised} title={W.writtenNoTitle} identity={player?.name} onClose={onClose} busy={busy} levelKey="player"
       back={openOnPlace ? undefined : { label: W.writtenNoBack, onBack: backToFind }}
       dirty={!allNo && (!!name || !!email || tick)}
-      footerStart={player && !allNo && missing.length > 0 ? <span className={css.warnLine}>{W.missing(missing)}</span> : undefined}
+      footerStart={player && !allNo && missing.length > 0 ? <span>{W.missing(missing)}</span> : undefined}
       footer={player && !allNo ? (
         <>
           <DialogCancel>{W.cancel}</DialogCancel>

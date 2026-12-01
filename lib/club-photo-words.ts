@@ -516,7 +516,8 @@ export const CLUB_PHOTO_WORDS = {
     `I have this change in writing from ${possessive(first)} parent or legal guardian, in reply to the club’s photo question, and the club keeps it.`,
   changeTickSmall: (who: string, first: string) =>
     `It shows as “Changed by ${who} at the family’s written request”. A No takes ${possessive(first)} photos off the site at once. Photos a No held back come back only when you choose them again.`,
-  /** The foot's "what's missing" line (A6): the parts still to do, in order, as one sentence. */
+  /** The foot's "what's missing" line (A6): the parts still to do, in order, as one sentence. Never the tick, whose box
+   *  sits right above the foot (owner, 2026-12-01). */
   missing: (parts: readonly string[]) => {
     if (parts.length === 0) return '';
     const text = joinWithAnd(parts);
@@ -524,7 +525,6 @@ export const CLUB_PHOTO_WORDS = {
   },
   missingAnswer: 'pick Yes or No',
   missingName: 'add their name',
-  missingTick: 'tick the box',
   cancel: 'Cancel',
   record: 'Record answer',
   recordChange: 'Record the change',

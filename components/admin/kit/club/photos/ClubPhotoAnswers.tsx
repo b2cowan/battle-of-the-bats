@@ -278,8 +278,8 @@ export function RecordWindow({ orgSlug, team, club, player, history, failed, rai
   const missing: string[] = [];
   if (!answer) missing.push(W.missingAnswer);
   if (!name.trim()) missing.push(W.missingName);
-  if (!tick) missing.push(W.missingTick);
-  const ready = missing.length === 0;
+  // The tick is never listed: its unticked box sits right above the foot (owner, 2026-12-01).
+  const ready = missing.length === 0 && tick;
   const send = async () => {
     if (!ready) return;
     setBusy(true); setError(null);
@@ -298,7 +298,7 @@ export function RecordWindow({ orgSlug, team, club, player, history, failed, rai
   return (
     <KitDialog kind="form" raised={raised} title={change ? W.changeTitle : W.recordTitle} identity={W.recordSub(player.name, team.name)} onClose={onClose} busy={busy}
       dirty={!!answer || !!name || !!email || tick}
-      footerStart={!ready ? <span className={css.warnLine}>{W.missing(missing)}</span> : undefined}
+      footerStart={missing.length > 0 ? <span>{W.missing(missing)}</span> : undefined}
       footer={(
         <>
           <DialogCancel>{W.cancel}</DialogCancel>
