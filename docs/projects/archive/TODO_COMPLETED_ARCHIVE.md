@@ -1440,3 +1440,4 @@ TODO.md became one line per project (owner ruling 2026-11-17). Two kinds of line
 - [x] **Club Communications** — plan archived; closed without the words pass on the three finish lines and without the short walk.
 - [x] **Retire the public demos** — plan archived; the owner's look at the five public pages was not recorded before the close.
 - [x] **Club schedules: open slots and short teams** (no TODO line of its own) — plan archived; its one open question (the 60-minute run that showed teams a slot short) left unanswered.
+- [x] **Free Coach Portal Experience** (no TODO line of its own) — closed by the owner 2026-12-01, in production for months; plan and brief archived with the small leftovers listed at the top of the plan.

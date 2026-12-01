@@ -1,6 +1,6 @@
 # Free Coach Portal Experience — PM Brief
 
-**Date:** 2026-07-25 (B3 section added 2026-07-27) · **Status:** Tranche A + B1 built and committed on dev, none on production yet; **B3 (premium bridges) built 2026-07-27, awaiting owner QA**; B2 (coach alerts) is the last piece and needs a design decision first
+**Date:** 2026-07-25 · **Status:** closed 2026-12-01 on the owner’s word; the work is in production
 **Companion plan:** `FREE_COACH_PORTAL_EXPERIENCE_PLAN.md`
 
 ## Ratified direction (2026-07-25): two families, one app

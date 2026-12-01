@@ -3,7 +3,7 @@
 > **Consolidated 2026-07-28.** Replaces 32 separate coach-portal plan/brief files (listed in §5).
 > **Scope of this doc:** outstanding work only. Shipped work appears as one-line reference in §4.
 > **NOT in this doc:** the in-flight coach projects, which stay as their own files —
-> `FREE_COACH_PORTAL_EXPERIENCE_PLAN.md` and the launch batches
+> `../archive/FREE_COACH_PORTAL_EXPERIENCE_PLAN.md` (closed 2026-12-01) and the launch batches
 > (`COACH_PORTAL_LAUNCH_BATCH1/2/3_PLAN.md` shipped; `..._BATCH4_BUILD_PROMPT.md` in flight).
 > This doc holds everything *they don't cover* — and **§1.1 is the ledger that says which is which.**
 > **Start at §1.1.** "All P0s done" is NOT "program done"; 12 P1s, ~24 polish items and 6 wow ideas
