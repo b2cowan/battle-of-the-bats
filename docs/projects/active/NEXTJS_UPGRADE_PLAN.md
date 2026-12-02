@@ -249,6 +249,46 @@ Stripe test key in `tests/unit/release-gate.test.ts` (owner allowed it as "used 
 deployed build". **Route A consequence:** the hotfix on `master` must carry this `amplify.yml` line too if master plus
 the bump does not fit, which widens the hotfix beyond the dependency files — to be shown to the owner with the waiver.
 
+**V7 second attempt: dev job 431 SUCCEEDED (2026-12-02)** on `b7b5687f6`. On `https://dev.fieldlogichq.ca`: the same
+check script, 10/11 — share images byte-identical to 16.3.0, the rules PDF carries the sharp-converted logo, SVG → 400,
+signed-out redirect, coach roster and schedule loaded directly, coach API, Excel opens. The calendar feed answered
+404 because staging signs feed links with its own secret (a made-up link answers the same); the full calendar was
+proven on 16.4.6 locally at V4 and V6. Staging compute logs, the hour after the deploy: 0 `detect-libc`,
+0 `Cannot find module`, 0 `heic`, 0 `sharp`, 0 `ERROR`. **Walk §609 PASSED 7 of 7 (owner, 2026-12-02).**
+
+**V8 is a partial sweep, by ruling (owner 2026-12-02, "Sweep all but 2 screens").** The test event the sweep opens
+first (`walk-banquet-2026`) became a paid event on 2026-11-30 (paid-events work), paid events are switched off on
+staging, so its page correctly reads "Sign-ups are closed" and the sweep's pre-flight stops. The run measures 382 of
+385 screens, leaving out `club-event`, `club-event-sign-up` and `club-event-your-sign-up`; the test data was not
+changed. Its result is kept out of `.probe/release-*` (in `.probe/nextjs-upgrade-v8/`) so no release gate reads it as a
+whole-product sweep.
+
+**Correction 4: route A needs TWO waivers, not one (owner 2026-12-02, "Route A, two waivers").** §5 says one. The gate's
+`sweep` step only passes a sweep read after staging built the exact commit being released (`evaluateSweep`:
+`builtAt` comes from the `staging-build` step), and a hotfix commit on `origin/master` is never built on staging, so
+`--skip=staging-build` and `--skip=sweep` both need the owner's quoted words.
+
+**V8 result (2026-12-02):** 382 screens, 1,178 pairs, 24 min, 0 new dark findings, 3 new layout findings — none from the
+upgrade. `admin-hl-practice-time` @768 (two buttons 21 px tall) was measured on production's own code on BOTH 16.3.0 and
+16.4.6 (local production builds, same dev data): identical, so it is already on production and shows now because the
+test team is short of practice time; `admin-help-drawer` @768 is a link in the A1 help article added 2026-12-01. They
+belong to those projects, not to this one, and were not added to the accepted list.
+
+**V9: LIVE ON PRODUCTION 2026-12-02, job 299 SUCCEED (15:34 ET), `08f3642f5`, tag `release/2026-12-02`.** Route A: one
+commit on `15eee28dc` built in a detached worktree, byte-identical to dev's `f763d81ba` (dependencies) plus `a8425f1b6`'s
+`amplify.yml` line, because production's code on 16.4.6 measured 233.4 MB (16.3.0: 229.6) against the cap. The gate,
+run from that worktree with the gate files copied unchanged from dev (the master route needs local HEAD = the commit):
+**GREEN WITH 4 WAIVERS** — scope, typecheck, pdf, manual-steps, secrets pass; **audit passes for the first time
+(0 critical, 0 high)**; waived in the owner's words: staging-build, sweep, tests ("The same 17 tests fail on production's
+current code on 16.3.0; none is caused by the hotfix" — proven by running the same gate on `origin/master`), migrations
+("Dev is ahead by unreleased projects' migrations; the hotfix carries no code that uses them"). **Correction 5:** two
+more waivers than §5 foresaw: the gate's clean copy checks out with CRLF, which fails about six source-scan tests, and
+about five guard tests read the shared dev database's unreleased tables. Record: `.probe/nextjs-hotfix-gate/`. On
+production after the deploy: home and login 200, `/share-card.png` 200 `image/png`, `/_next/image` SVG → 400,
+signed-out `/platform-admin` → 307 to its login; compute logs since the deploy: 21 lines, 0 `ERROR`, 0 `detect-libc`,
+0 `Cannot find module`, 0 `sharp`, 0 `heic`. Merged back into dev as
+`a15cf62d6` (no file changed). Rollback: redeploy job 298 (re-opens every critical).
+
 **Dev launcher warning re-aimed (owner 2026-12-02, "Re-aim it"):** the `scripts/dev.mjs` notice now fires for Next newer than 16.4.x, quoting 2.96 MB/req; the numbers above are recorded in its header.
 
 **Pre-existing defects on committed `dev`, not caused by and not fixed in the upgrade** (reported, owners elsewhere):
