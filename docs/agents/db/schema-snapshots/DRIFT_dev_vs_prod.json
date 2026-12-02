@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-02",
-  "total": 164,
+  "total": 167,
   "counts": {
     "tables": 3,
-    "columns": 75,
+    "columns": 76,
     "indexes": 21,
     "constraints": 24,
-    "rls": 41
+    "rls": 43
   },
   "items": [
     {
@@ -16,6 +16,10 @@
     {
       "key": "check:changed:club_event_refunds.club_event_refunds_status_check",
       "sig": "(status = ANY (ARRAY['waiting'::text, 'pending'::text, 'succeeded'::text, 'failed'::text, 'by_hand'::text, 'void'::text])) :: (status = ANY (ARRAY['pending'::text, 'succeeded'::text, 'failed'::text]))"
+    },
+    {
+      "key": "check:changed:club_event_signups.club_event_signups_contact_kept",
+      "sig": "(((state = 'taken_off'::text) OR (contact_email IS NOT NULL)) AND ((contact_email IS NULL) = (contact_name IS NULL))) :: (((state = 'taken_off'::text) = (contact_email IS NULL)) AND ((contact_email IS NULL) = (contact_name IS NULL)))"
     },
     {
       "key": "check:changed:club_event_signups.club_event_signups_state_check",
@@ -99,6 +103,10 @@
     },
     {
       "key": "check:only-dev:club_event_refunds.club_event_refunds_tax_back_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_signups.club_event_signups_taken_off_by_name_check",
       "sig": ""
     },
     {
@@ -343,6 +351,10 @@
     },
     {
       "key": "column:only-dev:club_event_refunds.whole",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signups.taken_off_by_name",
       "sig": ""
     },
     {

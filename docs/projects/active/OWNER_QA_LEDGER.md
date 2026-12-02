@@ -29625,6 +29625,8 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Checked before writing:** the database's own test (10 cases, with Session 3's 15, 18 and 9), the unit suites, the type check, and a probe on the running server (Refund and take off: $110.62 + $5.20 + $15.06 refunded, credit note C1, the book nets −$5.88; Cancel: one card refunded, one on Refund by hand, one held ended, one debit waiting, four families emailed; Mark refunded nets $0.00 with its note; Put it back voids the waiting debit's refund). Nothing was walked in a browser.
 
 **Left out:** the email bodies (no inbox on dev; the probe saw them sent with their credit notes); a refund Stripe refuses or that fails later; a refund made in the club's own Stripe dashboard and a bank debit taken back after it cleared (both need dev pushed to staging so Stripe's events arrive); the slow-clearing words (not built); the layout check beyond the changed screens.
+
+**Superseded in part 2026-12-02 by §613** (owner rulings of 2026-12-02, the event page): the steps that read a taken-off family as gone (A “Walk Family One is gone”, and the Can’t come anymore folds in C, E and F) describe the list before the view pill; a refunded family now stays named under Refunded, the folds are views, and a cancelled event reads “Who signed up” with no Refund by hand card. Call 1’s “a sign-up taken off the list no longer has a window (its names are gone)” no longer holds: it has a read-only window again. The walk above stays as walked.
 <!-- /§610 -->
 
 ## §611 · Tournament follow-up A2 · A cancelled round-robin game counts as done — **cancelling or deleting a division's last round-robin game puts its playoff teams in from the standings, the game window says so under Cancel game / Delete game before the press, the rain delay says so under its rows, and a round robin with no played game fills nothing**
@@ -29639,3 +29641,16 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** followers' phone alerts and email (no phone or inbox on dev); regenerating a published round robin and a schedule import (the same fill, held by the tests and the review); the public Overview's forfeit fix (unit test); phone width; the rain delay's Undo.
 <!-- /§611 -->
+
+## §613 · Board Ready · The event page, Session 1 · Nobody vanishes from an event's list — **a family the club takes off the list (with a refund or without) stays findable by name until the normal clean-up date, under Refunded or Taken off, with what happened, how much, the day and who pressed it; one view pill with counts replaces the folds under the list, and a search box finds any family whatever the view; a cancelled event reads "Who signed up", one list opening on Still to refund, with its own figures and no Refund by hand card**
+<!-- §613 -->
+**Walk published 2026-12-02.** [Interactive walk](https://claude.ai/artifact/KBQVAAssYyxUDszMBGZnpS) (37 boxes, walks A–G, three owner calls) · [repository HTML](EVENT_PAGE_LAYOUT_S1_WALK.html). Database change 586 is on dev; production waits for the new Privacy Policy and Data Terms version (the production steps entry says so).
+
+**Where:** this computer, `http://localhost:3000` (dev data, Stripe test mode). **Sign in:** `owner@dev.local` (`devpass123`, Dev Club Org); a signed-out family in a private window (walk B).
+
+**Data:** `node scripts/seed-event-refund-walk.mjs --free` (walk A: one free "Free walk social" with four sign-ups, one already Can't come anymore) and `node scripts/seed-event-refund-walk.mjs` (walks B–G: the §610 banquet, five sign-ups, real Stripe test payments). Dev only.
+
+**Checked before writing:** the database tests (the new take-off test 6/6; refund 10/10, paid 18/18, card 15/15), the unit suites (the view placement table and the contact-reader guard included), the type check, and a probe of both take-off calls through the app's database connection.
+
+**Left out:** the page layout (Session 2); a refund still on its way or refused (Stripe test mode finishes at once); a refund made in Stripe's dashboard; the clean-up removing the names (a database test proves it); the email bodies.
+<!-- /§613 -->

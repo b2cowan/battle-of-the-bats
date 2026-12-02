@@ -1,0 +1,579 @@
+<title>Event List Views Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Board Ready · The event page, Session 1 · walk §613</span>
+    <h1>Nobody vanishes from an event’s list</h1>
+    <p class="lead">Families the club takes off the list now stay findable by name until the normal clean-up date. The folds under the list are gone: a pill at the top of the list picks what you’re reading, and a search box finds any family. A cancelled event reads as one list of everyone who signed up.</p>
+    <p class="lead">Seven walks, 37 steps, <b>in order</b>: walks C to G share one event and each starts from what the one before it left. Three owner calls at the foot. Written Dec 2, 2026. It runs on this computer (<code>http://localhost:3000</code>), on dev data and Stripe test mode. The page layout (the grid, the phone’s event rows) is Session 2, not this walk.</p>
+    <p class="note">Until dev is pushed to staging, staging’s older code also receives Stripe’s test events and may act on a refund made here. If a pill or a figure looks wrong after a refund, write it in the notes and move on; do not redo the press.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code>, <b>this computer</b>.</dd>
+      <dt>Dev Club Org owner</dt><dd><code>owner@dev.local</code>, password <code>devpass123</code>. Every walk except B.</dd>
+      <dt>A signed-out family</dt><dd>A private browser window, nobody signed in. Walk B. It opens the “Your sign-up” links the paid setup prints; there is nothing to type.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private. Where a step says “your name”, it means the owner’s name as the club’s member list shows it.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer</b>, restarted since this build (Dec 2).</li>
+      <li><b>Run the free setup once</b> (walk A). It adds one free event, “Free walk social” and the time, with four sign-ups: Free Family One (2 people), Two (3), Three (1, already said Can’t come anymore) and Four (2). It prints the event’s admin address.
+        <pre>node scripts/seed-event-refund-walk.mjs --free</pre></li>
+      <li><b>Run the paid setup once</b> (walks B to G). It adds one “Refund walk banquet” with five sign-ups and prints its admin address and the five family links. Use that run’s address and links all the way through.
+        <pre>node scripts/seed-event-refund-walk.mjs</pre>
+        <ul class="plain" style="margin-top:6px">
+          <li><b>Walk Family One</b>: 5 people, paid by card, the family paid the processing fee ($130.88 in all).</li>
+          <li><b>Walk Family Two</b>: 2 people, paid by card, the club pays the fee ($55.00).</li>
+          <li><b>Walk Family Three</b>: 2 people, paid the club directly by e-transfer ($55.00).</li>
+          <li><b>Walk Family Four</b>: 2 people, held, not paid.</li>
+          <li><b>Walk Family Five</b>: 1 person, a bank debit still clearing ($40.00).</li>
+        </ul>
+      </li>
+      <li>The figures assume dev’s club pays the card fee, as walk §610 did. Family emails go to made-up addresses, so none can be read.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Your calls (not walk steps)</h2>
+    <p class="lead">Three choices the build made where the rulings left room. Tick one box for each.</p>
+    <div class="card">
+      <h3>Call 1</h3>
+      <p><b>A cancelled FREE event’s views</b></p>
+      <p>A cancelled event’s views are Still to refund, Refunded, Nothing paid, Said they can’t come and Everyone. On a free event every family would sit under “Nothing paid”, which talks about money nobody owed. As built, a cancelled free event offers only Said they can’t come and Everyone, and a family’s Status reads “Signed up”.</p>
+      <div class="opts">
+        <label><input type="checkbox" data-call="1" value="A"> <span>A. Keep it as built: no money views on a free event (recommended)</span></label>
+        <label><input type="checkbox" data-call="1" value="B"> <span>B. Offer Nothing paid on a free event too</span></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Call 2</h3>
+      <p><b>A held sign-up the cancel ended, after Put it back</b></p>
+      <p>A sign-up whose hold the cancel ended stays ended when the event is put back (ruling 4A-8). On the live list it has to sit in some view. As built it sits under <b>Released</b> with the Status “Ended by the cancel”, never under Can’t come anymore (the family didn’t say so).</p>
+      <div class="opts">
+        <label><input type="checkbox" data-call="2" value="A"> <span>A. Keep it under Released, “Ended by the cancel” (recommended)</span></label>
+        <label><input type="checkbox" data-call="2" value="B"> <span>B. Put it under Taken off instead</span></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Call 3</h3>
+      <p><b>Who pressed a plain Take off the list</b></p>
+      <p>The plain take-off didn’t record who pressed it. The build adds that, so the Taken off view has its <b>By</b> column (walk A step 7). Families taken off before this build have no names at all and don’t appear.</p>
+      <div class="opts">
+        <label><input type="checkbox" data-call="3" value="A"> <span>A. Keep the By column (recommended)</span></label>
+        <label><input type="checkbox" data-call="3" value="B"> <span>B. Drop it: Taken off shows only the day</span></label>
+      </div>
+    </div>
+    <label for="notes-calls"><h3>Notes on the calls</h3></label>
+    <textarea id="notes-calls" placeholder="Anything you want to say about a call"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="left-h">
+    <h2 id="left-h">Left out of this walk</h2>
+    <ul class="plain">
+      <li>The page layout: the grid at a desk, the event as two rows on a phone (Session 2, its own walk).</li>
+      <li>A refund that is still on its way, or that Stripe refuses: Stripe’s test mode finishes card refunds at once. The words are held by unit tests.</li>
+      <li>A refund made in the club’s own Stripe dashboard (needs staging).</li>
+      <li>The clean-up itself removing these names (it runs 90 days after the event; a database test proves it removes a taken-off family with everyone else).</li>
+      <li>The email bodies: dev has no inbox. A test proves no email can reach a family taken off the list.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "board-ready-event-list-views-walk-v1";
+  var PAGE = "Board Ready · The event page Session 1: nobody vanishes from the list (§613)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "A free event: the view pill, Taken off, and search",
+  "job": "Dev Club Org owner · computer width",
+  "forText": "Production’s case today (paid events are closed there): a free event’s list, a family the club takes off, and finding them again by name.",
+  "passes": "The pill offers only views that have families, a taken-off family stays under Taken off with the day and who, and the search finds any family with its Status.",
+  "notIn": "Money (walks C to G). The family’s own page (walk B).",
+  "who": "owner@dev.local, password devpass123.",
+  "where": "Club admin › Events › the “Free walk social” the free setup made, at the admin address it printed.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Sign in as the owner and open the free event’s admin address. Look at <b>Who’s coming</b>.",
+    "s": "Figures <b>Coming</b> 7 and <b>Spots left</b> 33. Above the table, on the left a pill reading <b>Coming</b> 3, on the right a box “Find a sign-up…”. Three rows: Free Family One, Two and Four. No fold or “Can’t come anymore (1)” line under the table. <b>Stop if a family is missing</b> (run the free setup again)."
+   },
+   {
+    "d": "Open the pill.",
+    "s": "Two choices, each with its count at the end: <b>Coming</b> 3 and <b>Can’t come anymore</b> 1. No Refunded, Released or Taken off."
+   },
+   {
+    "d": "Choose <b>Can’t come anymore</b>.",
+    "s": "One row, Free Family Three (Sol under it), with columns <b>People</b> 1 and <b>Said so on</b> today’s date. No Amount column. The figures above did not change."
+   },
+   {
+    "d": "Choose <b>Coming</b> again and press <b>Free Family Four</b>. In its window press <b>Take off the list</b>.",
+    "s": "A question titled “Take Free Family Four’s sign-up off the list?”, reading “Their answers are deleted now and their spots open up. Their names and contact details stay under Taken off, with the name of who took it off, until this event’s sign-ups are removed. No email is sent; their sign-up link says you took it off the list.”"
+   },
+   {
+    "d": "Press <b>Take off the list</b> in the question.",
+    "s": "The notice reads “Taken off the list.” <b>Coming</b> reads 5 and <b>Spots left</b> 35. The pill reads <b>Coming</b> 2."
+   },
+   {
+    "d": "Open the pill.",
+    "s": "Three choices: <b>Coming</b> 2, <b>Can’t come anymore</b> 1, <b>Taken off</b> 1."
+   },
+   {
+    "d": "Choose <b>Taken off</b>.",
+    "s": "One row, Free Family Four (Tam, Uma under it), with columns <b>People</b> 2, <b>Taken off on</b> today’s date and <b>By</b> your name."
+   },
+   {
+    "d": "Press <b>Free Family Four</b>.",
+    "s": "The window’s first fact is <b>What happened</b>: “Taken off the list on” today’s date “, by” your name “.” Then People (Tam Okafor and Uma Okafor, each “not coming”), Contact (Free Family Four, walk.free+4@example.com), Signed up and Reference. Under them: “Their sign-up is removed on” a day “, 90 days after the event, like everyone else’s.” The only button is <b>Close</b>: no Take off the list, no Send the link again."
+   },
+   {
+    "d": "Press <b>Close</b>. In the search box type <b>okafor</b>.",
+    "s": "The pill fades and can’t be opened. A line reads “1 of all 4 sign-ups match “okafor””. One row, Free Family Four, with columns <b>People</b>, <b>Status</b> (a <b>Taken off</b> pill), <b>On</b> (today) and <b>By</b> (your name)."
+   },
+   {
+    "d": "Clear the box and type <b>rossi</b>.",
+    "s": "“1 of all 4 sign-ups match “rossi””: Free Family Two with a <b>Coming</b> pill and the day it signed up under <b>On</b>."
+   },
+   {
+    "d": "Clear the search box.",
+    "s": "The pill is back to full strength, on the view you had (<b>Taken off</b>)."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "The family’s page once taken off",
+  "job": "A signed-out family · a private window",
+  "forText": "The club keeps a taken-off family’s names now. Their own link must still say only that the club took it off.",
+  "passes": "The link names no one and shows no amount, as before.",
+  "notIn": "The email (no inbox).",
+  "who": "Nobody signed in: a private browser window.",
+  "where": "Walk Family One’s link, which the paid setup printed. Do walk C’s first five steps before this walk.",
+  "steps": [
+   {
+    "d": "After walk C step 5, open Walk Family One’s link in a private window.",
+    "s": "The title <b>Your sign-up</b> with the event’s name and day, then one line: “Dev Club Org took this sign-up off the list.” No names, no amount, no card digits, no mention of Stripe."
+   },
+   {
+    "d": "After walk C step 8, open Walk Family Four’s link.",
+    "s": "The same line, “Dev Club Org took this sign-up off the list.”, and no names."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "A paid event: Refunded and Taken off",
+  "job": "Dev Club Org owner · computer width",
+  "forText": "A refunded family stays on the page, named, with what happened, the amount, the day and who pressed it.",
+  "passes": "Walk Family One reads under Refunded with $130.88 back to the card, its window says what happened in one line, and Walk Family Four reads under Taken off.",
+  "notIn": "A refund still on its way (Stripe test mode finishes at once).",
+  "who": "owner@dev.local, password devpass123.",
+  "where": "Club admin › Events › the “Refund walk banquet” the paid setup made, at the admin address it printed.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Open the paid event’s admin address. Look at <b>Who’s coming</b>.",
+    "s": "Five rows, Walk Family One to Five, with Amount, Payment and How as walk §610 had them. No pill above the table yet (only Coming has families), just the “Find a sign-up…” box on the right. No <b>Refund by hand</b> card. <b>Stop if a row is missing.</b>"
+   },
+   {
+    "d": "Press <b>Walk Family One</b>, then its red <b>Refund and take off the list</b>.",
+    "s": "The question “Refund Walk Family One’s $130.88 and take the sign-up off the list?”. Its second line now reads “The answers on this sign-up are deleted now and can’t be brought back. The names and contact details stay under Refunded until this event’s sign-ups are removed.”"
+   },
+   {
+    "d": "Press the red <b>Refund and take off the list</b> in the question.",
+    "s": "The notice reads “1 refunded to cards and bank accounts: $130.88”. Four rows are left in the table, and a pill appears above it reading <b>Coming</b> 4."
+   },
+   {
+    "d": "Open the pill and choose <b>Refunded</b>.",
+    "s": "The pill offered <b>Coming</b> 4 and <b>Refunded</b> 1. One row: Walk Family One (Ada, Bo, Cy, Di, Ed under it), <b>People</b> 5, <b>Amount back</b> $130.88, <b>Back to</b> Card, <b>Refunded on</b> today’s date, <b>By</b> your name."
+   },
+   {
+    "d": "Press <b>Walk Family One</b>.",
+    "s": "First fact <b>What happened</b>: “Refunded $130.88 to the card on” today’s date “, by” your name “. Taken off the list.”, with a credit note line under it (the reference and “-C1”). Then People (five, each “not coming”) and Contact (walk.refund+1@example.com). No Signed up, Reference, Amount or Payment rows. The clean-up line under them. Only a <b>Close</b> button."
+   },
+   {
+    "d": "Close it. Choose <b>Coming</b>, press <b>Walk Family Four</b> and press <b>Take off the list</b> in its window.",
+    "s": "The question “Take Walk Family Four’s sign-up off the list?” with “Their answers are deleted now and their spots open up. Their names and contact details stay under Taken off, with the name of who took it off, until this event’s sign-ups are removed. …”"
+   },
+   {
+    "d": "Press <b>Take off the list</b> in the question.",
+    "s": "The notice reads “Taken off the list.” The pill reads <b>Coming</b> 3."
+   },
+   {
+    "d": "Open the pill and choose <b>Taken off</b>.",
+    "s": "The pill offered <b>Coming</b> 3, <b>Refunded</b> 1, <b>Taken off</b> 1. One row: Walk Family Four, <b>People</b> 2, <b>Taken off on</b> today, <b>By</b> your name."
+   },
+   {
+    "d": "In the search box type <b>family one</b>.",
+    "s": "“1 of all 5 sign-ups match “family one””. Walk Family One with <b>Amount</b> $125.00, a <b>Refunded</b> pill under <b>Status</b>, <b>On</b> today and <b>By</b> your name. Clear the box afterwards."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "Cancel: one list of everyone who signed up",
+  "job": "Dev Club Org owner · computer width",
+  "forText": "A cancelled event reads as a cancel: its own figures, one list through the same pill, opening on what the club still owes.",
+  "passes": "The card is “Who signed up”, the figures are Signed up, Refunded, Still to refund and Names removed, there is no Refund by hand card, and no family reads “Can’t come anymore”.",
+  "notIn": "The cancel window itself (walked in §610; it now lists three sign-ups, Walk Family Four having been taken off).",
+  "who": "owner@dev.local, password devpass123.",
+  "where": "The same paid event’s admin page.",
+  "steps": [
+   {
+    "d": "Press <b>Cancel this event</b>, then the red <b>Cancel and refund $55.00</b>, then <b>Close</b>.",
+    "s": "The “Cancelled.” bar with <b>Put it back</b>. The list’s card is now titled <b>Who signed up</b>."
+   },
+   {
+    "d": "Look at the figures.",
+    "s": "<b>Signed up</b> 12 people, <b>Refunded</b> $185.88, <b>Still to refund</b> $95.00, <b>Names removed</b> a day 30 days from today. No Coming, Spots left, Paid or Held. (If Stripe hadn’t finished Walk Family Two’s refund, Refunded reads $130.88 and Still to refund $150.00; note it and go on.)"
+   },
+   {
+    "d": "Look above the list.",
+    "s": "No <b>Refund by hand</b> card."
+   },
+   {
+    "d": "Look at the pill and the rows.",
+    "s": "The pill reads <b>Still to refund</b> 2. Two rows: Walk Family Three with an amber <b>Refund by hand</b> pill and How E-transfer, and Walk Family Five with an amber <b>Refund when it clears</b> pill and How Bank debit."
+   },
+   {
+    "d": "Open the pill.",
+    "s": "<b>Still to refund</b> 2, <b>Refunded</b> 2, <b>Nothing paid</b> 1, <b>Everyone</b> 5. There is no “Can’t come anymore” and no “Said they can’t come”."
+   },
+   {
+    "d": "Choose <b>Nothing paid</b>.",
+    "s": "Walk Family Four with a <b>Taken off</b> pill."
+   },
+   {
+    "d": "Choose <b>Everyone</b>.",
+    "s": "Five rows, the two still owed first (Three, then Five), then the refunded ones and Four. Columns People, Amount, Status, How, On and By. No row says “Said so on”."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "Mark refunded from the list",
+  "job": "Dev Club Org owner · computer width",
+  "forText": "With no Refund by hand card on a cancelled event, Still to refund is the to-do, and a row’s window carries Mark refunded.",
+  "passes": "Walk Family Three moves from Still to refund to Refunded, and its window says the refund and who marked it.",
+  "notIn": "The books (walked in §610).",
+  "who": "owner@dev.local, password devpass123.",
+  "where": "The same cancelled event.",
+  "steps": [
+   {
+    "d": "Choose <b>Still to refund</b> and press <b>Walk Family Three</b>.",
+    "s": "Its window with a green <b>Mark refunded</b> at the foot."
+   },
+   {
+    "d": "Press <b>Mark refunded</b>, choose <b>E-transfer</b> under How, and press <b>Mark refunded</b>.",
+    "s": "The notice reads “Marked refunded.” <b>Still to refund</b> on the pill reads 1 (Walk Family Five), and the figures read Refunded $240.88, Still to refund $40.00."
+   },
+   {
+    "d": "Choose <b>Refunded</b> and press <b>Walk Family Three</b>.",
+    "s": "<b>What happened</b>: “Refunded $55.00 by hand on” today “, by” your name “. The event was cancelled.” Under it “Marked refunded by” your name “on” today “, e-transfer.” and its credit note line. Only <b>Close</b>."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "Put it back",
+  "job": "Dev Club Org owner · computer width",
+  "forText": "Back on, the list reads as a live event again; what was refunded or taken off stays where it is.",
+  "passes": "The card is Who’s coming again with its live figures, Walk Family Five stands under Coming, and the others are under Refunded and Taken off.",
+  "notIn": "The put-back email (no inbox).",
+  "who": "owner@dev.local, password devpass123.",
+  "where": "The same event.",
+  "steps": [
+   {
+    "d": "Close the window, press <b>Put it back</b> in the bar, then <b>Put it back</b> in the question.",
+    "s": "The “Cancelled.” bar is gone. The card is titled <b>Who’s coming</b> again, with Coming, Spots left, Sign-ups close, Paid and Held, unpaid."
+   },
+   {
+    "d": "Open the pill.",
+    "s": "<b>Coming</b> 1, <b>Refunded</b> 3, <b>Taken off</b> 1. No Refund by hand card above the list."
+   },
+   {
+    "d": "Choose <b>Refunded</b>.",
+    "s": "Walk Family One, Two and Three, each with its amount back, Back to (Card, Card, E-transfer), Refunded on and By."
+   }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "On a phone",
+  "job": "Dev Club Org owner · phone width",
+  "forText": "The pill opens as a sheet on a phone and the search has its own row.",
+  "passes": "The views and the search work at phone width.",
+  "notIn": "The page’s phone layout (Session 2).",
+  "who": "owner@dev.local, password devpass123.",
+  "where": "The same event, the browser window narrowed to a phone’s width (or your phone, if it reaches this computer).",
+  "steps": [
+   {
+    "d": "Narrow the window to a phone’s width and tap the pill.",
+    "s": "A sheet rises from the bottom with Coming 1, Refunded 3, Taken off 1. The search is a full-width row under the pill."
+   },
+   {
+    "d": "Choose <b>Refunded</b>.",
+    "s": "Each family is one row: its name, then “5 people, refunded” (or 2), and its amount on the right."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Owner calls (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Call " + id + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>

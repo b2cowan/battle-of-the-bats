@@ -172,7 +172,6 @@ export const PAID_WORDS = {
     /** Owner ruling 2026-12-01 (Session 3 ask 3): families on the card page, counted in Spots left, not yet in the list. */
     payingNow: (n: number) => `${count(n)} ${n === 1 ? 'sign-up' : 'sign-ups'} paying now`,
     noHow: '—',
-    released: (n: number) => `Released (${count(n)})`,
     phoneHeld: (n: number, shortDay: string) => `${people(n)}, held until ${shortDay}`,
     phonePaid: (n: number) => `${people(n)}, paid`,
     phoneClearing: (n: number) => `${people(n)}, bank debit clearing`, // (not drawn)

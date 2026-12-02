@@ -1768,7 +1768,8 @@ rulings, as ruled:
    none. The drawing's Meal is Riverdale's own question.
 6. **How long a sign-up is kept:** the whole sign-up (the people, the contact and every answer) is removed 90 days after the event's
    last day, 30 days after a cancel, at once when the event is deleted or the sign-up is taken off the list; the club keeps the
-   count. A new clean-up, built and running before the first sign-up is taken. The family reads it above the Sign up button, the
+   count. **⚖ Amended 2026-12-02** ("Part 4 follow-up: the event page", rulings 3 and 7): a sign-up taken off the list (either
+   take-off) keeps its people and contact until this same clean-up date; only its answers go at once. A new clean-up, built and running before the first sign-up is taken. The family reads it above the Sign up button, the
    club on Who's coming once the event has passed. No waiver (document) on an event form in Part 3 (removing the sign-up would remove
    its record). §9's sentence goes in after the first run on production.
 7. **The public season row (E11):** one row in its week among the games by its time ("Club event" over the name and the place, the
@@ -2088,7 +2089,9 @@ F1–F11 on the page). Reviews: `docs/agents/legal/BOARD_READY_STAGE5_P4_SESSION
    list" (card and bank back the way they came, recorded payments onto Refund by hand, one email to the contact), with the
    refund and credit note written before the names go; the payment record stays. Delete this event is refused once anyone
    is held or has paid, even if refunded since ("Cancel it instead"). A mistaken Mark received is undone by a visible
-   entry, never deleted. The clean-up as ruling 1; Can't come anymore as ruling 25.
+   entry, never deleted. The clean-up as ruling 1; Can't come anymore as ruling 25. **⚖ Amended 2026-12-02** ("Part 4
+   follow-up: the event page", ruling 2): the "Can't come anymore" fold is gone; the family's own Can't come anymore (ruling
+   25) is unchanged and is a view of the list's pill.
 9. **Cancel and move:** cancel shows who paid and how, and what the fees cost the club; refunds card and bank the way they
    came (a failed or pending refund moves to Refund by hand by itself); puts recorded payments on Refund by hand (each Mark
    refunded writes the books reversal and credit note); ends held ones; and always sends the email, in three wordings,
@@ -2305,7 +2308,9 @@ https://claude.ai/artifact/WaP46iNY1CMRSPVQMW1S81, source `BOARD_READY_STAGE5_P4
 4. **A bank debit still clearing when the club cancels** is refunded as the club's refund once it clears (our fee kept).
 5. **Refund and take off the list** returns the family's processing-fee line in full, no tick.
 6. **The names go** on Refund and take off once Stripe has accepted the refund (pending or done); the credit note follows at
-   success, naming the payer kept on the payment record (amends ruling 8's "written before the names go").
+   success, naming the payer kept on the payment record (amends ruling 8's "written before the names go"). **⚖ Amended
+   2026-12-02** ("Part 4 follow-up: the event page", ruling 3): at that moment the sign-up comes off and its answers go; its
+   names stay, under Refunded, until the clean-up date. The rest stands.
 7. **Mark refunded** sends the family no email.
 8. **Put it back:** held sign-ups the cancel ended stay ended, with no email.
 9. **Payment taken back** (a bank debit after it cleared, a lost card dispute): the sign-up and its spots stay, no timer; the
@@ -2313,8 +2318,39 @@ https://claude.ai/artifact/WaP46iNY1CMRSPVQMW1S81, source `BOARD_READY_STAGE5_P4
 10. **Refund by hand** is a card on the event's page, shown only when it has rows.
 11. **A Payment taken back sign-up the club takes off** sends the family one email (/legal's words).
 12. **Stripe refuses the refund at the press** on Refund and take off: the sign-up comes off, its names go, the payment goes
-    on Refund by hand, and the family is told the club will return the money another way.
+    on Refund by hand, and the family is told the club will return the money another way. **⚖ Amended 2026-12-02** (ruling 3
+    of the follow-up below): its names stay, under Refunded, until the clean-up date; the rest stands.
 13. **The Cancel and refund button** is red (danger), as Refund and take off the list.
+
+**Part 4 follow-up: the event page, ruled 2026-12-02** (owner: "go with all your recommendations"; two more the same day, both
+as recommended). Drawing https://claude.ai/artifact/2rFiiLQBXrYyFD6xHUubxF (source `EVENT_PAGE_LAYOUT_AND_REFUNDED_DRAWINGS.html`);
+the written ruling is `memory/design_decisions.md` 2026-12-02 "A CLUB EVENT'S PAGE"; build prompt `EVENT_PAGE_LAYOUT_BUILD_PROMPT.md`.
+1. **Layout:** a desk is a grid, Who's coming the wide left column, About and Sign-up merged into ONE narrow card on the right
+   (a pencil on each half; Cancel and Delete at its foot). A phone: the event as two rows that open, the figures as rows, then the
+   list. Not tabs (a record page one level down has no tab row).
+2. **Off the list = views, not folds:** one pick-one pill over the list with counts, and a search box that looks through every
+   sign-up whatever the view, with a Status column while it searches. Each view keeps its own columns; the figures never move.
+3. **Refund and take off the list keeps the family's name** until the clean-up date every sign-up has (90 days after the event,
+   30 after a cancel); its window says what happened, the amount, the day and who pressed it.
+4. **A cancelled event is one list** of everyone who signed up, through the same pill, opening on Still to refund. Views: Still to
+   refund · Refunded · Nothing paid · Said they can't come · Everyone. Never "Can't come anymore" or "Said so on" for a family the
+   club cancelled on.
+5. **A cancelled event's figures:** Signed up · Refunded · Still to refund · Names removed.
+6. **No Refund by hand card on a cancelled event;** the Still to refund view is that to-do. A live event keeps the card.
+7. **The plain Take off the list gets the same treatment** (no money): named until the clean-up date, in a Taken off view; its
+   answers deleted at once.
+8. **The word stays "Released"** for a hold that ran out unpaid.
+Amends Part 3 ruling 6, Part 4 ruling 8 ("Can't come anymore as ruling 25"), 4A-6 and 4A-12 (each marked in place).
+
+**Session 1 BUILT on dev 2026-12-02** (the record). Migration **586** (applied to dev 2026-12-02; production steps entry
+pending): both take-offs keep the people and contact and delete the answers; the plain take-off records who pressed it
+(`taken_off_by_name`). Who's coming lists them, each sign-up placed once by the server (`lib/club-event-signup-views.ts`);
+the folds are replaced by the view pill and search; a cancelled event reads "Who signed up" with the cancel's figures (one
+source, the server's); the Refund by hand card is gone on a cancelled event. Calls made in the build (said in the hand-off):
+a wholly free cancelled event offers Said they can't come and Everyone only (no money words); a sign-up the cancel ended
+that stayed ended after Put it back reads under Released as "Ended by the cancel"; Your sign-up carries no names for a
+sign-up taken off. Guard `tests/unit/event-signup-taken-off-readers.test.ts`: every reader of a sign-up's contact excludes
+taken_off by name (the one leak found: a late cancel notice, closed).
 
 **Part 4 Session 4A BUILT on dev 2026-12-01, committed `c638da81d`** (build prompt "Session 4"; rulings above). Migration **584**
 (`584_money_goes_back_on_a_club_event.sql`), applied to dev at the owner's yes ("Go ahead"); production step pending in

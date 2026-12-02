@@ -47,6 +47,8 @@ import { eventCharge, type EventCharge, type PayRail } from './club-event-card';
 import { openEventPage, readEventCardClub } from './club-event-card-server';
 import { randomBytes } from 'crypto';
 import { canonicalAppOrigin } from './app-origin';
+import { placeSignup, type SignupStatus, type SignupView } from './club-event-signup-views';
+import { refundAmountCents } from './club-event-refund';
 
 /** Asked lazily, as house league's pages do: the landing (and Stripe) stay out of this module's graph until a debit is clearing. */
 async function settleOverdueDebits(at: { eventId: string }): Promise<void> {
@@ -484,8 +486,9 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
         // A refund the club marked by hand went another way, whatever the payment's rail: never "back to the card" (/review).
         refund: m.refund ? { status: m.refund.status, rail: m.refund.marked ? null : m.refund.rail, amountCents: m.refund.amountCents, whole: m.refund.whole, refundedOn: m.refund.refundedOn } : null,
       } : null,
-      // First names only, ever (ruling 5, /legal): the last name never leaves the server on the family's page.
-      people: people.map(p => ({ position: p.position, firstName: p.first_name, child: p.is_child, coming: p.coming })),
+      // First names only, ever (ruling 5, /legal): the last name never leaves the server on the family's page. A sign-up the
+      // club took off keeps its names for the club only (mig 586): the page says it was taken off and carries no one.
+      people: row.state === 'taken_off' ? [] : people.map(p => ({ position: p.position, firstName: p.first_name, child: p.is_child, coming: p.coming })),
       answers: byKey,
       removedChoices,
     },
@@ -599,8 +602,15 @@ export type ClubSignupPerson = { position: number; firstName: string; lastName: 
 export type ClubSignup = {
   id: string; ref: string;
   /** released (Part 4 ruling 7): its hold ran out unpaid — read at once, before the job releases it. ended (Session 4A): its money
-   *  went back on a cancel or a whole refund in Stripe, or the cancel ended its hold; it reads in Can't come anymore. */
-  state: 'coming' | 'not_coming' | 'released' | 'ended';
+   *  went back on a cancel or a whole refund in Stripe, or the cancel ended its hold. taken_off (mig 586): the club took it off,
+   *  its names kept until the clean-up, its answers gone. */
+  state: 'coming' | 'not_coming' | 'released' | 'ended' | 'taken_off';
+  /** Where it sits in the list's view pill and what its Status says, placed once here (`placeSignup`, rulings 2, 4 and 7 of
+   *  2026-12-02): the card never re-derives a money rule. */
+  view: SignupView;
+  status: SignupStatus;
+  /** Who pressed the plain Take off the list (mig 586), the name as written then; null otherwise. */
+  takenOffBy: string | null;
   /** Part 4: its money (a priced sign-up), with every Mark received and undo; null for a free one or while paid events are closed. */
   money: SignupMoney | null;
   contactName: string; contactEmail: string;
@@ -612,8 +622,12 @@ export type ClubSignup = {
 export type WhosComing = {
   coming: number;
   questions: Pick<SignupQuestion, 'id' | 'label' | 'asked' | 'health'>[];
-  /** Coming and Can't come anymore; a sign-up the club took off the list keeps no names, so it isn't here. */
+  /** Every sign-up that still has names: coming, and every view off the list (one taken off before mig 586 has none, so it
+   *  isn't here). A family still on the card or bank page isn't listed (`money.payingNow`). */
   signups: ClubSignup[];
+  /** A cancelled event's figures (ruling 5 of 2026-12-02), the one source for them: the people who signed up, what went back,
+   *  and what is still to go back (Refund by hand, on its way, waiting on a debit), in cents. Null on a live event. */
+  cancel: { signedUp: number; refundedCents: number; owedCents: number } | null;
   /** The clean-up's record once it ran (ruling 6: the club keeps the count). */
   removed: { count: number; on: string } | null;
   /** Part 4 (drawing tab 4): the figures' Paid and Held, unpaid, in cents, over the sign-ups coming; null with no priced one. */
@@ -622,11 +636,11 @@ export type WhosComing = {
 };
 
 type ClubSignupRow = {
-  id: string; ref: string; state: 'coming' | 'not_coming' | 'taken_off' | 'ended'; contact_name: string | null; contact_email: string | null;
-  submission_id: string | null; created_at: string; ended_at: string | null; link_version: number;
+  id: string; ref: string; state: 'coming' | 'not_coming' | 'taken_off' | 'released' | 'ended'; contact_name: string | null; contact_email: string | null;
+  submission_id: string | null; created_at: string; ended_at: string | null; link_version: number; taken_off_by_name: string | null;
 };
 type PersonRow = { id: string; signup_id: string; position: number; first_name: string; last_name: string; is_child: boolean; coming: boolean };
-const SIGNUP_COLUMNS = 'id, ref, state, contact_name, contact_email, submission_id, created_at, ended_at, link_version';
+const SIGNUP_COLUMNS = 'id, ref, state, contact_name, contact_email, submission_id, created_at, ended_at, link_version, taken_off_by_name';
 const PERSON_COLUMNS = 'id, signup_id, position, first_name, last_name, is_child, coming';
 
 const readEventSignupRows = (eventId: string, signupId: string | null = null) => fetchAll<ClubSignupRow>((a, b) => {
@@ -687,7 +701,9 @@ export async function readWhosComing(event: ClubEvent, healthReadable: boolean, 
     fetchAll<PersonRow>((a, b) => supabaseAdmin.from('club_event_signup_people')
       .select(PERSON_COLUMNS).eq('event_id', event.id).order('signup_id').order('position').range(a, b)),
   ]);
-  const named = rows.filter((r): r is ClubSignupRow & { state: 'coming' | 'not_coming' | 'released' | 'ended' } => r.state !== 'taken_off' && !!r.contact_email);
+  // Mig 586: a sign-up the club took off keeps its names until the clean-up, and is listed under Refunded or Taken off. One taken
+  // off before it has no contact, and isn't listed.
+  const named = rows.filter(r => !!r.contact_email);
   // Part 4: the money on these sign-ups, only while paid events are open (closed, none can have been taken here).
   const moneyOf = paidEventsOpen() ? await readSignupMoney(orgId, named.map(r => r.id), true) : new Map<string, SignupMoney>();
   // Session 3 (owner ruling 2026-12-01 ask 3): a family still on the card or bank page is counted in Spots left and said as one
@@ -709,17 +725,33 @@ export async function readWhosComing(event: ClubEvent, healthReadable: boolean, 
     mine.push({ position: p.position, firstName: p.first_name, lastName: p.last_name, child: p.is_child, coming: p.coming });
     peopleOf.set(p.signup_id, mine);
   }
+  // A sign-up off the list has no answers to read: they went when it came off (its submission with them).
   const answers = await readSignupAnswers(kept, people, form.questions, false);
-  return {
-    coming,
-    questions: form.questions.map(q => ({ id: q.id, label: q.label, asked: q.asked, health: q.health })),
-    signups: kept.map(r => ({
-      id: r.id, ref: r.ref, state: stateOf(r), money: moneyOf.get(r.id) ?? null,
+  const at = { cancelled: !!event.cancelledAt, priced: moneyOf.size > 0 };
+  const signups: ClubSignup[] = kept.map(r => {
+    const money = moneyOf.get(r.id) ?? null;
+    const state = stateOf(r);
+    return {
+      id: r.id, ref: r.ref, state, money, ...placeSignup({ state, money }, at),
+      takenOffBy: r.state === 'taken_off' ? r.taken_off_by_name : null,
       contactName: r.contact_name ?? '', contactEmail: r.contact_email ?? '',
       createdAt: r.created_at, endedAt: r.ended_at,
       people: peopleOf.get(r.id) ?? [],
       answers: answers.get(r.id) ?? {},
-    })),
+    };
+  });
+  // Ruling 5 of 2026-12-02: a cancelled event's figures, read here once (the band never sums money itself on a cancel).
+  const owedOf = (s: ClubSignup) => (s.money?.refund ? s.money.refund.amountCents : s.money ? refundAmountCents(s.money) : 0);
+  const cancel = at.cancelled ? {
+    signedUp: signups.reduce((n, s) => n + s.people.length, 0),
+    refundedCents: signups.reduce((n, s) => n + (s.status === 'refunded' && s.money?.refund ? s.money.refund.amountCents : 0), 0),
+    owedCents: signups.reduce((n, s) => n + (s.view === 'owed' ? owedOf(s) : 0), 0),
+  } : null;
+  return {
+    coming,
+    questions: form.questions.map(q => ({ id: q.id, label: q.label, asked: q.asked, health: q.health })),
+    signups,
+    cancel,
     removed: event.signup.removedAt ? { count: event.signup.removedCount ?? 0, on: event.signup.removedAt } : null,
     money: moneyOf.size ? { paidCents: sum('paid'), heldCents: sum('held'), payingNow: named.filter(r => payingNow(r) && r.state === 'coming').length } : null,
     health: { asked: form.questions.some(q => q.health), readable: healthReadable },
@@ -741,14 +773,15 @@ export async function readSignupHealth(event: ClubEvent, signupId: string | null
 
 export type ClubSignupAct = { ok: true } | { ok: false; status: number; error: string };
 
-/** Take off the list (ruling 5, drawing tab 7): the people and answers go at once; the family's page says the club took it
- *  off. No email is sent. */
-export async function takeSignupOff(orgId: string, eventId: string, signupId: string): Promise<ClubSignupAct> {
+/** Take off the list (ruling 5, drawing tab 7): the answers go at once; the people and the contact stay, under Taken off, until
+ *  the clean-up, with who pressed it (mig 586, ruling 7 of 2026-12-02). The family's page says the club took it off. No email
+ *  is sent. */
+export async function takeSignupOff(orgId: string, eventId: string, signupId: string, byName: string): Promise<ClubSignupAct> {
   const { data, error: readError } = await supabaseAdmin.from('club_event_signups').select('id')
     .eq('id', signupId).eq('org_id', orgId).eq('event_id', eventId).maybeSingle();
   if (readError) throw readError;
   if (!data) return { ok: false, status: 404, error: CW.gone };
-  const { error } = await supabaseAdmin.rpc('club_event_signup_end', { p_org: orgId, p_signup: signupId, p_version: null, p_by: 'club' });
+  const { error } = await supabaseAdmin.rpc('club_event_signup_end', { p_org: orgId, p_signup: signupId, p_version: null, p_by: 'club', p_actor_name: byName });
   if (error?.code === 'ES003') return { ok: false, status: 404, error: CW.gone };
   // Part 4 (mig 578 ES030): a sign-up marked paid stays until Session 4 builds "Refund and take off the list".
   if (error?.code === 'ES030') return { ok: false, status: 409, error: PW.refuse.takeOff };
@@ -763,7 +796,8 @@ export async function sendLinkAgain(org: Org, event: ClubEvent, signupId: string
     .eq('id', signupId).eq('org_id', org.id).eq('event_id', event.id).maybeSingle();
   if (error) throw error;
   const row = data as ClubSignupRow | null;
-  if (!row || !row.contact_email) return { ok: false, status: 404, error: CW.gone };
+  // Mig 586: a sign-up the club took off keeps its contact, and is never sent anything.
+  if (!row || !row.contact_email || row.state === 'taken_off') return { ok: false, status: 404, error: CW.gone };
   const refused = signupSendAgainRefusal(event, row.state, today);
   if (refused === 'gone') return { ok: false, status: 404, error: CW.gone };
   if (refused) return { ok: false, status: 409, error: refused === 'cancelled' ? CW.cancelledNothing : CW.linkStopped };
@@ -802,7 +836,8 @@ export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancel
   /** Session 4A: `skip` — sign-ups whose refund Stripe hasn't answered (told by that answer, /legal N1); `only` — one late send. */
   to?: { skip?: ReadonlySet<string>; only?: ReadonlySet<string> }): Promise<NoticeResult & { sentTo?: string[] }> {
   if (!paid && !eventStillEmails(event, today)) return { sent: 0, failed: 0 };
-  const coming = (await readEventSignupRows(event.id)).filter(r => (r.state === 'coming' || !!paid?.has(r.id)) && r.contact_email
+  // Never a sign-up the club took off: since mig 586 it keeps its contact, so the state says so (a late send can follow a take-off).
+  const coming = (await readEventSignupRows(event.id)).filter(r => r.state !== 'taken_off' && (r.state === 'coming' || !!paid?.has(r.id)) && r.contact_email
     && !to?.skip?.has(r.id) && (!to?.only || to.only.has(r.id)));
   if (!coming.length) return { sent: 0, failed: 0 };
   // Part 4 (/legal 2026-11-30 MUST-FIX 1): a sign-up with spots held, unpaid, is never told "There's nothing you need to do" —

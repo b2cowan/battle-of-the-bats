@@ -2,15 +2,15 @@
 
 **Generated:** 2026-12-02 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 164 divergence(s)** across dev/prod.
+**⚠️ 167 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 3 | 0 | — |
-| Columns | 74 | 0 | 1 |
+| Columns | 75 | 0 | 1 |
 | Indexes | 21 | 0 | 0 |
 | Constraints | 24 | 0 | — |
-| RLS / CHECK | 35 | 0 | 0 (RLS state) |
+| RLS / CHECK | 36 | 0 | 0 (RLS state) |
 
 ## Tables
 ### Only in DEV (3)
@@ -22,7 +22,7 @@
 _none_
 
 ## Columns
-### Only in DEV (74)
+### Only in DEV (75)
 - `club_event_credit_notes.amount_cents`
 - `club_event_credit_notes.cancelled_at`
 - `club_event_credit_notes.created_at`
@@ -65,6 +65,7 @@ _none_
 - `club_event_refunds.tickets_entry_id`
 - `club_event_refunds.voided_at`
 - `club_event_refunds.whole`
+- `club_event_signups.taken_off_by_name`
 - `news_posts.created_at`
 - `news_posts.created_by`
 - `news_posts.details`
@@ -168,7 +169,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (35)
+### CHECK only in DEV (36)
 - `club_event_credit_notes.club_event_credit_notes_amount_cents_check`
 - `club_event_credit_notes.club_event_credit_notes_check`
 - `club_event_credit_notes.club_event_credit_notes_check1`
@@ -186,6 +187,7 @@ _none_
 - `club_event_refunds.club_event_refunds_shape`
 - `club_event_refunds.club_event_refunds_started_by_name_check`
 - `club_event_refunds.club_event_refunds_tax_back_cents_check`
+- `club_event_signups.club_event_signups_taken_off_by_name_check`
 - `news_posts.news_posts_details_check`
 - `news_posts.news_posts_down_has_why_and_when`
 - `news_posts.news_posts_draft_is_a_club_post`

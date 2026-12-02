@@ -4536,6 +4536,15 @@
     "ordinal_position": 12
   },
   {
+    "table_name": "club_event_signups",
+    "column_name": "taken_off_by_name",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 13
+  },
+  {
     "table_name": "club_events",
     "column_name": "id",
     "data_type": "uuid",

@@ -189,7 +189,10 @@ export const REFUND_WORDS = {
         `They paid you ${money(amount)} directly, ${method === 'other' ? 'another way' : `by ${methodWord(method).toLowerCase()}`}. This sign-up comes off the list now, and they get one email saying ${club} will return the money. The ${money(amount)} goes on your Refund by hand list. Press Mark refunded there once you have sent it.`,
       takenBack: (amount: number) =>
         `The bank or card company took back ${money(amount)}, so there’s nothing to refund. The family gets one email saying the sign-up came off the list.`,
-      names: 'The names and answers of the people on this sign-up are deleted now and can’t be brought back.',
+      // Mig 586 (rulings 3 and 7 of 2026-12-02): the answers go now; the names stay, under Refunded (or Taken off when there was
+      // nothing to refund), until the event's sign-ups are removed.
+      names: (where: 'Refunded' | 'Taken off') =>
+        `The answers on this sign-up are deleted now and can’t be brought back. The names and contact details stay under ${where} until this event’s sign-ups are removed.`,
       kept: (name: string) => `${possessive(name)} name, email and the payment stay in your books under Club events.`,
       keep: 'Keep it',
       go: 'Refund and take off the list',

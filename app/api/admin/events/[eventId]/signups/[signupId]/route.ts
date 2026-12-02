@@ -14,7 +14,7 @@ import { afterTakenBackOff, refundAndTakeOff } from '@/lib/club-event-refund-ser
 
 /**
  * ONE SIGN-UP, THE CLUB'S PRESSES (Board Ready Stage 5 Part 3 Session 3B; ruling 5, 3B question 3). Anyone who opens Events.
- * POST { act: 'take_off' } — Take off the list (the window asks first): the people and answers go at once; no email is sent.
+ * POST { act: 'take_off' } — Take off the list (the window asks first): the answers go at once, the people and contact stay on the list until the clean-up (mig 586); no email is sent.
  * POST { act: 'send_again' } — Send the link again: the same confirmation to the same address with the same link. At most three
  *                            an hour for one sign-up, so a family's inbox is never a button's to fill.
  * Part 4 Session 2 (rulings 2, 7, 8), ONLY while paid events are open — anyone who opens Events (event money follows Events):
@@ -22,8 +22,8 @@ import { afterTakenBackOff, refundAndTakeOff } from '@/lib/club-event-refund-ser
  *                            and who is recorded. A sign-up whose hold ran out goes back on only while spots remain.
  * POST { act: 'undo_received' } — a mistaken Mark received undone by a visible entry (the lines voided, kept), never deleted.
  * Session 4A (ruling 8; 4A-5, 4A-6, 4A-9, 4A-11, 4A-12), only while paid events are open:
- * POST { act: 'refund_take_off' } — Refund and take off the list: card and bank back the way they came (the names go once Stripe
- *                            accepts or refuses), a recorded payment onto Refund by hand (the names go now); one email to the contact.
+ * POST { act: 'refund_take_off' } — Refund and take off the list: card and bank back the way they came (the sign-up comes off once
+ *                            Stripe accepts or refuses), a recorded payment onto Refund by hand (it comes off now); its names stay (mig 586); one email to the contact.
  * POST { act: 'take_off' } on a payment taken back: off the list with nothing to refund, and the family's one email.
  */
 export const dynamic = 'force-dynamic';
@@ -62,8 +62,9 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
         : await undoReceived(ctx.org.id, event.id, signupId, actor);
       return acted.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: acted.error }, { status: acted.status });
     }
+    // Mig 586 (ruling 7 of 2026-12-02): the plain take-off keeps who pressed it, the name as it is now.
     const done = body.act === 'take_off'
-      ? await takeSignupOff(ctx.org.id, event.id, signupId)
+      ? await takeSignupOff(ctx.org.id, event.id, signupId, (await actorOf(ctx)).name)
       : await sendLinkAgain({ id: ctx.org.id, name: ctx.org.name, slug: ctx.org.slug }, event, signupId);
     // Session 4A (ruling 4A-11): a sign-up whose payment was taken back, taken off with nothing to refund, tells the family once.
     if (done.ok && body.act === 'take_off' && paidEventsOpen()) {

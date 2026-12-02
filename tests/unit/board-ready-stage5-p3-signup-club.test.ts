@@ -22,7 +22,7 @@ const meal = { id: 'q1', label: 'Meal', asked: 'per_subject' as const, health: f
 const note = { id: 'q2', label: 'Anything we should know?', asked: 'once' as const, health: true };
 const ride = { id: 'q3', label: 'Ride', asked: 'once' as const, health: false };
 const signup = (over: Partial<ClubSignup> = {}): ClubSignup => ({
-  id: 's1', ref: 'AB12CD34', state: 'coming', money: null, contactName: 'Daniel Okafor', contactEmail: 'd@example.com',
+  id: 's1', ref: 'AB12CD34', state: 'coming', view: 'coming', status: 'coming', takenOffBy: null, money: null, contactName: 'Daniel Okafor', contactEmail: 'd@example.com',
   createdAt: '2027-04-08T15:00:00Z', endedAt: null,
   people: [
     { position: 1, firstName: 'Daniel', lastName: 'Okafor', child: false, coming: true },
@@ -57,8 +57,8 @@ describe('Who\'s coming: the table\'s words (drawing tab 7)', () => {
     const withHealth = exportPersonRows(data, () => 'Apr 8', { s1: { 'q.q2': 'Nut allergy' } });
     assert.equal(withHealth[3]['a:q2'], 'Nut allergy', 'a Once per sign-up answer is on each of its people\'s rows');
   });
-  it('the figures, the fold and the clean-up lines (tab 8)', () => {
-    assert.equal(W.whosComing.cantCome(2), 'Can’t come anymore (2)');
+  it('the views and the clean-up lines (tab 8; the fold became a view, owner ruling 2 of 2026-12-02)', () => {
+    assert.equal(W.whosComing.views.cant_come, 'Can’t come anymore');
     assert.equal(W.whosComing.removeOn('Fri, Sep 24', false), 'Sign-ups are removed on Fri, Sep 24, 90 days after the event. Export them before then if you need them.');
     assert.equal(W.whosComing.removed(86, 'Sep 24'), '86 people signed up. Their sign-ups were removed on Sep 24.');
   });
@@ -94,7 +94,7 @@ describe('the club\'s presses: Take off the list, Send the link again', () => {
   it('Take off the list is the database\'s club end and sends nothing', () => {
     const server = strip(code('lib/club-event-signup-server.ts'));
     const takeOff = server.slice(server.indexOf('export async function takeSignupOff'), server.indexOf('export async function sendLinkAgain'));
-    assert.match(takeOff, /rpc\('club_event_signup_end', \{ p_org: orgId, p_signup: signupId, p_version: null, p_by: 'club' \}\)/);
+    assert.match(takeOff, /rpc\('club_event_signup_end', \{ p_org: orgId, p_signup: signupId, p_version: null, p_by: 'club', p_actor_name: byName \}\)/);
     assert.doesNotMatch(takeOff, /send/i);
   });
   it('Send the link again: the same link (its version) to the same address, only while it opens, three an hour at most', () => {
@@ -114,7 +114,7 @@ describe('ruling 11: the cancel and put-back notices', () => {
     assert.match(code('lib/club-events-server.ts'), /if \(data\) return \{ event: mapRow\(data as Row\), changed: true \};/);
     // Part 4 Session 4A: a PAID event's notice also reaches a sign-up its money ended (refunded, or its hold ended by the cancel),
     // named by the paid map; a free event's reaches only those still coming, as before.
-    assert.match(strip(code('lib/club-event-signup-server.ts')), /filter\(r => \(r\.state === 'coming' \|\| !!paid\?\.has\(r\.id\)\) && r\.contact_email\s*&& !to\?\.skip\?\.has\(r\.id\) && \(!to\?\.only \|\| to\.only\.has\(r\.id\)\)\)/);
+    assert.match(strip(code('lib/club-event-signup-server.ts')), /filter\(r => r\.state !== 'taken_off' && \(r\.state === 'coming' \|\| !!paid\?\.has\(r\.id\)\) && r\.contact_email\s*&& !to\?\.skip\?\.has\(r\.id\) && \(!to\?\.only \|\| to\.only\.has\(r\.id\)\)\)/);
   });
   it('a notice names no one and carries only the Your sign-up link', () => {
     const server = strip(code('lib/club-event-signup-server.ts'));

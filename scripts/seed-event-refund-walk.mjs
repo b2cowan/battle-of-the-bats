@@ -73,6 +73,41 @@ const dollars = c => c / 100;
 
 // ── The club ──
 const org = must(await db.from('organizations').select('id, name').eq('slug', ORG_SLUG).single(), 'the club');
+
+// ── --free (event page Session 1, mig 586): ONE free Everyone event, "Free walk social {time}", 30 days out, 40 spots, with four
+//    sign-ups — Free Family One (2), Two (3), Three (1, said Can't come anymore), Four (2) — and nothing else. No Stripe, no email.
+if (process.argv.includes('--free')) {
+  const venue = must(await db.from('org_venues').select('id, name, address').eq('org_id', org.id).eq('is_active', true).order('name').limit(1).maybeSingle(), 'a venue');
+  if (!venue) { console.error('Dev Club Org has no venue. Nothing was made.'); process.exit(1); }
+  const now = new Date();
+  const clock = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit', hour12: true }).format(now)
+    .replace(/\s?a\.?m\.?/i, ' a.m.').replace(/\s?p\.?m\.?/i, ' p.m.').replace(/ /g, ' ');
+  const today = new Date(now.toLocaleString('en-US', { timeZone: 'America/Toronto' }));
+  const day = new Date(today.getTime() + 30 * 86_400_000).toISOString().slice(0, 10);
+  const ev = must(await db.from('club_events').insert({
+    org_id: org.id, name: `Free walk social ${clock}`, kind: 'other', starts_on: day, ends_on: day, all_day: false, start_time: '18:00',
+    end_time: '21:00', org_venue_id: venue.id, location: venue.name, location_address: venue.address, shown_to: 'everyone',
+    signups_on: true, signup_spots: 40,
+  }).select('id, name').single(), 'the free event');
+  const person = (first, last, child = false) => ({ firstName: first, lastName: last, child });
+  const families = [
+    ['One', [person('Nia', 'Kowalski'), person('Olu', 'Kowalski', true)]],
+    ['Two', [person('Pam', 'Rossi'), person('Quin', 'Rossi'), person('Rae', 'Rossi', true)]],
+    ['Three', [person('Sol', 'Haddad')]],
+    ['Four', [person('Tam', 'Okafor'), person('Uma', 'Okafor', true)]],
+  ];
+  const ids = {};
+  for (const [i, [word, people]] of families.entries()) {
+    ids[word] = await rpc('club_event_signup_place', {
+      p_org: org.id, p_event: ev.id, p_ref: newRef(), p_contact: { name: `Free Family ${word}`, email: `walk.free+${i + 1}@example.com` },
+      p_people: people, p_answers: [],
+    });
+  }
+  await rpc('club_event_signup_end', { p_org: org.id, p_signup: ids.Three, p_version: 0, p_by: 'family' });
+  console.log(`Made "${ev.name}" (free, starting ${day}, 6:00 p.m., ${venue.name}): Free Family One, Two, Three (said Can't come anymore), Four.`);
+  console.log(`  Admin:  ${ORIGIN}/${ORG_SLUG}/admin/events/${ev.id}`);
+  process.exit(0);
+}
 const [acct, policy, site, gst, venue] = await Promise.all([
   db.from('org_payment_accounts').select('stripe_account_id, card_payments_status, bank_debit_status, fee_payer, disconnected_at, livemode').eq('org_id', org.id).maybeSingle(),
   db.from('club_refund_policies').select('policy').eq('org_id', org.id).maybeSingle(),

@@ -69,10 +69,12 @@ begin
   end if;
   v_res := club_event_refund_answer(v_r.id, 're_fixture_1', 'pending', null, v_today);
   select * into v_m from club_event_payments where id = v_m.id;
+  -- Mig 586 (ruling 3 of 2026-12-02): the names stay until the clean-up; the answers go now.
   if (select state from club_event_signups where id = v_s) <> 'taken_off'
-     or exists (select 1 from club_event_signup_people where signup_id = v_s)
+     or not exists (select 1 from club_event_signup_people where signup_id = v_s)
+     or (select submission_id from club_event_signups where id = v_s) is not null
      or v_m.contact_email is null then
-    raise exception 'CLUB EVENT REFUND FIXTURE FAIL 1c: accepted, the names go and the payer stays';
+    raise exception 'CLUB EVENT REFUND FIXTURE FAIL 1c: accepted, the answers go, the names and the payer stay';
   end if;
   v_res := club_event_refund_answer(v_r.id, 're_fixture_1', 'succeeded', null, v_today);
   select * into v_r from club_event_refunds where id = v_r.id;

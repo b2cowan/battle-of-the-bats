@@ -10,16 +10,25 @@
  *   · Export — the house league's menu: Excel, CSV and PDF without contacts or health, "Excel with contact details", and
  *     "Excel with contact details and health answers" only for someone who also opens Registrations (logged, refused when
  *     the line can't be written: the route);
- *   · "Can't come anymore (n)" folded under the list; the clean-up's line once the event has passed or was cancelled.
+ *   · the list's view pill and search (owner rulings 2, 4 and 7 of 2026-12-02, drawing EVENT_PAGE_LAYOUT_AND_REFUNDED_DRAWINGS):
+ *     ONE pick-one pill over the list (Coming, Refunded, Can't come anymore, Released, Taken off; a cancelled event's Still to
+ *     refund, Refunded, Nothing paid, Said they can't come, Everyone), each with its count and its own columns; the search
+ *     looks through every sign-up with a Status column. The server places each sign-up (`view`, `status`); the figures never
+ *     move with the view. A cancelled event's card is "Who signed up", its figures the cancel's;
+ *   · the clean-up's line once the event has passed or was cancelled.
  * A sign-up's window shows each person, the contact and the answers, a health answer only for someone who opens
  * Registrations; Send the link again (3B question 3) and Take off the list, which asks first and sends no email.
  * Part 4 Session 4A (drawing tabs 3 to 5): a paid sign-up's window offers Refund and take off the list (card and bank back the way
  * they came, a recorded payment onto Refund by hand), a payment taken back offers Take off the list or Mark received, and a
- * refund waiting on the club offers Mark refunded. A sign-up whose money went back ended, and reads under Can't come anymore.
+ * refund waiting on the club offers Mark refunded. A sign-up whose money went back (taken off, or ended) reads under Refunded, its
+ * window read only and led by What happened (mig 586: its names stay until the clean-up).
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import ExportMenu from '@/components/admin/ExportMenu';
+import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
+import SearchField from '@/components/shared/SearchField';
+import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { useOrg } from '@/lib/org-context';
 import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
@@ -35,6 +44,7 @@ import { formatShortWeekdayDate, formatStoredDate, orgDayKey, tournamentToday } 
 import { EVENTS_WORDS } from '@/lib/club-events-words';
 import { answerKey, signupByDay, signupClosesAt, signupSendAgainRefusal, signupSpotsLeft, signupsRemovedOn, signupTakesChanges } from '@/lib/club-event-signup';
 import { answerCell, answerColumns, comingPeople, exportPersonRows, namesLine } from '@/lib/club-event-whos-coming';
+import { STATUS_RANK, signupMatches, viewsFor, type ListView } from '@/lib/club-event-signup-views';
 import type { ClubEvent } from '@/lib/club-events';
 import type { ClubSignup, WhosComing as WhosComingData } from '@/lib/club-event-signup-server';
 import KitDialog, { DialogCancel } from '../KitDialog';
@@ -93,15 +103,17 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
   const [open, setOpen] = useState<ClubSignup | null>(null);
   // The moment the card was read: whether sign-ups stopped early is judged once, not on every render (react purity).
   const [readAt] = useState(() => Date.now());
-  const [foldOpen, setFoldOpen] = useState(false);
-  const [releasedOpen, setReleasedOpen] = useState(false);
+  // The view pill and the search (owner rulings 2 and 4 of 2026-12-02): null opens on the event's own first view.
+  const [picked, setPicked] = useState<ListView | null>(null);
+  const [query, setQuery] = useState('');
   const [exportError, setExportError] = useState<string | null>(null);
   if (error && !data) return <ClubSection title={W.title}><p className={css.loadFailed} role="alert">{error}</p></ClubSection>;
   if (!data) return null;
 
+  const cancelled = !!e.cancelledAt;
+  const priced = !!data.money;
+  const at = { cancelled, priced };
   const coming = data.signups.filter(s => s.state === 'coming');
-  // A sign-up whose money went back (or whose hold the cancel ended) reads here too, with its refund pill (Session 4A).
-  const notComing = data.signups.filter(s => s.state === 'not_coming' || s.state === 'ended');
   const cols = answerColumns(data.questions);
   const taking = signupTakesChanges(e);
   // Stopped by something other than its closing time (the tick taken off, or cancelled before it): the figure names no day it
@@ -120,7 +132,17 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
     const m = s.money;
     return m && (m.state === 'held' || (m.state === 'clearing' && !m.refund)) ? n + m.totalCents : n;
   }, 0);
-  const tiles = [
+  const removed = data.signups.length === 0 ? data.removed : null;
+  // Ruling 5 of 2026-12-02: a cancelled event's figures describe the cancel (the server's, the one source); a free one has no money.
+  const removedOnDay = removed ? day(removed.on) : day(signupsRemovedOn(e));
+  const tiles = cancelled ? [
+    { key: 'signed', label: W.cancelledBand.signedUp, value: W.signedUpPeople(data.cancel?.signedUp ?? 0) },
+    ...(priced && data.cancel ? [
+      { key: 'refunded', label: W.cancelledBand.refunded, value: money(data.cancel.refundedCents) },
+      { key: 'owed', label: W.cancelledBand.owed, value: money(data.cancel.owedCents) },
+    ] : []),
+    { key: 'removed', label: W.cancelledBand.namesRemoved, value: removedOnDay },
+  ] : [
     { key: 'coming', label: W.coming, value: count(data.coming) },
     ...(e.signup.spots != null ? [{ key: 'left', label: W.spotsLeft, value: count(signupSpotsLeft(e.signup.spots, data.coming)!) }] : []),
     closedEarly ? { key: 'closes', label: W.closedEarlyLabel, value: W.closedEarly }
@@ -131,14 +153,24 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
       { key: 'held', label: PW.whosComing.held, value: money(heldCents) },
     ] : []),
   ];
-  const priced = !!data.money;
-  const released = data.signups.filter(s => s.state === 'released');
   const passed = today > e.endsOn;
   // The removal's record only while nothing newer is on the list: sign-ups taken after a put-back have their own date.
-  const removed = data.signups.length === 0 ? data.removed : null;
   const cleanUp = removed
     ? W.removed(removed.count, day(removed.on))
     : (passed || e.cancelledAt) && data.signups.length > 0 ? W.removeOn(formatShortWeekdayDate(signupsRemovedOn(e)), !!e.cancelledAt) : null;
+
+  // The list: one view at a time, or every sign-up that matches the search (ruling 2). Placed by the server (`view`, `status`).
+  const { options, opens } = viewsFor(data.signups, at);
+  const view: ListView = picked && options.some(o => o.view === picked) ? picked : opens;
+  const searching = query.trim().length > 0;
+  const base = searching ? data.signups.filter(s => signupMatches(s, query)) : view === 'everyone' ? data.signups : data.signups.filter(s => s.view === view);
+  // A cancelled event's search and its Everyone read owed first.
+  const shown = cancelled && (searching || view === 'everyone') ? [...base].sort((a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status]) : base;
+  const pillOptions = options.map(o => ({
+    id: o.view, label: viewLabel(o.view, cancelled), detail: count(o.count),
+    pillMark: <span className={repKit.dim}>&nbsp;{count(o.count)}</span>,
+  }));
+  const columns = searching ? searchColumns(at) : view === 'coming' ? comingColumns(at, cols) : viewColumns(view, at);
 
   const exportOrg = currentOrg?.slug;
   const rows = exportPersonRows(data, day);
@@ -148,9 +180,10 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
     if (!r?.ok) { const failed = STAFF_FORM_WORDS.healthExportFailed; setExportError(r ? refusalText(r.data, failed) : failed); return; }
     await exportEventXlsx(e.name, exportOrg, data!, exportPersonRows(data!, day, r.data.health), true, true);
   }
+  const title = cancelled ? W.cancelledTitle : W.title;
 
   return (
-    <ClubSection title={W.title}
+    <ClubSection title={title}
       actions={(
         <ExportMenu
           formats={['xlsx', 'csv', 'pdf']}
@@ -170,22 +203,40 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
         />
       )}>
       {exportError && <p className={css.fieldError} role="alert">{exportError}</p>}
-      <div className={`${repKit.deskOnly} ${wc.band}`}><JoinedBand across label={W.title} tiles={tiles} /></div>
+      {/* The figures describe the event, never the view (ruling 2): they stay put whatever the pill or the search shows. */}
+      <div className={`${repKit.deskOnly} ${wc.band}`}><JoinedBand across label={title} tiles={tiles} /></div>
       <div className={`${repKit.phoneOnly} ${wc.band} ${wc.rows}`}>
-        <ClubRowList inset label={W.title}>
+        <ClubRowList inset label={title}>
           {tiles.map(t => <ClubRow key={t.key} title={t.label} trail={<span className={wc.figure}>{t.value}</span>} />)}
         </ClubRowList>
       </div>
       {/* Session 3 (owner ruling 2026-12-01 ask 3): families on the card page, in Spots left, not yet in the list. */}
-      {!!data.money?.payingNow && <p className={wc.empty} role="status">{PW.whosComing.payingNow(data.money.payingNow)}</p>}
+      {!cancelled && !!data.money?.payingNow && <p className={wc.empty} role="status">{PW.whosComing.payingNow(data.money.payingNow)}</p>}
 
-      {coming.length === 0 ? (removed ? null : <p className={wc.empty}>{W.empty}</p>) : isPhone ? (
+      {data.signups.length > 0 && (searching || options.length > 1 || data.signups.length > 1) && (
+        <>
+          <div className={wc.tools}>
+            {/* While a search has text it looks through every sign-up, so the pill steps aside (inert, not removed). */}
+            {options.length > 1 && (
+              <div className={searching ? wc.stepAside : undefined} inert={searching}>
+                <SingleSelectDropdown label={W.views.label} options={pillOptions} value={view} onChange={v => setPicked(v as ListView)} lead fill />
+              </div>
+            )}
+            <span className={tb.toolbarSpacer} aria-hidden />
+            <div className={tb.deskFilters}><SearchField value={query} onChange={setQuery} label={W.search} /></div>
+          </div>
+          <div className={tb.phoneSearchRow}><SearchField value={query} onChange={setQuery} label={W.search} layout="fill" /></div>
+        </>
+      )}
+      {searching && <p className={wc.searching} role="status">{W.searchLine(shown.length, data.signups.length, query.trim())}</p>}
+
+      {shown.length === 0 ? (searching || removed ? null : <p className={wc.empty}>{view === 'coming' || view === 'everyone' ? W.empty : W.viewEmpty}</p>) : isPhone ? (
         <div className={`${wc.rows} ${wc.ruled}`}>
-          <ClubRowList inset label={W.title}>
-            {coming.map(s => (
+          <ClubRowList inset label={searching ? W.search : viewLabel(view, cancelled)}>
+            {shown.map(s => (
               <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog"
-                title={s.contactName} caption={phoneCaption(s)}
-                trail={<span className={wc.figure}>{s.money ? money(s.money.totalCents) : count(comingPeople(s).length)}</span>} chevron />
+                title={s.contactName} caption={s.status === 'coming' ? phoneCaption(s) : W.phoneSub(peopleOn(s), statusWords(s).toLowerCase())}
+                trail={<span className={wc.figure}>{s.money ? money(s.money.totalCents) : count(peopleOn(s))}</span>} chevron />
             ))}
           </ClubRowList>
         </div>
@@ -195,75 +246,24 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
             <thead>
               <tr>
                 <th scope="col">{W.cols.signup}</th>
-                <th scope="col" className={repKit.num} style={{ width: '1%' }}>{W.cols.people}</th>
-                {priced && <th scope="col" className={repKit.num} style={{ width: '1%' }}>{PW.whosComing.cols.amount}</th>}
-                {priced && <th scope="col" style={{ width: '1%' }}>{PW.whosComing.cols.payment}</th>}
-                {priced && <th scope="col" style={{ width: '1%' }}>{PW.whosComing.cols.how}</th>}
-                <th scope="col" style={{ width: '1%' }}>{W.cols.signedUp}</th>
-                {cols.map(q => <th key={q.id} scope="col">{q.label}</th>)}
+                {columns.map(c => <th key={c.key} scope="col" className={c.num ? repKit.num : undefined} style={c.wide ? undefined : { width: '1%' }}>{c.head}</th>)}
                 <th scope="col" className={repKit.go}><span className={repKit.srOnly}>Open</span></th>
               </tr>
             </thead>
             <tbody>
-              {coming.map(s => (
+              {shown.map(s => (
                 <tr key={s.id} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; setOpen(s); }}>
                   <td>
                     <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog"
                       onClick={ev => { ev.stopPropagation(); setOpen(s); }}>{s.contactName}</button>
-                    <span className={wc.names}>{namesLine(comingPeople(s))}</span>
+                    <span className={wc.names}>{namesLine(s.state === 'coming' ? comingPeople(s) : s.people)}</span>
                   </td>
-                  <td className={repKit.num}>{count(comingPeople(s).length)}</td>
-                  {priced && <td className={repKit.num}>{money(s.money ? s.money.totalCents : 0)}</td>}
-                  {priced && <td className={wc.nowrap}><PaymentPill signup={s} /></td>}
-                  {priced && <td className={wc.nowrap}>{s.money?.paidMethod ? PW.whosComing.how[s.money.paidMethod] : PW.whosComing.noHow}</td>}
-                  <td className={wc.nowrap}>{day(s.createdAt)}</td>
-                  {cols.map(q => <td key={q.id} className={wc.answer}>{answerCell(q, s)}</td>)}
+                  {columns.map(c => <td key={c.key} className={c.wide ? wc.answer : c.num ? repKit.num : wc.nowrap}>{c.cell(s)}</td>)}
                   <td className={repKit.go}><span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span></td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
-      )}
-
-      {notComing.length > 0 && (
-        <div className={wc.fold}>
-          <button type="button" className={wc.foldButton} aria-expanded={foldOpen} onClick={() => setFoldOpen(o => !o)}>
-            <ChevronRight size={14} aria-hidden className={foldOpen ? wc.foldOpen : undefined} /> {W.cantCome(notComing.length)}
-          </button>
-          {foldOpen && (
-            <div className={isPhone ? `${wc.rows} ${wc.ruled}` : undefined}>
-              <ClubRowList inset={isPhone} label={W.cantCome(notComing.length)}>
-                {notComing.map(s => {
-                  const pill = refundPill(s.money);
-                  // A desk shows the refund as a pill beside the row; a phone says it in the caption (drawing tab 4).
-                  return (
-                    <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog" title={s.contactName}
-                      caption={`${namesLine(s.people)}${pill && isPhone ? `. ${pill.label}` : ''}${s.endedAt ? `. ${W.cantComeSince(day(s.endedAt))}` : ''}`}
-                      trail={pill && !isPhone ? <span className={`${repKit.chip}${pill.warn ? ` ${repKit.chipWarn}` : ''}`}>{pill.label}</span> : undefined} chevron />
-                  );
-                })}
-              </ClubRowList>
-            </div>
-          )}
-        </div>
-      )}
-      {released.length > 0 && (
-        <div className={wc.fold}>
-          <button type="button" className={wc.foldButton} aria-expanded={releasedOpen} onClick={() => setReleasedOpen(o => !o)}>
-            <ChevronRight size={14} aria-hidden className={releasedOpen ? wc.foldOpen : undefined} /> {PW.whosComing.released(released.length)}
-          </button>
-          {releasedOpen && (
-            <div className={isPhone ? `${wc.rows} ${wc.ruled}` : undefined}>
-              <ClubRowList inset={isPhone} label={PW.whosComing.released(released.length)}>
-                {released.map(s => (
-                  <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog" title={s.contactName}
-                    caption={`${namesLine(s.people)}${s.money ? `. ${PW.whosComing.window.releasedOn(day(heldUntilDay(s.money.heldUntil)))}` : ''}`}
-                    trail={s.money ? <span className={wc.figure}>{money(s.money.totalCents)}</span> : undefined} chevron />
-                ))}
-              </ClubRowList>
-            </div>
-          )}
         </div>
       )}
       {data.health.asked && <p className={wc.note}>{data.health.readable ? W.healthNote : W.healthNoteClosed}</p>}
@@ -275,6 +275,117 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
       )}
     </ClubSection>
   );
+}
+
+// ─── The views' columns (ruling 2: each view keeps its own; the search shows a Status column) ─────────────────────────────
+
+type Col = { key: string; head: string; num?: boolean; /** A question's answer: takes the width it needs. */ wide?: boolean; cell: (s: ClubSignup) => ReactNode };
+
+const viewLabel = (v: ListView, cancelled: boolean): string =>
+  (v === 'cant_come' && cancelled ? W.views.cantComeCancelled : W.views[v]);
+
+/** The people a sign-up names: those coming while it is coming, everyone on it once it is off the list. */
+const peopleOn = (s: ClubSignup) => (s.state === 'coming' ? comingPeople(s).length : s.people.length);
+const dash = PW.whosComing.noHow;
+const refundOf = (s: ClubSignup) => s.money?.refund ?? null;
+
+/** Where the money went back: the card, the bank account, or how the club sent it by hand. */
+function backTo(s: ClubSignup): string {
+  const r = refundOf(s);
+  if (!r) return dash;
+  if (r.marked) return PW.whosComing.how[r.marked.method];
+  return r.rail ? W.backTo[r.rail] : W.backTo.byHand;
+}
+
+/** The view's "On" day: when it was refunded, said so, released, taken off — or, coming on a live event, signed up. */
+function onDay(s: ClubSignup, cancelled: boolean): string {
+  const r = refundOf(s);
+  if (r) return r.status === 'succeeded' && r.refundedOn ? day(r.refundedOn) : dash;
+  if (s.status === 'released' && s.money) return day(heldUntilDay(s.money.heldUntil));
+  if (s.state === 'coming') return cancelled ? dash : day(s.createdAt);
+  return s.endedAt ? day(s.endedAt) : dash;
+}
+
+/** Who pressed it: the refund's (the person who took it off or cancelled; none for one made in Stripe) or the plain take-off's. */
+const byName = (s: ClubSignup): string => refundOf(s)?.startedBy ?? s.takenOffBy ?? dash;
+
+/** The Status column's words. A sign-up still coming says its payment, as the Coming view's pill does. */
+function statusWords(s: ClubSignup): string {
+  const P = RW.club.pills;
+  switch (s.status) {
+    case 'refunded': return P.refunded;
+    case 'on_its_way': return P.onItsWay;
+    case 'by_hand': return P.byHand;
+    case 'when_clears': return P.clearing;
+    case 'released': return PW.whosComing.releasedPill;
+    case 'taken_back': return P.takenBack;
+    case 'coming': return W.status.coming;
+    case 'cant_come': return W.status.cant_come;
+    case 'taken_off': return W.status.taken_off;
+    case 'nothing_paid': return W.status.nothing_paid;
+    case 'ended_by_cancel': return W.status.ended_by_cancel;
+    case 'signed_up': return W.status.signed_up;
+  }
+}
+
+function StatusPill({ signup: s }: { signup: ClubSignup }) {
+  if (s.status === 'coming' && s.money) return <PaymentPill signup={s} />;
+  const warn = s.status === 'on_its_way' || s.status === 'by_hand' || s.status === 'when_clears' || s.status === 'taken_back';
+  return <span className={`${repKit.chip}${warn ? ` ${repKit.chipWarn}` : ''}`}>{statusWords(s)}</span>;
+}
+
+const C = {
+  people: { key: 'people', head: W.cols.people, num: true, cell: (s: ClubSignup) => count(peopleOn(s)) },
+  amount: { key: 'amount', head: PW.whosComing.cols.amount, num: true, cell: (s: ClubSignup) => money(s.money?.totalCents ?? 0) },
+  amountBack: { key: 'back', head: W.viewCols.amountBack, num: true, cell: (s: ClubSignup) => money(refundOf(s)?.amountCents ?? 0) },
+  backTo: { key: 'backTo', head: W.viewCols.backTo, cell: backTo },
+  // A refund not finished says where it stands in place of the day (its shipped pill).
+  refundedOn: { key: 'refundedOn', head: W.viewCols.refundedOn, cell: (s: ClubSignup) => (s.status === 'refunded' ? onDay(s, false) : <StatusPill signup={s} />) },
+  by: { key: 'by', head: W.viewCols.by, cell: byName },
+  status: { key: 'status', head: W.viewCols.status, cell: (s: ClubSignup) => <StatusPill signup={s} /> },
+  // A cancelled event's How: how the money went back once refunded, how it was paid while it is still owed.
+  how: { key: 'how', head: PW.whosComing.cols.how, cell: (s: ClubSignup) => (s.status === 'refunded' ? backTo(s) : s.money?.paidMethod ? PW.whosComing.how[s.money.paidMethod] : dash) },
+} satisfies Record<string, Col>;
+const on = (cancelled: boolean, head: string = W.viewCols.on): Col => ({ key: 'on', head, cell: s => onDay(s, cancelled) });
+
+/** A view's own columns after Sign-up (the drawing's tabs 2 and 3). A free event has no Amount or How. */
+function viewColumns(v: ListView, at: { cancelled: boolean; priced: boolean }): Col[] {
+  const money = (cols: Col[]) => (at.priced ? cols : []);
+  if (!at.cancelled) {
+    switch (v) {
+      case 'refunded': return [C.people, C.amountBack, C.backTo, C.refundedOn, C.by];
+      case 'cant_come': return [C.people, ...money([C.amount]), on(false, W.viewCols.saidSoOn)];
+      case 'released': return [C.people, ...money([C.amount]), on(false, W.viewCols.releasedOn)];
+      case 'taken_off': return [C.people, on(false, W.viewCols.takenOffOn), C.by];
+      default: return searchColumns(at);
+    }
+  }
+  switch (v) {
+    case 'owed': return [C.people, C.amount, C.status, C.how];
+    case 'refunded': return [C.people, C.amountBack, C.status, C.how, on(true), C.by];
+    case 'nothing': return [C.people, C.amount, C.status];
+    case 'cant_come': return [C.people, ...money([C.amount]), C.status, on(true)];
+    default: return searchColumns(at);
+  }
+}
+
+/** The Coming view's columns: People · (Amount · Payment · How) · Signed up, then one for each question the form asks. */
+function comingColumns(at: { priced: boolean }, questions: ReturnType<typeof answerColumns>): Col[] {
+  return [
+    { key: 'people', head: W.cols.people, num: true, cell: s => count(comingPeople(s).length) },
+    ...(at.priced ? [
+      { key: 'amount', head: PW.whosComing.cols.amount, num: true, cell: (s: ClubSignup) => money(s.money ? s.money.totalCents : 0) },
+      { key: 'payment', head: PW.whosComing.cols.payment, cell: (s: ClubSignup) => <PaymentPill signup={s} /> },
+      { key: 'how', head: PW.whosComing.cols.how, cell: (s: ClubSignup) => (s.money?.paidMethod ? PW.whosComing.how[s.money.paidMethod] : PW.whosComing.noHow) },
+    ] : []),
+    { key: 'signedUp', head: W.cols.signedUp, cell: s => day(s.createdAt) },
+    ...questions.map(q => ({ key: 'q-' + q.id, head: q.label, wide: true, cell: (s: ClubSignup) => answerCell(q, s) })),
+  ];
+}
+
+/** The search's columns, and a cancelled event's Everyone: Sign-up · People · Amount · Status · (How) · On · By. */
+function searchColumns(at: { cancelled: boolean; priced: boolean }): Col[] {
+  return [C.people, ...(at.priced ? [C.amount] : []), C.status, ...(at.cancelled && at.priced ? [C.how] : []), on(at.cancelled), C.by];
 }
 
 /** A sign-up's window (drawing tab 7): each person, the contact, the answers; Send the link again and Take off the list. */
@@ -341,16 +452,23 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
   const standing = refundStanding(m);
   // Session 3: a card or bank payment is Stripe's answer — never marked or undone by hand (ES038), except one the bank or card
   // company took back (Session 4A ruling 4A-9): the family may pay another way, and Mark received says so.
-  const canReceive = !!m && !e.cancelledAt
+  // Mig 586: a sign-up the club took off is listed (its names kept to the clean-up) but has no door left, except Mark refunded on
+  // its refund by hand.
+  const onList = s.state !== 'taken_off';
+  const canReceive = onList && !!m && !e.cancelledAt
     && ((!m.rail && (m.state === 'held' || (m.state === 'released' && s.state !== 'not_coming'))) || standing === 'taken_back');
-  const canUndo = !!m && !m.rail && m.state === 'paid' && !m.refund;
+  const canUndo = onList && !!m && !m.rail && m.state === 'paid' && !m.refund;
   const recorded = !!m && (!m.rail || !!m.receivedAgainAt);
   // Refund and take off the list: a payment that still stands. A refund waiting on the club is marked refunded from here too.
-  const canRefund = standing === 'refundable';
-  const canTakeOffTakenBack = standing === 'taken_back';
+  const canRefund = onList && standing === 'refundable';
+  const canTakeOffTakenBack = onList && standing === 'taken_back';
   const markable = m?.refund?.status === 'by_hand' ? m.refund : null;
   // A paid sign-up never takes the plain Take off the list: its money decides which door it has.
-  const plainTakeOff = standing === 'none';
+  const plainTakeOff = onList && standing === 'none';
+  // A sign-up whose money went back and that came off the list (rulings 3 and 4 of 2026-12-02): read only, led by What happened.
+  const refunded = !!m?.refund && (s.state === 'taken_off' || s.state === 'ended');
+  const happened = whatHappened(s, m);
+  const cleanUpLine = WW.cleanUp(formatShortWeekdayDate(signupsRemovedOn(e)), !!e.cancelledAt);
   const refundCents = m ? refundAmountCents(m) : 0;
   const lastReceived = m ? m.marks.map(k => k.act).lastIndexOf('received') : -1;
 
@@ -396,7 +514,7 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
         )}>
         <p className={css.askMeta}>{namesLine(s.people)}</p>
         <p className={css.askBody}>{body}</p>
-        <p className={css.askBody}>{TO.names}</p>
+        <p className={css.askBody}>{TO.names(refund ? W.views.refunded : W.views.taken_off)}</p>
         {refund && <p className={css.askBody}>{TO.kept(s.contactName)}</p>}
         {error && <p className={css.fieldError} role="alert">{error}</p>}
       </KitDialog>
@@ -434,6 +552,15 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
         </>
       )}>
       <dl className={css.facts}>
+        {happened && (
+          <>
+            <dt>{WW.whatHappened}</dt>
+            <dd>
+              {happened}
+              {refunded && m?.refund && refundLines(m.refund).map(line => <span key={line} className={css.factSub}>{line}</span>)}
+            </dd>
+          </>
+        )}
         <dt>{WW.people}</dt>
         <dd>{s.people.map(p => (
           <span key={p.position} className={css.factLine}>
@@ -443,11 +570,15 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
         ))}</dd>
         <dt>{WW.contact}</dt>
         <dd>{s.contactName}<span className={css.factSub}>{s.contactEmail}</span></dd>
-        <dt>{WW.signedUp}</dt>
-        <dd>{formatShortWeekdayDate(orgDayKey(s.createdAt))}</dd>
-        <dt>{WW.reference}</dt>
-        <dd>{s.ref}</dd>
-        {m && (
+        {!refunded && (
+          <>
+            <dt>{WW.signedUp}</dt>
+            <dd>{formatShortWeekdayDate(orgDayKey(s.createdAt))}</dd>
+            <dt>{WW.reference}</dt>
+            <dd>{s.ref}</dd>
+          </>
+        )}
+        {m && !refunded && (
           <>
             <dt>{PW.whosComing.window.amount}</dt>
             <dd>{money(m.totalCents)}{m.taxCents > 0 && m.taxName && <span className={css.factSub}>{PW.whosComing.window.includesTax(m.taxCents, m.taxName)}</span>}</dd>
@@ -477,6 +608,8 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
           </>
         )}
       </dl>
+      {/* Off the list, its names are on the same clock as everyone's (rulings 3 and 7 of 2026-12-02). */}
+      {s.state !== 'coming' && <p className={wc.note}>{cleanUpLine}</p>}
       {s.state === 'coming' && (per.length > 0 || once.length > 0) && (
         <dl className={`${css.facts} ${wc.answers}`}>
           {[...comingPeople(s).flatMap(p => per.map(q => ({ q, person: p.position as number | null, who: p.firstName }))),
@@ -570,6 +703,34 @@ function PaymentPill({ signup: s, long = false }: { signup: ClubSignup; long?: b
     return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{long ? PW.whosComing.window.heldUntil(formatShortWeekdayDate(d)) : PW.whosComing.heldUntilPill(day(d))}</span>;
   }
   return <span className={repKit.chip}>{PW.whosComing.releasedPill}</span>;
+}
+
+/**
+ * The first fact of a sign-up off the list (rulings 3 and 7 of 2026-12-02): what happened, the amount, the day and who pressed it
+ * ("Refunded $125.00 to the card on Dec 2, by Dev Owner. Taken off the list."). A by-hand refund's marker follows in its lines.
+ * Null for a sign-up still coming, or released (its Payment row says so).
+ */
+function whatHappened(s: ClubSignup, m: ClubSignup['money']): string | null {
+  const WW = W.window;
+  const r = m?.refund ?? null;
+  if (r && (s.state === 'taken_off' || s.state === 'ended')) {
+    const amount = money(r.amountCents);
+    const started = day(r.createdAt);
+    const place = (r.rail ? W.backTo[r.rail] : W.backTo.card).toLowerCase();
+    const lead = r.status === 'succeeded'
+      ? (r.marked || !r.rail
+        ? WW.refundedByHand(amount, day(r.refundedOn ?? r.marked?.at ?? r.createdAt), r.startedBy)
+        : WW.refundedTo(amount, place, day(r.refundedOn ?? r.createdAt), r.startedBy))
+      : r.status === 'pending' ? WW.refundOnItsWay(amount, place, started, r.startedBy)
+        : r.status === 'by_hand' ? WW.refundByHand(amount, started, r.startedBy)
+          : WW.refundWhenClears(amount, started, r.startedBy);
+    return `${lead} ${WW.because[r.reason]}`;
+  }
+  if (!s.endedAt) return null;
+  if (s.state === 'taken_off') return WW.takenOff(day(s.endedAt), s.takenOffBy);
+  if (s.state === 'not_coming') return WW.saidSo(day(s.endedAt));
+  if (s.state === 'ended') return WW.endedByCancel(day(s.endedAt));
+  return null;
 }
 
 /** A refund's lines in a sign-up's window: where it stands, who marked it and when, and its credit note's number. */

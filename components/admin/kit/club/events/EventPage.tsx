@@ -147,6 +147,8 @@ export default function EventPage({ eventId }: { eventId: string }) {
   }
   // Session 4A: the cancel window's rows and figures, over the sign-ups still coming, while paid events are open (read in Who's coming).
   const preview = paidEventsOpen() && who.data ? cancelPreview(who.data.signups) : null;
+  const listed = new Set(who.data?.signups.map(s => s.id));
+  const cardRefunds = !e.cancelledAt ? who.refunds : who.data ? who.refunds.filter(r => !r.signupId || !listed.has(r.signupId)) : [];
   const moneyCancel = !!preview && preview.online.n + preview.direct.n + preview.clearing.n + preview.held > 0;
   /** Put it back asks first when it emails the people signed up, or when the clean-up already removed them. */
   const putBack = () => (mayEmail || removedAfterCancel ? setPutBackAsking(true) : void setCancelled(false));
@@ -204,8 +206,11 @@ export default function EventPage({ eventId }: { eventId: string }) {
       {e.shownTo === 'everyone' && (e.signup.on || (data?.signupQuestions?.length ?? 0) > 0) && (
         <SignupCard slug={slug} eventId={eventId} event={e} questions={data?.signupQuestions ?? []} onEdit={() => setEditing(true)} />
       )}
-      {e.shownTo === 'everyone' && paidEventsOpen() && (
-        <RefundByHandCard slug={slug} eventId={eventId} eventName={e.name} rows={who.refunds}
+      {/* Ruling 6 of 2026-12-02: a cancelled event has no Refund by hand card — its list's Still to refund view is that to-do,
+          and each row's window carries Mark refunded. A live event keeps the card. The one exception: a refund whose sign-up is no
+          longer on the list (the clean-up removes them 30 days after a cancel) has no window to open, so the card stays for it. */}
+      {e.shownTo === 'everyone' && paidEventsOpen() && (!e.cancelledAt || cardRefunds.length > 0) && (
+        <RefundByHandCard slug={slug} eventId={eventId} eventName={e.name} rows={cardRefunds}
           onDone={text => { setNotice({ tone: 'good', text }); void who.reload(); }} />
       )}
       {e.shownTo === 'everyone' && (e.signup.on || anySignups || !!e.signup.removedAt) && (

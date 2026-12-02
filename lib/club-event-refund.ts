@@ -20,7 +20,7 @@ export type RefundStanding =
   | 'taken_back'    // a lost dispute or a debit taken back after it cleared: Take off the list (nothing to refund) or Mark received
   | 'refunding';    // a club refund has begun (on its way, on Refund by hand, waiting, or done)
 
-export function refundStanding(m: Pick<SignupMoney, 'state' | 'reversedAt' | 'receivedAgainAt' | 'refund'> | null): RefundStanding {
+export function refundStanding(m: (Pick<SignupMoney, 'state' | 'reversedAt' | 'receivedAgainAt'> & { refund: object | null }) | null): RefundStanding {
   if (!m) return 'none';
   if (m.refund) return 'refunding';
   if (m.state === 'clearing') return 'clearing';

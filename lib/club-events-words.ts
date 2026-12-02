@@ -184,9 +184,35 @@ export const EVENTS_WORDS = {
     ].filter(Boolean).join(', '),
     /** The phone's row line: "2 people, Apr 9". */
     phoneSub: (n: number, day: string) => `${count(n)} ${n === 1 ? 'person' : 'people'}, ${day}`,
-    cantCome: (n: number) => `Can’t come anymore (${count(n)})`,
-    cantComeSince: (day: string) => `Said so on ${day}`, // (not drawn)
     empty: 'No one is signed up.', // (not drawn)
+    /** The list's view pill and search (owner rulings 2, 4 and 7 of 2026-12-02; drawing EVENT_PAGE_LAYOUT_AND_REFUNDED_DRAWINGS tabs 2–3). */
+    views: {
+      label: 'Which sign-ups',
+      coming: 'Coming', refunded: 'Refunded', cant_come: 'Can’t come anymore', released: 'Released', taken_off: 'Taken off',
+      owed: 'Still to refund', nothing: 'Nothing paid', everyone: 'Everyone',
+      /** A cancelled event's name for a family's own "Can't come anymore" (they told the club before the cancel). */
+      cantComeCancelled: 'Said they can’t come',
+    },
+    viewEmpty: 'No sign-ups here.', // (not drawn)
+    search: 'Find a sign-up',
+    searchLine: (n: number, total: number, q: string) => (n
+      ? `${count(n)} of all ${count(total)} ${total === 1 ? 'sign-up matches' : 'sign-ups match'} “${q}”`
+      : `No sign-up matches “${q}”`),
+    /** A cancelled event (ruling 4 and 5): the card's title and its figures. */
+    cancelledTitle: 'Who signed up',
+    cancelledBand: { signedUp: 'Signed up', refunded: 'Refunded', owed: 'Still to refund', namesRemoved: 'Names removed' },
+    signedUpPeople: (n: number) => `${count(n)} ${n === 1 ? 'person' : 'people'}`,
+    /** Each view's own columns (ruling 2). */
+    viewCols: {
+      amountBack: 'Amount back', backTo: 'Back to', refundedOn: 'Refunded on', by: 'By', saidSoOn: 'Said so on',
+      releasedOn: 'Released on', takenOffOn: 'Taken off on', status: 'Status', on: 'On',
+    },
+    backTo: { card: 'Card', bank_debit: 'Bank account', byHand: 'By hand' },
+    /** The Status column's words (the refund pills are the refund words'). */
+    status: {
+      coming: 'Coming', cant_come: 'Said they can’t come', taken_off: 'Taken off', nothing_paid: 'Nothing paid',
+      ended_by_cancel: 'Ended by the cancel', signed_up: 'Signed up',
+    },
     healthNote: 'Health answers aren’t in this list. They open from each sign-up, and only the export that says so carries them.',
     healthNoteClosed: 'Health answers aren’t in this list. People who also open Registrations can read them.', // (not drawn)
     /** Ruling 6 (drawing tab 8), once the event has passed (or was cancelled: its clock is 30 days). */
@@ -210,7 +236,20 @@ export const EVENTS_WORDS = {
       sendAgainHint: (email: string) => `The same sign-up link, to ${email}.`, // (not drawn)
       takeOff: 'Take off the list',
       takeOffAsk: (name: string) => `Take ${possessive(name)} sign-up off the list?`, // (not drawn)
-      takeOffBody: (opensSpots: boolean) => `Their names and answers are removed now${opensSpots ? ' and their spots open up' : ''}. No email is sent; their sign-up link says you took it off the list.`, // (not drawn)
+      // Mig 586 (ruling 7 of 2026-12-02): the answers go now; the names stay under Taken off until the clean-up.
+      takeOffBody: (opensSpots: boolean) => `Their answers are deleted now${opensSpots ? ' and their spots open up' : ''}. Their names and contact details stay under Taken off, with the name of who took it off, until this event’s sign-ups are removed. No email is sent; their sign-up link says you took it off the list.`, // (not drawn)
+      /** A sign-up off the list (rulings 3 and 7 of 2026-12-02): its window's first fact. */
+      whatHappened: 'What happened',
+      refundedTo: (amount: string, place: string, day: string, by: string | null) => `Refunded ${amount} to the ${place} on ${day}${by ? `, by ${by}` : ''}.`,
+      refundedByHand: (amount: string, day: string, by: string | null) => `Refunded ${amount} by hand on ${day}${by ? `, by ${by}` : ''}.`,
+      refundOnItsWay: (amount: string, place: string, day: string, by: string | null) => `Refund of ${amount} on its way to the ${place}. Started on ${day}${by ? `, by ${by}` : ''}.`,
+      refundByHand: (amount: string, day: string, by: string | null) => `${amount} to refund by hand. Started on ${day}${by ? `, by ${by}` : ''}.`,
+      refundWhenClears: (amount: string, day: string, by: string | null) => `${amount} to refund when the bank payment clears. Started on ${day}${by ? `, by ${by}` : ''}.`,
+      because: { take_off: 'Taken off the list.', cancel: 'The event was cancelled.', stripe_dashboard: 'Made in your Stripe dashboard.' },
+      takenOff: (day: string, by: string | null) => `Taken off the list on ${day}${by ? `, by ${by}` : ''}.`,
+      saidSo: (day: string) => `Said they can’t come on ${day}.`,
+      endedByCancel: (day: string) => `Ended when the event was cancelled on ${day}.`,
+      cleanUp: (day: string, cancelled: boolean) => `Their sign-up is removed on ${day}, ${cancelled ? '30 days after the cancel' : '90 days after the event'}, like everyone else’s.`,
       keep: 'Keep it',
       takeOffGo: 'Take off the list', // (not drawn)
       close: 'Close',

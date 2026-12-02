@@ -1,0 +1,452 @@
+<title>Event page drawings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout concept: sticky numbered tabs, one section visible at a time, a Today/Proposed switch over true-size specimens of the club portal. Each specimen is a real window: a fixed-height screen that scrolls inside, so 100 sign-ups read as they would on a laptop or a phone. The document's ground is slate so the cream product frames read as specimens. */
+:root{
+  --bg:#EEF1F2; --panel:#FFFFFF; --fg:#1B2428; --soft:#44525A; --dim:#5E6B72; --line:#D5DCDF; --accent:#17606B; --accent-ink:#FFFFFF; --hl:#FFF1C2;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12171A;--panel:#1B2226;--fg:#E7EDEF;--soft:#B6C3C9;--dim:#93A2AA;--line:#2F3A40;--accent:#6FC3CF;--accent-ink:#0B1A1D;--hl:#4A3E12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12171A;--panel:#1B2226;--fg:#E7EDEF;--soft:#B6C3C9;--dim:#93A2AA;--line:#2F3A40;--accent:#6FC3CF;--accent-ink:#0B1A1D;--hl:#4A3E12;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:30}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{padding-block:20px 8px}
+h1{font-size:22px;margin:0 0 4px;text-wrap:balance}
+.lede{margin:0;color:var(--soft);max-width:80ch}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--panel);border-bottom:1px solid var(--line);margin-top:12px}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{font:inherit;font-size:14px;font-weight:600;color:var(--soft);background:none;border:0;border-bottom:3px solid transparent;padding:12px 12px 9px;cursor:pointer;white-space:nowrap;min-height:44px}
+nav.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{padding-block:20px 60px}
+h2{font-size:18px;margin:0 0 6px}
+.say{max-width:80ch;color:var(--soft);margin:0 0 10px}
+.say b{color:var(--fg)}
+.viewrow{display:flex;align-items:center;gap:10px;margin:14px 0 12px;flex-wrap:wrap}
+.viewrow .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:3px}
+.seg button{font:inherit;font-size:13px;font-weight:600;color:var(--soft);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer;min-height:34px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--accent);color:var(--accent);border-radius:4px;padding:1px 6px;margin-right:6px}
+.stage{overflow-x:auto;padding-bottom:6px}
+.stagehead{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:14px 0 6px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.notes li{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--soft);font-size:14px;display:flex;gap:10px}
+.notes li.on{background:var(--hl);border-color:var(--accent)}
+.notes li b{color:var(--fg)}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#17606B;color:#fff;border:0;font:700 11px/1 var(--sans);cursor:pointer;flex:none;padding:0}
+.two{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.asks{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:ask}
+.asks>li{counter-increment:ask;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px 14px 52px;position:relative}
+.asks>li::before{content:counter(ask);position:absolute;left:14px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.asks h3{margin:0 0 4px;font-size:15px}
+.asks p{margin:0 0 6px;color:var(--soft)}
+.asks .opt{margin:4px 0 0;padding-left:18px;color:var(--soft)}
+.asks .rec{color:var(--accent);font-weight:700}
+
+/* ── THE PRODUCT FRAME: the warm portal's tokens (app/globals.css --home-*), fixed so a specimen reads the same in either document theme ── */
+.pf{--paper:#F8F4ED;--card:#FFFFFF;--ink:#241E15;--soft2:#4A4235;--dimp:#615A54;--ln:rgba(70,55,30,.12);--ln2:rgba(70,55,30,.20);--olive:#57651E;--olive-soft:rgba(87,101,30,.10);--amber:#835006;--win:#34662A;--fill:rgba(70,55,30,.08);
+  background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.4;border:1px solid var(--ln2);border-radius:10px;overflow:hidden}
+.pf.desk{width:1200px}
+.pf.phone{width:390px}
+.pf .chrome{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dimp);background:#EFE9DD;border-bottom:1px solid var(--ln2);padding:4px 12px}
+.pf .bar{display:flex;align-items:center;gap:14px;background:var(--card);border-bottom:1px solid var(--ln);padding:0 24px;height:56px}
+.pf.phone .bar{padding:0 14px;height:52px}
+.pf .bar .back{color:var(--soft2);font-weight:600}
+.pf .bar .sep{width:1px;height:24px;background:var(--ln2)}
+.pf .bar h4{margin:0;font-size:17px;font-weight:700}
+.pf .bar .sub{color:var(--dimp);font-size:13px}
+.pf .vp{height:760px;overflow:auto;overscroll-behavior:contain}
+.pf.phone .vp{height:700px}
+.pf .body{padding:20px 24px 28px;display:grid;gap:16px}
+.pf.phone .body{padding:14px 12px 20px;gap:12px}
+.pf .grid2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.pf .col{display:grid;gap:16px;min-width:0}
+.pf .cardp{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:16px 18px;min-width:0}
+.pf.phone .cardp{padding:14px}
+.pf .cardp h5{margin:0;font-size:16px;font-weight:700}
+.pf .chead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.pf .pencil{color:var(--dimp);font-size:15px}
+.pf .btn{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--ln2);border-radius:8px;padding:7px 14px;font:inherit;font-weight:650;color:var(--ink);white-space:nowrap}
+.pf .btn.pill{border-radius:999px}
+.pf dl.facts{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 14px;margin:0}
+.pf dl.facts dt{color:var(--dimp);font-size:13px}
+.pf dl.facts dd{margin:0}
+.pf .rail dl.facts{grid-template-columns:100px minmax(0,1fr)}
+.pf .hair{border:0;border-top:1px solid var(--ln);margin:14px 0}
+.pf .link{color:var(--olive);font-weight:700}
+.pf .door{color:var(--dimp);font-size:13px;display:flex;gap:16px;margin-top:14px;padding-top:12px;border-top:1px solid var(--ln)}
+.pf .callout{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#FBF1DC;border:1px solid #E7CF9A;border-left:4px solid var(--amber);border-radius:8px;padding:12px 16px}
+.pf .band{display:flex;border:1px solid var(--ln);border-radius:8px;margin-bottom:14px;overflow:hidden;width:max-content;max-width:100%}
+.pf .band>div{padding:10px 20px 10px 14px;border-left:1px solid var(--ln);min-width:130px}
+.pf .band>div:first-child{border-left:0}
+.pf .band span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft2)}
+.pf .band b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.pf .tw{border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.pf table{width:100%;border-collapse:collapse}
+.pf th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;text-align:left;color:var(--ink);padding:11px 12px;border-bottom:1px solid var(--ln)}
+.pf td{padding:10px 12px;border-top:1px solid var(--ln);vertical-align:middle;font-variant-numeric:tabular-nums}
+.pf tr:first-child td{border-top:0}
+.pf th.r,.pf td.r{text-align:right}
+.pf .nm{font-weight:650}
+.pf .sb{display:block;color:var(--dimp);font-size:12.5px;margin-top:1px}
+.pf .go{width:28px;color:var(--dimp);text-align:center}
+.pf .chip{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border:1px solid var(--ln2);background:var(--fill);color:var(--soft2);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pf .chip.ok{background:#E6F0E2;border-color:#B9D3B1;color:var(--win)}
+.pf .chip.warn{background:#FBF1DC;border-color:#E7CF9A;color:var(--amber)}
+.pf details{margin-top:12px}
+.pf summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;font-size:12.5px;font-weight:650;color:var(--soft2)}
+.pf summary::-webkit-details-marker{display:none}
+.pf summary::before{content:"›";display:inline-block;transition:transform .12s;font-size:16px;line-height:1}
+.pf details[open]>summary::before{transform:rotate(90deg)}
+.pf .note{margin:12px 0 0;font-size:12.5px;color:var(--dimp)}
+/* the list's toolbar: the olive "what is read" pill on the left, Search beside it (its own row on a phone) */
+.pf .tools{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.pf.phone .tools{gap:8px}
+.pf .pillsel{appearance:none;-webkit-appearance:none;font:inherit;font-weight:700;color:var(--olive);background:var(--olive-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2357651E' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid rgba(87,101,30,.45);border-radius:999px;padding:7px 32px 7px 14px;min-height:38px;cursor:pointer}
+.pf .pillsel:disabled{opacity:.45;cursor:default}
+.pf .search{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--ln2);border-radius:8px;padding:7px 12px;min-height:38px;width:260px}
+.pf.phone .search{width:100%}
+.pf .searching{font-size:12.5px;color:var(--dimp);margin:-4px 0 10px}
+/* phone rows: the shipped ClubRow idiom, one frame, hairlined, the chevron is the door */
+.pf .rowsp{border-block:1px solid var(--ln);margin-inline:-14px;background:var(--card)}
+.pf .rowp{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--ln)}
+.pf .rowp:first-child{border-top:0}
+.pf .rowp .t{flex:1;min-width:0}
+.pf .rowp .t b{display:block;font-weight:650}
+.pf .rowp .t small{display:block;color:var(--dimp);font-size:12.5px}
+.pf .rowp .t small.st{color:var(--amber);font-weight:650}
+.pf .rowp .t small.st.ok{color:var(--win)}
+.pf .rowp .t small.st.plain{color:var(--soft2)}
+.pf .rowp .fig{font-weight:650;font-variant-numeric:tabular-nums}
+.pf .rowp .ch{color:var(--dimp)}
+.pf .fig-rows .rowp{padding:9px 14px}
+.pf .fig-rows .rowp .t{color:var(--dimp)}
+.pf .menu{background:var(--card);border:1px solid var(--ln2);border-radius:10px;box-shadow:0 8px 28px rgba(70,55,30,.18);width:300px;padding:6px 0}
+.pf .menu div{display:flex;justify-content:space-between;padding:9px 14px}
+.pf .menu div.on{background:var(--olive-soft);font-weight:700;color:var(--olive)}
+.pf .menu span{color:var(--dimp);font-variant-numeric:tabular-nums}
+.pf .win{background:var(--card);border:1px solid var(--ln2);border-radius:12px;width:460px;box-shadow:0 8px 28px rgba(70,55,30,.18);padding:18px 20px}
+.pf .win .eb{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dimp)}
+.pf .win h5{margin:2px 0 12px;font-size:18px}
+.pf .shade{background:rgba(36,30,21,.10);padding:20px 24px;display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.pf summary::before{transition:none}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <h1>Event page with 100 sign-ups: layout, refunded families, a cancelled event</h1>
+  <p class="lede">Round 2. Every screen now holds 100 sign-ups (made-up names, real prices: $40.00 an adult, $15.00 a child). Each frame is a real window, a laptop or a phone screen, and it scrolls inside, so you can feel how far down things sit. The proposed lists work: change the view, or type a name. Nothing here is built. The last tab holds the decisions I need from you.</p>
+</header>
+</div>
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" data-tab="t1" aria-selected="true">1 · The page</button>
+  <button role="tab" data-tab="t2" aria-selected="false">2 · Finding a family</button>
+  <button role="tab" data-tab="t3" aria-selected="false">3 · A cancelled event</button>
+  <button role="tab" data-tab="t4" aria-selected="false">4 · On a phone</button>
+  <button role="tab" data-tab="t5" aria-selected="false">5 · Asks</button>
+</div></nav>
+
+<div class="wrap">
+
+<section class="panel" id="t1">
+  <h2>1 · The whole page, live event, 100 sign-ups</h2>
+  <p class="say"><b>Today</b> the page is a stack of cards: About, Sign-up, then Who’s coming. With 100 sign-ups the list is 88 rows long, and everything that isn’t “coming” sits in folds after the last row. The portal’s binding rule from 2026-07-09 says a page holding several kinds of content is a grid or tabs, never a stack, and page scroll is for one long list.</p>
+  <p class="say"><span class="tag">Proposed</span> Who’s coming takes the wide left column. The event’s setup is one narrow card on the right. The list gets a toolbar: a view pill (Coming, Refunded, Can’t come anymore, Hold ran out, each with its count) and a search box. So the folds at the bottom are gone.</p>
+  <div class="viewrow"><span class="lbl">View</span>
+    <div class="seg" data-group="t1"><button data-v="today" aria-pressed="false">Today</button><button data-v="prop" aria-pressed="true">Proposed</button></div></div>
+  <div class="stage" data-views="t1">
+    <div data-v="today" hidden><div class="stagehead">Today · desktop · stacked cards · scroll inside the frame</div><div id="f-today-live"></div></div>
+    <div data-v="prop"><div class="stagehead">Proposed · desktop · scroll inside the frame, try the pill and the search box</div><div id="f-prop-live"></div></div>
+  </div>
+  <ul class="notes">
+    <li data-n="1"><button class="mk" data-n="1">1</button><span><b>The list is the page, and its scroll is the page’s scroll.</b> One long list of one kind is exactly what the 07-09 rule keeps page scrolling for.</span></li>
+    <li data-n="2"><button class="mk" data-n="2">2</button><span><b>Setup beside it, not above it.</b> When, where, public page and sign-up settings in one narrow card with a pencil on each half. It scrolls away with the page once you’re in the list.</span></li>
+    <li data-n="3"><button class="mk" data-n="3">3</button><span><b>Today, the people start below the first screen,</b> and a family who is off the list is 88 rows further down, in a closed fold.</span></li>
+  </ul>
+</section>
+
+<section class="panel" id="t2" hidden>
+  <h2>2 · Finding a family who isn’t on the list</h2>
+  <p class="say">With 5 sign-ups any fold works. With 100, a fold sits under 88 rows, so the admin who is asked “why am I not on the list?” has to scroll to the bottom and open the right fold. That changes my recommendation. Options A and B are the two folds from round 1, now at 100. <b>C is new</b>: the folds become views in a pill at the top of the list, and search looks through all 100 at once.</p>
+  <div class="viewrow"><span class="lbl">Option</span>
+    <div class="seg" data-group="t2"><button data-v="a" aria-pressed="false">A · Refunded fold (ruled)</button><button data-v="b" aria-pressed="false">B · One “Off the list” fold</button><button data-v="c" aria-pressed="true">C · View pill and search</button></div></div>
+  <div class="stage" data-views="t2">
+    <div data-v="a" hidden><div class="stagehead">Option A · scroll to the bottom of the frame for the folds</div><div id="f-fold-a"></div></div>
+    <div data-v="b" hidden><div class="stagehead">Option B · scroll to the bottom of the frame for the fold</div><div id="f-fold-b"></div></div>
+    <div data-v="c"><div class="stagehead">Option C · type a name (try “Shah” or “Kowalski”), or change the view</div><div id="f-fold-c"></div></div>
+  </div>
+  <ul class="notes">
+    <li data-n="1"><button class="mk" data-n="1">1</button><span><b>The pill names what you’re reading and how many.</b> It is the portal’s pick-one control: one olive pill, the counts at each option’s end. Opened, it looks like the specimen below.</span></li>
+    <li data-n="2"><button class="mk" data-n="2">2</button><span><b>Search looks through everyone.</b> While you type, the pill steps aside and the list shows every match with a Status column, so “Refunded Dec 2 by Dev Owner” answers the question in one line.</span></li>
+    <li data-n="3"><button class="mk" data-n="3">3</button><span><b>Each view keeps its own columns.</b> Refunded shows Amount back, Back to, Refunded on and By. Can’t come anymore shows the day they said so. No dotted cells.</span></li>
+    <li data-n="4"><button class="mk" data-n="4">4</button><span><b>The figures don’t move with the view.</b> Coming, Spots left, Paid and Held describe the event. Only the list under them changes.</span></li>
+  </ul>
+  <div class="stagehead">The pill, opened · and the window a refunded row opens</div>
+  <div class="stage"><div id="f-menu-win"></div></div>
+</section>
+
+<section class="panel" id="t3" hidden>
+  <h2>3 · The same 100, after the event is cancelled</h2>
+  <p class="say"><b>Today</b> 76 families land in “Can’t come anymore. Said so on Dec 2.”, 16 stay in the main list as “coming” while they wait for a refund, 12 of those also fill a Refund by hand card above the list, and the 7 refunded before the cancel are gone.</p>
+  <p class="say"><span class="tag">Proposed</span> One list of all 100, read through the same pill. It opens on <b>Still to refund (16)</b>, which is the club’s to-do, so the separate Refund by hand card isn’t needed on a cancelled event: a row opens its window, and Mark refunded is there. The figures describe the cancel.</p>
+  <div class="viewrow"><span class="lbl">View</span>
+    <div class="seg" data-group="t3"><button data-v="today" aria-pressed="false">Today</button><button data-v="prop" aria-pressed="true">Proposed</button></div></div>
+  <div class="stage" data-views="t3">
+    <div data-v="today" hidden><div class="stagehead">Today · desktop · cancelled · scroll inside the frame</div><div id="f-today-can"></div></div>
+    <div data-v="prop"><div class="stagehead">Proposed · desktop · cancelled · try the pill and the search box</div><div id="f-prop-can"></div></div>
+  </div>
+  <ul class="notes">
+    <li data-n="1"><button class="mk" data-n="1">1</button><span><b>Signed up, Refunded, Still to refund, Names removed.</b> They replace Coming, Spots left, Paid and Held, which describe a live event. Today “Coming” counts families who are only waiting for a refund, and “Paid” reads $0.00.</span></li>
+    <li data-n="2"><button class="mk" data-n="2">2</button><span><b>The views:</b> Still to refund, Refunded, Nothing paid, Said they can’t come (they told you before the cancel) and Everyone. No “Can’t come anymore” for families the club cancelled on.</span></li>
+    <li data-n="3"><button class="mk" data-n="3">3</button><span><b>Said once.</b> Today a family waiting on a hand refund shows in the card and again in the list. At 100 that is 12 rows twice. The Still to refund view replaces the card here.</span></li>
+  </ul>
+</section>
+
+<section class="panel" id="t4" hidden>
+  <h2>4 · On a phone, 100 sign-ups</h2>
+  <p class="say">Phones stack, so each part stays small: the event is two rows that open a window, the figures are rows, then the list. The pill opens as a menu sheet on a phone, and Search gets its own row under it (the portal’s phone toolbar). Both frames are 390 pixels wide and scroll inside. Open this page on your phone to judge the size.</p>
+  <div class="two">
+    <div><div class="stagehead">Live event · phone</div><div id="f-ph-live"></div></div>
+    <div><div class="stagehead">Cancelled event · phone</div><div id="f-ph-can"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="t5" hidden>
+  <h2>5 · What I need from you</h2>
+  <p class="say">Each ask names my recommendation. Two changed from round 1 because of the 100-sign-up test: asks 2 and 5. Nothing is built until you rule. A build also needs a legal check (the product would keep a refunded family’s name until the clean-up day) and new wording for walks A and B.</p>
+  <ol class="asks">
+    <li><h3>How the event page is laid out</h3>
+      <ul class="opt"><li><span class="rec">Recommended: the grid.</span> Who’s coming on the left, one narrow event card on the right. On a phone, two event rows, then the list.</li>
+      <li>Tabs on the record (Who’s coming | Details). Also meets the 07-09 rule, but the navigation standard says a record page one level down has no tab row, so it needs your OK to break that.</li>
+      <li>Keep the stack with Who’s coming first. Smallest change, still a stack.</li></ul></li>
+    <li><h3>Where families who are off the list live (changed)</h3>
+      <ul class="opt"><li><span class="rec">Recommended: C, a view pill and a search box at the top of the list.</span> At 100 sign-ups a fold is 88 rows down. Search answers “why am I not on the list?” in one step.</li>
+      <li>A, the Refunded fold you ruled, beside Can’t come anymore and Hold ran out.</li>
+      <li>B, one Off the list fold with a Why column.</li></ul></li>
+    <li><h3>The cancelled event</h3>
+      <p>All 100 in one list through the same pill, opening on Still to refund, no “Can’t come anymore”. Agreed?</p></li>
+    <li><h3>The figures on a cancelled event</h3>
+      <p>Signed up, Refunded, Still to refund, Names removed. Agreed?</p></li>
+    <li><h3>The Refund by hand card on a cancelled event (changed)</h3>
+      <ul class="opt"><li><span class="rec">Recommended: drop it on a cancelled event.</span> The Still to refund view is the same to-do, and at 100 the card repeats 12 rows. On a live event the card stays, since a hand refund there is rare and sits apart from the list.</li>
+      <li>Keep both, as today.</li></ul></li>
+    <li><h3>“Who pressed it”</h3>
+      <p>The refund records the staff member’s name, so I drew a By column. How that name reads after the person leaves the club is a question for the build.</p></li>
+  </ol>
+</section>
+</div>
+
+<script>
+(function(){
+  /* ── 100 made-up sign-ups, the same every time ── */
+  var seed=20261202;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+  var LAST=['Shah','Kowalski','Nguyen','MacDonald','Okafor','Tremblay','Singh','Rossi','Chen','Murphy','Haddad','Gagnon','Patel','Lindqvist','Ahmed','Fraser','Novak','Campbell','Santos','Kim','Bouchard','Ali','Morrison','Petrov','Yamamoto','Doyle','Mensah','Leblanc','Garcia','Hughes','Wójcik','Sato','Reid','Côté','Osei','Bianchi','Walsh','Iqbal','Thompson','Dubois','Kaur','Fischer','Lam','Baker','Oyelaran','Roy','Silva','Grant','Mehta','Byrne'];
+  var AD=['Priya','Tom','Linh','Fiona','Chidi','Marc','Harpreet','Elena','Wei','Siobhan','Rami','Julie','Anil','Karin','Sana','Ewan','Petra','Kate','Rafael','Min-jun','Sophie','Omar','Neil','Irina','Kenji','Aoife','Kofi','Chantal','Lucia','Gareth','Ola','Yuki','Moira','Luc','Ama','Paolo','Ciara','Bilal','Dana','Hélène','Jas','Lena','Vivian','Rob','Tola','Nadia','Bruno','Ian','Ravi','Maeve'];
+  var KID=['Arjun','Maya','Leo','Zoe','Kai','Ava','Noah','Isla','Eli','Lily','Sam','Nora','Owen','Ruby','Theo','Mia','Finn','Ella','Jude','Ivy'];
+  var COUNTS={paidCard:56,paidE:12,paidBank:6,held:10,clearing:4,refunded:7,cant:4,released:1};
+  var kinds=[];Object.keys(COUNTS).forEach(function(k){for(var i=0;i<COUNTS[k];i++)kinds.push(k)});
+  for(var i=kinds.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=kinds[i];kinds[i]=kinds[j];kinds[j]=t}
+  var STAFF=['Dev Owner','Jordan Lee'];
+  var rows=[];
+  for(var n=0;n<100;n++){
+    var last=LAST[n%50],first=AD[(n*7+(n>=50?3:0))%50];
+    var adults=rnd()<.55?2:1,kids=Math.floor(rnd()*4);if(adults+kids>5)kids=5-adults;
+    var ppl=[first+' (adult)'];if(adults===2)ppl.push(AD[(n*13+5)%50]+' (adult)');
+    for(var c=0;c<kids;c++)ppl.push(KID[(n*3+c*5)%20]+' (child)');
+    var signedDay=10+Math.floor(rnd()*22);
+    var r={name:first+' '+last,last:last,ppl:ppl,people:adults+kids,amount:adults*4000+kids*1500,kind:kinds[n],signed:signedDay<=30?'Nov '+signedDay:'Dec '+(signedDay-30),signedN:signedDay};
+    r.how={paidCard:'Card',paidE:'E-transfer',paidBank:'Bank debit',held:'—',clearing:'Bank debit',refunded:(rnd()<.8?'Card':'Bank account'),cant:'—',released:'—'}[r.kind];
+    r.on={refunded:'Nov '+(26+Math.floor(rnd()*5)),cant:'Nov '+(20+Math.floor(rnd()*10)),released:'Dec 1'}[r.kind]||'';
+    r.by=r.kind==='refunded'?STAFF[n%2]:'';
+    /* the same family after the cancel on Dec 2 */
+    var cx={paidCard:['refunded','Dec 2','Dev Owner','Card'],paidBank:['refunded','Dec 2','Dev Owner','Bank account'],paidE:['byhand','',''],clearing:['whenclears','',''],held:['nothing','',''],released:['nothing','',''],refunded:['refunded',r.on,r.by,r.how],cant:['cant',r.on,'']}[r.kind];
+    r.ck=cx[0];r.con=cx[1];r.cby=cx[2];r.chow=cx[3]||r.how;
+    rows.push(r);
+  }
+  rows.sort(function(a,b){return a.signedN-b.signedN||a.last.localeCompare(b.last)});
+
+  var $=function(c){return '$'+(c/100).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2})};
+  var sum=function(list,f){return list.reduce(function(s,r){return s+f(r)},0)};
+  var by=function(k){return rows.filter(function(r){return r.kind===k})};
+  var coming=rows.filter(function(r){return ['paidCard','paidE','paidBank','held','clearing'].indexOf(r.kind)>=0});
+  var SPOTS=320;
+  var comingPeople=sum(coming,function(r){return r.people});
+  var paidC=sum(coming.filter(function(r){return /^paid/.test(r.kind)}),function(r){return r.amount});
+  var heldC=sum(coming.filter(function(r){return r.kind==='held'||r.kind==='clearing'}),function(r){return r.amount});
+
+  /* ── builders ── */
+  var mk=function(n){return '<button class="mk" data-n="'+n+'" type="button" aria-label="Note '+n+'">'+n+'</button>'};
+  var chip=function(t,k){return '<span class="chip '+(k||'')+'">'+t+'</span>'};
+  var who=function(r){return '<span class="nm">'+r.name+'</span><span class="sb">'+r.ppl.join(', ')+'</span>'};
+  var band=function(f){return '<div class="band">'+f.map(function(x){return '<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('')+'</div>'};
+  var bar=function(t,s){return '<div class="bar"><span class="back">← Events</span><span class="sep"></span><h4>'+t+'</h4><span class="sub">'+s+'</span></div>'};
+  var card=function(t,body,extra){return '<div class="cardp"><div class="chead"><h5>'+t+'</h5>'+(extra||'')+'</div>'+body+'</div>'};
+  var frame=function(cls,label,top,inner){return '<div class="pf '+cls+'"><div class="chrome">'+label+'</div>'+top+'<div class="vp">'+inner+'</div></div>'};
+  var TITLE='Winter banquet', SUB='Banquet · Fri, Jan 1, 2027';
+  var exportBtn='<span class="btn">⤓ Export</span>';
+  var table=function(cols,list){
+    return '<div class="tw"><table><thead><tr>'+cols.map(function(c){return '<th class="'+(c[1]||'')+'">'+c[0]+'</th>'}).join('')+'<th></th></tr></thead><tbody>'+
+      list.map(function(r){return '<tr>'+cols.map(function(c){return '<td class="'+(c[1]||'')+'">'+c[2](r)+'</td>'}).join('')+'<td class="go">›</td></tr>'}).join('')+'</tbody></table></div>'};
+
+  var PAY={paidCard:['Paid','ok'],paidE:['Paid','ok'],paidBank:['Paid','ok'],held:['Held until Dec 8','warn'],clearing:['Clearing','warn'],refunded:['Refunded','ok'],cant:['Said they can’t come',''],released:['Hold ran out','']};
+  var CAN={refunded:['Refunded','ok'],byhand:['Refund by hand','warn'],whenclears:['Refund when it clears','warn'],nothing:['Nothing paid',''],cant:['Said they can’t come','']};
+  var C={
+    who:['Sign-up','',who], ppl:['People','r',function(r){return r.people}], amt:['Amount','r',function(r){return $(r.amount)}],
+    pay:['Payment','',function(r){return chip.apply(null,PAY[r.kind])}], how:['How','',function(r){return r.how}], signed:['Signed up','r',function(r){return r.signed}],
+    back:['Amount back','r',function(r){return $(r.amount)}], backTo:['Back to','',function(r){return r.how}], refOn:['Refunded on','r',function(r){return r.on}], by:['By','',function(r){return r.by}],
+    said:['Said so on','r',function(r){return r.on}], ranOut:['Hold ran out','r',function(r){return r.on}],
+    status:['Status','',function(r){return chip.apply(null,PAY[r.kind])}], on:['On','r',function(r){return r.on||r.signed}],
+    cstat:['Status','',function(r){return chip.apply(null,CAN[r.ck])}], chow:['How','',function(r){return r.chow}], con:['On','r',function(r){return r.con||'—'}], cby:['By','',function(r){return r.cby||'—'}]
+  };
+  var LIVE_VIEWS=[
+    {id:'coming',label:'Coming',f:function(r){return coming.indexOf(r)>=0},cols:[C.who,C.ppl,C.amt,C.pay,C.how,C.signed],st:function(r){return PAY[r.kind]}},
+    {id:'refunded',label:'Refunded',f:function(r){return r.kind==='refunded'},cols:[C.who,C.ppl,C.back,C.backTo,C.refOn,C.by],st:function(r){return ['Refunded '+r.on+' by '+r.by,'ok']}},
+    {id:'cant',label:'Can’t come anymore',f:function(r){return r.kind==='cant'},cols:[C.who,C.ppl,C.amt,C.said],st:function(r){return ['Said so on '+r.on,'plain']}},
+    {id:'released',label:'Hold ran out',f:function(r){return r.kind==='released'},cols:[C.who,C.ppl,C.amt,C.ranOut],st:function(r){return ['Hold ran out '+r.on,'plain']}}];
+  var LIVE_SEARCH={cols:[C.who,C.ppl,C.amt,C.status,C.on,C.by],st:function(r){var p=PAY[r.kind];return [r.kind==='refunded'?'Refunded '+r.on+' by '+r.by:p[0],p[1]||'plain']}};
+  var CAN_VIEWS=[
+    {id:'owed',label:'Still to refund',f:function(r){return r.ck==='byhand'||r.ck==='whenclears'},cols:[C.who,C.ppl,C.amt,C.cstat,C.chow]},
+    {id:'refunded',label:'Refunded',f:function(r){return r.ck==='refunded'},cols:[C.who,C.ppl,C.back,C.cstat,C.chow,C.con,C.cby]},
+    {id:'nothing',label:'Nothing paid',f:function(r){return r.ck==='nothing'},cols:[C.who,C.ppl,C.amt,C.cstat]},
+    {id:'cant',label:'Said they can’t come',f:function(r){return r.ck==='cant'},cols:[C.who,C.ppl,C.amt,C.cstat,C.con]},
+    {id:'all',label:'Everyone',f:function(){return true},cols:[C.who,C.ppl,C.amt,C.cstat,C.chow,C.con,C.cby]}];
+  CAN_VIEWS.forEach(function(v){v.st=function(r){var c=CAN[r.ck];return [c[0]+(r.ck==='refunded'?' '+r.con:''),c[1]||'plain']}});
+  var CAN_SEARCH={cols:CAN_VIEWS[4].cols,st:CAN_VIEWS[0].st};
+
+  /* a working list: the pill, the search box, the rows */
+  var lists=0;
+  function listHTML(){var id='L'+(++lists);return {id:id,html:'<div id="'+id+'"></div>'}}
+  function mountList(id,views,search,phone){
+    var el=document.getElementById(id);if(!el)return;
+    var state={v:views[0].id,q:''};
+    var opts=views.map(function(v){return '<option value="'+v.id+'">'+v.label+' ('+rows.filter(v.f).length+')</option>'}).join('');
+    el.innerHTML='<div class="tools"><select class="pillsel" aria-label="Which sign-ups">'+opts+'</select><input class="search" type="search" placeholder="Find a sign-up" aria-label="Find a sign-up"></div><div class="res"></div>';
+    var sel=el.querySelector('select'),inp=el.querySelector('input'),res=el.querySelector('.res');
+    function draw(){
+      var q=state.q.trim().toLowerCase(),v=views.filter(function(x){return x.id===state.v})[0];
+      var list=q?rows.filter(function(r){return (r.name+' '+r.ppl.join(' ')).toLowerCase().indexOf(q)>=0}):rows.filter(v.f);
+      var cols=q?search.cols:v.cols,st=q?search.st:v.st;
+      sel.disabled=!!q;
+      var head=q?'<p class="searching">'+(list.length?list.length+' of all 100 sign-ups match “'+state.q.trim()+'”':'No sign-up matches “'+state.q.trim()+'”')+'</p>':'';
+      if(phone){
+        res.innerHTML=head+(list.length?'<div class="rowsp">'+list.map(function(r){var s=st(r);return '<div class="rowp"><div class="t"><b>'+r.name+'</b><small>'+r.people+(r.people===1?' person':' people')+'</small><small class="st '+(s[1]||'')+'">'+s[0]+'</small></div><span class="fig">'+$(r.amount)+'</span><span class="ch">›</span></div>'}).join('')+'</div>':'');
+      }else{
+        res.innerHTML=head+(list.length?table(cols,list):'');
+      }
+    }
+    sel.addEventListener('change',function(){state.v=sel.value;draw()});
+    inp.addEventListener('input',function(){state.q=inp.value;draw()});
+    draw();
+  }
+
+  /* the setup cards: today two stacked cards, proposed one narrow card */
+  var aboutToday=function(cancelled){return card('About the banquet',
+    '<dl class="facts"><dt>When</dt><dd>Fri, Jan 1, 2027, 6:00–9:00 p.m.</dd><dt>Where</dt><dd>Walk hall</dd><dt>Shown to</dt><dd>Everyone</dd><dt>Public page</dt><dd>/dev-club-org/events/winter-banquet &nbsp;<span class="link">Copy link</span></dd></dl>'+
+    '<div class="door">'+(cancelled?'':'<span>Cancel this event</span>')+'<span>Delete this event</span></div>','<span class="pencil">✎</span>')};
+  var signupToday=card('Sign-up','<dl class="facts"><dt>Taking sign-ups</dt><dd>Yes, until Jan 1</dd><dt>Spots</dt><dd>'+SPOTS+'</dd><dt>For each person</dt><dd>None</dd><dt>Once per sign-up</dt><dd>None</dd></dl><hr class="hair"><span class="link">Edit questions</span>');
+  var rail=function(cancelled){return '<div class="cardp rail"><div class="chead"><h5>About the banquet</h5><span class="pencil">✎</span></div>'+
+    '<dl class="facts"><dt>When</dt><dd>Fri, Jan 1, 6:00–9:00 p.m.</dd><dt>Where</dt><dd>Walk hall</dd><dt>Shown to</dt><dd>Everyone</dd><dt>Public page</dt><dd><span class="link">Copy link</span></dd></dl>'+
+    '<hr class="hair"><div class="chead"><h5>Sign-up</h5><span class="pencil">✎</span></div>'+
+    '<dl class="facts"><dt>Taking</dt><dd>'+(cancelled?'No, cancelled':'Yes, until Jan 1')+'</dd><dt>Spots</dt><dd>'+SPOTS+'</dd><dt>Questions</dt><dd>None &nbsp;<span class="link">Edit</span></dd></dl>'+
+    '<div class="door">'+(cancelled?'':'<span>Cancel this event</span>')+'<span>Delete this event</span></div></div>'};
+  var liveBand=band([['Coming',comingPeople],['Spots left',SPOTS-comingPeople],['Sign-ups close','Jan 1'],['Paid',$(paidC)],['Held, unpaid',$(heldC)]]);
+  var cleanLive='<p class="note">Sign-ups are removed on Thu, Apr 1, 90 days after the event. Export them before then if you need them.</p>';
+  var cleanCan='<p class="note">Sign-ups are removed on Fri, Jan 1, 30 days after the cancel. Export them before then if you need them.</p>';
+  var COMING_COLS=[C.who,C.ppl,C.amt,C.pay,C.how,C.signed];
+  var foldsToday='<details><summary>Can’t come anymore ('+by('cant').length+')</summary>'+table([C.who,C.ppl,C.amt,C.said],by('cant'))+'</details>'+
+    '<details><summary>Hold ran out ('+by('released').length+')</summary>'+table([C.who,C.ppl,C.amt,C.ranOut],by('released'))+'</details>';
+
+  /* ── tab 1 ── */
+  document.getElementById('f-today-live').innerHTML=frame('desk','Club admin · Events · one event · today · 100 sign-ups',bar(TITLE,SUB),
+    '<div class="body">'+aboutToday(false)+signupToday+'<div style="position:relative">'+'<span style="position:absolute;left:-10px;top:-10px">'+mk(3)+'</span>'+card('Who’s coming',liveBand+table(COMING_COLS,coming)+foldsToday+cleanLive,exportBtn)+'</div></div>');
+  var L1=listHTML();
+  document.getElementById('f-prop-live').innerHTML=frame('desk','Club admin · Events · one event · proposed · 100 sign-ups',bar(TITLE,SUB),
+    '<div class="body"><div class="grid2"><div class="col" style="position:relative"><span style="position:absolute;left:-10px;top:-10px;z-index:2">'+mk(1)+'</span>'+
+    card('Who’s coming',liveBand+L1.html+cleanLive,exportBtn)+'</div><div style="position:relative"><span style="position:absolute;left:-10px;top:-10px;z-index:2">'+mk(2)+'</span>'+rail(false)+'</div></div></div>');
+  mountList(L1.id,LIVE_VIEWS,LIVE_SEARCH,false);
+
+  /* ── tab 2 ── */
+  var refunded=by('refunded');
+  document.getElementById('f-fold-a').innerHTML=frame('desk','Who’s coming · option A · folds under the list',bar(TITLE,SUB),
+    '<div class="body">'+card('Who’s coming',liveBand+table(COMING_COLS,coming)+
+    '<details open><summary>Refunded ('+refunded.length+')</summary>'+table([C.who,C.ppl,C.back,C.backTo,C.refOn,C.by],refunded)+'</details>'+foldsToday+cleanLive,exportBtn)+'</div>');
+  var off=rows.filter(function(r){return ['refunded','cant','released'].indexOf(r.kind)>=0});
+  document.getElementById('f-fold-b').innerHTML=frame('desk','Who’s coming · option B · one fold under the list',bar(TITLE,SUB),
+    '<div class="body">'+card('Who’s coming',liveBand+table(COMING_COLS,coming)+
+    '<details open><summary>Off the list ('+off.length+')</summary>'+table([C.who,C.ppl,C.amt,['Why','',function(r){return chip.apply(null,PAY[r.kind])}],C.on,C.by],off)+'</details>'+cleanLive,exportBtn)+'</div>');
+  var L2=listHTML();
+  document.getElementById('f-fold-c').innerHTML=frame('desk','Who’s coming · option C · a view pill and search',bar(TITLE,SUB),
+    '<div class="body"><div style="position:relative">'+
+    '<span style="position:absolute;left:-10px;top:96px;z-index:2">'+mk(1)+'</span><span style="position:absolute;left:290px;top:96px;z-index:2">'+mk(2)+'</span><span style="position:absolute;left:-10px;top:150px;z-index:2">'+mk(3)+'</span><span style="position:absolute;left:-10px;top:40px;z-index:2">'+mk(4)+'</span>'+
+    card('Who’s coming',liveBand+L2.html+cleanLive,exportBtn)+'</div></div>');
+  mountList(L2.id,LIVE_VIEWS,LIVE_SEARCH,false);
+  var one=refunded[0];
+  document.getElementById('f-menu-win').innerHTML='<div class="pf desk"><div class="chrome">The pill, opened · and a refunded row’s window, read only</div><div class="shade">'+
+    '<div class="menu">'+LIVE_VIEWS.map(function(v,i){return '<div class="'+(i===0?'on':'')+'">'+v.label+'<span>'+rows.filter(v.f).length+'</span></div>'}).join('')+'</div>'+
+    '<div class="win"><div class="eb">Sign-up</div><h5>'+one.name+'</h5><dl class="facts"><dt>What happened</dt><dd><b>Refunded '+$(one.amount)+' to the '+(one.how==='Card'?'card':'bank account')+' on '+one.on+'</b>, by '+one.by+'. Taken off the list.</dd><dt>People</dt><dd>'+one.ppl.join(', ')+'</dd><dt>Contact</dt><dd>'+one.name.split(' ')[0].toLowerCase()+'@example.com</dd></dl>'+
+    '<p class="note">Their sign-up is removed on Thu, Apr 1, 90 days after the event, like everyone else’s.</p><div style="display:flex;justify-content:flex-end;margin-top:14px"><span class="btn">Close</span></div></div></div></div>';
+
+  /* ── tab 3 ── */
+  var owed=rows.filter(function(r){return r.ck==='byhand'||r.ck==='whenclears'});
+  var byHand=rows.filter(function(r){return r.ck==='byhand'});
+  var canCallout='<div class="callout"><span><b>This event was cancelled</b> on Dec 2. Sign-ups are closed.</span><span class="btn pill">Put it back</span></div>';
+  var todayFold=rows.filter(function(r){return ['refunded','nothing','cant'].indexOf(r.ck)>=0&&r.kind!=='refunded'&&r.kind!=='released'});
+  var refByHandToday=card('Refund by hand',table([C.who,C.amt,C.how,['','',function(){return 'Paid you directly'}]],byHand));
+  document.getElementById('f-today-can').innerHTML=frame('desk','Club admin · Events · cancelled · today · 100 sign-ups',bar(TITLE,'Cancelled · Fri, Jan 1, 2027'),
+    '<div class="body">'+canCallout+aboutToday(true)+refByHandToday+
+    card('Who’s coming',band([['Coming',sum(owed,function(r){return r.people})],['Spots left',SPOTS-sum(owed,function(r){return r.people})],['Sign-ups','Closed'],['Paid','$0.00'],['Held, unpaid','$0.00']])+
+    table([C.who,C.ppl,C.amt,C.cstat,C.how,C.signed],owed)+
+    '<details><summary>Can’t come anymore ('+todayFold.length+')</summary>'+table([C.who,['','r',function(r){return r.ck==='refunded'?chip('Refunded','ok'):''}]],todayFold.map(function(r){return {name:r.name,ppl:[r.ppl.join(', ')+'. Said so on '+(r.kind==='cant'?r.on:'Dec 2')],ck:r.ck}}))+'</details>'+
+    '<details><summary>Hold ran out (1)</summary>'+table([C.who,C.amt],by('released'))+'</details>'+cleanCan,exportBtn)+'</div>');
+  var refundedC=sum(rows.filter(function(r){return r.ck==='refunded'}),function(r){return r.amount});
+  var owedC=sum(owed,function(r){return r.amount});
+  var L3=listHTML();
+  document.getElementById('f-prop-can').innerHTML=frame('desk','Club admin · Events · cancelled · proposed · 100 sign-ups',bar(TITLE,'Cancelled · Fri, Jan 1, 2027'),
+    '<div class="body">'+canCallout+'<div class="grid2"><div class="col" style="position:relative">'+
+    '<span style="position:absolute;left:-10px;top:40px;z-index:2">'+mk(1)+'</span><span style="position:absolute;left:-10px;top:124px;z-index:2">'+mk(2)+'</span><span style="position:absolute;left:-10px;top:175px;z-index:2">'+mk(3)+'</span>'+
+    card('Who signed up',band([['Signed up',sum(rows,function(r){return r.people})+' people'],['Refunded',$(refundedC)],['Still to refund',$(owedC)],['Names removed','Jan 1']])+L3.html+cleanCan,exportBtn)+'</div>'+rail(true)+'</div></div>');
+  mountList(L3.id,CAN_VIEWS,CAN_SEARCH,false);
+
+  /* ── tab 4 · phone ── */
+  var fr=function(a,b){return '<div class="rowp"><span class="t">'+a+'</span><b>'+b+'</b></div>'};
+  var evRows=function(c){return '<div class="rowsp"><div class="rowp"><div class="t"><b>About the banquet</b><small>Fri, Jan 1, Walk hall</small></div><span class="ch">›</span></div>'+
+    '<div class="rowp"><div class="t"><b>Sign-up</b><small>'+(c?'Closed by the cancel':'Taking sign-ups, '+(SPOTS-comingPeople)+' spots left')+'</small></div><span class="ch">›</span></div></div>'};
+  var pbar='<div class="bar"><span class="back">←</span><h4 style="font-size:15px">'+TITLE+'</h4></div>';
+  var L4=listHTML(),L5=listHTML();
+  document.getElementById('f-ph-live').innerHTML=frame('phone','Phone · live event · 100 sign-ups',pbar,
+    '<div class="body">'+evRows(false)+card('Who’s coming','<div class="rowsp fig-rows" style="margin-bottom:12px">'+fr('Coming',comingPeople)+fr('Spots left',SPOTS-comingPeople)+fr('Sign-ups close','Jan 1')+fr('Paid',$(paidC))+fr('Held, unpaid',$(heldC))+'</div>'+L4.html)+'</div>');
+  document.getElementById('f-ph-can').innerHTML=frame('phone','Phone · cancelled event · 100 sign-ups',pbar,
+    '<div class="body"><div class="callout"><span><b>Cancelled</b> on Dec 2</span><span class="btn pill">Put it back</span></div>'+evRows(true)+
+    card('Who signed up','<div class="rowsp fig-rows" style="margin-bottom:12px">'+fr('Signed up',sum(rows,function(r){return r.people})+' people')+fr('Refunded',$(refundedC))+fr('Still to refund',$(owedC))+fr('Names removed','Jan 1')+'</div>'+L5.html)+'</div>');
+  mountList(L4.id,LIVE_VIEWS,LIVE_SEARCH,true);
+  mountList(L5.id,CAN_VIEWS,CAN_SEARCH,true);
+
+  /* ── tabs, view switches, note highlights ── */
+  var tabs=document.querySelectorAll('nav.tabs [data-tab]');
+  function show(id){
+    tabs.forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===id?'true':'false')});
+    document.querySelectorAll('.panel').forEach(function(p){p.hidden=p.id!==id});
+    try{history.replaceState(null,'','#'+id)}catch(e){}
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab);window.scrollTo(0,0)})});
+  var start=(location.hash||'').replace('#','');
+  if(/^t[1-5]$/.test(start))show(start);
+  document.querySelectorAll('.seg').forEach(function(seg){
+    seg.addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b)return;
+      seg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+      var st=document.querySelector('[data-views="'+seg.dataset.group+'"]');
+      Array.prototype.forEach.call(st.children,function(d){if(d.dataset.v)d.hidden=d.dataset.v!==b.dataset.v});
+    });
+  });
+  document.addEventListener('click',function(e){
+    var m=e.target.closest('.mk');if(!m)return;
+    var panel=m.closest('.panel'),n=m.dataset.n;
+    panel.querySelectorAll('.notes li').forEach(function(li){li.classList.toggle('on',li.dataset.n===n&&!li.classList.contains('on'))});
+    var li=panel.querySelector('.notes li[data-n="'+n+'"]');if(li&&li.classList.contains('on'))li.scrollIntoView({block:'nearest',behavior:'smooth'});
+  });
+})();
+</script>
