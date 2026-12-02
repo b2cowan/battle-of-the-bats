@@ -1,0 +1,4 @@
+{
+  "note": "Advisories the owner has accepted for the release gate's dependency audit (npm run release:gate, step audit). Only HIGH and CRITICAL advisories need an entry; the gate fails on any other one. Each entry needs ALL FOUR fields: id (the GHSA number), reason (why it does not apply or why it can wait), date (YYYY-MM-DD), ownerWord (who said yes, and where). An entry missing a field accepts nothing. Added only on the owner's word (ruled 2026-12-01: the Next.js advisories are fixed by upgrading, not accepted).",
+  "accepted": []
+}

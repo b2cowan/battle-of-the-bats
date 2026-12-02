@@ -76,6 +76,8 @@ You'll need:
     {
       "Effect": "Allow",
       "Action": [
+        "amplify:ListApps",
+        "amplify:GetApp",
         "amplify:ListJobs",
         "amplify:GetJob",
         "logs:FilterLogEvents",

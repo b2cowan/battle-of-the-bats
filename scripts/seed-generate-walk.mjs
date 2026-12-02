@@ -53,6 +53,7 @@ const ORG = org.id;
 // ── Read back ───────────────────────────────────────────────────────────────────────────────────────
 async function counts() {
   const out = {};
+  // parts-ok: a dev walk-fixture read-back, by the fixture's own name and permit; it never lists schedules for a person.
   const sched = await one('schedule', db.from('club_schedules').select('id, state').eq('org_id', ORG).eq('name', SCHEDULE).maybeSingle());
   out.schedule = sched ? sched.state : null;
   if (sched) {
@@ -83,6 +84,7 @@ async function teardown() {
   const venue = await one('venue', db.from('org_venues').select('id').eq('org_id', ORG).eq('name', VENUE).maybeSingle());
   const permits = await one('permits', db.from('org_permits').select('id').eq('org_id', ORG).eq('notes', MARK));
   const permitIds = (permits ?? []).map(p => p.id);
+  // parts-ok: the two reads below only collect the fixture's own rows to remove them; a part the walk made is meant to go too.
   const named = await one('schedules by name', db.from('club_schedules').select('id').eq('org_id', ORG).like('name', 'Generate walk%'));
   const fromPermit = permitIds.length ? await one('schedules by permit', db.from('club_schedules').select('id').eq('org_id', ORG).in('started_from_permit_id', permitIds)) : [];
   const scheduleIds = [...new Set([...(named ?? []), ...(fromPermit ?? [])].map(s => s.id))];

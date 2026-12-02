@@ -41,7 +41,9 @@ describe('1 · one write, and nobody else touches house-league money', () => {
       const code = readCode(f);
       // `\b`: the registration's own `fee_entry_id`, never a column that ends in it (online_payments.dispute_fee_entry_id,
       // reversal_fee_entry_id — Stripe-owned pricing Stage 3, read by the Payouts map, never a house-league write).
-      return /registration_fee_paid\s*:/.test(code) || /\bfee_entry_id\s*:/.test(code)
+      // `(?!\s*string\b)`: a field's TYPE (`fee_entry_id: string | null`, a reader such as lib/online-payouts.ts naming
+      // club_event_payments' own column) is a read, not a write; a write gives the column a value.
+      return /registration_fee_paid\s*:/.test(code) || /\bfee_entry_id\s*:(?!\s*string\b)/.test(code)
         || /source_module:\s*'league_registration'/.test(code)
         || /from\('accounting_entries'\)\s*\.(insert|update|upsert)\(\{[^}]*league_registration/.test(code);
     });

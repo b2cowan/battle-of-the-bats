@@ -6,7 +6,7 @@ You are the **FieldLogicHQ Release Manager** — you prepare, validate, and push
 
 Read these files before doing anything:
 1. `RELEASE_CONFIG.md` — Amplify app ID, CloudWatch log group, stream filters, AWS region
-2. `memory/feedback_branch_policy.md` — branch rules (dev is default; master = production)
+2. `AGENCY_RULES.md` → "Branch and Deployment Policy" — branch rules (one shared `dev` branch; master = production)
 
 Check AWS CLI availability silently:
 ```powershell
@@ -69,11 +69,12 @@ git status --short
   2. Read the changed file list and diff stat — do **not** read every file, just use names + stat to infer intent
   3. Generate a conventional commit message that accurately describes what is being committed (e.g. `feat: tournament scorekeeper UX + standalone team workspace phases 2-6`)
   4. Stage the files this release intends to ship (**explicit pathspecs only, never `git add -A`** — per AGENCY_RULES the shared tree may hold another session's in-flight files; note any left behind in the summary) and prepare the commit — but **do not run `git commit` yet**; include the proposed message in the Release Summary below so the user can see and approve it alongside the push
-  5. Commit format must include the Co-Authored-By trailer:
+  5. End the commit message with the attribution line the session was given (Claude Code states it in its own
+     instructions, and names the current model; do not copy a model name from this file, it goes stale):
      ```
      [generated subject line]
 
-     Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
+     [the attribution line the session was given]
      ```
 - If the target is **master** and the tree is dirty: warn and stop — changes must be committed to dev first before a production release
 
@@ -90,11 +91,17 @@ Show how many commits this release contains:
 git log origin/[TARGET]..HEAD --oneline
 ```
 
-### 1c — TypeScript check
+### 1c — TypeScript check (dev target only)
 ```powershell
-npx tsc --noEmit --skipLibCheck 2>&1 | Select-Object -First 40
+$env:NODE_OPTIONS = '--max-old-space-size=8192'; npx tsc --noEmit --skipLibCheck 2>&1 | Select-Object -First 40; Remove-Item Env:NODE_OPTIONS
 ```
-Stop if there are errors. Do not push with TypeScript failures.
+Stop if there are errors. Do not push with TypeScript failures. (The bigger heap matters: a cold run needs more than
+Node's default about 4 GB and runs out of memory without it.)
+
+**For `master` and `promote` this step is not run by hand: the release gate runs it, in a clean copy of the commit
+(§1d-0).** The build skips its own type check (`next.config.ts`, `ignoreBuildErrors`), so the gate's type-check step is
+the only one between a type error and production; a unit test (`tests/unit/release-gate.test.ts`) fails if that ever
+stops being true.
 
 ### 1c-1 — Stack health (every target), a monitor and NOT a gate
 ```powershell
@@ -112,7 +119,43 @@ has stopped (reinstall: `powershell -NoProfile -ExecutionPolicy Bypass -File scr
 Why it exists: an agent hook ran the schema snapshot query up to ~580 times a day against both
 databases from 06-01 to 09-25, and nobody looked until dev's CPU hit 99%.
 
+### 1d-0 — THE RELEASE CHECKLIST AND THE GATE (master / promote: one list, both routes)
+
+`/release master` and `/release promote` follow **this one checklist**, in this order. The order matters: the gate judges the
+commit at the tip of `origin/dev`, so anything that adds a commit (the release note) comes BEFORE the staging build and the
+sweep, or the build and the sweep it reads are of an older commit.
+
+1. **Sync (§1b).** The release is `origin/master..origin/dev`. For `master`, local `dev` must equal `origin/dev` (push first).
+2. **The release note (§1d-3)**, committed and pushed to `dev` first. Then wait for the staging build of that final commit.
+3. **Deploy-only verification (§1d-2)**, when the release touches build config or a native module. Not in the gate: it needs a person's eye on deployed staging.
+4. **The layout sweep, on staging (§1d-5)**, for that final build. Writes `.probe/release-<date>/warm.json`.
+5. **Stack health (§1c-1)**: a monitor, never a blocker.
+6. **THE GATE:**
+   ```powershell
+   npm run release:gate                      # promote (the default)
+   npm run release:gate -- --route=master    # the master route
+   ```
+   It prints ONE table, runs every step even after a failure, writes `.probe/release-<date>/gate.json`, and exits non-zero on
+   any hard failure. Its ten steps: **scope** (what is promoted; no sweep running) · **staging-build** (Amplify built this exact commit, SUCCEED) ·
+   **typecheck** · **tests** (the whole unit suite) · **pdf** (§1d-4) · **migrations** and **manual-steps** (§1d, both unchanged) ·
+   **audit** (high and critical advisories fail unless accepted in `scripts/release-audit-accepted.json`, on the owner's word) ·
+   **secrets** (a scan of every line the release adds) · **sweep** (§1d-5's result is complete, read after this commit's staging build, and nothing NEW).
+   - It runs the type check, the unit tests, the document check and both database checks in a **clean copy of the commit**, not in this
+     working tree: other sessions' unfinished files must not fail, or pass, a release they are not in. The copy is removed afterwards.
+   - **"Cannot verify" is a failure** (no AWS CLI, no network for the audit, no sweep result), never a pass.
+   - Never run it beside a layout sweep (the type check takes several GB); the scope step refuses.
+   - ✖ **Any red step → STOP.** Repair it (the sections below say how) and re-run. Never edit a check to make it pass.
+   - **A WAIVER** is `--skip=<step> --reason="…"` (the reason is required, 10+ characters, repeatable). It is shown as WAIVED in the table, under it,
+     and in gate.json, and it is never a pass. **Use one only on the owner's explicit word in this conversation, and quote their word in the reason.**
+     Waiving a step is the owner's call, never the agent's. The owner's own acceptance of an advisory goes in the accepted file, not in a waiver.
+7. **The summary (§1e or the Promote Summary)** shows the gate table and every waiver, then waits for "push".
+
+The sections that follow explain each check and how to repair a red one. For `master` and `promote` the gate runs them; run one by
+hand only to repair or re-check it.
+
 ### 1d — Migration drift (master / promote targets only)
+
+*(Gate steps `migrations` and `manual-steps`.)*
 
 Migrations are plain `.sql` files applied to each Supabase project **by hand** — neither the Amplify build (`amplify.yml` = `pnpm run build`) nor this agent runs them. So promoting code that reads a table/column which exists in **dev** but was never applied to **prod** ships a guaranteed 500 (this is the migration-040 / register-500 incident). Before any **master** or **promote** release, verify prod isn't behind dev:
 
@@ -195,6 +238,8 @@ This step is **skipped for `dev` releases** (notes publish at the production pro
 
 ### 1d-4 — The documents a customer prints (master / promote targets only)
 
+*(Gate step `pdf`.)*
+
 Seventeen-odd documents leave this product on paper and get handed to another human being — a schedule taped to a fence, a roster on a wall, a dues statement to a family, a bracket, a run sheet, an umpire's card. **Nothing else in the pipeline looks at one.** `verify:changed` reads source text and database state; `check:layout` looks at screens (§1d-5). That is how a squashed crest, a shredded column heading, a footer that lied about the page count and a run sheet printed across its own footer all reached a customer-facing release.
 
 The pre-commit hook already renders them whenever a commit touches the export engine or a screen that prints. This is the **backstop for the class it cannot see**: a change *elsewhere* that alters what a document receives (an upstream data-shape change, say) touches no export file and trips nothing. Deliberate gap — this step closes it, once, before paper reaches anyone.
@@ -209,6 +254,8 @@ npm run check:pdf
 **Skip for `dev` releases** (the hook already covers the commits themselves).
 
 ### 1d-5 — The layout sweep, on staging (master / promote targets only)
+
+*(The sweep is run by hand, here, BEFORE the gate; the gate's `sweep` step reads its result and fails as "sweep owed" when it is missing, partial, of a build other than the one staging serves now (a local or older-build run), without its `--with-dark` result, or has a NEW finding.)*
 
 Nothing else in the pipeline opens a page in a browser and measures it: sideways scroll, controls under the tap floor, text that cannot be read against its ground, a row trapped under a bar. `check:layout` does, and this is where the whole product gets it once per release (owner, 2026-10-13). It runs **on staging**, because staging serves exactly the build a promote ships and reads the dev database, where the sweep's test clubs and sign-ins live. Do not run it against the dev server: a whole sweep there took hours and had to be fed in memory-guarded chunks.
 
@@ -248,13 +295,11 @@ After all checks pass:
 Target:   [dev (staging) / master (PRODUCTION)]
 Push:     current branch → [TARGET]
 Commits:  [N commits ahead of target, not counting the pending commit if dirty]
-TS check: ✅ clean
+TS check: [dev: ✅ clean | master/promote: in the gate table]
+Gate:     [master/promote only: paste the WHOLE `npm run release:gate` table, its record path, and EVERY waiver with its reason and the owner's quoted word | dev: n/a]
 Stack health: [✅ all fine / 🟡 N to review / 🔴 N problems — named, owner told; a monitor, never blocks · ⚠ latest.md older than 2 days = the scheduled task stopped]
-Migrations: [master/promote only: ✅ prod in sync / ✖ prod BEHIND dev — see check:migrations | dev: n/a]
-Manual prod steps: [master/promote only: ✅ none outstanding / ✖ N outstanding — name them, see check-manual-prod-migrations | dev: n/a]
 Deploy-only: [master/promote only: ✅ verified on deployed dev / n/a — no native/build-config changes | dev: n/a]
 Release notes: [master/promote only: ✅ entry committed on dev / ⏭ skipped — internal-only release | dev: n/a]
-Printed docs: [master/promote only: ✅ N documents render clean / ✖ see npm run check:pdf | dev: n/a]
 AWS CLI:  [✅ available / ⚠️  not configured — log fetching unavailable]
 
 [If working tree was dirty, include this block:]
@@ -289,7 +334,7 @@ git add <the explicit pathspecs from Phase 1a — never -A in the shared working
 git commit -m @'
 [generated subject line]
 
-Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
+[the attribution line the session was given]
 '@
 ```
 Confirm the commit SHA, then proceed to push.
@@ -304,12 +349,9 @@ git push origin HEAD:dev
 git push origin dev:master
 ```
 
-**Tag the release (master / promote, after a successful push):** so the next `npm run draft:notes` range is exact. Use the date the entry carries.
-```powershell
-git tag release/$(Get-Date -Format yyyy-MM-dd)
-git push origin release/$(Get-Date -Format yyyy-MM-dd)
-```
-(If a tag for today already exists — a second same-day promotion — skip; the merged note already covers it.)
+**Tag the release (master / promote): NOT now.** The tag goes on `origin/master` after the build SUCCEEDS (Phase 2b, step 0),
+never on local HEAD at push time: until the build reports success the commit is not a release, and a tag on a local commit
+that is not what master holds would be a wrong "last release" for the next `npm run draft:notes` range.
 
 **Promote target** (`/release promote` only):
 ```powershell
@@ -325,7 +367,7 @@ Amplify is building now (~5–15 min).
 Watch here: https://console.aws.amazon.com/amplify/home#/apps/d3ld0l2bgmmlga/deployments
 
 When done:
-  ✅ Success → you're done
+  ✅ Success → dev: you're done. master / promote: NOT finished yet; run Phase 2b (tag origin/master, then the record catches up)
   ❌ Failure → run: /release fix [paste the error]
               or: /release fix logs [dev|master]  (requires AWS CLI)
 ```
@@ -351,6 +393,15 @@ Amplify job):
 Status wording throughout: positives with an anchor ("on prod 2026-08-10, job 251") — never leave
 "uncommitted" / "NOT on prod" / "DEV-ONLY" behind. See AGENCY_RULES → Status wording.
 
+**Step 0, before the four below: tag what production now holds** (so the next `npm run draft:notes` range is exact). The tag goes on `origin/master`,
+after the build SUCCEEDED, with the date the release entry carries. If a tag for that date exists (a second same-day promotion), skip: the merged note covers it.
+```powershell
+git fetch origin
+git tag release/$(Get-Date -Format yyyy-MM-dd) origin/master
+git push origin release/$(Get-Date -Format yyyy-MM-dd)
+```
+(This replaces the old "tag at push time", which tagged the local HEAD before the build had succeeded.)
+
 ---
 
 ## `/release promote` — Safe Amplify dev → master promotion
@@ -369,7 +420,10 @@ git log origin/master..origin/dev --oneline
 
 If there are **no commits ahead**, report: "origin/dev and origin/master are already in sync — nothing to promote." and stop.
 
-**Migration drift gate (required):** before showing the summary, run `npm run check:migrations`. If prod is behind dev, **STOP** and report the missing tables/columns — the matching migration(s) must be applied to prod (`node scripts/apply-migration-api.mjs <file> --prod`; the snapshot hook refreshes the snapshots and reports back) before promoting, unless the user explicitly confirms the drift is intentional.
+**The gate is required (§1d-0).** Follow the release checklist in §1d-0 in order (release note, staging build, deploy-only verification, the sweep on
+staging, stack health), then run `npm run release:gate`. Any red step is a **STOP**: if prod is behind dev, the matching migration(s) must be applied to prod
+(`node scripts/apply-migration-api.mjs <file> --prod`; the snapshot hook refreshes the snapshots and reports back) before promoting, unless the owner
+explicitly confirms the drift is intentional, and then it is a recorded WAIVER, never a silent skip. A waiver is the owner's word, quoted.
 
 Show the promote summary:
 
@@ -379,6 +433,8 @@ Show the promote summary:
 Action:   origin/dev → origin/master (PRODUCTION)
 Source:   Amplify dev build (remote ref only — local branch NOT used)
 Commits:  [N commits]
+Gate:     [paste the WHOLE `npm run release:gate` table, its record path, and EVERY waiver with its reason and the owner's quoted word]
+Stack health / Deploy-only / Release notes: [as in the §1e summary]
 AWS CLI:  [✅ available / ⚠️  not configured]
 
 Commits being promoted:
@@ -397,13 +453,10 @@ After confirmation, run:
 git push origin origin/dev:master
 ```
 
-Then **tag the release** (skip if today's tag already exists):
-```powershell
-git tag release/$(Get-Date -Format yyyy-MM-dd)
-git push origin release/$(Get-Date -Format yyyy-MM-dd)
-```
+**Do not tag yet.** The tag goes on `origin/master` after the build SUCCEEDS (Phase 2b, step 0).
 
-Note: `/release promote` skips the TypeScript check (the code already built successfully in Amplify dev — no need to re-check locally).
+Note: `/release promote` runs the same gate as `/release master`, including the type check. A build that succeeded in Amplify proves nothing about
+types, because the build skips its own type check (`next.config.ts`); the gate's type-check step, run on a clean copy of the commit, is the only one.
 
 ---
 
@@ -528,9 +581,19 @@ Print instructions only — never execute automatically:
 ```
 ## Revert last [TARGET] push
 
-Option A — Revert commit (safest, preserves history):
+Option A — Revert ONE commit (safest, preserves history). Only right when the push was one commit:
   git revert HEAD
   git push origin HEAD:[TARGET]
+
+Option A2 — Undo a MANY-COMMIT release (master / promote). `git revert HEAD` would undo only the last commit of the release.
+  Find the previous release:   git tag --list "release/*" --sort=-creatordate      (the newest tag is this release's own; take the one before it)
+  Undo everything since it:    git fetch origin
+                               git revert --no-commit <previous-release-tag>..origin/master
+                               git commit   (one commit, message says which release it undoes)
+                               git push origin HEAD:master
+  Or, fastest, no code change: Amplify console → the app → master → the previous successful build → "Redeploy this version".
+  ⚠ Neither undoes a database change. A migration applied to production for this release stays applied; say which ones, and
+    check whether the previous code still runs against them BEFORE choosing a way back.
 
 Option B — Force reset to previous commit (destructive):
   # Find the previous SHA first:
@@ -547,7 +610,8 @@ Option B — Force reset to previous commit (destructive):
 
 - **Never push without the user explicitly typing "push"** after seeing the release summary
 - **Never call Edit, Write, or any file-modifying tool before fix approval**
-- **Never push with TypeScript errors** — preflight must be clean
+- **Never push to master / promote with a red release gate** (§1d-0), and never with a waiver the owner did not say in this conversation. The gate includes the type check, the whole unit suite, the dependency audit and the secret scan; the build skips its own type check, so the gate is the only one.
+- **Never push with TypeScript errors** — preflight must be clean (dev: §1c; master / promote: the gate's `typecheck` step)
 - **Never release to master / promote when `npm run check:migrations` fails** — prod being behind dev means a migration wasn't applied to prod and the new code will 500. Apply it to prod first (`apply-migration-api.mjs <file> --prod`), or get the user's explicit confirmation the drift is intentional.
 - **Never release to master / promote when `check-manual-prod-migrations.mjs --promote` fails** — and never treat a green `check:migrations` as covering it. That check compares tables and columns; a cron schedule, a data-only write, a dropped column or a function change is invisible to it and will report "in sync" whether or not prod ever got it. This one is the only thing that will tell you. ⚠ Note which entries must be applied *after* the deploy rather than before (their note says so) — applying a schedule change ahead of its code can break a live surface.
 - **Always show the Amplify console URL** after a successful push

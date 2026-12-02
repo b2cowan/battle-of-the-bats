@@ -299,10 +299,85 @@ only on A1 and A5, each in its own commit.
    machine-local and is edited in the same sitting.
 8. **The secret scan at commit time — only on A5.** `.githooks/pre-commit`. Own commit.
 
+**Measured 2026-12-01 (item 1; the shared tree and a clean detached copy of `HEAD` f73d22593, no branch made):**
+
+| Check | Shared tree (other sessions' files in) | Clean `HEAD` |
+|---|---|---|
+| Unit tests | 20,864 run: 20,852 pass, **6 fail**, 6 skipped (280 s) | 4 of the 6 failing test files still fail (see below) |
+| Type check | **errors in one file**, `lib/club-event-card-server.ts` (another session's uncommitted paid-events work); 201 s | **clean**, 122 s |
+| Dependency audit (`pnpm audit --prod`) | 59 advisories: **5 critical, 22 high**, 22 moderate, 10 low (2 s) | same (reads the lockfile) |
+
+- **The type check needs a bigger heap.** `npm run typecheck` has no memory setting; a cold run on a clean checkout runs out
+  of memory at Node's default (about 4 GB) in 52 s. It passes with `NODE_OPTIONS=--max-old-space-size=8192`. The gate sets it.
+- **The 6 skipped tests are skipped by design**: each is conditional on a switch (legal pages, Events held, chat paused).
+- **Failures caused by another session's uncommitted files (not `HEAD`):** the Stripe-mode prefix test, the coach labels
+  test, the team-move coverage test (migration 584, `club_event_refunds`), and a new dev script
+  (`seed-milton-followup-extras.mjs`) that the schedule-parts guard rejects.
+- **Failures at `HEAD`, fixed at the root in this stage:** the house-league money guard matched a field's *type*
+  (`fee_entry_id: string | null` in `lib/online-payouts.ts`, a read) as a write: the test was wrong, now ignores a type.
+  The schedule-parts guard rejected three reads in `scripts/seed-generate-walk.mjs`: a dev walk fixture, now carries the
+  guard's required `parts-ok:` reason.
+- **Failures at `HEAD` that belong to the paid-events session (committed migration 581, guard entries missing):** the
+  `budget_items` reference list lacks `club_event_money_words.processing_item_id` (that session's uncommitted edit adds it),
+  and the team move does not say what happens to `club_event_refunds`. Left to that session; the gate stays red until both
+  are committed.
+- **Audit (owner ruling needed, not a 1B fix):** all 5 critical and 2 of the high advisories are in `next` itself; the
+  installed 16.3.0 is older than every fix (16.3.3, 16.3.6, 16.3.8, 16.4.1). Public pages use `next/og` image generation,
+  so the `next/og` finding is reachable. The Windows-host finding does not apply (Amplify runs Linux). The other highs are in
+  `brace-expansion` (10, via `exceljs`), `ws` (2), `sharp` (2), `nanoid`, `tmp`, `browserslist` and `source-map-js`.
+
 **Acceptance:** the gate's step runner, waiver handling and secret patterns are unit-tested with fakes; one real
 run of the gate is recorded with per-step durations; a planted type error, a planted fake key and a failing test
 each turn it red (planted in the working tree and removed, never committed); `/release promote` read end to end
 names every check `/release master` names.
+
+**Built and proven 2026-12-01 (the 1B session; commit hashes are added to the ladder when committed):**
+
+- **Files:** `scripts/release-gate.mjs`, `scripts/lib/release-gate-core.mjs` (every decision, pure and unit-tested),
+  `scripts/check-secrets.mjs`, `scripts/release-audit-accepted.json` (empty: nothing accepted),
+  `tests/unit/release-gate.test.ts` (44 tests), `package.json` (`release:gate`, `check:secrets`, and the secret scan inside
+  `verify:changed`), `.claude/commands/release.md`, `RELEASE_CONFIG.md`, plus the two item 2 test fixes.
+- **Where this differs from the plan as written (reasoned from what the measuring showed):**
+  1. **The gate checks the commit, not the shared working tree.** It makes a clean detached copy of `origin/dev` (no branch)
+     and runs the type check, unit tests, document check and both database checks there. Reason: on 2026-12-01 other
+     sessions' unfinished files made the shared tree fail for work that is not in the release.
+  2. **`--ref=<commit>`** aims the gate at another commit. It exists so the acceptance plants can be committed to a throwaway
+     local commit (no branch, never pushed) and still be seen by a gate that reads commits.
+  3. **Each step's full output is saved** beside the record (`gate-<step>.log`), so a red step can be read without re-running it.
+  4. **The release note comes before the staging build and the sweep** in the checklist, because anything that adds a commit
+     after the sweep makes the sweep and the build older than the commit being judged.
+  5. **The tag moves to after the build succeeds**, on `origin/master`, in Phase 2b step 0 (it was at push time, on local HEAD).
+- **One real run (promote route, `origin/dev` 78e40991f, 2026-12-01): RED in 9 min 14 s.** scope 23 s · staging-build 33 s ·
+  typecheck 237 s · tests 248 s · pdf 7.5 s · migrations 1.5 s · manual-steps 0.1 s · audit 1.7 s · secrets 0.2 s · sweep 0 s.
+  Red steps and why: **tests** (17 failing, the paid-events guards and others, §5.2 "Measured"); **migrations** (the dev database
+  is ahead of production with another session's in-flight club news changes); **audit** (27 unaccepted high/critical advisories, A6);
+  **sweep** (the 1 Dec sweep is older than the staging build job that followed it). Type check, document check, manual steps and
+  the secret scan passed.
+- **The three plants, each aimed at a throwaway commit with every other step waived (the waivers also show in the table):**
+  a fake live Stripe key turned **secrets** red (3 s run); a type error turned **typecheck** red (128 s, "1 type error(s)");
+  a failing test turned **tests** red (252 s; 18 failures, the run's 17 plus the plant). No plant was committed to any branch
+  or pushed.
+- **A5 proof:** with a fake key staged in a private temporary index, `.githooks/pre-commit` exited 1 naming the file and line
+  (never the key); with a clean file staged it exited 0. The shared index was never touched.
+- **Guard (item 5):** `tests/unit/release-gate.test.ts` fails while `next.config.ts` skips the build's type check unless the
+  gate has a type-check step and both routes in `release.md` call `npm run release:gate`.
+- **Adversarial review before the commit (2026-12-01, high-risk tier): three defects found and fixed, each with a test that says why; no check was loosened.**
+  1. **The audit step could read a failed audit as a clean one.** `pnpm audit --json` prints `{"error":…}` with no advisories list
+     when it cannot reach the registry; the old reader took "no list" as "no advisories" and passed. An answer without an
+     `advisories` object is now "cannot verify" (red).
+  2. **The release secret scan looked at the net difference.** A key one commit adds and a later commit removes is not in the net
+     diff, but it is in the history production receives. The release scan now reads every commit's own additions (a 300-commit
+     smoke over real history: 27 MB, 4 s, 0 hits). New kinds: Supabase secret API keys (`sb_secret_…`); an AWS secret key ending
+     in `/`, `+` or `=` no longer slips past a word boundary.
+  3. **The sweep verdict trusted the clock.** A sweep takes 24 to 33 minutes and is stamped when it ENDS, so a run that began on
+     the previous build, or one against a local build, passed a time test. The verdict now requires the sweep's recorded build id
+     to equal the build staging serves now (read from its page, the same way the sweep reads it; unreadable = "sweep owed"), and
+     requires the `--with-dark` result beside it from the same run (a missing dark result used to pass).
+  Also: the clean-copy removal was attacked (a refusing junction, a stale copy, a dangling link) and could not reach
+  `node_modules`; two gates started at once would share one temporary folder, and the second would remove the first's copy (not fixed; do not run two at once).
+- **Standing consequences for the next releases:** the gate is red until (a) the paid-events session commits its two guard
+  entries, (b) Next is upgraded (A6), (c) the dev database and production are level, and (d) a fresh sweep is taken after the
+  final staging build. A waiver needs the owner's quoted word.
 
 ## 6. Later stages (shape only; each gets its own detail when it is next)
 
@@ -333,11 +408,12 @@ agency rules the yes counts only when given in the session that builds them: the
 
 | Ask | Question | Recommendation | Rides on it |
 |---|---|---|---|
-| **A1** | Should a push to production and a production database change always stop and ask you, whatever a session has been told? | Yes. **Answered yes 2026-11-22 (intent; confirm in the 1B session)** | Stage 1B item 7 |
+| **A1** | Should a push to production and a production database change always stop and ask you, whatever a session has been told? | Yes. **RULED yes 2026-12-01, confirmed in the 1B session ("Yes, build it (Recommended)")**; own commit | Stage 1B item 7 |
 | **A2** | May the test sign-ins and a dev-database key be stored with GitHub so a cloud runner can check staging? Nothing from production goes there. | Yes. **RULED yes, 2026-11-22** | Stage 2 |
 | **A3** | Accept today's dark-mode findings once, as a list, so later releases show only what is new? | **RULED yes, 2026-11-15** (owner, in the Stage 1A session: "Yes (Recommended)"; the list is written from a complete whole-product dark run, after the count and top screens are shown) | Stage 1A item 9 |
 | **A4** | Confirm in the Supabase account whether point-in-time recovery is on for production. | **RULED off, 2026-11-16, re-confirmed 2026-11-22**: off ("daily is enough before a first customer"); the 2026-11-18 rehearsal found it off and restored from a daily backup. Stage 3's safety net leans on the daily backups (7 days kept). | Stage 3 |
-| **A5** | Also run the secret scan at every commit, not only at release? | Yes. **Answered yes 2026-11-22 (intent; confirm in the 1B session)** | Stage 1B item 8 |
+| **A5** | Also run the secret scan at every commit, not only at release? | Yes. **RULED yes 2026-12-01, confirmed in the 1B session ("Yes, build it (Recommended)")**; own commit | Stage 1B item 8 |
+| **A6** | The dependency audit found 5 critical and 22 high advisories (§5.2 "Measured"), 5 critical in `next` itself. Upgrade, or accept one by one? | **RULED 2026-12-01 (owner, in the 1B session: "A"): upgrade Next as its own project, soon.** Nothing is accepted, so the gate's audit step stays red until it lands. | Stage 1B item 3.7; a new project, not part of 1B |
 
 ## 8. Risks
 
