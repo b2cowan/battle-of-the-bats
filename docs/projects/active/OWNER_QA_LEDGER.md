@@ -29624,3 +29624,16 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** the email bodies (no inbox on dev; the probe saw them sent with their credit notes); a refund Stripe refuses or that fails later; a refund made in the club's own Stripe dashboard and a bank debit taken back after it cleared (both need dev pushed to staging so Stripe's events arrive); the slow-clearing words (not built); the layout check beyond the changed screens.
 <!-- /§610 -->
+
+## §611 · Tournament follow-up A2 · A cancelled round-robin game counts as done — **cancelling or deleting a division's last round-robin game puts its playoff teams in from the standings, the game window says so under Cancel game / Delete game before the press, the rain delay says so under its rows, and a round robin with no played game fills nothing**
+<!-- §611 -->
+**Walk published 2026-12-01.** [Interactive walk](https://claude.ai/artifact/FJnfQ8PxmqWhjq81EobSG7) (40 boxes, walks A–F, no owner calls) · [repository HTML](TOURNAMENT_A2_CANCELLED_POOL_GAME_WALK.html). Built and committed `07530fcb7` (2026-12-01); plan `TOURNAMENT_FOLLOW_UPS_PLAN.md` "A2 · as built"; drawing https://claude.ai/artifact/MvFJsYLMguGxAZEBNY55Yp (option C and Asks 1–5 ruled as recommended 2026-12-01).
+
+**Where:** this computer, `http://localhost:3000` (dev data). **Sign in:** `uat-owner@uat-test-org.local` (presses everything) and `uat-admin@uat-test-org.local` in a private window (reads the bell; the person who presses is left out of their own alert), both `UATPassword2026!`, UAT Test Org (Tournament Plus).
+
+**Data:** `node --env-file=.env.local scripts/seed-a2-walk.mjs` (dev only, re-runnable: "A2 Walk Classic", today and tomorrow; U11 and U13 published, U9 and U8 not; each with five final games today and its last round-robin game tomorrow at 9:00 a.m., semifinals on Seed 1–4; U13's only tie-breaker is the coin toss; U8's games all cancelled). Its days move with the run, so it is run again on the day of the walk if that is not Dec 1. `--teardown` removes it.
+
+**Checked before writing:** a probe ran the product's own rules over the seeded data (the line each division shows, the seeds after the cancel and after an 8–1 score); a helper traced all 40 steps through the code with every earlier step applied (three labels corrected: the › arrows, the View pill's count, the Forfeit button); the unit suites, the type check and `/review`. Production count 2026-12-01: 0 unfinished tournaments stuck this way.
+
+**Left out:** followers' phone alerts and email (no phone or inbox on dev); regenerating a published round robin and a schedule import (the same fill, held by the tests and the review); the public Overview's forfeit fix (unit test); phone width; the rain delay's Undo.
+<!-- /§611 -->

@@ -10,11 +10,6 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 
 ## Queue
 
-- 2026-07-31 [Two axes — navigation across personas, desktop and phone](https://claude.ai/artifact/QaGKQnpGhuQxa8X2agqQQ3)
-- 2026-07-31 [Desktop Phase 2 — Account & Chat mockups](https://claude.ai/artifact/8R3xGY9MGpzXpCHM4szbXZ)
-- 2026-07-31 [Free coach Overview — coherence review](https://claude.ai/artifact/Jf4NqSxCAU1sCFxAoZn4gM)
-- 2026-07-31 [Navigation model — four personas, two devices, one journey](https://claude.ai/artifact/CocbUzGY2WRNkHBvrVaYjT)
-- 2026-07-31 [Coach Portal — Chunk C: Schedule Intelligence — Mockups](https://claude.ai/artifact/H1UdHhMWsVsKGeephq8TBg)
 - 2026-07-31 [The org page on a tier with no public site — three states, and a brand break](https://claude.ai/artifact/USknhXqRSe3jTQMBMsp1eE)
 - 2026-07-31 [One-App Navigation — Before / After](https://claude.ai/artifact/V4kfnfy3aCv7fEMGQHVmLA)
 - 2026-07-31 [More menu — scroll affordance](https://claude.ai/artifact/SX5WCfqQRtuM1qadnNeckJ)

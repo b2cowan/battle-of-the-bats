@@ -349,6 +349,7 @@ ends it).
   make the line promise an announcement that never goes; deleting a played pool game re-seeds unstarted playoff games
   (as a corrected score does); after a rain delay, "Playoffs are set" can reach followers before the held rain-out
   notices.
+- **Walk:** owner QA ledger §611, https://claude.ai/artifact/FJnfQ8PxmqWhjq81EobSG7 (40 boxes; data `scripts/seed-a2-walk.mjs`).
 - **Production count, 2026-12-01 (counts only):** 0 unfinished tournaments with a division stuck this way (every pool
   game settled, one cancelled, a standings slot still empty). Nothing fills on release.
 - [ ] A3 · The bracket editor's save is not all-or-nothing (Medium; `app/api/admin/games/route.ts:636-695`).

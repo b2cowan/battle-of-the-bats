@@ -277,7 +277,7 @@
       "files": ["TOURNAMENT_FOLLOW_UPS_PLAN.md","TOURNAMENT_CONTACT_STANDING_PLAN.md"], "ledger": ["Tournament follow-up"],
       "goals": ["quality"], "lane": "later", "order": 58, "phase": "Planning",
       "stage": "Now: the re-scored semifinal fix (A1) and the cancelled-pool-game fix (A2) are both built on dev (1 Dec) → Next: your browser check of both",
-      "next": "Browser-check on dev: A1 (re-score a semifinal whose Final is final, both answers); A2 (cancel a division's last pool game, and the rain delay's note). 0 stuck on production.",
+      "next": "Walk §611 (A2, 40 boxes) on dev; browser-check A1 (re-score a semifinal whose Final is final, both answers). 0 tournaments stuck on production.",
       "remains": "Wrong results (a half-saved bracket and smaller bracket edges); unpublished games still showing in two places; the suspended-contact fix (ruled, waits for your go); no top bar on club pages in the installed app; old sales pictures; a privacy policy sentence; polish. Of what is left, only the contact fact is confirmed; check the rest first.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": [] },
