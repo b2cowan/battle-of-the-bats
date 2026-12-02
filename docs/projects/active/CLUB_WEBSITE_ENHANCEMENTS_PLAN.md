@@ -353,6 +353,11 @@ prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where
 - [ ] **Stage 4 — News (idea 4).** Third tenant: the automatic posts and the admin's own. *(Club events, E1–E3: the
   home's "Coming up" rows, the News page opening with "Coming up", the News tab shown for a coming event alone; no
   Events tab.)*
+  *(Drawn 2026-12-01: [CLUB_WEBSITE_STAGE4_DRAWINGS.html](CLUB_WEBSITE_STAGE4_DRAWINGS.html),
+  https://claude.ai/artifact/L2aPxJHZhooWHgRHTeccj2 (tab 12, paste-back); `/legal` and `/strategy` heard first; `/ux`, `/db`,
+  `/legal`, `/marketing` and `/design` read the page and were applied before publish. 24 asks N1–N24 **ruled 2026-12-01,
+  all as recommended** (§7). Next: the build prompt. Two
+  passes as Stage 3 (Pass 1 nothing new in public). Milton's answers were not in when drawn.)*
 - [ ] **Stage 5 — Sponsors that prove themselves (idea 5; F5).** Club surfaces and the report. Sponsors on tournament
   pages stay with the Public tournament pages project; the two drawings are read side by side. *(Club events, E8: an
   event is a sponsor place, a line on its page, counted in the season report.)*
@@ -875,6 +880,34 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   - **L1** the upcoming Privacy Policy 2027-01-11 changes in place before it is served, as /legal worded it: the answer-keeping
     sentence gains the child-record exception (deleted with the last of those photos), and "record … a written request" is
     narrowed to "for a player on one of its teams or counted in one of its photos". Registry sha and notice key move together.
+- [x] **Stage 4 (News) — 24 asks N1–N24, RULED 2026-12-01: all as recommended** (owner: "Stage 4 asks: all as
+  recommended"; Milton's answers were not in). Drawn 2026-12-01. Page:
+  [CLUB_WEBSITE_STAGE4_DRAWINGS.html](CLUB_WEBSITE_STAGE4_DRAWINGS.html), https://claude.ai/artifact/L2aPxJHZhooWHgRHTeccj2
+  (tab 12; the page's wording is the current one). A on each:
+  - *What a visitor sees:* **N1** the home's News part holds three rows (the soonest coming event, then the newest posts)
+    · **N2** a post Open now already shows (tryouts open, an event with an open sign-up) is left out of the home's part,
+    still on the News page; Spots left stays · **N3** the News tab second, after Home · **N4** `/{club}/news` is always the
+    club's News page; a door straight onto a tournament's news only while today is inside its dates; "No news yet." when
+    empty, never "not found" (B forwards to its news while it plays; C keeps today's forward) · **N5** tournament news and
+    club news never mixed · **N23** the home shows posts from the last 60 days · **N24** no pictures on the home's or the
+    team page's News rows ("4 photos" in the caption).
+  - *What the site writes:* **N6** Tryouts open and Spots left post by themselves; rep wins wait in Ready to post for 14
+    days, with a "post every win by itself" switch (off) · **N7** wins from rep teams only (decided result, public schedule,
+    no scrimmage, no tournament copy) · **N8** Spots left appears at 5 or fewer spots left · **N9** automatic posts never
+    edited (taken down, or the kind turned off); a win takes one optional line of the club's own.
+  - *The club's posts:* **N10** words and photos can be changed after posting, no public "edited" mark · **N11** up to 6
+    photos · **N12** a post goes up with the photos that can show; a blank answer's photo joins later (a recorded No's
+    does not: the club adds it again) · **N13** a rostered player's name: refused with photos, asked once without · **N14**
+    one link to the club's own Instagram or Facebook post, "our own post" tick, photo optional (A12's last question: a
+    link alone is allowed), no call to Meta · **N15** post now or draft, no scheduling · **N16** News and Photos writes and
+    takes down; only owners and admins turn the automatic kinds on or off.
+  - *House league, teams, events:* **N17** house league photos stay out of posts (their own later stage) · **N18** a post
+    lists on a rep team's page when it is that team's win or holds its photos · **N19** a cancelled event reads
+    "Cancelled" in Coming up until its day.
+  - *Plans and policy:* **N20** News rides the public site (League Plus, Club, Club · Association), no key, no limits, a
+    post adds nothing to the 2,000 photos · **N21** ratify "FieldLogicHQ doesn't put ads or its own news on your site"
+    (narrowed by /legal from BD 2026-10-19's proposed line) · **N22** /legal's clarifying sentence rides the next version
+    made for another reason.
 
 ## Progress
 
@@ -2556,6 +2589,114 @@ the demos follow the product and are curated with `/demos`, never as a build ste
 - 2026-12-01 — **Walk §605 passed, 31 of 31** (owner paste-back, no notes; walks A–D). With it every §601 and §602 fix is
   walked. Steps A6, A7, B4 and B11 were rewritten the same day for the foot line (§7 A6, narrowed). The walk's "Left out"
   items stay unwalked.
+- 2026-12-01 — **Stage 4 (News) Part 0 and Part 1: the walk and the census** (`CLUB_WEBSITE_STAGE4_DRAWING_PROMPT.md`).
+  Nothing built. Six helper censuses and one capture run; every conclusion below that a decision turns on was re-opened by
+  the session (◦ = helper finding not re-opened). **Milton's three answers are still "(not in yet)"**; drawn anyway.
+  **Said out loud — the prompt is stale on Instagram:** it asks for the post "behind its Show this post tap" and Meta's
+  script for every visitor; §7 A12 was CHANGED 2026-11-24 to the middle path (the club's own shelf picture + a plain
+  "See this post on Instagram" link, nothing loaded from Meta). The plan wins; the drawing draws the middle path.
+  - **Captures** (true size, DPR 1, 390 and 1280; `.probe/club-website-stage4/`): home, `/kestrel-bay/news`, the
+    tournament's news page, U13 Ospreys' team page, the site editor, Photos › To look at, the photo window. **Not
+    capturable without changing data:** a team page with a photo (no placement on dev for Kestrel) and a running
+    tournament (Kestrel's only tournament ended 2026-11-27). Admin captures are viewport height (the admin scrolls inside).
+  - **`/news` (Owed 2), verified:** `lib/club-shortcut.ts:26-38` forwards (307 ◦, Next's default) to the club's tournament
+    whose `status = 'active'` (`lib/db.ts:1616-1619`, first by year, dates never read), else the club's "not found". Nothing
+    closes a tournament when its dates pass ◦, so **Kestrel's `/news` still lands on the Fall Classic, whose own header
+    says "Finished"** (capture `news-390.png`); the home's Tournaments card also says "Finished" (it reads dates). Bare
+    `/news` on OUR hosts forwards permanently to `/milton-bats/news` (`next.config.ts:122`, a pre-multi-tenancy leftover; §9).
+    Nothing else in the product links the club-level `/news` ◦ (fan push links the tournament's own `/news`).
+  - **Every place text is published today** ◦ (helper, file:line in its report): tournament news (`announcements`:
+    title, body, pinned, divisions, soft delete + restore, no picture, no draft, page `/{org}/{t}/news`, tab hides when
+    empty; screen opens on `post_announcements` but every write needs `create_tournaments` — a mismatch, §9); the notice
+    strip (`org_site_notices`, owner/admin, one at a time, no address); the closed-place strip (fixed words only); About,
+    tagline, contacts, documents, FAQ (`org_public_site_content`, owner/admin, `/{org}/about`); a house league season's
+    description; a tryout's description; a rep team's "About the team"; a club event's About (`club_events.about`, its own
+    page `/{org}/events/{slug}`; `/{org}/events` is "not found" until News lists events).
+  - **The home and tabs today:** Open now → the games part ("Today" / "Latest results", absent otherwise) → Teams, House
+    league, Tournaments, About (`lib/club-site-sections.ts:83-96`) → sponsors. **No News section or hook; no "Coming up";
+    events show only as Open now rows while a sign-up is open.** Tabs: Home, Teams, Tryouts, House league, Tournaments,
+    each shown only when it has content ◦ (`lib/org-section-availability.ts:144-186`); no News tab. Footer social links:
+    Instagram, Facebook, X, Website ◦.
+  - **Each automatic post's fact (item 3):** **a win** — rep (`rep_team_events.result`, final only when "End game" saves
+    a result; a score with no result is "final" on the home but not decided) and house league (`league_games` completed +
+    both scores); both corrected **in place with no history** ◦, so a win post is derived from the game at read time,
+    never stored as text. The one games read (`lib/club-games-read.ts`) only spans today and two days back, so a post
+    needs its own read on the same publish rules. **Scrimmages:** the public rep read does not filter them
+    (`lib/family-view.ts:381` maps every row; only the record at :229 skips them) — fine on a schedule, but a win post
+    must skip them. A tournament the club hosts: champions derived, `champions_crowned_at` stamped once ◦. **A win at an
+    outside tournament has no fact** (a coach-typed `external_tournament` event, outside the read) — a club-written post
+    only. **Tryouts open** — one switch, `rep_program_years.tryout_open`, no opened-at date ◦; Open now already shows it.
+    **Nearly full** — `league_divisions.capacity` (blank = no limit) against active + pending sign-ups, already public on
+    the season page ("N / capacity spots filled") ◦; no threshold exists anywhere. Dev counts: 4 rep games with a result
+    in 60 days (3 wins), 26 house league games final (20 decided), 41 of 54 divisions with a capacity, 4 divisions at ≥80%
+    and not full, 4 tryouts open.
+  - **Who may write (item 4):** the `news_photos` capability ("News and Photos") exists, on for owner and admin, grantable
+    per member, and today opens only the Photos tab (`lib/roles.ts:19-23`). The site editor itself is owner/admin only.
+  - **Stage 3 as shipped, verified:** places are `team_page | banner` only; the photo window's choices are "the team's
+    photo" and "Keep it for later", with the comment "Stage 4 adds News" (`ClubPhotoWindows.tsx:216-217`). A photo is filed
+    under a REP team or no team; `photo_effective_answer` reads roster places and same-season tryouts only
+    (`559:476-492`). **So a house league photo cannot exist on the shelf, and a house league answer holds nothing today**
+    (Owed 1 is narrower than the prompt says: not "record the answer first" but "house league photos don't exist").
+    Coaches see Awaiting / Kept / On the site / Held / Taken off / Passed on / Removed ◦ (no "Not used").
+  - **Leaks (item 6):** link previews use the photo-free share card; the guard test bars the photo route from OG, sitemap,
+    calendar, PDF, email and push ◦; every photo byte route checks on each request, `no-store`, `noindex` ◦. A post page
+    joins that guard.
+  - **Instagram (item 5, Meta's pages + live tokenless calls):** the no-key oEmbed exists (1,000/hour/endpoint), but Meta
+    says it is "only meant to be used for embedding" and bars other uses of its content; it no longer returns the author's
+    name; a deleted, private or embeds-off post all read as one "Media Not Found". **So: no Meta call at all** — the paste
+    is checked for an instagram.com or facebook.com post address only, and the club ticks "this is our own post".
+  - **`/legal`** (`docs/agents/legal/CLUB_WEBSITE_STAGE4_NEWS_REVIEW.md`): **no new policy version needed** (the 2026-12-01
+    versions are in force; none is pending, `lib/legal-documents.ts:95,106` verified). MUST: automatic posts are a fixed
+    pattern (team, event or opponent, score, date), never a name, number or one-player feat; a club post WITH a photo is
+    refused when its words match a roster player's name (best effort, said so); no player photo in any preview, feed,
+    email, push, calendar or cached copy; the Instagram link is a plain link; house league photos stay out; a win post
+    follows the live game and disappears if it stops being a win; "nearly full" states the true number, no urgency words.
+    SHOULD: link-alone allowed with the "own post" tick; automatic posts hide/off only, never edited; Unpublish in one
+    step; a post's photo stays while the post stands. Owner questions Q2–Q5 go on the asks tab.
+  - **`/strategy`:** News rides `module_public_site` (League Plus, Club, Club · Association), no key, no limit; a post
+    adds nothing to the 2,000 photos (S3). Name collision: the free Tournament card's "Public news posts" means
+    tournament news → `/marketing`. BD 2026-10-19's proposed "No ads, no vendor news, ever" waits for this stage → an ask.
+  - **For `/db` (item 7):** a post record (club, kind = club / win / tryouts / nearly-full / instagram, state, who and
+    when, the source fact's id for an automatic post, the pasted address), a post-photo join honouring
+    `photo_may_show`, a `news` place on `photo_placements` (or the join instead), and the "Coming up" read over
+    `club_events`. No edit history exists anywhere to reuse.
+- 2026-12-01 — **Stage 4 (News) Part 2 and Part 3: drawn, read by five reviewers, published** (owner: "go ahead and
+  draw"). Page: [CLUB_WEBSITE_STAGE4_DRAWINGS.html](CLUB_WEBSITE_STAGE4_DRAWINGS.html),
+  https://claude.ai/artifact/L2aPxJHZhooWHgRHTeccj2, 12 tabs, 24 asks (§7). Captures beside it in
+  `club-website-stage4/today/` (no capture showing a child is used: the dev photo window and shelf show one). Nothing built.
+  - **`/ux`** (15 findings, applied): the name check widened (N13); a taken-down post's address says so ("never not
+    found"); the tournament door opens its news directly (and N4 gained B: forward to its news while it plays); the
+    windows a flow needs were added (Posted with Copy its link, a post that is down with Put it back and Delete, an
+    automatic post's own window, Upload photos in the picker, "In 2 News posts" on the photo window); Post waits while a
+    pasted link is wrong; one verb (take down), "Automatic" for the site; a 60-day limit on the home (N23); Spots left by
+    count, not share (N8); one door per card (links on the post's page); a multi-team post lists on both teams.
+  - **`/legal`** (finished-drawing read, §"Finished-drawing read" of `CLUB_WEBSITE_STAGE4_NEWS_REVIEW.md`; five MUST-FIX
+    applied): the hint is honest about the check ("We check your roster for full names; we can't catch a nickname or a
+    first name alone"); the check reads headline, details and a win's line, on every save, counting held photos, first and
+    last name or first name and last initial, **rep and house league rosters**; the shipped parent's line
+    (`takeDownAsk`); Facebook links read "See this post on Facebook"; the tracking part of a pasted link is stripped; the
+    tick starts unticked; a coach-typed opponent or place matching a roster name skips the post. Owner questions became
+    N13 (warn without photos) and N21 (narrowed).
+  - **`/db`**: extend `photo_placements` with place `news` + `post_id` + position, so every existing take-down (the No
+    trigger, coach and staff take-offs, the clock, the sweep) covers post photos; **four traps for the build**:
+    `photo_place` (579:74-77) takes down every placement of a photo with no place filter (would kill its News places);
+    `photos_leave_their_places` (559:449-455) on a re-file; readers that keep one placement per photo
+    (`club-photos-coach.ts:117-118`, `club-photos-club.ts:366,382`); `photo_staff_take_off` (566:333) takes one placement
+    per request. `photoToServe` and `orgMayShowPhotos` learn `news`; a draft's photos never served; truth derived at read
+    time, with `first_seen_at` latched for tryouts/spots dates, a trigger on `rep_team_events` that takes a no-longer-win
+    post and its placements down, and a small per-club settings table (`win_auto_on_at`). After a recorded No a post
+    photo does not rejoin (566:11-14): the drawing says so.
+  - **`/marketing`** (17 word changes, applied; one misread corrected: the win's extra line is the club's own): "Latest
+    news", "Playing now", "No news yet.", "Skip this win", "Details", "3 spots left in U11", "Taken down automatically:
+    the score was changed to 4–7, so it's no longer a win", the permission row's sentence. Pricing-card collision → §10.
+  - **`/design`** (12 findings, applied): phone windows with ← and no Cancel (`KitDialog` form), Add photos as a second
+    level inside the window and Posted as a question window (no admin sheets), the 535 + 396 split at 1280, the post title
+    24px with no back link, the shipped row size and drawn chevron, the shipped section link, stand-ins dimmed and
+    labelled, the green live edge on the tournament door, no date tile (no shipped one), aligned admin tables, beige count
+    pills, readable tags in dark mode. Its call to drop pictures from the home's rows is asked as N24, drawn at A.
+  - Also fixed while drawing: Dec 6 and Dec 13, 2026 are Sundays (dates moved). **Cleanup offer:** the queue's first
+    five are all still linked from live notes (design decisions log, a memory note, the coach portal ledger); keep
+    recommended.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
@@ -2721,10 +2862,26 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
 - [ ] **A failed re-read empties the "Closed places" box (reopen several, 2026-11-27).** Low.
 - [ ] **The venue window's permit rows are dot-joined (found 2026-11-27).** Against the no-dots ruling, and visible
   again now the by-venue permit read works. Low.
+- [ ] **Bare `/news` (and `/schedule`, `/results`, `/rules`, `/teams`, `/register`, `/admin`) on OUR hosts forward
+  permanently to Milton Bats (found 2026-12-01, Stage 4 walk).** `next.config.ts:118-125`, pre-multi-tenancy leftovers:
+  fieldlogichq's own `/news` opens one real club's tournament news. Not this project's; route to `/plan`. Low, but a
+  browser that learned the 308 keeps it.
+- [ ] **Tournament news: the screen opens on `post_announcements`, every write needs `create_tournaments` (found
+  2026-12-01 ◦, `app/api/admin/communications/route.ts:116-117,146`).** A member granted only "post announcements" can
+  open the screen and save nothing. Not re-opened by the session; a build re-checks it. Low.
 
 ## 10. Words for /marketing
 
 > Customer-visible wording written during a build, settled in ONE `/marketing` pass per stage, before the walk.
+- [x] **Stage 4 (drawing, 2026-12-01), read by `/marketing` once and applied on the page** (the drawing's words are the
+  current ones; the build's own pass still runs before the walk). Settled on the drawing: "News", "All news", "Latest
+  news", "Show older news", "No news yet.", "Playing now: scores, schedule and news", "Ready to post", "On the site",
+  "Drafts and taken down", "Posts the site writes", "Write a post", "Post this win", "Skip this win", "Take it down",
+  "Put it back", "Details", "Add from Photos", "Upload photos", "In a News post", "Automatic"; the automatic sentences
+  (tab 7); the hint and refusals as `/legal` worded them. **Routed, not ours to change here:** the free Tournament card's
+  "Public news posts" (`components/PricingSection.tsx:67`, `PRICING_PAGE_COPY.md` ~778) reads as club News once News
+  ships; `/marketing` proposes "Tournament news posts on your public event site", and line 63's "live scores families can
+  follow" → "can check" (the follow rule). Lands before News ships, with `/strategy`.
 - [x] **Stage 1 (drawing, 2026-11-25), settled by `/marketing` in one pass plus a follow-up for the words the `/ux`
   review added.** Already settled by Stage 0: "Today", "Latest results", "Live now", "N more open now". Kept: "Later
   today" (not "Up next": the band holds the whole rest of the day), "N more live now" / "N more later today" / "N more

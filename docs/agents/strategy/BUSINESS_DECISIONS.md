@@ -8,6 +8,47 @@
 
 ---
 
+### 2026-12-01 — Club News rides the public site's plans with no new key and no limit on posts; the positioning line is ratified in a narrowed form: "FieldLogicHQ doesn't put ads or its own news on your site" (Decided; Club website Stage 4, asks N20 and N21)
+**Status:** **Decided** (owner, 2026-12-01, "Stage 4 asks: all as recommended": N20 and N21, each option A, within the 24 Stage 4
+rulings N1–N24). N21 ratifies the **Proposed** positioning line in "2026-10-19 — Marketing claims only what ships…" point 3, in
+the narrowed form below, and supersedes that Proposed line.
+**Decision:**
+1. **N20 · News rides the public site module** (`module_public_site`): **League Plus, Club and Club · Association.** **No new
+   feature key, no price, band or SKU.** **No limit on posts.** **A post adds nothing to the 2,000-photo allowance** (S3, "2026-11-27
+   — The club's photo shelf…"); a photo in a post counts against the shelf like any other photo. Consistent with S2 of that entry:
+   League Plus gets "News photos with Stage 4", and a team page's team photo stays Club and Club · Association only.
+2. **N21 · The positioning line is ratified in the narrowed form `/legal` gave:** "**FieldLogicHQ doesn't put ads or its own news
+   on your site.**" `/marketing` words it; **it ships with News, not before** ("Marketing claims only what ships", 2026-10-19).
+   Why narrowed: as first written ("No ads, no vendor news, ever, on your club's site") it collides with the club's own sponsor
+   logos and the "Built on FieldLogicHQ" credit on its site, and "ever" is a promise the Terms do not make.
+**Rationale:** News is the club site's own content like its pages and photos, so it rides the gate the site already has; a new
+key or a post limit would price a feature before any club has used it, and a post limit adds a number to explain with no cost
+behind it (storage is the photo allowance's job, and posts are text). The narrowed line keeps the one thing a club can verify
+(we put nothing of ours on its site) and drops what its own sponsors and our credit would contradict. Source:
+`CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` §7 "Stage 4 (News) — 24 asks N1–N24, RULED 2026-12-01"; drawing
+https://claude.ai/artifact/L2aPxJHZhooWHgRHTeccj2; `/legal` review `docs/agents/legal/CLUB_WEBSITE_STAGE4_NEWS_REVIEW.md`.
+**Affects:** gates (built with the Stage 4 build, not now: News checks the public site's entitlement; no key); positioning (the
+ratified line, held until News ships); `PLAN_PRICING_FACTS.md` (an inclusion line, added the same day); help articles when News
+ships. `lib/plan-config.ts` does **not** change: `module_public_site` already sits on `league`, `club` and `club_large`
+(verified 2026-12-01).
+**Handoff:**
+```
+HANDOFF → /marketing
+- Nothing to claim now (nothing ships). WITH the News release: word the ratified line, "FieldLogicHQ doesn't put ads or its own
+  news on your site", and say News is part of the club site on League Plus and both Club plans; never present it as a reason
+  to move from League Plus to Club.
+- BEFORE News ships, resolve the name collision: the free Tournament card's "Public news posts" (components/PricingSection.tsx:67,
+  and docs/agents/brand/PRICING_PAGE_COPY.md ~778) is the tournament's own announcements, not club News; reword one so a
+  buyer does not read the free card as carrying club News.
+HANDOFF → /billing
+- Nothing (no gate, key or price). In the Stage 4 build: News checks module_public_site; reconcile against
+  PLAN_PRICING_FACTS.md before the gate is written.
+HANDOFF → /plan
+- The Stage 4 build prompt carries N20 and N21 as written here.
+```
+**Supersedes:** the **Proposed** positioning line in "2026-10-19 — Marketing claims only what ships…" point 3 (superseded by this
+entry's N21, narrowed). Relates to 2026-11-27 (S2, S3).
+
 ### 2026-11-30 — A card payment that lands after the 30-minute held spot has gone is refunded in full automatically, and FieldLogicHQ returns its own application fee on that refund; the club carries only Stripe's cost (Decided; Board Ready Stage 5 Part 4 Session 1, ask 13)
 **Status:** **Decided** (owner, 2026-11-30, "all as recommended": ask 13, within the Session 1 rulings; the pricing call ask 13
 routed here).
@@ -2162,11 +2203,11 @@ HANDOFF → `/marketing` — none.
 ---
 
 ### 2026-10-19 — Marketing claims only what ships: Club's "invoicing" and "payment reconciliation" come off until built; "no ads on your site" is a Proposed line
-**Status:** **Decided** — the truth rule and the routing (owner, 2026-10-19, Club Tier Stage 4 Ask 11 "route as listed", which made the accounting wording a /strategy call). **Proposed** — the positioning line in point 3.
+**Status:** **Decided** — the truth rule and the routing (owner, 2026-10-19, Club Tier Stage 4 Ask 11 "route as listed", which made the accounting wording a /strategy call). **Proposed** — the positioning line in point 3 (**superseded 2026-12-01** by "Club News rides the public site's plans…", N21, narrowed).
 **Decision:**
 1. **"Invoicing" / "team invoicing" and "payment reconciliation" do not appear in Club copy until each exists.** Checked 2026-10-19: false today. The club can allocate a cost to teams and send reminders (Allocations), approve coaches' payment requests and keep the ledger, budget and budget-vs-actual — but it sends no invoice and reconciles nothing. Reconciliation becomes claimable when bank reconciliation (inside the release, not yet planned) ships; invoicing only if team billing is built (facilitated payments could carry it) or the product's allocations are described as what they are.
 2. **"Field bookings"** on the homepage stays (true since permits shipped 2026-10-13). The For clubs page leaves "Coming soon" at Stage 8.
-3. **Proposed positioning line:** "No ads, no vendor news, ever, on your club's site" — true of our public pages today; worth saying only once Stage 4 makes the site worth choosing. Ten-site evidence: TeamLinkt runs ads on its clubs' sites, Spordle shows its own news and a 116-partner consent wall.
+3. **Proposed positioning line** (⟶ **superseded 2026-12-01**, see the top entry "Club News rides the public site's plans…", N21): "No ads, no vendor news, ever, on your club's site" — true of our public pages today; worth saying only once Stage 4 makes the site worth choosing. Ten-site evidence: TeamLinkt runs ads on its clubs' sites, Spordle shows its own news and a 116-partner consent wall.
 **Rationale:** the Club Tier plan's own audit (2026-09-25) lists "No invoicing, no reconciliation" and the claims are still live on the pricing section, plan articles and homepage while Club is not yet on sale; a buyer who reads them and finds neither is lost at the first demo.
 **Affects:** customer copy (pricing section Club card and comparison line, Club plan article, homepage Club tier line). No price, plan or gate change.
 **Handoff:**

@@ -1,0 +1,1066 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Club News, Stage 4</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;650;700&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<style>
+
+
+/* Layout: sticky numbered tabs, one decision per tab; true-size product frames on a neutral desk, today's capture beside the drawing. */
+:root{
+  --pg:#eef0f2; --pg-card:#fff; --pg-ink:#1a1e24; --pg-soft:#566070; --pg-line:#d6dbe2; --pg-acc:#2f5bd3; --desk:#d9dde3; --pg-rec:#e7edfb; --pg-warn:#9a3412;
+  /* product frames keep the product's own light colours in both page themes */
+  --card:#fff; --paper:#F8F4ED; --ink:#241E15; --sec:#4A4235; --ter:#615A54; --olive:#57651E; --olive-soft:#E6EBCF;
+  --line:rgba(70,55,30,.12); --line2:rgba(70,55,30,.20); --warn:#835006; --bad:#9B2C1F; --lime:#D9F99D; --onlime:#0f1123;
+  --cg:#F6F5F2; --cc:#fff; --ct:#1F1B16; --cd:#6F675B; --cl:#E4E0D8; --club:#1F5E6B; --gold:#C9A227; --onclub:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;color-scheme:dark}}
+:root[data-theme="dark"]{--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--pg);color:var(--pg-ink);font:14px/1.55 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pg);z-index:10}
+.wrap{max-width:2040px;margin:0 auto;padding-block:0 48px}
+header{padding-block:18px 8px}
+h1{font-size:20px;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--pg-soft);max-width:80ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--pg);z-index:9;padding-block:8px;border-bottom:1px solid var(--pg-line)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:600 13px Inter,sans-serif;padding:7px 11px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--pg-acc);border-color:var(--pg-acc);color:var(--pg-card)}
+.viewrow{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:8px;font-size:12px;color:var(--pg-soft)}
+.track{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--pg-line);border-radius:18px;background:var(--pg-card)}
+.track button{border:0;background:none;color:var(--pg-soft);font:600 12px Inter,sans-serif;padding:5px 11px;border-radius:999px;cursor:pointer}
+.track button[aria-pressed="true"]{background:var(--pg-rec);color:var(--pg-ink)}
+section{padding-top:16px}
+h2{font-size:17px;margin:0 0 6px;text-wrap:balance}
+h3.sub{font-size:14px;margin:22px 0 8px;text-wrap:balance}
+.say{max-width:80ch;margin:0 0 12px}
+.say.soft{color:var(--pg-soft)}
+.pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:18px}
+.spec{min-width:0;max-width:100%}
+.cap{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--pg-soft);margin:0 0 6px}
+.cap .tag{font:700 10px 'IBM Plex Mono',monospace;border-radius:4px;padding:1px 5px;margin-left:6px;border:1px solid currentColor;cursor:pointer;background:none;color:inherit;text-transform:uppercase;letter-spacing:.05em}
+.cap .tag.new{color:#1f7a3a}.cap .tag.chg{color:#9a5b00}.cap .tag.same{color:var(--pg-soft)}.cap .tag.code{color:#6b3fb5}
+.desk{background:var(--desk);border-radius:10px;padding:12px;overflow-x:auto;max-width:100%}
+.shot{display:block;max-width:none;border-radius:6px}
+.shotbox{max-height:820px;overflow:auto;border-radius:6px;background:#fff}
+.note{max-width:80ch;background:var(--pg-card);border:1px solid var(--pg-line);border-left:3px solid var(--pg-acc);border-radius:0 8px 8px 0;padding:10px 14px;margin:0 0 14px}
+.note.warn{border-left-color:var(--pg-warn)}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+table.facts{border-collapse:collapse;max-width:1100px;width:100%;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:8px;overflow:hidden;font-size:13px}
+table.facts th,table.facts td{text-align:left;vertical-align:top;padding:7px 10px;border-top:1px solid var(--pg-line)}
+table.facts th{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--pg-soft);border-top:0}
+.tblwrap{overflow-x:auto;max-width:100%;margin-bottom:14px}
+code{font:500 12px 'IBM Plex Mono',monospace}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--pg-acc);outline-offset:1px}
+
+/* ── product: phones ── */
+.phone{width:402px;height:844px;border-radius:24px;border:6px solid #20242b;overflow:hidden;background:var(--cg);display:flex;flex-direction:column;position:relative}
+.phone.short{height:auto;max-height:844px}
+.phone .scr{flex:1;overflow-y:auto}
+
+/* ── product: the public club site (Kestrel Bay, teal and gold, Classic type) ── */
+.pub{width:1280px;background:var(--cg);color:var(--ct);font:15px/1.45 Inter,sans-serif}
+.phone .pub{width:100%}
+.ph-head{background:var(--club);color:var(--onclub);border-bottom:3px solid var(--gold);display:flex;align-items:center;gap:28px;padding:14px 32px}
+.ph-head .lg{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;flex:0 0 auto}
+.ph-head .lg i{width:14px;height:14px;border:2px solid #fff;transform:rotate(45deg);display:block}
+.ph-head b{display:block;font:700 22px/1.1 'Barlow Condensed',sans-serif}
+.ph-head small{display:block;font-size:11.5px;font-weight:600;opacity:.95}
+.ph-head nav{display:flex;gap:22px;font-weight:600}
+.ph-head nav span.on{border-bottom:2px solid var(--onclub);padding-bottom:4px}
+.ph-head .si{margin-left:auto;font-weight:650}
+.phone .ph-head{padding:12px 16px;gap:10px}
+.phone .ph-head nav{display:none}
+.phone .ph-head b{font-size:19px}
+.ptabs{display:none}
+.phone .ptabs{display:flex;gap:18px;background:var(--cc);border-bottom:1px solid var(--cl);padding:0 16px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden}
+.phone .ptabs span{padding:12px 0 10px}
+.phone .ptabs span.on{border-bottom:3px solid var(--club)}
+.pbody{max-width:1120px;margin:0 auto;padding:20px 32px 28px}
+.phone .pbody{padding:16px}
+.pcard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.ph2{font:700 16px Inter,sans-serif;margin:18px 0 10px}
+.tname{display:flex;align-items:center;gap:10px;font:700 26px/1.15 'Barlow Condensed',sans-serif;margin:6px 0 2px}
+.tname i{width:10px;height:10px;border-radius:50%;background:var(--club)}
+.tsub{color:var(--cd);font-size:14px;margin:0 0 6px}
+.prow{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:12px 16px;border-top:1px solid var(--cl);font-size:14px}
+.prow:first-child{border-top:0}
+.prow small{display:block;color:var(--cd);font-size:12.5px}
+.foot{background:var(--club);color:#fff;padding:20px 32px 16px;border-top:3px solid var(--gold);font-size:13px}
+.phone .foot{padding:18px 16px}
+.foot b{font:700 19px 'Barlow Condensed',sans-serif;display:block}
+.foot .mail{font-weight:650;text-decoration:underline;font-size:15px}
+.foot hr{border:0;border-top:1px solid rgba(255,255,255,.35);margin:14px 0 10px}
+.tphoto{position:relative;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.tphoto .cred{font-size:12.5px;color:var(--cd);margin:4px 0 0}
+.ask-link{color:var(--club);text-decoration:underline;font-weight:600}
+
+/* photos are drawn, never real: a scene of a diamond and people as shapes */
+.pic{display:block;width:100%;height:auto;background:#8fb2c9}
+
+/* ── product: the club admin (light, paper ground) ── */
+.adm{display:grid;grid-template-columns:240px 1fr;width:1280px;background:var(--paper);color:var(--sec);font:14px/1.5 Inter,sans-serif;min-height:640px}
+.side{background:var(--card);border-right:1px solid var(--line);padding:14px 0;font-size:14.5px}
+.side .brand{display:flex;gap:8px;align-items:center;padding:0 18px 12px;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink);font-size:13.5px;line-height:1.2}
+.side .brand i{width:26px;height:26px;border-radius:50%;background:var(--club);flex:0 0 auto}
+.side .grp{font:700 11.5px 'Barlow Condensed',sans-serif;letter-spacing:.09em;color:var(--ter);padding:16px 20px 6px;text-transform:uppercase}
+.side .it{display:flex;justify-content:space-between;align-items:center;padding:7px 20px;color:var(--sec)}
+.side .it.on{background:var(--olive-soft);color:var(--olive);font-weight:650}
+.side .ct{font:650 11px Inter,sans-serif;background:var(--olive-soft);color:var(--olive);border-radius:999px;padding:1px 8px}
+.main{min-width:0}
+.top{display:flex;align-items:center;gap:10px;padding:12px 32px;border-bottom:1px solid var(--line);background:var(--card);font:700 17px Inter,sans-serif;color:var(--ink)}
+.ab{padding:20px 32px 28px;max-width:1000px}
+.lede{color:var(--ter);margin:0 0 14px;max-width:70ch}
+.btn{font:650 14px/1.25 Inter,sans-serif;padding:.45rem .9rem;border-radius:6px;min-height:36px;border:1px solid var(--line2);background:var(--card);color:var(--sec);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.lime{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.btn.quiet{border-color:transparent;background:none;color:var(--olive);padding-inline:.4rem}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.phone .btn{min-height:44px}
+.box{border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:14px;overflow:hidden}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.bh b{font:700 16px Inter,sans-serif;color:var(--ink)}
+.bh small{display:block;color:var(--ter);font-size:13px;font-weight:400}
+.band{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--paper);padding:7px 14px;border-top:1px solid var(--line);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec)}
+.band span:last-child{font:500 12.5px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--ter)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px}
+.th{width:96px;position:relative}
+.th svg{display:block;width:96px;height:72px;border-radius:5px}
+.th small{display:block;font-size:11.5px;color:var(--ter);line-height:1.3;margin-top:2px}
+.th .sel{position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:3px;background:rgba(255,255,255,.9);border:1.5px solid rgba(36,30,21,.55)}
+.th .sel.on{background:var(--lime);border-color:var(--onlime)}
+.state{display:flex;gap:8px;align-items:flex-start;padding:8px 14px;border-top:1px solid var(--line);font-size:13.5px}
+.state b{color:var(--ink);font-weight:650}
+.pill{display:inline-block;font:650 11.5px Inter,sans-serif;border-radius:999px;padding:1px 9px;border:1px solid var(--line2);color:var(--sec);background:var(--card);white-space:nowrap}
+.pill.ok{color:#2f6b1f;border-color:rgba(47,107,31,.35);background:rgba(47,107,31,.07)}
+.pill.hold{color:var(--warn);border-color:rgba(131,80,6,.35);background:rgba(131,80,6,.07)}
+.pill.off{color:var(--ter)}
+.callout{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;background:var(--card);padding:10px 14px;margin:0 0 12px;color:var(--ink)}
+.callout.ok{border-left-color:var(--olive)}
+.callout small{display:block;color:var(--ter)}
+
+/* ── product: the coaches portal (warm, grid paper) ── */
+.cp{background:var(--paper);background-image:linear-gradient(rgba(70,55,30,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(70,55,30,.05) 1px,transparent 1px);background-size:24px 24px;color:var(--sec);font:14px/1.45 Inter,sans-serif;min-height:100%}
+.cph{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
+.cph b{font:700 17px Inter,sans-serif;color:var(--ink);display:block}
+.cph small{font:500 11.5px 'IBM Plex Mono',monospace;color:var(--ter)}
+.cpb{padding:14px 16px}
+.kcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.klabel{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ter);margin:16px 0 6px}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line);color:var(--ink)}
+.krow:first-child{border-top:0}
+.krow small{display:block;color:var(--ter);font-size:12.5px}
+.chev{color:var(--ter);font-weight:700}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--paper);font:600 11px Inter,sans-serif;text-align:center;padding:8px 0 14px;color:var(--sec)}
+.tabbar span.on{color:var(--olive)}
+
+/* sheets and windows */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);max-height:92%;display:flex;flex-direction:column}
+.scrim{position:absolute;inset:0;background:rgba(20,16,10,.38)}
+.sh-h{padding:10px 16px 6px;text-align:center}
+.sh-h i{display:block;width:36px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 10px}
+.sh-h b{font:700 17px Inter,sans-serif;color:var(--ink)}
+.sh-b{padding:6px 16px 10px;overflow-y:auto}
+.sh-f{display:flex;gap:8px;padding:10px 16px 18px;border-top:1px solid var(--line)}
+.sh-f .btn{flex:1;justify-content:center}
+.win{width:560px;max-width:100%;background:var(--card);color:var(--sec);border:1px solid #CDD1BC;border-radius:12px;font:14px/1.5 Inter,sans-serif}
+.wh{padding:1.1rem 24px .4rem;font:700 17px/1.25 Inter,sans-serif;color:var(--ink)}
+.wb{padding:.5rem 24px 1rem}
+.wb p{margin:0 0 .65rem}
+.wf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding:.85rem 24px;border-top:1px solid var(--line)}
+.fl{font:650 13.5px Inter,sans-serif;color:var(--ink);margin:12px 0 6px;display:block}
+.hint{font-size:12.5px;color:var(--ter);margin:4px 0 0}
+.ticks{border:1px solid var(--line);border-radius:8px;margin:0 0 .75rem;background:var(--card)}
+.ticks label{display:flex;gap:.65rem;align-items:flex-start;min-height:44px;padding:.6rem .75rem;border-top:1px solid var(--line);cursor:pointer;color:var(--ink)}
+.ticks label:first-child{border-top:0}
+.ticks small{display:block;color:var(--ter);font-size:12.5px}
+input[type=checkbox]{appearance:none;width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;position:relative;cursor:pointer;border:1.5px solid rgba(36,30,21,.5);border-radius:3px;background:rgba(36,30,21,.05)}
+input[type=checkbox]:checked{background:var(--lime);border-color:var(--onlime)}
+input[type=checkbox]:checked::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--onlime);border-width:0 2px 2px 0;transform:rotate(45deg)}
+input[type=radio]{appearance:none;width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;border:1.5px solid rgba(36,30,21,.5);border-radius:50%;background:#fff;cursor:pointer;position:relative}
+input[type=radio]:checked{border-color:var(--olive)}
+input[type=radio]:checked::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--olive)}
+.sel-in{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line2);border-radius:6px;padding:8px 10px;background:#fff;color:var(--ink);min-height:40px}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chipset span{border:1px solid var(--line2);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--sec);background:#fff}
+.chipset span.on{background:var(--olive-soft);border-color:var(--olive);color:var(--olive);font-weight:650}
+
+/* ── public forms (house league sign-up, tryout form) ── */
+.fcard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+.fhead{font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--cd);margin:0 0 10px}
+.fq{font-weight:650;color:var(--ct);margin:0 0 4px}
+.fhelp{font-size:13.5px;color:var(--cd);margin:0 0 10px}
+.radios{display:flex;flex-direction:column;gap:2px;margin:0 0 6px}
+.radios label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 2px;cursor:pointer;color:var(--ct)}
+.radios input[type=radio]:checked{border-color:var(--club)}
+.radios input[type=radio]:checked::after{background:var(--club)}
+.vers{font-size:12px;color:var(--cd)}
+.ghost{opacity:.45}
+.fsub{display:block;width:100%;text-align:center;background:var(--club);color:#fff;font:650 16px Inter,sans-serif;border-radius:8px;padding:12px;margin-top:4px}
+
+
+/* shipped-control stand-ins added after /design: RepChip, page tabs, a product view switch, door rows, switches */
+.chip{display:inline-block;font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;border:1px solid var(--line2);color:var(--sec);background:var(--card);white-space:nowrap}
+.chip.ok{color:#2f6b1f;border-color:rgba(47,107,31,.35);background:rgba(47,107,31,.07)}
+.chip.hold{color:var(--warn);border-color:rgba(131,80,6,.35);background:rgba(131,80,6,.07)}
+.ptabsA{display:flex;gap:24px;border-bottom:1px solid var(--line);background:var(--card);padding:0 32px;font-weight:600}
+.ptabsA span{padding:10px 0 9px}.ptabsA span.on{color:var(--olive);border-bottom:2px solid var(--olive)}
+.vtrack{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line2);border-radius:18px;background:#fff;margin-bottom:14px}
+.vtrack span{font:600 13px Inter,sans-serif;padding:5px 12px;border-radius:999px;color:var(--sec)}
+.vtrack span.on{background:var(--olive-soft);color:var(--olive)}
+.door{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);color:var(--ink)}
+.door .dt{flex:1;min-width:0}.door .dt small{display:block;color:var(--ter);font-size:12.5px}
+.door .chev{margin-left:4px}
+.minis{display:flex;gap:4px}.minis svg{width:48px;height:30px;border-radius:3px;display:block}
+.sw{width:34px;height:20px;border-radius:10px;background:var(--olive);position:relative;flex:0 0 auto}.sw::after{content:'';position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.sw.off{background:rgba(36,30,21,.25)}.sw.off::after{left:3px;right:auto}
+.ic{display:inline-grid;place-items:center;width:22px;color:var(--olive);font-weight:700;flex:0 0 auto}
+.btn.dangerfill{background:#9B2C1F;border-color:#9B2C1F;color:#fff}
+.atable{width:100%;border-collapse:collapse;font-size:14px}
+.atable th{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);text-align:left;padding:8px 14px;border-bottom:1px solid var(--line)}
+.atable td{padding:9px 14px;border-top:1px solid var(--line);color:var(--ink);vertical-align:top}
+.atable td small{display:block;color:var(--ter);font-size:12.5px}
+.atable tr.bandrow td{background:var(--paper);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);padding:6px 14px}
+.thx{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:start end;padding:4px}.thx i{width:22px;height:22px;border-radius:50%;background:rgba(20,16,10,.7);color:#fff;font:700 13px/22px Inter,sans-serif;text-align:center;font-style:normal}
+
+/* markers and the decision page */
+.mk{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;border:0;background:#2f5bd3;color:#fff;font:700 11px Inter,sans-serif;cursor:pointer;margin-left:6px;vertical-align:middle;padding:0 5px;text-transform:none;letter-spacing:0}
+body.differs .same{opacity:.22}
+dialog{border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);border-radius:12px;max-width:min(520px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h3{margin:0 0 6px;font-size:15px}
+dialog p{margin:0 0 8px}
+dialog button{font:600 13px Inter,sans-serif;padding:6px 14px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg);color:var(--pg-ink);cursor:pointer}
+.ask{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;margin-bottom:10px;max-width:900px;scroll-margin-top:120px}
+.ask h3{margin:0 0 4px;font-size:14px}
+.ask .why{margin:0 0 8px;color:var(--pg-soft);font-size:13px}
+.ask ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.ask li{padding:5px 8px;border-radius:6px}
+.ask li.rec{background:var(--pg-rec)}
+.ask.flash{outline:3px solid var(--pg-acc)}
+.ruled{max-width:900px;border:1px dashed var(--pg-line);border-radius:10px;padding:10px 14px;margin-bottom:14px;color:var(--pg-soft)}
+.ruled b{color:var(--pg-ink)}
+.paste{max-width:900px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:10px 14px;margin:10px 0 18px}
+.paste code{flex:1 1 300px;min-width:0;overflow-wrap:anywhere;font-size:12.5px}
+ol.steps{max-width:80ch;padding-left:20px;margin:0 0 14px}
+ol.steps li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+
+/* ── Stage 4 additions: the home's News part, the News page, a post, the composer ── */
+.phone.tall{height:auto}
+.phone.tall .scr{overflow:visible}
+.fold{position:absolute;left:0;right:0;top:832px;border-top:2px dashed #b42318;z-index:3;pointer-events:none}
+.fold span{position:absolute;right:6px;top:-19px;font:700 10px 'IBM Plex Mono',monospace;color:#b42318;background:#fff;padding:0 4px;border-radius:3px}
+.ocard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;overflow:hidden;margin-bottom:6px}
+.ocard.edge{border-left:3px solid var(--club)}
+.orow{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--cl);color:var(--ct)}
+.orow:first-child{border-top:0}
+.orow .ot{flex:1;min-width:0}
+.orow .ot b{display:block;font-weight:650;font-size:15.5px;line-height:1.3}
+.orow .ot small{display:block;color:var(--cd);font-size:12.5px;margin-top:2px}
+.orow .ch{color:var(--cd);font-weight:700;flex:0 0 auto}
+.orow svg.nth{width:88px;height:66px;border-radius:6px;flex:0 0 auto;display:block}
+.secrow{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 10px}
+.secrow .ph2{margin:0}
+.more{color:var(--club);font-weight:650;font-size:14px;text-decoration:underline}
+.cu{display:grid;place-items:center;width:46px;flex:0 0 auto;border:1px solid var(--cl);border-radius:6px;padding:3px 0;line-height:1.1;text-align:center}
+.cu small{font:700 10.5px Inter,sans-serif;letter-spacing:.06em;color:var(--club);text-transform:uppercase}
+.cu b{font:700 19px 'Barlow Condensed',sans-serif;color:var(--ct)}
+.grow{display:grid;grid-template-columns:70px 1fr auto;gap:10px;padding:10px 16px;border-top:1px solid var(--cl);font-size:14px;align-items:center;color:var(--ct)}
+.grow:first-child{border-top:0}
+.grow small{display:block;color:var(--cd);font-size:12.5px}
+.grow .sc{font:700 15px Inter,sans-serif;text-align:right}
+.grow .lv{display:block;font:700 11px Inter,sans-serif;color:#b42318;text-align:right}
+.homecols{display:grid;grid-template-columns:535px 396px;gap:28px;padding:24px 64px 32px;align-items:start}
+.homecols .ph2:first-child,.homecols .secrow:first-child{margin-top:0}
+.chipc{display:inline-block;font:650 12px Inter,sans-serif;border-radius:999px;padding:2px 10px;border:1px solid var(--cl);background:#f3f1ec;color:var(--ct);white-space:nowrap}
+.chipc.green{background:#e3f0dc;border-color:#cfe3c4;color:#2f6b1f}
+.chipc.warnc{background:#f7ecd9;border-color:#ead6b3;color:#7a4b06}
+.door-t{display:flex;align-items:center;gap:12px;background:var(--cc);border:1px solid var(--cl);border-left:3px solid var(--gold);border-radius:8px;padding:12px 16px;margin-bottom:16px;color:var(--ct)}
+.door-t .ot{flex:1;min-width:0}.door-t b{display:block;font-weight:650}.door-t small{color:var(--cd);font-size:12.5px}
+.post{max-width:640px}
+.post .pdate{color:var(--cd);font-size:13px;margin:0 0 2px}
+.post h1{font:700 28px/1.12 'Barlow Condensed',sans-serif;margin:0 0 12px;color:var(--ct)}
+.phone .post h1{font-size:26px}
+.post p{margin:0 0 12px}
+.postpic{display:block;width:100%;height:auto;border-radius:8px;margin:0 0 10px}
+.back{color:var(--club);font-weight:650;font-size:14px;display:inline-block;margin:0 0 10px}
+.parentline{font-size:12.5px;color:var(--cd);border-top:1px solid var(--cl);padding-top:10px;margin-top:6px}
+.filed{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--cd);margin:8px 0 12px}
+.extlink{color:var(--club);font-weight:650;text-decoration:underline}
+.postcard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.postcard .pdate{color:var(--cd);font-size:12.5px;margin:0 0 2px}
+.postcard h3{font:700 20px/1.15 'Barlow Condensed',sans-serif;margin:0 0 8px;color:var(--ct)}
+.postcard p{margin:0 0 8px;font-size:14.5px}
+.postcard .postpic{margin-bottom:8px}
+.postcard .cap2{font-size:12.5px;color:var(--cd);margin:0 0 8px}
+.newscols{display:grid;grid-template-columns:640px 380px;gap:32px;padding:24px 64px 32px;align-items:start}
+.inp{border:1px solid var(--line2);border-radius:6px;padding:9px 10px;background:#fff;color:var(--ink);min-height:42px;font-size:14.5px}
+.inp.ph{color:var(--ter)}
+.inp.ta{min-height:96px}
+.inp.bad{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.err{color:var(--bad);font-size:12.5px;margin:4px 0 0}
+.fixedtxt{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:9px 10px;color:var(--ink);font-weight:650}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.picks .th svg{width:96px;height:72px}
+.aph-top{display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;font:700 17px Inter,sans-serif;color:var(--ink)}
+.aph-top .hb{font-size:19px;color:var(--sec)}
+.aphtabs{display:flex;gap:20px;background:var(--card);border-bottom:1px solid var(--line);padding:0 16px;font-weight:600;font-size:14px;color:var(--sec)}
+.aphtabs span{padding:10px 0 9px}.aphtabs span.on{color:var(--olive);border-bottom:2px solid var(--olive)}
+.apb{padding:14px 16px;background:var(--paper);color:var(--sec);font:14px/1.5 Inter,sans-serif;min-height:100%}
+.fullwin{position:absolute;inset:0;background:var(--card);display:flex;flex-direction:column;z-index:4;font:14px/1.5 Inter,sans-serif;color:var(--sec)}
+.fw-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font:700 17px Inter,sans-serif;color:var(--ink)}
+.fw-h .x{margin-left:auto;font-weight:400;color:var(--ter)}
+.fw-b{flex:1;overflow:auto;padding:4px 16px 12px}
+.fw-f{display:flex;gap:8px;padding:10px 16px 18px;border-top:1px solid var(--line)}
+.fw-f .btn{flex:1;justify-content:center}
+.lockline{font-size:12.5px;color:var(--ter);margin:4px 0 0}
+.cnt{font-size:12px;color:var(--ter);text-align:right;margin:2px 0 0}
+.mini{width:100%;max-width:400px}
+.cut{border:1px dashed var(--pg-line);border-radius:10px;padding:10px;background:var(--desk)}
+.cutlbl{font:700 10.5px 'IBM Plex Mono',monospace;color:var(--pg-soft);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+.states{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px;max-width:1720px}
+.states .spec{width:100%}
+/* /design pass, 2026-12-01 */
+.ph-head .lg{border:0}
+.ph-head nav span.on{border-bottom:0;box-shadow:inset 0 -3px 0 0 var(--onclub);border-radius:2px}
+.orow{min-height:60px;padding:12px 16px}
+.orow .ot b{font:600 1rem/1.3 Inter,sans-serif}
+.orow .ot small{font:400 .75rem/1.4 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.orow .ch,.door-t .ch{font-size:0;width:9px;height:9px;border:solid #6F675B;border-width:2px 2px 0 0;transform:rotate(45deg);margin:0 6px 0 4px;flex:0 0 auto}
+.more{display:inline-flex;align-items:center;min-height:44px;font:600 14px/1 Inter,sans-serif;color:var(--club);text-decoration:none}
+.secrow{min-height:44px;margin:24px 0 4px;align-items:center}
+.door-t{border-left-color:#2f7d4f}
+.door-t small{font-size:12px}
+.newscols{grid-template-columns:535px 396px;gap:28px;padding:28px 64px 32px}
+.post .pdate{font-size:14px}
+.post h1,.phone .post h1{font-size:24px}
+.filed{font-size:14px}
+.postcard .pdate,.postcard .cap2{font-size:12px}
+.extlink{display:inline-flex;align-items:center;min-height:44px}
+.standin{opacity:.5;outline:1px dashed #9aa3ad;outline-offset:3px;border-radius:6px}
+.fw-h .bk{font-weight:400;color:var(--sec);margin-right:2px}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.picks .th{width:auto;min-height:44px}
+.picks .th svg{width:100%;height:auto;aspect-ratio:4/3}
+.th small{font-size:12px}
+.qwin{position:absolute;left:16px;right:16px;top:30%;z-index:6;background:var(--card);border:1px solid #CDD1BC;border-radius:12px}
+.qwin .wb{padding:1rem 18px .4rem}.qwin .wf{padding:.75rem 18px}
+.ctpill{font:650 11px Inter,sans-serif;background:#F3ECDD;border:1px solid #D9C9A6;color:var(--sec);border-radius:999px;padding:1px 7px}
+.atable.fix{table-layout:fixed}
+:root{--tag-new:#1f7a3a;--tag-chg:#9a5b00;--tag-code:#6b3fb5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tag-new:#6ee7a0;--tag-chg:#fdba74;--tag-code:#c4b5fd}}
+:root[data-theme="dark"]{--tag-new:#6ee7a0;--tag-chg:#fdba74;--tag-code:#c4b5fd}
+.cap .tag.new{color:var(--tag-new)}.cap .tag.chg{color:var(--tag-chg)}.cap .tag.code{color:var(--tag-code)}
+.side .it::before{content:'';display:inline-block;width:14px;height:14px;border:1.5px solid currentColor;border-radius:3px;margin-right:10px;opacity:.55;vertical-align:-2px}
+.side .it{justify-content:flex-start}.side .it .ct{margin-left:auto}
+
+</style>
+
+<!-- Drawn stand-ins for photos. No real photo of anyone is used on this page. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="fig"><circle cx="0" cy="-30" r="7" fill="#e9c9a8"/><rect x="-9" y="-22" width="18" height="24" rx="6" fill="#1F5E6B"/><rect x="-8" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/><rect x="1" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/><path d="M-9 -32 q9 -9 18 0 v-2 h-18z" fill="#C9A227"/></g>
+    <g id="figb"><circle cx="0" cy="-30" r="7" fill="#c99b74"/><rect x="-9" y="-22" width="18" height="24" rx="6" fill="#7a2d2d"/><rect x="-8" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/><rect x="1" y="0" width="7" height="16" rx="3" fill="#ddd6c6"/></g>
+    <g id="adult"><circle cx="0" cy="-40" r="8" fill="#d8b08c"/><rect x="-11" y="-31" width="22" height="31" rx="7" fill="#3c4650"/><rect x="-9" y="0" width="8" height="22" rx="3" fill="#53606b"/><rect x="1" y="0" width="8" height="22" rx="3" fill="#53606b"/></g>
+    <symbol id="p-team" viewBox="0 0 320 200"><rect width="320" height="200" fill="#9cc3dc"/><rect y="118" width="320" height="82" fill="#5f9a48"/><path d="M60 200 L160 132 L260 200z" fill="#c79a63"/><rect x="0" y="108" width="320" height="12" fill="#3d6b33"/>
+      <use href="#fig" x="70" y="150"/><use href="#fig" x="98" y="146"/><use href="#fig" x="126" y="150"/><use href="#fig" x="154" y="146"/><use href="#fig" x="182" y="150"/><use href="#fig" x="210" y="146"/><use href="#fig" x="238" y="150"/>
+      <use href="#fig" x="84" y="178"/><use href="#fig" x="112" y="182"/><use href="#fig" x="140" y="178"/><use href="#fig" x="168" y="182"/><use href="#fig" x="196" y="178"/><use href="#fig" x="224" y="182"/>
+      <rect x="146" y="150" width="28" height="10" rx="3" fill="#C9A227"/></symbol>
+    <symbol id="p-win" viewBox="0 0 320 200"><rect width="320" height="200" fill="#a9cbe0"/><rect y="124" width="320" height="76" fill="#5f9a48"/><rect x="0" y="114" width="320" height="12" fill="#3d6b33"/>
+      <use href="#fig" x="110" y="168"/><use href="#fig" x="140" y="160"/><use href="#fig" x="170" y="166"/><use href="#fig" x="200" y="160"/><use href="#fig" x="230" y="168"/>
+      <path d="M160 112 h20 l-3 16 h-14z" fill="#C9A227"/><rect x="166" y="128" width="8" height="10" fill="#C9A227"/><use href="#adult" x="270" y="176"/></symbol>
+    <symbol id="p-action" viewBox="0 0 320 200"><rect width="320" height="200" fill="#b7d2e3"/><rect y="104" width="320" height="96" fill="#c79a63"/><rect x="0" y="96" width="320" height="10" fill="#3d6b33"/>
+      <use href="#fig" x="150" y="162"/><rect x="158" y="118" width="40" height="5" rx="2" fill="#7a5a2f" transform="rotate(-28 158 118)"/><use href="#figb" x="250" y="150" opacity=".9"/><use href="#figb" x="40" y="128" opacity=".7"/><circle cx="215" cy="92" r="4" fill="#fff"/></symbol>
+    <symbol id="p-bench" viewBox="0 0 320 200"><rect width="320" height="200" fill="#c4d6e2"/><rect y="120" width="320" height="80" fill="#6f8f5a"/><rect x="20" y="118" width="280" height="14" rx="3" fill="#8a6a3f"/>
+      <use href="#fig" x="60" y="140"/><use href="#fig" x="95" y="140"/><use href="#fig" x="130" y="140"/><use href="#fig" x="165" y="140"/><use href="#figb" x="250" y="160" opacity=".85"/></symbol>
+    <symbol id="p-field" viewBox="0 0 320 200"><rect width="320" height="200" fill="#9fc6de"/><circle cx="262" cy="42" r="16" fill="#f4e3a1"/><rect y="104" width="320" height="96" fill="#5f9a48"/><path d="M40 200 L160 120 L280 200z" fill="#c79a63"/><path d="M160 136 l12 10 -12 10 -12 -10z" fill="#fff"/><rect x="0" y="96" width="320" height="10" fill="#3d6b33"/><rect x="250" y="60" width="4" height="40" fill="#555"/><rect x="236" y="56" width="32" height="8" fill="#ddd"/></symbol>
+    <symbol id="p-crowd" viewBox="0 0 320 200"><rect width="320" height="200" fill="#a6c8dc"/><rect y="110" width="320" height="90" fill="#5f9a48"/><rect x="0" y="100" width="320" height="10" fill="#3d6b33"/>
+      <g opacity=".95"><circle cx="40" cy="176" r="12" fill="#5a4636"/><circle cx="80" cy="182" r="13" fill="#2f2a26"/><circle cx="122" cy="178" r="12" fill="#6b5442"/><circle cx="168" cy="184" r="13" fill="#3c312a"/><circle cx="214" cy="178" r="12" fill="#58463a"/><circle cx="258" cy="184" r="13" fill="#2b2622"/><circle cx="296" cy="178" r="12" fill="#6d5644"/></g>
+      <use href="#fig" x="150" y="130" opacity=".55" transform="scale(.8) translate(40 40)"/></symbol>
+    <symbol id="p-broken" viewBox="0 0 320 200"><rect width="320" height="200" fill="#e8e4dc"/><path d="M130 70 h60 v60 h-60z" fill="none" stroke="#a39a8a" stroke-width="4"/><path d="M130 130 l20 -24 14 14 10 -10 16 20" fill="none" stroke="#a39a8a" stroke-width="4"/><path d="M120 60 l80 80" stroke="#9B2C1F" stroke-width="5"/></symbol>
+  </defs>
+</svg>
+
+
+
+<div class="wrap">
+<header>
+  <h1>Club News: the home's third part, the News page and the club's posts (Stage 4)</h1>
+  <p>Drawn 2026-12-01 for Kestrel Bay (dev), teal and gold. Nothing here is built. Every photo is a drawn stand-in and every person's name is made up; team, opponent and place names are Kestrel Bay's dev fixtures. Blue numbers open a note; a note tied to one of your questions opens it on the Asks tab. "Today" frames are real captures from dev; "Proposed" frames are drawings at true size (phone 390 wide, computer 1280 wide). To judge text and tap size, open this page on your phone.</p>
+</header>
+
+<div class="bar">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="viewrow" id="viewrow">
+    <span id="difrow">View <span class="track" id="dif"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></span></span>
+  </div>
+</div>
+
+<!-- ─────────────── 1 · START HERE ─────────────── -->
+<section data-tab="start" data-label="1 · Start here">
+  <h2>What this page decides</h2>
+  <p class="say">A club's site has scores, schedules, today's games and closed fields. It has no voice. Stage 4 gives it one: <b>News</b>, the third part of the home's moving region and the page at <code>/{club}/news</code>. There are two kinds of post. <b>The site writes some itself</b> from facts it already holds, in fixed sentences, with no AI: a rep team's win, tryouts open, a house league division filling up. <b>The club writes the rest</b>: a headline, a few words, photos from its shelf and, if it likes, a link to its own Instagram or Facebook post. Tabs 3–5 are what a visitor sees, 6–8 the club's side, 9 every case where a post can't show, 10 the team page, 11 the build, 12 your questions.</p>
+
+  <div class="ruled"><b>Already ruled, drawn to, not asked again.</b> A1 the home's order is fixed: Open now (two rows at most), then games, then News. A2: News is the third part of one moving region and never pushes a live game off the first screen. A7: <code>/{club}/news</code> is the club's News page with a door to a live tournament. E1–E4: an event with an open sign-up is an Open now row, otherwise a "Coming up" row in News, never both; the News page opens with Coming up; the News tab shows when there is a post or a coming event; no Events tab; an event's page says "This event has ended" afterwards. A15 and T2: a post is the unit, with no Photos page and no album; one post can hold several photos from one event, stacked, no dots. C5 and A12 (the middle path): one Instagram post at a time from a pasted link; the club's own picture shows from our copy with a plain "See this post on Instagram" link; nothing loads from Meta. C6, C8, A8, A14 and Stage 3's photo rule: the club picks; a player photo shows only while everyone counted in it has said yes; a photo under no team shows nobody recognizable; no child is named. No AI words, and nothing sent to an AI service. No video stored. No follow, alert, share, comment or like. Times read "8:00 a.m.". S1–S4: the shelf rides the public site; 2,000 photos per club.</div>
+
+  <div class="note warn"><p><b>Said before drawing: the drawing prompt is out of date in one place.</b> It asks for an Instagram post "behind its Show this post tap", with Meta's script loading. You changed A12 to the middle path on 2026-11-24: the club's own picture, from our copy, plus a plain link. Nothing loads from Meta. The plan wins over the prompt, so this page draws the middle path. It goes one step further: <b>we never contact Meta at all</b>, not even to check a pasted link. Meta says its free link service is "only meant to be used for embedding". It no longer gives the account's name, and it can't tell a deleted post from a private one. So the window checks only that the address is an Instagram or Facebook post, and the club ticks "This is our own post" (tab 6, ask <a href="#" data-ask="N14">N14</a>).</p></div>
+
+  <div class="note"><p><b>Milton Bats' three answers are not in yet.</b> The Stage 0 prompt's slot still reads "(not in yet)", re-read 2026-12-01. Drawn anyway, as the prompt says. The third answer (who updates the site, and how often) is the one that tests this stage: the club's own post is drawn as a ten-second phone job (tab 6) whatever the answer is.</p></div>
+
+  <h3 class="sub">The five things owed to this stage, answered</h3>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Owed</th><th>What the code says</th><th>Answer drawn here</th></tr>
+    <tr><td>1 · The house league answer no link can change</td><td>Narrower than the prompt says. A photo can only be filed under a <b>rep</b> team or under no team, and only rep answers (the roster place and its tryout) decide whether a photo shows. A house league photo of a team can't exist on the shelf today.</td><td>House league photos stay out of posts in this stage (ask <a href="#" data-ask="N17">N17</a>). A house league post can still carry words, a link, or a photo under no team, where nobody is recognizable. Filing a photo under a house league team is its own later stage, with an Answers view for house league and a Privacy change (/legal).</td></tr>
+    <tr><td>2 · <code>/news</code> still forwards after a tournament ends</td><td><b>Still true.</b> Kestrel's <code>/news</code> lands on the Fall Classic's news page, whose own header says "Finished" (27 Nov). The forward looks only for a tournament still marked running, and nothing changes that mark when the dates pass. The home goes by the dates and calls it "Finished".</td><td><code>/news</code> becomes the club's News page for good. A door to a tournament shows only while today is inside its dates (the home's rule), and opens straight onto that tournament's news. An old printed link or QR code always lands on the club's News page; with nothing posted it reads "No news yet", never "not found" (tab 4, ask <a href="#" data-ask="N4">N4</a>).</td></tr>
+    <tr><td>3 · Tournament news and club news together</td><td>Tournament news is a title and words, belongs to one tournament, has no picture, pins, and lives at <code>/{club}/{tournament}/news</code>.</td><td>They never mix. The club's News page carries a door to the playing tournament (its scores, schedule and news); its posts stay on its own page. A finished tournament is reached from Tournaments on the home, not from News (tab 4, ask <a href="#" data-ask="N5">N5</a>).</td></tr>
+    <tr><td>4 · Can a house league post exist, and how is a no-team post filed?</td><td>House league has no coach home in the portal and no public team page; the coach's send is rep staff only.</td><td>Yes, written by the club. A post is filed under a rep team only when it is that team's win or carries that team's photos; then it also lists on the team's page. Every other post is the club's own and shows in News only. There is no filing menu to fill in (tab 6, ask <a href="#" data-ask="N18">N18</a>).</td></tr>
+    <tr><td>5 · Terms and Privacy words a post needs</td><td>The versions dated 2026-12-01 (Stage 3's) are in force; no later version is waiting.</td><td>/legal: <b>no new version is needed</b>, so no notice email. One clarifying sentence ("words your club types into a post are its own; we ask it not to name a player, and we check") rides the next version made for another reason (ask <a href="#" data-ask="N22">N22</a>).</td></tr>
+  </table></div>
+
+  <h3 class="sub">Who sees what, at a glance</h3>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Person</th><th>Can do</th><th>Never does</th></tr>
+    <tr><td>A visitor</td><td>Read News on the home, the News page and each post; open a coming event; open a playing tournament; follow a link to the club's Instagram or Facebook post.</td><td>Comment, like, follow, share from our page, or see a photo the photo rule holds back.</td></tr>
+    <tr><td>Owner or admin</td><td>Everything below, plus turn each kind of automatic post on or off.</td><td></td></tr>
+    <tr><td>Holder of "News and Photos"</td><td>Write, post, edit and take down the club's posts; post a waiting win; take down one automatic post; pick photos.</td><td>Turn a kind of automatic post on or off; the rest of the site editor; record a family's answer.</td></tr>
+    <tr><td>A rep coach or team staff</td><td>Send photos as today. A photo used in a post reads "On the site" on the team's Photos page.</td><td>Write a post. A coach's word reaches the public only through the club.</td></tr>
+    <tr><td>A house league coach</td><td>Nothing new.</td><td></td></tr>
+  </table></div>
+</section>
+
+<!-- ─────────────── 2 · TODAY ─────────────── -->
+<section data-tab="today" data-label="2 · Today" hidden>
+  <h2>The walk: what a visitor and a club have today</h2>
+  <p class="say">Captured on dev at true size on 2026-12-01, Kestrel Bay. Two things could not be captured without changing data, so they are not faked: <b>a team page with a photo</b> (no photo is placed on dev for Kestrel yet) and <b>a tournament that is playing today</b> (Kestrel's only tournament ended 27 Nov). The photo screens are not shown as captures because the dev photo there is a picture of a child; they are drawn on tab 6 from the shipped window.</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Today · 390 · the home <button type="button" class="tag same" data-n="cap">capture</button></p><div class="desk"><div class="shotbox" style="width:390px;max-height:1000px"><img class="shot" src="club-website-stage4/today/home-390.png" width="390" alt="Today's Kestrel Bay home on a phone: Open now with two rows, Teams, House league, Tournaments with the Fall Classic marked Finished, About us. No News."></div></div></div>
+    <div class="spec"><p class="cap">Today · 390 · <code>/kestrel-bay/news</code> lands here <button type="button" class="tag chg" data-n="t1">the defect</button></p><div class="desk"><div class="shotbox" style="width:390px;max-height:1000px"><img class="shot" src="club-website-stage4/today/news-390.png" width="390" alt="The Fall Classic's news page, header saying Finished, with one post: Welcome to the Fall Classic."></div></div></div>
+    <div class="spec"><p class="cap">Today · 1280 · Public site › Site editor <button type="button" class="tag same" data-n="t2">capture</button></p><div class="desk"><div class="shotbox" style="width:1280px;max-height:760px"><img class="shot" src="club-website-stage4/today/editor-1280.png" width="1280" alt="The site editor: Site editor and Photos tabs, the club notice, Look, Home page, About us, contacts, Coaches on team pages, Web address, Visibility."></div></div></div>
+  </div>
+
+  <h3 class="sub">Every place a club's own words are published today</h3>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Text</th><th>Who writes it</th><th>Change or remove</th><th>Its own address</th></tr>
+    <tr><td>Tournament news</td><td>Tournament staff (the screen opens for "post announcements", but every save needs "create tournaments", recorded as a defect)</td><td>Edit, pin, delete, restore</td><td>Yes, the tournament's News tab; hidden when empty</td></tr>
+    <tr><td>The club notice (one line on every club page)</td><td>Owner or admin</td><td>Update or End now; ends itself</td><td>No</td></tr>
+    <tr><td>Close a place strip</td><td>Owner, admin, house league admin</td><td>Reopen</td><td>No; fixed words only</td></tr>
+    <tr><td>About, tagline, contacts, documents, questions</td><td>Owner or admin</td><td>Edit</td><td>About page</td></tr>
+    <tr><td>A house league season's description</td><td>House league admin</td><td>Edit</td><td>The season page</td></tr>
+    <tr><td>A tryout's description; a rep team's About</td><td>Coach or admin</td><td>Edit</td><td>Tryout page; team page</td></tr>
+    <tr><td>A club event's About</td><td>Anyone who can open Events</td><td>Edit, delete</td><td>The event's page; <code>/{club}/events</code> is "not found" until News lists events</td></tr>
+  </table></div>
+
+  <h3 class="sub">What each automatic post would stand on</h3>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Post</th><th>The fact today</th><th>When it changes</th><th>Can it be said honestly?</th></tr>
+    <tr><td>A rep team wins</td><td>The coach's End game saves a result (W, L or T) on a game with a public schedule. A score with no result is not a decided game.</td><td>Edited in place, any time, with no history kept.</td><td><b>Yes</b>, read from the game each time a page opens, so a fix flows through. Scrimmages and tournament copies are left out.</td></tr>
+    <tr><td>A house league team wins</td><td>Completed with both scores; the home coach enters it, the league admin has the last word.</td><td>Corrected in place; only the last correction is kept.</td><td>Yes in the data. Both teams are the club's own children, so a "win" post celebrates one of its teams over another (ask <a href="#" data-ask="N7">N7</a>).</td></tr>
+    <tr><td>A win at an outside tournament</td><td>A coach-typed line on the team's schedule, outside every public read.</td><td>Whenever the coach types.</td><td><b>No.</b> The club writes that one itself.</td></tr>
+    <tr><td>Tryouts open</td><td>One on/off switch per team and season. No "opened on" date.</td><td>When the coach flips it.</td><td>Yes while it is on; the post's date is the day the site saw it turn on. Open now already shows it.</td></tr>
+    <tr><td>A division nearly full</td><td>The division's spots against active and waiting-for-review sign-ups; the season page already shows "16 / 20 spots filled". Blank spots = no limit.</td><td>With every sign-up.</td><td>Yes, as the true count. "Nearly" has no number anywhere today (ask <a href="#" data-ask="N8">N8</a>).</td></tr>
+  </table></div>
+  <p class="say soft">Dev, counts only: 4 rep games with a result in the last 60 days (3 wins), 26 house league games final, 41 of 54 divisions with a spot limit, 4 divisions at 80% or more and not full, 4 tryouts open.</p>
+
+  <h3 class="sub">Where a post could leak past the photo rule</h3>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Path</th><th>Today</th><th>For a post</th></tr>
+    <tr><td>Link preview (what a chat app shows)</td><td>The club's share card, which is tested never to hold a photo</td><td>A post's page uses the same card: headline and logo, never its photo</td></tr>
+    <tr><td>Calendar, email, push, PDF, sitemap</td><td>A guard test bars the photo address from all of them</td><td>The post's page and its photos join the same test</td></tr>
+    <tr><td>A photo's address</td><td>Private storage; checked on every request; "no-store" and "noindex"</td><td>Unchanged: a held photo inside a post won't open from a saved address</td></tr>
+    <tr><td>Instagram</td><td>Footer links only</td><td>A plain link; nothing from Meta loads on our page</td></tr>
+  </table></div>
+
+  <h3 class="sub">Heard before drawing</h3>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Who</th><th>What they said</th></tr>
+    <tr><td>/legal</td><td>No new policy version. Must: automatic posts never carry a name, a number or one player's feat; a club post with photos is refused when its words name a rostered player (a best-effort check, said so); no player photo in any preview, feed, email, push, calendar or cached copy; the Instagram link stays a plain link; house league photos stay out; a win post follows the live game and comes off if it stops being a win; "spots filled" states the true number with no hurry words. Should: a link with no picture is fine with the "our own post" tick; an automatic post is hidden or turned off, never edited; Unpublish in one step; a post's photo stays while the post stands.</td></tr>
+    <tr><td>/strategy</td><td>News rides the public site (League Plus, Club, Club · Association), with no new key and no limits. A post adds nothing to the 2,000 photos. The free Tournament card's "Public news posts" means tournament news and needs new words before News ships (/marketing). The proposed "No ads, no vendor news, ever, on your club's site" was waiting for this stage (ask <a href="#" data-ask="N21">N21</a>).</td></tr>
+  </table></div>
+</section>
+
+
+<!-- ─────────────── 3 · THE HOME ─────────────── -->
+<section data-tab="home" data-label="3 · The home" hidden>
+  <h2>The home's News part: third, after Open now and games</h2>
+  <p class="say">News sits where A1 put it: after Open now and the games part, before Teams. It holds <b>three rows at most</b>: the soonest coming event if there is one, then the newest posts from the last 60 days (older ones live on the News page, ask <a href="#" data-ask="N23">N23</a>). "All news" opens the News page. A row is a door: the headline, one quiet caption and a chevron. No pictures on the home's rows: the caption says "4 photos" and the pictures wait on the News page and the post, so News stays the quiet third part (ask <a href="#" data-ask="N24">N24</a>). A post about something Open now already shows (tryouts open, an event whose sign-up is open) is left out here, the same "never both" as E1, and shows on the News page only. With nothing to say, the part is absent and the home looks as it does today. Because it comes third, it can't push a game off the first screen. The red dashed line below is where a 390 × 844 phone's first screen ends.</p>
+  <div class="pair">
+    <div class="spec same"><p class="cap">Today · 390 <button type="button" class="tag same" data-n="cap">capture</button></p><div class="desk"><div class="shotbox" style="width:390px;max-height:1340px"><img class="shot" src="club-website-stage4/today/home-390.png" width="390" alt="Today's home on a phone."></div></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · a Saturday with games (dimmed parts are stand-ins for Stage 1's games part and the Teams card, unchanged) <button type="button" class="tag new" data-n="h1">News part</button><button type="button" class="mk" data-n="h2">1</button><button type="button" class="mk" data-n="h3">2</button></p>
+      <div class="desk"><div class="phone tall"><div class="scr"><div class="pub">
+        <div class="ph-head"><span class="lg"><i></i></span><div><b>Kestrel Bay Softball Association</b><small>House league softball for Kestrel Bay, a…</small></div><span class="si">Sign in</span></div>
+        <div class="ptabs"><span class="on">Home</span><span>News <button type="button" class="mk" data-n="h4">3</button></span><span>Teams</span><span>Tryouts</span><span>House league</span><span>Tournaments</span></div>
+        <div class="pbody">
+          <p class="ph2" style="margin-top:4px">Open now</p>
+          <div class="ocard edge"><div class="orow"><div class="ot"><b>2026 House League</b><small>Sign up by Jan 1, 2027</small></div><span class="ch">›</span></div><div class="orow"><div class="ot"><b>Kestrel Bay U13 Ospreys tryouts</b><small>For the 2026 season</small></div><span class="ch">›</span></div></div>
+          <div class="standin"><div class="secrow"><p class="ph2">Today</p><span style="color:var(--cd);font-size:13px">Sat, Nov 28</span></div>
+          <div class="ocard"><div class="grow"><span>9:00 a.m.</span><div>U11 Blue Jays vs U11 Cardinals<small>Lions Park, Diamond 1</small></div><div class="sc">4–2<span class="lv">Live</span></div></div><div class="grow"><span>9:00 a.m.</span><div>U9 Orioles vs U9 Robins<small>Lions Park, Diamond 2</small></div><div class="sc">1–1<span class="lv">Live</span></div></div><div class="grow"><span>10:30 a.m.</span><div>U13 Ospreys at Marlow Heights<small>Marlow Heights Park</small></div><div class="sc"></div></div><div class="grow"><span>11:00 a.m.</span><div>U7 Wrens vs U7 Finches<small>Alder Fields</small></div><div class="sc"></div></div></div>
+          <p style="margin:6px 0 0"><span class="more">6 more games today</span></p></div>
+          <div class="secrow"><p class="ph2">News</p><span class="more">All news</span></div>
+          <div class="ocard">
+            <div class="orow"><div class="ot"><b>Year-end banquet</b><small>Sun, Dec 13, 6:00 p.m., Harbourview Hall</small></div><span class="ch">›</span></div>
+            <div class="orow"><div class="ot"><b>Fall Classic: thank you, volunteers</b><small>Nov 28 · 4 photos</small></div><span class="ch">›</span></div>
+            <div class="orow"><div class="ot"><b>Kestrel Bay U13 Ospreys beat Whitecliff 5–3</b><small>Wed, Nov 25</small></div><span class="ch">›</span></div>
+          </div>
+          <div class="standin"><p class="ph2" style="margin-top:22px">Teams</p>
+          <div class="pcard"><b>Kestrel Bay U13 Ospreys</b></div></div>
+        </div>
+      </div></div><div class="fold"><span>first screen ends · 844</span></div></div></div>
+    </div>
+  </div>
+
+  <h3 class="sub">Every state of the News part (phone; the computer uses the same rows in its 535 column)</h3>
+  <div class="states">
+    <div class="spec"><p class="cap">Nothing to say yet <button type="button" class="tag same" data-n="h5">absent</button></p><div class="cut"><p class="cutlbl">games part, then straight to Teams</p><div class="pub" style="width:100%;padding:0 12px 6px"><div class="secrow" style="margin-top:4px"><p class="ph2">Latest results</p></div><div class="ocard"><div class="grow"><span>Thu</span><div>U13 Ospreys vs Whitecliff<small>Harbourview Park, Diamond 2</small></div><div class="sc">W 5–3</div></div></div><p class="ph2" style="margin-top:16px">Teams</p></div></div></div>
+    <div class="spec"><p class="cap">One post <button type="button" class="tag new" data-n="h6">new</button></p><div class="cut"><div class="pub" style="width:100%;padding:0 12px 6px"><div class="secrow" style="margin-top:4px"><p class="ph2">News</p><span class="more">All news</span></div><div class="ocard"><div class="orow"><div class="ot"><b>Picture day is Saturday, Dec 5</b><small>Nov 26</small></div><span class="ch">›</span></div></div></div></div></div>
+    <div class="spec"><p class="cap">Several: three rows, newest first <button type="button" class="tag new" data-n="h7">new</button></p><div class="cut"><div class="pub" style="width:100%;padding:0 12px 6px"><div class="secrow" style="margin-top:4px"><p class="ph2">News</p><span class="more">All news</span></div><div class="ocard"><div class="orow"><div class="ot"><b>3 spots left in U11</b><small>Nov 27 · 2026 House League</small></div><span class="ch">›</span></div><div class="orow"><div class="ot"><b>Fall Classic: thank you, volunteers</b><small>Nov 28 · 4 photos</small></div><span class="ch">›</span></div><div class="orow"><div class="ot"><b>Kestrel Bay U13 Ospreys beat Whitecliff 5–3</b><small>Wed, Nov 25</small></div><span class="ch">›</span></div></div></div></div></div>
+    <div class="spec"><p class="cap">A coming event beside a post <button type="button" class="tag new" data-n="h8">E1</button></p><div class="cut"><div class="pub" style="width:100%;padding:0 12px 6px"><div class="secrow" style="margin-top:4px"><p class="ph2">News</p><span class="more">All news</span></div><div class="ocard"><div class="orow"><div class="ot"><b>Year-end banquet</b><small>Sun, Dec 13, 6:00 p.m., Harbourview Hall</small></div><span class="ch">›</span></div><div class="orow"><div class="ot"><b>Picture day is Saturday, Dec 5</b><small>Nov 26</small></div><span class="ch">›</span></div></div></div></div></div>
+    <div class="spec"><p class="cap">A post Open now already shows <button type="button" class="tag chg" data-n="h9">left out here</button></p><div class="cut"><p class="cutlbl">Open now holds the tryouts; News skips its post</p><div class="pub" style="width:100%;padding:0 12px 6px"><p class="ph2" style="margin-top:4px">Open now</p><div class="ocard edge"><div class="orow"><div class="ot"><b>Kestrel Bay U13 Ospreys tryouts</b><small>For the 2026 season</small></div><span class="ch">›</span></div></div><div class="secrow"><p class="ph2">News</p><span class="more">All news</span></div><div class="ocard"><div class="orow"><div class="ot"><b>Picture day is Saturday, Dec 5</b><small>Nov 26</small></div><span class="ch">›</span></div></div></div></div></div>
+    <div class="spec"><p class="cap">A post whose photos are all held <button type="button" class="tag chg" data-n="h10">no count</button></p><div class="cut"><div class="pub" style="width:100%;padding:0 12px 6px"><div class="secrow" style="margin-top:4px"><p class="ph2">News</p><span class="more">All news</span></div><div class="ocard"><div class="orow"><div class="ot"><b>Kestrel Bay U13 Ospreys beat Whitecliff 5–3</b><small>Wed, Nov 25</small></div><span class="ch">›</span></div></div></div></div></div>
+  </div>
+
+  <h3 class="sub">The computer: the same part, in the home's left column</h3>
+  <div class="spec"><p class="cap">Proposed · 1280 · a quiet Tuesday (no games today, results from Sunday; dimmed parts are unchanged stand-ins) <button type="button" class="tag new" data-n="h1">News part</button></p>
+    <div class="desk"><div class="pub">
+      <div class="ph-head"><span class="lg"><i></i></span><div><b>Kestrel Bay Softball Association</b><small>House league softball for Kestrel Bay, ages 6 to 15</small></div><nav><span class="on">Home</span><span>News</span><span>Teams</span><span>Tryouts</span><span>House league</span><span>Tournaments</span></nav><span class="si">Sign in</span></div>
+      <div class="homecols">
+        <div>
+          <p class="ph2">Open now</p>
+          <div class="ocard edge"><div class="orow"><div class="ot"><b>2026 House League</b><small>Sign up by Jan 1, 2027</small></div><span class="ch">›</span></div><div class="orow"><div class="ot"><b>Kestrel Bay U13 Ospreys tryouts</b><small>For the 2026 season</small></div><span class="ch">›</span></div></div>
+          <div class="standin"><div class="secrow"><p class="ph2">Latest results</p></div>
+          <div class="ocard"><div class="grow"><span>Sun</span><div>U13 Ospreys vs Port Ellery<small>Harbourview Park, Diamond 2</small></div><div class="sc">W 6–2</div></div><div class="grow"><span>Sun</span><div>U11 Blue Jays vs U11 Cardinals<small>Lions Park, Diamond 1</small></div><div class="sc">7–5</div></div></div></div>
+          <div class="secrow"><p class="ph2">News</p><span class="more">All news</span></div>
+          <div class="ocard">
+            <div class="orow"><div class="ot"><b>Year-end banquet</b><small>Sun, Dec 13, 6:00 p.m., Harbourview Hall</small></div><span class="ch">›</span></div>
+            <div class="orow"><div class="ot"><b>Fall Classic: thank you, volunteers</b><small>Nov 28 · 4 photos</small></div><span class="ch">›</span></div>
+            <div class="orow"><div class="ot"><b>Kestrel Bay U13 Ospreys beat Whitecliff 5–3</b><small>Wed, Nov 25</small></div><span class="ch">›</span></div>
+          </div>
+          <div class="standin"><p class="ph2" style="margin-top:22px">Teams</p>
+          <div class="pcard" style="padding:22px 16px"><b>Kestrel Bay U13 Ospreys</b></div></div>
+        </div>
+        <div><p class="ph2">About us</p><div class="pcard">Kestrel Bay Softball Association runs house league softball in five age groups, from U7 to U15, with Saturday-morning games and weeknight practices.</div></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+
+<!-- ─────────────── 4 · THE NEWS PAGE ─────────────── -->
+<section data-tab="page" data-label="4 · The News page" hidden>
+  <h2>The News page: a playing tournament's door, Coming up, then posts</h2>
+  <p class="say">The page is <code>/{club}/news</code>, the address printed on old flyers and QR codes. It opens with a door to a tournament <b>while today is inside its dates</b> (the home's rule, not the forgotten "running" mark); the door opens that tournament's news, one tap, so a QR code at the field still lands on the news it used to. Then Coming up (every public event, soonest first, E2), then posts, newest first, ten at a time with "Show older news" under them. A post shows its headline, date, its first photo the rule lets show (with "4 photos" when more are showing; a held photo is never counted), and its first few lines. The whole card is one door to the post (tab 5); links such as Sign up or the Instagram link sit on the post's page, not on the card. One line under the list carries the parent's take-down email. Tournament news stays on the tournament's own page, one tap through the door. The club's posts and the tournament's never mix.</p>
+  <div class="pair">
+    <div class="spec same"><p class="cap">Today · 390 · <code>/kestrel-bay/news</code> <button type="button" class="tag chg" data-n="t1">the defect</button></p><div class="desk"><div class="shotbox" style="width:390px;max-height:900px"><img class="shot" src="club-website-stage4/today/news-390.png" width="390" alt="Today: the old link opens a finished tournament's news."></div></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · a club with posts, events and a tournament playing <button type="button" class="tag new" data-n="n1">new page</button><button type="button" class="mk" data-n="n2">1</button><button type="button" class="mk" data-n="n3">2</button><button type="button" class="mk" data-n="n4">3</button></p>
+      <div class="desk"><div class="phone tall"><div class="scr"><div class="pub">
+        <div class="ph-head"><span class="lg"><i></i></span><div><b>Kestrel Bay Softball Association</b><small>House league softball for Kestrel Bay, a…</small></div><span class="si">Sign in</span></div>
+        <div class="ptabs"><span>Home</span><span class="on">News</span><span>Teams</span><span>Tryouts</span><span>House league</span><span>Tournaments</span></div>
+        <div class="pbody">
+          <div class="door-t"><div class="ot"><b>Kestrel Bay Spring Classic</b><small>Playing now: scores, schedule and news</small></div><span class="ch">›</span></div>
+          <p class="ph2" style="margin-top:0">Coming up</p>
+          <div class="ocard"><div class="orow"><div class="ot"><b>Year-end banquet</b><small>Sun, Dec 13, 6:00 p.m., Harbourview Hall</small></div><span class="ch">›</span></div><div class="orow"><div class="ot"><b>Annual general meeting</b><small>Wed, Jan 20, 7:00 p.m., Kestrel Bay Library</small></div><span class="ch">›</span></div></div>
+          <p class="ph2" style="margin-top:22px">Latest news</p>
+          <div class="postcard"><p class="pdate">Sat, Nov 28</p><h3>Fall Classic: thank you, volunteers</h3><svg class="postpic" viewBox="0 0 320 200"><use href="#p-crowd"/></svg><p class="cap2">4 photos</p><p>Forty-one volunteers ran the gate, the canteen and the scoreboard across two parks. Thank you all.</p></div>
+          <div class="postcard"><p class="pdate">Fri, Nov 27</p><h3>3 spots left in U11</h3><p>2026 House League. Sign up by Jan 1, 2027.</p></div>
+          <div class="postcard"><p class="pdate">Wed, Nov 25</p><h3>Kestrel Bay U13 Ospreys beat Whitecliff 5–3</h3><svg class="postpic" viewBox="0 0 320 200"><use href="#p-win"/></svg><p>At Harbourview Park. Thanks to every family who came out.</p></div>
+          <div class="postcard"><p class="pdate">Sun, Nov 22</p><h3>Our U13s at the Cedar Bluff Invitational</h3><svg class="postpic" viewBox="0 0 320 200"><use href="#p-team"/></svg><p class="cap2">3 photos</p></div>
+          <div class="postcard"><p class="pdate">Fri, Nov 20</p><h3>Tryouts are open for the Kestrel Bay U13 Ospreys</h3><p>Tryout days: Sat, Dec 5, 9:00 a.m., Harbourview Park.</p></div>
+          <div style="text-align:center;margin:6px 0 8px"><span class="btn" style="display:inline-flex;background:#fff;border-color:var(--cl);color:var(--ct)">Show older news</span></div>
+          <p class="parentline">Want a photo taken down? Email Kestrel Bay Softball Association at info@kestrel-bay.example.test</p>
+        </div>
+        <div class="foot"><b>Kestrel Bay Softball Association</b>Questions? Email the club<br><span class="mail">info@kestrel-bay.example.test</span><hr><small>Built on FieldLogicHQ</small></div>
+      </div></div></div></div>
+    </div>
+  </div>
+
+  <h3 class="sub">What an old printed <code>/news</code> link shows now</h3>
+  <div class="states">
+    <div class="spec"><p class="cap">Nothing posted, no event, no tournament <button type="button" class="tag new" data-n="n5">never "not found"</button></p><div class="cut"><div class="pub" style="width:100%;padding:4px 12px 10px"><p class="ph2" style="margin-top:4px">News</p><div class="pcard" style="margin:0"><p style="margin:0 0 8px">No news yet.</p><span class="more">Go to the home page</span></div></div></div></div>
+    <div class="spec"><p class="cap">A tournament playing, no club posts yet <button type="button" class="tag new" data-n="n6">door only</button></p><div class="cut"><div class="pub" style="width:100%;padding:4px 12px 10px"><div class="door-t" style="margin-top:4px"><div class="ot"><b>Kestrel Bay Spring Classic</b><small>Playing now: scores, schedule and news</small></div><span class="ch">›</span></div><div class="pcard" style="margin:0">No club news yet.</div></div></div></div>
+    <div class="spec"><p class="cap">The day after it ends <button type="button" class="tag chg" data-n="n7">the fix</button></p><div class="cut"><div class="pub" style="width:100%;padding:4px 12px 10px"><p class="ph2" style="margin-top:4px">Coming up</p><div class="ocard"><div class="orow"><div class="ot"><b>Year-end banquet</b><small>Sun, Dec 13, 6:00 p.m., Harbourview Hall</small></div><span class="ch">›</span></div></div><p class="cutlbl" style="margin-top:8px">no tournament door; the Fall Classic is under Tournaments on the home, marked Finished</p></div></div></div>
+  </div>
+
+  <h3 class="sub">The computer</h3>
+  <div class="spec"><p class="cap">Proposed · 1280 · posts on the left, the door and Coming up on the right (the win's photo is drawn on tab 5) <button type="button" class="tag new" data-n="n1">new page</button></p>
+    <div class="desk"><div class="pub">
+      <div class="ph-head"><span class="lg"><i></i></span><div><b>Kestrel Bay Softball Association</b><small>House league softball for Kestrel Bay, ages 6 to 15</small></div><nav><span>Home</span><span class="on">News</span><span>Teams</span><span>Tryouts</span><span>House league</span><span>Tournaments</span></nav><span class="si">Sign in</span></div>
+      <div class="newscols">
+        <div>
+          <p class="ph2" style="margin-top:0">Latest news</p>
+          <div class="postcard"><p class="pdate">Sat, Nov 28</p><h3>Fall Classic: thank you, volunteers</h3><svg class="postpic" viewBox="0 0 320 200" style="max-width:608px"><use href="#p-crowd"/></svg><p class="cap2">4 photos</p><p>Forty-one volunteers ran the gate, the canteen and the scoreboard across two parks. Thank you all.</p></div>
+          <div class="postcard"><p class="pdate">Fri, Nov 27</p><h3>3 spots left in U11</h3><p>2026 House League. Sign up by Jan 1, 2027.</p></div>
+          <div class="postcard"><p class="pdate">Wed, Nov 25</p><h3>Kestrel Bay U13 Ospreys beat Whitecliff 5–3</h3><p>At Harbourview Park. Thanks to every family who came out.</p></div>
+        </div>
+        <div>
+          <div class="door-t"><div class="ot"><b>Kestrel Bay Spring Classic</b><small>Playing now: scores, schedule and news</small></div><span class="ch">›</span></div>
+          <p class="ph2">Coming up</p>
+          <div class="ocard"><div class="orow"><div class="ot"><b>Year-end banquet</b><small>Sun, Dec 13, 6:00 p.m., Harbourview Hall</small></div><span class="ch">›</span></div><div class="orow"><div class="ot"><b>Annual general meeting</b><small>Wed, Jan 20, 7:00 p.m., Kestrel Bay Library</small></div><span class="ch">›</span></div></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ─────────────── 5 · ONE POST ─────────────── -->
+<section data-tab="post" data-label="5 · One post" hidden>
+  <h2>One post's page: words, photos, date, team; nobody named</h2>
+  <p class="say">Each post has its own page, <code>/{club}/news/{post}</code>, so a club can link it from its own social pages. Its link preview is the club's share card (headline and logo), <b>never its photo</b>. The page holds the date, the headline, every photo the rule lets show stacked in order (no swiping, no dots), the words, any link (Sign up for an automatic post; "See this post on Instagram" or "…on Facebook" for the club's own post), and the team or teams it is filed under. A post that comes down leaves its address saying "This post is no longer on the site", with a door to News (tab 9). Under any post with a photo sits Stage 3's parent's line with the club's email (D2). A post never names a player: an automatic post can't, and a club's post with photos is refused if it names a rostered player (tab 6).</p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · 390 · a club post with three photos and an Instagram link <button type="button" class="tag new" data-n="p1">new page</button><button type="button" class="mk" data-n="p2">1</button><button type="button" class="mk" data-n="p3">2</button><button type="button" class="mk" data-n="p4">3</button></p>
+      <div class="desk"><div class="phone tall"><div class="scr"><div class="pub">
+        <div class="ph-head"><span class="lg"><i></i></span><div><b>Kestrel Bay Softball Association</b><small>House league softball for Kestrel Bay, a…</small></div><span class="si">Sign in</span></div>
+        <div class="ptabs"><span>Home</span><span class="on">News</span><span>Teams</span><span>Tryouts</span><span>House league</span><span>Tournaments</span></div>
+        <div class="pbody"><div class="post">
+                    <p class="pdate">Sun, Nov 22</p>
+          <h1>Our U13s at the Cedar Bluff Invitational</h1>
+          <svg class="postpic" viewBox="0 0 320 200"><use href="#p-team"/></svg>
+          <svg class="postpic" viewBox="0 0 320 200"><use href="#p-bench"/></svg>
+          <svg class="postpic" viewBox="0 0 320 200"><use href="#p-field"/></svg>
+          <p>Three games in two days and a long drive home. Thank you to every family who made the trip.</p>
+          <p><span class="extlink">See this post on Instagram ↗</span></p>
+          <div class="filed">Filed under <span class="chipc">Kestrel Bay U13 Ospreys</span></div>
+          <p class="parentline">Want a photo taken down? Email Kestrel Bay Softball Association at info@kestrel-bay.example.test</p>
+        </div></div>
+        <div class="foot"><b>Kestrel Bay Softball Association</b>Questions? Email the club<br><span class="mail">info@kestrel-bay.example.test</span><hr><small>Built on FieldLogicHQ</small></div>
+      </div></div></div></div>
+    </div>
+    <div class="spec"><p class="cap">Proposed · 390 · a win post <button type="button" class="tag new" data-n="p5">written by the site</button></p>
+      <div class="desk"><div class="phone"><div class="scr"><div class="pub">
+        <div class="ph-head"><span class="lg"><i></i></span><div><b>Kestrel Bay Softball Association</b><small>House league softball for Kestrel Bay, a…</small></div><span class="si">Sign in</span></div>
+        <div class="ptabs"><span>Home</span><span class="on">News</span><span>Teams</span><span>Tryouts</span><span>House league</span><span>Tournaments</span></div>
+        <div class="pbody"><div class="post">
+                    <p class="pdate">Wed, Nov 25</p>
+          <h1>Kestrel Bay U13 Ospreys beat Whitecliff 5–3</h1>
+          <svg class="postpic" viewBox="0 0 320 200"><use href="#p-win"/></svg>
+          <p>At Harbourview Park.</p><p>Thanks to every family who came out.</p>
+          <div class="filed">Filed under <span class="chipc">Kestrel Bay U13 Ospreys</span></div>
+          <p class="parentline">Want a photo taken down? Email Kestrel Bay Softball Association at info@kestrel-bay.example.test</p>
+        </div></div>
+      </div></div></div></div>
+    </div>
+  </div>
+  <div class="spec"><p class="cap">Proposed · 1280 · the same post, 640 reading column (its other two photos stack below the first, as on the phone) <button type="button" class="tag new" data-n="p1">new page</button></p>
+    <div class="desk"><div class="pub">
+      <div class="ph-head"><span class="lg"><i></i></span><div><b>Kestrel Bay Softball Association</b><small>House league softball for Kestrel Bay, ages 6 to 15</small></div><nav><span>Home</span><span class="on">News</span><span>Teams</span><span>Tryouts</span><span>House league</span><span>Tournaments</span></nav><span class="si">Sign in</span></div>
+      <div style="padding:24px 64px 32px"><div class="post">
+                <p class="pdate">Sun, Nov 22</p>
+        <h1>Our U13s at the Cedar Bluff Invitational</h1>
+        <svg class="postpic" viewBox="0 0 320 200"><use href="#p-team"/></svg>
+                <p>Three games in two days and a long drive home. Thank you to every family who made the trip.</p>
+        <p><span class="extlink">See this post on Instagram ↗</span></p>
+        <div class="filed">Filed under <span class="chipc">Kestrel Bay U13 Ospreys</span></div>
+        <p class="parentline">Want a photo taken down? Email Kestrel Bay Softball Association at info@kestrel-bay.example.test</p>
+      </div></div>
+    </div></div>
+  </div>
+</section>
+
+
+<!-- ─────────────── 6 · WRITING A POST ─────────────── -->
+<section data-tab="write" data-label="6 · Writing a post" hidden>
+  <h2>The club's side: Public site › News</h2>
+  <p class="say">News is a third page under Public site, between Site editor and Photos, open to owners, admins and anyone given "News and Photos". It lists, in order: <b>Ready to post</b> (rep wins the site has written, waiting for one press), <b>On the site</b>, then <b>Drafts and taken down</b>. "Write a post" is the one lime button. A row opens the post. The post window is the admin kit's form window: full screen on a phone, 560 wide at a desk. <b>The ten-second version is a headline and Post</b>; everything else is optional.</p>
+  <div class="spec"><p class="cap">Proposed · 1280 · Public site › News (the sidebar and top bar are simplified; the shipped frame is the capture on tab 2) <button type="button" class="tag new" data-n="w1">new page</button><button type="button" class="mk" data-n="w2">1</button><button type="button" class="mk" data-n="w3">2</button><button type="button" class="mk" data-n="w4">3</button></p>
+    <div class="desk"><div class="adm">
+      <div class="side"><div class="brand"><i></i>Kestrel Bay Softball Association</div><div class="grp">Programs</div><div class="it">Rep teams</div><div class="it">House league</div><div class="it">Events</div><div class="grp">Club</div><div class="it">Accounting</div><div class="it">Families</div><div class="it">Communications</div><div class="it">Sponsorships</div><div class="it on">Public site <span class="ct">5</span></div><div class="it">Organization</div></div>
+      <div class="main">
+        <div class="top">Public site <span class="pill ok" style="font:700 11px 'IBM Plex Mono',monospace">Online</span></div>
+        <div class="ptabsA"><span>Site editor</span><span class="on">News <span class="ctpill">1</span></span><span>Photos <span class="ctpill">4</span></span></div>
+        <div class="ab">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px"><p class="lede">Posts families read on your site's News page and home page. Don't name players or point at one in a post.</p><span class="btn lime">Write a post</span></div>
+          <div class="box"><div class="bh"><div><b>Ready to post</b><small>Wins from your rep teams' results in the last 14 days. Nothing shows until you post one.</small></div></div>
+            <div class="door"><div class="dt">Kestrel Bay U13 Ospreys beat Port Ellery 6–2<small>Sun, Nov 29 · 3 photos sent from this game</small></div><span class="chev">›</span></div>
+          </div>
+          <div class="box"><div class="bh"><div><b>On the site</b><small>Newest first. The newest three from the last 60 days also show on your home page.</small></div></div>
+            <table class="atable fix"><colgroup><col><col style="width:110px"><col style="width:160px"><col style="width:44px"></colgroup><thead><tr><th>Post</th><th>Posted</th><th>By</th><th></th></tr></thead><tbody>
+              <tr><td>Fall Classic: thank you, volunteers<small>4 photos</small></td><td>Nov 28</td><td>Dana Whitfield</td><td class="chev">›</td></tr>
+              <tr><td>3 spots left in U11<small>Changes with every sign-up</small></td><td>Nov 27</td><td>Automatic</td><td class="chev">›</td></tr>
+              <tr><td>Kestrel Bay U13 Ospreys beat Whitecliff 5–3<small>1 photo</small></td><td>Nov 25</td><td>Dana Whitfield</td><td class="chev">›</td></tr>
+              <tr><td>Our U13s at the Cedar Bluff Invitational<small>3 photos, 1 held back</small></td><td>Nov 22</td><td>Sam Oduya</td><td class="chev">›</td></tr>
+              <tr><td>Tryouts are open for the Kestrel Bay U13 Ospreys<small>Comes off when tryouts close</small></td><td>Nov 20</td><td>Automatic</td><td class="chev">›</td></tr>
+            </tbody></table>
+          </div>
+          <div class="box"><div class="bh"><div><b>Drafts and taken down</b></div></div>
+            <table class="atable fix"><colgroup><col><col style="width:110px"><col style="width:160px"><col style="width:44px"></colgroup><tbody><tr><td>Picture day is Saturday, Dec 5<small>Draft</small></td><td>Nov 26</td><td>Sam Oduya</td><td class="chev">›</td></tr></tbody></table>
+          </div>
+          <div class="box"><div class="door"><div class="dt"><b style="color:var(--ink)">Posts the site writes</b><small>2 of 3 kinds post by themselves</small></div><span class="chev">›</span></div></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <h3 class="sub">On a phone: write, pick photos, add a link, post</h3>
+  <div class="pair">
+    <div class="spec"><p class="cap">390 · the ten-second post <button type="button" class="tag new" data-n="w5">new window</button><button type="button" class="mk" data-n="w6">1</button></p>
+      <div class="desk"><div class="phone"><div class="fullwin">
+        <div class="fw-h"><span class="bk">←</span>Write a post</div>
+        <div class="fw-b">
+          <span class="fl">Headline</span><div class="inp">Picture day is Saturday, Dec 5</div><p class="cnt">30 of 80</p>
+          <span class="fl">Details <span style="font-weight:400;color:var(--ter)">optional</span></span><div class="inp ta ph">Anything families should know</div>
+          <p class="hint">Don't name a player, and don't point at one (a number, "our goalie"). We check your roster for full names; we can't catch a nickname or a first name alone.</p>
+          <span class="fl">Photos <span style="font-weight:400;color:var(--ter)">optional</span></span><span class="btn">Add from Photos</span>
+          <span class="fl">Link to your Instagram or Facebook post <span style="font-weight:400;color:var(--ter)">optional</span></span><div class="inp ph">Paste the post's link</div>
+        </div>
+        <div class="fw-f"><span class="btn">Save as a draft</span><span class="btn lime">Post</span></div>
+      </div></div></div>
+    </div>
+    <div class="spec"><p class="cap">390 · Add from Photos <button type="button" class="tag new" data-n="w7">new sheet</button><button type="button" class="mk" data-n="w8">2</button></p>
+      <div class="desk"><div class="phone"><div class="fullwin"><div class="fw-h"><span class="bk">←</span>Add photos</div><div class="fw-b" style="padding:0">
+          <div style="padding:8px 14px"><span class="btn">Upload photos</span></div>
+          <div class="band"><span>U13 Ospreys</span><span>Port Ellery game, Nov 27</span></div>
+          <div class="thumbs"><div class="th"><svg viewBox="0 0 320 200"><use href="#p-win"/></svg><span class="sel on"></span><small>Can show</small></div><div class="th"><svg viewBox="0 0 320 200"><use href="#p-action"/></svg><span class="sel"></span><small>Held: 3 haven't said yes</small></div><div class="th"><svg viewBox="0 0 320 200"><use href="#p-bench"/></svg><span class="sel"></span><small>Can show</small></div></div>
+          <div class="band"><span>No team</span><span>Fall Classic, Nov 27</span></div>
+          <div class="thumbs"><div class="th"><svg viewBox="0 0 320 200"><use href="#p-crowd"/></svg><span class="sel on"></span><small>Can show</small></div><div class="th"><svg viewBox="0 0 320 200"><use href="#p-field"/></svg><span class="sel"></span><small>Can show</small></div></div>
+        </div>
+        <div class="fw-f"><span class="btn lime">Add 2 photos</span></div>
+      </div></div></div>
+    </div>
+    <div class="spec"><p class="cap">390 · a link that isn't a post <button type="button" class="tag new" data-n="w9">plain refusal</button><button type="button" class="mk" data-n="w10">3</button></p>
+      <div class="desk"><div class="phone"><div class="fullwin">
+        <div class="fw-h"><span class="bk">←</span>Write a post</div>
+        <div class="fw-b">
+          <span class="fl">Headline</span><div class="inp">Our U13s at the Cedar Bluff Invitational</div>
+          <span class="fl">Photos</span><div class="picks"><div class="th"><svg viewBox="0 0 320 200"><use href="#p-team"/></svg><span class="thx"><i>✕</i></span></div><div class="th"><svg viewBox="0 0 320 200"><use href="#p-bench"/></svg><span class="thx"><i>✕</i></span></div></div>
+          <span class="fl">Link to your Instagram or Facebook post</span><div class="inp bad">instagram.com/kestrelbaysoftball</div>
+          <p class="err">That link goes to a whole page, not one post. Open the post, tap Share, tap Copy link, then paste it here.</p>
+          <div class="ticks" style="margin-top:12px"><label><input type="checkbox"> <span>This is Kestrel Bay Softball Association's own post<small>Only link to your own posts. Players in it may have said no to photos here; check before you post it.</small></span></label></div>
+        </div>
+        <div class="fw-f"><span class="btn">Save as a draft</span><span class="btn lime" style="opacity:.5">Post</span></div>
+      </div></div></div>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="spec"><p class="cap">390 · a post with photos that names a player <button type="button" class="tag new" data-n="w11">refused (/legal)</button></p>
+      <div class="desk"><div class="phone"><div class="fullwin">
+        <div class="fw-h"><span class="bk">←</span>Write a post</div>
+        <div class="fw-b">
+          <div class="callout" style="margin-top:10px"><b>This post names a player.</b><small>Maya Fenwick is on your U13 Ospreys roster. A player's name can't go with a photo on your site, so a post with photos can't carry one. Take Maya Fenwick's name out to post it.</small></div>
+          <span class="fl">Headline</span><div class="inp">Ospreys take the Cedar Bluff semi</div>
+          <span class="fl">Details</span><div class="inp ta bad">Maya Fenwick closed it out in the last inning. What a weekend for the whole team.</div>
+          <span class="fl">Photos</span><div class="picks"><div class="th"><svg viewBox="0 0 320 200"><use href="#p-win"/></svg><span class="thx"><i>✕</i></span></div></div>
+        </div>
+        <div class="fw-f"><span class="btn">Save as a draft</span><span class="btn lime" style="opacity:.5">Post</span></div>
+      </div></div></div>
+    </div>
+    <div class="spec"><p class="cap">390 · a waiting win, from Ready to post <button type="button" class="tag new" data-n="w12">new window</button><button type="button" class="mk" data-n="w13">4</button></p>
+      <div class="desk"><div class="phone"><div class="fullwin">
+        <div class="fw-h"><span class="bk">←</span>Post this win</div>
+        <div class="fw-b">
+          <span class="fl">Headline, written by the site</span><div class="fixedtxt">Kestrel Bay U13 Ospreys beat Port Ellery 6–2</div><p class="lockline">From the game's result. If the score changes, this changes with it; if it stops being a win, the post comes down.</p>
+          <span class="fl">Add a line <span style="font-weight:400;color:var(--ter)">optional</span></span><div class="inp ph">A line of your own, under the headline</div>
+          <p class="hint">Don't name a player or point at one (a number, "our goalie").</p>
+          <span class="fl">Photos sent from this game</span><div class="picks"><div class="th"><svg viewBox="0 0 320 200"><use href="#p-win"/></svg><span class="sel on"></span><small>Can show</small></div><div class="th"><svg viewBox="0 0 320 200"><use href="#p-action"/></svg><span class="sel"></span><small>Held</small></div><div class="th"><svg viewBox="0 0 320 200"><use href="#p-bench"/></svg><span class="sel"></span><small>Can show</small></div></div>
+        </div>
+        <div class="fw-f"><span class="btn">Skip this win</span><span class="btn lime">Post</span></div>
+      </div></div></div>
+    </div>
+    <div class="spec"><p class="cap">390 · a post that is up: edit or take it off <button type="button" class="tag new" data-n="w14">new window</button><button type="button" class="mk" data-n="w15">5</button></p>
+      <div class="desk"><div class="phone"><div class="fullwin">
+        <div class="fw-h"><span class="bk">←</span>Fall Classic: thank you, volunteers</div>
+        <div class="fw-b">
+          <p class="hint" style="margin-top:10px">On the site since Nov 28. Posted by Dana Whitfield. Changes show at once.</p>
+          <span class="fl">Headline</span><div class="inp">Fall Classic: thank you, volunteers</div>
+          <span class="fl">Details</span><div class="inp ta">Forty-one volunteers ran the gate, the canteen and the scoreboard across two parks. Thank you all.</div>
+          <span class="fl">Photos</span><div class="picks"><div class="th"><svg viewBox="0 0 320 200"><use href="#p-crowd"/></svg><span class="thx"><i>✕</i></span></div><div class="th"><svg viewBox="0 0 320 200"><use href="#p-field"/></svg><span class="thx"><i>✕</i></span></div></div>
+          <p style="margin:14px 0 0"><span class="btn danger">Take it down</span></p>
+        </div>
+        <div class="fw-f"><span class="btn lime">Save changes</span></div>
+      </div></div></div>
+    </div>
+  </div>
+
+  <h3 class="sub">After Post, and the windows behind a row</h3>
+  <div class="pair">
+    <div class="spec"><p class="cap">390 · posted <button type="button" class="tag new" data-n="w17">done state</button></p>
+      <div class="desk"><div class="phone"><div class="aph-top"><span class="hb">☰</span>Public site</div><div class="aphtabs"><span>Site editor</span><span class="on">News</span><span>Photos</span></div><div class="apb"></div><div class="scrim" style="z-index:5"></div><div class="qwin"><div class="wh">Posted</div><div class="wb"><p style="margin:0 0 6px;color:var(--ink)">"Picture day is Saturday, Dec 5" is on your site now, and first under News on your home page.</p><p class="hint">To share it on your own social pages, copy its link.</p></div><div class="wf"><span class="btn">Copy its link</span><span class="btn lime">View it</span></div></div></div></div>
+    </div>
+    <div class="spec"><p class="cap">390 · a post with no photos that names a player <button type="button" class="tag new" data-n="w18">asked once</button></p>
+      <div class="desk"><div class="phone"><div class="fullwin"><div class="fw-h"><span class="bk">←</span>Write a post</div><div class="fw-b"><span class="fl">Headline</span><div class="inp">Maya Fenwick named to Team Ontario</div><span class="fl">Details</span><div class="inp ta ph">Anything families should know</div></div><div class="fw-f"><span class="btn">Save as a draft</span><span class="btn lime">Post</span></div><div class="scrim" style="z-index:5"></div><div class="qwin"><div class="wh">Post it with a player's name?</div><div class="wb"><p style="margin:0;color:var(--ink)">This post names Maya Fenwick, who is on your U13 Ospreys roster. A name on the open web can't be taken back.</p></div><div class="wf"><span class="btn">Go back</span><span class="btn lime">Post it anyway</span></div></div></div></div></div>
+    </div>
+    <div class="spec"><p class="cap">390 · a post that is down <button type="button" class="tag new" data-n="w19">put back or delete</button></p>
+      <div class="desk"><div class="phone"><div class="fullwin"><div class="fw-h"><span class="bk">←</span>Picture day is Saturday, Dec 5</div><div class="fw-b"><p class="hint" style="margin-top:10px">Taken down Dec 2 by Sam Oduya. Families can't see it; its address says it is no longer on the site.</p><span class="fl">Headline</span><div class="inp">Picture day is Saturday, Dec 5</div><p style="margin:14px 0 0"><span class="btn danger">Delete it</span></p><p class="hint">Delete asks once more, then removes the post for good. Its photos stay in Photos.</p></div><div class="fw-f"><span class="btn lime">Put it back</span></div></div></div></div>
+    </div>
+    <div class="spec"><p class="cap">390 · an automatic post <button type="button" class="tag new" data-n="w20">read only</button></p>
+      <div class="desk"><div class="phone"><div class="fullwin"><div class="fw-h"><span class="bk">←</span>3 spots left in U11</div><div class="fw-b"><p class="hint" style="margin-top:10px">Automatic. Written from U11's sign-ups; the count changes with each one. It comes down by itself when sign-ups close.</p><span class="fl">What families see</span><div class="fixedtxt">3 spots left in U11</div><p class="lockline">2026 House League. Sign up by Jan 1, 2027.</p><p style="margin:14px 0 0"><span class="btn danger">Take it down</span></p><p class="hint">Takes down this post only. Other divisions keep theirs. To stop the kind, an owner or admin uses Posts the site writes.</p></div><div class="fw-f"><span class="btn lime">Done</span></div></div></div></div>
+    </div>
+  </div>
+
+  <h3 class="sub">From the photo window: a third place a photo can go</h3>
+  <p class="say">The shipped photo window (Public site › Photos) offers "the team's photo" and "Keep it for later"; its code already says "Stage 4 adds News". The third choice opens Write a post with this photo already added, or Post this win when the photo was sent from a game the team won. The window also lists the posts a photo is in, so a club acting on a parent's email can find them; taking the photo down takes it out of every post at once.</p>
+  <div class="spec"><p class="cap">The "Where it shows" block of the shipped window <button type="button" class="tag chg" data-n="w16">one choice added</button></p>
+    <div class="cut" style="max-width:420px"><div class="win" style="width:100%"><div class="wb">
+      <span class="fl">Where it shows</span>
+      <div style="display:flex;flex-direction:column;gap:10px;color:var(--ink)"><label style="display:flex;gap:10px"><input type="radio" name="wsx"> <span>The Kestrel Bay U13 Ospreys' team photo<small class="hint" style="display:block">It can go on the team page once everyone in it has said yes.</small></span></label><label style="display:flex;gap:10px"><input type="radio" name="wsx" checked> <span>In a News post<small class="hint" style="display:block">Opens Post this win: this photo was sent from the Port Ellery game, a win.</small></span></label><label style="display:flex;gap:10px"><input type="radio" name="wsx"> <span>Keep it for later</span></label></div>
+      <span class="fl">In 2 News posts <button type="button" class="mk" data-n="w21">i</button></span><div class="box" style="margin:0"><div class="door"><div class="dt">Kestrel Bay U13 Ospreys beat Port Ellery 6–2<small>On the site</small></div><span class="chev">›</span></div><div class="door"><div class="dt">Our U13s at the Cedar Bluff Invitational<small>On the site</small></div><span class="chev">›</span></div></div>
+    </div></div></div>
+  </div>
+</section>
+
+
+<!-- ─────────────── 7 · AUTOMATIC POSTS ─────────────── -->
+<section data-tab="auto" data-label="7 · Automatic posts" hidden>
+  <h2>What the site writes by itself, word for word</h2>
+  <p class="say">Three kinds, each a fixed sentence filled from the club's own data. Nothing is guessed, nothing goes to an AI service, and nothing names a person. Each is read from its fact every time a page opens, so a corrected score or a new sign-up shows at once, and a post whose fact stops being true comes off by itself. An automatic post is never edited; it can be taken down, or its kind turned off. A win is the one the club may add a line of its own to, when it posts it.</p>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Kind</th><th>The words (fixed)</th><th>Comes from</th><th>Comes off when</th><th>Starts</th></tr>
+    <tr><td>A rep team's win <button type="button" class="mk" data-n="a1">1</button></td><td><b>{Team} beat {opponent} {5–3}</b><br>At {place}.<br><i>Dated the game's day.</i></td><td>A decided result (the coach's End game) on a rep team whose schedule is public. Never a scrimmage, never a game copied from a tournament. The opponent and place are what the coach typed; the post is skipped if either matches a rostered player's name.</td><td>The score is changed and it is no longer a win; the team's schedule stops being public; the club takes it off.</td><td>Waits in Ready to post for 14 days. A switch posts every win by itself from the day it is turned on (off to start).</td></tr>
+    <tr><td>Tryouts open <button type="button" class="mk" data-n="a2">2</button></td><td><b>Tryouts are open for the {Team}</b><br>Tryout days: {Sat, Dec 5}, {9:00 a.m.}, {place}. <i>(Up to three days, then "and 2 more days".)</i><br>Link: Tryout details and sign-up</td><td>The team's tryout switch, on a live season. Dated the day the site saw it turn on.</td><td>Tryouts close.</td><td>On</td></tr>
+    <tr><td>Spots filled <button type="button" class="mk" data-n="a3">3</button></td><td><b>{3} spots left in {U11}</b><br>{2026 House League}. Sign up by {Jan 1, 2027}. <i>(The date only when the season has one.)</i><br>Link: Sign up for {U11}<br>At the limit, only when the sign-up page has a waitlist: <b>{U11} is full. The waitlist is open.</b></td><td>The division's spots against sign-ups, the same count the sign-up page enforces. Appears when 5 or fewer spots are left (ask <a href="#" data-ask="N8">N8</a>). Dated the day it first appeared. Only where the club set a limit.</td><td>Sign-ups close; or the division is full with no waitlist.</td><td>On</td></tr>
+  </table></div>
+  <div class="note"><p><b>Not written by the site, on purpose:</b> a house league win (both teams are the club's own children; the scores stay on the home and the standings, ask <a href="#" data-ask="N7">N7</a>); a win at a tournament not on our platform (only a coach's typed line backs it, so the club writes that post itself); a tournament's champions (on the tournament's own page); anything about one player, a jersey number or a single play (/legal). No "hurry", "last chance" or countdown on spots filled (/legal).</p></div>
+  <div class="pair">
+    <div class="spec"><p class="cap">1280 · Posts the site writes (the window behind the News page's last row) <button type="button" class="tag new" data-n="a4">new window</button></p>
+      <div class="cut"><div class="win">
+        <div class="wh">Posts the site writes</div>
+        <div class="wb"><p>Written from your results, tryouts and sign-ups in fixed words. They never name a player.</p>
+          <div class="box" style="margin:0">
+            <div class="door"><div class="dt"><b style="color:var(--ink)">A rep team's win</b><small>Waits in Ready to post until someone posts it.</small><label style="display:flex;gap:8px;margin-top:6px;color:var(--ink);font-size:13.5px"><input type="checkbox"> Post every win by itself</label></div></div>
+            <div class="door"><div class="dt"><b style="color:var(--ink)">Tryouts open</b><small>A post while a rep team's tryouts are open.</small></div><span class="sw"></span></div>
+            <div class="door"><div class="dt"><b style="color:var(--ink)">Spots filled</b><small>A post when a house league division has 5 or fewer spots left, until sign-ups close.</small></div><span class="sw"></span></div>
+          </div>
+        </div>
+        <div class="wf"><span class="btn">Cancel</span><span class="btn lime">Save</span></div>
+      </div></div>
+    </div>
+    <div class="spec"><p class="cap">The same window for a News and Photos holder <button type="button" class="tag chg" data-n="a5">read only</button></p>
+      <div class="cut"><div class="win">
+        <div class="wh">Posts the site writes</div>
+        <div class="wb"><p>Written from your results, tryouts and sign-ups in fixed words. They never name a player.</p>
+          <div class="box" style="margin:0"><div class="door"><div class="dt"><b style="color:var(--ink)">A rep team's win</b><small>Waits in Ready to post.</small></div></div><div class="door"><div class="dt"><b style="color:var(--ink)">Tryouts open</b><small>On</small></div></div><div class="door"><div class="dt"><b style="color:var(--ink)">Spots filled</b><small>On</small></div></div></div>
+          <p class="hint" style="margin-top:10px">An owner or admin turns these on or off. You can take down one post from its own window.</p>
+        </div>
+        <div class="wf"><span class="btn">Close</span></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── 8 · WHO WRITES ─────────────── -->
+<section data-tab="who" data-label="8 · Who writes" hidden>
+  <h2>Who writes: "News and Photos" does what it says</h2>
+  <p class="say">Stage 3 built the "News and Photos" permission and opened only Photos with it. Stage 4 fills in the first half of its name: a holder writes and posts News. Nothing new for a coach: a coach sends photos and the club decides what reaches the public (C6).</p>
+  <div class="tblwrap"><table class="facts">
+    <tr><th></th><th>Owner or admin</th><th>News and Photos</th><th>Rep coach or staff</th></tr>
+    <tr><td>Write, post, edit, take down a club post</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+    <tr><td>Post a waiting win; add its line</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+    <tr><td>Take down one automatic post</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+    <tr><td>Turn a kind of automatic post on or off</td><td>Yes</td><td>No, sees them</td><td>No</td></tr>
+    <tr><td>Delete a post</td><td>Yes, once it is down</td><td>Yes, once it is down</td><td>No</td></tr>
+    <tr><td>See which photos of their team are in a post</td><td>Yes</td><td>Yes</td><td>Yes: "On the site", with "In a News post" under it</td></tr>
+  </table></div>
+  <div class="pair">
+    <div class="spec"><p class="cap">The member window's row, words widened <button type="button" class="tag chg" data-n="r1">words</button></p>
+      <div class="cut" style="max-width:520px"><div class="box" style="margin:0"><div class="door"><div class="dt"><b style="color:var(--ink)">News and Photos</b><small>Write and post News on the club's site, and choose which photos show there. Can see whose missing yes is holding a photo back, but never a family's contact details.</small></div><span class="sw"></span></div></div></div>
+    </div>
+    <div class="spec"><p class="cap">A coach's team Photos page, one photo <button type="button" class="tag chg" data-n="r2">one line added</button></p>
+      <div class="cut" style="max-width:400px"><div class="cp" style="min-height:0;padding:10px"><div class="kcard" style="margin:0;padding:0"><div class="krow"><svg viewBox="0 0 320 200" style="width:64px;height:48px;border-radius:4px"><use href="#p-win"/></svg><div style="flex:1;min-width:0">Port Ellery game, Nov 27<small>In a News post</small></div><span class="chip ok">On the site</span></div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── 9 · WHEN A POST CAN'T SHOW ─────────────── -->
+<section data-tab="cant" data-label="9 · When a post can't show" hidden>
+  <h2>Every case where a post, or part of it, can't show</h2>
+  <p class="say">One rule runs through all of them: <b>a post shows whatever is still true and allowed, and nothing else</b>. A held photo drops out of the post the moment the photo rule says no, the same request-by-request check the team photo uses. The words stay. The club sees why on its News page; a visitor sees a post with one photo fewer, never a hole or an explanation.</p>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Case</th><th>A visitor sees</th><th>The club sees</th></tr>
+    <tr><td>A photo with a missing answer, at Post</td><td>The post without that photo; it joins when everyone in it has said yes</td><td>Before Post: "1 of 3 photos can't show yet." Post still works (ask <a href="#" data-ask="N12">N12</a>)</td></tr>
+    <tr><td>A family says No after the post is up</td><td>The photo is gone at once, and stays out of that post even if the answer changes back (a recorded No takes it down for good, as on a team page); the club can add it again</td><td>The post's row: "3 photos, 1 held back"; the photo window names the player (Q5)</td></tr>
+    <tr><td>Every photo in a post held</td><td>The post, words only; no picture on the home row</td><td>"3 photos, all held back"</td></tr>
+    <tr><td>A coach takes their team's photo off (D1)</td><td>The photo is gone</td><td>The photo lands in Photos as "needs your decision", as today</td></tr>
+    <tr><td>A win's score is corrected, still a win</td><td>The new score in the headline</td><td>Nothing to do</td></tr>
+    <tr><td>A win's score is corrected to a loss or a tie</td><td>The post is gone</td><td>Under Drafts and taken down: "Taken down automatically: the score was changed to 4–7, so it's no longer a win." Nothing is emailed</td></tr>
+    <tr><td>The Instagram post is deleted or made private</td><td>Our post is unchanged; the link opens Instagram's "not available" page</td><td>Nothing tells us (Meta can't). The help says to take the link off</td></tr>
+    <tr><td>A post comes down, by the club or automatically</td><td>Its address reads "This post is no longer on the site." with a door to News. A win that becomes a win again comes back by itself</td><td>The post under Drafts and taken down</td></tr>
+    <tr><td>The club shows no email for families</td><td>Posts show without their photos (D2)</td><td>Stage 3's line: add an email in the site editor's About us</td></tr>
+    <tr><td>The tournament ends</td><td>The News page's door is gone the day after its last day</td><td>Nothing to do</td></tr>
+    <tr><td>An event is cancelled</td><td>Its Coming up row reads "Cancelled" until its day, then goes (ask <a href="#" data-ask="N19">N19</a>)</td><td>As Board Ready's Cancel</td></tr>
+    <tr><td>Tryouts close; sign-ups close</td><td>That automatic post is gone</td><td>Nothing to do</td></tr>
+    <tr><td>The site goes offline, or the plan lapses</td><td>No News, as with every club page</td><td>Posts are kept; a photo in a post keeps its place (/strategy)</td></tr>
+  </table></div>
+  <div class="pair">
+    <div class="spec"><p class="cap">390 · posting with a held photo <button type="button" class="tag new" data-n="c1">said before Post</button></p>
+      <div class="cut" style="max-width:400px"><div class="win" style="width:100%"><div class="wb"><span class="fl">Photos</span><div class="picks"><div class="th"><svg viewBox="0 0 320 200"><use href="#p-team"/></svg><small>Can show</small></div><div class="th"><svg viewBox="0 0 320 200"><use href="#p-action"/></svg><small>Held</small></div><div class="th"><svg viewBox="0 0 320 200"><use href="#p-bench"/></svg><small>Can show</small></div></div><div class="callout"><b>1 of 3 photos can't show yet.</b><small>3 players in it haven't said yes to photos. The post goes up with the other two. This one joins it when everyone has said yes.</small></div></div></div></div>
+    </div>
+    <div class="spec"><p class="cap">390 · a post's old address <button type="button" class="tag new" data-n="x1">never "not found"</button></p><div class="cut" style="max-width:400px"><div class="pub" style="width:100%;padding:4px 12px 10px"><span class="back">‹ News</span><div class="pcard" style="margin:0">This post is no longer on the site.<br><span class="more">See the latest news</span></div></div></div></div>
+    <div class="spec"><p class="cap">1280 · Drafts and taken down <button type="button" class="tag new" data-n="c2">says why</button></p>
+      <div class="cut" style="max-width:640px"><div class="box" style="margin:0"><div class="bh"><div><b>Drafts and taken down</b></div></div><table class="atable fix"><colgroup><col><col style="width:110px"><col style="width:160px"><col style="width:44px"></colgroup><tbody><tr><td>Kestrel Bay U13 Ospreys beat Cedar Bluff 4–3<small>Taken down automatically: the score was changed to 4–7, so it's no longer a win</small></td><td>Nov 30</td><td>Automatic</td><td class="chev">›</td></tr><tr><td>Picture day is Saturday, Dec 5<small>Draft</small></td><td>Nov 26</td><td>Sam Oduya</td><td class="chev">›</td></tr></tbody></table></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── 10 · THE TEAM'S PAGE ─────────────── -->
+<section data-tab="team" data-label="10 · The team's page" hidden>
+  <h2>A rep team's page lists its own posts</h2>
+  <p class="say">A post is filed under a rep team when it is that team's win or carries that team's photos. Those posts list on the team's page, newest three, then "All news". The rule is the same as the home's: a door per post, the photo only if it may show. A post holding photos of two teams lists on both, and leaves a team's page when its last photo of that team is gone. On a computer the list sits in the side column under the tryout card; on a phone, after the schedule. The team photo (Stage 3) stays where F1 put it. A house league team has no public page (C2), so its posts live in News only.</p>
+  <div class="pair">
+    <div class="spec same"><p class="cap">Today · 1280 · U13 Ospreys <button type="button" class="tag same" data-n="cap">capture</button></p><div class="desk"><div class="shotbox" style="width:1280px;max-height:700px"><img class="shot" src="club-website-stage4/today/team-1280.png" width="1280" alt="Today's U13 Ospreys page: the schedule on the left, the tryouts card on the right."></div></div></div>
+  </div>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · 1280 · the side column, under the tryout card <button type="button" class="tag new" data-n="tm1">new card</button></p>
+      <div class="cut" style="width:420px"><div class="pub" style="width:396px;padding:4px 0">
+        <div class="pcard" style="border-left:3px solid var(--club)"><span class="chipc green">Tryouts open</span><p style="font-weight:650;margin:8px 0">Tryouts for the 2026 season</p><span class="fsub" style="font-size:15px">Tryout details and sign-up</span></div>
+        <div class="secrow"><p class="ph2">News</p><span class="more">All news</span></div>
+        <div class="ocard"><div class="orow"><div class="ot"><b>Kestrel Bay U13 Ospreys beat Port Ellery 6–2</b><small>Sun, Nov 29</small></div><span class="ch">›</span></div><div class="orow"><div class="ot"><b>Our U13s at the Cedar Bluff Invitational</b><small>Nov 22 · 3 photos</small></div><span class="ch">›</span></div></div>
+        <p class="parentline">Want a photo taken down? Email Kestrel Bay Softball Association at info@kestrel-bay.example.test</p>
+      </div></div>
+    </div>
+    <div class="spec"><p class="cap">Proposed · 390 · after the schedule <button type="button" class="tag new" data-n="tm1">new card</button></p>
+      <div class="cut" style="width:414px"><div class="pub" style="width:390px;padding:4px 16px">
+        <p class="cutlbl">…the last schedule row, then</p>
+        <div class="secrow"><p class="ph2">News</p><span class="more">All news</span></div>
+        <div class="ocard"><div class="orow"><div class="ot"><b>Kestrel Bay U13 Ospreys beat Port Ellery 6–2</b><small>Sun, Nov 29</small></div><span class="ch">›</span></div><div class="orow"><div class="ot"><b>Our U13s at the Cedar Bluff Invitational</b><small>Nov 22 · 3 photos</small></div><span class="ch">›</span></div></div>
+        <p class="parentline">Want a photo taken down? Email Kestrel Bay Softball Association at info@kestrel-bay.example.test</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ─────────────── 11 · THE BUILD'S SHAPE ─────────────── -->
+<section data-tab="build" data-label="11 · The build's shape" hidden>
+  <h2>The build's shape, for the build prompt</h2>
+  <p class="say">Two passes, as Stage 3 did it, so the first pass shows nothing new in public. Order by dependency: the record first, the club's side next, the public places last.</p>
+  <ol class="steps">
+    <li><b>The database change first</b>, with the data dictionary and refreshed snapshots in the same unit: the post (club; kind: club, win, tryouts, spots; state: draft, on the site, taken down by the club, taken down automatically, with why; headline and words for a club post; the fact it reads, for an automatic one; the pasted link and the "own post" tick; who and when for posted, edited and taken off); its photos in order as a "news" place beside the team page and the banner, so Stage 3's one photo rule, and every take-down it already has (a recorded No, a coach's take-off, our staff's 10-day take-off, the 12-month clock), decides every post photo; the date an automatic post first appeared (the data keeps none); the club's three switches and the day "post every win" was turned on. /db read this drawing: a draft's photos are never served; a photo placed on a team page or as the banner must not take down its News places; the screens that assume one place per photo learn that a photo can be in several posts; our staff's take-off takes a photo out of every place at once; a score change that ends a win takes the post and its photos down in the database, not only on the page.</li>
+    <li><b>Pass 1, nothing new in public:</b> Public site › News (Ready to post, On the site, Drafts and taken off), the post window, Add from Photos, the link check (an https Instagram or Facebook post address only; the tracking part of a pasted link stripped; no call to Meta; "See this post on Facebook" for a Facebook link), the name check (headline, details and a win's own line; every save, edits included; every attached photo counted, held ones too; a rostered player's first and last name, or first name and last initial; rep AND house league rosters), Posts the site writes, the photo window's "In a News post", the permission's wider words, the coach's "In a News post" line.</li>
+    <li><b>Pass 2, the public places:</b> the home's News part (three rows from the last 60 days, no pictures, never both with Open now), the News tab (ask <a href="#" data-ask="N3">N3</a>), <code>/{club}/news</code> as the club's page with the tournament door by dates, each post's page, Coming up from public events, the team page's News card, <code>/{club}/events</code> answered by News.</li>
+    <li><b>Guard tests:</b> no post page, row or card renders a photo the photo rule refuses; no post photo in a link preview, share card, sitemap, feed, email, push, calendar or PDF; an automatic post's words come only from its fixed sentence (no name field can reach them); scrimmages and tournament copies never make a win; the tournament door reads dates, never the "running" mark; a post page sends nothing to Meta; our staff's 10-day take-off reaches a photo in a post; no post photo in structured data or in a resized copy outside the checked address; a held photo is never counted in "4 photos".</li>
+    <li><b>Reviews:</b> /simplify, /review, /legal on the finished words and the name check, /marketing once on every new word, /design against this page.</li>
+    <li><b>Help (/docs):</b> a News article (writing a post, the ten-second version, photos, links, the automatic kinds, taking down); the Photos article gains "In a News post"; the old shortcut help that says <code>/news</code> opens a running tournament is rewritten.</li>
+    <li><b>Demos:</b> Kestrel Bay's seed gains a few posts and one waiting win, curated with /demos, not as a build step.</li>
+    <li><b>Out of this stage, recorded:</b> house league photos (their own stage, with a Privacy change); the name collision on the free Tournament card ("Public news posts") to /marketing before News ships; the bare <code>/news</code> on our own web address that still forwards to Milton Bats (§9).</li>
+  </ol>
+  <div class="note"><p><b>Recommended order for your rulings:</b> N4 and N5 first (they settle what an old link does, which the build changes first in public), then N6–N9 (what the site writes), then the club's side, then the rest. Nothing waits on Milton's answers.</p></div>
+</section>
+
+<!-- ─────────────── 12 · ASKS ─────────────── -->
+<section data-tab="asks" data-label="12 · Asks" hidden>
+  <h2>Your calls</h2>
+  <div class="note"><p><b>Ruled 2026-12-01: all 24 as recommended</b> ("Stage 4 asks: all as recommended"). Every ask is A. The shaded choices below are the ruled ones.</p></div>
+  <p class="say">The shaded choice is the recommendation, and it starts selected. Tap another choice to change your answer; the paste-back line follows. Already-ruled items (tab 1) are not asked again. <b>Milton Bats' three answers are not in yet; rule after they are, or now if you'd rather. Nothing here depends on them.</b></p>
+  <div class="paste"><code id="paste"></code><button type="button" class="btn" id="copy" style="font-size:13px">Copy</button></div>
+  <div id="asklist"></div>
+</section>
+</div>
+
+<dialog id="dlg"><h3 id="dt"></h3><p id="dp"></p><form method="dialog" style="display:flex;gap:8px"><button type="button" id="dgo" hidden>Go to the question</button><button>Close</button></form></dialog>
+
+<script>
+const ASKS=[
+ {g:'What a visitor sees'},
+ {id:'N1',t:'How much News the home shows',why:'News comes third, so it can’t push a game off the first screen, but every row it adds pushes Teams and House league down.',o:['A · Three rows: the soonest coming event if there is one, then the newest posts; "All news" after them.','B · Two rows.'],r:0},
+ {id:'N2',t:'A post about something Open now already shows',why:'E1 ruled "never both" for events. Tryouts open and an event with an open sign-up would otherwise sit twice on one screen. Spots left is not the same fact as Open now’s "Sign up by", so it stays.',o:['A · Left out of the home’s News part while Open now shows it; still on the News page.','B · Shown in both places.'],r:0},
+ {id:'N3',t:'Where the News tab sits',why:'On a phone the tab row already cuts off at its fifth tab. News last means nobody on a phone sees it without scrolling the row; it is the one tab that changes every week.',o:['A · Second, right after Home.','B · Last, after Tournaments (E3’s wording).'],r:0},
+ {id:'N4',t:'What an old /news link does',why:'Printed flyers and QR codes rely on it. Today it opens whichever tournament is still marked running, which on Kestrel is one that ended 27 Nov.',o:['A · Always the club’s News page. A door to a tournament shows only while today is inside its dates. With nothing to show: "hasn’t posted any news yet" and a link home, never "not found".','B · Forward to a tournament’s news while today is inside its dates; the club’s News page otherwise.','C · Forward to a tournament while it is marked running, as today, the club’s News page otherwise.'],r:0},
+ {id:'N5',t:'Tournament news beside club news',why:'Tournament news is for that weekend’s visitors ("check in 30 minutes before your first game") and stays useful only while it runs.',o:['A · Never mixed: the club’s page has a door straight onto the playing tournament’s news; its posts stay on its own page.','B · The playing tournament’s posts listed among the club’s.'],r:0},
+ {g:'What the site writes'},
+ {id:'N6',t:'Which automatic posts exist, and how each starts',why:'A rep team wins about half its games. Posting every one by itself would bury the club’s own posts, and a win reads better with the photo the coach sent from it.',o:['A · Tryouts open and Spots left post by themselves (on). Rep wins wait in Ready to post for 14 days for one press, with a switch to post every win by itself (off).','B · All three post by themselves.','C · All three start off; the club turns each on.'],r:0},
+ {id:'N7',t:'Which games make a win post',why:'Both teams in a house league game are the club’s own children. A "beat" post on the club’s own site celebrates one of its teams over another.',o:['A · Rep teams only: a decided result on a public schedule, never a scrimmage or a tournament copy. House league scores stay on the home and the standings.','B · Rep teams and house league.'],r:0},
+ {id:'N8',t:'When Spots left appears',why:'No number for "nearly full" exists anywhere today. A share misleads: 80% of 40 still leaves 8 spots. /legal: say the true count, with no hurry words.',o:['A · When 5 or fewer spots are left ("3 spots left in U11"); "full, the waitlist is open" at the limit when a waitlist exists; gone when sign-ups close.','B · At 80% of a division’s spots ("16 of 20 spots filled").','C · At 90%.'],r:0},
+ {id:'N9',t:'Editing an automatic post',why:'/legal: an edited automatic post becomes the club’s frozen words, and then a corrected score no longer flows through.',o:['A · Never edited. Take down one post, or turn its kind off. A win takes one optional line of the club’s own, under the site’s headline.','B · Editable like a club post.'],r:0},
+ {g:'The club’s own posts'},
+ {id:'N10',t:'Changing a post after it is up',why:'',o:['A · Words and photos can be changed; who changed it and when is kept for the club; the public page shows no "edited" mark.','B · No changes: take it off and post again.'],r:0},
+ {id:'N11',t:'How many photos one post holds',why:'T2: several photos from one event, stacked, no dots. Stacked photos make a long page on a phone.',o:['A · Up to 6.','B · Up to 10.'],r:0},
+ {id:'N12',t:'A photo in a post that can’t show yet',why:'Waiting for every answer can hold a post for weeks; a post is mostly words.',o:['A · The post goes up with the photos that can show; the others join when everyone in them has said yes. The window says so before Post.','B · The whole post waits until every photo can show.'],r:0},
+ {id:'N13',t:'A post that names a player (/legal Q2 and Q-A)',why:'The Data Terms say no player’s name shows on a public page beside a photo. The check reads the headline, the details and a win’s line on every save, against every roster (rep and house league), for a full name or a first name with last initial, counting held photos too. It can’t catch a nickname or a first name alone, and the hint says so.',o:['A · With photos: refused until the name is out. Without photos: asked once, "Post it with a player’s name?", and the club may go ahead.','B · Refused with or without photos.','C · A warning only, never refused.'],r:0},
+ {id:'N14',t:'A link to the club’s Instagram or Facebook post (A12’s last question)',why:'Middle path, ruled. Meta’s free link service may only be used to show a post and can’t tell deleted from private, so we never call it. A link with no picture shows no child at all, which /legal calls the safest form.',o:['A · Any post may carry one link to the club’s own Instagram or Facebook post, with an "our own post" tick; a photo is optional, so a link alone is allowed. Only the address’s shape is checked; nothing is fetched from Meta.','B · A link only with a photo from the shelf.','C · As A, and our server asks Meta whether the post exists when it is pasted.'],r:0},
+ {id:'N15',t:'Drafts and timing',why:'',o:['A · Post now or Save as a draft; no scheduling.','B · Also "Post on {day}".'],r:0},
+ {id:'N16',t:'Who does what',why:'T3 drew one "News and Photos" permission. The switches change what the site says on the club’s behalf every week.',o:['A · News and Photos writes, posts, edits and takes down posts; only owners and admins turn a kind of automatic post on or off.','B · News and Photos also turns the kinds on or off.'],r:0},
+ {g:'House league, teams and events'},
+ {id:'N17',t:'House league photos in a post (owed from Stage 3)',why:'A photo can be filed under a rep team or no team only, and only rep answers decide what shows. Filing under a house league team needs its own Answers view, a way for the club to record a change after Your sign-up stops working, and a Privacy change.',o:['A · Not in this stage. A house league post is words, a link, or a photo under no team. House league photos are their own later stage.','B · Build house league photos in this stage.'],r:0},
+ {id:'N18',t:'Posts on a rep team’s page',why:'',o:['A · A post is filed under a rep team when it is that team’s win or holds that team’s photos, and lists on the team’s page (newest three, then All news). No filing menu.','B · No posts on team pages; News only.'],r:0},
+ {id:'N19',t:'A cancelled event in Coming up',why:'A family who saw the banquet last week should learn it is off, not find it silently gone.',o:['A · Its row reads "Cancelled" until its day, then goes.','B · It goes at once.'],r:0},
+ {g:'Plans, positioning, policy'},
+ {id:'N20',t:'Which plans News is on (/strategy)',why:'S2 already says League Plus gets News photos with this stage.',o:['A · It rides the public site: League Plus, Club, Club · Association. No new key; no limit on posts; a post adds nothing to the 2,000 photos.','B · Its own key or limit.'],r:0},
+ {id:'N21',t:'"No ads, no vendor news, ever, on your club’s site" (/strategy)',why:'Proposed 2026-10-19 and held until "Stage 4 makes the site worth choosing". /legal: as written it collides with the club’s own sponsor logos and the "Built on FieldLogicHQ" credit, and "ever" is a promise the Terms don’t make.',o:['A · Ratify it narrowed: "FieldLogicHQ doesn’t put ads or its own news on your site." /marketing words it; it ships with News.','B · Ratify it as first written.','C · Leave it proposed.'],r:0},
+ {id:'N23',t:'How old a post the home shows',why:'A club that posted once in March would show that post on its home page in December.',o:['A · Posts from the last 60 days; older ones only on the News page.','B · The newest three, however old.'],r:0},
+ {id:'N24',t:'Pictures on the home’s News rows',why:'/design: News is meant to be the quiet third part; small pictures would make it the only imagery on the home and its tallest rows. The banner already gives the home its face.',o:['A · No pictures on the home’s rows or the team page’s; "4 photos" in the caption; pictures on the News page and each post.','B · A small picture on the right of each row that has one.'],r:0},
+ {id:'N22',t:'The clarifying policy sentence (/legal Q4)',why:'No new version is needed for News. One sentence makes the Data Terms plainer: words a club types into a post are its own; we ask it not to name a player and we check for names on its roster.',o:['A · It rides the next version made for another reason.','B · A minor version now, with its notice email.'],r:0}
+];
+const NOTES={
+ cap:['A real capture','Taken on dev at true size on 2026-12-01, Kestrel Bay. Today’s product, not a drawing.'],
+ t1:['The forward that outlives its tournament','The old address forwards to whichever of the club’s tournaments is still marked running. Nothing changes that mark when the dates pass, so a tournament that ended 27 Nov still gets it, and its own header says "Finished".','N4'],
+ t2:['Public site today','Two pages: Site editor and Photos. News becomes the middle one.'],
+ h1:['The News part','Third in the moving region (A1, A2): a heading, "All news", and up to three door rows.','N1'],
+ h2:['The first screen holds the games','Open now (two rows) and Today come first; News starts after them, so a live game is never pushed down by a post.'],
+ h3:['Rows without pictures','The home’s rows are words and a chevron; "4 photos" in the caption says a post has pictures. The pictures are on the News page and the post.','N24'],
+ h4:['The News tab, second','E2: it shows when there is a post or a coming event. Drawn second so a phone shows it without scrolling the tab row.','N3'],
+ h5:['Absent','No posts and no coming events: no heading, no empty box. The home looks as it does today.'],
+ h6:['One post','One row and the "All news" link.'],
+ h7:['Three rows at most','Newest first. The fourth and later are on the News page.','N1'],
+ h8:['Coming up beside a post','E1: an event whose sign-up is not open is a row here, its day and time leading the caption. At most one, the soonest, so posts still show. No date tile: the public site has none.'],
+ h9:['Never both','Tryouts open is already the second Open now row, so its post stays off the home’s News part. Spots left stays: Open now says "Sign up by", not how many spots are left.','N2'],
+ h10:['Photos held, row stays','The post is still true; its photos can’t show, so the caption drops "4 photos". A held photo is never counted.','N12'],
+ n1:['The News page','Door, Coming up, posts. Ten posts, then "Show older news".'],
+ n2:['The tournament door','Only while today is inside the tournament’s dates, the same rule the home uses to say "Finished". Opens the tournament’s news page, one tap, so a QR code at the field still lands on the news; its other tabs are one more tap.','N5'],
+ n3:['Coming up','Every public event, soonest first (E2). A cancelled one reads "Cancelled" until its day.','N19'],
+ n4:['Latest news','Each card is one door: date, headline, first photo, "4 photos" when more are showing (a held photo never counts), the first lines. Links live on the post’s page.','N11'],
+ n5:['An old link with nothing behind it','A real page with a way home, never "not found".','N4'],
+ n6:['The tournament door alone','A club that only runs a tournament still gets its fans through.','N5'],
+ n7:['The fix','The day after the last day, the door is gone. The tournament stays under Tournaments on the home.','N4'],
+ p1:['A post’s own page','Its preview card is the club’s card with the headline: never a photo.'],
+ p2:['Photos stacked','Every photo the rule lets show, in the order chosen. No swiping and no dots (T2).','N11'],
+ p3:['The Instagram link','A plain link to the club’s own post. Nothing from Meta loads until a visitor taps it (A12, the middle path).','N14'],
+ p4:['Filed under a team','Because the post holds the team’s photos. It also lists on the team’s page.','N18'],
+ p5:['Written by the site','The headline and "At Harbourview Park." are the fixed sentence. "Two runs in the seventh to finish it." is the club’s own optional line, added when it posted the win.','N9'],
+ w1:['Public site › News','A third page between Site editor and Photos. Its count is wins waiting to be posted.','N16'],
+ w2:['Ready to post','Rep wins from the last 14 days, waiting for one press. The tab’s count is these wins. "3 photos sent from this game" tells the club the coach already sent pictures.','N6'],
+ w3:['On the site','Who posted it: a person, or "Automatic". A held photo is counted on the row.'],
+ w4:['Posts the site writes','One row opening the three switches. Owners and admins change them.','N16'],
+ w5:['The ten-second post','A headline and Post. Everything else is optional. The admin kit’s form window: full screen on a phone.','N15'],
+ w6:['The hint, honest about the check','The check reads full names against every roster; it can’t catch a nickname or a first name alone, so the hint says that instead of promising more (/legal).','N13'],
+ w7:['Add from Photos','The shelf grouped by team and event, as in Photos to look at. Each photo says whether it can show now.','N12'],
+ w8:['Held photos can be added','They join the post when everyone in them has said yes.','N12'],
+ w9:['A plain refusal; Post waits','Only the address is checked: an https Instagram or Facebook post. Post stays dimmed until the link is fixed or removed. No call to Meta.','N14'],
+ w10:['Our own post','Unticked to start; it appears once a link is pasted. Meta no longer tells anyone whose post a link is, and a player held back here may show on Instagram.','N14'],
+ w11:['Refused, said plainly','A rostered player’s full name (or first name and last initial) with photos attached, held ones included. Post stays dimmed; Save as a draft still works.','N13'],
+ w12:['Post this win','The headline is the site’s, locked. One line of the club’s own is optional. The photos sent from that game are offered first.','N9'],
+ w13:['Skip this win','Moves it to Drafts and taken down as "Skipped", where Put it back returns it to Ready to post while it is under 14 days old. Nothing shows.','N6'],
+ w14:['A post that is up','Edit it in the same window; changes show at once.','N10'],
+ w15:['Take it down','One press, no question: the post moves to Drafts and taken down and can be put back. Delete is offered only once it is down.','N10'],
+ w16:['One choice added','The shipped window’s Where it shows gains "In a News post"; nothing else in the window changes.'],
+ a1:['A rep team’s win','"beat" is the only verb. A tie or a loss never makes a post. The opponent is the name the coach typed for that game.','N7'],
+ a2:['Tryouts open','Dated the day the site first saw the tryout switch on, because the data keeps no opening date. On the home it gives way to Open now.','N2'],
+ a3:['Spots left','Read live from the same count the sign-up page enforces, so it is never stale. "Full, the waitlist is open" only where the sign-up page has a waitlist.','N8'],
+ a4:['Posts the site writes','Opened from the News page’s last row.','N6'],
+ a5:['Read only for a holder','The holder sees what is on and can take down one post, but not turn a kind off.','N16'],
+ r1:['The permission’s words','The row Stage 3 added, its sentence widened to say News. On for owners and admins as today.','N16'],
+ r2:['What the coach sees','The shipped chip, "On the site", with one line under it when the photo is in a post. Never why a photo is held.'],
+ c1:['Said before Post','The club knows before posting that one photo will wait.','N12'],
+ c2:['Taken down automatically','A score changed to a loss. The club is told here only; nothing is emailed. If the score is changed back to a win, the post returns by itself.'],
+ w17:['Posted','A sheet, not a new page: the post is up, with Copy its link for the club’s own social pages and View it. Closing the window with typing in it first asks "Keep this as a draft?".'],
+ w18:['Asked once','A post without photos that names a rostered player: the club may still post it, after one question (/legal Q-A).','N13'],
+ w19:['A post that is down','Put it back, or Delete (asks once more). Deleting a post never deletes its photos.','N10'],
+ w20:['An automatic post','Read only. Take it down removes this one post; the kind stays on for other divisions and teams.','N9'],
+ w21:['Which posts hold this photo','So a club acting on a parent’s email finds every post the photo is in. Taking the photo down removes it from all of them at once.'],
+ x1:['A post that came down','Shared links outlive posts. The old address says so and offers News, never "not found".'],
+ tm1:['The team’s News','Posts filed under this team: its wins and posts holding its photos, as rows without pictures (N24). "All news" opens the club’s News page.','N18']
+};
+const tabs=document.getElementById('tabs');
+const secs=[...document.querySelectorAll('section[data-tab]')];
+function show(k){secs.forEach(s=>s.hidden=s.dataset.tab!==k);[...tabs.children].forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));try{localStorage.setItem('s4tab',k)}catch(e){}if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);}
+secs.forEach(s=>{const b=document.createElement('button');b.type='button';b.role='tab';b.dataset.k=s.dataset.tab;b.textContent=s.dataset.label;b.onclick=()=>show(s.dataset.tab);tabs.appendChild(b)});
+let start=(location.hash||'').slice(1);if(!secs.some(s=>s.dataset.tab===start)){try{start=localStorage.getItem('s4tab')||'start'}catch(e){start='start'}}
+if(!secs.some(s=>s.dataset.tab===start))start='start';show(start);
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(secs.some(s=>s.dataset.tab===k))show(k)});
+document.getElementById('dif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));document.body.classList.toggle('differs',b.dataset.v==='diff')});
+const pick={};const list=document.getElementById('asklist');
+ASKS.forEach(a=>{if(a.g){const h=document.createElement('h3');h.className='sub';h.textContent=a.g;list.appendChild(h);return}
+ pick[a.id]=a.r;const d=document.createElement('div');d.className='ask';d.id='ask-'+a.id;
+ d.innerHTML=`<h3>${a.id} · ${a.t}</h3>${a.why?`<p class="why">${a.why}</p>`:''}<ul>${a.o.map((o,i)=>`<li role="radio" tabindex="0" aria-checked="${i===a.r}" data-i="${i}" class="${i===a.r?'rec':''}" style="cursor:pointer">${o}</li>`).join('')}</ul>`;
+ d.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;choose(a.id,+li.dataset.i,d)});
+ d.addEventListener('keydown',e=>{const li=e.target.closest('li');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose(a.id,+li.dataset.i,d)}});
+ list.appendChild(d)});
+function choose(id,i,d){pick[id]=i;[...d.querySelectorAll('li')].forEach(li=>{const on=+li.dataset.i===i;li.classList.toggle('rec',on);li.setAttribute('aria-checked',on)});paste()}
+function paste(){document.getElementById('paste').textContent='Stage 4 asks: '+ASKS.filter(a=>a.id).map(a=>a.id+' '+'ABC'[pick[a.id]]).join(' · ')}
+paste();
+document.getElementById('copy').onclick=()=>{const t=document.getElementById('paste').textContent;const p=navigator.clipboard?navigator.clipboard.writeText(t):null;if(p){p.then(()=>{document.getElementById('copy').textContent='Copied'},()=>selectPaste())}else selectPaste()};
+function selectPaste(){const r=document.createRange();r.selectNodeContents(document.getElementById('paste'));const s=getSelection();s.removeAllRanges();s.addRange(r)}
+const dlg=document.getElementById('dlg'),go=document.getElementById('dgo');let goTo=null;
+function openAsk(id){show('asks');const el=document.getElementById('ask-'+id);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a){e.preventDefault();openAsk(a.dataset.ask);return}
+ const m=e.target.closest('[data-n]');if(!m)return;e.preventDefault();e.stopPropagation();const n=NOTES[m.dataset.n];if(!n)return;
+ document.getElementById('dt').textContent=n[0];document.getElementById('dp').textContent=n[1];goTo=n[2]||null;go.hidden=!goTo;go.textContent=goTo?'Go to '+goTo:'';dlg.showModal()},true);
+go.onclick=()=>{dlg.close();if(goTo)openAsk(goTo)};
+</script>
