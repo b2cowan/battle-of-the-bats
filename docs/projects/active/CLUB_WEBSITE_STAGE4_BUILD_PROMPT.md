@@ -264,6 +264,38 @@ post"; the shortcut article rewritten; search words), `/marketing` once (with N2
 walks to the Owner QA Ledger (each step one action, exact logins, `UATPassword2026!`). Demos are curated with `/demos`
 afterwards, never as a build step.
 
+**Carry-in from Session 4C (built and committed `584eb23bb`, 2026-12-02; plan Progress "Stage 4 Session 4C built on dev"):**
+
+1. **Restart the dev server first** (new pages and shared modules); nobody has looked at 4C in a browser yet, and
+   `check:layout --changed` has not run on the home, the News page, a post's page, a rep team's page or `/events`.
+2. **Two owner rulings of 2026-12-02 are built and need walking:** *Edit it* on a club post the club took down (it reopens
+   as a draft with its photos and keeps its first posted day; migration 587, on dev, production pending in
+   `MANUAL_PROD_STEPS.json` after 585); and the short addresses (`/schedule`, `/results`, `/rules`, `/register`,
+   `/standings`, `/teams` while it forwards) stop forwarding once the tournament's last day has passed. `/news` is the
+   club's page wherever the plan carries the public site.
+3. **`/legal`** reads the public pages against the 2026-12-02 version (do NOT draft one): the preview's fixed description
+   "News from {club}." (never the post's words), `noindex` on a post's page, the parent's line and its email subject "A photo
+   in a News post", the plain outbound link (`rel="noopener noreferrer"`), the `photosStay` line, and "This post is no longer
+   on the site." for a post that came down. ⚠ The hard limit above saying alt text is "Photo" plus the headline is
+   **superseded** by the 2026-12-02 name ruling: a post page's photo alt is the fixed `NEWS_PHOTO_ALT` ("Club photo"), and
+   a guard holds it. Fix that hard-limit line while you are here.
+4. **`/design`** at true size, and four calls 4C made where the drawing was silent or the house rule won: a post's reading
+   column is the house prose measure (720) not the drawing's 640 (the layout guard refuses a page's own cap); dates read
+   "Sat, Nov 28" (the year only when not this year's); "4 photos" shows only at two or more; a cancelled Coming up row reads
+   "Cancelled · …" struck through until its day; the News tab also shows for a tournament door alone.
+5. **`/marketing`** gets these new strings with N21's line and the Tournament card collision: "News from {club}.", "A photo
+   in a News post", "Edit it", "Back in Drafts. It isn’t on the site until you post it." (each marked "(new, /marketing)" in
+   `lib/club-news-words.ts`).
+6. **`/docs`**: the shortcut article (`lib/help-content/org.tsx` ~3574) is now untrue on both counts (`/news`, and the
+   last day); Edit it joins the News article.
+7. **Not this session's, leave it alone:** another session's uncommitted change in `NewsWindows.tsx` moves Take it down
+   into the window's foot beside Save changes (owner, `memory/design_decisions.md` 2026-12-02). The walk reads the
+   working copy, so trace its words to whatever renders there. Three full-suite failures (`admin-record-delete`,
+   `club-schedule-parts`, `stripe-mode`) are other sessions' uncommitted files.
+8. Walk data: `node .probe/news-4b-walk/setup.cjs --news` (Marten Lake, dev only) covers posts and photos; a tournament
+   door needs a tournament marked running with today inside its dates, and the short-address end needs one whose last day
+   has passed. Add both to the setup rather than asking the owner to make them.
+
 ## Hard limits (every session)
 
 - No AI-written words; no post, photo or caption sent to an AI service (the Data Terms). Automatic posts are fixed
