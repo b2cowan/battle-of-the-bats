@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { networkInterfaces } from "node:os";
 import { OWN_HOST_PATTERN } from "./lib/own-hosts";
+import { applyClientListFix } from "./lib/build/client-list-fix.js";
 
 // This PC's own LAN addresses (e.g. 192.168.2.200), read at startup so a new DHCP lease needs only
 // a dev-server restart, never an edit here.
@@ -64,9 +65,19 @@ const nextConfig: NextConfig = {
   // cache (serializing the whole compiled module graph to .next/cache after every build)
   // is the likely spike: it holds the old and new graphs in memory at once to write it.
   // Disabling it for production trades some build speed for actually finishing the build.
-  webpack(config, { dev }) {
+  //
+  // ⚠ A FRAMEWORK DEFECT CORRECTION (owner ruling A1, 2026-12-02). Next 16.4.6's webpack production build copies EVERY
+  // interactive component in the app into EVERY screen's client list (the `page_client-reference-manifest.js` beside each
+  // screen): its shared start-up entries walk every screen as a "child", and every screen inherits what they collect. That
+  // was 60.3 MB, a quarter of the deployed build, with Amplify's 220 MiB cap 2 MB away. We correct it because the cap is
+  // a hard platform limit and the copies do nothing: each screen only ever needs its own components. The correction is
+  // one rule applied only while Next writes the lists, and the build FAILS if it cannot apply or did not take, so a Next
+  // upgrade that moves the internals stops loudly. Remove it (and lib/build/client-list-fix.js) when Next fixes the
+  // defect upstream; `npm run check:client-lists` says whether a build still needs it.
+  // Plan: docs/projects/active/DEPLOY_SIZE_PLAN.md §3.3 and Stage 1.
+  webpack(config, { dev, isServer }) {
     if (!dev) config.cache = false;
-    return config;
+    return applyClientListFix(config, { dev, isServer });
   },
   // Security headers on every response (owner, 2026-10-19, found while answering "can a club mask our address?").
   // Production sent neither: any site could show our admin and coach screens inside its own frame and trick a signed-in

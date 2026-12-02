@@ -75,7 +75,8 @@
     "capture:marketing-shots": "node scripts/capture-marketing-shots.mjs",
     "check:marketing-shots": "node scripts/capture-marketing-shots.mjs --check",
     "measure:help": "node scripts/measure-help-length.mjs",
-    "check:indexes": "node scripts/check-index-coverage.mjs"
+    "check:indexes": "node scripts/check-index-coverage.mjs",
+    "check:client-lists": "node scripts/check-client-lists.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-amplify": "^3.1156.0",
