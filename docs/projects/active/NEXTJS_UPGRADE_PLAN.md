@@ -238,6 +238,17 @@ loaded directly → 200; coach API route 200; registrations Excel template opens
    sub-packages (added since October with only the pnpm lockfile updated; `check:lockfile` reads pnpm only). V1's
    regeneration brings it level; that is most of its +2,000 lines.
 
+**V7 first attempt: dev job 430 FAILED on size, not code (2026-12-02).** The build compiled; Amplify refused the
+artifact at **237,404,909 bytes** against its **230,686,720** cap. Measured locally the same way (`.next` without
+`trace`, plus every file the output traces pull in): 235.2 MB for this tree on 16.4.6, which matches. The bump's share
+is about 3 MB (`.next` +2.5 MB; traced Next runtime +0.5 MB); the rest is the app's growth, and `dev` on 16.3.0 would
+also be over (~234 MB) — it simply had not been pushed since 2026-12-01, held by GitHub push protection on a fake
+Stripe test key in `tests/unit/release-gate.test.ts` (owner allowed it as "used in tests" 2026-12-02). Owner yes
+2026-12-02: `amplify.yml` now also removes `.next/types` (10.1 MB, build-time only) in its own commit, leaving about
+3 MB of headroom; `.next/cache` is kept (prerendered fetch data). Real reduction is a new board project, "Shrink the
+deployed build". **Route A consequence:** the hotfix on `master` must carry this `amplify.yml` line too if master plus
+the bump does not fit, which widens the hotfix beyond the dependency files — to be shown to the owner with the waiver.
+
 **Dev launcher warning re-aimed (owner 2026-12-02, "Re-aim it"):** the `scripts/dev.mjs` notice now fires for Next newer than 16.4.x, quoting 2.96 MB/req; the numbers above are recorded in its header.
 
 **Pre-existing defects on committed `dev`, not caused by and not fixed in the upgrade** (reported, owners elsewhere):
