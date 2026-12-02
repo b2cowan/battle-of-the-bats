@@ -900,7 +900,9 @@ the demos follow the product and are curated with `/demos`, never as a build ste
     edited (taken down, or the kind turned off); a win takes one optional line of the club's own.
   - *The club's posts:* **N10** words and photos can be changed after posting, no public "edited" mark · **N11** up to 6
     photos · **N12** a post goes up with the photos that can show; a blank answer's photo joins later (a recorded No's
-    does not: the club adds it again) · **N13** a rostered player's name: refused with photos, asked once without · **N14**
+    does not: the club adds it again) · **N13** a rostered player's name: refused with photos, asked once without
+    (⚠ SUPERSEDED 2026-12-02 — asked once in both cases, never refused; see "Stage 4 — a player's name in a club's own
+    post" below) · **N14**
     one link to the club's own Instagram or Facebook post, "our own post" tick, photo optional (A12's last question: a
     link alone is allowed), no call to Meta · **N15** post now or draft, no scheduling · **N16** News and Photos writes and
     takes down; only owners and admins turn the automatic kinds on or off.
@@ -921,7 +923,38 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   - *Release order:* **Pass 1 (the club's side) and Pass 2 (the public places) go to production together** — Pass 1 alone
     would show clubs an "On the site" list, a "Posted" window and a coach's "In a News post" for posts no family can see.
   - Still open, asked before Session 4C: whether /legal's clarifying sentence (Data Terms :38 / Privacy :244) ships before
-    the "Post it anyway" door goes public (the 2026-12-01 legal read's item 4).
+    the "Post it anyway" door goes public (the 2026-12-01 legal read's item 4). (Overtaken 2026-12-02: the ruling below
+    rewrites those sentences in a new version.)
+- [x] **Stage 4 — a player's name in a club's own post, RULED 2026-12-02** (owner; replaces N13 and reverses /legal's
+  MUST 2 in `docs/agents/legal/CLUB_WEBSITE_STAGE4_NEWS_REVIEW.md`):
+  - *The rule:* a club-written post whose words name a player on the club's roster is **asked once ("Post it anyway"),
+    never refused, with or without photos**. With photos, the question says so in stronger words (a name beside a photo).
+  - *Why:* FieldLogicHQ is the platform, and a club has every right to its own words on its own site. We warn and inform;
+    we do not police what a club types, and we do not promise what only the club controls. The roster check is
+    best-effort (it misses a nickname or a first name alone), so "a name is never shown with a photo" was a promise our
+    own logic could not keep.
+  - *What we still promise, because our own logic does it:* an automatic post never carries a name (team, opponent,
+    score, date); a photo's description and file name never carry one; no share image, link preview or download of a
+    player photo. Unchanged.
+  - *The words that change:* the family photo question ("On the website a name is never shown with a photo") and the
+    Privacy Policy and Data Terms sentences that promise no name on a public page, in a NEW version (the 2026-12-01
+    version is served and frozen). The owner's premise: no family on production has answered the photo question, so no
+    consent was given under the old words.
+  - *Built 2026-12-02 (same day, owner "build it now"; closed through /review):* the refusal, the read-time hide on public
+    pages and the take-down on opening News are gone; the confirm names the photo count ("next to 3 photos", /legal MUST
+    2); Put it back asks the same question (/legal MUST 1 — first built without it, put back by /review because the
+    approved policies say "asked to confirm before the post goes up"); a photo's alt text is fixed ("Club photo"), never
+    the headline (/review: the headline could now carry a name). Family photo question moved to /legal's words (question
+    version 2026-12-02). Security page and the board answer now say "FieldLogicHQ itself never puts…". Guards:
+    `club-news-guard`, `club-photos-guard`, `security-page`.
+  - *Still open (owner, not built):* a record of who pressed "Post it anyway" and when (/legal SHOULD); a post's headline
+    is its page title in link previews (the club's own words, consistent with the ruling); QA walk C in
+    `CLUB_WEBSITE_STAGE4_NEWS_CLUB_SIDE_WALK.html` still expects the refusal and needs rewriting before it is walked.
+  - *Policy version, done 2026-12-02 (owner approved /legal's words, event page sentences included):* Terms, Privacy
+    Policy and Data Terms frozen as version 2026-12-02 (one version for this ruling and the event page's migration 586);
+    the photo and Events policy dates moved to it. No notice email (owner: no families or paying customers on
+    production). Production counts 2026-12-02: 0 photo answers, 0 photos, 0 notices ever sent. News, this version and
+    migration 586 ship in one release. Record: `docs/agents/legal/CLUB_WEBSITE_STAGE4_NEWS_REVIEW.md` last section.
 
 ## Progress
 

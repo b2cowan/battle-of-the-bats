@@ -67,8 +67,9 @@ export const newsPhotoCount = (n: number): string => pluralize(n, 'photo');
 export const newsFiledUnder = (teams: readonly string[]): string => `Filed under ${joinWithAnd(teams)}`;
 /** The link's fixed words: never the address, never a fetched title. */
 export const NEWS_LINK_TEXT = { instagram: 'See this post on Instagram', facebook: 'See this post on Facebook' } as const;
-/** Alt text: "Photo" and the post's headline, never a name (hard limit). */
-export const newsPhotoAlt = (headline: string): string => `Photo: ${headline}`;
+/** Alt text: FIXED, never the post's words (hard limit). Since 2026-12-02 a club's headline may name a player (owner ruling), and
+ *  the policy promises FieldLogicHQ never adds a name to a photo's description — so the headline never reaches the alt. */
+export const NEWS_PHOTO_ALT = 'Club photo';
 
 // ── The club's side (tabs 6–8) ────────────────────────────────────────────────────────────────────────────────────
 
@@ -149,9 +150,7 @@ export const NEWS_CLUB_WORDS = {
   pickEmpty: 'No photos kept yet. Upload photos, or choose some in Photos first.',
   removePhoto: 'Remove this photo',
   loading: 'Loading News…',
-  namesAPlayer: 'This post names a player.',
   takenDownByClub: 'Taken down',
-  nameTakenDown: 'Taken down automatically: it has photos, and its words name a player on your roster.',
   readyEmpty: 'No wins waiting. A rep team’s win waits here for 14 days.',
   readyEmptyAuto: 'No wins waiting. Wins from the day you turned on “Post every win by itself” post themselves.',
   onSiteEmpty: 'No posts on your site yet. Write one, or post a win when one is waiting in Ready to post.',
@@ -165,7 +164,6 @@ export const NEWS_CLUB_WORDS = {
   photosStay: 'Photos in a post stay while the post is up.', // owner ruling 2026-12-01 (b), /legal's words
   pickRefused: 'Can’t go in a post',
   pickTold: 'A parent asked for it to come down',
-  nameInField: 'A player’s name is in here.',
   notAWin: 'This game is no longer a win, so it can’t be posted.',
   gone: 'This post changed since you opened it. Close this window and open it again.',
   failed: 'That didn’t go through. Try again.',
@@ -210,15 +208,12 @@ export const autoHint = (kind: 'tryouts' | 'spots'): string => (kind === 'spots'
 export const autoTakeDownHint = (kind: 'tryouts' | 'spots'): string =>
   `Takes down this post only. ${kind === 'spots' ? 'Other divisions keep theirs.' : 'Other teams keep theirs.'} To stop this kind of post, an owner or admin turns it off under Posts the site writes.`;
 
-/** The name check's refusal without naming anyone (/legal, Session 4B carry-in 6): a seat that can't read that roster. */
-export const NAME_REFUSED_ANON_REST =
-  'It names a player on your roster. A player’s name can’t go with a photo on your site, so a post with photos can’t carry one. Take the name out to post it.';
-/** Put it back, refused: the post is down and can't be edited, so the club is not told to "take the name out". */
-export const NAME_REFUSED_PUT_BACK =
-  'This post names a player on your roster, and it has photos. A player’s name can’t go with a photo on your site, so it can’t go back up.';
-export const NAME_REFUSED_ANON =
-  'This post names a player on your roster. A player’s name can’t go with a photo on your site, so a post with photos can’t carry one. Take the name out to post it.';
+/** The name question without naming anyone (/legal, Session 4B carry-in 6): a seat that can't read that roster. */
 export const NAME_ASK_ANON = 'This post names a player on your roster. A name on the open web can’t be taken back.';
+/** "next to a photo" / "next to 3 photos" (/legal's words, 2026-12-02 MUST 2). */
+const nextToPhotos = (n: number): string => (n === 1 ? 'next to a photo' : `next to ${n} photos`);
+export const nameAskAnonPhotos = (photos: number): string =>
+  `This post names a player on your roster ${nextToPhotos(photos)}. Anyone can see it, and a name with a photo can’t be taken back.`;
 
 /** "In 2 News posts". */
 export const inNewsPosts = (n: number): string => `In ${pluralize(n, 'News post')}`;
@@ -241,14 +236,13 @@ export const NEWS_NAME_HINT =
 /** The win's own line hint. */
 export const NEWS_WIN_LINE_HINT = 'Don’t name a player or point at one (a number, “our goalie”).';
 
-/** N13, with photos: refused (/legal's words). The callout's bold first line is `NEWS_CLUB_WORDS.namesAPlayer`; this is the
- *  rest, naming the player (only to a seat that can read that roster, Session 4B carry-in 6). */
-export const nameRefusedRest = (name: string, team: string): string =>
-  `${name} is on your ${team} roster. A player’s name can’t go with a photo on your site, so a post with photos can’t carry one. Take ${possessive(name)} name out to post it.`;
-/** N13, without photos: asked once. */
+/** A rostered name in a club's own words: asked once, never refused, photos or not (owner ruling 2026-12-02, replacing N13's
+ *  refusal with photos). With photos the words say the name sits beside them. Names the player only to a seat that can read
+ *  that roster (Session 4B carry-in 6). */
 export const NAME_ASK_TITLE = 'Post it with a player’s name?';
-export const nameAskBody = (name: string, team: string): string =>
-  `This post names ${name}, who is on your ${team} roster. A name on the open web can’t be taken back.`;
+export const nameAskBody = (name: string, team: string, photos: number): string => (photos > 0
+  ? `This post names ${name}, who is on your ${team} roster, ${nextToPhotos(photos)}. Anyone can see it, and a name with a photo can’t be taken back.`
+  : `This post names ${name}, who is on your ${team} roster. A name on the open web can’t be taken back.`);
 export const NAME_ASK_BACK = 'Go back';
 export const NAME_ASK_POST = 'Post it anyway';
 

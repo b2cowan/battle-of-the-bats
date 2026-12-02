@@ -19,9 +19,9 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { publicHref, useClubPublicOrigin } from '@/lib/use-club-public-origin';
 import { NEWS_HEADLINE_MAX, NEWS_PHOTOS_MAX, cleanNewsLink } from '@/lib/club-news-rules';
 import {
-  LINK_REFUSED, NAME_ASK_ANON, NAME_ASK_BACK, NAME_ASK_POST, NAME_ASK_TITLE, NAME_REFUSED_ANON_REST, NAME_REFUSED_PUT_BACK,
+  LINK_REFUSED, NAME_ASK_ANON, NAME_ASK_BACK, NAME_ASK_POST, NAME_ASK_TITLE, nameAskAnonPhotos,
   NEWS_CLUB_WORDS as W, NEWS_NAME_HINT, NEWS_WIN_LINE_HINT, OWN_POST_SMALL, addPhotosButton, autoHint, autoTakeDownHint, downSince,
-  draftSince, headlineCount, nameAskBody, nameRefusedRest, ownPostTick, photosWaitLine, pickWaitingFromGame, pickWaits, postedBody,
+  draftSince, headlineCount, nameAskBody, ownPostTick, photosWaitLine, pickWaitingFromGame, pickWaits, postedBody,
   upSince,
 } from '@/lib/club-news-words';
 import type { DeskPhoto, DeskPost, NameHit } from '@/lib/club-news-desk';
@@ -39,17 +39,15 @@ export type Opened =
   | { kind: 'win'; eventId: string; photoIds: string[] }
   | { kind: 'win_post'; postId: string };
 
-type Refusal = { code: string; hit?: NameHit };
+type Refusal = { code: string; hit?: NameHit; photos?: number };
 type Photo = Pick<DeskPhoto, 'id' | 'state' | 'waiting'>;
 
-/** The refusal's words: the player named only when the server named them (a seat that can read that roster). */
-const refusedRest = (hit: NameHit | undefined): string => (hit?.name && hit.team ? nameRefusedRest(hit.name, hit.team) : NAME_REFUSED_ANON_REST);
-const askText = (hit: NameHit | undefined): string => (hit?.name && hit.team ? nameAskBody(hit.name, hit.team) : NAME_ASK_ANON);
-
-/** w11: "This post names a player." and why, above the fields; Post stays dimmed, Save as a draft still works. */
-function NameCallout({ hit }: { hit: NameHit | undefined }) {
-  return <Callout tone="warn" role="alert"><b>{W.namesAPlayer}</b><span className={css.small}>{refusedRest(hit)}</span></Callout>;
-}
+/** "Post it with a player's name?" — asked once, never refused, photos or not (owner ruling 2026-12-02). The player is named
+ *  only when the server named them (a seat that can read that roster); with photos the words say a name sits beside them. */
+const askText = (r: Refusal | null | undefined): string => {
+  const photos = r?.photos ?? 0;
+  return r?.hit?.name && r.hit.team ? nameAskBody(r.hit.name, r.hit.team, photos) : photos > 0 ? nameAskAnonPhotos(photos) : NAME_ASK_ANON;
+};
 
 function Thumb({ orgSlug, id }: { orgSlug: string; id: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- a club photo never goes through the image optimizer
@@ -182,8 +180,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [uploading, setUploading] = useState(false);
   const [ask, setAsk] = useState<null | 'name' | 'keep' | 'delete'>(null);
-  const [refused, setRefused] = useState<{ hit: NameHit | undefined; words: string } | null>(null);
-  const [askHit, setAskHit] = useState<NameHit | undefined>(undefined);
+  const [askHit, setAskHit] = useState<Refusal | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { pick, failed: pickFailed, reload: reloadPick, stateOf } = usePick(orgSlug, null);
@@ -208,8 +205,6 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
   const photos: Photo[] = photoIds.map(id => post?.photos.find(p => p.id === id) ?? stateOf(id));
   const linkCheck = link.trim() ? cleanNewsLink(link) : null;
   const linkBad = !!linkCheck && !linkCheck.ok;
-  const words = `${headline}\u0000${details}`;
-  const nameBlocks = !!refused && refused.words === words && photoIds.length > 0;
   const edit = (f: () => void) => { f(); setDirty(true); setError(null); };
 
   const isNew = !postId;
@@ -233,24 +228,25 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
         onClose();
         return;
       }
-      if (code === 'name_refused') { setRefused({ hit: (r.data as Refusal).hit, words }); return; }
-      if (code === 'name_ask') { setAskHit((r.data as Refusal).hit); setAsk('name'); return; }
+      if (code === 'name_ask') { setAskHit(r.data as Refusal); setAsk('name'); return; }
       setError(code === 'link' ? LINK_REFUSED : code === 'gone' ? W.gone : W.failed);
     } catch { setError(W.failed); } finally { setBusy(false); }
   }
 
-  async function act(action: 'take_down' | 'put_back' | 'delete') {
+  async function act(action: 'take_down' | 'put_back' | 'delete', allowName = false) {
     setBusy(true); setError(null);
     try {
-      const r = await postJson(newsApi(orgSlug), { action, postId });
+      const r = await postJson(newsApi(orgSlug), { action, postId, ...(action === 'put_back' ? { allowName } : {}) });
       if (r.ok) {
         onChanged(action === 'take_down' ? W.takenDownToast : action === 'delete' ? W.deletedToast : W.putBackToast);
         onClose();
         return;
       }
       const code = (r.data as Refusal).code;
+      // Put it back asks the same name question as Post (the 2026-12-02 policies: asked before the post goes up).
+      if (code === 'name_ask') { setAskHit(r.data as Refusal); setAsk('name'); return; }
       setAsk(null);
-      setError(code === 'told' ? W.deleteTold : code === 'name_refused' ? NAME_REFUSED_PUT_BACK : code === 'not_a_win' ? W.stillNotAWin : code === 'gone' ? W.gone : W.failed);
+      setError(code === 'told' ? W.deleteTold : code === 'not_a_win' ? W.stillNotAWin : code === 'gone' ? W.gone : W.failed);
     } catch { setError(W.failed); } finally { setBusy(false); }
   }
 
@@ -274,10 +270,10 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
     : editable && isDraft ? (
       <>
         <button type="button" className="btn btn-outline" disabled={busy || !headline.trim()} onClick={() => void send('draft')}>{W.saveDraft}</button>
-        <button type="button" className="btn btn-lime" disabled={busy || !headline.trim() || linkBad || nameBlocks} onClick={() => void send('post')}>{W.post}</button>
+        <button type="button" className="btn btn-lime" disabled={busy || !headline.trim() || linkBad} onClick={() => void send('post')}>{W.post}</button>
       </>
     ) : editable && isUp ? (
-      <button type="button" className="btn btn-lime" disabled={busy || !headline.trim() || linkBad || nameBlocks} onClick={() => void send('save')}>{W.saveChanges}</button>
+      <button type="button" className="btn btn-lime" disabled={busy || !headline.trim() || linkBad} onClick={() => void send('save')}>{W.saveChanges}</button>
     ) : isDown && post?.canPutBack ? (
       <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void act('put_back')}>{W.putBack}</button>
     ) : (
@@ -296,7 +292,6 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
             onUpload={() => setUploading(true)} />
         ) : (postId && !post) ? null : (
           <div className={css.form}>
-            {nameBlocks && <NameCallout hit={refused?.hit} />}
             {hint && <p className={ck.hint}>{hint}</p>}
             {auto && post ? (
               <>
@@ -309,17 +304,13 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
                 <label className={ck.field}>
                   <span className={ck.label}>{W.headline}</span>
                   <input className={ck.input} value={headline} maxLength={NEWS_HEADLINE_MAX} disabled={busy}
-                    aria-invalid={nameBlocks && refused?.hit?.field === 'headline'}
                     onChange={e => edit(() => setHeadline(e.target.value))} />
                   <span className={ck.hint}>{headlineCount(headline.length, NEWS_HEADLINE_MAX)}</span>
-                  {nameBlocks && refused?.hit?.field === 'headline' && <span className={css.error}>{W.nameInField}</span>}
                 </label>
                 <label className={ck.field}>
                   <span className={ck.label}>{W.details} <span className={css.optional}>{W.optional}</span></span>
                   <textarea className={ck.textarea} value={details} placeholder={W.detailsPlaceholder} disabled={busy}
-                    aria-invalid={nameBlocks && refused?.hit?.field === 'details'}
                     onChange={e => edit(() => setDetails(e.target.value))} />
-                  {nameBlocks && refused?.hit?.field === 'details' && <span className={css.error}>{W.nameInField}</span>}
                 </label>
                 <p className={ck.hint}>{NEWS_NAME_HINT}</p>
                 <div className={ck.field}>
@@ -377,7 +368,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
             <>
               <DialogCancel>{NAME_ASK_BACK}</DialogCancel>
               <button type="button" className="btn btn-lime" disabled={busy}
-                onClick={() => { setAsk(null); void send(isUp ? 'save' : 'post', true); }}>{NAME_ASK_POST}</button>
+                onClick={() => { setAsk(null); void (isDown ? act('put_back', true) : send(isUp ? 'save' : 'post', true)); }}>{NAME_ASK_POST}</button>
             </>
           )}>
           <p>{askText(askHit)}</p>
@@ -426,8 +417,7 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
   const [level, setLevel] = useState<'form' | 'pick'>('form');
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [uploading, setUploading] = useState(false);
-  const [askHit, setAskHit] = useState<NameHit | undefined | null>(null);
-  const [refused, setRefused] = useState<{ hit: NameHit | undefined; line: string } | null>(null);
+  const [askHit, setAskHit] = useState<Refusal | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { pick, failed: pickFailed, reload: reloadPick, stateOf } = usePick(orgSlug, eventId ?? post?.eventId ?? null);
@@ -450,7 +440,6 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
   const game = useMemo(() => pick?.groups.find(g => g.eventId === gameId) ?? null, [pick, gameId]);
   const others = photoIds.filter(id => !game?.photos.some(p => p.id === id));
   const photos: Photo[] = photoIds.map(id => post?.photos.find(p => p.id === id) ?? stateOf(id));
-  const nameBlocks = !!refused && refused.line === ownLine && photoIds.length > 0;
   const isUp = !post || post.state === 'on_site';
   const isDown = post?.state === 'taken_down';
 
@@ -462,8 +451,7 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
         : { action: 'post_win', eventId, ownLine, photoIds, allowName });
       const code = (r.data as Refusal).code;
       if (r.ok) { onChanged(post ? W.savedToast : W.winPostedToast); onClose(); return; }
-      if (code === 'name_refused') { setRefused({ hit: (r.data as Refusal).hit, line: ownLine }); return; }
-      if (code === 'name_ask') { setAskHit((r.data as Refusal).hit); return; }
+      if (code === 'name_ask') { setAskHit(r.data as Refusal); return; }
       setError(code === 'not_a_win' ? W.notAWin : code === 'gone' ? W.gone : W.failed);
     } catch { setError(W.failed); } finally { setBusy(false); }
   }
@@ -473,7 +461,9 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
       const r = await postJson(newsApi(orgSlug), body);
       if (r.ok) { onChanged(r.data.to === 'ready' ? W.backToReadyToast : done); onClose(); return; }
       const code = (r.data as Refusal).code;
-      setError(code === 'not_a_win' ? W.stillNotAWin : code === 'name_refused' ? NAME_REFUSED_PUT_BACK : code === 'gone' ? W.gone : W.failed);
+      // Put it back asks the same name question as Post (the 2026-12-02 policies: asked before the post goes up).
+      if (code === 'name_ask') { setAskHit(r.data as Refusal); return; }
+      setError(code === 'not_a_win' ? W.stillNotAWin : code === 'gone' ? W.gone : W.failed);
     } catch { setError(W.failed); } finally { setBusy(false); }
   }
 
@@ -488,10 +478,10 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
     : !post ? (
       <>
         <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void act({ action: 'skip_win', eventId }, W.skippedToast)}>{W.skipWin}</button>
-        <button type="button" className="btn btn-lime" disabled={busy || nameBlocks} onClick={() => void send()}>{W.post}</button>
+        <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void send()}>{W.post}</button>
       </>
     ) : isUp ? (
-      <button type="button" className="btn btn-lime" disabled={busy || nameBlocks} onClick={() => void send()}>{W.saveChanges}</button>
+      <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void send()}>{W.saveChanges}</button>
     ) : post.canPutBack ? (
       <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void act({ action: 'put_back', postId: post.id }, W.putBackToast)}>{W.putBack}</button>
     ) : <>{!phone && <DialogCancel>{W.done}</DialogCancel>}</>;
@@ -507,7 +497,6 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
             onUpload={() => setUploading(true)} />
         ) : win && (
           <div className={css.form}>
-            {nameBlocks && <NameCallout hit={refused?.hit} />}
             {post && <p className={ck.hint}>{isDown ? (post.why ?? downSince(day(since?.on), since?.by ?? null)) : upSince(day(since?.on), since?.by ?? null)}</p>}
             <span className={ck.label}>{W.winHeadlineLabel}</span>
             <div className={css.locked}>{win.headline}</div>
@@ -517,8 +506,7 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
                 <label className={ck.field}>
                   <span className={ck.label}>{W.addLine} <span className={css.optional}>{W.optional}</span></span>
                   <input className={ck.input} value={ownLine} placeholder={W.ownLinePlaceholder} maxLength={140} disabled={busy}
-                    aria-invalid={nameBlocks} onChange={e => { setOwnLine(e.target.value); setError(null); }} />
-                  {nameBlocks && <span className={css.error}>{W.nameInField}</span>}
+                    onChange={e => { setOwnLine(e.target.value); setError(null); }} />
                 </label>
                 <p className={ck.hint}>{NEWS_WIN_LINE_HINT}</p>
                 <div className={ck.field}>
@@ -572,7 +560,10 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
           footer={(
             <>
               <DialogCancel>{NAME_ASK_BACK}</DialogCancel>
-              <button type="button" className="btn btn-lime" disabled={busy} onClick={() => { setAskHit(null); void send(true); }}>{NAME_ASK_POST}</button>
+              <button type="button" className="btn btn-lime" disabled={busy} onClick={() => {
+                setAskHit(null);
+                void (isDown && post ? act({ action: 'put_back', postId: post.id, allowName: true }, W.putBackToast) : send(true));
+              }}>{NAME_ASK_POST}</button>
             </>
           )}>
           <p>{askText(askHit)}</p>

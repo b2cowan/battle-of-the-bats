@@ -38,7 +38,8 @@ export const EVENTS_OPEN: boolean = false;
  * the two differ, and the photo guard fails while that date is not a registered version of all three documents — so this date
  * is always a version's own date, and "in force" is the date question below. null would keep Events closed everywhere.
  */
-export const EVENTS_POLICY_VERSION: string | null = '2026-12-01';
+// 2026-12-02 with the photo switch (one release, one version). Never ahead of a promote day, so Events never closes on production.
+export const EVENTS_POLICY_VERSION: string | null = '2026-12-02';
 
 /** Has the policy version that describes Events taken effect (its own day included: zero days, owner 2026-11-30)? */
 export function eventsPolicyDayPassed(today: string = tournamentToday(), version: string | null = EVENTS_POLICY_VERSION): boolean {

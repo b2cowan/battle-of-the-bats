@@ -11,7 +11,7 @@ import { readComingUpEvents, type ComingUpEvent } from './club-event-public-serv
 import { getDivisionsForSeason, getLeagueSeasons } from './db';
 import { isPublicLeagueSeason } from './league-game-changes-server';
 import { takesSignups } from './league-registration-state';
-import { postPhotos, postPhotosShowing, type PostPhoto } from './club-photos-news';
+import { postPhotosShowing, type PostPhoto } from './club-photos-news';
 import {
   NEWS_READY_DAYS, cleanNewsLink, findRosteredName, inReadyWindow, newsWinFails, spotsFact, winPostsItself,
   type NewsCut, type NewsGameFacts, type NewsLinkNetwork, type NewsRosterName,
@@ -211,10 +211,7 @@ export async function readNewsCore(org: Organization, today: string): Promise<Ne
       .eq('org_id', org.id).in('id', ids).order('id').range(from, to))
     : [];
   const games = new Map([...recentWins, ...olderGames].map(g => [g.id, g]));
-  // The roster is read at most once per read, however many of the checks below need it.
-  let rosterRead: ReturnType<typeof newsRosterNames> | null = null;
-  const rosterOnce = () => (rosterRead ??= newsRosterNames(org.id));
-  const roster = games.size ? await rosterOnce() : [];
+  const roster = games.size ? await newsRosterNames(org.id) : [];
   /** A win the site may say now: true, a typed opponent, and no rostered name in what the coach typed. */
   const sayable = (g: NewsGameRow): boolean => !newsWinFails(gameFacts(g), publicTeams.has(g.team_id))
     && !!g.opponent?.trim() && !findRosteredName([g.opponent, g.location], roster);
@@ -254,13 +251,8 @@ export async function readNewsCore(org: Organization, today: string): Promise<Ne
   const tryoutBySeason = new Map(tryouts.map(t => [t.seasonId, t]));
   const spotsByDivision = new Map(spots.map(s => [s.divisionId, s]));
   const draft: NewsCorePost[] = [];
-  // /legal (Session 4B carry-in 3): a post up WITH photos whose words name a rostered player never shows, read now (a player
-  // added to a roster after posting is caught). Fails closed; the club's side takes it down and says why.
-  const worded = allRows.filter(r => r.state === 'on_site' && (r.kind === 'club' || r.kind === 'win') && (r.headline || r.details || r.own_line));
-  const withPhotos = worded.length ? await postPhotos(org.id, worded.map(r => r.id)) : new Map<string, PostPhoto[]>();
-  const wordsRoster = withPhotos.size ? await rosterOnce() : [];
-  const namesAPlayer = (r: NewsPostRow): boolean => (withPhotos.get(r.id)?.length ?? 0) > 0
-    && !!findRosteredName([r.headline, r.details, r.own_line], wordsRoster);
+  // ⚖ A club's own words are never hidden for a name (owner ruling 2026-12-02): the club answered "Post it anyway" when it
+  // posted. Only the site's own words are checked (`sayable`, a win's coach-typed opponent and place).
   // Every row's words the club's side names it by (a draft, a taken-down post): composed from the same facts.
   const titles: Record<string, { headline: string; line: string | null }> = {};
   const keep = (r: NewsPostRow, p: NewsCorePost, shows = true) => {
@@ -274,7 +266,7 @@ export async function readNewsCore(org: Organization, today: string): Promise<Ne
         key: r.id, id: r.id, kind: 'club', day: orgDayKey(r.posted_at ?? r.first_seen_at), teamIds: [], headline: r.headline,
         line: null, details: r.details, ownLine: null, door: null,
         link: link?.ok ? { url: link.url, network: link.network, text: NEWS_LINK_TEXT[link.network] } : null,
-      }, !namesAPlayer(r));
+      });
     } else if (r.kind === 'win' && r.source_event_id) {
       const g = games.get(r.source_event_id);
       if (!g || !g.opponent?.trim()) continue;
@@ -283,7 +275,7 @@ export async function readNewsCore(org: Organization, today: string): Promise<Ne
       keep(r, {
         key: r.id, id: r.id, kind: 'win', day: orgDayKey(g.starts_at), teamIds: [g.team_id], ...words,
         details: null, ownLine: r.own_line, link: null, door: null,
-      }, sayable(g) && !namesAPlayer(r));
+      }, sayable(g));
     } else if (r.kind === 'tryouts' && r.source_program_year_id) {
       const t = tryoutBySeason.get(r.source_program_year_id);
       if (!t) continue; // closed, the switch off, or the team gone: the post is not up

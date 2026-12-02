@@ -262,12 +262,12 @@ describe('the answers’ words have one home with a version (P5)', () => {
     W.PHOTO_ROSTER_REPLY,
   ].join('|');
   const PINS: Record<string, [string, string, string]> = {
-    question: [W.PHOTO_QUESTION_VERSION, '2026-11-28', pin(question)],
+    question: [W.PHOTO_QUESTION_VERSION, '2026-12-02', pin(question)],
     senderTick: [W.PHOTO_SENDER_TICK_VERSION, '2026-11-27', pin(W.PHOTO_SENDER_TICK)],
     noOneRecognizable: [W.PHOTO_NO_ONE_RECOGNIZABLE_VERSION, '2026-11-27', pin(W.PHOTO_NO_ONE_RECOGNIZABLE)],
   };
   const EXPECTED: Record<string, string> = {
-    question: '93fe3434eebf347b',
+    question: '1adcab58f2fb571a', // 2026-12-02: the club's own words may name a player (owner ruling, /legal's words)
     senderTick: 'a1d69ab29bd46f22',
     noOneRecognizable: '486dc7f7976ac795',
   };

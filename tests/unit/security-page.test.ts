@@ -207,7 +207,7 @@ describe('"Questions a board asks" answer 3', () => {
     };
     const answer = mod.boardQuestions({ club: true })!.find(q => q.q === "What do you do with our families' information?")!;
     const html = renderToStaticMarkup(createElement('p', null, answer.a));
-    assert.ok(textOf(html).includes("FieldLogicHQ never shows a player's name, date of birth or roster on a public page."));
+    assert.ok(textOf(html).includes("FieldLogicHQ itself never puts a player's name, date of birth or roster on a public page."));
     assert.ok(!/birth date/.test(textOf(html)));
     const links = [...html.matchAll(/<a href="([^"]+)" class="([^"]+)">([^<]+)<\/a>/g)].map(m => [m[1], m[3], m[2]]);
     assert.deepEqual(links.map(l => [l[0], l[1]]), [[A.privacyHref, 'Read the Privacy Policy'], [A.securityHref, 'See how we protect it']]);

@@ -55,7 +55,7 @@ export const SECURITY_SHORT_ANSWER = [
 ] as const;
 
 export const SECURITY_NEVER_PUBLIC =
-  "FieldLogicHQ never shows a player's name, date of birth or roster on a public page. Your club decides what it publishes: schedules, standings, team names, and the names of coaches who choose to show theirs. A link we email to a family shows only that family's own sign-up.";
+  "FieldLogicHQ itself never puts a player's name, date of birth or roster on a public page. Your club decides what it publishes: schedules, standings, team names, the names of coaches who choose to show theirs, and anything it writes itself, such as a news post. A link we email to a family shows only that family's own sign-up.";
 
 /**
  * The diagram's labels, each as review rows 1–10 checked it (a " · " in the row is a new group here). The diagram component lays

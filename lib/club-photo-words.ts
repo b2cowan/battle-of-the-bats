@@ -17,8 +17,10 @@ import { formatEventDateRange, formatShortWeekdayDate, formatStoredDate } from '
 import { dayAndClockWords } from './calendar-recipe';
 
 /** The question's version. Stored with every answer. 2026-11-28: the tryout note says "while the team is being picked" (T1),
- *  and the roster question "Copy the question" sends joined the stored words (A7). */
-export const PHOTO_QUESTION_VERSION = '2026-11-28';
+ *  and the roster question "Copy the question" sends joined the stored words (A7). 2026-12-02: "a name is never shown with a
+ *  photo" became what FieldLogicHQ itself never adds, and the club's own words may name a player (owner ruling, /legal's words;
+ *  an answer under 2026-11-28 is NOT a yes to a name beside the photo — the owner says production holds none). */
+export const PHOTO_QUESTION_VERSION = '2026-12-02';
 /** The sender's tick's version. Stored with every photo. */
 export const PHOTO_SENDER_TICK_VERSION = '2026-11-27';
 /** The club's no-team tick's version. Stored with every photo filed under no team. */
@@ -35,9 +37,11 @@ export function photoWrittenNoTick(first: string): string {
 /** The fixed paragraph above the choices. */
 export function photoQuestionBody(club: string): string {
   return `${club} may show photos that include your child, such as team, game and event photos, on its website and on its own `
-    + 'social media pages. One Yes covers both, and anyone can see them. On the website a name is never shown with a photo, and '
-    + 'photos are never used on posters, sponsor places, share images or downloads. '
-    + `${club} looks after its own social media posts. Once a photo is public, copies other people save can’t be taken back.`;
+    + 'social media pages. One Yes covers both, and anyone can see them. FieldLogicHQ never adds a name to a photo’s description '
+    + 'or file name, and photos are never used on posters, sponsor places, share images or downloads. '
+    + `What ${club} writes beside a photo, such as in a news post, is its own, and it may name a player. `
+    + `${club} looks after its own social media posts and its own words. Once a photo or a name is public, copies other people `
+    + 'save can’t be taken back.';
 }
 
 /** Where the question is asked. A camp card joins with club events (build prompt start condition 5). */

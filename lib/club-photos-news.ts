@@ -108,14 +108,13 @@ async function postIsTheClubs(orgId: string, postId: string): Promise<boolean> {
   return !!data;
 }
 
-/** Did photos come down WITH this post (so Put it back would bring them up again)? Asked before the put-back, so a post that
- *  must not go up with photos is refused while it is still down. */
-export async function postHasPhotosToReturn(orgId: string, postId: string): Promise<boolean> {
-  if (!(await postIsTheClubs(orgId, postId))) return false;
+/** How many photos came down WITH this post (Put it back brings them up again): the name question's "next to 3 photos". */
+export async function postPhotosToReturn(orgId: string, postId: string): Promise<number> {
+  if (!(await postIsTheClubs(orgId, postId))) return 0;
   const { count, error } = await supabaseAdmin.from('photo_placements').select('id', { count: 'exact', head: true })
-    .eq('org_id', orgId).eq('post_id', postId).eq('place', 'news').eq('taken_down_source', 'post');
+    .eq('org_id', orgId).eq('post_id', postId).eq('place', 'news').eq('taken_down_source', 'post').is('taken_off_at', null);
   if (error) throw error;
-  return (count ?? 0) > 0;
+  return count ?? 0;
 }
 
 export type NewsPhotoPlaced = 'placed' | 'gone' | 'already' | 'told' | 'held' | 'full';
@@ -157,9 +156,9 @@ export async function orderPostPhotos(orgId: string, postId: string, photoIds: r
   }
 }
 
-/** The club's Take it down (N10, one press): the post and its photos come down together. `userId` null: the name re-check at
- *  read took it down (no person did; the club's row says so). */
-export async function takePostDown(orgId: string, postId: string, userId: string | null): Promise<'taken_down' | 'gone'> {
+/** The club's Take it down (N10, one press): the post and its photos come down together. (A row with no person on it came
+ *  from the name re-check retired 2026-12-02.) */
+export async function takePostDown(orgId: string, postId: string, userId: string): Promise<'taken_down' | 'gone'> {
   if (!(await postIsTheClubs(orgId, postId))) return 'gone';
   const { data, error } = await supabaseAdmin.rpc('news_post_take_down', { p_post_id: postId, p_reason: 'club', p_user_id: userId });
   if (error) throw error;

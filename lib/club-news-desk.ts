@@ -7,7 +7,7 @@ import {
   type NewsCore, type NewsPostRow, type NewsSettings,
 } from './club-news-server';
 import {
-  deletePost, orderPostPhotos, photoGameOf, photosSentFromGames, placePhotoInPost, postHasPhotosToReturn, postPhotos, postPhotosShowing, putPostBack,
+  deletePost, orderPostPhotos, photoGameOf, photosSentFromGames, placePhotoInPost, postPhotos, postPhotosToReturn, postPhotosShowing, putPostBack,
   takePhotoOutOfPost, takePostDown, type NewsPhotoPlaced,
 } from './club-photos-news';
 import { names, newsPickStates, type NewsPickState } from './club-photos-club';
@@ -27,10 +27,14 @@ import type { Organization } from './types';
  *
  * ⚠ Reads are UNCACHED (`readNewsCore`): a write here must show at once. Every write forgets the club's cached public News
  *   (`forgetClubNews`), so a taken-down post leaves the public pages at once.
- * ⚠ THE NAME CHECK (N13; /legal MUST) runs at every save over every typed field — a club post's headline and details, a win's
- *   own line — and counts every attached photo, held ones too. Its refusal names the player only to a seat that can already
- *   read that roster (/legal, carry-in 6): a rep roster is read by every News writer through Photos; a house league one only by
- *   a seat that opens house league. Otherwise it says only that the post names a player on the roster.
+ * ⚠ THE NAME CHECK runs at every save that puts words up, over every typed field — a club post's headline and details, a
+ *   win's own line. ⚖ It ASKS ONCE, it never refuses, with or without photos (owner ruling 2026-12-02, replacing N13's "refused
+ *   with photos"): a club's own words are the club's; we warn, we do not police them. With photos the question says so in
+ *   stronger words (`photos`, the count). Put it back asks it again (a roster can gain a name). Nothing
+ *   automatic re-checks: a post the club confirmed is never taken down or hidden for a name. What WE promise is only what our own logic writes (an automatic post, a photo's description and file name).
+ *   The question names the player only to a seat that can already read that roster (/legal, carry-in 6): a rep roster is read
+ *   by every News writer through Photos; a house league one only by a seat that opens house league. Otherwise it says only
+ *   that the post names a player on the roster.
  */
 
 // ── The page ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -67,9 +71,7 @@ function autoWhy(row: NewsPostRow, core: NewsCore): string {
 }
 
 export async function readNewsDesk(org: Organization, today: string): Promise<NewsDesk> {
-  let core = await readNewsCore(org, today);
-  // /legal carry-in 3: a post up with photos that now names a rostered player comes down first (it then lists below).
-  if ((await recheckUpPosts(org, core)) > 0) core = await readNewsCore(org, today);
+  const core = await readNewsCore(org, today);
   const up = new Set(core.posts.map(p => p.id));
   const photoPostIds = core.rows.filter(r => (r.kind === 'club' || r.kind === 'win') && up.has(r.id)).map(r => r.id);
   const [placed, showing, sent, people] = await Promise.all([
@@ -100,10 +102,10 @@ export async function readNewsDesk(org: Organization, today: string): Promise<Ne
         const g = core.games.find(x => x.id === r.source_event_id);
         if (!g || !inReadyWindow(orgDayKey(g.starts_at), today)) continue;
       }
-      // A club take-down with nobody's name on it is the name re-check's (recheckUpPosts): said as such.
-      const recheck = reason === 'club' && !r.taken_down_by;
-      const sub = reason === 'skipped' ? W.skipped : recheck ? W.nameTakenDown : reason === 'club' ? W.takenDownByClub : autoWhy(r, core);
-      const by = reason === 'not_a_win' || reason === 'not_public' || recheck ? W.automatic : person(r.taken_down_by);
+      // A club take-down with nobody's name on it came from the retired name re-check (before 2026-12-02): "Automatic".
+      const nobody = reason === 'club' && !r.taken_down_by;
+      const sub = reason === 'skipped' ? W.skipped : reason === 'club' ? W.takenDownByClub : autoWhy(r, core);
+      const by = reason === 'not_a_win' || reason === 'not_public' || nobody ? W.automatic : person(r.taken_down_by);
       down.push({ id: r.id, kind: r.kind, title, sub, day: ddmm(r.taken_down_at, today), by });
     }
   }
@@ -216,40 +218,21 @@ const nameShown = (hit: NewsRosterName, seesLeague: boolean): { name: string | n
   return { name: name || null, team: hit.team };
 };
 
-/** The name rule at one save (N13): refused when photos go with the words, asked once when there are none (`allowName` is the
- *  club's "Post it anyway"). Null when nothing stands in the way. */
+/** The name rule at one save: asked once, never refused (owner ruling 2026-12-02). `allowName` is the club's "Post it
+ *  anyway"; `photos` lets the question say how many photos the name sits beside. Null when nothing stands in the way. */
 async function nameGate(
   orgId: string, fields: Partial<Record<NamedField, string | null>>, photoCount: number, allowName: unknown, seesLeague: boolean,
-): Promise<Extract<DeskRefusal, { code: 'name_refused' | 'name_ask' }> | null> {
+): Promise<Extract<DeskRefusal, { code: 'name_ask' }> | null> {
+  if (allowName === true) return null;
   const hit = await nameCheck(orgId, fields, seesLeague);
   if (!hit) return null;
-  if (photoCount > 0) return { ok: false, code: 'name_refused', hit };
-  return allowName === true ? null : { ok: false, code: 'name_ask', hit };
-}
-
-/**
- * /legal carry-in 3: a post that is up WITH photos is re-checked when the club's side reads it, so a player added to the
- * roster after posting is caught. A hit takes the post down at once (fails closed) and says so on the row.
- */
-async function recheckUpPosts(org: Organization, core: NewsCore): Promise<number> {
-  const withPhotos = core.rows.filter(r => r.state === 'on_site' && (r.kind === 'club' || r.kind === 'win'));
-  if (withPhotos.length === 0) return 0;
-  const placed = await postPhotos(org.id, withPhotos.map(r => r.id));
-  const roster = await newsRosterNames(org.id);
-  let n = 0;
-  for (const r of withPhotos) {
-    if ((placed.get(r.id)?.length ?? 0) === 0) continue;
-    if (!findRosteredName([r.headline, r.details, r.own_line], roster)) continue;
-    if ((await takePostDown(org.id, r.id, null)) === 'taken_down') n += 1;
-  }
-  if (n > 0) forgetClubNews(org.id);
-  return n;
+  return { ok: false, code: 'name_ask', hit, photos: photoCount };
 }
 
 // ── Writes ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export type DeskRefusal =
-  | { ok: false; code: 'name_refused' | 'name_ask'; hit: NameHit }
+  | { ok: false; code: 'name_ask'; hit: NameHit; photos: number }
   | { ok: false; code: 'link' | 'headline' | 'too_long' | 'gone' | 'not_a_win' | 'told' };
 export type DeskSaved = { ok: true; postId: string; state: NewsPostRow['state']; photos: Partial<Record<NewsPhotoPlaced, number>> };
 
@@ -288,8 +271,8 @@ async function syncPhotos(orgId: string, postId: string, userId: string, want: r
 
 /**
  * Write a club post, or change one (N10, N13, N14, N15). `action`: 'draft' saves without posting (a new post or a draft);
- * 'post' puts a draft or a new post up; 'save' changes a post that is up. A name with photos is refused unless it is only a
- * draft; without photos it is asked once (`allowName` is the club's "Post it anyway").
+ * 'post' puts a draft or a new post up; 'save' changes a post that is up. A rostered name is asked once, with or without
+ * photos (`allowName` is the club's "Post it anyway"); a draft is never asked.
  */
 export async function saveClubPost(org: Organization, userId: string, input: {
   postId?: unknown; action: 'draft' | 'post' | 'save'; headline?: unknown; details?: unknown; link?: unknown; ownPost?: unknown;
@@ -316,7 +299,7 @@ export async function saveClubPost(org: Organization, userId: string, input: {
     if (input.action !== 'save' && existing.state !== 'draft') return { ok: false, code: 'gone' };
   } else if (input.action === 'save') return { ok: false, code: 'gone' };
 
-  // The name check, every save, every typed field (headline and details), every photo counted (held ones too).
+  // The name check, every save that puts words up, every typed field (headline and details); photos counted for the wording.
   const goingUp = input.action !== 'draft';
   if (goingUp) {
     const refusal = await nameGate(org.id, { headline, details }, photoIds.length, input.allowName, seesLeague);
@@ -424,10 +407,13 @@ export async function takeDeskPostDown(org: Organization, userId: string, postId
   return { ok: true };
 }
 
-/** Put it back: up again (its photos as the No and take-down rules left them), or a skipped win back to Ready to post. */
-export async function putDeskPostBack(org: Organization, today: string, userId: string, postId: unknown): Promise<{ ok: true; to: 'site' | 'ready' } | DeskRefusal> {
+/** Put it back: up again (its photos as the No and take-down rules left them), or a skipped win back to Ready to post. Its
+ *  words get the same name question as Post (the 2026-12-02 policies: "asked to confirm before the post goes up"; a roster
+ *  can gain a name after the first confirm); a skipped win goes to Ready, not up, so it is not asked. */
+export async function putDeskPostBack(
+  org: Organization, today: string, userId: string, postId: unknown, allowName: unknown, seesLeague: boolean,
+): Promise<{ ok: true; to: 'site' | 'ready' } | DeskRefusal> {
   if (!isUuid(postId)) return { ok: false, code: 'gone' };
-  // The name check holds a club post with photos that names a player from going back up (the roster may have changed).
   const { data: row, error } = await supabaseAdmin.from('news_posts')
     .select('kind, state, taken_down_reason, source_event_id, headline, details, own_line').eq('org_id', org.id).eq('id', postId).maybeSingle();
   if (error) throw error;
@@ -439,34 +425,15 @@ export async function putDeskPostBack(org: Organization, today: string, userId: 
       .eq('org_id', org.id).eq('id', row.source_event_id ?? '').maybeSingle();
     if (gameError) throw gameError;
     if (!game || !inReadyWindow(orgDayKey(game.starts_at as string), today)) return { ok: false, code: 'gone' };
-  }
-  // /legal MUST: a post that would come back WITH photos while its words name a rostered player is refused while it is still
-  // down, so it is never up (a roster can gain a name after the post came down). The refusal names no one: this door is
-  // anonymous (a seat that can't read every roster learns only that a name is there).
-  const wordsPost = row.kind === 'club' || row.kind === 'win';
-  const nameRefusal = (field: NamedField): DeskRefusal => ({ ok: false, code: 'name_refused', hit: { field, name: null, team: null } });
-  if (wordsPost && row.state === 'taken_down' && row.taken_down_reason !== 'skipped' && await postHasPhotosToReturn(org.id, postId)) {
-    const roster = await newsRosterNames(org.id);
-    const field = (['headline', 'details', 'own_line'] as const).find(f => findRosteredName([row[f]], roster));
-    if (field) return nameRefusal(field);
+  } else if (row.state === 'taken_down' && (row.kind === 'club' || row.kind === 'win')) {
+    const refusal = await nameGate(org.id, { headline: row.headline, details: row.details, own_line: row.own_line },
+      await postPhotosToReturn(org.id, postId), allowName, seesLeague);
+    if (refusal) return refusal;
   }
   const r = await putPostBack(org.id, postId, userId);
   if (r === 'not_a_win') return { ok: false, code: 'not_a_win' };
   if (r === 'gone') return { ok: false, code: 'gone' };
   forgetClubNews(org.id);
-  // Backstop for a roster that changed between the check above and the put-back: never left up.
-  if (r === 'put_back' && wordsPost) {
-    const placed = (await postPhotos(org.id, [postId])).get(postId)?.length ?? 0;
-    if (placed > 0) {
-      const roster = await newsRosterNames(org.id);
-      const field = (['headline', 'details', 'own_line'] as const).find(f => findRosteredName([row[f]], roster));
-      if (field) {
-        await takePostDown(org.id, postId, userId);
-        forgetClubNews(org.id);
-        return nameRefusal(field);
-      }
-    }
-  }
   return { ok: true, to: r === 'ready' ? 'ready' : 'site' };
 }
 

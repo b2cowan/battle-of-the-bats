@@ -157,27 +157,38 @@ describe('the house posture', () => {
 // ── Session 4B: the club's side ──────────────────────────────────────────────────────────────────────────────────────
 describe('the club’s side of News (Session 4B)', () => {
   const desk = readCode('lib/club-news-desk.ts');
-  it('the name check runs at every save over every typed field, and counts every photo (held ones too)', () => {
-    // One gate for all three saves: every typed field, every photo counted (held ones too), refused with photos, asked once without.
+  it('the name check runs at every save over every typed field, and asks once, never refuses, photos or not (owner 2026-12-02)', () => {
+    // One gate for all three saves: every typed field; the photo count only chooses the question's words.
     assert.match(functionBody(desk, 'saveClubPost'), /nameGate\(org\.id, \{ headline, details \}, photoIds\.length, input\.allowName, seesLeague\)/);
     assert.match(functionBody(desk, 'postWin'), /nameGate\(org\.id, \{ own_line: ownLine \}, photoIds\.length, input\.allowName, seesLeague\)/);
     assert.match(functionBody(desk, 'saveWin'), /nameGate\(org\.id, \{ own_line: ownLine \}, photoIds\.length, input\.allowName, seesLeague\)/);
     const gate = functionBody(desk, 'nameGate');
+    assert.match(gate, /if \(allowName === true\) return null;/);
     assert.match(gate, /nameCheck\(orgId, fields, seesLeague\)/);
-    assert.match(gate, /if \(photoCount > 0\) return \{ ok: false, code: 'name_refused', hit \}/);
-    assert.match(gate, /return allowName === true \? null : \{ ok: false, code: 'name_ask', hit \}/);
+    assert.match(gate, /return \{ ok: false, code: 'name_ask', hit, photos: photoCount \}/);
+    // Put it back asks the same question (the 2026-12-02 policies: "asked to confirm before the post goes up"; /review).
+    assert.match(functionBody(desk, 'putDeskPostBack'), /nameGate\(org\.id, \{ headline: row\.headline, details: row\.details, own_line: row\.own_line \},\s*await postPhotosToReturn\(org\.id, postId\), allowName, seesLeague\)/);
+    assert.match(readCode('app/api/admin/news/route.ts'), /putDeskPostBack\(ctx\.org, today, userId, body\.postId, body\.allowName, seesLeague\)/);
+    // ⚖ The refusal is retired everywhere: a club's own words are the club's.
+    for (const f of ['lib/club-news-desk.ts', 'lib/club-news-server.ts', 'components/admin/kit/club/news/NewsWindows.tsx']) {
+      assert.doesNotMatch(readCode(f), /name_refused/, f);
+    }
   });
-  it('the refusal is never a roster look-up: a house league player is named only to a seat that opens house league (/legal)', () => {
+  it('a club’s confirmed words are never hidden or taken down later for a name (owner 2026-12-02, retiring the re-check)', () => {
+    // The club's side never takes a post down when it reads; the public read checks only the site's own words (a win's opponent).
+    assert.doesNotMatch(desk, /recheckUpPosts|nameRefusal|postHasPhotosToReturn|takePostDown\([^)]*null\)/);
+    assert.doesNotMatch(functionBody(desk, 'putDeskPostBack'), /takePostDown/);
+    assert.match(functionBody(desk, 'readNewsDesk'), /const core = await readNewsCore\(org, today\);\n  const up = /);
+    const core = functionBody(readCode('lib/club-news-server.ts'), 'readNewsCore');
+    assert.doesNotMatch(core, /findRosteredName\(\[r\./);
+    assert.match(core, /!findRosteredName\(\[g\.opponent, g\.location\], roster\)/);
+  });
+  it('the name question is never a roster look-up: a house league player is named only to a seat that opens house league (/legal)', () => {
     assert.match(desk, /if \(\(hit\.source === 'league' && !seesLeague\) \|\| hit\.readable === false\) return \{ name: null, team: null \}/);
-    // A released or past rep place still holds a post back, but a refusal does not name it (Photos' pick shows active and call-up only).
+    // A released or past rep place still counts as a name, but the question does not name it (Photos' pick shows active and call-up only).
     assert.match(readCode('lib/club-news-server.ts'), /readable: p\.status === 'active' \|\| p\.status === 'callup'/);
     assert.match(readCode('app/api/admin/news/route.ts'), /const seesLeague = houseLeagueAccess\(ctx, ctx\.org, null\)\.read;/);
     assert.match(readCode('lib/club-news-server.ts'), /source: 'league' as const/);
-  });
-  it('a post up with photos is re-checked at read: never shown publicly, and taken down on the club’s side (/legal)', () => {
-    const server = readCode('lib/club-news-server.ts');
-    assert.match(functionBody(server, 'readNewsCore'), /namesAPlayer = \(r: NewsPostRow\): boolean => \(withPhotos\.get\(r\.id\)\?\.length \?\? 0\) > 0/);
-    assert.match(functionBody(desk, 'readNewsDesk'), /recheckUpPosts\(org, core\)/);
   });
   it('the public read is cached per club (tagged), its photos never are, and every club write forgets it (carry-in 8)', () => {
     const server = readCode('lib/club-news-server.ts');

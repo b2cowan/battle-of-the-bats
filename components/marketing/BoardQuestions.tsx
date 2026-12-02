@@ -35,7 +35,7 @@ export function boardQuestions({ club }: { club: boolean }): BoardQuestion[] | n
       q: "What do you do with our families' information?",
       a: (
         <>
-          We never sell your club&apos;s information or use it to advertise. FieldLogicHQ never shows a player&apos;s name,
+          We never sell your club&apos;s information or use it to advertise. FieldLogicHQ itself never puts a player&apos;s name,
           date of birth or roster on a public page. Your club&apos;s information is stored in the United States (Ohio), with our
           database host, Supabase, on Amazon Web Services.{' '}
           <a href={legal.privacyHref} className={`${kit.link} ${faq.answerLink}`}>Read the Privacy Policy</a>

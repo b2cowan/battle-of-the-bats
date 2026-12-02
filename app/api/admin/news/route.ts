@@ -69,7 +69,7 @@ export const POST = withObservability(async (req: Request) => {
     case 'save_win': result = await saveWin(ctx.org, userId, body, seesLeague); break;
     case 'skip_win': result = await skipWin(ctx.org, today, userId, body.eventId); break;
     case 'take_down': result = await takeDeskPostDown(ctx.org, userId, body.postId); break;
-    case 'put_back': result = await putDeskPostBack(ctx.org, today, userId, body.postId); break;
+    case 'put_back': result = await putDeskPostBack(ctx.org, today, userId, body.postId, body.allowName, seesLeague); break;
     case 'delete': result = await deleteDeskPost(ctx.org, body.postId); break;
     case 'settings':
       // N16: only owners and admins turn a kind on or off; a holder reads them.
