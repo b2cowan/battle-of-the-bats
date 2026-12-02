@@ -38,6 +38,7 @@ import { planToTemplateShape } from './rep-plan-templates';
 import { blockToCircuitShape } from './rep-circuits';
 import { computeTournamentStandings, type DivisionStandingRow } from './tie-breakers';
 import { parseStandingsSlot, resolvePlayoffWinner, samePoolName } from './playoff-bracket';
+import { feedWrites, isPlayedStatus, type PlayedNextAnswer } from './playoff-feeds';
 import { DEFAULT_SPORT } from './sports';
 import { SELF_TOKEN_HASH_PREFIX } from './tryout-evaluator-token';
 import { resolveCoachCapabilities, type CoachCapabilities, type AssistantCapabilityGrants } from './coach-capabilities';
@@ -984,7 +985,12 @@ export async function saveGame(g: Omit<Game, 'id'>): Promise<void> {
   if (error) throw error;
 }
 
-export async function updateGame(id: string, g: Partial<Game>, options: ReadOptions = {}): Promise<void> {
+/** A game write, with the organizer's answer for a result that reaches a played game (A1, `lib/playoff-feeds.ts`).
+ *  `advanced` is the advancer's own: the games already advanced from in this one save, so a malformed bracket that
+ *  feeds itself never recurses for ever. */
+type GameWriteOptions = ReadOptions & { playedNext?: PlayedNextAnswer; advanced?: Set<string> };
+
+export async function updateGame(id: string, g: Partial<Game>, options: GameWriteOptions = {}): Promise<void> {
   const updates: any = {};
   if (g.tournamentId !== undefined) updates.tournament_id = g.tournamentId;
   if (g.divisionId !== undefined) updates.division_id = g.divisionId;
@@ -1109,7 +1115,7 @@ export async function getAnnouncements(tournamentId?: string, options: ReadOptio
   }));
 }
 
-export async function advancePlayoffs(game: Game, options: ReadOptions = {}) {
+export async function advancePlayoffs(game: Game, options: GameWriteOptions = {}) {
   // A forfeit is terminal too — it advances the present (winning) team just like
   // a completed game. Anything else (scheduled/submitted/cancelled) does not advance.
   if (game.status !== 'completed' && game.status !== 'forfeit') return;
@@ -1132,23 +1138,25 @@ export async function advancePlayoffs(game: Game, options: ReadOptions = {}) {
     const winnerId = outcome.winner;
     const loserId = outcome.loser;
 
-    for (const pg of playoffGames) {
-      // Scope advancement to the SAME bracket. Split-pool (crossover='none')
-      // tournaments run an independent bracket per pool, so identical bracket
-      // codes (e.g. WB1-1, SF1) exist in every pool — without this guard, one
-      // pool's result would leak into another pool's "Winner <code>" slot. The
-      // guard only skips when both games carry a bracketId and they differ, so
-      // single-bracket and legacy (null bracketId) play are unaffected.
-      if (game.bracketId && pg.bracketId && pg.bracketId !== game.bracketId) continue;
-
+    // Every side this result moves into, read the game-order rule's way (A4) and scoped to the same division and
+    // bracket — split-pool brackets reuse codes (SF1, WB1-1), so one pool's result never leaks into another's slot.
+    // A PLAYED game (pending, final or forfeit) holding a different team keeps it — its teams are who took the field —
+    // unless the organizer answered that it was entered under the wrong team ("move", A1, owner 2026-12-01).
+    const advanced = options.advanced ?? new Set<string>();
+    advanced.add(game.id);
+    for (const w of feedWrites(game, playoffGames, winnerId, loserId, options.playedNext)) {
       const updates: Partial<Game> = {};
-      if (pg.homePlaceholder === 'Winner ' + game.bracketCode) updates.homeTeamId = winnerId;
-      if (pg.awayPlaceholder === 'Winner ' + game.bracketCode) updates.awayTeamId = winnerId;
-      if (pg.homePlaceholder === 'Loser ' + game.bracketCode) updates.homeTeamId = loserId;
-      if (pg.awayPlaceholder === 'Loser ' + game.bracketCode) updates.awayTeamId = loserId;
-
-      if (Object.keys(updates).length > 0) {
-        await updateGame(pg.id, updates, options);
+      if (w.homeTeamId) updates.homeTeamId = w.homeTeamId;
+      if (w.awayTeamId) updates.awayTeamId = w.awayTeamId;
+      if (Object.keys(updates).length === 0) continue;
+      await updateGame(w.game.id, updates, options);
+      // A played game that changed hands sends ITS result on too, so the change carries through every later played
+      // game the team reached (a Quarterfinal fix never leaves the Final on the old team) — the same games the
+      // organizer was shown (`playedFeedConflicts`). A team-only write does not advance inside updateGame, so it is
+      // run here, once per game.
+      if (w.played && !advanced.has(w.game.id)) {
+        const moved = (await getGames(game.tournamentId, options)).find(x => x.id === w.game.id);
+        if (moved) await advancePlayoffs(moved, { ...options, advanced });
       }
     }
 
@@ -1163,7 +1171,8 @@ export async function advancePlayoffs(game: Game, options: ReadOptions = {}) {
       for (const pg of playoffGames) {
         if (pg.bracketCode !== 'GF2') continue;
         if (game.bracketId && pg.bracketId && pg.bracketId !== game.bracketId) continue;
-        if (pg.status === 'completed' || pg.status === 'submitted') continue;
+        // A second game already played (pending, final or forfeit) stands as played (A1 · A5's forfeit half).
+        if (isPlayedStatus(pg.status)) continue;
         if (pg.status !== nextStatus) {
           await updateGame(pg.id, { status: nextStatus }, options);
         }

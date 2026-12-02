@@ -42,7 +42,8 @@ import { useVisiblePoll } from '@/lib/hooks/useVisiblePoll';
 import s from '../../admin-common.module.css';
 import styles from './results-admin.module.css';
 import { emitScorePublished, sendScoreAction, type ScoreAction } from './score-actions';
-import ResultsList, { ALL_BANDS, NEEDS_YOU_BANDS, bandFor, gameStateWord, type ResultsBand } from './ResultsList';
+import type { PlayedNextAnswer } from '@/lib/playoff-feeds';
+import ResultsList, { ALL_BANDS, NEEDS_YOU_BANDS, bandFor, feedNotesFor, gameStateWord, type ResultsBand } from './ResultsList';
 import { pendingCoinTosses, type PendingToss } from '@/lib/coin-toss';
 import { SCHEDULE_DAY_WORDS as SW } from '@/lib/schedule-words';
 import type { ScheduleStage } from '@/lib/schedule-day';
@@ -265,8 +266,8 @@ export default function AdminResultsPage() {
     gameId: id, orgSlug: orgSlug ?? '', tournamentSlug: currentTournament?.slug ?? '', isDraft: currentTournament?.status === 'draft',
   });
 
-  async function handleSaveScore(id: string, homeScore: number, awayScore: number) {
-    await patchGame({ action: 'submit-score', id, homeScore, awayScore });
+  async function handleSaveScore(id: string, homeScore: number, awayScore: number, playedNext?: PlayedNextAnswer, playedNextIds?: string[]) {
+    await patchGame({ action: 'submit-score', id, homeScore, awayScore, playedNext, playedNextIds });
     void refresh();
   }
 
@@ -318,6 +319,8 @@ export default function AdminResultsPage() {
   const narrowed = searched.filter(g =>
     (filter.divisions.length === 0 || filter.divisions.includes(g.divisionId))
     && (filter.stages.length === 0 || filter.stages.includes(stageOf(g))));
+  // A1's quiet notes, read over the whole event (a game's source may be filtered out of view).
+  const feedNotes = feedNotesFor(games);
   const needsCount = narrowed.filter(g => { const b = bandOf(g); return b != null && NEEDS_YOU_BANDS.includes(b); }).length;
   const allCount = narrowed.filter(g => bandOf(g) != null).length;
   const bands = lens === 'needs' ? NEEDS_YOU_BANDS : ALL_BANDS;
@@ -568,6 +571,7 @@ export default function AdminResultsPage() {
         {tossNotes}
         <ResultsList
           games={narrowed}
+          feedNotes={feedNotes}
           bands={bands}
           bandOf={bandOf}
           teams={teams}

@@ -787,8 +787,8 @@ export default function AdminSchedulePage() {
   // The write has landed: a re-read that fails is never the editor's error (the score saved; a retry would send it twice).
   const rereadAfterScore = () => reloadGames().catch(() => {});
   const scoreActions: EditorActions = {
-    onSaveScore: async (id, homeScore, awayScore) => {
-      await sendScoreAction(orgSlug, { action: 'submit-score', id, homeScore, awayScore });
+    onSaveScore: async (id, homeScore, awayScore, playedNext, playedNextIds) => {
+      await sendScoreAction(orgSlug, { action: 'submit-score', id, homeScore, awayScore, playedNext, playedNextIds });
       await rereadAfterScore();
     },
     onForfeit: async (id, winningSide) => {

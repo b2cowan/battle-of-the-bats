@@ -22,7 +22,8 @@ building or ranking any of them** (this project already had one recorded defect 
       changes writes the new team into the next game even when it has been played, and it keeps its score.
       `lib/db.ts:1135-1152` (`advancePlayoffs` step 1 has no status guard; the seed fill at `:1217` and GF2 at `:1166`
       do). Recorded as `BRACKET_GAME_ORDER_RULE_PLAN.md` (archive) wider finding 3. Needs a ruling: refuse, warn, or
-      leave the played game. **Ruled 2026-12-01: B, all six asks as recommended — see "A1 · plan" below.**
+      leave the played game. **Ruled 2026-12-01: B, all six asks as recommended — see "A1 · plan" below. Built on dev
+      2026-12-01 (commit "Tournament follow-ups A1 built"); the owner's browser check is owed — see "A1 · as built".**
 
 ### A1 · plan (RULED by the owner 2026-12-01)
 
@@ -105,6 +106,21 @@ the played games are drawn as the list's Game cell (round, then each team over i
 comma-joined line; the question is a plain radio fieldset with a legend (the league Move window's pattern, native
 radios, no cards), each row a 44 tap target on a phone; Save score faded until a choice; the error sentence in A sits
 after the audit line as shipped; C's flag is the shipped warning chip with a new word, CHECK.
+
+**A1 · as built (2026-12-01, after `/review`):**
+- The ask lists **every** played game a "move" changes, later rounds included (the change carries through, as ruled),
+  and sends their ids with the answer; if the played games differ at save time (someone changed the bracket while the
+  organizer chose) the editor is asked again with the current games, never applies the answer to games it didn't show.
+- Only someone who can change a final result (`seal_tournaments`) is asked or has an answer honoured (ruling
+  2026-10-07): anyone else's save leaves played games as played. A re-save with the **same winner** (a margin fix, or
+  after "keep") asks nothing.
+- Pure rules and tests: `lib/playoff-feeds.ts`, `tests/unit/playoff-feeds.test.ts` (21 cases). The advancer guards a
+  malformed bracket that feeds itself.
+- **Known limits, by design or for later:** Finalize (a pending score approved), Forfeit and the scorekeeper never
+  ask; they leave played games as played and the quiet note explains (a "move" there means re-saving the score from
+  the editor). On a phone the bracket's list form shows no note (the game window does). A played second Grand Final
+  keeps its status when the first is re-scored. The writes are not one transaction (as before); a failed move retried
+  finishes it, since a team already right is skipped. The step shows no game times (the design review dropped them).
 
 **Seen while tracing, NOT in this fix** (siblings; listed so they are not lost, each needs its own line if wanted):
 Revert score leaves the next game holding the old team; Delete game clears a played game's teams; the bracket editor

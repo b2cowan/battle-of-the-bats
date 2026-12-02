@@ -49,7 +49,7 @@ import type { ClashLine } from '@/lib/venue-clash-words';
 import { formatShortWeekdayDate } from '@/lib/timezone';
 import { formatTime } from '@/lib/utils';
 import { fieldNounFor } from '@/lib/sports';
-import { GameTeams, ScoreEditor, bandFor, type EditorActions } from '../../results/ResultsList';
+import { GameTeams, ScoreEditor, bandFor, feedNotesFor, type EditorActions } from '../../results/ResultsList';
 import { useOverlapLine } from './useOverlapLine';
 import gw from './GameWindow.module.css';
 
@@ -150,6 +150,8 @@ export default function GameWindow({
   // Read first, a game still to play says why its row wears "Tight turnover" or "Double-booked" (walk §294): the same
   // check on the SAVED time and place, in the read view's words.
   const state: ScheduleState | null = game ? scheduleStateOf(game, ctx.divisions, ctx.tournament, ctx.nowMs, ctx.today) : null;
+  // A1: a played game whose team no longer matches the result that fed it says so, quietly, under its score.
+  const feedNote = game?.isPlayoff ? feedNotesFor(ctx.games).get(game.id) : undefined;
   const checked = editing ? form : saved;
   const { refused: overlaps, line: overlapLine } = useOverlapLine({
     active: editing || (!creating && state === 'scheduled'), editing,
@@ -403,6 +405,7 @@ export default function GameWindow({
           <>
             {state !== 'final' && <RepChip tone={state === 'pendingReview' ? 'warn' : 'neutral'}>{W.states[state]}</RepChip>}
             <div className={gw.scoreTeams}><GameTeams teams={ctx.teams} g={game} scored /></div>
+            {feedNote && <p className={gw.audit}>{feedNote}</p>}
             {state === 'pendingReview' && (
               <p className={gw.audit}>{scoreSubmissionSummary({ source: game.scoreSubmissionSource, email: game.scoreSubmittedByEmail, submittedAt: game.scoreSubmittedAt })}</p>
             )}

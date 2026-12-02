@@ -31,6 +31,7 @@ import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList } from '@/components/ad
 import { CoinTossNote } from '@/components/admin/CoinTossRecorder';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import BracketColumns, { buildBracketColumns, type BracketColumn } from './BracketColumns';
+import { feedNotesFor } from '../../results/ResultsList';
 import { ScheduleGameRow } from './ScheduleDayList';
 import sd from './ScheduleDay.module.css';
 import bv from './BracketView.module.css';
@@ -106,6 +107,8 @@ export default function PlayoffBracketView({
   const [diagramOnPhone, setDiagramOnPhone] = useState(false);
   const waiting = gamesWaitingOnToss(tosses);
   const ctx = { teams, divisions, venues };
+  // A1: a played game whose team no longer matches the result that fed it carries a quiet note on its card.
+  const feedNotes = feedNotesFor(divisionGames);
   const cfg = division?.playoffConfig;
   const caption = division ? B.caption(playoffFormatLabel(cfg), cfg?.teamsQualifying ?? 0, fromRoundRobin) : '';
 
@@ -242,6 +245,7 @@ export default function PlayoffBracketView({
                   waiting={waiting}
                   champion={grp.champion}
                   onOpen={onOpen}
+                  noteOf={g => feedNotes.get(g.id)}
                 />
               </div>
             ))

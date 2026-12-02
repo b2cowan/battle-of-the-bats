@@ -103,8 +103,10 @@ export function ChampionCard({ champion }: { champion: BracketChampion }) {
   );
 }
 
-export default function BracketColumns({ columns, teams, venues, stateOf, conflictOf, waiting, champion, onOpen }: {
+export default function BracketColumns({ columns, teams, venues, stateOf, conflictOf, waiting, champion, onOpen, noteOf }: {
   columns: BracketColumn[];
+  /** A1's quiet note under a played game whose team no longer matches the result that fed it (organizer only). */
+  noteOf?: (g: Game) => string | undefined;
   /** The bracket read with its teams, scores and winners. Absent: the generator's preview (the slots only). */
   teams?: readonly { id: string; name: string }[];
   /** Resolves a game's field label live (instead of the stored snapshot) — the diamond, as the public bracket names it. */
@@ -155,6 +157,7 @@ export default function BracketColumns({ columns, teams, venues, stateOf, confli
     const when = line([bracketWhen(g.date, g.time), field]);
     const game = line([round, waiting?.has(g.id) ? CT.waits : '']);
     const chip = stateOf ? stateChip(full, stateOf(full), conflictOf?.(full) ?? null) : null;
+    const note = noteOf?.(full);
     const body: ReactNode = (
       <>
         <span className={bv.when}>
@@ -165,6 +168,7 @@ export default function BracketColumns({ columns, teams, venues, stateOf, confli
         <Side side={sides.home} lost={sides.away.won} />
         <span className={bv.divider} aria-hidden />
         <Side side={sides.away} lost={sides.home.won} />
+        {note && <span className={bv.note}>{note}</span>}
       </>
     );
     const final = finalGameIds.has(g.id) || undefined;

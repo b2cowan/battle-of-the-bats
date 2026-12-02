@@ -1,4 +1,5 @@
-import { updateGame as updateGameRecord } from './db';
+import { getGames, updateGame as updateGameRecord } from './db';
+import { playedFeedConflicts, sameOutcome, type PlayedNextAnswer } from './playoff-feeds';
 import { getEffectiveScoreFinalization } from './tournament-score-policy';
 import { notifyFansForGame } from './fan-notify';
 import { announceChampionsIfComplete } from './champions-notify';
@@ -31,6 +32,31 @@ type SubmitScoreInput = {
   actor: ScoreActor;
   source: Exclude<ScoreSubmissionSource, 'system' | 'forfeit'>;
   allowFinalizedEdit?: boolean;
+  /**
+   * A1 (owner 2026-12-01): when this result would re-point a game already played, refuse with the played games
+   * (`PlayedNextRefusal`) unless `playedNext` carries the organizer's answer. Only the organizer's score editor asks;
+   * every other caller leaves played games as played (the advancer's default).
+   */
+  askAboutPlayedNext?: boolean;
+  playedNext?: PlayedNextAnswer;
+  /** The played games the organizer was shown when they answered; a "move" whose games differ now is asked again. */
+  playedNextIds?: string[];
+};
+
+/** A played game the save would change, as the editor shows it. */
+export type PlayedNextGame = {
+  id: string;
+  bracketCode: string | null;
+  homeTeamId: string | null;
+  awayTeamId: string | null;
+  homeScore: number | null;
+  awayScore: number | null;
+  status: string;
+  /** The side this result reaches, the team it holds and the team the result says. */
+  side: 'home' | 'away';
+  kind: 'winner' | 'loser';
+  current: string;
+  expected: string;
 };
 
 type SubmitForfeitInput = {
@@ -49,7 +75,7 @@ type StatusCode = 400 | 404 | 409 | 500;
 type UpdateGameForScoring = (
   id: string,
   game: Partial<Game>,
-  options?: { admin?: boolean },
+  options?: { admin?: boolean; playedNext?: PlayedNextAnswer },
 ) => Promise<void>;
 
 export type TournamentScoringServiceDependencies = {
@@ -66,16 +92,57 @@ export type TournamentScoringServiceDependencies = {
    * unit tests can construct the service without triggering real notifications.
    */
   onScored?: (gameId: string, status: GameStatus) => void;
+  /** The played games a result (these scores, this status) would re-point (A1). Optional so tests can leave it out. */
+  findPlayedNext?: (gameId: string, result: { homeScore: number; awayScore: number; status: GameStatus }) => Promise<PlayedNextGame[]>;
 };
 
 export class TournamentScoringError extends Error {
   status: StatusCode;
+  /** The played games the editor asks about (A1); present only on that refusal. */
+  playedNext?: PlayedNextGame[];
 
-  constructor(message: string, status: StatusCode) {
+  constructor(message: string, status: StatusCode, playedNext?: PlayedNextGame[]) {
     super(message);
     this.name = 'TournamentScoringError';
     this.status = status;
+    this.playedNext = playedNext;
   }
+}
+
+/** The refusal's sentence, for a caller that shows it as text rather than asking. */
+export const PLAYED_NEXT_REFUSAL = 'A game after this one has already been played. Choose who played it, then save again.';
+/** A "move" answered about games that have changed since: asked again with the games as they are now. */
+export const PLAYED_NEXT_CHANGED = 'The games after this one changed while you were choosing. Check them, then save again.';
+
+async function findPlayedNextInDb(
+  gameId: string,
+  result: { homeScore: number; awayScore: number; status: GameStatus },
+): Promise<PlayedNextGame[]> {
+  const { data: row, error } = await supabaseAdmin
+    .from('games').select('tournament_id, is_playoff, bracket_code').eq('id', gameId).maybeSingle();
+  if (error) throw new TournamentScoringError(error.message, 500);
+  // A pool game, or a playoff game with no code, feeds nothing: no second read.
+  if (!row || !row.is_playoff || !row.bracket_code) return [];
+  const games = await getGames(row.tournament_id as string, { admin: true });
+  const source = games.find(g => g.id === gameId);
+  if (!source) return [];
+  const next = { ...source, ...result };
+  // The same winner as the result already saved (a margin fix, or a re-save after "keep"): nothing new to ask.
+  if (sameOutcome(source, next)) return [];
+  const conflicts = playedFeedConflicts(next, games);
+  return conflicts.map(c => ({
+    id: c.game.id,
+    bracketCode: c.game.bracketCode ?? null,
+    homeTeamId: c.game.homeTeamId ?? null,
+    awayTeamId: c.game.awayTeamId ?? null,
+    homeScore: c.game.homeScore ?? null,
+    awayScore: c.game.awayScore ?? null,
+    status: c.game.status ?? 'scheduled',
+    side: c.side,
+    kind: c.kind,
+    current: c.current,
+    expected: c.expected,
+  }));
 }
 
 function toGameStatus(value: unknown): GameStatus {
@@ -136,6 +203,25 @@ export function createTournamentScoringService(deps: TournamentScoringServiceDep
     );
     const status: GameStatus = scoreHeldForReview(input.actor.role, requiresFinalization) ? 'submitted' : 'completed';
 
+    // A1: a final result that would re-point a game already played asks the organizer first. Only a caller that asks
+    // may answer (the route asks only someone who can change a final result); an answer is honoured only while the
+    // played games are still the ones the organizer was shown, and dropped when there is nothing left to move.
+    let playedNext = input.askAboutPlayedNext ? input.playedNext : undefined;
+    if (status === 'completed' && input.askAboutPlayedNext && deps.findPlayedNext) {
+      const played = await deps.findPlayedNext(input.gameId, { homeScore, awayScore, status });
+      if (played.length === 0) {
+        playedNext = undefined;
+      } else if (!playedNext) {
+        throw new TournamentScoringError(PLAYED_NEXT_REFUSAL, 409, played);
+      } else if (playedNext === 'move') {
+        const asked = new Set(input.playedNextIds ?? []);
+        const now = new Set(played.map(p => p.id));
+        if (asked.size !== now.size || [...now].some(id => !asked.has(id))) {
+          throw new TournamentScoringError(PLAYED_NEXT_CHANGED, 409, played);
+        }
+      }
+    }
+
     await deps.updateGame(input.gameId, {
       homeScore,
       awayScore,
@@ -144,7 +230,7 @@ export function createTournamentScoringService(deps: TournamentScoringServiceDep
       scoreSubmittedByEmail: input.actor.email ?? null,
       scoreSubmittedAt: deps.now ? deps.now() : new Date().toISOString(),
       scoreSubmissionSource: input.source,
-    }, { admin: true });
+    }, playedNext ? { admin: true, playedNext } : { admin: true });
 
     // Fan score-alert fan-out (fire-and-forget; covers scorekeeper/official/admin).
     deps.onScored?.(input.gameId, status);
@@ -240,6 +326,7 @@ const tournamentScoringService = createTournamentScoringService({
   loadGame: loadTournamentScoreGameFromDb,
   updateGame: updateGameRecord,
   getEffectiveScoreFinalization,
+  findPlayedNext: findPlayedNextInDb,
   onScored: (gameId, status) => {
     void notifyFansForGame(gameId, status);
     // If this terminal score completed the whole tournament's playoffs, fire the

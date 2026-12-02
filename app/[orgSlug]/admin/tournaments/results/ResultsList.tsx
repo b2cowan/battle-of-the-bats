@@ -20,10 +20,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, Minus, Plus } from 'lucide-react';
 import type { Division, Game, Team, Tournament, Venue } from '@/lib/types';
 import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, RepChip, RowAction } from '@/components/admin/kit/club/RepKit';
-import { GAME_DAY_LIST, GAME_DAY_WORDS, GAME_STATE_WORD, PENDING_FORFEIT, gameWhen } from '@/lib/game-day-words';
+import { GAME_DAY_LIST, GAME_DAY_WORDS, GAME_STATE_WORD, PENDING_FORFEIT, gameWhen, theGame } from '@/lib/game-day-words';
 import { resolveGameTiming } from '@/lib/schedule-conflict';
 import { gameWindowState } from '@/lib/game-live-state';
-import { bracketRoundLabel } from '@/lib/playoff-bracket';
+import { bracketGameLabel, bracketRoundLabel } from '@/lib/playoff-bracket';
+import { feedMismatches, type PlayedNextAnswer } from '@/lib/playoff-feeds';
+import type { PlayedNextGame } from '@/lib/tournament-scoring-service';
+import { PlayedNextQuestion } from './score-actions';
 import { resolveGameFieldLabel } from '@/lib/venue-label';
 import { slotWords } from '@/lib/schedule-words';
 import { scoreSubmissionSummary } from '@/lib/tournament-score-audit';
@@ -157,6 +160,19 @@ function BracketTeam({ side }: { side: BracketSide }) {
   );
 }
 
+/**
+ * A1 (owner 2026-12-01): each played game whose team no longer matches the decided result that feeds it → its quiet
+ * note, "Played before Semifinal 1 was changed." Organizer screens only (Results, the game window, the admin bracket);
+ * worked out from ALL the event's games (`lib/playoff-feeds.ts`), so pass the unfiltered list.
+ */
+export function feedNotesFor(games: readonly Game[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const [id, sources] of feedMismatches(games)) {
+    out.set(id, sources.map(s => GAME_DAY_WORDS.playedNext.note(theGame(s.bracketCode ? bracketGameLabel(s.bracketCode) : bracketRoundLabel(null)))).join(' '));
+  }
+  return out;
+}
+
 /** The numbers are a result on Results only once a score is in: waiting to be finalized, or final. */
 const resultScored = (g: Game, band: ResultsBand) => (band === 'toFinalize' || band === 'final') && g.homeScore != null && g.awayScore != null;
 /** Only a result the score can't say wears a word: a forfeit, a tie. The band says the rest. */
@@ -172,7 +188,7 @@ function FinalizeAction({ id, onFinalize, finalizing }: { id: string; onFinalize
   );
 }
 
-function ResultRow({ ctx, g, band, canFinalize, onOpen, onFinalize, finalizing }: {
+function ResultRow({ ctx, g, band, canFinalize, onOpen, onFinalize, finalizing, note }: {
   ctx: Ctx;
   g: Game;
   band: ResultsBand;
@@ -180,6 +196,8 @@ function ResultRow({ ctx, g, band, canFinalize, onOpen, onFinalize, finalizing }
   onOpen: (id: string) => void;
   onFinalize: (id: string) => void;
   finalizing: boolean;
+  /** A1's quiet note, after the field line. */
+  note?: string;
 }) {
   const scored = resultScored(g, band);
   const chip = resultChip(g, band);
@@ -192,7 +210,7 @@ function ResultRow({ ctx, g, band, canFinalize, onOpen, onFinalize, finalizing }
       lead={when || undefined}
       captionFirst
       title={<GameTeams teams={ctx.teams} g={g} scored={scored} />}
-      caption={where || undefined}
+      caption={note ? <>{where}<span className={styles.feedNote}>{note}</span></> : where || undefined}
       trail={chip ? <RepChip>{chip}</RepChip> : undefined}
       chevron
       beside={band === 'toFinalize' && canFinalize ? <FinalizeAction id={g.id} onFinalize={onFinalize} finalizing={finalizing} /> : undefined}
@@ -200,8 +218,70 @@ function ResultRow({ ctx, g, band, canFinalize, onOpen, onFinalize, finalizing }
   );
 }
 
+/**
+ * A1's step in the score editor (owner 2026-12-01, option B; drawn https://claude.ai/artifact/YUTP9SauCAnUPovRjoDzFf
+ * tab 3): the lead in the editor's prompt face, the played games this result reaches as the list draws a game, and
+ * "Who played …?" as a plain radio list (the league Move window's pattern). Nothing preselected.
+ */
+function PlayedNextStep({ ctx, g, played, winnerName, answer, onAnswer }: {
+  ctx: Ctx; g: Game; played: PlayedNextGame[]; winnerName: string;
+  answer: PlayedNextAnswer | null; onAnswer: (a: PlayedNextAnswer) => void;
+}) {
+  // The Save button that asked has gone: the question takes the focus, so a keyboard or screen reader lands on it.
+  const firstChoice = useRef<HTMLInputElement>(null);
+  useEffect(() => { firstChoice.current?.focus({ preventScroll: true }); }, [played]);
+  const W = GAME_DAY_WORDS.playedNext;
+  // The question names the first game the winner went on to (the Final, before the 3rd Place game); the list shows each
+  // game once, that one first, then the rest in the order the change reaches them (later rounds after it).
+  const asked = played.find(p => p.kind === 'winner') ?? played[0];
+  const games = [asked, ...played.filter(p => p.id !== asked.id)].filter((p, i, all) => all.findIndex(q => q.id === p.id) === i);
+  const nameOf = (code: string | null) => theGame(code ? bracketGameLabel(code) : bracketRoundLabel(code));
+  const source = nameOf(g.bracketCode ?? null);
+  const askedName = nameOf(asked.bracketCode);
+  const own = (asked.side === 'home' ? asked.homeScore : asked.awayScore) ?? 0;
+  const other = (asked.side === 'home' ? asked.awayScore : asked.homeScore) ?? 0;
+  const result = asked.status === 'forfeit' ? (own > other ? 'won' : 'lost') : own === other ? 'tied' : own > other ? 'won' : 'lost';
+  const count = games.length;
+  const group = `played-next-${g.id}`;
+  return (
+    <div className={styles.playedStep} role="group" aria-labelledby={`${group}-lead`}>
+      <p id={`${group}-lead`} className={styles.editorPrompt} aria-live="polite">{W.lead(winnerName, source, count)}</p>
+      <div className={styles.playedList}>
+        {games.map(pg => (
+          <div key={pg.id} className={styles.playedGame}>
+            <span className={styles.playedRound}>{pg.bracketCode ? bracketGameLabel(pg.bracketCode) : bracketRoundLabel(null)}</span>
+            <GameTeams
+              teams={ctx.teams}
+              g={{ ...g, homeTeamId: pg.homeTeamId ?? '', awayTeamId: pg.awayTeamId ?? '', homeScore: pg.homeScore ?? undefined, awayScore: pg.awayScore ?? undefined, status: pg.status as Game['status'], homePlaceholder: undefined, awayPlaceholder: undefined }}
+              scored
+            />
+          </div>
+        ))}
+      </div>
+      <fieldset className={styles.choices}>
+        <legend className={styles.choicesLegend}>{W.question(askedName)}</legend>
+        <label className={styles.choice}>
+          <input ref={firstChoice} type="radio" name={group} checked={answer === 'keep'} onChange={() => onAnswer('keep')} />
+          <span>
+            <span className={styles.choiceName}>{teamName(ctx, asked.current)}</span>
+            <span className={styles.choiceHint}>{W.keep(count, source)}</span>
+          </span>
+        </label>
+        <label className={styles.choice}>
+          <input type="radio" name={group} checked={answer === 'move'} onChange={() => onAnswer('move')} />
+          <span>
+            <span className={styles.choiceName}>{teamName(ctx, asked.expected)}</span>
+            <span className={styles.choiceHint}>{W.move(count, teamName(ctx, asked.expected), W.outcome(result, askedName, own, other, asked.status === 'forfeit'))}</span>
+          </span>
+        </label>
+      </fieldset>
+    </div>
+  );
+}
+
 export type EditorActions = {
-  onSaveScore: (id: string, home: number, away: number) => Promise<void>;
+  /** `playedNext`: the organizer's answer once the editor has asked who played a game this result reaches (A1). */
+  onSaveScore: (id: string, home: number, away: number, playedNext?: PlayedNextAnswer, playedNextIds?: string[]) => Promise<void>;
   onForfeit: (id: string, winningSide: 'home' | 'away') => Promise<void>;
   onFinalize: (id: string) => Promise<void>;
   onRevert: (id: string) => void;
@@ -235,6 +315,9 @@ export function ScoreEditor({ ctx, g, band, canFinalize, actions, onClose, inTab
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [forfeitMode, setForfeitMode] = useState(false);
+  // A1 (owner 2026-12-01): the played games this result reaches, once the route has asked; then the organizer's answer.
+  const [asking, setAsking] = useState<PlayedNextGame[] | null>(null);
+  const [answer, setAnswer] = useState<PlayedNextAnswer | null>(null);
   const firstInput = useRef<HTMLInputElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => { (firstInput.current ?? closeButton.current)?.focus({ preventScroll: true }); }, []);
@@ -246,7 +329,8 @@ export function ScoreEditor({ ctx, g, band, canFinalize, actions, onClose, inTab
   const hasScore = g.status === 'completed' || g.status === 'submitted';
   const canForfeit = !!g.homeTeamId && !!g.awayTeamId && g.status === 'scheduled';
   const edited = away !== initialAway || home !== initialHome;
-  useEffect(() => { onEditedChange?.(edited); }, [edited, onEditedChange]);
+  // An open "Who played …?" counts as unsaved work too, so a window asks before closing loses it.
+  useEffect(() => { onEditedChange?.(edited || !!asking); }, [edited, asking, onEditedChange]);
   // A pending forfeit too: Finalize promotes it to a forfeit, where Save score would record the nominal
   // margin as a played result (and lose the forfeit — its chip, and its exclusion from the tie-breakers).
   const finalizeFirst = band === 'toFinalize' && !edited && canFinalize;
@@ -271,9 +355,31 @@ export function ScoreEditor({ ctx, g, band, canFinalize, actions, onClose, inTab
       setBusy(false);
     }
   }
-  function save() {
+  async function save() {
     if (away === '' || home === '') { setError('Both scores are required.'); return; }
-    void run(() => actions.onSaveScore(g.id, Number(home), Number(away)), 'Save failed — please try again.');
+    setBusy(true);
+    setError(null);
+    try {
+      // The answer travels with the games it was given about: a "move" whose games have changed since is asked again.
+      await actions.onSaveScore(
+        g.id, Number(home), Number(away),
+        asking ? answer ?? undefined : undefined,
+        asking ? [...new Set(asking.map(p => p.id))] : undefined,
+      );
+      onClose();
+    } catch (err) {
+      // The result reaches a game already played: ask who played it, in place (the Forfeit step's pattern). Asked a
+      // second time, the server's sentence says why (the games changed while the organizer was choosing).
+      if (err instanceof PlayedNextQuestion) {
+        if (asking) setError(err.message);
+        setAsking(err.playedNext);
+        setAnswer(null);
+      } else {
+        setError(err instanceof Error ? err.message : 'Save failed — please try again.');
+      }
+    } finally {
+      setBusy(false);
+    }
   }
   function bump(side: 'away' | 'home', delta: number) {
     const set = side === 'away' ? setAway : setHome;
@@ -312,7 +418,7 @@ export function ScoreEditor({ ctx, g, band, canFinalize, actions, onClose, inTab
           >
             Forfeited
           </button>
-        ) : locked ? (
+        ) : locked || asking ? (
           <span className={styles.teamScore}>{value}</span>
         ) : stepper(side, value, name)}
       </div>
@@ -326,12 +432,42 @@ export function ScoreEditor({ ctx, g, band, canFinalize, actions, onClose, inTab
       {when && !inWindow && <div className={styles.editorWhen}>{when}</div>}
       {teamLine('away', g.awayTeamId, g.awayPlaceholder, away, awayName, homeName)}
       {teamLine('home', g.homeTeamId, g.homePlaceholder, home, homeName, awayName)}
-      {level && !forfeitMode && !locked && (
+      {level && !forfeitMode && !locked && !asking && (
         <p className={styles.editorTie}>
           <RepChip>{GAME_STATE_WORD.tie}</RepChip> {g.isPlayoff ? GAME_DAY_WORDS.tiePlayoff : GAME_DAY_WORDS.tiePool}
         </p>
       )}
-      {locked ? (
+      {asking ? (
+        <>
+          <PlayedNextStep
+            ctx={ctx}
+            g={g}
+            played={asking}
+            winnerName={Number(home) > Number(away) ? homeName : awayName}
+            answer={answer}
+            onAnswer={setAnswer}
+          />
+          <div className={styles.editorActions}>
+            <button type="button" className={`btn btn-lime ${styles.editorBtn} ${styles.editorPrimary}`} disabled={busy || !answer} onClick={() => void save()}>
+              {busy ? 'Saving…' : GAME_DAY_WORDS.saveScore}
+            </button>
+            <button
+              type="button"
+              className={`btn btn-ghost ${styles.editorBtn}`}
+              disabled={busy}
+              onClick={() => {
+                setAsking(null);
+                setAnswer(null);
+                setError(null);
+                // Back to the score the organizer typed: the steppers return, and the focus with them.
+                requestAnimationFrame(() => firstInput.current?.focus({ preventScroll: true }));
+              }}
+            >
+              {GAME_DAY_WORDS.playedNext.back}
+            </button>
+          </div>
+        </>
+      ) : locked ? (
         <div className={styles.editorActions}>
           {/* A forfeit's numbers are a nominal margin, not a score played — name it, as its row does. */}
           {g.status === 'forfeit' && <RepChip>{GAME_STATE_WORD.forfeit}</RepChip>}
@@ -355,7 +491,7 @@ export function ScoreEditor({ ctx, g, band, canFinalize, actions, onClose, inTab
               <Check size={15} aria-hidden /> {GAME_DAY_WORDS.finalize}
             </button>
           ) : (
-            <button type="button" className={`btn btn-lime ${styles.editorBtn} ${styles.editorPrimary}`} disabled={busy || nothingToSave} onClick={save}>
+            <button type="button" className={`btn btn-lime ${styles.editorBtn} ${styles.editorPrimary}`} disabled={busy || nothingToSave} onClick={() => void save()}>
               {busy ? 'Saving…' : GAME_DAY_WORDS.saveScore}
             </button>
           )}
@@ -381,8 +517,10 @@ export function ScoreEditor({ ctx, g, band, canFinalize, actions, onClose, inTab
 }
 
 export default function ResultsList({
-  games, bands, bandOf, teams, divisions, venues, today, openGameId, onOpen, finalizingId, canFinalize, actions, empty,
+  games, bands, bandOf, teams, divisions, venues, today, openGameId, onOpen, finalizingId, canFinalize, actions, empty, feedNotes,
 }: {
+  /** A1's quiet notes by game id (`feedNotesFor` over the event's whole list). */
+  feedNotes?: ReadonlyMap<string, string>;
   /** Already narrowed by division, stage and search. */
   games: Game[];
   /** The lens: which bands show, in order. */
@@ -426,9 +564,15 @@ export default function ResultsList({
   const tableRow = (g: Game, band: ResultsBand): GameTableRow => {
     const chip = resultChip(g, band);
     const finalize = band === 'toFinalize' && canFinalize;
+    const note = feedNotes?.get(g.id);
     return {
       g,
-      game: <GameTeams teams={teams} g={g} scored={resultScored(g, band)} />,
+      game: note ? (
+        <>
+          <GameTeams teams={teams} g={g} scored={resultScored(g, band)} />
+          <span className={styles.feedNote}>{note}</span>
+        </>
+      ) : <GameTeams teams={teams} g={g} scored={resultScored(g, band)} />,
       status: chip || finalize ? (
         <>
           {chip && <RepChip>{chip}</RepChip>}
@@ -472,6 +616,7 @@ export default function ResultsList({
                     onOpen={onOpen}
                     onFinalize={actions.onRowFinalize}
                     finalizing={finalizingId === g.id}
+                    note={feedNotes?.get(g.id)}
                   />
                 ))}
               </ClubRowList>

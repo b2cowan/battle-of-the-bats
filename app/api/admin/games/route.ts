@@ -40,6 +40,7 @@ import {
   submitTournamentScore,
   TournamentScoringError,
 } from '@/lib/tournament-scoring-service';
+import { isPlayedNextAnswer } from '@/lib/playoff-feeds';
 import {
   loadTournamentVenueCatalog,
   resolveVenueSelectionFromCatalog,
@@ -298,7 +299,9 @@ function planFeatureForbidden(feature: PlanFeature) {
 }
 
 function scoringErrorResponse(error: TournamentScoringError) {
-  return new Response(JSON.stringify({ error: error.message }), {
+  // A1: the played games a re-score would change travel with the refusal, so the score editor can ask about them.
+  const body = error.playedNext ? { error: error.message, playedNext: error.playedNext } : { error: error.message };
+  return new Response(JSON.stringify(body), {
     status: error.status,
     headers: { 'Content-Type': 'application/json' },
   });
@@ -1497,6 +1500,14 @@ export const PATCH = withObservability(async (req: Request) => {
         },
         source: 'admin_results',
         allowFinalizedEdit: canChangeFinal,
+        // A1 (owner 2026-12-01): a result that reaches a game already played asks who played it. Only someone who can
+        // change a final result is asked or answers (ruling 2026-10-07): anyone else's save leaves played games as
+        // played, so a "move" can never rewrite a final game its sender could not edit directly.
+        askAboutPlayedNext: canChangeFinal,
+        playedNext: canChangeFinal && isPlayedNextAnswer(body.playedNext) ? body.playedNext : undefined,
+        playedNextIds: Array.isArray(body.playedNextIds)
+          ? (body.playedNextIds as unknown[]).filter((v): v is string => typeof v === 'string').slice(0, 64)
+          : undefined,
       });
       // Tell the people who can open Results (fire-and-forget; one wording, lib/score-notice.ts).
       sendScoreNotice({

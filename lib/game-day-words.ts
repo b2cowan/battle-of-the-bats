@@ -136,6 +136,27 @@ export const GAME_DAY_WORDS = {
    *  tied playoff score SAVES, and `advancePlayoffs` leaves the next round on "Winner of …"). */
   tiePool: 'Scores are level — this game will save as a tie.',
   tiePlayoff: 'Scores are level — this game will save as a tie. The bracket won’t advance until it’s re-scored or a forfeit is recorded.',
+  /**
+   * A1 (owner 2026-12-01, option B): a re-score whose result reaches a game already played asks who played it, in the
+   * editor, the way Forfeit asks for its team. Drawn https://claude.ai/artifact/YUTP9SauCAnUPovRjoDzFf (tab 3).
+   */
+  playedNext: {
+    /** Each sentence takes a game's name from `theGame` ("the Final", "Semifinal 1", "the 3rd Place game"). */
+    lead: (winner: string, game: string, count: number) =>
+      `This makes ${winner} the winner of ${game}. ${count === 1 ? 'One game' : `${count === 2 ? 'Two' : count === 3 ? 'Three' : count} games`} after it ${count === 1 ? 'has' : 'have'} already been played.`,
+    question: (game: string) => `Who played ${game}?`,
+    keep: (count: number, game: string) =>
+      `Keep ${count === 1 ? 'it as it was' : count === 2 ? 'both games as they were' : 'the games as they were'} played. Only ${game} changes.`,
+    move: (count: number, team: string, outcome: string) =>
+      `${count === 1 ? 'The game was entered under the wrong team. It swaps teams and keeps its score' : 'The games were entered under the wrong teams. They swap teams and keep their scores'}, so ${team} ${outcome}.`,
+    /** "won the Final 3–2", "tied the Final 2–2", "won the Final by forfeit" (a forfeit's numbers are a nominal margin,
+     *  not a score played) — past tense, so a team name of either number reads right. */
+    outcome: (result: 'won' | 'lost' | 'tied', game: string, own: number, other: number, forfeit = false) =>
+      forfeit ? `${result} ${game} by forfeit` : `${result} ${game} ${own}–${other}`,
+    back: 'Back',
+    /** The organizer's quiet note on a played game whose team no longer matches the result that fed it. */
+    note: (game: string) => `Played before ${game} was changed.`,
+  },
   /** Check-in. */
   checkIn: 'Check in',
   undo: 'Undo',
@@ -151,3 +172,14 @@ export const GAME_DAY_WORDS = {
   noRosterYet: 'No roster yet',
   addRoster: 'Add roster',
 } as const;
+
+/**
+ * A bracket game's name inside a sentence (A1): a numbered game stands alone ("Semifinal 1", "Winners Bracket,
+ * Game 1"); a single game takes "the" ("the Final", "the Grand Final"); a placement game is a game ("the 3rd Place
+ * game"). `label` is `bracketGameLabel(code)`.
+ */
+export function theGame(label: string): string {
+  if (/\d$/.test(label)) return label;
+  if (/Place$/.test(label)) return `the ${label} game`;
+  return `the ${label}`;
+}

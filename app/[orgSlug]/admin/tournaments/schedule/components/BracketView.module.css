@@ -96,6 +96,8 @@ button.card:focus-visible { outline: 2px solid var(--home-olive); outline-offset
 .slot { font-size: var(--type-support); color: var(--text-secondary); }
 .score { min-width: 1.5rem; text-align: right; font-size: var(--type-body); font-weight: 750; font-variant-numeric: tabular-nums; }
 .divider { height: 1px; background: var(--home-line); }
+/* A1: a played game whose team no longer matches the result that fed it ("Played before Semifinal 1 was changed."). */
+.note { font-size: var(--type-support); line-height: 1.4; color: var(--text-tertiary); }
 
 /* ── The champion where the bracket ends ── */
 .champion {
