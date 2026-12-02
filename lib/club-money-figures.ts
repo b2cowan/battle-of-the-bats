@@ -747,6 +747,12 @@ export function notAllocated(plannedAmount: number, allocated: number): number {
   return dollars(Math.max(0, cents(plannedAmount) - cents(allocated)));
 }
 
+/** Do the allocation rows (each as billed) add up to more than the line's Allocated figure — the credits and money owed
+ *  back that `lineAllocated` takes off? The line window's note says why (Stage 6 call 3, owner 2026-12-02). */
+export function rowsExceedAllocated(rows: readonly { allocated: number }[], allocated: number | null): boolean {
+  return allocated != null && cents(sumMoney(rows.map(r => ({ amount: r.allocated })))) > cents(allocated);
+}
+
 // ── The books, for a year ─────────────────────────────────────────────────────────────────────
 
 /** A posted or pending line on a book the club owns, as the year's report reads it. */

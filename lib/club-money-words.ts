@@ -514,6 +514,9 @@ export function teamsPhrase(a: { teamNames: readonly string[]; otherTeams: numbe
   return pluralize(n, 'team');
 }
 export const NOT_ALLOCATED_LEAD = 'The club pays this part itself unless you allocate it.';
+/** Under the line window's allocation rows when they add up to more than the line's Allocated figure: each row reads as
+ *  billed, while Allocated also takes off credits and money the club owes back (owner 2026-12-02, Stage 6 call 3). */
+export const ALLOCATED_BELOW_ROWS_WORD = 'Allocated is less than these rows add up to: it takes off credits and money the club owes back.';
 
 /** The board summary (the Overview tab) — Ask 1. */
 export const SUMMARY_WORDS = {

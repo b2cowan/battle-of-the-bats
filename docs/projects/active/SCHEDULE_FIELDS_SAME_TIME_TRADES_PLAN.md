@@ -2900,9 +2900,91 @@ pay**) with the paying team's name under it, so the team is named twice. A phone
 **Nothing** sits on the first line too.
 
 ### Stage 6 — The Close
-- [ ] `/simplify`, `/review`, `/docs` (the scheduler and coach help articles), one `/marketing` pass per stage for the
-      words below, `/demos` at the next cycle, the walks.
-- [ ] Records: this plan, the board line, the data dictionary.
+
+**⚖ The four open calls, RULED 2026-12-02** (owner: "i agree with your recommendations, proceed"; each as recommended
+in the Stage 6 session's question).
+1. **Money limits (on production since 2026-12-01, job 298): reviewed, short.** One short check on dev data: a send with a
+   loss on a billed team, then a closed year's line. It goes on the owner's browser checks list; the session does not walk it.
+2. **The unbilled-time gap: NOT closed in this project.** A team can still be owed money for unbilled time it loses, up to
+   what it was billed in all. Recorded as a known limit. Closing it is a build (a new database column carrying a second,
+   billed-only baseline through finalize, late bill, Send the changes and trade accept, plus a backfill decision for
+   existing schedules); if a club hits it, it is its own stage. The same root cause bills a team twice when a loss lands
+   with the switch off and the time returns with it on.
+3. **The budget line's window says why its allocations can add to more than Allocated: yes**, as one quiet sentence under
+   the allocation list. Its exact words are not ruled yet (shown to the owner before the build).
+4. **A schedule with House league unticked keeps slots that have a saved game or practice: yes.** Today such slots are
+   saved empty or dropped, and a saved game loses its slot.
+
+**⚖ Calls 3 and 4 are builds, and the owner ruled where (2026-12-02): "Both here, before the close"** — built in the
+Stage 6 session, then `/simplify` and `/review` run over the whole project including them.
+
+**Calls 3 and 4 BUILT 2026-12-02 on dev (owner: "yes to both sentences, build them"; commit at the owner's word).**
+- **Call 3:** under "Allocated to teams" in a cost line's window, one quiet sentence — "Allocated is less than these rows
+  add up to: it takes off credits and money the club owes back." — shown only when the rows add up to more than the
+  line's Allocated (`rowsExceedAllocated`, `lib/club-money-figures.ts`, beside `lineAllocated`; the sentence is
+  `ALLOCATED_BELOW_ROWS_WORD`). No database change, no figure changed.
+- **Call 4:** a regenerate keeps house league's slots with a saved game or practice whether or not House league is
+  ticked (`leagueKeptSlots` and `savedForHouseLeague` lost their tick parameter). With it unticked those slots are no
+  team's seat (`outsideKeys`, `lib/club-schedule-keep.ts`, read by the draft, the saved page and the engine; the save
+  re-sends their stored holder, so the program row stays and the game keeps its slot). The regenerate question says
+  "House league isn’t ticked, but the 3 slots with a saved game or practice stay with it." The drafts list reads
+  "Kept as it is" where it would say "Open" (also for a club event's slot); the gap line no longer counts them as open.
+  No database change.
+- **`/simplify` 2026-12-02** (four lenses, the whole project's seams plus today's diff): applied — one definition of the
+  slots no team could hold, the rows-exceed-Allocated check moved beside the other money figures, one `firstNames` and one
+  `overlaps`, the engine's `outside` comments. **Left, recorded:** eight loading-speed items on the schedule page and send
+  preview (reads that could overlap), a trade-route resolver repeated in three routes, three further small dead exports
+  and the repeated capitalise helper — none changes a screen; each touches walked code.
+- **`/review` 2026-12-02** (high-risk; lenses: call 4 end to end, the seams with trades, gives and bills, the blast radius
+  of the moved code, the two money limits and the add-on switch). **No Critical or High.** Fixed before this record: a
+  hand-locked or past (sent schedule) house-league slot was still a team's seat in the draft while the saved page left it
+  out; the drafts list called kept slots "Open"; `lib/club-money-figures.ts` had been saved with Windows line endings (the
+  whole file showed as changed). **Recorded, not fixed:** (1) the draft and the saved page count a slot of house league's
+  with nothing saved on it differently until a regenerate hands it out (the page: no team's seat; the draft: free to
+  teams); (2) the draft's "slots" column and the page's can differ for a team limited to parts of a field when a kept whole
+  field is outside (the same already held for event slots); (3) the Excel and PDF export of a draft shows a kept slot
+  blank; (4) the preview tolerates one cent more over a line's room than the step does; (5) a coach trade's gives switch
+  can read On on the Tools page while off on a part (family reading); (6) the two money limits are pinned by
+  source-text tests and the SQL fixtures cover only open-year cases (a request created before, at and after a year's
+  close, and a team already at room 0, have no fixture); (7) a precision gap of under a millisecond between the screen's
+  and the database's reading of a year's close.
+- **⚖ RULED 2026-12-02 (owner: "Record as a known limit"):** the waiting-ask overlap. A Send the changes loss is held to
+  the team's room, which holds every waiting hand-back at its stored figure. When the same Send removes the very slots a
+  waiting ask is about, the ask then lapses and the team is credited that much too little (billed $100 for 10 Sundays,
+  a waiting ask for Sundays 1 to 3 at $30, a Send that removes Sundays 1 to 8: $70 credited, the team is short $10, and
+  nothing pays it). The opposite of the unbilled-time limit above. Not closed in this project; a database change on live
+  money steps, built as its own stage only if a club hits it.
+- **`/docs` 2026-12-02:** the club scheduler article (the House league paragraph; the budget FAQ; the trade list's
+  "Agreed, or Ends" column, which had a duplicate row naming an "Offered" time the list never shows) and the coach
+  article (a club practice's time is no longer "only the club can move"; money back is also held to money already owed
+  back and any other ask waiting).
+- **`/marketing` 2026-12-02 (ONE pass: Stage 1, the regenerate keep, today's strings; owner: "Yes to all").** Kept as
+  built: every Stage 1 and regenerate-keep string except three; "Kept as it is" kept for both of its cases. Changed:
+  the permit's dates lines now read "{permit} ends {day}, so the hours stop there." / "{permit} starts {day}, so the hours
+  start there."; the save refusal reads "A row is on a facility its permit doesn’t hold. Untick it on that row, or reload
+  if the permit changed." Stage 1's and the regenerate keep's owed passes are DONE.
+- **`/legal` recheck of the family "practice added" message and the give notices: DONE** — `COACH_GIVE_AND_TAKE_5E_WORDS_RECHECK.md`
+  ("Last verified 2026-11-30"), its MUST and SHOULD items applied under the ruling "go with A, apply the words"
+  (2026-11-30), in `27957a4a4`. **Layout check of the dashed chip and the offer window: NOT RUN, waived by the owner
+  2026-11-29 ("Skip it, walk covers it")**; `scripts/layout-screens.mjs` has no club-coach screen.
+- **Stale lines ticked 2026-12-02:** the Words list's "trade proposal, the answer and the club's notice" (settled in the
+  4E pass and the 5E pass) and "the per-schedule switch's label" (settled in 4E, then renamed by the add-on ruling).
+  Open question "does a trade tell families?" is left open (its Stage 4 ask was not found in the 13 asks).
+- **`/demos` dropped (owner's instruction 2026-12-02): both public demos were retired 2026-11-25.**
+- **Checks 2026-12-02:** typecheck clean; lint 0 errors (2 warnings of the window's older code); spelling clean; the
+  related unit tests pass (keep, holders, parts-walk faults, pick fields, scheduler guard, money one-definition guard);
+  the full suite ran 21,071 of 21,080 before the review's fixes, its 3 failures being another session's untracked
+  `scripts/seed-milton-followup-extras.mjs` and a game-window guard. Layout check not run; no dev server was started
+  for it. No walk of today's builds yet.
+- [x] `/simplify`, `/review`, `/docs`, the one `/marketing` pass (Stage 1, the regenerate keep, today's strings).
+- [x] The records: walk §616 published 2026-12-02 ([interactive walk](https://claude.ai/artifact/4peuZ9LmuNVAreaTs5CcRG),
+      38 boxes, four walks A to D; repository copy `SCHEDULE_FIELDS_CLOSE_STAGE6_WALK.html`; Walk B holds only until
+      Saturday, Dec 5, 2026); the board line replaced; the data dictionary needs no change (no column or meaning changed);
+      no dev server restart was needed (a server was already running, and nothing added a file the app loads).
+- [ ] Owed: the owner's walk of §616; the long Coach trades list (a browser look; no seed script exists: it needs a final
+      schedule with trades on, at least 8 rep teams on a weekly practice, 20 or more made trades and 4 open offers, made
+      through `lib/club-schedule-trade.ts` from a dev-only script); the commit at the owner's word; the owner's word to
+      close the project (then the plan and PM brief move to the archive and the TODO line to the completed archive).
 
 ## 5. Architectural decisions (open until `/dba` and the drawings)
 
@@ -3061,8 +3143,8 @@ pay**) with the paying team's name under it, so the team is named twice. A phone
       them on a day they’re all free and inside their start and finish times"; and "not in use: none of its teams is
       ticked" now also reads on a rule with ONE ticked team (true of none of the others; worth a look). The reader's shape refusals ("A same-time rule needs its When: …")
       are in `lib/club-schedule-settings.ts`, as sharing's are.
-- [ ] The trade proposal, the answer and the club's notice — coaches and the schedule's builders
-- [ ] The per-schedule switch's label — the schedule's settings
+- [x] The trade proposal, the answer and the club's notice — coaches and the schedule's builders (settled in the 4E and 5E passes; ticked 2026-12-02)
+- [x] The per-schedule switch's label — the schedule's settings (settled in the 4E pass; renamed "Also allow gives and uneven trades" 2026-12-01; ticked 2026-12-02)
 - [x] **Settled 2026-11-27 (the Stage 2 /marketing pass; owner: "Comma for one place").** Every word below kept as
       built, with one change: ONE booked place joins its part with a comma everywhere ("Field 1, side A": the builder's
       grid rows and their tips, the held-by-draft note, house league's Practice time rows now say it as Find the time, the

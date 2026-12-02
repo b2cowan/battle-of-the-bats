@@ -132,6 +132,8 @@ export const POST = withObservability(async (req: Request) => {
       day: s.day, weekday: s.weekday, week: s.week, startClock: s.startClock, endClock: s.endClock, prime: s.prime, weight: s.weight,
       heldBy: input.held.has(s.key) ? { ownerName: input.held.get(s.key)!.ownerName, kind: input.held.get(s.key)!.kind ?? null } : null,
       kept: input.fixed.has(s.key),
+      // No team's seat (a club event's, or house league's while unticked): the drafts' gap line never counts it as open.
+      outside: input.outside?.has(s.key) ?? false,
       // Its part (Stage 2), so the drafts step names "Field 1 side A"; a whole-field slot reads exactly as before.
       ...maskProp(s.sectionMask),
       // Another schedule's draft on its ground (Session 2D): the drafts step warns on the slots a draft gives there.

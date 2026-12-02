@@ -155,7 +155,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     const kept = new Map(loaded.slots.filter(keptAsStored).map(s => [s.key, s]));
     // A regenerate keeps house league on every slot it has a saved game or practice on, whatever the draft says of it.
     if (change.kind === 'regenerate') {
-      for (const [key, s] of await savedForHouseLeague(orgId, loaded.slots, req.settings.teamIds)) if (!kept.has(key)) kept.set(key, s);
+      for (const [key, s] of await savedForHouseLeague(orgId, loaded.slots)) if (!kept.has(key)) kept.set(key, s);
     }
     // Never over the rest of the family's places, never a team it already has then (Phase 8).
     const draft = draftToSave(req, prices, assignments, kept, keep, family);

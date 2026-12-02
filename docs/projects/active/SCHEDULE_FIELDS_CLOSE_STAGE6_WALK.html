@@ -1,0 +1,568 @@
+<title>Club schedules · Close walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk · Club schedules · Close</span>
+    <h1>Club schedules · Close · Fields, house league and the money lines</h1>
+    <p class="lead">One purpose: close the club-schedules project by looking at the last four things built at the end of it. A permit’s card says which fields it leaves off, a regenerate keeps a house-league slot that has a saved game and says so, a budget line says why Allocated is less than its rows, and two money limits (a closed year, and what a send can give back) hold.</p>
+    <p class="lead">Four walks, 38 steps, <b>in order</b> (each can go on its own). Written Dec 2, 2026. Everything runs on this computer, on dev data. <b>Nothing in this walk saves anything:</b> every window you open is closed without pressing its lime button.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code> on this computer. <b>Not the staging site.</b> The club is <b>UAT Rep Club</b> (<code>uat-rep-club</code>); its pages start at <code>http://localhost:3000/uat-rep-club</code>.</dd>
+      <dt>Club owner</dt><dd><code>uat-club-owner@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Every walk.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-in. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The dev server is up on <code>http://localhost:3000</code> and was restarted after today’s edits</b> (the schedule words changed on Dec 2). A server started earlier shows the old sentences: restart it (<code>npm run dev</code>, wait for “Ready”) and reload.</li>
+      <li><b>Never press</b>, anywhere in this walk: <b>Regenerate</b>, the lime <b>Send…</b> button in the Send the changes window, <b>Create</b>, <b>Generate and save</b>, <b>Record</b>, <b>Allocate</b> or <b>Reopen</b>. The schedules and books used here are shared and some of what they hold cannot be rebuilt.</li>
+      <li><b>Walk B before Saturday, Dec 5, 2026.</b> Its numbers come from two saved house-league games on that Saturday. Once that day has passed the slots are in the past, and the sentence about them (and the counts) read differently.</li>
+      <li>Phone width means 390 pixels in the browser’s device toolbar (walk C, last two boxes).</li>
+      <li>If a page fails to load with an error, stop and tell me: another change in the same working copy may be waiting on a database step on dev.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
+  </section>
+
+  <section class="card" aria-labelledby="owed-h">
+    <h2 id="owed-h">Browser checks owed (not boxes)</h2>
+    
+    <p class="lead">Things only a person at a browser can check, which this walk cannot give you boxes for yet because the data is not made. They are not counted above.</p>
+    <h3>The long Coach trades list</h3>
+    <ul class="plain">
+      <li><b>Page:</b> a final schedule with coach trades turned on, then <b>Tools › Coach trades…</b>, signed in as the club owner (<code>uat-club-owner@uat-rep-club.local</code>).</li>
+      <li><b>What to look at:</b> the list when it is long: the open offers first, then the made trades, one line per team, the amount over the paying team, the two lines of practices; whether it scrolls inside the window without the foot buttons leaving the screen, and whether it still reads well at 800 px wide.</li>
+      <li><b>Data to seed (dev only):</b> a final schedule, billed or unbilled, with coach trades <b>on</b>, and at least 8 rep teams on a weekly practice so there are many like-for-like pairs; then at least 20 <b>made</b> trades and at least 4 <b>open</b> offers, made through the product’s own <code>offerTrade</code> and <code>acceptTrade</code> (<code>lib/club-schedule-trade.ts</code>) from a .mjs that loads them the way <code>product()</code> does in <code>scripts/seed-milton-followup-extras.mjs</code> (jiti, with the same stubs).</li>
+      <li><b>No script for it exists yet.</b> Dev holds only 2 trade rows today (read Dec 2, 2026), so this list has never been seen long.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Nothing was made for this walk, so nothing is taken away. Walk D leaves the Budget’s Year pill on 2025–26: set it back to 2026–27 (the pill is remembered for the visit, in this browser only).</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "club-schedules-close-walk-v1";
+  var PAGE = "Club schedules · Close walk";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "Pick the fields of a permit",
+  "job": "Club owner · computer width · Schedules › New schedule",
+  "forText": "A permit’s card in New schedule lists the fields the permit holds. Ticking only some of them makes the card say, in words, which fields it leaves off, and a typed To date past the permit’s last day says the hours stop there.",
+  "passes": "The card reads “Fields 1–6” with no “not on this schedule” line; with Field 1 alone it says “Fields 2–6 are not on this schedule.”, with Fields 1 and 2 “Fields 3–6 are not on this schedule.”; Add hours takes the line away and removing that row brings it back; “Every facility on this permit” clears it; and a To of Apr 30, 2027 says “Winter dome 2026–27 ends Sun, Mar 28, so the hours stop there.” Nothing is created.",
+  "notIn": "Unticking Field 3 to Field 6 one by one (a permit row that holds every field shows none ticked, so you tick the ones you want and the line follows: that is the only way the list works). A From typed before the permit’s first day (“… starts Sun, Oct 4, so the hours start there.”: the same code mirrored, held by tests/unit/club-schedule-pick-fields.test.ts). Find the time, and any Generate drafts or Create. The window does not look at free dome time when a permit is ticked, so the fact that the one final dome schedule holds the whole dome changes nothing you will see here.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/schedules (Schedules › New schedule). Computer width.",
+  "data": "The permit <b>Winter dome 2026–27<\/b> (issuer Lakeshore Dome), Oct 4, 2026 to Mar 28, 2027: one row of hours, Sundays 8:00 a.m. to 11:00 a.m., at <b>Lakeshore Dome<\/b>, Field 1 to Field 6 (none split). The club already has schedules, so New schedule opens on its “Copy a schedule” screen first.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Club owner",
+    "d": "Sign in as the club owner (see above), then open <code>http://localhost:3000/uat-rep-club/admin/schedules<\/code>.",
+    "s": "A page titled <b>Schedules<\/b> with a <b>New schedule<\/b> button. (On a phone that button is absent: this walk is for a computer.)"
+   },
+   {
+    "d": "Press <b>New schedule<\/b>.",
+    "s": "A window titled <b>New schedule<\/b>. Under the title: “Copy a schedule, or start blank.” A list headed <b>Copy a schedule<\/b>, then the word <b>or<\/b>. The foot has <b>Cancel<\/b> and <b>Start blank<\/b>."
+   },
+   {
+    "d": "Press <b>Start blank<\/b>.",
+    "s": "“Step 1 of 2 · settings”. Under <b>The time<\/b>, a <b>Permits<\/b> box that reads “No permit: type the time below”, and under it: “Fills in the venue, facilities, dates, hours and dates off from the permit.”"
+   },
+   {
+    "d": "Open <b>Permits<\/b> and tick <b>Winter dome 2026–27<\/b> (its second line reads “Lakeshore Dome · Oct 4, 2026 – Mar 28, 2027”).",
+    "s": "A card titled <b>Winter dome 2026–27<\/b> with “Lakeshore Dome · Oct 4, 2026 – Mar 28, 2027” under it. In the card one row of hours: <b>Facilities<\/b> (with Lakeshore Dome beside the label) reads <b>Fields 1–6<\/b>, <b>Days<\/b> reads Sun, <b>From<\/b> 8:00 a.m., <b>Until<\/b> 11:00 a.m. The Name fills in as Winter dome 2026–27, and the dates as Oct 4, 2026 and Mar 28, 2027. Under Permits the line now reads “Each permit brings its own time and dates off. Untick one to take its time off again.” <b>No line saying a field is “not on this schedule” is there.<\/b>"
+   },
+   {
+    "d": "Open the <b>Facilities<\/b> box in the card. Leave its menu open.",
+    "s": "A menu whose first line is <b>Every facility on this permit<\/b>, ticked, then a rule, then <b>Field 1<\/b> to <b>Field 6<\/b>, none ticked."
+   },
+   {
+    "d": "In the menu, tick <b>Field 1<\/b>.",
+    "s": "The box reads <b>Field 1<\/b>. Under the card’s title a small line reads: <b>Fields 2–6 are not on this schedule.<\/b> “Every facility on this permit” is no longer ticked."
+   },
+   {
+    "d": "In the menu, tick <b>Field 2<\/b>.",
+    "s": "The box reads <b>Field 1 and Field 2<\/b>. The line now reads: <b>Fields 3–6 are not on this schedule.<\/b>"
+   },
+   {
+    "d": "Press <b>Add hours<\/b> inside the card (this also closes the open menu). Not “Add hours with no permit”, which sits under the card.",
+    "s": "A second row of hours appears inside the same card: <b>Facilities<\/b> reads <b>Fields 3–6<\/b>, <b>Days<\/b> Sun, 8:00 a.m. to 11:00 a.m. The line “Fields 3–6 are not on this schedule.” is gone, because the two rows together use all six."
+   },
+   {
+    "d": "Press the × at the end of the second row of hours (its name is “Remove hours 2”).",
+    "s": "The second row is gone and the line is back: <b>Fields 3–6 are not on this schedule.<\/b>"
+   },
+   {
+    "d": "Open the <b>Facilities<\/b> box in the one row and press <b>Every facility on this permit<\/b>.",
+    "s": "The box reads <b>Fields 1–6<\/b> again, “Every facility on this permit” is ticked and Field 1 and Field 2 are not. The “not on this schedule” line is gone."
+   },
+   {
+    "d": "Press the <b>To<\/b> box under the card, type <code>Apr 30 2027<\/code> and press Enter.",
+    "s": "To reads Apr 30, 2027. Under it: <b>Winter dome 2026–27 ends Sun, Mar 28, so the hours stop there.<\/b>"
+   },
+   {
+    "d": "Press <b>Cancel<\/b> at the foot of the window.",
+    "s": "The window closes at once and the Schedules list is as it was: no new schedule was made."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "A regenerate keeps a house-league slot with a saved game",
+  "job": "Club owner · computer width · a sent schedule › Tools › Settings…",
+  "forText": "Choosing a draft for a schedule that already exists asks “Regenerate …?” first. When house league has slots with a saved game, the question says those slots stay with house league, in different words depending on whether House league is ticked, and with it unticked the drafts list calls those slots “Kept as it is” instead of “Open”.",
+  "passes": "With House league ticked the question says “The 2 slots with a saved house-league game or practice stay with house league.”; with it unticked, “House league isn’t ticked, but the 2 slots with a saved game or practice stay with it.”; the other lines read the same both times; and By day shows “Kept as it is” on four slots (two on Nov 28, two on Dec 5) and “Open” on the 9:00 a.m. slots. Regenerate is never pressed.",
+  "notIn": "Regenerate itself (it saves, and re-cuts this schedule). The sentence for a saved slot the new time no longer holds (“… aren’t in the new time. When you send the changes …”) and the one for a locked slot that goes: this schedule’s time still holds every kept slot, so neither shows (the replay of the route reads 0 for both); both are held by tests/unit/club-schedule-keep.test.ts. A saved house-league practice: this schedule has none (the 2 are games). Anything after Sat, Dec 5, 2026.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/schedules/7763c29b-6eed-4443-adfc-c0c7bca60c5e",
+  "data": "<b>Saturdays at Kinsmen, December 2026<\/b>: final, sent Nov 9, Nov 28 to Dec 19, 2026, four Saturdays of 12 slots each (48). House league holds 8 of them, one on Diamond A (11:00 a.m. to 12:00 p.m.) and one on Diamond B (12:00 to 1:00 p.m.) each Saturday. <b>Two saved house-league games sit on the two Dec 5 slots.<\/b> Two slots on Dec 5 (9:00 a.m., Diamond A and B) were locked and moved by hand. Replaying the generate route on this data (read-only) gives 2 kept for house league, 5 practices before today, 0 not kept, with House league ticked and unticked.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/schedules/7763c29b-6eed-4443-adfc-c0c7bca60c5e<\/code>.",
+    "s": "The page of <b>Saturdays at Kinsmen, December 2026<\/b>. Its line under the name ends “sent Nov 9”. A <b>Tools<\/b> button is at the right of the toolbar. <b>Stop if the name is different or the schedule is a draft<\/b>: the data was not made."
+   },
+   {
+    "d": "Press <b>Tools<\/b> and choose <b>Settings…<\/b> (its small line reads “The time, the teams and their shares, the rules”).",
+    "s": "A window titled <b>Settings<\/b> with the schedule’s name above it, “Step 1 of 2 · settings”. Under <b>Who, and how much<\/b> the team list has a group headed <b>Programs<\/b> holding one row, <b>House league<\/b> (“Its league admins divide its share.”), ticked. The closing row of the list reads <b>4 teams<\/b>."
+   },
+   {
+    "d": "Press <b>Generate drafts<\/b>. (It only makes drafts; nothing is saved.)",
+    "s": "“Step 2 of 2 · drafts for Saturdays at Kinsmen, December 2026”, three draft cards named <b>Best overall<\/b>, <b>Another mix<\/b> and <b>Youngest earliest<\/b>, the first one chosen. Under the chosen draft: “Keeping this draft replaces the slots nobody placed by hand, except those with a saved house-league game or practice.” and then “It has already been sent, so no team is told until you send the changes from its page.” The foot has <b>Back to settings<\/b> and <b>Keep this draft<\/b>."
+   },
+   {
+    "d": "Press <b>Keep this draft<\/b>. (This only opens a question.)",
+    "s": "A question titled <b>Regenerate Saturdays at Kinsmen, December 2026?<\/b> with, in this order: “The draft you picked replaces every slot from today on that isn’t kept. <b>The 2 you moved by hand stay where they are.<\/b>” Then in bold: <b>The 2 slots with a saved house-league game or practice stay with house league.<\/b> Then: “The 5 practices before today stay as they were sent.” Then: “It has already been sent, so no team is told until you send the changes from its page.” <b>No line about slots that “aren’t in the new time”.<\/b> Two buttons: <b>Go back<\/b> and <b>Regenerate<\/b>. Do not press Regenerate."
+   },
+   {
+    "d": "Press <b>Go back<\/b>.",
+    "s": "The question closes. The drafts are still on screen with the foot <b>Back to settings<\/b> and <b>Keep this draft<\/b>. Nothing was saved."
+   },
+   {
+    "d": "Press <b>Back to settings<\/b>.",
+    "s": "“Step 1 of 2 · settings” again, House league still ticked."
+   },
+   {
+    "d": "Untick the <b>House league<\/b> row (its box is named “Give House league time”).",
+    "s": "The row loses its tick; the closing row of the list now reads <b>3 teams<\/b>."
+   },
+   {
+    "d": "Press <b>Generate drafts<\/b>.",
+    "s": "“Step 2 of 2 · drafts for Saturdays at Kinsmen, December 2026” and three draft cards again. Under the chosen draft the same first sentence: “Keeping this draft replaces the slots nobody placed by hand, except those with a saved house-league game or practice.”"
+   },
+   {
+    "d": "Press <b>By day<\/b> (beside <b>By team<\/b>, above the list). Keep the first draft chosen. Scroll to <b>Sat, Dec 5<\/b>.",
+    "s": "Day headings Sat, Nov 28, Sat, Dec 5, Sat, Dec 12 and Sat, Dec 19. Under <b>Sat, Dec 5<\/b>: <b>11:00 a.m.–12:00 p.m.<\/b> “Kept as it is” on <b>Diamond A<\/b> and <b>12:00–1:00 p.m.<\/b> “Kept as it is” on <b>Diamond B<\/b>; and the two <b>9:00–10:00 a.m.<\/b> slots (Diamond A and B) read <b>Open<\/b>. <b>Sat, Nov 28<\/b> has the same two “Kept as it is” lines. <b>Sat, Dec 12<\/b> and <b>Sat, Dec 19<\/b> have none: every slot there goes to a team."
+   },
+   {
+    "d": "Press <b>Keep this draft<\/b>. (This only opens the question.)",
+    "s": "The question again, with the same lines as before except the bold one, which now reads: <b>House league isn’t ticked, but the 2 slots with a saved game or practice stay with it.<\/b> (“The 2 you moved by hand stay where they are.”, “The 5 practices before today stay as they were sent.” and the “already been sent” line are unchanged.)"
+   },
+   {
+    "d": "Press <b>Go back<\/b>.",
+    "s": "The question closes; the drafts are still on screen. Nothing was saved."
+   },
+   {
+    "d": "Close the whole window with the × at its top (or Esc).",
+    "s": "The Settings window closes and you are on the schedule’s page. No “regenerated” notice appears, and the line under the name still ends “sent Nov 9”."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "The budget line says why Allocated is less than its rows",
+  "job": "Club owner · Accounting › Budget · computer width, then 390 px",
+  "forText": "On a budget line the allocation rows each read as billed, while the line’s Allocated figure also takes off credits and money the club owes back. When the rows add up to more than Allocated, one quiet sentence says why. A line without credits says nothing.",
+  "passes": "The Dome time line shows Planned $27,000.00, Allocated $24,300.00, rows of $27,000.00 and $108.00, and the sentence “Allocated is less than these rows add up to: it takes off credits and money the club owes back.”; the Diamond permits line, whose rows add up to its Allocated, shows no such sentence; and the phone sheet shows the same sentence in full.",
+  "notIn": "The credits and the money owed back themselves (their windows are Payment requests and a team’s page, not this line). Pressing Allocate, or the pencil (a line can be edited: do not). The same line for a coach’s own budget, which is a different page and has no such sentence. The treasurer’s login (it reads the same page; one login is enough).",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/accounting/budget",
+  "data": "Fiscal year <b>2026–27<\/b> (the year today falls in). <b>Dome time — winter dome<\/b>: planned $27,000, Allocated $24,300 (the Budget tab’s own read), rows <b>Winter dome · Sundays<\/b> $27,000 and <b>Winter dome · Sundays · changes 2026-10-16<\/b> $108 (together $27,108). <b>Diamond permits — city fields<\/b>: planned $9,000, Allocated $9,000, three rows (Diamond fees 2026 (city fields) $6,750, Spring diamond top-up $450, Fall ball diamond fees 2026 $1,800).",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/accounting/budget<\/code>.",
+    "s": "The Year pill reads <b>2026–27<\/b> (if it reads another year, choose 2026–27 in it first). In the list the expense row <b>Dome time — winter dome<\/b> shows Planned <b>$27,000.00<\/b> and Allocated <b>$24,300.00<\/b>. <b>Stop if the figures differ<\/b>: the line changed."
+   },
+   {
+    "d": "Press the row <b>Dome time — winter dome<\/b>.",
+    "s": "A window titled <b>Dome time — winter dome<\/b> with “Budget line · 2026–27” above it. Planned <b>$27,000.00<\/b>, Allocated <b>$24,300.00<\/b>. Under <b>Allocated to teams<\/b> two rows, <b>Winter dome · Sundays<\/b> (its line carries “$27,000.00 allocated”) and <b>Winter dome · Sundays · changes 2026-10-16<\/b> (“$108.00 allocated”). Right under them, quiet: <b>Allocated is less than these rows add up to: it takes off credits and money the club owes back.<\/b> Below that a box <b>$2,700.00 not allocated<\/b> (with an Allocate button: do not press it)."
+   },
+   {
+    "d": "Press <b>Done<\/b>.",
+    "s": "The window closes and the list is as it was."
+   },
+   {
+    "d": "Press the row <b>Diamond permits — city fields<\/b>.",
+    "s": "A window titled <b>Diamond permits — city fields<\/b>. Planned <b>$9,000.00<\/b>, Allocated <b>$9,000.00<\/b>. Under <b>Allocated to teams<\/b> three rows (Diamond fees 2026 (city fields), Spring diamond top-up, Fall ball diamond fees 2026) that add up to $9,000.00. <b>No sentence beginning “Allocated is less than”<\/b>, and no “not allocated” box."
+   },
+   {
+    "d": "Press <b>Done<\/b>.",
+    "s": "The window closes."
+   },
+   {
+    "d": "Make the browser 390 px wide (device toolbar), reload the Budget page, and press the row <b>Dome time — winter dome<\/b>.",
+    "s": "The line opens as a sheet over the page, with the same title, the same Planned and Allocated figures, the same two rows, and the same sentence <b>Allocated is less than these rows add up to: it takes off credits and money the club owes back.<\/b> in full (it wraps, nothing is cut off), with no sideways scroll in the sheet."
+   },
+   {
+    "d": "Close the sheet with <b>Done<\/b>, then return the browser to its normal width.",
+    "s": "The sheet closes. The page is as it was."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "The two money limits, a short read-only look",
+  "job": "Club owner · computer width · Budget (closed year), then a schedule’s Send window",
+  "forText": "A closed fiscal year’s budget lines read locked, with no way to write, and an unbilled part says the club paid it. The Send the changes window shows a money line only for a team that has actually lost time; when none has, no such line is drawn.",
+  "passes": "In 2025–26 the note under the toolbar says the year is closed and locked, there is no Add line button and no pencil, the Diamond permits line reads Allocated $3,600.00 and “$3,900.00 not allocated” with “The club paid this part itself.” and no Allocate; and the Send the changes window for Winter dome · Sundays names one team and shows no credit or owed-back line. Nothing is sent.",
+  "notIn": "The cap itself (a loss never gives a team back more than the schedule billed it, and a closed year’s line takes off only money owed by its close). It shows on screen only when a team has lost billed time and no team has on dev (the send preview reads 0 credit and 0 owed-back lines), and a closed-year line with money owed after the close does not exist on dev either (2025–26’s one allocation row equals its Allocated). It is held by tests/sql/coach-gives-fixture.sql (migration 583’s cases) and tests/unit/club-money-one-definition-guard.test.ts, club-budget-report.test.ts, club-schedule-give-club.test.ts and club-schedule-trade-club.test.ts. No step is invented for it. The Reopen button (never press it).",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/accounting/budget (Year pill › 2025–26), then http://localhost:3000/uat-rep-club/admin/schedules/e1d3aa0f-5858-48d1-910b-eedf435b7f7b",
+  "data": "Fiscal year <b>2025–26<\/b> (Sep 1, 2025 to Aug 31, 2026), closed Oct 8, 2026 (it was reopened and closed again that day). Its <b>Diamond permits — city fields<\/b>: planned $7,500, Allocated $3,600, one row <b>Permit share 2025–26<\/b> ($3,600), $3,900 not allocated. The schedule <b>Winter dome · Sundays<\/b>: final, billed (two months), version 33, changed since it was sent.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "On the Budget page (see Where), open the Year pill and choose <b>2025–26<\/b>.",
+    "s": "The pill wears a lock. Under the toolbar a note with a lock: <b>2025–26 is closed.<\/b> then “… closed it on Oct 8, 2026. Its books and its plan are locked.” and a sentence that it was reopened and closed again. The note has a <b>Reopen<\/b> button (do not press it). The toolbar has Tools and Export but <b>no lime Add line button<\/b>."
+   },
+   {
+    "d": "In the list find the row <b>Diamond permits — city fields<\/b>.",
+    "s": "Under its name: <b>$3,900.00 not allocated · the club paid it<\/b>. Columns: Planned <b>$7,500.00<\/b>, Allocated <b>$3,600.00<\/b>."
+   },
+   {
+    "d": "Press that row.",
+    "s": "A window titled <b>Diamond permits — city fields<\/b> with “Budget line · 2025–26” above it, <b>no pencil<\/b> beside the title. Planned <b>$7,500.00<\/b>, Allocated <b>$3,600.00<\/b>. Under <b>Allocated to teams<\/b> one row, <b>Permit share 2025–26<\/b>, and no sentence beginning “Allocated is less than”. A box <b>$3,900.00 not allocated<\/b> with <b>The club paid this part itself.<\/b> and <b>no Allocate button<\/b>."
+   },
+   {
+    "d": "Press <b>Done<\/b>.",
+    "s": "The window closes. The list is still the 2025–26 one (set the Year pill back to 2026–27 when you have finished this walk)."
+   },
+   {
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/schedules/e1d3aa0f-5858-48d1-910b-eedf435b7f7b<\/code>.",
+    "s": "The page of <b>Winter dome · Sundays<\/b>. In the Needs attention area a row marked <b>Unsent change<\/b> ends with: “The teams still have what you sent them. Send the changes to put these on their schedules and tell their coaches.” and carries a <b>Send the changes<\/b> button."
+   },
+   {
+    "d": "Press <b>Send the changes<\/b>. (This only opens the window: nothing is sent until its lime button, which you will not press.)",
+    "s": "A window titled <b>Send the changes<\/b> with the schedule’s name above it. It opens with: “The changes reach 1 team’s schedules.” and then “Only those teams’ coaches are told. Nothing else on the schedule moves.” The one team’s row lists its changes. <b>No line under it says money “comes off what … owes”, that “the club owes it”, or “a correction of …”.<\/b>"
+   },
+   {
+    "d": "Press <b>Cancel<\/b> at the foot of the window (the left button, not the lime one).",
+    "s": "The window closes. The Unsent change row is still there, unchanged."
+   }
+  ]
+ }
+];
+  var CALLS = [];
+  var NOTIN = [
+ "Anything that saves: Regenerate, the Send the changes lime button, Create, Generate and save, Record, Allocate and Reopen. Walk A closes with Cancel, walk B with Go back and the window’s ×, walk C with Done and walk D with Done and Cancel.",
+ "The long Coach trades list (many like-for-like pairs, 20 made trades, 4 open offers): it needs data that does not exist yet, so it sits under “Browser checks owed” and is not a box.",
+ "The treasurer’s login for walk C, and a phone-width pass of walks A, B and D (New schedule and Settings… are computer-only; the two money windows read the same on a phone as the one box in walk C shows)."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Left out", w.notIn], ["Sign in as", w.who], ["Where", w.where], ["Data on dev", w.data]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  var CALL_OPTS = [["A", "As built"], ["B", "Change it (say how in the notes)"]];
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "How would you change it?"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "How would you change call " + c.id);
+      how.hidden = state.choice[c.id] !== "B";
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      CALL_OPTS.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          how.hidden = state.choice[c.id] !== "B";
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      if (a === "A") label = "As built";
+      if (a === "B") label = "Change it" + ((state.how[c.id] || "").trim() ? ": " + state.how[c.id].trim() : " (no how given)");
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>

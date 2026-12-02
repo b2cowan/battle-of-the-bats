@@ -7064,7 +7064,7 @@ const coachesHelp: HelpPageContent = {
           title: 'A practice from the club’s schedule',
           content: (
             <>
-              <p>Each practice the club gives your team shows on your Schedule, marked <strong>From</strong> its schedule&rsquo;s name &middot; <strong>the club&rsquo;s schedule</strong>. Its time and place are the club&rsquo;s: only the club can move or remove it, so it has no Cancel or Delete. The rest is yours, as with any practice: your notes, the arrival time, the uniform, what to bring, attendance, and your practice plan.</p>
+              <p>Each practice the club gives your team shows on your Schedule, marked <strong>From</strong> its schedule&rsquo;s name &middot; <strong>the club&rsquo;s schedule</strong>. Its time and place are the club&rsquo;s: you can&rsquo;t edit, cancel or delete it yourself, so it has no Cancel or Delete. Where the club allows it, you can trade it with another team or give it to one. The rest is yours, as with any practice: your notes, the arrival time, the uniform, what to bring, attendance, and your practice plan.</p>
               <p>On a field the club has split, the place says the part: <em>Diamond 1, side A</em>.</p>
             </>
           ),
@@ -7147,18 +7147,18 @@ const coachesHelp: HelpPageContent = {
           id: 'faq-club-schedule-practice-move',
           question: 'Why can’t I move or delete a practice from the club’s schedule?',
           answer: (
-            <p>Its time and place come from the club&rsquo;s schedule, so only the club can move or remove it. If you can&rsquo;t use it, choose <strong>Hand back this practice</strong> and the club can give the time to another team. Everything else on it (notes, arrival, uniform, attendance, your practice plan) is yours to change.</p>
+            <p>Its time and place come from the club&rsquo;s schedule, so you can&rsquo;t move or remove it yourself. Where the club has turned on coach trades, you can trade it or give it to another team; if you can&rsquo;t use it, choose <strong>Hand back this practice</strong> and the club can give the time to another team. Everything else on it (notes, arrival, uniform, attendance, your practice plan) is yours to change.</p>
           ),
-          answerText: 'Its time and place come from the club’s schedule, so only the club can move or remove it. If you can’t use it, choose Hand back this practice and the club can give the time to another team. Notes, arrival, uniform, attendance and your practice plan are yours to change.',
+          answerText: 'Its time and place come from the club’s schedule, so you can’t move or remove it yourself. Where the club has turned on coach trades, you can trade it or give it to another team; if you can’t use it, choose Hand back this practice and the club can give the time to another team. Notes, arrival, uniform, attendance and your practice plan are yours to change.',
           keywords: ['move practice', 'delete practice', 'club practice', 'hand back', 'from the club’s schedule'],
         },
         {
           id: 'faq-club-schedule-money-back',
           question: 'How much can I ask the club for when I hand back a practice?',
           answer: (
-            <p>What the club billed your team for those practices, worked out for you; there is nothing to type. It is never more than your team was billed for that schedule, less any credit or money back the club has already given for it.</p>
+            <p>What the club billed your team for those practices, worked out for you; there is nothing to type. It is never more than your team was billed for that schedule, less any credit, any money the club owes or has paid back for it, and any other ask still waiting.</p>
           ),
-          answerText: 'What the club billed your team for those practices, worked out for you; there is nothing to type. It is never more than your team was billed for that schedule, less any credit or money back the club has already given for it.',
+          answerText: 'What the club billed your team for those practices, worked out for you; there is nothing to type. It is never more than your team was billed for that schedule, less any credit, any money the club owes or has paid back for it, and any other ask still waiting.',
           keywords: ['money back', 'refund', 'credit', 'how much', 'ask the club', 'hand back'],
         },
         {

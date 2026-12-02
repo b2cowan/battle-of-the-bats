@@ -9,7 +9,7 @@
 import { formatTime, formatTimeRange, joinWithAnd, pluralize, possessive } from './utils';
 import { formatShortWeekdayDate, formatStoredDate, formatWeekRange } from './timezone';
 import { weekdayPlural } from './permit-words';
-import { weeklyDays, type EmailWords } from './club-schedule-words';
+import { firstNames, weeklyDays, type EmailWords } from './club-schedule-words';
 import type { LeagueRow, PracticeFace } from './club-schedule-league-plan';
 import { maskOf } from './field-parts';
 import { FACT_LABELS as L, capFactList, factRow, noticeFacts, type NoticeFacts } from './notification-facts';
@@ -100,10 +100,6 @@ export function leagueGroupLine(division: string, coaches: number, families: num
   return ['House league', division, who.length ? joinWithAnd(who) : 'nobody to email'].filter(Boolean).join(' · ');
 }
 
-const firstNames = (names: readonly (string | null)[]) => {
-  const firsts = names.map(n => (n ?? '').trim().split(/\s+/)[0]).filter(Boolean);
-  return firsts.length ? `Hi ${joinWithAnd(firsts)},` : 'Hi,';
-};
 
 /** The house-league coach's email (h4; the rep coach's `changesEmail` shape — only the noun differs). */
 export function leagueCoachEmail(p: {

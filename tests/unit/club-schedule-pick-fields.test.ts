@@ -95,9 +95,9 @@ describe('permitRowDates — a permit\'s time stops at the permit\'s dates (Ask 
   });
   it('one permit, To typed past its last day: the row stops at the permit\'s dates', () => {
     assert.deepEqual(permitRowDates({}, own, false, { startsOn: '2027-01-03', endsOn: '2027-03-28' }), own);
-    assert.equal(W.toStopsAt('Dome, winter 2027', formatShortWeekdayDate('2027-03-07')), 'Dome, winter 2027 ends Sun, Mar 7. Its time stops there.');
+    assert.equal(W.toStopsAt('Dome, winter 2027', formatShortWeekdayDate('2027-03-07')), 'Dome, winter 2027 ends Sun, Mar 7, so the hours stop there.');
     assert.deepEqual(permitRowDates({}, own, false, { startsOn: '2026-12-27', endsOn: '2027-01-31' }), own, 'From before the permit: the same rule');
-    assert.equal(W.fromStartsAt('Dome, winter 2027', formatShortWeekdayDate('2027-01-03')), 'Dome, winter 2027 starts Sun, Jan 3. Its time starts there.');
+    assert.equal(W.fromStartsAt('Dome, winter 2027', formatShortWeekdayDate('2027-01-03')), 'Dome, winter 2027 starts Sun, Jan 3, so the hours start there.');
   });
   it('several permits keep each row to its permit\'s dates, as they already did; a row\'s own dates win', () => {
     assert.deepEqual(permitRowDates({}, own, true, { startsOn: '2027-01-03', endsOn: '2027-01-31' }), own);

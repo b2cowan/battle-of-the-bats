@@ -52,12 +52,12 @@ import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
 import { NO_DATE_LABEL, whenSummary, whenMonthsText } from '@/lib/coach-budget-periods-view';
 import { formatMonthLong, type MonthKey } from '@/lib/coach-budget-months';
 import {
-  CLUB_BUDGET_REFUSAL, FROM_THE_TEAMS_WORD, LINE_ALLOCATIONS_WORD, NOT_ALLOCATED_LEAD, YEAR_LINE_WORDS, allocationRowCaption, teamsPhrase,
+  ALLOCATED_BELOW_ROWS_WORD, CLUB_BUDGET_REFUSAL, FROM_THE_TEAMS_WORD, LINE_ALLOCATIONS_WORD, NOT_ALLOCATED_LEAD, YEAR_LINE_WORDS, allocationRowCaption, teamsPhrase,
 } from '@/lib/club-money-words';
 import { formatStoredDate } from '@/lib/timezone';
 import { clubYearMonths, type ClubPlanPeriod, type PlanAllocationRow, type PlanLineRow } from '@/lib/club-budget-report';
 import type { FiscalYear } from '@/lib/club-fiscal-year';
-import { isPassedOnTax } from '@/lib/club-money-figures';
+import { isPassedOnTax, rowsExceedAllocated } from '@/lib/club-money-figures';
 import type { BudgetCategoryWithItems } from '@/lib/types';
 import { FormError, TextField, jsonInit, money, moneyFetch, moneyKit, parseAmount as parseKitAmount, refusalText } from './MoneyKit';
 import cr from './ClubReport.module.css';
@@ -459,6 +459,7 @@ export function BudgetLineWindow({ line, year, q, orgSlug, canMove, locked = fal
                 {line.allocations.length > 0
                   ? <AllocationRows rows={line.allocations} onOpen={id => { setMade(null); allocation.open(id); }} />
                   : <p className={ck.hint}>Nothing is allocated from this line yet.</p>}
+                {rowsExceedAllocated(line.allocations, line.allocated) && <p className={ck.hint}>{ALLOCATED_BELOW_ROWS_WORD}</p>}
                 {(line.notAllocated ?? 0) > 0.005 && (
                   <div className={cr.leftBox}>
                     <span className={cr.leftBoxText}>

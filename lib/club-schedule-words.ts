@@ -130,7 +130,7 @@ export const SCHEDULE_REFUSALS = {
   scheduleValue: 'A figure in this schedule is out of range. Check its dates, times and settings.',
   permitGone: 'That permit isn’t in the Venue library any more.',
   /** A permit's row naming a facility that permit holds no time on (pick-fields, Stage 1): the row's permit prices it. */
-  permitFacilityOff: 'A row names a facility its permit doesn’t hold. Take that facility off the row, or reload.',
+  permitFacilityOff: 'A row is on a facility its permit doesn’t hold. Untick it on that row, or reload if the permit changed.',
   lineGone: 'That budget line isn’t the club’s any more. Pick the bill’s line again.',
   notACostLine: 'That budget line is money coming in. Bill from a cost line.',
   notSaved: 'We couldn’t save that just now. Try again.',
@@ -464,7 +464,7 @@ export interface EmailWords {
   foot?: string | null;
 }
 
-const firstNames = (names: readonly (string | null)[]) => {
+export const firstNames = (names: readonly (string | null)[]) => {
   const firsts = names.map(n => (n ?? '').trim().split(/\s+/)[0]).filter(Boolean);
   return firsts.length ? `Hi ${joinWithAnd(firsts)},` : 'Hi,';
 };
@@ -902,9 +902,9 @@ export const SCHEDULE_SCREEN_WORDS = {
   /** The door under the cards, on a form with a permit ticked (Ask 4 A): time with no permit. */
   addHoursNoPermit: 'Add hours with no permit',
   /** Under To, typed past the one permit's last day (Ask 6 A): its time stops there. */
-  toStopsAt: (permit: string, lastDay: string) => `${permit} ends ${lastDay}. Its time stops there.`,
+  toStopsAt: (permit: string, lastDay: string) => `${permit} ends ${lastDay}, so the hours stop there.`,
   /** Under From, typed before that permit's first day: the same rule from the other end. */
-  fromStartsAt: (permit: string, firstDay: string) => `${permit} starts ${firstDay}. Its time starts there.`,
+  fromStartsAt: (permit: string, firstDay: string) => `${permit} starts ${firstDay}, so the hours start there.`,
   /** Under To, while the picker set the dates over several permits (drawing note 4). */
   datesWidened: (permits: number) => (permits === 2 ? 'Widened to cover both permits' : 'Widened to cover every permit'),
   /** Under To, after a permit came off and the dates went back to what is left. */
@@ -1188,6 +1188,9 @@ export const SCHEDULE_SCREEN_WORDS = {
   rowSlotsOf: (got: number, share: number) => `${got} of ${pluralize(share, 'slot')}`,
   rowPrime: (n: number) => `${n} prime`,
   openSlot: 'Open',
+  // A slot no team could take (a club event's, or house league's saved one while it is unticked): kept as stored, so the
+  // drafts list never calls it "Open" (Stage 6 /review; words settled 2026-12-02).
+  keptSlot: 'Kept as it is',
   /** By day: the slots the club's other bookings already hold stay out of the list until asked for (owner 2026-11-24). */
   showBooked: (n: number) => `Show already booked (${n})`,
   /** By day with every slot already booked: the list is empty until the tick is ticked. */
@@ -1220,6 +1223,8 @@ export const SCHEDULE_SCREEN_WORDS = {
     return `${capFirst(said)} ${locked + moved === 1 ? 'stays where it is' : 'stay where they are'}.`;
   },
   regenLeague: (n: number) => `The ${pluralize(n, 'slot')} with a saved house-league game or practice ${n === 1 ? 'stays' : 'stay'} with house league.`,
+  // House league unticked (owner 2026-12-02, Stage 6 call 4): its saved games and practices still keep their slots.
+  regenLeagueUnticked: (n: number) => `House league isn’t ticked, but the ${pluralize(n, 'slot')} with a saved game or practice ${n === 1 ? 'stays' : 'stay'} with it.`,
   regenNotSent: 'It hasn’t been sent, so no team is told.',
   regenSent: 'It has already been sent, so no team is told until you send the changes from its page.',
   regenKeep: 'Keep it',

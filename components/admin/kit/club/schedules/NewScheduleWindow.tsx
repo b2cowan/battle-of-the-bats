@@ -276,7 +276,7 @@ function fieldsInTime<D extends Pick<Draft, 'venueId' | 'rows' | 'fieldsBy'>>(d:
 
 interface DraftSlot {
   key: string; venueId: string; facilityId: string | null; startsAt: string; endsAt: string; day: string; weekday: number; week: string;
-  startClock: string; endClock: string; prime: boolean; weight: number; heldBy: { ownerName: string; kind: string | null } | null; kept: boolean;
+  startClock: string; endClock: string; prime: boolean; weight: number; heldBy: { ownerName: string; kind: string | null } | null; kept: boolean; outside?: boolean;
   /** Its part of the field (Stage 2); absent: the whole field. */
   sectionMask?: number;
   /** Other schedules' drafts holding its ground then (Session 2D); absent: none. */
@@ -1900,7 +1900,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
   const gapTeams = (inputs?.teams ?? []).map(t => ({ id: t.id, name: t.name, groupId: t.groupId, groupName: inputs?.groups.find(g => g.id === t.groupId)?.name ?? null }));
   const gapSettings = pick && gen && !shortWhy && inputs ? settingsBody(false) : null;
   const pickGaps = pick && gen && gapSettings ? scheduleGaps({
-    slots: gen.slots.map(x => ({ ...x, teamIds: pick.assignments[x.key] ?? [], locked: x.kept, movedByHand: false })),
+    slots: gen.slots.filter(x => !x.outside).map(x => ({ ...x, teamIds: pick.assignments[x.key] ?? [], locked: x.kept, movedByHand: false })),
     results: pick.teams, teams: gapTeams, rules: gapSettings.rules, split: gapSettings.split,
   }) : null;
   const gapReason = pickGaps?.groups.find(g => g.kind === 'cap' || g.kind === 'kept') ?? null;
@@ -2082,8 +2082,9 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
                       {teams[0] ? <Swatch colour={colourOf(teams[0])} /> : <span className={sch.swatchEmpty} aria-hidden />}
                       <span className={sch.dTime}>{formatTimeRange(s.startClock, s.endClock)}</span>
                       {teams.length ? <b>{teams.map(teamName).join(' · ')}</b>
-                        : s.heldBy && settingsNow.rules.avoidBookings ? <span className={sch.dHeld}>{bookedWords(s.heldBy)}</span>
-                          : <span className={sch.dOpen}>{W.openSlot}</span>}
+                        : s.outside ? <span className={sch.dHeld}>{W.keptSlot}</span>
+                          : s.heldBy && settingsNow.rules.avoidBookings ? <span className={sch.dHeld}>{bookedWords(s.heldBy)}</span>
+                            : <span className={sch.dOpen}>{W.openSlot}</span>}
                       <span className={sch.dPlace}>{placeOf(s)}</span>
                     </div>
                   );
@@ -2253,7 +2254,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
           )}
         >
           <p>{gen?.summary.leagueKept ? W.regenLeadKept(sent) : sent ? W.regenLeadSent : W.regenLead} <b>{W.regenKept(lockedOnly, movedByHand)}</b></p>
-          {!!gen?.summary.leagueKept && <p><b>{W.regenLeague(gen.summary.leagueKept)}</b></p>}
+          {!!gen?.summary.leagueKept && <p><b>{draft.ticked.some(isProgramHolder) ? W.regenLeague(gen.summary.leagueKept) : W.regenLeagueUnticked(gen.summary.leagueKept)}</b></p>}
           {sent && !!gen?.summary.past && <p>{W.regenPast(gen.summary.past)}</p>}
           {gen && gen.summary.notKept > 0 && <p>{W.notKept(gen.summary.notKept)}</p>}
           {!!gen?.summary.leagueNotKept && <p>{W.leagueNotKept(gen.summary.leagueNotKept)}</p>}

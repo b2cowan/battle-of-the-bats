@@ -38,7 +38,7 @@ import { eventTime } from './club-events';
 import { opensEvents } from './club-events-place';
 import { sameTimeRefusal } from './club-schedule-same-time';
 import { readScheduleSlotsIn } from './club-schedule-others-server';
-import { engineSlotOf, leagueKeptSlots, pinnedSlots, slotsWithPinned, timeKeeping, type KeepChange, type Keeping } from './club-schedule-keep';
+import { engineSlotOf, leagueKeptSlots, outsideKeys, pinnedSlots, slotsWithPinned, timeKeeping, type KeepChange, type Keeping } from './club-schedule-keep';
 import { isLegalMask, maskOf, maskProp, partsOverlap, sortMasks, STORABLE_MASKS, WHOLE, type FieldSections } from './field-parts';
 
 /**
@@ -828,7 +828,7 @@ export async function buildEngineInput(orgId: string, p: {
       slotIds: p.storedSlots.map(s => s.id), ownSlots: p.storedSlots, teamIds: ticked.map(t => t.id), fromMs, toMs, permitId: p.permitId, places: p.places,
       rowPermits: p.time.blocks.map(b => b.permitId), prices: p.prices, family: p.family,
     }),
-    savedForHouseLeague(orgId, p.storedSlots, p.settings.teamIds),
+    savedForHouseLeague(orgId, p.storedSlots),
   ]);
   const checked = cutKeeping(p.time, p.settings, ctx.places, ctx.prices.weightOf, p.keep ?? null, p.family);
   if (!checked.ok) return checked;
@@ -838,6 +838,8 @@ export async function buildEngineInput(orgId: string, p: {
   const fixed = new Map<string, string[]>();
   const pinnedKeys = new Set(p.keep?.pinned.map(s => s.key) ?? []);
   const leagueSaved = new Set<string>();
+  const leagueKept = new Set<string>();
+  const leagueTicked = p.settings.teamIds.some(isProgramHolder);
   for (const s of p.storedSlots) {
     // A club event's slot is kept as a locked one is (Board Ready Stage 5 Part 2, F8): the engine never assigns it.
     const byHand = pinnedKeys.has(s.key) || keptAsStored(s);
@@ -845,11 +847,16 @@ export async function buildEngineInput(orgId: string, p: {
     const forLeague = !byHand && saved.get(s.key)?.id === s.id;
     if (forLeague) leagueSaved.add(s.key);
     if (byHand || forLeague) fixed.set(s.key, s.teamIds.filter(t => ticked.some(x => x.id === t)));
+    // Every kept slot house league holds: with it unticked, none of them is a team's seat (a hand-locked one or a sent
+    // schedule's past one too, not only a slot with a saved game — Stage 6 /review).
+    if ((byHand || forLeague) && s.teamIds.some(isProgramHolder)) leagueKept.add(s.key);
   }
   const input: EngineInput = {
     slots: checked.slots, teams: ticked, settings: p.settings, held: heldSlots(checked.slots, ctx.pool, ctx.mineSince),
     teamBookings: ctx.teamBookings, fixed,
-    outside: new Set(p.storedSlots.filter(s => !s.removed && s.teamIds.some(isEventHolder)).map(s => s.key)),
+    // House league unticked (owner 2026-12-02): the slots it keeps stay with it as a club event's do — no team's seat (the
+    // save re-sends their stored holder, `draftToSave`).
+    outside: outsideKeys(p.storedSlots, leagueTicked, leagueKept),
   };
   // Another schedule's draft on a slot's ground: the drafts step's warning (Session 2D), by slot key.
   return { ok: true, input, prices: ctx.prices, places: ctx.places, pool: ctx.pool, draftsOn: draftsOn(checked.slots, ctx.drafts), leagueSaved };
@@ -1113,8 +1120,8 @@ export interface HouseLeagueSlot {
  * The slots a regenerate keeps for house league (`leagueKeptSlots`): those with a game on them (not cancelled or
  * postponed) or a practice (not cancelled). A failed read throws: it never reads as nothing saved.
  */
-export async function savedForHouseLeague(orgId: string, stored: readonly StoredSlot[], teamIds: readonly string[]): Promise<Map<string, StoredSlot>> {
-  const ids = teamIds.some(isProgramHolder) ? stored.filter(s => s.teamIds.some(isProgramHolder)).map(s => s.id) : [];
+export async function savedForHouseLeague(orgId: string, stored: readonly StoredSlot[]): Promise<Map<string, StoredSlot>> {
+  const ids = stored.filter(s => s.teamIds.some(isProgramHolder)).map(s => s.id);
   if (!ids.length) return new Map();
   const [games, practices] = await Promise.all([
     fetchAllIn<{ slot_use_id: string }>(ids, (c, a, b) => supabaseAdmin
@@ -1124,7 +1131,7 @@ export async function savedForHouseLeague(orgId: string, stored: readonly Stored
       .from('league_practices').select('club_schedule_slot_id').eq('org_id', orgId).in('club_schedule_slot_id', c)
       .neq('status', 'cancelled').order('id').range(a, b)),
   ]);
-  return leagueKeptSlots(stored, teamIds, new Set([...games.map(g => g.slot_use_id), ...practices.map(x => x.club_schedule_slot_id)]));
+  return leagueKeptSlots(stored, new Set([...games.map(g => g.slot_use_id), ...practices.map(x => x.club_schedule_slot_id)]));
 }
 
 /** House league's slots as the club's schedule reads them (Stage 11b): each one's use ("U12 games"), and the teams with a
@@ -1258,8 +1265,8 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
   const avoid = loaded.settings.rules.avoidBookings;
   // A slot locked or moved by hand is kept whatever holds it: it counts as a seat, never as left out.
   const kept = new Set(stored.filter(keptAsStored).map(s => s.key));
-  // A club event's slot is kept, but no team's seat (Board Ready Stage 5 Part 2): the shares leave it out.
-  const eventKeys = new Set(stored.filter(s => s.teamIds.some(isEventHolder)).map(s => s.key));
+  // A club event's slot, and house league's while it is unticked, are no team's seat as they stand: the shares leave them out.
+  const eventKeys = outsideKeys(stored, loaded.settings.teamIds.some(isProgramHolder), new Set(stored.filter(s => s.teamIds.some(isProgramHolder)).map(s => s.key)));
   const seatable = seatSlots(slots, eventKeys);
   const counts = seatCounts(seatable, loaded.settings, held, kept);
   const seats = counts.capacity;

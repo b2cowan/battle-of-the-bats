@@ -29699,3 +29699,18 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Five calls for the owner (on the walk's last card; each with a recommendation in the plan):** (1) a post page's tab title and a pasted link's title carry the club's headline: keep, or fixed for a post that names a player, or fixed for all (`/legal`: lawful as is; recommended fixed for a post with a confirmed name); (2) the News card on a rep team's page repeats the team photo's "Want a photo taken down?" line: drop the card's when the photo's is on the page (recommended); (3) the free Tournament plan card's "Public news posts" now sounds like club News: "Event announcements" (recommended; `/strategy`, three places); (4) a cancelled multi-day event reads "Cancelled" until its last day (recommended as built); (5) an automatic win that comes back by itself is not asked about a name that joined the roster since (recommended as built).
 <!-- /§615 -->
+
+## §616 · Club schedules · Stage 6 · The close — **where a club admin picks only some of a permit's fields for a schedule, regenerates a schedule with House league ticked and unticked (its saved games and practices keep their slots), reads the one quiet sentence under a budget line's allocation rows, and looks at a closed year and the Send window**
+<!-- §616 -->
+**Walk published 2026-12-02.** [Interactive walk](https://claude.ai/artifact/4peuZ9LmuNVAreaTs5CcRG) (walks A–D, 38 boxes; no owner calls) · [repository HTML](SCHEDULE_FIELDS_CLOSE_STAGE6_WALK.html). Plan: `SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md`, "Stage 6 — The Close".
+
+**Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data). **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local`.
+
+**Data:** none to seed; every step reads what the dev data already holds and presses nothing that saves. Walk A: the permit "Winter dome 2026–27" (six fields, Oct 4, 2026 to Mar 28, 2027). Walk B: "Saturdays at Kinsmen, December 2026" (8 house-league slots, 2 saved games on Sat Dec 5, 2026). Walk C: the 2026–27 line "Dome time — winter dome" (Allocated $24,300 against rows adding to $27,108) and "Diamond permits — city fields" for contrast. Walk D: the closed year 2025–26 and the Send window of "Winter dome · Sundays".
+
+**Checked before publishing:** every quoted sentence was traced to the code that renders it in that state; Walk B's counts were worked out by replaying the generate steps read-only against dev. Nothing was walked in a browser. ⚠ **Walk B holds only until Saturday, Dec 5, 2026**: after that the two games are past, the league line disappears and the counts change.
+
+**Left out:** pressing Regenerate; the "aren't in the new time" sentence (none on this schedule); the loss cap itself (no team has a credit or owed-back line on dev, so the Send window shows none; held by the unit tests and `tests/sql/coach-gives-fixture.sql`); any save.
+
+**Browser checks owed (not walked, not seeded):** (1) **the long Coach trades list** — a final schedule with coach trades on › Tools › Coach trades… (as `uat-club-owner`); dev holds 2 trade rows, so it needs seeding: a final schedule with trades on and at least 8 rep teams on a weekly practice, at least 20 made trades and 4 open offers, made through the product's own offer and accept steps in `lib/club-schedule-trade.ts` from a dev-only script (none exists yet). (2) The dashed chip and the offer window at phone width (the layout check has no club-coach screen; waived 2026-11-29).
+<!-- /§616 -->

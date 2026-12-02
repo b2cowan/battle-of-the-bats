@@ -29,7 +29,7 @@ import { addCalendarDays, formatShortWeekdayDate, formatStoredDate } from './tim
 import { formatTime, joinWithAnd, pluralize, possessive } from './utils';
 import { weekdayCount, weekdayOne, weekdayPlural } from './permit-words';
 import { ruleChecks, type ScheduleSettings } from './club-schedule-settings';
-import { ruleReport, type RuleKept, type RuleMiss } from './club-schedule-rules-kept';
+import { overlaps, ruleReport, type RuleKept, type RuleMiss } from './club-schedule-rules-kept';
 
 export interface GapSlot {
   key: string;
@@ -95,7 +95,6 @@ export interface Gaps {
   rules: RuleKept[];
 }
 
-const overlaps = (a: GapSlot, b: GapSlot) => a.day === b.day && a.startClock < b.endClock && b.startClock < a.endClock;
 
 export function scheduleGaps(input: GapsInput): Gaps {
   const { rules } = input;

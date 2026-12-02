@@ -1,6 +1,6 @@
 import { addCalendarDays, mondayOfDay, utcToZonedInputs } from './timezone';
 import { clock, overlappingBlocks, weekdayOf } from './permit-time';
-import { isProgramHolder } from './club-schedule-holders';
+import { isEventHolder, isProgramHolder } from './club-schedule-holders';
 import { isPrimeSlot, slotOrder, slotPosOf, slotWeight, type ScheduleBlock, type ScheduleTime, type Slot, type WeightOf } from './club-schedule-engine';
 import { maskProp, masksOn, maskOf, samePlace, WHOLE } from './field-parts';
 import type { ScheduleSettings } from './club-schedule-settings';
@@ -77,16 +77,30 @@ export function pinnedSlots<S extends KeepSlot>(stored: readonly S[], change: Ke
 
 /**
  * ⚖ A REGENERATE KEEPS A SLOT WITH A SAVED HOUSE-LEAGUE GAME OR PRACTICE (owner 2026-11-27), by slot key: the stored slots
- * house league holds that `savedIds` names, while house league is ticked in the settings. A slot dropped and not yet sent
- * still holds house league and what is saved on it, so new hours that bring its time back keep it too (a live slot at the
- * same place and start wins), never locked.
+ * house league holds that `savedIds` names. A slot dropped and not yet sent still holds house league and what is saved on
+ * it, so new hours that bring its time back keep it too (a live slot at the same place and start wins), never locked.
+ * ⚖ WHETHER HOUSE LEAGUE IS STILL TICKED DOES NOT MATTER (owner 2026-12-02, Stage 6 call 4): unticking it stops the schedule
+ * handing out more house-league time, never takes a saved game or practice off the slot it is on.
  */
-export function leagueKeptSlots<S extends KeepSlot & { id: string }>(stored: readonly S[], teamIds: readonly string[], savedIds: ReadonlySet<string>): Map<string, S> {
-  const ticked = new Set(teamIds.filter(isProgramHolder));
+export function leagueKeptSlots<S extends KeepSlot & { id: string }>(stored: readonly S[], savedIds: ReadonlySet<string>): Map<string, S> {
   const live = new Set(stored.filter(s => !s.removed).map(s => s.key));
   return new Map(stored
-    .filter(s => (!s.removed || !live.has(s.key)) && savedIds.has(s.id) && s.teamIds.some(t => ticked.has(t)))
+    .filter(s => (!s.removed || !live.has(s.key)) && savedIds.has(s.id) && s.teamIds.some(isProgramHolder))
     .map(s => [s.key, s.removed ? { ...s, locked: false, movedByHand: false } : s]));
+}
+
+/**
+ * THE SLOTS NO TICKED TEAM COULD HOLD, by key (Board Ready Stage 5 Part 2; Stage 6 call 4): a club event's, and house
+ * league's slots in `leagueKeys` while house league is unticked. They stay as stored and are never a team's seat, so no
+ * share counts them. The draft passes the house-league slots it keeps (a saved game or practice, locked, or past); the saved
+ * page, which cannot know without reading them, passes every slot house league holds — as the slots stand, until a
+ * regenerate hands the unsaved ones out again.
+ */
+export function outsideKeys(stored: readonly { key: string; teamIds: readonly string[]; removed: boolean }[], leagueTicked: boolean, leagueKeys: ReadonlySet<string>): Set<string> {
+  return new Set([
+    ...stored.filter(s => !s.removed && s.teamIds.some(isEventHolder)).map(s => s.key),
+    ...(leagueTicked ? [] : leagueKeys),
+  ]);
 }
 
 /** Does this row of time hold that slot — its place, its weekday, its hours, its dates, and the SAME permit (what prices it)? */

@@ -73,7 +73,7 @@ export interface RuleReportInput {
 }
 
 type When = Pick<GapSlot, 'day' | 'startClock' | 'endClock'>;
-const overlaps = (a: When, b: When) => a.day === b.day && a.startClock < b.endClock && b.startClock < a.endClock;
+export const overlaps = (a: When, b: When) => a.day === b.day && a.startClock < b.endClock && b.startClock < a.endClock;
 const byWhen = (a: { day: string; startClock: string }, b: { day: string; startClock: string }) => a.day.localeCompare(b.day) || a.startClock.localeCompare(b.startClock);
 /** One start in one building — where a same-time group stands together (R3, Ask 7 A). The report and a hand move's check. */
 const moment = (s: Pick<GapSlot, 'day' | 'startClock' | 'venueId'>) => `${s.day}|${s.startClock}|${s.venueId}`;
