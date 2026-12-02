@@ -1,7 +1,8 @@
 # Shrink the deployed build — Implementation Plan
 
-> **Status:** Ruled 2026-12-02 (A1–A4 yes, as recommended). Stage 0 + 1 built 2026-12-02 and passed the local ladder
-> (§8: 192.6 MB, 38.0 MB to spare); staging, §609 and the staging sweep next — prompt
+> **Status:** Ruled 2026-12-02 (A1–A4 yes, as recommended). Stage 1 on staging 2026-12-02 (job 434, every check
+> passed); the in-build size reading is report-only until calibrated: on Amplify the room is likely ~13 MB, not the
+> local 38 (§8). Next: §609, the staging sweep, the calibration, and Stage 2 sooner — prompt
 > [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md)
 > **Created:** 2026-12-02 · **Branch:** dev · **Board:** "Shrink the deployed build" (`deploy-size`)
 > **PM brief:** [DEPLOY_SIZE_PM_BRIEF.md](DEPLOY_SIZE_PM_BRIEF.md)
@@ -252,8 +253,9 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
   correction, and says when Next has fixed the defect itself). `tests/unit/client-list-fix.test.ts` pins the
   plugin's rules and every failure path on stand-in webpack objects.
 - [x] `NEXTJS_UPGRADE_PLAN.md` ladder gains a rung: V6b, "client lists per screen, still corrected?"
-- [ ] §5 ladder in full, owner walks §609, and the staging sweep. Local rungs 1–3 passed 2026-12-02 (§8); staging,
-  §609 and the sweep remain.
+- [ ] §5 ladder in full, owner walks §609, and the staging sweep. Local rungs 1–3 passed 2026-12-02; staging rung 4
+  passed on job 434 the same day except its in-build size figure, which is not yet calibrated (§8). §609 and the
+  sweep remain.
 - [ ] **Upstream:** if A4 is yes, file the two-screen repro on the Next.js tracker with no customer data, then
   remove our correction when a fixed Next ships. Draft for the owner to read:
   [DEPLOY_SIZE_NEXTJS_ISSUE_DRAFT.md](DEPLOY_SIZE_NEXTJS_ISSUE_DRAFT.md) (not posted).
@@ -367,6 +369,27 @@ with it present, so Amplify does not package it whole. What is not known: the 14
 do not exist locally, and whether Amplify counts trace lists and traced packages as the method does. The reading now
 prints `.next` by folder; the next staging logs supply the facts, and the stop returns only when the method agrees with
 a figure Amplify itself reports.
+
+**Job 434 (0ee0d4e1f, report-only, SUCCEED 2026-12-02) answered most of it.** `.next` by folder on Amplify's machine:
+`cache/webpack` 2,650.4 · **`standalone/` 184.1** · `server/` 126.8 · `static/` 31.3 · `cache/fetch-cache` 1.2 MB.
+
+- `cache/webpack` is a stale webpack cache from before `config.cache = false`, carried forward by `cache.paths`.
+  Nothing writes it any more. Clearing it would shorten the cache restore; it is not shipped.
+- **`.next/standalone` exists only on Amplify** (Amplify's Next.js support builds standalone output). It holds the
+  server, its copy of the traced packages and the trace-listed files, so **what Amplify ships is most likely
+  `standalone/` + `static/` + `public/` ≈ 184.1 + 31.3 + 2.4 = 217.8 MB, about 13 MB to spare, not the 38 MB the
+  local method gives.** Not yet proven: Amplify prints no bundle size on success. The way to prove it is a figure
+  Amplify reports, which only a refused build prints. The next readings (Stage 0's purpose) settle the trend either
+  way.
+- **Consequence:** if ~13 MB is right, the dev stop at 10 MB would sit ~3 MB from firing, and **Stage 2 (~20 MB) is
+  more urgent than "about a week later"**. The calibration box above decides the counting rule (standalone + static +
+  public, measured with links followed) before the stop returns.
+
+**Staging §5 on job 434 (`dev.fieldlogichq.ca`, the Stage 1 correction live):** 16 public URLs 0 render failures; the
+signed-in crawl 37 + 97 + 35 screens, 0 failures; the V6 list all PASS, share images **byte-identical** to the
+uncorrected staging build (job 432), the rules PDF carries the sharp-converted logo, the Excel template opens, the
+calendar feed answers `text/calendar`. Compute logs 23:18–23:22 UTC: 0 `Cannot find module`, 0 `Could not find the
+module`, 0 `sharp`, 0 `heic`, 0 `ERROR` (the full hour is re-checked at 00:18 UTC).
 
 **Local §5 ladder on that build (`next start` :3100, dev env):**
 
