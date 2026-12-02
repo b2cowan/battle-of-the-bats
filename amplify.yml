@@ -144,10 +144,16 @@ frontend:
         # it look guilty. It is 1MB. A local `next build --webpack` + `du -sm .next/*` is what found
         # the real answer; note that `.next/dev` (~400MB) shows up in that listing on a dev box and
         # is a red herring — the dev server writes it and a build machine never has one.
-        # Next lever if the cap is approached again: `.next/types` (~9MB, build-time TypeScript
-        # only). After that it is real output reduction, not housekeeping — and the 220MiB cap is a
+        # After that it is real output reduction, not housekeeping — and the 220MiB cap is a
         # platform limit, so a bigger build instance does NOT raise it.
         - rm -f .next/trace
+        # `.next/types` is the route type declarations for `tsc` — build-time TypeScript only, read by
+        # nothing at request time (10.1MB measured 2026-12-02). This is the lever named above, pulled
+        # when dev job 430 failed at 237,404,909 bytes against the 230,686,720 cap (owner yes
+        # 2026-12-02). It leaves ~3MB of headroom, so the next lever is real output reduction: the
+        # ~1,200 route bundles (~98MB of .next/server/app) — the board's "Shrink the deployed build".
+        # ⚠ NOT `.next/cache`: it holds the build's prerendered fetch data, which the server reads.
+        - rm -rf .next/types
   artifacts:
     baseDirectory: .next
     files:
