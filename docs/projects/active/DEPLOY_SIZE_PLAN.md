@@ -1,0 +1,370 @@
+# Shrink the deployed build — Implementation Plan
+
+> **Status:** Ruled 2026-12-02 (A1–A4 yes, as recommended); Stage 0 + 1 next — prompt
+> [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md)
+> **Created:** 2026-12-02 · **Branch:** dev · **Board:** "Shrink the deployed build" (`deploy-size`)
+> **PM brief:** [DEPLOY_SIZE_PM_BRIEF.md](DEPLOY_SIZE_PM_BRIEF.md)
+> **Came from:** [NEXTJS_UPGRADE_PLAN.md](NEXTJS_UPGRADE_PLAN.md) §8 (V7: staging job 430 refused at 237,404,909 bytes)
+
+## 1. Goal
+
+Amplify refuses a deployed build over **230,686,720 bytes** (220 MiB), and a bigger build machine does not raise that
+limit. Today's `dev` is about **2 MB** under it. This plan gives the build durable room again, keeps customers from
+noticing anything, and puts a size reading in every build so the next squeeze is seen weeks ahead instead of on a
+failed release.
+
+## 2. The brief was aimed at the wrong thing (read first)
+
+The brief assumed the weight is "~1,200 route bundles, ~98 MB", meaning screen and API code, heavy packages bundled
+into each route, and screens that could load on demand. **Measured, the route code is 38.8 MB.** The big pieces are
+two kinds of per-route index file next to that code:
+
+- **The per-screen client lists**: Next writes one per screen, naming the interactive components the screen may use.
+  They come to **60.3 MB, 26% of the deployed build.** In webpack production builds, Next 16.4.6 copies **every**
+  interactive component in the app into **every** screen's list. All 367 screens list all 459 components, so the
+  unique content is about 0.16 MB and the rest is copies. **This is a Next.js defect, not our code.** It reproduces on
+  a two-screen app with nothing else in it (§3.3). Correcting it is the largest cut: **−36.3 MB, measured.**
+- **The per-route trace lists** (29.6 MB): one per route, listing the files that route needs at runtime. Each one
+  repeats the same ~135 Next runtime files.
+
+Three of the brief's candidates measure as small or not applicable:
+
+- **Heavy packages** (PDF, Excel, image readers) are already in shared server chunks, once each.
+- **Loading rarely used screens on demand** does not change what ships. Every screen's server code is in the artifact
+  whether or not anyone opens it.
+- **The build cache is 1.2 MB** and **public files are 2.4 MB.**
+
+The tempting big switch is moving the production build to Turbopack, which the dev server already uses and which does
+not have the defect. It **measures far worse, about 1.4 GB**, and it still leaves sharp's native library out of the
+trace, the June 2026 production photo failure (§4, C9).
+
+**The harder finding is the growth rate.** From 1 November to 2 December the build grew **~52 MB** from app growth
+alone (§3.4). One-off cuts buy weeks to a few months at that pace, not years. The plan therefore pairs the cuts with a
+size reading in every build and a trend checkpoint (§6, Stage 4) that decides, on evidence, whether Amplify's
+single-bundle limit is the long-term ceiling.
+
+## 3. What the deployed size is made of (measured)
+
+### 3.1 Method, and how far to trust it
+
+Deployed size = `.next` **minus** `trace` and `types` (both removed in `amplify.yml`) **plus** every file the routes'
+trace lists pull in from `node_modules` and the repo **plus** `public/`.
+
+- **Calibration:** the job-430 tree measured 235.2 MB plus 2.4 MB of `public/` = **237.6 MB**, against Amplify's
+  **237.40 MB**. That is within 0.1%.
+- **Caveat:** Amplify builds under a longer folder path than the local `C:\tmp\…` copy, and the client lists contain
+  absolute paths. The close match may therefore hide offsetting errors of a few MB. Stage 0's in-build reading
+  settles this on Amplify's own machine.
+
+**How it was measured:**
+
+- **Build:** a separate detached worktree (`C:\tmp\deploy-size`) with its own `pnpm install`, built with
+  `next build --webpack` from `C:\` and the dev env pre-loaded. This is the V6 method, unchanged.
+- **Measuring scripts:** byte breakdown, trace sizing and duplication analysis, kept in the session scratchpad.
+  Stage 0 turns the method into one committed script.
+
+### 3.2 Today's `dev` (dc346595b, Next 16.4.6): 228.7 MB of 230.7, **2.0 MB to spare**
+
+| Piece | MB | Notes |
+|---|---:|---|
+| Per-screen client lists (`page_client-reference-manifest.js` ×367; the 840 route ones are ~0.3 KB) | **60.3** | every screen lists all 459 components; ~100% duplicated |
+| Per-route trace lists (`*.nft.json` ×1,207) | **29.6** | avg 211 files each; 135 Next runtime files listed by ≥90% of routes; 2,087 unique files |
+| Traced `node_modules` | **36.6** | sharp's native image library 20.0 (needed: logos, PDFs, iPhone photos), Next runtime 11.2, HEIC reader 2.0, react-dom 1.3, the rest ~2 |
+| Browser JavaScript (`static/chunks`) | 28.2 | needed by browsers; one lazy 3.1 MB chunk |
+| API route bundles (`route.js` ×840) | 24.7 | median 24 KB; ~8.4 KB of each is the fixed Next wrapper (7.1 MB in all) |
+| Shared server chunks | 22.1 | Excel, PDF, Stripe and similar libraries live here, once each |
+| Screen bundles (`page.js` ×367) | 14.1 | median 26 KB |
+| Other `.next` (prerendered pages, root manifests, CSS, build cache 1.2) | ~8.8 | |
+| Traced repo files + `public/` | 2.8 + 2.4 | legal markdown, icons, marketing images |
+
+**Duplication:** route and screen bundles also carry **copies of the same small helpers**. In the 1 November build,
+11.3 MB of their 25.4 MB was repeat copies of modules of 1–2 KB, such as the error-reporting wrapper in 349 bundles
+and the request helpers in 380. Webpack's production server setting shares code only in pieces of at least 20 KB
+(`minSize`), with a cap on pieces per entry, so smaller shared helpers are copied into every bundle instead (§4, C2).
+
+### 3.3 The client-list defect
+
+**Mechanism:**
+
+- In Next 16.4.6's webpack `flight-manifest-plugin`, the shared start-up entries (`main-app`,
+  `app-pages-internals`) build the root group's list by walking their **children**.
+- Every screen's entry `dependOn`s `main-app`, so every screen is one of those children.
+- The root list therefore collects every screen's components, and every screen inherits the root list.
+- An instrumented build confirmed it. In the two-screen repro, every screen chunk was visited twice: once by its own
+  entry and once by `main-app`'s walk.
+
+**The correction is one rule:** the start-up entries skip children that are themselves entrypoints. Async children
+are still walked. It was simulated with a measuring-only `--require` hook, so nothing was shipped and no package
+was changed:
+
+- **Repro:** each screen then lists only its own components (`a`: CLA, CA; `b`: CB; `c/d`: CD), and all three render.
+- **Full app:** the lists fall from **60.3 to 24.0 MB**, a typical screen from ~164 KB to 47–91 entries, and
+  the deployed size from **228.7 to 192.5 MB (38.2 MB to spare).**
+- **Render check on that build:** `next start` served 16 public URLs, and three fixture logins crawled 169 signed-in
+  screens two links deep: `uat-coach@uat-test-org.local` (37), `uat-club-owner@uat-rep-club.local` (97) and
+  `uat-admin@uat-test-org.local` (35). Result: 0 render failures, no "could not find the module" line in the server
+  log, and every status 200, 307 or 404.
+- **Why the failure mode is safe:** a screen whose list missed a component it renders fails loudly at render with
+  an error page. It never ships a quietly wrong screen.
+
+Turbopack does not have this defect: the same repro produces per-screen lists there.
+
+### 3.4 How fast it grows
+
+Measured the same way on `dev` as of 1 November (41c29334d, Next 16.3.0): **173.9 MB**, against 228.7 MB today.
+About 3 MB of the difference is the Next 16.4.6 bump (NEXTJS_UPGRADE_PLAN.md §8). The rest, **about 52 MB in
+31 days**, is the app's own growth:
+
+| Piece | 1 Nov | 2 Dec | Growth |
+|---|---:|---:|---:|
+| Client lists | 44.2 | 60.3 | +16.1 |
+| API route bundles | 14.9 | 24.7 | +9.8 |
+| Trace lists | 21.2 | 29.6 | +8.4 |
+| Browser JS | 21.6 | 28.2 | +6.6 |
+| Shared server chunks | 15.7 | 22.1 | +6.4 |
+| Screen bundles | 10.5 | 14.1 | +3.6 |
+
+**In that month:**
+
+- **Added:** 56 screens (311 → 367), 177 API routes (663 → 840) and 36 interactive components (423 → 459).
+- **Earlier months were lighter.** By file count: 1 Oct to 1 Nov added 22 screens and 120 routes. 12 Aug to 1 Oct
+  added 14 screens and 75 routes.
+
+**Cost per unit today:**
+
+- **A new screen:** about 230 KB (164 KB of list, 25 KB of trace list, 38 KB of code).
+- **A new interactive component:** about **130 KB**, because it is copied into all 367 screens' lists. This is why
+  growth speeds up as the product gets bigger.
+- **A new API route:** about 54 KB.
+
+**A typical feature** (3 screens, 10 API routes, 5 components) costs about **2–2.5 MB today**, and about **1 MB once
+Stages 1–2 land.**
+
+**What the cuts buy:**
+
+- After Stage 1, a screen costs ~128 KB and a component costs only its own screens. November's 52 MB month would
+  have been ~39 MB, and an October-like month ~15 MB.
+- **38 MB to spare therefore buys roughly one November-pace month, or two to three October-pace months.**
+- **Stage 2 takes the room to ~58 MB** and slows growth further, because new routes stop copying shared helpers
+  (§4, C2).
+- **Together that is roughly 2 months at November's pace, or 4+ at October's.** It is not years, which is why
+  Stage 0's reading and Stage 4's checkpoint are part of the plan, not extras.
+
+## 4. Ways to cut it
+
+| # | Cut | Saves (measured) | Risk | Customer notices | Checked by | Verdict |
+|---|---|---:|---|---|---|---|
+| C1 | **Correct the client-list defect** (§3.3) | **36.3 MB** now; lists then grow ~3.6 instead of ~16 MB a month | A screen missing a component would error loudly at render; the correction depends on Next internals | Nothing | §5 ladder; build-time assertion that the correction ran | **Do: Stage 1** (owner ask A1) |
+| C2 | **Share small server helpers instead of copying them** (lower webpack's server `minSize`, lift the per-entry cap) | **19.7 MB** on top of C1: route and screen code 38.8 → 17.4 MB, shared chunks 22.1 → 17.9; trace lists +5.9 because routes list more shared files; 0 repeat copies left | More, smaller server files (474 → 1,606); slightly more file reads on a cold start | Nothing (a cold start may differ by milliseconds; measured in Stage 2) | §5 ladder plus a cold-start timing | **Do: Stage 2** (owner ask A3) |
+| C3 | Remove API routes nothing calls | ~1 MB (15–20 routes of ~54 KB; census 2026-12-02) | An outside caller (an old email link, a webhook) breaks | Nothing, if the census is right | Per-route confirmation; the endpoint guard tests | **Do, low priority** (Stage 3, housekeeping) |
+| C4 | Flat (`hoisted`) package layout, which shortens every path in the trace lists | 12.4 MB (simulated) | Changes how every package is installed: phantom dependencies, sharp, Amplify's own bundling (pnpm symlinks have broken Amplify builds before) | Nothing | Full ladder | **Reserve**, revisit if room falls under 25 MB after Stage 2 |
+| C5 | Shorter package-store folder names | 3.8 MB (simulated) | Install layout change, small gain | Nothing | Full ladder | Reserve (weaker C4) |
+| C6 | Merge rarely used API routes into fewer handlers | ~50 KB per route merged | Large refactor; access-check regressions | Nothing, if right | Full ladder plus every endpoint's tests | Reserve, only if the trend demands it |
+| C7 | Rewrite the client lists after the build | same as C1 | Rewrites framework output with more code and more fragility than C1 | Nothing | — | Rejected in favour of C1 |
+| C8 | Delete the trace lists after the build | 29.6 MB on paper | The size match says Amplify reads them to choose which packages to ship, so deleting them would likely ship a server without its packages | Possibly every page | — | **Rejected** |
+| C9 | Production build on Turbopack | **−1.2 GB (larger)**: 1.43 GB of `.next` plus 0.32 GB of traced repo files | sharp's native library still not traced (0.4 of 20 MB), which is the June 2026 photo outage | Photos, logos, PDFs break | — | **Rejected** (measured 2026-12-02) |
+| C10 | Build cache (`.next/cache`), `public/` | 1.2 / 2.4 MB | The cache holds prerendered data the server reads | — | — | Not worth it |
+| C11 | Heavy packages out of route bundles | ~0 | — | — | — | Already true (shared chunks) |
+
+## 5. What is re-verified after each cut
+
+Every stage that changes the build runs the whole ladder on the stage's commit. No cut ships on a local build alone.
+
+1. **Local production build** (V6 method). Builds cleanly, size measured and recorded in §8, the correction's
+   assertion passes (Stage 1), and the casing warning count is 0.
+2. **`next start` checks** (V6 list):
+   - the three share images, byte-compared with the previous build;
+   - a tournament's rules PDF with a logo, which must contain the image (sharp ran);
+   - `/_next/image` with an SVG answers 400;
+   - the registrations Excel template opens as a workbook;
+   - a coach calendar feed answers `text/calendar`;
+   - signed out, the coach portal answers 307 to sign-in.
+3. **Signed-in crawl.** The three fixture logins above, two links deep, with 0 render failures and no "could not
+   find the module" in the server log. The crawl script becomes `.probe`-free in Stage 0 so every stage reuses it.
+4. **Staging (Amplify dev job).**
+   - Job SUCCEED.
+   - The size line in the log (Stage 0) agrees with the local figure within 2 MB.
+   - The same checks run against `dev.fieldlogichq.ca`.
+   - Compute logs for the hour after deploy show 0 `Cannot find module`, 0 `Could not find the module`, 0 `sharp`,
+     0 `heic` and 0 `ERROR`.
+5. **iPhone photo upload (walk §609).** It is the only proof the HEIC reader loads in a deployed build, so the owner
+   walks it on staging for Stages 1 and 2.
+6. **The layout sweep on staging.** A whole-product sweep with nothing NEW failing. Stage 1 changes what each server
+   render is told about its components, so the sweep's browser load of every screen is the broad check that pages
+   still come alive.
+
+## 6. Stages
+
+### Stage 0 — The size reading (needs A2)
+
+- [ ] `scripts/check-deploy-size.mjs`, the one home for the method in §3.1.
+  - Reads a finished `.next` and prints total, the cap, MB to spare and the top pieces.
+  - Exits non-zero only with `--fail-under=<MB>`.
+  - Symlink-aware, so it works on both Turbopack and webpack output.
+  - Unit test on a fixture tree.
+- [ ] `npm run check:deploy-size` (reads the last local production build; it never builds).
+- [ ] `amplify.yml`, after the `rm` lines (A2):
+  - prints the reading on every build;
+  - **on `dev`**, fails the build when less than **10 MB** would be left, the "hotfix reserve" that keeps `master`
+    from ever arriving at the limit;
+  - **on `master`**, report-only, since Amplify enforces the cap there itself.
+  - Own commit; the message says what behaviour changes.
+- [ ] `.claude/commands/release.md` §1d: the summary quotes the staging build's reading. The release gate gains no
+  build step (§9).
+- [ ] Signed-in crawl promoted from a probe to `scripts/smoke-signed-in.mjs` (dev DB only, host guard), reused by §5.
+
+### Stage 1 — Correct the client-list defect (needs A1)
+
+- [ ] Implement the correction as recommended in A1: a small webpack plugin in our config, scoped to the moment
+  Next writes the client lists, with build-time assertions.
+  - **Scope:** it takes effect only while Next's `ClientReferenceManifestPlugin` writes its asset, from
+    `processAssets` at the same stage just before that plugin until just after. During that window `main-app` and
+    `app-pages-internals` skip children that are entrypoints. Chunking is not affected.
+  - **Assertion 1:** the build **fails** if those entries or the plugin are not found, so a Next upgrade that changes
+    internals stops the build instead of silently regrowing.
+  - **Assertion 2:** the build **fails** if any screen's list holds more than 50% of all components, a sign the
+    correction did not take.
+- [ ] Unit test: the two-screen repro's expected lists, run against a fixture build. If that is too heavy for
+  `npm test`, it becomes a named check the Next upgrade ladder runs.
+- [ ] `NEXTJS_UPGRADE_PLAN.md` ladder gains a rung: "client lists per screen, still corrected?"
+- [ ] §5 ladder in full, owner walks §609, and the staging sweep.
+- [ ] **Upstream:** if A4 is yes, file the two-screen repro on the Next.js tracker with no customer data, then
+  remove our correction when a fixed Next ships.
+- Expected: **~192 MB, ~38 MB to spare.**
+
+### Stage 2 — Share small server helpers (needs A3)
+
+- [ ] In the config's `webpack()` hook, for the production Node server build only: `splitChunks.minSize` down from
+  20 KB, and the per-entry request caps lifted. Start at the setting measured in §8 and tune if the file count is
+  extreme.
+- [ ] Cold-start timing on staging, before and after, for three screens and two API routes (first request after
+  deploy).
+- [ ] §5 ladder in full, plus §609 and the sweep.
+- Expected: **~173 MB, ~58 MB to spare.** The simulated setting was `minSize: 0` with both request caps unlimited,
+  giving 1,606 server chunk files. A higher `minSize` (say 2–5 KB) trades a little size for fewer files if the
+  cold-start timing asks for it.
+- The growth this removes: every new API route stops carrying its own copy of the shared helpers. November's route
+  bundle growth (+9.8 MB) shrinks with it.
+
+### Stage 3 — Housekeeping (no ask)
+
+- [ ] Remove the API routes with no caller, after per-route confirmation from the 2026-12-02 census list (in §8).
+  Keep anything that could be an outside entry point (webhooks, emailed links, scheduled jobs).
+  - Confirmed separately: `connect-account-events` is a live Stripe webhook, not dead.
+  - Expected ~1 MB.
+
+### Stage 4 — Trend checkpoint (after two months of readings)
+
+- [ ] From the Stage 0 readings, compute MB per month. If room falls by more than **15 MB a month for two months
+  running** after Stages 1–2, raise **A5**: C4 (−12 MB) as the next lever, and whether Amplify's single-bundle limit
+  stays the long-term ceiling. The alternative is a host that does not cap the whole app as one bundle, which is a
+  separate project with its own plan.
+
+## 7. Owner asks
+
+**Ruled 2026-12-02 (owner: "I agree with your recommendations").** The rulings:
+
+- **A1, A2, A3 and A4: yes, as recommended.**
+- **Sequence, as recommended:**
+  - Stage 1 and Stage 0 go out in one push, ahead of the event-page layout work. Stage 1 must land with or before
+    the dev size stop, because 2 MB of room is under its 10 MB line.
+  - Stage 2 follows about a week later, on its own.
+  - Stage 3 is housekeeping.
+  - Stage 4 is the early-February checkpoint.
+- **The upgrade hotfix:** route A goes ahead unchanged; Stages 1–2 reach production in the next full release.
+
+The asks as they were put:
+
+**A1 — Correct the Next.js client-list defect in our build.** *Recommend yes, as a small plugin in our own config
+with build-time assertions* rather than a patch to the installed Next package:
+
+- **Why the plugin:**
+  - no lockfile change;
+  - works the same under Amplify's pnpm 9 and the local pnpm 11, which a `patchedDependencies` patch would have to be
+    proven on;
+  - easy to remove when Next fixes it;
+  - a changed Next internal fails the build loudly.
+- **Why not the package patch:** it is the more literal fix, but it is tied to the exact Next version and two pnpm
+  versions.
+- **What it changes:** how the app is built. Customers see nothing.
+
+**A2 — A size line in every Amplify build.** *Recommend yes.*
+
+- Prints the deployed size on every build.
+- Fails a **dev** build when less than 10 MB would be left, so `master` keeps room for a hotfix.
+- **master** stays report-only.
+- This is an `amplify.yml` change, in its own commit.
+
+**A3 — Share small server helpers.** *Recommend yes, after Stage 1 is on staging*, so each change is measured and
+walked alone. It changes the server build's chunking, and only the build.
+
+**A4 — Report the defect to Next.js.** *Recommend yes.* It is a public issue with a two-screen reproduction, no
+customer data and no product names. It is outward-facing, so it is your call.
+
+**A5 — Later, only if Stage 4's trigger fires.** The install layout change (C4), and whether to evaluate other
+hosting. *No recommendation until the readings exist.*
+
+**Route A note (Next.js upgrade hotfix):** none of this needs to ride the hotfix. `master` plus the bump plus the
+`.next/types` line is what that plan already covers. Stages 1–2 reach `master` in the next full release.
+
+## 8. Measurements
+
+**2026-12-02 baseline and the full-app simulation:**
+
+- **Builds:** all `next build --webpack` in the separate worktree `C:\tmp\deploy-size`, with the dev env and no
+  production env.
+- **Deployed figures:** `.next` without trace and types, plus traced files, plus `public/`.
+- **The Turbopack row** used `next build --turbopack`, with the same env and the symlink-aware trace measure.
+
+| Build | Deployed | Spare | Notes |
+|---|---:|---:|---|
+| dev dc346595b (16.4.6), as is | **228.7 MB** | 2.0 | lists 60.3 · traces 29.6 · routes 24.7 · pages 14.1 · server chunks 22.1 · browser 28.2 · traced pkgs 36.6 |
+| dev 41c29334d, 1 Nov (16.3.0), as is | 173.9 MB | 56.8 | lists 44.2 · traces 21.2 · routes 14.9 · pages 10.5 · server chunks 15.7 · browser 21.6 · traced pkgs 33.6 |
+| dev dc346595b + C1 simulated | **192.5 MB** | **38.2** | lists 24.0; 16 public URLs + 169 signed-in screens, 0 failures |
+| dev dc346595b + C1 + C2 simulated | **172.8 MB** | **57.9** | lists 24.0 · traces 35.5 · routes 9.7 · pages 7.7 · server chunks 17.9 (1,606 files) · browser 28.2; the same 16 public + 169 signed-in screens, 0 failures |
+| dev dc346595b, Turbopack | ~1,750 MB | — | `.next` 1,432 (cache 996, server chunks 271, traces 67.5, lists 54.0); sharp native 0.4 of 20 MB traced |
+| Two-screen repro (16.4.6), webpack | — | — | every screen lists all 4 own components; with C1, each lists only its own |
+| Two-screen repro, Turbopack | — | — | per-screen lists already |
+
+**Uncalled API routes** (census 2026-12-02, helper; each to be confirmed by hand in Stage 3):
+
+- `platform-admin/orgs/[id]/addons`
+- `platform-admin/orgs/[id]/identity`
+- `platform-admin/email-templates` (list)
+- `platform-admin/observability/sweep`
+- `admin/accounting/categories`
+- `admin/accounting/budget-plan/lines/[lineId]/periods`
+- `admin/house-league/seasons/[seasonId]/form/documents/[documentId]/versions`
+- `admin/sponsorships/form/documents/[documentId]/versions`
+- `admin/rep-teams/dues/send-automated-reminders`
+- `coaches/[orgSlug]/teams/[teamId]/budget-plan/lines/[lineId]/periods`
+- `coaches/[orgSlug]/teams/[teamId]/tryout-evaluators/[evaluatorId]`
+- `official/[orgSlug]/score`
+- `auth/me`
+- `auth/invitations` (list)
+- `public/fan-push/subscribe` (answers 410)
+- `public/fan-push/unsubscribe`
+
+## 9. Decisions
+
+- **Decision:** the target is "room that lasts", read from the trend, not a fixed number.
+  - **The trend:** at November's pace even 50 MB is about six weeks. At October's pace it is about four months.
+  - **Concrete targets:** ≥35 MB to spare after Stage 1, and ≥55 MB after Stage 2.
+  - **Rationale:** a fixed target would hide the growth rate, and the growth rate is the real risk.
+- **Decision:** the size guard lives in the Amplify build, not the release gate.
+  - **Rationale:** staging already builds every commit before release, on the real machine with the real figure. A
+    release-gate build would add ~6 minutes and 7 GB of memory to every release to compute a less exact number.
+- **Decision:** a 10 MB hotfix reserve, enforced on dev only.
+  - **Rationale:** a dev build that leaves less would hand `master` a release that cannot take a hotfix. Failing dev
+    is cheap; failing a production hotfix is not.
+- **Decision:** nothing that changes what customers see is on the list.
+  - **Rationale:** the brief's rule. Every cut above is invisible by construction, and the sweep and walks prove it.
+
+## 10. Words for /marketing
+
+None. No customer-visible words change.
+
+## 11. Open questions
+
+- [x] A1–A4 (§7), ruled yes 2026-12-02.
+- [ ] Is November's pace the new normal? Stage 0's readings answer it; Stage 4 acts on it.

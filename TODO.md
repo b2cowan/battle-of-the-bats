@@ -16,7 +16,7 @@ This file is the **index** of open work: **one line per project**. **A project's
 - [ ] **Club release** — status on the board · plan [CLUB_TIER_PRODUCTION_READINESS_PLAN.md](docs/projects/active/CLUB_TIER_PRODUCTION_READINESS_PLAN.md)
 - [ ] **Board Ready** — status on the board · plan [BOARD_READY_PLAN.md](docs/projects/active/BOARD_READY_PLAN.md)
 - [ ] **Release safety** — status on the board · plan [RELEASE_PROCESS_HARDENING_PLAN.md](docs/projects/active/RELEASE_PROCESS_HARDENING_PLAN.md)
-- [ ] **Shrink the deployed build** — status on the board · plan not written yet (to come through `/plan`)
+- [ ] **Shrink the deployed build** — status on the board · plan [DEPLOY_SIZE_PLAN.md](docs/projects/active/DEPLOY_SIZE_PLAN.md)
 - [ ] **Morning stack health check** — status on the board · plan [STACK_HEALTH_CHECK_PLAN.md](docs/projects/active/STACK_HEALTH_CHECK_PLAN.md)
 - [ ] **One board (this page)** — status on the board · plan [ONE_BOARD_PLAN.md](docs/projects/active/ONE_BOARD_PLAN.md)
 - [ ] **Product roadmap (the version shown to the board)** — status on the board · record [PRODUCT_ROADMAP.md](docs/agents/strategy/PRODUCT_ROADMAP.md)
