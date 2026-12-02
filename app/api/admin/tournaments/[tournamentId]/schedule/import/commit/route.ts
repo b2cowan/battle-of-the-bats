@@ -22,6 +22,7 @@ import {
 import { withObservability } from '@/lib/observability';
 import { clashReportForTournamentGames } from '@/lib/venue-clash-lookup';
 import { tournamentOverlapRefusal, type ProposedGameRow } from '@/lib/tournament-overlap-guard';
+import { fillPlayoffTeamsThenAnnounce } from '@/lib/playoffs-set';
 
 export const runtime = 'nodejs';
 
@@ -204,6 +205,19 @@ export const POST = withObservability(async (req: Request, { params }: RoutePara
         unchanged: commitSummary.unchanged,
       },
     });
+
+    // An import can settle a division's last open pool game — cancel it, or put a final score on it — which ends its
+    // round robin (Tournament follow-up A2, owner 2026-12-01): the playoff teams go in from the standings, and "Playoffs
+    // are set" when it is true. The fill declines in a division whose round robin is still open. Never throws.
+    // Read by tournament, never `.in(id, …)`: an import can write 1,500 rows, past a request's length (review 2026-12-01).
+    if (writtenGameIds.length > 0) {
+      const written = new Set(writtenGameIds);
+      const { data: pool, error: poolError } = await supabaseAdmin
+        .from('games').select('id, division_id, is_playoff').eq('tournament_id', tournamentId);
+      if (poolError) console.error('[schedule import] reading the divisions to fill failed (the import stands):', poolError);
+      const divisionIds = (pool ?? []).filter(g => !g.is_playoff && written.has(g.id as string) && g.division_id).map(g => g.division_id as string);
+      if (divisionIds.length > 0) await fillPlayoffTeamsThenAnnounce(tournamentId, divisionIds, auth.ctx.user.id);
+    }
 
     // A warning per row (Club Tier Stage 6a): each imported game on one of the club's diamonds, against the club's
     // other programs. Warns only; the tournament's own server-side check above is unchanged.

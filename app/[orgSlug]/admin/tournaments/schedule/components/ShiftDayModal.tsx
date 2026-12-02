@@ -31,6 +31,7 @@ import { orderLengthsOf } from '@/lib/game-order';
 import { orderRefusalWords, orderWordsGameOf } from '@/lib/game-order-words';
 import { gameLengthMinutes } from '@/lib/booking-length';
 import { bracketGameLabel } from '@/lib/playoff-bracket';
+import { roundRobinEndedBy } from '@/lib/round-robin-end';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { overlapGameOf, overlapRefusalWords, refusedOverlapsById } from '@/lib/tournament-overlap';
 import { clashLine, clashLineText } from '@/lib/venue-clash-words';
@@ -234,6 +235,9 @@ export default function ShiftDayModal({
   const refused = refusals.size > 0;
   const nothingToDo = plan.shifts.length === 0 && plan.cancelIds.length === 0;
   const cancellingPlayoff = visibleGames.some(g => cancelling.has(g.id) && g.isPlayoff);
+  // A2 (owner 2026-12-01): a cancel here that ends a division's round robin puts its playoff teams in. The lime already
+  // says who it tells, so the callout does not.
+  const endsRoundRobin = useMemo(() => roundRobinEndedBy(plan.cancelIds, games), [plan.cancelIds, games]);
 
   // ── Apply, then the announcement step (kept) ──
   const [step, setStep] = useState<'compose' | 'announce'>('compose');
@@ -419,6 +423,7 @@ export default function ShiftDayModal({
         <Callout tone="bad" role="alert" icon={<AlertTriangle size={16} aria-hidden />}><b>{orderWords.lead}</b>{orderWords.rest}</Callout>
       )}
       {cancellingPlayoff && !blocked && <Callout tone="warn" icon={<AlertTriangle size={16} aria-hidden />}>{RW.cancellingPlayoff}</Callout>}
+      {!blocked && endsRoundRobin.map(d => <Callout key={d} tone="olive">{RW.endsRoundRobin(divisionName(d))}</Callout>)}
       {error && <Callout tone="bad" role="alert" icon={<AlertTriangle size={16} aria-hidden />}>{error}</Callout>}
     </>
   );

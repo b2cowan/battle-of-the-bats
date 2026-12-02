@@ -660,6 +660,18 @@ export const GAME_WINDOW_WORDS = {
   cancelGame: 'Cancel game',
   reinstateGame: 'Reinstate game',
   deleteGame: 'Delete game',
+  /** Tournament follow-up A2 (owner 2026-12-01, option C): the quiet line under Cancel game / Delete game on the one game
+   *  whose going ends its division's round robin (`lastPoolGameLine`). The second half is "Who sees it"'s: nobody is
+   *  told in an unpublished division or without alerts; a coin toss the cancel leaves owed holds the moment. */
+  lastPoolGame: {
+    lead: 'Last round-robin game still to play.',
+    rest: (division: string, tell: 'none' | 'told' | 'toldAfterToss') =>
+      ` Cancelling or deleting it puts ${possessive(division)} playoff teams in from the standings${
+        tell === 'none' ? '' : `, and your staff and the teams' followers are told the playoffs are set${tell === 'toldAfterToss' ? ' once the coin toss is recorded' : ''}`}.`,
+  },
+  /** …and under Reinstate game, while a playoff game that cancel filled is still to play (Ask 3: the teams stay). */
+  playoffTeamsPutIn: (division: string) =>
+    `${possessive(division)} playoff teams were put in when this game was cancelled. If you reinstate it, they're worked out again once it's scored.`,
   /** The quiet line under Venue: where a tournament venue came from (specimen 7). */
   venueSource: { library: "From the club's Venue library", tournament: 'Added in this tournament' },
   venueGroup: "This tournament's venues",
@@ -768,6 +780,9 @@ export const RAIN_DELAY_WORDS = {
   // A pair out of order: the row's mark is the schedule's chip word, the callout the rule's own sentence
   // (`orderRefusalWords`, door 'rain-delay', Stage 9 tab 5).
   cancellingPlayoff: "You're cancelling a playoff game. Its place in the bracket needs settling by hand afterwards.",
+  /** A2 (owner 2026-12-01): one of its cancels ends a division's round robin. The lime already says it tells the teams. */
+  endsRoundRobin: (division: string) =>
+    `This cancels ${possessive(division)} last round-robin game, so ${possessive(division)} playoff teams are put in from the standings.`,
   noGames: 'No games left to move.',
   noGamesBody: 'This moves or cancels the games still to play on a day. Once a day has games, come back for a rain delay or a day running behind.',
   noMatch: 'No games match these filters.',

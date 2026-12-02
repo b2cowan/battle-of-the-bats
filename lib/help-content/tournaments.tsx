@@ -1519,6 +1519,7 @@ const tournamentsHelp: HelpPageContent = {
                 <li><strong>A game in a published division</strong> holds your change to when or where until you press <strong>✓</strong>, then asks once (<em>&ldquo;Move it? Its teams are told.&rdquo;</em>). The window&apos;s <strong>Who sees it</strong> part says who that is before you start.</li>
                 <li><strong>Enter the score</strong> opens the score right in the window: the same score boxes, Save score and Finalize as on <strong>Results</strong>. Save or Discard, and the window reads the game again.</li>
                 <li><strong>Cancel game</strong> keeps the game on the schedule as cancelled, and <strong>Delete game</strong> removes it. Delete asks first, and names any playoff games that depend on it.</li>
+                <li><strong>The last round-robin game</strong> of a division says what cancelling it does, under those two buttons: <em>&ldquo;Last round-robin game still to play. Cancelling or deleting it puts U11&rsquo;s playoff teams in from the standings, and your staff and the teams&rsquo; followers are told the playoffs are set.&rdquo;</em> A cancelled game counts as done, so the bracket fills straight away.</li>
               </ul>
             </>
           ),
@@ -1602,6 +1603,7 @@ const tournamentsHelp: HelpPageContent = {
             <>
               <p>Open <strong>Tools → Rain delay</strong> (it shows while the event has games still to play). Pick the <strong>day</strong>, and narrow it to one <strong>division</strong> or <strong>diamond</strong> if you need to. Then choose how much to <strong>push the games later by</strong>: 30 minutes, 1 hour, 2 hours, or another amount.</p>
               <p>Each game shows its new time. Use <strong>Cancel game</strong> on any you&apos;d rather cancel (and <strong>Move instead</strong> to change your mind). The button says what it does and whether teams are told, for example <em>&ldquo;Move 2 games · tells their teams&rdquo;</em>. It moves everything together and never touches a game with a result. If the push would start a playoff game before a game it waits for has ended, it names the two games and holds the button: push that game as well, or push by less.</p>
+              <p>When one of the games you cancel is a division&apos;s last round-robin game, a note under the games says so: <em>&ldquo;This cancels U11&rsquo;s last round-robin game, so U11&rsquo;s playoff teams are put in from the standings.&rdquo;</em></p>
               <p>Next comes an optional announcement for the public schedule (<strong>Post &amp; notify</strong>, <strong>Post to schedule</strong>, or <strong>Skip</strong>). Then the notice says what changed, with <strong>Undo</strong> to put the whole day back. <strong>Rain delay is a Tournament Plus tool</strong>; on the Tournament plan, move games one at a time.</p>
               <p>On game day, the dashboard&apos;s <strong>Running late?</strong> card opens this same window.</p>
             </>
@@ -1761,10 +1763,28 @@ const tournamentsHelp: HelpPageContent = {
           ),
         },
         {
+          id: 'faq-cancelled-pool-game-seeds',
+          question: 'A round-robin game was rained out. What happens to the playoff seeds?',
+          answerText: 'A cancelled round-robin game counts as done. The standings leave it out (it adds no win, loss, tie or runs), so when the last game still to play in a division is cancelled or deleted, the playoff teams are put in from the standings straight away. The game window says so before you press, under Cancel game and Delete game: “Last round-robin game still to play. Cancelling or deleting it puts U11’s playoff teams in from the standings, and your staff and the teams’ followers are told the playoffs are set.” The “Playoffs are set” alert goes once the division is published, on a plan with alerts, and after any coin toss is recorded. A round robin with no played game at all fills nothing. If you reinstate the game, the playoff teams stay until it is scored, then they are worked out again; nobody gets a second “Playoffs are set”. Teams are ranked on points, so a team that lost a game to the weather has one fewer chance at points.',
+          keywords: ['rained out', 'cancelled game', 'cancelled round-robin game', 'last round-robin game', 'playoff seeds', 'playoff teams', 'seeding', 'not decided yet', 'reinstate game', 'playoffs are set', 'standings'],
+          answer: (
+            <>
+              <p>A cancelled round-robin game <strong>counts as done</strong>. The standings leave it out (it adds no win, loss, tie or runs), so when the last game still to play in a division is cancelled or deleted, the playoff teams are put in from the standings straight away.</p>
+              <ul>
+                <li>The game window says so before you press, under <strong>Cancel game</strong> and <strong>Delete game</strong>: <em>&ldquo;Last round-robin game still to play. Cancelling or deleting it puts U11&rsquo;s playoff teams in from the standings, and your staff and the teams&rsquo; followers are told the playoffs are set.&rdquo;</em></li>
+                <li><strong>&ldquo;Playoffs are set&rdquo;</strong> goes once the division is published, on a plan with alerts, and after any coin toss is recorded.</li>
+                <li>A round robin with <strong>no played game at all</strong> fills nothing.</li>
+                <li><strong>Reinstate game</strong> keeps the playoff teams until the game is scored, then they&apos;re worked out again. Nobody gets a second &ldquo;Playoffs are set&rdquo;.</li>
+              </ul>
+              <p>Teams are ranked on points, so a team that lost a game to the weather has one fewer chance at points.</p>
+            </>
+          ),
+        },
+        {
           id: 'faq-shift-the-day',
           question: 'How do I move or cancel a whole day of games at once (rain delay)?',
-          answerText: 'On the Schedule page open Tools, then Rain delay (it shows while the event has games still to play). Rain delay is a Tournament Plus tool; on the Tournament plan you move games one at a time and can post the free rain-delay banner. Pick the day (today or a later day, so you can act the evening before on a forecast), optionally narrow it to one division or diamond, then choose how much to push the games later by: 30 minutes, 1 hour, 2 hours, or another amount. Each game shows its new time; use Cancel game on any you would rather cancel, and Move instead to change your mind. The button says what it does and whether teams are told. Everything moves together, games with a result are left alone, and a playoff game is never put before the games that feed it. Then an optional announcement: Post & notify pins it to the public schedule and notifies fans plus your staff and coaches, and replaces the automatic “your game moved” alert so a rain delay is one message; Post to schedule or Skip lets the automatic alert go instead. Last, the notice says what changed, with Undo to put the whole day back; if you posted a message, Undo asks first, because the message stays posted.',
-          keywords: ['rain delay', 'tools menu', 'move all games', 'push the games later', 'delay games', 'push games back', 'cancel game', 'move instead', 'weather', 'running behind', 'running late', 'forecast', 'tomorrow', 'tournament plus', 'division', 'diamond', 'undo', 'post and notify'],
+          answerText: 'On the Schedule page open Tools, then Rain delay (it shows while the event has games still to play). Rain delay is a Tournament Plus tool; on the Tournament plan you move games one at a time and can post the free rain-delay banner. Pick the day (today or a later day, so you can act the evening before on a forecast), optionally narrow it to one division or diamond, then choose how much to push the games later by: 30 minutes, 1 hour, 2 hours, or another amount. Each game shows its new time; use Cancel game on any you would rather cancel, and Move instead to change your mind. The button says what it does and whether teams are told. Everything moves together, games with a result are left alone, and a playoff game is never put before the games that feed it. If one of your cancels is a division’s last round-robin game, a note says so: “This cancels U11’s last round-robin game, so U11’s playoff teams are put in from the standings.” Then an optional announcement: Post & notify pins it to the public schedule and notifies fans plus your staff and coaches, and replaces the automatic “your game moved” alert so a rain delay is one message; Post to schedule or Skip lets the automatic alert go instead. Last, the notice says what changed, with Undo to put the whole day back; if you posted a message, Undo asks first, because the message stays posted.',
+          keywords: ['rain delay', 'tools menu', 'move all games', 'push the games later', 'delay games', 'push games back', 'cancel game', 'move instead', 'last round-robin game', 'playoff teams', 'weather', 'running behind', 'running late', 'forecast', 'tomorrow', 'tournament plus', 'division', 'diamond', 'undo', 'post and notify'],
           popular: true,
           answer: (
             <>
@@ -1775,7 +1795,7 @@ const tournamentsHelp: HelpPageContent = {
                 <li>Check each game&apos;s new time. Use <strong>Cancel game</strong> on any you&apos;d rather cancel, and <strong>Move instead</strong> to change your mind.</li>
                 <li>Press the button. It says what it does and whether teams are told, for example <em>&ldquo;Move 2 games · tells their teams&rdquo;</em>.</li>
               </ol>
-              <p>Everything moves together. Games with a result are left alone, and a playoff game is never put before the games that feed it.</p>
+              <p>Everything moves together. Games with a result are left alone, and a playoff game is never put before the games that feed it. If one of your cancels is a division&apos;s last round-robin game, a note says the playoff teams are put in from the standings.</p>
               <p>Next comes an optional announcement. <strong>Post &amp; notify</strong> pins it to the public schedule and notifies opted-in fans plus your staff and coaches, and it replaces the automatic &ldquo;your game moved&rdquo; alert, so a rain delay is one message. <strong>Post to schedule</strong> or <strong>Skip</strong> lets the automatic alert go instead, so the teams are told either way.</p>
               <p>Last, the notice says what changed, with <strong>Undo</strong> to put the whole day back. If you posted a message, Undo asks first, because the message stays posted.</p>
             </>
@@ -1872,7 +1892,7 @@ const tournamentsHelp: HelpPageContent = {
           content: (
             <>
               <p>When you set a playoff bracket, the public home page flips to a <strong>Playoffs</strong> look with a countdown to the first playoff game, and a shareable <strong>Playoff Picture</strong> page is published with the seeding, the opening matchups, and standout-team highlights.</p>
-              <p>A one-time <strong>&ldquo;Playoffs are set&rdquo;</strong> alert goes for each division once it is published and every one of its playoff teams is known: when the last round-robin score is in, when a coin toss settles a tie, when you save a bracket after the round robin, or when you publish a division whose teams are already in. Your staff get it naming the division (&ldquo;U13 Boys playoffs are set&rdquo;), and so do fans who follow a team in that division and turned on score alerts (Tournament Plus and above).</p>
+              <p>A one-time <strong>&ldquo;Playoffs are set&rdquo;</strong> alert goes for each division once it is published and every one of its playoff teams is known: when the last round-robin score is in, when its last round-robin game is cancelled or deleted, when a coin toss settles a tie, when you save a bracket after the round robin, or when you publish a division whose teams are already in. Your staff get it naming the division (&ldquo;U13 Boys playoffs are set&rdquo;), and so do fans who follow a team in that division and turned on score alerts (Tournament Plus and above).</p>
               <HelpNote variant="info" title="Once per division">Editing or regenerating the bracket afterward never re-sends it. A division you haven&apos;t published waits until you publish it.</HelpNote>
             </>
           ),
@@ -1927,11 +1947,11 @@ const tournamentsHelp: HelpPageContent = {
         {
           id: 'faq-playoffs-set-alert',
           question: 'Does anyone get notified when I set the playoffs?',
-          answerText: 'Yes, once per division. A one-time “Playoffs are set” alert goes for a division when it is published and every one of its playoff teams is known: when the last round-robin score is in, when a coin toss settles a tie, when you save a bracket after the round robin, or when you publish a division whose teams are already in. Your staff get a push and an in-app bell naming the division, and fans who follow a team in that division and turned on score alerts get a push (Tournament Plus and above). Both link to the Playoff Picture. Editing or regenerating the bracket later never re-sends it, and a division you haven’t published waits until you publish it. Staff can manage this under notification settings as the “Playoff bracket set” event.',
+          answerText: 'Yes, once per division. A one-time “Playoffs are set” alert goes for a division when it is published and every one of its playoff teams is known: when the last round-robin score is in, when its last round-robin game is cancelled or deleted, when a coin toss settles a tie, when you save a bracket after the round robin, or when you publish a division whose teams are already in. Your staff get a push and an in-app bell naming the division, and fans who follow a team in that division and turned on score alerts get a push (Tournament Plus and above). Both link to the Playoff Picture. Editing or regenerating the bracket later never re-sends it, and a division you haven’t published waits until you publish it. Staff can manage this under notification settings as the “Playoff bracket set” event.',
           keywords: ['playoffs are set', 'playoff notification', 'bracket notification', 'alert', 'push', 'staff', 'fans', 'playoff bracket set', 'once per division', 'when is it sent'],
           answer: (
             <>
-              <p>Yes, <strong>once per division</strong>. A one-time <strong>&ldquo;Playoffs are set&rdquo;</strong> alert goes for a division when it is published and every one of its playoff teams is known: when the last round-robin score is in, when a coin toss settles a tie, when you save a bracket after the round robin, or when you publish a division whose teams are already in.</p>
+              <p>Yes, <strong>once per division</strong>. A one-time <strong>&ldquo;Playoffs are set&rdquo;</strong> alert goes for a division when it is published and every one of its playoff teams is known: when the last round-robin score is in, when its last round-robin game is cancelled or deleted, when a coin toss settles a tie, when you save a bracket after the round robin, or when you publish a division whose teams are already in.</p>
               <ul>
                 <li>Your <strong>staff</strong> get a push and an in-app bell naming the division. Manage it under notification settings as the <strong>&ldquo;Playoff bracket set&rdquo;</strong> event.</li>
                 <li>Fans who follow a team in that division and turned on <strong>score alerts</strong> (Tournament Plus and above) get a push.</li>

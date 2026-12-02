@@ -13,6 +13,7 @@
  * copies of a finished rule; rewiring them to this one is a named follow-up (plan §9, Stage 2), not this stage's.
  */
 import { isTournamentPlayoffsComplete } from './champions';
+import { isSettledPoolGame } from './playoff-feeds';
 import type { Division, Game } from './types';
 
 export type TournamentMoment = 'before' | 'gameDay' | 'after';
@@ -78,6 +79,7 @@ export function tournamentMoment(input: TournamentMomentInput): TournamentMoment
     scheduleWithheld,
     bracketSet:
       hasPlayoffGames && !finished && (!startDate || today >= startDate) &&
-      games.filter(g => !g.isPlayoff).every(g => g.status === 'completed' || g.status === 'cancelled'),
+      // The one rule (A2, Ask 2): a forfeited pool game is settled too — it used to keep the bracket door shut.
+      games.filter(g => !g.isPlayoff).every(g => isSettledPoolGame(g.status)),
   };
 }

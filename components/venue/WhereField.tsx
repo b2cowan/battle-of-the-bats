@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, Ban, Clock, MapPin, Plus, Settings2 } from 'lucide-react';
+import { AlertTriangle, Ban, Clock, Info, MapPin, Plus, Settings2 } from 'lucide-react';
 import { claimEscape } from '@/components/coaches/escapeOwnership';
 import { facilityWordAt, fieldNounFor, surfaceLabel } from '@/lib/sports';
 import { pluralize } from '@/lib/utils';
@@ -337,11 +337,13 @@ export default function WhereField({
  * `mark="clock"` is the permit's quiet line (Club Tier Stage 10a, Ask 3 — "Outside the club’s permit for Diamond 2.
  * …", specimen 3): the quiet ink with a clock, because it is about the TIME the club holds, not the place. It sits under
  * an amber line when both show, never merged into it. `door` follows the sentence (house league's "See the permit").
+ * `mark="info"` is a fact about what a press will do, neither a place nor a time (Tournament follow-up A2, owner
+ * 2026-12-01: the line under the tournament game window's Cancel game / Delete game, and under Reinstate game).
  */
 export function WhereLine({ tone, lead, rest, mark, door }: {
-  tone: 'warn' | 'busy' | 'refuse' | 'quiet'; lead?: string; rest?: string; mark?: 'clock'; door?: ReactNode;
+  tone: 'warn' | 'busy' | 'refuse' | 'quiet'; lead?: string; rest?: string; mark?: 'clock' | 'info'; door?: ReactNode;
 }) {
-  const Icon = mark === 'clock' ? Clock : tone === 'refuse' ? Ban : tone === 'quiet' ? MapPin : AlertTriangle;
+  const Icon = mark === 'clock' ? Clock : mark === 'info' ? Info : tone === 'refuse' ? Ban : tone === 'quiet' ? MapPin : AlertTriangle;
   return (
     <p className={`${styles.line} ${styles[`line_${tone}`]}`} role={tone === 'refuse' ? 'alert' : 'status'}>
       <Icon size={15} aria-hidden className={styles.lineIcon} />

@@ -37,6 +37,7 @@ import { tournamentTracksPayments } from '@/lib/tournament-payments-tracked';
 import { lowerEntry } from '@/lib/tournament-teams';
 import { canOpenModule } from '@/lib/member-access';
 import { readEventBook } from '@/lib/club-budget-read';
+import { isSettledPoolGame } from '@/lib/playoff-feeds';
 
 type GameRow = {
   id: string;
@@ -338,7 +339,9 @@ export const GET = withObservability(async (req: Request) => {
       id: g.id,
       name: g.name,
       poolTotal:      divPool.length,
-      poolCompleted:  divPool.filter(gm => gm.status === 'completed' || gm.status === 'forfeit').length,
+      // The one rule (A2): the line counts the games still on (`activeGames` leaves a cancelled one out), so its
+      // "round robin over" — poolCompleted === poolTotal — is the seed fill's.
+      poolCompleted:  divPool.filter(gm => isSettledPoolGame(gm.status)).length,
       playoffStarted: divPlayoff.length > 0,
       latestRound,
       nextRound,
@@ -382,11 +385,11 @@ export const GET = withObservability(async (req: Request) => {
 
   const totalGames     = activeGames.length;
   const completedGames = activeGames.filter(g => g.status === 'completed').length;
-  const forfeitGames   = activeGames.filter(g => g.status === 'forfeit').length;
   // "Resolved" = every terminal state (a forfeit is a finished game). Drives the
-  // dashboard's "ready to finalize" prompt — a tournament that ends on a forfeit
-  // must still count as done, so this is separate from the completed-only display.
-  const resolvedGames  = completedGames + forfeitGames;
+  // dashboard's "ready to finalize" prompt (`isReadyToFinalize`) — a tournament that ends on a forfeit
+  // must still count as done, so this is separate from the completed-only display. The one rule (A2,
+  // `isSettledPoolGame`) over the games still on: completed or forfeit, since a cancelled game is left out.
+  const resolvedGames  = activeGames.filter(g => isSettledPoolGame(g.status)).length;
   const inProgressGames = activeGames.filter(g => g.status === 'submitted').length;
   const completedPct   = totalGames > 0 ? Math.round((completedGames / totalGames) * 100) : 0;
 

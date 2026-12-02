@@ -37,6 +37,7 @@ import { filterStartsAfterRoundRobinCompletion, getRoundRobinCompletion } from '
 import { generateScoredScheduleDrafts, type ScheduleDraftAssignment, type ScheduleDraftMatchup, type SchedulePrioritySettings } from '@/lib/schedule-generator';
 import { bracketGameLabel, bracketHasFeeds, bracketRoundLabel, validateTierRanges } from '@/lib/playoff-bracket';
 import { hasPlayoffPlan } from '@/lib/playoff-plan';
+import { isSettledPoolGame } from '@/lib/playoff-feeds';
 import {
   bracketsOf, crossesPools, distinctDrafts, draftMeasures, feederCode, firstRoundOf, fitOf, getsOf, isFinalCode, levelInto,
   normalizeSettings, planOf, poolChoices, seedsSkippingFirstRound, settingsFromPlan, shapesFor, templateOf, thirdPlaceOffered,
@@ -397,7 +398,8 @@ export default function PlayoffGenerator({
   const divisionName = division?.name ?? '';
   const published = division?.scheduleVisibility === 'published';
   const poolGames = divisionGames.filter(g => !g.isPlayoff);
-  const roundRobinOver = poolGames.length > 0 && poolGames.every(g => g.status === 'completed' || g.status === 'forfeit');
+  // The seed fill's rule (A2): final, forfeited or cancelled — a rained-out game no longer hides "saving puts the teams in".
+  const roundRobinOver = poolGames.length > 0 && poolGames.every(g => isSettledPoolGame(g.status));
   // P4: "Playoffs are set" goes when a published division's playoff teams are all known — the save says so when it will.
   const announces = published && !division?.playoffsAnnouncedAt && !tossOwedDivisionIds?.has(division?.id ?? '') && (playoffsOnly || roundRobinOver);
   const chosen = options[chosenIndex];

@@ -38,7 +38,7 @@ import { planToTemplateShape } from './rep-plan-templates';
 import { blockToCircuitShape } from './rep-circuits';
 import { computeTournamentStandings, type DivisionStandingRow } from './tie-breakers';
 import { parseStandingsSlot, resolvePlayoffWinner, samePoolName } from './playoff-bracket';
-import { feedWrites, isPlayedStatus, type PlayedNextAnswer } from './playoff-feeds';
+import { feedWrites, hasPoolResult, isPlayedStatus, isSettledPoolGame, type PlayedNextAnswer } from './playoff-feeds';
 import { DEFAULT_SPORT } from './sports';
 import { SELF_TOKEN_HASH_PREFIX } from './tryout-evaluator-token';
 import { resolveCoachCapabilities, type CoachCapabilities, type AssistantCapabilityGrants } from './coach-capabilities';
@@ -1196,7 +1196,8 @@ export async function advancePlayoffs(game: Game, options: GameWriteOptions = {}
  * Extracted from advancePlayoffs so the coin-toss record action can re-run seed
  * resolution after an organizer breaks an unresolved tie — otherwise the toss
  * persists but the bracket, already filled in arbitrary tied order, never updates
- * (J1-084). A forfeited pool game counts as decided, so it satisfies allPoolDone.
+ * (J1-084). A pool game is decided when final, forfeited or CANCELLED (`isSettledPoolGame`, Tournament follow-up A2,
+ * owner 2026-12-01): a rained-out game no longer holds the seeds forever. A pending score still waits for approval.
  */
 export async function resolveAndFillPlayoffSeeds(
   tournamentId: string,
@@ -1208,8 +1209,9 @@ export async function resolveAndFillPlayoffSeeds(
   if (playoffGames.length === 0) return;
 
   const poolGames = games.filter(g => g.divisionId === divisionId && !g.isPlayoff);
-  const allPoolDone = poolGames.every(g => g.status === 'completed' || g.status === 'forfeit');
-  if (!allPoolDone || poolGames.length === 0) return;
+  const allPoolDone = poolGames.every(g => isSettledPoolGame(g.status));
+  // …and at least one was PLAYED: a round robin rained out whole decided nothing, so its all-zero table seeds no one.
+  if (!allPoolDone || !poolGames.some(g => hasPoolResult(g.status))) return;
 
   const division = (await getDivisions(tournamentId, options)).find(g => g.id === divisionId);
   // Pass tournament settings so the tournament-level tie-breaker order + run-diff cap

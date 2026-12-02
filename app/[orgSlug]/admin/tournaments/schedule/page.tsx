@@ -60,6 +60,7 @@ import { buildConflictMap, type ConflictInfo } from '@/lib/schedule-conflict';
 import { overlapPool } from '@/lib/tournament-overlap';
 import { COIN_TOSS_WORDS as CT, GAME_WINDOW_WORDS as GW, MOVE_WORDS as MW, PUBLISH_WORDS as PW, RAIN_DELAY_WORDS as RW, SCHEDULE_DAY_WORDS as W, SCHEDULE_TOOL_NAMES as T, slotWords } from '@/lib/schedule-words';
 import { pendingCoinTosses, type PendingToss } from '@/lib/coin-toss';
+import { playoffTeamsPutIn, roundRobinEndedBy } from '@/lib/round-robin-end';
 import CoinTossRecorder from '@/components/admin/CoinTossRecorder';
 import { placeOfWhere } from '@/lib/tournament-where';
 import { clashLine } from '@/lib/venue-clash-words';
@@ -107,6 +108,10 @@ export default function AdminSchedulePage() {
   const [openGameId, setOpenGameId] = useState<string | null>(null);
   /** Putting a cancelled game back, refused by the game-order rule: the window's line beside the button (Stage 9). */
   const [reinstateRefusal, setReinstateRefusal] = useState<{ gameId: string; lead: string; rest: string } | null>(null);
+  // A2: the games whose own cancel, in this visit, ended their division's round robin — the server put the playoff teams
+  // in at that press. The product keeps no record of which press filled a bracket, so the line under Reinstate game
+  // ("…were put in when this game was cancelled") is said only where it is known to be true.
+  const [cancelEnded, setCancelEnded] = useState<ReadonlySet<string>>(() => new Set());
   const [creatingGame, setCreatingGame] = useState(false);
   // The published-game question (A36), asked over the window; its answer settles the window's ✓.
   const [moveAsk, setMoveAsk] = useState<{ game: Game; near: boolean; answer: (move: boolean) => void } | null>(null);
@@ -729,7 +734,8 @@ export default function AdminSchedulePage() {
   }
 
   // F71: Cancel Game and Reinstate used to drop a refusal (a final result, a completed event) without a word.
-  async function patchGameStatus(id: string, action: 'cancel' | 'revert-to-scheduled'): Promise<boolean> {
+  /** `onReply`: the success reply's body (the cancel says whether a playoff slot still waits on the standings, A2). */
+  async function patchGameStatus(id: string, action: 'cancel' | 'revert-to-scheduled', onReply?: (body: Record<string, unknown>) => void): Promise<boolean> {
     const orgParam = orgSlug ? `?orgSlug=${encodeURIComponent(orgSlug)}` : '';
     const res = await fetch(`/api/admin/games${orgParam}`, {
       method: 'PATCH',
@@ -747,14 +753,26 @@ export default function AdminSchedulePage() {
       }
     }
     setReinstateRefusal(null);
+    if (res.ok && onReply) onReply(await res.clone().json().catch(() => ({})));
     const refused = await refusedWrite(res, action === 'cancel' ? SCHEDULE_REFUSAL_TITLE.cancelGame : SCHEDULE_REFUSAL_TITLE.reinstateGame);
     await reloadGames();
     return !refused;
   }
   // Undo puts back day, time and diamond, and un-cancels (A36).
-  const markScheduled = async (id: string) => { if (await patchGameStatus(id, 'revert-to-scheduled')) say(MW.backOn); };
+  const markScheduled = async (id: string) => {
+    if (await patchGameStatus(id, 'revert-to-scheduled')) {
+      setCancelEnded(prev => { if (!prev.has(id)) return prev; const next = new Set(prev); next.delete(id); return next; });
+      say(MW.backOn);
+    }
+  };
   const markCancelled = async (id: string) => {
-    if (await patchGameStatus(id, 'cancel')) say(MW.cancelled, { label: MW.undo, onAction: () => { void markScheduled(id); } });
+    // This press ends the round robin (read before it), and the server's reply says no standings slot is left waiting.
+    const ends = roundRobinEndedBy([id], games).length > 0;
+    let filled = false;
+    if (await patchGameStatus(id, 'cancel', body => { filled = body.playoffSlotsWaiting === false; })) {
+      if (ends && filled) setCancelEnded(prev => new Set(prev).add(id));
+      say(MW.cancelled, { label: MW.undo, onAction: () => { void markScheduled(id); } });
+    }
   };
 
   async function toggleGeneratorLock(id: string, nextLocked: boolean) {
@@ -1744,6 +1762,7 @@ export default function AdminSchedulePage() {
           orderRead={windowOrderRead}
           reinstateRefusal={windowGame && reinstateRefusal?.gameId === windowGame.id && windowGame.status === 'cancelled' ? reinstateRefusal : null}
           outOfOrder={!!windowGame && conflictOf(windowGame) === 'order'}
+          playoffTeamsPutIn={!!windowGame && cancelEnded.has(windowGame.id) && playoffTeamsPutIn(windowGame.divisionId, scheduled)}
         />
       )}
 

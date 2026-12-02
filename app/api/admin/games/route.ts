@@ -8,6 +8,7 @@ import { volunteerShut } from '@/lib/invite-only-event';
 import { INVITE_REFUSALS } from '@/lib/invite-only-words';
 import { readScoreNoticeGame, sendScoreNotice } from '@/lib/score-notice-server';
 import { announcePlayoffsSetIfReady, fillPlayoffTeams, fillPlayoffTeamsThenAnnounce } from '@/lib/playoffs-set';
+import { standingsSlotWaiting } from '@/lib/round-robin-end';
 import { pickPlayoffPlan } from '@/lib/playoff-plan';
 import { planBulkReschedule } from '@/lib/schedule-shift';
 import { syncGameDayRemindersAfterReschedule } from '@/lib/game-day-reminders';
@@ -558,7 +559,7 @@ export const POST = withObservability(async (req: Request) => {
       }
       const { data: rows, error: lookupError } = await supabaseAdmin
         .from('games')
-        .select('id, tournament_id')
+        .select('id, tournament_id, division_id, is_playoff')
         .in('id', ids);
       if (lookupError) throw lookupError;
       // A game with no tournament belongs to no one, so no check below would run for it: it is not found (2026-10-16).
@@ -575,6 +576,14 @@ export const POST = withObservability(async (req: Request) => {
       }
       const { error } = await supabase.from('games').delete().in('id', ids);
       if (error) throw error;
+      // Deleting the last open pool game ends the round robin (Tournament follow-up A2, owner 2026-12-01): the playoff
+      // teams go in from the standings, as a final score would put them. The fill declines while one is still open.
+      for (const tid of tournamentIds) {
+        const divisionIds = (rows ?? [])
+          .filter(r => r.tournament_id === tid && !r.is_playoff && r.division_id)
+          .map(r => r.division_id as string);
+        if (divisionIds.length > 0) await fillPlayoffTeamsThenAnnounce(tid as string, divisionIds, ctx.user.id);
+      }
     }
 
     // Save a manually-edited bracket as a DIFF — FREE (playoff_manual). Games with a
@@ -789,6 +798,9 @@ export const POST = withObservability(async (req: Request) => {
       if ('inserted' in reply.body) {
         placedGameIds.push(...reply.body.inserted);
         await tellTheReplace(ctx.org, divRow.tournament_id, replacedRows, reply.body.inserted, divisionShown?.schedule_visibility === 'published');
+        // A pairing the new draft drops is kept as a CANCELLED game, which settles it (A2): a draft that leaves only
+        // played and dropped games ends the round robin, and the playoff teams go in.
+        await fillPlayoffTeamsThenAnnounce(divRow.tournament_id, [divisionId], ctx.user.id);
       }
     }
 
@@ -1214,6 +1226,18 @@ export const PATCH = withObservability(async (req: Request) => {
       const movedIds = [...settled.values()].filter(g => g.status === 'scheduled' && plan.shifts.some(sh => sh.id === g.id)).map(g => g.id);
       const crossProgram = await clashReportForTournamentGames(ctx.org, movedIds);
 
+      // A rain delay that cancelled a division's last open pool game ends its round robin (A2, owner 2026-12-01): the
+      // playoff teams go in. The cancel notices above are HELD for the organizer's announce step, so "Playoffs are set"
+      // can reach followers first (review 2026-12-01, accepted). Read from the committed rows (a game scored between the
+      // plan and the write was skipped).
+      if (cancelled > 0) {
+        const poolById = new Map((gameRows ?? []).filter((g: any) => !g.is_playoff).map((g: any) => [g.id as string, g.division_id as string | null]));
+        const endedDivisionIds = [...settled.values()]
+          .filter(g => g.status === 'cancelled' && plan.cancelIds.includes(g.id) && poolById.get(g.id))
+          .map(g => poolById.get(g.id) as string);
+        if (endedDivisionIds.length > 0) await fillPlayoffTeamsThenAnnounce(bulkTournamentId, endedDivisionIds, ctx.user.id);
+      }
+
       return new Response(JSON.stringify({
         ok: true,
         shifted,
@@ -1335,6 +1359,8 @@ export const PATCH = withObservability(async (req: Request) => {
     // Club Tier Stage 6a: a game placed or moved (Edit Game, a drop on the timeline) or put back on (un-cancel)
     // is checked against the club's other programs after the write. Warns only.
     let placedGameId: string | null = null;
+    // A2 (owner 2026-12-01): a cancelled pool game is settled, so cancelling the last open one ends the round robin.
+    let fillDivisionId: string | null = null;
 
     // ── update (time / diamond / location) ───────────────────────────────────
     if (action === 'update') {
@@ -1425,8 +1451,10 @@ export const PATCH = withObservability(async (req: Request) => {
       if (!hasCapability(ctx.role, ctx.capabilities, 'update_schedule')) return forbidden();
       if (finalLocked) return finalResultLockedResponse();
       scheduleBefore = await readScheduleSnapshot(id);
-      const { error } = await supabase.from('games').update({ status: 'cancelled' }).eq('id', id);
+      const { data: cancelledRow, error } = await supabase
+        .from('games').update({ status: 'cancelled' }).eq('id', id).select('division_id, is_playoff').maybeSingle();
       if (error) throw error;
+      if (cancelledRow && !cancelledRow.is_playoff) fillDivisionId = (cancelledRow.division_id as string | null) ?? null;
     }
 
     // ── revert-to-scheduled (cancelled → scheduled) ──────────────────────────
@@ -1549,9 +1577,32 @@ export const PATCH = withObservability(async (req: Request) => {
     if (scheduleBefore) {
       await announceScheduleChanges(ctx.org, gameRow.tournamentId, new Map([[id, scheduleBefore]]));
     }
+    // The cancel is told first, then the playoff teams go in (and "Playoffs are set", when it is true). Never throws.
+    // The reply says whether a standings slot is still waiting after it, so the window's line under Reinstate game
+    // ("…were put in when this game was cancelled") is said only when the fill really put them in.
+    let playoffSlotsWaiting: boolean | undefined;
+    if (fillDivisionId) {
+      await fillPlayoffTeamsThenAnnounce(gameRow.tournamentId, [fillDivisionId], ctx.user.id);
+      const { data: sides, error: sidesError } = await supabaseAdmin
+        .from('games')
+        .select('id, status, home_team_id, away_team_id, home_placeholder, away_placeholder')
+        .eq('division_id', fillDivisionId)
+        .eq('is_playoff', true);
+      if (!sidesError) {
+        playoffSlotsWaiting = standingsSlotWaiting((sides ?? []).map(g => ({
+          id: g.id as string, divisionId: fillDivisionId, isPlayoff: true, status: g.status as string,
+          homeTeamId: g.home_team_id as string | null, awayTeamId: g.away_team_id as string | null,
+          homePlaceholder: g.home_placeholder as string | null, awayPlaceholder: g.away_placeholder as string | null,
+        })), fillDivisionId);
+      }
+    }
 
     const crossProgram = placedGameId ? await clashReportForTournamentGames(ctx.org, [placedGameId]) : undefined;
-    return new Response(JSON.stringify({ success: true, ...(crossProgram ? { crossProgram } : {}) }), {
+    return new Response(JSON.stringify({
+      success: true,
+      ...(crossProgram ? { crossProgram } : {}),
+      ...(playoffSlotsWaiting !== undefined ? { playoffSlotsWaiting } : {}),
+    }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });

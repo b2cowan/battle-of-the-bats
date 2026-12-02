@@ -160,8 +160,8 @@ caption (worked out from the games, not stored) will explain them too.
 > **After:** `/review`; `/docs` for the Results help (a new step a customer follows); a QA walk only when the owner asks.
 > Update this project's board line in the same commit as the work.
 - [ ] **A2 · A cancelled pool game holds playoff seeding forever** (Medium, confirmed 2026-12-01; the gate is now
-      `lib/db.ts:1211`). **Ruled 2026-12-01: C, all five asks as recommended — see "A2 · plan" below. Not yet a go
-      to build.**
+      `lib/db.ts:1211`). **Ruled 2026-12-01: C, all five asks as recommended — see "A2 · plan" below. Built on dev
+      2026-12-01 (commit "Tournament follow-ups A2 built"); the owner's browser check is owed — see "A2 · as built".**
 
 ### A2 · plan (RULED by the owner 2026-12-01)
 
@@ -317,6 +317,40 @@ ends it).
 > suspended-contact fix.
 > **After:** `/review`; `/docs` for the Schedule help (cancelling the last pool game, rain delay); a QA walk only when
 > the owner asks. Update this project's board line in the same commit as the work.
+
+### A2 · as built (2026-12-01)
+
+- **The rule:** `isSettledPoolGame` (`lib/playoff-feeds.ts`) — completed · forfeit · cancelled. Read by the seed fill
+  (`resolveAndFillPlayoffSeeds`), the public Overview's `bracketSet` (`lib/tournament-moment.ts`, which now also counts a
+  forfeit), the followers' status (`lib/entity-follow-status.ts`), the dashboard's division line and resolved count (the
+  latter feeds `isReadyToFinalize`; both read the games still on, so the figures are unchanged), and the Playoff
+  generator's "saving puts the teams in" line. Standings and the coin toss unchanged.
+- **The fill** (`fillPlayoffTeamsThenAnnounce`) now runs after `cancel` (a pool game), `delete-game` (the pool games'
+  divisions), `bulk-reschedule` (divisions of the pool games it actually cancelled), `replace-division-round-robin` and
+  the schedule import commit (divisions of the pool games written). `revert-to-scheduled`, `bulk-restore` run nothing.
+  Not wired, deliberately: `delete-games` and `delete-division-games` (the generator's draft-clearing tools; filling
+  there would announce the playoffs mid-rebuild) — not in the ruling.
+- **The screens:** `lib/round-robin-end.ts` (pure, `tests/unit/round-robin-end.test.ts`): `roundRobinEndedBy` (the
+  window's line and the rain delay's olive Callout), `lastPoolGameLine` (the line's second half per "Who sees it", plus
+  "already announced" → nobody told), `playoffTeamsPutIn` (the line under Reinstate). `WhereLine` gained `mark="info"`
+  (its other callers pass `clock` or nothing; untouched). Words in `GAME_WINDOW_WORDS.lastPoolGame` /
+  `.playoffTeamsPutIn` and `RAIN_DELAY_WORDS.endsRoundRobin`.
+- **Build call (said to the owner before code):** the line under Reinstate claims *"were put in when this game was
+  cancelled"*, and nothing records which press filled a bracket, so it shows only on a game whose own cancel ended the
+  round robin in this visit (the schedule page remembers it; gone on reload), while a playoff game it filled is still
+  to play. Same words and look as drawn.
+- **/review (2026-12-01), applied:** (1) a round robin with NO result (every pool game cancelled) fills nothing —
+  `hasPoolResult` in the fill and in `roundRobinEndedBy`; an all-zero table decides no seed, and the coin toss never asks
+  in a division with no results, so it would have announced arbitrary seeds. (2) The cancel's reply carries
+  `playoffSlotsWaiting` (read after the fill); the Reinstate line needs the press to have ended the round robin AND the
+  reply to say nothing still waits; Reinstate/Undo forgets it. (3) The import reads its divisions by tournament, not
+  `.in(id, …)` over up to 1,500 ids. Accepted, not changed: a published division on a plan without fan alerts still
+  bells staff while the line drops its second half (as drawn); an unfillable slot ("Seed #5" in a 4-team division) can
+  make the line promise an announcement that never goes; deleting a played pool game re-seeds unstarted playoff games
+  (as a corrected score does); after a rain delay, "Playoffs are set" can reach followers before the held rain-out
+  notices.
+- **Production count, 2026-12-01 (counts only):** 0 unfinished tournaments with a division stuck this way (every pool
+  game settled, one cancelled, a standings slot still empty). Nothing fills on release.
 - [ ] A3 · The bracket editor's save is not all-or-nothing (Medium; `app/api/admin/games/route.ts:636-695`).
 - [ ] A4 · The advancer matches "Winner X" exactly, the other checks loosely, so a mistyped slot never advances (Low;
       `lib/db.ts:1145-1148`).

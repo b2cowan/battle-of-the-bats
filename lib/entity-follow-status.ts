@@ -11,6 +11,7 @@ import { deriveTierChampions, isTournamentPlayoffsComplete } from './champions';
 import { getRegistrationState } from './registration-state';
 import { tournamentToday, daysBetweenDateStrings } from './timezone';
 import { relativeDayLabel, formatTime } from './utils';
+import { isSettledPoolGame } from './playoff-feeds';
 import type { Division, Game, Team, Tournament } from './types';
 import type { PublicTournamentFacts } from './public-tournament-shape';
 import type { TournamentFollowCard, OrgFollowCard } from './home-following';
@@ -121,7 +122,8 @@ function computeTournamentStatus(
 
   // ── Playoffs are set (pool play done, finals not started) ──
   const eventHasStarted = !startDate || today >= startDate;
-  const poolPlayComplete = playable.filter(g => !g.isPlayoff).every(g => g.status === 'completed' || g.status === 'forfeit');
+  // The one rule (A2): final, forfeited or cancelled. `playable` already leaves the cancelled out; it reads the same.
+  const poolPlayComplete = playable.filter(g => !g.isPlayoff).every(g => isSettledPoolGame(g.status));
   if (hasPlayoffGames && eventHasStarted && poolPlayComplete) {
     return { group: 'playoffs_set', text: 'Playoffs are set', live: false, finished: false };
   }

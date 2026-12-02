@@ -42,6 +42,7 @@ import {
 } from '@/lib/game-window-form';
 import { scheduleStateOf, type ScheduleState } from '@/lib/schedule-day';
 import { sourceSide } from '@/lib/game-order';
+import { lastPoolGameLine } from '@/lib/round-robin-end';
 import type { OrderField, OrderWords } from '@/lib/game-order-words';
 import { GAME_WINDOW_WORDS as G, SCHEDULE_DAY_WORDS as W, slotWords } from '@/lib/schedule-words';
 import { scoreSubmissionSummary } from '@/lib/tournament-score-audit';
@@ -85,6 +86,7 @@ export interface GameWindowContext {
 export default function GameWindow({
   game, ctx, canWrite, steps, onSave, onCreate, onClose, onCancelGame, onReinstate, onToggleKeep, onDelete,
   onEditBracket, loadSlots, createDefaults, askMove, notice, onNoticeDone, orderLine, orderRead, outOfOrder, reinstateRefusal,
+  playoffTeamsPutIn,
 }: {
   /** The game to read and edit, or null to create one (Add game). */
   game: Game | null;
@@ -117,6 +119,9 @@ export default function GameWindow({
   outOfOrder?: boolean;
   /** Putting this cancelled game back was refused by the game-order rule: the line beside the button (tab 6). */
   reinstateRefusal?: OrderWords | null;
+  /** This game's own cancel ended its round robin and a playoff game it filled is still to play (A2): the quiet line
+   *  under Reinstate game. The page knows which press did it; the window only says it. */
+  playoffTeamsPutIn?: boolean;
 }) {
   const creating = game === null;
   const noun = fieldNounFor(ctx.tournament?.sport);
@@ -348,6 +353,10 @@ export default function GameWindow({
   const line: ReactNode = editing ? (overlapLine ?? clubLines) : <>{overlapLine}{clubLines}</>;
 
   const playedOrWaiting = !!game && ['completed', 'submitted', 'forfeit'].includes(game.status);
+  // A2 (option C): the one game whose cancel or delete ends its round robin says so under the doors row.
+  const lastLine = canWrite ? lastPoolGameLine(game, {
+    games: ctx.games, divisions: ctx.divisions, teams: ctx.teams, settings: ctx.tournament?.settings, canAlertFollowers: ctx.canAlertFollowers,
+  }) : null;
 
   // ── The score, edited in place (owner 2026-10-19): Results' own editor opens in the Score section. It is tied to the
   // game AS READ — its score and state — so a save, a revert, another admin's finalize or a step to another game closes
@@ -470,6 +479,8 @@ export default function GameWindow({
             <RecordDelete onClick={() => leave(() => onDelete(game))}>{G.deleteGame}</RecordDelete>
           </div>
           {reinstateRefusal && <WhereLine tone="refuse" lead={reinstateRefusal.lead} rest={reinstateRefusal.rest} />}
+          {lastLine && <WhereLine tone="quiet" mark="info" lead={G.lastPoolGame.lead} rest={G.lastPoolGame.rest(divisionName, lastLine.tell)} />}
+          {playoffTeamsPutIn && game.status === 'cancelled' && <WhereLine tone="quiet" mark="info" rest={G.playoffTeamsPutIn(divisionName)} />}
         </RecordSection>
       )}
     </>

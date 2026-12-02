@@ -41,6 +41,16 @@ export const isPlayedNextAnswer = (v: unknown): v is PlayedNextAnswer => v === '
 
 /** A game that has started: its teams are who took the field. */
 export const isPlayedStatus = (s: string | null | undefined) => s === 'submitted' || s === 'completed' || s === 'forfeit';
+/**
+ * A round-robin game that no longer holds the round robin open: final, forfeited or cancelled (Tournament follow-up A2,
+ * owner ruling 2026-12-01, Ask 2). ONE rule for "is the round robin over?" — the seed fill, the public Overview, the
+ * followers' status, the dashboard, the Playoff generator's line. A PENDING score (`submitted`) still waits for approval.
+ * Standings and the coin toss keep their own readings (a cancelled game counts nothing; a pending one is a result).
+ */
+export const isSettledPoolGame = (s: string | null | undefined) => s === 'completed' || s === 'forfeit' || s === 'cancelled';
+/** A round-robin game with a result the standings count (final or forfeited). A round robin over with NONE of these was
+ *  rained out whole and decided nothing: the seed fill waits for the organizer (A2 review, 2026-12-01). */
+export const hasPoolResult = (s: string | null | undefined) => s === 'completed' || s === 'forfeit';
 const isFinalStatus = (s: string | null | undefined) => s === 'completed' || s === 'forfeit';
 
 export type FeedSide = { game: FeedGame; side: 'home' | 'away'; kind: 'winner' | 'loser' };
