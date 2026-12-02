@@ -244,6 +244,16 @@ Build tabs 3–5, 9 and 10 of the drawing:
    a link preview, share card, structured data, sitemap, feed, email, push, calendar, PDF or a resized copy outside the
    checked address; the tournament door reads dates, never the mark; "4 photos" never counts a held photo; a post page
    loads nothing from Meta; the home's part never shows a post Open now shows.
+9. **Who confirmed a player's name** (owner 2026-12-02, ruled as recommended; /legal's SHOULD in
+   `docs/agents/legal/CLUB_WEBSITE_STAGE4_NEWS_REVIEW.md`, last section). Since `13dfbc2d1` a post whose words name a
+   rostered player is asked once, never refused, on Post, Save changes, Post this win and Put it back (the `allowName`
+   path in `lib/club-news-desk.ts`). Record on the post **who pressed "Post it anyway" and when** — the latest confirm
+   replaces the earlier one; **never copy the player's name** (it is already in the words). The club reads it in the
+   post's window, a quiet line under the "On the site since…" line: *"Names a player: confirmed by {person} on {day}."*
+   Same readers as the window (owners, admins, the News and Photos holder); never public; deleted with the post. Needs a
+   new migration (two columns on `news_posts`, after this session's mig 587) with the dictionary and snapshots, and it
+   rides the same promote. /legal: no new policy version (Privacy's "records of changes made in an organization's space"
+   covers it). Set it only on a save that passed a real name hit with `allowName === true`; a guard test holds that.
 
 ## Session 4C close — /simplify, /review, /legal, /docs, /marketing, /design, the walks
 

@@ -947,9 +947,10 @@ the demos follow the product and are curated with `/demos`, never as a build ste
     the headline (/review: the headline could now carry a name). Family photo question moved to /legal's words (question
     version 2026-12-02). Security page and the board answer now say "FieldLogicHQ itself never puts…". Guards:
     `club-news-guard`, `club-photos-guard`, `security-page`.
-  - *Still open (owner, not built):* a record of who pressed "Post it anyway" and when (/legal SHOULD); a post's headline
-    is its page title in link previews (the club's own words, consistent with the ruling); QA walk C in
-    `CLUB_WEBSITE_STAGE4_NEWS_CLUB_SIDE_WALK.html` still expects the refusal and needs rewriting before it is walked.
+  - *Follow-ups RULED 2026-12-02 (owner, as recommended):* **(a) record who pressed "Post it anyway" and when — yes**
+    (/legal SHOULD; the club's own record if a family asks; not built yet). **(b) a post's headline stays its page title
+    in link previews** — the club's own words, consistent with the ruling; no change. **(c) QA walk C stays marked
+    complete** (owner: he checks this fix himself; the walk is not rewritten).
   - *Policy version, done 2026-12-02 (owner approved /legal's words, event page sentences included):* Terms, Privacy
     Policy and Data Terms frozen as version 2026-12-02 (one version for this ruling and the event page's migration 586);
     the photo and Events policy dates moved to it. No notice email (owner: no families or paying customers on
