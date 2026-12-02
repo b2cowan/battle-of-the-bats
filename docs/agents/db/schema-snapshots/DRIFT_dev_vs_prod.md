@@ -2,7 +2,7 @@
 
 **Generated:** 2026-12-01 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 2 divergence(s)** across dev/prod.
+**✅ No structural drift** between dev and prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|

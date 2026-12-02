@@ -45,6 +45,10 @@ This file is the **index** of open work: **one line per project**. **A project's
 
 ## Chores
 
+- [ ] **Layout check counts a closed menu's rows** — the sweep reports the rows of a closed season switcher as "off screen" and keys each by the season's name, so every new season makes new findings to accept (20 accepted at the 2026-12-01 release, the same false alarm as 2026-11-27). Teach the check to skip a closed menu, then drop those entries; a change to a release gate, its own commit (owner 2026-12-01).
+
+- [ ] **Release sweep: the four club Events screens** — `club-event-your-sign-up` lacks the "not served on a production build" marker its two siblings carry, so on staging it stopped a whole sweep (2026-12-01); the admin Events screens redirect there instead of answering "not found". Moot once Events is open everywhere (from 2026-12-01), but check the list still holds before the next release; a gate change, its own commit.
+
 - [ ] **Retired tournament branding settings** — drop the settings no page reads any more (six on a tournament, the club card style) and stop accepting the card style; no visible change (`/db`; plan [PUBLIC_TOURNAMENT_STAGE8_PLAN.md](docs/projects/archive/PUBLIC_TOURNAMENT_STAGE8_PLAN.md))
 
 - [ ] **Installed app: no copies of private pages or files** — the phone app must keep no copy of a private page, a club photo or a sponsor's file; the fix has to be on production before club photos are switched on (owner 2026-11-30; plan [INSTALLED_APP_PRIVATE_COPIES_PLAN.md](docs/projects/active/INSTALLED_APP_PRIVATE_COPIES_PLAN.md)).

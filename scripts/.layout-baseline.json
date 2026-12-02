@@ -10623,6 +10623,98 @@
     "platform-orgs|768|tap-floor|input·<input>": {
       "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). FALSE ALARM: the control sits inside a label of at least 44px, which is the tap target (measured on duplicates, allocations, public site look and registrations; read from the styles on child split and platform admin organizations).",
       "detail": "16px tall (floor 44)"
+    },
+    "admin-hl-season|361|control-offscreen|button·Generate walk league 2027Jul 5 – Aug 29,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-season|361|control-offscreen|button·Practice table league 2027Jun 7 – Sep 5,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-ledger|361|control-offscreen|button·Generate walk league 2027Jul 5 – Aug 29,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-ledger|361|control-offscreen|button·Practice table league 2027Jun 7 – Sep 5,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-notifications|361|control-offscreen|button·Generate walk league 2027Jul 5 – Aug 29,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-notifications|361|control-offscreen|button·Practice table league 2027Jun 7 – Sep 5,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-registrations|361|control-offscreen|button·Generate walk league 2027Jul 5 – Aug 29,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-registrations|361|control-offscreen|button·Practice table league 2027Jun 7 – Sep 5,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-schedule|361|control-offscreen|button·Generate walk league 2027Jul 5 – Aug 29,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-schedule|361|control-offscreen|button·Practice table league 2027Jun 7 – Sep 5,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-schedule-generate|361|control-offscreen|button·Generate walk league 2027Jul 5 – Aug 29,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-schedule-generate|361|control-offscreen|button·Practice table league 2027Jun 7 – Sep 5,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-schedule-generate|361|control-offscreen|button·Parts walk league 2027Jan 4 – Feb 26, 20": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-schedule-generate|361|control-offscreen|button·2026 Fall House LeagueOct 28, 2026 – Jan": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-standings|361|control-offscreen|button·Generate walk league 2027Jul 5 – Aug 29,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-standings|361|control-offscreen|button·Practice table league 2027Jun 7 – Sep 5,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-teams|361|control-offscreen|button·Generate walk league 2027Jul 5 – Aug 29,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-teams|361|control-offscreen|button·Practice table league 2027Jun 7 – Sep 5,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-schedule-generate|768|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01). The shared filter pill's option checkbox: its label row is the 44px tap target (components/shared/FilterPill.module.css), as on admin-calendar and the other screens that carry this entry.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-hl-registrations-registrar|361|control-offscreen|button·Generate walk league 2027Jul 5 – Aug 29,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-hl-registrations-registrar|361|control-offscreen|button·Practice table league 2027Jun 7 – Sep 5,": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"yes, go with your recommendations on all three\"). FALSE ALARM, the same as the 2026-11-27 entries: the rows sit in the closed season switcher; opened on a phone they show fully on screen. The checker counts hidden rows and keys each by the season name, so new dev seasons make new keys (the checker fix is on the TODO Chores list).",
+      "detail": "162px past the right edge (screen 361px) with no scroller to reveal it"
+    },
+    "admin-events-add|361|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"accept both\"). The Add an event window's tick boxes: each sits in a .tick label that is the 44px tap target at phone and tablet widths (components/admin/kit/club/events/Events.module.css), the same case as the shared filter pill's option checkbox.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-events-add|768|tap-floor|input·<input>": {
+      "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"accept both\"). The Add an event window's tick boxes: each sits in a .tick label that is the 44px tap target at phone and tablet widths (components/admin/kit/club/events/Events.module.css), the same case as the shared filter pill's option checkbox.",
+      "detail": "16px tall (floor 44)"
     }
   }
 }

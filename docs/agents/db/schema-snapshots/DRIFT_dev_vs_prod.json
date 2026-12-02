@@ -1,21 +1,12 @@
 {
   "generated": "2026-12-01",
-  "total": 2,
+  "total": 0,
   "counts": {
     "tables": 0,
     "columns": 0,
     "indexes": 0,
     "constraints": 0,
-    "rls": 2
+    "rls": 0
   },
-  "items": [
-    {
-      "key": "check:changed:club_event_payments.club_event_payments_contact_email_check",
-      "sig": "((char_length(contact_email) >= 3) AND (char_length(contact_email) <= 254)) :: ((contact_email IS NULL) OR ((char_length(contact_email) >= 3) AND (char_length(contact_email) <= 254)))"
-    },
-    {
-      "key": "check:changed:club_event_payments.club_event_payments_contact_name_check",
-      "sig": "((char_length(btrim(contact_name)) >= 1) AND (char_length(btrim(contact_name)) <= 100)) :: ((contact_name IS NULL) OR ((char_length(btrim(contact_name)) >= 1) AND (char_length(btrim(contact_name)) <= 100)))"
-    }
-  ]
+  "items": []
 }

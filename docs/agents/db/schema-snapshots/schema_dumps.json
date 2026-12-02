@@ -54111,13 +54111,13 @@
         "kind": "CHECK",
         "table_name": "club_event_payments",
         "detail": "club_event_payments_contact_email_check",
-        "check_clause": "((char_length(contact_email) >= 3) AND (char_length(contact_email) <= 254))"
+        "check_clause": "((contact_email IS NULL) OR ((char_length(contact_email) >= 3) AND (char_length(contact_email) <= 254)))"
       },
       {
         "kind": "CHECK",
         "table_name": "club_event_payments",
         "detail": "club_event_payments_contact_name_check",
-        "check_clause": "((char_length(btrim(contact_name)) >= 1) AND (char_length(btrim(contact_name)) <= 100))"
+        "check_clause": "((contact_name IS NULL) OR ((char_length(btrim(contact_name)) >= 1) AND (char_length(btrim(contact_name)) <= 100)))"
       },
       {
         "kind": "CHECK",
