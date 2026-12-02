@@ -156,11 +156,13 @@ frontend:
         - rm -rf .next/types
         # The deployed-size reading (owner ruling A2, 2026-12-02). Prints, on every build, what Amplify is about to package
         # (.next plus the files the routes' trace lists pull in, plus public/) against the 230,686,720-byte cap, so the next
-        # squeeze shows weeks ahead in the log instead of as a refused release. On `dev` it FAILS the build when less than
-        # 10MB would be left: that is the hotfix reserve, so master never receives a release with no room for a hotfix.
-        # On master it only reports (Amplify enforces the cap there itself, and a size line must never fail production).
+        # squeeze shows weeks ahead in the log instead of as a refused release.
+        # ⚠ REPORT-ONLY ON EVERY BRANCH FOR NOW (owner 2026-12-02). The dev stop (`--fail-under=10`, the hotfix reserve)
+        # failed dev job 433: on this machine the reading counted 3,055MB, mostly a 2.6GB restored `.next/cache` that
+        # Amplify evidently does not package, so the local calibration does not hold here. The stop comes back, in its own
+        # commit and with the owner's yes, once the method matches Amplify's own figures (plan §8 "Calibration").
         # The method has one home, scripts/check-deploy-size.mjs; the plan: docs/projects/active/DEPLOY_SIZE_PLAN.md.
-        - if [ "$AWS_BRANCH" = "dev" ]; then node scripts/check-deploy-size.mjs --fail-under=10; else node scripts/check-deploy-size.mjs; fi
+        - node scripts/check-deploy-size.mjs
   artifacts:
     baseDirectory: .next
     files:
