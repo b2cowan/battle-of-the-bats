@@ -181,7 +181,8 @@ export async function readClubNews(
   const rowsBefore = await fetchAll<PostRow>((from, to) => supabaseAdmin.from('news_posts').select(POST_COLUMNS)
     .eq('org_id', org.id).order('id').range(from, to));
   const winRows = new Map(rowsBefore.filter(r => r.kind === 'win' && r.source_event_id).map(r => [r.source_event_id!, r]));
-  const postedGameIds = [...winRows.keys()].filter(id => !recentWins.some(g => g.id === id));
+  const recentIds = new Set(recentWins.map(g => g.id));
+  const postedGameIds = [...winRows.keys()].filter(id => !recentIds.has(id));
   const olderGames = postedGameIds.length
     ? await fetchAllIn<GameRow>(postedGameIds, (ids, from, to) => supabaseAdmin.from('rep_team_events').select(GAME_COLUMNS)
       .eq('org_id', org.id).in('id', ids).order('id').range(from, to))

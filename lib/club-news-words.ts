@@ -9,7 +9,7 @@
  * ⚠ Dates and times arrive formatted by the caller through the project's helpers (`formatTime()`: "8:00 a.m.").
  * ⚠ Sentences marked "(new, /marketing)" were not worded on the drawing; they go to /marketing in one pass before the walk.
  */
-import { possessive } from './utils';
+import { joinWithAnd, pluralize, possessive } from './utils';
 
 // ── The automatic kinds (N6–N9; tab 7) ────────────────────────────────────────────────────────────────────────────
 
@@ -37,7 +37,7 @@ export const TRYOUTS_LINK = 'Tryout details and sign-up';
 
 /** Spots left: "3 spots left in U11" ("1 spot left in U11", new, /marketing). */
 export const spotsLeftHeadline = (left: number, division: string): string =>
-  `${left} ${left === 1 ? 'spot' : 'spots'} left in ${division}`;
+  `${pluralize(left, 'spot')} left in ${division}`;
 /** At the limit, only where the sign-up page has a waitlist: "U11 is full. The waitlist is open." */
 export const spotsFullHeadline = (division: string): string => `${division} is full. The waitlist is open.`;
 /** "2026 House League. Sign up by Jan 1, 2027." — the date only when the season has one. */
@@ -63,9 +63,8 @@ export const NEWS_PUBLIC_WORDS = {
 } as const;
 
 /** "4 photos": only photos showing now; a held photo is never counted anywhere public (/legal). */
-export const newsPhotoCount = (n: number): string => (n === 1 ? '1 photo' : `${n} photos`);
-export const newsFiledUnder = (teams: readonly string[]): string =>
-  `Filed under ${teams.length > 1 ? `${teams.slice(0, -1).join(', ')} and ${teams[teams.length - 1]}` : teams.join('')}`;
+export const newsPhotoCount = (n: number): string => pluralize(n, 'photo');
+export const newsFiledUnder = (teams: readonly string[]): string => `Filed under ${joinWithAnd(teams)}`;
 /** The link's fixed words: never the address, never a fetched title. */
 export const NEWS_LINK_TEXT = { instagram: 'See this post on Instagram', facebook: 'See this post on Facebook' } as const;
 /** Alt text: "Photo" and the post's headline, never a name (hard limit). */
@@ -112,7 +111,7 @@ export const NEWS_CLUB_WORDS = {
 } as const;
 
 /** "In 2 News posts". */
-export const inNewsPosts = (n: number): string => (n === 1 ? 'In 1 News post' : `In ${n} News posts`);
+export const inNewsPosts = (n: number): string => `In ${pluralize(n, 'News post')}`;
 /** "2 of 3 kinds post by themselves". */
 export const kindsOn = (on: number): string => `${on} of 3 kinds post by themselves`;
 /** A row's photo count for the club: "3 photos, 1 held back" / "3 photos, all held back". */
@@ -124,7 +123,7 @@ export function clubPhotoCount(total: number, held: number): string {
 /** Before Post, when a photo can't show yet (c1): "1 of 3 photos can't show yet." */
 export const photosWaitLine = (held: number, total: number): string => `${held} of ${total} ${total === 1 ? 'photo' : 'photos'} can’t show yet.`;
 /** Post this win: "3 photos sent from this game". */
-export const sentFromGame = (n: number): string => (n === 1 ? '1 photo sent from this game' : `${n} photos sent from this game`);
+export const sentFromGame = (n: number): string => `${pluralize(n, 'photo')} sent from this game`;
 
 /** The honest hint under the words (/legal's words). */
 export const NEWS_NAME_HINT =

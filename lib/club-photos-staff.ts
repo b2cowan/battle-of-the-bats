@@ -258,7 +258,8 @@ export async function tellClub(orgId: string, actor: StaffActor, input: {
   if (placementError) throw placementError;
   // A photo may be in several places (mig 585); the take-off clears them all. The request is pinned to its team page or
   // banner place when it has one: a post can be deleted, and a place pinned in it would go with it.
-  const placement = (places ?? []).find(p => p.place !== 'news') ?? (places ?? [])[0];
+  const live = places ?? [];
+  const placement = live.find(p => p.place !== 'news') ?? live[0];
   if (!placement) return refuse(409, 'That photo isn’t on the club’s site now. Close this window and open it again.');
 
   // `urgent` stays false at the insert (the table requires a take-off for an urgent one); the take-off below sets it.

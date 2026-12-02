@@ -1,6 +1,8 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { photosShowingNow } from './club-photos';
+import { NEWS_PHOTOS_MAX } from './club-news-rules';
+import { fetchAllIn } from './supabase-paging';
 import { isUuid } from './utils';
 
 /**
@@ -15,7 +17,7 @@ import { isUuid } from './utils';
  * ⚠ Nothing here reads an answer, a name or a reason.
  */
 
-/** One live photo of a post, in the post's order. `teamPhoto` decides the club's half of the rule (S2). */
+/** One live photo of a post, in the post's order. `teamId` (null for a no-team photo) decides the club's half of the rule (S2). */
 export interface PostPhoto { photoId: string; position: number; teamId: string | null }
 
 /** Every post's live photos (any post state: a draft's too, which the rule never serves), in order. */
@@ -23,19 +25,13 @@ export async function postPhotos(orgId: string, postIds: readonly string[]): Pro
   const out = new Map<string, PostPhoto[]>();
   const ids = [...new Set(postIds)].filter(isUuid);
   if (ids.length === 0) return out;
-  // 150 posts a request: an .in() list is part of the request's address, and 150 posts hold at most 900 places, under the
-  // 1,000 rows one answer may carry (a club with many wins would otherwise fail the whole News read).
-  const SLICE = 150;
-  const rows: Array<{ photo_id: string; post_id: string; position: number; chosen_at: string; photos: { team_id: string | null } }> = [];
-  for (let i = 0; i < ids.length; i += SLICE) {
-    const { data, error } = await supabaseAdmin.from('photo_placements')
+  // Chunked and paged (an .in() list is part of the request's address, an answer carries 1,000 rows at most): a club with
+  // many wins must not fail the whole News read. Paged by id, then put in the post's order.
+  const rows = await fetchAllIn<{ photo_id: string; post_id: string; position: number; chosen_at: string; photos: { team_id: string | null } }>(
+    ids, (chunk, from, to) => supabaseAdmin.from('photo_placements')
       .select('photo_id, post_id, position, chosen_at, photos!inner(team_id)')
-      .eq('org_id', orgId).eq('place', 'news').in('post_id', ids.slice(i, i + SLICE))
-      .is('taken_down_at', null).is('taken_off_at', null)
-      .order('position', { ascending: true }).order('chosen_at', { ascending: true });
-    if (error) throw error;
-    rows.push(...(data ?? []) as unknown as typeof rows);
-  }
+      .eq('org_id', orgId).eq('place', 'news').in('post_id', chunk)
+      .is('taken_down_at', null).is('taken_off_at', null).order('id').range(from, to));
   rows.sort((a, b) => a.position - b.position || a.chosen_at.localeCompare(b.chosen_at));
   for (const row of rows) {
     const list = out.get(row.post_id) ?? [];
@@ -65,15 +61,13 @@ export async function newsPostsHolding(orgId: string, photoIds: readonly string[
   const out = new Map<string, string[]>();
   const ids = [...new Set(photoIds)].filter(isUuid);
   if (ids.length === 0) return out;
-  const SLICE = 150; // an .in() list is part of the request's address
-  for (let i = 0; i < ids.length; i += SLICE) {
-    const { data, error } = await supabaseAdmin.from('photo_placements').select('photo_id, post_id')
-      .eq('org_id', orgId).eq('place', 'news').in('photo_id', ids.slice(i, i + SLICE))
-      .is('taken_down_at', null).is('taken_off_at', null);
-    if (error) throw error;
-    for (const row of (data ?? []) as Array<{ photo_id: string; post_id: string }>) {
-      out.set(row.photo_id, [...(out.get(row.photo_id) ?? []), row.post_id]);
-    }
+  const rows = await fetchAllIn<{ photo_id: string; post_id: string }>(ids, (chunk, from, to) => supabaseAdmin
+    .from('photo_placements').select('photo_id, post_id')
+    .eq('org_id', orgId).eq('place', 'news').in('photo_id', chunk)
+    .is('taken_down_at', null).is('taken_off_at', null).order('id').range(from, to));
+  for (const row of rows) {
+    const list = out.get(row.photo_id);
+    if (list) list.push(row.post_id); else out.set(row.photo_id, [row.post_id]);
   }
   return out;
 }
@@ -117,7 +111,7 @@ export async function takePhotoOutOfPost(orgId: string, postId: string, photoId:
 /** Reorder a post's live photos: positions 1… in the order given (a reorder is an update, never a take-down). */
 export async function orderPostPhotos(orgId: string, postId: string, photoIds: readonly string[]): Promise<void> {
   if (!(await postIsTheClubs(orgId, postId))) return;
-  for (const [i, photoId] of photoIds.slice(0, 6).entries()) {
+  for (const [i, photoId] of photoIds.slice(0, NEWS_PHOTOS_MAX).entries()) {
     if (!isUuid(photoId)) continue;
     const { error } = await supabaseAdmin.from('photo_placements').update({ position: i + 1 })
       .eq('org_id', orgId).eq('post_id', postId).eq('photo_id', photoId).eq('place', 'news')

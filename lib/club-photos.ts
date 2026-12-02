@@ -66,13 +66,14 @@ const clubSide = cache(async (orgId: string): Promise<{ publicSite: boolean; rep
 });
 
 /**
- * The server half of the rule, for one club and one kind of place. A News post rides the public site (N20); a TEAM photo in a
- * post needs `module_rep_teams` too, as it does on its team page (S2), so `teamPhoto` says which a post's photo is.
+ * The server half of the rule, for one club and one kind of place: a team page needs rep teams, the banner the public site.
+ * A News post is asked as the kind of photo it holds (S2; N20): a TEAM photo in a post needs rep teams as it does on its team
+ * page, a no-team photo the public site — `photosShowingNow` maps it, so this takes the two page places only.
  */
-export async function orgMayShowPhotos(orgId: string, place: PhotoPlace, teamPhoto: boolean = place === 'team_page'): Promise<boolean> {
+export async function orgMayShowPhotos(orgId: string, place: Exclude<PhotoPlace, 'news'>): Promise<boolean> {
   if (!clubPhotosOn()) return false;
   const side = await clubSide(orgId);
-  return place === 'team_page' || (place === 'news' && teamPhoto) ? side.repTeams : side.publicSite;
+  return place === 'team_page' ? side.repTeams : side.publicSite;
 }
 
 /**
@@ -113,7 +114,7 @@ export async function photoToServe(photoId: string): Promise<{ storagePath: stri
     .maybeSingle();
   if (error || !photo) return null;
   const teamPhoto = !!photo.team_id;
-  const place: PhotoPlace = teamPhoto ? 'team_page' : 'banner';
+  const place = teamPhoto ? 'team_page' as const : 'banner' as const;
   // The two halves need nothing from each other: ask them side by side. The club's half is the same for the photo's own place
   // and a post (a team photo needs rep teams either way, a no-team photo the public site), so it is asked once.
   const [clubOk, dataOk] = await Promise.all([orgMayShowPhotos(photo.org_id as string, place), photoMayShowData(photoId, place)]);
@@ -162,7 +163,14 @@ export async function photosShowingNow(
   const kinds = [...new Set(placed.map(isTeam))];
   const clubOk = new Map(await Promise.all(kinds.map(async team =>
     [team, await orgMayShowPhotos(orgId, team ? 'team_page' : 'banner')] as const)));
-  const answers = await Promise.all(placed.map(async p => (clubOk.get(isTeam(p)) && (await photoMayShowData(p.photoId, p.place)) ? p.photoId : null)));
+  // The data half takes only the photo and the place, so a photo in several posts (or twice in a list) is asked once.
+  const asked = new Map<string, Promise<boolean>>();
+  const dataOk = (p: (typeof placed)[number]) => {
+    const key = `${p.photoId}|${p.place}`;
+    if (!asked.has(key)) asked.set(key, photoMayShowData(p.photoId, p.place));
+    return asked.get(key)!;
+  };
+  const answers = await Promise.all(placed.map(async p => (clubOk.get(isTeam(p)) && (await dataOk(p)) ? p.photoId : null)));
   for (const id of answers) if (id) showing.add(id);
   return showing;
 }
