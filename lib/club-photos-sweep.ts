@@ -11,7 +11,8 @@ import { isUuid } from './utils';
  *   1. `clearPhotosPastTheirClock`  a photo whose `clear_after` has passed AND that is on no page is deleted (the row; the
  *      database queues its file). `clear_after` is the only clock: 12 months after it was sent or last shown (mig 559), pulled to
  *      90 days after a family's No or our staff's take-off (mig 566). "A photo on a page never clears": a live placement
- *      (taken down and taken off both null) keeps it, however old its clock. A `removed` row (the club's Delete keeps the row so
+ *      (taken down and taken off both null) keeps it, however old its clock — a News post's place only while the post is on
+ *      the site (owner 2026-12-01: a draft is not a page). A `removed` row (the club's Delete keeps the row so
  *      the sender reads "Removed by the club"; its file is already queued) is deleted by the same clock: it has no picture, and
  *      nothing else ever deletes it. The row going takes the photo's answers' links with it (subjects, placements, staff requests
  *      cascade); no trigger refuses a delete (mig 559/566 guard INSERT and UPDATE only).
@@ -63,10 +64,14 @@ export async function clearPhotosPastTheirClock(now: Date = new Date()): Promise
 
     const live = new Set<string>();
     for (const chunk of chunked(ids, IN_CHUNK)) {
-      const placed = await supabaseAdmin.from('photo_placements').select('photo_id')
+      const placed = await supabaseAdmin.from('photo_placements').select('photo_id, place, news_posts(state)')
         .in('photo_id', chunk).is('taken_down_at', null).is('taken_off_at', null);
       if (placed.error) throw placed.error;
-      for (const p of (placed.data ?? []) as { photo_id: string }[]) live.add(p.photo_id);
+      // A News place keeps a photo only while its post is ON THE SITE (owner 2026-12-01, Club Website Stage 4): a draft is
+      // not a page, so a draft's photo keeps its 12-month clock and leaves the draft when the clock runs out.
+      for (const p of (placed.data ?? []) as unknown as { photo_id: string; place: string; news_posts: { state: string } | null }[]) {
+        if (p.place !== 'news' || p.news_posts?.state === 'on_site') live.add(p.photo_id);
+      }
     }
     const clearable = ids.filter(id => !live.has(id));
     onAPage += ids.length - clearable.length;

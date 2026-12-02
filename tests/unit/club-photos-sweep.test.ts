@@ -121,6 +121,18 @@ describe('1. a photo past its clock', () => {
     assert.deepEqual(r, { cleared: 4, onAPage: 1 });
     assert.deepEqual(ids(tables.photos), [uid(2), uid(4)]);
   });
+  it('a News post keeps its photo only while the post is on the site: a draft is not a page (owner 2026-12-01)', async () => {
+    const { tables, sweep } = world({
+      photos: [photo(1, PAST), photo(2, PAST)],
+      photo_placements: [
+        { ...live(1), place: 'news', news_posts: { state: 'on_site' } },   // in a post that is up: stays
+        { ...live(2), place: 'news', news_posts: { state: 'draft' } },     // only in a draft: goes on its clock
+      ],
+    });
+    const r = await sweep.clearPhotosPastTheirClock(NOW);
+    assert.deepEqual(r, { cleared: 1, onAPage: 1 });
+    assert.deepEqual(ids(tables.photos), [uid(1)]);
+  });
   it('a photo whose clock moved after it was read is not deleted (the delete asks the clock again)', async () => {
     const w = world({ photos: [photo(1, PAST)] });
     const real = w.tables.photos;
