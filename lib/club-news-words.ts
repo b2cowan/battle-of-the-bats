@@ -81,10 +81,10 @@ export function newsRowCaption(day: string, today: string, showing: number): str
   // dot-join-ok: the row's quiet caption, two items at most (drawn: "Nov 28 · 4 photos", tabs 3 and 10).
   return showing >= NEWS_COUNT_FROM ? `${newsDay(day, today)} · ${newsPhotoCount(showing)}` : newsDay(day, today);
 }
-/** The parent's email opens with this subject (Stage 3's team-photo one names the team; a post may hold several). (new, /marketing) */
+/** The parent's email opens with this subject (Stage 3's team-photo one names the team; a post may hold several). */
 export const NEWS_TAKE_DOWN_SUBJECT = 'A photo in a News post';
 /** A post page's link preview description: FIXED words, never the post's own (a club's words may name a player since the
- *  2026-12-02 ruling; /legal: og:description carries no name). (new, /marketing) */
+ *  2026-12-02 ruling; /legal: og:description carries no name). */
 export const newsShareDescription = (club: string): string => `News from ${club}.`;
 export const newsFiledUnder = (teams: readonly string[]): string => `Filed under ${joinWithAnd(teams)}`;
 /** The link's fixed words: never the address, never a fetched title. */
@@ -103,7 +103,7 @@ export const NEWS_CLUB_WORDS = {
   onSiteSub: 'Newest first. Your home page shows up to three rows from the last 60 days: the next coming event, if there is one, then your newest posts.',
   downAndDrafts: 'Drafts and taken down',
   writesItself: 'Posts the site writes',
-  writesItselfSub: 'The site writes each of these from your results, tryouts and sign-ups. The sentences are the same every time and never include a player’s name, number or stats.',
+  writesItselfSub: 'The site writes each of these from your results, tryouts and sign-ups. The sentences are the same every time and never include a player’s name, number or stats. FieldLogicHQ doesn’t put ads or its own news on your site.',
   holderReadOnly: 'An owner or admin turns these on or off. You can take down one post from its own window.',
   intro: 'Posts families read on your site’s News page and home page. Don’t name a player, or point at one, in a post.',
   write: 'Write a post',
@@ -112,7 +112,7 @@ export const NEWS_CLUB_WORDS = {
   skipped: 'Skipped',
   takeDown: 'Take it down',
   putBack: 'Put it back',
-  /** A club post the club took down reopens as a draft (owner 2026-12-02, Q-C). (new, /marketing) */
+  /** A club post the club took down reopens as a draft (owner 2026-12-02, Q-C). */
   editIt: 'Edit it',
   delete: 'Delete it',
   details: 'Details',
@@ -204,8 +204,9 @@ export const NEWS_CLUB_WORDS = {
   savedToast: 'Changes saved.',
   takenDownToast: 'Taken down. You’ll find it under Drafts and taken down.',
   putBackToast: 'Back on the site.',
-  /** (new, /marketing) */
-  reopenedToast: 'Back in Drafts. It isn’t on the site until you post it.',
+  /** The post's own window stays open and now reads as a draft; the section it sits in is "Drafts and taken down", so the
+   *  toast says what happened to the post, not a place. */
+  reopenedToast: 'Reopened as a draft. It isn’t on the site until you post it.',
   backToReadyToast: 'Back in Ready to post.',
   skippedToast: 'Skipped. You can put it back from Drafts and taken down until the game is 14 days old.',
   deletedToast: 'Deleted.',
@@ -237,6 +238,10 @@ export const downSince = (date: string, by: string | null): string =>
 /** (new, /marketing) A draft's window. */
 export const draftSince = (date: string, by: string | null): string =>
   `A draft, last saved ${date}${by ? ` by ${by}` : ''}. Nothing shows until you post it.`;
+/** The quiet line under "On the site since…" on a post whose words named a rostered player and the club said
+ *  "Post it anyway" (owner 2026-12-02; /legal's SHOULD). Only the club's window shows it; never the player's name. */
+export const namesPlayerConfirmed = (date: string, by: string | null): string =>
+  `Names a player: confirmed${by ? ` by ${by}` : ''} on ${date}.`;
 /** "Posted" (w17): the drawn body. */
 export const postedBody = (headline: string): string => `“${headline}” is on your site now, in News and on your home page.`;
 /** An automatic post's window (6j; the tryouts sentence is new, /marketing). */

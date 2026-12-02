@@ -301,7 +301,8 @@ afterwards, never as a build step.
 - No AI-written words; no post, photo or caption sent to an AI service (the Data Terms). Automatic posts are fixed
   sentences over the club's own data.
 - No child named anywhere public: the name check on every save; automatic posts carry no name, number or one player's
-  feat; alt text is "Photo" plus the post's headline, never a name; file names are ours.
+  feat; a photo's alt text is the fixed `NEWS_PHOTO_ALT` ("Club photo"), never the headline (a club's own words may name a
+  player since the 2026-12-02 ruling, and a guard holds this); file names are ours.
 - No player photo in posters, share images, link previews, downloads, emails or push. Nothing is emailed about posts
   (a corrected score included); statuses live on the screen of the person they are for.
 - Photos only through Stage 3's private, checked route; never a public bucket, a signed link or an image-resizer copy.

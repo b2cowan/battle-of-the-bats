@@ -3,7 +3,7 @@
 // a later edit can't quietly undo it.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { functionBody, readCode, readSource } from './_source-code.ts';
+import { between, functionBody, readCode, readSource } from './_source-code.ts';
 
 const MIG = readSource('supabase/migrations/585_a_club_posts_its_news.sql');
 const sqlFn = (name: string): string => {
@@ -163,7 +163,6 @@ describe('the club’s side of News (Session 4B)', () => {
     assert.match(functionBody(desk, 'postWin'), /nameGate\(org\.id, \{ own_line: ownLine \}, photoIds\.length, input\.allowName, seesLeague\)/);
     assert.match(functionBody(desk, 'saveWin'), /nameGate\(org\.id, \{ own_line: ownLine \}, photoIds\.length, input\.allowName, seesLeague\)/);
     const gate = functionBody(desk, 'nameGate');
-    assert.match(gate, /if \(allowName === true\) return null;/);
     assert.match(gate, /nameCheck\(orgId, fields, seesLeague\)/);
     assert.match(gate, /return \{ ok: false, code: 'name_ask', hit, photos: photoCount \}/);
     // Put it back asks the same question (the 2026-12-02 policies: "asked to confirm before the post goes up"; /review).
@@ -206,5 +205,54 @@ describe('the club’s side of News (Session 4B)', () => {
   });
   it('only an owner or admin saves the switches (N16)', () => {
     assert.match(readCode('app/api/admin/news/route.ts'), /case 'settings':\s*if \(!records\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/);
+  });
+});
+
+// ── Session 4C close: who confirmed a player's name (owner 2026-12-02; /legal's SHOULD; mig 588) ─────────────────────────────
+describe('a post remembers who confirmed that it names a player', () => {
+  const desk = readCode('lib/club-news-desk.ts');
+  const MIG588 = readSource('supabase/migrations/588_a_post_remembers_who_confirmed_a_players_name.sql');
+  it('a confirm is real only when the roster really names someone AND the club said "Post it anyway" — never on the word alone', () => {
+    const gate = functionBody(desk, 'nameGate');
+    // The roster is read even when allowName is true; a confirm needs a hit.
+    assert.match(gate, /const hit = await nameCheck\(orgId, fields, seesLeague\);\n\s*if \(!hit\) return \{ ok: true, confirm: false \};\n\s*if \(allowName === true\) return \{ ok: true, confirm: true \};/);
+    assert.doesNotMatch(gate, /if \(allowName === true\) return \{ ok: true, confirm: true \};[^]*nameCheck/);
+  });
+  it('the record holds a person and a day, never the player’s name, and replaces the earlier one', () => {
+    const rec = between(desk, 'const confirmRecord', 'export type DeskRefusal');
+    assert.match(rec, /names_player_confirmed_by: userId, names_player_confirmed_at: now/);
+    assert.match(rec, /names_player_confirmed_by: null, names_player_confirmed_at: null/);
+    assert.doesNotMatch(rec.replace(/names_player_confirmed_\w+/g, ''), /hit|\bname\b|first|last/);
+    assert.doesNotMatch(MIG588, /player_name|first_name|last_name/i);
+  });
+  it('every save that puts words up writes it (a draft save never does); put it back writes it after the post is up', () => {
+    const save = between(desk, 'export async function saveClubPost', 'export async function postWin');
+    // The record is built only inside the goingUp branch; a draft save adds nothing to the row's confirm columns.
+    assert.match(save, /let confirmed = \{\};\n\s*if \(goingUp\) \{[^]*confirmed = confirmRecord\(gate\.confirm, userId, now\);\n\s*\}/);
+    assert.match(save, /\.\.\.confirmed,/);
+    assert.doesNotMatch(save, /\.\.\.confirmRecord/);
+    assert.match(between(desk, 'export async function postWin', 'export async function saveWin'), /\.\.\.confirmRecord\(gate\.confirm, userId, now\)/);
+    assert.match(between(desk, 'export async function saveWin', 'export async function skipWin'), /\.\.\.confirmRecord\(gate\.confirm, userId, now\)/);
+    const back = between(desk, 'export async function putDeskPostBack', 'export async function reopenDeskPost');
+    assert.match(back, /confirm = gate\.confirm;/);
+    assert.match(back, /if \(confirm !== null\) \{/);
+    // The record is written while the post is still down, so a failed write never leaves a post that is up with no record.
+    assert.ok(back.indexOf('if (confirm !== null) {') < back.indexOf('await putPostBack('), 'the record goes in before the post goes up');
+    assert.match(back, /\.eq\('state', 'taken_down'\);/);
+    // A draft shows no "Names a player" line: its words may have changed since.
+    assert.match(between(desk, 'export async function readDeskPost', 'export async function readReadyWin'), /namesConfirmed: confirmedAt && row\.state !== 'draft'/);
+  });
+  it('only the club’s window reads it: the public core and every public page never select it', () => {
+    assert.doesNotMatch(readCode('lib/club-news-server.ts'), /names_player_confirmed/);
+    for (const f of ['app/[orgSlug]/news/[postId]/page.tsx', 'app/[orgSlug]/news/page.tsx', 'lib/club-home-data.ts', 'components/public/ClubNewsParts.tsx']) {
+      assert.doesNotMatch(readCode(f), /names_player_confirmed|namesConfirmed/, f);
+    }
+    assert.match(between(desk, 'export async function readDeskPost', 'export async function readReadyWin'), /names_player_confirmed_by, names_player_confirmed_at/);
+  });
+  it('the database lets both columns change after the row exists, and keeps a person from standing without a day', () => {
+    assert.match(MIG588, /'created_by', 'names_player_confirmed_by', 'names_player_confirmed_at'\]/);
+    assert.match(MIG588, /CHECK \(names_player_confirmed_by IS NULL OR names_player_confirmed_at IS NOT NULL\)/);
+    assert.match(MIG588, /REFERENCES auth\.users\(id\) ON DELETE SET NULL/);
+    assert.match(MIG588, /CREATE INDEX IF NOT EXISTS news_posts_names_player_confirmed_by_idx/);
   });
 });

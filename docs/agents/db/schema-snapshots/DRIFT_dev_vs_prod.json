@@ -1,17 +1,17 @@
 {
   "generated": "2026-12-02",
-  "total": 167,
+  "total": 242,
   "counts": {
-    "tables": 3,
-    "columns": 76,
-    "indexes": 21,
-    "constraints": 24,
-    "rls": 43
+    "tables": 5,
+    "columns": 109,
+    "indexes": 33,
+    "constraints": 37,
+    "rls": 58
   },
   "items": [
     {
       "key": "check:changed:club_event_refunds.club_event_refunds_reason_check",
-      "sig": "(reason = ANY (ARRAY['late_payment'::text, 'cancel'::text, 'take_off'::text, 'stripe_dashboard'::text])) :: (reason = 'late_payment'::text)"
+      "sig": "(reason = ANY (ARRAY['late_payment'::text, 'cancel'::text, 'take_off'::text, 'stripe_dashboard'::text, 'withdraw'::text])) :: (reason = 'late_payment'::text)"
     },
     {
       "key": "check:changed:club_event_refunds.club_event_refunds_status_check",
@@ -78,11 +78,27 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:club_event_receipts.club_event_receipts_body_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_receipts.club_event_receipts_total_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_receipts.club_event_receipts_version_check",
+      "sig": ""
+    },
+    {
       "key": "check:only-dev:club_event_refunds.club_event_refunds_by_hand_method_check",
       "sig": ""
     },
     {
       "key": "check:only-dev:club_event_refunds.club_event_refunds_fee_back_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_refunds.club_event_refunds_fee_tax_cents_check",
       "sig": ""
     },
     {
@@ -106,7 +122,51 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:club_event_refunds.club_event_refunds_tickets_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_refunds.club_event_refunds_tickets_tax_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_signup_people.club_event_signup_people_withdrawn",
+      "sig": ""
+    },
+    {
       "key": "check:only-dev:club_event_signups.club_event_signups_taken_off_by_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_withdraw_requests.club_event_withdraw_requests_adult_count_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_withdraw_requests.club_event_withdraw_requests_answered_by_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_withdraw_requests.club_event_withdraw_requests_child_count_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_withdraw_requests.club_event_withdraw_requests_closed_by_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_withdraw_requests.club_event_withdraw_requests_kind_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_withdraw_requests.club_event_withdraw_requests_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_withdraw_requests.club_event_withdraw_requests_state_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:news_posts.news_posts_confirmed_has_when",
       "sig": ""
     },
     {
@@ -286,6 +346,42 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_receipts.body",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_receipts.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_receipts.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_receipts.issued_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_receipts.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_receipts.payment_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_receipts.refund_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_receipts.total_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_receipts.version",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_refunds.by_hand_at",
       "sig": ""
     },
@@ -303,6 +399,10 @@
     },
     {
       "key": "column:only-dev:club_event_refunds.fee_entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.fee_tax_cents",
       "sig": ""
     },
     {
@@ -342,7 +442,15 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_refunds.tickets_cents",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_refunds.tickets_entry_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.tickets_tax_cents",
       "sig": ""
     },
     {
@@ -354,7 +462,83 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_signup_people.withdraw_request_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_signup_people.withdrawn_at",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_signups.taken_off_by_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.adult_count",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.answered_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.answered_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.answered_by_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.asked_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.child_count",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.closed_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.everyone",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.fee_ticked",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.kind",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.payment_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.refund_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.signup_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_withdraw_requests.state",
       "sig": ""
     },
     {
@@ -403,6 +587,14 @@
     },
     {
       "key": "column:only-dev:news_posts.link_url",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:news_posts.names_player_confirmed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:news_posts.names_player_confirmed_by",
       "sig": ""
     },
     {
@@ -510,6 +702,26 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_event_receipts.club_event_receipts_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_receipts.club_event_receipts_payment_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_receipts.club_event_receipts_payment_id_version_key",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_receipts.club_event_receipts_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_receipts.club_event_receipts_refund_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_event_refunds.club_event_refunds_fee_entry_id_fkey",
       "sig": ""
     },
@@ -530,11 +742,43 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_event_signup_people.club_event_signup_people_withdraw_request_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_withdraw_requests.club_event_withdraw_requests_answered_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_withdraw_requests.club_event_withdraw_requests_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_withdraw_requests.club_event_withdraw_requests_payment_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_withdraw_requests.club_event_withdraw_requests_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_withdraw_requests.club_event_withdraw_requests_refund_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_event_withdraw_requests.club_event_withdraw_requests_signup_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:news_posts.news_posts_created_by_fkey",
       "sig": ""
     },
     {
       "key": "constraint:only-dev:news_posts.news_posts_edited_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:news_posts.news_posts_names_player_confirmed_by_fkey",
       "sig": ""
     },
     {
@@ -606,6 +850,22 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_event_receipts_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_receipts_payment_id_version_key",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_receipts_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_receipts_refund_idx",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:club_event_refunds_club_uniq",
       "sig": ""
     },
@@ -614,11 +874,43 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_event_refunds_withdraw_uniq",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_signup_people_withdraw_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_withdraw_requests_open_uniq",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_withdraw_requests_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_withdraw_requests_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_withdraw_requests_refund_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_withdraw_requests_signup_idx",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:news_posts_created_by_idx",
       "sig": ""
     },
     {
       "key": "index:only-dev:news_posts_edited_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:news_posts_names_player_confirmed_by_idx",
       "sig": ""
     },
     {
@@ -667,6 +959,14 @@
     },
     {
       "key": "table:only-dev:club_event_credit_notes",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_event_receipts",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_event_withdraw_requests",
       "sig": ""
     },
     {

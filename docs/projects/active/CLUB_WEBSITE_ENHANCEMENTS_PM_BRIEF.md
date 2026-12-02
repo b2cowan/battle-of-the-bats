@@ -108,7 +108,10 @@ post that comes down says so at its old address, never "not found". Added 2026-1
 down can be edited again (it goes back to Drafts), and the old short links into a tournament stop once its last day has
 passed. Nothing is public until both halves and a small privacy-wording update go live together. Success looks like: a
 club posts a win from the field the same evening, a parent finds the season's news in one tab, and no post or photo shows
-that the club or a family has taken down.
+that the club or a family has taken down. Added at the stage's close (2026-12-02): when a club presses "Post it anyway"
+on a post that names a player, the post's window now keeps who pressed it and the day (the club's own record, never
+public, never the player's name); a shared link to a post carries the club's headline in its title (the owner's call,
+with a fixed-title option); the News article is in the help.
 
 **Added from Milton Bats' meeting (2026-11-24, proposed, not drawn or ruled): the club's own feed.** The club wants to
 promote wins and tournament trips on its site and already posts to Instagram. Proposed: a coach sends photos from a

@@ -10,7 +10,8 @@ import kit from '@/components/public/ClubKit.module.css';
 import { liveSeasonOf, publicTryoutSeasonOf } from '@/lib/season-live';
 import { orgLinks } from '@/lib/org-links';
 import { requirePublicClubPage } from '@/lib/public-club-page';
-import { publicClubRefusal } from '@/lib/public-club-access';
+import { clubNewsAddress, publicClubRefusal } from '@/lib/public-club-access';
+import { usableContactEmail } from '@/lib/email-club-identity';
 import { clubPageMetadata, getClubSiteContent, getClubTeam, getClubTeamSeasons } from '@/lib/club-page-meta';
 import { teamMetaLine, teamPageParts, teamScheduleShows } from '@/lib/club-team-page';
 import PublicPage from '@/components/public/PublicPage';
@@ -32,7 +33,6 @@ import { readClubNews } from '@/lib/club-news-server';
 import { teamNewsCut } from '@/lib/club-news-rules';
 import { NEWS_PUBLIC_WORDS as NW, NEWS_TAKE_DOWN_SUBJECT, newsRowCaption } from '@/lib/club-news-words';
 import { NewsRows, NewsTakeDownLine } from '@/components/public/ClubNewsParts';
-import { hasModuleEntitlement } from '@/lib/module-entitlements';
 
 /** Where the club's pages live, for the team's description to search engines (the sitemap's own base). */
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.fieldlogichq.ca';
@@ -110,7 +110,7 @@ export default async function TeamPublicPage({
     liveYear ? photoShowingOn(org.id, { place: 'team_page', teamId: team.id, programYearId: liveYear.id }).catch(() => null) : Promise.resolve(null),
     // The team's News (Club Website Stage 4, N18): the one checked read, only where the plan carries the public site (N20).
     // A failed read costs the card, never the page.
-    hasModuleEntitlement(org, 'module_public_site') ? readClubNews(org, today, href).catch(() => null) : Promise.resolve(null),
+    clubNewsAddress(org) === 'news-page' ? readClubNews(org, today, href).catch(() => null) : Promise.resolve(null),
   ]);
   const teamNews = news ? teamNewsCut(news.posts, team.id) : [];
   // The club's own tournament's games open this team's tournament page (club round C6): entry id → its address here.
@@ -121,7 +121,7 @@ export default async function TeamPublicPage({
   const daysLine = tryoutDaysLine(tryout?.standing.upcoming ?? []);
   const meta = teamMetaLine(team.division, liveYear?.year);
   const about = team.description?.trim() || null;
-  const email = siteContent?.contactEmail?.trim() || null;
+  const email = usableContactEmail(siteContent?.contactEmail);
   // End state 3: a part with nothing to show is absent. No Past seasons (DC-07: a door to an old season would be a new
   // look-back surface). Coaches only when a coach switched their name on (4c-2 Part B).
   // D2: the parent's line quotes the club's families' email, so no email means no photo (the rule already says so).

@@ -17,12 +17,13 @@
   margin: 0;
   padding-top: 10px;
   border-top: 1px solid var(--club-line);
-  font: 400 0.78rem/1.45 var(--club-text-face);
+  font: 400 0.8125rem/1.45 var(--club-text-face);
   color: var(--club-soft);
   overflow-wrap: anywhere;
 }
 .ask b { font-weight: 600; color: var(--club-text); }
-.ask a { color: inherit; }
+/* Padding on an inline link widens the press (44 px) without moving the lines; the team photo's line does the same. */
+.ask a { color: inherit; padding: 14px 0; }
 
 /* ── The News page (tab 4) ─────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -91,7 +92,7 @@
 }
 .cardWords {
   margin: 0;
-  font: 400 0.9rem/1.5 var(--club-text-face);
+  font: 400 0.875rem/1.5 var(--club-text-face);
   color: var(--club-soft);
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -155,7 +156,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font: 650 0.95rem var(--club-text-face);
+  font: 650 1rem var(--club-text-face);
   color: var(--club-ink);
   text-decoration: underline;
   text-underline-offset: 3px;

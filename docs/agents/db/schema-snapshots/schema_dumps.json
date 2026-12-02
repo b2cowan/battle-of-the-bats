@@ -3980,6 +3980,87 @@
         "column_default": null
       },
       {
+        "table_name": "club_event_receipts",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_event_receipts",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_receipts",
+        "pos": 3,
+        "column_name": "payment_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_receipts",
+        "pos": 4,
+        "column_name": "version",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_receipts",
+        "pos": 5,
+        "column_name": "issued_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_receipts",
+        "pos": 6,
+        "column_name": "refund_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_receipts",
+        "pos": 7,
+        "column_name": "total_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_receipts",
+        "pos": 8,
+        "column_name": "body",
+        "data_type": "jsonb",
+        "udt_name": "jsonb",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_receipts",
+        "pos": 9,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "club_event_refunds",
         "pos": 1,
         "column_name": "id",
@@ -4331,6 +4412,33 @@
         "column_default": null
       },
       {
+        "table_name": "club_event_refunds",
+        "pos": 40,
+        "column_name": "tickets_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 41,
+        "column_name": "tickets_tax_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 42,
+        "column_name": "fee_tax_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
         "table_name": "club_event_signup_people",
         "pos": 1,
         "column_name": "id",
@@ -4428,6 +4536,24 @@
         "udt_name": "timestamptz",
         "is_nullable": "NO",
         "column_default": "now()"
+      },
+      {
+        "table_name": "club_event_signup_people",
+        "pos": 12,
+        "column_name": "withdraw_request_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_signup_people",
+        "pos": 13,
+        "column_name": "withdrawn_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
       },
       {
         "table_name": "club_event_signups",
@@ -4545,6 +4671,159 @@
         "udt_name": "text",
         "is_nullable": "YES",
         "column_default": null
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 3,
+        "column_name": "payment_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 4,
+        "column_name": "signup_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 5,
+        "column_name": "kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": "'ordinary'::text"
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 6,
+        "column_name": "state",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": "'open'::text"
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 7,
+        "column_name": "everyone",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 8,
+        "column_name": "adult_count",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 9,
+        "column_name": "child_count",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 10,
+        "column_name": "fee_ticked",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 11,
+        "column_name": "refund_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 12,
+        "column_name": "asked_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 13,
+        "column_name": "answered_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 14,
+        "column_name": "answered_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 15,
+        "column_name": "answered_by_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 16,
+        "column_name": "closed_by",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "pos": 17,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
       },
       {
         "table_name": "club_events",
@@ -16862,6 +17141,24 @@
         "table_name": "news_posts",
         "pos": 23,
         "column_name": "taken_down_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 24,
+        "column_name": "names_player_confirmed_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 25,
+        "column_name": "names_player_confirmed_at",
         "data_type": "timestamp with time zone",
         "udt_name": "timestamptz",
         "is_nullable": "YES",
@@ -39712,6 +40009,27 @@
         "constraint_name": "club_event_payments_tickets_entry_id_fkey"
       },
       {
+        "table_name": "club_event_receipts",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_event_receipts_org_id_fkey"
+      },
+      {
+        "table_name": "club_event_receipts",
+        "column_name": "payment_id",
+        "foreign_table": "club_event_payments",
+        "foreign_column": "id",
+        "constraint_name": "club_event_receipts_payment_id_fkey"
+      },
+      {
+        "table_name": "club_event_receipts",
+        "column_name": "refund_id",
+        "foreign_table": "club_event_refunds",
+        "foreign_column": "id",
+        "constraint_name": "club_event_receipts_refund_id_fkey"
+      },
+      {
         "table_name": "club_event_refunds",
         "column_name": "cost_entry_id",
         "foreign_table": "accounting_entries",
@@ -39796,6 +40114,13 @@
         "constraint_name": "club_event_signup_people_signup_id_fkey"
       },
       {
+        "table_name": "club_event_signup_people",
+        "column_name": "withdraw_request_id",
+        "foreign_table": "club_event_withdraw_requests",
+        "foreign_column": "id",
+        "constraint_name": "club_event_signup_people_withdraw_request_id_fkey"
+      },
+      {
         "table_name": "club_event_signups",
         "column_name": "event_id",
         "foreign_table": "club_events",
@@ -39815,6 +40140,41 @@
         "foreign_table": "club_form_submissions",
         "foreign_column": "id",
         "constraint_name": "club_event_signups_submission_id_fkey"
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "column_name": "answered_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_event_withdraw_requests_answered_by_fkey"
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_event_withdraw_requests_org_id_fkey"
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "column_name": "payment_id",
+        "foreign_table": "club_event_payments",
+        "foreign_column": "id",
+        "constraint_name": "club_event_withdraw_requests_payment_id_fkey"
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "column_name": "refund_id",
+        "foreign_table": "club_event_refunds",
+        "foreign_column": "id",
+        "constraint_name": "club_event_withdraw_requests_refund_id_fkey"
+      },
+      {
+        "table_name": "club_event_withdraw_requests",
+        "column_name": "signup_id",
+        "foreign_table": "club_event_signups",
+        "foreign_column": "id",
+        "constraint_name": "club_event_withdraw_requests_signup_id_fkey"
       },
       {
         "table_name": "club_events",
@@ -42223,6 +42583,13 @@
         "foreign_table": null,
         "foreign_column": null,
         "constraint_name": "news_posts_edited_by_fkey"
+      },
+      {
+        "table_name": "news_posts",
+        "column_name": "names_player_confirmed_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "news_posts_names_player_confirmed_by_fkey"
       },
       {
         "table_name": "news_posts",
@@ -47481,6 +47848,26 @@
         "indexdef": "CREATE UNIQUE INDEX club_event_payments_signup_id_key ON public.club_event_payments USING btree (signup_id)"
       },
       {
+        "tablename": "club_event_receipts",
+        "indexname": "club_event_receipts_org_idx",
+        "indexdef": "CREATE INDEX club_event_receipts_org_idx ON public.club_event_receipts USING btree (org_id, issued_on)"
+      },
+      {
+        "tablename": "club_event_receipts",
+        "indexname": "club_event_receipts_payment_id_version_key",
+        "indexdef": "CREATE UNIQUE INDEX club_event_receipts_payment_id_version_key ON public.club_event_receipts USING btree (payment_id, version)"
+      },
+      {
+        "tablename": "club_event_receipts",
+        "indexname": "club_event_receipts_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_event_receipts_pkey ON public.club_event_receipts USING btree (id)"
+      },
+      {
+        "tablename": "club_event_receipts",
+        "indexname": "club_event_receipts_refund_idx",
+        "indexdef": "CREATE INDEX club_event_receipts_refund_idx ON public.club_event_receipts USING btree (refund_id)"
+      },
+      {
         "tablename": "club_event_refunds",
         "indexname": "club_event_refunds_club_uniq",
         "indexdef": "CREATE UNIQUE INDEX club_event_refunds_club_uniq ON public.club_event_refunds USING btree (payment_id) WHERE ((reason = ANY (ARRAY['cancel'::text, 'take_off'::text])) AND (status <> 'void'::text))"
@@ -47516,6 +47903,11 @@
         "indexdef": "CREATE UNIQUE INDEX club_event_refunds_stripe_uniq ON public.club_event_refunds USING btree (stripe_refund_id) WHERE (stripe_refund_id IS NOT NULL)"
       },
       {
+        "tablename": "club_event_refunds",
+        "indexname": "club_event_refunds_withdraw_uniq",
+        "indexdef": "CREATE UNIQUE INDEX club_event_refunds_withdraw_uniq ON public.club_event_refunds USING btree (payment_id) WHERE ((reason = 'withdraw'::text) AND (status = ANY (ARRAY['pending'::text, 'by_hand'::text])))"
+      },
+      {
         "tablename": "club_event_signup_people",
         "indexname": "club_event_signup_people_event_idx",
         "indexdef": "CREATE INDEX club_event_signup_people_event_idx ON public.club_event_signup_people USING btree (event_id) WHERE coming"
@@ -47534,6 +47926,11 @@
         "tablename": "club_event_signup_people",
         "indexname": "club_event_signup_people_position_uniq",
         "indexdef": "CREATE UNIQUE INDEX club_event_signup_people_position_uniq ON public.club_event_signup_people USING btree (signup_id, \"position\")"
+      },
+      {
+        "tablename": "club_event_signup_people",
+        "indexname": "club_event_signup_people_withdraw_idx",
+        "indexdef": "CREATE INDEX club_event_signup_people_withdraw_idx ON public.club_event_signup_people USING btree (withdraw_request_id) WHERE (withdraw_request_id IS NOT NULL)"
       },
       {
         "tablename": "club_event_signups",
@@ -47559,6 +47956,31 @@
         "tablename": "club_event_signups",
         "indexname": "club_event_signups_submission_idx",
         "indexdef": "CREATE INDEX club_event_signups_submission_idx ON public.club_event_signups USING btree (submission_id) WHERE (submission_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_event_withdraw_requests",
+        "indexname": "club_event_withdraw_requests_open_uniq",
+        "indexdef": "CREATE UNIQUE INDEX club_event_withdraw_requests_open_uniq ON public.club_event_withdraw_requests USING btree (payment_id) WHERE (state = 'open'::text)"
+      },
+      {
+        "tablename": "club_event_withdraw_requests",
+        "indexname": "club_event_withdraw_requests_org_idx",
+        "indexdef": "CREATE INDEX club_event_withdraw_requests_org_idx ON public.club_event_withdraw_requests USING btree (org_id, state)"
+      },
+      {
+        "tablename": "club_event_withdraw_requests",
+        "indexname": "club_event_withdraw_requests_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_event_withdraw_requests_pkey ON public.club_event_withdraw_requests USING btree (id)"
+      },
+      {
+        "tablename": "club_event_withdraw_requests",
+        "indexname": "club_event_withdraw_requests_refund_idx",
+        "indexdef": "CREATE INDEX club_event_withdraw_requests_refund_idx ON public.club_event_withdraw_requests USING btree (refund_id)"
+      },
+      {
+        "tablename": "club_event_withdraw_requests",
+        "indexname": "club_event_withdraw_requests_signup_idx",
+        "indexdef": "CREATE INDEX club_event_withdraw_requests_signup_idx ON public.club_event_withdraw_requests USING btree (signup_id)"
       },
       {
         "tablename": "club_events",
@@ -49829,6 +50251,11 @@
         "tablename": "news_posts",
         "indexname": "news_posts_edited_by_idx",
         "indexdef": "CREATE INDEX news_posts_edited_by_idx ON public.news_posts USING btree (edited_by) WHERE (edited_by IS NOT NULL)"
+      },
+      {
+        "tablename": "news_posts",
+        "indexname": "news_posts_names_player_confirmed_by_idx",
+        "indexdef": "CREATE INDEX news_posts_names_player_confirmed_by_idx ON public.news_posts USING btree (names_player_confirmed_by) WHERE (names_player_confirmed_by IS NOT NULL)"
       },
       {
         "tablename": "news_posts",
@@ -55232,6 +55659,30 @@
       },
       {
         "kind": "CHECK",
+        "table_name": "club_event_receipts",
+        "detail": "club_event_receipts_body_check",
+        "check_clause": "(jsonb_typeof(body) = 'object'::text)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_receipts",
+        "detail": "club_event_receipts_total_cents_check",
+        "check_clause": "(total_cents >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_receipts",
+        "detail": "club_event_receipts_version_check",
+        "check_clause": "(version >= 2)"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_event_receipts",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
         "table_name": "club_event_refunds",
         "detail": "club_event_refunds_amount_cents_check",
         "check_clause": "(amount_cents > 0)"
@@ -55269,6 +55720,12 @@
       {
         "kind": "CHECK",
         "table_name": "club_event_refunds",
+        "detail": "club_event_refunds_fee_tax_cents_check",
+        "check_clause": "(fee_tax_cents >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_refunds",
         "detail": "club_event_refunds_marked_by_name_check",
         "check_clause": "((marked_by_name IS NULL) OR ((char_length(btrim(marked_by_name)) >= 1) AND (char_length(btrim(marked_by_name)) <= 120)))"
       },
@@ -55282,7 +55739,7 @@
         "kind": "CHECK",
         "table_name": "club_event_refunds",
         "detail": "club_event_refunds_reason_check",
-        "check_clause": "(reason = ANY (ARRAY['late_payment'::text, 'cancel'::text, 'take_off'::text, 'stripe_dashboard'::text]))"
+        "check_clause": "(reason = ANY (ARRAY['late_payment'::text, 'cancel'::text, 'take_off'::text, 'stripe_dashboard'::text, 'withdraw'::text]))"
       },
       {
         "kind": "CHECK",
@@ -55294,7 +55751,7 @@
         "kind": "CHECK",
         "table_name": "club_event_refunds",
         "detail": "club_event_refunds_shape",
-        "check_clause": "(((reason <> ALL (ARRAY['late_payment'::text, 'stripe_dashboard'::text])) OR (online_payment_id IS NOT NULL)) AND (((rail IS NULL) = (online_payment_id IS NULL)) OR (reason = 'late_payment'::text)) AND ((reason = 'late_payment'::text) OR ((fee_returned_cents IS NULL) AND (stripe_fee_refund_id IS NULL) AND (fee_return_error IS NULL))) AND ((reason = 'stripe_dashboard'::text) OR whole) AND ((status <> 'by_hand'::text) OR (by_hand_at IS NOT NULL)) AND ((status <> 'void'::text) OR (voided_at IS NOT NULL)) AND ((by_hand_method IS NULL) = (marked_at IS NULL)) AND ((marked_at IS NULL) OR (marked_by_name IS NOT NULL)) AND ((status <> 'waiting'::text) OR ((reason = 'cancel'::text) AND (rail = 'bank_debit'::text))))"
+        "check_clause": "(((reason <> ALL (ARRAY['late_payment'::text, 'stripe_dashboard'::text])) OR (online_payment_id IS NOT NULL)) AND (((rail IS NULL) = (online_payment_id IS NULL)) OR (reason = 'late_payment'::text)) AND ((reason = 'late_payment'::text) OR ((fee_returned_cents IS NULL) AND (stripe_fee_refund_id IS NULL) AND (fee_return_error IS NULL))) AND ((reason = ANY (ARRAY['stripe_dashboard'::text, 'withdraw'::text])) OR whole) AND ((reason <> 'withdraw'::text) OR (NOT whole)) AND ((reason = 'late_payment'::text) OR ((amount_cents = (tickets_cents + fee_back_cents)) AND (tax_back_cents = (tickets_tax_cents + fee_tax_cents)))) AND ((status <> 'by_hand'::text) OR (by_hand_at IS NOT NULL)) AND ((status <> 'void'::text) OR (voided_at IS NOT NULL)) AND ((by_hand_method IS NULL) = (marked_at IS NULL)) AND ((marked_at IS NULL) OR (marked_by_name IS NOT NULL)) AND ((status <> 'waiting'::text) OR ((reason = 'cancel'::text) AND (rail = 'bank_debit'::text))))"
       },
       {
         "kind": "CHECK",
@@ -55321,6 +55778,18 @@
         "check_clause": "(tax_back_cents >= 0)"
       },
       {
+        "kind": "CHECK",
+        "table_name": "club_event_refunds",
+        "detail": "club_event_refunds_tickets_cents_check",
+        "check_clause": "(tickets_cents >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_refunds",
+        "detail": "club_event_refunds_tickets_tax_cents_check",
+        "check_clause": "(tickets_tax_cents >= 0)"
+      },
+      {
         "kind": "RLS",
         "table_name": "club_event_refunds",
         "detail": "ENABLED",
@@ -55343,6 +55812,12 @@
         "table_name": "club_event_signup_people",
         "detail": "club_event_signup_people_position_check",
         "check_clause": "((\"position\" >= 1) AND (\"position\" <= 50))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_signup_people",
+        "detail": "club_event_signup_people_withdrawn",
+        "check_clause": "((withdrawn_at IS NULL) OR ((NOT coming) AND (withdraw_request_id IS NOT NULL)))"
       },
       {
         "kind": "RLS",
@@ -55395,6 +55870,54 @@
       {
         "kind": "RLS",
         "table_name": "club_event_signups",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_withdraw_requests",
+        "detail": "club_event_withdraw_requests_adult_count_check",
+        "check_clause": "(adult_count >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_withdraw_requests",
+        "detail": "club_event_withdraw_requests_answered_by_name_check",
+        "check_clause": "((answered_by_name IS NULL) OR ((char_length(btrim(answered_by_name)) >= 1) AND (char_length(btrim(answered_by_name)) <= 120)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_withdraw_requests",
+        "detail": "club_event_withdraw_requests_child_count_check",
+        "check_clause": "(child_count >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_withdraw_requests",
+        "detail": "club_event_withdraw_requests_closed_by_check",
+        "check_clause": "((closed_by IS NULL) OR (closed_by = ANY (ARRAY['cancel'::text, 'take_off'::text])))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_withdraw_requests",
+        "detail": "club_event_withdraw_requests_kind_check",
+        "check_clause": "(kind = ANY (ARRAY['ordinary'::text, 'moved'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_withdraw_requests",
+        "detail": "club_event_withdraw_requests_shape",
+        "check_clause": "(((adult_count + child_count) >= 1) AND ((state = 'open'::text) = (answered_at IS NULL)) AND ((state <> ALL (ARRAY['approved'::text, 'declined'::text])) OR (answered_by_name IS NOT NULL)) AND ((state = 'closed'::text) = (closed_by IS NOT NULL)) AND ((fee_ticked IS NULL) OR (state = 'approved'::text)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_withdraw_requests",
+        "detail": "club_event_withdraw_requests_state_check",
+        "check_clause": "(state = ANY (ARRAY['open'::text, 'approved'::text, 'declined'::text, 'closed'::text]))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_event_withdraw_requests",
         "detail": "ENABLED",
         "check_clause": null
       },
@@ -58349,6 +58872,12 @@
         "table_name": "legal_acceptances",
         "detail": "ENABLED",
         "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_confirmed_has_when",
+        "check_clause": "((names_player_confirmed_by IS NULL) OR (names_player_confirmed_at IS NOT NULL))"
       },
       {
         "kind": "CHECK",

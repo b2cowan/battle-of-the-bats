@@ -98,8 +98,10 @@ export interface NewsCardPost {
 }
 
 /** The words under a card's photo: the post's first few lines (the line, then the club's own line or its details). */
+export const newsParagraphs = (p: Pick<NewsCardPost, 'line' | 'details' | 'ownLine'>): string[] =>
+  [p.line, p.ownLine, p.details].filter((x): x is string => !!x?.trim());
 export const newsCardWords = (p: Pick<NewsCardPost, 'line' | 'details' | 'ownLine'>): string | null =>
-  [p.line, p.ownLine, p.details].filter((x): x is string => !!x?.trim()).join(' ') || null;
+  newsParagraphs(p).join(' ') || null;
 
 /** Latest news's card (tab 4): the date, the headline, the first photo that may show, "4 photos" when more show, the first
  *  lines. The whole card is one door to the post; no link sits on it (N4's n4). */

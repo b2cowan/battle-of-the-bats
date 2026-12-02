@@ -176,7 +176,8 @@ describe('4 · the shortcut addresses (Ask 9)', () => {
     assert.doesNotMatch(code, /getActiveTournamentByOrg|forwardToRunningTournament/, 'the News page never reads the running mark (N4)');
   });
   it('a tournament past its last day no longer catches the short addresses (owner 2026-12-02)', () => {
-    assert.match(readCode('lib/club-shortcut.ts'), /shortcutEnded\(active, tournamentToday\(\)\)/);
+    // The first tournament marked running that has NOT ended: an old one left marked running never hides one running now.
+    assert.match(readCode('lib/club-shortcut.ts'), /find\(t => t\.status === 'active' && !shortcutEnded\(t, today\)\)/);
   });
   it('the helper forwards to a running tournament, otherwise not found — never home', () => {
     const code = readCode('lib/club-shortcut.ts');

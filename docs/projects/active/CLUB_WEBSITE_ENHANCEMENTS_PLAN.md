@@ -2942,6 +2942,46 @@ the demos follow the product and are curated with `/demos`, never as a build ste
     (`lib/help-content/org.tsx` ~3574) is now untrue on both counts (`/news`, and the last day).
   - **Not run:** a browser (the dev server needs a restart for the new files before any walk); `check:layout`.
 
+- 2026-12-02 — **Stage 4 Session 4C close, on dev (reviews done, walk written; not committed).** Dev server restarted first (up 200);
+  `check:layout` on `club-home`, `club-team`, `pubt-news-pale` clean (no club News screen is registered: the design read recommends
+  `club-news`, `club-news-empty`, `club-news-post`, which need a post seeded into `scripts/seed-club-fixture.mjs` first, owner's call).
+  - **Item 9 (who confirmed a name) BUILT, which 4C had not:** migration **588** (two columns on `news_posts`, `names_player_confirmed_by/at`,
+    a CHECK, an index, `news_posts_allow_list` re-created with both free; **dry-run 4/4 then applied to dev 2026-12-02 on the owner's word**;
+    `MANUAL_PROD_STEPS.json` entry after 587, before the promote; dictionary and snapshots refreshed; fixture `tests/sql/club-news-confirm-fixture.sql`;
+    the 585/587/photos fixtures still 15/15, 3/3, 33/33). `nameGate` now ALWAYS reads the roster and returns `{ok:true, confirm}`: a confirm is
+    recorded only on a real hit with "Post it anyway" (never on the word alone); a checked save with no hit clears both columns (the line says "Names a
+    player", so it must not outlive the name; a small step beyond "latest replaces earlier", said out loud); a draft save leaves them and a draft's window
+    shows no line. Written on Post, Save changes, Post this win, the win's own-line save and Put it back (before the post goes up, while it is
+    still down, so a failed write never leaves a post up with no record). Read only by the club's window (`readDeskPost`, never the cached public core);
+    guard tests hold both.
+  - **/simplify** (4 reviewers): applied the shared event-day label, the shared `newsParagraphs`, `tournamentHomeStatus` through `shortcutEnded` (one
+    last-day rule), one `NamesConfirmedLine`, the team page's News gate through `clubNewsAddress`, the contact address through the same shape check on every
+    page (the team page's looser check could have shown a take-down line that went nowhere), the News pages reading the request-cached site row.
+    **Skipped, reported:** a shared `PublicDoorRow` for the News rows (needs the component to take a name class and keeps the list roles), caching
+    `cachedNewsCore` and the tournament door per request (the `org` object has no stable key: a keyed helper is a small follow-up), cutting photo reads to
+    the rows drawn, the `/events` double resolve, `newsHasSomething`'s shared predicate, the Open now covers object.
+  - **/review** (high-risk; four lenses; no Critical or High): applied (1) Put it back writes the record first; (2) a club post reopened as a draft read
+    "no longer on the site" instead of not found (`readClubNewsPost` now needs `state = taken_down`); (3) the short addresses forward to the first tournament
+    marked running that has NOT ended (an old one left running used to hide a live one); (4) drafts show no "Names a player" line. Recorded, not changed:
+    the migration must precede the code (a database without 588 fails every club post write and window read: the prod step says so); a cancelled
+    multi-day event reads "Cancelled" until its last day; the cached public core holds user ids and draft headlines it never renders; a hidden win's photo
+    route (4B close item 4); an automatic win that comes back by itself is not asked about a name that joined the roster since; core data stays cached 60 s
+    after an event write.
+  - **/legal** (`CLUB_WEBSITE_STAGE4_SESSION4C_CLOSE_REVIEW.md`): no MUST-FIX, no new version, no notice; mig 588's record is covered by Privacy :44;
+    **one owner call: a post page's `<title>`/og:title carries the club's headline** (lawful, no promise broken; recommended a fixed title for a post with a
+    confirmed-name record, or for all posts). **/marketing:** the reopen toast now reads "Reopened as a draft. It isn’t on the site until you post it."; the
+    others kept; N21's line sits in the "Posts the site writes" window; **the free Tournament card's "Public news posts" wants "Event announcements"
+    (`components/PricingSection.tsx:67`, `lib/plan-billing-profile.ts:161`, `PRICING_PAGE_COPY.md:778`): a packaging word, routed to `/strategy`, not edited.**
+    **/docs:** a new club article "News on your club's site" (`club-site-news`, 8 sub-topics, 4 FAQs, a step in the first-day path, a "?" drawer topic
+    for the News tab), "In a News post" in the club Photos article and the coach's Photos help, the shortcut article rewritten. **/design** (read at true size,
+    1280 and 390, seeded dev posts): matches the drawing (535 + 397 split, orders, door, down and draft states); fixed the parent's email link press (44 px) and
+    three off-step type sizes; kept the 720 measure, 24 px headline, "Sat, Nov 28", the two-or-more photo caption, the struck "Cancelled · …" row; owner
+    call: the News card's parent's line repeats the team photo's on a team page.
+  - **Tests:** typecheck clean; `npm test` 21,064 of 21,067, the three failures other sessions' uncommitted files (the game window's door row, the
+    schedule-parts guard, a seed script's key-prefix guard); the News guards 113/113 after the fixes.
+  - **Owner calls, all with a recommendation, none a gate:** the preview title; the News card's repeat of the parent's line; the Tournament card's words
+    (`/strategy`); "until its day" for a cancelled multi-day event; whether a returning win is asked about a new roster name.
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.

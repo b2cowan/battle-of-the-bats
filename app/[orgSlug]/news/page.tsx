@@ -5,12 +5,12 @@ import { clubNewsAddress, isPublicClubSiteOpen } from '@/lib/public-club-access'
 import { requirePublicClubPage } from '@/lib/public-club-page';
 import { forwardClubShortcut } from '@/lib/club-shortcut';
 import { orgLinks } from '@/lib/org-links';
-import { clubPageMetadata, getClubBySlug } from '@/lib/club-page-meta';
+import { clubPageMetadata, getClubBySlug, getClubSiteContent } from '@/lib/club-page-meta';
 import { readClubNews } from '@/lib/club-news-server';
 import { readNewsTournamentDoor } from '@/lib/club-news-door';
 import { comingUpShows, newsPageCut, NEWS_PAGE_SIZE } from '@/lib/club-news-rules';
 import { NEWS_PUBLIC_WORDS as W, NEWS_TAKE_DOWN_SUBJECT } from '@/lib/club-news-words';
-import { clubPublicContact } from '@/lib/club-email-context';
+import { usableContactEmail } from '@/lib/email-club-identity';
 import { tournamentToday } from '@/lib/timezone';
 import PublicPage from '@/components/public/PublicPage';
 import PublicSectionHead from '@/components/public/PublicSectionHead';
@@ -64,7 +64,8 @@ export default async function ClubNewsPage({
   const [news, door, email] = await Promise.all([
     readClubNews(org, today, href),
     readNewsTournamentDoor(org, today),
-    clubPublicContact(org.id),
+    // The parent's line's address: the request-cached public-site row the club frame already read (no second read).
+    getClubSiteContent(org.id).then(c => usableContactEmail(c?.contactEmail)),
   ]);
   const { rows, more } = newsPageCut(news.posts, shown);
   const comingUp = news.comingUp.filter(e => comingUpShows(e, today)).map(e => ({

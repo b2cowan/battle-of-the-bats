@@ -136,6 +136,9 @@ export interface DeskPost {
   /** The game a win is from (its photos are offered first). */
   eventId: string | null;
   since: { on: string; by: string | null } | null;
+  /** Who pressed "Post it anyway" on the latest save that named a rostered player, and the day. Never the player's name; only
+   *  the club's window reads it (session 4C close). Null when no save has named one. */
+  namesConfirmed: { on: string; by: string | null } | null;
   /** A post that came down: why (null when the club took it down or skipped it). */
   why: string | null;
   canPutBack: boolean;
@@ -151,10 +154,16 @@ export async function readDeskPost(org: Organization, today: string, postId: str
   const row = core.rows.find(r => r.id === postId);
   const title = row ? core.titles[row.id] : undefined;
   if (!row || !title) return null;
+  // The confirm record is read here only (never in the cached core the public pages share): it is the club's, never public.
+  const { data: confirmRow, error: confirmError } = await supabaseAdmin.from('news_posts')
+    .select('names_player_confirmed_by, names_player_confirmed_at').eq('org_id', org.id).eq('id', row.id).maybeSingle();
+  if (confirmError) throw confirmError;
+  const confirmedAt: string | null = confirmRow?.names_player_confirmed_at ?? null;
+  const confirmedBy: string | null = confirmRow?.names_player_confirmed_by ?? null;
   const [placed, showing, people] = await Promise.all([
     postPhotos(org.id, [row.id]),
     postPhotosShowing(org.id, [row.id]),
-    names(org.id, [row.posted_by, row.created_by, row.edited_by, row.taken_down_by]),
+    names(org.id, [row.posted_by, row.created_by, row.edited_by, row.taken_down_by, confirmedBy]),
   ]);
   const list = placed.get(row.id) ?? [];
   const shown = new Set((showing.get(row.id) ?? []).map(p => p.photoId));
@@ -170,7 +179,10 @@ export async function readDeskPost(org: Organization, today: string, postId: str
     id: row.id, kind: row.kind, state: row.state, headline: title.headline, line: title.line,
     details: row.details, ownLine: row.own_line, link: row.link_url, ownPost: !!row.link_own_post_at,
     photos: list.map(p => ({ id: p.photoId, state: states.get(p.photoId)?.state ?? 'refused', waiting: states.get(p.photoId)?.waiting ?? 0, showing: shown.has(p.photoId) })),
-    eventId: row.source_event_id, since, why: row.state === 'taken_down' && auto ? autoWhy(row, core) : null,
+    eventId: row.source_event_id, since,
+    // A draft shows no such line: its words may have been edited since, and the next Post re-checks them and rewrites the record.
+    namesConfirmed: confirmedAt && row.state !== 'draft' ? { on: ddmm(confirmedAt, today), by: name(confirmedBy) } : null,
+    why: row.state === 'taken_down' && auto ? autoWhy(row, core) : null,
     // A skipped win goes back to Ready while under 14 days old; a win taken down by the club goes back only while it is a win.
     canPutBack: row.state === 'taken_down' && (row.taken_down_reason === 'skipped'
       ? !!game && inReadyWindow(orgDayKey(game.starts_at), today)
@@ -222,15 +234,22 @@ const nameShown = (hit: NewsRosterName, seesLeague: boolean): { name: string | n
 };
 
 /** The name rule at one save: asked once, never refused (owner ruling 2026-12-02). `allowName` is the club's "Post it
- *  anyway"; `photos` lets the question say how many photos the name sits beside. Null when nothing stands in the way. */
+ *  anyway"; `photos` lets the question say how many photos the name sits beside. `confirm` is true only when the words really
+ *  name a rostered player AND the club said "Post it anyway": the roster is read even then, so a confirm is never recorded
+ *  against a name that is not there (session 4C close, /legal's SHOULD: who confirmed, and when). */
 async function nameGate(
   orgId: string, fields: Partial<Record<NamedField, string | null>>, photoCount: number, allowName: unknown, seesLeague: boolean,
-): Promise<Extract<DeskRefusal, { code: 'name_ask' }> | null> {
-  if (allowName === true) return null;
+): Promise<Extract<DeskRefusal, { code: 'name_ask' }> | { ok: true; confirm: boolean }> {
   const hit = await nameCheck(orgId, fields, seesLeague);
-  if (!hit) return null;
+  if (!hit) return { ok: true, confirm: false };
+  if (allowName === true) return { ok: true, confirm: true };
   return { ok: false, code: 'name_ask', hit, photos: photoCount };
 }
+
+/** The post's record of that confirm: who and when on a real confirm, both cleared by a checked save that no longer names a
+ *  player (the line says "Names a player", so it must not outlive the name). Never holds the player's name. */
+const confirmRecord = (confirm: boolean, userId: string, now: string): { names_player_confirmed_by: string | null; names_player_confirmed_at: string | null } =>
+  (confirm ? { names_player_confirmed_by: userId, names_player_confirmed_at: now } : { names_player_confirmed_by: null, names_player_confirmed_at: null });
 
 // ── Writes ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -304,15 +323,18 @@ export async function saveClubPost(org: Organization, userId: string, input: {
 
   // The name check, every save that puts words up, every typed field (headline and details); photos counted for the wording.
   const goingUp = input.action !== 'draft';
+  const now = new Date().toISOString();
+  let confirmed = {};
   if (goingUp) {
-    const refusal = await nameGate(org.id, { headline, details }, photoIds.length, input.allowName, seesLeague);
-    if (refusal) return refusal;
+    const gate = await nameGate(org.id, { headline, details }, photoIds.length, input.allowName, seesLeague);
+    if (!gate.ok) return gate;
+    confirmed = confirmRecord(gate.confirm, userId, now);
   }
 
-  const now = new Date().toISOString();
   const words = {
     headline, details, link_url: link?.ok ? link.url : null,
     ...ownPostRecord(link?.ok ? link.url : null, input.ownPost === true, existing, now),
+    ...confirmed, // a draft save is never checked, so it leaves the record as it was
   };
   let postId: string;
   if (!existing) {
@@ -350,12 +372,12 @@ export async function postWin(org: Organization, today: string, userId: string, 
   if (ownLine === 'too_long') return { ok: false, code: 'too_long' };
   const photoIds = photoList(input.photoIds);
   if (!(await readReadyWin(org, today, input.eventId))) return { ok: false, code: 'not_a_win' };
-  const refusal = await nameGate(org.id, { own_line: ownLine }, photoIds.length, input.allowName, seesLeague);
-  if (refusal) return refusal;
   const now = new Date().toISOString();
+  const gate = await nameGate(org.id, { own_line: ownLine }, photoIds.length, input.allowName, seesLeague);
+  if (!gate.ok) return gate;
   const { data, error } = await supabaseAdmin.from('news_posts').insert({
     org_id: org.id, kind: 'win', state: 'on_site', source_event_id: input.eventId, own_line: ownLine,
-    created_by: userId, posted_by: userId, posted_at: now,
+    created_by: userId, posted_by: userId, posted_at: now, ...confirmRecord(gate.confirm, userId, now),
   }).select('id').single();
   if (error) {
     // The database refuses a game that stopped being a win between the read and the insert, or a second post for one game.
@@ -376,9 +398,10 @@ export async function saveWin(org: Organization, userId: string, input: {
   const ownLine = clean(input.ownLine, NEWS_OWN_LINE_MAX);
   if (ownLine === 'too_long') return { ok: false, code: 'too_long' };
   const photoIds = photoList(input.photoIds);
-  const refusal = await nameGate(org.id, { own_line: ownLine }, photoIds.length, input.allowName, seesLeague);
-  if (refusal) return refusal;
-  const { data, error } = await supabaseAdmin.from('news_posts').update({ own_line: ownLine, edited_by: userId, edited_at: new Date().toISOString() })
+  const now = new Date().toISOString();
+  const gate = await nameGate(org.id, { own_line: ownLine }, photoIds.length, input.allowName, seesLeague);
+  if (!gate.ok) return gate;
+  const { data, error } = await supabaseAdmin.from('news_posts').update({ own_line: ownLine, edited_by: userId, edited_at: now, ...confirmRecord(gate.confirm, userId, now) })
     .eq('org_id', org.id).eq('id', input.postId).eq('kind', 'win').eq('state', 'on_site').select('id');
   if (error) throw error;
   if (!data?.length) return { ok: false, code: 'gone' };
@@ -419,6 +442,7 @@ export async function putDeskPostBack(
   org: Organization, today: string, userId: string, postId: unknown, allowName: unknown, seesLeague: boolean,
 ): Promise<{ ok: true; to: 'site' | 'ready' } | DeskRefusal> {
   if (!isUuid(postId)) return { ok: false, code: 'gone' };
+  let confirm: boolean | null = null; // null: no name check ran (a skipped win goes to Ready), so the record is left alone
   const { data: row, error } = await supabaseAdmin.from('news_posts')
     .select('kind, state, taken_down_reason, source_event_id, headline, details, own_line').eq('org_id', org.id).eq('id', postId).maybeSingle();
   if (error) throw error;
@@ -431,9 +455,18 @@ export async function putDeskPostBack(
     if (gameError) throw gameError;
     if (!game || !inReadyWindow(orgDayKey(game.starts_at as string), today)) return { ok: false, code: 'gone' };
   } else if (row.state === 'taken_down' && (row.kind === 'club' || row.kind === 'win')) {
-    const refusal = await nameGate(org.id, { headline: row.headline, details: row.details, own_line: row.own_line },
+    const gate = await nameGate(org.id, { headline: row.headline, details: row.details, own_line: row.own_line },
       await postPhotosToReturn(org.id, postId), allowName, seesLeague);
-    if (refusal) return refusal;
+    if (!gate.ok) return gate;
+    confirm = gate.confirm;
+  }
+  // The record is written BEFORE the post goes up, while it is still down: a failed write then leaves a post that is not up (the
+  // club presses Put it back again), never one that is up with no record, and nothing public is stale (/review 2026-12-02).
+  // If Put it back is then refused (no longer a win), the record stays: it is a true note that the club confirmed these words.
+  if (confirm !== null) {
+    const { error: recordError } = await supabaseAdmin.from('news_posts').update(confirmRecord(confirm, userId, new Date().toISOString()))
+      .eq('org_id', org.id).eq('id', postId).eq('state', 'taken_down');
+    if (recordError) throw recordError;
   }
   const r = await putPostBack(org.id, postId, userId);
   if (r === 'not_a_win') return { ok: false, code: 'not_a_win' };

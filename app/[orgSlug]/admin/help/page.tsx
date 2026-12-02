@@ -160,6 +160,8 @@ export default function AdminHelpHubPage() {
         // Board Ready Stage 5: the club's Events place, where the plan carries it (held on production until Part 3).
         ...(canEvents ? [{ label: 'Keep the club’s events', href: `${helpBase}/org#club-events` }] : []),
         ...(canPublicSite ? [{ label: 'Run your public site', href: `${helpBase}/org#public-site-editor` }] : []),
+        // Club Website Stage 4: News rides the public site's plans (League Plus and Club); written for when the site can show photos.
+        ...(canPublicSite ? [{ label: 'Post news on your club’s site', href: `${helpBase}/org#club-site-news` }] : []),
         { label: 'Plan & billing, your billing address and taxes', href: `${helpBase}/org#club-plan-and-billing` },
         // Club Tier Stage 6b: the club calendar and the Venue library, where the plan carries the library.
         ...(hasOrgVenueLibrary(currentOrg?.planId) ? [

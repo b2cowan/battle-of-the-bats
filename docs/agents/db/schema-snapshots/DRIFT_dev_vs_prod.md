@@ -2,19 +2,21 @@
 
 **Generated:** 2026-12-02 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 167 divergence(s)** across dev/prod.
+**⚠️ 242 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 3 | 0 | — |
-| Columns | 75 | 0 | 1 |
-| Indexes | 21 | 0 | 0 |
-| Constraints | 24 | 0 | — |
-| RLS / CHECK | 36 | 0 | 0 (RLS state) |
+| Tables | 5 | 0 | — |
+| Columns | 108 | 0 | 1 |
+| Indexes | 33 | 0 | 0 |
+| Constraints | 37 | 0 | — |
+| RLS / CHECK | 51 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (3)
+### Only in DEV (5)
 - `club_event_credit_notes`
+- `club_event_receipts`
+- `club_event_withdraw_requests`
 - `news_posts`
 - `news_settings`
 
@@ -22,7 +24,7 @@
 _none_
 
 ## Columns
-### Only in DEV (75)
+### Only in DEV (108)
 - `club_event_credit_notes.amount_cents`
 - `club_event_credit_notes.cancelled_at`
 - `club_event_credit_notes.created_at`
@@ -48,11 +50,21 @@ _none_
 - `club_event_credit_notes.tax_number`
 - `club_event_credit_notes.tax_rate_bp`
 - `club_event_payments.received_again_at`
+- `club_event_receipts.body`
+- `club_event_receipts.created_at`
+- `club_event_receipts.id`
+- `club_event_receipts.issued_on`
+- `club_event_receipts.org_id`
+- `club_event_receipts.payment_id`
+- `club_event_receipts.refund_id`
+- `club_event_receipts.total_cents`
+- `club_event_receipts.version`
 - `club_event_refunds.by_hand_at`
 - `club_event_refunds.by_hand_method`
 - `club_event_refunds.emailed_at`
 - `club_event_refunds.fee_back_cents`
 - `club_event_refunds.fee_entry_id`
+- `club_event_refunds.fee_tax_cents`
 - `club_event_refunds.marked_at`
 - `club_event_refunds.marked_by`
 - `club_event_refunds.marked_by_name`
@@ -62,10 +74,31 @@ _none_
 - `club_event_refunds.started_by_name`
 - `club_event_refunds.tax_back_cents`
 - `club_event_refunds.tax_entry_id`
+- `club_event_refunds.tickets_cents`
 - `club_event_refunds.tickets_entry_id`
+- `club_event_refunds.tickets_tax_cents`
 - `club_event_refunds.voided_at`
 - `club_event_refunds.whole`
+- `club_event_signup_people.withdraw_request_id`
+- `club_event_signup_people.withdrawn_at`
 - `club_event_signups.taken_off_by_name`
+- `club_event_withdraw_requests.adult_count`
+- `club_event_withdraw_requests.answered_at`
+- `club_event_withdraw_requests.answered_by`
+- `club_event_withdraw_requests.answered_by_name`
+- `club_event_withdraw_requests.asked_at`
+- `club_event_withdraw_requests.child_count`
+- `club_event_withdraw_requests.closed_by`
+- `club_event_withdraw_requests.created_at`
+- `club_event_withdraw_requests.everyone`
+- `club_event_withdraw_requests.fee_ticked`
+- `club_event_withdraw_requests.id`
+- `club_event_withdraw_requests.kind`
+- `club_event_withdraw_requests.org_id`
+- `club_event_withdraw_requests.payment_id`
+- `club_event_withdraw_requests.refund_id`
+- `club_event_withdraw_requests.signup_id`
+- `club_event_withdraw_requests.state`
 - `news_posts.created_at`
 - `news_posts.created_by`
 - `news_posts.details`
@@ -78,6 +111,8 @@ _none_
 - `news_posts.link_own_post_at`
 - `news_posts.link_own_post_version`
 - `news_posts.link_url`
+- `news_posts.names_player_confirmed_at`
+- `news_posts.names_player_confirmed_by`
 - `news_posts.org_id`
 - `news_posts.own_line`
 - `news_posts.posted_at`
@@ -106,17 +141,29 @@ _none_
 - `club_event_refunds.online_payment_id` — dev: `uuid|uuid|YES|` | prod: `uuid|uuid|NO|`
 
 ## Indexes
-### Only in DEV (21)
+### Only in DEV (33)
 - `club_event_credit_notes_live_uniq`
 - `club_event_credit_notes_org_id_number_key`
 - `club_event_credit_notes_org_idx`
 - `club_event_credit_notes_payment_id_seq_key`
 - `club_event_credit_notes_pkey`
 - `club_event_payments_org_ref_uniq`
+- `club_event_receipts_org_idx`
+- `club_event_receipts_payment_id_version_key`
+- `club_event_receipts_pkey`
+- `club_event_receipts_refund_idx`
 - `club_event_refunds_club_uniq`
 - `club_event_refunds_open_idx`
+- `club_event_refunds_withdraw_uniq`
+- `club_event_signup_people_withdraw_idx`
+- `club_event_withdraw_requests_open_uniq`
+- `club_event_withdraw_requests_org_idx`
+- `club_event_withdraw_requests_pkey`
+- `club_event_withdraw_requests_refund_idx`
+- `club_event_withdraw_requests_signup_idx`
 - `news_posts_created_by_idx`
 - `news_posts_edited_by_idx`
+- `news_posts_names_player_confirmed_by_idx`
 - `news_posts_one_per_division`
 - `news_posts_one_per_game`
 - `news_posts_one_per_tryout`
@@ -136,20 +183,33 @@ _none_
 _none_
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (24)
+### Only in DEV (37)
 - `club_event_credit_notes.club_event_credit_notes_org_id_fkey`
 - `club_event_credit_notes.club_event_credit_notes_org_id_number_key`
 - `club_event_credit_notes.club_event_credit_notes_payment_id_fkey`
 - `club_event_credit_notes.club_event_credit_notes_payment_id_seq_key`
 - `club_event_credit_notes.club_event_credit_notes_pkey`
 - `club_event_credit_notes.club_event_credit_notes_refund_id_fkey`
+- `club_event_receipts.club_event_receipts_org_id_fkey`
+- `club_event_receipts.club_event_receipts_payment_id_fkey`
+- `club_event_receipts.club_event_receipts_payment_id_version_key`
+- `club_event_receipts.club_event_receipts_pkey`
+- `club_event_receipts.club_event_receipts_refund_id_fkey`
 - `club_event_refunds.club_event_refunds_fee_entry_id_fkey`
 - `club_event_refunds.club_event_refunds_marked_by_fkey`
 - `club_event_refunds.club_event_refunds_started_by_fkey`
 - `club_event_refunds.club_event_refunds_tax_entry_id_fkey`
 - `club_event_refunds.club_event_refunds_tickets_entry_id_fkey`
+- `club_event_signup_people.club_event_signup_people_withdraw_request_id_fkey`
+- `club_event_withdraw_requests.club_event_withdraw_requests_answered_by_fkey`
+- `club_event_withdraw_requests.club_event_withdraw_requests_org_id_fkey`
+- `club_event_withdraw_requests.club_event_withdraw_requests_payment_id_fkey`
+- `club_event_withdraw_requests.club_event_withdraw_requests_pkey`
+- `club_event_withdraw_requests.club_event_withdraw_requests_refund_id_fkey`
+- `club_event_withdraw_requests.club_event_withdraw_requests_signup_id_fkey`
 - `news_posts.news_posts_created_by_fkey`
 - `news_posts.news_posts_edited_by_fkey`
+- `news_posts.news_posts_names_player_confirmed_by_fkey`
 - `news_posts.news_posts_org_id_fkey`
 - `news_posts.news_posts_pkey`
 - `news_posts.news_posts_posted_by_fkey`
@@ -169,7 +229,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (36)
+### CHECK only in DEV (51)
 - `club_event_credit_notes.club_event_credit_notes_amount_cents_check`
 - `club_event_credit_notes.club_event_credit_notes_check`
 - `club_event_credit_notes.club_event_credit_notes_check1`
@@ -180,14 +240,29 @@ _none_
 - `club_event_credit_notes.club_event_credit_notes_tax_name_check`
 - `club_event_credit_notes.club_event_credit_notes_tax_number_check`
 - `club_event_credit_notes.club_event_credit_notes_tax_rate_bp_check`
+- `club_event_receipts.club_event_receipts_body_check`
+- `club_event_receipts.club_event_receipts_total_cents_check`
+- `club_event_receipts.club_event_receipts_version_check`
 - `club_event_refunds.club_event_refunds_by_hand_method_check`
 - `club_event_refunds.club_event_refunds_fee_back_cents_check`
+- `club_event_refunds.club_event_refunds_fee_tax_cents_check`
 - `club_event_refunds.club_event_refunds_marked_by_name_check`
 - `club_event_refunds.club_event_refunds_rail_check`
 - `club_event_refunds.club_event_refunds_shape`
 - `club_event_refunds.club_event_refunds_started_by_name_check`
 - `club_event_refunds.club_event_refunds_tax_back_cents_check`
+- `club_event_refunds.club_event_refunds_tickets_cents_check`
+- `club_event_refunds.club_event_refunds_tickets_tax_cents_check`
+- `club_event_signup_people.club_event_signup_people_withdrawn`
 - `club_event_signups.club_event_signups_taken_off_by_name_check`
+- `club_event_withdraw_requests.club_event_withdraw_requests_adult_count_check`
+- `club_event_withdraw_requests.club_event_withdraw_requests_answered_by_name_check`
+- `club_event_withdraw_requests.club_event_withdraw_requests_child_count_check`
+- `club_event_withdraw_requests.club_event_withdraw_requests_closed_by_check`
+- `club_event_withdraw_requests.club_event_withdraw_requests_kind_check`
+- `club_event_withdraw_requests.club_event_withdraw_requests_shape`
+- `club_event_withdraw_requests.club_event_withdraw_requests_state_check`
+- `news_posts.news_posts_confirmed_has_when`
 - `news_posts.news_posts_details_check`
 - `news_posts.news_posts_down_has_why_and_when`
 - `news_posts.news_posts_draft_is_a_club_post`

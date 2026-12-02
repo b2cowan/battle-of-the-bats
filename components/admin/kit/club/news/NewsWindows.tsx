@@ -23,7 +23,7 @@ import { NEWS_HEADLINE_MAX, NEWS_PHOTOS_MAX, cleanNewsLink } from '@/lib/club-ne
 import {
   LINK_REFUSED, NAME_ASK_ANON, NAME_ASK_BACK, NAME_ASK_POST, NAME_ASK_TITLE, nameAskAnonPhotos,
   NEWS_CLUB_WORDS as W, NEWS_NAME_HINT, NEWS_WIN_LINE_HINT, OWN_POST_SMALL, addPhotosButton, autoHint, autoTakeDownHint, downSince,
-  draftSince, headlineCount, nameAskBody, ownPostTick, photosWaitLine, pickChosen, pickShowMore, pickWaitingFromGame, pickWaits, postedBody,
+  draftSince, headlineCount, nameAskBody, namesPlayerConfirmed, ownPostTick, photosWaitLine, pickChosen, pickShowMore, pickWaitingFromGame, pickWaits, postedBody,
   upSince,
 } from '@/lib/club-news-words';
 import type { DeskPhoto, DeskPost, NameHit } from '@/lib/club-news-desk';
@@ -51,6 +51,12 @@ const askText = (r: Refusal | null | undefined): string => {
   const photos = r?.photos ?? 0;
   return r?.hit?.name && r.hit.team ? nameAskBody(r.hit.name, r.hit.team, photos) : photos > 0 ? nameAskAnonPhotos(photos) : NAME_ASK_ANON;
 };
+
+/** The quiet line under "On the site since…": who confirmed that the post names a player, and the day. Nothing when none did. */
+function NamesConfirmedLine({ post }: { post: Pick<DeskPost, 'namesConfirmed'> | null | undefined }) {
+  const c = post?.namesConfirmed;
+  return c ? <p className={ck.hint}>{namesPlayerConfirmed(day(c.on), c.by)}</p> : null;
+}
 
 function Thumb({ orgSlug, id }: { orgSlug: string; id: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- a club photo never goes through the image optimizer
@@ -406,6 +412,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
         ) : (postId && !post) ? null : (
           <div className={css.form}>
             {hint && <p className={ck.hint}>{hint}</p>}
+            <NamesConfirmedLine post={post} />
             {auto && post ? (
               <>
                 <span className={ck.label}>{W.whatFamiliesSee}</span>
@@ -613,6 +620,7 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
         ) : win && (
           <div className={css.form}>
             {post && <p className={ck.hint}>{isDown ? (post.why ?? downSince(day(since?.on), since?.by ?? null)) : upSince(day(since?.on), since?.by ?? null)}</p>}
+            <NamesConfirmedLine post={post} />
             <span className={ck.label}>{W.winHeadlineLabel}</span>
             <div className={css.locked}>{win.headline}</div>
             <p className={ck.hint}>{W.winLocked}</p>

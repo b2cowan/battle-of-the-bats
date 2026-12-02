@@ -1,0 +1,614 @@
+<title>News Desk Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Club Website · Stage 4 · Session 4B · walk §612</span>
+    <h1>The club’s News desk</h1>
+    <p class="lead">Public site now has a News tab: wins from your rep teams wait there to be posted, the club can write its own posts, and a player’s name can’t go with a photo. This walk is the club’s side only. Nothing is public yet: the News page and the home page’s News part come next, and everything ships together.</p>
+    <p class="lead">Five short walks, 49 steps, <b>in order</b>. Written Dec 2, 2026. It runs on this computer on one made-up club (Marten Lake Softball Club). Nothing is emailed or sent to anyone. Two decisions for you sit at the bottom and are not steps.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code>, <b>this computer</b>, not the staging site. Every password is <code>UATPassword2026!</code>.</dd>
+      <dt>Owner</dt><dd><code>marten-owner@photo-walk.example.test</code> (Alex Moreau), owner of Marten Lake Softball Club. Walks A, B, D and E, in your <b>normal window</b>.</dd>
+      <dt>Holder</dt><dd><code>marten-registrar@photo-walk.example.test</code> (Casey Lund), a League registrar who also holds <b>News and Photos</b>. Walk C and part of A, in a <b>private window</b>.</dd>
+      <dt>Admin</dt><dd><code>marten-admin@photo-walk.example.test</code> (Jordan Pike), an admin with <b>News and Photos turned off</b>. Walk A, last step.</dd>
+      <dt>Coach</dt><dd><code>marten-coach@photo-walk.example.test</code> (Robin Hale), U13 head coach. Walk E, in a private window.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>Run the setup first.</b> It resets the Marten Lake club to this walk’s start (and replaces whatever the photo walks left there); it ends with <b>READY</b>. Run it again to start over.
+        <pre>node .probe/news-4b-walk/setup.cjs --news</pre></li>
+      <li><b>The app is running on this computer.</b> If a page shows an old layout, restart it.</li>
+      <li><b>What the setup does by hand</b>, so you aren’t asked to: two recent U13 wins (Lakeside 6–2, two days ago; Cedar Bluff 5–3, four days ago); a kept U13 photo sent from the Lakeside win with Nora Bell and Pia Long (both written Yes) in it; a kept U13 photo with Sid Ward in it, who has no answer, so it is held; Robin Hale as U13 head coach.</li>
+      <li>“Today” in a step is the day you walk it. This club has no posts at the start.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+
+  <section class="card" aria-labelledby="calls2-h">
+    <h2 id="calls2-h">Two decisions for you (not steps)</h2>
+    <ul class="plain">
+      <li><b>May a taken-down post be edited?</b> Today a post that came down because it names a player can only be put back (refused), deleted (club posts only), or left. I recommend a down club post reopens as a draft, so the name can be taken out. Needs your yes before it is built.</li>
+      <li><b>Does the clarifying sentence ride a policy version before News goes public?</b> Data Terms and Privacy say a player’s name is never shown on a public page; a club’s own post that you let through with “Post it anyway” can contradict that wording. I recommend a minor version (no notice period, no fresh acceptance) made before the News page goes live.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Anything else (not a walk step)</h2>
+    <label for="notes-calls"><h3>Notes</h3></label>
+    <textarea id="notes-calls" placeholder="Anything else you saw"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "club-website-stage4-news-club-side-walk-v1";
+  var PAGE = "Club Website Stage 4 · The club’s News desk, Session 4B (§612)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "The News page, and who can open it",
+  "job": "Owner, admin, holder · computer width · run first",
+  "forText": "The new News tab on Public site: what it shows on day one, and that only the right people can open it.",
+  "passes": "The owner and the News and Photos holder see the same page with two wins waiting. An admin whose News and Photos is off cannot open it. The holder can read the automatic-post switches but not change them.",
+  "notIn": "Phone width. The public News page and the home page (the next session builds them). Anyone but an owner or admin changing the switches (a guard test holds it).",
+  "who": "Alex Moreau, marten-owner@photo-walk.example.test, password UATPassword2026!",
+  "where": "Start at http://localhost:3000/marten-lake-walk/admin/public-site/news",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner · normal window",
+    "d": "Open <code>http://localhost:3000/marten-lake-walk/admin/public-site/news</code>.",
+    "s": "The bar at the top reads <b>Public site</b>, with tabs <b>Site editor</b>, <b>News</b> (lit, with a <b>2</b>) and <b>Photos</b> (with its own amber count). A lime <b>Write a post</b> button. Under <b>Ready to post</b>, two rows: <b>U13 Martens beat Lakeside 6–2</b> (with <b>1 photo sent from this game</b>) and <b>U13 Martens beat Cedar Bluff 5–3</b>. Under <b>On the site</b>, <b>No posts on your site yet. Write one, or post a win when one is waiting in Ready to post.</b> No <b>Drafts and taken down</b> section. <b>Stop if the two wins are missing</b> (run the setup again)."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press the row <b>Posts the site writes</b> (captioned <b>2 of 3 kinds post by themselves</b>).",
+    "s": "A window <b>Posts the site writes</b>. A row <b>A rep team’s win</b> with an unticked box <b>Post every win by itself</b>, then switches <b>Tryouts open</b> and <b>Spots left</b>, both on. At the foot <b>Cancel</b> and <b>Save</b>. Change nothing; press <b>Cancel</b>."
+   },
+   {
+    "who": "Admin · private window",
+    "d": "In a private window sign in at <code>http://localhost:3000/auth/login</code> as <code>marten-admin@photo-walk.example.test</code> (Jordan Pike, News and Photos off).",
+    "s": "You are signed in."
+   },
+   {
+    "who": "Admin · private window",
+    "d": "Open <code>http://localhost:3000/marten-lake-walk/admin/public-site/news</code>.",
+    "s": "You land on the Public site editor instead, and there is no tab row at all (no <b>News</b>, no <b>Photos</b>)."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "In the same private window sign out, then sign in as <code>marten-registrar@photo-walk.example.test</code> (Casey Lund, a League registrar who holds News and Photos).",
+    "s": "You are signed in as Casey Lund."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Open <code>http://localhost:3000/marten-lake-walk/admin/public-site/news</code>.",
+    "s": "The same page the owner saw: <b>News</b> lit with a <b>2</b>, <b>Write a post</b>, and the two wins under <b>Ready to post</b>."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Press the row <b>Posts the site writes</b>.",
+    "s": "The same window, read only: <b>An owner or admin turns these on or off. You can take down one post from its own window.</b> The foot has <b>Close</b> and no <b>Save</b>. Press <b>Close</b>."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "Write a post, take it down, delete it",
+  "job": "Owner · computer width",
+  "forText": "The club’s own post from start to finish: the link check, Post, the Posted window, taking a post down, and deleting it.",
+  "passes": "A page link is refused with a reason; a post link loses its tracking part. Take it down needs no question; Delete asks once.",
+  "notIn": "Photos in a post and the name check (walk C). Put it back on a club post (the same door as a skipped win’s, walk D; tests). View it, which opens a public page the next session builds. A scheduled post (not built: a post is now or a draft).",
+  "who": "Alex Moreau, marten-owner@photo-walk.example.test, password UATPassword2026!",
+  "where": "The normal window, at http://localhost:3000/marten-lake-walk/admin/public-site/news",
+  "steps": [
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Write a post</b>.",
+    "s": "A window <b>Write a post</b> with <b>Headline</b>, <b>Details</b>, <b>Photos</b> (with <b>Add from Photos</b>) and a link box. At the foot <b>Save as a draft</b> and <b>Post</b>, both greyed out."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Type <code>Opening day is Saturday</code> in <b>Headline</b>.",
+    "s": "The counter reads <b>23 of 80</b>. <b>Save as a draft</b> and <b>Post</b> can now be pressed. Under the boxes: <b>Don’t name a player, and don’t point at one</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Paste <code>https://www.instagram.com/marten_lake</code> into the link box.",
+    "s": "A red line: <b>That doesn’t look like a link to one Instagram or Facebook post.</b> with how to copy a post’s link. <b>Post</b> is greyed out again. A box has appeared, <b>This is Marten Lake Softball Club’s own post</b>, not ticked, with this small line under it: <b>Only link to your own posts. Players in it may have said no to photos here; check before you post it.</b>"
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Replace it with <code>https://www.instagram.com/p/C9xYz_12/?igsh=abc123</code>.",
+    "s": "The red line is gone. The box stays, still not ticked. <b>Post</b> can be pressed."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Post</b>.",
+    "s": "A window <b>Posted</b>: <b>“Opening day is Saturday” is on your site now, in News and on your home page.</b> and <b>To share it on your own social media pages, copy its link.</b> At the foot <b>Copy its link</b> and <b>View it</b>. There is no close button. Don’t press <b>View it</b> (its page comes with the next session)."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Close the <b>Posted</b> window by pressing <b>Escape</b> (or clicking the dark area outside it).",
+    "s": "Under <b>On the site</b>, a row <b>Opening day is Saturday</b> with today’s date and <b>Alex Moreau</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press the row <b>Opening day is Saturday</b>.",
+    "s": "The post’s window: <b>On the site since</b> today’s date<b>. Posted by Alex Moreau. Changes show at once.</b> The link box reads <code>https://www.instagram.com/p/C9xYz_12/</code>, <b>without</b> the <code>?igsh</code> part. At the foot <b>Save changes</b>. Further down, an outline button <b>Take it down</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Take it down</b>.",
+    "s": "The window closes with no question. A dark line: <b>Taken down. You’ll find it under Drafts and taken down.</b> <b>On the site</b> reads <b>No posts on your site yet. Write one, or post a win when one is waiting in Ready to post.</b> and a section <b>Drafts and taken down</b> holds the post."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press the row under <b>Drafts and taken down</b>.",
+    "s": "<b>Taken down</b> today’s date<b> by Alex Moreau. Families can’t see it; its address says it is no longer on the site.</b> At the foot <b>Put it back</b>. Further down, a red <b>Delete it</b> with <b>Delete asks once more, then removes the post for good. Its photos stay in Photos.</b>"
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Delete it</b>.",
+    "s": "A question window <b>Delete this post?</b>: <b>It’s removed for good. Its photos stay in Photos.</b> with <b>Cancel</b> and <b>Delete it</b>. The post is not deleted yet."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Delete it</b> in the question window.",
+    "s": "A dark line <b>Deleted.</b> <b>Drafts and taken down</b> is gone and <b>On the site</b> reads <b>No posts on your site yet. Write one, or post a win when one is waiting in Ready to post.</b>"
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "Photos in a post, and the name check",
+  "job": "Holder · computer width",
+  "forText": "The rule that a player’s name can’t go with a photo: refused with photos, asked once without, and a held photo counted before you post. Run as the holder to show a person who isn’t an owner or admin can write posts.",
+  "passes": "A post with photos that names Nora Bell is refused when you press Post (a draft still saves). A post with no photos asks once and posts only after you stand by it.",
+  "notIn": "A first name alone or a nickname (the hint says we can’t catch them; tests). A house league name (a test). An edit of a post that is up being checked the same way (a test).",
+  "who": "Casey Lund, marten-registrar@photo-walk.example.test, password UATPassword2026!",
+  "where": "The private window from walk A, at http://localhost:3000/marten-lake-walk/admin/public-site/news",
+  "steps": [
+   {
+    "who": "Holder · private window",
+    "d": "Press <b>Write a post</b>.",
+    "s": "An empty <b>Write a post</b> window."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Press <b>Add from Photos</b>.",
+    "s": "A second screen in the same window, <b>Add photos</b>, with the kept photos in groups. Among them pictures with <b>U13 Lakeside photo</b> and <b>U13 held photo</b> written on them."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Look at the caption under <b>U13 Lakeside photo</b> and under <b>U13 held photo</b>.",
+    "s": "<b>Can show</b> under the Lakeside photo. <b>Held: 1 hasn’t said yes</b> under the held photo."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Tick <b>U13 Lakeside photo</b> and <b>U13 held photo</b>.",
+    "s": "Both ticked. The foot button reads <b>Add 2 photos</b>."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Press <b>Add 2 photos</b>.",
+    "s": "Back in <b>Write a post</b>, a strip of two photos, the held one marked <b>Held</b>. A line <b>1 of 2 photos can’t show yet.</b> and <b>The post goes up with the photos that can show. The others join it when everyone in them has said yes.</b>"
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Type <code>Great game, Nora Bell</code> in <b>Headline</b>.",
+    "s": "<b>Post</b> and <b>Save as a draft</b> are both lit. No warning about the name yet (the amber <b>can’t show yet</b> note from the last step stays)."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Press <b>Post</b>.",
+    "s": "Nothing is posted. A callout at the top, <b>This post names a player.</b>: <b>Nora Bell is on your U13 Martens roster. A player’s name can’t go with a photo on your site, so a post with photos can’t carry one. Take Nora Bell’s name out to post it.</b> Under the headline in red, <b>A player’s name is in here.</b> <b>Post</b> is greyed out; <b>Save as a draft</b> is not."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Press <b>Save as a draft</b>.",
+    "s": "The window closes. A dark line <b>Saved as a draft.</b> A section <b>Drafts and taken down</b> holds a row <b>Great game, Nora Bell</b> with <b>Draft</b> under it, today’s date and <b>Casey Lund</b>."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Press <b>Write a post</b> again (a new post, no photos).",
+    "s": "An empty <b>Write a post</b> window."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Type <code>Great game, Nora Bell</code> in <b>Headline</b> and look at the foot.",
+    "s": "<b>Post</b> is lit. No warning."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Press <b>Post</b>.",
+    "s": "A question window <b>Post it with a player’s name?</b>: <b>This post names Nora Bell, who is on your U13 Martens roster. A name on the open web can’t be taken back.</b> with <b>Go back</b> and <b>Post it anyway</b>. Nothing is posted yet."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Press <b>Go back</b>.",
+    "s": "The question closes. <b>Write a post</b> is still open with the headline kept."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Replace the headline with <code>Great game, Saturday</code>.",
+    "s": "The counter reads <b>20 of 80</b>."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Press <b>Post</b>.",
+    "s": "No question this time: the <b>Posted</b> window opens."
+   },
+   {
+    "who": "Holder · private window",
+    "d": "Close the <b>Posted</b> window with <b>Escape</b>.",
+    "s": "Under <b>On the site</b>, a row <b>Great game, Saturday</b> by <b>Casey Lund</b>. Leave it and the draft where they are."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "Post a win, skip a win",
+  "job": "Owner · computer width",
+  "forText": "A rep team’s win turns into a post with the game’s photo; a win you don’t want can be skipped and put back.",
+  "passes": "The win’s headline is written by the site and locked; posting it moves it to On the site with its photo; a skipped win sits under Drafts and taken down and comes back to Ready to post.",
+  "notIn": "“Post every win by itself” turned on (a test holds the 14-day line and the turn-on day). A win whose score is later changed (a database rule, tested).",
+  "who": "Alex Moreau, marten-owner@photo-walk.example.test, password UATPassword2026!",
+  "where": "The normal window, at http://localhost:3000/marten-lake-walk/admin/public-site/news. Reload it first (the holder’s post and draft are there now).",
+  "steps": [
+   {
+    "who": "Owner · normal window",
+    "d": "Press the row <b>U13 Martens beat Lakeside 6–2</b> under <b>Ready to post</b>.",
+    "s": "A window <b>Post this win</b>. A locked box <b>Headline, written by the site</b> reading <b>U13 Martens beat Lakeside 6–2</b>, with <b>From the game’s result. If the score changes, this changes with it; if it stops being a win, the post comes down.</b> An optional <b>Add a line</b>. Under <b>Photos sent from this game</b>, one tile with the picture <b>U13 Lakeside photo</b>, captioned <b>Can show</b>, not ticked. At the foot <b>Skip this win</b> and <b>Post</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Tick the <b>U13 Lakeside photo</b> tile.",
+    "s": "The tile is ticked."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Type <code>Great team effort</code> in <b>Add a line</b>.",
+    "s": "Under it: <b>Don’t name a player or point at one (a number, “our goalie”).</b> <b>Post</b> stays lit."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Post</b>.",
+    "s": "The window closes. A dark line <b>Posted. It’s on your site now.</b> Under <b>On the site</b>, <b>U13 Martens beat Lakeside 6–2</b> by <b>Alex Moreau</b>, with <b>1 photo</b>, above or below <b>Great game, Saturday</b>. The <b>News</b> tab’s count drops to <b>1</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press the row <b>U13 Martens beat Cedar Bluff 5–3</b> under <b>Ready to post</b>.",
+    "s": "A window <b>Post this win</b> for Cedar Bluff. Under <b>Photos sent from this game</b> there is no tile, only the <b>Add from Photos</b> button."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Skip this win</b>.",
+    "s": "The window closes. A dark line <b>Skipped. You can put it back from Drafts and taken down until the game is 14 days old.</b> <b>Ready to post</b> reads <b>No wins waiting. A rep team’s win waits here for 14 days.</b> and the <b>News</b> tab’s count mark is gone."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Look under <b>Drafts and taken down</b>.",
+    "s": "Two rows, in either order: <b>Great game, Nora Bell</b> (<b>Draft</b>) and <b>U13 Martens beat Cedar Bluff 5–3</b> (<b>Skipped</b>)."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press the row <b>U13 Martens beat Cedar Bluff 5–3</b>.",
+    "s": "A window for the skipped win with <b>Put it back</b> at the foot."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Put it back</b>.",
+    "s": "A dark line <b>Back in Ready to post.</b> The win is under <b>Ready to post</b> again and the <b>News</b> tab shows <b>1</b>."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "The photo window and the coach’s page",
+  "job": "Owner, coach · computer width",
+  "forText": "A photo that is in a post says so everywhere it is shown, and taking it down takes it out of every post at once.",
+  "passes": "The photo window lists both posts the Lakeside photo is in (the win and the draft). The coach’s page says it is in a News post. Taking it down removes it from both.",
+  "notIn": "The staff take-off from our own console (its own walk). A photo a parent asked to have taken down.",
+  "who": "Alex Moreau, marten-owner@photo-walk.example.test, then Robin Hale, marten-coach@photo-walk.example.test, both UATPassword2026!",
+  "where": "Start at http://localhost:3000/marten-lake-walk/admin/public-site/photos, after walk D.",
+  "steps": [
+   {
+    "who": "Owner · normal window",
+    "d": "Open <code>http://localhost:3000/marten-lake-walk/admin/public-site/photos</code> and press the <b>On the site</b> pill.",
+    "s": "Under <b>U13 Martens</b>, three rows are titled <b>Team photo</b>. Pick the one captioned <b>In a News post since</b> today’s date, with the chip <b>On the site</b> (its picture says <b>U13 Lakeside photo</b>)."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press that row.",
+    "s": "The photo’s window, titled <b>U13 Martens team photo</b>. A line <b>In a News post since</b> today’s date. A section <b>In 2 News posts</b> with two rows (in either order), each with an arrow: <b>U13 Martens beat Lakeside 6–2</b> (<b>On the site</b>) and <b>Great game, Nora Bell</b> (<b>Draft</b>). At the foot <b>Take it down</b> and <b>Put it on the team page</b>, and no <b>Close</b> (the × at the top closes it). Don’t press <b>Put it on the team page</b>."
+   },
+   {
+    "who": "Coach · private window",
+    "d": "In the private window sign out, then sign in at <code>http://localhost:3000/auth/login</code> as <code>marten-coach@photo-walk.example.test</code> (Robin Hale, U13 head coach).",
+    "s": "You are signed in as Robin Hale."
+   },
+   {
+    "who": "Coach · private window",
+    "d": "Open <code>http://localhost:3000/marten-lake-walk/coaches/teams/5941a000-0000-4000-8000-000000000102/photos</code>.",
+    "s": "The U13 Martens photos page. The row <b>Lakeside game,</b> with a date reads <b>In a News post</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "In the photo’s window (normal window, which is still open) press <b>Take it down</b>.",
+    "s": "A question window <b>Take this photo down?</b>: <b>It comes out of every News post at once and stays in Photos. It clears 12 months later if it isn’t used.</b> with <b>Cancel</b> and <b>Take it down</b>."
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Press <b>Take it down</b> in the question window.",
+    "s": "A dark line <b>Taken down. It stays in Photos.</b>"
+   },
+   {
+    "who": "Owner · normal window",
+    "d": "Open <code>http://localhost:3000/marten-lake-walk/admin/public-site/news</code> and look at <b>U13 Martens beat Lakeside 6–2</b> under <b>On the site</b>.",
+    "s": "The post is still up, and its row no longer says <b>1 photo</b>."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Anything else (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Call " + id + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>

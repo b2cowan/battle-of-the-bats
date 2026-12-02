@@ -356,7 +356,9 @@ export async function readClubNewsPost(org: Organization, today: string, href: (
   if (!isUuid(postId)) return null;
   const core = await cachedNewsCore(org, today);
   const up = core.posts.find(p => p.id === postId);
-  if (!up) return core.rows.some(r => r.id === postId && r.posted_at !== null) ? { gone: true } : null;
+  // "No longer on the site" is a post that went up and is DOWN. A club post reopened as a draft keeps its first day (mig 587) but is
+  // a draft again: not found, like any draft (/review 2026-12-02).
+  if (!up) return core.rows.some(r => r.id === postId && r.state === 'taken_down' && r.posted_at !== null) ? { gone: true } : null;
   const shown = up.kind === 'club' || up.kind === 'win' ? (await postPhotosShowing(org.id, [up.id])).get(up.id) ?? [] : [];
   const teamIds = [...new Set([...up.teamIds, ...shown.map(ph => ph.teamId).filter((t): t is string => !!t)])];
   return {

@@ -288,22 +288,23 @@ export function eventTime(e: Pick<ClubEvent, 'allDay' | 'startTime' | 'endTime'>
   return formatTimeRange(e.startTime, e.endTime);
 }
 
-/** The row's lead (ask 1): "Wed, Apr 21 · 7:00–8:30 p.m." · "Jun 12–13 · 9:00 a.m.–4:00 p.m." (several days: no weekday). */
-export function eventRowWhen(e: ClubEvent): string {
-  const day = e.endsOn === e.startsOn
+/** An event's day as a row names it: "Wed, Apr 21" (one day) · "Jun 12–13" (several days: no weekday). */
+function eventShortDay(e: Pick<ClubEvent, 'startsOn' | 'endsOn'>): string {
+  return e.endsOn === e.startsOn
     ? formatShortWeekdayDate(e.startsOn)
     : (formatEventDateRange(e.startsOn, e.endsOn, false) ?? e.startsOn);
+}
+
+/** The row's lead (ask 1): "Wed, Apr 21 · 7:00–8:30 p.m." · "Jun 12–13 · 9:00 a.m.–4:00 p.m." (several days: no weekday). */
+export function eventRowWhen(e: ClubEvent): string {
   // dot-join-ok: the row's date column, a day and its time (two items, drawn and ruled, Part 1 ask 1).
-  return `${day} · ${eventTime(e)}`;
+  return `${eventShortDay(e)} · ${eventTime(e)}`;
 }
 
 /** A Coming up row's caption on the club's News (Club Website Stage 4, drawing tabs 3–4): "Sun, Dec 13, 6:00 p.m., Harbourview
  *  Hall" · "Jun 12–13, 9:00 a.m., Field 2" (several days: no weekday) · an All day event names no time. */
 export function comingUpWhen(e: Pick<ClubEvent, 'startsOn' | 'endsOn' | 'allDay' | 'startTime' | 'location'>): string {
-  const day = e.endsOn === e.startsOn
-    ? formatShortWeekdayDate(e.startsOn)
-    : (formatEventDateRange(e.startsOn, e.endsOn, false) ?? e.startsOn);
-  return [day, e.allDay || !e.startTime ? null : formatTime(e.startTime), e.location.trim() || null].filter(Boolean).join(', ');
+  return [eventShortDay(e), e.allDay || !e.startTime ? null : formatTime(e.startTime), e.location.trim() || null].filter(Boolean).join(', ');
 }
 
 const yearOf = (day: string) => day.slice(0, 4);

@@ -54,8 +54,7 @@ export function tournamentHomeStatus(
   registrationOpen: boolean,
 ): TournamentHomeStatus | null {
   const start = t.startDate ?? null;
-  const end = t.endDate ?? start;
-  if (t.status === 'completed' || t.status === 'archived' || crownStands(t) || (end && today > end)) return 'finished';
+  if (t.status === 'completed' || t.status === 'archived' || crownStands(t) || shortcutEnded(t, today)) return 'finished';
   if (start && today >= start) return 'live';
   if (start) {
     // This week's Friday to Sunday (days are YYYY-MM-DD in the club's zone; the week starts Monday).

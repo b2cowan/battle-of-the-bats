@@ -3677,7 +3677,7 @@ const coachesHelp: HelpPageContent = {
               <HelpDefs>
                 <HelpDef term="Awaiting the club">Sent. The club hasn&rsquo;t dealt with it yet.</HelpDef>
                 <HelpDef term="Kept">The club kept it. It isn&rsquo;t on the site.</HelpDef>
-                <HelpDef term="On the site">Showing on the club&rsquo;s site now.</HelpDef>
+                <HelpDef term="On the site">Showing on the club&rsquo;s site now. A photo that is also in one of the club&rsquo;s News posts says so under this.</HelpDef>
                 <HelpDef term="Held">Not on the site right now. The club is holding this photo.</HelpDef>
                 <HelpDef term="Taken off">A coach took it off the site. It&rsquo;s waiting for the club to decide.</HelpDef>
                 <HelpDef term="Passed on">The club set it aside.</HelpDef>
@@ -3698,7 +3698,7 @@ const coachesHelp: HelpPageContent = {
                 <li>Press <strong>Take it off the site</strong>.</li>
                 <li>Confirm with <strong>Take it off</strong>.</li>
               </HelpSteps>
-              <HelpNote variant="warning" title="You can’t put it back">It comes off the team page at once. Your club decides what happens next, and only the club can put it back.</HelpNote>
+              <HelpNote variant="warning" title="You can’t put it back">It comes off the team page, and out of any News post it is in, at once. Your club decides what happens next, and only the club can put it back.</HelpNote>
             </>
           ),
         },

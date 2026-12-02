@@ -6,15 +6,15 @@ import { notFound } from 'next/navigation';
 import { requirePublicClubPage } from '@/lib/public-club-page';
 import { publicClubRefusal } from '@/lib/public-club-access';
 import { orgLinks } from '@/lib/org-links';
-import { clubPageMetadata, getClubBySlug } from '@/lib/club-page-meta';
+import { clubPageMetadata, getClubBySlug, getClubSiteContent } from '@/lib/club-page-meta';
 import { readClubNewsPost } from '@/lib/club-news-server';
 import { NEWS_PHOTO_ALT, NEWS_PUBLIC_WORDS as W, NEWS_TAKE_DOWN_SUBJECT, newsDay, newsShareDescription } from '@/lib/club-news-words';
-import { clubPublicContact } from '@/lib/club-email-context';
+import { usableContactEmail } from '@/lib/email-club-identity';
 import { photoSrc } from '@/lib/club-photos';
 import { tournamentToday } from '@/lib/timezone';
 import { isUuid } from '@/lib/utils';
 import PublicPage from '@/components/public/PublicPage';
-import { NewsTakeDownLine } from '@/components/public/ClubNewsParts';
+import { NewsTakeDownLine, newsParagraphs } from '@/components/public/ClubNewsParts';
 import kit from '@/components/public/ClubKit.module.css';
 import parts from '@/components/public/PublicParts.module.css';
 import styles from '@/components/public/ClubNews.module.css';
@@ -77,8 +77,8 @@ export default async function ClubNewsPostPage({ params }: { params: Promise<{ o
 
   const { post, teams } = found;
   const today = tournamentToday();
-  const email = post.photos.length > 0 ? await clubPublicContact(org.id) : null;
-  const paragraphs = [post.line, post.ownLine, post.details].filter((x): x is string => !!x?.trim());
+  const email = post.photos.length > 0 ? usableContactEmail((await getClubSiteContent(org.id))?.contactEmail) : null;
+  const paragraphs = newsParagraphs(post);
 
   return (
     <PublicPage frame="club">

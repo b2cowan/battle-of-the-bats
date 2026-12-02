@@ -2578,11 +2578,13 @@ const orgHelp: HelpPageContent = {
         'new season', 'banner', 'banner photo', 'choose from photos', 'upload a photo', 'use this photo', 'holding it back',
         'untick a player who isn’t in it', 'why is it held', 'no longer on the roster', 'left the team', 'take a photo down email',
         'said no no longer on the roster', 'removed call-up said no',
+        'in a news post', 'news post', 'put it in a news post', 'photo in a post', 'which posts is this photo in', 'in 2 news posts',
+        'news and photos tabs', 'photo taken down of a post',
       ],
-      searchText: 'photos on your club’s site public site photos tab to look at answers on the site rep coaches send photos from their phones nothing shows until you choose it a photo shows only while everyone in it has said yes 2,000 photos kept storage full new photos can’t come in until some are removed photos showing are never removed choose this photo choose pass on this one pass on all from this game who is in it everyone on the team counts untick a player who isn’t in the photo your name and the time are kept record answer beside a player with no answer record a no on a photo from an earlier season label a team photo a win a tournament trip a club event keep it for later upload photos file them under no team nobody can be recognized from change pick another game or tournament from this season search opponent no game jpg png webp iphone location and camera details are taken out up to 20 at a time owners admins news and photos rep coach sees every team’s answers add an email for families’ questions someone else has just dealt with this photo where it shows the team’s team photo greyed out it can go on the team page once everyone in it has said yes current season replaces the team photo there now which goes back to kept put it on the team page want a photo taken down email the club season rolls over season closed team archived comes off by itself 12 months banner photo look row choose from photos upload a photo upload and use it use this photo remove computers and phones how it will look old banner holding it back said no no answer on file left the team no longer on the roster a player no longer on the roster untick a player who isn’t in it who isn’t in this photo an untick can’t be undone nobody is counted in this photo so it can’t go on your site',
+      searchText: 'photos on your club’s site public site photos tab news and photos tabs in a news post put it in a news post choose in 1 news post in 2 news posts a door to each post on the site or a draft in a news post since take it down takes a photo out of every news post a coach’s photos page says in a news post under on the site to look at answers on the site rep coaches send photos from their phones nothing shows until you choose it a photo shows only while everyone in it has said yes 2,000 photos kept storage full new photos can’t come in until some are removed photos showing are never removed choose this photo choose pass on this one pass on all from this game who is in it everyone on the team counts untick a player who isn’t in the photo your name and the time are kept record answer beside a player with no answer record a no on a photo from an earlier season label a team photo a win a tournament trip a club event keep it for later upload photos file them under no team nobody can be recognized from change pick another game or tournament from this season search opponent no game jpg png webp iphone location and camera details are taken out up to 20 at a time owners admins news and photos rep coach sees every team’s answers add an email for families’ questions someone else has just dealt with this photo where it shows the team’s team photo greyed out it can go on the team page once everyone in it has said yes current season replaces the team photo there now which goes back to kept put it on the team page want a photo taken down email the club season rolls over season closed team archived comes off by itself 12 months banner photo look row choose from photos upload a photo upload and use it use this photo remove computers and phones how it will look old banner holding it back said no no answer on file left the team no longer on the roster a player no longer on the roster untick a player who isn’t in it who isn’t in this photo an untick can’t be undone nobody is counted in this photo so it can’t go on your site',
       content: (
         <>
-          <p>When your site can show photos, <strong>Public site</strong> has a second tab, <strong>Photos</strong>: what your rep coaches send, what your club uploads, and each family&rsquo;s answer. Sending or uploading a photo publishes nothing.</p>
+          <p>When your site can show photos, <strong>Public site</strong> has a tab called <strong>Photos</strong>: what your rep coaches send, what your club uploads, and each family&rsquo;s answer. Sending or uploading a photo publishes nothing. A photo reaches families on a team&rsquo;s page, as your banner, or in a <a href="#club-site-news">News post</a>.</p>
         </>
       ),
       subtopics: [
@@ -2593,10 +2595,10 @@ const orgHelp: HelpPageContent = {
             <>
               <HelpDefs>
                 <HelpDef term="Owners and admins">Everything in Photos, including recording a family&rsquo;s written answer or change.</HelpDef>
-                <HelpDef term="Anyone given News and Photos">Looks at, chooses, uploads, unticks players, takes down and deletes photos, and sees each player&rsquo;s answer by name. They don&rsquo;t record answers and never see a parent&rsquo;s name or email.</HelpDef>
+                <HelpDef term="Anyone given News and Photos">Looks at, chooses, uploads, unticks players, takes down and deletes photos, and sees each player&rsquo;s answer by name. They also write <a href="#club-site-news">News posts</a>. They don&rsquo;t record answers and never see a parent&rsquo;s name or email.</HelpDef>
                 <HelpDef term="Coaches">Send their own team&rsquo;s photos from the Coaches Portal. Coaching a team never shows a coach a family&rsquo;s answer.</HelpDef>
               </HelpDefs>
-              <p>The owner gives <strong>News and Photos</strong> in <strong>Organization &rsaquo; Members</strong>, in the person&rsquo;s window, under <strong>Public site</strong>. A person with it and without the site editor opens Public site with only the Photos tab.</p>
+              <p>The owner gives <strong>News and Photos</strong> in <strong>Organization &rsaquo; Members</strong>, in the person&rsquo;s window, under <strong>Public site</strong>. A person with it and without the site editor opens Public site with only the News and Photos tabs.</p>
               <HelpNote variant="warning" title="A rep coach given News and Photos">They see every team&rsquo;s answers, their own team&rsquo;s included.</HelpNote>
             </>
           ),
@@ -2672,6 +2674,25 @@ const orgHelp: HelpPageContent = {
                 <li>A banner uploaded before your site could show photos keeps showing until you replace or remove it. Either one deletes that older picture for good.</li>
               </ul>
               <HelpNote variant="warning" title="Add the families’ email first">A banner from Photos shows only while your site is online and <strong>About us</strong> has an email for families&rsquo; questions. Without them it doesn&rsquo;t show, even though choosing it has already removed an older banner.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-photos-in-news',
+          title: 'A photo in a News post',
+          content: (
+            <>
+              <p>A photo you keep can go into a <a href="#club-site-news">News post</a>, and a photo&rsquo;s window says which posts it is in.</p>
+              <HelpDefs>
+                <HelpDef term="Put it in a News post">When you look at a new photo, under <strong>Where it shows</strong>, pick <strong>In a News post</strong> and press <strong>Choose</strong>. The News tab opens <strong>Write a post</strong> with the photo in it. If the photo was sent from a win waiting in <strong>Ready to post</strong>, it opens <strong>Post this win</strong> instead. A photo you already keep has <strong>Put it in a News post</strong> in its own window.</HelpDef>
+                <HelpDef term="In 2 News posts">Open a photo under <strong>On the site</strong>. When it is in a post, its window lists them under <strong>In 1 News post</strong>, <strong>In 2 News posts</strong> and so on. Each row says whether the post is on the site or a draft, and opens it.</HelpDef>
+                <HelpDef term="In a News post since">The line under a photo that shows only in a post. A coach&rsquo;s own Photos page for the team says <strong>In a News post</strong> under <strong>On the site</strong>.</HelpDef>
+              </HelpDefs>
+              <ul>
+                <li><strong>Take it down</strong> takes the photo off its page and out of every News post it is in, at once. The window says where it comes from before you press it. The photo stays in Photos.</li>
+                <li>A coach who takes a team photo off the site takes it out of every post too. Only your club can put it back.</li>
+                <li>A photo a family&rsquo;s No takes down leaves the posts it was in, and it doesn&rsquo;t rejoin them by itself.</li>
+              </ul>
             </>
           ),
         },
@@ -2817,10 +2838,10 @@ const orgHelp: HelpPageContent = {
         'take down', 'take it down', 'remove photo', 'delete photo', 'parent asked', 'taken off', 'choose it again', 'put back', 'keep it in photos',
         'withdrawn answer', 'taken off by fieldlogichq', '10 days', '90 days', 'social media', 'can’t go back',
       ],
-      searchText: 'taking a photo down take it down comes off at once stays in photos choose it again delete this photo gone for good no backup copy the coach who sent it sees removed a coach takes a photo off needs your decision keep it in photos a family’s answer changed to no photos came off your site take down posts on your own social media pages clears 90 days later comes back only if you choose it again once everyone in it has said yes a parent or guardian asked fieldlogichq to take it off your website notice on your photos screen 10 days can’t go back on the site child’s safety contact support nobody is emailed',
+      searchText: 'taking a photo down take it down out of every news post a family’s no leaves the post and doesn’t rejoin it comes off at once stays in photos choose it again delete this photo gone for good no backup copy the coach who sent it sees removed a coach takes a photo off needs your decision keep it in photos a family’s answer changed to no photos came off your site take down posts on your own social media pages clears 90 days later comes back only if you choose it again once everyone in it has said yes a parent or guardian asked fieldlogichq to take it off your website notice on your photos screen 10 days can’t go back on the site child’s safety contact support nobody is emailed',
       content: (
         <>
-          <p>Open a photo under <strong>On the site</strong>. <strong>Take it down</strong> removes it from its page at once and keeps it in Photos. <strong>Delete this photo</strong>, at the foot of the window, removes it for good, with no backup copy; the coach who sent it sees <strong>Removed</strong>.</p>
+          <p>Open a photo under <strong>On the site</strong>. <strong>Take it down</strong> removes it from its page and from every News post it is in at once, and keeps it in Photos. <strong>Delete this photo</strong>, at the foot of the window, removes it for good, with no backup copy; the coach who sent it sees <strong>Removed</strong>.</p>
         </>
       ),
       subtopics: [
@@ -2838,7 +2859,7 @@ const orgHelp: HelpPageContent = {
           title: 'When a family’s answer changes to No',
           content: (
             <>
-              <p>Every photo that player is counted in comes off your site at once, and <strong>On the site</strong> names the player and the date. If you posted any of those photos on your own social media pages, those posts are yours to take down.</p>
+              <p>Every photo that player is counted in comes off your site at once, News posts included, and <strong>On the site</strong> names the player and the date. If you posted any of those photos on your own social media pages, those posts are yours to take down.</p>
               <ul>
                 <li>The photo is deleted 90 days after the No, unless the answer changes back and you choose it again before then.</li>
                 <li><strong>Choose it again</strong> works only once <a href="#club-site-photos-holding">nobody is holding the photo back</a>, and a team photo only during that team&rsquo;s current season.</li>
@@ -2859,6 +2880,237 @@ const orgHelp: HelpPageContent = {
               </ul>
               <p>If you think this is a mistake, contact FieldLogicHQ support.</p>
             </>
+          ),
+        },
+      ],
+    },
+    {
+      // Club Website Stage 4, club News. Written conditionally ("When your site can show photos"), as `club-site-photos` is: the
+      // News tab and its routes sit behind the photo switch (lib/club-photos-switch.ts) and the News and Photos door
+      // (lib/club-photos-access.ts). ⚠ The quiet one-line phrases (the name-check record, the take-down line, the link's words) are
+      // DESCRIBED here, never quoted: lib/club-news-words.ts owns them and a later wording change must not stale this article.
+      // Button and heading names are quoted, as the other articles do.
+      id: 'club-site-news',
+      heading: 'News on your club’s site',
+      summary: 'Write a post, post your rep teams’ wins, see the posts the site writes by itself, take a post down or put it back, and where families read it.',
+      keywords: [
+        'news', 'news post', 'news posts', 'post', 'posts', 'announcement', 'announcements', 'headline', 'write a post', 'draft', 'drafts',
+        'save as a draft', 'post it', 'take down', 'take it down', 'put back', 'put it back', 'edit it', 'delete a post', 'delete it',
+        'drafts and taken down', 'on the site', 'player’s name', 'players name in a post', 'name check', 'post it anyway', 'names a player',
+        'instagram', 'facebook', 'link to our instagram post', 'our own post', 'social media post', 'ready to post', 'win', 'wins', 'post this win',
+        'skip this win', 'post every win by itself', 'tryouts open', 'spots left', 'posts the site writes', 'automatic posts', 'coming up',
+        'latest news', 'show older news', 'news tab', 'news page', 'home page news', 'news and photos', 'photo taken down', 'want a photo taken down',
+        'photos in a post', 'add from photos', 'up to 6 photos', 'held photo', 'no news yet', 'are families emailed about posts', 'share a post',
+        'copy its link', 'who can post news', 'team page news', 'taken down automatically', 'no longer a win', 'game score changed',
+        'contact email for photos',
+      ],
+      searchText: 'news on your club’s site public site news tab write a post headline details save as a draft post draft drafts and taken down on the site posted by changes show at once no edited mark post this win skip this win ready to post a rep team’s win waits 14 days nothing shows until you post one a line of your own under the site’s headline post every win by itself off by default counts from the day it is turned on earlier wins still wait posts the site writes tryouts open spots left 5 or fewer spots left a division with a sign-up limit full waitlist is open automatic posts are never edited only taken down owners and admins turn each kind on or off a holder reads the switches take it down put it back edit it reopens as a draft keeps its first day delete it drafts and posts that are taken down never deletes photos its photos stay in photos a post taken down keeps its address no longer on the site the name check a post that names a player on a roster is asked once post it anyway go back never refused rep and house league rosters best effort a nickname a first name alone a number our goalie a name beside a photo can’t be taken back who confirmed and when only the club’s window sees it link to your own instagram or facebook post this is our own post nothing is fetched from instagram or facebook up to 6 photos add from photos a photo that can’t show yet is held and joins later a photo taken down by a no does not rejoin photos in a post stay while the post is up where families see news the home page news part three rows last 60 days the news tab second after home the news page coming up latest news show older news a door to a tournament only while today is inside its dates a post’s own page a rep team’s page news card all news nothing is emailed about posts copy its link want a photo taken down email the club’s contact email no usable email posts show without their photos news and photos owners admins league plus club no limit on posts the 2,000 photo allowance announcement notice a tournament’s own news is separate',
+      content: (
+        <>
+          <p>When your site can show photos, <strong>Public site</strong> has a <strong>News</strong> tab, beside <strong>Photos</strong>. It holds the posts families read on your News page and your home page. News comes with the plans that include the public site, League Plus and Club.</p>
+        </>
+      ),
+      subtopics: [
+        {
+          id: 'club-site-news-who',
+          title: 'Who can write News and change its settings',
+          content: (
+            <>
+              <HelpDefs>
+                <HelpDef term="Owners and admins">Write, edit, post, take down, put back and delete posts, post or skip a win, and turn each kind of automatic post on or off.</HelpDef>
+                <HelpDef term="Anyone given News and Photos">Does everything above except turn a kind on or off. They can read those settings but not change them.</HelpDef>
+                <HelpDef term="Everyone else">Has no News tab.</HelpDef>
+              </HelpDefs>
+              <ul>
+                <li>The owner gives <strong>News and Photos</strong> in <strong>Organization &rsaquo; Members</strong>, in the person&rsquo;s window, under <strong>Public site</strong>. It is the same access as <a href="#club-site-photos-who">Photos</a>.</li>
+                <li>News comes with League Plus and Club. It has no limit on posts, and a post doesn&rsquo;t use any of your 2,000-photo allowance.</li>
+                <li>A tournament&rsquo;s own news, written inside the tournament, is a separate thing. It never mixes with your club&rsquo;s posts.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-news-write',
+          title: 'Write a post',
+          content: (
+            <>
+              <p>A post is a headline and, if you like, details, up to 6 photos and a link to your club&rsquo;s own Instagram or Facebook post. Posting takes about ten seconds, and nobody is emailed.</p>
+              <HelpSteps>
+                <li>Open <strong>Public site</strong>, then the <strong>News</strong> tab, and press <strong>Write a post</strong>.</li>
+                <li>Type the <strong>Headline</strong>, up to 80 characters. <strong>Details</strong> are optional.</li>
+                <li>Press <strong>Add from Photos</strong> to <a href="#club-site-news-photos">choose photos</a>, if you want any.</li>
+                <li>Paste the link to your own Instagram or Facebook post, if you want one, and tick that it is your club&rsquo;s own post.</li>
+                <li>Press <strong>Save as a draft</strong> to keep it to yourself, or <strong>Post</strong> to put it on your site.</li>
+              </HelpSteps>
+              <HelpDefs>
+                <HelpDef term="Draft">Nothing shows until you press <strong>Post</strong>. It waits under <strong>Drafts and taken down</strong>. If you close a draft that has words in it, the window asks whether to keep it.</HelpDef>
+                <HelpDef term="The link">It must be one post, not a whole profile or page: an Instagram post or reel, or a Facebook post, video, reel or Share link. In the app, open the post, tap Share, tap Copy link and paste it. Families get a plain link that opens in a new tab. Nothing is loaded from Instagram or Facebook.</HelpDef>
+                <HelpDef term="The tick">It appears once you paste a link. Link only to your own posts: a player in them may have said no to photos on your site.</HelpDef>
+                <HelpDef term="After Post">A window says the post is on your site and offers <strong>Copy its link</strong> and <strong>View it</strong>, for sharing on your own social media pages.</HelpDef>
+              </HelpDefs>
+              <p>A post that is up can be changed: open it, change the words or photos and press <strong>Save changes</strong>. Families see the change at once, with no mark that it was edited. The window says who posted it and since when.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-news-ready',
+          title: 'Ready to post: your rep teams’ wins',
+          content: (
+            <>
+              <p><strong>Ready to post</strong> lists wins from your rep teams&rsquo; results in the last 14 days. Nothing shows until you post one, and the News tab shows how many are waiting.</p>
+              <HelpDefs>
+                <HelpDef term="Which wins">A rep team&rsquo;s decided win, on a team whose schedule is public. A scrimmage and a game that comes from a tournament&rsquo;s schedule never appear. A win whose opponent or place, as the coach typed it, names a player on a roster is left out.</HelpDef>
+                <HelpDef term="14 days">A win waits for 14 days, counting the day of its game, then leaves Ready to post.</HelpDef>
+                <HelpDef term="Post this win">The site writes the headline from the result: the team, the opponent and the score when both scores are entered, with the place on a second line when the coach typed one. You can&rsquo;t change it. You can add <strong>one line of your own</strong> under it, up to 140 characters, and photos sent from that game. Press <strong>Post</strong>.</HelpDef>
+                <HelpDef term="Skip this win">Sets it aside. It moves to <strong>Drafts and taken down</strong> as skipped, and <strong>Put it back</strong> returns it to Ready to post while the game is under 14 days old.</HelpDef>
+                <HelpDef term="Post every win by itself">A switch in <strong>Posts the site writes</strong>, off until an owner or admin turns it on. It counts from the day it is turned on: a win from a game on or after that day posts itself. Earlier wins from the last 14 days still wait in Ready to post. Turning it off and on again starts counting from the new day.</HelpDef>
+              </HelpDefs>
+              <ul>
+                <li>A posted win follows its game. If the score is changed so it is no longer a win, or the game is cancelled, marked a scrimmage, or its team&rsquo;s schedule stops being public, the post comes down by itself and its row says why.</li>
+                <li>A win that has come down by itself goes back up only while its game is a win again.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-news-automatic',
+          title: 'Posts the site writes by itself',
+          content: (
+            <>
+              <p>The site writes two kinds of post by itself, <strong>Tryouts open</strong> and <strong>Spots left</strong>, and can write a third, a rep team&rsquo;s win. Each is written from your own results, tryouts and sign-ups, in the same sentences every time, and never includes a player&rsquo;s name, number or stats.</p>
+              <HelpDefs>
+                <HelpDef term="Tryouts open">A post while a rep team&rsquo;s tryouts are open, with the team&rsquo;s name, up to three tryout days and a link to your Tryouts page. It comes down by itself when tryouts close.</HelpDef>
+                <HelpDef term="Spots left">A post for a house league division that has a sign-up limit, once 5 or fewer spots are left and sign-ups are open. The count changes with every sign-up. When the division is full and takes a waitlist, the post says so. It comes down by itself when sign-ups close.</HelpDef>
+                <HelpDef term="A rep team’s win">Waits in <a href="#club-site-news-ready">Ready to post</a>, unless <strong>Post every win by itself</strong> is on.</HelpDef>
+              </HelpDefs>
+              <p>Owners and admins choose which kinds are on:</p>
+              <HelpSteps>
+                <li>Open <strong>Public site</strong>, then the <strong>News</strong> tab.</li>
+                <li>Press the <strong>Posts the site writes</strong> row at the foot of the page. It says how many kinds post by themselves.</li>
+                <li>Switch each kind on or off, then press <strong>Save</strong>.</li>
+              </HelpSteps>
+              <ul>
+                <li>Tryouts open and Spots left start on. Wins start off.</li>
+                <li>An automatic post is never edited, only taken down. Open it under <strong>On the site</strong> and press <strong>Take it down</strong>. That takes down this post only: other teams and divisions keep theirs. To stop a whole kind, turn it off.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-news-photos',
+          title: 'Photos in a post',
+          content: (
+            <>
+              <p>A post holds up to 6 photos from <a href="#club-site-photos">Photos</a>, chosen with <strong>Add from Photos</strong>. It lists the photos your club keeps in one grid, with a search, a team filter and <strong>Show more</strong>, and a door to upload more.</p>
+              <HelpDefs>
+                <HelpDef term="A photo that can’t show yet">It can still go in. The post goes up with the photos that can show, and the others join it when everyone in them has said yes. Families see and count only the photos showing now.</HelpDef>
+                <HelpDef term="A photo a No took down">A photo that came out of a post because of a family&rsquo;s recorded No doesn&rsquo;t rejoin it. Add it again once nobody is <a href="#club-site-photos-holding">holding it back</a>.</HelpDef>
+                <HelpDef term="A photo FieldLogicHQ told you about">It can&rsquo;t go in a post. A parent asked for it to come down.</HelpDef>
+                <HelpDef term="A win’s photos">Post this win offers the photos sent from that game first.</HelpDef>
+              </HelpDefs>
+              <ul>
+                <li>Photos in a post stay while the post is up, even after the team&rsquo;s season closes or the team is archived.</li>
+                <li>Removing a photo from a post keeps it in Photos. <a href="#club-site-photos-in-news">Taking a photo down in Photos</a> takes it out of every post at once.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-news-names',
+          title: 'A player’s name in a post',
+          content: (
+            <>
+              <p>A post whose words name a player on one of your rosters is asked about once and is never refused. The question comes when the words would go up, so a draft is never asked.</p>
+              <HelpSteps>
+                <li>Press <strong>Post</strong>, <strong>Save changes</strong>, <strong>Post this win</strong> or <strong>Put it back</strong>.</li>
+                <li>If the headline, details or your own line on a win match a rostered name, a question opens.</li>
+                <li>Press <strong>Go back</strong> to change the words, or <strong>Post it anyway</strong>.</li>
+              </HelpSteps>
+              <HelpDefs>
+                <HelpDef term="What it compares">A player&rsquo;s first and last name, or first name and last initial, ignoring capitals and accents. It reads your rep rosters, from any season, and your house league sign-ups.</HelpDef>
+                <HelpDef term="Best effort">It can miss a nickname or a first name alone, and it can&rsquo;t read a number or &ldquo;our goalie&rdquo;. Don&rsquo;t name a player or point at one.</HelpDef>
+                <HelpDef term="Who sees the name">A rep roster name is shown to anyone who writes News. A house league name is shown only to someone who also opens house league. Anyone else is told only that the post names a player on a roster.</HelpDef>
+                <HelpDef term="Beside a photo">The question says so when the name sits next to photos, because a name beside a photo can&rsquo;t be taken back.</HelpDef>
+                <HelpDef term="The record">After you post anyway, the post&rsquo;s window shows a quiet line saying who confirmed and when. Only your club sees it, and it never holds the player&rsquo;s name. It goes if the post is saved again without a name.</HelpDef>
+              </HelpDefs>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-news-take-down',
+          title: 'Taking a post down, putting it back, editing and deleting',
+          content: (
+            <>
+              <p><strong>Take it down</strong> removes a post from your site in one press, with no question, and its photos come out with it. Open the post under <strong>On the site</strong>. It moves to <strong>Drafts and taken down</strong>.</p>
+              <HelpDefs>
+                <HelpDef term="Put it back">Open the post under <strong>Drafts and taken down</strong> and press <strong>Put it back</strong>. It goes up again with the photos that came down with it. A post with a player&rsquo;s name is asked again. A win goes back only while its game is still a win.</HelpDef>
+                <HelpDef term="Edit it">On a club post your club took down. It reopens as a draft with its photos and keeps the day it first went up. Nothing shows until you press <strong>Post</strong>.</HelpDef>
+                <HelpDef term="Delete it">On a club post that is a draft or taken down. It asks once more, then removes the post for good. Its photos stay in Photos. A post that is up has to come down first, and a win or an automatic post can&rsquo;t be deleted.</HelpDef>
+              </HelpDefs>
+              <ul>
+                <li>A family who opens a taken-down post&rsquo;s address is told it is no longer on the site, with a way to the latest news.</li>
+                <li>Delete is refused while a photo in the post is part of a parent&rsquo;s request to FieldLogicHQ. Nothing about the post changes.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'club-site-news-where',
+          title: 'Where families read News',
+          content: (
+            <>
+              <p>Families read your posts in five places, and nothing is emailed when you post.</p>
+              <HelpDefs>
+                <HelpDef term="Your home page">A <strong>News</strong> part of up to three rows, from the last 60 days: your next coming event first when you have one, then your newest posts. A Tryouts open post is left out while the home page&rsquo;s <strong>Open now</strong> already shows that team&rsquo;s tryouts. With nothing to show, the part isn&rsquo;t there.</HelpDef>
+                <HelpDef term="The News tab">Second, right after <strong>Home</strong>. It shows only while a post is up, an event is coming or a tournament is playing today. The News address always opens a page.</HelpDef>
+                <HelpDef term="The News page">Your coming events under <strong>Coming up</strong> (a cancelled one reads <strong>Cancelled</strong> until its day), then <strong>Latest news</strong>, newest first, ten at a time with <strong>Show older news</strong>. A door to a tournament shows only while today is inside its dates.</HelpDef>
+                <HelpDef term="A post’s own page">The day, the headline, its photos one under another, the words, the link and the teams it is filed under. Search engines don&rsquo;t list it, and a shared link&rsquo;s preview uses fixed words, never the post&rsquo;s.</HelpDef>
+                <HelpDef term="A rep team’s page">A <strong>News</strong> card with the team&rsquo;s newest three posts: its wins and posts holding its photos.</HelpDef>
+              </HelpDefs>
+              <HelpNote variant="info" title="A photo needs your families’ email">A post that shows a photo has a line asking families to email your club if they want it taken down. That email is the one under <strong>About us</strong> for families&rsquo; questions. With no usable email, no photo shows anywhere, and your posts show without them.</HelpNote>
+            </>
+          ),
+        },
+      ],
+      faqs: [
+        {
+          id: 'faq-club-site-news-announcement',
+          question: 'How do I put an announcement on our site?',
+          popular: true,
+          answerText: 'In Public site, open the News tab and press Write a post. Type a headline, add details, photos or a link to your own Instagram or Facebook post if you want, then press Post. Press Save as a draft to keep it to yourself first. Families read it on your News page and your home page. For a closed field, use a club notice instead: in Public site, press Post a notice.',
+          keywords: ['announcement', 'announce', 'news post', 'post news', 'write a post', 'headline', 'club notice', 'field closed'],
+          answer: (
+            <>
+              <p>In <strong>Public site</strong>, open the <strong>News</strong> tab and press <strong>Write a post</strong>. Type a headline, add details, photos or a link to your own Instagram or Facebook post if you want, then press <strong>Post</strong>. Press <strong>Save as a draft</strong> to keep it to yourself first. Families read it on your News page and your home page.</p>
+              <p>For a closed field, use a <a href="#public-site-editor-notice">club notice</a> instead.</p>
+            </>
+          ),
+        },
+        {
+          id: 'faq-club-site-news-player-name',
+          question: 'Can a post name a player?',
+          answerText: 'Your club may name a player, but the site asks first. When a post’s words match a name on one of your rep rosters or house league sign-ups, a question opens and you choose Go back or Post it anyway. It is never refused. The check is a best effort: it can miss a nickname or a first name alone. A name next to a photo can’t be taken back. Your club’s window records who confirmed and when.',
+          keywords: ['player name', 'name a player', 'name check', 'post it anyway', 'kid’s name', 'child’s name', 'names a player'],
+          answer: (
+            <p>Your club may, but the site asks first. When a post&rsquo;s words match a name on one of your rep rosters or house league sign-ups, a question opens and you choose <strong>Go back</strong> or <strong>Post it anyway</strong>. It is never refused. The check is a best effort and can miss a nickname or a first name alone, and a name next to a photo can&rsquo;t be taken back. See <a href="#club-site-news-names">A player&rsquo;s name in a post</a>.</p>
+          ),
+        },
+        {
+          id: 'faq-club-site-news-win-down',
+          question: 'Why did our win post come down by itself?',
+          answerText: 'A win post follows its game. It comes down if the score was changed so it is no longer a win, if the game was cancelled or marked a scrimmage, or if the team’s schedule stopped being public. Its row under Drafts and taken down says which. It can go back up only while the game is a win again: open it and press Put it back.',
+          keywords: ['win post gone', 'taken down automatically', 'score changed', 'no longer a win', 'scrimmage', 'put it back'],
+          answer: (
+            <p>A win post follows its game. It comes down if the score was changed so it is no longer a win, if the game was cancelled or marked a scrimmage, or if the team&rsquo;s schedule stopped being public. Its row under <strong>Drafts and taken down</strong> says which. It can go back up only while the game is a win again: open it and press <strong>Put it back</strong>.</p>
+          ),
+        },
+        {
+          id: 'faq-club-site-news-photo-missing',
+          question: 'Why doesn’t a photo show in our post?',
+          answerText: 'A photo shows only while everyone in it has said yes and your site is online. A photo that can’t show yet is held, and joins the post later when everyone in it has said yes. A photo a family’s No took down does not rejoin: add it again. No photo shows anywhere until About us in the site editor has an email for families’ questions.',
+          keywords: ['photo not showing', 'held photo', 'photo missing from post', 'no photo', 'photo taken down', 'contact email'],
+          answer: (
+            <p>A photo shows only while everyone in it has said yes and your site is online. A photo that can&rsquo;t show yet is held, and joins the post later when everyone in it has said yes. A photo a family&rsquo;s No took down doesn&rsquo;t rejoin: add it again. No photo shows anywhere until <strong>About us</strong> in the site editor has an email for families&rsquo; questions. See <a href="#club-site-news-photos">Photos in a post</a>.</p>
           ),
         },
       ],
@@ -3419,6 +3671,7 @@ const orgHelp: HelpPageContent = {
         'light colour', 'readable', 'event card colour', 'event card color',
         'return to admin from public page', 'admin shortcut', 'coaches portal shortcut', 'flip', 'account menu', 'go to', 'account sheet', 'person icon on a phone', 'sign out', 'my team', 'my teams', 'house league coach',
         'page not found', 'couldn’t find that page', 'broken link', 'old link', 'qr code', 'short address', 'site isn’t available',
+        'news address', 'slash news', 'printed link goes to news', 'tournament ended link', 'marked running', 'link stopped working after tournament',
         'home page', 'open now', 'teams tab', 'teams page', 'team page', 'about us', 'follow', 'tournament status',
         'live now', 'this weekend', 'finished', 'see all teams', 'team schedule', 'earlier this season', 'banner photo',
         'tryouts page', 'tryouts tab', 'tryout days', 'not open yet', 'tryouts open', 'link preview', 'share card', 'shared link', 'google', 'search engines',
@@ -3426,7 +3679,7 @@ const orgHelp: HelpPageContent = {
         'born', 'born in', 'birth year', 'birth years', 'age', 'age group', 'birthday', 'cut-off', 'what year was my child born',
         'coaches on the team page', 'coach names public', 'questions about these tryouts', 'email the head coach', 'tryout questions address',
       ],
-      searchText: 'public organization page club site what families see visitors see fans see your own site your bar logo initials club name tagline sign in account section tabs tab row home teams house league tournaments only the sections you have tournaments tab tournaments page current and upcoming past tournaments finished tournament not archived opens its own site archived tournament archive page old past tournaments address forwards teams tab teams page every team not archived club groups other teams tryouts open chip home page order open now registration open tryouts teams grid house league tournaments about the club follow button registration open this weekend live now finished banner strip computer only team page back to teams division season dot tryout details and sign-up isn’t taking tryout sign-ups right now schedule public link earlier this season up next directions cancelled show the rest of the season about the team see all teams no tab row with only a home page tabs in the bar on a computer white row under the bar on a phone club name links back to the front page no discover no pricing no breadcrumb no fieldlogichq bottom bar on a phone tournament pages keep the bottom bar light page your colours readable automatically light colour dark text yellow gold sky darker links footer questions email the club copy the address copied social links instagram facebook x website built on fieldlogichq credit paid plans event cards club colours tournament cards account menu sign out stays on your page return to admin from my public page shortcut back admin coaches portal flip door go to block account sheet person icon on a phone only your own staff staff of another club family never sees it remembers the screen i left page not found we couldn’t find that page couldnt find mistyped team old link broken link short address teams schedule standings results register news rules forwards to the running tournament printed link qr code no tournament running this club’s site isn’t available site switched off tryouts page tryouts tab third tab 2027 tryouts rep and select teams for the season banded by your groups date range tryout days public tryout days families can see tryout days dates venue field directions sign up for tryouts not open yet finished tryouts closed the club’s last tryouts finished no tryouts are posted right now link preview share card shared link card in your colours logo initials never a player text message social media search engines google find your teams page about page contacts and documents footer link club notice top of every page section order you choose hidden section no tab born 2012–2013 born in any year pick a year narrows the list places for a player born in birth years age group which team can my child play for cut-off sep 1 born before born on or after born 2012 or later born 2008 or earlier house league division born from the club note on the tryout page coaches section on the team page name and role only coach switched their name on questions about the team email the club at questions about these tryouts email the head coach head coach address copy footer keeps the club’s address',
+      searchText: 'public organization page club site what families see visitors see fans see your own site your bar logo initials club name tagline sign in account section tabs tab row home teams house league tournaments only the sections you have tournaments tab tournaments page current and upcoming past tournaments finished tournament not archived opens its own site archived tournament archive page old past tournaments address forwards teams tab teams page every team not archived club groups other teams tryouts open chip home page order open now registration open tryouts teams grid house league tournaments about the club follow button registration open this weekend live now finished banner strip computer only team page back to teams division season dot tryout details and sign-up isn’t taking tryout sign-ups right now schedule public link earlier this season up next directions cancelled show the rest of the season about the team see all teams no tab row with only a home page tabs in the bar on a computer white row under the bar on a phone club name links back to the front page no discover no pricing no breadcrumb no fieldlogichq bottom bar on a phone tournament pages keep the bottom bar light page your colours readable automatically light colour dark text yellow gold sky darker links footer questions email the club copy the address copied social links instagram facebook x website built on fieldlogichq credit paid plans event cards club colours tournament cards account menu sign out stays on your page return to admin from my public page shortcut back admin coaches portal flip door go to block account sheet person icon on a phone only your own staff staff of another club family never sees it remembers the screen i left page not found we couldn’t find that page couldnt find mistyped team old link broken link short address teams schedule standings results register news rules forwards to the running tournament printed link qr code no tournament running news is the club’s own news page league plus and club other plans keep the forward to the tournament’s news the first tournament marked running that has not ended last day has passed an old tournament left marked running stops forwarding we couldn’t find that page this club’s site isn’t available site switched off tryouts page tryouts tab third tab 2027 tryouts rep and select teams for the season banded by your groups date range tryout days public tryout days families can see tryout days dates venue field directions sign up for tryouts not open yet finished tryouts closed the club’s last tryouts finished no tryouts are posted right now link preview share card shared link card in your colours logo initials never a player text message social media search engines google find your teams page about page contacts and documents footer link club notice top of every page section order you choose hidden section no tab born 2012–2013 born in any year pick a year narrows the list places for a player born in birth years age group which team can my child play for cut-off sep 1 born before born on or after born 2012 or later born 2008 or earlier house league division born from the club note on the tryout page coaches section on the team page name and role only coach switched their name on questions about the team email the club at questions about these tryouts email the head coach head coach address copy footer keeps the club’s address',
       content: (
         <>
           <p>Your organization&rsquo;s public address — <code>fieldlogichq.ca/your-slug/</code> — is where families land from a search, a shared link, or your own website. Every club page there (your home, a team, a tryout and its sign-up, your house league, your tournaments) is your club&rsquo;s own site: your bar at the top, your colours on a light page, and one footer at the bottom.</p>
@@ -3442,6 +3695,7 @@ const orgHelp: HelpPageContent = {
               <p>Your tabs sit beside your name on a computer and in a white row under the bar on a phone. A visitor sees only the sections you have:</p>
               <ul>
                 <li><strong>Home</strong></li>
+                <li><strong>News</strong>, right after Home, while a post is up, an event is coming or a tournament is playing today (see <a href="#club-site-news-where">Where families read News</a>)</li>
                 <li><strong>Teams</strong>, when your plan includes rep teams and you have a team that isn&rsquo;t archived</li>
                 <li><strong>Tryouts</strong>, while any team has tryouts open, not open yet, or finished in the last four weeks. It leaves by itself after that; the address keeps working all year.</li>
                 <li><strong>House league</strong>, once a season is published</li>
@@ -3571,7 +3825,8 @@ const orgHelp: HelpPageContent = {
           content: (
             <>
               <p>A family who opens an address your organization doesn&rsquo;t have — a mistyped team name, an old link, a league page when you run no house league — sees <strong>We couldn&rsquo;t find that page</strong> inside your site, with your bar and footer and a button back to your home page. An old team address also offers <strong>See all teams</strong> when you have a Teams page.</p>
-              <p>The short addresses <code>/schedule</code>, <code>/standings</code>, <code>/results</code>, <code>/register</code>, <code>/news</code> and <code>/rules</code> open the same page of your running tournament, so printed links and QR codes keep working. With no tournament running, they show <em>We couldn&rsquo;t find that page</em> too. <code>/teams</code> is your Teams page when you have one; otherwise it works like the others.</p>
+              <p><code>/news</code> is your club&rsquo;s own <a href="#club-site-news-where">News page</a> on every plan that includes the public site, League Plus and Club, so an old printed link or QR code lands on it. An organization on any other plan keeps the old short address, which opens the news page of its running tournament. While your public site is switched off, <code>/news</code> works like the others below.</p>
+              <p>The other short addresses, <code>/schedule</code>, <code>/standings</code>, <code>/results</code>, <code>/register</code> and <code>/rules</code>, open the same page of your running tournament, so printed links and QR codes keep working. They go to the first tournament marked running whose last day hasn&rsquo;t passed, so an old tournament left marked running no longer catches them. Once the last day has gone by, or with no tournament running, they show <em>We couldn&rsquo;t find that page</em>. <code>/teams</code> is your Teams page when you have one, which takes League Plus or Club with rep teams; otherwise it works like these.</p>
               <p>While your public site is switched off in <strong>Public site &rsaquo; Visibility</strong>, every club page shows <strong>This club&rsquo;s site isn&rsquo;t available</strong> instead, without your bar or colours, and a shared link shows a plain FieldLogicHQ card. Your tournament pages stay up.</p>
             </>
           ),
