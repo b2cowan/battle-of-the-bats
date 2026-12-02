@@ -316,6 +316,15 @@ describe('receipts and dispute facts quote the payment’s own words', () => {
     assert.doesNotMatch(invoiceEmailHtml({ ...email, refundWords: null }), /Refund policy/);
     assert.doesNotMatch(invoiceEmailHtml({ ...email, moment: 'issued', refundWords: WORDS }), /Refund policy/);
   });
+  it('a sponsor’s receipt goes to the address typed on the card page when the deal’s link has none (walk §607 call 1, case 2)', () => {
+    const mail = readCode('lib/sponsor-invoice-email.ts');
+    assert.match(mail, /\(moment === 'paid' \? cardEmail\?\.trim\(\) : null\)/, 'the card-page address serves the receipt only, never an invoice');
+    assert.match(mail, /business\?\.email\?\.trim\(\) \|\|/, 'the deal’s own address still comes first');
+    const landing = readCode('lib/online-payment-landing.ts');
+    assert.match(landing, /session\.customer_details\?\.email[\s\S]*?\.update\(\{ payer_email: typedEmail \}\)\.eq\('id', op\.id\)\.is\('payer_email', null\)[\s\S]*?rpc\('club_sponsor_card_land'/,
+      'kept once, never over an address we hold, and before the landing so a replay still has it');
+    assert.match(landing, /emailDealInvoice\(orgId, org\.slug, dealId, 'paid', \(op\.payer_email as string \| null\) \?\? null\)/);
+  });
   it('the team and house-league receipts read the payment’s words', () => {
     const src = readCode('lib/online-payment-receipt.ts');
     assert.match(src, /const words = op\.refund_policy\?\.trim\(\);/);

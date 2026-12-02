@@ -2196,8 +2196,13 @@ is needed; help and other lines saying one policy covers everything are reworded
 Legal review: `docs/agents/legal/REFUND_WORDING_BY_SOURCE_REVIEW.md`, re-checked 2026-11-30 for ruling 3 (no new terms
 version, on its three conditions). The design check is applied in the drawing.
 
-**Refund wording per source BUILT 2026-11-30** (build prompt above; walk §607
-`BOARD_READY_REFUND_WORDING_WALK.html`, five walks, two owner calls). Migration **580**, on dev:
+**Refund wording per source BUILT 2026-11-30; walk §607 PASSED 2026-12-01, 45 of 45; both owner calls ruled A** (every sponsor
+card payment sends a receipt with the kept words, as its own item; the event check step stays "press Hold my spots again")
+(build prompt above; walk §607 `BOARD_READY_REFUND_WORDING_WALK.html`, five walks, two owner calls). **Sponsor receipt (call 1)
+built 2026-12-01:** a sponsor card payment already sent the "Paid in full" receipt with the kept words; the new part is that it
+also goes to the address typed on Stripe's card page when the sponsor's link has none. A club with no mailing address or no
+sponsorship contact still sends none, on `/legal`'s advice (`SPONSOR_RECEIPT_WITHOUT_CLUB_DETAILS.md`); warning that club where
+sponsor cards are switched on is a `/plan` item, not built. One browser walk step is owed. Migration **580**, on dev:
 `club_refund_source_words`, `online_payments.refund_policy` (frozen by the guard), the house-league open's new optional
 argument, `club_event_payments.refund_fixed_line`, and the paid sign-up resolving and comparing the events words inside its
 lock (ES015); `tests/sql/refund-words-fixture.sql` 9/9 and the paid-event fixture 18/18 on dev. One rule,

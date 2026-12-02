@@ -54,10 +54,10 @@ reported items in files this work didn't touch. Nothing walked in a browser; no 
 - The seven drawing rulings and the legal review. The drawing wins over a "Should" it didn't draw.
 - A source's words apply only while the Settings card shows that source, and never without a club policy.
 - The Refund policy card is no longer behind the paid events switch; the Club events row, words and use stay closed.
-- The event check step says "press Hold my spots again" (walk §607 call 2, open).
+- The event check step says "press Hold my spots again" (walk §607 call 2, ruled keep as built 2026-12-01).
 - Tournament-plan wording ("beside Pay", the setup window) is unchanged.
 - The Payouts server still accepts a policy change; only the screen is read-only where the Settings card shows.
-- A sponsor card payment that gets no receipt email: **build nothing** (walk §607 call 1, open).
+- A sponsor card payment that gets no receipt email: **build nothing here** (walk §607 call 1, ruled 2026-12-01: a receipt with the kept words is its own item, outside this work).
 - No frozen legal document changes.
 
 ## 1. `/simplify`

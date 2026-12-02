@@ -2112,6 +2112,13 @@ async function sponsorshipPeople(org: Organization): Promise<string[]> {
  * whoever opens Sponsorships: the money is in the club's Stripe balance, to refund there.
  */
 async function landSponsorship(op: OnlineRow, paidAt: string, card: ReturnType<typeof cardOf>, mismatch: string | null, session: Stripe.Checkout.Session): Promise<'landed' | 'already' | 'not_recorded'> {
+  // The address the business typed on Stripe's card page, kept (once, never over one we already hold) BEFORE the landing so a
+  // replay that never re-reads the session still has it for the receipt (walk §607 call 1, case 2). Best effort: the money stands.
+  const typedEmail = session.customer_details?.email?.trim().toLowerCase();
+  if (typedEmail) {
+    const { error: emailError } = await supabaseAdmin.from('online_payments').update({ payer_email: typedEmail }).eq('id', op.id).is('payer_email', null);
+    if (emailError) console.warn('[online-payment-landing] the address typed on the card page was not kept; the receipt goes only if the deal has one:', op.id, emailError.code ?? 'no code');
+  }
   const { data, error } = mismatch
     ? { data: null, error: { message: mismatch } }
     : await supabaseAdmin.rpc('club_sponsor_card_land', {
@@ -2243,7 +2250,7 @@ async function afterEventDispute(org: Organization, op: DisputedPay, d: DisputeR
  *  webhook and the page's own check never send two; a send that didn't go releases the claim. Never throws: the money stands. */
 async function afterSponsorLanding(onlinePaymentId: string): Promise<void> {
   try {
-    const { data: op } = await supabaseAdmin.from('online_payments').select('org_id, sponsor_deal_id, landed_at').eq('id', onlinePaymentId).maybeSingle();
+    const { data: op } = await supabaseAdmin.from('online_payments').select('org_id, sponsor_deal_id, landed_at, payer_email').eq('id', onlinePaymentId).maybeSingle();
     const dealId = (op?.sponsor_deal_id as string | null) ?? null;
     if (!op?.landed_at || !dealId) return;
     const orgId = op.org_id as string;
@@ -2252,7 +2259,7 @@ async function afterSponsorLanding(onlinePaymentId: string): Promise<void> {
       .eq('id', dealId).eq('state', 'paid').is('receipt_emailed_at', null).select('id');
     if (!claimed?.length) return;
     const org = await orgById(orgId);
-    const sent = org ? await emailDealInvoice(orgId, org.slug, dealId, 'paid') : false;
+    const sent = org ? await emailDealInvoice(orgId, org.slug, dealId, 'paid', (op.payer_email as string | null) ?? null) : false;
     if (!sent) await supabaseAdmin.from('club_sponsor_deals').update({ receipt_emailed_at: null }).eq('id', dealId);
   } catch (e) {
     console.error('[online-payment-landing] the steps after a sponsor’s card payment did not finish:', onlinePaymentId, e instanceof Error ? e.message : String(e));

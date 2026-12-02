@@ -29565,6 +29565,10 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Left out:** the “weren’t kept” dispute line (no open dispute from before the change; unit test); a new business’s sponsor form keeping what was typed (unit test); bank debit; the Club events row hidden while paid events are closed (guard test); the sponsor receipt email; the layout check (not run).
 
 **Reviewed, fixed and committed 2026-12-01** (plan, "Cleanup, review and commit"). Walk step A1 now says the GST/HST card sits between the two cards on this computer; the page was republished.
+
+**✅ PASSED 2026-12-01, 45 of 45** (owner paste-back; A 15/15, B 9/9, C 10/10, D 4/4, E 7/7; no notes came back with it). Walk E ran against staging (step E1 confirmed the push). The “Left out” items above stay unwalked.
+
+**Owner calls ruled 2026-12-01:** **Call 1 → A:** every sponsor card payment sends a receipt carrying the kept refund words, as **its own item** (not part of this work; not yet scheduled). **Call 2 → A:** the event check step keeps “press Hold my spots again” as built.
 <!-- /§607 -->
 
 ## §608 · Board Ready · Paid events by card or bank debit (Part 4 Session 3) — **at a club whose payouts are connected, a family pays when it signs up, one button per way to pay with its own total; the spots are held while it pays; a payment that arrives too late is refunded by us; the club sees Card, Bank debit, Clearing and "paying now"**

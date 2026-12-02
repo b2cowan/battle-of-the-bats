@@ -80,12 +80,13 @@ async function keptCardWords(orgId: string, dealId: string): Promise<string | nu
 
 /**
  * Email the deal's invoice (issued or revised) or its receipt (paid in full) to the address its link sent. Never throws;
- * answers whether it went.
+ * answers whether it went. `cardEmail`: the address the business typed on the card page itself, used ONLY for the receipt and
+ * only when the deal's own link has no address (walk §607 call 1, case 2): the business gave it to pay, for this payment.
  */
-export async function emailDealInvoice(orgId: string, orgSlug: string, dealId: string, moment: InvoiceMoment): Promise<boolean> {
+export async function emailDealInvoice(orgId: string, orgSlug: string, dealId: string, moment: InvoiceMoment, cardEmail?: string | null): Promise<boolean> {
   try {
     const [deal, business, settings, org] = await Promise.all([readDeal(orgId, dealId), readDealBusiness(orgId, dealId), readSettings(orgId), readClubEmailOrg(orgId)]);
-    const to = business?.email?.trim().toLowerCase();
+    const to = (business?.email?.trim() || (moment === 'paid' ? cardEmail?.trim() : null) || '').toLowerCase() || undefined;
     if (!deal?.invoice || !to) {
       console.warn('[sponsorships] the invoice email was not sent — the deal has no invoice, or the business has no address:', dealId, moment);
       return false;
