@@ -5,20 +5,14 @@ Dates are last activity, not creation. Filled 2026-11-30, when the account held 
 
 ## Kept
 
-_Nothing yet._
+(Emptied 2026-12-01: the owner made "the written decision is the record" the standing rule, so a link from a decision
+entry that reads on its own no longer keeps a drawing. The three kept that morning went back to the top of the queue.)
 
 ## Queue
 
-- 2026-07-29 [Follow & Share on mobile — layout options](https://claude.ai/artifact/5ijrjra5gBy4PD5zRhBS2N)
-- 2026-07-29 [Chat Follow-ups — Brief & Mockups](https://claude.ai/artifact/PcaL3eMbQjdqeLZwMeMdhJ)
-- 2026-07-30 [Chunk A — Money on a Phone · Visual Spec](https://claude.ai/artifact/UBy3y2U75zr1Lx8gUtppqS)
-- 2026-07-30 [Chunk G — Budget Starter — Mockups rev 1](https://claude.ai/artifact/Fp9Risp5bRimkYStY9Yi2t)
-- 2026-07-30 [Desktop UX — Three Options, Visualized](https://claude.ai/artifact/8aYxPi1wsj6755snxKGa2M)
-- 2026-07-30 [Chunk H — Money by Month — Mockups](https://claude.ai/artifact/NAvRa8HwUf3kSC6kAGvMVF)
-- 2026-07-30 [Primary button on the warm consumer screens — three options](https://claude.ai/artifact/7yY6y2xD7jVA7CNHaNHTpU)
-- 2026-07-30 [Coach Overview — layout review & three alternatives](https://claude.ai/artifact/QEoULUiQ89WrZTp47n3o2B)
-- 2026-07-30 [Option C on a phone — states & permissions](https://claude.ai/artifact/CDuUUy1HVUaDx45PreP5V6)
-- 2026-07-30 [Chunk E — Tryouts & Development tidy-up — Mockups](https://claude.ai/artifact/H9Bx7wvTvWkkBD6wdx69jJ)
+- re-queued 2026-12-01 [Chunk A — Money on a Phone · Visual Spec](https://claude.ai/artifact/UBy3y2U75zr1Lx8gUtppqS): cited by `memory/design_decisions.md` and `PROGRAM_COACH_PORTAL.md`; check the entry reads on its own
+- re-queued 2026-12-01 [Chunk G — Budget Starter — Mockups rev 1](https://claude.ai/artifact/Fp9Risp5bRimkYStY9Yi2t): cited by `memory/design_decisions.md` and `PROGRAM_COACH_PORTAL.md`; check the entry reads on its own
+- re-queued 2026-12-01 [Desktop UX — Three Options, Visualized](https://claude.ai/artifact/8aYxPi1wsj6755snxKGa2M): a memory note links it as the approved visual spec; check the note reads on its own
 - 2026-07-31 [Desktop UX Phase 2 — four proposals, three verdicts](https://claude.ai/artifact/WyEtWFP4JAYZvB53pHKP1D)
 - 2026-07-31 [One frame, four hats — a navigation model for FieldLogicHQ](https://claude.ai/artifact/Lju1SQBe4oymxRYvevEm2h)
 - 2026-07-31 [Two axes — navigation across personas, desktop and phone](https://claude.ai/artifact/QaGKQnpGhuQxa8X2agqQQ3)

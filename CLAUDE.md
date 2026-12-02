@@ -97,9 +97,14 @@ NEW artifact** (a republish of an existing one does not count), the same reply t
 a **delete** or **keep** recommendation and a one-line reason. A helper that creates one says so, and the main session
 makes the offer — once per reply, covering 5, however many artifacts that reply created.
 
-- **Check before recommending delete:** the work is finished, and no live document, plan, ledger or memory note links
-  to it. Search the repo and memory for both the short id and the long uuid form (the short id is its base58). Say
+- **Check before recommending delete:** the work is finished, and no live document, plan, ledger or memory note needs
+  it. Search the repo and memory for both the short id and the long uuid form (the short id is its base58). Say
   when there is no saved copy. A link found only in an archive or a closed ledger entry does not block deletion.
+- **⚖ The written decision is the record, not the drawing** (owner 2026-12-01, standing): a link from a decision entry
+  (the design decisions log, a plan's ruled asks, a memory note) does NOT block deletion when that entry reads on its
+  own without the picture. Open the entry and check before recommending delete; if it only says "as drawn" or leans on
+  the picture for what was decided, recommend keep and say what the entry is missing. A drawing for work not yet built
+  or not yet ruled still blocks.
 - **Never delete without the owner's yes** to the named items. Each delete still asks the owner to confirm.
 - **Record the answer in the queue file:** remove a deleted entry; move a kept one to "Kept" with the reason, so it is
   not offered again. No answer = it stays in the queue and is offered next time.
