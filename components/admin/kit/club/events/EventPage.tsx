@@ -17,15 +17,19 @@
  * Part 3 Session 3B (drawing tab 7, rulings 5, 6 and 11): Who's coming under the Sign-up card. Cancel asks with the count of
  * people signed up and emails each sign-up still coming; Put it back asks first when it emails, or says the clean-up already
  * removed the sign-ups (Session 3 call 2); either says "Sent to 84. 2 couldn't be sent." Delete says the sign-ups go with it.
+ * Part 4 Session 4A (drawing tabs 1, 2 and 4; rulings 4A-10 and 4A-13): while paid events are open, Cancel on an event with money
+ * opens a form window that says what goes back (red Cancel and refund), then a window of what happened; Refund by hand is a card
+ * above Who's coming, there only while it has rows. A free event's Cancel is the shipped question, exactly.
  */
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Ban, Check, Copy, Pencil } from 'lucide-react';
+import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { useCopyToClipboard } from '@/lib/hooks/useCopyToClipboard';
 import { publicHref, useClubPublicOrigin } from '@/lib/use-club-public-origin';
 import KitDialog, { DialogCancel } from '../KitDialog';
-import { Callout, ClubSection, PageLoading, RecordAction, RecordDelete } from '../RepKit';
+import { Callout, ClubRow, ClubRowList, ClubSection, PageLoading, RecordAction, RecordDelete, repKit } from '../RepKit';
 import PageNotice, { useNotice } from '../PageNotice';
 import { useHandNamedPlace } from '@/components/admin/AdminBarPlace';
 import { usePageTitle } from '@/lib/usePageTitle';
@@ -34,8 +38,15 @@ import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { LISTING_WORDS as L } from '@/lib/club-event-listing';
 import { eventStillEmails, signupByDay, signupTakesChanges } from '@/lib/club-event-signup';
 import { formatStoredDate, tournamentToday } from '@/lib/timezone';
+import { paidEventsOpen } from '@/lib/paid-events-open';
+import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
+import { money } from '@/lib/club-event-price';
+import { REFUND_WORDS as RW } from '@/lib/club-event-refund-words';
+import { cancelPreview, eventDayPassed } from '@/lib/club-event-refund';
 import WhosComingCard, { useWhosComing } from './WhosComing';
-import { eventsApi, sendCancel, sendEvent, useClubEvent, withVenue, type EventRead } from './api';
+import RefundByHandCard from './RefundByHand';
+import wc from './WhosComing.module.css';
+import { eventsApi, sendCancel, sendEvent, useClubEvent, withVenue, type CancelMoney, type EventRead } from './api';
 import EventWindow from './EventWindow';
 import css from './Events.module.css';
 
@@ -55,6 +66,9 @@ export default function EventPage({ eventId }: { eventId: string }) {
   // Part 3 Session 3B: Who's coming, and its counts for the cancel, put-back and delete questions.
   const who = useWhosComing(slug, eventId, e?.shownTo === 'everyone');
   const [putBackAsking, setPutBackAsking] = useState(false);
+  const isPhone = useIsPhone();
+  // Session 4A: what a paid event's cancel did with its money, said once in a window of its own (drawing tab 2).
+  const [cancelResult, setCancelResult] = useState<{ money: CancelMoney; notices: { sent: number; failed: number } | null; noticesFailed: boolean } | null>(null);
 
   // The bar's quiet line beside the name, on a desk and under it on a phone (one line for both; the drawing's phone drops the
   // year, which the bar's single `detail` can't, so both keep it).
@@ -120,13 +134,20 @@ export default function EventPage({ eventId }: { eventId: string }) {
     setCancelAsking(false); setPutBackAsking(false);
     setFreed(cancelled && fieldTime.length > 0);
     const sent = r.notices ? W.page.sentTo(r.notices.sent, r.notices.failed) : null;
-    if (r.noticesFailed) setNotice({ tone: 'bad', text: W.page.noticesFailed });
+    // A paid event's cancel (Session 4A): the window says what each payment did, and the emails with it.
+    const m = r.money;
+    if (cancelled && m && (m.refunded.n + m.couldnt.n + m.onItsWay + m.direct.n + m.clearing.n + m.held > 0)) {
+      setCancelResult({ money: m, notices: r.notices, noticesFailed: r.noticesFailed });
+    } else if (r.noticesFailed) setNotice({ tone: 'bad', text: W.page.noticesFailed });
     // A cancel is said by the page's own notice (with Put it back); only Put it back gets the toast (/ux 390, 2026-11-28),
     // and either says what was sent.
     else if (!cancelled) setNotice({ tone: 'good', text: sent ? `${W.toast.putBack} ${sent}` : W.toast.putBack });
     else if (sent) setNotice({ tone: r.notices!.failed ? 'bad' : 'good', text: sent });
     await Promise.all([reload(), who.reload()]);
   }
+  // Session 4A: the cancel window's rows and figures, over the sign-ups still coming, while paid events are open (read in Who's coming).
+  const preview = paidEventsOpen() && who.data ? cancelPreview(who.data.signups) : null;
+  const moneyCancel = !!preview && preview.online.n + preview.direct.n + preview.clearing.n + preview.held > 0;
   /** Put it back asks first when it emails the people signed up, or when the clean-up already removed them. */
   const putBack = () => (mayEmail || removedAfterCancel ? setPutBackAsking(true) : void setCancelled(false));
 
@@ -183,6 +204,10 @@ export default function EventPage({ eventId }: { eventId: string }) {
       {e.shownTo === 'everyone' && (e.signup.on || (data?.signupQuestions?.length ?? 0) > 0) && (
         <SignupCard slug={slug} eventId={eventId} event={e} questions={data?.signupQuestions ?? []} onEdit={() => setEditing(true)} />
       )}
+      {e.shownTo === 'everyone' && paidEventsOpen() && (
+        <RefundByHandCard slug={slug} eventId={eventId} eventName={e.name} rows={who.refunds}
+          onDone={text => { setNotice({ tone: 'good', text }); void who.reload(); }} />
+      )}
       {e.shownTo === 'everyone' && (e.signup.on || anySignups || !!e.signup.removedAt) && (
         <WhosComingCard slug={slug} event={e} data={who.data} error={who.error} today={today}
           onChanged={() => void who.reload()} onSaid={text => setNotice({ tone: 'good', text })} />
@@ -194,7 +219,31 @@ export default function EventPage({ eventId }: { eventId: string }) {
           onSaved={saved => setData(d => (d ? { ...d, event: saved } : d))}
           onClose={() => { setEditing(false); void reload(); }} />
       )}
-      {cancelAsking && (
+      {cancelAsking && moneyCancel && preview && (
+        <KitDialog kind="form" size="medium" busy={busy} onClose={() => { setCancelAsking(false); setCancelError(null); }} title={RW.club.cancel.title(e.name)}
+          footer={(
+            <>
+              <DialogCancel>{RW.club.cancel.keep}</DialogCancel>
+              {/* Ruling 4A-13: red, like Refund and take off the list. */}
+              <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void setCancelled(true)}>{RW.club.cancel.go(preview.online.cents)}</button>
+            </>
+          )}>
+          <p className={css.askMeta}>{eventDayLine(e)}</p>
+          {eventDayPassed(e.endsOn, today) && <Callout tone="warn" role="note">{RW.club.cancel.dayPassed}</Callout>}
+          <CancelTable preview={preview} isPhone={isPhone} />
+          <p className={css.askBody}>{RW.club.cancel.emails(preview.emails)}</p>
+          {preview.feesCents > 0 && <p className={css.askBody}>{RW.club.cancel.fees(preview.online.n, preview.feesCents)}</p>}
+          {preview.online.cents > 0 && <p className={css.askBody}>{RW.club.cancel.balance(preview.online.cents)}</p>}
+          {cancelError && <p className={css.fieldError} role="alert">{cancelError}</p>}
+        </KitDialog>
+      )}
+      {cancelResult && (
+        <KitDialog kind="form" size="medium" onClose={() => setCancelResult(null)} title={RW.club.cancelled.title(e.name)}
+          footer={<DialogCancel>{RW.club.byHand.close}</DialogCancel>}>
+          <CancelledLines result={cancelResult} />
+        </KitDialog>
+      )}
+      {cancelAsking && !(moneyCancel && preview) && (
         <KitDialog kind="question" busy={busy} onClose={() => { setCancelAsking(false); setCancelError(null); }} title={W.page.cancelAsk(e.name)}
           footer={(
             <>
@@ -299,4 +348,64 @@ function PublicPageFact({ slug, path }: { slug: string; path: string | null }) {
       <span className={css.factSub}>{W.page.publicPageHint}</span>
     </>
   );
+}
+
+/** The cancel window's table (drawing tab 1): who, what they paid, what happens. A phone reads it as rows. */
+function CancelTable({ preview: p, isPhone }: { preview: ReturnType<typeof cancelPreview>; isPhone: boolean }) {
+  const C = RW.club.cancel;
+  const rows = [
+    ...(p.online.n > 0 ? [{ key: 'online', who: C.rows.online(p.online.n), paid: money(p.online.cents), what: C.what.online }] : []),
+    ...(p.direct.n > 0 ? [{ key: 'direct', who: C.rows.direct(p.direct.n), paid: money(p.direct.cents), what: C.what.direct }] : []),
+    ...(p.clearing.n > 0 ? [{ key: 'clearing', who: C.rows.clearing(p.clearing.n), paid: money(p.clearing.cents), what: C.what.clearing }] : []),
+    ...(p.held > 0 ? [{ key: 'held', who: C.rows.held(p.held), paid: PW.whosComing.noHow, what: C.what.held }] : []),
+  ];
+  if (isPhone) {
+    return (
+      <div className={`${wc.rows} ${wc.ruled} ${wc.beforeText}`}>
+        <ClubRowList inset label={C.head.what}>
+          {rows.map(r => <ClubRow key={r.key} title={r.who} caption={r.what} trail={<span className={wc.figure}>{r.paid}</span>} />)}
+        </ClubRowList>
+      </div>
+    );
+  }
+  return (
+    <div className={`${repKit.tableFrame} ${wc.beforeText}`}>
+      <table className={repKit.table}>
+        <thead>
+          <tr>
+            <th scope="col">{C.head.who}</th>
+            <th scope="col" className={repKit.num} style={{ width: '1%' }}>{C.head.paid}</th>
+            <th scope="col">{C.head.what}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(r => (
+            <tr key={r.key}>
+              <td>{r.who}</td>
+              <td className={repKit.num}>{r.paid}</td>
+              <td>{r.what}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** After the press (drawing tab 2): one line for each thing that happened, only when its count is above zero. */
+function CancelledLines({ result: r }: { result: { money: CancelMoney; notices: { sent: number; failed: number } | null; noticesFailed: boolean } }) {
+  const C = RW.club.cancelled;
+  const m = r.money;
+  const lines = [
+    m.refunded.n > 0 ? C.refunded(m.refunded.n, m.refunded.cents) : null,
+    m.couldnt.n > 0 ? C.couldnt(m.couldnt.n, m.couldnt.cents) : null,
+    m.onItsWay > 0 ? C.onItsWay(m.onItsWay) : null,
+    m.direct.n > 0 ? C.direct(m.direct.n, m.direct.cents) : null,
+    m.clearing.n > 0 ? C.clearing(m.clearing.n, m.clearing.cents) : null,
+    m.held > 0 ? C.held(m.held) : null,
+    r.noticesFailed ? W.page.noticesFailed
+      : r.notices && r.notices.failed > 0 ? C.notEmailed(r.notices.failed)
+        : r.notices && r.notices.sent > 0 ? C.emailed(r.notices.sent) : null,
+  ].filter((l): l is string => !!l);
+  return <div role="status">{lines.map(l => <p key={l} className={css.askBody}>{l}</p>)}</div>;
 }

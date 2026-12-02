@@ -136,8 +136,10 @@ describe('budget_items references — the list of what points at a word', () => 
        has a category foreign key today. */
     const onReferenceTables = categoryFks
       .filter(f => BUDGET_ITEM_REFERENCES.some(r => r.table === f.table_name));
-    assert.ok(onReferenceTables.length >= BUDGET_ITEM_REFERENCES.length,
-      `expected a category foreign key on each of the ${BUDGET_ITEM_REFERENCES.length} reference `
+    // Per TABLE: a table with two item words (club_event_money_words: Event tickets and Payment processing) is listed twice.
+    const referenceTables = new Set(BUDGET_ITEM_REFERENCES.map(r => r.table)).size;
+    assert.ok(onReferenceTables.length >= referenceTables,
+      `expected a category foreign key on each of the ${referenceTables} reference `
       + `tables, found ${onReferenceTables.length} — the snapshot may have failed to load, which `
       + 'would make the check below pass over nothing.');
 

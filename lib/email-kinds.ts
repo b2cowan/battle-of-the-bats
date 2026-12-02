@@ -180,6 +180,14 @@ export const EMAIL_KINDS = {
   club_event_payment_cleared:           { klass: 'family', label: 'Club event payment cleared' },
   club_event_bank_payment_failed:       { klass: 'family', label: 'Club event bank payment didn’t go through' },
   club_event_late_payment_refunded:     { klass: 'family', label: 'Club event late payment refunded' },
+  // Board Ready Stage 5 Part 4 Session 4A (rulings 8, 9, 4A-2/3/9/11): money going back — taken off the list (refunded, or with
+  // nothing to refund), a refund that didn't reach the family, a refund the club made in Stripe, a bank payment taken back after
+  // it cleared, and the credit note that follows a refund still on its way. A paid cancel and its put-back keep the two above.
+  club_event_taken_off:                 { klass: 'family', label: 'Club event taken off the list' },
+  club_event_refund_didnt_reach:        { klass: 'family', label: 'Club event refund didn’t reach you' },
+  club_event_refunded_in_stripe:        { klass: 'family', label: 'Club event refunded by the club' },
+  club_event_payment_taken_back:        { klass: 'family', label: 'Club event payment taken back' },
+  club_event_credit_note:               { klass: 'family', label: 'Club event credit note' },
   league_waitlist_promoted:             { klass: 'family', label: 'Waitlist spot opened' },
   league_registration_approved:         { klass: 'family', label: 'League registration accepted' },
   league_registration_waitlisted:       { klass: 'family', label: 'League waitlist' },

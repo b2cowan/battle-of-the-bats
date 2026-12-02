@@ -112,7 +112,9 @@ describe('ruling 11: the cancel and put-back notices', () => {
     const route = strip(code('app/api/admin/events/[eventId]/cancel/route.ts'));
     assert.match(route, /if \(done\.changed\) \{\s*const sent = await sendEventNotices\(/);
     assert.match(code('lib/club-events-server.ts'), /if \(data\) return \{ event: mapRow\(data as Row\), changed: true \};/);
-    assert.match(strip(code('lib/club-event-signup-server.ts')), /filter\(r => r\.state === 'coming' && r\.contact_email\)/);
+    // Part 4 Session 4A: a PAID event's notice also reaches a sign-up its money ended (refunded, or its hold ended by the cancel),
+    // named by the paid map; a free event's reaches only those still coming, as before.
+    assert.match(strip(code('lib/club-event-signup-server.ts')), /filter\(r => \(r\.state === 'coming' \|\| !!paid\?\.has\(r\.id\)\) && r\.contact_email\s*&& !to\?\.skip\?\.has\(r\.id\) && \(!to\?\.only \|\| to\.only\.has\(r\.id\)\)\)/);
   });
   it('a notice names no one and carries only the Your sign-up link', () => {
     const server = strip(code('lib/club-event-signup-server.ts'));
@@ -120,7 +122,8 @@ describe('ruling 11: the cancel and put-back notices', () => {
     const notices = server.slice(server.indexOf('export async function sendEventNotices('));
     // Part 4 (/legal MUST-FIX 1): a sign-up with spots held reads its own cancel body, through the same builder.
     assert.match(notices, /html: signupMailHtml\(org, face, \{ ref: r\.ref, token, eventSlug: slug \}, mine\)/);
-    assert.match(notices, /const mine = held \? \{ \.\.\.words, body: PW\.cancelHeld\(org\.name, event\.name, emailWhen\(event\)\) \} : words;/);
+    // Session 4A: a paid event's own body (by what its money did) first, through the same builder.
+    assert.match(notices, /const mine = own \? \{ \.\.\.words, \.\.\.own \} : held \? \{ \.\.\.words, body: PW\.cancelHeld\(org\.name, event\.name, emailWhen\(event\)\) \} : words;/);
     assert.match(notices, /await sendFamilyServiceBatch\(\{/, 'the batch door: one request per sign-up would be throttled partway');
     assert.doesNotMatch(notices, /first_?[nN]ame|last_?[nN]ame|contact_name/);
     // Two builders, one button each: the free sign-up's (every notice rides it) and Part 4's paid copy, Spots held.
@@ -162,8 +165,10 @@ describe('the close\'s fixes: no question or email says what isn\'t so', () => {
     assert.match(page(), /void who\.reload\(\); setCancelAsking\(true\);/, 'Cancel counts again as it asks');
   });
   it('an event that has ended emails no one, at the door and in the question (/legal)', () => {
-    assert.match(strip(code('lib/club-event-signup-server.ts')),
-      /export async function sendEventNotices\([^)]*today = tournamentToday\(\)\): Promise<NoticeResult> \{\s*if \(!eventStillEmails\(event, today\)\) return \{ sent: 0, failed: 0 \};/);
+    // A free event's notice, as before; a PAID event's cancel always emails, whatever the day (Part 4 ruling 9, /legal 4A a).
+    const notices = strip(code('lib/club-event-signup-server.ts'));
+    const body = notices.slice(notices.indexOf('export async function sendEventNotices('), notices.indexOf('const coming = (await readEventSignupRows(event.id))'));
+    assert.match(body, /\{\s*if \(!paid && !eventStillEmails\(event, today\)\) return \{ sent: 0, failed: 0 \};\s*$/);
     assert.equal(eventStillEmails({ endsOn: '2027-06-26' }, '2027-06-26'), true);
     assert.equal(eventStillEmails({ endsOn: '2027-06-26' }, '2027-06-27'), false);
   });

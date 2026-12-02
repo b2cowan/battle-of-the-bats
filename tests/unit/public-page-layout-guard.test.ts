@@ -225,7 +225,8 @@ const CLUB_PAGES: { route: string; component: string; branches: number; form?: t
   { route: `${CLUB}/events/[eventSlug]/page.tsx`, component: 'components/public/ClubEventPageView.tsx', branches: 2 },
   // Its free sign-up (Session 3): the form (and its closed sentence), and a family's own Your sign-up (and the dead link).
   { route: `${CLUB}/events/[eventSlug]/sign-up/page.tsx`, component: `${CLUB}/events/[eventSlug]/sign-up/page.tsx`, branches: 2, form: true },
-  { route: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, component: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, branches: 2, form: true },
+  // Part 4 Session 3 added two paid branches (back from Stripe too late; left Stripe's page), each in the same form wrapper.
+  { route: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, component: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, branches: 4, form: true },
 ];
 
 /** Routes under the club's address that are not a club public page, each with its reason. (The admin, the coaches

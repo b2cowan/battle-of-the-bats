@@ -29,13 +29,13 @@ import { eventSignupPath, eventSignupToken, payLinkSecret, readEventSignupToken 
 import {
   EVENT_SIGNUP_WORDS as SW, answerDisplay, answerKey, checkSignupPeople, signupBox, SIGNUP_PEOPLE_MAX, eventStillEmails, familyActsUntil, signupClosesAt, signupEmailSmall, signupLinkWorks, signupSendAgainRefusal, type SignupBox, type SignupDraftErrors,
 } from './club-event-signup';
-import { eventDayLine } from './club-events';
+import { emailWhen } from './club-events';
 import { formatGstNumber } from './club-sponsorships';
 import { readClubEvent } from './club-events-server';
 import { EVENTS_WORDS } from './club-events-words';
 import type { ClubEvent } from './club-events';
 import { formatShortWeekdayDate, tournamentToday } from './timezone';
-import { endSentence, formatTime } from './utils';
+import { endSentence } from './utils';
 import { paidEventsOpen } from './paid-events-open';
 import { refundSourceShows } from './refund-words';
 import { readRefundWords } from './refund-words-server';
@@ -48,7 +48,12 @@ import { openEventPage, readEventCardClub } from './club-event-card-server';
 import { randomBytes } from 'crypto';
 import { canonicalAppOrigin } from './app-origin';
 
-type Org = { id: string; name: string; slug: string };
+/** Asked lazily, as house league's pages do: the landing (and Stripe) stay out of this module's graph until a debit is clearing. */
+async function settleOverdueDebits(at: { eventId: string }): Promise<void> {
+  await (await import('./bank-debit-overdue')).settleOverdueDebits(at);
+}
+
+type Org ={ id: string; name: string; slug: string };
 const CW = EVENTS_WORDS.whosComing.say;
 
 /** People coming on an event (mig 569 `club_event_people_coming`): the one count spots, the box and the club read. */
@@ -336,12 +341,6 @@ async function sendHeldEmail(org: Org, event: ClubEvent, m: SignupMoney, to: { t
 
 
 
-/** The event's day and start, as the email and the confirmation read it: "Sat, Jun 26, 2027 at 6:00 p.m.". */
-function emailWhen(e: ClubEvent): string {
-  const day = eventDayLine(e);
-  return e.allDay || !e.startTime ? day : `${day} at ${formatTime(e.startTime)}`;
-}
-
 /**
  * THE CONFIRMATION (drawing tab 5). No secret, no link, no email: a link-less confirmation would promise what it can't give.
  * Send the link again sends this too, so its small print offers only what the page still does (`signupEmailSmall`).
@@ -369,11 +368,13 @@ async function sendSignupConfirmation(org: Org, event: ClubEvent, m: { to: strin
  * ONLY the Your sign-up link (rulings 5 and 11). Built only: a customised template could add a name.
  */
 function signupMailHtml(org: Org, face: Awaited<ReturnType<typeof systemMailFace>>,
-  m: { ref: string; token: string; eventSlug: string }, w: { heading: string; body: string; small: string }, because: string = SW.email.because): string {
+  m: { ref: string; token: string; eventSlug: string }, w: { heading: string; body: string; small: string; extraHtml?: string }, because: string = SW.email.because): string {
   const href = `${canonicalAppOrigin().replace(/\/$/, '')}${eventSignupPath(org.slug, m.eventSlug, m.token)}`;
   return warmEmailDocument([
     warmEmailHeading(escapeHtml(w.heading)),
     warmEmailParagraph(escapeHtml(w.body)),
+    // Session 4A (ruling 4A-2): a refunded sign-up's credit note, whole, built and escaped by lib/club-event-refund-server.ts.
+    ...(w.extraHtml ? [w.extraHtml] : []),
     warmEmailButton(SW.email.button, href),
     warmEmailSmall(escapeHtml(w.small)),
     warmEmailSmall(escapeHtml(SW.email.reference(m.ref))),
@@ -385,11 +386,16 @@ function signupMailHtml(org: Org, face: Awaited<ReturnType<typeof systemMailFace
 
 export type MySignupPerson = { position: number; firstName: string; child: boolean; coming: boolean };
 export type MySignup = {
-  id: string; version: number; ref: string; state: 'coming' | 'not_coming' | 'taken_off' | 'released';
+  id: string; version: number; ref: string;
+  /** `ended` (Session 4A, mig 584): its money went back on a cancel or a whole refund in Stripe, or the cancel ended its hold. */
+  state: 'coming' | 'not_coming' | 'taken_off' | 'released' | 'ended';
   people: MySignupPerson[];
   /** Part 4: a paid sign-up's money as the family reads it (its own record; no staff names), or null for a free one. A hold
    *  past its time reads released at once (ruling 7). */
-  money: Pick<SignupMoney, 'state' | 'totalCents' | 'taxCents' | 'taxName' | 'heldUntil' | 'paidOn' | 'howToPay' | 'sellerName' | 'rail' | 'chargeCents' | 'startedAt' | 'reversedAt' | 'releasedAt'> | null;
+  money: (Pick<SignupMoney, 'state' | 'totalCents' | 'taxCents' | 'taxName' | 'heldUntil' | 'paidOn' | 'howToPay' | 'sellerName' | 'rail' | 'chargeCents' | 'startedAt' | 'reversedAt' | 'releasedAt' | 'receivedAgainAt'> & {
+    /** Session 4A: the club's refund on it, without a staff name or Stripe's words (the page is a bearer link). */
+    refund: Pick<NonNullable<SignupMoney['refund']>, 'status' | 'rail' | 'amountCents' | 'whole' | 'refundedOn'> | null;
+  }) | null;
   /** The answers, keyed as the form keys them (`answerKey`). A health answer's words never reach this page, which needs no
    *  sign-in (/legal, as house league): it is only `hidden` ("Answered"), kept unless the family replaces or clears it. */
   answers: Record<string, { hidden?: true; text?: string; choiceIds?: string[]; bool?: boolean; date?: string }>;
@@ -425,7 +431,12 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
     readEventSignupForm(at.event.id),
     readSignupMoney(at.orgId, [row.id]),
   ]);
-  const m = moneyOf.get(row.id) ?? null;
+  let m = moneyOf.get(row.id) ?? null;
+  // A bank debit still clearing past Stripe's window is asked about once the page is read (Session 4A; house league's rule).
+  if (m?.state === 'clearing') {
+    await settleOverdueDebits({ eventId: at.event.id });
+    m = (await readSignupMoney(at.orgId, [row.id])).get(row.id) ?? null;
+  }
   const questionOf = new Map(form.questions.map(q => [q.id, q]));
   const positionOf = new Map(people.map(p => [p.id, p.position]));
   const byKey: MySignup['answers'] = {};
@@ -469,6 +480,9 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
         howToPay: m.howToPay, sellerName: m.sellerName,
         // Session 3: paid at the press — how, what was charged, when it started; never a card's last four (a bearer link).
         rail: m.rail, chargeCents: m.chargeCents, startedAt: m.startedAt, reversedAt: m.reversedAt, releasedAt: m.releasedAt,
+        receivedAgainAt: m.receivedAgainAt,
+        // A refund the club marked by hand went another way, whatever the payment's rail: never "back to the card" (/review).
+        refund: m.refund ? { status: m.refund.status, rail: m.refund.marked ? null : m.refund.rail, amountCents: m.refund.amountCents, whole: m.refund.whole, refundedOn: m.refund.refundedOn } : null,
       } : null,
       // First names only, ever (ruling 5, /legal): the last name never leaves the server on the family's page.
       people: people.map(p => ({ position: p.position, firstName: p.first_name, child: p.is_child, coming: p.coming })),
@@ -584,8 +598,9 @@ export async function runEventSignupSweep(): Promise<number> {
 export type ClubSignupPerson = { position: number; firstName: string; lastName: string; child: boolean; coming: boolean };
 export type ClubSignup = {
   id: string; ref: string;
-  /** released (Part 4 ruling 7): its hold ran out unpaid — read at once, before the job releases it. */
-  state: 'coming' | 'not_coming' | 'released';
+  /** released (Part 4 ruling 7): its hold ran out unpaid — read at once, before the job releases it. ended (Session 4A): its money
+   *  went back on a cancel or a whole refund in Stripe, or the cancel ended its hold; it reads in Can't come anymore. */
+  state: 'coming' | 'not_coming' | 'released' | 'ended';
   /** Part 4: its money (a priced sign-up), with every Mark received and undo; null for a free one or while paid events are closed. */
   money: SignupMoney | null;
   contactName: string; contactEmail: string;
@@ -607,7 +622,7 @@ export type WhosComing = {
 };
 
 type ClubSignupRow = {
-  id: string; ref: string; state: 'coming' | 'not_coming' | 'taken_off'; contact_name: string | null; contact_email: string | null;
+  id: string; ref: string; state: 'coming' | 'not_coming' | 'taken_off' | 'ended'; contact_name: string | null; contact_email: string | null;
   submission_id: string | null; created_at: string; ended_at: string | null; link_version: number;
 };
 type PersonRow = { id: string; signup_id: string; position: number; first_name: string; last_name: string; is_child: boolean; coming: boolean };
@@ -665,12 +680,14 @@ async function readSignupAnswers(signups: readonly ClubSignupRow[], people: read
 
 /** Who's coming (drawing tab 7): the people coming, the club's questions, and every sign-up that still has names. */
 export async function readWhosComing(event: ClubEvent, healthReadable: boolean, orgId: string): Promise<WhosComing> {
+  // A bank debit still clearing past Stripe's window is asked about before the list is read (Session 4A; never throws).
+  if (paidEventsOpen()) await settleOverdueDebits({ eventId: event.id });
   const [rows, form, coming, people] = await Promise.all([
     readEventSignupRows(event.id), readEventSignupForm(event.id), readPeopleComing(event.id),
     fetchAll<PersonRow>((a, b) => supabaseAdmin.from('club_event_signup_people')
       .select(PERSON_COLUMNS).eq('event_id', event.id).order('signup_id').order('position').range(a, b)),
   ]);
-  const named = rows.filter((r): r is ClubSignupRow & { state: 'coming' | 'not_coming' | 'released' } => r.state !== 'taken_off' && !!r.contact_email);
+  const named = rows.filter((r): r is ClubSignupRow & { state: 'coming' | 'not_coming' | 'released' | 'ended' } => r.state !== 'taken_off' && !!r.contact_email);
   // Part 4: the money on these sign-ups, only while paid events are open (closed, none can have been taken here).
   const moneyOf = paidEventsOpen() ? await readSignupMoney(orgId, named.map(r => r.id), true) : new Map<string, SignupMoney>();
   // Session 3 (owner ruling 2026-12-01 ask 3): a family still on the card or bank page is counted in Spots left and said as one
@@ -682,7 +699,9 @@ export async function readWhosComing(event: ClubEvent, healthReadable: boolean, 
   // Held, unpaid also counts a bank debit still clearing: the club hasn't received it yet.
   const sum = (s: 'paid' | 'held') => kept.filter(isComing).reduce((n, r) => {
     const m = moneyOf.get(r.id);
-    return n + (m && (m.state === s || (s === 'held' && m.state === 'clearing')) ? m.totalCents : 0);
+    // Session 4A: money a club refund has begun on, or that the bank or card company took back, isn't the club's to count.
+    if (!m || m.refund || (m.reversedAt && !m.receivedAgainAt)) return n;
+    return n + (m.state === s || (s === 'held' && m.state === 'clearing') ? m.totalCents : 0);
   }, 0);
   const peopleOf = new Map<string, ClubSignupPerson[]>();
   for (const p of people) {
@@ -776,9 +795,15 @@ export type NoticeResult = { sent: number; failed: number };
  * what went and what couldn't ("Sent to 84. 2 couldn't be sent."). Never for an event that has ended (/legal): tidying up
  * last month's banquet emails no one.
  */
-export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancelled' | 'back_on', today = tournamentToday()): Promise<NoticeResult> {
-  if (!eventStillEmails(event, today)) return { sent: 0, failed: 0 };
-  const coming = (await readEventSignupRows(event.id)).filter(r => r.state === 'coming' && r.contact_email);
+export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancelled' | 'back_on', today = tournamentToday(),
+  /** Session 4A (ruling 9): a paid event's own body per sign-up, by what its money did — a refunded or ended one is told too,
+   *  and a paid cancel always emails, whatever the day. A sign-up not in it (free, or held on Put it back) keeps the shipped words. */
+  paid?: ReadonlyMap<string, { body: string; extraHtml?: string }>,
+  /** Session 4A: `skip` — sign-ups whose refund Stripe hasn't answered (told by that answer, /legal N1); `only` — one late send. */
+  to?: { skip?: ReadonlySet<string>; only?: ReadonlySet<string> }): Promise<NoticeResult & { sentTo?: string[] }> {
+  if (!paid && !eventStillEmails(event, today)) return { sent: 0, failed: 0 };
+  const coming = (await readEventSignupRows(event.id)).filter(r => (r.state === 'coming' || !!paid?.has(r.id)) && r.contact_email
+    && !to?.skip?.has(r.id) && (!to?.only || to.only.has(r.id)));
   if (!coming.length) return { sent: 0, failed: 0 };
   // Part 4 (/legal 2026-11-30 MUST-FIX 1): a sign-up with spots held, unpaid, is never told "There's nothing you need to do" —
   // its cancel notice says nothing is owed and to reply if it already paid. (A paid one can't be cancelled until Session 4.)
@@ -796,9 +821,10 @@ export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancel
   const messages = rows.flatMap(r => {
     const token = slug ? eventSignupToken(r.id, r.link_version) : null;
     const held = kind === 'cancelled' && moneyOf.has(r.id) && moneyOf.get(r.id)!.state !== 'paid';
-    const mine = held ? { ...words, body: PW.cancelHeld(org.name, event.name, emailWhen(event)) } : words;
+    const own = paid?.get(r.id);
+    const mine = own ? { ...words, ...own } : held ? { ...words, body: PW.cancelHeld(org.name, event.name, emailWhen(event)) } : words;
     return token && slug
-      ? [{ to: r.contact_email!, subject, html: signupMailHtml(org, face, { ref: r.ref, token, eventSlug: slug }, mine) }]
+      ? [{ to: r.contact_email!, subject, html: signupMailHtml(org, face, { ref: r.ref, token, eventSlug: slug }, mine), signupId: r.id }]
       : [];
   });
   // The provider's batch door (a hundred to a request): one request each would meet its per-second limit partway through a
@@ -808,7 +834,9 @@ export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancel
     fromName: face ? familySenderName(face.club.name) : null, replyTo: face?.replyTo ?? null,
   });
   const sent = done.filter(d => d.status !== 'provider_error').length;
-  const result: NoticeResult = { sent, failed: rows.length - sent };
+  const result: NoticeResult & { sentTo?: string[] } = { sent, failed: rows.length - sent };
+  // Session 4A: which sign-ups were told, so a refund's credit note carried in the email is stamped as delivered.
+  if (paid) result.sentTo = messages.filter((_, i) => done[i]?.status !== 'provider_error').map(m => m.signupId);
   if (result.failed) console.error('[event-signup] notices not sent', { eventId: event.id, kind, failed: result.failed });
   return result;
 }

@@ -12,6 +12,7 @@ import parts from '@/components/public/PublicParts.module.css';
 import YourEventSignup from '@/components/public/YourEventSignup';
 import LeftPage from '@/components/public/ClubEventLeftPage';
 import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
+import { lateBecauseCancelled } from '@/lib/club-event-card';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { onlinePaymentsOn } from '@/lib/online-payments-switch';
 import { supabaseAdmin } from '@/lib/supabase-admin';
@@ -21,14 +22,18 @@ type EventReturn =
   | { kind: 'mine'; signupId: string; email: string; copySent: boolean }
   | { kind: 'late'; eventName: string; chargeCents: number; rail: 'card' | 'bank_debit'; club: string;
     /** Stripe accepted the refund (its id is kept and it hasn't failed): only then does the page say "refunded" (/legal MUST 5). */
-    accepted: boolean };
+    accepted: boolean;
+    /** The refund failed: only then is it the club's to return. Until either, "We are refunding" (Session 4A review i). */
+    failed: boolean;
+    /** The event was cancelled while the family paid (the landing's reason): its own words (Session 4A review i). */
+    cancelled: boolean };
 
 /** `?paid={session}`: the session must be a club event's; it is landed now (idempotent) and read back. Never trusted alone:
  *  the record's own state decides every word the page says. */
 async function readEventReturn(sp: Record<string, string | string[] | undefined>, orgSlug: string, eventSlug: string): Promise<EventReturn | null> {
   const session = typeof sp.paid === 'string' && /^cs_[A-Za-z0-9_]{6,200}$/.test(sp.paid) ? sp.paid : null;
   if (!session) return null;
-  const { data: op } = await supabaseAdmin.from('online_payments').select('id, stripe_account_id, club_event_payment_id, flow, total_amount, rail')
+  const { data: op } = await supabaseAdmin.from('online_payments').select('id, stripe_account_id, club_event_payment_id, flow, total_amount, rail, land_error')
     .eq('stripe_checkout_session_id', session).maybeSingle();
   if (!op || op.flow !== 'event' || !op.club_event_payment_id) return null;
   // Only a payment for THIS event's page is landed or said here (/review 2026-12-01 finding 7): a session id from another event
@@ -43,7 +48,8 @@ async function readEventReturn(sp: Record<string, string | string[] | undefined>
     supabaseAdmin.from('club_event_refunds').select('id, status, stripe_refund_id').eq('online_payment_id', op.id as string).eq('reason', 'late_payment').maybeSingle(),
   ]);
   if (late) return { kind: 'late', eventName: (m?.event_name as string | undefined) ?? '', chargeCents: Math.round(Number(op.total_amount) * 100), rail: (op.rail as 'card' | 'bank_debit') ?? 'card',
-    club: (m?.seller_name as string | undefined) ?? '', accepted: !!late.stripe_refund_id && late.status !== 'failed' };
+    club: (m?.seller_name as string | undefined) ?? '', accepted: !!late.stripe_refund_id && late.status !== 'failed', failed: late.status === 'failed',
+    cancelled: lateBecauseCancelled(op.land_error as string | null) };
   return m?.contact_email && m.signup_id ? { kind: 'mine', signupId: m.signup_id as string, email: m.contact_email as string, copySent: !!m.copy_emailed_at } : null;
 }
 
@@ -78,7 +84,10 @@ export default async function YourEventSignupPage({ params, searchParams }: Para
         <div className={kit.nameBlock}>
           <h1 className={kit.pageName}>{back.accepted ? PW.online.lateEmail.subject(back.eventName) : PW.online.lateEmail.failedSubject(back.eventName)}</h1>
           <p className={`${kit.body} ${parts.prose}`} style={{ margin: 0 }}>{back.accepted
-            ? PW.online.lateEmail.body(back.eventName, back.chargeCents, back.rail) : PW.online.back.lateNotYet(back.eventName, back.club)}</p>
+            ? (back.cancelled ? PW.online.back.lateCancelled(back.club, back.eventName, back.chargeCents, back.rail)
+              : PW.online.lateEmail.body(back.eventName, back.chargeCents, back.rail))
+            : back.failed ? PW.online.back.lateFailed(back.eventName, back.club, back.cancelled)
+              : PW.online.back.lateNotYet(back.eventName, back.chargeCents, back.cancelled ? back.club : null)}</p>
         </div>
       </PublicPage>
     );

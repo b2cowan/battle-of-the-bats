@@ -69,3 +69,7 @@ export function stripeLine(eventName: string, adults: number, children: number, 
     : [adults ? n(adults, 'adult', 'adults') : '', children ? n(children, 'child', 'children') : ''].filter(Boolean).join(', ');
   return `${eventName}: ${who}`.slice(0, 200);
 }
+
+/** A late payment's reason, as the landing (`club_event_online_land`, mig 581) stamps it on the online payment: the event had been
+ *  cancelled while the family paid. Its words differ (Session 4A /legal review i); the refund itself is the same. */
+export const lateBecauseCancelled = (landError: string | null | undefined): boolean => landError === 'late_payment: cancelled';

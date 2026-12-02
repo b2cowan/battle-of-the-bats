@@ -6,6 +6,8 @@ import { readsEventHealth } from '@/lib/club-events-place';
 import { readClubEvent } from '@/lib/club-events-server';
 import { readWhosComing } from '@/lib/club-event-signup-server';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
+import { paidEventsOpen } from '@/lib/paid-events-open';
+import { readRefundList } from '@/lib/club-event-refund-server';
 
 /**
  * WHO'S COMING (Board Ready Stage 5 Part 3 Session 3B; ruling 5, drawing tab 7). Anyone who opens Events.
@@ -28,7 +30,9 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     const event = await readClubEvent(ctx.org.id, eventId);
     if (!event) return notFound();
     const whosComing = await readWhosComing(event, readsEventHealth({ role: ctx.role, capabilities: ctx.capabilities }, ctx.org), ctx.org.id);
-    return NextResponse.json({ whosComing }, { headers: { 'Cache-Control': 'no-store' } });
+    // Session 4A (ruling 4A-10): the event's Refund by hand list, only while paid events are open (none can exist otherwise).
+    const refunds = paidEventsOpen() ? await readRefundList(ctx.org.id, event.id) : [];
+    return NextResponse.json({ whosComing, refunds }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     return captureAndJson(err, { error: W.list.loadFailed, code: 'load_failed' }, 500);
   }

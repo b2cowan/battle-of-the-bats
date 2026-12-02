@@ -13,6 +13,9 @@
  *   · "Can't come anymore (n)" folded under the list; the clean-up's line once the event has passed or was cancelled.
  * A sign-up's window shows each person, the contact and the answers, a health answer only for someone who opens
  * Registrations; Send the link again (3B question 3) and Take off the list, which asks first and sends no email.
+ * Part 4 Session 4A (drawing tabs 3 to 5): a paid sign-up's window offers Refund and take off the list (card and bank back the way
+ * they came, a recorded payment onto Refund by hand), a payment taken back offers Take off the list or Mark received, and a
+ * refund waiting on the club offers Mark refunded. A sign-up whose money went back ended, and reads under Can't come anymore.
  */
 import { useCallback, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
@@ -20,6 +23,8 @@ import ExportMenu from '@/components/admin/ExportMenu';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { useOrg } from '@/lib/org-context';
 import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
+import { REFUND_WORDS as RW } from '@/lib/club-event-refund-words';
+import { refundAmountCents, refundStanding, type RefundListRow } from '@/lib/club-event-refund';
 import {
   downloadXLSX, generateCSV, downloadCSVBlob, buildFilename, serializeRows, serializeHeaders,
   downloadPDF, fetchResolvedPdfSettings, DEFAULT_PDF_SETTINGS, type ExportColumnDef,
@@ -41,6 +46,7 @@ import { paidEventsOpen } from '@/lib/paid-events-open';
 import { ClubRow, ClubRowList, ClubSection, repKit, useDeferredLoad } from '../RepKit';
 import { JoinedBand } from '../schedules/ScheduleParts';
 import { eventsApi } from './api';
+import { MarkRefundedWindow, refundWhy } from './RefundByHand';
 import css from './Events.module.css';
 import wc from './WhosComing.module.css';
 
@@ -56,20 +62,23 @@ const fetchHealth = (slug: string, eventId: string, signupId?: string) => moneyF
 /** The card's read, and the event page's count for its cancel, put-back and delete questions. */
 export function useWhosComing(slug: string, eventId: string, on: boolean) {
   const [data, setData] = useState<WhosComingData | null>(null);
+  // Session 4A (ruling 4A-10): the event's Refund by hand rows, beside the list (none while paid events are closed).
+  const [refunds, setRefunds] = useState<RefundListRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     if (!slug || !on) return;
     try {
-      const r = await moneyFetch<{ whosComing: WhosComingData }>(eventsApi(slug, `/${eventId}/signups`));
+      const r = await moneyFetch<{ whosComing: WhosComingData; refunds?: RefundListRow[] }>(eventsApi(slug, `/${eventId}/signups`));
       if (!r.ok) { setError(EVENTS_WORDS.list.loadFailed); return; }
       setError(null);
       setData(r.data.whosComing);
+      setRefunds(r.data.refunds ?? []);
     } catch {
       setError(EVENTS_WORDS.list.loadFailed);
     }
   }, [slug, eventId, on]);
   useDeferredLoad(on && !!slug, reload);
-  return { data, error, reload };
+  return { data, refunds, error, reload };
 }
 
 export default function WhosComingCard({ slug, event: e, data, error, today, onChanged, onSaid }: {
@@ -91,13 +100,26 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
   if (!data) return null;
 
   const coming = data.signups.filter(s => s.state === 'coming');
-  const notComing = data.signups.filter(s => s.state === 'not_coming');
+  // A sign-up whose money went back (or whose hold the cancel ended) reads here too, with its refund pill (Session 4A).
+  const notComing = data.signups.filter(s => s.state === 'not_coming' || s.state === 'ended');
   const cols = answerColumns(data.questions);
   const taking = signupTakesChanges(e);
   // Stopped by something other than its closing time (the tick taken off, or cancelled before it): the figure names no day it
   // didn't close on.
   const closesAt = Date.parse(signupClosesAt(e));
   const closedEarly = !taking && (!e.signup.on || readAt < closesAt || (!!e.cancelledAt && Date.parse(e.cancelledAt) < closesAt));
+  // Session 4A: Paid is money standing with the club (never a refund begun or done, never a payment taken back), and Held counts
+  // a debit still clearing unless its refund is waiting on it.
+  const paidCents = coming.reduce((n, s) => {
+    const m = s.money;
+    if (!m || m.state !== 'paid') return n;
+    if (refundStanding(m) === 'refundable') return n + m.totalCents;
+    return m.refund && !m.refund.whole && m.refund.status === 'succeeded' ? n + Math.max(0, m.totalCents - m.refund.amountCents) : n;
+  }, 0);
+  const heldCents = coming.reduce((n, s) => {
+    const m = s.money;
+    return m && (m.state === 'held' || (m.state === 'clearing' && !m.refund)) ? n + m.totalCents : n;
+  }, 0);
   const tiles = [
     { key: 'coming', label: W.coming, value: count(data.coming) },
     ...(e.signup.spots != null ? [{ key: 'left', label: W.spotsLeft, value: count(signupSpotsLeft(e.signup.spots, data.coming)!) }] : []),
@@ -105,8 +127,8 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
       : { key: 'closes', label: taking ? W.closes : W.closedFigure, value: day(signupByDay(e)) },
     // Part 4 (drawing tab 4): what the sign-ups coming have paid, and what they hold unpaid.
     ...(data.money ? [
-      { key: 'paid', label: PW.whosComing.paid, value: money(data.money.paidCents) },
-      { key: 'held', label: PW.whosComing.held, value: money(data.money.heldCents) },
+      { key: 'paid', label: PW.whosComing.paid, value: money(paidCents) },
+      { key: 'held', label: PW.whosComing.held, value: money(heldCents) },
     ] : []),
   ];
   const priced = !!data.money;
@@ -212,10 +234,15 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
           {foldOpen && (
             <div className={isPhone ? `${wc.rows} ${wc.ruled}` : undefined}>
               <ClubRowList inset={isPhone} label={W.cantCome(notComing.length)}>
-                {notComing.map(s => (
-                  <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog" title={s.contactName}
-                    caption={`${namesLine(s.people)}${s.endedAt ? `. ${W.cantComeSince(day(s.endedAt))}` : ''}`} chevron />
-                ))}
+                {notComing.map(s => {
+                  const pill = refundPill(s.money);
+                  // A desk shows the refund as a pill beside the row; a phone says it in the caption (drawing tab 4).
+                  return (
+                    <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog" title={s.contactName}
+                      caption={`${namesLine(s.people)}${pill && isPhone ? `. ${pill.label}` : ''}${s.endedAt ? `. ${W.cantComeSince(day(s.endedAt))}` : ''}`}
+                      trail={pill && !isPhone ? <span className={`${repKit.chip}${pill.warn ? ` ${repKit.chipWarn}` : ''}`}>{pill.label}</span> : undefined} chevron />
+                  );
+                })}
               </ClubRowList>
             </div>
           )}
@@ -260,6 +287,9 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
   const [asking, setAsking] = useState(false);
   const [receiving, setReceiving] = useState(false);
   const [undoing, setUndoing] = useState(false);
+  // Session 4A: the question a paid sign-up's Take off the list asks (refund it, or take it off with nothing to refund), and Mark refunded.
+  const [refunding, setRefunding] = useState<'refund' | 'takenBack' | null>(null);
+  const [marking, setMarking] = useState(false);
   // The moment the window opened: whether its hold has run out is read once, not on every render.
   const [openedAt] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
@@ -274,6 +304,18 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
   useDeferredLoad(true, readHealth);
 
   const act = (what: 'take_off' | 'send_again') => moneyAct({ act: what }, what === 'send_again' ? W.say.sentAgain(s.contactEmail) : W.say.tookOff);
+
+  /** Refund and take off the list (Session 4A): the page says what the refund did, by what Stripe answered. */
+  async function refundAndTakeOff(amountCents: number, recordedPayment: boolean) {
+    if (busy) return;
+    setBusy(true); setError(null);
+    const r = await postSignupActFull(slug, e.id, s.id, { act: 'refund_take_off' });
+    setBusy(false);
+    if (r.failed) { setError(r.failed); return; }
+    const C = RW.club.cancelled;
+    onDone(r.status === 'pending' ? C.onItsWay(1) : r.status === 'by_hand' ? (recordedPayment ? C.direct(1, amountCents) : C.couldnt(1, amountCents))
+      : r.status === 'succeeded' ? C.refunded(1, amountCents) : W.say.tookOff);
+  }
 
   async function moneyAct(body: Record<string, unknown>, said: string) {
     if (busy) return;
@@ -294,12 +336,23 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
   const once = data.questions.filter(q => q.asked === 'once');
   const canSendAgain = !signupSendAgainRefusal(e, s.state, tournamentToday());
   // Part 4 (rulings 7 and 8): money on the sign-up. Mark received while held, or after the release (back on only while spots
-  // remain: the server says); undo a Mark received; Take off the list stays until Session 4 on a paid one.
+  // remain: the server says); undo a Mark received. Session 4A: what the money is decides the doors (refundStanding).
   const m = paidEventsOpen() ? s.money : null;
-  // Session 3: a card or bank payment is Stripe's answer — never marked or undone by hand (ES038; refunds are Session 4).
-  const canReceive = !!m && !m.rail && (m.state === 'held' || (m.state === 'released' && s.state !== 'not_coming')) && !e.cancelledAt;
-  const canUndo = !!m && !m.rail && m.state === 'paid';
-  const paidStays = !!m && (m.state === 'paid' || m.state === 'clearing');
+  const standing = refundStanding(m);
+  // Session 3: a card or bank payment is Stripe's answer — never marked or undone by hand (ES038), except one the bank or card
+  // company took back (Session 4A ruling 4A-9): the family may pay another way, and Mark received says so.
+  const canReceive = !!m && !e.cancelledAt
+    && ((!m.rail && (m.state === 'held' || (m.state === 'released' && s.state !== 'not_coming'))) || standing === 'taken_back');
+  const canUndo = !!m && !m.rail && m.state === 'paid' && !m.refund;
+  const recorded = !!m && (!m.rail || !!m.receivedAgainAt);
+  // Refund and take off the list: a payment that still stands. A refund waiting on the club is marked refunded from here too.
+  const canRefund = standing === 'refundable';
+  const canTakeOffTakenBack = standing === 'taken_back';
+  const markable = m?.refund?.status === 'by_hand' ? m.refund : null;
+  // A paid sign-up never takes the plain Take off the list: its money decides which door it has.
+  const plainTakeOff = standing === 'none';
+  const refundCents = m ? refundAmountCents(m) : 0;
+  const lastReceived = m ? m.marks.map(k => k.act).lastIndexOf('received') : -1;
 
   if (receiving && m) {
     return <ReceiveWindow slug={slug} event={e} signup={s} money={m} onClose={() => setReceiving(false)} onDone={onDone} />;
@@ -316,6 +369,35 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
         )}>
         <p className={css.askMeta}>{s.contactName}</p>
         <p className={css.askBody}>{ended ? PW.receive.undoBodyEnded : PW.receive.undoBody(formatShortWeekdayDate(heldUntilDay(m.heldUntil)))}</p>
+        {error && <p className={css.fieldError} role="alert">{error}</p>}
+      </KitDialog>
+    );
+  }
+  if (marking && markable) {
+    return <MarkRefundedWindow slug={slug} eventId={e.id} eventName={e.name} refundId={markable.id} name={s.contactName} amountCents={markable.amountCents}
+      onClose={() => setMarking(false)} onDone={onDone} />;
+  }
+  if (refunding && m) {
+    const TO = RW.club.takeOff;
+    const refund = refunding === 'refund';
+    const methodKey = m.paidMethod === 'cash' || m.paidMethod === 'cheque' || m.paidMethod === 'etransfer' ? m.paidMethod : 'other';
+    const title = !refund ? TO.takenBackTitle(s.contactName) : recorded ? TO.directTitle(s.contactName) : TO.cardTitle(s.contactName, refundCents);
+    const body = !refund ? TO.takenBack(refundCents)
+      : recorded ? TO.direct(refundCents, methodKey, m.sellerName)
+        : m.rail === 'bank_debit' ? TO.bank(refundCents, m.chargeCents - m.totalCents) : TO.card(refundCents, m.chargeCents - m.totalCents);
+    return (
+      <KitDialog kind="question" busy={busy} onClose={() => { setRefunding(null); setError(null); }} title={title}
+        footer={(
+          <>
+            <DialogCancel>{TO.keep}</DialogCancel>
+            <button type="button" className="btn btn-danger" disabled={busy}
+              onClick={() => void (refund ? refundAndTakeOff(refundCents, recorded) : moneyAct({ act: 'take_off' }, W.say.tookOff))}>{refund ? (recorded ? TO.goDirect : TO.go) : RW.club.takenBack.takeOff}</button>
+          </>
+        )}>
+        <p className={css.askMeta}>{namesLine(s.people)}</p>
+        <p className={css.askBody}>{body}</p>
+        <p className={css.askBody}>{TO.names}</p>
+        {refund && <p className={css.askBody}>{TO.kept(s.contactName)}</p>}
         {error && <p className={css.fieldError} role="alert">{error}</p>}
       </KitDialog>
     );
@@ -340,12 +422,15 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
       footerStart={error ? <p className={css.fieldError} role="alert">{error}</p> : canSendAgain ? <p className={css.factSub}>{WW.sendAgainHint(s.contactEmail)}</p> : undefined}
       footer={(
         <>
-          {!paidStays && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setAsking(true)}>{WW.takeOff}</button>}
+          {plainTakeOff && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setAsking(true)}>{WW.takeOff}</button>}
+          {canRefund && <button type="button" className="btn btn-danger" disabled={busy} onClick={() => setRefunding('refund')}>{recorded ? RW.club.takeOff.goDirect : RW.club.takeOff.go}</button>}
+          {canTakeOffTakenBack && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setRefunding('takenBack')}>{RW.club.takenBack.takeOff}</button>}
           {canUndo && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setUndoing(true)}>{PW.whosComing.window.undo}</button>}
           {canSendAgain
-            ? <button type="button" className={`btn ${canReceive ? 'btn-outline' : 'btn-lime'}`} disabled={busy} onClick={() => void act('send_again')}>{WW.sendAgain}</button>
-            : !canReceive && <DialogCancel>{WW.close}</DialogCancel>}
+            ? <button type="button" className={`btn ${canReceive || canRefund || !!markable ? 'btn-outline' : 'btn-lime'}`} disabled={busy} onClick={() => void act('send_again')}>{WW.sendAgain}</button>
+            : !canReceive && !markable && <DialogCancel>{WW.close}</DialogCancel>}
           {canReceive && <button type="button" className="btn btn-lime" disabled={busy} onClick={() => setReceiving(true)}>{PW.whosComing.window.markReceived}</button>}
+          {markable && <button type="button" className="btn btn-lime" disabled={busy} onClick={() => setMarking(true)}>{RW.club.byHand.mark}</button>}
         </>
       )}>
       <dl className={css.facts}>
@@ -376,13 +461,18 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
                   : m.state === 'released' ? PW.whosComing.window.releasedOn(formatShortWeekdayDate(heldUntilDay(m.heldUntil)))
                     : PW.whosComing.window.paysDirect}
               </span>
-              {m.marks.map((k, i) => (
+              {/* Paid again after it was taken back: its last Mark received says so (4A-9), in its own words, below. */}
+              {m.marks.map((k, i) => (k.act === 'received' && !!m.receivedAgainAt && !!m.reversedAt && i === lastReceived ? null : (
                 <span key={i} className={css.factSub}>
                   {k.act === 'received' ? PW.whosComing.window.marked(k.by, formatShortWeekdayDate(orgDayKey(k.at))) : PW.whosComing.window.undone(k.by, formatShortWeekdayDate(orgDayKey(k.at)))}
                 </span>
-              ))}
-              {m.reversedAt && <span className={css.factSub}>{PW.whosComing.window.reversed}</span>}
-              {paidStays && <span className={css.factSub}>{PW.refuse.takeOffNote}</span>}
+              )))}
+              {standing === 'taken_back' && <span className={css.factSub}>{RW.club.takenBack.line}</span>}
+              {!!m.reversedAt && !!m.receivedAgainAt && lastReceived >= 0 && (
+                <span className={css.factSub}>{RW.club.takenBack.receivedAgain(m.marks[lastReceived].by, formatShortWeekdayDate(orgDayKey(m.marks[lastReceived].at)))}</span>
+              )}
+              {standing === 'clearing' && <span className={css.factSub}>{RW.club.takeOff.clearing}</span>}
+              {m.refund && refundLines(m.refund).map(line => <span key={line} className={css.factSub}>{line}</span>)}
             </dd>
           </>
         )}
@@ -453,19 +543,26 @@ async function exportEventPdf(eventName: string, org: string | undefined, orgNam
 
 /** One press on a sign-up (the route's acts): null when it landed, else the refusal's words. */
 async function postSignupAct(slug: string, eventId: string, signupId: string, body: Record<string, unknown>): Promise<string | null> {
+  return (await postSignupActFull(slug, eventId, signupId, body)).failed;
+}
+
+/** The same press, with what a refund did (Session 4A: `status` is succeeded, pending or by_hand when Stripe refused). */
+async function postSignupActFull(slug: string, eventId: string, signupId: string, body: Record<string, unknown>): Promise<{ failed: string | null; status: string | null }> {
   try {
-    const r = await moneyFetch<{ ok?: true; error?: string }>(eventsApi(slug, `/${eventId}/signups/${signupId}`), jsonInit('POST', body));
-    return r.ok ? null : refusalText(r.data, EVENTS_WORDS.say.failed);
+    const r = await moneyFetch<{ ok?: true; error?: string; status?: string | null }>(eventsApi(slug, `/${eventId}/signups/${signupId}`), jsonInit('POST', body));
+    return r.ok ? { failed: null, status: r.data.status ?? null } : { failed: refusalText(r.data, EVENTS_WORDS.say.failed), status: null };
   } catch {
-    return EVENTS_WORDS.say.failed;
+    return { failed: EVENTS_WORDS.say.failed, status: null };
   }
 }
 
 /** A sign-up's payment, as house league's fee pills read it (drawing tab 4): Held until {day} (amber), Paid (green), Released. */
 function PaymentPill({ signup: s, long = false }: { signup: ClubSignup; long?: boolean }) {
   const m = s.money;
+  // Session 4A: a refund and a payment taken back say so (Refunded, Refund on its way, Refund by hand, Taken back, Refund when it clears).
+  const refund = refundPill(m);
+  if (refund) return <span className={`${repKit.chip}${refund.warn ? ` ${repKit.chipWarn}` : ''}`}>{refund.label}</span>;
   if (!m || m.state === 'ended') return <>{PW.whosComing.noHow}</>;
-  if (m.state === 'paid' && m.reversedAt) return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{PW.whosComing.reversedPill}</span>;
   if (m.state === 'paid') return <span className={`${repKit.chip} ${repKit.chipGood}`}>{PW.whosComing.paidPill}</span>;
   if (m.state === 'clearing') return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{PW.whosComing.clearingPill}</span>;
   if (m.state === 'held') {
@@ -475,9 +572,36 @@ function PaymentPill({ signup: s, long = false }: { signup: ClubSignup; long?: b
   return <span className={repKit.chip}>{PW.whosComing.releasedPill}</span>;
 }
 
+/** A refund's lines in a sign-up's window: where it stands, who marked it and when, and its credit note's number. */
+function refundLines(r: NonNullable<NonNullable<ClubSignup['money']>['refund']>): string[] {
+  const lines: string[] = [];
+  const why = refundWhy(r);
+  if (why) lines.push(why);
+  if (r.marked) lines.push(RW.club.byHand.marked(r.marked.by, formatShortWeekdayDate(orgDayKey(r.marked.at)), r.marked.method));
+  if (r.creditNote) lines.push(RW.email.creditNote.heading(r.creditNote));
+  return lines;
+}
+
+/** What a refund or a payment taken back says on a pill (a phone row says it in words): null when the money is as it was. A part refund
+ *  from the club's own Stripe dashboard leaves the sign-up standing and paid, so it has no pill (4B finishes it). */
+function refundPill(m: ClubSignup['money']): { label: string; warn: boolean } | null {
+  if (!m) return null;
+  const P = RW.club.pills;
+  const r = m.refund;
+  if (r && (r.whole || r.status !== 'succeeded')) {
+    return r.status === 'succeeded' ? { label: P.refunded, warn: false }
+      : r.status === 'pending' ? { label: P.onItsWay, warn: true }
+        : r.status === 'by_hand' ? { label: P.byHand, warn: true }
+          : { label: P.clearing, warn: true };
+  }
+  return refundStanding(m) === 'taken_back' ? { label: P.takenBack, warn: true } : null;
+}
+
 /** The phone row's caption: "5 people, held until Apr 19", "2 people, paid", or the shipped "2 people, Apr 9" when free. */
 function phoneCaption(s: ClubSignup): string {
   const n = comingPeople(s).length;
+  const refund = refundPill(s.money);
+  if (refund) return W.phoneSub(n, refund.label.toLowerCase());
   if (s.money?.state === 'held') return PW.whosComing.phoneHeld(n, day(heldUntilDay(s.money.heldUntil)));
   if (s.money?.state === 'clearing') return PW.whosComing.phoneClearing(n);
   if (s.money?.state === 'paid') return PW.whosComing.phonePaid(n);
@@ -508,7 +632,8 @@ function ReceiveWindow({ slug, event: e, signup: s, money: m, onClose, onDone }:
     setBusy(false);
     if (failed) setError(failed); else onDone(R.say.done);
   }
-  const ranOut = m.state === 'released' || Date.parse(m.heldUntil) <= openedAt;
+  // A payment taken back (Session 4A) is paid, not held: no hold has run out, so nothing is put back.
+  const ranOut = m.state === 'released' || (m.state !== 'paid' && Date.parse(m.heldUntil) <= openedAt);
   return (
     <KitDialog kind="form" size="medium" eyebrow={e.name} title={`${R.title}: ${s.contactName}`} onClose={onClose} busy={busy}
       footerStart={<span>{money(m.totalCents)}</span>}

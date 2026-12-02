@@ -2,10 +2,13 @@ import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
 import { isUuid } from '@/lib/utils';
 import { requireEvents } from '@/lib/club-events-auth';
-import { setEventCancelled } from '@/lib/club-events-server';
+import { readClubEvent, setEventCancelled } from '@/lib/club-events-server';
 import { PAID_WORDS } from '@/lib/club-event-paid-words';
 import { sendEventNotices } from '@/lib/club-event-signup-server';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
+import { paidEventsOpen } from '@/lib/paid-events-open';
+import { cancelPaidEvent, eventHasMoney, putPaidEventBack } from '@/lib/club-event-refund-server';
+import { actorOf } from '@/lib/club-sponsorship-deal-actions';
 
 /**
  * CANCEL AN EVENT, OR PUT IT BACK (Board Ready Stage 5 Part 2, Session 2; ruling 11). Anyone who opens Events.
@@ -29,7 +32,21 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   if (!isUuid(eventId)) return notFound();
   const body = await req.json().catch(() => null) as { cancelled?: unknown } | null;
   if (typeof body?.cancelled !== 'boolean') return NextResponse.json({ error: W.say.failed, code: 'bad_request' }, { status: 400 });
-  const { org } = gate.ctx;
+  const org = { id: gate.ctx.org.id, name: gate.ctx.org.name, slug: gate.ctx.org.slug };
+  // Session 4A (ruling 9): a paid event — any sign-up with a payment record — cancels and is put back through the money's own
+  // door: refunds made, Refund by hand filled, every sign-up told by what its money did. Only while paid events are open.
+  if (paidEventsOpen()) {
+    const event = await readClubEvent(org.id, eventId);
+    if (!event) return notFound();
+    if (await eventHasMoney(org.id, eventId)) {
+      const who = await actorOf(gate.ctx);
+      const res = body.cancelled
+        ? await cancelPaidEvent(org, event, { id: who.userId, name: who.name })
+        : await putPaidEventBack(org, event);
+      if ('ok' in res) return NextResponse.json({ error: res.ok ? W.say.failed : res.error }, { status: res.ok ? 500 : res.status });
+      return NextResponse.json(res);
+    }
+  }
   const done = await setEventCancelled(org.id, eventId, body.cancelled);
   if (done === 'paid') return NextResponse.json({ error: PAID_WORDS.refuse.cancel, code: 'paid_signups' }, { status: 409 });
   if (!done) return notFound();
@@ -37,7 +54,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   // A read that broke before any notice went: the page says the emails didn't go, so the club can tell people itself.
   let noticesFailed = false;
   if (done.changed) {
-    const sent = await sendEventNotices({ id: org.id, name: org.name, slug: org.slug }, done.event, body.cancelled ? 'cancelled' : 'back_on')
+    const sent = await sendEventNotices(org, done.event, body.cancelled ? 'cancelled' : 'back_on')
       .catch(e => { console.error('[events] notices failed', e instanceof Error ? e.message : String(e)); noticesFailed = true; return null; });
     notices = sent && sent.sent + sent.failed > 0 ? sent : null;
   }

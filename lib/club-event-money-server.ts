@@ -181,6 +181,24 @@ export type SignupMoney = {
   refundFixedLine: string | null;
   howToPay: string; sellerName: string;
   marks: { act: 'received' | 'undone'; by: string; at: string; on: string | null; method: PayMethod | null }[];
+  /** Session 4A: the processing fee in cents (whoever paid it), and a payment taken back then received again by hand (4A-9). */
+  feeCents: number;
+  receivedAgainAt: string | null;
+  /** Session 4A: the club's refund on this record (its latest that isn't void), or null. */
+  refund: SignupRefund | null;
+};
+
+/** A club refund as the screens read it (mig 584). `status`: on its way (Stripe has it), refunded, Refund by hand, or waiting
+ *  on a bank debit still clearing. */
+export type SignupRefund = {
+  id: string; reason: 'cancel' | 'take_off' | 'stripe_dashboard'; whole: boolean;
+  status: 'waiting' | 'pending' | 'succeeded' | 'by_hand';
+  rail: 'card' | 'bank_debit' | null; amountCents: number;
+  /** Stripe's own failure code when a card or bank refund moved to Refund by hand (mapped to words on screen; never shown raw). */
+  failureReason: string | null;
+  startedBy: string | null; createdAt: string; refundedOn: string | null;
+  marked: { by: string; at: string; method: PayMethod } | null;
+  creditNote: string | null;
 };
 
 type PaymentRow = {
@@ -189,16 +207,47 @@ type PaymentRow = {
   tax_cents: number; tax_name: 'GST' | 'HST' | null; tax_number: string | null; held_until: string;
   paid_on: string | null; paid_method: PaidHow | null; released_at: string | null;
   rail: 'card' | 'bank_debit' | null; fee_payer: 'family' | 'club' | null; fee_cents: number; created_at: string; reversed_at: string | null;
-  refund_policy: string; refund_fixed_line: string | null; how_to_pay: string | null; seller_name: string;
+  refund_policy: string; refund_fixed_line: string | null; how_to_pay: string | null; seller_name: string; received_again_at: string | null;
 };
-const PAYMENT_COLUMNS = 'id, signup_id, state, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_number, held_until, paid_on, paid_method, released_at, refund_policy, refund_fixed_line, how_to_pay, seller_name, rail, fee_payer, fee_cents, created_at, reversed_at';
+const PAYMENT_COLUMNS = 'id, signup_id, state, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_number, held_until, paid_on, paid_method, released_at, refund_policy, refund_fixed_line, how_to_pay, seller_name, rail, fee_payer, fee_cents, created_at, reversed_at, received_again_at';
+
+type RefundRow = {
+  id: string; payment_id: string; reason: SignupRefund['reason']; whole: boolean; status: SignupRefund['status'] | 'failed' | 'void';
+  rail: SignupRefund['rail']; amount_cents: number; failure_reason: string | null; started_by_name: string | null; created_at: string;
+  refunded_on: string | null; marked_by_name: string | null; marked_at: string | null; by_hand_method: PayMethod | null;
+};
+
+/** The club refunds (not void) on these records, the latest per record, with its live credit note's number (mig 584). */
+async function readRefunds(paymentIds: readonly string[]): Promise<Map<string, SignupRefund>> {
+  const out = new Map<string, SignupRefund>();
+  if (!paymentIds.length) return out;
+  const [rows, notes] = await Promise.all([
+    fetchAllIn<RefundRow>([...paymentIds], (chunk, a, b) => supabaseAdmin.from('club_event_refunds')
+      .select('id, payment_id, reason, whole, status, rail, amount_cents, failure_reason, started_by_name, created_at, refunded_on, marked_by_name, marked_at, by_hand_method')
+      .in('payment_id', chunk).in('reason', ['cancel', 'take_off', 'stripe_dashboard']).neq('status', 'void').order('created_at').range(a, b)),
+    fetchAllIn<{ refund_id: string; number: string }>([...paymentIds], (chunk, a, b) => supabaseAdmin.from('club_event_credit_notes')
+      .select('refund_id, number').in('payment_id', chunk).is('cancelled_at', null).order('id').range(a, b)),
+  ]);
+  const noteOf = new Map(notes.map(n => [n.refund_id, n.number]));
+  for (const r of rows) {
+    if (r.status === 'failed' || r.status === 'void') continue;
+    out.set(r.payment_id, {
+      id: r.id, reason: r.reason, whole: r.whole, status: r.status, rail: r.rail, amountCents: r.amount_cents,
+      failureReason: r.failure_reason, startedBy: r.started_by_name, createdAt: r.created_at, refundedOn: r.refunded_on,
+      marked: r.marked_at && r.marked_by_name && r.by_hand_method ? { by: r.marked_by_name, at: r.marked_at, method: r.by_hand_method } : null,
+      creditNote: noteOf.get(r.id) ?? null,
+    });
+  }
+  return out;
+}
 
 /** The state a record reads as now: a hold past its time is released (ruling 7: "free and read as ended the moment the hold
  *  ends"). */
 export const readState = (state: PaymentState, heldUntil: string, now = Date.now()): PaymentState =>
   (state === 'held' && Date.parse(heldUntil) <= now ? 'released' : state);
 
-const toMoney = (r: PaymentRow, marks: SignupMoney['marks'], now: number): SignupMoney => ({
+const toMoney = (r: PaymentRow, marks: SignupMoney['marks'], now: number, refund: SignupRefund | null): SignupMoney => ({
+  feeCents: r.fee_cents, receivedAgainAt: r.received_again_at, refund,
   id: r.id, signupId: r.signup_id, state: readState(r.state, r.held_until, now), priceKind: r.price_kind,
   adults: r.adult_count, children: r.child_count, adultCents: r.adult_cents, childCents: r.child_cents, totalCents: r.total_cents,
   taxCents: r.tax_cents, taxName: r.tax_name, taxNumber: r.tax_number, heldUntil: r.held_until,
@@ -225,7 +274,9 @@ export async function readSignupMoney(orgId: string, signupIds: readonly string[
     }
   }
   const now = Date.now();
-  for (const r of rows) if (r.signup_id) out.set(r.signup_id, toMoney(r, marksOf.get(r.id) ?? [], now));
+  // Session 4A: a refund exists only on a record that was paid (paid events open; nothing to read otherwise).
+  const refunds = await readRefunds(rows.filter(r => r.state === 'paid' || r.state === 'clearing').map(r => r.id));
+  for (const r of rows) if (r.signup_id) out.set(r.signup_id, toMoney(r, marksOf.get(r.id) ?? [], now, refunds.get(r.id) ?? null));
   return out;
 }
 

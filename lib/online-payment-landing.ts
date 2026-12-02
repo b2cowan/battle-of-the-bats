@@ -27,7 +27,7 @@ import {
   ONLINE_NOTICE_WORDS as W, SPONSOR_DISPUTE_WORDS, money as formatMoney, notRecordedNotice, refundFailedNotice, sponsorRefundFailedNotice,
 } from './online-payment-words';
 import type { NoticeFacts } from './notification-facts';
-import { formatStoredDate } from './timezone';
+import { formatShortWeekdayDate, formatStoredDate, orgDayKey } from './timezone';
 import type { Organization, OrgRole } from './types';
 import { opensSponsorships } from './club-sponsorships-place';
 import { GROUP_UNSCOPED_ROLES } from './member-access';
@@ -36,6 +36,8 @@ import { emailDealInvoice, emailDealRefund, emailDealRefundCancelled } from './s
 import { DEAL_WORDS } from './club-sponsorship-deal-words';
 import { eventPageExpired, refundLatePayment, sendEventClearedOnce, sendEventCopyOnce, sendEventDebitFailed, settleEventRefundEvent } from './club-event-card-server';
 import { PAID_WORDS as EVENT_PAID_WORDS } from './club-event-paid-words';
+import { REFUND_WORDS } from './club-event-refund-words';
+import { applyClubRefundEvent, startWaitingRefund, tellTakenBack } from './club-event-refund-server';
 
 /**
  * THE LANDING (Club Tier Stage 12a). The one module through which an online payment reaches a team's record and a
@@ -479,7 +481,7 @@ export async function reverseDebit(stripeAccountId: string, dispute: Stripe.Disp
   const chargeId = typeof dispute.charge === 'string' ? dispute.charge : dispute.charge?.id;
   const intentId = typeof dispute.payment_intent === 'string' ? dispute.payment_intent : dispute.payment_intent?.id;
   if (!chargeId && !intentId) return;
-  const COLS = 'id, stripe_account_id, rail, landed_at, status';
+  const COLS = 'id, stripe_account_id, rail, landed_at, status, flow';
   // The charge is stored only when the debit LANDS; a debit still clearing has its payment intent and no charge yet, so a
   // dispute that beats the landing is found by the intent (review 2026-10-26: found by charge alone it matched nothing, was
   // answered 200 and consumed, and the debit later landed as paid).
@@ -499,7 +501,12 @@ export async function reverseDebit(stripeAccountId: string, dispute: Stripe.Disp
   });
   if (error) throw new Error(error.message);
   // A redelivery owes the notice again (once-only); never the family's email twice.
-  if (!(res as { already?: boolean } | null)?.already) await sendDebitReversedEmail(op.id as string);
+  if (!(res as { already?: boolean } | null)?.already) {
+    await sendDebitReversedEmail(op.id as string);
+    // Session 4A (ruling 4A-9; /legal f): a club event's has its own family email and club notice (the shared one names no event).
+    if (op.flow === 'event') await tellTakenBack(op.id as string).catch(e =>
+      console.error('[online-payment-landing] the taken-back notices did not go:', e instanceof Error ? e.message : String(e)));
+  }
   await afterDebitBack(op.id as string, 'reversed');
 }
 
@@ -1848,10 +1855,12 @@ export async function applyRefundEvent(stripeAccountId: string, refund: Stripe.R
   if (op.stripe_account_id !== stripeAccountId) return;
   // Part 3b: a sponsor's card refund lives in club_sponsor_deal_refunds, never online_payment_refunds.
   if (op.flow === 'sponsorship') { await applySponsorRefundEvent(op, refund); return; }
-  // Part 4 Session 3: a club event's refund is our own late-payment refund (club_event_refunds). Anything else is a refund the
-  // club made in its Stripe dashboard: Session 4 books those; it never falls to the team or league writer.
+  // Part 4 Session 3: a club event's refund is our own late-payment refund (club_event_refunds); Session 4A: or the club's own
+  // (cancel, take off) taking Stripe's answer, or a refund the club made in its Stripe dashboard, booked (ruling 4A-3). It
+  // never falls to the team or league writer.
   if (op.flow === 'event') {
-    if (!(await settleEventRefundEvent(refund))) console.error('[online-payment-landing] a refund made in Stripe on a club event payment is not booked yet (Part 4 Session 4):', refund.id, op.id);
+    if (await settleEventRefundEvent(refund)) return;
+    if (!(await applyClubRefundEvent(refund))) console.error('[online-payment-landing] a refund on a club event payment matched nothing:', refund.id, op.id);
     return;
   }
   // Ours carries our refund's id in its metadata (set when we asked Stripe), or Stripe's id once recorded. A refund made
@@ -2178,12 +2187,16 @@ async function landEvent(op: OnlineRow, paidAt: string, card: ReturnType<typeof 
     if (refundId) await refundLatePayment(refundId as string, session.customer_details?.email ?? null);
     return 'not_recorded';
   }
-  const res = data as { already: boolean; late?: boolean; refundId?: string };
+  const res = data as { already: boolean; late?: boolean; refundId?: string; clubRefundId?: string | null };
   if (res.late && res.refundId) {
     await refundLatePayment(res.refundId, session.customer_details?.email ?? null);
     return 'not_recorded';
   }
   await afterEventLanding(op.id, card);
+  // Session 4A (ruling 4A-4): a debit the club's cancel was waiting on cleared — its refund is the club's, made now (our fee kept);
+  // a broken connection leaves it for the daily sweep.
+  if (res.clubRefundId) await startWaitingRefund(res.clubRefundId).catch(e =>
+    console.error('[online-payment-landing] a cancel refund waiting on a debit was not asked:', e instanceof Error ? e.message : String(e)));
   await recordStripeFee(op.id, session);
   await bookDisputesLostBeforeLanding(op.stripe_account_id, op.id).catch(lostBookingFailed);
   return res.already ? 'already' : 'landed';
@@ -2219,7 +2232,7 @@ async function afterEventDispute(org: Organization, op: DisputedPay, d: DisputeR
     const { error } = await supabaseAdmin.rpc('club_event_dispute_won', { p_online_payment: op.id });
     if (error) throw new Error(error.message);
   }
-  const { data: rec } = await supabaseAdmin.from('club_event_payments').select('event_name').eq('online_payment_id', op.id).maybeSingle();
+  const { data: rec } = await supabaseAdmin.from('club_event_payments').select('event_name, contact_name, ref').eq('online_payment_id', op.id).maybeSingle();
   const event = (rec?.event_name as string | undefined) ?? op.description.split(':')[0];
   const answerer = await disputeAnswerer(org.id);
   const receipt = String(op.receipt_no ?? '');
@@ -2240,7 +2253,10 @@ async function afterEventDispute(org: Organization, op: DisputedPay, d: DisputeR
     const owners = members.filter(m => m.role === 'owner').map(m => m.user_id);
     await raiseOnce({
       org, userIds: [...new Set([...answerer.ids, ...owners])], eventType: 'card_dispute_lost', subjectKey: 'onlineDisputeId', subjectId: d.id, link,
-      title: DW2.lostTitle(event), ...DW2.lost(formatMoney(Number((d.taken_back ?? {}).amount ?? d.amount)), receipt),
+      // Session 4A (/legal j, MUST 10): no "receipt"; the sign-up is no longer marked paid; never refund it (the bank has it back).
+      title: REFUND_WORDS.notice.lostTitle(event),
+      body: REFUND_WORDS.notice.disputeLostBody(formatMoney(Number((d.taken_back ?? {}).amount ?? d.amount)),
+        formatShortWeekdayDate(orgDayKey(d.lost_booked_at ?? new Date().toISOString())), (rec?.contact_name as string | null) ?? null, (rec?.ref as string | undefined) ?? receipt),
     });
   }
   await clearSettled({ orgIds: [op.org_id], kinds: ['card_disputed', 'card_dispute_lost'] });

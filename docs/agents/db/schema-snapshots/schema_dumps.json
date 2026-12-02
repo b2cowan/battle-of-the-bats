@@ -3089,6 +3089,222 @@
         "column_default": "now()"
       },
       {
+        "table_name": "club_event_credit_notes",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 3,
+        "column_name": "payment_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 4,
+        "column_name": "refund_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 5,
+        "column_name": "seq",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 6,
+        "column_name": "number",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 7,
+        "column_name": "issued_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 8,
+        "column_name": "seller_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 9,
+        "column_name": "tax_number",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 10,
+        "column_name": "payer_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 11,
+        "column_name": "ref",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 12,
+        "column_name": "event_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 13,
+        "column_name": "event_starts_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 14,
+        "column_name": "paid_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 15,
+        "column_name": "amount_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 16,
+        "column_name": "tax_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 17,
+        "column_name": "fee_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 18,
+        "column_name": "fee_tax_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 19,
+        "column_name": "tax_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 20,
+        "column_name": "tax_rate_bp",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 21,
+        "column_name": "stands_paid_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 22,
+        "column_name": "cancelled_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 23,
+        "column_name": "emailed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "pos": 24,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "club_event_listings",
         "pos": 1,
         "column_name": "id",
@@ -3755,6 +3971,15 @@
         "column_default": null
       },
       {
+        "table_name": "club_event_payments",
+        "pos": 48,
+        "column_name": "received_again_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "club_event_refunds",
         "pos": 1,
         "column_name": "id",
@@ -3787,7 +4012,7 @@
         "column_name": "online_payment_id",
         "data_type": "uuid",
         "udt_name": "uuid",
-        "is_nullable": "NO",
+        "is_nullable": "YES",
         "column_default": null
       },
       {
@@ -3947,6 +4172,159 @@
         "table_name": "club_event_refunds",
         "pos": 22,
         "column_name": "failure_told_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 23,
+        "column_name": "rail",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 24,
+        "column_name": "whole",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "true"
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 25,
+        "column_name": "fee_back_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 26,
+        "column_name": "tax_back_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 27,
+        "column_name": "tickets_entry_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 28,
+        "column_name": "fee_entry_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 29,
+        "column_name": "tax_entry_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 30,
+        "column_name": "started_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 31,
+        "column_name": "started_by_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 32,
+        "column_name": "by_hand_method",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 33,
+        "column_name": "marked_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 34,
+        "column_name": "marked_by_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 35,
+        "column_name": "marked_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 36,
+        "column_name": "by_hand_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 37,
+        "column_name": "voided_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 38,
+        "column_name": "emailed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_refunds",
+        "pos": 39,
+        "column_name": "slow_told_at",
         "data_type": "timestamp with time zone",
         "udt_name": "timestamptz",
         "is_nullable": "YES",
@@ -16274,6 +16652,276 @@
         "column_default": "now()"
       },
       {
+        "table_name": "news_posts",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 3,
+        "column_name": "kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 4,
+        "column_name": "state",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 5,
+        "column_name": "taken_down_reason",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 6,
+        "column_name": "headline",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 7,
+        "column_name": "details",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 8,
+        "column_name": "own_line",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 9,
+        "column_name": "link_url",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 10,
+        "column_name": "link_own_post_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 11,
+        "column_name": "link_own_post_version",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 12,
+        "column_name": "source_event_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 13,
+        "column_name": "source_program_year_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 14,
+        "column_name": "source_division_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 15,
+        "column_name": "first_seen_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 16,
+        "column_name": "created_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 17,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 18,
+        "column_name": "posted_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 19,
+        "column_name": "posted_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 20,
+        "column_name": "edited_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 21,
+        "column_name": "edited_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 22,
+        "column_name": "taken_down_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 23,
+        "column_name": "taken_down_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_settings",
+        "pos": 1,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "news_settings",
+        "pos": 2,
+        "column_name": "tryouts_on",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "true"
+      },
+      {
+        "table_name": "news_settings",
+        "pos": 3,
+        "column_name": "spots_on",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "true"
+      },
+      {
+        "table_name": "news_settings",
+        "pos": 4,
+        "column_name": "wins_auto_on",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "news_settings",
+        "pos": 5,
+        "column_name": "wins_auto_on_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_settings",
+        "pos": 6,
+        "column_name": "updated_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_settings",
+        "pos": 7,
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "no_login_rate_limits",
         "pos": 1,
         "column_name": "rail",
@@ -21976,6 +22624,24 @@
         "column_name": "taken_down_answer_id",
         "data_type": "uuid",
         "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 15,
+        "column_name": "post_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "photo_placements",
+        "pos": 16,
+        "column_name": "position",
+        "data_type": "smallint",
+        "udt_name": "int2",
         "is_nullable": "YES",
         "column_default": null
       },
@@ -38855,6 +39521,27 @@
         "constraint_name": "club_event_addresses_org_id_fkey"
       },
       {
+        "table_name": "club_event_credit_notes",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_event_credit_notes_org_id_fkey"
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "column_name": "payment_id",
+        "foreign_table": "club_event_payments",
+        "foreign_column": "id",
+        "constraint_name": "club_event_credit_notes_payment_id_fkey"
+      },
+      {
+        "table_name": "club_event_credit_notes",
+        "column_name": "refund_id",
+        "foreign_table": "club_event_refunds",
+        "foreign_column": "id",
+        "constraint_name": "club_event_credit_notes_refund_id_fkey"
+      },
+      {
         "table_name": "club_event_listings",
         "column_name": "division_id",
         "foreign_table": "league_divisions",
@@ -39024,6 +39711,20 @@
       },
       {
         "table_name": "club_event_refunds",
+        "column_name": "fee_entry_id",
+        "foreign_table": "accounting_entries",
+        "foreign_column": "id",
+        "constraint_name": "club_event_refunds_fee_entry_id_fkey"
+      },
+      {
+        "table_name": "club_event_refunds",
+        "column_name": "marked_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_event_refunds_marked_by_fkey"
+      },
+      {
+        "table_name": "club_event_refunds",
         "column_name": "online_payment_id",
         "foreign_table": "online_payments",
         "foreign_column": "id",
@@ -39042,6 +39743,27 @@
         "foreign_table": "club_event_payments",
         "foreign_column": "id",
         "constraint_name": "club_event_refunds_payment_id_fkey"
+      },
+      {
+        "table_name": "club_event_refunds",
+        "column_name": "started_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_event_refunds_started_by_fkey"
+      },
+      {
+        "table_name": "club_event_refunds",
+        "column_name": "tax_entry_id",
+        "foreign_table": "accounting_entries",
+        "foreign_column": "id",
+        "constraint_name": "club_event_refunds_tax_entry_id_fkey"
+      },
+      {
+        "table_name": "club_event_refunds",
+        "column_name": "tickets_entry_id",
+        "foreign_table": "accounting_entries",
+        "foreign_column": "id",
+        "constraint_name": "club_event_refunds_tickets_entry_id_fkey"
       },
       {
         "table_name": "club_event_signup_people",
@@ -41480,6 +42202,76 @@
         "constraint_name": "legal_acceptances_user_id_fkey"
       },
       {
+        "table_name": "news_posts",
+        "column_name": "created_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "news_posts_created_by_fkey"
+      },
+      {
+        "table_name": "news_posts",
+        "column_name": "edited_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "news_posts_edited_by_fkey"
+      },
+      {
+        "table_name": "news_posts",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "news_posts_org_id_fkey"
+      },
+      {
+        "table_name": "news_posts",
+        "column_name": "posted_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "news_posts_posted_by_fkey"
+      },
+      {
+        "table_name": "news_posts",
+        "column_name": "source_division_id",
+        "foreign_table": "league_divisions",
+        "foreign_column": "id",
+        "constraint_name": "news_posts_source_division_id_fkey"
+      },
+      {
+        "table_name": "news_posts",
+        "column_name": "source_event_id",
+        "foreign_table": "rep_team_events",
+        "foreign_column": "id",
+        "constraint_name": "news_posts_source_event_id_fkey"
+      },
+      {
+        "table_name": "news_posts",
+        "column_name": "source_program_year_id",
+        "foreign_table": "rep_program_years",
+        "foreign_column": "id",
+        "constraint_name": "news_posts_source_program_year_id_fkey"
+      },
+      {
+        "table_name": "news_posts",
+        "column_name": "taken_down_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "news_posts_taken_down_by_fkey"
+      },
+      {
+        "table_name": "news_settings",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "news_settings_org_id_fkey"
+      },
+      {
+        "table_name": "news_settings",
+        "column_name": "updated_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "news_settings_updated_by_fkey"
+      },
+      {
         "table_name": "notification_preferences",
         "column_name": "org_id",
         "foreign_table": "organizations",
@@ -42381,6 +43173,13 @@
         "foreign_table": "photos",
         "foreign_column": "id",
         "constraint_name": "photo_placements_photo_id_fkey"
+      },
+      {
+        "table_name": "photo_placements",
+        "column_name": "post_id",
+        "foreign_table": "news_posts",
+        "foreign_column": "id",
+        "constraint_name": "photo_placements_post_id_fkey"
       },
       {
         "table_name": "photo_placements",
@@ -46563,6 +47362,31 @@
         "indexdef": "CREATE UNIQUE INDEX club_event_addresses_pkey ON public.club_event_addresses USING btree (org_id, slug)"
       },
       {
+        "tablename": "club_event_credit_notes",
+        "indexname": "club_event_credit_notes_live_uniq",
+        "indexdef": "CREATE UNIQUE INDEX club_event_credit_notes_live_uniq ON public.club_event_credit_notes USING btree (refund_id) WHERE (cancelled_at IS NULL)"
+      },
+      {
+        "tablename": "club_event_credit_notes",
+        "indexname": "club_event_credit_notes_org_id_number_key",
+        "indexdef": "CREATE UNIQUE INDEX club_event_credit_notes_org_id_number_key ON public.club_event_credit_notes USING btree (org_id, number)"
+      },
+      {
+        "tablename": "club_event_credit_notes",
+        "indexname": "club_event_credit_notes_org_idx",
+        "indexdef": "CREATE INDEX club_event_credit_notes_org_idx ON public.club_event_credit_notes USING btree (org_id, issued_on)"
+      },
+      {
+        "tablename": "club_event_credit_notes",
+        "indexname": "club_event_credit_notes_payment_id_seq_key",
+        "indexdef": "CREATE UNIQUE INDEX club_event_credit_notes_payment_id_seq_key ON public.club_event_credit_notes USING btree (payment_id, seq)"
+      },
+      {
+        "tablename": "club_event_credit_notes",
+        "indexname": "club_event_credit_notes_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_event_credit_notes_pkey ON public.club_event_credit_notes USING btree (id)"
+      },
+      {
         "tablename": "club_event_listings",
         "indexname": "club_event_listings_division_idx",
         "indexdef": "CREATE INDEX club_event_listings_division_idx ON public.club_event_listings USING btree (division_id) WHERE (division_id IS NOT NULL)"
@@ -46634,6 +47458,11 @@
       },
       {
         "tablename": "club_event_payments",
+        "indexname": "club_event_payments_org_ref_uniq",
+        "indexdef": "CREATE UNIQUE INDEX club_event_payments_org_ref_uniq ON public.club_event_payments USING btree (org_id, ref)"
+      },
+      {
+        "tablename": "club_event_payments",
         "indexname": "club_event_payments_pkey",
         "indexdef": "CREATE UNIQUE INDEX club_event_payments_pkey ON public.club_event_payments USING btree (id)"
       },
@@ -46644,8 +47473,18 @@
       },
       {
         "tablename": "club_event_refunds",
+        "indexname": "club_event_refunds_club_uniq",
+        "indexdef": "CREATE UNIQUE INDEX club_event_refunds_club_uniq ON public.club_event_refunds USING btree (payment_id) WHERE ((reason = ANY (ARRAY['cancel'::text, 'take_off'::text])) AND (status <> 'void'::text))"
+      },
+      {
+        "tablename": "club_event_refunds",
         "indexname": "club_event_refunds_late_uniq",
         "indexdef": "CREATE UNIQUE INDEX club_event_refunds_late_uniq ON public.club_event_refunds USING btree (online_payment_id) WHERE (reason = 'late_payment'::text)"
+      },
+      {
+        "tablename": "club_event_refunds",
+        "indexname": "club_event_refunds_open_idx",
+        "indexdef": "CREATE INDEX club_event_refunds_open_idx ON public.club_event_refunds USING btree (status, created_at) WHERE (status = ANY (ARRAY['waiting'::text, 'pending'::text, 'by_hand'::text]))"
       },
       {
         "tablename": "club_event_refunds",
@@ -48973,6 +49812,61 @@
         "indexdef": "CREATE INDEX legal_acceptances_user_idx ON public.legal_acceptances USING btree (user_id, accepted_at DESC)"
       },
       {
+        "tablename": "news_posts",
+        "indexname": "news_posts_created_by_idx",
+        "indexdef": "CREATE INDEX news_posts_created_by_idx ON public.news_posts USING btree (created_by) WHERE (created_by IS NOT NULL)"
+      },
+      {
+        "tablename": "news_posts",
+        "indexname": "news_posts_edited_by_idx",
+        "indexdef": "CREATE INDEX news_posts_edited_by_idx ON public.news_posts USING btree (edited_by) WHERE (edited_by IS NOT NULL)"
+      },
+      {
+        "tablename": "news_posts",
+        "indexname": "news_posts_one_per_division",
+        "indexdef": "CREATE UNIQUE INDEX news_posts_one_per_division ON public.news_posts USING btree (source_division_id)"
+      },
+      {
+        "tablename": "news_posts",
+        "indexname": "news_posts_one_per_game",
+        "indexdef": "CREATE UNIQUE INDEX news_posts_one_per_game ON public.news_posts USING btree (source_event_id)"
+      },
+      {
+        "tablename": "news_posts",
+        "indexname": "news_posts_one_per_tryout",
+        "indexdef": "CREATE UNIQUE INDEX news_posts_one_per_tryout ON public.news_posts USING btree (source_program_year_id)"
+      },
+      {
+        "tablename": "news_posts",
+        "indexname": "news_posts_org_idx",
+        "indexdef": "CREATE INDEX news_posts_org_idx ON public.news_posts USING btree (org_id, state, posted_at DESC)"
+      },
+      {
+        "tablename": "news_posts",
+        "indexname": "news_posts_pkey",
+        "indexdef": "CREATE UNIQUE INDEX news_posts_pkey ON public.news_posts USING btree (id)"
+      },
+      {
+        "tablename": "news_posts",
+        "indexname": "news_posts_posted_by_idx",
+        "indexdef": "CREATE INDEX news_posts_posted_by_idx ON public.news_posts USING btree (posted_by) WHERE (posted_by IS NOT NULL)"
+      },
+      {
+        "tablename": "news_posts",
+        "indexname": "news_posts_taken_down_by_idx",
+        "indexdef": "CREATE INDEX news_posts_taken_down_by_idx ON public.news_posts USING btree (taken_down_by) WHERE (taken_down_by IS NOT NULL)"
+      },
+      {
+        "tablename": "news_settings",
+        "indexname": "news_settings_pkey",
+        "indexdef": "CREATE UNIQUE INDEX news_settings_pkey ON public.news_settings USING btree (org_id)"
+      },
+      {
+        "tablename": "news_settings",
+        "indexname": "news_settings_updated_by_idx",
+        "indexdef": "CREATE INDEX news_settings_updated_by_idx ON public.news_settings USING btree (updated_by) WHERE (updated_by IS NOT NULL)"
+      },
+      {
         "tablename": "no_login_rate_limits",
         "indexname": "no_login_rate_limits_pkey",
         "indexdef": "CREATE UNIQUE INDEX no_login_rate_limits_pkey ON public.no_login_rate_limits USING btree (rail, subject)"
@@ -49959,6 +50853,11 @@
       },
       {
         "tablename": "photo_placements",
+        "indexname": "photo_placements_one_per_post",
+        "indexdef": "CREATE UNIQUE INDEX photo_placements_one_per_post ON public.photo_placements USING btree (post_id, photo_id) WHERE ((place = 'news'::text) AND (taken_down_at IS NULL) AND (taken_off_at IS NULL))"
+      },
+      {
+        "tablename": "photo_placements",
         "indexname": "photo_placements_one_team_photo",
         "indexdef": "CREATE UNIQUE INDEX photo_placements_one_team_photo ON public.photo_placements USING btree (team_id, program_year_id) WHERE ((place = 'team_page'::text) AND (taken_down_at IS NULL) AND (taken_off_at IS NULL))"
       },
@@ -49976,6 +50875,11 @@
         "tablename": "photo_placements",
         "indexname": "photo_placements_pkey",
         "indexdef": "CREATE UNIQUE INDEX photo_placements_pkey ON public.photo_placements USING btree (id)"
+      },
+      {
+        "tablename": "photo_placements",
+        "indexname": "photo_placements_post_idx",
+        "indexdef": "CREATE INDEX photo_placements_post_idx ON public.photo_placements USING btree (post_id, \"position\") WHERE (post_id IS NOT NULL)"
       },
       {
         "tablename": "photo_placements",
@@ -54013,6 +54917,72 @@
       },
       {
         "kind": "CHECK",
+        "table_name": "club_event_credit_notes",
+        "detail": "club_event_credit_notes_amount_cents_check",
+        "check_clause": "(amount_cents > 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_credit_notes",
+        "detail": "club_event_credit_notes_check",
+        "check_clause": "((tax_cents >= 0) AND (tax_cents <= amount_cents))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_credit_notes",
+        "detail": "club_event_credit_notes_check1",
+        "check_clause": "((fee_tax_cents >= 0) AND (fee_tax_cents <= fee_cents))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_credit_notes",
+        "detail": "club_event_credit_notes_fee_cents_check",
+        "check_clause": "(fee_cents >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_credit_notes",
+        "detail": "club_event_credit_notes_number_check",
+        "check_clause": "(number ~ '^[A-Z0-9]{6,12}-C[0-9]{1,3}$'::text)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_credit_notes",
+        "detail": "club_event_credit_notes_seq_check",
+        "check_clause": "(seq >= 1)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_credit_notes",
+        "detail": "club_event_credit_notes_stands_paid_cents_check",
+        "check_clause": "(stands_paid_cents >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_credit_notes",
+        "detail": "club_event_credit_notes_tax_name_check",
+        "check_clause": "(tax_name = ANY (ARRAY['GST'::text, 'HST'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_credit_notes",
+        "detail": "club_event_credit_notes_tax_number_check",
+        "check_clause": "(tax_number ~ '^[0-9]{9}RT[0-9]{4}$'::text)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_credit_notes",
+        "detail": "club_event_credit_notes_tax_rate_bp_check",
+        "check_clause": "((tax_rate_bp >= 1) AND (tax_rate_bp <= 3000))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_event_credit_notes",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
         "table_name": "club_event_listings",
         "detail": "club_event_listings_scope_check",
         "check_clause": "(scope = ANY (ARRAY['rep'::text, 'season'::text]))"
@@ -54260,8 +55230,20 @@
       {
         "kind": "CHECK",
         "table_name": "club_event_refunds",
+        "detail": "club_event_refunds_by_hand_method_check",
+        "check_clause": "((by_hand_method IS NULL) OR (by_hand_method = ANY (ARRAY['etransfer'::text, 'cash'::text, 'cheque'::text, 'other'::text])))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_refunds",
         "detail": "club_event_refunds_failure_reason_check",
         "check_clause": "((failure_reason IS NULL) OR (char_length(failure_reason) <= 300))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_refunds",
+        "detail": "club_event_refunds_fee_back_cents_check",
+        "check_clause": "(fee_back_cents >= 0)"
       },
       {
         "kind": "CHECK",
@@ -54278,8 +55260,20 @@
       {
         "kind": "CHECK",
         "table_name": "club_event_refunds",
+        "detail": "club_event_refunds_marked_by_name_check",
+        "check_clause": "((marked_by_name IS NULL) OR ((char_length(btrim(marked_by_name)) >= 1) AND (char_length(btrim(marked_by_name)) <= 120)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_refunds",
+        "detail": "club_event_refunds_rail_check",
+        "check_clause": "((rail IS NULL) OR (rail = ANY (ARRAY['card'::text, 'bank_debit'::text])))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_refunds",
         "detail": "club_event_refunds_reason_check",
-        "check_clause": "(reason = 'late_payment'::text)"
+        "check_clause": "(reason = ANY (ARRAY['late_payment'::text, 'cancel'::text, 'take_off'::text, 'stripe_dashboard'::text]))"
       },
       {
         "kind": "CHECK",
@@ -54290,14 +55284,32 @@
       {
         "kind": "CHECK",
         "table_name": "club_event_refunds",
+        "detail": "club_event_refunds_shape",
+        "check_clause": "(((reason <> ALL (ARRAY['late_payment'::text, 'stripe_dashboard'::text])) OR (online_payment_id IS NOT NULL)) AND (((rail IS NULL) = (online_payment_id IS NULL)) OR (reason = 'late_payment'::text)) AND ((reason = 'late_payment'::text) OR ((fee_returned_cents IS NULL) AND (stripe_fee_refund_id IS NULL) AND (fee_return_error IS NULL))) AND ((reason = 'stripe_dashboard'::text) OR whole) AND ((status <> 'by_hand'::text) OR (by_hand_at IS NOT NULL)) AND ((status <> 'void'::text) OR (voided_at IS NOT NULL)) AND ((by_hand_method IS NULL) = (marked_at IS NULL)) AND ((marked_at IS NULL) OR (marked_by_name IS NOT NULL)) AND ((status <> 'waiting'::text) OR ((reason = 'cancel'::text) AND (rail = 'bank_debit'::text))))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_refunds",
+        "detail": "club_event_refunds_started_by_name_check",
+        "check_clause": "((started_by_name IS NULL) OR ((char_length(btrim(started_by_name)) >= 1) AND (char_length(btrim(started_by_name)) <= 120)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_refunds",
         "detail": "club_event_refunds_status_check",
-        "check_clause": "(status = ANY (ARRAY['pending'::text, 'succeeded'::text, 'failed'::text]))"
+        "check_clause": "(status = ANY (ARRAY['waiting'::text, 'pending'::text, 'succeeded'::text, 'failed'::text, 'by_hand'::text, 'void'::text]))"
       },
       {
         "kind": "CHECK",
         "table_name": "club_event_refunds",
         "detail": "club_event_refunds_stripe_kept_cents_check",
         "check_clause": "((stripe_kept_cents IS NULL) OR (stripe_kept_cents >= 0))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_refunds",
+        "detail": "club_event_refunds_tax_back_cents_check",
+        "check_clause": "(tax_back_cents >= 0)"
       },
       {
         "kind": "RLS",
@@ -54363,7 +55375,7 @@
         "kind": "CHECK",
         "table_name": "club_event_signups",
         "detail": "club_event_signups_state_check",
-        "check_clause": "(state = ANY (ARRAY['coming'::text, 'not_coming'::text, 'taken_off'::text, 'released'::text]))"
+        "check_clause": "(state = ANY (ARRAY['coming'::text, 'not_coming'::text, 'taken_off'::text, 'released'::text, 'ended'::text]))"
       },
       {
         "kind": "RLS",
@@ -57324,6 +58336,126 @@
         "check_clause": null
       },
       {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_details_check",
+        "check_clause": "((details IS NULL) OR ((char_length(btrim(details)) >= 1) AND (char_length(btrim(details)) <= 4000)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_down_has_why_and_when",
+        "check_clause": "(((state = 'taken_down'::text) = (taken_down_reason IS NOT NULL)) AND ((state = 'taken_down'::text) = (taken_down_at IS NOT NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_draft_is_a_club_post",
+        "check_clause": "((state <> 'draft'::text) OR (kind = 'club'::text))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_edited_has_when",
+        "check_clause": "((edited_by IS NULL) OR (edited_at IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_headline_check",
+        "check_clause": "((headline IS NULL) OR (((char_length(btrim(headline)) >= 1) AND (char_length(btrim(headline)) <= 80)) AND (headline = btrim(headline))))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_kind_check",
+        "check_clause": "(kind = ANY (ARRAY['club'::text, 'win'::text, 'tryouts'::text, 'spots'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_link_own_post_version_check",
+        "check_clause": "((link_own_post_version IS NULL) OR ((char_length(btrim(link_own_post_version)) >= 1) AND (char_length(btrim(link_own_post_version)) <= 40)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_link_url_check",
+        "check_clause": "((link_url IS NULL) OR ((char_length(link_url) <= 500) AND (link_url ~ '^https://(www\\.)?(instagram|facebook)\\.com/[^?#[:space:]]+$'::text)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_on_site_was_posted",
+        "check_clause": "((state <> 'on_site'::text) OR (posted_at IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_own_line_check",
+        "check_clause": "((own_line IS NULL) OR (((char_length(btrim(own_line)) >= 1) AND (char_length(btrim(own_line)) <= 140)) AND (own_line = btrim(own_line))))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_own_post_tick_with_link",
+        "check_clause": "(((link_own_post_at IS NULL) = (link_own_post_version IS NULL)) AND ((link_own_post_at IS NULL) OR (link_url IS NOT NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_reason_fits_kind",
+        "check_clause": "((taken_down_reason IS NULL) OR (taken_down_reason = 'club'::text) OR ((kind = 'win'::text) AND (taken_down_reason = ANY (ARRAY['skipped'::text, 'not_a_win'::text, 'not_public'::text]))))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_source_fits_kind",
+        "check_clause": "(((kind = 'club'::text) AND (num_nonnulls(source_event_id, source_program_year_id, source_division_id) = 0)) OR ((kind = 'win'::text) AND (source_event_id IS NOT NULL) AND (num_nonnulls(source_event_id, source_program_year_id, source_division_id) = 1)) OR ((kind = 'tryouts'::text) AND (source_program_year_id IS NOT NULL) AND (num_nonnulls(source_event_id, source_program_year_id, source_division_id) = 1)) OR ((kind = 'spots'::text) AND (source_division_id IS NOT NULL) AND (num_nonnulls(source_event_id, source_program_year_id, source_division_id) = 1)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_state_check",
+        "check_clause": "(state = ANY (ARRAY['draft'::text, 'on_site'::text, 'taken_down'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_taken_down_by_has_when",
+        "check_clause": "((taken_down_by IS NULL) OR (taken_down_at IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_taken_down_reason_check",
+        "check_clause": "((taken_down_reason IS NULL) OR (taken_down_reason = ANY (ARRAY['club'::text, 'skipped'::text, 'not_a_win'::text, 'not_public'::text])))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_words_fit_kind",
+        "check_clause": "(((kind = 'club'::text) AND (headline IS NOT NULL) AND (own_line IS NULL)) OR ((kind = 'win'::text) AND (headline IS NULL) AND (details IS NULL) AND (link_url IS NULL)) OR ((kind = ANY (ARRAY['tryouts'::text, 'spots'::text])) AND (headline IS NULL) AND (details IS NULL) AND (own_line IS NULL) AND (link_url IS NULL)))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "news_posts",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_settings",
+        "detail": "news_settings_wins_on_has_its_day",
+        "check_clause": "(wins_auto_on = (wins_auto_on_at IS NOT NULL))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "news_settings",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
         "kind": "RLS",
         "table_name": "no_login_rate_limits",
         "detail": "ENABLED",
@@ -58545,13 +59677,13 @@
         "kind": "CHECK",
         "table_name": "photo_placements",
         "detail": "photo_placements_place_check",
-        "check_clause": "(place = ANY (ARRAY['team_page'::text, 'banner'::text]))"
+        "check_clause": "(place = ANY (ARRAY['team_page'::text, 'banner'::text, 'news'::text]))"
       },
       {
         "kind": "CHECK",
         "table_name": "photo_placements",
         "detail": "photo_placements_place_shape",
-        "check_clause": "(((place = 'team_page'::text) AND (team_id IS NOT NULL) AND (program_year_id IS NOT NULL)) OR ((place = 'banner'::text) AND (team_id IS NULL) AND (program_year_id IS NULL)))"
+        "check_clause": "(((place = 'team_page'::text) AND (team_id IS NOT NULL) AND (program_year_id IS NOT NULL) AND (post_id IS NULL) AND (\"position\" IS NULL)) OR ((place = 'banner'::text) AND (team_id IS NULL) AND (program_year_id IS NULL) AND (post_id IS NULL) AND (\"position\" IS NULL)) OR ((place = 'news'::text) AND (post_id IS NOT NULL) AND ((\"position\" >= 1) AND (\"position\" <= 6)) AND (team_id IS NULL) AND (program_year_id IS NULL)))"
       },
       {
         "kind": "CHECK",
@@ -58563,7 +59695,7 @@
         "kind": "CHECK",
         "table_name": "photo_placements",
         "detail": "photo_placements_taken_down_source_check",
-        "check_clause": "((taken_down_source IS NULL) OR (taken_down_source = ANY (ARRAY['club'::text, 'platform'::text, 'answer'::text, 'season'::text, 'replaced'::text])))"
+        "check_clause": "((taken_down_source IS NULL) OR (taken_down_source = ANY (ARRAY['club'::text, 'platform'::text, 'answer'::text, 'season'::text, 'replaced'::text, 'post'::text])))"
       },
       {
         "kind": "CHECK",

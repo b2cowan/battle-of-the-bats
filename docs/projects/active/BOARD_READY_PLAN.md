@@ -2282,6 +2282,76 @@ free events release included; (b) the four shared money functions and the two St
 every other flow; (c) the paid events switch stays closed; (d) Session 5 publishes the policy lines /legal listed (Privacy §5, §6, §9 after a
 clean production run of the hold release, §11; Payments Terms §2/§9, §4, §6 incl. the late refund and our returned fee).
 
+**Part 4 Session 4 opened 2026-12-01; three owner rulings** (owner: "build now, split into 4A and 4B, calls as recommended"):
+1. **Build now**, before walk §608 is walked; the rework risk is accepted (pre-customer).
+2. **Session 4 is split in two.** **4A:** Session 3's leftovers, the refund engine (back the way it came, Refund by hand, Mark
+   refunded with its books reversal and credit note), Refund and take off the list, and Cancel with Put it back. **4B:** Move it
+   and tell them, Ask to withdraw, the Receipt for event tickets with Email me my link, and the clean-up for paid sign-ups. Each
+   half has its own walk.
+3. **Walk §608's calls, as recommended:** call 1 A, a failed bank debit's names and answers stay until the event's 90-day
+   clean-up (as built); call 2 A, no club phone on the family's copy for now.
+
+**Part 4 Session 4A drawn 2026-12-01, ALL 13 ASKS RULED 2026-12-01 as recommended** (owner: "all as recommended"). Drawing:
+https://claude.ai/artifact/WaP46iNY1CMRSPVQMW1S81, source `BOARD_READY_STAGE5_P4_S4A_DRAWINGS.html` (after `/legal`, `/accounting`,
+`/design`, one `/marketing` pass and `/legal`'s re-check of it). Reviews with every drafted word and the books table:
+`docs/agents/legal/BOARD_READY_STAGE5_P4_SESSION4A_REVIEW.md` (incl. "Re-check: /marketing's words pass") and
+`docs/agents/accounting/BOARD_READY_STAGE5_P4_SESSION4A_REVIEW.md`. The rulings, as ruled:
+1. **A refund Stripe hasn't finished** reads "Refund on its way" and moves to Refund by hand only when Stripe says it failed
+   (amends ruling 9's "a failed or pending refund moves to Refund by hand by itself": a pending card refund still pays out).
+2. **The credit note** is carried whole in the refund email and stored as its own record; 4B's receipt page re-shows it.
+3. **A full refund the club makes in its own Stripe dashboard** ends the sign-up and frees its spots; it is booked with its
+   credit note, the family is emailed and the club told. A part refund is booked and flagged, finished in 4B.
+4. **A bank debit still clearing when the club cancels** is refunded as the club's refund once it clears (our fee kept).
+5. **Refund and take off the list** returns the family's processing-fee line in full, no tick.
+6. **The names go** on Refund and take off once Stripe has accepted the refund (pending or done); the credit note follows at
+   success, naming the payer kept on the payment record (amends ruling 8's "written before the names go").
+7. **Mark refunded** sends the family no email.
+8. **Put it back:** held sign-ups the cancel ended stay ended, with no email.
+9. **Payment taken back** (a bank debit after it cleared, a lost card dispute): the sign-up and its spots stay, no timer; the
+   club decides with Take off the list (no refund) or Mark received.
+10. **Refund by hand** is a card on the event's page, shown only when it has rows.
+11. **A Payment taken back sign-up the club takes off** sends the family one email (/legal's words).
+12. **Stripe refuses the refund at the press** on Refund and take off: the sign-up comes off, its names go, the payment goes
+    on Refund by hand, and the family is told the club will return the money another way.
+13. **The Cancel and refund button** is red (danger), as Refund and take off the list.
+
+**Part 4 Session 4A BUILT on dev 2026-12-01** (build prompt "Session 4"; rulings above). Migration **584**
+(`584_money_goes_back_on_a_club_event.sql`), applied to dev at the owner's yes ("Go ahead"); production step pending in
+`MANUAL_PROD_STEPS.json` (prod had 0 event payment records and 0 duplicate references when checked).
+**What it does:** `club_event_refunds` takes the club's refunds (`cancel`, `take_off`, `stripe_dashboard`; statuses `waiting`,
+`pending`, `succeeded`, `by_hand`, `void`); `club_event_credit_notes` (`{ref}-C{n}`, the club's number, carried whole in the refund
+email); a sign-up state `ended`; `received_again_at` on the record. Functions: `club_event_paid_cancel`, `club_event_put_back`,
+`club_event_refund_take_off`, `club_event_refund_answer` (Stripe's answer), `club_event_refund_marked`, `club_event_refund_from_stripe`,
+the books helpers (`_lines`, `_done`, `_undone`: visible expense lines; a failure after success voids them). Re-created with 4A arms:
+the money guard, `club_event_signup_end`, `club_event_payment_received` / `_undo`, `club_event_online_land` / `_returned`, and the SHARED
+`online_payment_reverse` (event arm: no second reversal of a refunded charge) and `online_payment_dispute_apply` (the event record
+locked before its payment — Session 3's deadlock).
+**Code:** `lib/club-event-refund-server.ts` (cancel, put back, refund and take off, Mark refunded, Stripe's answers, the dashboard
+refund, taken-back notices, the daily sweep — our fee never returned), `lib/club-event-refund-words.ts` (every word), `lib/club-event-refund.ts`
+(pure rules); the screens (Who's coming, the sign-up window's doors, the red cancel window and its result, Refund by hand with Mark
+refunded, the family's Your sign-up). Session 3's leftovers: a clearing debit asked of Stripe past 7 days (pages and the daily job), the
+family's copy retried 15 days, the late refund's cancelled wording and screen, our returned fee written only at success, the lost-dispute
+notice reworded, the club's own Stripe refund booked, a taken-back debit's family email and club notice. Session 3 gaps closed in passing:
+the card-club check reads the plan through the door; the Payment processing word is on the budget-item reference list; the team move
+lists the event refund tables; three stale guard patterns.
+**Proof:** `tests/sql/club-event-refund-fixture.sql` 10/10 on dev (with card 15/15, paid 18/18, refund words 9/9); unit suites green
+(the full suite's remaining failures are other sessions'); type check clean but for another session's photo files.
+**Reviews:** /legal and /accounting before (their files' pre-build sections) and after (each file's "After-build re-check"); /marketing's
+pass and /legal's re-check of it; /design on the drawing; /simplify; /review (high tier: no double refund found; fixed /accounting's
+three book defects). Applied from the after-build checks: an unanswered cancel refund is told by Stripe's answer, never "nothing you
+need to do"; a Stripe-dashboard refund that starts pending is told; the after-cancel line promises no retry; the unbooked notice gives
+its reason; a by-hand refund never reads "back to the card"; put back voids a refund Stripe was never asked; a failed dashboard refund
+is void; cancel after a part dashboard refund sends only what is left; a refunded or taken-back family is never re-sent its copy.
+**Left, said out loud:** the clearing-slow words on Your sign-up and the "Clearing since" pill (/legal S4); a dispute won after the family
+paid again by hand (no notice yet); owner notices aren't de-duplicated beyond their own claims; a Refund by hand row opens Mark refunded
+directly (the drawing opens the sign-up's window, which a taken-off sign-up no longer has); Put it back keeps the shipped question
+(the drawing's who-gets-which-email table isn't in the window); the credit note for a by-hand refund reaches the family only on 4B's
+receipt page (rulings 4A-2 and 4A-7) — /legal MUST 13: paid events don't open before 4B shows every note.
+**Owed to /release:** (a) mig 584 joins the production steps after 581 and goes BEFORE whatever release carries 4A's code; (b) it
+re-creates shared payment code live today (`online_payment_reverse`, `online_payment_dispute_apply`) and the landing's refund and
+reversal handling changed for the event flow only — house league, tournament teams and sponsorships read as before (their suites pass);
+(c) the paid events switch stays closed.
+
 **Cleanup, review and commit 2026-12-01** (`BOARD_READY_REFUND_WORDING_CLEANUP_PROMPT.md`).
 - `/simplify`: the tournament and house-league pay facts no longer read the source words. Only the pay pages and pay
   buttons do, so a failed read can't take a receipt or a pay-link email with it (the hand-off's open question). The

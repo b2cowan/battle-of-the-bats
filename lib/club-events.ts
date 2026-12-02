@@ -16,7 +16,7 @@
  *   · Part 3 ruling 5 (mig 569) — an Everyone event may take free sign-ups: the tick, optional Spots (people) and an optional
  *     Sign up by day (on or before the first day; blank closes when the event starts). Club staff takes none.
  */
-import { formatTimeRange } from './utils';
+import { formatTime, formatTimeRange } from './utils';
 import { formatEventDateRange, formatMonthYear, formatShortWeekdayDate } from './timezone';
 import { EVENTS_WORDS as W } from './club-events-words';
 import { EVENT_PRICE_KINDS, FREE_EVENT, HOLD_DAYS_MAX, HOLD_DAYS_MIN, HOW_TO_PAY_MAX, moneyField, parseMoney, type EventPaidSettings, type EventPriceKind } from './club-event-price';
@@ -305,6 +305,12 @@ export function eventDayLine(e: Pick<ClubEvent, 'startsOn' | 'endsOn'>): string 
   const sameYear = yearOf(e.startsOn) === yearOf(e.endsOn);
   const first = `${formatShortWeekdayDate(e.startsOn)}${sameYear ? '' : `, ${yearOf(e.startsOn)}`}`;
   return `${first} – ${formatShortWeekdayDate(e.endsOn)}, ${yearOf(e.endsOn)}`;
+}
+
+/** The event's day and start, as an email and the confirmation read it: "Sat, Jun 26, 2027 at 6:00 p.m.". */
+export function emailWhen(e: ClubEvent): string {
+  const day = eventDayLine(e);
+  return e.allDay || !e.startTime ? day : `${day} at ${formatTime(e.startTime)}`;
 }
 
 /** The page's When, second line: "6:00–10:00 p.m." · "9:00 a.m.–4:00 p.m. each day" · "All day". */

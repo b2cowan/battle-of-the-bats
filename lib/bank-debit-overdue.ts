@@ -9,14 +9,29 @@ import { DEBIT_OVERDUE_DAYS } from './bank-debit';
  * doesn't subscribe to, an endpoint down past Stripe's retries) would hold the place — and refuse every later payment —
  * for good. So the pay page and the family's status page ask Stripe about an OVERDUE clearing debit when they are read:
  * the landing lands it, records it returned, or leaves it clearing. Never throws: a page always renders.
+ *
+ * Board Ready Stage 5 Part 4 Session 4A (Session 3's "clearing debit has no cap"; /legal Session 3 SHOULD 4 and 6): a club
+ * event's clearing debit holds its spots, so the event's Who's coming and the family's Your sign-up ask the same way
+ * (`eventId`), and the six-hourly job asks for every event (`eventId: null`) so a debit nobody looks at still frees or keeps
+ * its spots on Stripe's answer. A debit that clears late lands through the landing's own lateness rule; nothing here guesses.
  */
-export async function settleOverdueDebits(at: { teamId: string } | { registrationId: string }): Promise<void> {
+export async function settleOverdueDebits(at: { teamId: string } | { registrationId: string } | { eventId: string | null }): Promise<void> {
   try {
     const cutoff = new Date(Date.now() - DEBIT_OVERDUE_DAYS * 24 * 60 * 60 * 1000).toISOString();
     let q = supabaseAdmin.from('online_payments').select('stripe_account_id, stripe_checkout_session_id')
       .eq('status', 'clearing').lt('clearing_at', cutoff);
     if ('teamId' in at) {
       q = q.eq('team_id', at.teamId);
+    } else if ('eventId' in at) {
+      q = q.eq('flow', 'event');
+      if (at.eventId) {
+        const { data: records, error } = await supabaseAdmin.from('club_event_payments').select('id')
+          .eq('event_id', at.eventId).eq('state', 'clearing').limit(200);
+        if (error) throw error;
+        const ids = (records ?? []).map(r => r.id as string);
+        if (!ids.length) return;
+        q = q.in('club_event_payment_id', ids);
+      }
     } else {
       const { data: reg } = await supabaseAdmin.from('league_registrations').select('id, season_id, signup_ref').eq('id', at.registrationId).maybeSingle();
       if (!reg) return;

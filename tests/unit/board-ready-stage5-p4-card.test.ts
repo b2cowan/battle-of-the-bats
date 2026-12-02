@@ -82,7 +82,8 @@ describe('the shared payment code never takes an event payment for a team or a c
     assert.match(code('lib/online-payment-receipt.ts'), /\.neq\('flow', 'event'\)/);
   });
   it('refunds, disputes and the page’s end take the event branch', () => {
-    assert.match(landing, /if \(op\.flow === 'event'\) \{\s+if \(!\(await settleEventRefundEvent\(refund\)\)\)/);
+    // Session 4A: the late-payment door still answers first; what it declines goes to the club's own refund door (never a team's).
+    assert.match(landing, /if \(op\.flow === 'event'\) \{\s+if \(await settleEventRefundEvent\(refund\)\) return;/);
     assert.match(landing, /if \(op\.flow === 'event'\) \{ await afterEventDispute\(org, op, d\); return; \}/);
     assert.match(landing, /if \(op\.flow === 'sponsorship' \|\| op\.flow === 'event'\) continue;/);
     assert.match(landing, /if \(row\.flow === 'event'\) await eventPageExpired\(row\.id\);/);

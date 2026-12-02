@@ -212,7 +212,7 @@ export const EVENTS_WORDS = {
       takeOffAsk: (name: string) => `Take ${possessive(name)} sign-up off the list?`, // (not drawn)
       takeOffBody: (opensSpots: boolean) => `Their names and answers are removed now${opensSpots ? ' and their spots open up' : ''}. No email is sent; their sign-up link says you took it off the list.`, // (not drawn)
       keep: 'Keep it',
-      takeOffGo: 'Take it off the list', // (not drawn)
+      takeOffGo: 'Take off the list', // (not drawn)
       close: 'Close',
     },
     say: {

@@ -3580,6 +3580,7 @@ export type NotificationEventType =
   | 'sponsor_refund_twice'       // made after the sponsor's bank already took the payment back: ask them to send it back
   // Board Ready Stage 5 Part 4 Session 3 (mig 581) — to the club's owners. TS-union only. Says what happened; no Needs attention.
   | 'event_late_refund'          // a paid club event's card or bank payment arrived after its spots were gone: refunded in full by us
+  | 'event_refund'               // Session 4A: a club event refund that didn't reach, isn't finished, was made in Stripe, or a payment taken back
   // Club Tier Stage 12d-2 (mig 401) — to the owners, from the daily job. Both Needs attention; both clear themselves.
   | 'payments_terms_changed'     // FieldLogicHQ's payments terms changed: read and agree (payments stay on)
   | 'payments_ending'            // online payments stop through an ending the owner didn't choose (a comp, a failed payment)

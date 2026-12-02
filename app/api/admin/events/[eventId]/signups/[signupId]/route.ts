@@ -10,6 +10,7 @@ import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { markReceived, undoReceived } from '@/lib/club-event-money-server';
 import { actorOf } from '@/lib/club-sponsorship-deal-actions';
+import { afterTakenBackOff, refundAndTakeOff } from '@/lib/club-event-refund-server';
 
 /**
  * ONE SIGN-UP, THE CLUB'S PRESSES (Board Ready Stage 5 Part 3 Session 3B; ruling 5, 3B question 3). Anyone who opens Events.
@@ -20,6 +21,10 @@ import { actorOf } from '@/lib/club-sponsorship-deal-actions';
  * POST { act: 'received', on, method, reference? } — Mark received: the whole amount, the day, how; the books' lines are written
  *                            and who is recorded. A sign-up whose hold ran out goes back on only while spots remain.
  * POST { act: 'undo_received' } — a mistaken Mark received undone by a visible entry (the lines voided, kept), never deleted.
+ * Session 4A (ruling 8; 4A-5, 4A-6, 4A-9, 4A-11, 4A-12), only while paid events are open:
+ * POST { act: 'refund_take_off' } — Refund and take off the list: card and bank back the way they came (the names go once Stripe
+ *                            accepts or refuses), a recorded payment onto Refund by hand (the names go now); one email to the contact.
+ * POST { act: 'take_off' } on a payment taken back: off the list with nothing to refund, and the family's one email.
  */
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +40,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   const gone = () => NextResponse.json({ error: W.whosComing.say.gone, code: 'not_found' }, { status: 404 });
   if (!isUuid(eventId) || !isUuid(signupId)) return gone();
   const body = await req.json().catch(() => null) as { act?: unknown; on?: unknown; method?: unknown; reference?: unknown } | null;
-  const money = body?.act === 'received' || body?.act === 'undo_received';
+  const money = body?.act === 'received' || body?.act === 'undo_received' || body?.act === 'refund_take_off';
   // No paid route answers while paid events are closed.
   if (money && !paidEventsOpen()) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   if (body?.act !== 'take_off' && body?.act !== 'send_again' && !money) return NextResponse.json({ error: W.say.failed, code: 'bad_request' }, { status: 400 });
@@ -47,6 +52,11 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
       // Every money act records who and when (/legal AMEND 3): the member's name as it is now, kept on the mark.
       const who = await actorOf(ctx);
       const actor = { id: who.userId, name: who.name };
+      // Session 4A (ruling 8; 4A-5, 4A-6, 4A-12): card and bank back the way they came, a recorded payment on Refund by hand.
+      if (body.act === 'refund_take_off') {
+        const refunded = await refundAndTakeOff({ id: ctx.org.id, name: ctx.org.name, slug: ctx.org.slug }, event.id, signupId, actor);
+        return refunded.ok ? NextResponse.json({ ok: true, status: refunded.status ?? null }) : NextResponse.json({ error: refunded.error }, { status: refunded.status });
+      }
       const acted = body.act === 'received'
         ? await markReceived(ctx.org.id, event.id, signupId, body, actor)
         : await undoReceived(ctx.org.id, event.id, signupId, actor);
@@ -55,6 +65,11 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
     const done = body.act === 'take_off'
       ? await takeSignupOff(ctx.org.id, event.id, signupId)
       : await sendLinkAgain({ id: ctx.org.id, name: ctx.org.name, slug: ctx.org.slug }, event, signupId);
+    // Session 4A (ruling 4A-11): a sign-up whose payment was taken back, taken off with nothing to refund, tells the family once.
+    if (done.ok && body.act === 'take_off' && paidEventsOpen()) {
+      await afterTakenBackOff({ id: ctx.org.id, name: ctx.org.name, slug: ctx.org.slug }, signupId)
+        .catch(e => console.error('[events] the taken-off email did not go', e instanceof Error ? e.message : String(e)));
+    }
     return done.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: done.error }, { status: done.status });
   } catch (err) {
     return captureAndJson(err, { error: W.say.failed, code: 'failed' }, 500);

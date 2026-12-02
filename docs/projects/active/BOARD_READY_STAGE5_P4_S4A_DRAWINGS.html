@@ -1,0 +1,1325 @@
+<title>Events Part 4A Drawings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: sticky numbered tabs (one decision each) → framed true-size specimens with their explanation beside them; the last tab is the owner's asks with a paste-back. */
+:root {
+  --doc-bg: #EDEFF1; --doc-panel: #FFFFFF; --doc-ink: #1C2127; --doc-soft: #4C5560; --doc-line: rgba(28,33,39,0.12);
+  --doc-accent: #2F5D8A; --doc-accent-soft: rgba(47,93,138,0.10); --doc-red: #A3261B; --doc-red-bg: rgba(163,38,27,0.10);
+  --tag-new: #2E6B2F; --tag-new-bg: rgba(46,107,47,0.12); --tag-re: #8A5A0B; --tag-re-bg: rgba(138,90,11,0.12); --tag-same: #4C5560; --tag-same-bg: rgba(76,85,96,0.10);
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", Inter, system-ui, sans-serif;
+  --font-club: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  /* the coaches/admin warm palette, fixed inside admin frames */
+  --home-paper: #F8F4ED; --home-card: #FFFFFF; --home-ink: #241E15; --home-ink-soft: #4A4235; --home-dim: #615A54; --home-faint: #7A726A;
+  --home-line: rgba(70,55,30,0.12); --home-line-strong: rgba(70,55,30,0.20); --home-olive: #57651E; --home-olive-soft: rgba(87,101,30,0.10);
+  --lime: #D9F99D; --lime-ink: #241E15; --warn: #8A5A0B; --warn-bg: rgba(138,90,11,0.10); --good: #2E6B2F; --good-bg: rgba(46,107,47,0.10); --err: #B03A22;
+  /* the public club site (ClubFrame.module.css tokens) + Riverdale's own colours, fixed inside club frames */
+  --c-ground: #F6F5F2; --c-card: #FFFFFF; --c-text: #1F1B16; --c-soft: #4E473D; --c-dim: #6F675B; --c-line: #E4E0D8; --c-line2: #D6D0C4;
+  --c-ok: #2C6A2A; --c-okbg: #E6F0E2; --c-bad: #A3261C; --c-badbg: #F6E3E0;
+  --c-fill: #1E4E79; --c-onfill: #FFFFFF; --c-ink: #1E4E79; --c-edge: #1E4E79; --c-accent: #E3A21A; --c-mark: #E3A21A; --c-field: #948B7D;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--doc-bg); color: var(--doc-ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--doc-panel); }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 60px; }
+header.top { display: grid; gap: 6px; margin-bottom: 14px; }
+.eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--doc-soft); font-weight: 600; }
+h1 { font-family: var(--font-head); font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
+.lead { margin: 0; color: var(--doc-soft); max-width: 88ch; }
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; display: flex; gap: 4px; padding: 5px; overflow-x: auto; }
+nav.tabs button { flex: 0 0 auto; border: 0; background: none; color: var(--doc-soft); font: inherit; font-weight: 600; padding: 8px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { background: var(--doc-accent-soft); color: var(--doc-accent); }
+nav.tabs button:focus-visible, .btnDoc:focus-visible, .mark:focus-visible, .tag:focus-visible, .fl:focus-visible, .seg button:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: 2px; }
+.viewRow { display: flex; align-items: center; gap: 10px; margin: 0; flex-wrap: wrap; }
+.viewRow .lbl { font-size: 12px; font-weight: 600; color: var(--doc-soft); }
+.seg { display: inline-flex; background: #FFFFFF; border: 1px solid rgba(70,55,30,0.20); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: none; font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; color: #4A4235; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: rgba(87,101,30,0.14); color: #3E4815; font-weight: 600; }
+.diffs .same-part { opacity: 0.22; }
+section.pane { display: grid; gap: 18px; margin-top: 14px; }
+.pane h2 { font-family: var(--font-head); font-size: 20px; margin: 0; text-wrap: balance; }
+.pane > p { margin: 0; max-width: 92ch; color: var(--doc-soft); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 18px; align-items: start; }
+.spec { min-width: 0; display: grid; gap: 8px; }
+.specHead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.specHead b { font-size: 13px; }
+.chrome { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-soft); }
+.scroll { overflow-x: auto; padding: 14px; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; }
+.row2 { display: flex; gap: 18px; align-items: flex-start; }
+.explain { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.explain h3 { margin: 0; font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.explain p, .explain li { margin: 0; color: var(--doc-soft); }
+.explain ul, .explain ol { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.explain b { color: var(--doc-ink); }
+.tag { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; padding: 2px 6px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); vertical-align: middle; }
+.tag.new { color: var(--tag-new); background: var(--tag-new-bg); }
+.tag.re { color: var(--tag-re); background: var(--tag-re-bg); }
+.tag.same { color: var(--tag-same); background: var(--tag-same-bg); }
+.mark { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #2F5D8A; color: #fff; font-size: 11px; font-weight: 700; border: 0; cursor: pointer; vertical-align: middle; flex: 0 0 auto; font-family: var(--font-ui); }
+.fl { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 6px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); color: var(--doc-red); background: var(--doc-red-bg); vertical-align: middle; }
+.docTbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.docTbl th { text-align: left; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--doc-soft); padding: 6px 8px; border-bottom: 1px solid var(--doc-line); }
+.docTbl td { padding: 8px; border-bottom: 1px solid var(--doc-line); vertical-align: top; color: var(--doc-ink); }
+.docTbl td.s { color: var(--doc-soft); }
+.tblWrap { overflow-x: auto; }
+
+/* ─── public club site specimens (fixed look) ─── */
+.cf { background: var(--c-ground); color: var(--c-text); font-family: Inter, system-ui, sans-serif; border-radius: 8px; overflow: hidden; border: 1px solid var(--c-line2); }
+.cf.desk { width: 1024px; }
+.cf.ph { width: 390px; border-radius: 22px; }
+.cbar { background: var(--c-fill); color: var(--c-onfill); border-bottom: 3px solid var(--c-accent); min-height: 72px; display: flex; align-items: center; gap: 12px; padding: 0 28px; }
+.ph .cbar { padding: 0 16px; min-height: 64px; }
+.clogo { width: 44px; height: 44px; border-radius: 10px; background: var(--c-accent); color: var(--c-fill); display: grid; place-items: center; font-family: var(--font-club); font-weight: 700; font-size: 18px; flex: 0 0 auto; }
+.cname { font-family: var(--font-club); font-weight: 700; font-size: 20px; line-height: 1.1; }
+.ctagl { font-size: 12px; font-weight: 500; opacity: 0.85; }
+.cnav { margin-left: auto; display: flex; gap: 4px; font-size: 14px; font-weight: 600; }
+.cnav span { padding: 6px 10px; border-radius: 6px; opacity: 0.88; }
+.cnav span.on { background: rgba(255,255,255,0.16); opacity: 1; }
+.csign { font-size: 13px; font-weight: 600; opacity: 0.9; margin-left: 14px; white-space: nowrap; }
+.ctabs { display: flex; gap: 2px; background: #fff; border-bottom: 1px solid var(--c-line); padding: 0 20px; font-size: 16px; font-weight: 600; overflow: hidden; white-space: nowrap; }
+.ctabs span { padding: 11px 10px; color: var(--c-soft); }
+.ctabs span.on { color: var(--c-ink); box-shadow: inset 0 -3px 0 var(--c-mark); }
+.ph .ctabs { font-size: 14px; padding: 0 8px; }
+.cmain { max-width: 720px; margin: 0 auto; padding: 28px 0 40px; display: grid; gap: 16px; }
+.ph .cmain { padding: 20px 16px 28px; gap: 14px; }
+.cmeta { font-size: 14px; color: var(--c-soft); margin: 0; }
+.ch1 { font-family: var(--font-club); font-weight: 700; font-size: 24px; line-height: 1.1; margin: 0; }
+.ph .ch1 { font-size: 24px; }
+.cabout { font-size: 16px; line-height: 1.55; margin: 0; color: var(--c-text); }
+.cplace { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; background: var(--c-card); border: 1px solid var(--c-line); border-radius: 8px; padding: 12px 16px; min-height: 60px; }
+.cplace b { font-size: 16px; font-weight: 600; display: block; }
+.cplace span { font-size: 12px; color: var(--c-dim); }
+.cdir { font-size: 14px; font-weight: 600; color: var(--c-text); white-space: nowrap; background: #fff; border: 1px solid var(--c-field); border-radius: 8px; padding: 7px 12px; }
+.ph .cdir { border: 0; padding: 0; width: 44px; height: 44px; display: grid; place-items: center; color: var(--c-ink); font-size: 18px; background: none; }
+.cbox { background: var(--c-card); border: 1px solid var(--c-line); border-radius: 8px; padding: 16px 20px; display: grid; gap: 10px; }
+.ph .cbox { padding: 14px 16px; }
+.cbig { font-size: 16px; font-weight: 600; margin: 0; }
+.cfill { font: inherit; font-size: 16px; font-weight: 600; background: var(--c-fill); color: var(--c-onfill); border: 0; border-radius: 8px; min-height: 44px; padding: 0 22px; justify-self: start; }
+.ph .cfill { justify-self: stretch; }
+.cline { font-size: 14px; color: var(--c-soft); margin: 0; }
+.ccontact { font-size: 14px; color: var(--c-soft); margin: 0; }
+.ccontact b { color: var(--c-text); display: block; }
+.cfoot { background: var(--c-fill); color: var(--c-onfill); border-top: 3px solid var(--c-accent); padding: 18px 28px; display: flex; gap: 14px; align-items: center; font-size: 13px; }
+.ph .cfoot { padding: 16px; flex-wrap: wrap; }
+.ccopy { border: 1px solid rgba(255,255,255,0.5); border-radius: 6px; padding: 3px 9px; font-weight: 600; }
+.cstate { font-size: 14px; font-weight: 600; padding: 10px 14px; border-radius: 8px; border-left: 3px solid var(--c-bad); background: var(--c-badbg); color: var(--c-bad); margin: 0; }
+.cpill { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 4px; background: var(--c-badbg); color: var(--c-bad); text-transform: uppercase; vertical-align: 3px; }
+.csec { font-size: 16px; font-weight: 700; color: var(--c-text); margin: 0; min-height: 44px; display: flex; align-items: center; }
+.clist { background: var(--c-card); border: 1px solid var(--c-line); border-left: 3px solid var(--c-edge); border-radius: 8px; overflow: hidden; }
+.crow { display: grid; grid-template-columns: minmax(0,1fr) 16px; align-items: center; gap: 8px; min-height: 60px; padding: 12px 16px; }
+.crow + .crow { border-top: 1px solid var(--c-line); }
+.crow b { display: block; font-size: 16px; font-weight: 600; }
+.crow span { font-size: 12px; color: var(--c-dim); }
+.crow i { font-style: normal; color: var(--c-dim); font-size: 18px; }
+.crow.nw, .lrow.nw { box-shadow: inset 0 0 0 2px rgba(47,93,138,0.55); } /* doc marker for a NEW row, not a product tint */
+.cform { display: grid; gap: 12px; }
+/* ClubForm.module.css: each part of a form is a white bordered card under a 12px uppercase band title */
+.csect { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+.csectT { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-soft); display: flex; justify-content: space-between; align-items: center; }
+.csectT span { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--c-ink); }
+.csecbtn { font: inherit; font-size: 15px; font-weight: 600; background: #fff; color: var(--c-text); border: 1px solid var(--c-field); border-radius: 8px; min-height: 44px; padding: 0 16px; justify-self: start; }
+.cpriv { font-size: 13px; color: var(--c-ink); font-weight: 600; margin: 0; }
+/* formKit.successPanel: centred, a green check, the event as a hint, a 20px title, the reference box */
+.csucc { display: grid; justify-items: center; text-align: center; gap: 10px; background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 24px 18px; }
+.csuccI { width: 56px; height: 56px; border-radius: 50%; background: var(--c-okbg); color: var(--c-ok); display: grid; place-items: center; font-size: 26px; font-weight: 700; }
+.csuccT { font-size: 20px; font-weight: 700; margin: 0; }
+.cref { background: var(--c-ground); border: 1px solid var(--c-line); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+.cref b { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.ckv { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.ckv span:first-child { color: var(--c-soft); }
+.cpcard { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; }
+.cpcardH { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 600; }
+.cchip.no { background: #ECE9E3; color: var(--c-dim); }
+.ckcard { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+.cfld { display: grid; gap: 5px; }
+.cfld label, .cfld .l { font-size: 13px; font-weight: 600; }
+.cinp { border: 1px solid var(--c-field); border-radius: 8px; padding: 9px 11px; font-size: 15px; background: #fff; min-height: 42px; color: var(--c-text); }
+.cinp.ta { min-height: 66px; }
+.cinp.sel { display: flex; justify-content: space-between; }
+.chint { font-size: 12px; color: var(--c-dim); }
+.cerr { font-size: 13px; color: var(--c-bad); font-weight: 600; }
+.ctwo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cpers { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid var(--c-line); }
+.cpersH { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; }
+.cpersH span { font-size: 13px; font-weight: 500; color: var(--c-ink); }
+.crad { display: flex; gap: 18px; font-size: 15px; }
+.crad span { display: inline-flex; gap: 7px; align-items: center; }
+.rdot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--c-field); background: #fff; display: inline-block; }
+.rdot.on { border: 5px solid var(--c-fill); }
+.clink { font-size: 14px; font-weight: 600; color: var(--c-ink); }
+.coutl { font: inherit; font-size: 16px; font-weight: 600; background: #fff; color: var(--c-text); border: 1px solid var(--c-field); border-radius: 8px; min-height: 44px; padding: 0 18px; }
+.ph .coutl { width: 100%; }
+.cchip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: var(--c-okbg); color: var(--c-ok); margin-left: 6px; vertical-align: 2px; }
+.cchip.no { background: #ECE9E3; color: var(--c-dim); }
+.cconfirm { background: #FFF8E8; border: 1px solid #EBD9A8; border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+.cbtns { display: flex; gap: 10px; flex-wrap: wrap; }
+.ph .cbtns > * { flex: 1 1 100%; }
+.cback { font-size: 14px; color: var(--c-ink); font-weight: 600; }
+/* the season schedule (league-column) */
+.ltabs { display: flex; gap: 8px; }
+.ltabs span { min-height: 44px; padding: 0 16px; display: grid; place-items: center; background: #fff; border: 1px solid var(--c-line); border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--c-soft); }
+.ltabs span.on { background: var(--c-fill); color: #fff; border: 1.5px solid var(--c-fill); }
+.lweek { display: grid; gap: 0; }
+.lweekH { font-size: 16px; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.lrows { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; overflow: hidden; }
+/* PublicSchedule.module.css: 104 | teams with the place under | 104 (state); no chevron on a game row */
+.lrow { display: grid; grid-template-columns: 104px minmax(0,1fr) 104px; gap: 12px; align-items: center; padding: 10px 14px; min-height: 56px; }
+.lrow + .lrow { border-top: 1px solid var(--c-line); }
+.lwhen b { display: block; font-size: 14px; font-weight: 600; }
+.lwhen span { font-size: 12px; color: var(--c-dim); }
+.lmatch { font-size: 15px; display: grid; gap: 2px; }
+.lmatch .vs { color: var(--c-dim); font-size: 13px; padding: 0 6px; }
+.lplace { font-size: 13px; color: var(--c-soft); }
+.lstate { justify-self: end; display: flex; gap: 8px; align-items: center; }
+.lrow.ev .lmatch b { display: block; font-size: 15px; font-weight: 600; }
+.lev { font-size: 12px; font-weight: 700; color: var(--c-ink); }
+.lrow.ev.cx .lmatch b { text-decoration: line-through; color: var(--c-dim); }
+.lrow i { font-style: normal; color: var(--c-dim); font-size: 18px; }
+.lpill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: var(--c-badbg); color: var(--c-bad); }
+.ph .lrow { grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; }
+.ph .lrow .lwhen { grid-column: 2; grid-row: 1; text-align: right; }
+.ph .lrow .lmatch { grid-column: 1; grid-row: 1; }
+.ph .lrow .lstate { grid-column: 2; grid-row: 2; }
+.ph .lrow .lstate:empty { display: none; }
+.lzone { font-size: 13px; color: var(--c-dim); margin: 0; }
+/* share card (half size) */
+/* lib/club-share-card-image.tsx at half size: padding 72/80/64, title sans 800 at 104 (76 past 22 characters), sub 42, a 16px edge */
+.share { width: 600px; height: 315px; background: var(--c-fill); color: #fff; border-bottom: 8px solid var(--c-accent); display: grid; grid-template-rows: auto 1fr auto; padding: 36px 40px 32px; border-radius: 6px; }
+.share .clogo { width: 60px; height: 60px; font-size: 24px; border-radius: 12px; }
+.share .st { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; font-size: 38px; font-weight: 800; line-height: 1.05; align-self: end; }
+.share .ss { font-size: 21px; opacity: 0.9; margin-top: 6px; }
+.unfurl { width: 600px; border: 1px solid #D5D9DE; border-radius: 10px; overflow: hidden; background: #fff; color: #1C2127; font-size: 13px; }
+.unfurl .u { padding: 10px 14px; display: grid; gap: 2px; }
+.unfurl .u small { color: #5B6570; }
+/* the email */
+.mail { width: 600px; background: #fff; border: 1px solid #D5D9DE; border-radius: 8px; color: #1F1B16; font-size: 15px; overflow: hidden; }
+.mailHead { padding: 10px 16px; background: #F4F5F7; border-bottom: 1px solid #E2E5E9; font-size: 12px; color: #4C5560; display: grid; gap: 2px; }
+.mailBand { background: var(--c-fill); color: #fff; border-bottom: 3px solid var(--c-accent); padding: 14px 22px; font-family: var(--font-club); font-weight: 700; font-size: 20px; }
+.mailBody { padding: 20px 22px; display: grid; gap: 12px; }
+.mailBody p { margin: 0; line-height: 1.5; }
+.mailBtn { justify-self: start; background: var(--c-fill); color: #fff; border-radius: 8px; padding: 10px 18px; font-weight: 600; }
+.mailFoot { padding: 12px 22px; border-top: 1px solid #E2E5E9; font-size: 12px; color: #6F675B; }
+
+/* ─── admin specimens (warm, fixed look) ─── */
+.frame { background: var(--home-paper); color: var(--home-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; border-radius: 8px; }
+.adm { box-sizing: content-box; width: 960px; padding: 22px 28px 28px; display: grid; gap: 16px; }
+.phead { display: flex; gap: 10px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--home-line); flex-wrap: wrap; }
+.phead .back { font-size: 13px; color: var(--home-ink-soft); }
+.phead .ttl { font-family: var(--font-head); font-size: 20px; font-weight: 700; margin: 0; }
+.phead .sub { font-size: 13px; color: var(--home-dim); }
+.card { background: var(--home-card); border: 1px solid var(--home-line); border-radius: 8px; padding: 16px 20px; display: grid; gap: 12px; }
+.cardTop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cardH { font-size: 16px; font-weight: 700; margin: 0; flex: 1; }
+.facts { display: grid; grid-template-columns: 170px minmax(0,1fr); gap: 10px 16px; margin: 0; font-size: 14px; }
+.facts dt { color: var(--home-dim); }
+.facts dd { margin: 0; color: var(--home-ink); }
+.facts dd .s { display: block; font-size: 12px; color: var(--home-dim); }
+.facts .nw { background: rgba(46,107,47,0.06); border-radius: 4px; }
+.btnOut { font: inherit; font-size: 13px; background: var(--home-card); color: var(--home-ink); border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 5px 12px; white-space: nowrap; }
+.pen { color: var(--home-ink-soft); font-size: 15px; }
+.figs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border: 1px solid var(--home-line); border-radius: 8px; overflow: hidden; }
+.figs div { padding: 10px 14px; display: grid; gap: 2px; }
+.figs div + div { border-left: 1px solid var(--home-line); }
+.figs small { font-size: 12px; color: var(--home-dim); }
+.figs b { font-size: 20px; font-family: var(--font-head); font-variant-numeric: tabular-nums; }
+.atbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.atbl th { text-align: left; font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); padding: 7px 10px; border-bottom: 1px solid var(--home-line); }
+.atbl td { padding: 10px; border-bottom: 1px solid var(--home-line); vertical-align: top; font-variant-numeric: tabular-nums; }
+.atbl td.d { color: var(--home-dim); }
+.atbl tr:last-child td { border-bottom: 0; }
+.fold { font-size: 13px; color: var(--home-dim); padding: 10px 4px 0; }
+.small { font-size: 12px; color: var(--home-dim); margin: 0; }
+.dimmer { background: rgba(36,30,21,0.18); padding: 28px; border-radius: 8px; }
+.win { width: 600px; background: var(--home-card); border: 1px solid rgba(87,101,30,0.30); border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 6px 28px rgba(36,30,21,0.12); }
+.whead { display: flex; gap: 8px; align-items: flex-start; padding: 17px 22px 6px; }
+.wtitle { font-size: 16px; font-weight: 700; margin: 0; flex: 1; }
+.wbody { padding: 8px 22px 16px; display: grid; gap: 14px; }
+.wfoot { display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 13px 22px; border-top: 1px solid var(--home-line); }
+.wfoot .fs { margin-right: auto; font-size: 13px; color: var(--home-dim); display: grid; }
+.btnLime { font: inherit; font-size: 14px; font-weight: 600; background: var(--lime); color: var(--lime-ink); border: 0; border-radius: 8px; padding: 8px 14px; white-space: nowrap; }
+.sec { border-top: 1px solid var(--home-line); padding-top: 12px; display: grid; gap: 10px; }
+.sec.nw { background: rgba(46,107,47,0.05); margin: 0 -22px; padding: 12px 22px; }
+.secH { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--home-dim); margin: 0; display: flex; gap: 8px; align-items: center; }
+.fld { display: grid; gap: 5px; }
+.fld .l { font-size: 13px; font-weight: 600; }
+.inp { border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 8px 11px; font-size: 14px; background: #fff; min-height: 38px; color: var(--home-ink); }
+.hint { font-size: 12px; color: var(--home-dim); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tick { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.box { width: 18px; height: 18px; border: 1.5px solid var(--home-line-strong); border-radius: 4px; flex: 0 0 auto; background: #fff; display: inline-grid; place-items: center; font-size: 12px; color: #fff; margin-top: 1px; }
+.box.on { background: var(--home-olive); border-color: var(--home-olive); }
+.radioRow { display: grid; grid-template-columns: 20px minmax(0,1fr); gap: 8px; padding: 9px 12px; border: 1px solid var(--home-line-strong); border-radius: 8px; }
+.radioRow.on { border-color: var(--home-olive); background: var(--home-olive-soft); }
+.dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--home-line-strong); margin-top: 2px; }
+.radioRow.on .dot { border: 5px solid var(--home-olive); }
+.radioRow .t { font-size: 14px; font-weight: 600; } .radioRow .h { font-size: 12px; color: var(--home-dim); }
+.door { font-size: 14px; font-weight: 650; color: var(--home-olive); }
+.amb { font-size: 13px; color: var(--home-ink); background: #fff; border: 1px solid var(--home-line); border-left: 3px solid #F59E0B; border-radius: 8px; padding: 9px 12px; }
+
+/* asks */
+.ask { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.ask h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; text-wrap: balance; }
+.ask .why { margin: 0; color: var(--doc-soft); max-width: 92ch; }
+.askCh { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.askCh div { font-size: 12px; color: var(--doc-soft); background: var(--doc-bg); border-radius: 8px; padding: 6px 9px; }
+.askCh b { display: block; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-ink); }
+@media (max-width: 700px) { .askCh { grid-template-columns: 1fr; } }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--doc-line); cursor: pointer; }
+.opt:has(input:checked) { border-color: var(--doc-accent); background: var(--doc-accent-soft); }
+.opt input { margin-top: 3px; accent-color: var(--doc-accent); }
+.opt .rec { font-size: 11px; font-weight: 700; color: var(--doc-accent); margin-left: 6px; }
+.ask textarea { font: inherit; border: 1px solid var(--doc-line); border-radius: 8px; padding: 8px; min-height: 48px; background: var(--doc-bg); color: var(--doc-ink); }
+.btnDoc { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--doc-line); background: var(--doc-panel); color: var(--doc-ink); cursor: pointer; }
+.btnDoc.primary { background: var(--doc-accent); border-color: var(--doc-accent); color: #fff; }
+:root[data-theme="dark"] .btnDoc.primary { color: #0B1520; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btnDoc.primary { color: #0B1520; } }
+pre.out { white-space: pre-wrap; background: var(--doc-bg); border: 1px solid var(--doc-line); border-radius: 8px; padding: 12px; font-size: 13px; min-height: 80px; overflow-x: auto; }
+dialog.note { max-width: min(620px, calc(100vw - 32px)); border: 1px solid var(--doc-line); border-radius: 12px; background: var(--doc-panel); color: var(--doc-ink); padding: 18px 20px; }
+dialog.note::backdrop { background: rgba(0,0,0,0.35); }
+dialog.note h3 { margin: 0 0 8px; font-size: 15px; }
+dialog.note p { margin: 0 0 10px; color: var(--doc-soft); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+/* ─── Part 4 additions ─── */
+.win { width: 640px; } /* shipped KitDialog medium = 40rem */
+.win.q { width: 416px; } /* shipped KitDialog question = 26rem */
+.sec { border-top: 0; padding-top: 0; } /* shipped fieldsets: borderless, legend only */
+.sec.nw { background: none; margin: 0; padding: 10px 12px; border-radius: 8px; box-shadow: inset 0 0 0 2px rgba(47,93,138,0.55); } /* doc marker for NEW, not a product tint */
+.wEye { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--home-dim); }
+.savePill { font-size: 12px; font-weight: 600; color: var(--good); background: var(--good-bg); border-radius: 20px; padding: 2px 9px; }
+.figs.f5 { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.prow { display: flex; justify-content: space-between; padding: 9px 12px; font-size: 14px; border-top: 1px solid var(--home-line); }
+.prow:first-child { border-top: 0; }
+.crad.rows { flex-direction: column; gap: 0; }
+.crad.rows span { min-height: 44px; }
+.cback, .clink.door44 { min-height: 44px; display: inline-flex; align-items: center; }
+.glyph { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--home-ink-soft); flex: 0 0 auto; }
+.win.ph { width: 390px; border-radius: 22px; }
+.figs.f4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+.pill.ok { background: var(--good-bg); color: var(--good); }
+.pill.hold { background: var(--warn-bg); color: var(--warn); }
+.pill.mute { background: rgba(70,55,30,0.08); color: var(--home-dim); }
+.pill.bad { background: rgba(176,58,34,0.10); color: var(--err); }
+.money { font-variant-numeric: tabular-nums; text-align: right; }
+.btnDanger { font: inherit; font-size: 14px; font-weight: 600; background: #fff; color: var(--err); border: 1px solid rgba(176,58,34,0.45); border-radius: 8px; padding: 8px 14px; white-space: nowrap; }
+.btnGhost { font: inherit; font-size: 14px; font-weight: 600; background: none; color: var(--home-ink-soft); border: 0; padding: 8px 6px; white-space: nowrap; }
+.roPol { background: var(--home-paper); border: 1px solid var(--home-line); border-radius: 8px; padding: 9px 12px; font-size: 13px; color: var(--home-ink); display: grid; gap: 4px; }
+.roPol .fx { color: var(--home-dim); font-size: 12px; }
+.priceRow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.inp.money { text-align: left; }
+.seg3 { display: inline-flex; background: #fff; border: 1px solid var(--home-line-strong); border-radius: 999px; padding: 3px; gap: 2px; justify-self: start; }
+.seg3 span { font-size: 13px; padding: 5px 12px; border-radius: 999px; color: var(--home-ink-soft); }
+.seg3 span.on { background: rgba(87,101,30,0.14); color: #3E4815; font-weight: 600; }
+.switchRow { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.sw { width: 34px; height: 20px; border-radius: 10px; background: var(--home-olive); position: relative; flex: 0 0 auto; }
+.sw::after { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; top: 2px; right: 2px; }
+.sw.off { background: rgba(70,55,30,0.25); }
+.sw.off::after { right: auto; left: 2px; }
+/* public: the check step */
+.cchk { display: grid; gap: 0; background: #fff; border: 1px solid var(--c-line); border-radius: 8px; overflow: hidden; }
+.cchk .r { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; padding: 10px 16px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.cchk .r + .r { border-top: 1px solid var(--c-line); }
+.cchk .r small { display: block; font-size: 12px; color: var(--c-dim); }
+.cchk .r.tot { font-weight: 700; font-size: 16px; }
+.cchk .r.tax { font-size: 13px; color: var(--c-dim); padding-top: 0; border-top: 0; }
+.cpol { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 14px; }
+.cpol .t { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-soft); }
+.cpol .fx { font-weight: 600; }
+.csold { font-size: 12px; color: var(--c-dim); margin: 0; }
+.cpayopt { display: grid; grid-template-columns: 22px minmax(0,1fr) auto; gap: 10px; align-items: center; min-height: 52px; padding: 8px 14px; border: 1px solid var(--c-field); border-radius: 8px; background: #fff; font-size: 15px; font-variant-numeric: tabular-nums; }
+.cpayopt.on { border: 2px solid var(--c-fill); }
+.cpayopt small { display: block; font-size: 12px; color: var(--c-dim); }
+.cheld { background: #fff; border: 1px solid var(--c-line); border-left: 3px solid var(--c-edge); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 14px; }
+.cheld b { font-size: 16px; }
+.ctick { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 15px; }
+.cbox { width: 22px; height: 22px; border-radius: 4px; border: 1.5px solid var(--c-field); background: #fff; display: inline-grid; place-items: center; color: #fff; font-size: 13px; flex: 0 0 auto; }
+.cbox.on { background: var(--c-fill); border-color: var(--c-fill); }
+.stayGo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 700px) { .stayGo { grid-template-columns: 1fr; } }
+.stayGo > div { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; }
+.stayGo h4 { margin: 0; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--doc-soft); }
+.stayGo ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.yes { color: var(--tag-new); font-weight: 700; } .no { color: var(--doc-red); font-weight: 700; }
+.step { display: grid; grid-template-columns: 28px minmax(0,1fr); gap: 10px; align-items: start; }
+.step .n { width: 24px; height: 24px; border-radius: 50%; background: var(--doc-accent-soft); color: var(--doc-accent); font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+.steps { display: grid; gap: 10px; }
+</style>
+<style>
+/* ─── Session 4A additions ─── */
+.win.ph { width: 390px; border-radius: 22px; }
+.win.ph .whead { padding: 14px 16px 6px; }
+.win.ph .wbody { padding: 8px 16px 16px; }
+.win.ph .wfoot { padding: 12px 16px; flex-wrap: wrap; }
+.win.ph .btnOut, .win.ph .btnLime, .win.ph .btnDanger, .win.ph .btnGhost { min-height: 44px; display: inline-flex; align-items: center; } /* the tap floor */
+.win.q.pq { width: 342px; }
+.win.q .wbody p { margin: 0; font-size: 14px; }
+.pr { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 10px; align-items: center; padding: 10px 0; min-height: 52px; border-top: 1px solid var(--home-line); }
+.pr:first-child { border-top: 0; }
+.pr b { font-size: 14px; font-weight: 600; }
+.pr .c { font-size: 12px; color: var(--home-dim); grid-column: 1; }
+.pr .f { grid-row: 1; grid-column: 2; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.prs { border: 1px solid var(--home-line); border-radius: 8px; padding: 0 12px; }
+.err { font-size: 13px; color: var(--err); margin: 0; }
+.notice { background: #fff; border: 1px solid var(--home-line); border-left: 3px solid var(--home-olive); border-radius: 8px; padding: 10px 14px; font-size: 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.notice.warn { border-left-color: #F59E0B; }
+.notice .nt { font-weight: 700; }
+.ncard { background: #fff; border: 1px solid var(--home-line); border-left: 3px solid #F59E0B; border-radius: 8px; padding: 12px 16px; display: grid; gap: 4px; font-size: 14px; max-width: 640px; }
+.ncard .nt { font-weight: 700; }
+.ncard p { margin: 0; color: var(--home-ink-soft); }
+.chipRow { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.mailBody h3 { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 24px; line-height: 1.2; color: #211C15; }
+.mailBody .sm { font-size: 13px; color: #6F675B; }
+.mailPanel { background: #F6F1EA; border: 1px solid #DAD3C9; border-radius: 10px; padding: 14px 16px; display: grid; gap: 3px; font-size: 14px; }
+.mailPanel.nw { box-shadow: inset 0 0 0 2px rgba(47,93,138,0.55); } /* doc marker for what ask 2 A adds */
+.mailPanel b { font-size: 15px; }
+.mailTitle { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-soft); margin: 0 0 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.mailGrid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.mailGrid > div { display: grid; gap: 4px; }
+.optFrame { outline: 2px dashed var(--doc-line); outline-offset: 6px; border-radius: 10px; }
+.plist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.plist li { background: var(--doc-bg); border-radius: 8px; padding: 8px 10px; color: var(--doc-ink); }
+.plist li b { display: block; font-size: 12px; letter-spacing: 0.04em; color: var(--doc-soft); }
+.frameCap { font-size: 12px; color: var(--doc-soft); margin: 4px 0 0; }
+.pill.warnpill { background: var(--warn-bg); color: var(--warn); }
+.ph .cpcard .chint { margin: 0; }
+.ph .cmain .cpcardB { font-size: 14px; color: var(--c-soft); margin: 0; }
+.holder { width: 960px; }
+.brief { font-size: 13px; color: var(--home-dim); }
+.wfoot .fs.err { color: var(--err); }
+.dim { color: var(--home-dim); }
+section.pane[hidden] { display: none; }
+/* ─── /design pass: shipped fidelity ─── */
+.wfoot { flex-wrap: wrap; } /* KitDialog .foot wraps */
+.pill { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; padding: 2px 7px; border: 1px solid rgba(70,55,30,0.20); } /* ClubKit .chip: mono 10px, 1px edge */
+.pill.ok { border-color: rgba(46,107,47,0.25); }
+.pill.hold { border-color: rgba(138,90,11,0.30); }
+.pill.mute { color: var(--home-ink-soft); }
+.pill.bad { border-color: rgba(176,58,34,0.30); }
+.wfoot .fs { font-size: 13px; } /* the foot note's face: support size, quiet ink */
+.fillCap { font-size: 12px; color: var(--doc-soft); margin: 4px 0 0; }
+.dn { margin: 0; font-size: 13px; color: var(--doc-soft); border-left: 3px solid var(--doc-accent); padding-left: 10px; }
+.dn b { color: var(--doc-ink); }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Board Ready · Stage 5 · Part 4 · Session 4A · money going back · drawings, Dec 1, 2026 · after /legal, /accounting and /design · words not yet passed by /marketing</span>
+    <h1>Events, Part 4A: cancelling and refunding a paid event, and refunding by hand</h1>
+    <p class="lead">Drawn on Riverdale Minor Ball again: its year-end banquet, Sat, Jun 26, 2027, with tickets of $125.00 (HST of 13% inside: $110.62 plus $14.38). A family that pays the processing fee pays $130.88 by card (the fee is $5.88, $0.68 of it HST) or $129.13 by bank debit (fee $4.13, HST $0.48). Recorded payments are $55.00 by e-transfer and $40.00 in cash. Before is what ships today; after is 4A. Every sentence on a screen or in an email is word for word from the two reviews or from the shipped code. Where I had to write a label myself the tag says <b>drawn words</b> and the hand-back lists it. Ten asks are on the last tab, plus two the reviews missed. Click any number, tag or red flag to read it. Open the page on your phone for the 390-wide frames. The 4B screens (Move it and tell them, Ask to withdraw, the receipt page) are not here.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="t1" data-pane="p1" aria-selected="true">1 · Cancel</button>
+    <button type="button" role="tab" id="t2" data-pane="p2" aria-selected="false">2 · After the press</button>
+    <button type="button" role="tab" id="t3" data-pane="p3" aria-selected="false">3 · Refund and take off the list</button>
+    <button type="button" role="tab" id="t4" data-pane="p4" aria-selected="false">4 · Refund by hand</button>
+    <button type="button" role="tab" id="t5" data-pane="p5" aria-selected="false">5 · Payment taken back</button>
+    <button type="button" role="tab" id="t6" data-pane="p6" aria-selected="false">6 · Put it back</button>
+    <button type="button" role="tab" id="t7" data-pane="p7" aria-selected="false">7 · Emails</button>
+    <button type="button" role="tab" id="t8" data-pane="p8" aria-selected="false">8 · Asks</button>
+  </nav>
+
+  <!-- 1 · CANCEL -->
+  <section class="pane" id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+    <h2>Cancel stops refusing and becomes one window that says what goes back, what the club still does, and what it costs</h2>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p1"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <p>Today a club that presses Cancel on an event anyone has paid for is refused. The shipped question window asks as it does for a free event, and the press answers with a line saying so. After: the window grows into a form window (a table can’t sit in a question window, as ruled on Session 1’s tab 7), with the table, the fee line, the Stripe balance reminder, and the one line about an event whose day has passed. <button class="fl" type="button" data-f="F1">F1</button> <button class="mark" type="button" data-ask="4">4</button> <button class="mark" type="button" data-ask="5">5</button> <button class="mark" type="button" data-ask="13">13</button></p>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">BEFORE · Cancel, a paid event, after the press — QUESTION WINDOW 416, shipped</span> <button class="tag same" type="button" data-note="UNCHANGED, as shipped: the question names the event, its day, what stays and that each sign-up gets one email. Pressing Cancel the event on an event that anyone has paid for answers with PAID_WORDS.refuse.cancel, shown under the body in the window's error line. Nothing is cancelled, nothing is refunded.">UNCHANGED</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win q">
+          <div class="whead"><div style="flex:1"><h3 class="wtitle">Cancel “Year-end banquet”?</h3></div></div>
+          <div class="wbody">
+            <p class="hint" style="margin:0">Sat, Jun 26, 2027</p>
+            <p>It stays on your events list and calendar marked Cancelled.</p>
+            <p>86 people are signed up. Each sign-up gets one email that it’s cancelled.</p>
+            <p class="err">Someone has paid for this event, so it can’t be cancelled yet.</p>
+          </div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnLime" type="button">Cancel the event</button></div>
+        </div></div></div>
+      </div>
+      <div class="explain">
+        <h3>What the code does today <button class="fl" type="button" data-f="F1">F1</button></h3>
+        <ul>
+          <li>The refusal is the Session 2 guard, written to be lifted in Session 4. The same guard refuses Take off the list on a paid sign-up and Delete this event once money has moved. 4A lifts the first two. Delete stays refused, as ruled (ruling 8).</li>
+          <li>The window is a question window (416). It has no room for a table of who paid and how, so after becomes a form window (640).</li>
+          <li><b>Build notes:</b> <code>KitDialog</code> kind form, size medium (the window Session 1’s tab 7 drew); <code>DialogCancel</code> for Keep it; the table is the kit’s <code>atbl</code> look; the button is the shipped <code>btn-lime</code> (the shipped cancel’s button is lime; only Delete is red).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · Cancel, a paid event — FORM WINDOW 640 (drawn with every kind of sign-up at once)</span> <button class="tag re" type="button" data-note="RESTYLED from Session 1's drawing of this window, with the words /legal and /accounting corrected: the fee line now names both fees (legal l), the balance reminder is added (legal l, from Payments Terms section 8), a fourth row for bank payments still clearing, and the table's 'What happens' words are legal's. The button stays lime as drawn; ask 13 asks whether it should be red, like Refund and take off the list.">RESTYLED</button> <button class="mark" type="button" data-ask="13">13</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><h3 class="wtitle">Cancel “Year-end banquet” and refund what was paid?</h3><span class="hint same-part">Sat, Jun 26, 2027, 6:00 p.m.</span></div><span class="pen">×</span></div>
+          <div class="wbody">
+            <table class="atbl">
+              <thead><tr><th>Sign-ups</th><th class="money">Paid</th><th>What happens</th></tr></thead>
+              <tbody>
+                <tr><td>18 paid by card or bank</td><td class="money">$1,640.00</td><td>Refunded the way they paid</td></tr>
+                <tr><td>9 paid you directly</td><td class="money">$500.00</td><td>You send it back. Goes on your Refund by hand list.</td></tr>
+                <tr><td>2 bank payments still clearing</td><td class="money">$250.00</td><td>Refunded when each clears</td></tr>
+                <tr><td>4 held</td><td class="money">—</td><td>Ended, nothing to refund</td></tr>
+              </tbody>
+            </table>
+            <p class="same-part" style="margin:0;font-size:14px">Each of the 33 sign-ups gets one email that it’s cancelled and what comes back. <button class="mark" type="button" data-ask="2">2</button></p>
+            <p style="margin:0;font-size:13px;color:var(--home-dim)">Stripe’s fee and FieldLogicHQ’s fee on these 18 payments aren’t returned to you: $84.40. If families paid the processing fee, their refund includes it, and you still carry the cost. <button class="mark" type="button" data-ask="5">5</button></p>
+            <p style="margin:0;font-size:13px;color:var(--home-dim)">Refunds come out of your Stripe balance, even after the money has been paid out to your bank account. Make sure it can cover $1,640.00, or add funds in Stripe first.</p>
+          </div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnLime" type="button">Cancel and refund $1,640.00</button></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · the same window when the event’s day has passed — the one added line</span> <button class="tag new" type="button" data-note="NEW (legal l, SHOULD). The fixed refund promise ('if we cancel, we refund') reads the same whatever the day, so cancelling an event that already happened refunds people who came. The window says so once. No email line changes: 'has cancelled … (day)' already reads right in the past.">NEW</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><h3 class="wtitle">Cancel “Year-end banquet” and refund what was paid?</h3><span class="hint">Sat, Jun 26, 2027, 6:00 p.m.</span></div><span class="pen">×</span></div>
+          <div class="wbody">
+            <div class="notice warn"><span>This event’s day has passed. Cancelling refunds every payment, even for people who came.</span></div>
+            <p class="small">The table, the fee line and the balance reminder are as the window on the left.</p>
+          </div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnLime" type="button">Cancel and refund $1,640.00</button></div>
+        </div></div></div>
+        <p class="frameCap">Drawn as a white callout with an amber edge (the portal’s rule: tinted panels retired). Placement above the table is drawn words.</p>
+      </div>
+    </div>
+
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · the same window · phone 390 — the form fills the screen, ← at the top left</span> <button class="tag re" type="button" data-note="RESTYLED for a phone. A form window fills the screen and covers the bar, with a back arrow (the drawer-layers ruling). The three-column table becomes the portal's phone rows: the label and what happens on the left, the figure on the right. The foot's buttons keep the 44-pixel tap floor.">RESTYLED</button></div>
+        <div class="scroll"><div class="frame dimmer" style="padding:14px"><div class="win ph">
+          <div class="whead"><span class="pen" style="min-width:32px">←</span><div style="flex:1"><h3 class="wtitle">Cancel “Year-end banquet” and refund what was paid?</h3><span class="hint">Sat, Jun 26, 2027, 6:00 p.m.</span></div></div>
+          <div class="wbody">
+            <div class="prs">
+              <div class="pr"><b>18 paid by card or bank</b><span class="f">$1,640.00</span><span class="c">Refunded the way they paid</span></div>
+              <div class="pr"><b>9 paid you directly</b><span class="f">$500.00</span><span class="c">You send it back. Goes on your Refund by hand list.</span></div>
+              <div class="pr"><b>2 bank payments still clearing</b><span class="f">$250.00</span><span class="c">Refunded when each clears</span></div>
+              <div class="pr"><b>4 held</b><span class="f">—</span><span class="c">Ended, nothing to refund</span></div>
+            </div>
+            <p style="margin:0;font-size:14px">Each of the 33 sign-ups gets one email that it’s cancelled and what comes back.</p>
+            <p style="margin:0;font-size:13px;color:var(--home-dim)">Stripe’s fee and FieldLogicHQ’s fee on these 18 payments aren’t returned to you: $84.40. If families paid the processing fee, their refund includes it, and you still carry the cost.</p>
+            <p style="margin:0;font-size:13px;color:var(--home-dim)">Refunds come out of your Stripe balance, even after the money has been paid out to your bank account. Make sure it can cover $1,640.00, or add funds in Stripe first.</p>
+          </div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnLime" type="button">Cancel and refund $1,640.00</button></div>
+        </div></div></div>
+      </div>
+      <div class="explain" style="flex:1;min-width:300px">
+        <h3>What each line is, and where its number comes from</h3>
+        <ul>
+          <li><b>Paid by card or bank:</b> payments that landed and still stand. The row’s sum is the whole charge, a family-paid processing line included, because a cancel returns what was paid (accounting section 7). <button class="mark" type="button" data-ask="5">5</button></li>
+          <li><b>Paid you directly:</b> recorded payments (e-transfer, cash, cheque, other). They go on Refund by hand, not refunded by us (tab 4).</li>
+          <li><b>Still clearing:</b> a bank debit is not money yet. Nothing is booked now. Which refund it gets when it clears is ask 4. <button class="mark" type="button" data-ask="4">4</button></li>
+          <li><b>Held:</b> ended, nothing to refund, one email (legal a, wording C).</li>
+          <li><b>The fee figure $84.40</b> is the stored sum of both fees over the 18 payments (accounting section 6), exact and never an estimate. It is the same in both fee modes. No line when it is $0.00, and none for an event with no online payment.</li>
+          <li><b>The balance reminder</b> is Payments Terms section 8’s last paragraph. The figure in it is the button’s figure.</li>
+          <li><b>The email line</b> is a fixed line, not a tick (ruling 9). <b>Class:</b> most likely not a CEM (legal a).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · AFTER THE PRESS -->
+  <section class="pane" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <h2>After the press, the club sees which refunds went, which didn’t, and which are still with Stripe</h2>
+    <p>Today the press ends with the page’s Cancelled notice and a toast, “Sent to 84.” After 4A, with money moving, the club needs to know at once what is finished and what is its job. The result is one window with rows that appear only when their count is above zero, then it closes onto the page (tab 4). “Refunded” means Stripe accepted the refund. “On their way” means Stripe has it and hasn’t finished it. A refund Stripe refuses never shows Stripe’s own words. <button class="mark" type="button" data-ask="1">1</button> <button class="mark" type="button" data-ask="10">10</button></p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · the result, every row at once — FORM WINDOW 640</span> <button class="tag new" type="button" data-note="NEW. Legal l's rows, each shown only when its count is above zero. Layout is mine: the sentence's count on the left, its figure in the right column (legal writes the figure after a colon), the second sentence as a caption. The words themselves are legal's, unchanged. Drawn words: the Close button (the shipped sign-up window's Close).">NEW</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><h3 class="wtitle">Year-end banquet is cancelled</h3></div><span class="pen">×</span></div>
+          <div class="wbody">
+            <table class="atbl">
+              <thead><tr><th>What happened</th><th class="money">Amount</th></tr></thead>
+              <tbody>
+                <tr><td>14 refunded to cards and bank accounts</td><td class="money">$1,116.48</td></tr>
+                <tr><td>2 refunds couldn’t be made<div class="small">They’re on your Refund by hand list.</div></td><td class="money">$261.76</td></tr>
+                <tr><td>2 refunds on their way<div class="small">Stripe hasn’t finished them. We’ll tell you if one fails.</div></td><td class="money">$261.76</td></tr>
+                <tr><td>9 paid you directly<div class="small">On your Refund by hand list.</div></td><td class="money">$500.00</td></tr>
+                <tr><td>2 bank payments are still clearing<div class="small">Each is refunded when it clears.</div></td><td class="money">$250.00</td></tr>
+                <tr><td>4 held sign-ups ended.</td><td class="money">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="wfoot"><span class="fs">All 33 sign-ups were emailed.</span><button class="btnOut" type="button">Close</button></div>
+        </div></div></div>
+        <p class="frameCap">Foot when some didn’t go: “3 emails didn’t send. We’ll try again.” (legal l). A clean cancel with only card refunds shows one row.</p>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · the same result · phone 390</span> <button class="tag re" type="button" data-note="RESTYLED for a phone: the portal's figure rows, label with its one sentence under it, figure at the right. The foot's sentence sits left (a window's foot: sentence left, buttons right).">RESTYLED</button></div>
+        <div class="scroll"><div class="frame dimmer" style="padding:14px"><div class="win ph">
+          <div class="whead"><span class="pen" style="min-width:32px">←</span><div style="flex:1"><h3 class="wtitle">Year-end banquet is cancelled</h3></div></div>
+          <div class="wbody"><div class="prs">
+            <div class="pr"><b>14 refunded to cards and bank accounts</b><span class="f">$1,116.48</span></div>
+            <div class="pr"><b>2 refunds couldn’t be made</b><span class="f">$261.76</span><span class="c">They’re on your Refund by hand list.</span></div>
+            <div class="pr"><b>2 refunds on their way</b><span class="f">$261.76</span><span class="c">Stripe hasn’t finished them. We’ll tell you if one fails.</span></div>
+            <div class="pr"><b>9 paid you directly</b><span class="f">$500.00</span><span class="c">On your Refund by hand list.</span></div>
+            <div class="pr"><b>2 bank payments are still clearing</b><span class="f">$250.00</span><span class="c">Each is refunded when it clears.</span></div>
+            <div class="pr"><b>4 held sign-ups ended.</b><span class="f">—</span></div>
+          </div></div>
+          <div class="wfoot"><span class="fs">All 33 sign-ups were emailed.</span><button class="btnOut" type="button">Close</button></div>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="explain">
+      <h3>Reading the rows</h3>
+      <ul>
+        <li><b>Refunded</b> (14, $1,116.48): Stripe accepted it. The books lines and the credit note are written when it succeeds, which is at once for a card and about 3 business days later for a bank debit (accounting section 2). <button class="mark" type="button" data-ask="2">2</button></li>
+        <li><b>Couldn’t be made</b> (2): Stripe refused it at the press. These go to Refund by hand at once. The family’s email is the by-hand wording (legal a, B), never “refunded”.</li>
+        <li><b>On their way</b> (2): Stripe holds a card refund until the club’s available balance covers it. It stays “Refund on its way” and does not move to Refund by hand, because paying by hand could refund the family twice. <button class="fl" type="button" data-f="F3">F3</button> <button class="mark" type="button" data-ask="1">1</button></li>
+        <li><b>Paid you directly</b> (9) and <b>clearing</b> (2) as tab 1. Held ones end with no refund.</li>
+        <li>The family’s email is picked by what the refund did, never by what was planned (legal MUST 1). That is why a refund must be attempted before its email is chosen, and why this window can’t open until the press has finished.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3 · REFUND AND TAKE OFF -->
+  <section class="pane" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <h2>A paid sign-up can be refunded and taken off the list from its own window, and says the names go now</h2>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p3"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <p>Today a paid sign-up’s window hides Take off the list and says “Marked paid, so it stays on the list for now.” After: the door comes back as <b>Refund and take off the list</b>, and its question tells the club exactly where the money goes and what is deleted. The three questions are card, bank (and a bank debit still clearing, where the door is absent), and a payment the club recorded. <button class="fl" type="button" data-f="F2">F2</button> <button class="fl" type="button" data-f="F6">F6</button> <button class="fl" type="button" data-f="F8">F8</button> <button class="mark" type="button" data-ask="5">5</button> <button class="mark" type="button" data-ask="6">6</button> <button class="mark" type="button" data-ask="12">12</button></p>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">BEFORE · a paid sign-up’s window — FORM WINDOW 640, shipped</span> <button class="tag same" type="button" data-note="UNCHANGED, as shipped: Take off the list is not in the foot because the sign-up is paid (paidStays), and the Payment fact ends with PAID_WORDS.refuse.takeOffNote. Only Send the link again is left, as the lime button.">UNCHANGED</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><span class="wEye">Sign-up</span><h3 class="wtitle">Daniel Okafor</h3></div><span class="pen">×</span></div>
+          <div class="wbody"><dl class="facts">
+            <dt>People</dt><dd>Daniel Okafor<span class="s">Adult</span>Ngozi Okafor<span class="s">Adult</span>Ada O.<span class="s">Child</span>Tobi O.<span class="s">Child</span>Kemi O.<span class="s">Child</span></dd>
+            <dt>Contact</dt><dd>Daniel Okafor<span class="s">okafor@example.com</span></dd>
+            <dt>Signed up</dt><dd>Mon, Apr 12</dd>
+            <dt>Reference</dt><dd>RB-4821</dd>
+            <dt>Amount</dt><dd>$125.00<span class="s">Includes $14.38 HST</span></dd>
+            <dt>Payment</dt><dd><span class="pill ok">Paid</span><span class="s">Paid Mon, Apr 12 (card). Paid online by card at sign-up</span><span class="s">Marked paid, so it stays on the list for now.</span></dd>
+          </dl></div>
+          <div class="wfoot"><span class="fs">The same sign-up link, to okafor@example.com.</span><button class="btnLime" type="button">Send the link again</button></div>
+        </div></div></div>
+        <p class="frameCap">The foot’s sentence is the shipped Send the link again hint (<code>WW.sendAgainHint</code>).</p>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · the same sign-up’s window — FORM WINDOW 640</span> <button class="tag re" type="button" data-note="RESTYLED: the door returns on a paid sign-up as 'Refund and take off the list' (ruling 8), a ghost button first among the foot's buttons, exactly where the shipped Take off the list sits on a held one (KitDialog's foot keeps buttons together on the right and only a sentence on the left). The 'stays on the list for now' line goes. Everything else in the window is untouched. Drawn words: none; the door is ruling 8's name.">RESTYLED</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><span class="wEye">Sign-up</span><h3 class="wtitle">Daniel Okafor</h3></div><span class="pen">×</span></div>
+          <div class="wbody"><dl class="facts same-part">
+            <dt>People</dt><dd>Daniel Okafor<span class="s">Adult</span>Ngozi Okafor<span class="s">Adult</span>Ada O.<span class="s">Child</span>Tobi O.<span class="s">Child</span>Kemi O.<span class="s">Child</span></dd>
+            <dt>Contact</dt><dd>Daniel Okafor<span class="s">okafor@example.com</span></dd>
+            <dt>Signed up</dt><dd>Mon, Apr 12</dd>
+            <dt>Reference</dt><dd>RB-4821</dd>
+            <dt>Amount</dt><dd>$125.00<span class="s">Includes $14.38 HST</span></dd>
+            <dt>Payment</dt><dd><span class="pill ok">Paid</span><span class="s">Paid Mon, Apr 12 (card). Paid online by card at sign-up</span></dd>
+          </dl></div>
+          <div class="wfoot"><span class="fs same-part">The same sign-up link, to okafor@example.com.</span><button class="btnGhost" type="button">Refund and take off the list</button><button class="btnLime same-part" type="button">Send the link again</button></div>
+        </div></div></div>
+      </div>
+    </div>
+
+    <h3 style="margin:6px 0 0;font-family:var(--font-head);font-size:16px">The three questions the door opens</h3>
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · a card payment — QUESTION WINDOW 416</span> <button class="tag new" type="button" data-note="NEW, legal m's card window with its corrections: the card's last four is gone ('card ending 4242' dropped, Session 3 SHOULD 3), the family-paid fee is named inside the refund, and both fees are said not to come back to the club. The names-deleted sentence is said before the press, because this is the one deletion door that is also a money door (MUST 6).">NEW</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win q">
+          <div class="whead"><h3 class="wtitle">Refund Daniel Okafor’s $130.88 and take the sign-up off the list?</h3></div>
+          <div class="wbody">
+            <p class="hint" style="margin:0">Daniel, Ngozi, Ada, Tobi, Kemi</p>
+            <p>$130.88 goes back to the card they paid with, and they get one email saying so. This includes the $5.88 processing fee they paid. <button class="mark" type="button" data-ask="5">5</button> Stripe’s fee and FieldLogicHQ’s fee on this payment aren’t returned to you.</p>
+            <p style="outline:2px solid rgba(47,93,138,0.55);outline-offset:3px;border-radius:4px"><b>The names and answers of the people on this sign-up are deleted now and can’t be brought back.</b> <button class="mark" type="button" data-ask="6">6</button></p>
+            <p>Daniel Okafor’s name, email and the payment stay in your books under Club events.</p>
+          </div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnDanger" type="button">Refund and take off the list</button></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · a bank debit that has cleared — QUESTION WINDOW 416</span> <button class="tag new" type="button" data-note="NEW, legal m: the same question, 'the bank account they paid from' and the sentence 'A bank refund takes about 3 business days.' Where the second sentence sits is drawn placement. The fee in it is the bank debit's own: $4.13 on a $129.13 charge (accounting section 1).">NEW</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win q">
+          <div class="whead"><h3 class="wtitle">Refund Tunde Bello’s $129.13 and take the sign-up off the list?</h3></div>
+          <div class="wbody">
+            <p class="hint" style="margin:0">Tunde, Folake</p>
+            <p>$129.13 goes back to the bank account they paid from, and they get one email saying so. A bank refund takes about 3 business days. This includes the $4.13 processing fee they paid. Stripe’s fee and FieldLogicHQ’s fee on this payment aren’t returned to you.</p>
+            <p><b>The names and answers of the people on this sign-up are deleted now and can’t be brought back.</b></p>
+            <p>Tunde Bello’s name, email and the payment stay in your books under Club events.</p>
+          </div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnDanger" type="button">Refund and take off the list</button></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · a payment the club recorded — QUESTION WINDOW 416</span> <button class="tag new" type="button" data-note="NEW, legal m: no refund is made by us, so the title drops the refund and the door's own button is Take off the list. The money goes on Refund by hand. The family's email says the club will return it (legal b). Note: the shipped question's go button reads 'Take it off the list'. The button is 'Take off the list' on every surface, so the shipped button's text changes (F6).">NEW</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win q">
+          <div class="whead"><h3 class="wtitle">Take Priya Shah’s sign-up off the list?</h3></div>
+          <div class="wbody">
+            <p class="hint" style="margin:0">Priya, Maya</p>
+            <p>Priya Shah paid you $55.00 directly, by e-transfer. This sign-up comes off the list now, and they get one email saying Riverdale Minor Ball will return the money. The $55.00 goes on your Refund by hand list. Press Mark refunded there once you have sent it.</p>
+            <p><b>The names and answers of the people on this sign-up are deleted now and can’t be brought back.</b></p>
+            <p>Priya Shah’s name, email and the payment stay in your books under Club events.</p>
+          </div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnDanger" type="button">Take off the list</button></div>
+        </div></div></div>
+      </div>
+    </div>
+
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · a bank debit still clearing — the sign-up’s window, FORM WINDOW 640</span> <button class="tag re" type="button" data-note="RESTYLED: legal m says the button is 'off' with the line 'This bank payment is still clearing. You can refund it once it clears.' The house rule is that absent beats disabled (a disabled .btn fades), and the shipped window already has a slot for exactly this kind of line (takeOffNote, in the Payment fact). So the door is absent and the line takes the note's place. Drawn deviation from legal's wording of the button; the sentence is legal's. Reported in the hand-back.">RESTYLED</button> <button class="fl" type="button" data-f="F8">F8</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><span class="wEye">Sign-up</span><h3 class="wtitle">Tunde Bello</h3></div><span class="pen">×</span></div>
+          <div class="wbody"><dl class="facts">
+            <dt>Amount</dt><dd>$125.00<span class="s">Includes $14.38 HST</span></dd>
+            <dt>Payment</dt><dd><span class="pill hold">Clearing</span><span class="s">Bank debit clearing since Mon, Apr 12</span><span class="s">This bank payment is still clearing. You can refund it once it clears.</span></dd>
+          </dl><p class="small">Other facts (people, contact, reference) as the window on the left.</p></div>
+          <div class="wfoot"><span class="fs">The same sign-up link, to bello@example.com.</span><button class="btnLime" type="button">Send the link again</button></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · the card question · phone 390</span> <button class="tag re" type="button" data-note="RESTYLED for a phone: a question stays a small centred window (not full screen). The two buttons keep the 44-pixel tap floor and wrap if they must. The words are the card window's.">RESTYLED</button></div>
+        <div class="scroll"><div class="frame dimmer" style="padding:14px"><div class="win q pq ph">
+          <div class="whead"><h3 class="wtitle">Refund Daniel Okafor’s $130.88 and take the sign-up off the list?</h3></div>
+          <div class="wbody">
+            <p class="hint" style="margin:0">Daniel, Ngozi, Ada, Tobi, Kemi</p>
+            <p>$130.88 goes back to the card they paid with, and they get one email saying so. This includes the $5.88 processing fee they paid. Stripe’s fee and FieldLogicHQ’s fee on this payment aren’t returned to you.</p>
+            <p><b>The names and answers of the people on this sign-up are deleted now and can’t be brought back.</b></p>
+            <p>Daniel Okafor’s name, email and the payment stay in your books under Club events.</p>
+          </div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnDanger" type="button">Refund and take off the list</button></div>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="explain">
+      <h3>The rules this window follows</h3>
+      <ul>
+        <li><b>The family-paid processing fee comes back in full, with no tick</b> (both reviews). The part-refund tick is 4B’s. <button class="mark" type="button" data-ask="5">5</button></li>
+        <li><b>When the names go:</b> once Stripe has <i>accepted</i> the refund (pending or done), not only when it succeeded. The credit note follows when it succeeds and names the payer kept on the payment record (accounting; this amends ruling 8’s “written before the names go”). A recorded payment’s names go at the press. <button class="mark" type="button" data-ask="6">6</button></li>
+        <li><b>If Stripe refuses at the press</b> legal b still sends “Taken off the list”, so the sign-up comes off the list, but ask 6 A would hold the names until Stripe accepts. The reviews don’t say which wins. <button class="mark" type="button" data-ask="12">12</button></li>
+        <li><b>The family’s email</b> is one, and it is chosen by what the refund did (tab 7). No button, because the page would only say it was taken off (legal b).</li>
+        <li><b>A refund that fails later</b> emails the family once and the owners once, and lands on Refund by hand (tab 4).</li>
+        <li><b>Nothing about a person reaches Stripe on a refund.</b> The refund’s metadata is our refund id, the payment’s id and the event’s id only (legal MUST 12). It is not on any screen; it is a build rule.</li>
+        <li><b>Build notes:</b> the shipped sign-up window is <code>SignupWindow</code> in <code>WhosComing.tsx</code>; the question is the shipped <code>KitDialog</code> kind question with <code>DialogCancel</code> and a <code>btn-danger</code> go, as the shipped take-off ask.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4 · REFUND BY HAND -->
+  <section class="pane" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+    <h2>Refund by hand is one card on the event’s page, above Who’s coming, and only there when something is left to do</h2>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p4"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <p>Money the club has to send itself: payments it recorded, and card refunds Stripe refused. Session 1 drew this list with a Mark refunded button inside each row. The portal’s rule is no buttons in cells and the whole row opens, so here each row opens the sign-up’s window and Mark refunded is that window’s lime button, as Mark received is. A refund Stripe has accepted but not finished shows as “Refund on its way” with no way to mark it. <button class="fl" type="button" data-f="F3">F3</button> <button class="fl" type="button" data-f="F5">F5</button> <button class="mark" type="button" data-ask="1">1</button> <button class="mark" type="button" data-ask="10">10</button></p>
+
+    <div class="spec">
+      <div class="specHead"><span class="chrome">BEFORE · the event’s page today, a paid event — ADMIN</span> <button class="tag same" type="button" data-note="UNCHANGED, as shipped. Cancel this event sits above Delete in the About card's foot, and pressing it on a paid event is refused (tab 1). Who's coming carries the Part 4 columns Amount, Payment and How. Parts of the page that 4A doesn't touch (the figures band, the Sign-up card) are drawn as one line each.">UNCHANGED</button></div>
+      <div class="scroll"><div class="frame"><div class="adm">
+        <div class="card"><div class="cardTop"><h3 class="cardH">About the banquet</h3><span class="pen">✎</span></div>
+          <dl class="facts"><dt>When</dt><dd>Sat, Jun 26, 2027<span class="s">6:00 p.m. to 10:00 p.m.</span></dd><dt>Where</dt><dd>Riverdale Legion Hall</dd></dl>
+          <div style="display:flex;gap:16px;justify-content:flex-end"><span class="door">⊘ Cancel this event</span><span style="font-size:14px;font-weight:650;color:var(--err)">Delete this event</span></div>
+        </div>
+        <div class="card"><div class="cardTop"><h3 class="cardH">Sign-up</h3><span class="pen">✎</span></div><p class="brief" style="margin:0">As shipped: Taking sign-ups until Sat, Jun 19, 120 spots, the club’s questions.</p></div>
+        <div class="card"><div class="cardTop"><h3 class="cardH">Who’s coming</h3><span class="btnOut">Export ▾</span></div>
+          <p class="brief" style="margin:0">Figures band as shipped: Coming, Spots left, Sign-ups close, Paid, Held, unpaid.</p>
+          <table class="atbl"><thead><tr><th>Sign-up</th><th class="money">People</th><th class="money">Amount</th><th>Payment</th><th>How</th><th>Signed up</th><th></th></tr></thead><tbody>
+            <tr><td><b>Daniel Okafor</b><div class="small">Daniel, Ngozi, Ada, Tobi, Kemi</div></td><td class="money">5</td><td class="money">$125.00</td><td><span class="pill ok">Paid</span></td><td>Card</td><td class="d">Apr 12</td><td class="d">›</td></tr>
+            <tr><td><b>Priya Shah</b><div class="small">Priya, Maya</div></td><td class="money">2</td><td class="money">$55.00</td><td><span class="pill ok">Paid</span></td><td>E-transfer</td><td class="d">Apr 9</td><td class="d">›</td></tr>
+            <tr><td><b>Marc Tremblay</b><div class="small">Marc</div></td><td class="money">1</td><td class="money">$40.00</td><td><span class="pill ok">Paid</span></td><td>Cash</td><td class="d">Apr 6</td><td class="d">›</td></tr>
+          </tbody></table>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="spec">
+      <div class="specHead"><span class="chrome">AFTER · the same page after the cancel — ADMIN, whole page</span> <button class="tag re" type="button" data-note="RESTYLED. The page's Cancelled callout with Put it back is the shipped one (the callout's default olive edge; only the new 'day has passed' line on tab 1 is amber). The Refund by hand card is NEW and sits between the Sign-up card and Who's coming, so the club's job is the first thing under the settings it is already looking at. It is not drawn when it has no rows. Who's coming gains three pills (Refunded, Refund on its way, Refund by hand), drawn words from the brief for 4A. The About card's Cancel this event is gone (it is cancelled).">RESTYLED</button></div>
+      <div class="scroll"><div class="frame"><div class="adm">
+        <div class="notice"><span><span class="nt">Cancelled.</span></span><span class="btnOut">Put it back</span></div>
+        <div class="card same-part"><div class="cardTop"><h3 class="cardH">About the banquet</h3><span class="pen">✎</span></div>
+          <dl class="facts"><dt>When</dt><dd>Sat, Jun 26, 2027<span class="s">6:00 p.m. to 10:00 p.m.</span></dd><dt>Where</dt><dd>Riverdale Legion Hall</dd></dl>
+          <div style="display:flex;gap:16px;justify-content:flex-end"><span style="font-size:14px;font-weight:650;color:var(--err)">Delete this event</span></div>
+        </div>
+        <div class="card same-part"><div class="cardTop"><h3 class="cardH">Sign-up</h3><span class="pen">✎</span></div><p class="brief" style="margin:0">As shipped.</p></div>
+        <div class="card" style="box-shadow:inset 0 0 0 2px rgba(47,93,138,0.55)">
+          <div class="cardTop"><h3 class="cardH">Refund by hand</h3><span class="small">11 to do, $761.76</span> <button class="mark" type="button" data-ask="10">10</button></div>
+          <table class="atbl"><thead><tr><th>Sign-up</th><th class="money">Paid</th><th>How</th><th>Received</th><th></th></tr></thead><tbody>
+            <tr><td><b>Daniel Okafor</b><div class="small">The card is closed, so the refund can’t go back to it.</div></td><td class="money">$130.88</td><td>Card</td><td class="d">Apr 12</td><td class="d">›</td></tr>
+            <tr><td><b>Priya Shah</b></td><td class="money">$55.00</td><td>E-transfer</td><td class="d">Apr 9</td><td class="d">›</td></tr>
+            <tr><td><b>Marc Tremblay</b></td><td class="money">$40.00</td><td>Cash</td><td class="d">Apr 6</td><td class="d">›</td></tr>
+            <tr><td><b>Ayo Adeyemi</b><div class="small">Refund on its way. Stripe hasn’t finished it. Check your Stripe dashboard before you send the money another way. <button class="mark" type="button" data-ask="1">1</button></div></td><td class="money">$130.88</td><td>Card</td><td class="d">Apr 11</td><td class="d">›</td></tr>
+          </tbody></table>
+          <p class="small">Rows trimmed to four. The header counts all eleven. A pending refund is not counted in “to do”. Its row still has the chevron and opens the sign-up’s window, which carries the same line and offers Close only (a bank payment’s line reads “Refund on its way. A bank refund takes about 3 business days. Stripe hasn’t finished it. Check your Stripe dashboard before you send the money another way.”): the chevron column is never conditional, and the status is said once, in the row’s line, not as a pill as well.</p>
+        </div>
+        <div class="card"><div class="cardTop"><h3 class="cardH">Who’s coming</h3><span class="btnOut">Export ▾</span></div>
+          <p class="brief" style="margin:0">Figures band as shipped.</p>
+          <table class="atbl"><thead><tr><th>Sign-up</th><th class="money">People</th><th class="money">Amount</th><th>Payment</th><th>How</th><th>Signed up</th><th></th></tr></thead><tbody>
+            <tr><td><b>Daniel Okafor</b><div class="small">Daniel, Ngozi, Ada, Tobi, Kemi</div></td><td class="money">5</td><td class="money">$125.00</td><td><span class="pill hold">Refund by hand</span></td><td>Card</td><td class="d">Apr 12</td><td class="d">›</td></tr>
+            <tr><td><b>Priya Shah</b><div class="small">Priya, Maya</div></td><td class="money">2</td><td class="money">$55.00</td><td><span class="pill hold">Refund by hand</span></td><td>E-transfer</td><td class="d">Apr 9</td><td class="d">›</td></tr>
+          </tbody></table>
+          <div class="fold" style="color:var(--home-ink)">▾ Can’t come anymore (20)</div>
+          <table class="atbl"><tbody>
+            <tr><td><b>Ayo Adeyemi</b><div class="small">Ayo, Bisi. Can’t come anymore since Jun 1</div></td><td><span class="pill hold">Refund on its way</span></td><td class="d">›</td></tr>
+            <tr><td><b>Mina Park</b><div class="small">Mina. Can’t come anymore since Jun 1</div></td><td><span class="pill mute">Refunded</span></td><td class="d">›</td></tr>
+          </tbody></table>
+          <p class="small">A refund Stripe has accepted ends the sign-up (the reviews: “refunded ones stay ended”), so Refunded and Refund on its way rows live in the shipped Can’t come anymore fold, drawn open here. Only sign-ups that still stand (a recorded payment, a refund that failed) stay in the table above with Refund by hand. This is the same fold tab 6 draws after a put-back.</p>
+          <p class="small"><b>Design note.</b> Refunded sign-ups (and refunds on their way) sit under “Can’t come anymore”, since a refund ends the sign-up (rulings 8, 9).</p>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · the sign-up’s window, a recorded payment owed back — FORM WINDOW 640</span> <button class="tag re" type="button" data-note="RESTYLED: the shipped sign-up window. The Payment fact reads 'Refund by hand' and 'Send the money another way, then press Mark refunded.' (legal d's owners' line). Mark refunded is the lime button, as Mark received is on a held one. Send the link again is not offered on a cancelled event (the shipped rule).">RESTYLED</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><span class="wEye">Sign-up</span><h3 class="wtitle">Priya Shah</h3></div><span class="pen">×</span></div>
+          <div class="wbody"><dl class="facts">
+            <dt>Amount</dt><dd>$55.00</dd>
+            <dt>Payment</dt><dd><span class="pill hold">Refund by hand</span><span class="s">Paid Fri, Apr 9 (e-transfer)</span><span class="s">Send the money another way, then press Mark refunded.</span></dd>
+          </dl><p class="small">People, contact, signed up and reference as shipped.</p></div>
+          <div class="wfoot"><button class="btnOut" type="button">Close</button><button class="btnLime" type="button">Mark refunded</button></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · Mark refunded — FORM WINDOW 640</span> <button class="tag new" type="button" data-note="NEW, built on the shipped Mark received window (ReceiveWindow): the amount read-only, a date that can't be in the future, and How from the same four ways. Two differences from Mark received: no Reference box, because /legal o keeps the Mark refunded entry to who, when and how with no free text (the shipped Mark received has one); and a short title. Drawn words: the date's and amount's labels, the hint, the window title.">NEW</button> <button class="fl" type="button" data-f="F5">F5</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><span class="wEye">Year-end banquet</span><h3 class="wtitle">Mark refunded: Priya Shah</h3></div><span class="pen">×</span></div>
+          <div class="wbody">
+            <div class="fld"><span class="l">Amount</span><div class="inp" style="background:var(--home-paper)">$55.00</div><span class="hint">The whole amount for this sign-up. Part refunds can’t be recorded.</span></div>
+            <div class="two">
+              <div class="fld"><span class="l">Date refunded</span><div class="inp">Tue, Jun 29, 2027</div></div>
+              <div class="fld"><span class="l">How<span style="color:var(--err)"> *</span></span><div class="inp">E-transfer ▾</div></div>
+            </div>
+          </div>
+          <div class="wfoot"><span class="fs">$55.00</span><button class="btnOut" type="button">Cancel</button><button class="btnLime" type="button">Mark refunded</button></div>
+        </div></div></div>
+        <p class="frameCap">How’s four choices are the shipped Mark received list (E-transfer, Cash, Cheque, Other). The email wording says “another way” (legal e).</p>
+      </div>
+    </div>
+
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · the same sign-up, once marked — FORM WINDOW 640</span> <button class="tag new" type="button" data-note="NEW. Who and when are recorded and read back on the window, the way the shipped 'Marked received by {who} on {day}' line reads. Drawn words: 'Refunded' for the fact, and 'Marked refunded by … on …' (the shipped line's own form). The books lines and the credit note were written at this press (accounting, case c).">NEW</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><span class="wEye">Sign-up</span><h3 class="wtitle">Priya Shah</h3></div><span class="pen">×</span></div>
+          <div class="wbody"><dl class="facts">
+            <dt>Amount</dt><dd>$55.00</dd>
+            <dt>Payment</dt><dd><span class="pill mute">Refunded</span><span class="s">Paid Fri, Apr 9 (e-transfer)</span><span class="s">Marked refunded by Maya Chen on Tue, Jun 29</span></dd>
+          </dl></div>
+          <div class="wfoot"><button class="btnOut" type="button">Close</button></div>
+        </div></div></div>
+        <div class="frame" style="margin-top:8px;padding:12px"><div class="notice"><span>Marked refunded.</span></div></div>
+        <p class="frameCap">The notice is the page’s own, as “Marked received.” is. When the last row is done, the Refund by hand card is not on the page at all.</p>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · the card and the list on a phone 390 — ADMIN</span> <button class="tag re" type="button" data-note="RESTYLED for a phone: the card's rows sit straight in the card as portal rows (name, then a caption, the figure at the right, a chevron). Who's coming's caption follows the shipped pattern ('5 people, paid'). Drawn words: the three captions '2 people, refund by hand', 'refund on its way', 'refunded'.">RESTYLED</button></div>
+        <div class="scroll"><div class="frame" style="width:390px;border-radius:22px;border:1px solid var(--home-line-strong);padding:16px;display:grid;gap:12px">
+          <div class="card" style="padding:14px 16px">
+            <div class="cardTop"><h3 class="cardH">Refund by hand</h3><span class="small">11 to do, $761.76</span></div>
+            <div>
+              <div class="pr" style="grid-template-columns:minmax(0,1fr) auto 14px"><b>Daniel Okafor</b><span class="f">$130.88</span><span class="small" style="grid-row:1;grid-column:3">›</span><span class="c">The card is closed, so the refund can’t go back to it.</span></div>
+              <div class="pr" style="grid-template-columns:minmax(0,1fr) auto 14px"><b>Priya Shah</b><span class="f">$55.00</span><span class="small" style="grid-row:1;grid-column:3">›</span><span class="c">E-transfer, Apr 9</span></div>
+              <div class="pr" style="grid-template-columns:minmax(0,1fr) auto 14px"><b>Ayo Adeyemi</b><span class="f">$130.88</span><span class="small" style="grid-row:1;grid-column:3">›</span><span class="c">Refund on its way. Stripe hasn’t finished it. Check your Stripe dashboard before you send the money another way.</span></div>
+            </div>
+          </div>
+          <div class="card" style="padding:14px 16px">
+            <div class="cardTop"><h3 class="cardH">Who’s coming</h3><span class="btnOut">Export ▾</span></div>
+            <p class="small" style="margin:0 0 4px">The shipped figures sit here first, as rows (Coming, Spots left, Sign-ups close, Paid, Held, unpaid): the phone standard. Not redrawn.</p>
+            <div>
+              <div class="pr" style="grid-template-columns:minmax(0,1fr) auto 14px"><b>Daniel Okafor</b><span class="f">$125.00</span><span class="small" style="grid-row:1;grid-column:3">›</span><span class="c">5 people, refund by hand</span></div>
+              <div class="pr" style="grid-template-columns:minmax(0,1fr) auto 14px"><b>Priya Shah</b><span class="f">$55.00</span><span class="small" style="grid-row:1;grid-column:3">›</span><span class="c">2 people, refund by hand</span></div>
+            </div>
+            <div class="fold" style="color:var(--home-ink)">▾ Can’t come anymore (20)</div>
+            <div>
+              <div class="pr" style="grid-template-columns:minmax(0,1fr) 14px"><b>Ayo Adeyemi</b><span class="small" style="grid-row:1;grid-column:2">›</span><span class="c">Ayo, Bisi. Refund on its way. Can’t come anymore since Jun 1</span></div>
+              <div class="pr" style="grid-template-columns:minmax(0,1fr) 14px"><b>Mina Park</b><span class="small" style="grid-row:1;grid-column:2">›</span><span class="c">Mina. Refunded. Can’t come anymore since Jun 1</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">ONLY IF ASK 1 GOES B · the pending row after a day, and its warning — QUESTION WINDOW 416</span> <button class="tag new" type="button" data-note="NEW, legal d, if the owner picks B on ask 1: after a day a pending card refund moves onto Refund by hand with the line 'Stripe hasn't finished this refund. Check it there first.' and Mark refunded on it asks this first. Accounting warns that a by-hand payment on a refund Stripe later completes refunds the family twice, and says the build must then refuse a by-hand mark while a Stripe refund is pending or succeeded. Legal's version warns and allows, and writes the books and the credit note once if Stripe's refund later succeeds.">NEW</button> <button class="mark" type="button" data-ask="1">1</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win q" style="width:416px">
+          <div class="whead"><h3 class="wtitle">Mark Ayo Adeyemi’s $130.88 refunded?</h3></div>
+          <div class="wbody"><p class="hint" style="margin:0">Stripe hasn’t finished this refund. Check it there first.</p><p>Stripe still shows a refund pending on this payment. Mark it refunded only if you have sent the money another way.</p></div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnLime" type="button">Mark refunded</button></div>
+        </div></div></div>
+        <p class="frameCap">Drawn words: the question’s title and the buttons (the shipped question pattern).</p>
+      </div>
+      <div class="explain" style="flex:1;min-width:300px">
+        <h3>What the card is, row by row</h3>
+        <ul>
+          <li><b>A recorded payment</b> (e-transfer, cash, cheque, other): the club sends it itself. Marking it refunded writes the visible expense lines under Club events, never a void, and a credit note when the sign-up was taxable (accounting case c). <button class="mark" type="button" data-ask="2">2</button></li>
+          <li><b>A card refund Stripe refused or later failed:</b> the reason is one of five mapped sentences (legal h), written under the name; the family never sees them and Stripe’s raw text is never on a screen:
+            <ul><li>“Your Stripe balance is too low to cover it. Add funds in Stripe, then refund it.”</li><li>“The card is closed, so the refund can’t go back to it.”</li><li>“The payer’s bank is disputing this payment, so it can’t be refunded. Answer the dispute in Stripe.”</li><li>“It was already refunded in Stripe.”</li><li>“Stripe couldn’t complete the refund.”</li></ul></li>
+          <li><b>A pending refund</b> shows on the card with no way to mark it while ask 1 is A: its row opens a read-only window with Close only. It is not “to do”, because the money is already on its way.</li>
+          <li><b>Paid against Amount:</b> the card’s Paid is what the family was charged (processing fee included, $130.88); Who’s coming’s Amount is the sign-up’s total ($125.00). Same sign-up, two true figures, as the sign-up window already says (“Includes $14.38 HST”).</li>
+          <li><b>A bank debit paid more than 180 days ago, or any Stripe refusal,</b> goes to this card from the start (accounting MUST 7).</li>
+          <li><b>Who sees and presses it:</b> whoever opens Events, as ruled on Session 1 (ruling 2). Every press records who and when.</li>
+          <li><b>Build notes:</b> the card is <code>ClubSection</code>; rows open <code>SignupWindow</code> as Who’s coming’s do; the chips are the shipped <code>repKit.chip</code> pair (<code>chipWarn</code> for the two waiting states, the plain chip for Refunded); Mark refunded follows <code>ReceiveWindow</code> (<code>DayField</code>, <code>select</code>); the phone’s rows are <code>ClubRowList</code> inset.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · PAYMENT TAKEN BACK -->
+  <section class="pane" id="p5" role="tabpanel" aria-labelledby="t5" hidden>
+    <h2>When the bank takes a payment back after it cleared, the sign-up stays and the club decides, with two doors out</h2>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p5"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <p>A debit the bank reverses after it cleared, or a card dispute the club lost, leaves the sign-up standing as “Payment taken back”, with its spots held and no timer. The books are already right (Session 3 wrote the reversal). What is missing is a way out. Today the club’s window has neither Take off the list nor Mark received on it, so the sign-up is stuck. <button class="fl" type="button" data-f="F4">F4</button> <button class="mark" type="button" data-ask="9">9</button> <button class="mark" type="button" data-ask="11">11</button></p>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">BEFORE · a reversed payment’s window — FORM WINDOW 640, shipped</span> <button class="tag same" type="button" data-note="UNCHANGED, as shipped. paidStays hides Take off the list for a paid sign-up, and canReceive requires there to be no online rail (a card or bank payment is Stripe's answer, ES038), so a reversed online payment has neither door. Only Send the link again is left. The row's pill is the shipped 'Reversed'.">UNCHANGED</button> <button class="fl" type="button" data-f="F4">F4</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><span class="wEye">Sign-up</span><h3 class="wtitle">Tunde Bello</h3></div><span class="pen">×</span></div>
+          <div class="wbody"><dl class="facts">
+            <dt>Amount</dt><dd>$125.00<span class="s">Includes $14.38 HST</span></dd>
+            <dt>Payment</dt><dd><span class="pill hold">Reversed</span><span class="s">Paid Mon, Apr 12 (bank debit). Paid online by bank debit at sign-up</span><span class="s">This payment was taken back (a lost card dispute or a returned bank debit). Its book lines are reversed.</span><span class="s">Marked paid, so it stays on the list for now.</span></dd>
+          </dl></div>
+          <div class="wfoot"><span class="fs">The same sign-up link, to bello@example.com.</span><button class="btnLime" type="button">Send the link again</button></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · the same window, two doors — FORM WINDOW 640</span> <button class="tag re" type="button" data-note="RESTYLED. The note about staying on the list goes. Take off the list (no refund) returns as the first ghost button in the foot, as on a held sign-up, and Mark received returns as the lime button (Send the link again steps down to outline, as the shipped window does when Mark received is offered) (accounting section 5: it must be allowed once the payment is reversed, and it books only the tickets and the tickets' tax again, because the family-paid fee was not charged again). The first door's label is 'Take off the list', the name on every surface. The club's pill and its line change from the shipped 'Reversed' to 'Taken back', to match what the family sees. The window opens on the shipped Mark received window, whose amount is the tickets' $125.00, not the $129.13 the bank took back.">RESTYLED</button> <button class="mark" type="button" data-ask="9">9</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><span class="wEye">Sign-up</span><h3 class="wtitle">Tunde Bello</h3></div><span class="pen">×</span></div>
+          <div class="wbody"><dl class="facts">
+            <dt>Amount</dt><dd>$125.00<span class="s">Includes $14.38 HST</span></dd>
+            <dt>Payment</dt><dd><span class="pill hold">Taken back</span><span class="s">Paid Mon, Apr 12 (bank debit). Paid online by bank debit at sign-up</span><span class="s">The bank or card company took this payment back. It’s reversed in your books.</span></dd>
+          </dl></div>
+          <div class="wfoot"><span class="fs">The same sign-up link, to bello@example.com.</span><button class="btnGhost" type="button">Take off the list</button><button class="btnOut" type="button">Send the link again</button><button class="btnLime" type="button">Mark received</button></div>
+        </div></div></div>
+      </div>
+    </div>
+
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">Door 1 · Take off the list — QUESTION WINDOW 416</span> <button class="tag re" type="button" data-note="RESTYLED from the shipped take-off question. The go button reads 'Take off the list' (shipped text: 'Take it off the list', so the button's text changes when this is built). The body carries the names line every take-off window carries. Under ask 11 A (recommended, passed by /legal) one email goes to the family, instead of the shipped 'No email is sent'.">RESTYLED</button> <button class="mark" type="button" data-ask="11">11</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win q">
+          <div class="whead"><h3 class="wtitle">Take Tunde Bello’s sign-up off the list?</h3></div>
+          <div class="wbody"><p class="hint" style="margin:0">Tunde, Folake</p><p><b>The names and answers of the people on this sign-up are deleted now and can’t be brought back.</b></p><p>Their spots open up, and they get one email saying you took it off the list.</p></div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnDanger" type="button">Take off the list</button></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">Door 2 · Mark received — FORM WINDOW 640 (shipped window)</span> <button class="tag same" type="button" data-note="UNCHANGED shipped window, newly reachable on a reversed online payment. Its amount is the sign-up's total (the tickets): $125.00. The books write tickets income and tickets' tax only, because the family-paid processing fee was not charged again (accounting section 5). Whether a club will understand $125.00 against the $129.13 the bank took back is a point to watch in the walk.">UNCHANGED</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><span class="wEye">Year-end banquet</span><h3 class="wtitle">Mark received: Tunde Bello</h3></div><span class="pen">×</span></div>
+          <div class="wbody">
+            <div class="fld"><span class="l">Amount</span><div class="inp" style="background:var(--home-paper)">$125.00</div><span class="hint">The whole amount for this sign-up. Part payments can’t be recorded.</span></div>
+            <div class="two"><div class="fld"><span class="l">Date received</span><div class="inp">Tue, Jun 29, 2027</div></div><div class="fld"><span class="l">How<span style="color:var(--err)"> *</span></span><div class="inp">Choose… ▾</div></div></div>
+            <div class="fld"><span class="l">Reference</span><div class="inp"></div><span class="hint">Optional. For an e-transfer, its reference number. Don’t type a person’s name.</span></div>
+          </div>
+          <div class="wfoot"><span class="fs">$125.00</span><button class="btnOut" type="button">Cancel</button><button class="btnLime" type="button">Mark received</button></div>
+        </div></div></div>
+      </div>
+    </div>
+
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">BEFORE · Your sign-up, club colours · phone 390</span> <button class="tag same" type="button" data-note="UNCHANGED, as shipped: the heading is already 'Payment taken back' (PW.online.mine.reversedTitle) and the line under it is 'This payment was taken back by your bank or card company. Contact {club} about your sign-up.' The family's page wears the club's colour, never lime.">UNCHANGED</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <h3 class="ch1">Your sign-up</h3>
+          <p class="cmeta same-part">Year-end banquet<br>Sat, Jun 26, 6:00 p.m.</p>
+          <div class="cpcard"><div class="cpcardH" style="font-size:16px">Payment taken back</div><p class="chint" style="margin:0;font-size:14px;color:var(--c-soft)">Paid. $129.13 by bank debit on Mon, Apr 12. This payment was taken back by your bank or card company. Contact Riverdale Minor Ball about your sign-up.</p></div>
+          <p class="chint same-part">Reference: RB-4821. Quote it if you contact the club.</p>
+          <div class="cpcard same-part"><div class="cpcardH">Tunde <span class="cchip">Coming</span></div></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · Your sign-up, bank debit taken back · phone 390</span> <button class="tag re" type="button" data-note="RESTYLED. Legal f's body replaces the shipped line: it says the amount and the day, that the sign-up stays as it is while the club decides, and to contact the club. For a lost card dispute the words are the same with 'Your card company took back…'. No Pay now, no 'receipt', no card or bank last four. The shipped paid line above it ("Paid. $129.13 by bank debit on Mon, Apr 12.") is dropped here because the payment is no longer paid.">RESTYLED</button> <button class="mark" type="button" data-ask="9">9</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <h3 class="ch1 same-part">Your sign-up</h3>
+          <p class="cmeta same-part">Year-end banquet<br>Sat, Jun 26, 6:00 p.m.</p>
+          <div class="cpcard"><div class="cpcardH" style="font-size:16px">Payment taken back</div><p class="chint" style="margin:0;font-size:14px;color:var(--c-soft)">Your bank took back $129.13 on Fri, Apr 23. Your sign-up stays as it is while Riverdale Minor Ball decides what happens to it. If you have questions, contact Riverdale Minor Ball.</p></div>
+          <p class="chint same-part">Reference: RB-4821. Quote it if you contact the club.</p>
+          <div class="cpcard same-part"><div class="cpcardH">Tunde <span class="cchip">Coming</span></div></div>
+        </div></div></div>
+        <p class="frameCap">Lost card dispute: “Your card company took back $130.88 on Fri, Apr 23. …”</p>
+      </div>
+    </div>
+
+    <h3 style="margin:6px 0 0;font-family:var(--font-head);font-size:16px">What the club is told</h3>
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">Club notice · a bank debit taken back after it cleared (legal f)</span> <button class="tag new" type="button" data-note="NEW. Names the contact only, never an attendee. Never says receipt. Tells the club the processing fee isn't returned and Stripe may charge its own, and gives both doors.">NEW</button></div>
+        <div class="ncard"><span class="nt">Tunde Bello’s bank payment for Year-end banquet was taken back after it cleared</span><p>The bank took back $129.13 on Fri, Apr 23. The payment is reversed in your books. The sign-up stays on the list, no longer marked paid. Press Take off the list, or leave it and press Mark received if the family pays you another way. The processing fee on it isn’t returned, and Stripe may charge a fee of its own.</p></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">Club notice · a lost card dispute (legal j)</span> <button class="tag re" type="button" data-note="RESTYLED from the shipped notice: 'receipt RB-…' becomes 'reference', the sign-up is said to be no longer marked paid, and it says not to refund it, because the bank has already taken the money back and a refund would pay the family twice. No email goes to the family for a dispute.">RESTYLED</button></div>
+        <div class="ncard"><span class="nt">A dispute over a payment for Year-end banquet was lost</span><p>The bank took back $130.88 on Fri, Apr 23. The payment is reversed in your books. Daniel Okafor’s sign-up is still on the list and is no longer marked paid. Press Take off the list, or leave it and press Mark received if the family pays you another way. Don’t refund this payment: the bank has already taken the money back. The processing fee isn’t returned, and Stripe’s dispute fee comes out of your Stripe balance.</p></div>
+      </div>
+    </div>
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">A bank debit clearing longer than usual (legal k) · Your sign-up and Who’s coming</span> <button class="tag new" type="button" data-note="NEW (SHOULD). After seven days the page rechecks Stripe. The spots are not released on a guess. The family's page says so; the club's row says since when. Shown on Your sign-up only, never in an email.">NEW</button></div>
+        <div class="scroll"><div class="cf ph"><div class="cmain">
+          <div class="cpcard"><div class="cpcardH" style="font-size:16px">Your spots are held.</div><p class="chint" style="margin:0;font-size:14px;color:var(--c-soft)">This is taking longer than usual. You don’t need to pay again, and your spots are still held. We’ll email you when it clears.</p></div>
+        </div></div></div>
+        <div class="frame" style="width:390px;border-radius:22px;border:1px solid var(--home-line-strong);padding:16px;margin-top:8px">
+          <div class="card" style="padding:14px 16px"><div class="cardTop"><h3 class="cardH">Who’s coming</h3></div>
+            <div><div class="pr" style="grid-template-columns:minmax(0,1fr) auto 14px"><b>Tunde Bello</b><span class="f">$125.00</span><span class="small" style="grid-row:1;grid-column:3">›</span><span class="c">Clearing since Mon, Apr 12, longer than usual</span></div></div>
+          </div>
+        </div>
+        <p class="frameCap">Above: the family’s page. Below: the club’s Who’s coming row on a phone, the caption in place of “2 people, bank debit clearing”. On a desk the same sentence sits under the Payment chip (drawn placement). The heading is the shipped one (<code>PW.online.mine.clearingHeld</code>); the line under it replaces the shipped “Banks take up to 5 business days” line once seven days have passed.</p>
+      </div>
+      <div class="explain" style="flex:1;min-width:300px">
+        <h3>Why the sign-up stays, and the two ways out</h3>
+        <ul>
+          <li><b>It stays</b> because the bank’s act may be the family’s own dispute, a mistake or a closed account, and ending a family’s sign-up on the bank’s say-so is the club’s call, not ours (legal f). A lost dispute is the same state, so one design serves both. <button class="mark" type="button" data-ask="9">9</button></li>
+          <li><b>No timer</b> in 4A. The club’s notice and the pill are the nudge. A club that never decides keeps those spots tied up. That is its call.</li>
+          <li><b>No “pay again”.</b> An event sign-up has no pay link, so a family can’t pay again. If the club is paid another way it presses Mark received. A card dispute that is later won would leave two payments, and a notice says so (accounting section 5). A bank debit dispute can’t be won.</li>
+          <li><b>The family’s email is one</b> (tab 7). A dispute sends none: it is a process the family began with its own bank, and a message about a charge being contested can read as pressure (legal j).</li>
+          <li><b>Refund and Mark refunded are refused</b> on a reversed payment: it would reverse the sale twice (accounting section 5).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · PUT IT BACK -->
+  <section class="pane" id="p6" role="tabpanel" aria-labelledby="t6" hidden>
+    <h2>Putting a cancelled event back tells only the sign-ups that still stand, and says what happened to each</h2>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p6"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <p>Today Put it back asks “each sign-up gets one email that it’s back on”. After a cancel with refunds that sentence is wrong: a refunded family stays ended and is not emailed (an invitation to buy again, after the sale ended, is a commercial message). A refund Stripe has accepted can’t be taken back, even while it is pending. A recorded payment not yet marked refunded, and a card refund that failed, both go back to standing, and their family is told the refund is no longer coming. <button class="fl" type="button" data-f="F7">F7</button> <button class="mark" type="button" data-ask="8">8</button></p>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">BEFORE · Put it back, asked — QUESTION WINDOW 416, shipped</span> <button class="tag same" type="button" data-note="UNCHANGED, as shipped: Put “name” back? with the count of people signed up, and that each sign-up gets one email that it's back on. Correct for a free event.">UNCHANGED</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win q">
+          <div class="whead"><h3 class="wtitle">Put “Year-end banquet” back?</h3></div>
+          <div class="wbody"><p class="hint" style="margin:0">Sat, Jun 26, 2027</p><p>70 people are signed up. Each sign-up gets one email that it’s back on.</p></div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnLime" type="button">Put it back</button></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · Put it back, a cancel that refunded money — FORM WINDOW 640</span> <button class="tag new" type="button" data-note="NEW, drawn words throughout: the reviews rule who is emailed (legal c) but don't write this window. It follows the cancel window's table so the club reads the same groups again, with what happens to each. The refunded ones stay ended and are not emailed; a held sign-up the cancel ended stays ended (ask 8). The counts match tab 1's example.">NEW</button> <button class="mark" type="button" data-ask="8">8</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><h3 class="wtitle">Put “Year-end banquet” back?</h3><span class="hint">Sat, Jun 26, 2027, 6:00 p.m.</span></div><span class="pen">×</span></div>
+          <div class="wbody">
+            <table class="atbl">
+              <thead><tr><th>Sign-ups</th><th>What happens</th></tr></thead>
+              <tbody>
+                <tr><td>9 paid you directly, not refunded yet</td><td>Back on. They get one email. No refund is coming.</td></tr>
+                <tr><td>2 refunds that couldn’t be made</td><td>Back on. They get one email. No refund is coming.</td></tr>
+                <tr><td>14 refunded</td><td>Stay ended. Not emailed.</td></tr>
+                <tr><td>2 refunds on their way</td><td>Stay ended. Not emailed. A refund that has started can’t be taken back.</td></tr>
+                <tr><td>4 held, ended by the cancel</td><td>Stay ended. Not emailed.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnLime" type="button">Put it back</button></div>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="row2" style="flex-wrap:wrap">
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · the page, once put back — ADMIN</span> <button class="tag re" type="button" data-note="RESTYLED from the shipped page: the Cancelled callout is gone, the page's notice says 'Event put back.' and what was sent (the shipped toast and sentTo words: 'Sent to 11.'). The Refund by hand card is gone, because its rows are standing sign-ups again. Refunded sign-ups sit in the shipped Can't come anymore fold, open here, with the shipped caption; the Refunded pill on the right is drawn words from the brief.">RESTYLED</button></div>
+        <div class="scroll"><div class="frame"><div class="adm" style="width:640px">
+          <div class="notice"><span>Event put back. Sent to 11.</span></div>
+          <div class="card"><div class="cardTop"><h3 class="cardH">Who’s coming</h3></div>
+            <p class="brief" style="margin:0">Standing sign-ups as before, then the fold:</p>
+            <div class="fold" style="color:var(--home-ink)">▾ Can’t come anymore (20)</div>
+            <table class="atbl"><tbody>
+              <tr><td><b>Mina Park</b><div class="small">Mina. Can’t come anymore since Jun 1</div></td><td><span class="pill mute">Refunded</span></td><td class="d">›</td></tr>
+              <tr><td><b>Ayo Adeyemi</b><div class="small">Ayo, Bisi. Can’t come anymore since Jun 1</div></td><td><span class="pill hold">Refund on its way</span></td><td class="d">›</td></tr>
+            </tbody></table>
+          </div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><span class="chrome">AFTER · the same question · phone 390</span> <button class="tag re" type="button" data-note="RESTYLED for a phone: a form window fills the screen with a back arrow; the table becomes portal rows, the family's group on the left with what happens as its caption.">RESTYLED</button></div>
+        <div class="scroll"><div class="frame dimmer" style="padding:14px"><div class="win ph">
+          <div class="whead"><span class="pen" style="min-width:32px">←</span><div style="flex:1"><h3 class="wtitle">Put “Year-end banquet” back?</h3></div></div>
+          <div class="wbody"><div class="prs">
+            <div class="pr"><b>9 paid you directly, not refunded yet</b><span class="c">Back on. They get one email. No refund is coming.</span></div>
+            <div class="pr"><b>2 refunds that couldn’t be made</b><span class="c">Back on. They get one email. No refund is coming.</span></div>
+            <div class="pr"><b>14 refunded</b><span class="c">Stay ended. Not emailed.</span></div>
+            <div class="pr"><b>2 refunds on their way</b><span class="c">Stay ended. Not emailed. A refund that has started can’t be taken back.</span></div>
+            <div class="pr"><b>4 held, ended by the cancel</b><span class="c">Stay ended. Not emailed.</span></div>
+          </div></div>
+          <div class="wfoot"><button class="btnOut" type="button">Keep it</button><button class="btnLime" type="button">Put it back</button></div>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="explain">
+      <h3>Who gets the back-on email, and which</h3>
+      <ul class="plist">
+        <li><b>Standing, paid (a recorded payment not yet marked refunded, or a card refund that failed)</b>The paid back-on email (tab 7): “Your sign-up and your payment stay as they are, so no refund is coming. If you can’t come, write to …” A hand payment the club has already marked refunded is a refunded sign-up and stays ended.</li>
+        <li><b>Standing, nothing paid or free</b>The shipped back-on email, unchanged (“You’re still signed up.”).</li>
+        <li><b>Refunded (card or bank accepted, pending included, or marked refunded)</b>No email. It stays ended. The money can’t be taken back.</li>
+        <li><b>Held, ended by the cancel</b>No email. It stays ended; their hold dates have passed, and an email inviting them would be a commercial message. The club’s own contact works. <button class="mark" type="button" data-ask="8">8</button></li>
+        <li><b>The 30-day clean-up has already removed the sign-ups</b>The shipped question says so (“The sign-ups were removed on …”). Unchanged. Nobody can be emailed.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7 · EMAILS -->
+  <section class="pane" id="p7" role="tabpanel" aria-labelledby="t7" hidden>
+    <h2>Every family email says what the refund actually did, and a club hears about what it must do</h2>
+    <p>Rendered in the warm email as the shipped held and paid emails are: the club’s band, a 24-pixel heading, 16-pixel paragraphs, the Your sign-up button where the sign-up still stands, the shipped small line, and the shipped footer (“Reference … Sent by {club} because you signed up for this event”). The words are /legal’s items a to i, filled in for Riverdale: <b>CARD</b> is “back to the card you paid with. Your card company decides when it shows.” <b>BANK</b> is “back to the bank account you paid from. It takes about 3 business days, and your bank decides when it shows.” <b>Questions?</b> is the shipped “Questions? Write to info@riverdaleball.ca.” The email each family gets is picked after the refund was tried, by what it did. Blue-outlined panels are what ask 2 A adds (the credit note); under 2 B they are absent. <button class="fl" type="button" data-f="F9">F9</button> <button class="fl" type="button" data-f="F10">F10</button> <button class="mark" type="button" data-ask="2">2</button> <button class="mark" type="button" data-ask="7">7</button> <button class="mark" type="button" data-ask="3">3</button> <button class="mark" type="button" data-ask="11">11</button></p>
+    <div id="mails" style="display:grid;gap:26px"></div>
+  </section>
+
+  <!-- 8 · ASKS -->
+  <section class="pane" id="p8" role="tabpanel" aria-labelledby="t8" hidden>
+    <h2>Your asks</h2>
+    <p>The ten the review sessions left open, in the order they were put to me, plus three (11, 12 and 13) the shipped code, the two reviews and the words pass left open. Each says what changes for a family, the club owner and whoever runs Events. The first answer is my recommendation and is selected. Change any you disagree with, add a note, then press Build the summary and paste it into the chat. Your picks are kept in this browser only.</p>
+    <div id="asks" style="display:grid;gap:14px"></div>
+    <div class="ask">
+      <h3>Paste-back</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btnDoc primary" id="build" type="button">Build the summary</button><button class="btnDoc" id="copy" type="button">Copy</button></div>
+      <pre class="out" id="out">Press Build the summary.</pre>
+    </div>
+  </section>
+</div>
+
+<dialog class="note" id="note"><h3 id="noteT"></h3><div id="noteB"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btnDoc" id="noteGo" type="button" hidden>Go to the ask</button><button class="btnDoc primary" id="noteX" type="button">Close</button></div></dialog>
+
+<script>
+(function(){
+var LAST = "p8";
+var KEY = "br-stage5-p4-s4a-v1";
+var TITLE = "Board Ready Stage 5 Part 4, Session 4A drawings (Dec 1, 2026)";
+var ASKS = [
+  { n:1, t:"A card refund that is still pending",
+    why:"Ruling 9 says a failed or pending refund moves to Refund by hand by itself. /accounting disagrees for a pending card refund: Stripe holds it until the club’s available balance covers it, then pays it out, so a payment made by hand in the meantime refunds the family twice. /legal would move it after a day, with a warning. Tabs 2 and 4.",
+    o:["Keep it as “Refund on its way. Stripe hasn’t finished it. Check your Stripe dashboard before you send the money another way.” until Stripe says it failed (at the latest after 45 days), then it moves to Refund by hand. A nudge after a day or two says to add funds in Stripe. This narrows ruling 9’s “a failed or pending refund moves to Refund by hand by itself” to “a failed one” (/accounting)",
+       "After a day it moves onto Refund by hand with “Stripe hasn’t finished this refund. Check it there first.”, and Mark refunded first asks “Stripe still shows a refund pending on this payment. Mark it refunded only if you have sent the money another way.” (/legal). Accepts a possible double refund. If Stripe’s refund then succeeds on a row already marked by hand, the books and the credit note are written once and the owners are told"],
+    dn:"Either way the status is said once, in the row’s own line. A leaves Refund on its way on the card as a row that opens a read-only window (Close only). B moves it into the ordinary rows with the warning on the Mark refunded question. A is the quieter screen: nothing new for the club to press.",
+    ch:["Is refunded once, by the refund Stripe will complete.","Sees what is on its way and adds funds in Stripe if the balance is short.","Has nothing to mark until Stripe says a refund failed."] },
+  { n:2, t:"How a family gets its credit note",
+    why:"A refund on a taxable sign-up needs a credit note. /accounting: the regulation prescribes information, not a document, so the refund email can be the note. /legal doesn’t recommend carrying it in the email in 4A (it turns a notice into a tax document, and no family email says “credit note” until 4B) but accepts it when it is plain and complete. The two reviews disagree, so this is the ask. One catch on A: a recorded payment’s note is written at Mark refunded, and ask 7 A sends no email there, so that family reads its note first on 4B’s page. Tabs 1 and 7.",
+    o:["The refund email carries the whole note: its number, date, the amount, the tax inside it, the club’s name and GST/HST number, the contact’s name, what it applies to and what stands paid. It is headed “This email is your credit note. Keep it.” It is stored as its own row, and 4B’s receipt page re-shows the same stored note. A refund still pending sends the notice at once, and a short second email carries the note when it succeeds (/accounting)",
+       "The note is stored only. No email carries it. It is first shown on 4B’s receipt page, and paid events can’t open before that page exists (/legal MUST 13). The refund email says what was refunded and never says “credit note”"],
+    ch:["Has its credit note in the same email as its refund.","Nothing to send. The club can resend a note.","Nothing."] },
+  { n:3, t:"A full refund the club makes in its own Stripe dashboard",
+    why:"A club can refund a payment inside Stripe, outside our window. /legal MUST 9: never silent. A refund of everything paid is the same as a full refund by us; a part refund is booked, flagged, and finished in 4B in both answers. Ruling 8 only ends a sign-up by “Refund and take off the list”, so ending one on a dashboard refund is the owner’s call.",
+    o:["It ends the sign-up and frees its spots, is booked with its credit note, emails the family (“Refund from {Club}”), and tells the club (/legal MUST 9; accounting’s order held back for the club’s press is not used)",
+       "It is booked at once with its tax line marked “credit note owed”, and nothing else changes until the club presses Finish: the sign-up ends and the note and email go, or the club says the family “owes it again”, and the family still comes with no credit note (/accounting, as sponsorships)"],
+    ch:["Is told it was refunded, and its spots are not still held for it.","Sees “A refund made in Stripe was added to Year-end banquet”.","Has nothing to press, or one Finish to press."] },
+  { n:4, t:"A bank debit still clearing when the club cancels",
+    why:"A bank debit is not money yet, and a refund on it starts only after it clears. The cancel window says “Refunded when each clears”. Which refund it becomes when it clears matters for our fee and for the family’s processing fee. Tab 1.",
+    o:["When it clears it is refunded as the club’s refund: the club’s cancel, not our hold. Our fee is kept, and the family’s refund includes its processing fee, as every other cancel refund does",
+       "It lands as a late payment and is refunded by us with our fee returned, as the shipped late-payment path (migration 581) does today (/accounting section 2)"],
+    ch:["Is told it will be refunded in full when it clears, either way.","Carries our fee on A; gets it back on B.","Nothing."] },
+  { n:5, t:"The family’s processing fee on Refund and take off the list",
+    why:"Cancel returns what the family paid, the processing line included. Ruling 6 says a part refund returns the fee line only if the club ticks it, and that rule is for 4B’s part refunds. Both reviews recommend the full door returns it with no tick. Tab 3.",
+    o:["Returned in full, no tick, as a cancel does: $130.88 goes back, and the window says so (“This includes the $5.88 processing fee they paid.”). The club sees the cost before it presses",
+       "The part-refund tick: the club decides whether the processing line comes back. The books already separate the fee row, so this costs nothing to build"],
+    dn:"B would put a tick row into a small question window (416). That is a control a question window has not carried so far (a question asks one thing), so B probably turns it into a form window. A keeps the question one sentence longer and no more.",
+    ch:["Is refunded what it paid.","Sees what the refund costs before pressing.","Nothing extra to decide."] },
+  { n:6, t:"When the names go on Refund and take off the list",
+    why:"Ruling 8 says the refund and the credit note are written before the names go. /accounting: a pending refund shouldn’t hold the clean-up open, and the payer’s name stays on the payment record, so the note can name the payer even when the attendees’ names are gone. Tab 3.",
+    o:["Once Stripe has accepted the refund (pending or done). The credit note follows when it succeeds, naming the payer kept on the payment record. A recorded payment’s names go at the press (/accounting). This amends ruling 8’s “written before the names go”",
+       "Only after the refund has succeeded. Safer for a refund that might fail, but a card refund waiting on the Stripe balance (up to 45 days) or a bank refund (about 3 business days) would keep the names that long, and the sign-up would sit between states"],
+    ch:["Its names go at once.","The window says the names go now and can’t be brought back.","Nothing."] },
+  { n:7, t:"Does Mark refunded email the family",
+    why:"The family already has the cancel or take-off email promising the return. Mark refunded is a bookkeeping click, so an email on it could say “refunded” when the club clicked early or sent nothing. Tabs 4 and 7.",
+    o:["No (/legal e). The credit note reaches the family on 4B’s receipt page",
+       "Yes, /legal’s words (subject “Riverdale Minor Ball recorded your refund: Year-end banquet”; body drawn at the end of tab 7)"],
+    ch:["Isn’t emailed twice.","Presses a bookkeeping click, not a message.","Nothing."] },
+  { n:8, t:"Held sign-ups the cancel ended, when the event is put back",
+    why:"A cancel ends held sign-ups with nothing to refund. Their hold dates have passed by the time the event is put back, and an email inviting them is a commercial message. Refunded ones stay ended either way. Tab 6.",
+    o:["They stay ended with no email. The club’s own contact works (/legal owner question 3)",
+       "They reopen, held again, and are emailed that the event is back on"],
+    ch:["A held family isn’t invited back by the product.","Sees the table say they stay ended.","Nothing."] },
+  { n:9, t:"A payment the bank takes back after it cleared, or a lost card dispute",
+    why:"The books are right either way. The question is what happens to the family’s spots. Tab 5.",
+    o:["The sign-up stays, spots held, no timer, marked Payment taken back. The club decides: Take off the list, no refund, or Mark received if the family pays another way (/legal f, /accounting section 5)",
+       "The spots are freed and the sign-up ends at once. The family loses its spots on the bank’s act, not the club’s decision, and a mistaken reversal can’t be undone by Mark received"],
+    dn:"One word for one state: the club’s chip changes from Reversed (shipped) to Taken back, so the club’s chip, its notice and the family’s page all say the same thing. The family’s heading stays Payment taken back. Also the new foot has three buttons plus the sentence, so on a desk the foot wraps to two rows (the shipped foot does the same).",
+    ch:["Is told its sign-up stays while the club decides.","Gets a notice and two doors.","Decides each one."] },
+  { n:10, t:"Where Refund by hand lives",
+    why:"Session 1 drew the list as a card on the event’s page. This tab moves its button into the row’s window to match the portal’s standard. Tab 4.",
+    o:["A card on the event’s page, above Who’s coming, shown only when it has rows",
+       "That card, and also a club-wide list of everything owed by hand across every event (a new place)"],
+    dn:"A is absent when empty (no empty state, no heading) and sits between Sign-up and Who’s coming. B adds a page with its own table, a nav entry and phone rows: a new screen to draw and to keep in step with the card.",
+    ch:["Nothing.","Finds the list where the event is.","Runs it from the event, or from one list."] },
+  { n:11, t:"Added: taking a Payment-taken-back sign-up off the list, does the family hear?",
+    why:"Not in either review. The reviews give the club two doors out of Payment taken back, but nothing on whether Take off the list, no refund emails the family. The shipped take-off says “No email is sent; their sign-up link says you took it off the list.” A family that paid, whose bank then took the money back, would otherwise find out only from its link. The words in A are /marketing’s, and /legal passed them on its re-check (2026-12-01). Tab 5.",
+    o:["One email: “Riverdale Minor Ball has taken your sign-up for Year-end banquet off the list. Your bank took back your payment of $129.13 on Fri, Apr 23, so there’s nothing for Riverdale Minor Ball to refund. Questions? Write to info@riverdaleball.ca.” (/legal passed the words, 2026-12-01)",
+       "None, as the shipped Take off the list. The family’s link says it was taken off"],
+    ch:["Isn’t left to find out from a link.","The take-off question says one email goes.","Nothing."] },
+  { n:12, t:"Added: Refund and take off the list, and Stripe refuses the refund at the press",
+    why:"Not in either review. /legal b sends an email for this case (“Taken off the list: …”, “Riverdale Minor Ball will return …”), so the sign-up does come off the list. Ask 6 A holds the names until Stripe accepts. The reviews don’t say which wins when Stripe refuses outright. Tab 3.",
+    o:["The sign-up comes off the list and its names go at once, the payment goes on Refund by hand, and the family gets the email that says the club will return the money another way. The same as a recorded payment is handled",
+       "Nothing changes. The window shows the mapped reason and the sign-up stays standing. A closed card can’t be refunded, so it could not be taken off through this door"],
+    ch:["Is told the club will return the money another way.","Sees it on Refund by hand.","Nothing."] },
+  { n:13, t:"Added: the colour of the Cancel and refund button",
+    why:"Not in either review. Cancel and refund moves money that can’t come back, as Refund and take off the list does, and that button is red. The shipped Cancel the event button is lime. Tab 1 is left as drawn (lime): this page doesn’t promise that its drawings show the recommended answer, so A would turn the button red when it is built. Tab 1.",
+    o:["Red (danger), the same as Refund and take off the list: both move money that can’t come back",
+       "The go button as drawn (lime)"],
+    ch:["Nothing.","Sees a red button on a window that refunds money.","Nothing."] }
+];
+var NOTES = {};
+var FINDINGS = {
+  F1:["F1 · Cancel is refused today", "What the code does: PAID_WORDS.refuse.cancel reads “Someone has paid for this event, so it can’t be cancelled yet.” and is marked to be lifted in Session 4. The same Session 2 guard refuses Take off the list on a paid sign-up (refuse.takeOff and takeOffNote) and Delete (refuse.delete).", "What this drawing does: lifts the first two; Delete stays refused, as ruling 8 rules."],
+  F2:["F2 · The Session 1 drawing said “card ending 4242”", "Session 1’s Refund and take off window said the money goes “back to the card ending 4242, and Aisha gets one email saying so”. /legal Session 3 SHOULD 3 keeps card last four off the club’s window.", "What this drawing does: drops the last four, names the processing fee inside the refund, says both fees stay with the processors, and says before the press that the names are deleted now (legal m)."],
+  F3:["F3 · A pending card refund doesn’t move by itself", "/accounting: Stripe holds a card refund until the club’s balance covers it and then pays it out, so moving it to Refund by hand lets the club pay a family twice. Ruling 9 says it moves by itself.", "What this drawing does: shows it as “Refund on its way” with no way to mark it, and puts the choice to you (ask 1)."],
+  F4:["F4 · A reversed online payment has no door out today", "What the code does (WhosComing.tsx): paidStays is true for a paid sign-up, which hides Take off the list; canReceive needs the payment to have no online rail (ES038), so Mark received is never offered on a card or bank payment. A reversed online payment keeps state paid. It has neither door. Only Send the link again is left.", "What this drawing does: gives it both, as /legal M8 and /accounting section 5 say (ask 9)."],
+  F5:["F5 · Mark refunded: no free text, and no buttons in cells", "/legal o keeps the Mark refunded entry to who, when and how, with no free text. The shipped Mark received window has an optional Reference box. Session 1 also drew a Mark refunded button in each row of Refund by hand, which the portal’s table rule (no buttons in cells; the whole row opens) doesn’t allow.", "What this drawing does: no Reference box, and Mark refunded is the lime button in the row’s window. Ask 10 puts the card’s home to you."],
+  F6:["F6 · Two words for one button", "The shipped take-off question’s go button reads “Take it off the list” (takeOffGo). /legal m’s recorded-payment window reads “Take off the list”. The shipped foot door on a held sign-up is also “Take off the list”.", "What this drawing does: draws “Take off the list” on every button and door, so the shipped go button’s text changes from “Take it off the list” when this is built."],
+  F7:["F7 · “Each sign-up gets one email” stops being true", "What the code does: putBackBody and putBackUncounted say every sign-up counted gets one email that it’s back on. After a cancel with refunds, refunded and held-ended sign-ups get none (legal c).", "What this drawing does: replaces the sentence with a table of who is emailed and who stays ended. Its words are mine."],
+  F8:["F8 · /legal says the clearing button is “off”", "/legal m says that for a bank debit still clearing the button is off with “This bank payment is still clearing. You can refund it once it clears.” A disabled .btn fades by house rule, and absent beats disabled. The shipped sign-up window already has a slot for this kind of line (takeOffNote).", "What this drawing does: no button, and legal’s sentence in the slot. The sentence is legal’s."],
+  F9:["F9 · The two reviews disagree on “credit note” in a family email", "/legal MUST 5: no family email in 4A says “credit note” or “receipt”, because no receipt exists until 4B. /accounting section 3: the refund email can be the credit note, headed “This email is your credit note. Keep it.” /legal n says carrying it is acceptable if plain and complete but doesn’t recommend it for 4A. /accounting’s item 6 also says “Receipt reference”, which /legal forbids.", "What this drawing does: draws /accounting’s version as the blue-outlined panel, headed with its sentence, and writes “Reference” where /accounting wrote “Receipt reference”. Ask 2."],
+  F10:["F10 · The code is ahead of the drawing for late payments after a cancel", "lib/club-event-paid-words.ts already carries /legal i’s words: the refunded email after a cancel, the return screen’s “We are refunding” and “We have refunded”, and the owners’ notice for a cancelled event. /legal’s finding about “lateNotYet” saying “{Club} will refund” is already fixed in the pending case; “will refund” remains only for a refund that failed.", "What this drawing does: shows those words as built; nothing in item i needs deciding."]
+};
+ASKS.forEach(function(a){ NOTES[a.n] = a.why; });
+
+var CLUB = "Riverdale Minor Ball";
+var CARD = "back to the card you paid with. Your card company decides when it shows.";
+var BANK = "back to the bank account you paid from. It takes about 3 business days, and your bank decides when it shows.";
+var Q = "Questions? Write to info@riverdaleball.ca.";
+var ASKW = "write to info@riverdaleball.ca";
+var WHEN = "Sat, Jun 26, 2027 at 6:00 p.m.";
+var SMALL = "Anyone with this link can open your sign-up, so keep it to yourself.";
+var NOTE_PANEL = ["<b>Credit note RB-4821-C1</b>", "This email is your credit note. Keep it.", "Issued by: Riverdale Minor Ball, GST/HST number 123456789 RT0001", "Issued to: Daniel Okafor", "Date issued: Tue, Jun 1, 2027", "Credited: $130.88, which includes $15.06 HST (13%)", "Processing fee: $5.88, which includes $0.68 HST", "Applies to: Reference RB-4821, Year-end banquet, Sat, Jun 26, 2027, paid Mon, Apr 12", "Still paid after this credit note: $0.00"];
+
+function mail(m){
+  var h = "<div class=\"mail\"><div class=\"mailHead\"><span><b>From:</b> " + CLUB + " via FieldLogicHQ</span><span><b>Reply-To:</b> info@riverdaleball.ca</span><span><b>Subject:</b> " + m.s + "</span></div><div class=\"mailBand\">" + CLUB + "</div><div class=\"mailBody\"><h3>" + m.h + "</h3>";
+  m.p.forEach(function(x){ h += "<p>" + x + "</p>"; });
+  if (m.panel) h += "<div class=\"mailPanel nw\">" + m.panel.map(function(x){ return "<span>" + x + "</span>"; }).join("") + "</div>";
+  if (m.btn) h += "<span class=\"mailBtn\">Your sign-up</span>";
+  (m.sm || []).forEach(function(x){ h += "<p class=\"sm\">" + x + "</p>"; });
+  h += "</div><div class=\"mailFoot\">Reference RB-4821. Sent by " + CLUB + " because you signed up for this event.</div></div>";
+  return h;
+}
+function item(label, kind, note, m, ask, extra){
+  var tagTxt = kind === "same" ? "UNCHANGED" : kind === "re" ? "RESTYLED" : "NEW";
+  return "<div class=\"spec\"" + (extra ? " style=\"" + extra + "\"" : "") + "><p class=\"mailTitle\"><span>" + label + "</span><button class=\"tag " + kind + "\" type=\"button\" data-note=\"" + note.replace(/"/g, "&quot;") + "\">" + tagTxt + "</button>" + (ask ? " <button class=\"mark\" type=\"button\" data-ask=\"" + ask + "\">" + ask + "</button>" : "") + "</p>" + mail(m) + "</div>";
+}
+function ncard(t, b){ return "<div class=\"ncard\"><span class=\"nt\">" + t + "</span><p>" + b + "</p></div>"; }
+
+var GROUPS = [
+  { t:"1 · The cancel email, one per sign-up (legal a)", note:"Subject is “Cancelled: Year-end banquet” for all four, the shipped free one, so it stays true when a refund later fails. The heading and the small line are the shipped ones. Most likely not a CEM: a notice about the person’s own purchase, no promotion. Pick the email by what the refund did. After the event day no line changes.", items:[
+    item("BEFORE · the shipped cancel email, free or held", "same", "UNCHANGED, as shipped for a free event: 'There's nothing you need to do.' A held, unpaid sign-up already gets PW.cancelHeld ('Nothing is owed. If you have already paid, reply to this email.').", { s:"Cancelled: Year-end banquet", h:"Year-end banquet is cancelled", p:[CLUB + " has cancelled Year-end banquet (" + WHEN + "). There’s nothing you need to do."], btn:true, sm:[SMALL] }),
+    item("A · paid by card, refund accepted", "new", "NEW, legal a, wording A. 'Refunded' means Stripe accepted the refund, pending included. The blue panel is the credit note ask 2 A adds, from accounting section 3's items 1 to 7. Drawn words: none except 'Reference' where /accounting's item 6 said 'Receipt reference' (/legal forbids 'receipt'), and the example GST/HST number.", { s:"Cancelled: Year-end banquet", h:"Year-end banquet is cancelled", p:[CLUB + " has cancelled Year-end banquet (" + WHEN + ") and refunded your payment of $130.88 in full, " + CARD + " You don’t need to do anything. " + Q], panel:NOTE_PANEL, btn:true, sm:[SMALL] }, 2),
+    item("A · paid by bank debit, refund accepted but not finished", "new", "NEW, legal a with the bank words. The refund is pending for about 3 business days, so under ask 2 A the credit note comes in a second email when it succeeds (accounting section 3). Drawn words: the last sentence of the first paragraph, 'Your credit note follows in a second email when the refund is complete.' (the reviews say the notice 'states that the credit note follows' without writing it).", { s:"Cancelled: Year-end banquet", h:"Year-end banquet is cancelled", p:[CLUB + " has cancelled Year-end banquet (" + WHEN + ") and refunded your payment of $129.13 in full, " + BANK + " Your credit note follows in a second email when the refund is complete. You don’t need to do anything. " + Q], btn:true, sm:[SMALL] }, 2),
+    item("A2 · bank debit still clearing", "new", "NEW, legal a, the fourth state. Never 'refunded' and never 'nothing is owed': it is still clearing, and it is refunded when it clears (ask 4) or nothing is taken.", { s:"Cancelled: Year-end banquet", h:"Year-end banquet is cancelled", p:[CLUB + " has cancelled Year-end banquet (" + WHEN + "). Your bank payment of $129.13 is still clearing. If it goes through, it will be refunded in full, " + BANK + " If it doesn’t go through, nothing is taken from your account. " + Q], btn:true, sm:[SMALL] }, 4),
+    item("B · paid the club directly", "new", "NEW, legal a, wording B. Never 'back the way you paid'. {ASK} is 'write to {contact}', or 'reply to this email' with no contact.", { s:"Cancelled: Year-end banquet", h:"Year-end banquet is cancelled", p:[CLUB + " has cancelled Year-end banquet (" + WHEN + "). You paid " + CLUB + " directly, so " + CLUB + " will return the $55.00 you paid. To arrange it, " + ASKW + "."], btn:true, sm:[SMALL] }),
+    item("B2 · card refund Stripe refused at the press", "new", "NEW, /marketing's words as cleared by /legal (re-check 2026-12-01, item 6). Replaces 'You paid {Club} directly', which is false for a card payer. Neutral on the cause. A refund Stripe refuses because the payment is already refunded is not this email: the family has its money, so it gets the dashboard-refund email.", { s:"Cancelled: Year-end banquet", h:"Year-end banquet is cancelled", p:[CLUB + " has cancelled Year-end banquet (" + WHEN + "). " + CLUB + " couldn’t send your refund of $130.88 back to your card, so " + CLUB + " will return the money another way. To arrange it, " + ASKW + "."], btn:true, sm:[SMALL] }, 12),
+    item("B3 · bank refund Stripe refused at the press", "new", "NEW, the same words with 'your bank account' (/legal re-check, item 6).", { s:"Cancelled: Year-end banquet", h:"Year-end banquet is cancelled", p:[CLUB + " has cancelled Year-end banquet (" + WHEN + "). " + CLUB + " couldn’t send your refund of $129.13 back to your bank account, so " + CLUB + " will return the money another way. To arrange it, " + ASKW + "."], btn:true, sm:[SMALL] }, 12),
+    item("C · held, unpaid", "re", "RESTYLED, legal a, wording C: the shipped cancelHeld says only 'reply'; this uses the contact when there is one, as the released email does.", { s:"Cancelled: Year-end banquet", h:"Year-end banquet is cancelled", p:[CLUB + " has cancelled Year-end banquet (" + WHEN + "). Nothing is owed. If you have already paid " + CLUB + ", " + ASKW + "."], btn:true, sm:[SMALL] })
+  ]},
+  { t:"2 · Refund and take off the list: one email to the contact (legal b)", note:"No button: the page would only say it was taken off. The heading is the same for all three. The email goes to the contact stored on the payment record, which is why ruling 1 keeps it. Most likely not a CEM.", items:[
+    item("Card, refund accepted", "new", "NEW, legal b. The blue panel is ask 2 A's credit note.", { s:"Refunded and taken off the list: Year-end banquet", h:"Your sign-up was taken off the list", p:[CLUB + " has taken your sign-up for Year-end banquet off the list and refunded your payment of $130.88 in full, " + CARD + " " + Q], panel:NOTE_PANEL }, 2),
+    item("Bank debit, refund accepted", "new", "NEW, legal b with the bank words. The note follows in a second email (ask 2 A); that sentence is drawn words, as on the cancel email.", { s:"Refunded and taken off the list: Year-end banquet", h:"Your sign-up was taken off the list", p:[CLUB + " has taken your sign-up for Year-end banquet off the list and refunded your payment of $129.13 in full, " + BANK + " Your credit note follows in a second email when the refund is complete. " + Q] }),
+    item("Recorded payment (the club was paid directly)", "new", "NEW, legal b. The subject drops 'Refunded'. 'Back the way you paid' is withdrawn for this state.", { s:"Taken off the list: Year-end banquet", h:"Your sign-up was taken off the list", p:[CLUB + " has taken your sign-up for Year-end banquet off the list. You paid " + CLUB + " directly, so " + CLUB + " will return the $55.00 you paid. To arrange it, " + ASKW + "."] }),
+    item("Card refund Stripe refused at the press", "new", "NEW, /marketing's words as cleared by /legal (re-check 2026-12-01, item 6). Replaces 'You paid {Club} directly' for a card payer. The reason it can happen even though the family paid online is ask 12.", { s:"Taken off the list: Year-end banquet", h:"Your sign-up was taken off the list", p:[CLUB + " has taken your sign-up for Year-end banquet off the list. " + CLUB + " couldn’t send your refund of $130.88 back to your card, so " + CLUB + " will return the money another way. To arrange it, " + ASKW + "."] }, 12),
+    item("Bank refund Stripe refused at the press", "new", "NEW, the same words with 'your bank account' (/legal re-check, item 6).", { s:"Taken off the list: Year-end banquet", h:"Your sign-up was taken off the list", p:[CLUB + " has taken your sign-up for Year-end banquet off the list. " + CLUB + " couldn’t send your refund of $129.13 back to your bank account, so " + CLUB + " will return the money another way. To arrange it, " + ASKW + "."] }, 12)
+  ]},
+  { t:"3 · Put back (legal c)", note:"Only to sign-ups that still stand. Refunded ones, and held ones the cancel ended, stay ended with no email.", items:[
+    item("Standing, paid (a recorded payment not yet marked refunded, or a card refund that failed)", "new", "NEW, legal c. The words say what happens to a refund the family was told about. A standing sign-up with nothing paid, or free, gets the shipped back-on body ('You're still signed up.') unchanged.", { s:"Back on: Year-end banquet", h:"Year-end banquet is back on", p:[CLUB + " has put Year-end banquet back on (" + WHEN + "). Your sign-up and your payment stay as they are, so no refund is coming. If you can’t come, " + ASKW + "."], btn:true, sm:[SMALL] }, 8)
+  ]},
+  { t:"4 · A refund that didn’t reach the family (legal d)", note:"One email per refund, only when the family had been told it was refunded. A refusal at the press already sent the by-hand wording. The reason clause appears only for the closed-card and closed-account reasons, and is never Stripe’s text. The subject stays “About your refund for {Event}”; the heading says where the refund was going (/marketing, cleared by /legal).", items:[
+    item("Card", "new", "NEW, legal d. The heading is /marketing's words, cleared by /legal; the subject is unchanged.", { s:"About your refund for Year-end banquet", h:"Your refund didn’t reach your card", p:["The refund of $130.88 for Year-end banquet didn’t reach your card, for example because it was closed. " + CLUB + " will return it another way. To arrange it, " + ASKW + "."] }),
+    item("Bank account", "new", "NEW, the same email when the refund was going to a bank account (/marketing, cleared by /legal).", { s:"About your refund for Year-end banquet", h:"Your refund didn’t reach your bank account", p:["The refund of $129.13 for Year-end banquet didn’t reach your bank account, for example because it was closed. " + CLUB + " will return it another way. To arrange it, " + ASKW + "."] })
+  ]},
+  { t:"5 · The bank took the payment back after it cleared (legal f)", note:"One email, no Pay now, no receipt, no last four. A lost card dispute sends the family no email at all (legal j). The reason after the date appears only for the four mapped reasons; none is shown here.", items:[
+    item("Family", "new", "NEW, legal f. No button: the reviews give none, and the page's own heading says Payment taken back. Drawn words: none.", { s:"Your bank took back your payment: Year-end banquet", h:"Your bank took back your payment", p:["Your bank took back your $129.13 payment to " + CLUB + " for Year-end banquet on Fri, Apr 23. " + CLUB + " has been told and decides what happens to your sign-up. Until then, it stays as it is. If you think this was a mistake, or you want to sort it out, " + ASKW + "."] }, 9),
+    item("Ask 11 A · taking a Payment-taken-back sign-up off the list (recommended)", "new", "NEW, ask 11 A, now recommended: /marketing's words as passed by /legal (re-check 2026-12-01, item 7). Subject 'Taken off the list: {Event}'. Not a CEM. It says nothing about the dispute itself. For a lost card dispute the sentence reads 'Your card company took back your payment…'.", { s:"Taken off the list: Year-end banquet", h:"Your sign-up was taken off the list", p:[CLUB + " has taken your sign-up for Year-end banquet off the list. Your bank took back your payment of $129.13 on Fri, Apr 23, so there’s nothing for " + CLUB + " to refund. " + Q] }, 11)
+  ]},
+  { t:"6 · A refund the club made in its own Stripe dashboard (legal g)", note:"The email says only what the refund did; it does not guess why. Under ask 3 A the sign-up has ended (full) and the note rides in the email; under B nothing is sent until the club presses Finish.", items:[
+    item("Full refund", "new", "NEW, legal g. 'Your sign-up is off the list and your spots went back' is ask 3 A. Under 3 B this email waits for the club's Finish press.", { s:"Refund from " + CLUB + ": Year-end banquet", h:"Refund from " + CLUB, p:[CLUB + " has refunded your payment of $130.88 for Year-end banquet in full, " + CARD + " Your sign-up is off the list and your spots went back. " + Q], panel:NOTE_PANEL }, 3),
+    item("Part refund", "new", "NEW, legal g. A part refund leaves the sign-up standing in both answers; the note is finished in 4B, so none is drawn.", { s:"Refund from " + CLUB + ": Year-end banquet", h:"Refund from " + CLUB, p:[CLUB + " has refunded $50.00 of the $130.88 you paid for Year-end banquet, " + CARD + " Your sign-up stays as it is. " + Q] }, 3)
+  ]},
+  { t:"7 · A late payment after the event was cancelled (legal i)", note:"These words are already built (finding F10). Sent only after Stripe accepts the refund. If the refund failed, the shipped failed words open with “{Club} has cancelled {Event}, so no sign-up was made.”", items:[
+    item("Family, refunded", "same", "UNCHANGED, as built in lib/club-event-paid-words.ts (the cancelled variant of the late-payment email). Shown so the set reads whole.", { s:"Your payment for Year-end banquet was refunded", h:"Your payment was refunded", p:[CLUB + " has cancelled Year-end banquet, so we could not hold your spots. We have refunded your payment of $130.88 in full, " + CARD + " No sign-up was made. " + Q] })
+  ]},
+  { t:"8 · Only if the owner picks differently", note:"Dashed outlines: these are not built unless the ask goes that way.", items:[
+    item("Ask 7 B · Mark refunded emails the family", "new", "NEW, only if ask 7 goes B: /legal e's words. Never 'credit note' or 'receipt' until 4B.", { s:CLUB + " recorded your refund: Year-end banquet", h:CLUB + " recorded your refund", p:[CLUB + " has recorded that it returned $55.00 to you on Tue, Jun 29, by e-transfer. If you haven’t received it, " + ASKW + "."] }, 7, "outline:2px dashed var(--doc-line);outline-offset:8px;border-radius:10px")
+  ]}
+];
+var mh = "";
+GROUPS.forEach(function(g){
+  mh += "<div style=\"display:grid;gap:10px\"><h3 style=\"margin:0;font-family:var(--font-head);font-size:16px\">" + g.t + "</h3><p style=\"margin:0;color:var(--doc-soft);max-width:92ch\">" + g.note + "</p><div class=\"mailGrid\">" + g.items.join("") + "</div></div>";
+});
+mh += "<div style=\"display:grid;gap:10px\"><h3 style=\"margin:0;font-family:var(--font-head);font-size:16px\">9 · What the club is told (legal d, g, h, i)</h3><p style=\"margin:0;color:var(--doc-soft);max-width:92ch\">Desk notices, to every active owner and whoever opens Events. They name the contact only, never an attendee, and never a card or bank last four. A refund failure’s log line carries ids only.</p><div class=\"mailGrid\">"
+  + "<div class=\"spec\"><p class=\"mailTitle\"><span>A refund didn’t reach the family (d)</span><button class=\"tag new\" type=\"button\" data-note=\"NEW, legal d. The reason line in the facts is the mapped words of legal h.\">NEW</button></p>" + ncard("Daniel Okafor’s refund for Year-end banquet didn’t reach the card", "$130.88 couldn’t be sent. This sign-up is on your Refund by hand list. Send the money another way, then press Mark refunded.") + "</div>"
+  + "<div class=\"spec\"><p class=\"mailTitle\"><span>Only if ask 1 goes B (d)</span><button class=\"tag new\" type=\"button\" data-note=\"NEW, legal d, only if ask 1 goes B.\">NEW</button> <button class=\"mark\" type=\"button\" data-ask=\"1\">1</button></p>" + ncard("Daniel Okafor’s refund for Year-end banquet isn’t finished yet", "Stripe hasn’t finished refunding $130.88. It’s on your Refund by hand list. Check it in your Stripe dashboard before you send the money another way, or Daniel Okafor could be refunded twice.") + "</div>"
+  + "<div class=\"spec\"><p class=\"mailTitle\"><span>A refund made in Stripe was booked (g)</span><button class=\"tag new\" type=\"button\" data-note=\"NEW, legal g. The first sentence in the body is ask 3 A for a full refund, and 'The sign-up stays on the list.' is the part-refund line.\">NEW</button> <button class=\"mark\" type=\"button\" data-ask=\"3\">3</button></p>" + ncard("A refund made in Stripe was added to Year-end banquet", "$130.88 was refunded in Stripe on Daniel Okafor’s payment on Fri, Jun 4. We added it to your books under Club events, with a credit note. The sign-up ended and its spots went back. The family was emailed.") + "</div>"
+  + "<div class=\"spec\"><p class=\"mailTitle\"><span>A Stripe refund we have no record of (g)</span><button class=\"tag new\" type=\"button\" data-note=\"NEW, legal g: the existing no-match pattern. Nothing is booked.\">NEW</button></p>" + ncard("A refund made in Stripe wasn’t added to Year-end banquet", "$130.88 was refunded in Stripe on a payment we have no record of. Nothing was changed in your books.") + "</div>"
+  + "<div class=\"spec\"><p class=\"mailTitle\"><span>A late payment still isn’t refunded (h)</span><button class=\"tag new\" type=\"button\" data-note=\"NEW, legal h: the Session 3 stopgap. The payer is not told again until a refund fails.\">NEW</button></p>" + ncard("A late payment for Year-end banquet still isn’t refunded", "A payment of $130.88 for 5 spots arrived after the spots were released. We started refunding it on Mon, Apr 19 and Stripe still hasn’t finished it. Open the payment in your Stripe dashboard. If its refund is pending, wait. If it failed or isn’t there, refund the payment in full yourself. No sign-up was made.") + "</div>"
+  + "<div class=\"spec\"><p class=\"mailTitle\"><span>A payment for a cancelled event was refunded (i)</span><button class=\"tag same\" type=\"button\" data-note=\"UNCHANGED, as built (finding F10). Our fee sentence appears only when it was returned.\">UNCHANGED</button></p>" + ncard("A payment for cancelled Year-end banquet was refunded", "A payment of $130.88 for 5 spots arrived after you cancelled Year-end banquet, so we refunded it in full to the card it came from. No sign-up was made. Stripe’s own fee on the payment is not returned and comes out of Riverdale Minor Ball’s balance. FieldLogicHQ’s fee was returned. Nothing for you to do.") + "</div>"
+  + "</div></div>";
+mh += "<div style=\"display:grid;gap:10px\"><h3 style=\"margin:0;font-family:var(--font-head);font-size:16px\">10 · The late payment’s return screen (legal i, built)</h3><div class=\"mailGrid\"><div class=\"spec\"><p class=\"mailTitle\"><span>Refund accepted</span><button class=\"tag same\" type=\"button\" data-note=\"UNCHANGED, as built (F10).\">UNCHANGED</button></p><div class=\"cf ph\"><div class=\"cmain\"><div class=\"cpcard\"><p class=\"chint\" style=\"margin:0;font-size:14px;color:var(--c-soft)\">Riverdale Minor Ball has cancelled Year-end banquet, so no sign-up was made. We have refunded your payment of $130.88 in full. Your card company decides when it shows.</p></div></div></div></div><div class=\"spec\"><p class=\"mailTitle\"><span>Not yet accepted</span><button class=\"tag same\" type=\"button\" data-note=\"UNCHANGED, as built (F10): 'We are refunding', never 'refunded' or '{Club} will refund' while the refund is still ours.\">UNCHANGED</button></p><div class=\"cf ph\"><div class=\"cmain\"><div class=\"cpcard\"><p class=\"chint\" style=\"margin:0;font-size:14px;color:var(--c-soft)\">Riverdale Minor Ball has cancelled Year-end banquet, so no sign-up was made. We are refunding your payment of $130.88 in full.</p></div></div></div></div></div></div>";
+document.getElementById("mails").innerHTML = mh;
+
+var S = { pick:{}, note:{}, tab:"p1", seg:{} };
+try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); if (got && typeof got === "object") S = Object.assign(S, got); } } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+var host = document.getElementById("asks");
+function pickOf(a){ return S.pick[a.n] != null ? S.pick[a.n] : 0; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+ASKS.forEach(function(a){
+  var box = document.createElement("div"); box.className = "ask"; box.id = "ask" + a.n;
+  var h = "<h3><span class=\"mark\" aria-hidden=\"true\" style=\"cursor:default\">" + a.n + "</span>" + esc(a.t) + "</h3><p class=\"why\">" + esc(a.why) + "</p>" + (a.dn ? "<p class=\"dn\"><b>Design note.</b> " + esc(a.dn) + "</p>" : "");
+  h += "<div class=\"askCh\"><div><b>A family</b>" + esc(a.ch[0]) + "</div><div><b>The club owner</b>" + esc(a.ch[1]) + "</div><div><b>Whoever runs Events</b>" + esc(a.ch[2]) + "</div></div>";
+  a.o.forEach(function(o, i){
+    var id = "a" + a.n + "o" + i;
+    h += "<label class=\"opt\" for=\"" + id + "\"><input type=\"radio\" name=\"a" + a.n + "\" id=\"" + id + "\" value=\"" + i + "\"><span><b>" + String.fromCharCode(65 + i) + ".</b> " + esc(o) + (i === 0 ? "<span class=\"rec\">RECOMMENDED</span>" : "") + "</span></label>";
+  });
+  h += "<label for=\"n" + a.n + "\" style=\"font-size:12px;color:var(--doc-soft)\">Note</label><textarea id=\"n" + a.n + "\"></textarea>";
+  box.innerHTML = h; host.appendChild(box);
+  var r = document.getElementById("a" + a.n + "o" + pickOf(a)); if (r) r.checked = true;
+  var ta = document.getElementById("n" + a.n); ta.value = S.note[a.n] || "";
+  box.addEventListener("change", function(ev){ if (ev.target.name === "a" + a.n) { S.pick[a.n] = Number(ev.target.value); save(); } });
+  ta.addEventListener("input", function(){ S.note[a.n] = ta.value; save(); });
+});
+
+function build(){
+  var L = [TITLE, ""];
+  ASKS.forEach(function(a){
+    var p = pickOf(a);
+    L.push(a.n + String.fromCharCode(65 + p) + " · " + a.t + ": " + a.o[p] + (p === 0 ? " (recommended)" : ""));
+    var n = (S.note[a.n] || "").trim(); if (n) L.push("   note: " + n);
+  });
+  L.push(""); L.push("Short form: " + ASKS.map(function(a){ return a.n + String.fromCharCode(65 + pickOf(a)); }).join(" · "));
+  document.getElementById("out").textContent = L.join("\n");
+}
+document.getElementById("build").addEventListener("click", build);
+document.getElementById("copy").addEventListener("click", function(){
+  build(); var txt = document.getElementById("out").textContent; var btn = this;
+  function sel(){ var r = document.createRange(); r.selectNodeContents(document.getElementById("out")); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press Ctrl+C"; }
+  try { navigator.clipboard.writeText(txt).then(function(){ btn.textContent = "Copied"; }, sel); } catch (e) { sel(); }
+});
+
+var tabs = Array.prototype.slice.call(document.querySelectorAll("nav.tabs button"));
+function show(id){
+  tabs.forEach(function(b){ var on = b.getAttribute("data-pane") === id; b.setAttribute("aria-selected", on ? "true" : "false"); document.getElementById(b.getAttribute("data-pane")).hidden = !on; });
+  S.tab = id; save();
+}
+tabs.forEach(function(b){ b.addEventListener("click", function(){ show(b.getAttribute("data-pane")); }); });
+show(S.tab && document.getElementById(S.tab) ? S.tab : "p1");
+
+Array.prototype.forEach.call(document.querySelectorAll(".seg"), function(seg){
+  var pane = document.getElementById(seg.getAttribute("data-seg"));
+  function set(v){ Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-v") === v ? "true" : "false"); }); pane.classList.toggle("diffs", v === "diff"); S.seg[seg.getAttribute("data-seg")] = v; save(); }
+  seg.addEventListener("click", function(ev){ var b = ev.target.closest("button"); if (b) set(b.getAttribute("data-v")); });
+  set(S.seg[seg.getAttribute("data-seg")] || "all");
+});
+
+var dlg = document.getElementById("note"), goBtn = document.getElementById("noteGo"), goTo = null;
+function open(title, paras, ask){
+  document.getElementById("noteT").textContent = title;
+  var b = document.getElementById("noteB"); b.innerHTML = "";
+  paras.forEach(function(t){ var p = document.createElement("p"); p.textContent = t; b.appendChild(p); });
+  goTo = ask || null; goBtn.hidden = !ask;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+}
+document.getElementById("noteX").addEventListener("click", function(){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); });
+goBtn.addEventListener("click", function(){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); show(LAST); var el = document.getElementById("ask" + goTo); if (el) el.scrollIntoView({ block: "start" }); });
+document.addEventListener("click", function(ev){
+  var m = ev.target.closest(".mark[data-ask]");
+  if (m) { var n = Number(m.getAttribute("data-ask")); var a = ASKS.filter(function(x){ return x.n === n; })[0]; if (a) open("Ask " + n + " · " + a.t, [a.why, "Recommended: " + a.o[0] + "."], n); return; }
+  var f = ev.target.closest(".fl[data-f]");
+  if (f) { var F = FINDINGS[f.getAttribute("data-f")]; if (F) open(F[0], [F[1], F[2]], null); return; }
+  var t = ev.target.closest("[data-note]");
+  if (t) { ev.preventDefault(); open(t.textContent.trim(), [t.getAttribute("data-note")], null); }
+});
+})();
+</script>

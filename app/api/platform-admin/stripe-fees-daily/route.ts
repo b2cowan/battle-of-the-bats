@@ -10,6 +10,9 @@ import { closeAgainEndedFreeTime } from '@/lib/free-time-reclose-server';
 import { backfillChargeTaxRecords, catchUpChargeTaxRecords } from '@/lib/charge-tax-record-server';
 import { catchUpPurchaseEmails } from '@/lib/purchase-details-server';
 import { sendRenewalReminders } from '@/lib/renewal-reminder-server';
+import { retryEventCopies } from '@/lib/club-event-card-server';
+import { settleOverdueDebits } from '@/lib/bank-debit-overdue';
+import { sweepClubRefunds } from '@/lib/club-event-refund-server';
 
 /**
  * THE ONLINE-PAYMENTS DAILY JOB (Club Tier Stage 12d-1 Part 4; owner 2026-10-27, the build's ask 2: one new daily job).
@@ -43,6 +46,8 @@ import { sendRenewalReminders } from '@/lib/renewal-reminder-server';
  *      it — once per charge date, on the account's stamp; under 30 days and still untold, it goes anyway and is counted `late`; then
  *   8. (Stage 4 Ask 11, owner 2026-11-06) the BACKFILL: invoices and credit notes from 2026-05-01 up to the first record the webhook
  *      wrote, 120 a run until none is missing.
+ *   9. (Board Ready Stage 5 Part 4 Session 4A) a paid club event's copy to the family still owed (15 days), and its bank debits
+ *      still clearing past Stripe's window asked about (house league's overdue rule).
  * One step's failure never stops the next.
  *
  * Callers: the pg_cron scheduler (daily, via x-cron-secret) or a person with `run_jobs`, by hand.
@@ -84,6 +89,13 @@ export const POST = withObservability(async (req: Request) => {
   await run('tax_records_backfill', () => backfillChargeTaxRecords(now));
   // Board Ready Stage 6 Part 3b (walk §564 owner call (h)): a sponsor's card refund stuck 'on its way' after a crash is settled or retried.
   await run('sponsor_refunds', () => sweepStuckSponsorRefunds(now));
+  // Board Ready Stage 5 Part 4 Session 4A (Session 3's leftovers): a paid event's copy to the family that didn't send is offered
+  // again for 15 days, and a bank debit still clearing past Stripe's window is asked about, freeing or keeping its spots.
+  await run('event_copies', () => retryEventCopies(now));
+  await run('event_overdue_debits', () => settleOverdueDebits({ eventId: null }));
+  // Session 4A: club event refunds Stripe was never asked are asked; ones it hasn't finished a day on are read (and the club told
+  // once); FieldLogicHQ's late refund still unfinished a day on tells the owners to look (/legal h).
+  await run('event_refunds', () => sweepClubRefunds(now));
   // Stripe-owned pricing Stage 3: Stripe's own fee on a payment it wasn't ready for at the landing (and a dispute fee whose
   // event came before the landing), and Stripe's stand-alone fees (a failed debit's $5, an answered dispute's $15) matched
   // to their payment and booked (owner ruling (d), 2026-11-18). LAST (hardening, owner 2026-11-18): they read Stripe per

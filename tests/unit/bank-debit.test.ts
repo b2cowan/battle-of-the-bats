@@ -136,7 +136,8 @@ describe('the webhook and the landing (§0k)', () => {
     const rev = /export async function reverseDebit[\s\S]*?\n}\n/.exec(land)?.[0] ?? '';
     assert.match(rev, /op\.rail !== 'bank_debit'/, 'a card dispute is 12d\'s');
     // A redelivery never emails the family twice, but still owes the desk's notice (once-only).
-    assert.match(rev, /if \(!\(res as \{ already\?: boolean \} \| null\)\?\.already\) await sendDebitReversedEmail\(op\.id as string\);\s*await afterDebitBack\(op\.id as string, 'reversed'\);/);
+    // Board Ready Part 4 Session 4A: a club event's adds its own family email and club notice inside the same once-only branch.
+    assert.match(rev, /if \(!\(res as \{ already\?: boolean \} \| null\)\?\.already\) \{\s*await sendDebitReversedEmail\(op\.id as string\);[\s\S]*?if \(op\.flow === 'event'\) await tellTakenBack\(op\.id as string\)[\s\S]*?\}\s*await afterDebitBack\(op\.id as string, 'reversed'\);/);
     // A dispute before its debit landed is retried, never consumed (found by the payment intent when there is no charge yet —
     // review 2026-10-26); one whose landing failed has nothing to retry for and is acknowledged.
     assert.match(rev, /if \(!op\.landed_at\) \{[\s\S]*?op\.status === 'open' \|\| op\.status === 'clearing'\) throw new Error/);

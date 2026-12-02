@@ -1,0 +1,64 @@
+/**
+ * MONEY GOING BACK ON A CLUB EVENT — the pure rules both the club's screens and the server read (Board Ready Stage 5 Part 4
+ * Session 4A; rulings 4A-1 to 4A-13; mig 584). No server imports.
+ */
+import type { SignupMoney } from './club-event-money-server';
+import type { Rail } from './club-event-refund-words';
+
+/** A row on an event's Refund by hand card (ruling 4A-10): what the club sends back itself, and the refunds Stripe hasn't finished
+ *  (shown as on their way, never with Mark refunded: ruling 4A-1). The payer's name is the record's (ruling 1). */
+export type RefundListRow = {
+  refundId: string; signupId: string | null; ref: string; name: string; amountCents: number; status: 'by_hand' | 'pending';
+  rail: Rail | null; paidMethod: string | null; failureReason: string | null; paidOn: string | null;
+};
+
+/** What a paid sign-up's money is, for the club's doors (the sign-up window, the cancel window). */
+export type RefundStanding =
+  | 'none'          // free, or nothing paid (held, released, ended)
+  | 'refundable'    // paid and still with the club: Refund and take off the list
+  | 'clearing'      // a bank debit still clearing: no refund until it clears
+  | 'taken_back'    // a lost dispute or a debit taken back after it cleared: Take off the list (nothing to refund) or Mark received
+  | 'refunding';    // a club refund has begun (on its way, on Refund by hand, waiting, or done)
+
+export function refundStanding(m: Pick<SignupMoney, 'state' | 'reversedAt' | 'receivedAgainAt' | 'refund'> | null): RefundStanding {
+  if (!m) return 'none';
+  if (m.refund) return 'refunding';
+  if (m.state === 'clearing') return 'clearing';
+  if (m.state !== 'paid') return 'none';
+  if (m.reversedAt && !m.receivedAgainAt) return 'taken_back';
+  return 'refundable';
+}
+
+/** The amount a club refund sends back: the whole charge on card or bank (the family's fee line in, ruling 4A-5); what the club
+ *  was paid on a recorded payment (or one received again by hand). */
+export const refundAmountCents = (m: Pick<SignupMoney, 'rail' | 'receivedAgainAt' | 'chargeCents' | 'totalCents'>): number =>
+  (m.rail && !m.receivedAgainAt ? m.chargeCents : m.totalCents);
+
+/** The cancel window's rows and figures (/legal l, /accounting §6): over the sign-ups still coming. */
+export type CancelPreview = {
+  online: { n: number; cents: number };   // paid by card or bank, refunded the way they paid
+  direct: { n: number; cents: number };   // paid the club directly: Refund by hand
+  held: number;                            // held, unpaid: ended
+  clearing: { n: number; cents: number }; // bank debits still clearing: refunded when each clears
+  feesCents: number;                       // Stripe's fee and ours on the online ones, whoever paid it — never returned
+  emails: number;                          // every sign-up still coming is told
+};
+
+export function cancelPreview(signups: readonly { state: string; money: SignupMoney | null }[]): CancelPreview {
+  const p: CancelPreview = { online: { n: 0, cents: 0 }, direct: { n: 0, cents: 0 }, held: 0, clearing: { n: 0, cents: 0 }, feesCents: 0, emails: 0 };
+  for (const s of signups) {
+    if (s.state !== 'coming') continue;
+    p.emails++;
+    const m = s.money;
+    if (!m) continue;
+    const st = refundStanding(m);
+    if (m.state === 'held' && !m.rail) p.held++;
+    else if (st === 'clearing') { p.clearing.n++; p.clearing.cents += m.chargeCents; }
+    else if (st === 'refundable' && m.rail && !m.receivedAgainAt) { p.online.n++; p.online.cents += m.chargeCents; p.feesCents += m.feeCents; }
+    else if (st === 'refundable') { p.direct.n++; p.direct.cents += m.totalCents; }
+  }
+  return p;
+}
+
+/** The event's day has passed (the window's one extra line, /legal a): its last day is before today. */
+export const eventDayPassed = (endsOn: string, today: string): boolean => endsOn < today;

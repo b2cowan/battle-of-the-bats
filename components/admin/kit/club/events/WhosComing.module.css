@@ -13,6 +13,9 @@
   .ruled { border-block: 1px solid var(--home-line); }
 }
 
+/* A block of rows or a table that a window follows with its own sentences (the cancel window's table): room before the first one. */
+.beforeText { margin-bottom: 0.85rem; }
+
 .empty { margin: 0; color: var(--text-secondary); }
 
 /* The names under a sign-up's contact (drawing tab 7): one quiet line. */

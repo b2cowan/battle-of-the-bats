@@ -7,6 +7,7 @@
  * /marketing still passes. No imports beyond the price module, so every surface reads one copy.
  */
 import { money } from './club-event-price';
+import { possessive } from './utils';
 
 const count = (n: number) => n.toLocaleString('en-CA');
 const people = (n: number) => `${count(n)} ${n === 1 ? 'person' : 'people'}`;
@@ -228,8 +229,16 @@ export const PAID_WORDS = {
       /** The same lines without "We sent your copy", for when it didn't go (/legal after-build MUST 2: replace, never append). */
       paidNoCopy: (charge: number) => `Your payment of ${money(charge)} went through.`,
       bankNoCopy: 'Your bank debit has started. Your spots are held while it clears, up to 5 business days.',
-      /** A late payment whose refund Stripe hasn't accepted (or refused): never "refunded" (/legal MUST 5). (not drawn) */
-      lateNotYet: (event: string, club: string) => `We could not hold your spots for ${event}, so no sign-up was made. ${club} will refund your payment in full. Questions? Contact ${club}.`,
+      /** A late payment whose refund Stripe hasn't accepted yet: ours, still being made, so "We are refunding", never "refunded"
+       *  and never the club's (/legal Session 3 MUST-FIX 1; Session 4A review i). `club` is set when the event was cancelled. */
+      lateNotYet: (event: string, charge: number, cancelledBy: string | null) =>
+        `${cancelledBy ? `${cancelledBy} has cancelled ${event}, so no sign-up was made.` : `We could not hold your spots for ${event}, so no sign-up was made.`} We are refunding your payment of ${money(charge)} in full.`,
+      /** Its refund failed (Stripe refused it, or it failed later): only now is it the club's to return (/legal MUST 5). */
+      lateFailed: (event: string, club: string, cancelled: boolean) =>
+        `${cancelled ? `${club} has cancelled ${event}, so no sign-up was made.` : `We could not hold your spots for ${event}, so no sign-up was made.`} ${club} will refund your payment in full. Questions? Contact ${club}.`,
+      /** The refund was accepted, and the event had been cancelled (Session 4A review i). */
+      lateCancelled: (club: string, event: string, charge: number, rail: 'card' | 'bank_debit') =>
+        `${club} has cancelled ${event}, so no sign-up was made. We have refunded your payment of ${money(charge)} in full. ${rail === 'card' ? 'Your card company decides when it shows.' : 'It takes about 3 business days, and your bank decides when it shows.'}`,
       bankTitle: 'You’re signed up. Your payment is clearing.', // (not drawn) the bank copy's heading
       bank: (email: string) => `Your bank debit has started. Your spots are held while it clears, up to 5 business days. We sent your copy to ${email} and will email you when it clears.`,
       leftTitle: 'Nothing was charged', // (not drawn)
@@ -281,18 +290,28 @@ export const PAID_WORDS = {
       subject: (event: string) => `Your payment for ${event} was refunded`,
       body: (event: string, charge: number, rail: 'card' | 'bank_debit') => (rail === 'card'
         ? `We could not hold your spots for ${event}, so we have refunded your payment of ${money(charge)} in full, back to the card you paid with. Your card company decides when it shows. No sign-up was made.`
-        : `We could not hold your spots for ${event}, so we have refunded your payment of ${money(charge)} in full, back to the bank account you paid from. It takes about 3 business days to appear. No sign-up was made.`),
+        : `We could not hold your spots for ${event}, so we have refunded your payment of ${money(charge)} in full, back to the bank account you paid from. It takes about 3 business days, and your bank decides when it shows. No sign-up was made.`),
       because: 'you paid for spots at this event',
       /** Stripe refused the refund (or it failed later): the payer is told to write to the club (/legal MUST 5). (not drawn) */
       failedSubject: (event: string) => `About your payment for ${event}`,
       failedBody: (event: string, charge: number, club: string) =>
         `We could not hold your spots for ${event}, so no sign-up was made, and we couldn’t refund your payment of ${money(charge)} automatically. ${club} will refund it to you.`,
+      /** The event was cancelled while the family was paying (Session 4A review i: the late email's cancelled variant). */
+      cancelledBody: (club: string, event: string, charge: number, rail: 'card' | 'bank_debit') => (rail === 'card'
+        ? `${club} has cancelled ${event}, so we could not hold your spots. We have refunded your payment of ${money(charge)} in full, back to the card you paid with. Your card company decides when it shows. No sign-up was made.`
+        : `${club} has cancelled ${event}, so we could not hold your spots. We have refunded your payment of ${money(charge)} in full, back to the bank account you paid from. It takes about 3 business days, and your bank decides when it shows. No sign-up was made.`),
+      cancelledFailedBody: (event: string, charge: number, club: string) =>
+        `${club} has cancelled ${event}, so no sign-up was made, and we couldn’t refund your payment of ${money(charge)} automatically. ${club} will refund it to you.`,
     },
     /** The owners' notice (/legal 4): no payer's name or email. The fee sentence only when our fee was returned. */
     lateNotice: {
       title: (event: string) => `A late payment for ${event} was refunded`,
       body: (charge: number, n: number, club: string, rail: 'card' | 'bank_debit', feeBack: boolean) =>
-        `A payment of ${money(charge)} for ${spots(n)} arrived after the spots were released, so we refunded it in full to the ${rail === 'card' ? 'card' : 'bank account'} it came from. No sign-up was made. Stripe’s own fee on the payment is not returned and comes out of ${club}’s balance.${feeBack ? ' FieldLogicHQ’s fee was returned.' : ''} Nothing for you to do.`,
+        `A payment of ${money(charge)} for ${spots(n)} arrived after the spots were released, so we refunded it in full to the ${rail === 'card' ? 'card' : 'bank account'} it came from. No sign-up was made. Stripe’s own fee on the payment is not returned and comes out of ${possessive(club)} balance.${feeBack ? ' FieldLogicHQ’s fee was returned.' : ''} Nothing for you to do.`,
+      /** The event was cancelled while the family was paying (Session 4A review i). */
+      cancelledTitle: (event: string) => `A payment for cancelled ${event} was refunded`,
+      cancelledBody: (charge: number, n: number, club: string, event: string, rail: 'card' | 'bank_debit', feeBack: boolean) =>
+        `A payment of ${money(charge)} for ${spots(n)} arrived after you cancelled ${event}, so we refunded it in full to the ${rail === 'card' ? 'card' : 'bank account'} it came from. No sign-up was made. Stripe’s own fee on the payment is not returned and comes out of ${possessive(club)} balance.${feeBack ? ' FieldLogicHQ’s fee was returned.' : ''} Nothing for you to do.`,
       failedTitle: (event: string) => `Refund a late payment for ${event}`, // (not drawn) /legal MUST 5
       failedBody: (charge: number, n: number, reason: string) =>
         `A payment of ${money(charge)} for ${spots(n)} arrived after the spots were released. We couldn’t refund it (${reason}). Refund it in full from your Stripe dashboard. No sign-up was made.`, // (not drawn)

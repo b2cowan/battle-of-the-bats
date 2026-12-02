@@ -567,7 +567,8 @@ describe('Part 3b after the walk — migration 533, a payment that holds no mone
   it('a lost dispute’s notice settles only when the loss was booked; a part dispute’s waits for Done; the reminder email is not sent for a sponsor', () => {
     const na = readCode('lib/needs-attention.ts');
     assert.match(na, /byId\.get\(meta\(r, 'onlineDisputeId'\) \?\? ''\)\?\.lost_booked_at && !out\.has\(r\.id\)/);
-    assert.match(readCode(LANDING), /if \(op\.flow === 'sponsorship'\) continue;\s+const who = await disputeWho\(op\);/);
+    // Board Ready Part 4 Session 3 added a club event's payment to the same skip (its reminder words are a team's or a child's).
+    assert.match(readCode(LANDING), /if \(op\.flow === 'sponsorship' \|\| op\.flow === 'event'\) continue;\s+const who = await disputeWho\(op\);/);
   });
 });
 

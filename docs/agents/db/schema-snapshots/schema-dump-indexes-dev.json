@@ -580,6 +580,31 @@
     "indexdef": "CREATE UNIQUE INDEX club_event_addresses_pkey ON public.club_event_addresses USING btree (org_id, slug)"
   },
   {
+    "tablename": "club_event_credit_notes",
+    "indexname": "club_event_credit_notes_live_uniq",
+    "indexdef": "CREATE UNIQUE INDEX club_event_credit_notes_live_uniq ON public.club_event_credit_notes USING btree (refund_id) WHERE (cancelled_at IS NULL)"
+  },
+  {
+    "tablename": "club_event_credit_notes",
+    "indexname": "club_event_credit_notes_org_id_number_key",
+    "indexdef": "CREATE UNIQUE INDEX club_event_credit_notes_org_id_number_key ON public.club_event_credit_notes USING btree (org_id, number)"
+  },
+  {
+    "tablename": "club_event_credit_notes",
+    "indexname": "club_event_credit_notes_org_idx",
+    "indexdef": "CREATE INDEX club_event_credit_notes_org_idx ON public.club_event_credit_notes USING btree (org_id, issued_on)"
+  },
+  {
+    "tablename": "club_event_credit_notes",
+    "indexname": "club_event_credit_notes_payment_id_seq_key",
+    "indexdef": "CREATE UNIQUE INDEX club_event_credit_notes_payment_id_seq_key ON public.club_event_credit_notes USING btree (payment_id, seq)"
+  },
+  {
+    "tablename": "club_event_credit_notes",
+    "indexname": "club_event_credit_notes_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_credit_notes_pkey ON public.club_event_credit_notes USING btree (id)"
+  },
+  {
     "tablename": "club_event_listings",
     "indexname": "club_event_listings_division_idx",
     "indexdef": "CREATE INDEX club_event_listings_division_idx ON public.club_event_listings USING btree (division_id) WHERE (division_id IS NOT NULL)"
@@ -651,6 +676,11 @@
   },
   {
     "tablename": "club_event_payments",
+    "indexname": "club_event_payments_org_ref_uniq",
+    "indexdef": "CREATE UNIQUE INDEX club_event_payments_org_ref_uniq ON public.club_event_payments USING btree (org_id, ref)"
+  },
+  {
+    "tablename": "club_event_payments",
     "indexname": "club_event_payments_pkey",
     "indexdef": "CREATE UNIQUE INDEX club_event_payments_pkey ON public.club_event_payments USING btree (id)"
   },
@@ -661,8 +691,18 @@
   },
   {
     "tablename": "club_event_refunds",
+    "indexname": "club_event_refunds_club_uniq",
+    "indexdef": "CREATE UNIQUE INDEX club_event_refunds_club_uniq ON public.club_event_refunds USING btree (payment_id) WHERE ((reason = ANY (ARRAY['cancel'::text, 'take_off'::text])) AND (status <> 'void'::text))"
+  },
+  {
+    "tablename": "club_event_refunds",
     "indexname": "club_event_refunds_late_uniq",
     "indexdef": "CREATE UNIQUE INDEX club_event_refunds_late_uniq ON public.club_event_refunds USING btree (online_payment_id) WHERE (reason = 'late_payment'::text)"
+  },
+  {
+    "tablename": "club_event_refunds",
+    "indexname": "club_event_refunds_open_idx",
+    "indexdef": "CREATE INDEX club_event_refunds_open_idx ON public.club_event_refunds USING btree (status, created_at) WHERE (status = ANY (ARRAY['waiting'::text, 'pending'::text, 'by_hand'::text]))"
   },
   {
     "tablename": "club_event_refunds",
@@ -2990,6 +3030,61 @@
     "indexdef": "CREATE INDEX legal_acceptances_user_idx ON public.legal_acceptances USING btree (user_id, accepted_at DESC)"
   },
   {
+    "tablename": "news_posts",
+    "indexname": "news_posts_created_by_idx",
+    "indexdef": "CREATE INDEX news_posts_created_by_idx ON public.news_posts USING btree (created_by) WHERE (created_by IS NOT NULL)"
+  },
+  {
+    "tablename": "news_posts",
+    "indexname": "news_posts_edited_by_idx",
+    "indexdef": "CREATE INDEX news_posts_edited_by_idx ON public.news_posts USING btree (edited_by) WHERE (edited_by IS NOT NULL)"
+  },
+  {
+    "tablename": "news_posts",
+    "indexname": "news_posts_one_per_division",
+    "indexdef": "CREATE UNIQUE INDEX news_posts_one_per_division ON public.news_posts USING btree (source_division_id)"
+  },
+  {
+    "tablename": "news_posts",
+    "indexname": "news_posts_one_per_game",
+    "indexdef": "CREATE UNIQUE INDEX news_posts_one_per_game ON public.news_posts USING btree (source_event_id)"
+  },
+  {
+    "tablename": "news_posts",
+    "indexname": "news_posts_one_per_tryout",
+    "indexdef": "CREATE UNIQUE INDEX news_posts_one_per_tryout ON public.news_posts USING btree (source_program_year_id)"
+  },
+  {
+    "tablename": "news_posts",
+    "indexname": "news_posts_org_idx",
+    "indexdef": "CREATE INDEX news_posts_org_idx ON public.news_posts USING btree (org_id, state, posted_at DESC)"
+  },
+  {
+    "tablename": "news_posts",
+    "indexname": "news_posts_pkey",
+    "indexdef": "CREATE UNIQUE INDEX news_posts_pkey ON public.news_posts USING btree (id)"
+  },
+  {
+    "tablename": "news_posts",
+    "indexname": "news_posts_posted_by_idx",
+    "indexdef": "CREATE INDEX news_posts_posted_by_idx ON public.news_posts USING btree (posted_by) WHERE (posted_by IS NOT NULL)"
+  },
+  {
+    "tablename": "news_posts",
+    "indexname": "news_posts_taken_down_by_idx",
+    "indexdef": "CREATE INDEX news_posts_taken_down_by_idx ON public.news_posts USING btree (taken_down_by) WHERE (taken_down_by IS NOT NULL)"
+  },
+  {
+    "tablename": "news_settings",
+    "indexname": "news_settings_pkey",
+    "indexdef": "CREATE UNIQUE INDEX news_settings_pkey ON public.news_settings USING btree (org_id)"
+  },
+  {
+    "tablename": "news_settings",
+    "indexname": "news_settings_updated_by_idx",
+    "indexdef": "CREATE INDEX news_settings_updated_by_idx ON public.news_settings USING btree (updated_by) WHERE (updated_by IS NOT NULL)"
+  },
+  {
     "tablename": "no_login_rate_limits",
     "indexname": "no_login_rate_limits_pkey",
     "indexdef": "CREATE UNIQUE INDEX no_login_rate_limits_pkey ON public.no_login_rate_limits USING btree (rail, subject)"
@@ -3976,6 +4071,11 @@
   },
   {
     "tablename": "photo_placements",
+    "indexname": "photo_placements_one_per_post",
+    "indexdef": "CREATE UNIQUE INDEX photo_placements_one_per_post ON public.photo_placements USING btree (post_id, photo_id) WHERE ((place = 'news'::text) AND (taken_down_at IS NULL) AND (taken_off_at IS NULL))"
+  },
+  {
+    "tablename": "photo_placements",
     "indexname": "photo_placements_one_team_photo",
     "indexdef": "CREATE UNIQUE INDEX photo_placements_one_team_photo ON public.photo_placements USING btree (team_id, program_year_id) WHERE ((place = 'team_page'::text) AND (taken_down_at IS NULL) AND (taken_off_at IS NULL))"
   },
@@ -3993,6 +4093,11 @@
     "tablename": "photo_placements",
     "indexname": "photo_placements_pkey",
     "indexdef": "CREATE UNIQUE INDEX photo_placements_pkey ON public.photo_placements USING btree (id)"
+  },
+  {
+    "tablename": "photo_placements",
+    "indexname": "photo_placements_post_idx",
+    "indexdef": "CREATE INDEX photo_placements_post_idx ON public.photo_placements USING btree (post_id, \"position\") WHERE (post_id IS NOT NULL)"
   },
   {
     "tablename": "photo_placements",

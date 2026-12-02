@@ -141,6 +141,9 @@ export const BUDGET_ITEM_REFERENCES: readonly BudgetItemReference[] = [
   /* Board Ready Stage 5 Part 4 (mig 578): the club's "Club events" heading and its Event tickets word, the same durable setting
      with the same NO ACTION key: the club's event money files under it, so the word can't go while it does. */
   { table: 'club_event_money_words', column: 'tickets_item_id', categoryColumn: 'category_id', label: 'club event settings' },
+  /* Part 4 Session 3 (mig 581): the same heading's Payment processing word, which the card fee, Stripe's extras and a refund's
+     cost file under — counted, kept and re-pointed on a merge the same way. */
+  { table: 'club_event_money_words', column: 'processing_item_id', categoryColumn: 'category_id', label: 'club event payment processing settings' },
 ] as const;
 
 /** How many records of each kind point at these words — the count every guard and the fold need. */

@@ -172,6 +172,8 @@ const STAYS: Record<string, string> = {
   club_event_payments: 'a paid club event sign-up\'s money record (Board Ready Stage 5 Part 4, mig 578); a Coaches Portal has no club events',
   club_event_payment_marks: 'each Mark received on a paid club event sign-up and its undo (Board Ready Stage 5 Part 4, mig 578); a Coaches Portal has no club events',
   club_event_money_words: 'the club\'s Club events books heading (Board Ready Stage 5 Part 4, mig 578); a Coaches Portal has no club events',
+  club_event_refunds: 'a refund of a paid club event payment, ours or the club\'s (Board Ready Stage 5 Part 4, migs 581 and 584); the club\'s books, never a team\'s',
+  club_event_credit_notes: 'a credit note for a refund of a taxable club event sign-up (Board Ready Stage 5 Part 4 Session 4A, mig 584); the club\'s books, never a team\'s',
   club_refund_policies: 'the club\'s one refund policy (Board Ready Stage 5 Part 4, mig 578); a coach keeps its own on its payouts row',
   club_refund_source_words: 'the club\'s own refund words per source (mig 580): tournaments, house league, sponsorships, club events; a Coaches Portal takes none of them',
   club_sponsor_deals: 'a deal the club offered a business, its invoice and its link (Board Ready Stage 6 mig 526)',

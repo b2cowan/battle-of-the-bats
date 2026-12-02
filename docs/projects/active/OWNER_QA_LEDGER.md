@@ -29582,6 +29582,8 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Checked before writing:** the database's own test (15 cases), 861 unit tests, the type check, and a probe on the running server (the check step's figures, the card press opening Stripe's page with only the event and counts, and leaving it). Nothing was walked in a browser.
 
 **Left out:** a payment that arrives after its spots were gone (the database test); a refund the club makes in its own Stripe dashboard on an event payment, a reversed bank debit's notices, a card dispute (Session 4); the layout check (not run).
+
+**Calls RULED 2026-12-01 as recommended** (owner, opening Session 4): call 1 A (a failed bank debit's names and answers stay until the event's 90-day clean-up, as built); call 2 A (no club phone on the family's copy for now). The walk itself is not yet walked; Session 4 builds ahead of it at the owner's word.
 <!-- /§608 -->
 
 ## §609 · Club website · Stage 3 · An iPhone photo goes through on staging — **a coach sends a real iPhone (.heic) photo to the club from the team's Photos page on staging and it arrives, upright, in the club's To look at list; a file that only claims to be a photo is refused with words, never a crash**
@@ -29605,3 +29607,16 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** the club's own upload on the Photos tab and our staff's take-off use the same reader; one send is enough to prove the package loads in the deployed build.
 <!-- /§609 -->
+
+## §610 · Board Ready · Paid events, money going back (Part 4 Session 4A) — **the club refunds and takes a paid sign-up off the list, or cancels a paid event in one red window that refunds card and bank payments the way they came, lists payments made to the club on Refund by hand, ends held spots and tells every family by what its money did; Mark refunded books it with its credit note; Put it back leaves refunded families ended; the books show visible refund lines naming no one**
+<!-- §610 -->
+**Walk published 2026-12-01.** [Interactive walk](https://claude.ai/artifact/NthnaYmpTHP1PqBWX64Unf) (40 boxes, walks A–H, three owner calls) · [repository HTML](BOARD_READY_STAGE5_P4_S4A_WALK.html). Database change 584 is on dev (production before the release that carries the code, after 581). Drawing: https://claude.ai/artifact/WaP46iNY1CMRSPVQMW1S81 (13 asks ruled as recommended 2026-12-01). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Part 4 Session 4A BUILT".
+
+**Where:** this computer, `http://localhost:3000` (dev data, Stripe test mode). **Sign in:** `owner@dev.local` and `p3-treasurer@dev.local` (`devpass123`, Dev Club Org); `uat-club-owner@uat-rep-club.local` (`UATPassword2026!`, walk H); a signed-out family in a private window.
+
+**Data:** `node scripts/seed-event-refund-walk.mjs` (dev only, Dev Club Org: one new "Refund walk banquet" each run with five sign-ups — card paid twice, e-transfer, held, bank debit clearing; real Stripe test payments; it prints the admin address and the five family links).
+
+**Checked before writing:** the database's own test (10 cases, with Session 3's 15, 18 and 9), the unit suites, the type check, and a probe on the running server (Refund and take off: $110.62 + $5.20 + $15.06 refunded, credit note C1, the book nets −$5.88; Cancel: one card refunded, one on Refund by hand, one held ended, one debit waiting, four families emailed; Mark refunded nets $0.00 with its note; Put it back voids the waiting debit's refund). Nothing was walked in a browser.
+
+**Left out:** the email bodies (no inbox on dev; the probe saw them sent with their credit notes); a refund Stripe refuses or that fails later; a refund made in the club's own Stripe dashboard and a bank debit taken back after it cleared (both need dev pushed to staging so Stripe's events arrive); the slow-clearing words (not built); the layout check beyond the changed screens.
+<!-- /§610 -->

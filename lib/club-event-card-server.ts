@@ -19,18 +19,19 @@ import { cache } from 'react';
 import type Stripe from 'stripe';
 import { supabaseAdmin } from './supabase-admin';
 import { hasPlanFeature } from './plan-features';
+import { effectiveOrgFactsForId } from './entitlement-grants';
 import type { OrgPlan } from './types';
 import { onlinePaymentsOn } from './online-payments-switch';
 import { factsFromRow, takesBankDebit, takesPayments, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountRow } from './online-payment-account';
 import { canOpen, toDollars, type OnlineFeePayer } from './online-payment-fee';
 import { createCheckout, expireCheckout, listRefunds, refundToCard, retrieveChargeWithFee } from './stripe-connect';
 import { stripeFeeCents } from './online-payment-stripe-fees';
-import { eventCharge, eventTermsAgreed, stripeLine, type PayRail } from './club-event-card';
+import { eventCharge, eventTermsAgreed, lateBecauseCancelled, stripeLine, type PayRail } from './club-event-card';
 import { eventSignupPath, eventSignupToken } from './club-event-signup-link';
 import { PAID_WORDS as PW, fixedRefundLine } from './club-event-paid-words';
 import { readClubMailingAddress } from './club-event-money-server';
 import { readClubEvent } from './club-events-server';
-import { eventDayLine, type ClubEvent } from './club-events';
+import { emailWhen } from './club-events';
 import { escapeHtml } from './email';
 import { sendTransactionalEmail } from './platform-email-templates';
 import { readClubEmailOrg, systemMailFace } from './club-email-context';
@@ -39,7 +40,7 @@ import { accountNoticeFootnoteHtml } from './family-mail-footer';
 import { formatGstNumber } from './club-sponsorships';
 import { canonicalAppOrigin } from './app-origin';
 import { formatShortWeekdayDate, orgDayKey, tournamentToday } from './timezone';
-import { endSentence, formatTime } from './utils';
+import { endSentence } from './utils';
 import { notify } from './notify';
 import { cardLabel } from './online-payment-words';
 import { getClubSiteContent } from './club-page-meta';
@@ -58,13 +59,13 @@ export type EventCardClub =
 /** Read once per request (the club home asks every priced event's box). The plan is read here, so every caller passes the id. */
 export const readEventCardClub = cache(async (orgId: string): Promise<EventCardClub> => {
   if (!onlinePaymentsOn()) return { kind: 'records' };
-  const [{ data: org, error: orgError }, { data, error }] = await Promise.all([
-    supabaseAdmin.from('organizations').select('plan_id').eq('id', orgId).maybeSingle(),
+  // The plan through the one door (lib/entitlement-grants.ts), so free time and its grants read as every other gate reads them.
+  const [door, { data, error }] = await Promise.all([
+    effectiveOrgFactsForId(orgId),
     supabaseAdmin.from('org_payment_accounts').select(`${PAYOUTS_ACCOUNT_COLUMNS}, terms_version`).eq('org_id', orgId).maybeSingle(),
   ]);
-  if (orgError) throw orgError;
   if (error) throw error;
-  if (!org?.plan_id || !hasPlanFeature(org.plan_id as OrgPlan, 'online_payments')) return { kind: 'records' };
+  if (!door?.planId || !hasPlanFeature(door.planId as OrgPlan, 'online_payments')) return { kind: 'records' };
   const row = data as (PayoutsAccountRow & { terms_version: string | null }) | null;
   if (!row || row.disconnected_at) return { kind: 'records' };
   const facts = factsFromRow(row)!;
@@ -92,7 +93,8 @@ async function readRecord(id: string): Promise<OnlineRecord | null> {
   return data as OnlineRecord | null;
 }
 
-const chargeOf = (m: Pick<OnlineRecord, 'total_cents' | 'fee_cents' | 'fee_payer'>) => m.total_cents + (m.fee_payer === 'family' ? m.fee_cents : 0);
+/** What the family was charged: the total, plus the processing fee when the family paid it. */
+export const chargeOf = (m: { total_cents: number; fee_cents: number; fee_payer: string | null }) => m.total_cents + (m.fee_payer === 'family' ? m.fee_cents : 0);
 
 // ─── Opening the page ───────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -189,16 +191,22 @@ export async function eventPageExpired(onlinePaymentId: string): Promise<void> {
 
 // ─── What the family is told ────────────────────────────────────────────────────────────────────────────────────────
 
-type MailOrg = { id: string; name: string; slug: string };
+export type MailOrg = { id: string; name: string; slug: string };
 
-async function orgOf(orgId: string): Promise<MailOrg | null> {
+/** The club as these emails and notices name it. Shared with lib/club-event-refund-server.ts. */
+export async function orgOf(orgId: string): Promise<MailOrg | null> {
   const { data } = await supabaseAdmin.from('organizations').select('id, name, slug').eq('id', orgId).maybeSingle();
   return (data as MailOrg | null) ?? null;
 }
 
-function emailWhen(e: ClubEvent): string {
-  const day = eventDayLine(e);
-  return e.allDay || !e.startTime ? day : `${day} at ${formatTime(e.startTime)}`;
+/** The club's contact email for "Questions?" lines, or null (never throws). */
+export const contactOf = async (orgId: string): Promise<string | null> => (await getClubSiteContent(orgId).catch(() => null))?.contactEmail ?? null;
+
+/** The people a club event's money notices go to: the active owners ("event money follows Events", ruling 2). */
+export async function eventOwnerIds(orgId: string): Promise<string[]> {
+  const { data: owners } = await supabaseAdmin.from('organization_members').select('user_id')
+    .eq('organization_id', orgId).eq('status', 'active').eq('role', 'owner'); // ⚠ organization_id: this table predates org_id
+  return [...new Set(((owners ?? []) as { user_id: string | null }[]).map(o => o.user_id).filter((u): u is string => !!u))];
 }
 
 /** The lines as counts (never names), the held email's own words. */
@@ -221,7 +229,12 @@ async function signupHref(org: MailOrg, m: OnlineRecord): Promise<string | null>
   return token ? `${canonicalAppOrigin().replace(/\/$/, '')}${eventSignupPath(org.slug, address.slug as string, token)}` : null;
 }
 
-async function send(key: 'club_event_signed_up_paid' | 'club_event_signed_up_clearing' | 'club_event_payment_cleared' | 'club_event_bank_payment_failed' | 'club_event_late_payment_refunded',
+export type EventMailKey = 'club_event_signed_up_paid' | 'club_event_signed_up_clearing' | 'club_event_payment_cleared' | 'club_event_bank_payment_failed'
+  | 'club_event_late_payment_refunded' | 'club_event_taken_off' | 'club_event_refund_didnt_reach' | 'club_event_refunded_in_stripe'
+  | 'club_event_payment_taken_back' | 'club_event_credit_note';
+
+/** One built email to a family: the club's face, its footnote, the shipped door. Also lib/club-event-refund-server.ts's. */
+export async function sendEventMail(key: EventMailKey,
   org: MailOrg, to: string, subject: string, body: string[], because: string, eventName: string): Promise<boolean> {
   const face = await readClubEmailOrg(org.id).then(systemMailFace);
   const html = warmEmailDocument([
@@ -266,7 +279,7 @@ export async function sendEventCopyOnce(paymentId: string, card?: { brand: strin
         // A debit that settled before its "completed" arrived is paid by bank debit, never "by card" (/legal after-build MUST 3).
         : m.rail === 'bank_debit' ? E.paidByBank(paidDay, bankLast4 ?? null)
           : E.paidBy(paidDay, card?.brand || card?.last4 ? cardLabel(card.brand, card.last4) : 'card');
-      sent = await send(clearing ? 'club_event_signed_up_clearing' : 'club_event_signed_up_paid', org, m.contact_email,
+      sent = await sendEventMail(clearing ? 'club_event_signed_up_clearing' : 'club_event_signed_up_paid', org, m.contact_email,
         clearing ? OW.bankEmail.subject(event.name) : E.subject(event.name), [
           warmEmailHeading(escapeHtml(clearing ? OW.bankEmail.heading : E.heading)),
           warmEmailParagraph(`<strong>${escapeHtml(PW.heldEmail.keep)}</strong>`),
@@ -303,7 +316,7 @@ export async function sendEventClearedOnce(paymentId: string): Promise<void> {
   try {
     const org = await orgOf(m.org_id);
     if (org) {
-      sent = await send('club_event_payment_cleared', org, m.contact_email, OW.bankEmail.clearedSubject(m.event_name), [
+      sent = await sendEventMail('club_event_payment_cleared', org, m.contact_email, OW.bankEmail.clearedSubject(m.event_name), [
         warmEmailParagraph(escapeHtml(OW.bankEmail.cleared(chargeOf(m), org.name, m.event_name, formatShortWeekdayDate(m.paid_on ?? tournamentToday())))),
       ], OW.paidEmail.because, m.event_name);
     }
@@ -311,6 +324,59 @@ export async function sendEventClearedOnce(paymentId: string): Promise<void> {
     console.error('[club-event-card] the cleared email did not send:', e instanceof Error ? e.message : String(e));
   }
   if (!sent) await supabaseAdmin.from('club_event_payments').update({ cleared_emailed_at: null }).eq('id', m.id);
+}
+
+/** How long the daily job keeps offering a family's copy that didn't send (/legal Session 3 SHOULD 3), and how long it waits
+ *  first so it never races the landing's own send. */
+export const COPY_RETRY_DAYS = 15;
+const COPY_RETRY_WAIT_MS = 60 * 60 * 1000;
+
+/**
+ * THE FAMILY'S COPY THAT DIDN'T SEND, offered again (Session 4A; Session 3's "Left, said out loud"). The webhook answers Stripe
+ * 200 even when the send failed (its claim is released), so nothing else would try again. Daily: a card or bank payment that
+ * landed or started clearing between an hour and 15 days ago whose copy (or, for a debit that cleared, its "Payment cleared"
+ * line) is still owed. Each send is the shipped once-only door, so a double run sends nothing twice. Counts only.
+ */
+export async function retryEventCopies(now = new Date()): Promise<{ looked: number; sent: number }> {
+  const since = new Date(now.getTime() - COPY_RETRY_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const before = now.getTime() - COPY_RETRY_WAIT_MS;
+  const { data, error } = await supabaseAdmin.from('online_payments')
+    .select('club_event_payment_id, rail, card_brand, card_last4, bank_last4, landed_at, clearing_at')
+    .eq('flow', 'event').in('status', ['paid', 'clearing']).or(`landed_at.gte.${since},clearing_at.gte.${since}`).limit(200);
+  if (error) throw error;
+  type Row = { club_event_payment_id: string | null; rail: PayRail; card_brand: string | null; card_last4: string | null; bank_last4: string | null; landed_at: string | null; clearing_at: string | null };
+  const due = ((data ?? []) as Row[]).filter(r => {
+    const at = r.landed_at ?? r.clearing_at;
+    return !!r.club_event_payment_id && !!at && Date.parse(at) <= before;
+  });
+  if (!due.length) return { looked: 0, sent: 0 };
+  const { data: owed, error: owedError } = await supabaseAdmin.from('club_event_payments').select('id, state, rail, copy_emailed_at, cleared_emailed_at')
+    .in('id', due.map(r => r.club_event_payment_id as string)).not('contact_email', 'is', null)
+    .or('copy_emailed_at.is.null,and(rail.eq.bank_debit,state.eq.paid,cleared_emailed_at.is.null)');
+  if (owedError) throw owedError;
+  const byId = new Map(due.map(r => [r.club_event_payment_id as string, r]));
+  // Never "Signed up and paid" to a family whose money has gone back or is going back (Session 4A /review): skip any record a
+  // refund has begun on, or whose payment was taken back.
+  const ids = ((owed ?? []) as { id: string }[]).map(m => m.id);
+  const { data: refunding } = ids.length
+    ? await supabaseAdmin.from('club_event_refunds').select('payment_id').in('payment_id', ids).neq('status', 'void')
+    : { data: [] };
+  const { data: takenBack } = ids.length
+    ? await supabaseAdmin.from('club_event_payments').select('id').in('id', ids).not('reversed_at', 'is', null)
+    : { data: [] };
+  const leave = new Set([...(refunding ?? []).map(r => r.payment_id as string), ...(takenBack ?? []).map(r => r.id as string)]);
+  let sent = 0;
+  for (const m of (owed ?? []) as Array<{ id: string; state: string; rail: PayRail | null; copy_emailed_at: string | null; cleared_emailed_at: string | null }>) {
+    if (leave.has(m.id)) continue;
+    const op = byId.get(m.id)!;
+    try {
+      if (!m.copy_emailed_at && await sendEventCopyOnce(m.id, op.rail === 'card' ? { brand: op.card_brand, last4: op.card_last4 } : undefined, op.bank_last4)) sent++;
+      if (m.rail === 'bank_debit' && m.state === 'paid' && !m.cleared_emailed_at) await sendEventClearedOnce(m.id);
+    } catch (e) {
+      console.error('[club-event-card] a copy retry failed:', e instanceof Error ? e.message : String(e));
+    }
+  }
+  return { looked: (owed ?? []).length, sent };
 }
 
 /** A bank debit that didn't go through (/legal 3, MUST 1): exactly one email, never "Pay now", "receipt" or "owes again". The
@@ -323,10 +389,10 @@ export async function sendEventDebitFailed(onlinePaymentId: string): Promise<voi
     if (!m?.contact_email) return;
     const org = await orgOf(m.org_id);
     if (!org) return;
-    const contact = (await getClubSiteContent(org.id).catch(() => null))?.contactEmail ?? null;
+    const contact = await contactOf(org.id);
     const reason = (op?.return_reason as string | null) ?? null;
     const F = OW.failedEmail;
-    await send('club_event_bank_payment_failed', org, m.contact_email, F.subject(m.event_name), [
+    await sendEventMail('club_event_bank_payment_failed', org, m.contact_email, F.subject(m.event_name), [
       warmEmailParagraph(escapeHtml(F.body(Math.round(Number(op?.total_amount ?? 0) * 100), m.event_name,
         formatShortWeekdayDate(orgDayKey((op?.returned_at as string | null) ?? new Date().toISOString())), reasonWords(reason), org.name))),
       warmEmailParagraph(escapeHtml(F.questions(contact))),
@@ -350,7 +416,7 @@ type RefundRow = {
 };
 
 /** An answer Stripe GAVE (a refusal), as opposed to a lost connection that may still have made the refund. */
-const stripeRefused = (e: unknown): boolean =>
+export const stripeRefused = (e: unknown): boolean =>
   ['StripeInvalidRequestError', 'StripeCardError', 'StripePermissionError'].includes((e as { type?: string } | null)?.type ?? '');
 
 /**
@@ -385,8 +451,9 @@ export async function refundLatePayment(refundId: string, payerEmail: string | n
       await tellRefundFailedOnce(r.id, to);
       return;
     }
-    const appCents = Math.round(Number(op.application_fee_amount ?? 0) * 100);
-    await supabaseAdmin.from('club_event_refunds').update({ stripe_refund_id: refund.id, fee_returned_cents: appCents }).eq('id', r.id);
+    // Our returned fee is written only once Stripe has made the refund (settleFromStripe), never at its create (/accounting Session 3
+    // SHOULD 1, carried into Session 4A §8): a refund that stays pending or fails returned nothing.
+    await supabaseAdmin.from('club_event_refunds').update({ stripe_refund_id: refund.id }).eq('id', r.id);
     await settleFromStripe(r.id, refund, op);
   }
   await tellPayerOnce(r.id, to);
@@ -405,6 +472,11 @@ async function settleFromStripe(refundId: string, refund: Stripe.Refund,
       ?? Math.round((Number(op.fee_amount ?? 0) - Number(op.application_fee_amount ?? 0)) * 100);
   }
   await settle(refundId, refund.id, status, status === 'failed' ? 'Stripe could not complete the refund' : null, kept);
+  // Only the late-payment refund returns our fee (ruling 13), and only a refund Stripe made returned it.
+  if (status === 'succeeded') {
+    await supabaseAdmin.from('club_event_refunds').update({ fee_returned_cents: Math.round(Number(op.application_fee_amount ?? 0) * 100) })
+      .eq('id', refundId).is('fee_returned_cents', null);
+  }
   if (status === 'failed') {
     const { data: op2 } = await supabaseAdmin.from('club_event_refunds').select('online_payment_id').eq('id', refundId).maybeSingle();
     const { data: pay } = op2 ? await supabaseAdmin.from('online_payments').select('payer_email').eq('id', op2.online_payment_id as string).maybeSingle() : { data: null };
@@ -425,10 +497,11 @@ async function tellRefundFailedOnce(refundId: string, to: string | null): Promis
   if (!f) return;
   await notifyOwners(f, false, false);
   if (to) {
-    const contact = (await getClubSiteContent(f.org.id).catch(() => null))?.contactEmail ?? null;
+    const contact = await contactOf(f.org.id);
     const L = OW.lateEmail;
-    await send('club_event_late_payment_refunded', f.org, to, L.failedSubject(f.m.event_name), [
-      warmEmailParagraph(escapeHtml(L.failedBody(f.m.event_name, f.r.amount_cents, f.org.name))),
+    await sendEventMail('club_event_late_payment_refunded', f.org, to, L.failedSubject(f.m.event_name), [
+      warmEmailParagraph(escapeHtml(f.cancelled ? L.cancelledFailedBody(f.m.event_name, f.r.amount_cents, f.org.name)
+        : L.failedBody(f.m.event_name, f.r.amount_cents, f.org.name))),
       warmEmailParagraph(escapeHtml(OW.failedEmail.questions(contact))),
     ], L.because, f.m.event_name).catch(() => false);
   }
@@ -444,11 +517,14 @@ async function settle(refundId: string, stripeRefundId: string | null, status: '
 /** A refund event on a flow = event payment (lib/online-payment-landing.ts `applyRefundEvent`): our own late refund settles;
  *  anything else is a club's refund made in Stripe, Session 4's to book — it never falls to the team or league writer. */
 export async function settleEventRefundEvent(refund: Stripe.Refund): Promise<boolean> {
-  let { data } = await supabaseAdmin.from('club_event_refunds').select('id, online_payment_id, status').eq('stripe_refund_id', refund.id).maybeSingle();
+  // Only the late-payment refund is this door's (Session 4A: the club's own refunds share the table and the metadata key, and
+  // answer through lib/club-event-refund-server.ts).
+  let { data } = await supabaseAdmin.from('club_event_refunds').select('id, online_payment_id, status').eq('stripe_refund_id', refund.id)
+    .eq('reason', 'late_payment').maybeSingle();
   // An event that beat the create's answer (/review 2026-12-01 finding 5): matched by our own id on the refund, then keeps Stripe's.
   const ours = refund.metadata?.club_event_refund_id;
   if (!data && typeof ours === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ours)) {
-    ({ data } = await supabaseAdmin.from('club_event_refunds').select('id, online_payment_id, status').eq('id', ours).maybeSingle());
+    ({ data } = await supabaseAdmin.from('club_event_refunds').select('id, online_payment_id, status').eq('id', ours).eq('reason', 'late_payment').maybeSingle());
     if (data) await supabaseAdmin.from('club_event_refunds').update({ stripe_refund_id: refund.id }).eq('id', data.id as string).is('stripe_refund_id', null);
   }
   if (!data) return false;
@@ -463,9 +539,13 @@ async function refundFacts(refundId: string) {
   const { data: r } = await supabaseAdmin.from('club_event_refunds').select('*').eq('id', refundId).maybeSingle();
   if (!r) return null;
   const m = await readRecord(r.payment_id as string);
-  const { data: op } = await supabaseAdmin.from('online_payments').select('rail').eq('id', r.online_payment_id as string).maybeSingle();
+  const { data: op } = await supabaseAdmin.from('online_payments').select('rail, land_error').eq('id', r.online_payment_id as string).maybeSingle();
   const org = m ? await orgOf(m.org_id) : null;
-  return m && org ? { r: r as RefundRow & { failure_reason: string | null }, m, org, rail: ((op?.rail as PayRail | null) ?? 'card') } : null;
+  return m && org ? {
+    r: r as RefundRow & { failure_reason: string | null }, m, org, rail: ((op?.rail as PayRail | null) ?? 'card'),
+    // The event was cancelled while the family paid: the same refund, its own words (Session 4A /legal review i).
+    cancelled: lateBecauseCancelled(op?.land_error as string | null),
+  } : null;
 }
 
 /** "Your payment for {event} was refunded" — once Stripe accepted the refund (pending or succeeded), never before. */
@@ -476,10 +556,11 @@ async function tellPayerOnce(refundId: string, to: string | null): Promise<void>
   const { data: claimed } = await supabaseAdmin.from('club_event_refunds').update({ payer_emailed_at: new Date().toISOString() })
     .eq('id', refundId).is('payer_emailed_at', null).select('id');
   if (!claimed?.length) return;
-  const contact = (await getClubSiteContent(f.org.id).catch(() => null))?.contactEmail ?? null;
+  const contact = await contactOf(f.org.id);
   const L = OW.lateEmail;
-  const sent = await send('club_event_late_payment_refunded', f.org, to, L.subject(f.m.event_name), [
-    warmEmailParagraph(escapeHtml(L.body(f.m.event_name, f.r.amount_cents, f.rail))),
+  const sent = await sendEventMail('club_event_late_payment_refunded', f.org, to, L.subject(f.m.event_name), [
+    warmEmailParagraph(escapeHtml(f.cancelled ? L.cancelledBody(f.org.name, f.m.event_name, f.r.amount_cents, f.rail)
+      : L.body(f.m.event_name, f.r.amount_cents, f.rail))),
     warmEmailParagraph(escapeHtml(OW.failedEmail.questions(contact))),
   ], L.because, f.m.event_name).catch(() => false);
   if (!sent) await supabaseAdmin.from('club_event_refunds').update({ payer_emailed_at: null }).eq('id', refundId);
@@ -497,16 +578,16 @@ async function tellOwnersOnce(refundId: string, feeBack: boolean): Promise<void>
 
 async function notifyOwners(f: NonNullable<Awaited<ReturnType<typeof refundFacts>>>, accepted: boolean, feeBack: boolean): Promise<void> {
   const refundId = f.r.id;
-  const { data: owners } = await supabaseAdmin.from('organization_members').select('user_id')
-    .eq('organization_id', f.org.id).eq('status', 'active').eq('role', 'owner'); // ⚠ organization_id: this table predates org_id
-  const userIds = [...new Set(((owners ?? []) as { user_id: string | null }[]).map(o => o.user_id).filter((u): u is string => !!u))];
+  const userIds = await eventOwnerIds(f.org.id);
   if (!userIds.length) return;
   const n = f.m.adult_count + f.m.child_count;
   const N = OW.lateNotice;
   await notify({
     orgId: f.org.id, userIds, eventType: 'event_late_refund',
-    title: accepted ? N.title(f.m.event_name) : N.failedTitle(f.m.event_name),
-    body: accepted ? N.body(f.r.amount_cents, n, f.org.name, f.rail, feeBack && (f.r.fee_returned_cents ?? 0) > 0)
+    title: accepted ? (f.cancelled ? N.cancelledTitle(f.m.event_name) : N.title(f.m.event_name)) : N.failedTitle(f.m.event_name),
+    body: accepted
+      ? (f.cancelled ? N.cancelledBody(f.r.amount_cents, n, f.org.name, f.m.event_name, f.rail, feeBack && (f.r.fee_returned_cents ?? 0) > 0)
+        : N.body(f.r.amount_cents, n, f.org.name, f.rail, feeBack && (f.r.fee_returned_cents ?? 0) > 0))
       : N.failedBody(f.r.amount_cents, n, 'Stripe refused it'),
     link: `/${f.org.slug}/admin/events`,
     metadata: { clubEventRefundId: refundId },

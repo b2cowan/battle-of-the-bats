@@ -92,14 +92,22 @@ export async function sendEvent(url: string, method: 'POST' | 'PATCH' | 'PUT' | 
   }
 }
 
+/** What a paid event's cancel did with its money (the route's CancelResult, less the event): the after-the-press window's rows. */
+export type CancelMoney = {
+  refunded: { n: number; cents: number }; couldnt: { n: number; cents: number }; onItsWay: number;
+  direct: { n: number; cents: number }; clearing: { n: number; cents: number }; held: number;
+};
+
 /** Cancel, or put it back (ruling 11): what was emailed (`notices`, null when nobody was to be told), or that the emails
  *  didn't go; or the refusal's words. */
 export async function sendCancel(slug: string, eventId: string, cancelled: boolean):
-  Promise<{ ok: true; notices: { sent: number; failed: number } | null; noticesFailed: boolean } | { ok: false; error: string }> {
+  Promise<{ ok: true; notices: { sent: number; failed: number } | null; noticesFailed: boolean; money: CancelMoney | null } | { ok: false; error: string }> {
   try {
-    const r = await moneyFetch<{ notices?: { sent: number; failed: number } | null; noticesFailed?: boolean }>(
+    const r = await moneyFetch<Partial<CancelMoney> & { notices?: { sent: number; failed: number } | null; noticesFailed?: boolean }>(
       eventsApi(slug, `/${eventId}/cancel`), jsonInit('POST', { cancelled }));
-    return r.ok ? { ok: true, notices: r.data.notices ?? null, noticesFailed: !!r.data.noticesFailed } : { ok: false, error: refusalText(r.data, W.say.failed) };
+    // Session 4A: a paid event's cancel answers with what its money did (present only when the money's own door answered).
+    const money = r.ok && r.data.refunded ? r.data as CancelMoney : null;
+    return r.ok ? { ok: true, notices: r.data.notices ?? null, noticesFailed: !!r.data.noticesFailed, money } : { ok: false, error: refusalText(r.data, W.say.failed) };
   } catch {
     return { ok: false, error: W.say.failed };
   }
