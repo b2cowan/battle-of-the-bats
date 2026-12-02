@@ -9,11 +9,6 @@ _Nothing yet._
 
 ## Queue
 
-- 2026-07-29 [Coach Sign-ups & Chat — Step 1 Mockups](https://claude.ai/artifact/SWDjD2AbD6q4RKH7HPHhNw)
-- 2026-07-29 [Coach Portal Batch 4 — Tournament Games Get Real Tools — Mockups](https://claude.ai/artifact/DgzJetQTi99kSP2kn87nff)
-- 2026-07-29 [Coach Portal Batch 3 — Season's End Mockups](https://claude.ai/artifact/UQk39RzYnQKLCyyPAoQpq8)
-- 2026-07-29 [Division Rooms — Owner Walkthrough](https://claude.ai/artifact/L3GjbYxNeBBWuTWCK89zo3)
-- 2026-07-29 [Staff Room — Build Brief & Mockups (Project 2A)](https://claude.ai/artifact/Axifo1bhFMKFxfmBXYuMY5)
 - 2026-07-29 [Follow & Share on mobile — layout options](https://claude.ai/artifact/5ijrjra5gBy4PD5zRhBS2N)
 - 2026-07-29 [Chat Follow-ups — Brief & Mockups](https://claude.ai/artifact/PcaL3eMbQjdqeLZwMeMdhJ)
 - 2026-07-30 [Chunk A — Money on a Phone · Visual Spec](https://claude.ai/artifact/UBy3y2U75zr1Lx8gUtppqS)

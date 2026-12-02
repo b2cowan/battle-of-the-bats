@@ -1,0 +1,524 @@
+<title>Re-scoring a Semifinal After the Final</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a document page (sticky decision tabs, a View row) holding fixed-width product specimens on their own ground. */
+:root {
+  /* document chrome */
+  --doc-bg: #EEF0E8;
+  --doc-fg: #1F2418;
+  --doc-soft: #4B5240;
+  --doc-line: rgba(40, 50, 20, 0.16);
+  --doc-card: #FAFBF6;
+  --doc-accent: #57651E;
+  --doc-mark: #B4561C;
+  --doc-mark-ink: #FFFFFF;
+  --font-doc: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+
+  /* the product (warm coaches/admin portal, light), its real token values */
+  --p-paper: #F8F4ED;
+  --p-card: #FFFFFF;
+  --p-ink: #241E15;
+  --p-ink-soft: #4A4235;
+  --p-dim: #615A54;
+  --p-line: rgba(70, 55, 30, 0.12);
+  --p-line-strong: rgba(70, 55, 30, 0.20);
+  --p-olive: #57651E;
+  --p-olive-rgb: 87, 101, 30;
+  --p-olive-soft: rgba(87, 101, 30, 0.10);
+  --p-lime: #D9F99D;
+  --p-lime-ink: #241E15;
+  --p-win: #34662A;
+  --p-live: #B03A22;
+  --p-amber-ink: #6B4105;
+  --p-amber-rgb: 131, 80, 6;
+  --font-p-head: 'Space Grotesk', system-ui, sans-serif;
+  --font-p-data: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --p-side: #2B2519;
+  --p-side-ink: rgba(255, 255, 255, 0.78);
+  --font-p: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --doc-bg: #15180F; --doc-fg: #E9ECDF; --doc-soft: #B3B9A4; --doc-line: rgba(220, 230, 200, 0.16);
+    --doc-card: #1D2116; --doc-accent: #B9CF6A; --doc-mark: #E08A4E; --doc-mark-ink: #15180F; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --doc-bg: #15180F; --doc-fg: #E9ECDF; --doc-soft: #B3B9A4; --doc-line: rgba(220, 230, 200, 0.16);
+  --doc-card: #1D2116; --doc-accent: #B9CF6A; --doc-mark: #E08A4E; --doc-mark-ink: #15180F; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--doc-bg); color: var(--doc-fg); font-family: var(--font-doc); font-size: 15px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--doc-bg); }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 4rem; max-width: 1360px; margin: 0 auto; }
+
+header.top { padding-block: 1.6rem 0.6rem; }
+header.top h1 { font-family: var(--font-head); font-size: 1.7rem; line-height: 1.15; margin: 0 0 0.35rem; text-wrap: balance; }
+header.top p { margin: 0; color: var(--doc-soft); max-width: 72ch; }
+
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--doc-bg); border-bottom: 1px solid var(--doc-line); display: flex; gap: 0.25rem; overflow-x: auto; padding-block: 0.6rem 0; }
+nav.tabs button { font: 600 0.9rem/1 var(--font-doc); color: var(--doc-soft); background: none; border: 0; border-bottom: 3px solid transparent; padding: 0.7rem 0.85rem 0.75rem; cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { color: var(--doc-fg); border-bottom-color: var(--doc-accent); }
+nav.tabs button:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: -2px; }
+.rec-tag { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--doc-accent); margin-left: 0.35rem; }
+
+.viewrow { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.9rem; flex-wrap: wrap; }
+.viewrow .lbl { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-soft); }
+.track { display: inline-flex; background: #FFFFFF; border: 1px solid var(--doc-line); border-radius: 999px; padding: 3px; }
+.track button { font: 600 0.85rem/1 var(--font-doc); border: 0; background: none; color: #4A4235; padding: 0.5rem 0.85rem; border-radius: 999px; cursor: pointer; }
+.track button[aria-pressed="true"] { background: var(--p-olive); color: #FFFFFF; }
+.track button:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: 2px; }
+
+section.panel { display: grid; gap: 1.1rem; }
+.intro { display: grid; gap: 0.6rem; max-width: 80ch; }
+.intro h2 { font-family: var(--font-head); font-size: 1.3rem; margin: 0; text-wrap: balance; }
+.intro p { margin: 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem; }
+.fact { background: var(--doc-card); border: 1px solid var(--doc-line); border-radius: 10px; padding: 0.8rem 0.95rem; min-width: 0; }
+.fact h3 { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; margin: 0 0 0.35rem; color: var(--doc-soft); }
+.fact p { margin: 0; font-size: 0.92rem; }
+
+.spec { display: grid; gap: 0.45rem; }
+.spec-label { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; font-size: 0.8rem; color: var(--doc-soft); }
+.spec-label b { color: var(--doc-fg); font-size: 0.9rem; }
+.tag { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em; padding: 0.15rem 0.45rem; border-radius: 4px; border: 1px solid var(--doc-line); color: var(--doc-soft); }
+.tag.new { color: var(--doc-mark); border-color: var(--doc-mark); }
+.scroller { overflow-x: auto; border-radius: 12px; border: 1px solid var(--doc-line); }
+
+.notes { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; max-width: 90ch; }
+.notes li { display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.6rem; align-items: start; padding: 0.35rem 0.5rem; border-radius: 8px; }
+.notes li:target { background: var(--doc-card); outline: 1px solid var(--doc-mark); }
+.mk { display: inline-flex; align-items: center; justify-content: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--doc-mark); color: var(--doc-mark-ink); font: 700 0.72rem/1 var(--font-doc); text-decoration: none; flex: none; vertical-align: middle; }
+a.mk:focus-visible { outline: 2px solid var(--doc-fg); outline-offset: 2px; }
+
+/* ── the product specimen ── */
+.app { width: 1280px; display: grid; grid-template-columns: 232px 1fr; background: var(--p-paper); color: var(--p-ink); font-family: var(--font-p); font-size: 14px; line-height: 1.35; }
+.side { background: var(--p-side); color: var(--p-side-ink); padding: 1rem 0.75rem; min-height: 820px; display: grid; align-content: start; gap: 0.15rem; }
+.side .org { color: #FFFFFF; font-weight: 700; padding: 0.2rem 0.6rem 0.9rem; font-size: 0.95rem; }
+.side .ev { color: rgba(255,255,255,0.6); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0 0.6rem 0.4rem; }
+.side a { color: inherit; text-decoration: none; padding: 0.55rem 0.6rem; border-radius: 8px; font-size: 0.88rem; }
+.side a.on { background: rgba(217, 249, 157, 0.16); color: #FFFFFF; font-weight: 600; }
+.main { padding: 1.4rem 1.75rem 2rem; min-width: 0; }
+.ph { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+.ph h1 { font-size: 1.5rem; font-weight: 750; margin: 0; flex: 1; letter-spacing: -0.01em; }
+.pbtn { display: inline-flex; align-items: center; gap: 0.35rem; height: 38px; padding: 0 0.85rem; border-radius: 8px; border: 1px solid var(--p-line-strong); background: var(--p-card); color: var(--p-ink); font: 600 0.84rem/1 var(--font-p); white-space: nowrap; }
+.pbtn.ghost { background: transparent; }
+.pbtn.lime { background: var(--p-lime); color: var(--p-lime-ink); border-color: transparent; }
+.pbtn.danger { color: var(--p-live); border-color: rgba(176, 58, 34, 0.35); background: transparent; }
+.pbtn.off { opacity: 0.5; }
+.tb { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+.pills { display: inline-flex; background: var(--p-card); border: 1px solid var(--p-line-strong); border-radius: 999px; padding: 3px; }
+.pills span { padding: 0.45rem 0.8rem; border-radius: 999px; font-weight: 600; font-size: 0.84rem; color: var(--p-ink-soft); }
+.pills span.on { background: var(--p-olive); color: #FFFFFF; }
+.pills small { font-weight: 700; margin-left: 0.3rem; opacity: 0.8; }
+.search { flex: 1; height: 38px; border: 1px solid var(--p-line-strong); border-radius: 8px; background: var(--p-card); display: flex; align-items: center; padding: 0 0.75rem; color: var(--p-dim); font-size: 0.86rem; max-width: 360px; }
+
+.gt { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 12px; overflow: hidden; --cols: 92px minmax(254px, 314px) minmax(190px, 1fr) minmax(120px, 0.7fr) 112px 16px; }
+.gt .r { display: grid; grid-template-columns: var(--cols); gap: 0.85rem; align-items: center; padding: 0.6rem 1.1rem; border-bottom: 1px solid var(--p-line); }
+.gt .hd { padding-block: 0.45rem; font-family: var(--font-p-head); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink-soft); }
+.band { padding: 0.55rem 1.1rem; background: var(--p-paper); border-bottom: 1px solid var(--p-line); font-family: var(--font-p-head); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink-soft); }
+.band small { color: var(--p-dim); font-weight: 600; margin-left: 0.3rem; }
+.sub { display: block; font-size: 0.75rem; color: var(--p-dim); }
+.teams { display: grid; gap: 0.15rem; padding-right: 0.875rem; }
+.tl { display: flex; justify-content: space-between; gap: 0.6rem; }
+.tl .sc { font-weight: 750; font-variant-numeric: tabular-nums; min-width: 1.5rem; text-align: right; }
+.tl .sc.won { color: var(--p-win); }
+.tl.changed .nm { background: rgba(180, 86, 28, 0.13); box-shadow: 0 0 0 2px rgba(180, 86, 28, 0.13); border-radius: 3px; }
+.caption { font-size: 0.75rem; color: var(--p-dim); margin-top: 0.15rem; }
+.arrow { color: var(--p-dim); font-size: 0.9rem; }
+.chip { display: inline-flex; align-items: center; padding: 0.15rem 0.45rem; border-radius: 999px; border: 1px solid transparent; font-family: var(--font-p-data); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.chip.warn { color: var(--p-amber-ink); background: rgba(var(--p-amber-rgb), 0.08); border-color: rgba(var(--p-amber-rgb), 0.3); }
+
+.ed { padding: 0.75rem 1.1rem 0.85rem; border-bottom: 1px solid var(--p-line); box-shadow: inset 0 0 0 1.5px rgba(var(--p-olive-rgb), 0.55); }
+.ed .when { margin-bottom: 0.25rem; font-size: 0.75rem; color: var(--p-dim); }
+.et { display: flex; align-items: center; gap: 0.6rem; min-height: 52px; border-bottom: 1px solid var(--p-line); font-weight: 600; }
+.et + .et { border-bottom: 0; }
+.et .nm { flex: 0 1 300px; }
+.step { display: inline-flex; align-items: center; gap: 0.4rem; }
+.step .b { width: 44px; height: 44px; border: 1px solid var(--p-line-strong); border-radius: 10px; background: var(--p-card); display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+.step .v { width: 52px; height: 44px; border: 1.5px solid rgba(var(--p-olive-rgb), 0.55); border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.et .ro { font-weight: 750; font-variant-numeric: tabular-nums; min-width: 1.5rem; text-align: right; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+.audit { margin: 0.6rem 0 0; font-size: 0.75rem; color: var(--p-dim); }
+.err { margin: 0.5rem 0 0; font-size: 0.75rem; font-weight: 650; color: var(--p-live); max-width: 72ch; }
+
+/* the proposed question, inside the editor: the editor's own prompt face, the played games as the shipped Game cell,
+   then a fieldset of flat radio rows (the league MoveWindow's pattern: legend, native radio, 600 name, hint line) */
+.ask { margin-top: 0.75rem; border-top: 1px solid var(--p-line); padding-top: 0.7rem; display: grid; gap: 0.6rem; max-width: 560px; }
+.prompt { margin: 0; font-size: 0.75rem; font-weight: 650; color: var(--p-ink-soft); }
+.played { display: grid; gap: 0.5rem; }
+.pg { display: grid; grid-template-columns: 92px 1fr; gap: 0.85rem; align-items: start; }
+.pg .rn { font-size: 0.75rem; color: var(--p-dim); padding-top: 0.1rem; }
+.pg .teams { padding-right: 0; }
+fieldset.choices { margin: 0; padding: 0; border: 0; display: grid; gap: 0.1rem; }
+fieldset.choices legend { padding: 0; margin-bottom: 0.25rem; font-family: var(--font-p-head); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink-soft); }
+label.choice { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.35rem 0; cursor: pointer; }
+label.choice input { margin: 0.2rem 0 0; accent-color: var(--p-olive); width: 16px; height: 16px; flex: none; }
+label.choice > span { display: flex; flex-direction: column; gap: 0.1rem; }
+label.choice b { font-weight: 600; color: var(--p-ink); }
+label.choice .d { font-size: 0.75rem; color: var(--p-ink-soft); line-height: 1.4; }
+.markrow { display: flex; gap: 0.4rem; margin-top: 0.35rem; }
+
+/* the phone specimen */
+.phone { width: 390px; background: var(--p-paper); color: var(--p-ink); font-family: var(--font-p); font-size: 14px; line-height: 1.35; padding: 0 0 1.2rem; }
+.phone .bar { background: var(--p-side); color: #FFFFFF; padding: 0.8rem 0.85rem; font-weight: 700; font-size: 0.95rem; }
+.phone .ph { padding: 0.9rem 0.85rem 0; margin-bottom: 0.6rem; }
+.phone .ph h1 { font-size: 1.3rem; }
+.phone .frame { margin: 0 0.85rem; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 12px; overflow: hidden; }
+.phone .ed { padding: 0.7rem 0.85rem 0.8rem; }
+.phone .et .nm { flex: 1 1 auto; }
+.phone .acts .pbtn { height: 44px; }
+.phone .acts .pbtn.lime { flex: 1 1 auto; justify-content: center; }
+.phone .pg { grid-template-columns: 1fr; gap: 0.1rem; }
+.phone label.choice { min-height: 44px; padding: 0.45rem 0; }
+.phone .acts { flex-wrap: nowrap; }
+
+/* View: show only what differs */
+.dimmable { transition: opacity 0.15s ease; }
+body.diff .same { opacity: 0.22; }
+@media (prefers-reduced-motion: reduce) { .dimmable { transition: none; } }
+
+.asks { display: grid; gap: 0.9rem; max-width: 92ch; }
+.askc { background: var(--doc-card); border: 1px solid var(--doc-line); border-radius: 12px; padding: 1rem 1.1rem; display: grid; gap: 0.45rem; }
+.askc h3 { margin: 0; font-family: var(--font-head); font-size: 1.05rem; }
+.askc p { margin: 0; }
+.rec { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--doc-accent); margin-right: 0.4rem; }
+table.cmp { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 0.9rem; }
+table.cmp th, table.cmp td { text-align: left; vertical-align: top; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--doc-line); }
+table.cmp th { font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--doc-soft); }
+table.cmp td:first-child { font-weight: 600; white-space: nowrap; }
+.cmpwrap { overflow-x: auto; background: var(--doc-card); border: 1px solid var(--doc-line); border-radius: 12px; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Re-scoring a Semifinal after the Final was played</h1>
+    <p>Tournament follow-up A1. Results &amp; scoring, tournament admin. The example: U13 Gold, Spring Classic. The organizer changes Semifinal 1 from Oakville Hawks winning 6–4 to Milton Thunder winning 6–4, after the Final and the 3rd Place game were played.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="t-today" aria-controls="p-today" aria-selected="true">1 · Today</button>
+    <button role="tab" id="t-a" aria-controls="p-a" aria-selected="false">2 · A · Refuse</button>
+    <button role="tab" id="t-b" aria-controls="p-b" aria-selected="false">3 · B · Ask who played<span class="rec-tag">Recommended</span></button>
+    <button role="tab" id="t-c" aria-controls="p-c" aria-selected="false">4 · C · Keep and flag</button>
+    <button role="tab" id="t-phone" aria-controls="p-phone" aria-selected="false">5 · B on a phone</button>
+    <button role="tab" id="t-asks" aria-controls="p-asks" aria-selected="false">6 · Asks</button>
+  </nav>
+
+  <div class="viewrow" id="viewrow">
+    <span class="lbl">View</span>
+    <span class="track" role="group" aria-label="View">
+      <button type="button" id="v-all" aria-pressed="true">Everything</button>
+      <button type="button" id="v-diff" aria-pressed="false">Show only what differs</button>
+    </span>
+  </div>
+
+  <!-- 1 · TODAY -->
+  <section class="panel" id="p-today" role="tabpanel" aria-labelledby="t-today">
+    <div class="intro">
+      <h2>Today: the save goes through and the played games change hands without a word</h2>
+      <p>The organizer opens Semifinal 1 on Results, swaps the scores and presses Save score. The editor closes. Nothing else is said. Behind it, the Final and the 3rd Place game, both already played and final, now name the other team, and each keeps the score the original team played.</p>
+    </div>
+    <div class="spec">
+      <div class="spec-label"><b>1a · Editing Semifinal 1</b> Tournament admin · desktop 1280 · Results &amp; scoring, All games <span class="tag">UNCHANGED</span></div>
+      <div class="scroller"><div data-spec="today-edit"></div></div>
+    </div>
+    <div class="spec">
+      <div class="spec-label"><b>1b · After Save score</b> the same screen, a moment later <span class="tag">TODAY</span></div>
+      <div class="scroller"><div data-spec="today-after"></div></div>
+    </div>
+    <ol class="notes">
+      <li id="today-1"><span class="mk">1</span><span><b>The Final now says Milton Thunder 3, Burlington Bolts 2.</b> Milton Thunder never played it. Oakville Hawks did, and they have vanished from it. Every champion display (this bracket, the dashboard, the public bracket, the home banner, the champions page, the team pages, the share image) now says Milton Thunder.</span></li>
+      <li id="today-2"><span class="mk">2</span><span><b>The 3rd Place game now says Oakville Hawks 7, Halton Storm 1.</b> Oakville Hawks never played it either.</span></li>
+      <li id="today-3"><span class="mk">3</span><span><b>Nobody is told.</b> Staff get a "corrected" notice about Semifinal 1 only. Families who follow either team get a push for Semifinal 1 only. The "Champions crowned" push already named Oakville Hawks and never fires again. Club calendars drop the Final from Oakville Hawks and add it, as a 3–2 win, to Milton Thunder the next time a coach opens their events. No history of the change is kept.</span></li>
+    </ol>
+  </section>
+
+  <!-- 2 · A REFUSE -->
+  <section class="panel" id="p-a" role="tabpanel" aria-labelledby="t-a" hidden>
+    <div class="intro">
+      <h2>A · Refuse the change</h2>
+      <p>Save score stops. The editor stays open with the typed score and one sentence under the buttons saying why and what to do. Nothing is saved.</p>
+    </div>
+    <div class="spec">
+      <div class="spec-label"><b>2a · Save score refused</b> Results &amp; scoring <span class="tag new">NEW SENTENCE</span></div>
+      <div class="scroller"><div data-spec="a"></div></div>
+    </div>
+    <ol class="notes">
+      <li id="a-1"><span class="mk">1</span><span><b>The sentence.</b> The way round is three steps: revert the Final and the 3rd Place game, change this score, then enter both again.</span></li>
+    </ol>
+    <div class="facts">
+      <div class="fact"><h3>Running tournament</h3><p>Safe. A typo found while the next round is still unplayed saves as today. Once the next game is played, the organizer must clear it and re-enter it.</p></div>
+      <div class="fact"><h3>Finished tournament</h3><p>Results are locked once the tournament is marked complete, so this only arises after reopening. The same refusal applies then.</p></div>
+      <div class="fact"><h3>Where it breaks</h3><p>A real correction where Oakville Hawks really did play the Final (a protest upheld, a scoring error found later) cannot be recorded truthfully. The only way through is to wipe a final that was really played.</p></div>
+    </div>
+  </section>
+
+  <!-- 3 · B ASK -->
+  <section class="panel" id="p-b" role="tabpanel" aria-labelledby="t-b" hidden>
+    <div class="intro">
+      <h2>B · Ask who played (recommended)</h2>
+      <p>The system cannot know which of two true stories happened. Either the wrong team was typed into the Semifinal and the right team went on to play under the wrong name, or the right team played and the Semifinal result was overturned afterwards. Only the organizer knows. So Save score asks them, in the editor, the way Forfeit already asks "Tap the team that forfeited". No popup, and the same editor serves Results and the schedule's game window.</p>
+    </div>
+    <div class="spec">
+      <div class="spec-label"><b>3a · Save score pressed: the question</b> Results &amp; scoring <span class="tag new">NEW STEP IN THE EDITOR</span></div>
+      <div class="scroller"><div data-spec="b-ask"></div></div>
+    </div>
+    <ol class="notes">
+      <li id="b-1"><span class="mk">1</span><span><b>Only when it matters.</b> The step appears only when the winner changes and a game it feeds has been played (pending, final or forfeit). A typo found before the next round still saves in one press, as today. Games not yet played always follow the new winner, as today. The lead wears the editor's own prompt face, the same as Forfeit's "Tap the team that forfeited".</span></li>
+      <li id="b-2"><span class="mk">2</span><span><b>The played games, drawn as the list draws a game:</b> the round, then each team on its own line with its score, the winner's in green. Every played game the Semifinal feeds is listed, so the organizer sees exactly what the choice touches. This also holds in the schedule's game window, where the list itself is out of sight.</span></li>
+      <li id="b-3"><span class="mk">3</span><span><b>The question is a plain radio list</b>, the league Move window's pattern, with no cards. <b>Nothing is chosen for them</b>: a preselected answer would just be today's silent guess with an extra click. Save score stays faded until a choice is made (3b).</span></li>
+      <li id="b-4"><span class="mk">4</span><span><b>Back</b> returns to the steppers with the typed score kept. Discard is still there after Back. The Forfeit step calls this same act "Cancel": Ask 6.</span></li>
+    </ol>
+    <div class="spec">
+      <div class="spec-label"><b>3b · A choice made</b> Save score at full face <span class="tag new">NEW STEP IN THE EDITOR</span></div>
+      <div class="scroller"><div data-spec="b-picked"></div></div>
+    </div>
+    <div class="spec">
+      <div class="spec-label"><b>3c · Saved with "Oakville Hawks played the Final"</b> the editor closes <span class="tag new">NEW CAPTION</span></div>
+      <div class="scroller"><div data-spec="b-kept"></div></div>
+    </div>
+    <ol class="notes">
+      <li id="b-5"><span class="mk">5</span><span><b>A quiet caption on each kept game</b>, in the organizer's Results, admin bracket and game window only: "Played before Semifinal 1 was changed." It explains why the bracket line from Semifinal 1 meets a different name. It is worked out from the games themselves, not stored, so it also explains the same gap if another route ever creates it. On a phone's stacked row it follows the field line. The public site shows the games as played, with no caption.</span></li>
+    </ol>
+    <div class="facts">
+      <div class="fact"><h3>Running tournament</h3><p>A typo fixed between rounds: no question. Fixed after the next round: one question, and either story records truthfully. "Milton Thunder played" also carries the change on through any later played game the team reached, so a Quarterfinal fix doesn't leave the Final pointing at the old team.</p></div>
+      <div class="fact"><h3>Finished tournament</h3><p>Only after reopening, the same as A. If "Milton Thunder played the Final" changes the champion, every page updates, but the "Champions crowned" push and the results email already went out naming Oakville Hawks. See Ask 4.</p></div>
+      <div class="fact"><h3>The cost</h3><p>One extra step, shown only in a rare case. The server enforces it too: a save that reaches a played game without an answer never rewrites it, whichever screen sent it.</p></div>
+    </div>
+  </section>
+
+  <!-- 4 · C KEEP AND FLAG -->
+  <section class="panel" id="p-c" role="tabpanel" aria-labelledby="t-c" hidden>
+    <div class="intro">
+      <h2>C · Save the Semifinal, leave the played games, flag the mismatch</h2>
+      <p>Save score saves in one press. Played games are never touched. The Final carries an amber flag in Status until the organizer sorts it out.</p>
+    </div>
+    <div class="spec">
+      <div class="spec-label"><b>4a · After Save score</b> Results &amp; scoring <span class="tag new">NEW FLAG</span></div>
+      <div class="scroller"><div data-spec="c"></div></div>
+    </div>
+    <ol class="notes">
+      <li id="c-1"><span class="mk">1</span><span><b>The flag</b> is the shipped warning chip (a new word, CHECK) on each played game whose team no longer matches the game that fed it, with a caption saying what changed. Today Results' chips only say Forfeit or Tie.</span></li>
+      <li id="c-2"><span class="mk">2</span><span><b>The flag has no way out.</b> If Oakville Hawks really played, the flag is permanent noise. If Milton Thunder really played, the fix is to revert and re-enter the Final and the 3rd Place game, because a played game's teams can't be edited. Either way the organizer finds out after the save, not before it.</span></li>
+    </ol>
+    <div class="facts">
+      <div class="fact"><h3>Running tournament</h3><p>Never wrong, never blocks. The typo case becomes a revert-and-re-enter chore found after the fact.</p></div>
+      <div class="fact"><h3>Finished tournament</h3><p>After reopening, the flag stays on the record for good unless the organizer re-enters the played games.</p></div>
+    </div>
+  </section>
+
+  <!-- 5 · PHONE -->
+  <section class="panel" id="p-phone" role="tabpanel" aria-labelledby="t-phone" hidden>
+    <div class="intro">
+      <h2>B on a phone (390 wide)</h2>
+      <p>Organizers fix scores at the field. Below the table width, Results uses stacked rows and the same editor, so the step is the same, in one column. The played games drop their "when" column. Every control stays at the 44 tap height. Open this page on a phone to judge it at real size.</p>
+    </div>
+    <div class="spec">
+      <div class="spec-label"><b>5a · The question on a phone</b> <span class="tag new">NEW STEP IN THE EDITOR</span></div>
+      <div class="scroller" style="width:max-content;max-width:100%"><div data-spec="phone"></div></div>
+    </div>
+    <ol class="notes">
+      <li id="ph-1"><span class="mk">1</span><span><b>The played games are rows</b>, the round over each team and its score, the same as the stacked list row.</span></li>
+      <li id="ph-2"><span class="mk">2</span><span><b>Each choice is one 44-tall tap target</b>: the whole row, words included, picks it.</span></li>
+      <li id="ph-3"><span class="mk">3</span><span><b>Save score fills the row and Back keeps its word</b>, both 44 tall, as the editor's other phone buttons do.</span></li>
+    </ol>
+  </section>
+
+  <!-- 6 · ASKS -->
+  <section class="panel" id="p-asks" role="tabpanel" aria-labelledby="t-asks" hidden>
+    <div class="intro">
+      <h2>Asks</h2>
+      <p>Six calls. The recommendation for each is first. The plan file holds the same asks and the build prompt for after you rule.</p>
+    </div>
+    <div class="cmpwrap">
+      <table class="cmp">
+        <thead><tr><th></th><th>A · Refuse</th><th>B · Ask who played</th><th>C · Keep and flag</th></tr></thead>
+        <tbody>
+          <tr><td>Typo fixed after the next round</td><td>Blocked; three-step way round</td><td>One question, records it right</td><td>Saves; flag; revert-and-re-enter chore</td></tr>
+          <tr><td>Real result overturned afterwards</td><td>Can't be recorded truthfully</td><td>One question, records it right</td><td>Records it right; flag stays for good</td></tr>
+          <tr><td>Running tournament</td><td>Safe, rigid</td><td>Safe, one extra step when it matters</td><td>Safe, noisy</td></tr>
+          <tr><td>Finished (after reopening)</td><td>Same as running</td><td>Same; champion may change after the announcement</td><td>Same; flag on the record</td></tr>
+          <tr><td>Build size</td><td>Smallest</td><td>Largest of the three, still one screen</td><td>Middle</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="asks">
+      <div class="askc"><h3>Ask 1 · A, B or C?</h3><p><span class="rec">Recommend B</span>The question is not really "refuse, warn or leave alone". It is "who was on the field?", and only the organizer knows. A guesses "the original team" and blocks the other story. C guesses the same and leaves a flag. Today guesses "the new team" silently. B is the only choice that never guesses. Its cost is one step, shown only when a played game is at stake.</p></div>
+      <div class="askc"><h3>Ask 2 · Nothing preselected; Save waits for a choice</h3><p><span class="rec">Recommend yes</span>Either default writes a guess into a final result. The first choice listed is "keep as played", because it changes the least.</p></div>
+      <div class="askc"><h3>Ask 3 · The caption on kept games: organizer only</h3><p><span class="rec">Recommend organizer only</span>"Played before Semifinal 1 was changed" on Results and the admin bracket. The public pages show what was played. A public note would invite questions the organizer is better placed to answer.</p></div>
+      <div class="askc"><h3>Ask 4 · A champion that changes after the announcement</h3><p><span class="rec">Recommend no correction push in this fix</span>The pages all update. The once-only "Champions crowned" push and the results email are not sent again. A correction push is its own decision (who gets it, what it says) and can go on the ideas list if you want it.</p></div>
+      <div class="askc"><h3>Ask 5 · Take A4 and half of A5 with it</h3><p><span class="rec">Recommend yes</span>A4: the question has to list exactly the games the save will touch, so the save and the question must read the bracket the same way. That fixes A4 as a matter of course. A5: the Grand Final's step already refuses to touch a final or pending second game, but not a forfeited one. That missing word is A1's own defect, so it comes in. A5's real subject, putting a cancelled second game back without the game-order check, is about timing, not played games, so it stays A5.</p></div>
+      <div class="askc"><h3>Ask 6 · "Back" or "Cancel" for returning to the score</h3><p><span class="rec">Recommend Back</span>The Forfeit step already says "Cancel" for this same act. But here "Cancel" reads as dropping the whole edit, which is what Discard does, and the organizer has just typed a score they mean to keep. Back says it plainly. If you prefer one word for both steps, Back for both is the cleaner change.</p></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  // ── sample data ──
+  const W = { sf1: '11:30 a.m.', sf2: '11:30 a.m.', fin: '2:00 p.m.', p3: '2:00 p.m.', pool: '9:00 a.m.' };
+  const mk = (n, id) => `<a class="mk" href="#${id}" aria-label="Note ${n}">${n}</a>`;
+
+  function teams(a, as, h, hs, opts = {}) {
+    const aw = as > hs, hw = hs > as;
+    return `<div class="teams">
+      <div class="tl${opts.chA ? ' changed' : ''}"><span class="nm">${a}${opts.mA || ''}</span><span class="sc${aw ? ' won' : ''}">${as}</span></div>
+      <div class="tl${opts.chH ? ' changed' : ''}"><span class="nm">${h}${opts.mH || ''}</span><span class="sc${hw ? ' won' : ''}">${hs}</span></div>
+      ${opts.caption ? `<div class="caption">${opts.caption}</div>` : ''}
+    </div>`;
+  }
+  function row(when, game, field, fieldSub, div, round, status = '', same = true) {
+    return `<div class="r dimmable${same ? ' same' : ''}">
+      <span>${when}</span>
+      <span>${game}</span>
+      <span>${field}<span class="sub">${fieldSub}</span></span>
+      <span>${div}<span class="sub">${round}</span></span>
+      <span>${status}</span>
+      <span class="arrow">›</span>
+    </div>`;
+  }
+  function editorStepper(a, as, h, hs) {
+    const st = v => `<span class="step"><span class="b">−</span><span class="v">${v}</span><span class="b">+</span></span>`;
+    return `<div class="et"><span class="nm">${a}</span>${st(as)}</div><div class="et"><span class="nm">${h}</span>${st(hs)}</div>`;
+  }
+  function editorRead(a, as, h, hs) {
+    return `<div class="et"><span class="nm">${a}</span><span class="ro">${as}</span></div><div class="et"><span class="nm">${h}</span><span class="ro">${hs}</span></div>`;
+  }
+  const audit = `<p class="audit">Results - sam@springclassic.ca - Jun 14, 12:58 p.m.</p>`;
+  const whenLine = `<div class="when">11:30 a.m. · Lions Park, Field 1</div>`;
+
+  function shell(table) {
+    return `<div class="app">
+      <aside class="side dimmable same">
+        <div class="org">Halton Youth Sports</div>
+        <div class="ev">Spring Classic</div>
+        <a>Overview</a><a>Divisions</a><a>Teams</a><a>Schedule</a><a class="on">Results &amp; scoring</a><a>Communications</a><a>Public site</a><a>Settings</a>
+      </aside>
+      <div class="main">
+        <div class="ph dimmable same"><h1>Results &amp; scoring</h1><span class="pbtn">Export</span><span class="pbtn ghost">↗ Scorekeeper</span></div>
+        <div class="tb dimmable same"><span class="pills"><span>Needs you<small>0</small></span><span class="on">All games<small>14</small></span></span><span class="search">Search games</span><span class="pbtn">Filter</span></div>
+        <div class="gt">
+          <div class="r hd dimmable same"><span>When</span><span>Game</span><span>Field</span><span>Division</span><span>Status</span><span></span></div>
+          <div class="band dimmable same">Final <small>14</small></div>
+          ${table}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  const rFinalOrig = (same = true) => row(W.fin, teams('Oakville Hawks', 3, 'Burlington Bolts', 2), 'Lions Park', 'Field 1', 'U13 Gold', 'Final', '', same);
+  const rP3Orig = (same = true) => row(W.p3, teams('Milton Thunder', 7, 'Halton Storm', 1), 'Lions Park', 'Field 2', 'U13 Gold', '3rd Place', '', same);
+  const rSF2 = row(W.sf2, teams('Halton Storm', 2, 'Burlington Bolts', 5), 'Lions Park', 'Field 2', 'U13 Gold', 'Semifinal');
+  const rSF1Orig = row(W.sf1, teams('Milton Thunder', 4, 'Oakville Hawks', 6), 'Lions Park', 'Field 1', 'U13 Gold', 'Semifinal');
+  const rSF1New = (same) => row(W.sf1, teams('Milton Thunder', 6, 'Oakville Hawks', 4), 'Lions Park', 'Field 1', 'U13 Gold', 'Semifinal', '', same);
+  const rPool = row(W.pool, teams('Oakville Hawks', 5, 'Halton Storm', 3), 'Lions Park', 'Field 1', 'U13 Gold', 'Pool A');
+
+  // The proposed step. `picked`: 0 none, 1 keep, 2 move. `phone`: one column, with the phone's notes.
+  let nameSeq = 0;
+  function askStep(picked, phone) {
+    const nm = 'who-' + (++nameSeq);
+    const m = (n, id) => phone ? '' : ' ' + mk(n, id);
+    const pm = (n) => phone ? ' ' + mk(n, 'ph-' + n) : '';
+    const choice = (v, title, desc) => `<label class="choice"><input type="radio" name="${nm}" value="${v}"${picked === v ? ' checked' : ''}><span><b>${title}</b><span class="d">${desc}</span></span></label>`;
+    return `<div class="ask">
+      <p class="prompt">This makes Milton Thunder the winner of Semifinal 1. Two games after it have already been played.${m(1, 'b-1')}</p>
+      <div class="played">
+        <div class="pg"><span class="rn">Final${m(2, 'b-2')}${pm(1)}</span>${teams('Oakville Hawks', 3, 'Burlington Bolts', 2)}</div>
+        <div class="pg"><span class="rn">3rd Place</span>${teams('Milton Thunder', 7, 'Halton Storm', 1)}</div>
+      </div>
+      <fieldset class="choices">
+        <legend>Who played the Final?${m(3, 'b-3')}${pm(2)}</legend>
+        ${choice(1, 'Oakville Hawks', 'Keep both games as they were played. Only Semifinal 1 changes.')}
+        ${choice(2, 'Milton Thunder', 'The games were entered under the wrong teams. Both swap teams and keep their scores, so Milton Thunder win the Final 3–2.')}
+      </fieldset>
+    </div>
+    <div class="acts" data-acts><span class="pbtn lime${picked ? '' : ' off'}" data-save>Save score</span><span class="pbtn ghost" style="border-color:transparent">Back</span></div>
+    ${phone ? `<div class="markrow">${mk(3, 'ph-3')}</div>` : `<div class="markrow">${mk(4, 'b-4')}</div>`}`;
+  }
+
+  const specs = {
+    'today-edit': shell(
+      rFinalOrig() + rP3Orig() + rSF2 +
+      `<div class="ed dimmable same">${whenLine}${editorStepper('Milton Thunder', 6, 'Oakville Hawks', 4)}
+        <div class="acts"><span class="pbtn lime">Save score</span><span class="pbtn danger">Revert score</span><span class="pbtn ghost" style="border-color:transparent">Discard</span></div>${audit}</div>` +
+      rPool),
+    'today-after': shell(
+      row(W.fin, teams('Milton Thunder', 3, 'Burlington Bolts', 2, { chA: true, mA: ' ' + mk(1, 'today-1') }), 'Lions Park', 'Field 1', 'U13 Gold', 'Final', '', false) +
+      row(W.p3, teams('Oakville Hawks', 7, 'Halton Storm', 1, { chA: true, mA: ' ' + mk(2, 'today-2') }), 'Lions Park', 'Field 2', 'U13 Gold', '3rd Place', '', false) +
+      rSF2 + row(W.sf1, teams('Milton Thunder', 6, 'Oakville Hawks', 4, { mA: ' ' + mk(3, 'today-3') }), 'Lions Park', 'Field 1', 'U13 Gold', 'Semifinal', '', false) + rPool),
+    'a': shell(
+      rFinalOrig() + rP3Orig() + rSF2 +
+      `<div class="ed">${whenLine}<div class="dimmable same">${editorStepper('Milton Thunder', 6, 'Oakville Hawks', 4)}</div>
+        <div class="acts dimmable same"><span class="pbtn lime">Save score</span><span class="pbtn danger">Revert score</span><span class="pbtn ghost" style="border-color:transparent">Discard</span></div>
+        ${audit}<p class="err">The Final and the 3rd Place game have already been played, so Semifinal 1’s winner can’t change. Revert the score of both games first, then change this score and enter them again. ${mk(1, 'a-1')}</p></div>` +
+      rPool),
+    'b-ask': shell(
+      rFinalOrig() + rP3Orig() + rSF2 +
+      `<div class="ed">${whenLine}<div class="dimmable same">${editorRead('Milton Thunder', 6, 'Oakville Hawks', 4)}</div>${askStep(0, false)}${audit}</div>` +
+      rPool),
+    'b-picked': shell(
+      rFinalOrig() + rP3Orig() + rSF2 +
+      `<div class="ed">${whenLine}<div class="dimmable same">${editorRead('Milton Thunder', 6, 'Oakville Hawks', 4)}</div>${askStep(1, false).replace(/ <a class="mk"[^>]*>\d<\/a>/g, '').replace(/<div class="markrow">.*?<\/div>/, '')}${audit}</div>` +
+      rPool),
+    'b-kept': shell(
+      row(W.fin, teams('Oakville Hawks', 3, 'Burlington Bolts', 2, { caption: 'Played before Semifinal 1 was changed. ' + mk(5, 'b-5') }), 'Lions Park', 'Field 1', 'U13 Gold', 'Final', '', false) +
+      row(W.p3, teams('Milton Thunder', 7, 'Halton Storm', 1, { caption: 'Played before Semifinal 1 was changed.' }), 'Lions Park', 'Field 2', 'U13 Gold', '3rd Place', '', false) +
+      rSF2 + rSF1New(false) + rPool),
+    'c': shell(
+      row(W.fin, teams('Oakville Hawks', 3, 'Burlington Bolts', 2, { caption: 'Semifinal 1 now says Milton Thunder won. ' + mk(2, 'c-2') }), 'Lions Park', 'Field 1', 'U13 Gold', 'Final', `<span class="chip warn">Check</span> ${mk(1, 'c-1')}`, false) +
+      row(W.p3, teams('Milton Thunder', 7, 'Halton Storm', 1, { caption: 'Semifinal 1 now says Oakville Hawks lost.' }), 'Lions Park', 'Field 2', 'U13 Gold', '3rd Place', '<span class="chip warn">Check</span>', false) +
+      rSF2 + rSF1New(false) + rPool),
+    'phone': `<div class="phone">
+      <div class="bar dimmable same">☰ Spring Classic</div>
+      <div class="ph dimmable same"><h1>Results &amp; scoring</h1></div>
+      <div class="frame">
+        <div class="band dimmable same" style="padding-inline:0.85rem">Final <small>14</small></div>
+        <div class="ed">
+          <div class="when dimmable same">11:30 a.m. · Lions Park, Field 1</div>
+          <div class="dimmable same">${editorRead('Milton Thunder', 6, 'Oakville Hawks', 4)}</div>
+          ${askStep(0, true)}
+        </div>
+      </div>
+    </div>`,
+  };
+  document.querySelectorAll('[data-spec]').forEach(el => { el.innerHTML = specs[el.dataset.spec] || ''; });
+  // A choice wakes Save score, as the build will.
+  document.addEventListener('change', e => {
+    const input = e.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'radio') return;
+    const save = input.closest('.ed')?.querySelector('[data-save]');
+    if (save) save.classList.remove('off');
+  });
+
+  // ── tabs ──
+  const tabs = Array.from(document.querySelectorAll('nav.tabs [role="tab"]'));
+  const viewrow = document.getElementById('viewrow');
+  function show(id) {
+    tabs.forEach(t => {
+      const on = t.id === id;
+      t.setAttribute('aria-selected', String(on));
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    viewrow.hidden = id === 't-asks';
+    try { localStorage.setItem('a1-tab', id); } catch (e) {}
+  }
+  tabs.forEach(t => t.addEventListener('click', () => show(t.id)));
+  try { const saved = localStorage.getItem('a1-tab'); if (saved && document.getElementById(saved)) show(saved); } catch (e) {}
+
+  // ── View ──
+  const vAll = document.getElementById('v-all'), vDiff = document.getElementById('v-diff');
+  function setView(diff) {
+    document.body.classList.toggle('diff', diff);
+    vAll.setAttribute('aria-pressed', String(!diff));
+    vDiff.setAttribute('aria-pressed', String(diff));
+  }
+  vAll.addEventListener('click', () => setView(false));
+  vDiff.addEventListener('click', () => setView(true));
+})();
+</script>

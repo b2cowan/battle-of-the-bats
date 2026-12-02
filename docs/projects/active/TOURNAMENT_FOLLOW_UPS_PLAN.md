@@ -22,7 +22,127 @@ building or ranking any of them** (this project already had one recorded defect 
       changes writes the new team into the next game even when it has been played, and it keeps its score.
       `lib/db.ts:1135-1152` (`advancePlayoffs` step 1 has no status guard; the seed fill at `:1217` and GF2 at `:1166`
       do). Recorded as `BRACKET_GAME_ORDER_RULE_PLAN.md` (archive) wider finding 3. Needs a ruling: refuse, warn, or
-      leave the played game.
+      leave the played game. **Ruled 2026-12-01: B, all six asks as recommended — see "A1 · plan" below.**
+
+### A1 · plan (RULED by the owner 2026-12-01)
+
+**Ruling (owner, 2026-12-01, "go ahead with your recommendations"):** option **B · Ask who played**, and Asks 1–6 as
+recommended below: nothing preselected; the kept-game caption is organizer-only; no champion correction push or email
+in this fix; A4 and the forfeit half of A5 come with it; the return word is **Back**. Not yet a go to build: the build
+session starts from the prompt below when the owner sends it.
+
+Drawings: https://claude.ai/artifact/YUTP9SauCAnUPovRjoDzFf (source `TOURNAMENT_RESCORE_PLAYED_GAME_DRAWINGS.html`,
+this folder). Every fact below was re-opened in the code on 2026-12-01.
+
+**What it fixes, plainly.** An organizer corrects a Semifinal so the other team won, after the Final was played.
+Today the save quietly writes the other team into the played Final (and the losing side into a played 3rd Place game),
+and each game keeps the score the original team played. Every champion display then names a team that never played the
+Final. Nobody is told.
+
+**Who can cause it.** Only someone who can finalize scores (owner and admin by default; ruling 2026-10-07): a final
+result is theirs to change. A pending score never advances anyone, and the phone scorekeeper cannot touch a final game.
+A tournament marked complete refuses every game change, so a finished event meets this only after it is reopened; a
+sealed one never.
+
+**Every way a result changes after the next round is played (traced 2026-12-01):**
+
+| Path | Reaches the advancer? | Today |
+|---|---|---|
+| Score editor, Results and the schedule's game window (`ScoreEditor` → `submit-score` → `submitTournamentScore` → `updateGame` → `advancePlayoffs`) | Yes | Rewrites the played next game's team, keeps its score. No warning; the editor just closes. |
+| Re-forfeit a forfeit, or forfeit a pending game (API only; the screen offers Forfeit on scheduled games) | Yes | Same rewrite. |
+| Finalize a pending score (`finalize`) | Yes | Same rewrite, in principle; in practice the next game has no team until the source is final. |
+| Phone scorekeeper | Cannot change a final game (409) | — |
+| Revert score (`revert-score`) | No (status goes to scheduled) | The next game keeps the old team: the same mismatch, from the other side. |
+| Delete game (schedule game window) | No | Clears the teams off every game it feeds first, played ones included, then deletes. |
+| Bracket editor save (`save-bracket`) | No | Never writes a played game's teams or score, but can rename a played game's code or re-point its slots. |
+| Edit game (`update`) | No | Team pickers are disabled on a played game; the API lets a finalizer change teams and slots. |
+| Inside the advancer: the second Grand Final step | — | Skips a final or pending GF2, but **not a forfeited one** (`lib/db.ts:1166`). |
+
+**What people see today, after the rewrite:** the organizer's Results row, bracket view, dashboard and finished-board
+recap all show the new team as winner and champion; nothing flags it. The public bracket, home banner, champions page,
+share image, team pages ("Division Champion" chip moves) and follow cards all name the new team. Staff get a
+"corrected" notice for the Semifinal only; followers of both Semifinal teams get a push for the Semifinal only; the
+"Champions crowned" push already named the original team and never fires again. Club calendars (synced when a coach
+opens their events) drop the Final from the original team and add it, as a win with the score, to the new one. No
+history of the change is kept.
+
+**The choice (owner):**
+- **A · Refuse.** The save stops with: *"The Final and the 3rd Place game have already been played, so Semifinal 1's
+  winner can't change. Revert the score of both games first, then change this score and enter them again."* Running:
+  safe but rigid. Finished: same after reopening. Breaks: a result overturned after the Final (the original team really
+  did play) can't be recorded without wiping a game that was really played.
+- **B · Ask who played (recommended).** Save score turns the editor into one more step (the Forfeit step's pattern, no
+  popup), listing the played games it feeds and asking *"Who played the Final?"*: the original team (keep the played
+  games as played; only the Semifinal changes) or the new team (the games were entered under the wrong teams; move each
+  score to the team that was on the field, and carry it on through any later played game). Nothing preselected. If
+  kept, those games carry an organizer-only caption *"Played before Semifinal 1 was changed."* Running: either story
+  records truthfully. Finished: same after reopening; a changed champion updates every page, but the announcement and
+  results email are not re-sent (Ask 4).
+- **C · Keep and flag.** Save in one press; played games never touched; an amber *Check* chip and caption on each
+  mismatched played game. Running: never wrong, but the typo case becomes a revert-and-re-enter chore found after the
+  save. Finished: the flag stays on the record unless the organizer re-enters the games. The flag has no "resolve".
+
+**Recommendation: B.** The real question is "who was on the field?", which only the organizer knows. A and C guess
+the original team; today guesses the new one, silently. B never guesses, and costs one step only when a played game is
+at stake.
+
+**Asks (drawn on the artifact's Asks tab):**
+1. A, B or C — recommend **B**.
+2. Nothing preselected; Save waits for a choice — recommend **yes** ("keep as played" listed first).
+3. The kept-game caption is organizer-only (Results, admin bracket, game window) — recommend **yes**; public pages
+   show what was played.
+4. A champion that changes after the announcement: no correction push or email in this fix — recommend **no push**;
+   a correction notice is its own decision (ideas backlog if wanted).
+5. Take **A4** and the **forfeit half of A5** with it — recommend **yes**. A4: the question must list exactly the games
+   the save will write, so the save and the question read the bracket one way (`sourceSide` in `lib/game-order.ts`),
+   which fixes the exact-match gap. A5's missing `forfeit` in the GF2 guard is A1's own defect. A5's real subject
+   (reinstating a cancelled GF2 without the game-order check) is timing, not played games, and stays A5.
+6. "Back" or "Cancel" to return from the step to the steppers — recommend **Back**. The Forfeit step says "Cancel"
+   for the same act, but "Cancel" reads as dropping the edit (Discard's job); Back for both steps is the cleaner change.
+
+**/design review (2026-12-01), applied to the drawings:** the step reuses the editor's own prompt face for its lead;
+the played games are drawn as the list's Game cell (round, then each team over its score, winner in green), never a
+comma-joined line; the question is a plain radio fieldset with a legend (the league Move window's pattern, native
+radios, no cards), each row a 44 tap target on a phone; Save score faded until a choice; the error sentence in A sits
+after the audit line as shipped; C's flag is the shipped warning chip with a new word, CHECK.
+
+**Seen while tracing, NOT in this fix** (siblings; listed so they are not lost, each needs its own line if wanted):
+Revert score leaves the next game holding the old team; Delete game clears a played game's teams; the bracket editor
+and Edit game can re-point a played game's slots. All produce the same mismatch the B caption describes, and the
+caption (worked out from the games, not stored) will explain them too.
+
+**Build prompt (for the build session; B as ruled):**
+
+> Build Tournament follow-up A1 as ruled on 2026-12-01 (plan `docs/projects/active/TOURNAMENT_FOLLOW_UPS_PLAN.md`, section
+> "A1 · ruling-ready plan"; drawings https://claude.ai/artifact/YUTP9SauCAnUPovRjoDzFf). Re-open `lib/db.ts`
+> `advancePlayoffs` and `updateGame`, `lib/tournament-scoring-service.ts`, `app/api/admin/games/route.ts`
+> (`submit-score`, `forfeit`, `finalize`) and `ScoreEditor` in `app/[orgSlug]/admin/tournaments/results/ResultsList.tsx`
+> before relying on any line here.
+> **Gate (blocking):** (1) the drawings above are the approved specimens — build to them; if anything must differ,
+> redraw it on the same artifact and get a yes first. (2) Present the PM UX summary in the chat before code.
+> **Server (the rule lives here, whatever screen sends the save):**
+> - One reader of "which games does this game feed": `sourceSide` from `lib/game-order.ts`, same division, skipped only
+>   when both bracket ids are set and differ. The advancer uses it (fixes A4); so does the check below.
+> - When a save changes a playoff game's winner and any game it feeds is submitted, completed or forfeit, the advancer
+>   never rewrites that game unless the request carries the organizer's answer. With no answer the route returns a
+>   409 naming each played game (its name, teams as played, score, when) so the editor can ask. Unplayed games always
+>   follow the new winner, as today.
+> - Answer "keep": save the source game only; played games untouched. Answer "move": swap the old winner for the new
+>   one (and old loser for new loser) in each played game it feeds, then advance again from each of those games, so the
+>   change carries through every later played game the team reached.
+> - GF2 guard also skips `forfeit` (A5 half).
+> - Tests: unit tests for the reader (loose case/space, bracket scope) and the advancer (unplayed follows; played
+>   untouched without an answer; keep; move with a two-round carry; Loser side; GF2 forfeit untouched).
+> **Screen:** the editor's new step exactly as drawn (both Results and the schedule's game window use the same editor):
+> lead in `.editorPrompt`, the played games through the shipped Game cell (`GameTeams`), the question as a `<fieldset>`
+> of `<label>` rows with native radios (the league MoveWindow pattern; no new component); nothing preselected; the
+> return word **Back** (Ask 6; the Forfeit step's "Cancel" is not changed by this ruling), keeping the typed score; the organizer-only caption on a played game whose team no longer
+> matches the result of the game that feeds it, on Results, the admin bracket and the game window, worked out from the
+> games, not stored. No public change. Words in `lib/game-day-words.ts`.
+> **Not in this build:** A2, A3, A6, A7, A5's reinstatement half, the revert/delete/bracket-editor siblings above, a
+> champion correction notice, and the suspended-contact fix.
+> **After:** `/review`; `/docs` for the Results help (a new step a customer follows); a QA walk only when the owner asks.
+> Update this project's board line in the same commit as the work.
 - [ ] A2 · A cancelled pool game holds playoff seeding forever (Medium; `lib/db.ts:1201-1203`).
 - [ ] A3 · The bracket editor's save is not all-or-nothing (Medium; `app/api/admin/games/route.ts:636-695`).
 - [ ] A4 · The advancer matches "Winner X" exactly, the other checks loosely, so a mistyped slot never advances (Low;
