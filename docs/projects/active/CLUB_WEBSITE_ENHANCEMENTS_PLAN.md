@@ -2942,7 +2942,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
     (`lib/help-content/org.tsx` ~3574) is now untrue on both counts (`/news`, and the last day).
   - **Not run:** a browser (the dev server needs a restart for the new files before any walk); `check:layout`.
 
-- 2026-12-02 — **Stage 4 Session 4C close, on dev (reviews done, walk written; not committed).** Dev server restarted first (up 200);
+- 2026-12-02 — **Stage 4 Session 4C close, on dev (reviews done, walk §615 written; committed `9917039f9` 2026-12-02).** Dev server restarted first (up 200);
   `check:layout` on `club-home`, `club-team`, `pubt-news-pale` clean (no club News screen is registered: the design read recommends
   `club-news`, `club-news-empty`, `club-news-post`, which need a post seeded into `scripts/seed-club-fixture.mjs` first, owner's call).
   - **Item 9 (who confirmed a name) BUILT, which 4C had not:** migration **588** (two columns on `news_posts`, `names_player_confirmed_by/at`,
