@@ -6,6 +6,8 @@ Everything below was moved out of TODO.md verbatim on 2026-10-26. Add new comple
 
 (Newest additions go here.)
 
+- [x] **House league** — closed by the owner 2026-12-01: the last piece, team-change emails after publishing (moves save at once and email nobody; one banner, one email per family; Don't email recorded), is built, reviewed and on production (database change applied 2026-11-15; committed cdc1eea19); closed WITHOUT the browser walk (owner call). Open calls moved to the ideas backlog · plan [HOUSE_LEAGUE_STAGE9_PLAN.md](../active/HOUSE_LEAGUE_STAGE9_PLAN.md), team-change plan [HOUSE_LEAGUE_TEAM_CHANGE_EMAILS_PLAN.md](HOUSE_LEAGUE_TEAM_CHANGE_EMAILS_PLAN.md)
+
 - [x] **Public tournament pages** — closed by the owner 2026-11-30: redesign, layout standard, game-order check and printable rules on production; sponsors (walk §585 46/46) and emails in the page's look (walk §596 38/38) built for the next release; leftovers in [TOURNAMENT_FOLLOW_UPS_PLAN.md](../active/TOURNAMENT_FOLLOW_UPS_PLAN.md) · plan [PUBLIC_TOURNAMENT_SITE_REVIEW_PLAN.md](PUBLIC_TOURNAMENT_SITE_REVIEW_PLAN.md)
 
 - [x] **Club journeys (Stage 13)** — closed by the owner 2026-11-25: 13a to 13e and 13i walked, the closing check on staging passed all three items; release state in the release-history record · plan [CLUB_TIER_STAGE13_NAVIGATION_JOURNEYS_PLAN.md](../active/CLUB_TIER_STAGE13_NAVIGATION_JOURNEYS_PLAN.md)

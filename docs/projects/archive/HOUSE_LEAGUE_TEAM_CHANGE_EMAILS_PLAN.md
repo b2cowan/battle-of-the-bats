@@ -1,6 +1,6 @@
 # House League: team-change emails after publishing (plan)
 
-**Status:** on the board (Owner Morning Brief).
+**Status:** CLOSED by the owner 2026-12-01 (built, reviewed, committed `cdc1eea19`; mig 459 on production 2026-11-15; closed without the browser walk; open calls in `docs/projects/IDEAS_BACKLOG.md`).
 
 > **Drawn and ruled 2026-11-10.** Raised by the owner during the Family App walk (the three-sibling step): after a division is
 > published, every move or late placement opens its own window and sends its own email, so three siblings placed one by one

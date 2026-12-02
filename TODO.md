@@ -14,7 +14,6 @@ This file is the **index** of open work: **one line per project**. **A project's
 
 - [ ] **Families pay online** — status on the board · plan [CLUB_TIER_STAGE12_PAYMENTS_PLAN.md](docs/projects/active/CLUB_TIER_STAGE12_PAYMENTS_PLAN.md) · [STRIPE_OWNED_PRICING_PLAN.md](docs/projects/active/STRIPE_OWNED_PRICING_PLAN.md)
 - [ ] **Club release** — status on the board · plan [CLUB_TIER_PRODUCTION_READINESS_PLAN.md](docs/projects/active/CLUB_TIER_PRODUCTION_READINESS_PLAN.md)
-- [ ] **House league** — status on the board · plan [HOUSE_LEAGUE_STAGE9_PLAN.md](docs/projects/active/HOUSE_LEAGUE_STAGE9_PLAN.md)
 - [ ] **Board Ready** — status on the board · plan [BOARD_READY_PLAN.md](docs/projects/active/BOARD_READY_PLAN.md)
 - [ ] **Release safety** — status on the board · plan [RELEASE_PROCESS_HARDENING_PLAN.md](docs/projects/active/RELEASE_PROCESS_HARDENING_PLAN.md)
 - [ ] **Morning stack health check** — status on the board · plan [STACK_HEALTH_CHECK_PLAN.md](docs/projects/active/STACK_HEALTH_CHECK_PLAN.md)

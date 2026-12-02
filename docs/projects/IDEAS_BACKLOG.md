@@ -217,3 +217,17 @@ Ruled "not now" on the schedule gaps drawings (`SCHEDULE_GAPS_DRAWINGS.html`, as
 
 - **Suggest a swap for a slot left open on a kept field (ask 6).** When a field is kept for one group, every team of that group has its share, and a team outside the group is short, one swap closes it: move a group team from a regular field onto the kept field, and give the regular field to the short team. The generator's last pass does not swap. Rare after the 2026-11-24 generator fix (Milton's 90-minute winter dome: 2 open); revisit if coordinators see it often.
 - **Drop the club's name from team names inside one club's own screens (ask 7).** "Milton Bats U11 Rep Purple" repeats the club on every row of a club's own schedule, draft card and team lists. A product-wide decision about how a team is named where the club is already known; not part of the schedule gaps build.
+
+## House league: team-change emails, open calls (2026-12-01)
+
+Carried here when the project closed (2026-12-01, closed without the browser walk). Plan of record: [HOUSE_LEAGUE_TEAM_CHANGE_EMAILS_PLAN.md](archive/HOUSE_LEAGUE_TEAM_CHANGE_EMAILS_PLAN.md).
+
+- **Don't email on the banner guards only by count.** A move-back plus a new placement between the screen and the confirm keeps the count equal and would skip a family never seen. Fix: the board carries the untold fingerprint (one more call).
+- **A failed team-change email shows in "Send the {n} again" with the Publish banner's words.** Wording only.
+- **An unsent team-change email is not voided when the child moves again.** Send again after a further move can send a family two contradictory emails.
+- **The history line and the pill say "emailed" even if the send died after saving.** It corrects itself after Send again.
+- **An address padded with a tab or non-breaking space makes Send refuse ("changed") for that division until the address is fixed.** A guardian-email edit in the same millisecond as a Send could stamp a family told with no email. Needs a new migration if wanted.
+- **Seasons over 1000 accepted children undercount the division picker's amber count** (existing read limit).
+- **A silent move shows on the family's status page ("moved from") and in practice-time emails before the family is told.** Matches TC·1; recorded so it is not a surprise.
+- **Reword the family app's no-team line "The club will email you when teams are set."** It can now be untrue (/legal, `CASL_PRIVACY_TEAM_CHANGE_EMAILS.md`). Owner call after the family app walk.
+- **Owed with the project: the Family App walk and the 9c walk still say "Place and email" and "ignore these three emails".** Rewrite when those walks are next opened.
