@@ -1,5 +1,10 @@
 # Next.js security upgrade: 16.3.0 → 16.4.6
 
+> **CLOSED by the owner 2026-12-02 and archived.** Live on production that day: job 299, `08f3642f5`, tag
+> `release/2026-12-02`, merged back into dev as `a15cf62d6`. The measurements and the five corrections are in §8. Its
+> leftovers live elsewhere: the deployed build's size (board project "Shrink the deployed build") and three layout
+> findings belonging to house-league scheduling and the tournament help guide.
+
 > **Plan written 2026-12-02** (planning session from `NEXTJS_UPGRADE_PLANNING_PROMPT.md`). Status lives on the board
 > (`nextjs-upgrade`); this file holds the decision, the steps and the checks. PM brief: `NEXTJS_UPGRADE_PM_BRIEF.md`.
 > Execute with `NEXTJS_UPGRADE_EXECUTION_PROMPT.md`. Ruling behind it: `RELEASE_PROCESS_HARDENING_PLAN.md` §7 **A6**

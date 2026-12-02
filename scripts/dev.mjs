@@ -99,7 +99,7 @@ if (alreadyCapped) {
  *   supervisor should act rarely, but its reason to exist is measured, not gone.
  *
  * ⚠ The 16.4.6 upgrade did NOT cure it either. Re-measured 2026-12-02, same instrument, both versions on the same
- *   day and tree (docs/projects/active/NEXTJS_UPGRADE_PLAN.md §8): 16.3.0 = 3.00 MB/request, 16.4.6 = 2.96, both
+ *   day and tree (docs/projects/archive/NEXTJS_UPGRADE_PLAN.md §8): 16.3.0 = 3.00 MB/request, 16.4.6 = 2.96, both
  *   linear, no plateau (the rise from August's 2.00 is the app's growth, not the framework). Compile cost unchanged:
  *   mean 10.5 → 10.3 MB/route, 15-route walk ends 1,015 → 1,008 MB, 180 s idle returns ~5 MB. Supervisor kept.
  *
