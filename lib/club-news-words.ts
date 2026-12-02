@@ -172,6 +172,13 @@ export const NEWS_CLUB_WORDS = {
   savedDraftToast: 'Saved as a draft.',
   savedToast: 'Changes saved.',
   takenDownToast: 'Taken down. You’ll find it under Drafts and taken down.',
+  // The picker as one searchable grid (owner 2026-12-02, asks A1–A6; new, /marketing).
+  pickSearch: 'Search photos',
+  pickTeam: 'Team',
+  pickAllTeams: 'All teams',
+  pickNone: 'No photos match. Try a different search or another team.',
+  pickClear: 'Clear search and teams',
+  pickMoreFailed: 'The next photos didn’t load. Try Show more again.',
   putBackToast: 'Back on the site.',
   backToReadyToast: 'Back in Ready to post.',
   skippedToast: 'Skipped. You can put it back from Drafts and taken down until the game is 14 days old.',
@@ -211,6 +218,11 @@ export const autoTakeDownHint = (kind: 'tryouts' | 'spots'): string =>
 /** The name question without naming anyone (/legal, Session 4B carry-in 6): a seat that can't read that roster. */
 export const NAME_ASK_ANON = 'This post names a player on your roster. A name on the open web can’t be taken back.';
 /** "next to a photo" / "next to 3 photos" (/legal's words, 2026-12-02 MUST 2). */
+/** The picker's foot, left: what is chosen out of what the post has room for. */
+export const pickChosen = (n: number, room: number): string => (n === 0 ? `Choose up to ${room}` : n >= room ? `${n} of ${room} chosen, the most this post can hold` : `${n} of ${room} chosen`);
+/** Under the grid: "Show more · 40 of 1,386 shown" (the same button and words as Families). */
+// dot-join-ok: the button's own words, the same as Families' Show more (owner-ruled drawing 2026-12-02, A3); two items, one quiet caption
+export const pickShowMore = (shown: number, of: number): string => `Show more · ${shown.toLocaleString('en-CA')} of ${of.toLocaleString('en-CA')} shown`;
 const nextToPhotos = (n: number): string => (n === 1 ? 'next to a photo' : `next to ${n} photos`);
 export const nameAskAnonPhotos = (photos: number): string =>
   `This post names a player on your roster ${nextToPhotos(photos)}. Anyone can see it, and a name with a photo can’t be taken back.`;

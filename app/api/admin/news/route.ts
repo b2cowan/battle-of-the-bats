@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { withObservability } from '@/lib/observability';
 import { clubPhotoRoute } from '@/lib/club-photos-route';
 import { houseLeagueAccess } from '@/lib/house-league-access';
-import { clubPublicContact } from '@/lib/club-email-context';
 import { clubNewsPickShelf } from '@/lib/club-photos-club';
 import {
   deleteDeskPost, postWin, putDeskPostBack, readDeskPost, readNewsDesk, readReadyWin, saveClubPost, saveDeskSettings, saveWin,
@@ -18,7 +17,8 @@ import { tournamentToday } from '@/lib/timezone';
  * GET  (default)        the page: Ready to post, On the site, Drafts and taken down, the switches; `switches`: may change them.
  *      ?post={id}       one post's window.
  *      ?win={eventId}   Post this win: the waiting win.
- *      ?pick=1[&event=] Add from Photos: the kept photos by team and event (a game's first), each with whether it can show.
+ *      ?pick=1[&event=&q=&team=&skip=&offset=] Add from Photos: one page of the kept photos, newest first (a game's first), found by
+ *                       Search and narrowed by team, each with whether it can show; `skip` is what the post already holds.
  *      ?photo={id}      the photo window's "In a News post": Post this win or Write a post.
  * POST { action, … }    save (draft | post | save), post_win, save_win, skip_win, take_down, put_back, delete, settings.
  */
@@ -41,8 +41,11 @@ export const GET = withObservability(async (req: Request) => {
     return read ? NextResponse.json(read) : NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
   if (q.get('pick') === '1') {
-    const [shelf, contact] = await Promise.all([clubNewsPickShelf(ctx.org.id, q.get('event')), clubPublicContact(ctx.org.id)]);
-    return NextResponse.json({ ...shelf, noEmail: contact === null });
+    const list = (k: string, max: number) => (q.get(k) ?? '').split(',').map(x => x.trim()).filter(Boolean).slice(0, max);
+    return NextResponse.json(await clubNewsPickShelf(ctx.org.id, {
+      firstEventId: q.get('event'), q: q.get('q') ?? '', teamIds: list('team', 500), skip: list('skip', 12),
+      offset: Math.max(0, Number(q.get('offset')) || 0),
+    }));
   }
   const photo = q.get('photo');
   if (photo) return NextResponse.json(await startWithPhoto(ctx.org, today, photo));

@@ -46,14 +46,26 @@
 
 /* Add from Photos */
 .pick { display: flex; flex-direction: column; gap: 1rem; }
-.pick > button { align-self: flex-start; min-height: 44px; }
-.band { display: flex; flex-direction: column; gap: 0.5rem; }
-.bandHead { display: flex; justify-content: space-between; gap: 1rem; margin: 0; font-size: var(--type-support); font-weight: 700; }
-.bandWhat { font-weight: 400; color: var(--text-secondary); }
-.pickGrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 0.6rem; }
+/* Search (rounded), the Team pill (a narrowing), Upload photos at the far right (drawing, owner 2026-12-02). */
+.pickTools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.pickSpacer { flex: 1 1 0; }
+.pickTools > button, .pickMore > button, .pickNone > button { min-height: 44px; }
+/* One grid of photos, newest first; each tile names its own team and game, so five fill a row at a desk and three on a phone. */
+.pickGrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 0.9rem 0.6rem; }
+.pickGrid > li { min-width: 0; }
 .pickTile { position: relative; display: block; cursor: pointer; }
-.pickTileOff { cursor: default; opacity: 0.6; }
+.pickTileOff { cursor: default; }
+.pickTileOff .thumb { opacity: 0.55; }
 .pickTick { position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; accent-color: var(--home-lime, var(--home-olive)); }
+.pickCap { display: block; margin-top: 0.3rem; font-size: var(--type-support); line-height: 1.3; color: var(--text-secondary); overflow-wrap: anywhere; }
+.pickCap b { display: block; color: var(--text-primary, inherit); font-weight: 700; }
+.pickHeld, .pickNo { display: block; font-weight: 600; }
+.pickHeld { color: var(--warning); }
+.pickNo { color: var(--danger-strong, var(--danger)); }
+/* Show more sits under the grid, at the right (Table and List Standard 3.9). */
+.pickMore { display: flex; justify-content: flex-end; }
+.pickNone { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 1.5rem 0; text-align: center; color: var(--text-secondary); }
+.pickNone p { margin: 0; }
 
 /* Posts the site writes */
 .switches { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.75rem; }

@@ -22,6 +22,8 @@ import { cleanNamePart, playerName } from './coach-roster-name';
 import { chunked, fetchAll, fetchAllIn } from './supabase-paging';
 import { orgDayKey, tournamentToday } from './timezone';
 import { isUuid } from './utils';
+import { pickPage, type NewsPickRow, type NewsPickTeam } from './club-news-pick';
+import { NEWS_CLUB_WORDS } from './club-news-words';
 
 /**
  * THE CLUB'S SIDE OF THE PHOTO SHELF (Club Website Stage 3, Session 3E; the Stage 3 drawing's tabs 6, 9, 10 and the 3E drawing,
@@ -856,9 +858,15 @@ export async function deleteClubPhoto(orgId: string, photoId: string, userId: st
  */
 export type NewsPickState = 'can_show' | 'waits' | 'refused' | 'told';
 export interface NewsPickPhoto { id: string; state: NewsPickState; /** waits: how many haven't said yes. */ waiting: number }
-export interface NewsPickGroup {
-  key: string; teamId: string | null; team: string | null; kind: CoachPhotoEventKind; label: string; on: string | null;
-  eventId: string | null; photos: NewsPickPhoto[];
+/** One photo in the picker: its state, and what its tile says about it (team, then the game or day). */
+export interface NewsPickItem extends NewsPickPhoto, NewsPickRow {}
+/** One page of the picker, with what the Team pill needs: every team that has a photo, counted over what Search admits. */
+export interface NewsPickPage {
+  photos: NewsPickItem[]; total: number; teams: NewsPickTeam[];
+  /** The game a "Post this win" is for: every photo from it, in full (the window shows them on itself). */
+  game: NewsPickItem[]; waitingFromGame: number;
+  /** The state of each photo the post already holds (offset 0 only): the window shows them before the picker is ever opened. */
+  known: NewsPickPhoto[];
 }
 
 /** The pick states of these photos (kept or not; a photo that isn't kept reads 'refused'). */
@@ -899,36 +907,46 @@ export async function newsPickStates(orgId: string, photoIds: readonly string[])
   return out;
 }
 
+/** The columns the picker lists by: what a tile says and how it sorts, none of the rest. */
+const PICK_COLUMNS = 'id, team_id, rep_team_event_id, tournament_registration_id, event_label, event_on, created_at';
+type PickPhotoRow = Pick<PhotoRow, 'id' | 'team_id' | 'rep_team_event_id' | 'tournament_registration_id' | 'event_label' | 'event_on' | 'created_at'>;
+
 /**
- * Add from Photos (w7): the club's kept photos grouped by team and event, as Photos to look at groups them, newest first —
- * a game's photos first when Post this win asks (`firstEventId`), with how many from that game still wait in To look at.
+ * Add from Photos: the club's kept photos as ONE list, newest first, found by Search and narrowed by team, 40 to a page
+ * (owner 2026-12-02: a club of 30 teams and 750 games must not paint a block per game). The finding, counting and paging are
+ * `pickPage` (pure, tested); this reads the rows and, for the page only, each photo's pick state — the costly part.
+ * A game's photos (`firstEventId`, Post this win) and how many from that game still wait in To look at come with the first page.
  */
-export async function clubNewsPickShelf(orgId: string, firstEventId: string | null): Promise<{ groups: NewsPickGroup[]; waitingFromGame: number }> {
+export async function clubNewsPickShelf(orgId: string, o: {
+  firstEventId: string | null; q?: string; teamIds?: readonly string[]; skip?: readonly string[]; offset?: number;
+}): Promise<NewsPickPage> {
+  const firstEventId = o.firstEventId && isUuid(o.firstEventId) ? o.firstEventId : null;
+  const offset = o.offset ?? 0;
+  const withGame = firstEventId !== null && offset === 0;
   const [photos, waitingRead] = await Promise.all([
-    fetchAll<PhotoRow>((from, to) => supabaseAdmin.from('photos').select(PHOTO_COLUMNS).eq('org_id', orgId).eq('state', 'kept')
+    fetchAll<PickPhotoRow>((from, to) => supabaseAdmin.from('photos').select(PICK_COLUMNS).eq('org_id', orgId).eq('state', 'kept')
       .order('created_at', { ascending: false }).order('id').range(from, to)),
-    firstEventId && isUuid(firstEventId)
+    withGame
       ? supabaseAdmin.from('photos').select('id', { count: 'exact', head: true }).eq('org_id', orgId).eq('state', 'waiting').eq('rep_team_event_id', firstEventId)
       : Promise.resolve({ count: 0, error: null }),
   ]);
   if (waitingRead.error) throw waitingRead.error;
-  const [states, teams] = await Promise.all([newsPickStates(orgId, photos.map(p => p.id)), photoTeamNames(orgId, photos.map(p => p.team_id))]);
-  const groups = new Map<string, NewsPickGroup>();
-  for (const p of photos) {
-    const key = groupKey(p);
-    let g = groups.get(key);
-    if (!g) {
-      g = {
-        key, teamId: p.team_id, team: p.team_id ? teams.get(p.team_id) ?? null : null, kind: photoEventKind(p),
-        label: p.event_label ?? '', on: p.event_on ?? orgDayKey(p.created_at), eventId: p.rep_team_event_id, photos: [],
-      };
-      groups.set(key, g);
-    }
-    g.photos.push(states.get(p.id) ?? { id: p.id, state: 'refused', waiting: 0 });
-  }
-  const list = [...groups.values()];
-  const first = firstEventId ? list.filter(g => g.eventId === firstEventId) : [];
-  return { groups: [...first, ...list.filter(g => !first.includes(g))], waitingFromGame: waitingRead.count ?? 0 };
+  const names = await photoTeamNames(orgId, photos.map(p => p.team_id));
+  const rows: NewsPickRow[] = photos.map(p => ({
+    id: p.id, teamId: p.team_id, team: p.team_id ? names.get(p.team_id) ?? null : null, kind: photoEventKind(p),
+    label: p.event_label ?? '', on: p.event_on ?? orgDayKey(p.created_at), eventId: p.rep_team_event_id,
+  }));
+  const skip = new Set((o.skip ?? []).filter(isUuid));
+  const { page, total, teams } = pickPage(rows, {
+    q: (o.q ?? '').slice(0, 80), teamIds: new Set(o.teamIds ?? []), skip, firstEventId, offset, noTeam: NEWS_CLUB_WORDS.noTeam,
+  });
+  const gameRows = withGame ? rows.filter(r => r.eventId === firstEventId) : [];
+
+  const knownIds = offset === 0 ? [...skip] : [];
+  const states = await newsPickStates(orgId, [...page.map(r => r.id), ...gameRows.map(r => r.id), ...knownIds]);
+  const withState = (r: NewsPickRow): NewsPickItem => ({ ...r, ...(states.get(r.id) ?? { state: 'refused' as const, waiting: 0 }) });
+  const known = knownIds.map(id => states.get(id) ?? { id, state: 'refused' as const, waiting: 0 });
+  return { photos: page.map(withState), total, teams, game: gameRows.map(withState), waitingFromGame: waitingRead.count ?? 0, known };
 }
 
 // ── The club's own upload ───────────────────────────────────────────────────────────────────────────────────────────

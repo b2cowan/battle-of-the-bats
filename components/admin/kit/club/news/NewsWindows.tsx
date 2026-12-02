@@ -8,10 +8,12 @@
  * The admin kit's form window: full screen with ← on a phone, no Cancel in a phone foot; 520 at a desk (the drawing's 560 is
  * not a kit width — said out loud, Session 4B). Take it down is one press, no question (w15). Delete asks once more (w19).
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { Callout, RecordDelete } from '../RepKit';
+import SearchField from '@/components/shared/SearchField';
+import MultiSelectDropdown from '@/components/coaches/MultiSelectDropdown';
 import ck from '../ClubKit.module.css';
 import SwitchRow from '../sponsorships/SwitchRow';
 import { useCopyToClipboard } from '@/lib/hooks/useCopyToClipboard';
@@ -21,13 +23,14 @@ import { NEWS_HEADLINE_MAX, NEWS_PHOTOS_MAX, cleanNewsLink } from '@/lib/club-ne
 import {
   LINK_REFUSED, NAME_ASK_ANON, NAME_ASK_BACK, NAME_ASK_POST, NAME_ASK_TITLE, nameAskAnonPhotos,
   NEWS_CLUB_WORDS as W, NEWS_NAME_HINT, NEWS_WIN_LINE_HINT, OWN_POST_SMALL, addPhotosButton, autoHint, autoTakeDownHint, downSince,
-  draftSince, headlineCount, nameAskBody, ownPostTick, photosWaitLine, pickWaitingFromGame, pickWaits, postedBody,
+  draftSince, headlineCount, nameAskBody, ownPostTick, photosWaitLine, pickChosen, pickShowMore, pickWaitingFromGame, pickWaits, postedBody,
   upSince,
 } from '@/lib/club-news-words';
 import type { DeskPhoto, DeskPost, NameHit } from '@/lib/club-news-desk';
-import type { NewsPickGroup, NewsPickPhoto, ClubPhotoTeam } from '@/lib/club-photos-club';
+import type { NewsPickItem, NewsPickPage, ClubPhotoTeam } from '@/lib/club-photos-club';
+import { pickDetail } from '@/lib/club-news-pick';
 import type { NewsSettings } from '@/lib/club-news-server';
-import { day, groupTitle, photoImg, photosApi, postJson } from '../photos/club-photos-client';
+import { day, photoImg, photosApi, postJson } from '../photos/club-photos-client';
 import { UploadPhotos } from '../photos/ClubPhotoWindows';
 import { newsApi } from './news-client';
 import css from './News.module.css';
@@ -54,8 +57,11 @@ function Thumb({ orgSlug, id }: { orgSlug: string; id: string }) {
   return <img className={css.thumb} src={photoImg(orgSlug, id)} alt="" loading="lazy" decoding="async" />;
 }
 
-const caption = (p: Pick<NewsPickPhoto, 'state' | 'waiting'>): string => (p.state === 'can_show' ? W.canShow
+const caption = (p: Pick<NewsPickItem, 'state' | 'waiting'>): string => (p.state === 'can_show' ? W.canShow
   : p.state === 'waits' ? pickWaits(p.waiting) : p.state === 'told' ? W.pickTold : W.pickRefused);
+
+/** The picker's foot, left: "2 of 6 chosen". A phone's foot keeps to one row of buttons, so it speaks there only at the limit. */
+const pickFoot = (chosen: number, room: number, phone: boolean) => (phone && chosen < room ? undefined : <span>{pickChosen(chosen, room)}</span>);
 
 /** The chosen photos, each with what it is and an ✕ (44 px tap); held ones counted before Post (c1). */
 function PhotoStrip({ orgSlug, photos, onRemove, disabled }: {
@@ -88,60 +94,147 @@ function WaitCallout({ photos }: { photos: readonly Photo[] }) {
 
 // ── Add from Photos: the second level (w7, w8) ─────────────────────────────────────────────────────────────────────────
 
-type PickRead = { groups: NewsPickGroup[]; waitingFromGame: number; noEmail: boolean };
-
-function usePick(orgSlug: string, eventId: string | null) {
-  const [pick, setPick] = useState<PickRead | null>(null);
+/**
+ * The picker's read: one grid of the club's kept photos, found by Search and narrowed by team, 40 to a page (owner 2026-12-02,
+ * asks A1–A6). The server does the finding and the paging; this keeps what has arrived, and every photo it has ever seen
+ * (`seen`), so a photo chosen and then searched away, or already in the post, still knows its state.
+ */
+function usePick(orgSlug: string, eventId: string | null, held: readonly string[]) {
+  const [photos, setPhotos] = useState<NewsPickItem[]>([]);
+  /** How many photos match, null until a read lands (and again after one fails, so a stale grid is never shown as current). */
+  const [total, setTotal] = useState<number | null>(null);
+  const [teams, setTeams] = useState<NewsPickPage['teams']>([]);
+  const [game, setGame] = useState<NewsPickItem[]>([]);
+  const [waitingFromGame, setWaitingFromGame] = useState(0);
   const [failed, setFailed] = useState(false);
+  /** The read that last landed: what was asked for, so "still reading" is known without a flag to keep in step. */
+  const [readKey, setReadKey] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreFailed, setMoreFailed] = useState(false);
+  const [q, setQ] = useState('');
+  const [sentQ, setSentQ] = useState('');
+  const [teamSet, setTeamSet] = useState<ReadonlySet<string>>(new Set());
+  /** The photos the post already holds, left out of the list and read for their state: handed over when the window opens, when
+   *  the picker opens and after an upload, never watched, so ticking a photo on Post this win's own list does not start the
+   *  whole picker over. */
+  const [skipKey, setSkipKey] = useState(held.join(','));
   const [reads, setReads] = useState(0);
-  useEffect(() => {
-    let live = true;
-    fetch(newsApi(orgSlug, { pick: '1', ...(eventId ? { event: eventId } : {}) }), { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d: PickRead) => { if (live) { setPick(d); setFailed(false); } })
-      .catch(() => { if (live) setFailed(true); });
-    return () => { live = false; };
-  }, [orgSlug, eventId, reads]);
-  const reload = useCallback(() => setReads(r => r + 1), []);
-  const stateOf = useCallback((id: string): Photo => {
-    for (const g of pick?.groups ?? []) { const p = g.photos.find(x => x.id === id); if (p) return p; }
-    return { id, state: 'can_show', waiting: 0 };
-  }, [pick]);
-  return { pick, failed, reload, stateOf };
-}
+  const seen = useRef(new Map<string, Photo>());
+  const moreAbort = useRef<AbortController | null>(null);
+  const teamKey = [...teamSet].sort().join(',');
 
-/** The level's body: the shelf by team and event, a tick on each photo that may go in (refused and told ones can't). */
-function PickBody({ orgSlug, pick, failed, chosen, ticked, setTicked, onUpload }: {
-  orgSlug: string; pick: PickRead | null; failed: boolean; chosen: readonly string[];
-  ticked: ReadonlySet<string>; setTicked: (s: Set<string>) => void; onUpload: () => void;
+  useEffect(() => {
+    const t = setTimeout(() => setSentQ(q.trim()), 250);
+    return () => clearTimeout(t);
+  }, [q]);
+
+  const ask = useCallback((offset: number) => newsApi(orgSlug, {
+    pick: '1', ...(eventId ? { event: eventId } : {}), ...(sentQ ? { q: sentQ } : {}), ...(teamKey ? { team: teamKey } : {}),
+    ...(skipKey ? { skip: skipKey } : {}), ...(offset ? { offset: String(offset) } : {}),
+  }), [orgSlug, eventId, sentQ, teamKey, skipKey]);
+  const wanted = `${ask(0)}#${reads}`;
+  const remember = (rows: readonly Photo[]) => { for (const r of rows) seen.current.set(r.id, r); };
+
+  useEffect(() => {
+    const abort = new AbortController();
+    fetch(ask(0), { cache: 'no-store', signal: abort.signal })
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d: NewsPickPage) => {
+        remember(d.photos); remember(d.game); remember(d.known);
+        setPhotos(d.photos); setTotal(d.total); setTeams(d.teams); setGame(d.game); setWaitingFromGame(d.waitingFromGame);
+        setFailed(false); setMoreFailed(false); setReadKey(`${ask(0)}#${reads}`);
+      })
+      .catch(() => { if (!abort.signal.aborted) { setPhotos([]); setTotal(null); setFailed(true); setReadKey(`${ask(0)}#${reads}`); } });
+    return () => { abort.abort(); moreAbort.current?.abort(); moreAbort.current = null; setLoadingMore(false); };
+  }, [ask, reads]);
+
+  const more = useCallback(() => {
+    const abort = new AbortController();
+    moreAbort.current = abort;
+    setLoadingMore(true); setMoreFailed(false);
+    fetch(ask(photos.length), { cache: 'no-store', signal: abort.signal })
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d: NewsPickPage) => {
+        remember(d.photos);
+        setPhotos(cur => { const have = new Set(cur.map(c => c.id)); return [...cur, ...d.photos.filter(n => !have.has(n.id))]; });
+        setTotal(d.total); setTeams(d.teams);
+      })
+      .catch(() => { if (!abort.signal.aborted) setMoreFailed(true); })
+      .finally(() => { if (moreAbort.current === abort) { moreAbort.current = null; setLoadingMore(false); } });
+  }, [ask, photos.length]);
+
+  /** Nothing searched, no team. */
+  const clear = useCallback(() => { setQ(''); setSentQ(''); setTeamSet(new Set()); }, []);
+  /** Read it again with the filters as they are (after an upload), leaving out what the post now holds. */
+  const reload = useCallback((skip: readonly string[]) => { setSkipKey(skip.join(',')); setReads(r => r + 1); }, []);
+  /** Opening the picker starts clean, and never shows the last read: it may still list what the post now holds. */
+  const reset = useCallback((skip: readonly string[]) => { clear(); setPhotos([]); setTotal(null); reload(skip); }, [clear, reload]);
+  const stateOf = useCallback((id: string): Photo => seen.current.get(id) ?? { id, state: 'can_show', waiting: 0 }, []);
+  const reading = readKey !== wanted;
+  return {
+    photos, total, teams, game, waitingFromGame, failed, reading, loadingMore, moreFailed, q, setQ, teamSet, setTeamSet,
+    /** Whether the list on screen is narrowed, by what was last sent (not by what is being typed). */
+    narrowed: sentQ !== '' || teamSet.size > 0, more, clear, reload, reset, stateOf,
+  };
+}
+type PickRead = ReturnType<typeof usePick>;
+
+/**
+ * The level's body (A1–A4): Search and the Team pill, then one grid of photos newest first, each tile naming its own team and
+ * game. A photo that can show says nothing about it; only an exception speaks. Ticks live in the window, so they survive a
+ * search, a team and Show more; the foot says how many are chosen.
+ */
+function PickBody({ orgSlug, p, room, ticked, setTicked, onUpload }: {
+  orgSlug: string; p: PickRead; room: number; ticked: ReadonlySet<string>; setTicked: (s: Set<string>) => void; onUpload: () => void;
 }) {
-  const room = NEWS_PHOTOS_MAX - chosen.length;
+  const phone = useIsPhone();
+  const full = ticked.size >= room;
   return (
     <div className={css.pick}>
-      <button type="button" className="btn btn-outline" onClick={onUpload}>{W.upload}</button>
-      {failed && <Callout tone="bad" role="alert">{W.photosFailed}</Callout>}
-      {pick?.groups.map(g => (
-        <section key={g.key} className={css.band}>
-          <h3 className={css.bandHead}><span>{g.team ?? W.noTeam}</span><span className={css.bandWhat}>{groupTitle(g)}</span></h3>
-          <ul className={css.pickGrid}>
-            {g.photos.filter(p => !chosen.includes(p.id)).map(p => {
-              const can = p.state === 'can_show' || p.state === 'waits';
-              const on = ticked.has(p.id);
-              return (
-                <li key={p.id}>
-                  <label className={`${css.pickTile}${can ? '' : ` ${css.pickTileOff}`}`}>
-                    <Thumb orgSlug={orgSlug} id={p.id} />
-                    <input type="checkbox" className={css.pickTick} checked={on} disabled={!can || (!on && ticked.size >= room)}
-                      onChange={e => { const s = new Set(ticked); if (e.target.checked) s.add(p.id); else s.delete(p.id); setTicked(s); }} />
-                    <span className={css.cap}>{caption(p)}</span>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-      {pick && pick.groups.length === 0 && <p className={ck.hint}>{W.pickEmpty}</p>}
+      <div className={css.pickTools}>
+        <SearchField value={p.q} onChange={p.setQ} label={W.pickSearch} layout={phone ? 'fill' : 'desk'} />
+        {p.teams.length > 0 && (
+          <MultiSelectDropdown label={W.pickTeam} allLabel={W.pickAllTeams} restQuiet selected={p.teamSet} onChange={p.setTeamSet}
+            options={p.teams.map(t => ({ id: t.id, label: t.name, count: t.count }))} />
+        )}
+        <span className={css.pickSpacer} aria-hidden />
+        <button type="button" className="btn btn-outline" onClick={onUpload}>{W.upload}</button>
+      </div>
+      {p.failed && <Callout tone="bad" role="alert">{W.photosFailed}</Callout>}
+      {p.photos.length > 0 && (
+        <ul className={css.pickGrid} aria-busy={p.loadingMore}>
+          {p.photos.map(ph => {
+            const can = ph.state === 'can_show' || ph.state === 'waits';
+            const on = ticked.has(ph.id);
+            return (
+              <li key={ph.id}>
+                <label className={`${css.pickTile}${can && (on || !full) ? '' : ` ${css.pickTileOff}`}`}>
+                  <Thumb orgSlug={orgSlug} id={ph.id} />
+                  <input type="checkbox" className={css.pickTick} checked={on} disabled={!can || (!on && full)}
+                    onChange={e => { const s = new Set(ticked); if (e.target.checked) s.add(ph.id); else s.delete(ph.id); setTicked(s); }} />
+                  <span className={css.pickCap}>
+                    <b>{ph.team ?? W.noTeam}</b>
+                    {pickDetail(ph)}
+                    {ph.state !== 'can_show' && <span className={ph.state === 'waits' ? css.pickHeld : css.pickNo}>{caption(ph)}</span>}
+                  </span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {p.total !== null && p.photos.length < p.total && (
+        <div className={css.pickMore}>
+          <button type="button" className="btn btn-outline" disabled={p.loadingMore || p.reading} onClick={p.more}>{pickShowMore(p.photos.length, p.total)}</button>
+        </div>
+      )}
+      {p.moreFailed && <Callout tone="bad" role="alert">{W.pickMoreFailed}</Callout>}
+      {!p.reading && p.total === 0 && (p.narrowed ? (
+        <div className={css.pickNone}>
+          <p>{W.pickNone}</p>
+          <button type="button" className="btn btn-outline" onClick={p.clear}>{W.pickClear}</button>
+        </div>
+      ) : <p className={ck.hint}>{W.pickEmpty}</p>)}
     </div>
   );
 }
@@ -183,7 +276,9 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
   const [askHit, setAskHit] = useState<Refusal | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const { pick, failed: pickFailed, reload: reloadPick, stateOf } = usePick(orgSlug, null);
+  const pick = usePick(orgSlug, null, photoIds);
+  const { reload: reloadPick, reset: openPick, stateOf } = pick;
+  const room = NEWS_PHOTOS_MAX - photoIds.length;
 
   // The parent hands a new arrow every render; the load must not start over (and wipe what is being typed) each time.
   const onWinRef = useRef(onWin);
@@ -263,7 +358,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
 
   const foot = level === 'pick' ? (
     <button type="button" className="btn btn-lime" disabled={ticked.size === 0}
-      onClick={() => { setPhotoIds(ids => [...ids, ...ticked].slice(0, NEWS_PHOTOS_MAX)); setTicked(new Set()); setDirty(true); setLevel('form'); }}>
+      onClick={() => { setPhotoIds(ids => [...new Set([...ids, ...ticked])].slice(0, NEWS_PHOTOS_MAX)); setTicked(new Set()); setDirty(true); setLevel('form'); }}>
       {addPhotosButton(ticked.size)}
     </button>
   ) : !post && postId ? undefined
@@ -284,11 +379,11 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
     <>
       <KitDialog kind="form" title={title} onClose={close} busy={busy} levelKey={level}
         back={level === 'pick' ? { label: isNew ? W.write : W.headline, onBack: () => { setTicked(new Set()); setLevel('form'); } } : undefined}
-        footerStart={error ? <span role="alert">{error}</span> : undefined}
+        footerStart={level === 'pick' ? pickFoot(ticked.size, room, phone) : error ? <span role="alert">{error}</span> : undefined}
         footer={foot}>
         {loadFailed && <Callout tone="bad" role="alert">{W.loadFailed}</Callout>}
         {level === 'pick' ? (
-          <PickBody orgSlug={orgSlug} pick={pick} failed={pickFailed} chosen={photoIds} ticked={ticked} setTicked={setTicked}
+          <PickBody orgSlug={orgSlug} p={pick} room={room} ticked={ticked} setTicked={setTicked}
             onUpload={() => setUploading(true)} />
         ) : (postId && !post) ? null : (
           <div className={css.form}>
@@ -319,7 +414,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
                   <PhotoStrip orgSlug={orgSlug} photos={photos} disabled={busy}
                     onRemove={id => edit(() => setPhotoIds(ids => ids.filter(x => x !== id)))} />
                   {photoIds.length < NEWS_PHOTOS_MAX && (
-                    <button type="button" className={`btn btn-outline ${css.addButton}`} disabled={busy} onClick={() => { reloadPick(); setLevel('pick'); }}>{W.addFromPhotos}</button>
+                    <button type="button" className={`btn btn-outline ${css.addButton}`} disabled={busy} onClick={() => { openPick(photoIds); setLevel('pick'); }}>{W.addFromPhotos}</button>
                   )}
                   {photoIds.length > 0 && <span className={ck.hint}>{W.photosStay}</span>}
                 </div>
@@ -361,7 +456,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
         )}
       </KitDialog>
 
-      {uploading && <UploadOver orgSlug={orgSlug} onClose={() => setUploading(false)} onDone={() => { setUploading(false); reloadPick(); }} />}
+      {uploading && <UploadOver orgSlug={orgSlug} onClose={() => setUploading(false)} onDone={() => { setUploading(false); reloadPick(photoIds); }} />}
       {ask === 'name' && (
         <KitDialog kind="question" raised title={NAME_ASK_TITLE} onClose={() => setAsk(null)} busy={busy}
           footer={(
@@ -420,7 +515,9 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
   const [askHit, setAskHit] = useState<Refusal | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const { pick, failed: pickFailed, reload: reloadPick, stateOf } = usePick(orgSlug, eventId ?? post?.eventId ?? null);
+  const pick = usePick(orgSlug, eventId ?? post?.eventId ?? null, photoIds);
+  const { reload: reloadPick, reset: openPick, stateOf } = pick;
+  const room = NEWS_PHOTOS_MAX - photoIds.length;
 
   useEffect(() => {
     let live = true;
@@ -437,8 +534,8 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
 
   // The photos sent from this game, offered first, ticked on the window itself (w12).
   const gameId = eventId ?? post?.eventId ?? null;
-  const game = useMemo(() => pick?.groups.find(g => g.eventId === gameId) ?? null, [pick, gameId]);
-  const others = photoIds.filter(id => !game?.photos.some(p => p.id === id));
+  const game = gameId ? pick.game : [];
+  const others = photoIds.filter(id => !game.some(p => p.id === id));
   const photos: Photo[] = photoIds.map(id => post?.photos.find(p => p.id === id) ?? stateOf(id));
   const isUp = !post || post.state === 'on_site';
   const isDown = post?.state === 'taken_down';
@@ -471,7 +568,7 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
   const since = post?.since;
   const foot = level === 'pick' ? (
     <button type="button" className="btn btn-lime" disabled={ticked.size === 0}
-      onClick={() => { setPhotoIds(ids => [...ids, ...ticked].slice(0, NEWS_PHOTOS_MAX)); setTicked(new Set()); setLevel('form'); }}>
+      onClick={() => { setPhotoIds(ids => [...new Set([...ids, ...ticked])].slice(0, NEWS_PHOTOS_MAX)); setTicked(new Set()); setLevel('form'); }}>
       {addPhotosButton(ticked.size)}
     </button>
   ) : !win ? undefined
@@ -490,10 +587,10 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
     <>
       <KitDialog kind="form" title={level === 'pick' ? W.addPhotos : post ? (win?.headline ?? W.postWin) : W.postWin} onClose={onClose} busy={busy}
         levelKey={level} back={level === 'pick' ? { label: W.postWin, onBack: () => { setTicked(new Set()); setLevel('form'); } } : undefined}
-        footerStart={error ? <span role="alert">{error}</span> : undefined} footer={foot}>
+        footerStart={level === 'pick' ? pickFoot(ticked.size, room, phone) : error ? <span role="alert">{error}</span> : undefined} footer={foot}>
         {loadFailed && <Callout tone="bad" role="alert">{W.loadFailed}</Callout>}
         {level === 'pick' ? (
-          <PickBody orgSlug={orgSlug} pick={pick} failed={pickFailed} chosen={photoIds} ticked={ticked} setTicked={setTicked}
+          <PickBody orgSlug={orgSlug} p={pick} room={room} ticked={ticked} setTicked={setTicked}
             onUpload={() => setUploading(true)} />
         ) : win && (
           <div className={css.form}>
@@ -512,9 +609,9 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
                 <div className={ck.field}>
                   <span className={ck.label}>{W.sentFromGameLabel}</span>
                   <WaitCallout photos={photos} />
-                  {game && game.photos.length > 0 && (
+                  {game.length > 0 && (
                     <ul className={css.pickGrid}>
-                      {game.photos.map(p => {
+                      {game.map(p => {
                         const can = p.state === 'can_show' || p.state === 'waits';
                         const on = photoIds.includes(p.id);
                         return (
@@ -530,11 +627,11 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
                       })}
                     </ul>
                   )}
-                  {pick && pick.waitingFromGame > 0 && <p className={ck.hint}>{pickWaitingFromGame(pick.waitingFromGame)}</p>}
+                  {pick.waitingFromGame > 0 && <p className={ck.hint}>{pickWaitingFromGame(pick.waitingFromGame)}</p>}
                   <PhotoStrip orgSlug={orgSlug} photos={photos.filter(p => others.includes(p.id))} disabled={busy}
                     onRemove={id => setPhotoIds(ids => ids.filter(x => x !== id))} />
                   {photoIds.length < NEWS_PHOTOS_MAX && (
-                    <button type="button" className={`btn btn-outline ${css.addButton}`} disabled={busy} onClick={() => { reloadPick(); setLevel('pick'); }}>{W.addFromPhotos}</button>
+                    <button type="button" className={`btn btn-outline ${css.addButton}`} disabled={busy} onClick={() => { openPick(photoIds); setLevel('pick'); }}>{W.addFromPhotos}</button>
                   )}
                   {photoIds.length > 0 && <span className={ck.hint}>{W.photosStay}</span>}
                 </div>
@@ -554,7 +651,7 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
           </div>
         )}
       </KitDialog>
-      {uploading && <UploadOver orgSlug={orgSlug} onClose={() => setUploading(false)} onDone={() => { setUploading(false); reloadPick(); }} />}
+      {uploading && <UploadOver orgSlug={orgSlug} onClose={() => setUploading(false)} onDone={() => { setUploading(false); reloadPick(photoIds); }} />}
       {askHit !== null && (
         <KitDialog kind="question" raised title={NAME_ASK_TITLE} onClose={() => setAskHit(null)} busy={busy}
           footer={(
