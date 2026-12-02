@@ -23,6 +23,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { parseEnv } from 'node:util';
 import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
+import { stripeKeyIsTest } from '../lib/stripe-mode.ts';
 
 const DEV_REF = 'npgnrxaitgbtbtvvykto';
 const ORG_SLUG = 'dev-club-org';
@@ -36,8 +37,9 @@ if (ref !== DEV_REF || !env.SUPABASE_SERVICE_ROLE_KEY) {
   console.error(`Refusing to run: .env.local names "${ref || 'no project'}", not the dev project ${DEV_REF} (or has no service key).`);
   process.exit(1);
 }
-if (!(env.STRIPE_SECRET_KEY ?? '').startsWith('sk_test_')) {
-  console.error('Refusing to run: STRIPE_SECRET_KEY is not a Stripe TEST key (sk_test_).');
+// Live or test is decided in one place (lib/stripe-mode.ts), never by a prefix test of a script's own.
+if (!stripeKeyIsTest(env.STRIPE_SECRET_KEY)) {
+  console.error('Refusing to run: STRIPE_SECRET_KEY is not a Stripe TEST key.');
   process.exit(1);
 }
 const secret = (env.PAY_LINK_SECRET ?? '').trim();
