@@ -108,6 +108,34 @@
 .listingTick { display: inline-flex; align-items: center; gap: 0.45rem; font-size: var(--type-body); color: var(--text-primary); cursor: pointer; min-width: 0; }
 .footLines { display: flex; flex-direction: column; gap: 0.1rem; }
 
+/* ── One event's page, the layout of 2026-12-02 (ruling 1; drawing tabs 1 and 4) ──
+   Below the grid's width (a tablet, a phone) everything stacks in one column: the event's two rows, then the list, and the
+   card is not shown. From 1,180 px (the 240 px sidebar leaves the list about 540 px beside the 330 px card) the page is a
+   grid and the rows go. An event with no list (`solo`) is the card alone at every width.
+   ⚠ A media query, never a container query: a container contains its fixed descendants, and every window here (KitDialog)
+   is `position: fixed` where it is mounted, inside Who's coming. */
+.pageGrid { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.mainCol { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.setupCol { display: none; min-width: 0; }
+.solo .setupCol { display: block; }
+/* A row's caption, one fact a line (the day, then the place; never joined by a dot, 2026-11-26). */
+.rowLine { display: block; }
+/* The Sign-up half: a hairline, then its heading at the card's heading size with its own pencil. */
+.half { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--home-line); }
+.halfHead { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+/* Questions' Edit: beside None, or on its own line under the questions. */
+.factWithDoor { display: inline-flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
+.factDoor { color: var(--home-olive); font-weight: 700; }
+@media (min-width: 1180px) {
+  .pageGrid:not(.solo) { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: start; gap: 0.75rem 1rem; }
+  .pageGrid:not(.solo) .setupRows { display: none; }
+  .pageGrid:not(.solo) .setupCol { display: block; }
+  /* The narrow card: the labels take their own width (the longest, Public page), not the wide card's 170 px column; the
+     address goes and Copy link stays (drawing tab 1). */
+  .pageGrid:not(.solo) .setupCol .facts { grid-template-columns: max-content minmax(0, 1fr); gap: 0.6rem 0.85rem; }
+  .pageGrid:not(.solo) .setupCol .publicAddress { display: none; }
+}
+
 /* The kit's phone floor is 768 and below (KitDialog, RepKit): the taps here follow it, and the one-column window follows the
    window's own 640. */
 @media (max-width: 768px) {
@@ -119,6 +147,8 @@
   .listingTick { min-height: var(--tap-min, 44px); }
   /* A card's own door (Edit questions): a full tap on a phone (it drew at 20px; /ux 390, Part 3 Session 3). */
   .bodyEnd .goneLink { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+  .factDoor { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+  .factWithDoor { align-items: center; }
   /* Copy link is its symbol alone, a full tap, beside the address (which wraps rather than pushing it under). */
   .publicLink { flex-wrap: nowrap; }
   .publicAddress { flex: 1; }

@@ -20,6 +20,10 @@
  * Part 4 Session 4A (drawing tabs 1, 2 and 4; rulings 4A-10 and 4A-13): while paid events are open, Cancel on an event with money
  * opens a form window that says what goes back (red Cancel and refund), then a window of what happened; Refund by hand is a card
  * above Who's coming, there only while it has rows. A free event's Cancel is the shipped question, exactly.
+ * The layout of 2026-12-02 (Part 4 follow-up, Session 2; drawing tabs 1 and 4; ruling 1): at a desk a grid, Who's coming the wide
+ * left column (Refund by hand above it while it has rows) and About and Sign-up ONE narrow card on the right, a pencil on each
+ * half, Cancel and Delete at its foot. Below the grid's width (a tablet, a phone) the event is two rows that open a read window
+ * of each half with its pencil (Cancel and Delete end the About window), then the list. An event with no list is the card alone.
  */
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -36,7 +40,7 @@ import { usePageTitle } from '@/lib/usePageTitle';
 import { eventDayLine, eventHeadLine, eventTimeLine, type ClubEvent } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { LISTING_WORDS as L } from '@/lib/club-event-listing';
-import { eventStillEmails, signupByDay, signupTakesChanges } from '@/lib/club-event-signup';
+import { eventStillEmails, signupByDay, signupSpotsLeft, signupTakesChanges } from '@/lib/club-event-signup';
 import { formatStoredDate, tournamentToday } from '@/lib/timezone';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
@@ -66,6 +70,9 @@ export default function EventPage({ eventId }: { eventId: string }) {
   // Part 3 Session 3B: Who's coming, and its counts for the cancel, put-back and delete questions.
   const who = useWhosComing(slug, eventId, e?.shownTo === 'everyone');
   const [putBackAsking, setPutBackAsking] = useState(false);
+  // Below the grid's width, the half of the event card a row opened to read (the layout of 2026-12-02, drawing tab 4).
+  const [reading, setReading] = useState<'about' | 'signup' | null>(null);
+  const [readAt] = useState(() => new Date().toISOString());
   const isPhone = useIsPhone();
   // Session 4A: what a paid event's cancel did with its money, said once in a window of its own (drawing tab 2).
   const [cancelResult, setCancelResult] = useState<{ money: CancelMoney; notices: { sent: number; failed: number } | null; noticesFailed: boolean } | null>(null);
@@ -153,6 +160,62 @@ export default function EventPage({ eventId }: { eventId: string }) {
   /** Put it back asks first when it emails the people signed up, or when the clean-up already removed them. */
   const putBack = () => (mayEmail || removedAfterCancel ? setPutBackAsking(true) : void setCancelled(false));
 
+  // The layout of 2026-12-02 (ruling 1): the page is a grid only while it has a list to lead with.
+  const hasList = e.shownTo === 'everyone' && (e.signup.on || anySignups || !!e.signup.removedAt);
+  const questions = data?.signupQuestions ?? [];
+  // Part 3 Session 3 (ruling 5): the Sign-up half, while the event takes sign-ups or has questions; a Club staff event has none.
+  const signupHalf = e.shownTo === 'everyone' && (e.signup.on || questions.length > 0)
+    ? <SignupFacts slug={slug} eventId={eventId} event={e} questions={questions} now={readAt} />
+    : null;
+  const signupRowLine = !signupTakesChanges(e, readAt)
+    ? (e.cancelledAt ? W.signupCard.rowCancelled : W.signupCard.rowClosed)
+    : W.signupCard.rowTaking(who.data ? signupSpotsLeft(e.signup.spots, who.data.coming) : null);
+  const pencil = (label: string) => (
+    <button type="button" className={css.editButton} aria-label={label} onClick={() => setEditing(true)}><Pencil size={15} aria-hidden /></button>
+  );
+  const aboutFacts = (
+    <>
+      <dl className={css.facts}>
+        <dt>{W.page.when}</dt>
+        <dd>{eventDayLine(e)}<span className={css.factSub}>{eventTimeLine(e)}</span></dd>
+        <dt>{W.page.where}</dt>
+        <dd>{e.location}{e.locationAddress && <span className={css.factSub}>{e.locationAddress}</span>}</dd>
+        {fieldTime.length > 0 && (
+          <>
+            <dt>{W.page.fieldTime}</dt>
+            <dd>{fieldTime.map(t => (
+              <span key={`${t.day}|${t.label}`} className={css.factLine}>{t.label}<span className={css.factSub}>{W.page.fieldTimeFrom(t.schedule)}</span></span>
+            ))}</dd>
+          </>
+        )}
+        <dt>{W.page.shownTo}</dt>
+        <dd>{W.shownTo[e.shownTo]}</dd>
+        {(data?.listedOn?.length ?? 0) > 0 && (
+          <>
+            <dt>{L.factHead}</dt>
+            <dd>{data!.listedOn!.map(line => <span key={line} className={css.factLine}>{line}</span>)}</dd>
+          </>
+        )}
+        <dt>{W.page.publicPage}</dt>
+        <dd><PublicPageFact slug={slug} path={e.shownTo === 'everyone' ? data?.publicPath ?? null : null} /></dd>
+      </dl>
+      {data?.closed && <p className={css.closedLine}>{data.closed} {W.page.closedStays}</p>}
+      {e.about && (
+        <div className={css.about}>
+          <p className={css.aboutQ}>{W.page.about}</p>
+          <p className={css.aboutA}>{e.about}</p>
+        </div>
+      )}
+    </>
+  );
+  /** Cancel and Delete, ending the event's card (or its window, which closes first so the question opens alone). */
+  const doors = (closeFirst: () => void) => (
+    <div className={`${css.bodyEnd} ${css.recordDoors}`}>
+      {!e.cancelledAt && <RecordAction icon={<Ban size={13} aria-hidden />} onClick={() => { closeFirst(); void who.reload(); setCancelAsking(true); }}>{W.page.cancel}</RecordAction>}
+      <RecordDelete onClick={() => { closeFirst(); setAsking(true); }}>{W.page.delete}</RecordDelete>
+    </div>
+  );
+
   return (
     <div className={css.screen}>
       {notice && <PageNotice notice={notice} />}
@@ -163,59 +226,66 @@ export default function EventPage({ eventId }: { eventId: string }) {
         </Callout>
       )}
       {cancelError && !cancelAsking && <p className={css.fieldError} role="alert">{cancelError}</p>}
-      <ClubSection title={W.cardTitle[e.kind]}
-        actions={<button type="button" className={css.editButton} aria-label={W.page.edit} onClick={() => setEditing(true)}><Pencil size={15} aria-hidden /></button>}>
-        <dl className={css.facts}>
-          <dt>{W.page.when}</dt>
-          <dd>{eventDayLine(e)}<span className={css.factSub}>{eventTimeLine(e)}</span></dd>
-          <dt>{W.page.where}</dt>
-          <dd>{e.location}{e.locationAddress && <span className={css.factSub}>{e.locationAddress}</span>}</dd>
-          {fieldTime.length > 0 && (
-            <>
-              <dt>{W.page.fieldTime}</dt>
-              <dd>{fieldTime.map(t => (
-                <span key={`${t.day}|${t.label}`} className={css.factLine}>{t.label}<span className={css.factSub}>{W.page.fieldTimeFrom(t.schedule)}</span></span>
-              ))}</dd>
-            </>
-          )}
-          <dt>{W.page.shownTo}</dt>
-          <dd>{W.shownTo[e.shownTo]}</dd>
-          {(data?.listedOn?.length ?? 0) > 0 && (
-            <>
-              <dt>{L.factHead}</dt>
-              <dd>{data!.listedOn!.map(line => <span key={line} className={css.factLine}>{line}</span>)}</dd>
-            </>
-          )}
-          <dt>{W.page.publicPage}</dt>
-          <dd><PublicPageFact slug={slug} path={e.shownTo === 'everyone' ? data?.publicPath ?? null : null} /></dd>
-        </dl>
-        {data?.closed && <p className={css.closedLine}>{data.closed} {W.page.closedStays}</p>}
-        {e.about && (
-          <div className={css.about}>
-            <p className={css.aboutQ}>{W.page.about}</p>
-            <p className={css.aboutA}>{e.about}</p>
+      {/* The layout of 2026-12-02 (ruling 1; drawing tabs 1 and 4): at a desk a grid, Who's coming the wide left column and the
+          event's setup one narrow card on the right; narrower (a tablet, a phone) the setup is two rows that open a read window
+          of each half, then the list. Both forms are rendered and the stylesheet picks one (the page renders on the server). An
+          event with no list (Club staff, or no sign-ups ever) is the card alone, at every width. */}
+      <div className={`${css.pageGrid}${hasList ? '' : ` ${css.solo}`}`}>
+        {hasList && (
+          <div className={css.mainCol}>
+            <div className={css.setupRows}>
+              <ClubRowList label={W.page.setupRows}>
+                <ClubRow as="button" aria-haspopup="dialog" onClick={() => setReading('about')} chevron title={W.cardTitle[e.kind]}
+                  caption={<><span className={css.rowLine}>{eventDayLine(e)}</span><span className={css.rowLine}>{e.location}</span></>} />
+                {signupHalf && (
+                  <ClubRow as="button" aria-haspopup="dialog" onClick={() => setReading('signup')} chevron title={W.signupCard.title}
+                    caption={signupRowLine} />
+                )}
+              </ClubRowList>
+            </div>
+            {/* Ruling 6 of 2026-12-02: a cancelled event has no Refund by hand card — its list's Still to refund view is that to-do,
+                and each row's window carries Mark refunded. A live event keeps the card. The one exception: a refund whose sign-up is no
+                longer on the list (the clean-up removes them 30 days after a cancel) has no window to open, so the card stays for it. */}
+            {e.shownTo === 'everyone' && paidEventsOpen() && (!e.cancelledAt || cardRefunds.length > 0) && (
+              <RefundByHandCard slug={slug} eventId={eventId} eventName={e.name} rows={cardRefunds}
+                onDone={text => { setNotice({ tone: 'good', text }); void who.reload(); }} />
+            )}
+            <WhosComingCard slug={slug} event={e} data={who.data} error={who.error} today={today}
+              onChanged={() => void who.reload()} onSaid={text => setNotice({ tone: 'good', text })} />
           </div>
         )}
-        <div className={`${css.bodyEnd} ${css.recordDoors}`}>
-          {!e.cancelledAt && <RecordAction icon={<Ban size={13} aria-hidden />} onClick={() => { void who.reload(); setCancelAsking(true); }}>{W.page.cancel}</RecordAction>}
-          <RecordDelete onClick={() => setAsking(true)}>{W.page.delete}</RecordDelete>
+        {/* The one event card (ruling 1): About and Sign-up, a pencil on each half, Cancel and Delete at its foot. */}
+        <div className={css.setupCol}>
+          <ClubSection title={W.cardTitle[e.kind]} actions={pencil(W.page.edit)}>
+            {aboutFacts}
+            {signupHalf && (
+              <div className={css.half}>
+                <div className={css.halfHead}>
+                  <h2 className={repKit.sectionTitle}>{W.signupCard.title}</h2>
+                  {pencil(W.signupCard.editSignup)}
+                </div>
+                {signupHalf}
+              </div>
+            )}
+            {doors(() => undefined)}
+          </ClubSection>
         </div>
-      </ClubSection>
+      </div>
 
-      {/* Part 3 Session 3 (drawing tab 7, ruling 5): the free sign-up's settings and its questions' names. */}
-      {e.shownTo === 'everyone' && (e.signup.on || (data?.signupQuestions?.length ?? 0) > 0) && (
-        <SignupCard slug={slug} eventId={eventId} event={e} questions={data?.signupQuestions ?? []} onEdit={() => setEditing(true)} />
+      {/* Below the grid's width, each row opens its half to read, with its pencil (the shipped read-then-edit window). */}
+      {reading === 'about' && (
+        <KitDialog kind="form" size="medium" record title={W.cardTitle[e.kind]} onClose={() => setReading(null)}
+          edit={{ editing: false, label: W.page.edit, onToggle: () => { setReading(null); setEditing(true); } }}>
+          {aboutFacts}
+          {/* A record's rare doors end its own body (2026-09-30), here the event's window, never under a long list. */}
+          {doors(() => setReading(null))}
+        </KitDialog>
       )}
-      {/* Ruling 6 of 2026-12-02: a cancelled event has no Refund by hand card — its list's Still to refund view is that to-do,
-          and each row's window carries Mark refunded. A live event keeps the card. The one exception: a refund whose sign-up is no
-          longer on the list (the clean-up removes them 30 days after a cancel) has no window to open, so the card stays for it. */}
-      {e.shownTo === 'everyone' && paidEventsOpen() && (!e.cancelledAt || cardRefunds.length > 0) && (
-        <RefundByHandCard slug={slug} eventId={eventId} eventName={e.name} rows={cardRefunds}
-          onDone={text => { setNotice({ tone: 'good', text }); void who.reload(); }} />
-      )}
-      {e.shownTo === 'everyone' && (e.signup.on || anySignups || !!e.signup.removedAt) && (
-        <WhosComingCard slug={slug} event={e} data={who.data} error={who.error} today={today}
-          onChanged={() => void who.reload()} onSaid={text => setNotice({ tone: 'good', text })} />
+      {reading === 'signup' && signupHalf && (
+        <KitDialog kind="form" size="medium" record title={W.signupCard.title} onClose={() => setReading(null)}
+          edit={{ editing: false, label: W.page.edit, onToggle: () => { setReading(null); setEditing(true); } }}>
+          {signupHalf}
+        </KitDialog>
       )}
 
       {editing && (
@@ -295,40 +365,33 @@ export default function EventPage({ eventId }: { eventId: string }) {
 }
 
 /**
- * The Sign-up card (Part 3 Session 3, drawing tab 7): Taking sign-ups (until when, or Closed), Spots, the club's questions by
- * how they are asked (a health one marked), and the door to Edit questions. The pencil opens the event's window, where the
- * tick, Spots and Sign up by live. Never an answer, a name or an email here (Who's coming is 3B's).
+ * The Sign-up half (Part 3 Session 3, drawing tab 7; the layout of 2026-12-02, drawing tabs 1 and 4): Taking (until when, or
+ * No), Spots, and Questions — the club's own, one a line (a health one marked), or None — with Edit beside them, the door to
+ * the questions page (which still says how each is asked). Its pencil opens the event's window, where the tick, Spots and
+ * Sign up by live. Never an answer, a name or an email here (Who's coming is 3B's).
  */
-function SignupCard({ slug, eventId, event: e, questions, onEdit }: {
-  slug: string; eventId: string; event: ClubEvent; questions: NonNullable<EventRead['signupQuestions']>; onEdit: () => void;
+function SignupFacts({ slug, eventId, event: e, questions, now }: {
+  slug: string; eventId: string; event: ClubEvent; questions: NonNullable<EventRead['signupQuestions']>; now: string;
 }) {
   const S = W.signupCard;
-  const [now] = useState(() => new Date().toISOString());
   const open = signupTakesChanges(e, now);
-  const named = (asked: 'per_subject' | 'once') => {
-    const qs = questions.filter(q => q.asked === asked);
-    return qs.length ? qs.map(q => (q.health ? `${q.label} (${S.health})` : q.label)) : null;
-  };
-  const per = named('per_subject');
-  const once = named('once');
+  const labels = questions.map(q => (q.health ? `${q.label} (${S.health})` : q.label));
+  const edit = <Link className={css.factDoor} href={`/${slug}/admin/events/${eventId}/questions`} aria-label={S.editQuestions}>{S.edit}</Link>;
   return (
-    <ClubSection title={S.title}
-      actions={<button type="button" className={css.editButton} aria-label={W.page.edit} onClick={onEdit}><Pencil size={15} aria-hidden /></button>}>
-      <dl className={css.facts}>
-        <dt>{S.taking}</dt>
-        {/* 3B question 2: an all-day event with no "Sign up by" takes sign-ups through its first day. */}
-        <dd>{!open ? S.closed : e.signup.closesOn || e.allDay ? S.until(eventDayLine({ startsOn: signupByDay(e), endsOn: signupByDay(e) })) : S.untilStart}</dd>
-        <dt>{S.spots}</dt>
-        <dd>{e.signup.spots == null ? S.noLimit : e.signup.spots.toLocaleString('en-CA')}</dd>
-        <dt>{S.perPerson}</dt>
-        <dd>{per ? per.map(l => <span key={l} className={css.factLine}>{l}</span>) : S.none}</dd>
-        <dt>{S.once}</dt>
-        <dd>{once ? once.map(l => <span key={l} className={css.factLine}>{l}</span>) : S.none}</dd>
-      </dl>
-      <div className={css.bodyEnd}>
-        <Link className={css.goneLink} href={`/${slug}/admin/events/${eventId}/questions`}>{S.editQuestions}</Link>
-      </div>
-    </ClubSection>
+    <dl className={css.facts}>
+      <dt>{S.taking}</dt>
+      {/* 3B question 2: an all-day event with no "Sign up by" takes sign-ups through its first day. */}
+      <dd>{!open ? (e.cancelledAt ? S.takingCancelled : S.takingNo)
+        : e.signup.closesOn || e.allDay ? S.takingUntil(eventDayLine({ startsOn: signupByDay(e), endsOn: signupByDay(e) })) : S.takingUntilStart}</dd>
+      <dt>{S.spots}</dt>
+      <dd>{e.signup.spots == null ? S.noLimit : e.signup.spots.toLocaleString('en-CA')}</dd>
+      <dt>{S.questions}</dt>
+      <dd>
+        {labels.length === 0
+          ? <span className={css.factWithDoor}>{S.none}{edit}</span>
+          : <>{labels.map((l, i) => <span key={`${i}|${l}`} className={css.factLine}>{l}</span>)}<span className={css.factLine}>{edit}</span></>}
+      </dd>
+    </dl>
   );
 }
 

@@ -29671,3 +29671,16 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** the page layout (Session 2); a refund still on its way or refused (Stripe test mode finishes at once); a refund made in Stripe's dashboard; the clean-up removing the names (a database test proves it); the email bodies.
 <!-- /§613 -->
+
+## §614 · Board Ready · The event page, Session 2 · An event's page leads with its people — **at a desk Who's coming is the wide left column and the event's setup is ONE narrow card on the right (About and Sign-up, a pencil on each half, Cancel and Delete at its foot); on a tablet or a phone the setup is two rows that open a read window of each half, then the list; an event with no list (Club staff) is the card alone**
+<!-- §614 -->
+**Walk published 2026-12-02.** [Interactive walk](https://claude.ai/artifact/CqMCJctsRj1cpbSDyzTJFz) (22 boxes, walks A–F, one owner call) · [repository HTML](EVENT_PAGE_LAYOUT_S2_WALK.html). No database change; no policy change.
+
+**Where:** this computer, `http://localhost:3000` (dev data). **Sign in:** `owner@dev.local` (`devpass123`, Dev Club Org). Desk width is a maximised window of at least 1,200 pixels; phone width is Chrome's device view, iPhone 12 Pro.
+
+**Data:** `node scripts/seed-event-refund-walk.mjs` (walks A–C: a banquet, 60 spots, 12 people coming) and `node scripts/seed-event-refund-walk.mjs --free` (walks D and F: a free social, 40 spots, 7 coming). Walk E adds and deletes its own Club staff event. Dev only.
+
+**Checked before writing:** the event page's unit tests (the new layout test included; 102 of 102 across the five event suites), the type check, lint.
+
+**Left out:** everything inside Who's coming (unchanged, §613); an event with field time or Listed on (the rows keep their place in the card); a real phone (localhost doesn't reach one).
+<!-- /§614 -->

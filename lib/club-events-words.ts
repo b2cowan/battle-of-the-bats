@@ -100,6 +100,8 @@ export const EVENTS_WORDS = {
     // Walk §600 call 2: with the club's public site off the link doesn't open, so the line carries the condition.
     publicPageHint: 'While your public site is on, anyone with the link can open it, even before your site lists it.',
     publicPageNone: 'None. A Club staff event isn’t on your public site.',
+    /** The layout of 2026-12-02: the name a screen reader gives the two rows (About, Sign-up) below the grid's width. */
+    setupRows: 'The event', // (not drawn)
     /** (not drawn) An address to an event that is not this club's, or was deleted. */
     gone: 'This event isn’t here any more.',
     goneBack: 'Back to Events',
@@ -151,20 +153,29 @@ export const EVENTS_WORDS = {
     lede: 'Ask for each person, or once per sign-up. Health answers are limited to people who also open Registrations.',
     noQuestionsLine: 'No questions of your own yet. Add one, like a meal choice or a T-shirt size.',
   },
-  /** Part 3 Session 3 (drawing tab 7): the event page's Sign-up card. */
+  /** The event page's Sign-up half (Part 3 Session 3, drawing tab 7; the layout of 2026-12-02, drawing tabs 1 and 4: the
+   *  bottom half of the one event card at a desk, the second row on a phone and the window it opens). */
   signupCard: {
     title: 'Sign-up',
-    taking: 'Taking sign-ups',
-    until: (day: string) => `Until ${day}`,
-    untilStart: 'Until the event starts', // (not drawn)
-    closed: 'Closed', // (not drawn) the tick is off, the event is cancelled, or the closing time has passed
+    taking: 'Taking',
+    takingUntil: (day: string) => `Yes, until ${day}`,
+    takingUntilStart: 'Yes, until the event starts', // (not drawn)
+    takingNo: 'No', // (not drawn) the tick is off, or the closing time has passed
+    takingCancelled: 'No, cancelled',
     spots: 'Spots',
     noLimit: 'No limit', // (not drawn)
-    perPerson: 'For each person',
-    once: 'Once per sign-up',
-    none: 'None', // (not drawn)
+    questions: 'Questions',
+    none: 'None',
     health: 'health',
+    edit: 'Edit',
+    /** The half's pencil, named apart from the About half's "Edit" for a screen reader. (not drawn) */
+    editSignup: 'Edit sign-up',
     editQuestions: 'Edit questions',
+    /** The phone's Sign-up row, under its name (drawing tab 4). */
+    rowTaking: (spotsLeft: number | null) =>
+      (spotsLeft == null ? 'Taking sign-ups' : `Taking sign-ups, ${count(spotsLeft)} ${spotsLeft === 1 ? 'spot' : 'spots'} left`),
+    rowClosed: 'Sign-ups closed', // (not drawn)
+    rowCancelled: 'Closed by the cancel',
   },
   /** Part 3 Session 3B (drawing tab 7, rulings 5 and 6): Who's coming, its export, and a sign-up's window. */
   whosComing: {

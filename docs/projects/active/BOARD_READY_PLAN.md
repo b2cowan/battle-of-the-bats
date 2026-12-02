@@ -2352,6 +2352,17 @@ that stayed ended after Put it back reads under Released as "Ended by the cancel
 sign-up taken off. Guard `tests/unit/event-signup-taken-off-readers.test.ts`: every reader of a sign-up's contact excludes
 taken_off by name (the one leak found: a late cancel notice, closed).
 
+**Session 2 BUILT on dev 2026-12-02** (the layout, ruling 1; no schema, no policy). At a desk the event page is a grid: Who's
+coming the wide left column (Refund by hand above it on a live event while it has rows), About and Sign-up ONE 330 px card on the
+right, a pencil on each half (both open the event's window, as before), Cancel and Delete at its foot; the card drops the written
+address and keeps Copy link. Below the grid's width the event is two rows ("About the {kind}" with its day and place; "Sign-up" with
+"Taking sign-ups, n spots left" or "Closed by the cancel") that open a read window of each half with its pencil; Cancel and Delete end
+the About window. An event with no list (Club staff, no sign-ups ever) is the card alone at every width. Calls the owner accepted with
+the UX summary ("go", 2026-12-02): the grid starts at a 1,180 px window, narrower widths get the rows (walk §614's one call asks it
+again at his own screen); the Sign-up half's questions are one Questions row ("For each person" / "Once per sign-up" stay on the
+questions page); on a phone Cancel and Delete end the About window. Media query, never a container query (a container would trap the
+page's fixed windows). Guard `tests/unit/event-page-layout.test.ts`. Walk §614.
+
 **Part 4 Session 4A BUILT on dev 2026-12-01, committed `c638da81d`** (build prompt "Session 4"; rulings above). Migration **584**
 (`584_money_goes_back_on_a_club_event.sql`), applied to dev at the owner's yes ("Go ahead"); production step pending in
 `MANUAL_PROD_STEPS.json` (prod had 0 event payment records and 0 duplicate references when checked).
