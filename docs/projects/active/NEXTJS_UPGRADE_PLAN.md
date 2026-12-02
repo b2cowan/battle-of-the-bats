@@ -1,0 +1,197 @@
+# Next.js security upgrade: 16.3.0 → 16.4.6
+
+> **Plan written 2026-12-02** (planning session from `NEXTJS_UPGRADE_PLANNING_PROMPT.md`). Status lives on the board
+> (`nextjs-upgrade`); this file holds the decision, the steps and the checks. PM brief: `NEXTJS_UPGRADE_PM_BRIEF.md`.
+> Execute with `NEXTJS_UPGRADE_EXECUTION_PROMPT.md`. Ruling behind it: `RELEASE_PROCESS_HARDENING_PLAN.md` §7 **A6**
+> (owner 2026-12-01: upgrade Next as its own project; **accept nothing**). Previous upgrade, whose ladder this copies:
+> `docs/projects/archive/NEXT_16_3_UPGRADE_PLAN.md` §8.
+>
+> **Nothing in the product or its dependencies changed in the planning session.** Every number below was measured on
+> 2026-12-02 against the registry and `pnpm audit --prod`; the execution session re-measures at V0 and V1.
+
+## 0. Three corrections to the planning prompt (read first)
+
+1. **A patch bump cannot close the criticals.** Two criticals (SVG through the image endpoint, `use cache` typed
+   arrays) and one high (Server Actions DoS) are vulnerable `>=16.0.0 <=16.4.0` and fixed only in **16.4.1+**; no
+   16.3.x backport exists (16.3.8, 2026-09-30, is the last 16.3). The target has to be the 16.4 minor.
+2. **`/release` has no hotfix path.** `.claude/commands/release.md` contains no "hotfix", "cherry-pick" or "security fix"
+   wording (grep 2026-12-02). Worse for a bump-only release: the gate's `staging-build` step (`scripts/release-gate.mjs`
+   L131-144) passes only when a **dev-branch** Amplify job built the **exact SHA** being promoted, which a commit built on
+   top of `origin/master` never is. A one-change hotfix therefore needs the owner's quoted waiver of that one step (§5).
+3. **Reachability is narrower than "anyone", but not narrow enough to wait.** We import no `next/image`, have no
+   `images` config, no `'use server'` and no `'use cache'` (census + grep 2026-12-02). But `/_next/image` answers by
+   default whether or not we use it, and `public/` holds SVGs (`brand/fl-mark.svg`, `brand/fl-tile.svg`,
+   `get-the-app-qr.svg`), so the SVG and AVIF image-endpoint criticals are reachable in principle without signing in.
+   The `next/og` critical sits on 8 public share-image routes; our drawings use constant shapes, so it is probably not
+   exploitable through us, and it is fixed anyway.
+
+## 1. Which version, and why
+
+Registry 2026-12-02: `latest` = **16.4.6** (2026-11-09). 16.5 exists only as preview/rc and is not a candidate.
+
+| Advisory (pnpm audit --prod) | Sev. | Fixed in | 16.3.8 | 16.4.6 | Reachable for us |
+|---|---|---|---|---|---|
+| GHSA-p293-qw3h-jr36 RCE on Windows-hosted servers | critical | 16.3.3 | ✓ | ✓ | No (Amplify is Linux; only the owner's dev PC) |
+| GHSA-2xp9-vwfh-vxw4 RCE, image endpoint, AVIF | critical | 16.3.3 | ✓ | ✓ | In principle (endpoint answers by default) |
+| GHSA-vcvr-r3jv-pc5j RCE in `next/og` ImageResponse | critical | 16.3.6 | ✓ | ✓ | Route is public; our SVG input is constant |
+| GHSA-2464-fhr4-w9xw RCE, image endpoint, SVG | critical | 16.4.1 (+ sharp ≥0.35.5) | ✗ | ✓ | In principle (public SVGs exist) |
+| GHSA-673q-mjm6-r5xr RCE in `use cache` | critical | 16.4.1 | ✗ | ✓ | No (`use cache` unused) |
+| GHSA-cjq9-62q9-8jv4 SSRF, image endpoint | high | 16.3.8 | ✓ | ✓ | No (needs `images.remotePatterns`) |
+| GHSA-p3m5-59mp-jv5r DoS via Server Actions | high | 16.4.1 | ✗ | ✓ | No (no Server Actions) |
+
+16.4.2–16.4.6 add further security fixes not yet in the audit list we measured (helper's read of the release notes,
+2026-12-02): 16.4.5 closes a bypass of the SVG rejection (`dangerouslyAllowSVG: false`), strips `Content-Encoding` /
+`Content-Length` from route-handler `Response`s (GHSA-pc58-hwjq-p385), and fixes an Edge-runtime cookie leak (no Edge
+routes here).
+
+**Recommendation: `next` 16.4.6.** It closes every critical and high in `next` and is the last stable release.
+16.3.8 would leave 2 criticals and 1 high and keep the gate red, so it would need accepts, which the A6 ruling refuses.
+
+**What travels with it**
+- `eslint-config-next` 16.4.6, to match.
+- `sharp`: raise our floor from `^0.35.3` to **`^0.35.6`**. Next 16.4.6 itself asks for `^0.35.5`, the SVG fix
+  depends on it, and the two sharp highs need ≥0.35.5. Both the top-level copy and Next's copy must resolve ≥0.35.6.
+- `react` / `react-dom` **stay at 19.2.4**. The peer range (`^19.0.0`) is unchanged and there is no React advisory;
+  19.3 is a separate change.
+- `@types/react` / `@types/react-dom` stay at `^19`.
+- Node engine is unchanged (`>=20.9.0`). The pnpm lockfile stays `lockfileVersion: '9.0'`, which Amplify's pnpm 9 reads.
+
+## 2. What 16.4.6 changes for this repo
+
+Source: diff of `dist/docs` (186 files differ) and the release notes v16.3.1–v16.4.6, read 2026-12-02. **No codemod and
+no config rename between 16.3.0 and 16.4.6; every option in `next.config.ts` is still valid.**
+
+| Change | Where we meet it | How we find out it broke (rung) |
+|---|---|---|
+| **Strict route matching on by default** (16.4.0, PR 97397): incomplete route trees are rejected, incomplete catch-all matchers pruned. Escape hatch `deprecated.looseRouteMatching: true`. | `app/[orgSlug]/coaches/@stripFacts/` slot: `teams/[teamId]/page.tsx`, `layout.tsx`, `[...rest]/page.tsx`, `default.tsx`. It looks complete. | Build output warning (V6); a coach team sub-page loaded **directly** 404s while a click to it works (V4, V6). |
+| **Proxy no longer loads the app-page runtime** (16.4.3, #100423); fix for intercepted-route params after a proxy rewrite (16.4.0, #97953). | `proxy.ts` (Node runtime, Supabase session) and `lib/club-host-response.ts` rewrite and 308 for a club's own domain. | Only a production server runs it: sign-in redirect plus a club-host request on `next start` (V6) and on staging (V7). |
+| **Route handlers are compressed on `next start`** (16.4.6, PR 101280), plus 16.4.5 stripping encoding headers from returned `Response`s. | Excel exports (exceljs), calendar feeds (ics), `manifest.json`, `share-card.png`. No handler returns a raw `fetch()` response. | An export downloads and opens; a calendar feed subscribes (V6, V7). |
+| **`next/og` RCE fix** (16.3.6): the bundled `@vercel/og` is patched. | 8 public share-image routes (`opengraph-image.tsx` ×7, `share-card.png`). | Share images still render; compare by eye with the V0 captures (V6, V7). |
+| **Image endpoint refactor**, AVIF off in 16.3.3 and back on in 16.3.4, 0-byte images rejected. **No default changed** (`images` defaults diffed). | We use no `next/image`; the endpoint is reachable but unused. | `/_next/image?url=/brand/fl-mark.svg&w=64&q=75` answers **400** (V6, V7). |
+| **New upgrade reminder in `next dev` / `next build`** (`experimental.agentUpgrade`, default `'security'`): when the installed Next has an advisory, an AI agent's first dev/build is stopped once with instructions; CI (Amplify) skips it. | Every AI session that starts the dev server or builds. | On 16.4.6 with no open advisory it should not appear (V4). If it does, the agent reports it and does **not** run `next upgrade` (ask 4). |
+| **Turbopack dev changes** (shared runtime and export mangling on by default; GC fixes in 16.4.2 and 16.4.6). | Dev server only; the production build stays webpack. | Dev memory re-measure (V5). `scripts/dev.mjs` header asks for exactly this on the next bump. |
+| **`sharp` ≥0.35.5** (native). | Uploaded logos, banners and files (`lib/org-image-resave.ts`), iPhone photos (`heic-decode`, server-external), PDF settings, stock logos, app icons. | Only a **deployed** build proves it: app-icon route `200 image/png` and walk **§609** (V7). Turbopack dev does not. |
+| Optimistic-routing prefetch-loop fix backported (16.3.1). | Our `experimental.optimisticRouting: false` workaround. | Out of scope: **keep the workaround**. Removing it needs its own re-probe (COACH_PREFETCH_LOOP_FIX_PROMPT). |
+
+**No change found:** `after()` (we use none; side-writes are awaited), `cookies()` / `headers()`, `serverExternalPackages`
+(heic-decode), `outputFileTracingIncludes`, the `webpack()` callback and `next build --webpack`, `next typegen`, the
+`agentRules: false` setting, and the Node engine. **Not checked in planning** (no build was run): strict matching and
+proxy behaviour on our real tree. V4 and V6 are where those are proven.
+
+## 3. The other highs: every one is a lockfile refresh inside the range we already declare
+
+| Package | Installed | Needs | Reached through | Reachable in what ships | Fix route |
+|---|---|---|---|---|---|
+| brace-expansion (×10) | 1.1.14 / 2.1.0 | ≥1.1.20 / ≥2.1.6 (latest 1.1.22 / 2.1.8) | exceljs › archiver › glob/readdir-glob › minimatch | No (archiver's directory globbing is not used for in-memory workbooks) | Refresh |
+| sharp (×2) | 0.35.3 | ≥0.35.5 | direct, and next | **Yes**: uploaded images pass through it | Raise floor to `^0.35.6` (§1) |
+| ws (×2) | 8.20.0 | ≥8.23.0 (latest 8.23.1) | @supabase/realtime-js `^8.18.2` | Low (realtime runs in the browser on its native WebSocket) | Refresh. Later supabase-js (≥2.110) drops `ws`, which is not needed now |
+| nanoid (×2) | 3.3.12 | ≥3.3.18 (3.3.20) | ics `^3.1.23` | No (default generator) | Refresh |
+| tmp | 0.2.5 | ≥0.2.6 (0.2.7) | exceljs `^0.2.0` | No (prefix not user-controlled) | Refresh |
+| browserslist (×2) | 4.28.2 | ≥4.28.7 (4.29.6) | next › styled-jsx › @babel/core | Build time only | Refresh |
+| source-map-js | 1.2.1 | ≥1.2.2 (1.3.0) | next › postcss 8.5.23 `^1.2.1` | Build time only | Refresh |
+
+**Expected result: zero high, zero critical, and nothing to accept.** `scripts/release-audit-accepted.json` stays
+empty; it is the owner's to fill, never an agent's. If a refresh cannot move a package (pnpm or npm keeps an old copy
+because another parent pins it), the execution session **stops** and brings ask 3: a version pin (an override in
+`package.json` for both package managers). That is a fix, not an acceptance. The 22 moderate and 10 low findings are
+counted by the gate, not failed; V1 re-lists them and they get no work unless the refresh closes them for free.
+
+## 4. The verification ladder (V0–V9)
+
+Same shape as the 16.3 ladder. Every rung has a pass mark and a result the owner can read in the execution report.
+
+| Rung | What | Pass | Owner-visible result |
+|---|---|---|---|
+| **V0 baseline** (still on 16.3.0) | Audit counts; unit test count; `npm run typecheck` (after `npx next typegen`); a local **production** build (recipe below) with `.next` size; screenshots of `/share-card.png`, one tournament and one club share image; dev-memory slope per the `scripts/dev.mjs` header method | Numbers recorded in §8 | "Before" row |
+| **V1 bump** | `next` + `eslint-config-next` 16.4.6, `sharp ^0.35.6`, transitive refresh (§3), **both** lockfiles in one change; `check:lockfile` green | `pnpm audit --prod`: **0 critical, 0 high**; sharp ≥0.35.6 in every copy in both lockfiles; `lockfileVersion '9.0'` | Audit before/after |
+| **V2 types and lint** | `npx next typegen`, then `npm run typecheck`; full `npm run lint` | 0 type errors; no new lint findings vs V0 | Pass/fail |
+| **V3 tests** | `npm test`, then `npm run verify:changed` | Same count as V0, all pass; verify green | Count |
+| **V4 dev boot and smoke** | `npm run dev` (network access); platform-admin login URL; one org page; a coach team sub-page **loaded directly** (e.g. `/…/coaches/teams/<id>/roster`); one API route | Login URL 200; no Supabase `EACCES`; no upgrade-reminder stop; `AGENTS.md` untouched; the direct load renders | Pass/fail list |
+| **V5 dev memory** | Re-measure per the `scripts/dev.mjs` header (per-request slope; compile walk) | No worse than V0; record the numbers in that header (its single home) | Before/after |
+| **V6 local production build** | `next build --webpack` from `C:\` with the dev env pre-loaded, then `next start` | Build completes with **no strict-route-matching warning**; `.next` size vs V0 (cap 220 MB after prune); share images look like V0; app-icon route `200 image/png`; `/_next/image` with an SVG → 400; an Excel export downloads and opens; a calendar feed answers; sign-in redirect works through the proxy | Pass/fail list plus share-image pair |
+| **V7 staging** (deployed) | Commit (owner's OK), push `dev`; the Amplify dev job builds | Job SUCCEED; on `dev.fieldlogichq.ca`: app-icon `200 image/png`, `/share-card.png` renders, export downloads, coach sub-page direct load; **owner walks §609** (iPhone `.heic`, the only proof the photo reader loads in a deployed build) | Job number; §609 result |
+| **V8 staging sweep** | Whole-product layout sweep on staging (`/release` §1d-5, `UAT_BASE_URL`), never on the dev server | No new findings vs the accepted list | Sweep verdict |
+| **V9 release and after** | `npm run release:gate` (route per ask 2); promote (owner types "push"); Phase 2b truth-up | Gate audit step **green for the first time**; prod job SUCCEED; on production: app-icon `200 image/png`, a share image, sign-in, one club page, observability quiet for a day; build memory and duration vs job 298 | Job number; gate table |
+
+The 16.3 soak rung (2–3 days of dev use) is **dropped** for a security fix (ask 5). The owner waived it last time too.
+
+**Local production build recipe** (memory `reference_local_prod_build_reads_prod_env`,
+`reference_prodbuild_drive_letter_case`): from **PowerShell** at `C:\Users\b2cow\Documents\tournament-website`
+(upper-case `C:`; zero "differ in casing" warnings in the log); stop the dev server first; pre-load the dev env with
+`require('@next/env').loadEnvConfig(ROOT, true)` and assert the Supabase URL is the dev project (otherwise
+`.env.production.local` bakes in production and every page fails); run `node_modules/next/dist/bin/next build --webpack`,
+then `next start -p 3100` with `NODE_ENV=production` (the memory notes name a `.probe/p5-prodbuild.cjs` wrapper; it is
+**not** in `.probe/` on 2026-12-02, so write a small wrapper there). Afterwards run
+`npx next typegen` before any `tsc`. A Google Fonts download failure in a build is **re-run**, not fixed.
+
+## 5. Release path
+
+**Both routes start the same way:** the bump lands on `dev` and passes V0–V8 on staging. The bump is required before
+*any* future release anyway, because the audit step blocks every promote until it lands. The routes differ only in
+what reaches production at V9.
+
+Facts 2026-12-02: production is `15eee28dc` (release 2026-12-01, job 298). `dev` is 25 commits ahead, carrying two
+dev-only database changes (584 paid-event refunds, 585 club News), club News, paid events (switched off) and tournament
+follow-up A2 (walk §611 open). `package.json` differs between the two only by two script lines; **the lockfiles are
+identical**, so the same dependency change applies cleanly on either side.
+
+**Route A: bump-only hotfix (recommended).** The execution session builds one commit on top of `origin/master` in a
+temporary detached worktree (no new branch; the 2026-11-22 precedent in `reference_prod_release_history`), carrying only
+`package.json`'s dependency lines and the two lockfiles, identical to the dev bump. Gate:
+`npm run release:gate -- --route=master --ref=<sha> --skip=staging-build --reason="<owner's words>"`. Staging built the
+same dependency set on top of dev at V7; the hotfix commit itself is never built before production. Then push the SHA
+to `master` (the push lock asks), run V9 on production, and merge `master` back into `dev`.
+- *Costs:* one owner-worded waiver; the production build is the first build of that exact combination (low risk:
+  the dependency files are identical); one merge-back commit; a Phase 2b record for an extra release. Before using
+  `--ref` for this, the execution session confirms with the owner, since the gate documents `--ref` as "acceptance
+  plants only" (L14).
+- *Buys:* the security fix ships the day V8 passes, independent of the News, paid-events and A2 schedules, and with
+  nothing else in it, so a problem has exactly one suspect.
+
+**Route B: full release carrying it.** Promote `origin/dev` as usual once V8 passes. No waiver.
+- *Costs:* it carries 25 commits, two production migrations, and whatever walks those projects still owe; the
+  security fix waits for the slowest of them.
+- *Buys:* no waiver, one merge direction, and it unblocks those projects' release at the same time.
+
+**Recommendation: Route A**, unless at V8 the rest of `dev` is already release-ready by its own projects' measure, in
+which case Route B costs nothing extra. Either way, the promote and every production push ask the owner (push lock,
+`e47c4353e`).
+
+## 6. Rollback
+
+- **Fastest:** Amplify console → production → "Redeploy this version" on **job 298** (16.3.0). This takes minutes and
+  restores the previous code and dependencies exactly.
+- **In git:** `git revert` of the bump commit on `master`, then the same merge back to `dev`.
+- **What it cannot undo:** nothing in the data, because the bump has no migration. But a rollback **re-opens every
+  critical**, so use it only for an outage-level break (sign-in, pages failing, uploads dead). For a cosmetic regression
+  such as a share-image shift, fix forward.
+- **Escape hatches short of rollback:** `deprecated.looseRouteMatching: true` for a strict-matching surprise; it is a
+  `next.config.ts` change and needs the owner's OK.
+
+## 7. Owner asks
+
+> **RULED 2026-12-02 by the owner: all six as recommended.** Next 16.4.6 with React unchanged; route A (bump-only
+> hotfix, with the waiver of the staging-build step quoted in the owner's words on the day, switching to B only if
+> the rest of dev is release-ready when V8 passes); version pins allowed in place of accepts; the upgrade reminder stays
+> on; no soak rung; §609 walked on staging at V7.
+
+1. **Version: Next 16.4.6**, with React staying on 19.2.4. *Recommend yes.* 16.3.8 leaves 2 criticals and 1 high and
+   would need accepts. Rides on: nothing.
+2. **Release route: A (bump-only hotfix with one waiver of "staging built this exact commit")** or B (full release).
+   *Recommend A*, switching to B only if the rest of dev is release-ready when V8 passes. Rides on: V8 passing; the
+   waiver is quoted in your words on the day.
+3. **If a lockfile refresh cannot reach a fixed version, may the session pin that package's version** (an override in
+   `package.json`) instead of bringing it to you to accept? *Recommend yes.* It is a fix, it is the only `package.json`
+   change beyond the bump, and the accepted list stays empty. Expected to be unneeded (§3).
+4. **Next's new upgrade reminder: leave it on.** It stops an AI session's first build once when the installed Next has
+   a known security hole, which would have flagged this project months ago. Amplify skips it. Turning it off is a
+   config line. *Recommend leave on*, and sessions report it rather than run Next's own upgrader.
+5. **Drop the 2–3 day soak rung** for a security fix. *Recommend yes* (you waived it on 16.3). Rides on V0–V8.
+6. **Walk §609 on staging** at V7 (iPhone `.heic` upload). It is already owed from the 12-01 release, and this upgrade
+   is the change most likely to break it silently. *Recommend you walk it at V7*; it covers both.
+
+## 8. Measurements
+
+*(Filled by the execution session: V0 baseline, V1 audit after, V5 memory, V6 `.next` size, V7 and V9 job numbers.)*
+
+Planning measurement 2026-12-02: `pnpm audit --prod` = 5 critical, 22 high, 22 moderate, 10 low.
