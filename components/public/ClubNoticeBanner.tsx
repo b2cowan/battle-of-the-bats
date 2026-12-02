@@ -3,7 +3,8 @@
  * components/public/ClubNoticeBanner.tsx — THE CLUB NOTICE families see (Club Tier Stage 4c-1, Ask 16; drawings ~L1802;
  * words CLUB_TIER_STAGE4C1_COPY.md §F).
  *
- * At the top of every club page and team page, under the club's bar: the club's line in bold, its detail, and "Posted
+ * At the top of every club page and team page, under the club's bar (on the home, under its banner: ClubFrame
+ * `ClubHomeNotices`, owner 2026-12-01): the club's line in bold, its detail, and "Posted
  * 2:40 p.m. by the club · ends tonight". The club's own words, never generated. The server hands in the line already
  * said (`noticeSmallLine`, in the club's zone); this only draws, and takes itself down at `endsAt` — a page left open
  * past midnight, or one a service worker kept, never shows a notice that has ended.

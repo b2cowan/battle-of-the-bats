@@ -18,6 +18,7 @@ import {
 } from '@/lib/club-site-home';
 import { clubHomeSectionsFor, type ClubHomeSection, type SectionCarries, type SectionPrefs } from '@/lib/club-site-sections';
 import PublicSectionHead from './PublicSectionHead';
+import { ClubHomeNotices } from './ClubFrame';
 import ClubOpenNowList from './ClubOpenNowList';
 import ClubGamesPart from './ClubGamesPart';
 import { GAMES_HOME_WORDS } from '@/lib/club-games-home';
@@ -210,7 +211,7 @@ export default async function ClubSiteHome(p: ClubSiteHomeProps) {
   const twoColumns = !!about && besideAbout > 0; // About alone takes the whole width
 
   return (
-    <div>
+    <div className={styles.home}>
       {/* The page's heading is the club's name, which the bar already shows: a screen reader hears it, the eye sees it
           once (the old hero drew it a second time). */}
       <h1 className={kit.srOnly}>{p.orgName}</h1>
@@ -222,6 +223,9 @@ export default async function ClubSiteHome(p: ClubSiteHomeProps) {
         <div className={`${styles.bannerStrip}${p.bannerOnPhones ? ` ${styles.bannerPhones}` : ''}`}
           style={{ backgroundImage: `url(${p.bannerUrl})` }} aria-hidden="true" {...siteEdit('look')} />
       )}
+      {/* The closed places and the club's notice, UNDER the banner (owner 2026-12-01, ask 1): the banner belongs to the bar,
+          and the boxes sit directly above the first section, as on every other club page. The frame hands them over. */}
+      <ClubHomeNotices />
       {/* The club page column (club round C2 + C5): under the banner, on the club's logo edge, 960 at most. */}
       <PublicPage frame="club">
         {twoColumns ? (

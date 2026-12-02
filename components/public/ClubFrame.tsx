@@ -18,6 +18,7 @@
  * Not on a club whose site is closed: every club page there is the 4a refusal, which wears no club bar (owner
  * 2026-10-20). Not on a tournament page ("the venue" keeps its own look and the platform's bars, Ask 8's carve-out).
  */
+import { createContext, useContext } from 'react';
 import { usePublicPathname } from '@/lib/use-public-pathname';
 import { wearsClubFrame } from '@/lib/club-not-found-face';
 import type { OrgSection } from '@/lib/org-public-sections';
@@ -57,6 +58,32 @@ export interface ClubFrameClub {
   previewFoot?: string | null;
 }
 
+/** The closed places first, then the club's own notice (K4: each in its own box). */
+type NoticeBoxesData = Pick<ClubFrameClub, 'closures' | 'notice'>;
+function NoticeBoxes({ club }: { club: NoticeBoxesData }) {
+  return (
+    <>
+      {club.closures && <ClubClosureStrip strip={club.closures} />}
+      {club.notice && <ClubNoticeBanner notice={club.notice} />}
+    </>
+  );
+}
+
+/**
+ * ON THE HOME THE BOXES SIT UNDER THE BANNER (owner 2026-12-01, asks 1–4 as recommended; drawing
+ * https://claude.ai/artifact/NMsDTbbaFV1ZaTx8MeMBsU). Every other club page draws them here, directly under the bar; the
+ * home draws its banner photo first, so the frame hands the boxes to the home, which places them with `ClubHomeNotices`
+ * between the banner and its first section. Only the home address (and the editor's preview, which is always the home)
+ * hands them over. A notice or a closure exists only for a club with the public site (lib/club-frame-data.ts
+ * `clubSiteOn`), and that club's home is always ClubSiteHome, so nothing handed over goes undrawn.
+ */
+const HomeNotices = createContext<NoticeBoxesData | null>(null);
+
+export function ClubHomeNotices() {
+  const club = useContext(HomeNotices);
+  return club ? <NoticeBoxes club={club} /> : null;
+}
+
 /**
  * `preview` — the editor's preview (Public site builder, ruled 2026-10-21): the frame drawn at an admin address, for the
  * club's own owner and admins, whatever the switch says (A2). Its bar is the one a signed-out family sees.
@@ -68,6 +95,7 @@ export default function ClubFrame({ club, preview = false, children }: { club: C
   // The preview is deliberately OUTSIDE `wearsClubFrame`: it is the one place the frame is drawn at an admin address, and
   // for a club whose site is closed (the editor shows its owner and admins the site they are making).
   if (!preview && !wears) return <>{children}{club.previewFoot && <PreviewFootLine text={club.previewFoot} className={styles.previewFootAlone} linkClassName={styles.previewFootLink} />}</>;
+  const onHome = preview || pathname.replace(/\/+$/, '') === `/${club.slug}`;
 
   return (
     <div className={styles.site} data-club-site="" data-club-face={club.face}>
@@ -76,9 +104,8 @@ export default function ClubFrame({ club, preview = false, children }: { club: C
       <a href="#club-content" className="skip-link">Skip to content</a>
       <ClubBar club={club} preview={preview} />
       <div id="club-content" tabIndex={-1} className={styles.page}>
-        {club.closures && <ClubClosureStrip strip={club.closures} />}
-        {club.notice && <ClubNoticeBanner notice={club.notice} />}
-        {children}
+        {!onHome && <NoticeBoxes club={club} />}
+        <HomeNotices.Provider value={onHome ? club : null}>{children}</HomeNotices.Provider>
       </div>
       <ClubFooter club={club} />
     </div>

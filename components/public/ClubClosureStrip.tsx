@@ -62,7 +62,8 @@ export default function ClubClosureStrip({ strip }: { strip: ClosureStrip }) {
 
   if (!showing.length) return null;
   return (
-    <aside className={styles.notice} aria-label="Closed places">
+    // `data-club-closures`: a phone's home puts its banner away while this box shows (ClubSiteHome.module.css, 2026-12-01).
+    <aside className={styles.notice} aria-label="Closed places" data-club-closures="">
       <ClosureStripBox groups={showing} smallLine={strip.smallLine} />
     </aside>
   );

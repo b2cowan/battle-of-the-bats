@@ -7,6 +7,7 @@ import { useOrgHref, usePublicPathname } from '@/lib/use-public-pathname';
 import { wearsClubFrame } from '@/lib/club-not-found-face';
 import { usePublicClub } from '@/components/public/PublicClubContext';
 import PublicPage from '@/components/public/PublicPage';
+import { ClubHomeNotices } from '@/components/public/ClubFrame';
 import PageError from '@/app/error';
 import kit from '@/components/public/ClubKit.module.css';
 import parts from '@/components/public/PublicParts.module.css';
@@ -40,6 +41,10 @@ export default function OrgError({ error, retry }: { error: Error & { digest?: s
   if (!clubFace || !club) return <PageError error={error} retry={retry} />;
 
   return (
+    <>
+    {/* At the home address the frame hands its closed places and notice to the page (ClubFrame `ClubHomeNotices`, owner
+        2026-12-01); when the home itself failed, this face is the page, so it draws them. Anywhere else this is nothing. */}
+    <ClubHomeNotices />
     <PublicPage frame="club">
       <div className={kit.nameBlock}>
         <h1 className={kit.pageName}>Something went wrong on our side</h1>
@@ -54,5 +59,6 @@ export default function OrgError({ error, retry }: { error: Error & { digest?: s
         <Link href={href()} className={`${kit.btn} ${kit.btnSecondary} ${kit.btnPhoneFull}`}>{club.name} home</Link>
       </div>
     </PublicPage>
+    </>
   );
 }

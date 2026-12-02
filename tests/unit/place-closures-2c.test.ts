@@ -307,8 +307,30 @@ describe('the strip: place words only, every club page, never a tournament\'s', 
     const strip = frame.indexOf('{club.closures && <ClubClosureStrip strip={club.closures} />}');
     const notice = frame.indexOf('{club.notice && <ClubNoticeBanner notice={club.notice} />}');
     const wears = frame.indexOf('if (!preview && !wears) return');
+    const drawn = frame.indexOf('{!onHome && <NoticeBoxes club={club} />}');
     assert.ok(strip > 0 && notice > strip, 'the strip first, then the club\'s own notice (K4)');
-    assert.ok(wears > 0 && wears < strip, 'a page that wears no club frame (a tournament\'s) returns before the strip');
+    assert.ok(wears > 0 && drawn > wears, 'a page that wears no club frame (a tournament\'s) returns before the boxes are drawn');
+  });
+  it('on the home the boxes sit UNDER the banner, above the first section (owner 2026-12-01, ask 1)', () => {
+    const frame = read('components/public/ClubFrame.tsx');
+    assert.match(frame, /const onHome = preview \|\| pathname\.replace\(\/\\\/\+\$\/, ''\) === `\/\$\{club\.slug\}`;/);
+    assert.match(frame, /<HomeNotices\.Provider value=\{onHome \? club : null\}>\{children\}<\/HomeNotices\.Provider>/,
+      'the frame hands the boxes to the home only; every other page draws them under the bar');
+    const home = read('components/public/ClubSiteHome.tsx');
+    const banner = home.indexOf('styles.bannerStrip'), boxes = home.indexOf('<ClubHomeNotices />'), column = home.indexOf('<PublicPage frame="club">');
+    assert.ok(banner > 0 && boxes > banner && column > boxes, 'banner, then the closed places and the notice, then the column');
+    // The home's error face is the page when the home itself failed: it draws the boxes the frame handed over (/review).
+    const err = read('app/[orgSlug]/error.tsx');
+    assert.ok(err.indexOf('<ClubHomeNotices />') > 0 && err.indexOf('<ClubHomeNotices />') < err.indexOf('<PublicPage frame="club">'));
+  });
+  it('a phone puts the banner away while a place is closed; the notice alone keeps it; a desk always keeps it (ask 2)', () => {
+    assert.match(read('components/public/ClubClosureStrip.tsx'), /aria-label="Closed places" data-club-closures=""/);
+    const css = read('components/public/ClubSiteHome.module.css');
+    assert.match(css, /@media \(max-width: 900px\) \{\s*\.home:has\(\[data-club-closures\]\) \.bannerPhones \{ display: none; \}\s*\}/);
+    assert.doesNotMatch(css, /\.home:has\(\[data-club-closures\]\) \.bannerStrip/, 'the desk banner never steps aside');
+  });
+  it('at a desk the boxes hold to the page\'s 960 px content column (ask 4)', () => {
+    assert.match(read('components/public/ClubFrame.module.css'), /\.notice > \.noticeInner \{ max-width: 960px; \}/);
   });
   it('the strip component draws the words and the small line, and ONE control, the fold (S3): no link, no motion', () => {
     const c = read('components/public/ClubClosureStrip.tsx').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

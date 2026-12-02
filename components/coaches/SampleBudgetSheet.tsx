@@ -6,7 +6,7 @@ import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import styles from './SampleBudgetSheet.module.css';
 
 /**
- * Chunk G — the clearly-labelled sample budget (mockups artifact 77f5175e = binding;
+ * Chunk G — the clearly-labelled sample budget (rules: memory/design_decisions.md, 2026-07-30 "Coach Portal Chunk G";
  * owner decision D1: the sample carries numbers, but unmistakably ANOTHER TEAM'S).
  *
  * Riverdale 12U is invented, and so is every dollar. The content is a hardcoded

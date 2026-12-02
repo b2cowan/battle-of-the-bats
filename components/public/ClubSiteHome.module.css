@@ -21,6 +21,14 @@
   border-bottom: 1px solid var(--club-line);
 }
 
+/* A phone draws no banner while a place is closed (owner 2026-12-01, ask 2): a closure lasts days and is what a family must
+   not miss, and the 130 px band with the closed places and the notice above Open now pushed it off the first screen. The
+   club's own notice alone keeps the banner (a notice can run for weeks). Read from the page, not the data: when the closed
+   places take themselves down at their end (ClubClosureStrip), the banner comes back. A desk always keeps it. */
+@media (max-width: 900px) {
+  .home:has([data-club-closures]) .bannerPhones { display: none; }
+}
+
 /* The column is the club page's (PublicPage frame="club"; club round C2 + C5): the sections in the club's order, one
    column on a phone, the shared two-column split (PublicParts `.cols`) from a 1,024 px window — the programs down the
    main column and About down the side. This sheet only places About. */

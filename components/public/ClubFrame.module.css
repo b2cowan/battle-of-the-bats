@@ -552,6 +552,9 @@
 }
 @media (min-width: 901px) {
   .notice { padding: 0 max(24px, calc((100% - 1200px) / 2 + 24px)); }
+  /* The page's 960 px content column (PublicParts `.page.club`), so the box's right edge lines up with the content under it
+     instead of running the 1,200 px column past it (owner 2026-12-01, ask 4). The left edge is unchanged. */
+  .notice > .noticeInner { max-width: 960px; }
 }
 
 .noticeInner {

@@ -7,7 +7,7 @@ import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import styles from './BudgetStarterSheet.module.css';
 
 /**
- * Chunk G — the first-season budget starter (mockups artifact 77f5175e = binding).
+ * Chunk G — the first-season budget starter (rules: memory/design_decisions.md, 2026-07-30 "Coach Portal Chunk G").
  *
  * Five tap-only questions seed a worksheet of standard budget lines; the coach prices
  * only what they know. Priced rows become real budget lines through the EXISTING line

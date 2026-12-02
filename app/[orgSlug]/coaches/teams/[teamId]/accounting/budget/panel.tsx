@@ -913,7 +913,7 @@ export function BudgetPlanPanel({
   const [deleteError, setDeleteError] = useState('');
 
   // Chunk G — the budget starter, the sample sheet, and the derived checklist
-  // (mockups artifact 77f5175e = binding). The sheets register their own overlay
+  // (rules: memory/design_decisions.md, 2026-07-30 "Coach Portal Chunk G"). The sheets register their own overlay
   // state on mount; the checklist needs no storage at all — see the memo below.
   const [starterOpen,        setStarterOpen]        = useState(false);
   // Chunk H2 — bringing a budget in from a spreadsheet.

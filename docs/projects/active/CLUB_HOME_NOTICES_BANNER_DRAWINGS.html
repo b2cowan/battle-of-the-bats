@@ -1,0 +1,352 @@
+<title>Club Home Notices and Banner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a drawings sheet in the house layout. Sticky numbered tabs, a View row, one section at a time.
+   The document chrome is a cool slate so the warm club ground in each frame reads as a specimen, not as page. */
+:root {
+  --doc-bg: #E9ECF0;
+  --doc-panel: #FFFFFF;
+  --doc-ink: #1B2129;
+  --doc-soft: #4A5563;
+  --doc-line: #CDD3DB;
+  --doc-accent: #1F5F8B;
+  --doc-accent-ink: #FFFFFF;
+  --doc-rec: #2C6A2A;
+  --doc-rec-bg: #E3EFDF;
+  --doc-no: #8A2A1E;
+  --doc-no-bg: #F6E3DF;
+  --doc-track: #F3F5F8;
+  --face: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --doc-bg: #14181D; --doc-panel: #1D232A; --doc-ink: #E6EAF0; --doc-soft: #A9B3C0; --doc-line: #333C47;
+    --doc-accent: #6FB3E0; --doc-accent-ink: #0E1720; --doc-rec: #8CCB86; --doc-rec-bg: #1F3320; --doc-no: #F0A193;
+    --doc-no-bg: #3A2220; --doc-track: #262D35; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --doc-bg: #14181D; --doc-panel: #1D232A; --doc-ink: #E6EAF0; --doc-soft: #A9B3C0; --doc-line: #333C47;
+  --doc-accent: #6FB3E0; --doc-accent-ink: #0E1720; --doc-rec: #8CCB86; --doc-rec-bg: #1F3320; --doc-no: #F0A193;
+  --doc-no-bg: #3A2220; --doc-track: #262D35; color-scheme: dark;
+}
+body { background: var(--doc-bg); color: var(--doc-ink); font: 14px/1.5 var(--face); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--doc-panel); }
+
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--doc-panel); border-bottom: 1px solid var(--doc-line);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px 0; }
+.top h1 { margin: 0 0 8px; font-size: 16px; font-weight: 700; text-wrap: balance; }
+.top h1 span { font-weight: 500; color: var(--doc-soft); }
+.tabs { display: flex; gap: 4px; overflow-x: auto; }
+.tab { border: 0; background: none; font: 600 14px var(--face); color: var(--doc-soft); padding: 10px 12px; border-bottom: 3px solid transparent; white-space: nowrap; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--doc-ink); border-bottom-color: var(--doc-accent); }
+.tab:focus-visible, .seg button:focus-visible, .mk:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: 2px; }
+
+.view { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.view label { font-size: 12px; font-weight: 600; color: var(--doc-soft); letter-spacing: .02em; }
+.ctl { display: flex; align-items: center; gap: 8px; }
+.seg { display: inline-flex; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 8px; padding: 2px; }
+.seg button { border: 0; background: none; font: 600 13px var(--face); color: var(--doc-soft); padding: 6px 12px; border-radius: 6px; cursor: pointer; min-height: 32px; }
+.seg button[aria-pressed="true"] { background: var(--doc-accent); color: var(--doc-accent-ink); }
+
+main.sheet { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+.sec { display: grid; gap: 16px; }
+.why { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 16px 18px; max-width: 80ch; }
+.why h2 { margin: 0 0 6px; font-size: 18px; text-wrap: balance; }
+.why p { margin: 6px 0 0; }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; margin-right: 6px; vertical-align: 2px; }
+.tag.rec { background: var(--doc-rec-bg); color: var(--doc-rec); }
+.tag.no { background: var(--doc-no-bg); color: var(--doc-no); }
+.tag.un { background: var(--doc-track); color: var(--doc-soft); }
+.note { color: var(--doc-soft); font-size: 13px; }
+
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; align-items: start; }
+.pair.phone { grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), max-content)); }
+.spec { min-width: 0; display: grid; gap: 8px; }
+.spec h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--doc-soft); letter-spacing: .03em; text-transform: uppercase; }
+.box { overflow: hidden; border-radius: 8px; border: 1px solid var(--doc-line); background: var(--doc-panel); }
+.scaler { transform-origin: 0 0; }
+.read { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 8px; overflow: hidden; }
+.read th { text-align: left; font-weight: 600; color: var(--doc-soft); padding: 6px 10px; border-bottom: 1px solid var(--doc-line); }
+.read td { padding: 6px 10px; font-weight: 600; }
+.read td.bad { color: var(--doc-no); }
+.read td.good { color: var(--doc-rec); }
+.scale { font-size: 12px; color: var(--doc-soft); }
+
+.asks { display: grid; gap: 12px; max-width: 86ch; }
+.ask { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 18px; scroll-margin-top: 140px; }
+.ask.flash { outline: 3px solid var(--doc-accent); }
+.ask h3 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 10px; align-items: baseline; }
+.ask h3 b { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--doc-accent); color: var(--doc-accent-ink); display: inline-grid; place-items: center; font-size: 13px; }
+.ask p { margin: 6px 0 0; }
+.ask ul { margin: 6px 0 0; padding-left: 20px; }
+
+/* ── THE FRAME: the club's own tokens (ClubFrame.module.css), light whatever the theme ── */
+.fr { --g: #F6F5F2; --card: #FFFFFF; --t: #1F1B16; --soft: #4E473D; --dim: #6F675B; --line: #E4E0D8; --warn: #8A5300;
+  --fill: #0B5B87; --on: #FFFFFF; --ink: #0B5B87; --accent: #6CC0E5;
+  position: relative; overflow: hidden; background: var(--g); color: var(--t); font: 14px/1.4 var(--face); }
+.fr * { box-sizing: border-box; }
+.fr p { margin: 0; }
+.fr .same { transition: opacity .2s; }
+.differ .fr .same { opacity: .18; filter: grayscale(1); }
+
+.bar { background: var(--fill); color: var(--on); border-bottom: 3px solid var(--accent); }
+.desk .bar { height: 75px; display: flex; align-items: center; gap: 28px; padding: 0 107px; }
+.logo { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; }
+.logo i { width: 30px; height: 30px; border-radius: 50%; background: #47156C; display: block; }
+.brand { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.brand b { display: block; font-size: 16px; line-height: 1.2; }
+.brand small { display: block; font-size: 12px; opacity: .9; }
+.nav { display: flex; gap: 6px; font-weight: 600; font-size: 14.5px; }
+.nav span { padding: 10px; }
+.nav span.on { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.me { margin-left: auto; width: 22px; height: 22px; border: 2px solid currentColor; border-radius: 50% 50% 40% 40%; flex: none; }
+.phone .bar { border-bottom: 0; }
+.phone .band { height: 72px; display: flex; align-items: center; gap: 10px; padding: 0 16px; }
+.phone .band b { font-size: 15px; }
+.phone .tabsrow { height: 51px; background: var(--card); color: var(--t); border-top: 3px solid var(--accent); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 2px; padding: 0 8px; white-space: nowrap; overflow: hidden; font-weight: 600; font-size: 14.5px; }
+.phone .tabsrow span { padding: 12px 10px; }
+.phone .tabsrow span.on { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+
+.banner { background-color: var(--g); background-size: cover; background-position: center 40%; border-bottom: 1px solid var(--line); }
+.desk .banner { height: 191px; }
+.phone .banner { height: 130px; }
+
+.notice { margin: 12px 0 4px; }
+.desk .notice { padding: 0 107px; }
+.desk .cap .notice > div { max-width: 960px; }
+.phone .notice { padding: 0 16px; }
+.ninner { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 0 8px 8px 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.nline { font: 700 16px/1.25 var(--face); }
+.ndetail { font-size: 14px; line-height: 1.4; color: var(--soft); }
+.nsmall { font-size: 12px; color: var(--dim); }
+.pull { position: relative; z-index: 1; }
+.desk .pull { margin-top: -56px; }
+.phone .pull { margin-top: -40px; }
+
+.pg { padding: 16px 16px 32px; }
+.desk .pg { padding: 28px 107px 40px; }
+.cols { display: flex; flex-direction: column; gap: 24px; }
+.desk .cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px 28px; max-width: 960px; align-items: start; }
+.sx { display: flex; flex-direction: column; gap: 10px; }
+.sx h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.list { background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-left: 3px solid var(--ink); min-height: 58px; }
+.row + .row { border-top: 1px solid var(--line); }
+.row div { flex: 1; min-width: 0; }
+.row b { display: block; font-size: 15px; font-weight: 600; }
+.row small { font-size: 12px; color: var(--dim); }
+.chev { width: 9px; height: 9px; border-right: 2px solid var(--soft); border-top: 2px solid var(--soft); transform: rotate(45deg); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.phone .tiles { grid-template-columns: 1fr 1fr; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; font-weight: 600; min-height: 56px; }
+.about { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; color: var(--soft); line-height: 1.55; display: grid; gap: 12px; }
+.follow { justify-self: start; border: 1px solid var(--ink); color: var(--ink); border-radius: 8px; padding: 8px 14px; font-weight: 600; }
+.desk .about-col { grid-column: 2; grid-row: 1 / span 2; }
+
+.fold { position: absolute; left: 0; right: 0; height: 0; border-top: 3px dashed #B3261E; z-index: 4; }
+.fold span { position: absolute; right: 12px; top: 4px; background: #B3261E; color: #fff; font: 700 13px var(--face); padding: 3px 9px; border-radius: 4px; }
+.desk .fold span { font-size: 22px; padding: 5px 14px; }
+.below { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(233, 236, 240, .62); z-index: 3; }
+
+.mk { position: absolute; z-index: 6; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; background: #1F5F8B; color: #fff; font: 700 15px var(--face); display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.desk .mk { width: 56px; height: 56px; font-size: 28px; border-width: 4px; }
+.gone { position: absolute; left: 0; right: 0; z-index: 5; height: 0; }
+.gone span { position: absolute; left: 50px; top: -12px; background: #1F5F8B; color: #fff; font: 600 12px var(--face); padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+.desk .gone span { font-size: 20px; top: -18px; left: 80px; }
+@media (prefers-reduced-motion: reduce) { .fr .same { transition: none; } }
+</style>
+
+<header class="top">
+  <h1>Club home: notices and the banner <span>· Milton Bats on dev, 2026-12-01</span></h1>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-tab="today">1 · Today</button>
+    <button class="tab" role="tab" data-tab="banner-first">2 · Banner first</button>
+    <button class="tab" role="tab" data-tab="closure-day">3 · Phone on a closure day</button>
+    <button class="tab" role="tab" data-tab="pulled-up">4 · Notices on the banner</button>
+    <button class="tab" role="tab" data-tab="asks">5 · Asks</button>
+  </nav>
+</header>
+
+<div class="view" id="viewrow">
+  <div class="ctl"><label for="dev">Device</label>
+    <div class="seg" id="dev" role="group"><button data-v="desk">Desktop</button><button data-v="phone">Phone</button></div></div>
+  <div class="ctl"><label for="ntc">Notices showing</label>
+    <div class="seg" id="ntc" role="group"><button data-v="0">None</button><button data-v="1">Club notice</button><button data-v="2">Closed place + notice</button></div></div>
+  <div class="ctl"><label for="vw">View</label>
+    <div class="seg" id="vw" role="group"><button data-v="all">Everything</button><button data-v="differ">Show only what differs</button></div></div>
+</div>
+
+<main class="sheet" id="sheet"></main>
+
+<script>
+(function () {
+  var SEC = {
+    'today': { layout: 'today', alone: true, title: 'Today: the banner sits under the notices', tag: ['un', 'As shipped'],
+      body: [
+        'Every club page puts a closed place first, then the club’s notice, directly under the bar. The home draws its banner after them. So on any day with a notice the banner floats in the middle of the page, cut off from the bar it belongs to. That is what you saw.',
+        'The order is half the problem. On a phone the closed place, the notice and the 130 px banner add up to the same height whatever the order. With both notices showing, Open now starts near the bottom of the first screen. Nothing limits how many boxes stack: today it is at most two (closed places, then the notice).',
+        'The tables under each frame are measured from the drawing, not estimated. Switch “Notices showing” to see each day.'] },
+    'banner-first': { layout: 'A', title: 'Banner first: the banner joins the bar', tag: ['rec', 'Recommended'],
+      body: [
+        '① On the home only, the banner moves up to sit directly under the bar. The closed place and the notice follow it, so they sit directly above the page’s first section. That is the same place they hold on every other club page, where there is no banner.',
+        'Nothing changes height. On a desktop Open now lands where it does today, which is fine: both rows are on the first screen with both notices showing. On a phone the banner still costs 130 px; tab 3 deals with that.',
+        '④ A small tidy-up drawn here too: at a desktop the notice runs the full 1,200 px column (1,152 px wide), past the right edge of About. It holds to the page’s 960 px column instead, so its right edge lines up with About’s.'] },
+    'closure-day': { layout: 'C', title: 'On a phone, the banner steps aside while a place is closed', tag: ['rec', 'Recommended'],
+      body: [
+        'Banner first, as in tab 2. ② On a phone only, while a place is closed, the banner is not drawn. A closure lasts a day or a few days, it is the thing a family must not miss before driving to the park, and the banner is decoration. Open now goes back to the first screen.',
+        'The club’s own notice alone keeps the banner, because a notice can run for weeks (Milton’s dome notice runs from Nov 22 to Dec 25), and the phone banner would be gone most of the winter. A desktop always keeps the banner; it has the room.',
+        'This narrows the A9 = B ruling (the banner on phones too) on closure days only. It is an ask.'] },
+    'pulled-up': { layout: 'D', title: 'Notices lifted onto the banner', tag: ['no', 'Not recommended'],
+      body: [
+        '③ Banner first, and the notices are lifted 56 px up onto the bottom of the banner (40 px on a phone), as white cards over the photo. It saves that much height on both devices.',
+        'Not recommended. The 2026-10-20 ruling keeps the banner clear: “nothing on it and no scrim”. The cards cover the bottom of the club’s own photo, where the strip’s crop already cuts. And a white card over a pale photo loses its edge. The saving is smaller than tab 3’s, and on a phone with both notices Open now still starts low.'] }
+  };
+  var ORDER = ['today', 'banner-first', 'closure-day', 'pulled-up', 'asks'];
+  var state = { tab: 'today', dev: 'desk', n: 2, view: 'all' };
+  try { var s = JSON.parse(localStorage.getItem('chnb') || '{}'); if (s.dev) state.dev = s.dev; if (s.n !== undefined) state.n = s.n; if (s.view) state.view = s.view; } catch (e) {}
+  var h = (location.hash || '').slice(1); if (ORDER.indexOf(h) >= 0) state.tab = h;
+
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1067"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E3F7A"/><stop offset="1" stop-color="#D99A72"/></linearGradient></defs>'
+    + '<rect width="1600" height="700" fill="url(#s)"/><circle cx="1240" cy="360" r="86" fill="#F6D36A"/>'
+    + '<path d="M0 560 Q400 500 800 540 T1600 520 V720 H0Z" fill="#3B5E3E"/><rect y="640" width="1600" height="427" fill="#2F6B3A"/>'
+    + '<path d="M0 700 Q800 620 1600 700 V730 Q800 650 0 730Z" fill="#4A8A52"/><polygon points="800,690 1060,840 800,990 540,840" fill="#C8A165"/>'
+    + '<polygon points="800,770 920,840 800,910 680,840" fill="#3E7D47"/><circle cx="800" cy="840" r="22" fill="#C8A165"/>'
+    + '<rect x="300" y="480" width="10" height="160" fill="#555"/><rect x="250" y="470" width="110" height="18" fill="#777"/></svg>';
+  var BANNER = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+
+  var CLOSURE = '<aside class="notice"><div class="ninner"><p class="nline">Kinsmen Park is closed from Thu, Dec 3 through Fri, Dec 4.</p><p class="nsmall">Posted 8:54 p.m. by the club</p></div></aside>';
+  var NOTICE = '<aside class="notice"><div class="ninner"><p class="nline">Winter dome practices run every Sunday until the holiday break.</p><p class="ndetail">Rep teams: your Sunday practices are on your team schedule. House league registration for 2027 is open now.</p><p class="nsmall">Posted Sun, Nov 22 at 9:00 a.m. by the club · ends Fri, Dec 25 at 11:59 p.m.</p></div></aside>';
+
+  function bar(dev) {
+    if (dev === 'desk') return '<header class="bar same"><div class="brand"><span class="logo"><i></i></span><span><b>Milton Bats Softball Association</b><small>Softball for Milton kids, ages 6 to 15</small></span></div>'
+      + '<div class="nav"><span class="on">Home</span><span>Teams</span><span>Tryouts</span><span>House league</span><span>Tournaments</span></div><span class="me"></span></header>';
+    return '<header class="bar same"><div class="band"><span class="logo"><i></i></span><b>Milton Bats Softball Association</b><span class="me"></span></div>'
+      + '<div class="tabsrow"><span class="on">Home</span><span>Teams</span><span>Tryouts</span><span>House league</span><span>Tournaments</span></div></header>';
+  }
+  function content(dev) {
+    var open = '<section class="sx" data-m="open"><h2>Open now</h2><div class="list">'
+      + '<div class="row" data-m="row"><div><b>Year-End Banquet</b><small>Sign up by Dec 12</small></div><span class="chev"></span></div>'
+      + '<div class="row" data-m="row"><div><b>2027 Summer House League</b><small>Sign up by Dec 30</small></div><span class="chev"></span></div></div></section>';
+    var teams = '<section class="sx"><h2>Teams</h2><div class="tiles"><div class="tile">U15 Rep Purple</div><div class="tile">House league</div></div></section>';
+    var about = '<section class="sx about-col"><h2>About us</h2><div class="about"><p>Milton Bats Softball Association runs house league softball for Milton players in five age groups, from U7 to U15. Games are played on Saturday mornings and some weeknights at our parks.</p><span class="follow">Follow</span></div></section>';
+    return '<div class="pg same"><div class="cols">' + open + (dev === 'desk' ? about + teams : teams + about) + '</div></div>';
+  }
+  function notices(n) { return n === 2 ? CLOSURE + NOTICE : n === 1 ? NOTICE : ''; }
+
+  function frame(layout, dev, n) {
+    var W = dev === 'desk' ? 1366 : 390, H = dev === 'desk' ? 900 : 1000, F = dev === 'desk' ? 640 : 660;
+    var bannerHtml = '<div class="banner" data-m="banner" style="background-image:' + BANNER.replace(/"/g, '&quot;') + '"></div>';
+    var stepAside = layout === 'C' && dev === 'phone' && n === 2;
+    var inner = bar(dev), marks = '';
+    if (layout === 'today') inner += notices(n) + bannerHtml;
+    else if (layout === 'D') inner += bannerHtml + (n ? '<div class="pull cap">' + notices(n) + '</div>' : '');
+    else inner += (stepAside ? '<div class="gone" data-m="gone"></div>' : bannerHtml) + '<div class="cap">' + notices(n) + '</div>';
+    inner += content(dev);
+    var foldLabel = dev === 'desk' ? 'Screen one ends · 640 px (1366 × 768 laptop)' : 'Screen one ends · 660 px (iPhone, Safari)';
+    return '<div class="fr ' + dev + '" style="width:' + W + 'px;height:' + H + 'px" data-layout="' + layout + '" data-n="' + n + '">' + inner
+      + '<div class="fold" style="top:' + F + 'px"><span>' + foldLabel + '</span></div><div class="below" style="top:' + (F + 2) + 'px"></div></div>';
+  }
+
+  function y(el, root) { var t = 0; while (el && el !== root) { t += el.offsetTop; el = el.offsetParent; } return t; }
+
+  function measure(fr, dev) {
+    var F = dev === 'desk' ? 640 : 660;
+    var b = fr.querySelector('[data-m=banner]'), o = fr.querySelector('[data-m=open]'), rows = fr.querySelectorAll('[data-m=row]');
+    var oy = y(o, fr), onOne = 0;
+    rows.forEach(function (r) { if (y(r, fr) + r.offsetHeight <= F) onOne++; });
+    var barH = fr.querySelector('.bar').offsetHeight, low = b && y(b, fr) > barH + 1;
+    var bTxt = b ? (y(b, fr) + ' px down' + (low ? ' (under the notices)' : ' (under the bar)')) : 'Not drawn today';
+    return '<table class="read"><thead><tr><th>Banner starts</th><th>Open now starts</th><th>Open now rows on screen one</th></tr></thead><tbody><tr>'
+      + '<td' + (low ? ' class="bad"' : '') + '>' + bTxt + '</td><td>' + oy + ' px</td>'
+      + '<td class="' + (onOne === rows.length ? 'good' : 'bad') + '">' + onOne + ' of ' + rows.length + '</td></tr></tbody></table>';
+  }
+
+  function addMarks(fr, layout, dev, n) {
+    function mk(num, top, left) { var a = document.createElement('button'); a.className = 'mk'; a.textContent = num; a.style.top = top + 'px'; a.style.left = left + 'px';
+      a.setAttribute('aria-label', 'Ask ' + num); a.addEventListener('click', function () { go('asks', num); }); fr.appendChild(a); }
+    var b = fr.querySelector('[data-m=banner]');
+    var big = dev === 'desk';
+    if (layout === 'A' || layout === 'C') {
+      if (b) mk(1, y(b, fr) + (big ? 60 : 50), big ? 30 : 12);
+      var nn = fr.querySelector('.cap .ninner');
+      if (big && nn) mk(4, y(nn, fr) + 6, 107 + nn.offsetWidth + 14);
+    }
+    if (layout === 'C') {
+      var g = fr.querySelector('[data-m=gone]');
+      if (g) { var t = y(g, fr); var lab = document.createElement('div'); lab.className = 'gone'; lab.style.top = t + 'px';
+        lab.innerHTML = '<span>Banner steps aside while a place is closed</span>'; fr.appendChild(lab); mk(2, t - 15, 12); }
+    }
+    if (layout === 'D' && n) { var p = fr.querySelector('.pull'); if (p) mk(3, y(p, fr) + 8, big ? 30 : 12); }
+  }
+
+  function specimen(title, layout) {
+    var wrap = document.createElement('div'); wrap.className = 'spec';
+    wrap.innerHTML = '<h3>' + title + '</h3><div class="box"><div class="scaler">' + frame(layout, state.dev, state.n) + '</div></div><div class="m"></div><div class="scale"></div>';
+    return wrap;
+  }
+
+  function fit() {
+    document.querySelectorAll('.spec').forEach(function (sp) {
+      var box = sp.querySelector('.box'), sc = sp.querySelector('.scaler'), fr = sp.querySelector('.fr');
+      var W = fr.offsetWidth, H = fr.offsetHeight, avail = sp.clientWidth;
+      var k = Math.min(1, avail / W);
+      sc.style.transform = 'scale(' + k + ')'; box.style.width = Math.floor(W * k) + 'px'; box.style.height = Math.floor(H * k) + 'px';
+      sp.querySelector('.scale').textContent = k >= 1 ? 'Drawn at true size (' + W + ' px wide).' : 'Scaled to ' + Math.round(k * 100) + '% of a ' + W + ' px wide screen.';
+    });
+  }
+
+  function render() {
+    var sheet = document.getElementById('sheet'); sheet.innerHTML = '';
+    document.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.tab === state.tab)); });
+    document.getElementById('viewrow').hidden = state.tab === 'asks';
+    [['dev', state.dev], ['ntc', String(state.n)], ['vw', state.view]].forEach(function (p) {
+      document.querySelectorAll('#' + p[0] + ' button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === p[1])); });
+    });
+    sheet.classList.toggle('differ', state.view === 'differ');
+    if (state.tab === 'asks') { sheet.appendChild(asks()); return; }
+    var S = SEC[state.tab], sec = document.createElement('section'); sec.className = 'sec';
+    var why = '<div class="why"><h2><span class="tag ' + S.tag[0] + '">' + S.tag[1] + '</span>' + S.title + '</h2>' + S.body.map(function (p) { return '<p>' + p + '</p>'; }).join('');
+    if (state.n === 0) why += '<p class="note">With no notice showing, every option is the same page: the banner directly under the bar.</p>';
+    if (S.layout === 'C' && state.dev === 'desk') why += '<p class="note">On a desktop this option is the same as tab 2. Switch Device to Phone.</p>';
+    if (S.layout === 'C' && state.dev === 'phone' && state.n !== 2) why += '<p class="note">No place is closed in this state, so the phone keeps its banner. Choose “Closed place + notice”.</p>';
+    sec.innerHTML = why + '</div>';
+    var pair = document.createElement('div'); pair.className = 'pair' + (state.dev === 'phone' ? ' phone' : '');
+    var specs = S.alone ? [['Today', 'today']] : [['Today', 'today'], ['Proposed', S.layout]];
+    specs.forEach(function (s) { pair.appendChild(specimen(s[0], s[1])); });
+    sec.appendChild(pair); sheet.appendChild(sec);
+    pair.querySelectorAll('.spec').forEach(function (sp) {
+      var fr = sp.querySelector('.fr'); sp.querySelector('.m').innerHTML = measure(fr, state.dev); addMarks(fr, fr.dataset.layout, state.dev, state.n);
+    });
+    fit();
+  }
+
+  function asks() {
+    var d = document.createElement('div'); d.className = 'asks';
+    d.innerHTML = [
+      ['1', 'Move the banner directly under the bar, on the home?', 'Recommended: yes (tab 2). The banner is the club’s identity and belongs to the bar. The closed place and the notice then sit directly above the page’s content, where they sit on every other club page. Team pages and every other page are unchanged: they have no banner.'],
+      ['2', 'On a phone, should the banner step aside while a place is closed?', 'Recommended: yes, while a place is closed only (tab 3). The other choices:<ul><li><b>Whenever any notice shows.</b> Open now is always on the first screen, but Milton’s phone banner would be gone from Nov 22 to Dec 25 for one dome notice.</li><li><b>Never.</b> The phone keeps its 130 px band. On a closure day Open now starts near the bottom of the first screen.</li></ul>A desktop keeps the banner in every case.'],
+      ['3', 'Lift the notices up onto the bottom of the banner?', 'Recommended: no (tab 4). It puts something on the banner, which the 2026-10-20 ruling keeps clear, covers the bottom of the club’s photo, and saves less height than ask 2.'],
+      ['4', 'At a desktop, hold the notice to the page’s 960 px column?', 'Recommended: yes (drawn in tabs 2 to 4). Today it runs 1,152 px wide, past the right edge of About, while the comment on it says it lines up with the content under it.'],
+      ['–', 'Considered and dropped: put the closed place and the notice in one box', 'It saves about 25 px, and the Club Website Stage 2 ruling (K4) gave a closure its own box so it never replaces or hides the club’s notice. Not drawn.']
+    ].map(function (a) { return '<div class="ask" id="ask-' + a[0] + '"><h3><b>' + a[0] + '</b>' + a[1] + '</h3><p>' + a[2] + '</p></div>'; }).join('');
+    return d;
+  }
+
+  function save() { try { localStorage.setItem('chnb', JSON.stringify({ dev: state.dev, n: state.n, view: state.view })); } catch (e) {} }
+  function go(tab, ask) {
+    state.tab = tab; if (location.hash.slice(1) !== tab) history.replaceState(null, '', '#' + tab); render(); window.scrollTo(0, 0);
+    if (ask) { var el = document.getElementById('ask-' + ask); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 1600); } }
+  }
+  document.querySelectorAll('.tab').forEach(function (t) { t.addEventListener('click', function () { go(t.dataset.tab); }); });
+  document.querySelectorAll('#dev button').forEach(function (b) { b.addEventListener('click', function () { state.dev = b.dataset.v; save(); render(); }); });
+  document.querySelectorAll('#ntc button').forEach(function (b) { b.addEventListener('click', function () { state.n = Number(b.dataset.v); save(); render(); }); });
+  document.querySelectorAll('#vw button').forEach(function (b) { b.addEventListener('click', function () { state.view = b.dataset.v; save(); render(); }); });
+  window.addEventListener('hashchange', function () { var t = location.hash.slice(1); if (ORDER.indexOf(t) >= 0 && t !== state.tab) { state.tab = t; render(); } });
+  window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+  render();
+})();
+</script>
